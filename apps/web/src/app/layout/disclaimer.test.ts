@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { fakeMarketStatus } from "@/test/fake-market";
 
-import { disclaimerText } from "./disclaimer";
+import { disclaimerText, shortDisclaimerText } from "./disclaimer";
 
 const TAIL = " · argent virtuel · aucun conseil en investissement";
 
@@ -26,10 +26,10 @@ describe("bandeau d'avertissement (NFR-10)", () => {
     );
   });
 
-  it("dit le repli sur le Simulé quand aucune source réelle ne répond", () => {
+  it("dit le fil interrompu quand aucune source réelle ne répond, jamais « simulés » (EXT-56)", () => {
     const fallingBack = fakeMarketStatus({
       mode: "REAL_DELAYED",
-      source: "SIMULATED",
+      source: "REAL_DELAYED",
       realDelayed: {
         providers: [
           {
@@ -45,7 +45,10 @@ describe("bandeau d'avertissement (NFR-10)", () => {
     });
 
     expect(disclaimerText(fallingBack)).toBe(
-      `Prix simulés : les sources réelles ne répondent pas, repli signalé en haut de l'écran${TAIL}`,
+      `Fil interrompu : les sources réelles ne répondent pas, derniers vrais prix affichés avec leur heure, aucun prix simulé à leur place${TAIL}`,
+    );
+    expect(shortDisclaimerText(fallingBack)).toBe(
+      "Derniers vrais prix · argent virtuel · aucun conseil",
     );
   });
 

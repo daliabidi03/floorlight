@@ -50,7 +50,14 @@ public record QuoteResponse(
         Instant quotedAt,
 
         @Schema(description = "Origine du prix, pour le badge de données")
-        QuoteSource source) {
+        QuoteSource source,
+
+        @Schema(
+                types = {"string", "null"},
+                format = "date-time",
+                description = "Le fournisseur ne répond plus depuis cet instant : le prix est son dernier vrai "
+                        + "cours, gardé tel quel (« fil interrompu ») ; vide quand le fil répond")
+        Instant feedInterruptedSince) {
 
     static QuoteResponse of(Quote quote) {
         return new QuoteResponse(
@@ -66,6 +73,7 @@ public record QuoteResponse(
                 quote.sequence(),
                 quote.generatedAt(),
                 quote.quotedAt(),
-                quote.source());
+                quote.source(),
+                quote.feedInterruptedSince());
     }
 }

@@ -45,6 +45,8 @@ export function useInstrumentPages(query: CatalogueQuery) {
     instruments: result.data?.pages.flatMap((page) => page.items) ?? [],
     totalCount: first?.totalCount ?? 0,
     facets: first?.facets ?? null,
+    /** Part du catalogue entier dont la valeur est réelle (EXT-60) ; null avant la réponse. */
+    realShare: first?.realShare ?? null,
     isLoading: result.isPending,
     isRefreshing: result.isPlaceholderData,
     error: result.error,

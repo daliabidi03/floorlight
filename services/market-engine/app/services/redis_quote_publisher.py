@@ -15,6 +15,7 @@ from app.services.price_feed import FeedStatus
 from app.services.quote_channels import (
     STATUS_CHANNEL,
     STATUS_KEY,
+    last_real_quote_key,
     latest_quote_key,
     ticks_channel,
 )
@@ -31,6 +32,8 @@ class RedisQuotePublisher:
             for quote in quotes:
                 message = json.dumps(quote.to_message())
                 pipeline.set(latest_quote_key(quote.symbol), message)
+                if quote.is_real and quote.feed_interrupted_since is None:
+                    pipeline.set(last_real_quote_key(quote.symbol), message)
                 pipeline.publish(ticks_channel(quote.symbol), message)
             await pipeline.execute()
 
@@ -55,6 +58,18 @@ class RedisQuotePublisher:
         if status.get("settingsVersion") != settings_version or not isinstance(replay, dict):
             return None
         return datetime.fromisoformat(str(replay["simulatedAt"]))
+
+    async def last_real_quotes(self, symbols: Iterable[str]) -> dict[str, Quote]:
+        """Le dernier vrai cours publié de chaque instrument, par symbole (EXT-56)."""
+        wanted = list(symbols)
+        if not wanted:
+            return {}
+        messages = await self.redis.mget([last_real_quote_key(symbol) for symbol in wanted])
+        return {
+            symbol: quote_from_message(json.loads(message))
+            for symbol, message in zip(wanted, messages, strict=True)
+            if message is not None
+        }
 
     async def latest_quotes(self, symbols: Iterable[str]) -> dict[str, Quote]:
         """Dernières cotations publiées (avant un redémarrage du fil), par symbole."""

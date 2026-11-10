@@ -73,6 +73,21 @@ describe("cloche et notifications (EXT-53)", () => {
     });
   });
 
+  it("au-delà de 9 non lues, la pastille dit « 9+ » et le nom donne le nombre exact", async () => {
+    // Défaut du 10/11/2026 (axe, label-content-name-mismatch) : un aria-label « 13 non lues »
+    // contredisait la pastille visible « 9+ » ; le nom vient désormais d'un texte masqué
+    stubPlatform({
+      ...sessionHandlers(fakeAccount()),
+      "GET /api/v1/me/notifications/unread-count": () => jsonResponse(200, { unreadCount: 13 }),
+    });
+    await renderAppAt("/profile");
+
+    const bell = await screen.findByRole("button", { name: "Notifications : 13 non lues" });
+
+    expect(bell).not.toHaveAttribute("aria-label");
+    expect(bell).toHaveTextContent("9+");
+  });
+
   it("filtre le panneau par type", async () => {
     const list = vi.fn<FakeHandler>(() => jsonResponse(200, page([], 0)));
     stubPlatform({

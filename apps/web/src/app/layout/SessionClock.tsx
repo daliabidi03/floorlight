@@ -29,7 +29,11 @@ export function SessionClock({ canReadMarkets }: { canReadMarkets: boolean }) {
   }, []);
 
   return (
-    <div role="group" aria-label="Horloge de séance" className="flex min-w-0 items-center gap-2">
+    <div
+      role="group"
+      aria-label="Horloge de séance"
+      className="flex min-w-0 items-center gap-1 sm:gap-2"
+    >
       <Clock size={16} aria-hidden="true" className="hidden shrink-0 text-text-muted sm:block" />
       {canReadMarkets ? (
         <MarketClock now={now} timezone={timezone} />

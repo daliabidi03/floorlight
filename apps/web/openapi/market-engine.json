@@ -1805,7 +1805,7 @@
         "tags": [
           "Catalogue"
         ],
-        "summary": "Une page d'instruments filtrés (classe, place, secteur, devise, ouverts maintenant, sens de la variation du jour, texte), avec les options de chaque filtre",
+        "summary": "Une page d'instruments filtrés (classe, place, secteur, devise, ouverts maintenant, sens de la variation du jour, nature de la valeur, texte), avec les options de chaque filtre et la part de valeurs réelles",
         "operationId": "pageInstruments",
         "security": [
           {
@@ -1908,6 +1908,24 @@
               "title": "Daymove"
             },
             "description": "Sens de la variation depuis la clôture de la veille"
+          },
+          {
+            "name": "priceNature",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PriceNature"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Nature de la valeur affichée : officielle, différée, calculée, simulée",
+              "title": "Pricenature"
+            },
+            "description": "Nature de la valeur affichée : officielle, différée, calculée, simulée"
           },
           {
             "name": "query",
@@ -21806,6 +21824,14 @@
             "type": "array",
             "title": "Daymoves",
             "description": "Instruments en hausse (UP) et en baisse (DOWN) depuis la clôture de la veille"
+          },
+          "priceNatures": {
+            "items": {
+              "$ref": "#/components/schemas/FacetCountResponse"
+            },
+            "type": "array",
+            "title": "Pricenatures",
+            "description": "Nature de la valeur affichée : OFFICIAL, DELAYED, COMPUTED, SIMULATED (EXT-60)"
           }
         },
         "type": "object",
@@ -24947,6 +24973,18 @@
               15
             ]
           },
+          "simulatedReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulatedreason",
+            "description": "Sans fournisseur : pourquoi ses cours sont toujours simulés (EXT-58), lu dans la bulle ⓘ"
+          },
           "sector": {
             "anyOf": [
               {
@@ -25202,6 +25240,15 @@
           "facets": {
             "$ref": "#/components/schemas/CatalogueFacetsResponse",
             "description": "Options de chaque filtre, comptées avec les autres filtres choisis"
+          },
+          "realShare": {
+            "type": "number",
+            "title": "Realshare",
+            "description": "Part de tout le catalogue actif (sans filtre) dont la valeur affichée est réelle : officielle, différée ou calculée, de 0 à 1 (EXT-60)",
+            "default": 0.0,
+            "examples": [
+              0.933
+            ]
           }
         },
         "type": "object",
@@ -25377,6 +25424,18 @@
             "examples": [
               15
             ]
+          },
+          "simulatedReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulatedreason",
+            "description": "Sans fournisseur : pourquoi ses cours sont toujours simulés (EXT-58), lu dans la bulle ⓘ"
           },
           "sector": {
             "anyOf": [
@@ -29573,6 +29632,16 @@
         ],
         "title": "PriceMoveContextResponse"
       },
+      "PriceNature": {
+        "type": "string",
+        "enum": [
+          "OFFICIAL",
+          "DELAYED",
+          "COMPUTED",
+          "SIMULATED"
+        ],
+        "title": "PriceNature"
+      },
       "PricePathResponse": {
         "properties": {
           "model": {
@@ -29837,7 +29906,7 @@
                 "type": "null"
               }
             ],
-            "description": "Repli de ses instruments sur le mode Simulé : quota atteint ou source indisponible"
+            "description": "Le fournisseur ne répond plus (quota atteint ou source indisponible) : ses instruments gardent leur dernier vrai cours, « fil interrompu » (EXT-56)"
           },
           "fallbackSince": {
             "anyOf": [
@@ -29863,6 +29932,26 @@
             ],
             "title": "Retryat",
             "description": "Prochain essai du fournisseur pendant le repli"
+          },
+          "instruments": {
+            "type": "integer",
+            "title": "Instruments",
+            "description": "Instruments qu'il couvre (EXT-57)",
+            "default": 0
+          },
+          "realPrices": {
+            "type": "integer",
+            "title": "Realprices",
+            "description": "Parmi eux, ceux qui ont aujourd'hui un vrai cours publié",
+            "default": 0
+          },
+          "notFound": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notfound",
+            "description": "Symboles Floorlight que le fournisseur dit ne pas connaître (EXT-59)"
           }
         },
         "type": "object",
@@ -30003,6 +30092,18 @@
             "examples": [
               15
             ]
+          },
+          "simulatedReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulatedreason",
+            "description": "Sans fournisseur : pourquoi ses cours sont toujours simulés (EXT-58), lu dans la bulle ⓘ"
           },
           "sector": {
             "anyOf": [

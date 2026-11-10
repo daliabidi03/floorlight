@@ -36,6 +36,11 @@ class ProviderView:
     fallback_reason: FallbackReason | None
     fallback_since: datetime | None
     retry_at: datetime | None
+    # Instruments couverts et ceux qui ont un vrai cours (EXT-57) ; 0 pour un fil plus ancien
+    instruments: int = 0
+    real_prices: int = 0
+    # Symboles inconnus du fournisseur (EXT-59)
+    not_found: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,4 +145,12 @@ def _provider(published: dict[str, object]) -> ProviderView:
         fallback_reason=None if reason is None else FallbackReason(str(reason)),
         fallback_since=moment("fallbackSince"),
         retry_at=moment("retryAt"),
+        instruments=int(str(published.get("instruments", 0))),
+        real_prices=int(str(published.get("realPrices", 0))),
+        not_found=_symbols(published.get("notFound")),
     )
+
+
+def _symbols(value: object) -> tuple[str, ...]:
+    """Liste de symboles publiée ; vide si le fil, plus ancien, ne la publie pas."""
+    return tuple(str(item) for item in value) if isinstance(value, list) else ()

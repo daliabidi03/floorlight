@@ -53,6 +53,21 @@ class QuoteMessageParserTest {
     }
 
     @Test
+    void anInterruptedFeedKeepsTheLastRealPriceAndSaysSinceWhen() {
+        Quote quote = parser.parseQuote("""
+                {"schemaVersion": 1, "symbol": "KO", "price": "93.79", "previousClose": "94.99",
+                 "open": "95.00", "high": "95.16", "low": "93.22", "volume": 24780924, "sequence": 7,
+                 "generatedAt": "2026-11-10T15:00:00Z", "quotedAt": "2026-11-07T20:59:58Z",
+                 "source": "REAL_DELAYED", "feedInterruptedSince": "2026-11-10T14:55:00Z"}
+                """);
+
+        assertThat(quote.source()).isEqualTo(QuoteSource.REAL_DELAYED);
+        assertThat(quote.quotedAt()).isEqualTo(Instant.parse("2026-11-07T20:59:58Z"));
+        assertThat(quote.feedInterruptedSince()).isEqualTo(Instant.parse("2026-11-10T14:55:00Z"));
+        assertThat(parser.parseQuote(KO_MESSAGE).feedInterruptedSince()).isNull();
+    }
+
+    @Test
     void aBondPricedOnItsOfficialCurveSaysItIsComputed() {
         // Étape 3 : prix du Bund calculé sur la courbe de la Bundesbank du 28/10, daté de ce jour
         Quote quote = parser.parseQuote("""

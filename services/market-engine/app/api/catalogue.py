@@ -19,6 +19,7 @@ from app.domain.catalogue_filter import (
     SortDirection,
 )
 from app.domain.instrument import SYMBOL_PATTERN, AssetClass
+from app.domain.price_provenance import PriceNature
 from app.domain.sector_taxonomy import Sector
 from app.schemas.catalogue import (
     InstrumentDetail,
@@ -101,7 +102,8 @@ def list_instruments(
     "/instruments/page",
     operation_id="pageInstruments",
     summary="Une page d'instruments filtrés (classe, place, secteur, devise, ouverts maintenant, "
-    "sens de la variation du jour, texte), avec les options de chaque filtre",
+    "sens de la variation du jour, nature de la valeur, texte), avec les options de chaque filtre "
+    "et la part de valeurs réelles",
     response_model=InstrumentPageResponse,
     responses=VALIDATION_RESPONSES,
 )
@@ -125,6 +127,13 @@ def page_instruments(
         DayMove | None,
         Query(alias="dayMove", description="Sens de la variation depuis la clôture de la veille"),
     ] = None,
+    price_nature: Annotated[
+        PriceNature | None,
+        Query(
+            alias="priceNature",
+            description="Nature de la valeur affichée : officielle, différée, calculée, simulée",
+        ),
+    ] = None,
     query: Annotated[
         str | None,
         Query(
@@ -141,13 +150,14 @@ def page_instruments(
     order: Annotated[SortDirection, Query(description="Sens du tri")] = SortDirection.ASC,
 ) -> InstrumentPageResponse:
     catalogue_filter = CatalogueFilter(
-        asset_class, market_code, sector, currency, query, is_tradable_now, day_move
+        asset_class, market_code, sector, currency, query, is_tradable_now, day_move, price_nature
     )
     is_enforced = status.current(clock()).is_session_schedule_enforced
     live = catalogue.live_state(market_clock(), is_enforced, quotes)
     chosen_sort = None if sort is None else CatalogueSort(sort, order)
     return to_instrument_page(
-        *catalogue.page_instruments(catalogue_filter, live, page, size, chosen_sort)
+        *catalogue.page_instruments(catalogue_filter, live, page, size, chosen_sort),
+        catalogue.real_share(live),
     )
 
 

@@ -74,11 +74,23 @@ final class SupervisionContracts {
             String name,
             SourceState state,
             @Schema(nullable = true) Instant lastSuccessAt,
-            @Schema(nullable = true) String detail) {
+            @Schema(nullable = true) String detail,
+
+            @Schema(nullable = true, description = "Instruments couverts par ce fournisseur (EXT-57)")
+            Integer instruments,
+
+            @Schema(nullable = true, description = "Parmi eux, ceux qui ont un vrai cours publié")
+            Integer realPrices) {
 
         static SourceStatusResponse of(SourceStatus source) {
             return new SourceStatusResponse(
-                    source.code(), source.name(), source.state(), source.lastSuccessAt(), source.detail());
+                    source.code(),
+                    source.name(),
+                    source.state(),
+                    source.lastSuccessAt(),
+                    source.detail(),
+                    source.instruments(),
+                    source.realPrices());
         }
     }
 

@@ -51,6 +51,8 @@ Elles entrent dans la catégorie « calculée », dont la règle demande de dire
 
 ## D6 — Le simulé ne se classe pas parmi le réel, et un redémarrage ne repasse pas en simulé
 
+> **Le redémarrage est remplacé par [ADR-053](ADR-053-prix-reels.md) D1 (10/11/2026).** Reprendre `quote:latest:*` ne suffisait pas : après un démarrage en mode Simulé, cette clé contenait un prix simulé, et 229 instruments servis restaient simulés. Le dernier vrai cours vient désormais de `quote:real:*` (jamais écrit pour un prix simulé), sinon de la dernière journée réelle en base.
+
 - **Classements :** en Réel différé, les « plus fortes variations » (`core-api`) et « Ce qui bouge » (`market-engine`) excluent les cours simulés. L'onglet Bourse de Tunis classe ses actions simulées entre elles, sous leur badge.
 - **Redémarrage du fil :** Yahoo Finance répond à une question toutes les 2 secondes ; un millier d'instruments demandait jusqu'à 35 minutes pendant lesquelles leurs cours étaient simulés. `RealDelayedFeed` republie maintenant la dernière cotation réelle gardée dans Redis, avec son heure d'origine, sans toucher aux bougies. Une cotation simulée n'est jamais reprise comme réelle.
 

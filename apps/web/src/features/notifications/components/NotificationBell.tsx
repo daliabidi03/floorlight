@@ -36,10 +36,10 @@ export function NotificationBell() {
   );
   return (
     <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
-      <Popover.Trigger
-        aria-label={bellLabelOf(unreadCount)}
-        className="relative inline-flex size-10 items-center justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text"
-      >
+      {/* Le nom vient d'un texte lu par les lecteurs d'écran, pas d'un aria-label : la pastille
+          « 9+ » serait sinon un texte visible absent du nom (WCAG 2.5.3, axe) */}
+      <Popover.Trigger className="relative inline-flex size-10 items-center justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text">
+        <span className="sr-only">{bellLabelOf(unreadCount)}</span>
         <Bell size={18} aria-hidden="true" />
         {unreadCount > 0 && (
           <span

@@ -117,7 +117,9 @@
 | Financial PhraseBank · FinBERT | Phrases annotées ; modèle de sentiment | Jeu public (non commercial) | [ADR-020](../decisions/ADR-020-jeux-de-donnees-de-l-ia.md) |
 | Modèles GBM, Merton, Ornstein-Uhlenbeck | Prix de la Bourse de Tunis (71 valeurs) et de tout instrument sans source | Simulé | [ADR-016](../decisions/ADR-016-catalogue-de-500-instruments.md) |
 
-**Les trois modes du moteur**, choisis par l'administrateur et toujours affichés : Simulé · Rejeu historique (×1 à ×1 000) · Réel différé, avec repli automatique sur le Simulé si une source tombe ([`engine_settings.py`](../../services/market-engine/app/domain/engine_settings.py)).
+**Les trois modes du moteur**, choisis par l'administrateur et toujours affichés : Simulé · Rejeu historique (×1 à ×1 000) · Réel différé ([`engine_settings.py`](../../services/market-engine/app/domain/engine_settings.py)). En Réel différé, un instrument qui a une source n'a jamais de prix simulé : si la source se tait, son dernier vrai cours reste, avec son heure et la mention « fil interrompu » ([ADR-053](../decisions/ADR-053-prix-reels.md)).
+
+**Combien de valeurs sont réelles ?** Le 10/11/2026 : 93,3 % des 1 105 instruments (12 officielles, 990 différées, 29 calculées) ; les 74 simulés (71 actions et l'indice de la Bourse de Tunis, 2 BTA) n'ont aucune source gratuite et autorisée. Le matin même, avant la correction, 72,6 % seulement : 229 instruments qui avaient une source affichaient un prix simulé. Écran Marchés : la part en haut, et le filtre « Nature de la valeur ». Relevé complet : [`audit-provenance-prix.md`](../audit-provenance-prix.md), refait par `task audit:prices`.
 
 ## 4. Chaque écran, rôle par rôle
 
@@ -408,7 +410,7 @@ Chaque formule a sa fiche et un test avec un exemple calculé à la main ([`docs
 | 2 | Pourquoi pas des microservices partout ? | core-api est un monolithe modulaire : modules séparés et vérifiés, sans le coût du réseau. |
 | 3 | Comment l'interface reste-t-elle d'accord avec l'API ? | Le client est généré depuis OpenAPI : un changement d'API casse la compilation. |
 | 4 | Les prix sont-ils réels ? | Oui quand une source gratuite et autorisée existe ; sinon simulés. Le badge le dit toujours. |
-| 5 | Que se passe-t-il si Yahoo tombe ? | Les instruments repassent au Simulé, depuis le dernier prix réel, et la source est réessayée. |
+| 5 | Que se passe-t-il si Yahoo tombe ? | Chaque instrument garde son dernier vrai cours, avec son heure et la mention « fil interrompu » ; jamais un prix simulé à sa place. La source est réessayée (ADR-053). |
 | 6 | Pourquoi la Bourse de Tunis est-elle simulée ? | Aucune source gratuite autorisée ; c'est étiqueté « Simulé ». |
 | 7 | Pourquoi pas de `double` pour l'argent ? | Un flottant ne représente pas 0,10 exactement ; on utilise `BigDecimal` et `Decimal`. |
 | 8 | Comment un ordre est-il exécuté ? | Au prix du moment, avec fourchette, glissement et frais du modèle d'exécution unique, dans une transaction. |

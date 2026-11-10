@@ -23,10 +23,10 @@ export function TopBar() {
         <BrandMark />
       </Link>
       <SessionClock canReadMarkets={canReadMarkets} />
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
         {canReadMarkets && <InstrumentSearch />}
-        {/* Sur un téléphone, le thème se change dans le menu du compte */}
-        <span className="hidden sm:inline-flex">
+        {/* Sous 768 px, le thème se change dans le menu du compte : la cloche a pris sa place */}
+        <span className="hidden md:inline-flex">
           <ThemeToggle />
         </span>
         <NotificationBell />

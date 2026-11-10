@@ -11,7 +11,9 @@ import java.util.Objects;
  *
  * <p>{@code generatedAt} est l'heure de publication, qui ordonne les cotations ; {@code quotedAt}
  * est l'instant du prix sur sa place (l'instant rejoué en Rejeu historique, l'heure de la cotation
- * chez le fournisseur en Réel différé, l'heure de publication sinon).
+ * chez le fournisseur en Réel différé, l'heure de publication sinon). {@code feedInterruptedSince},
+ * vide d'habitude, dit depuis quand le fournisseur ne répond plus : le prix est alors le dernier vrai
+ * cours, gardé tel quel (EXT-56, règle d'or 19).
  */
 public record Quote(
         String symbol,
@@ -24,9 +26,26 @@ public record Quote(
         long sequence,
         Instant generatedAt,
         Instant quotedAt,
-        QuoteSource source) {
+        QuoteSource source,
+        Instant feedInterruptedSince) {
 
     private static final int RATIO_SCALE = 6;
+
+    /** Une cotation dont le fil répond normalement. */
+    public Quote(
+            String symbol,
+            BigDecimal price,
+            BigDecimal previousClose,
+            BigDecimal open,
+            BigDecimal high,
+            BigDecimal low,
+            long volume,
+            long sequence,
+            Instant generatedAt,
+            Instant quotedAt,
+            QuoteSource source) {
+        this(symbol, price, previousClose, open, high, low, volume, sequence, generatedAt, quotedAt, source, null);
+    }
 
     public Quote {
         Objects.requireNonNull(symbol, "symbol");

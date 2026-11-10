@@ -21,6 +21,8 @@ from app.domain.catalogue_filter import (
 )
 from app.domain.instrument import AssetClass, Instrument, Market
 from app.domain.instrument_search import SearchHit, search
+from app.domain.price_provenance import natures_of
+from app.domain.quote import DataSource as QuoteSource
 from app.domain.session_summary import SessionSummary, summarize_session, tradable_now
 from app.domain.trading_session import CalendarDay, MarketStatus
 from app.services.candle_repository import CandleRepository
@@ -95,6 +97,8 @@ class DayChanges(Protocol):
 
     def quote_figures(self, symbols: Sequence[str]) -> dict[str, QuoteFigures]: ...
 
+    def quote_sources(self, symbols: Sequence[str]) -> dict[str, QuoteSource]: ...
+
 
 def describe_market(market: Market, now: datetime) -> MarketView:
     """État de la place maintenant, et les jours hors de l'ordinaire à venir (date locale)."""
@@ -160,7 +164,12 @@ class CatalogueService:
                 if (move := day_move_of(change)) is not None
             },
             figures=quotes.quote_figures(symbols),
+            natures=natures_of(instruments, quotes.quote_sources(symbols)),
         )
+
+    def real_share(self, live: LiveState) -> float:
+        """Part des instruments actifs dont la valeur affichée est réelle (EXT-60)."""
+        return live.real_share(self._active_catalogue().instruments)
 
     def page_instruments(
         self,

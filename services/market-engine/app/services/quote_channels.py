@@ -2,6 +2,9 @@
 
 TICKS_CHANNEL_PREFIX = "market.ticks."
 LATEST_QUOTE_KEY_PREFIX = "quote:latest:"
+# Le dernier vrai cours de chaque instrument (cotation différée ou prix calculé sur une courbe
+# officielle) : relu au redémarrage, il remplace un prix simulé laissé dans `quote:latest:*`
+LAST_REAL_QUOTE_KEY_PREFIX = "quote:real:"
 STATUS_CHANNEL = "market.status"
 STATUS_KEY = "market:status"
 # Instruments regardés (fiche ouverte, position, ordre en attente), écrits par core-api : ensemble
@@ -18,3 +21,7 @@ def ticks_channel(symbol: str) -> str:
 
 def latest_quote_key(symbol: str) -> str:
     return f"{LATEST_QUOTE_KEY_PREFIX}{symbol}"
+
+
+def last_real_quote_key(symbol: str) -> str:
+    return f"{LAST_REAL_QUOTE_KEY_PREFIX}{symbol}"

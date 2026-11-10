@@ -52,7 +52,8 @@ class StompQuoteBroadcast implements QuoteBroadcast {
             long sequence,
             Instant generatedAt,
             Instant quotedAt,
-            QuoteSource source) {
+            QuoteSource source,
+            Instant feedInterruptedSince) {
 
         static QuotePayload of(Quote quote) {
             return new QuotePayload(
@@ -68,7 +69,8 @@ class StompQuoteBroadcast implements QuoteBroadcast {
                     quote.sequence(),
                     quote.generatedAt(),
                     quote.quotedAt(),
-                    quote.source());
+                    quote.source(),
+                    quote.feedInterruptedSince());
         }
     }
 

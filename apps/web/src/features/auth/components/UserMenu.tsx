@@ -61,8 +61,8 @@ export function UserMenu() {
             </Link>
           </Popover.Close>
           <TourMenuActions />
-          {/* Sur un téléphone, la barre du haut n'a plus la place du bouton de thème */}
-          <div className="sm:hidden">
+          {/* Sous 768 px, la barre du haut n'a plus la place du bouton de thème */}
+          <div className="md:hidden">
             <ThemeToggle hasLabel />
           </div>
           <Button

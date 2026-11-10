@@ -35,9 +35,10 @@ const REAL_DELAYED = fakeMarketStatus({
   },
 });
 
+/** Aucun fournisseur ne répond : le fil reste en Réel différé, interrompu (EXT-56). */
 const FALLING_BACK = fakeMarketStatus({
   mode: "REAL_DELAYED",
-  source: "SIMULATED",
+  source: "REAL_DELAYED",
   realDelayed: {
     providers: [
       {
@@ -108,7 +109,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("l'horloge signale le repli sur le mode Simulé, sa raison et le prochain essai", async () => {
+  it("l'horloge signale le fil interrompu, sa raison et le prochain essai (EXT-56)", async () => {
     stubPlatform({
       ...sessionHandlers(TRADER),
       ...marketHandlers(),
@@ -117,7 +118,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     await renderAppAt("/dashboard");
 
     const clock = await screen.findByRole("group", { name: "Horloge de séance" });
-    const label = await within(clock).findByText("Simulé (repli)");
+    const label = await within(clock).findByText("Fil interrompu");
     // 14:05:12 UTC = 15:05:12 à Tunis (fuseau des préférences de test) ; la raison est sur le badge
     expect(label.closest("span[title]")).toHaveAttribute(
       "title",
@@ -125,7 +126,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     );
   });
 
-  it("un état publié sans fournisseur efface le repli affiché (retour au mode Simulé)", async () => {
+  it("un état publié sans fournisseur efface le fil interrompu affiché (retour au mode Simulé)", async () => {
     stubPlatform({
       ...sessionHandlers(TRADER),
       ...marketHandlers(),
@@ -133,7 +134,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     });
     await renderAppAt("/dashboard");
     const clock = await screen.findByRole("group", { name: "Horloge de séance" });
-    await within(clock).findByText("Simulé (repli)");
+    await within(clock).findByText("Fil interrompu");
 
     act(() => {
       emitRealtime("/topic/market-status", {
@@ -145,7 +146,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
       });
     });
 
-    expect(within(clock).queryByText("Simulé (repli)")).not.toBeInTheDocument();
+    expect(within(clock).queryByText("Fil interrompu")).not.toBeInTheDocument();
     expect(within(clock).getByText("Simulé")).toBeInTheDocument();
   });
 

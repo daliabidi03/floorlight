@@ -19,7 +19,7 @@ from app.domain.catalogue_filter import (
     QuoteFigures,
 )
 from app.domain.market_overview import is_publicly_displayable
-from app.domain.quote import Quote
+from app.domain.quote import DataSource, Quote
 from app.services.candle_service import CandleService, ChartCandles
 from app.services.catalogue_service import CatalogueService, InstrumentView
 from app.services.errors import QuoteReservedError
@@ -38,6 +38,9 @@ class NoDayChanges:
         return {}
 
     def quote_figures(self, symbols: Sequence[str]) -> dict[str, QuoteFigures]:
+        return {}
+
+    def quote_sources(self, symbols: Sequence[str]) -> dict[str, DataSource]:
         return {}
 
 

@@ -83,6 +83,7 @@ export function fakePublicPage(
       currencies: [],
       tradableNow: 1,
       dayMoves: [],
+      priceNatures: [],
     },
     reservedReason: RESERVED_REASON,
   };

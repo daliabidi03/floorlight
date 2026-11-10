@@ -84,6 +84,8 @@ Avant la mise en ligne (ADR-006, Phase 2B), dans cet ordre :
 
 ### D3 — Santé et repli par fournisseur
 
+> **Remplacé en partie par [ADR-053](ADR-053-prix-reels.md) D1 (10/11/2026).** Un fournisseur qui se tait ne fait plus passer ses instruments au simulé : chacun garde son dernier vrai cours, marqué « fil interrompu », et la plateforme reste « Réel différé ». La santé par fournisseur, ses règles d'attente et l'état publié ne changent pas.
+
 Chaque fournisseur a sa santé (règles d'ADR-007 D17 : quota → repli immédiat, 15 min d'attente ; 3 échecs → repli, 5 min). Seuls **ses** instruments repassent au simulé, sans saut. La plateforme reste « Réel différé » tant qu'un fournisseur répond ; elle n'affiche « Simulé (repli) » que si tous sont en repli. L'état publié (`GET /status`, `/topic/market-status`) donne la liste des fournisseurs, chacun avec sa dernière réponse, sa raison de repli et son prochain essai ; core-api relaie la même forme.
 
 ### D4 — Ce que l'écran dit de chaque cotation
@@ -94,9 +96,10 @@ Chaque fournisseur a sa santé (règles d'ADR-007 D17 : quota → repli immédia
 | Yahoo, délai publié | « différé 15 min » | « Différé de 15 min par Yahoo Finance : cours du … » |
 | Yahoo, délai non publié (NYSE, STOXX) | « délai non publié » | « Yahoo Finance ne publie pas le délai de cette place : cours du … » |
 | BCT | « cours BCT du 26/10/2026 » | « Cours officiel de la Banque centrale de Tunisie, journée du 26/10/2026 : un seul cours par jour… » |
-| Simulé, sans source | badge « Simulé » | « Prix simulé : aucune source gratuite ne publie les cours de cet instrument. » |
-| Simulé, fournisseur en repli | « repli » + badge « Simulé » | « Prix simulé : Yahoo Finance ne répond plus, la simulation repart du dernier cours réel. » |
-| Simulé, en attente de la première réponse | badge « Simulé » | « Prix simulé en attendant la première cotation de la source : … » |
+| Simulé, sans source | badge « Simulé » | « Prix simulé. » suivi de la raison exacte de l'instrument (ADR-053 D5) |
+| Fournisseur muet (ADR-053 D1) | « fil interrompu » | « Fil interrompu depuis le … : Yahoo Finance ne répond plus. Voici son dernier vrai cours, du …. Aucun prix simulé ne le remplace. » |
+| Simulé, en attente du premier vrai cours (aucun connu) | badge « Simulé » | « Prix simulé en attendant le premier vrai cours de la source : Yahoo Finance. » |
+| Symbole inconnu du fournisseur (HTTP 404) | « symbole inconnu » | « Prix simulé : Yahoo Finance ne connaît pas ce symbole, aucun vrai cours n'est disponible. » |
 
 La date accompagne toujours l'heure : place fermée, le dernier cours peut dater de la veille. Le délai affiché est celui que **le fournisseur publie** ; il n'est jamais deviné.
 

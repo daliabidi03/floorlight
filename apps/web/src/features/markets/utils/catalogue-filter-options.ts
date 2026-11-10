@@ -1,4 +1,8 @@
-import type { DayMove, FacetCountResponse } from "@/shared/lib/api/generated/market-engine";
+import type {
+  DayMove,
+  FacetCountResponse,
+  PriceNature,
+} from "@/shared/lib/api/generated/market-engine";
 import { formatNumber } from "@/shared/i18n/format";
 import type { SelectOption } from "@/shared/ui/SelectField";
 
@@ -6,6 +10,15 @@ import type { SelectOption } from "@/shared/ui/SelectField";
 export const ALL_VALUES = "";
 
 export const DAY_MOVE_LABELS: Record<DayMove, string> = { UP: "En hausse", DOWN: "En baisse" };
+
+/** Les quatre natures d'une valeur (règle d'or 19, ADR-034), dans l'ordre du plus sûr au simulé. */
+export const PRICE_NATURES: PriceNature[] = ["OFFICIAL", "DELAYED", "COMPUTED", "SIMULATED"];
+export const PRICE_NATURE_LABELS: Record<PriceNature, string> = {
+  OFFICIAL: "Officielle",
+  DELAYED: "Différée",
+  COMPUTED: "Calculée",
+  SIMULATED: "Simulée",
+};
 
 export function withCount(label: string, count: number | null): string {
   return count === null ? label : `${label} (${formatNumber(String(count), 0)})`;

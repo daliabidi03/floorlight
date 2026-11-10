@@ -18,6 +18,7 @@ describe("pastilles des filtres actifs de l'écran Marchés (ADR-022 D10)", () =
       currency: "GBP",
       isTradableNow: true,
       dayMove: "DOWN" as const,
+      priceNature: "DELAYED" as const,
     };
 
     expect(activeFilters(query, MARKETS).map((filter) => filter.label)).toEqual([
@@ -28,6 +29,7 @@ describe("pastilles des filtres actifs de l'écran Marchés (ADR-022 D10)", () =
       "En GBP",
       "Ouvert maintenant",
       "En baisse",
+      "Valeur différée",
     ]);
   });
 

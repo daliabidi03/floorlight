@@ -116,6 +116,17 @@ class RedisLatestQuotes:
                 changes[symbol] = Decimal(quote["price"]) - Decimal(quote["previousClose"])
         return changes
 
+    def quote_sources(self, symbols: Sequence[str]) -> dict[str, QuoteSource]:
+        """Source de la dernière cotation de plusieurs instruments, en une lecture (EXT-60)."""
+        if not symbols:
+            return {}
+        messages = self.redis.mget([latest_quote_key(symbol) for symbol in symbols])
+        return {
+            symbol: QuoteSource(json.loads(message)["source"])
+            for symbol, message in zip(symbols, messages, strict=True)
+            if message is not None
+        }
+
     def quote_figures(self, symbols: Sequence[str]) -> dict[str, QuoteFigures]:
         """Dernier cours et clôture de la veille de plusieurs instruments, pour le tri (EXT-22)."""
         if not symbols:

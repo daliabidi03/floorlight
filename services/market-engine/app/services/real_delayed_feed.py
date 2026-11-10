@@ -2,10 +2,13 @@
 
 - Chaque instrument qui a une route (`QuoteRoute`) publie les cotations de son fournisseur :
   Yahoo Finance pour la plupart, la Banque centrale de Tunisie pour USD/TND et EUR/TND.
-- Les instruments sans route (obligations, TUNINDEX) restent simulés et étiquetés « Simulé ».
-- Chaque fournisseur a sa propre santé : si Yahoo ne répond plus (quota, panne), ses instruments
-  repassent au simulé, sans saut (le simulateur repart du dernier prix réel reçu), pendant que la
-  BCT continue de servir le dinar. L'état publié le dit, fournisseur par fournisseur.
+- Les instruments sans route (TUNINDEX, actions de la Bourse de Tunis) restent simulés et
+  étiquetés « Simulé ».
+- Un instrument qui a une route n'a **jamais** de prix simulé (règle d'or 19, EXT-56) : au
+  démarrage, il reprend son dernier vrai cours (clé `quote:real:*`, sinon la dernière journée
+  réelle en base) ; si son fournisseur ne répond plus (quota, panne), son dernier vrai cours
+  reste, publié une fois avec l'heure de l'interruption (« fil interrompu »), pendant que la BCT
+  continue de servir le dinar. L'état publié le dit, fournisseur par fournisseur.
 - Les bougies du mode vont dans leur propre série (`REAL`) : celles d'un instrument servi par un
   fournisseur ne viennent que de ses cotations (jamais du repli) ; celles des autres restent
   simulées et étiquetées comme telles. Un graphique ne mélange jamais prix réels et simulés.
@@ -16,7 +19,7 @@ Aucune entrée-sortie ici : le worker interroge les fournisseurs (`poll_provider
 
 from collections.abc import Mapping, Set
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 from app.domain.candles import Candle, CandleAggregator, Timeframe, trading_date
@@ -30,6 +33,7 @@ from app.services.market_data_provider import (
     MarketDataProvider,
     ProviderQuotaError,
     ProviderQuote,
+    ProviderSymbolNotFoundError,
     ProviderUnavailableError,
 )
 from app.services.price_feed import (
@@ -38,6 +42,13 @@ from app.services.price_feed import (
     ProviderStatus,
     RealDelayedStatus,
 )
+
+# Un vrai cours plus ancien (valeur suspendue, retirée de la cote) mérite une question détaillée
+# quand la question groupée l'omet : elle donne sa vraie heure. Plus récent, il attend le paquet
+# suivant (place pas encore ouverte, week-end, jour férié) sans coûter de question (EXT-59).
+STALE_REAL_PRICE = timedelta(days=4)
+# Au plus une question détaillée par heure pour un même instrument laissé de côté
+DETAIL_RETRY = timedelta(hours=1)
 
 
 class RealDelayedFeed:
@@ -48,16 +59,30 @@ class RealDelayedFeed:
         settings: EngineSettings,
         price_scales: Mapping[str, Decimal] | None = None,
         known_quotes: Mapping[str, Quote] | None = None,
+        last_real_quotes: Mapping[str, Quote] | None = None,
     ) -> None:
         """`simulated` : fil du mode Simulé (instruments sans route, repli) ; `routes` : symbole
         Floorlight → fournisseur et symbole chez lui ; `settings` : réglages du mode Réel différé ;
         `price_scales` : facteur des prix du fournisseur quand il n'est pas 1 (cents → dollars) ;
-        `known_quotes` : dernières cotations publiées avant un redémarrage."""
+        `known_quotes` : dernières cotations publiées avant un redémarrage ; `last_real_quotes` :
+        dernier vrai cours de chaque instrument, quand la dernière publiée était simulée."""
         self.simulated = simulated
         self.routes = dict(routes)
         self.settings = settings
         self.price_scales = dict(price_scales or {})
         self.known_quotes = dict(known_quotes or {})
+        self.last_real_quotes = dict(last_real_quotes or {})
+        # Instruments déjà republiés avec la mention « fil interrompu » pendant ce repli
+        self._interrupted: set[str] = set()
+        # Dernier vrai cours publié de chaque instrument (le fil simulé interne, lui, continue de
+        # calculer des prix qui ne sont jamais publiés pour un instrument servi)
+        self._last_real: dict[str, Quote] = {}
+        # Laissés de côté par la question groupée, sans vrai cours récent : question détaillée
+        # attendue ; et l'heure de la dernière question détaillée de chacun
+        self._missing: set[str] = set()
+        self._detailed_at: dict[str, datetime] = {}
+        # Symboles que le fournisseur dit ne pas connaître, depuis quand (EXT-59)
+        self._not_found: dict[str, datetime] = {}
         self.health = {route.provider: ProviderHealth() for route in self.routes.values()}
         self.candles = CandleAggregator()
         self._received: dict[str, ProviderQuote] = {}
@@ -103,6 +128,7 @@ class RealDelayedFeed:
                 symbol in watched,
                 self.simulated.is_open(symbol, now),
                 self._refreshed_at.get(symbol),
+                needs_detail=symbol in self._missing,
             )
             for symbol, _ in self.tickers_of(provider)
         ]
@@ -110,18 +136,29 @@ class RealDelayedFeed:
     def record_batch(
         self, symbols: list[str], quotes_by_ticker: Mapping[str, ProviderQuote], now: datetime
     ) -> None:
-        """Réponse d'une question groupée : chaque instrument demandé compte comme relevé, même
-        absent de la réponse (il ne sera redemandé qu'à son prochain tour)."""
+        """Réponse d'une question groupée. Un instrument absent de la réponse (aucun cours de
+        5 minutes ce jour-là) compte comme relevé ; sans vrai cours, ou avec un vrai cours de plus
+        de 4 jours, il attend aussi une question détaillée : elle donne son dernier cours avec sa
+        vraie heure (EXT-59)."""
         for symbol in symbols:
             quote = quotes_by_ticker.get(self.ticker_of(symbol))
             if quote is not None:
                 self.record_quote(symbol, quote, now)
-            else:
-                self._refreshed_at[symbol] = now
+                continue
+            self._refreshed_at[symbol] = now
+            if self._needs_detail(symbol, now):
+                self._missing.add(symbol)
+
+    def record_detail_asked(self, symbol: str, now: datetime) -> None:
+        """Une question détaillée part pour cet instrument : il n'attend plus."""
+        self._detailed_at[symbol] = now
+        self._missing.discard(symbol)
 
     def record_quote(self, symbol: str, quote: ProviderQuote, now: datetime) -> None:
         """Cotation reçue : publiée au prochain tick si elle a changé depuis la dernière."""
         self._refreshed_at[symbol] = now
+        self._missing.discard(symbol)
+        self._not_found.pop(symbol, None)
         self.health[self.routes[symbol].provider].record_success(now)
         quote = quote.scaled(self.price_scales.get(symbol, Decimal(1)))
         published = self._published.get(symbol)
@@ -136,19 +173,39 @@ class RealDelayedFeed:
     ) -> None:
         self.health[provider].record_failure(reason, now)
 
+    def record_not_found(self, symbol: str, now: datetime) -> None:
+        """Le fournisseur ne connaît pas ce symbole : redemandé à son prochain tour, sans jamais
+        compter comme une panne du fournisseur ; l'état publié le nomme."""
+        self._refreshed_at[symbol] = now
+        self._missing.discard(symbol)
+        self._not_found.setdefault(symbol, now)
+
+    def mark_refreshed(self, symbol: str, now: datetime) -> None:
+        """Question détaillée sans réponse utilisable : l'instrument attend son prochain tour au
+        lieu de reprendre toutes les questions détaillées."""
+        self._refreshed_at[symbol] = now
+
     # --- MarketFeed ---------------------------------------------------------------------------
 
     def initial_quotes(self, now: datetime) -> list[Quote]:
-        """Un redémarrage ne repasse pas un instrument en simulé (règle d'or 19) : son dernier cours
-        réel reste affiché, avec sa vraie heure, jusqu'à la prochaine réponse du fournisseur."""
-        restored = [
-            self._restored(quote, now)
-            for symbol, quote in sorted(self.known_quotes.items())
-            if symbol in self.routes and quote.source is self._source_of(symbol)
-        ]
-        symbols = {quote.symbol for quote in restored}
+        """Un redémarrage ne repasse jamais un instrument servi par un fournisseur en simulé
+        (règle d'or 19) : son dernier vrai cours reste affiché, avec sa vraie heure, jusqu'à la
+        prochaine réponse. Si la dernière cotation publiée était simulée (fil démarré en mode
+        Simulé, séances ignorées par les parcours), c'est le dernier vrai cours connu qui revient.
+        Sans aucun vrai cours connu, rien n'est publié pour lui en attendant le fournisseur."""
+        restored = []
+        for symbol in sorted(self.routes):
+            known = self.known_quotes.get(symbol)
+            real = (
+                known
+                if known is not None and known.source is self._source_of(symbol)
+                else self.last_real_quotes.get(symbol)
+            )
+            if real is not None and real.is_real:
+                after = max(real.sequence, known.sequence if known is not None else 0)
+                restored.append(self._restored(replace(real, sequence=after), now))
         simulated = self.simulated.initial_quotes(now)
-        return [*(quote for quote in simulated if quote.symbol not in symbols), *restored]
+        return [*(quote for quote in simulated if quote.symbol not in self.routes), *restored]
 
     def tick(self, now: datetime) -> list[Quote]:
         simulated = self.simulated.tick(now)
@@ -156,21 +213,48 @@ class RealDelayedFeed:
         self.simulated.mark_candles_saved(
             [item for item in self.simulated.pending_candles() if item[0] in self.routes]
         )
-        quotes = [quote for quote in simulated if not self._is_real(quote.symbol)]
+        # Seuls les instruments sans fournisseur ont un prix simulé (EXT-56)
+        quotes = [quote for quote in simulated if quote.symbol not in self.routes]
         quotes.extend(
             self._real_quote(symbol, received, now)
             for symbol, received in sorted(self._received.items())
             if not self._is_falling_back(symbol)
         )
+        quotes.extend(self._interruptions(now))
         self._received.clear()
         return quotes
 
+    def _interruptions(self, now: datetime) -> list[Quote]:
+        """Le dernier vrai cours d'un instrument dont le fournisseur ne répond plus, republié une
+        seule fois avec l'heure de l'interruption ; la prochaine vraie réponse l'efface."""
+        interrupted = []
+        for symbol in sorted(self.routes):
+            health = self.health[self.routes[symbol].provider]
+            if not health.is_falling_back:
+                self._interrupted.discard(symbol)
+                continue
+            last = self._last_real.get(symbol)
+            if symbol in self._interrupted or last is None:
+                continue
+            sequence = max(self._sequences.get(symbol, 0), last.sequence) + 1
+            self._sequences[symbol] = sequence
+            quote = replace(
+                last,
+                sequence=sequence,
+                generated_at=now,
+                feed_interrupted_since=health.fallback_since or now,
+            )
+            self._last_real[symbol] = quote
+            self._interrupted.add(symbol)
+            interrupted.append(quote)
+        return interrupted
+
     def status(self, now: datetime) -> FeedStatus:
-        """Source du fil : Réel différé tant qu'un fournisseur au moins répond."""
-        is_all_falling_back = all(health.is_falling_back for health in self.health.values())
+        """Source du fil : Réel différé, même quand un fournisseur se tait (ses instruments gardent
+        leur dernier vrai cours, « fil interrompu »). L'état de chaque fournisseur le dit."""
         return FeedStatus(
             mode=MarketMode.REAL_DELAYED,
-            source=DataSource.SIMULATED if is_all_falling_back else DataSource.REAL_DELAYED,
+            source=DataSource.REAL_DELAYED,
             is_session_schedule_enforced=self.simulated.is_session_schedule_enforced,
             tick_interval_ms=self.settings.tick_interval_ms,
             settings_version=self.settings.version,
@@ -183,6 +267,13 @@ class RealDelayedFeed:
                         fallback_reason=self.health[provider].fallback_reason,
                         fallback_since=self.health[provider].fallback_since,
                         retry_at=self.health[provider].retry_at,
+                        instruments=len(self.tickers_of(provider)),
+                        real_prices=self._real_price_count(provider),
+                        not_found=tuple(
+                            symbol
+                            for symbol, _ in self.tickers_of(provider)
+                            if symbol in self._not_found
+                        ),
                     )
                     for provider in self.providers
                 )
@@ -206,6 +297,18 @@ class RealDelayedFeed:
 
     # --- Détails ------------------------------------------------------------------------------
 
+    def _needs_detail(self, symbol: str, now: datetime) -> bool:
+        last = self._last_real.get(symbol)
+        if last is None:
+            return True
+        asked = self._detailed_at.get(symbol)
+        is_stale = now - (last.quoted_at or last.generated_at) > STALE_REAL_PRICE
+        return is_stale and (asked is None or now - asked >= DETAIL_RETRY)
+
+    def _real_price_count(self, provider: QuoteProvider) -> int:
+        """Instruments du fournisseur qui ont un vrai cours publié (même interrompu)."""
+        return sum(1 for symbol, _ in self.tickers_of(provider) if symbol in self._last_real)
+
     def _source_of(self, symbol: str) -> DataSource:
         """Une cotation réelle, ou le prix d'une obligation calculé sur une courbe officielle."""
         if self.routes[symbol].provider is QuoteProvider.OFFICIAL_CURVE:
@@ -214,12 +317,6 @@ class RealDelayedFeed:
 
     def _is_falling_back(self, symbol: str) -> bool:
         return self.health[self.routes[symbol].provider].is_falling_back
-
-    def _is_real(self, symbol: str) -> bool:
-        """Instrument servi par un fournisseur : il a déjà reçu une cotation réelle, hors repli."""
-        if symbol not in self.routes or self._is_falling_back(symbol):
-            return False
-        return symbol in self._published or symbol in self._received
 
     def _restored(self, quote: Quote, now: datetime) -> Quote:
         """La dernière cotation réelle, republiée sans bougie : celle de son heure existe déjà."""
@@ -236,7 +333,15 @@ class RealDelayedFeed:
         )
         self._sequences[quote.symbol] = quote.sequence + 1
         self.simulated.simulator.prices[quote.symbol] = float(quote.price)
-        return replace(quote, sequence=quote.sequence + 1, generated_at=now, quoted_at=quoted_at)
+        restored = replace(
+            quote,
+            sequence=quote.sequence + 1,
+            generated_at=now,
+            quoted_at=quoted_at,
+            feed_interrupted_since=None,
+        )
+        self._last_real[quote.symbol] = restored
+        return restored
 
     def _real_quote(self, symbol: str, received: ProviderQuote, now: datetime) -> Quote:
         tick = self.simulated.instruments[symbol].tick_size
@@ -263,6 +368,7 @@ class RealDelayedFeed:
         # Le simulateur repart du dernier prix réel : un repli ne fait pas sauter les cours
         self.simulated.simulator.prices[symbol] = float(received.price)
         self.simulated.latest_quotes[symbol] = quote
+        self._last_real[symbol] = quote
         self._published[symbol] = received
         return quote
 
@@ -312,12 +418,16 @@ def poll_symbol_once(
     """Une question détaillée pour cet instrument, si la santé du fournisseur le permet."""
     if not feed.health[code].can_ask(now):
         return
+    feed.record_detail_asked(symbol, now)
     try:
         quote = provider.latest_quote(feed.ticker_of(symbol))
+    except ProviderSymbolNotFoundError:
+        feed.record_not_found(symbol, now)
     except ProviderQuotaError:
         feed.record_failure(code, FallbackReason.QUOTA, now)
     except ProviderUnavailableError:
         feed.record_failure(code, FallbackReason.UNAVAILABLE, now)
+        feed.mark_refreshed(symbol, now)
     else:
         feed.record_quote(symbol, quote, now)
 
@@ -338,6 +448,8 @@ def poll_provider_once(
     symbol, ticker = target
     try:
         quote = provider.latest_quote(ticker)
+    except ProviderSymbolNotFoundError:
+        feed.record_not_found(symbol, now)
     except ProviderQuotaError:
         feed.record_failure(provider_code, FallbackReason.QUOTA, now)
     except ProviderUnavailableError:

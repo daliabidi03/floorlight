@@ -51,6 +51,11 @@ class ProviderUnavailableError(Exception):
     """Le fournisseur ne répond pas, ou pas lisiblement."""
 
 
+class ProviderSymbolNotFoundError(ProviderUnavailableError):
+    """Le fournisseur répond, mais ne connaît pas ce symbole (HTTP 404) : l'instrument seul est
+    concerné, jamais le fournisseur entier (EXT-59)."""
+
+
 class ProviderQuotaError(ProviderUnavailableError):
     """Le fournisseur refuse : trop de requêtes (HTTP 429)."""
 
@@ -81,6 +86,8 @@ class YahooChartProvider:
             raise ProviderUnavailableError(f"{ticker} : {type(error).__name__}") from error
         if response.status_code == TOO_MANY_REQUESTS:
             raise ProviderQuotaError(f"{ticker} : quota atteint (HTTP 429)")
+        if response.status_code == httpx2.codes.NOT_FOUND:
+            raise ProviderSymbolNotFoundError(f"{ticker} : symbole inconnu (HTTP 404)")
         if response.status_code != httpx2.codes.OK:
             raise ProviderUnavailableError(f"{ticker} : HTTP {response.status_code}")
         try:

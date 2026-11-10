@@ -153,10 +153,18 @@ async def _start_feed(
         )
         feed = simulated
         if is_real_delayed:
-            # Sans fournisseur (obligations, TUNINDEX), un instrument reste simulé
+            # Sans fournisseur (TUNINDEX, Bourse de Tunis), un instrument reste simulé ; avec un
+            # fournisseur, il reprend son dernier vrai cours (EXT-56), jamais un prix simulé
             routes = await asyncio.to_thread(catalogue.quote_routes)
             scales = await asyncio.to_thread(catalogue.provider_price_scales)
-            feed = RealDelayedFeed(simulated, routes, engine_settings, scales, latest)
+            last_real = await publisher.last_real_quotes(routes)
+            missing = [symbol for symbol in routes if symbol not in last_real]
+            if missing:
+                stored = await asyncio.to_thread(
+                    CandleRepository(engine).last_real_quotes, missing, now
+                )
+                last_real.update(stored)
+            feed = RealDelayedFeed(simulated, routes, engine_settings, scales, latest, last_real)
     _logger.info(
         "fil des prix démarré",
         extra={

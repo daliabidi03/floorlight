@@ -10,6 +10,7 @@ import pytest
 
 from app.services.market_data_provider import (
     ProviderQuotaError,
+    ProviderSymbolNotFoundError,
     ProviderUnavailableError,
     YahooChartProvider,
     YahooSparkProvider,
@@ -95,6 +96,14 @@ def test_too_many_requests_is_a_quota_error() -> None:
 def test_other_failures_make_the_provider_unavailable(status: int, body: bytes) -> None:
     with pytest.raises(ProviderUnavailableError):
         provider_answering(status, body).latest_quote("ZZZ")
+
+
+def test_an_unknown_symbol_concerns_the_instrument_alone() -> None:
+    # Réponse réelle de Yahoo pour un symbole qu'il ne connaît pas (EXT-59)
+    body = b'{"chart":{"result":null,"error":{"code":"Not Found"}}}'
+
+    with pytest.raises(ProviderSymbolNotFoundError, match="404"):
+        provider_answering(404, body).latest_quote("ZZZ")
 
 
 def test_a_network_failure_makes_the_provider_unavailable() -> None:
