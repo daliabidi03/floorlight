@@ -1,4 +1,3 @@
-import { Scale } from "lucide-react";
 import { Link } from "react-router";
 
 import { formatDateTime, formatRate } from "@/shared/i18n/format";
@@ -25,7 +24,7 @@ export function SavedRecommendationsTable({
       emptyState={
         <EmptyState
           isCompact
-          icon={<Scale size={24} aria-hidden="true" />}
+          image="monnaies-romaines"
           title="Aucune recommandation"
           description="Demandez une proposition depuis un portefeuille : elle se retrouve ici."
           action={

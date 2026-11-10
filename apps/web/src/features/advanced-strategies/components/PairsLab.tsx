@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftRight } from "lucide-react";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
@@ -93,7 +92,7 @@ export function PairsLab() {
       {jobId === null && resultId === null && (
         <Card>
           <EmptyState
-            icon={<ArrowLeftRight size={28} aria-hidden="true" />}
+            image="joueurs-d-echecs"
             title="Aucun backtest de paires affiché"
             description="Choisissez deux instruments proches et des seuils, puis lancez le backtest : la paire, sa référence et l'écart réduit s'afficheront ici."
           />

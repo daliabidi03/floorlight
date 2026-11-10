@@ -1,4 +1,3 @@
-import { ShieldCheck } from "lucide-react";
 import { Link } from "react-router";
 
 import { formatDateTime } from "@/shared/i18n/format";
@@ -18,7 +17,7 @@ export function SavedActuarialStudiesTable({ studies }: { studies: StudySummaryR
       emptyState={
         <EmptyState
           isCompact
-          icon={<ShieldCheck size={24} aria-hidden="true" />}
+          image="machine-a-calculer"
           title="Aucune étude actuarielle"
           description="Tarifez un produit ou provisionnez un triangle : le résultat se retrouve ici."
           action={

@@ -1,4 +1,3 @@
-import { Scale } from "lucide-react";
 import { useState } from "react";
 
 import { formatNumber, formatPercent, formatRate } from "@/shared/i18n/format";
@@ -301,7 +300,7 @@ export function MarginsPanel() {
     return (
       <Card title="Mesurer la marge">
         <EmptyState
-          icon={<Scale size={24} aria-hidden="true" />}
+          image="monnaies-romaines"
           title="Il faut un tarif et un produit"
           description="Entraînez un tarif, et créez un produit automobile en euros."
         />

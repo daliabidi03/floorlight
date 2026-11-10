@@ -1,4 +1,4 @@
-import { FlaskConical, Gamepad2, GraduationCap, LineChart, Zap } from "lucide-react";
+import { FlaskConical, Gamepad2, LineChart, Zap } from "lucide-react";
 
 import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -91,7 +91,7 @@ export function AcademyPage() {
         <EmptyState
           title="Aucun parcours pour l'instant"
           description="Les parcours apparaissent ici dès qu'un formateur les publie."
-          icon={<GraduationCap size={20} aria-hidden="true" />}
+          image="salle-de-lecture"
         />
       )}
       {courses !== null && courses.length > 0 && (

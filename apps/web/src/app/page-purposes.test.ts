@@ -1,6 +1,7 @@
 import type { RouteObject } from "react-router";
 import { describe, expect, it } from "vitest";
 
+import { ARCHIVE_IMAGES, PAGE_IMAGES, pageImageOf } from "@/shared/lib/archive-images";
 import { PAGE_PURPOSES, purposeOf } from "@/shared/lib/page-purposes";
 
 import { ROUTES } from "./routes";
@@ -30,6 +31,16 @@ describe("« À quoi sert cette page » (EXT-62)", () => {
     const tooLong = Object.entries(PAGE_PURPOSES).filter(([, purpose]) => purpose.length > 90);
 
     expect(tooLong).toEqual([]);
+  });
+
+  it("chaque route a sa petite image réelle, créditée (EXT-64)", () => {
+    const missing = routePaths(ROUTES).filter((path) => pageImageOf(sampleOf(path)) === null);
+
+    expect(missing).toEqual([]);
+    expect(new Set(Object.keys(PAGE_IMAGES))).toEqual(new Set(Object.keys(PAGE_PURPOSES)));
+    for (const image of Object.values(ARCHIVE_IMAGES)) {
+      expect(image.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    }
   });
 
   it("une adresse fixe passe avant une adresse à paramètre, une adresse inconnue n'a rien", () => {

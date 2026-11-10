@@ -1,4 +1,3 @@
-import { Bot } from "lucide-react";
 import { Link } from "react-router";
 
 import { formatDateTime, formatPercent } from "@/shared/i18n/format";
@@ -18,7 +17,7 @@ export function SavedAgentRunsTable({ runs }: { runs: AgentRunSummaryResponse[] 
       emptyState={
         <EmptyState
           isCompact
-          icon={<Bot size={24} aria-hidden="true" />}
+          image="ordinateur-ibm-704"
           title="Aucun entraînement"
           description="Entraînez l'agent sur un instrument : son journal se retrouve ici."
           action={

@@ -1,5 +1,3 @@
-import { Wallet } from "lucide-react";
-
 import { formatPercent } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -64,7 +62,7 @@ export function PortfoliosPage() {
       )}
       {portfolios !== null && portfolios.length === 0 && (
         <EmptyState
-          icon={<Wallet size={32} aria-hidden="true" />}
+          image="monnaies-romaines"
           title="Aucun portefeuille pour l'instant"
           description="Un portefeuille, c'est de l'argent virtuel pour s'entraîner : choisissez sa devise et son capital de départ, puis passez vos ordres."
           action={<OpenPortfolioModal triggerLabel="Ouvrir mon premier portefeuille" />}

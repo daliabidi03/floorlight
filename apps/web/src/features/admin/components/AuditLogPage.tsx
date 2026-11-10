@@ -1,4 +1,3 @@
-import { Search } from "lucide-react";
 import { useState } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
@@ -288,7 +287,7 @@ export function AuditLogPage() {
               <EmptyState
                 title="Aucune ligne"
                 description="Aucune opération ne correspond à ces filtres : élargissez la période ou retirez un filtre."
-                icon={<Search size={20} aria-hidden="true" />}
+                image="registre"
               />
             }
           />

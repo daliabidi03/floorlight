@@ -1,8 +1,11 @@
 import { LibraryAttributions } from "@/features/home/components/LibraryAttributions";
 import { HERO_VIDEO_URL } from "@/features/sources/utils/credits";
 
+import { ArchiveImageCredits } from "./ArchiveImageCredits";
+
 /**
- * Les crédits (EXT-19) : ceux de la vidéo du premier écran et du logotype, puis les licences des
+ * Les crédits (EXT-19) : ceux de la vidéo du premier écran, du logotype et des images d'archives
+ * (EXT-64), puis les licences des
  * bibliothèques. La vidéo n'exige pas d'attribution (licence Pexels) : le crédit reste un choix.
  */
 export function CreditsSection() {
@@ -38,6 +41,7 @@ export function CreditsSection() {
           <dt className="font-medium">Logotype</dt>
           <dd className="text-text-muted">Dessiné d'après Sora, licence SIL Open Font 1.1.</dd>
         </div>
+        <ArchiveImageCredits />
       </dl>
       <LibraryAttributions />
     </section>

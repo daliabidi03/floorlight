@@ -1,4 +1,3 @@
-import { Landmark } from "lucide-react";
 import { Link } from "react-router";
 
 import { StressReportButton } from "@/features/stress-testing/components/StressReportButton";
@@ -19,7 +18,7 @@ export function SavedStressTestsTable({ runs }: { runs: StressRunSummaryResponse
       emptyState={
         <EmptyState
           isCompact
-          icon={<Landmark size={24} aria-hidden="true" />}
+          image="chambre-forte-1967"
           title="Aucun stress test"
           description="Lancez un scénario sur le panel de banques : le résultat se retrouve ici."
           action={

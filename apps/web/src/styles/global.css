@@ -58,6 +58,16 @@
   --radius-dialog: 16px;
 }
 
+/* Images réelles du site (EXT-64) : une seule famille, en noir et blanc, un peu adoucie sur le
+   fond sombre pour ne pas éblouir */
+@utility archive-image {
+  filter: grayscale(1) contrast(1.05);
+}
+
+:root[data-theme="dark"] .archive-image {
+  filter: grayscale(1) contrast(1.05) brightness(0.85);
+}
+
 /* Chiffres et prix : police mono à chasse fixe, pour que les colonnes s'alignent */
 @utility font-numeric {
   font-family: var(--font-mono);

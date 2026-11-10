@@ -1,5 +1,3 @@
-import { Calculator } from "lucide-react";
-
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -37,7 +35,7 @@ export function PricingPanel() {
       {pricing.models !== null && pricing.models.length === 0 && (
         <Card title="Mes tarifs">
           <EmptyState
-            icon={<Calculator size={24} aria-hidden="true" />}
+            image="machine-a-calculer"
             title="Aucun tarif"
             description="Entraînez un premier tarif : il se comparera à une prime unique."
           />

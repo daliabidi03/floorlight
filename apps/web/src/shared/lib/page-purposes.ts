@@ -1,4 +1,4 @@
-import { matchPath } from "react-router";
+import { matchedPattern } from "./route-patterns";
 
 /**
  * « À quoi sert cette page », en haut de chaque page (EXT-62) : une phrase courte qui dit le but
@@ -76,18 +76,8 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/admin/audit-log": "Relire les opérations importantes et vérifier qu'aucune n'a été modifiée.",
 };
 
-/** Les adresses fixes d'abord, puis celles qui ont le moins de paramètres : « /markets/places »
- * passe avant « /markets/:symbol ». */
-const PATTERNS = Object.keys(PAGE_PURPOSES).sort(
-  (first, second) => parameterCount(first) - parameterCount(second),
-);
-
-function parameterCount(pattern: string): number {
-  return pattern.split("/").filter((part) => part.startsWith(":")).length;
-}
-
 /** L'objectif de la page à cette adresse ; null pour une adresse inconnue (page introuvable). */
 export function purposeOf(pathname: string): string | null {
-  const pattern = PATTERNS.find((candidate) => matchPath(candidate, pathname) !== null);
-  return pattern === undefined ? null : (PAGE_PURPOSES[pattern] ?? null);
+  const pattern = matchedPattern(pathname, Object.keys(PAGE_PURPOSES));
+  return pattern === null ? null : (PAGE_PURPOSES[pattern] ?? null);
 }

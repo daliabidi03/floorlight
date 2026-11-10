@@ -1,4 +1,3 @@
-import { History } from "lucide-react";
 import { Link } from "react-router";
 
 import { ROLE_LABELS } from "@/features/auth/utils/roles";
@@ -92,7 +91,7 @@ export function SettingsHistory() {
           <EmptyState
             title="Aucune modification"
             description="Les paramètres de simulation sont ceux de l'installation : aucun administrateur ne les a changés."
-            icon={<History size={20} aria-hidden="true" />}
+            image="registre"
           />
         }
       />

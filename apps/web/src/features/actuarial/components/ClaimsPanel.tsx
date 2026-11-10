@@ -1,4 +1,3 @@
-import { Activity } from "lucide-react";
 import { useState } from "react";
 
 import { formatDateTime, formatNumber, formatRate } from "@/shared/i18n/format";
@@ -225,7 +224,7 @@ export function ClaimsPanel() {
       {claims.models !== null && claims.models.length === 0 && (
         <Card title="Mes modèles">
           <EmptyState
-            icon={<Activity size={24} aria-hidden="true" />}
+            image="machine-a-calculer"
             title="Aucun modèle"
             description="Entraînez un premier modèle : sa calibration se lira ici."
           />

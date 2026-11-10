@@ -1,5 +1,3 @@
-import { BrainCircuit } from "lucide-react";
-
 import { DIRECTION_LABELS, intervalText } from "@/features/predictions/utils/prediction-text";
 import { formatDate, formatDateTime } from "@/shared/i18n/format";
 import type { PredictionAnalysisResponse } from "@/shared/lib/api/generated/ai-service";
@@ -36,7 +34,7 @@ export function SavedPredictionsTable({ analyses, onOpen }: SavedPredictionsTabl
       emptyState={
         <EmptyState
           isCompact
-          icon={<BrainCircuit size={24} aria-hidden="true" />}
+          image="ordinateur-ibm-704"
           title="Aucune prédiction gardée"
           description="Ouvrez la fiche d'un instrument, puis « Garder dans Mes analyses » sous sa tendance prévue."
           action={

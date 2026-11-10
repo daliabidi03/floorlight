@@ -1,5 +1,3 @@
-import { ArrowLeftRight } from "lucide-react";
-
 import { formatDate, formatDateTime, formatPercent } from "@/shared/i18n/format";
 import type { PairsBacktestSummaryResponse } from "@/shared/lib/api/generated/market-engine";
 import { csvDecimal } from "@/shared/lib/csv";
@@ -39,7 +37,7 @@ export function SavedPairsBacktestsTable({
       emptyState={
         <EmptyState
           isCompact
-          icon={<ArrowLeftRight size={24} aria-hidden="true" />}
+          image="joueurs-d-echecs"
           title="Aucun backtest de paires"
           description="Testez deux instruments proches dans les stratégies avancées de l'Académie : le résultat se rangera ici."
           action={

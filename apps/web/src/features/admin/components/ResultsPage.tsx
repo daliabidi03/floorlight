@@ -1,4 +1,3 @@
-import { FolderSearch } from "lucide-react";
 import { useState } from "react";
 
 import { formatDateTime } from "@/shared/i18n/format";
@@ -83,7 +82,7 @@ export function ResultsPage() {
             pageSize={20}
             emptyState={
               <EmptyState
-                icon={<FolderSearch size={24} aria-hidden="true" />}
+                image="registre"
                 title="Aucun résultat"
                 description="Rien ne correspond : essayez un autre mot, ou un autre module."
               />

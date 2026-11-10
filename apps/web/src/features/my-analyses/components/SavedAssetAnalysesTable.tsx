@@ -1,5 +1,3 @@
-import { BrainCircuit } from "lucide-react";
-
 import { formatDateTime } from "@/shared/i18n/format";
 import type { AssetAnalysisResponse } from "@/shared/lib/api/generated/ai-service";
 import { Button } from "@/shared/ui/Button";
@@ -34,7 +32,7 @@ export function SavedAssetAnalysesTable({ analyses, onOpen }: SavedAssetAnalyses
       emptyState={
         <EmptyState
           isCompact
-          icon={<BrainCircuit size={24} aria-hidden="true" />}
+          image="ordinateur-ibm-704"
           title="Rien de gardé pour l'instant"
           description="Sur la fiche d'un instrument, « Garder dans Mes analyses » fige le régime ou les notes du jour."
           action={
