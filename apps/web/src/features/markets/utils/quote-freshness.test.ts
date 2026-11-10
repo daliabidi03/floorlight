@@ -35,7 +35,7 @@ const SIMULATED = { source: "SIMULATED" as const, quotedAt: "2026-10-27T14:00:00
 
 describe("fraîcheur de chaque cotation (ADR-010)", () => {
   it("dit « temps réel » quand le fournisseur ne diffère pas la place", () => {
-    const apple = { quoteProvider: "YAHOO_FINANCE" as const, quoteDelayMinutes: 0 };
+    const apple = { symbol: "AAPL", quoteProvider: "YAHOO_FINANCE" as const, quoteDelayMinutes: 0 };
 
     expect(quoteFreshness(apple, REAL, YAHOO_OK, TUNIS)).toEqual({
       short: "temps réel",
@@ -44,7 +44,11 @@ describe("fraîcheur de chaque cotation (ADR-010)", () => {
   });
 
   it("donne le délai publié par la place et l'heure du cours", () => {
-    const airbus = { quoteProvider: "YAHOO_FINANCE" as const, quoteDelayMinutes: 15 };
+    const airbus = {
+      symbol: "AIR",
+      quoteProvider: "YAHOO_FINANCE" as const,
+      quoteDelayMinutes: 15,
+    };
 
     expect(quoteFreshness(airbus, REAL, YAHOO_OK, TUNIS)).toEqual({
       short: "différé 15 min",
@@ -53,7 +57,11 @@ describe("fraîcheur de chaque cotation (ADR-010)", () => {
   });
 
   it("n'invente pas de délai quand le fournisseur ne le publie pas", () => {
-    const cocaCola = { quoteProvider: "YAHOO_FINANCE" as const, quoteDelayMinutes: null };
+    const cocaCola = {
+      symbol: "KO",
+      quoteProvider: "YAHOO_FINANCE" as const,
+      quoteDelayMinutes: null,
+    };
 
     expect(quoteFreshness(cocaCola, REAL, YAHOO_OK, TUNIS)).toEqual({
       short: "délai non publié",
@@ -62,7 +70,7 @@ describe("fraîcheur de chaque cotation (ADR-010)", () => {
   });
 
   it("date un cours de la BCT de sa journée, à Tunis", () => {
-    const dinar = { quoteProvider: "BCT" as const, quoteDelayMinutes: null };
+    const dinar = { symbol: "USDTND", quoteProvider: "BCT" as const, quoteDelayMinutes: null };
     // 25/10/2026 23:00 UTC = 26/10/2026 00:00 à Tunis
     const official = { source: "REAL_DELAYED" as const, quotedAt: "2026-10-25T23:00:00Z" };
 
@@ -72,7 +80,11 @@ describe("fraîcheur de chaque cotation (ADR-010)", () => {
   });
 
   it("dit qu'un prix d'obligation est calculé sur la courbe officielle d'un jour, sans fuseau", () => {
-    const bund = { quoteProvider: "OFFICIAL_CURVE" as const, quoteDelayMinutes: null };
+    const bund = {
+      symbol: "BUND-2035",
+      quoteProvider: "OFFICIAL_CURVE" as const,
+      quoteDelayMinutes: null,
+    };
     // Courbe du 28/10, datée à minuit UTC : la même journée vue de New York comme de Tunis
     const computed = { source: "COMPUTED_FROM_CURVE" as const, quotedAt: "2026-10-28T00:00:00Z" };
 
@@ -85,22 +97,62 @@ describe("fraîcheur de chaque cotation (ADR-010)", () => {
     expect(freshness.long).toContain("ce n'est pas une cotation de marché");
   });
 
-  it("dit pourquoi un prix est simulé : pas de source, repli, ou mode choisi", () => {
-    const bond = { quoteProvider: null, quoteDelayMinutes: null };
-    const airbus = { quoteProvider: "YAHOO_FINANCE" as const, quoteDelayMinutes: 15 };
+  it("dit pourquoi un prix est simulé : la raison exacte de l'instrument, l'attente, ou le mode choisi", () => {
+    const bond = {
+      symbol: "TN-2033",
+      quoteProvider: null,
+      quoteDelayMinutes: null,
+      simulatedReason: "Aucune cotation gratuite des BTA en séance.",
+    };
+    const airbus = {
+      symbol: "AIR",
+      quoteProvider: "YAHOO_FINANCE" as const,
+      quoteDelayMinutes: 15,
+    };
 
+    // EXT-58 : la raison donnée par market-engine pour cet instrument
     expect(quoteFreshness(bond, SIMULATED, YAHOO_OK, TUNIS).long).toBe(
-      "Prix simulé : aucune source gratuite ne publie les cours de cet instrument.",
+      "Prix simulé. Aucune cotation gratuite des BTA en séance.",
     );
+    // Aucun vrai cours encore connu : jamais présenté comme un repli qui « repart du réel »
     expect(quoteFreshness(airbus, SIMULATED, YAHOO_DOWN, TUNIS)).toEqual({
-      short: "repli",
-      long: "Prix simulé : Yahoo Finance ne répond plus, la simulation repart du dernier cours réel.",
+      short: "",
+      long: "Prix simulé : Yahoo Finance ne répond plus, et aucun vrai cours n'est encore connu pour cet instrument. Il sera remplacé dès la première réponse.",
     });
     expect(quoteFreshness(airbus, SIMULATED, YAHOO_OK, TUNIS).long).toBe(
-      "Prix simulé en attendant la première cotation de la source : Yahoo Finance.",
+      "Prix simulé en attendant le premier vrai cours de la source : Yahoo Finance.",
     );
+    // EXT-59 : symbole que le fournisseur dit ne pas connaître
+    const unknown: RealDelayedResponse = {
+      providers: YAHOO_OK.providers.map((provider) => ({ ...provider, notFound: ["AIR"] })),
+    };
+    expect(quoteFreshness(airbus, SIMULATED, unknown, TUNIS)).toEqual({
+      short: "symbole inconnu",
+      long: "Prix simulé : Yahoo Finance ne connaît pas ce symbole, aucun vrai cours n'est disponible.",
+    });
     expect(quoteFreshness(airbus, SIMULATED, null, TUNIS).long).toBe(
       "Prix simulé : la plateforme est en mode Simulé.",
     );
+  });
+});
+
+describe("fil interrompu (EXT-56)", () => {
+  it("garde le dernier vrai cours, dit depuis quand le fournisseur se tait, jamais « simulé »", () => {
+    const coca = { symbol: "KO", quoteProvider: "YAHOO_FINANCE" as const, quoteDelayMinutes: null };
+    const interrupted = { ...REAL, feedInterruptedSince: "2026-10-27T14:00:12Z" };
+
+    const freshness = quoteFreshness(coca, interrupted, YAHOO_DOWN, TUNIS);
+
+    expect(freshness.short).toBe("fil interrompu");
+    expect(freshness.long.replace(/\s/gu, " ")).toBe(
+      "Fil interrompu depuis le 27/10/2026 15:00:12 : Yahoo Finance ne répond plus. Voici son dernier vrai cours, du 27/10/2026 14:45:00. Aucun prix simulé ne le remplace.",
+    );
+  });
+
+  it("un cours dont le fil répond reste un cours différé ordinaire", () => {
+    const coca = { symbol: "KO", quoteProvider: "YAHOO_FINANCE" as const, quoteDelayMinutes: 15 };
+    expect(
+      quoteFreshness(coca, { ...REAL, feedInterruptedSince: null }, YAHOO_OK, TUNIS).short,
+    ).toBe("différé 15 min");
   });
 });

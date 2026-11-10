@@ -22,6 +22,7 @@ describe("filtres de l'écran Marchés dans l'adresse (ADR-016 D9, ADR-022 D10)"
       currency: null,
       isTradableNow: false,
       dayMove: null,
+      priceNature: null,
       sort: null,
       text: "barclays",
     });
@@ -37,6 +38,19 @@ describe("filtres de l'écran Marchés dans l'adresse (ADR-016 D9, ADR-022 D10)"
     expect(catalogueQueryOf(new URLSearchParams("ouvert=oui&variation=stable"))).toEqual(
       EMPTY_CATALOGUE_QUERY,
     );
+  });
+
+  it("lit et écrit la nature de la valeur en mots de l'adresse (EXT-60)", () => {
+    const query = catalogueQueryOf(new URLSearchParams("nature=simulee"));
+
+    expect(query).toEqual({ ...EMPTY_CATALOGUE_QUERY, priceNature: "SIMULATED" });
+    expect(searchParamsOf(query).toString()).toBe("nature=simulee");
+    expect(pageParamsOf(query)).toEqual({ priceNature: "SIMULATED" });
+    expect(pageParamsOf(catalogueQueryOf(new URLSearchParams("nature=differee")))).toEqual({
+      priceNature: "DELAYED",
+    });
+    // Un mot inconnu est ignoré
+    expect(catalogueQueryOf(new URLSearchParams("nature=inventee"))).toEqual(EMPTY_CATALOGUE_QUERY);
   });
 
   it("n'écrit que les filtres choisis, et les envoie au serveur sous ses propres noms", () => {

@@ -17,11 +17,11 @@ export function providerFallbackReason(provider: ProviderStatusResponse): string
 }
 
 /**
- * Repli de toute la plateforme sur le mode Simulé (ADR-007 D17, ADR-010) : chaque fournisseur est
- * en repli. Null tant qu'un fournisseur au moins répond : ses instruments restent réels, les
- * autres le disent un par un.
+ * Fil interrompu pour toute la plateforme (EXT-56) : aucun fournisseur ne répond. Chaque instrument
+ * garde son dernier vrai cours, avec son heure ; aucun prix simulé ne le remplace. Null tant qu'un
+ * fournisseur au moins répond : les instruments des autres le disent un par un.
  */
-export function fallbackExplanation(
+export function interruptionExplanation(
   realDelayed: RealDelayedResponse | null | undefined,
   timezone: string,
 ): string | null {
@@ -38,5 +38,5 @@ export function fallbackExplanation(
     retries[0] === undefined
       ? ""
       : ` Prochain essai à ${formatTime(new Date(retries[0]), timezone)}.`;
-  return `Repli sur le mode Simulé : ${reasons.join(" ; ")}. Les nouveaux prix sont simulés, à partir des derniers cours réels.${retry}`;
+  return `Fil interrompu : ${reasons.join(" ; ")}. Chaque instrument garde son dernier vrai cours, avec son heure ; aucun prix simulé ne le remplace.${retry}`;
 }

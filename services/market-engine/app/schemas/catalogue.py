@@ -13,6 +13,7 @@ from pydantic.alias_generators import to_camel
 
 from app.domain.catalogue_filter import CatalogueFacets, FacetCount, InstrumentPage
 from app.domain.instrument import AssetClass, Instrument
+from app.domain.price_provenance import simulated_reason
 from app.domain.quote_route import QuoteProvider
 from app.domain.sector_taxonomy import SECTOR_LABELS, Sector
 from app.domain.session_summary import SessionSummary
@@ -106,6 +107,11 @@ class InstrumentSummary(CamelModel):
         description="Délai publié par ce fournisseur pour la place, en minutes (0 : temps réel) ; "
         "vide s'il ne le publie pas",
         examples=[15],
+    )
+    simulated_reason: str | None = Field(
+        default=None,
+        description="Sans fournisseur : pourquoi ses cours sont toujours simulés (EXT-58), lu dans "
+        "la bulle ⓘ",
     )
     sector: Sector | None = Field(
         description="Secteur commun d'une action (11 secteurs GICS) ; vide pour les autres classes"
@@ -267,6 +273,7 @@ def to_instrument_summary(instrument: Instrument) -> InstrumentSummary:
         is_tradable=instrument.is_tradable,
         quote_provider=None if route is None else route.provider,
         quote_delay_minutes=None if route is None else route.delay_minutes,
+        simulated_reason=simulated_reason(instrument),
         sector=sector,
         sector_label=None if sector is None else SECTOR_LABELS[sector],
         is_featured=instrument.is_featured,
@@ -401,6 +408,11 @@ class CatalogueFacetsResponse(CamelModel):
     day_moves: list[FacetCountResponse] = Field(
         description="Instruments en hausse (UP) et en baisse (DOWN) depuis la clôture de la veille"
     )
+    price_natures: list[FacetCountResponse] = Field(
+        default_factory=list,
+        description="Nature de la valeur affichée : OFFICIAL, DELAYED, COMPUTED, SIMULATED "
+        "(EXT-60)",
+    )
 
 
 class InstrumentPageResponse(CamelModel):
@@ -411,13 +423,21 @@ class InstrumentPageResponse(CamelModel):
     facets: CatalogueFacetsResponse = Field(
         description="Options de chaque filtre, comptées avec les autres filtres choisis"
     )
+    real_share: float = Field(
+        default=0.0,
+        description="Part de tout le catalogue actif (sans filtre) dont la valeur affichée est "
+        "réelle : officielle, différée ou calculée, de 0 à 1 (EXT-60)",
+        examples=[0.933],
+    )
 
 
 def _facet_counts(counts: list[FacetCount]) -> list[FacetCountResponse]:
     return [FacetCountResponse(value=item.value, count=item.count) for item in counts]
 
 
-def to_instrument_page(page: InstrumentPage, facets: CatalogueFacets) -> InstrumentPageResponse:
+def to_instrument_page(
+    page: InstrumentPage, facets: CatalogueFacets, real_share: float = 0.0
+) -> InstrumentPageResponse:
     return InstrumentPageResponse(
         items=[to_instrument_summary(item) for item in page.items],
         page=page.page,
@@ -430,5 +450,7 @@ def to_instrument_page(page: InstrumentPage, facets: CatalogueFacets) -> Instrum
             currencies=_facet_counts(facets.currencies),
             tradable_now=facets.tradable_now,
             day_moves=_facet_counts(facets.day_moves),
+            price_natures=_facet_counts(facets.price_natures),
         ),
+        real_share=real_share,
     )

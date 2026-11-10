@@ -1,4 +1,4 @@
-import { fallbackExplanation } from "@/features/markets/utils/real-delayed";
+import { interruptionExplanation } from "@/features/markets/utils/real-delayed";
 import type { MarketStatusResponse } from "@/shared/lib/api/generated/market-engine";
 
 /** Fin du bandeau, la même dans tous les modes (NFR-10). */
@@ -18,8 +18,11 @@ function shortPricesDescription(status: MarketStatusResponse | null): string {
   if (status.mode === "HISTORICAL_REPLAY") {
     return "Prix rejoués";
   }
-  if (status.mode === "SIMULATED" || fallbackExplanation(status.realDelayed, "UTC") !== null) {
+  if (status.mode === "SIMULATED") {
     return "Prix simulés";
+  }
+  if (interruptionExplanation(status.realDelayed, "UTC") !== null) {
+    return "Derniers vrais prix";
   }
   return "Prix réels ou différés";
 }
@@ -46,8 +49,8 @@ function pricesDescription(status: MarketStatusResponse | null): string {
   if (status.mode === "SIMULATED") {
     return "Prix simulés par le moteur de marché";
   }
-  if (fallbackExplanation(status.realDelayed, "UTC") !== null) {
-    return "Prix simulés : les sources réelles ne répondent pas, repli signalé en haut de l'écran";
+  if (interruptionExplanation(status.realDelayed, "UTC") !== null) {
+    return "Fil interrompu : les sources réelles ne répondent pas, derniers vrais prix affichés avec leur heure, aucun prix simulé à leur place";
   }
   return "Prix réels de sources publiques, en direct ou différés selon la source ; instruments sans source réelle simulés et signalés";
 }

@@ -188,6 +188,61 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     expect(router.state.location.search).toBe("");
   });
 
+  it("dit en haut la part de valeurs réelles et filtre par nature de la valeur (EXT-60)", async () => {
+    // Une action de la Bourse de Tunis, sans source gratuite et autorisée : simulée
+    const sfbt: InstrumentSummary = {
+      ...SPX,
+      symbol: "SFBT",
+      name: "Société frigorifique et brasserie de Tunis",
+      assetClass: "EQUITY",
+      marketCode: "BVMT",
+      currency: "TND",
+      isTradable: true,
+      quoteProvider: null,
+      quoteDelayMinutes: null,
+      simulatedReason: "La Bourse de Tunis vend ses données de marché sous contrat.",
+      isFeatured: false,
+    };
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      ...catalogueHandlers([...FAKE_INSTRUMENTS, sfbt]),
+    });
+    const { router } = await renderAppAt("/markets");
+    const user = userEvent.setup();
+
+    // 3 valeurs réelles sur 4, pour tout le catalogue
+    expect(await screen.findByText(/75,0\s%/)).toBeInTheDocument();
+    expect(screen.getByText(/de valeurs réelles/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Voir les instruments simulés" }));
+
+    const table = await instrumentTable();
+    expect(
+      await within(table).findByText("Société frigorifique et brasserie de Tunis"),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(within(table).queryByText("Coca-Cola")).not.toBeInTheDocument();
+    });
+    expect(router.state.location.search).toBe("?nature=simulee");
+    expect(
+      within(screen.getByRole("list", { name: "Filtres actifs" })).getByText("Valeur simulée"),
+    ).toBeInTheDocument();
+    // La part reste celle du catalogue entier ; le raccourci disparaît une fois le filtre choisi
+    expect(screen.getByText(/75,0\s%/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Voir les instruments simulés" }),
+    ).not.toBeInTheDocument();
+
+    // Dans la fenêtre : chaque nature dit combien d'instruments elle donnerait
+    await user.click(screen.getByRole("button", { name: "Filtres (1)" }));
+    const dialog = screen.getByRole("dialog", { name: "Filtrer les instruments" });
+    const natures = within(dialog).getByRole("radiogroup", {
+      name: "Nature de la valeur affichée",
+    });
+    await user.click(within(natures).getByRole("radio", { name: "Différée, 3 résultats" }));
+    expect(router.state.location.search).toBe("?nature=differee");
+  });
+
   it("« Effacer ces filtres » retire ceux de la fenêtre, garde la recherche et la classe", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     const { router } = await renderAppAt("/markets?classe=EQUITY&q=air&devise=EUR&ouvert=1");

@@ -1,7 +1,7 @@
 import { DataModeBadge } from "@/features/markets/components/DataModeBadge";
 import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
 import { MODE_LABELS } from "@/features/markets/utils/labels";
-import { fallbackExplanation } from "@/features/markets/utils/real-delayed";
+import { interruptionExplanation } from "@/features/markets/utils/real-delayed";
 import type { EngineSettingsResponse } from "@/shared/lib/api/generated/market-engine";
 import { formatDateTime, formatTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
@@ -13,7 +13,7 @@ import { usePreferencesStore } from "@/shared/lib/preferences-store";
 export function CurrentModeSummary({ settings }: { settings: EngineSettingsResponse }) {
   const { status } = useMarketFeedStatus();
   const timezone = usePreferencesStore((state) => state.timezone);
-  const fallback = fallbackExplanation(status?.realDelayed, timezone);
+  const interruption = interruptionExplanation(status?.realDelayed, timezone);
   return (
     <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
       <div>
@@ -42,7 +42,7 @@ export function CurrentModeSummary({ settings }: { settings: EngineSettingsRespo
                   {provider.fallbackReason !== null && (
                     <span className="text-warning-text">
                       {" "}
-                      ; repli de ses instruments sur le mode Simulé
+                      ; fil interrompu, ses instruments gardent leur dernier vrai cours
                       {provider.retryAt !== null &&
                         `, prochain essai à ${formatTime(new Date(provider.retryAt), timezone)}`}
                     </span>
@@ -50,7 +50,7 @@ export function CurrentModeSummary({ settings }: { settings: EngineSettingsRespo
                 </li>
               ))}
             </ul>
-            {fallback !== null && <p className="mt-1 text-warning-text">{fallback}</p>}
+            {interruption !== null && <p className="mt-1 text-warning-text">{interruption}</p>}
           </dd>
         </div>
       )}

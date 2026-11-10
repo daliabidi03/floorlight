@@ -12,6 +12,8 @@ import { TrendIcon } from "@/shared/ui/TrendIcon";
 import {
   ALL_VALUES,
   DAY_MOVE_LABELS,
+  PRICE_NATURE_LABELS,
+  PRICE_NATURES,
   countOf,
   facetOptions,
 } from "../utils/catalogue-filter-options";
@@ -21,7 +23,12 @@ import {
   isSector,
   withoutAdvancedFilters,
 } from "../utils/catalogue-query";
+import { PriceNatureIcon } from "./PriceNatureIcon";
 import { SECTOR_LABELS } from "../utils/labels";
+
+/** Ce que veut dire chaque nature, en une ligne chacune (règle d'or 19). */
+const NATURE_EXPLANATION =
+  "Officielle : publiée par l'institution (BCT). Différée : cotation de Yahoo Finance, avec son heure. Calculée : prix d'une obligation sur une courbe de taux officielle. Simulée : aucune source gratuite et autorisée.";
 
 interface CatalogueFiltersDialogProps {
   query: CatalogueQuery;
@@ -34,7 +41,7 @@ interface CatalogueFiltersDialogProps {
 
 /**
  * Les filtres avancés de l'écran Marchés dans une fenêtre (B3, ADR-022 D14) : place, secteur,
- * devise, « ouvert maintenant », sens de la variation du jour. Chaque option dit combien
+ * devise, « ouvert maintenant », sens de la variation du jour, nature de la valeur (EXT-60). Chaque option dit combien
  * d'instruments elle donnerait avec les autres filtres ; la liste suit derrière, et le bouton du
  * bas dit combien d'instruments on va voir.
  */
@@ -124,6 +131,25 @@ export function CatalogueFiltersDialog({
           }))}
           onChange={(dayMove) => {
             onChange({ ...query, dayMove });
+          }}
+        />
+      </div>
+      <div className="flex flex-col gap-2 sm:col-span-2">
+        <div className="flex items-center gap-1">
+          <p className="text-sm font-medium text-text">Nature de la valeur</p>
+          <InfoBubble code="data-mode" label="Nature de la valeur" context={NATURE_EXPLANATION} />
+        </div>
+        <FilterPills
+          label="Nature de la valeur affichée"
+          value={query.priceNature}
+          options={PRICE_NATURES.map((priceNature) => ({
+            value: priceNature,
+            label: PRICE_NATURE_LABELS[priceNature],
+            count: countOf(facets?.priceNatures ?? null, priceNature),
+            icon: <PriceNatureIcon nature={priceNature} />,
+          }))}
+          onChange={(priceNature) => {
+            onChange({ ...query, priceNature });
           }}
         />
       </div>

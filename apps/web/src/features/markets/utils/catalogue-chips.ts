@@ -1,6 +1,7 @@
 import type { MarketResponse } from "@/shared/lib/api/generated/market-engine";
 
 import type { CatalogueQuery } from "./catalogue-query";
+import { PRICE_NATURE_LABELS } from "./catalogue-filter-options";
 import { ASSET_CLASS_LABELS, SECTOR_LABELS } from "./labels";
 
 /** Un filtre actif, tel qu'il s'affiche en pastille, et les filtres sans lui. */
@@ -66,6 +67,13 @@ export function activeFilters(
       key: "dayMove",
       label: query.dayMove === "UP" ? "En hausse" : "En baisse",
       without: { ...query, dayMove: null },
+    });
+  }
+  if (query.priceNature !== null) {
+    filters.push({
+      key: "priceNature",
+      label: `Valeur ${PRICE_NATURE_LABELS[query.priceNature].toLowerCase()}`,
+      without: { ...query, priceNature: null },
     });
   }
   return filters;

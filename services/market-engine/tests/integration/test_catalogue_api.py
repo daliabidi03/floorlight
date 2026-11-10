@@ -4,7 +4,9 @@ import json
 from collections import Counter
 from collections.abc import Callable
 from decimal import Decimal
+from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from redis import Redis
 from sqlalchemy import Engine, text
@@ -151,6 +153,8 @@ def test_the_catalogue_covers_every_asset_class_on_several_markets(
         # Yahoo ne publie pas le délai du NYSE : l'écran affichera l'heure de la cotation
         "quoteProvider": "YAHOO_FINANCE",
         "quoteDelayMinutes": None,
+        # Un fournisseur : aucune raison d'être simulé
+        "simulatedReason": None,
         "sector": "CONSUMER_STAPLES",
         "sectorLabel": "Consommation de base",
         # Catalogue d'origine : dans le bandeau des cotations
@@ -207,9 +211,16 @@ def test_each_instrument_says_who_quotes_it_and_with_what_delay(
     # Obligations : prix calculés sur leur courbe officielle (étape 3), sauf le BTA tunisien
     assert routes["UST-2035"] == ("OFFICIAL_CURVE", None)
     assert routes["BUND-2035"] == ("OFFICIAL_CURVE", None)
-    # Sans fournisseur : toujours simulés
+    # Sans fournisseur : toujours simulés, chacun avec sa raison exacte (EXT-58)
     assert routes["TN-2033"] == (None, None)
     assert routes["TUNINDEX"] == (None, None)
+    reasons = {i["symbol"]: i["simulatedReason"] for i in instruments}
+    assert "courbe de taux officielle" in reasons["TN-2033"]
+    assert "Bourse de Tunis" in reasons["TUNINDEX"]
+    assert all(
+        (reasons[symbol] is None) == (provider is not None)
+        for symbol, (provider, _) in routes.items()
+    )
 
 
 def test_an_index_is_followed_but_not_tradable(
@@ -607,7 +618,13 @@ def test_a_page_of_instruments_is_filtered_counted_and_cut_by_the_server(
     assert [item["symbol"] for item in pounds["items"]] == ["BARC"]
 
 
-def publish_change(redis: Redis, symbol: str, previous_close: str, price: str) -> None:
+def publish_change(
+    redis: Redis,
+    symbol: str,
+    previous_close: str,
+    price: str,
+    source: DataSource = DataSource.SIMULATED,
+) -> None:
     """Dernière cotation, comme le fil des prix l'enregistre, avec la clôture de la veille."""
     quote = Quote(
         symbol=symbol,
@@ -615,7 +632,7 @@ def publish_change(redis: Redis, symbol: str, previous_close: str, price: str) -
         session=SessionStatistics.opening(Decimal(previous_close), Decimal(price), 0),
         sequence=1,
         generated_at=FIXED_NOW,
-        source=DataSource.SIMULATED,
+        source=source,
     )
     redis.set(latest_quote_key(symbol), json.dumps(quote.to_message()))
 
@@ -650,6 +667,45 @@ def test_the_direction_of_the_day_comes_from_the_last_published_quote(
         "/api/v1/market/instruments/page", params=beverages, headers=authorization()
     ).json()
     assert coca["facets"]["dayMoves"] == [{"value": "UP", "count": 1}]
+
+
+def test_the_nature_of_each_value_filters_the_page_and_the_real_share_covers_the_catalogue(
+    api: TestClient, authorization: AuthorizationHeader, redis_client: Redis
+) -> None:
+    # EXT-60 : KO différé (Yahoo), USD/TND officiel (BCT), le BTA simulé (aucune source)
+    publish_change(redis_client, "KO", "60.00", "61.20", DataSource.REAL_DELAYED)
+    publish_change(redis_client, "USDTND", "3.01", "3.02", DataSource.REAL_DELAYED)
+    publish_change(redis_client, "TN-2033", "100.00", "100.10")
+
+    def page(nature: str | None = None) -> dict[str, Any]:
+        params: dict[str, str | int] = {"size": 200}
+        if nature is not None:
+            params["priceNature"] = nature
+        answer: dict[str, Any] = api.get(
+            "/api/v1/market/instruments/page", params=params, headers=authorization()
+        ).json()
+        return answer
+
+    everything = page()
+    official = {item["symbol"] for item in page("OFFICIAL")["items"]}
+    delayed = {item["symbol"] for item in page("DELAYED")["items"]}
+    simulated = {item["symbol"] for item in page("SIMULATED")["items"]}
+
+    assert "USDTND" in official and "KO" not in official
+    assert "KO" in delayed
+    assert "TN-2033" in simulated
+    natures = {facet["value"]: facet["count"] for facet in everything["facets"]["priceNatures"]}
+    real = natures.get("OFFICIAL", 0) + natures.get("DELAYED", 0) + natures.get("COMPUTED", 0)
+    # Part réelle de tout le catalogue, qu'un filtre ne change pas
+    assert everything["realShare"] == pytest.approx(real / everything["totalCount"])
+    assert page("SIMULATED")["realShare"] == everything["realShare"]
+    refused = api.get(
+        "/api/v1/market/instruments/page",
+        params={"priceNature": "INVENTED"},
+        headers=authorization(),
+    )
+    # Valeur inconnue : refusée comme toute entrée invalide du service
+    assert refused.status_code == 400
 
 
 def test_open_now_follows_the_rule_of_order_execution(

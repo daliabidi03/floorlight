@@ -2,6 +2,7 @@ import type {
   AssetClass,
   DayMove,
   PageInstrumentsParams,
+  PriceNature,
   Sector,
   SortColumn,
   SortDirection,
@@ -25,6 +26,8 @@ export interface CatalogueQuery {
   currency: string | null;
   isTradableNow: boolean;
   dayMove: DayMove | null;
+  /** Nature de la valeur affichée : officielle, différée, calculée ou simulée (EXT-60). */
+  priceNature: PriceNature | null;
   text: string;
   sort: CatalogueSort | null;
 }
@@ -36,6 +39,7 @@ export const EMPTY_CATALOGUE_QUERY: CatalogueQuery = {
   currency: null,
   isTradableNow: false,
   dayMove: null,
+  priceNature: null,
   text: "",
   sort: null,
 };
@@ -48,6 +52,7 @@ const PARAMETERS = {
   currency: "devise",
   isTradableNow: "ouvert",
   dayMove: "variation",
+  priceNature: "nature",
   text: "q",
   sortColumn: "tri",
   sortDirection: "ordre",
@@ -74,6 +79,19 @@ function dayMoveOf(word: string | null): DayMove | null {
     return "UP";
   }
   return word === DAY_MOVE_WORDS.DOWN ? "DOWN" : null;
+}
+
+/** « ?nature=differee » : l'adresse parle français, l'API anglais (EXT-60). */
+const PRICE_NATURE_WORDS: Record<PriceNature, string> = {
+  OFFICIAL: "officielle",
+  DELAYED: "differee",
+  COMPUTED: "calculee",
+  SIMULATED: "simulee",
+};
+
+function priceNatureOf(word: string | null): PriceNature | null {
+  const natures = Object.keys(PRICE_NATURE_WORDS) as PriceNature[];
+  return natures.find((nature) => PRICE_NATURE_WORDS[nature] === word) ?? null;
 }
 
 function sortOf(search: URLSearchParams): CatalogueSort | null {
@@ -134,6 +152,7 @@ export function catalogueQueryOf(search: URLSearchParams): CatalogueQuery {
     currency: CURRENCY.test(currency) ? currency : null,
     isTradableNow: search.get(PARAMETERS.isTradableNow) === "1",
     dayMove: dayMoveOf(search.get(PARAMETERS.dayMove)),
+    priceNature: priceNatureOf(search.get(PARAMETERS.priceNature)),
     text: (search.get(PARAMETERS.text) ?? "").slice(0, 50),
     sort: sortOf(search),
   };
@@ -160,6 +179,9 @@ export function searchParamsOf(query: CatalogueQuery): URLSearchParams {
   if (query.dayMove !== null) {
     search.set(PARAMETERS.dayMove, DAY_MOVE_WORDS[query.dayMove]);
   }
+  if (query.priceNature !== null) {
+    search.set(PARAMETERS.priceNature, PRICE_NATURE_WORDS[query.priceNature]);
+  }
   if (query.text.trim() !== "") {
     search.set(PARAMETERS.text, query.text);
   }
@@ -181,6 +203,7 @@ export function pageParamsOf(query: CatalogueQuery): PageInstrumentsParams {
     ...(query.currency === null ? {} : { currency: query.currency }),
     ...(query.isTradableNow ? { isTradableNow: true } : {}),
     ...(query.dayMove === null ? {} : { dayMove: query.dayMove }),
+    ...(query.priceNature === null ? {} : { priceNature: query.priceNature }),
     ...(query.text.trim() === "" ? {} : { query: query.text.trim() }),
     ...(query.sort === null ? {} : { sort: query.sort.column, order: query.sort.direction }),
   };
@@ -198,6 +221,7 @@ export function advancedFilterCount(query: CatalogueQuery): number {
     query.currency !== null,
     query.isTradableNow,
     query.dayMove !== null,
+    query.priceNature !== null,
   ].filter(Boolean).length;
 }
 
@@ -209,5 +233,6 @@ export function withoutAdvancedFilters(query: CatalogueQuery): CatalogueQuery {
     currency: null,
     isTradableNow: false,
     dayMove: null,
+    priceNature: null,
   };
 }

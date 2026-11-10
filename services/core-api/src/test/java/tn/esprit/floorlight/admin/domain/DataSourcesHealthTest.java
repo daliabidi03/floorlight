@@ -21,15 +21,27 @@ class DataSourcesHealthTest {
     }
 
     @Test
-    void sourcesThatSpeakAreOkAndAProviderReplacedBySimulatedPricesIsDegraded() {
+    void sourcesThatSpeakAreOkAndAnInterruptedProviderIsDegradedWithItsCoverage() {
         List<SourceStatus> sources = DataSourcesHealth.of(
                 new FeedHeartbeats(
                         priceFeed(
                                 NOW.minusSeconds(4),
                                 new FeedHeartbeats.Provider(
-                                        "BCT", "Banque centrale de Tunisie", NOW.minusSeconds(40), null),
+                                        "BCT",
+                                        "Banque centrale de Tunisie",
+                                        NOW.minusSeconds(40),
+                                        null,
+                                        12,
+                                        12,
+                                        List.of()),
                                 new FeedHeartbeats.Provider(
-                                        "YAHOO_FINANCE", "Yahoo Finance", NOW.minusSeconds(900), "quota atteint")),
+                                        "YAHOO_FINANCE",
+                                        "Yahoo Finance",
+                                        NOW.minusSeconds(900),
+                                        "QUOTA",
+                                        990,
+                                        985,
+                                        List.of())),
                         news(NOW.minusSeconds(30))),
                 NOW);
 
@@ -40,8 +52,37 @@ class DataSourcesHealthTest {
                         tuple("BCT", SourceState.OK),
                         tuple("YAHOO_FINANCE", SourceState.DEGRADED),
                         tuple("NEWS_FEED", SourceState.OK));
-        assertThat(sources.get(2).detail()).isEqualTo("Prix simulés à sa place : quota atteint.");
+        // EXT-56 : jamais un prix simulé à la place d'un vrai ; EXT-57 : la couverture de la source
+        assertThat(sources.get(2).detail())
+                .isEqualTo("Fil interrompu (quota atteint) : ses instruments gardent leur dernier vrai cours, "
+                        + "jamais un prix simulé.");
+        assertThat(sources.get(2).instruments()).isEqualTo(990);
+        assertThat(sources.get(2).realPrices()).isEqualTo(985);
+        assertThat(sources.getFirst().instruments()).isNull();
         assertThat(sources.get(2).lastSuccessAt()).isEqualTo(NOW.minusSeconds(900));
+    }
+
+    @Test
+    void aSymbolUnknownToTheProviderIsNamedWithoutDegradingIt() {
+        // EXT-59 : un symbole inconnu (HTTP 404) ne concerne que son instrument
+        List<SourceStatus> sources = DataSourcesHealth.of(
+                new FeedHeartbeats(
+                        priceFeed(
+                                NOW.minusSeconds(4),
+                                new FeedHeartbeats.Provider(
+                                        "YAHOO_FINANCE",
+                                        "Yahoo Finance",
+                                        NOW.minusSeconds(2),
+                                        null,
+                                        990,
+                                        989,
+                                        List.of("ZZZ"))),
+                        news(NOW.minusSeconds(30))),
+                NOW);
+
+        SourceStatus yahoo = sources.get(1);
+        assertThat(yahoo.state()).isEqualTo(SourceState.OK);
+        assertThat(yahoo.detail()).isEqualTo("Symboles inconnus de ce fournisseur : ZZZ.");
     }
 
     @Test

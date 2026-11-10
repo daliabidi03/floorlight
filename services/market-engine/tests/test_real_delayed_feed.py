@@ -13,6 +13,7 @@ from app.domain.quote_route import QuoteProvider, QuoteRoute
 from app.services.market_data_provider import (
     ProviderQuotaError,
     ProviderQuote,
+    ProviderSymbolNotFoundError,
     ProviderUnavailableError,
 )
 from app.services.real_delayed_feed import (
@@ -62,11 +63,16 @@ def real_feed() -> RealDelayedFeed:
     return RealDelayedFeed(simulated, {"KO": KO_ROUTE}, REAL_SETTINGS)
 
 
-def test_before_the_first_answer_every_instrument_is_simulated_and_labelled_so() -> None:
+def test_before_the_first_answer_an_instrument_with_a_provider_never_gets_a_simulated_price() -> (
+    None
+):
     feed = real_feed()
 
     quotes = feed.tick(TUESDAY_SESSION)
 
+    # EXT-56 : Coca-Cola attend son fournisseur ; seuls les instruments sans route sont simulés
+    assert "KO" not in {quote.symbol for quote in quotes}
+    assert quotes
     assert {quote.source for quote in quotes} == {DataSource.SIMULATED}
 
 
@@ -94,7 +100,7 @@ def test_after_a_restart_a_real_quote_stays_real_with_its_true_time() -> None:
     assert not [item for item in feed.pending_candles() if item[0] == "KO"]
 
 
-def test_a_simulated_quote_is_not_restored_as_a_real_one() -> None:
+def test_a_simulated_quote_is_neither_restored_as_real_nor_published_again() -> None:
     simulated = build_feed()
     simulated.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
     last = next(q for q in simulated.tick(TUESDAY_SESSION) if q.symbol == "KO")
@@ -105,7 +111,42 @@ def test_a_simulated_quote_is_not_restored_as_a_real_one() -> None:
 
     first = {quote.symbol: quote for quote in feed.initial_quotes(TUESDAY_SESSION)}
 
-    assert first["KO"].source is DataSource.SIMULATED
+    assert "KO" not in first
+
+
+def test_after_a_restart_the_last_real_price_replaces_a_simulated_one_left_behind() -> None:
+    """Le défaut du 10/11/2026 : KO affichait « Simulé » en Réel différé. Un prix simulé était resté
+    dans `quote:latest:KO` (fil lancé en mode Simulé, séances ignorées par les parcours) ; au
+    redémarrage, seul un dernier prix réel était repris : KO restait simulé jusqu'à la prochaine
+    réponse de Yahoo, lointaine quand sa place est fermée."""
+    simulated = build_feed()
+    simulated.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
+    left_behind = next(q for q in simulated.tick(TUESDAY_SESSION) if q.symbol == "KO")
+    before = RealDelayedFeed(simulated, {"KO": KO_ROUTE}, REAL_SETTINGS)
+    poll_provider_once(before, YAHOO, FakeProvider(KO_AT_10), TUESDAY_SESSION)
+    last_real = {q.symbol: q for q in before.tick(TUESDAY_SESSION + timedelta(seconds=1))}["KO"]
+    left_behind = replace(left_behind, sequence=last_real.sequence + 50)
+
+    restarted = build_feed()
+    restarted.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
+    feed = RealDelayedFeed(
+        restarted,
+        {"KO": KO_ROUTE},
+        REAL_SETTINGS,
+        known_quotes={"KO": left_behind},
+        last_real_quotes={"KO": last_real},
+    )
+    start = TUESDAY_SESSION + timedelta(hours=3)
+
+    first = {quote.symbol: quote for quote in feed.initial_quotes(start)}
+    later = {q.symbol for q in feed.tick(start + timedelta(seconds=1))}
+
+    assert first["KO"].source is DataSource.REAL_DELAYED
+    assert first["KO"].price == last_real.price
+    assert first["KO"].quoted_at == KO_AT_10.quoted_at
+    # Plus récente que le prix simulé laissé : core-api la prend
+    assert first["KO"].sequence > left_behind.sequence
+    assert "KO" not in later
 
 
 def test_a_real_quote_replaces_the_simulated_one_with_its_session() -> None:
@@ -158,7 +199,7 @@ def test_an_unchanged_answer_is_not_published_again_and_no_simulated_price_comes
     assert [quote.symbol for quote in later] == ["EURUSD"]
 
 
-def test_after_three_failures_everything_falls_back_to_simulated_without_a_jump() -> None:
+def test_after_three_failures_the_last_real_price_stays_marked_as_interrupted() -> None:
     feed = real_feed()
     failures = [ProviderUnavailableError("panne")] * 3
     provider = FakeProvider(KO_AT_10, *failures)
@@ -168,9 +209,11 @@ def test_after_three_failures_everything_falls_back_to_simulated_without_a_jump(
     for second in (4, 8, 12):
         poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION + timedelta(seconds=second))
     quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION + timedelta(seconds=13))}
+    later = {q.symbol for q in feed.tick(TUESDAY_SESSION + timedelta(seconds=14))}
 
     status = feed.status(TUESDAY_SESSION + timedelta(seconds=13))
-    assert status.source is DataSource.SIMULATED
+    # EXT-56 : la plateforme reste en Réel différé ; le fournisseur en repli est nommé
+    assert status.source is DataSource.REAL_DELAYED
     assert status.mode is MarketMode.REAL_DELAYED
     assert status.to_message()["realDelayed"] == {
         "providers": [
@@ -181,14 +224,20 @@ def test_after_three_failures_everything_falls_back_to_simulated_without_a_jump(
                 "fallbackReason": "UNAVAILABLE",
                 "fallbackSince": "2026-10-27T14:00:12Z",
                 "retryAt": "2026-10-27T14:05:12Z",
+                "instruments": 1,
+                "realPrices": 1,
+                "notFound": [],
             }
         ]
     }
     coca_cola = quotes["KO"]
-    assert coca_cola.source is DataSource.SIMULATED
-    # Le simulateur est reparti du dernier prix réel (91,18) : une seconde plus tard, il en est
-    # tout près
-    assert abs(coca_cola.price - Decimal("91.18")) < Decimal("0.50")
+    # Le dernier vrai cours, à son heure, avec l'heure de l'interruption ; jamais un prix simulé
+    assert coca_cola.source is DataSource.REAL_DELAYED
+    assert coca_cola.price == Decimal("91.18")
+    assert coca_cola.quoted_at == KO_AT_10.quoted_at
+    assert coca_cola.feed_interrupted_since == datetime(2026, 10, 27, 14, 0, 12, tzinfo=UTC)
+    # Publié une seule fois pendant le repli
+    assert "KO" not in later
 
 
 def test_a_reached_quota_falls_back_at_once_and_the_provider_waits_15_minutes() -> None:
@@ -220,6 +269,7 @@ def test_the_first_success_after_the_wait_brings_real_quotes_back() -> None:
     assert feed.status(TUESDAY_SESSION).source is DataSource.REAL_DELAYED
     assert quotes["KO"].source is DataSource.REAL_DELAYED
     assert quotes["KO"].price == Decimal("91.60")
+    assert quotes["KO"].feed_interrupted_since is None
 
 
 def test_only_real_quotes_make_candles_dated_at_the_provider_time() -> None:
@@ -341,7 +391,8 @@ def test_a_provider_down_falls_back_alone_the_other_keeps_its_real_quotes() -> N
     quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION + timedelta(seconds=9))}
     status = feed.status(TUESDAY_SESSION + timedelta(seconds=9))
 
-    assert quotes["KO"].source is DataSource.SIMULATED
+    # Coca-Cola n'a encore aucun vrai cours : rien n'est publié pour lui, surtout pas un prix simulé
+    assert "KO" not in quotes
     assert quotes["EURUSD"].source is DataSource.REAL_DELAYED
     assert quotes["EURUSD"].price == Decimal("2.99970")
     assert quotes["EURUSD"].quoted_at == TND_ON_26.quoted_at
@@ -352,12 +403,15 @@ def test_a_provider_down_falls_back_alone_the_other_keeps_its_real_quotes() -> N
     assert reasons == {BCT: None, YAHOO: FallbackReason.UNAVAILABLE}
 
 
-def test_when_every_provider_falls_back_the_platform_says_simulated() -> None:
+def test_when_every_provider_falls_back_the_platform_stays_real_delayed_and_names_them() -> None:
     feed = two_provider_feed()
     poll_provider_once(feed, BCT, FakeProvider(ProviderQuotaError("429")), TUESDAY_SESSION)
     poll_provider_once(feed, YAHOO, FakeProvider(ProviderQuotaError("429")), TUESDAY_SESSION)
 
-    assert feed.status(TUESDAY_SESSION).source is DataSource.SIMULATED
+    status = feed.status(TUESDAY_SESSION)
+    assert status.source is DataSource.REAL_DELAYED
+    assert status.real_delayed is not None
+    assert {p.fallback_reason for p in status.real_delayed.providers} == {FallbackReason.QUOTA}
 
 
 class FakeBatchProvider:
@@ -389,9 +443,7 @@ def test_refresh_states_say_which_instrument_is_watched_open_and_when_last_refre
     assert (after.is_watched, after.last_refreshed) == (False, TUESDAY_SESSION)
 
 
-def test_a_batch_answer_is_published_and_a_symbol_missing_from_it_still_counts_as_refreshed() -> (
-    None
-):
+def test_a_batch_answer_is_published() -> None:
     feed = real_feed()
     provider = FakeBatchProvider({"KO": KO_AT_10})
 
@@ -400,10 +452,91 @@ def test_a_batch_answer_is_published_and_a_symbol_missing_from_it_still_counts_a
 
     assert provider.asked == [["KO"]]
     assert quotes["KO"].source is DataSource.REAL_DELAYED
-    empty = real_feed()
-    poll_yahoo_batch_once(empty, FakeBatchProvider({}), ["KO"], TUESDAY_SESSION)
-    (state,) = empty.refresh_states(YAHOO, TUESDAY_SESSION, watched=set())
-    assert state.last_refreshed == TUESDAY_SESSION
+
+
+def test_a_symbol_left_out_without_any_real_price_gets_a_detailed_question_that_gives_it() -> None:
+    # Le défaut du 10/11/2026 (EXT-59) : KVUE, ZR=F et INR=X, sans cours de 5 minutes ce
+    # jour-là, étaient omis de la réponse groupée et comptés comme relevés : jamais de vrai cours
+    feed = real_feed()
+    poll_yahoo_batch_once(feed, FakeBatchProvider({}), ["KO"], TUESDAY_SESSION)
+
+    (state,) = feed.refresh_states(YAHOO, TUESDAY_SESSION, watched=set())
+    assert (state.needs_detail, state.last_refreshed) == (True, TUESDAY_SESSION)
+
+    poll_symbol_once(feed, YAHOO, FakeProvider(KO_AT_10), "KO", TUESDAY_SESSION)
+    quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION + timedelta(seconds=1))}
+    assert quotes["KO"].source is DataSource.REAL_DELAYED
+    assert quotes["KO"].quoted_at == KO_AT_10.quoted_at
+    (after,) = feed.refresh_states(YAHOO, TUESDAY_SESSION, watched=set())
+    assert after.needs_detail is False
+
+
+def test_a_symbol_left_out_with_a_recent_real_price_keeps_it_without_any_extra_question() -> None:
+    # Redémarrage avant l'ouverture de New York : des centaines d'actions sans cours du jour,
+    # chacune avec la clôture de la veille. Aucune question détaillée en plus (trouvé le 10/11)
+    feed = real_feed()
+    poll_symbol_once(feed, YAHOO, FakeProvider(KO_AT_10), "KO", TUESDAY_SESSION)
+    feed.tick(TUESDAY_SESSION)
+
+    later = TUESDAY_SESSION + timedelta(hours=18)
+    poll_yahoo_batch_once(feed, FakeBatchProvider({}), ["KO"], later)
+
+    (state,) = feed.refresh_states(YAHOO, later, watched=set())
+    assert (state.needs_detail, state.last_refreshed) == (False, later)
+
+
+def test_a_real_price_older_than_four_days_gets_one_detailed_question_an_hour() -> None:
+    # KVUE : dernier vrai cours du 30/10, omis chaque jour par la question groupée
+    feed = real_feed()
+    poll_symbol_once(feed, YAHOO, FakeProvider(KO_AT_10), "KO", TUESDAY_SESSION)
+    feed.tick(TUESDAY_SESSION)
+    days_later = TUESDAY_SESSION + timedelta(days=5)
+
+    poll_yahoo_batch_once(feed, FakeBatchProvider({}), ["KO"], days_later)
+    assert feed.refresh_states(YAHOO, days_later, watched=set())[0].needs_detail is True
+    poll_symbol_once(feed, YAHOO, FakeProvider(KO_AT_10), "KO", days_later)
+    # Omis de nouveau 30 minutes plus tard : pas de nouvelle question avant l'heure
+    half_hour = days_later + timedelta(minutes=30)
+    poll_yahoo_batch_once(feed, FakeBatchProvider({}), ["KO"], half_hour)
+    assert feed.refresh_states(YAHOO, half_hour, watched=set())[0].needs_detail is False
+    hour = days_later + timedelta(hours=1)
+    poll_yahoo_batch_once(feed, FakeBatchProvider({}), ["KO"], hour)
+    assert feed.refresh_states(YAHOO, hour, watched=set())[0].needs_detail is True
+
+
+def test_an_unknown_symbol_never_interrupts_the_provider_and_is_named_in_its_status() -> None:
+    feed = real_feed()
+    for minute in range(5):
+        poll_symbol_once(
+            feed,
+            YAHOO,
+            FakeProvider(ProviderSymbolNotFoundError("KO : symbole inconnu (HTTP 404)")),
+            "KO",
+            TUESDAY_SESSION + timedelta(minutes=minute),
+        )
+
+    assert not feed.health[YAHOO].is_falling_back
+    status = feed.status(TUESDAY_SESSION)
+    assert status.real_delayed is not None
+    (yahoo,) = status.real_delayed.providers
+    assert yahoo.not_found == ("KO",)
+    # Une vraie réponse plus tard le retire de la liste
+    poll_symbol_once(feed, YAHOO, FakeProvider(KO_AT_10), "KO", TUESDAY_SESSION)
+    status = feed.status(TUESDAY_SESSION)
+    assert status.real_delayed is not None
+    assert status.real_delayed.providers[0].not_found == ()
+
+
+def test_a_detailed_question_without_usable_answer_waits_for_the_next_turn() -> None:
+    feed = real_feed()
+    poll_yahoo_batch_once(feed, FakeBatchProvider({}), ["KO"], TUESDAY_SESSION)
+
+    poll_symbol_once(
+        feed, YAHOO, FakeProvider(ProviderUnavailableError("KO : HTTP 500")), "KO", TUESDAY_SESSION
+    )
+
+    (state,) = feed.refresh_states(YAHOO, TUESDAY_SESSION, watched=set())
+    assert (state.needs_detail, state.last_refreshed) == (False, TUESDAY_SESSION)
 
 
 def test_a_batch_refused_for_quota_puts_yahoo_in_fallback() -> None:

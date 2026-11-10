@@ -61,7 +61,10 @@ class RedisFeedHeartbeats implements FeedHeartbeatsSource {
                     provider.path("provider").asString(),
                     provider.path("name").asString(),
                     instant(provider.path("lastSuccessAt")),
-                    text(provider.path("fallbackReason"))));
+                    text(provider.path("fallbackReason")),
+                    provider.path("instruments").asInt(0),
+                    provider.path("realPrices").asInt(0),
+                    symbols(provider.path("notFound"))));
         }
         return new FeedHeartbeats.PriceFeed(
                 status.path("mode").asString(), instant(status.path("heartbeatAt")), providers);
@@ -85,6 +88,13 @@ class RedisFeedHeartbeats implements FeedHeartbeatsSource {
     private static Instant instant(JsonNode value) {
         String text = text(value);
         return text == null ? null : OffsetDateTime.parse(text).toInstant();
+    }
+
+    /** Liste de symboles publiée ; vide pour un fil plus ancien qui ne la publie pas. */
+    private static List<String> symbols(JsonNode values) {
+        List<String> symbols = new ArrayList<>();
+        values.forEach(symbol -> symbols.add(symbol.asString()));
+        return symbols;
     }
 
     private static String text(JsonNode value) {

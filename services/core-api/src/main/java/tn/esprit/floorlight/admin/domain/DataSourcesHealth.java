@@ -50,7 +50,28 @@ public final class DataSourcesHealth {
                 provider.name(),
                 isFallingBack ? SourceState.DEGRADED : SourceState.OK,
                 provider.lastSuccessAt(),
-                isFallingBack ? "Prix simulés à sa place : " + provider.fallbackReason() + "." : null);
+                detailOf(provider),
+                provider.instruments(),
+                provider.realPrices());
+    }
+
+    private static String detailOf(FeedHeartbeats.Provider provider) {
+        if (provider.fallbackReason() != null) {
+            return "Fil interrompu (" + reasonOf(provider.fallbackReason())
+                    + ") : ses instruments gardent leur dernier vrai cours, jamais un prix simulé.";
+        }
+        if (!provider.notFound().isEmpty()) {
+            return "Symboles inconnus de ce fournisseur : " + String.join(", ", provider.notFound()) + ".";
+        }
+        return null;
+    }
+
+    private static String reasonOf(String fallbackReason) {
+        return switch (fallbackReason) {
+            case "QUOTA" -> "quota atteint";
+            case "UNAVAILABLE" -> "source indisponible";
+            default -> fallbackReason;
+        };
     }
 
     private static SourceStatus newsStatus(FeedHeartbeats.NewsFeed news, Instant now) {

@@ -105,8 +105,24 @@ describe("la plateforme en un coup d'œil", () => {
       supervision(
         [],
         [
-          { code: "A", name: "Fil des prix", state: "OK", lastSuccessAt: null, detail: null },
-          { code: "B", name: "Yahoo Finance", state: "SILENT", lastSuccessAt: null, detail: null },
+          {
+            code: "A",
+            name: "Fil des prix",
+            state: "OK",
+            lastSuccessAt: null,
+            detail: null,
+            instruments: null,
+            realPrices: null,
+          },
+          {
+            code: "B",
+            name: "Yahoo Finance",
+            state: "SILENT",
+            lastSuccessAt: null,
+            detail: null,
+            instruments: null,
+            realPrices: null,
+          },
         ],
       ),
       [

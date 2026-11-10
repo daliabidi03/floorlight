@@ -2,10 +2,11 @@
 pures.
 
 L'écran Marchés montre une page d'instruments à la fois (pagination du serveur) et propose des
-filtres par classe d'actif, place, secteur, devise, « ouvert maintenant » et sens de la variation
-du jour. Les filtres se combinent (« et »). Chaque option porte le nombre d'instruments qu'elle
-donnerait avec les autres filtres choisis : un filtre ne compte pas contre ses propres options, on
-peut donc toujours passer d'une place à l'autre sans tout effacer.
+filtres par classe d'actif, place, secteur, devise, « ouvert maintenant », sens de la variation
+du jour et nature de la valeur affichée (officielle, différée, calculée, simulée ; EXT-60). Les
+filtres se combinent (« et »). Chaque option porte le nombre d'instruments qu'elle donnerait avec
+les autres filtres choisis : un filtre ne compte pas contre ses propres options, on peut donc
+toujours passer d'une place à l'autre sans tout effacer.
 """
 
 import unicodedata
@@ -17,6 +18,7 @@ from enum import StrEnum
 
 from app.domain.instrument import AssetClass, Instrument
 from app.domain.instrument_search import search
+from app.domain.price_provenance import PriceNature
 from app.domain.sector_taxonomy import Sector
 
 MAX_PAGE_SIZE = 200
@@ -62,6 +64,20 @@ class LiveState:
     tradable_now: frozenset[str] = frozenset()
     moves: Mapping[str, DayMove] = field(default_factory=dict)
     figures: Mapping[str, QuoteFigures] = field(default_factory=dict)
+    # Nature de la valeur affichée de chaque instrument qui a une cotation publiée (EXT-60)
+    natures: Mapping[str, PriceNature] = field(default_factory=dict)
+
+    def real_share(self, instruments: Sequence[Instrument]) -> float:
+        """Part des instruments dont la valeur affichée est réelle : officielle, différée ou
+        calculée sur une donnée officielle. Un instrument sans cotation ne compte pas comme réel."""
+        if not instruments:
+            return 0.0
+        real = sum(
+            1
+            for instrument in instruments
+            if self.natures.get(instrument.symbol) not in (None, PriceNature.SIMULATED)
+        )
+        return real / len(instruments)
 
 
 class SortColumn(StrEnum):
@@ -91,6 +107,7 @@ class Criterion(StrEnum):
     CURRENCY = "CURRENCY"
     TRADABLE_NOW = "TRADABLE_NOW"
     DAY_MOVE = "DAY_MOVE"
+    PRICE_NATURE = "PRICE_NATURE"
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,6 +122,7 @@ class CatalogueFilter:
     query: str | None = None
     is_tradable_now: bool = False
     day_move: DayMove | None = None
+    price_nature: PriceNature | None = None
 
     def failed_criteria(self, instrument: Instrument, live: LiveState) -> list[Criterion]:
         """Les filtres choisis que l'instrument ne passe pas ; aucun s'il est retenu."""
@@ -119,6 +137,8 @@ class CatalogueFilter:
             or instrument.symbol in live.tradable_now,
             Criterion.DAY_MOVE: self.day_move is None
             or live.moves.get(instrument.symbol) is self.day_move,
+            Criterion.PRICE_NATURE: self.price_nature is None
+            or live.natures.get(instrument.symbol) is self.price_nature,
         }
         return [criterion for criterion, passes in checks.items() if not passes]
 
@@ -139,6 +159,7 @@ class CatalogueFacets:
     currencies: list[FacetCount]
     tradable_now: int
     day_moves: list[FacetCount]
+    price_natures: list[FacetCount]
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,6 +225,9 @@ def filter_catalogue(
             1 for item in counted[Criterion.TRADABLE_NOW] if item.symbol in live.tradable_now
         ),
         day_moves=_counts(counted[Criterion.DAY_MOVE], lambda item: live.moves.get(item.symbol)),
+        price_natures=_counts(
+            counted[Criterion.PRICE_NATURE], lambda item: live.natures.get(item.symbol)
+        ),
     )
     return FilteredCatalogue(kept, facets)
 

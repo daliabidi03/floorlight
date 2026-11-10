@@ -58,6 +58,11 @@ class ProviderStatus:
     fallback_reason: FallbackReason | None
     fallback_since: datetime | None
     retry_at: datetime | None
+    # Instruments qu'il couvre, et combien ont aujourd'hui un vrai cours (EXT-57)
+    instruments: int = 0
+    real_prices: int = 0
+    # Symboles qu'il dit ne pas connaître (HTTP 404), dans l'ordre alphabétique (EXT-59)
+    not_found: tuple[str, ...] = ()
 
     def to_message(self) -> dict[str, object]:
         def moment(value: datetime | None) -> str | None:
@@ -70,6 +75,9 @@ class ProviderStatus:
             "fallbackReason": None if self.fallback_reason is None else self.fallback_reason.value,
             "fallbackSince": moment(self.fallback_since),
             "retryAt": moment(self.retry_at),
+            "instruments": self.instruments,
+            "realPrices": self.real_prices,
+            "notFound": list(self.not_found),
         }
 
 

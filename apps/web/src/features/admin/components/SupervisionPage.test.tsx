@@ -6,6 +6,10 @@ import { jsonResponse, renderWithQueryClient } from "@/test/render";
 
 import { SupervisionPage } from "./SupervisionPage";
 
+/** EXT-56 : un fil interrompu garde le dernier vrai cours, jamais un prix simulé. */
+const INTERRUPTED =
+  "Fil interrompu (quota atteint) : ses instruments gardent leur dernier vrai cours, jamais un prix simulé.";
+
 const UP = (service: string) => ({
   status: "UP",
   service,
@@ -44,13 +48,26 @@ const SUPERVISION: SupervisionResponse = {
       state: "OK",
       lastSuccessAt: "2026-10-30T21:00:00Z",
       detail: null,
+      instruments: null,
+      realPrices: null,
     },
     {
       code: "YAHOO_FINANCE",
       name: "Yahoo Finance",
       state: "DEGRADED",
       lastSuccessAt: null,
-      detail: "Prix simulés à sa place : quota atteint.",
+      detail: INTERRUPTED,
+      instruments: 990,
+      realPrices: 985,
+    },
+    {
+      code: "BCT",
+      name: "Banque centrale de Tunisie",
+      state: "OK",
+      lastSuccessAt: "2026-10-30T20:59:00Z",
+      detail: null,
+      instruments: 1,
+      realPrices: 1,
     },
     {
       code: "NEWS_FEED",
@@ -58,6 +75,8 @@ const SUPERVISION: SupervisionResponse = {
       state: "SILENT",
       lastSuccessAt: null,
       detail: "La collecte des actualités ne donne plus signe de vie.",
+      instruments: null,
+      realPrices: null,
     },
   ],
   database: {
@@ -174,11 +193,26 @@ describe("Supervision (ADM-12)", () => {
       name: "Les sources de données répondent-elles ?",
     });
     expect(within(sources).getByText("Yahoo Finance").closest("li")).toHaveTextContent("Dégradée");
-    expect(
-      within(sources).getByText("Prix simulés à sa place : quota atteint."),
-    ).toBeInTheDocument();
+    expect(within(sources).getByText(INTERRUPTED)).toBeInTheDocument();
     expect(within(sources).getByText("Actualités").closest("li")).toHaveTextContent("Muette");
     expect(within(sources).getByText("Fil des prix").closest("li")).toHaveTextContent("Répond");
+  });
+
+  it("dit combien d'instruments chaque fournisseur couvre et combien ont un vrai cours", async () => {
+    renderWithQueryClient(<SupervisionPage />);
+
+    const sources = await screen.findByRole("region", {
+      name: "Les sources de données répondent-elles ?",
+    });
+    expect(within(sources).getByText("Yahoo Finance").closest("li")).toHaveTextContent(
+      /985 vrais cours sur 990 instruments couverts/,
+    );
+    expect(within(sources).getByText("Banque centrale de Tunisie").closest("li")).toHaveTextContent(
+      "1 vrai cours sur 1 instrument couvert",
+    );
+    expect(within(sources).getByText("Actualités").closest("li")).not.toHaveTextContent(
+      "instrument",
+    );
   });
 
   it("montre les requêtes les plus coûteuses et signale une ligne hors de sa partition", async () => {

@@ -24,6 +24,7 @@ import type {
   CatalogueFacetsResponse,
   DayMove,
   FacetCountResponse,
+  PriceNature,
   InstrumentDetail,
   InstrumentPageResponse,
   InstrumentSummary,
@@ -264,6 +265,20 @@ function facetCounts(
 /** Sens du jour des instruments de démonstration : KO monte, AIR baisse, EURUSD n'a pas bougé. */
 export const FAKE_DAY_MOVES: Record<string, DayMove> = { KO: "UP", AIR: "DOWN" };
 
+/** Nature de la valeur, comme en Réel différé : selon le fournisseur de l'instrument (EXT-60). */
+export function fakePriceNature(instrument: InstrumentSummary): PriceNature {
+  switch (instrument.quoteProvider) {
+    case "BCT":
+      return "OFFICIAL";
+    case "OFFICIAL_CURVE":
+      return "COMPUTED";
+    case "YAHOO_FINANCE":
+      return "DELAYED";
+    case null:
+      return "SIMULATED";
+  }
+}
+
 type CatalogueCriterion = (instrument: InstrumentSummary, params: URLSearchParams) => boolean;
 
 function isWanted(value: string | null, wanted: string | null): boolean {
@@ -280,6 +295,8 @@ const CATALOGUE_CRITERIA: Record<string, CatalogueCriterion> = {
     params.get("isTradableNow") !== "true" || instrument.isTradable,
   dayMove: (instrument, params) =>
     isWanted(FAKE_DAY_MOVES[instrument.symbol] ?? null, params.get("dayMove")),
+  priceNature: (instrument, params) =>
+    isWanted(fakePriceNature(instrument), params.get("priceNature")),
 };
 
 function passes(instrument: InstrumentSummary, params: URLSearchParams, ignoring?: string) {
@@ -302,6 +319,7 @@ function facetsOf(found: InstrumentSummary[], params: URLSearchParams): Catalogu
       others("dayMove"),
       (instrument) => FAKE_DAY_MOVES[instrument.symbol] ?? null,
     ),
+    priceNatures: facetCounts(others("priceNature"), fakePriceNature),
   };
 }
 
@@ -323,6 +341,10 @@ export function fakeInstrumentPage(
     size,
     totalCount: accepted.length,
     facets: facetsOf(found, params),
+    // Part réelle du catalogue entier, qu'aucun filtre ne change
+    realShare:
+      instruments.filter((instrument) => fakePriceNature(instrument) !== "SIMULATED").length /
+      Math.max(instruments.length, 1),
   };
 }
 
@@ -495,6 +517,7 @@ export function fakeQuote(overrides: Partial<QuoteResponse> = {}): QuoteResponse
     // Prix simulé : daté de sa publication
     quotedAt: generatedAt,
     source: "SIMULATED",
+    feedInterruptedSince: null,
     ...overrides,
   };
 }

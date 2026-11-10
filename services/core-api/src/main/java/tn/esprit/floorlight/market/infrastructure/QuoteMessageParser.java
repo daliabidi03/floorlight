@@ -43,7 +43,9 @@ final class QuoteMessageParser {
                     generatedAt,
                     // Message d'un market-engine antérieur à quotedAt : le prix date de sa publication
                     quotedAt == null ? generatedAt : quotedAt,
-                    QuoteSource.valueOf(text(node, "source")));
+                    QuoteSource.valueOf(text(node, "source")),
+                    // Le fournisseur ne répond plus : le prix est son dernier vrai cours (EXT-56)
+                    instantOrNull(node, "feedInterruptedSince"));
         } catch (RuntimeException error) {
             throw new IllegalArgumentException("cotation illisible", error);
         }

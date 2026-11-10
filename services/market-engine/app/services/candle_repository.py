@@ -9,6 +9,7 @@ from sqlalchemy import Engine, text
 
 from app.domain.candles import LIVE_RETENTION, Candle, CandleSeries, Timeframe
 from app.domain.monthly_partitions import last_month_to_prepare
+from app.domain.quote import DataSource, Quote, SessionStatistics
 
 # Source de l'historique synthétique (F-MKT-12), créé quand aucune donnée réelle n'est importée
 SYNTHETIC_SOURCE = "SYNTHETIC"
@@ -450,6 +451,70 @@ class CandleRepository:
                 text("DELETE FROM candles WHERE series = :series"), {"series": series.value}
             )
         return result.rowcount
+
+    def last_real_quotes(self, symbols: Sequence[str], now: datetime) -> dict[str, Quote]:
+        """Le dernier vrai cours connu de chaque instrument, quand Redis n'en a plus (EXT-56) : la
+        dernière journée réelle (fil différé, historique de Yahoo, prix calculés des obligations),
+        datée par la dernière minute réelle du fil si elle est du même jour. Jamais un prix
+        simulé."""
+        if not symbols:
+            return {}
+        query = text(
+            """
+            SELECT s.symbol, days.open_time, days.open, days.high, days.low, days.close,
+                   days.volume, days.source, previous.close AS previous_close,
+                   minute.open_time AS minute_time
+            FROM unnest(CAST(:symbols AS text[])) AS s(symbol)
+            CROSS JOIN LATERAL (
+                SELECT open_time, open, high, low, close, volume, source FROM candles
+                WHERE symbol = s.symbol AND timeframe = 'D1' AND series IN ('REAL', 'HISTORICAL')
+                  AND source IN ('REAL_DELAYED', 'COMPUTED_FROM_CURVE', 'YAHOO_FINANCE')
+                ORDER BY open_time DESC, series DESC LIMIT 1
+            ) AS days
+            LEFT JOIN LATERAL (
+                SELECT close FROM candles
+                WHERE symbol = s.symbol AND timeframe = 'D1' AND series IN ('REAL', 'HISTORICAL')
+                  AND source IN ('REAL_DELAYED', 'COMPUTED_FROM_CURVE', 'YAHOO_FINANCE')
+                  AND open_time < days.open_time
+                ORDER BY open_time DESC LIMIT 1
+            ) AS previous ON true
+            LEFT JOIN LATERAL (
+                SELECT open_time FROM candles
+                WHERE symbol = s.symbol AND timeframe = 'M1' AND series = 'REAL'
+                  AND source IN ('REAL_DELAYED', 'COMPUTED_FROM_CURVE')
+                ORDER BY open_time DESC LIMIT 1
+            ) AS minute ON true
+            """
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(query, {"symbols": list(symbols)}).mappings().all()
+        quotes: dict[str, Quote] = {}
+        for row in rows:
+            day = row["open_time"]
+            minute = row["minute_time"]
+            close = Decimal(row["close"])
+            quotes[row["symbol"]] = Quote(
+                symbol=row["symbol"],
+                price=close,
+                session=SessionStatistics(
+                    previous_close=(
+                        close if row["previous_close"] is None else Decimal(row["previous_close"])
+                    ),
+                    open=Decimal(row["open"]),
+                    high=Decimal(row["high"]),
+                    low=Decimal(row["low"]),
+                    volume=int(row["volume"]),
+                ),
+                sequence=0,
+                generated_at=now,
+                source=(
+                    DataSource.COMPUTED_FROM_CURVE
+                    if row["source"] == DataSource.COMPUTED_FROM_CURVE.value
+                    else DataSource.REAL_DELAYED
+                ),
+                quoted_at=minute if minute is not None and minute >= day else day,
+            )
+        return quotes
 
     def last_live_closes(self) -> dict[str, Decimal]:
         """Dernière clôture LIVE de chaque instrument (reprise du mode Simulé après un rejeu)."""

@@ -138,10 +138,10 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     });
     await expect(clock.getByLabel(/^Heure rejouée : /)).toHaveCount(0);
 
-    // Réel différé : cotations du fournisseur, ou repli annoncé s'il ne répond pas (ADR-007 D17)
+    // Réel différé : cotations du fournisseur, ou fil interrompu s'il ne répond pas (ADR-053 D1)
     await page.getByRole("radio", { name: /Réel différé/ }).check();
     await applyAndConfirm(page);
-    await expect(clock.getByText(/^(Réel différé|Simulé \(repli\))$/)).toBeVisible({
+    await expect(clock.getByText(/^(Réel différé|Fil interrompu)$/)).toBeVisible({
       timeout: MODE_SWITCH_TIMEOUT_MS,
     });
     // Chaque fournisseur et sa santé : Yahoo Finance et la Banque centrale de Tunisie (ADR-010)
@@ -150,19 +150,20 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     await expect(providers).toContainText("Banque centrale de Tunisie");
     await page.screenshot({ path: testInfo.outputPath("reel-differe.png"), fullPage: true });
 
-    // Chaque cotation dit d'où elle vient, avec quel délai, ou pourquoi elle est simulée
+    // Chaque cotation dit d'où elle vient, avec quel délai ; jamais un prix simulé à la place
+    // d'un vrai : au pire le dernier vrai cours (« fil interrompu »), ou l'attente du premier
     const quoteCard = page.getByRole("region", { name: "Cotation", exact: true });
     await page.goto("/markets/AIR");
     await expect(
       quoteCard.getByText(
-        /^(Différé de 15 min par Yahoo Finance : cours du \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}\.|Prix simulé (en attendant la première cotation de la source : Yahoo Finance\.|: Yahoo Finance .+))$/,
+        /^(Différé de 15 min par Yahoo Finance : cours du \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}\.|Fil interrompu depuis le .+ : Yahoo Finance ne répond plus\..+|Prix simulé en attendant le premier vrai cours de la source : Yahoo Finance\.)$/,
       ),
     ).toBeVisible({ timeout: MODE_SWITCH_TIMEOUT_MS });
     await page.screenshot({ path: testInfo.outputPath("fiche-reel-differe.png"), fullPage: true });
     await page.goto("/markets/USDTND");
     await expect(
       quoteCard.getByText(
-        /^(Cours officiel de la Banque centrale de Tunisie, journée du \d{2}\/\d{2}\/\d{4}.+|Prix simulé (en attendant la première cotation de la source : Banque centrale de Tunisie\.|: Banque centrale de Tunisie .+))$/,
+        /^(Cours officiel de la Banque centrale de Tunisie, journée du \d{2}\/\d{2}\/\d{4}.+|Fil interrompu depuis le .+ : La Banque centrale de Tunisie ne répond plus\..+|Prix simulé en attendant le premier vrai cours de la source : Banque centrale de Tunisie\.)$/,
       ),
     ).toBeVisible({ timeout: MODE_SWITCH_TIMEOUT_MS });
     await page.screenshot({ path: testInfo.outputPath("fiche-usdtnd-bct.png"), fullPage: true });
@@ -179,7 +180,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     if (wasRealDelayed) {
       await page.getByRole("radio", { name: /Réel différé/ }).check();
       await applyAndConfirm(page);
-      await expect(clock.getByText(/^(Réel différé|Simulé \(repli\))$/)).toBeVisible({
+      await expect(clock.getByText(/^(Réel différé|Fil interrompu)$/)).toBeVisible({
         timeout: MODE_SWITCH_TIMEOUT_MS,
       });
     }

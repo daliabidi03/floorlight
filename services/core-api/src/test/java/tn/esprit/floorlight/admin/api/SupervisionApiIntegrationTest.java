@@ -75,9 +75,11 @@ class SupervisionApiIntegrationTest {
                 {"schemaVersion": 1, "mode": "REAL_DELAYED", "heartbeatAt": "%s",
                  "realDelayed": {"providers": [
                    {"provider": "BCT", "name": "Banque centrale de Tunisie", "lastSuccessAt": "%s",
-                    "fallbackReason": null, "fallbackSince": null, "retryAt": null},
+                    "fallbackReason": null, "fallbackSince": null, "retryAt": null,
+                    "instruments": 12, "realPrices": 12},
                    {"provider": "YAHOO_FINANCE", "name": "Yahoo Finance", "lastSuccessAt": null,
-                    "fallbackReason": "quota atteint", "fallbackSince": "%s", "retryAt": null}]}}
+                    "fallbackReason": "QUOTA", "fallbackSince": "%s", "retryAt": null,
+                    "instruments": 990, "realPrices": 985, "notFound": ["ZZZ"]}]}}
                 """.formatted(now, now, now));
         redis.opsForValue().set("news:status", """
                 {"heartbeatAt": "%s", "lastRunAt": "%s", "feedsRead": 2, "feedsFailed": ["FED_PRESS"]}
@@ -89,7 +91,11 @@ class SupervisionApiIntegrationTest {
         assertThat(source(supervision, "BCT").get("state").asString()).isEqualTo("OK");
         JsonNode yahoo = source(supervision, "YAHOO_FINANCE");
         assertThat(yahoo.get("state").asString()).isEqualTo("DEGRADED");
-        assertThat(yahoo.get("detail").asString()).isEqualTo("Prix simulés à sa place : quota atteint.");
+        assertThat(yahoo.get("detail").asString())
+                .isEqualTo("Fil interrompu (quota atteint) : ses instruments gardent leur dernier vrai cours, "
+                        + "jamais un prix simulé.");
+        assertThat(yahoo.get("instruments").asInt()).isEqualTo(990);
+        assertThat(yahoo.get("realPrices").asInt()).isEqualTo(985);
         JsonNode news = source(supervision, "NEWS_FEED");
         assertThat(news.get("state").asString()).isEqualTo("DEGRADED");
         assertThat(news.get("detail").asString()).isEqualTo("1 flux sur 3 en échec : FED_PRESS.");

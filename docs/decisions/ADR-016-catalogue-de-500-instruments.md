@@ -143,6 +143,8 @@ Une société sans cours d'un an chez Yahoo, ou cotée dans une autre devise que
 
 ## D10 — Rafraîchissement par paliers, dans le quota de Yahoo
 
+> **Corrigé par [ADR-053](ADR-053-prix-reels.md) D3 et D4 (10/11/2026).** Les instruments suivis vont aussi dans les paquets, au rythme des autres (avec 680 suivis, chacun n'était relu que toutes les 45 minutes) ; un symbole omis par un paquet reçoit une question détaillée s'il n'a aucun vrai cours, ou un vrai cours de plus de 4 jours.
+
 - **Avant l'étape D**, Yahoo était interrogé pour un instrument par minute, à tour de rôle. À 1 082 instruments, un tour aurait duré 18 heures.
 - **Deux questions, en alternance, une toutes les 2 s** (l'espacement d'ADR-010) :
   - **détaillée** (graphique de la séance, volume compris) pour l'instrument *suivi* le plus en retard ;

@@ -15,6 +15,7 @@ from app.domain.catalogue_filter import (
     page_of,
 )
 from app.domain.instrument import AssetClass, Instrument
+from app.domain.price_provenance import PriceNature
 from app.domain.sector_taxonomy import Sector
 
 
@@ -144,3 +145,33 @@ def test_pages_cut_the_list_and_count_everything() -> None:
 def test_invalid_pages_are_refused(page: int, size: int) -> None:
     with pytest.raises(ValueError, match="page"):
         page_of(CATALOGUE, page, size)
+
+
+# EXT-60 : JPM et KO différés, BNP simulé, EUR/USD officiel ; SOGN-PA sans cotation publiée
+NATURES = LiveState(
+    natures={
+        "JPM": PriceNature.DELAYED,
+        "KO": PriceNature.DELAYED,
+        "BNP": PriceNature.SIMULATED,
+        "EURUSD": PriceNature.OFFICIAL,
+    }
+)
+
+
+def test_the_nature_of_the_value_filters_and_is_counted_with_the_other_filters() -> None:
+    assert symbols(CatalogueFilter(price_nature=PriceNature.DELAYED), NATURES) == ["JPM", "KO"]
+    assert symbols(CatalogueFilter(price_nature=PriceNature.SIMULATED), NATURES) == ["BNP"]
+    # Sans cotation publiée, un instrument n'a pas de nature : aucune option ne le retient
+    assert "SOGN-PA" not in symbols(CatalogueFilter(price_nature=PriceNature.SIMULATED), NATURES)
+
+    paris = CatalogueFilter(market_code="EURONEXT_PARIS", price_nature=PriceNature.SIMULATED)
+    facets = filter_catalogue(CATALOGUE, paris, NATURES).facets
+    # Les options de la nature, comptées sur Paris seulement : BNP simulé (SOGN-PA sans cours)
+    assert facets.price_natures == [FacetCount("SIMULATED", 1)]
+
+
+def test_the_real_share_counts_official_delayed_and_computed_values() -> None:
+    # 3 réelles (JPM, KO, EUR/USD) sur 5, compté à la main ; SOGN-PA sans cours n'est pas réel
+    assert NATURES.real_share(CATALOGUE) == 0.6
+    assert NOTHING_LIVE.real_share(CATALOGUE) == 0.0
+    assert NATURES.real_share([]) == 0.0

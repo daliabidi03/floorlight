@@ -1,6 +1,6 @@
 import { CircleCheck, CircleX, TriangleAlert } from "lucide-react";
 
-import { formatDateTime } from "@/shared/i18n/format";
+import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
 import type {
   SourceStatusResponse,
   SourceStatusResponseState,
@@ -18,9 +18,22 @@ const STATES: Record<
   SILENT: { label: "Muette", Icon: CircleX, className: "text-loss-text" },
 };
 
+/** « 985 vrais cours sur 990 instruments couverts » : ce que la source apporte vraiment (EXT-57). */
+function coverageOf(source: SourceStatusResponse): string | null {
+  if (source.instruments === null || source.realPrices === null) {
+    return null;
+  }
+  const instruments = formatPlainNumber(source.instruments);
+  const realPrices = formatPlainNumber(source.realPrices);
+  const covered = source.instruments === 1 ? "instrument couvert" : "instruments couverts";
+  const prices = source.realPrices === 1 ? "vrai cours" : "vrais cours";
+  return `${realPrices} ${prices} sur ${instruments} ${covered}`;
+}
+
 /**
- * Les sources de données (ADM-12) : le fil des prix, chaque fournisseur de cotations réelles, les
- * actualités. L'état se lit à l'icône et au mot, jamais à la seule couleur.
+ * Les sources de données (ADM-12, EXT-57) : le fil des prix, chaque fournisseur de cotations
+ * réelles (dernière réception, instruments couverts, vrais cours reçus), les actualités. L'état se
+ * lit à l'icône et au mot, jamais à la seule couleur.
  */
 export function SourceStatusList({ sources }: { sources: SourceStatusResponse[] }) {
   const timezone = usePreferencesStore((state) => state.timezone);
@@ -33,6 +46,7 @@ export function SourceStatusList({ sources }: { sources: SourceStatusResponse[] 
       <ul className="flex flex-col divide-y divide-border">
         {sources.map((source) => {
           const { label, Icon, className } = STATES[source.state];
+          const coverage = coverageOf(source);
           return (
             <li key={source.code} className="flex flex-col gap-1 py-2 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -47,6 +61,7 @@ export function SourceStatusList({ sources }: { sources: SourceStatusResponse[] 
                   ? "Aucune réponse connue."
                   : `Dernière réponse : ${formatDateTime(source.lastSuccessAt, timezone)}`}
               </p>
+              {coverage !== null && <p className="text-sm text-text tabular-nums">{coverage}</p>}
               {source.detail !== null && <p className="text-sm text-text">{source.detail}</p>}
             </li>
           );

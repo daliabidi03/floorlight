@@ -18,7 +18,24 @@ public record FeedHeartbeats(PriceFeed priceFeed, NewsFeed newsFeed) {
     }
 
     /** @param fallbackReason pourquoi la plateforme simule ses prix à la place, nul s'il répond */
-    public record Provider(String code, String name, Instant lastSuccessAt, String fallbackReason) {}
+    /**
+     * @param instruments instruments qu'il couvre (EXT-57) ; 0 si le fil ne le publie pas
+     * @param realPrices parmi eux, ceux qui ont un vrai cours publié
+     */
+    /** Un fournisseur du fil : instruments couverts, vrais cours publiés, symboles qu'il ne connaît pas (EXT-59). */
+    public record Provider(
+            String code,
+            String name,
+            Instant lastSuccessAt,
+            String fallbackReason,
+            int instruments,
+            int realPrices,
+            List<String> notFound) {
+
+        public Provider {
+            notFound = List.copyOf(notFound);
+        }
+    }
 
     public record NewsFeed(Instant heartbeatAt, Instant lastRunAt, int feedsRead, List<String> feedsFailed) {
 

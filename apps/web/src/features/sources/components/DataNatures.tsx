@@ -4,7 +4,7 @@ const NATURES: { kind: DataKind; what: string; why: string }[] = [
   {
     kind: "real-delayed",
     what: "Le cours publié par un fournisseur, avec le retard qu'il annonce pour sa place.",
-    why: "Gratuit et réel, mais différé ; réservé aux inscrits quand ses conditions l'exigent.",
+    why: "Gratuit et réel, mais différé ; réservé aux inscrits quand ses conditions l'exigent. Si la source se tait, son dernier vrai cours reste, marqué « fil interrompu ».",
   },
   {
     kind: "official",
@@ -19,7 +19,7 @@ const NATURES: { kind: DataKind; what: string; why: string }[] = [
   {
     kind: "simulated",
     what: "Un prix produit par le moteur de marché, d'après un modèle mathématique réglé sur l'actif.",
-    why: "Quand aucune source publique ne donne le cours, ou pour s'entraîner sans attendre la séance.",
+    why: "Seulement quand aucune source gratuite et autorisée ne donne le cours (Bourse de Tunis, BTA), ou en mode Simulé, pour s'entraîner. Jamais à la place d'un vrai cours.",
   },
   {
     kind: "replay",

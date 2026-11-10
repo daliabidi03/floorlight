@@ -24,11 +24,19 @@ class ProviderStatusResponse(CamelModel):
     name: str = Field(description="Nom affiché", examples=["Yahoo Finance"])
     last_success_at: datetime | None = Field(description="Dernière réponse du fournisseur")
     fallback_reason: FallbackReason | None = Field(
-        description="Repli de ses instruments sur le mode Simulé : quota atteint ou source "
-        "indisponible"
+        description="Le fournisseur ne répond plus (quota atteint ou source indisponible) : ses "
+        "instruments gardent leur dernier vrai cours, « fil interrompu » (EXT-56)"
     )
     fallback_since: datetime | None
     retry_at: datetime | None = Field(description="Prochain essai du fournisseur pendant le repli")
+    instruments: int = Field(default=0, description="Instruments qu'il couvre (EXT-57)")
+    real_prices: int = Field(
+        default=0, description="Parmi eux, ceux qui ont aujourd'hui un vrai cours publié"
+    )
+    not_found: list[str] = Field(
+        default_factory=list,
+        description="Symboles Floorlight que le fournisseur dit ne pas connaître (EXT-59)",
+    )
 
 
 class RealDelayedResponse(CamelModel):
@@ -83,6 +91,9 @@ def to_market_status_response(view: MarketStatusView) -> MarketStatusResponse:
                     fallback_reason=provider.fallback_reason,
                     fallback_since=provider.fallback_since,
                     retry_at=provider.retry_at,
+                    instruments=provider.instruments,
+                    real_prices=provider.real_prices,
+                    not_found=list(provider.not_found),
                 )
                 for provider in view.real_delayed.providers
             ]

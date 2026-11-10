@@ -311,6 +311,11 @@ tasks:
         market-engine python -m app.commands.build_catalogue
         --cache /data/catalogue-build --output /out/catalogue_elargi.json
 
+  audit:prices:
+    desc: Relevé de la provenance des prix sur la plateforme qui tourne, en Markdown (EXT-58)
+    cmds:
+      - docker compose exec -T market-engine python -m app.commands.audit_prices
+
   links:check:
     desc: Vérifier les liens officiels des instruments (code 1 si un lien est mort, 2 sans réseau ; ADR-014 D7)
     dir: services/market-engine

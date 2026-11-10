@@ -69,7 +69,7 @@ def real_feed(database_engine: Engine) -> RealDelayedFeed:
 
 
 @pytest.mark.usefixtures("real_delayed_mode")
-def test_the_status_route_says_when_the_platform_falls_back_to_simulated(
+def test_the_status_route_names_the_interrupted_provider_and_stays_real_delayed(
     api: TestClient,
     authorization: AuthorizationHeader,
     database_engine: Engine,
@@ -83,7 +83,8 @@ def test_the_status_route_says_when_the_platform_falls_back_to_simulated(
 
     body = api.get("/api/v1/market/status", headers=authorization()).json()
 
-    assert (body["mode"], body["source"]) == ("REAL_DELAYED", "SIMULATED")
+    # EXT-56 : ses instruments gardent leur dernier vrai cours (« fil interrompu »)
+    assert (body["mode"], body["source"]) == ("REAL_DELAYED", "REAL_DELAYED")
     assert body["realDelayed"] == {
         "providers": [
             {
@@ -93,6 +94,10 @@ def test_the_status_route_says_when_the_platform_falls_back_to_simulated(
                 "fallbackReason": "UNAVAILABLE",
                 "fallbackSince": "2026-10-27T14:00:12Z",
                 "retryAt": "2026-10-27T14:05:12Z",
+                "instruments": 1,
+                # Aucun tick encore : aucun vrai cours publié
+                "realPrices": 0,
+                "notFound": [],
             }
         ]
     }
@@ -166,3 +171,53 @@ def test_old_real_minute_candles_are_purged_like_simulated_ones(database_engine:
         ).scalars()
         assert list(kept) == ["D1", "H1", "M5"]
     assert deleted >= 1
+
+
+def test_without_redis_the_last_real_price_comes_from_the_last_real_day(
+    database_engine: Engine,
+) -> None:
+    """EXT-56 : la clé `quote:real:*` absente, le dernier vrai cours vient de la base (journée
+    réelle du fil ou historique de Yahoo), daté par la dernière minute réelle ; jamais une bougie
+    simulée."""
+    rows = [
+        ("D1", "HISTORICAL", "2026-10-29T00:00:00Z", "90.10", "90.50", "YAHOO_FINANCE"),
+        ("D1", "HISTORICAL", "2026-10-30T00:00:00Z", "90.50", "91.20", "YAHOO_FINANCE"),
+        ("M1", "REAL", "2026-10-30T14:00:00Z", "91.20", "91.20", "REAL_DELAYED"),
+        # Plus récente, mais simulée : ignorée
+        ("M1", "REAL", "2026-10-30T15:00:00Z", "95.00", "95.00", "SIMULATED"),
+    ]
+    insert = text(
+        "INSERT INTO candles (symbol, timeframe, series, open_time, open, high, low, close,"
+        " volume, source) VALUES ('KO', :timeframe, :series, :at, :open, :high, :low, :close,"
+        " 100, :source)"
+    )
+    with database_engine.begin() as connection:
+        for timeframe, series, at, open_, close, source in rows:
+            low, high = sorted((Decimal(open_), Decimal(close)))
+            connection.execute(
+                insert,
+                {
+                    "timeframe": timeframe,
+                    "series": series,
+                    "at": datetime.fromisoformat(at),
+                    "open": open_,
+                    "high": high,
+                    "low": low,
+                    "close": close,
+                    "source": source,
+                },
+            )
+    try:
+        quotes = CandleRepository(database_engine).last_real_quotes(["KO", "TUNINDEX"], NOW)
+    finally:
+        with database_engine.begin() as connection:
+            connection.execute(
+                text("DELETE FROM candles WHERE symbol = 'KO' AND open_time >= '2026-10-29'")
+            )
+
+    coca_cola = quotes["KO"]
+    assert coca_cola.price == Decimal("91.20")
+    assert coca_cola.session.previous_close == Decimal("90.50")
+    assert coca_cola.quoted_at == datetime(2026, 10, 30, 14, 0, tzinfo=UTC)
+    assert coca_cola.source.value == "REAL_DELAYED"
+    assert "TUNINDEX" not in quotes

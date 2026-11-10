@@ -23,6 +23,9 @@ class DataSource(StrEnum):
     COMPUTED_FROM_CURVE = "COMPUTED_FROM_CURVE"
 
 
+# Prix venus d'une source réelle : cotation différée, ou prix calculé sur une courbe officielle
+REAL_SOURCES = frozenset({DataSource.REAL_DELAYED, DataSource.COMPUTED_FROM_CURVE})
+
 # Dispersion des volumes d'un tick à l'autre (loi log-normale d'écart-type 0,5 en log).
 TICK_VOLUME_DISPERSION = 0.5
 
@@ -85,6 +88,13 @@ class Quote:
     generated_at: datetime
     source: DataSource
     quoted_at: datetime | None = None
+    # Le fournisseur ne répond plus depuis cet instant : le prix est le dernier vrai cours, gardé
+    # tel quel (règle d'or 19 : jamais un prix simulé à la place d'un vrai)
+    feed_interrupted_since: datetime | None = None
+
+    @property
+    def is_real(self) -> bool:
+        return self.source in REAL_SOURCES
 
     @property
     def change(self) -> Decimal:
@@ -110,6 +120,9 @@ class Quote:
             "generatedAt": _iso(self.generated_at),
             "quotedAt": _iso(self.market_time),
             "source": self.source.value,
+            "feedInterruptedSince": (
+                None if self.feed_interrupted_since is None else _iso(self.feed_interrupted_since)
+            ),
         }
 
 
@@ -136,4 +149,9 @@ def quote_from_message(message: dict[str, object]) -> Quote:
         source=DataSource(str(message["source"])),
         # Message publié avant l'ajout de quotedAt : le prix date de sa publication
         quoted_at=None if quoted_at == generated_at else quoted_at,
+        feed_interrupted_since=(
+            None
+            if message.get("feedInterruptedSince") is None
+            else datetime.fromisoformat(str(message["feedInterruptedSince"]))
+        ),
     )

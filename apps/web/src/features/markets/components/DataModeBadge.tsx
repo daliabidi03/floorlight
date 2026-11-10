@@ -9,12 +9,13 @@ import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { DataBadge } from "@/shared/ui/DataBadge";
 
 import { quoteDataKind } from "../utils/labels";
-import { fallbackExplanation } from "../utils/real-delayed";
+import { interruptionExplanation } from "../utils/real-delayed";
 
 /**
  * Mode des données, toujours visible (CLAUDE.md §5) ; signale aussi un fil des prix arrêté, et le
- * repli du mode Réel différé sur le mode Simulé (ADR-007 D17). Avec `source`, il décrit un seul
- * prix (une obligation reste simulée en Réel différé) ; sinon, toute la plateforme.
+ * fil interrompu du mode Réel différé : aucun fournisseur ne répond, chaque instrument garde son
+ * dernier vrai cours (EXT-56). Avec `source`, il décrit un seul prix (une obligation tunisienne
+ * reste simulée en Réel différé) ; sinon, toute la plateforme.
  */
 export function DataModeBadge({
   status,
@@ -29,15 +30,16 @@ export function DataModeBadge({
   labelClassName?: string;
 }) {
   const timezone = usePreferencesStore((state) => state.timezone);
-  const fallback = source === undefined ? fallbackExplanation(status.realDelayed, timezone) : null;
-  if (status.isFeedRunning && fallback !== null) {
+  const interruption =
+    source === undefined ? interruptionExplanation(status.realDelayed, timezone) : null;
+  if (status.isFeedRunning && interruption !== null) {
     return (
       <span
-        title={fallback}
+        title={interruption}
         className="inline-flex items-center gap-1 rounded-field border border-warning px-2 py-0.5 text-xs font-medium whitespace-nowrap text-warning-text"
       >
         <TriangleAlert size={12} aria-hidden="true" />
-        <span className={labelClassName}>Simulé (repli)</span>
+        <span className={labelClassName}>Fil interrompu</span>
       </span>
     );
   }

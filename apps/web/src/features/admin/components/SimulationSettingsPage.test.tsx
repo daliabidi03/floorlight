@@ -166,7 +166,7 @@ describe("Paramètres de simulation : mode et rejeu (ADM-06)", () => {
     });
   });
 
-  it("donne l'état du fournisseur et explique un repli en cours", async () => {
+  it("donne l'état du fournisseur et explique un fil interrompu (EXT-56)", async () => {
     stubPlatform({
       ...sessionHandlers(ADMIN),
       ...marketHandlers(),
@@ -174,7 +174,7 @@ describe("Paramètres de simulation : mode et rejeu (ADM-06)", () => {
         undefined,
         fakeMarketStatus({
           mode: "REAL_DELAYED",
-          source: "SIMULATED",
+          source: "REAL_DELAYED",
           realDelayed: {
             providers: [
               {
@@ -209,12 +209,12 @@ describe("Paramètres de simulation : mode et rejeu (ADM-06)", () => {
     // 14:00 UTC = 15:00 à Tunis (fuseau des préférences de test)
     expect(yahoo).toHaveTextContent("Yahoo Finance : dernière réponse à 27/10/2026 15:00");
     expect(yahoo).toHaveTextContent(
-      "repli de ses instruments sur le mode Simulé, prochain essai à 15:15:12",
+      "fil interrompu, ses instruments gardent leur dernier vrai cours, prochain essai à 15:15:12",
     );
     expect(bct).toHaveTextContent("Banque centrale de Tunisie : aucune réponse pour l'instant");
-    // Les deux en repli : toute la plateforme est simulée, premier essai à 15:15:10
+    // Les deux se taisent : fil interrompu partout, derniers vrais cours, premier essai à 15:15:10
     expect(providers.parentElement).toHaveTextContent(
-      /Repli sur le mode Simulé : Banque centrale de Tunisie refuse de nouvelles questions \(quota atteint\) ; Yahoo Finance refuse de nouvelles questions \(quota atteint\)\..*Prochain essai à 15:15:10\./,
+      /Fil interrompu : Banque centrale de Tunisie refuse de nouvelles questions \(quota atteint\) ; Yahoo Finance refuse de nouvelles questions \(quota atteint\)\. Chaque instrument garde son dernier vrai cours, avec son heure ; aucun prix simulé ne le remplace\..*Prochain essai à 15:15:10\./,
     );
   });
 
