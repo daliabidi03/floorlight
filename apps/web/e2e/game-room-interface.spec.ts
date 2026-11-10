@@ -4,8 +4,14 @@ import { analyzeAccessibility } from "./accessibility";
 import { INTERFACE_GAME_RUN_ID, mockFinishedGameRun } from "./interface-game-room";
 import { collectConsoleProblems, isAgainstRunningStack, openAdminSession } from "./session";
 
-/** Le cadre de l'application : l'état du marché et le bandeau des cotations, sans gateway. */
+/**
+ * Le cadre de l'application, sans gateway : l'état du marché, le bandeau des cotations et la
+ * cloche des notifications (EXT-53), qui demande son nombre de non lues sur chaque écran.
+ */
 async function mockFrame(page: Page): Promise<void> {
+  await page.route("**/api/v1/me/notifications/unread-count", (route) =>
+    route.fulfill({ json: { unreadCount: 0 } }),
+  );
   await page.route("**/api/v1/market/status", (route) =>
     route.fulfill({
       json: {

@@ -26,6 +26,7 @@ class AccountErasure {
     private final Watchlists watchlists;
     private final ExternalIdentities externalIdentities;
     private final KnownDevices knownDevices;
+    private final IdentityNotices notices;
 
     AccountErasure(
             SessionService sessions,
@@ -34,7 +35,8 @@ class AccountErasure {
             SavedViews savedViews,
             Watchlists watchlists,
             ExternalIdentities externalIdentities,
-            KnownDevices knownDevices) {
+            KnownDevices knownDevices,
+            IdentityNotices notices) {
         this.sessions = sessions;
         this.oneTimeTokens = oneTimeTokens;
         this.preferencesStore = preferencesStore;
@@ -42,6 +44,7 @@ class AccountErasure {
         this.watchlists = watchlists;
         this.externalIdentities = externalIdentities;
         this.knownDevices = knownDevices;
+        this.notices = notices;
     }
 
     void erase(UserAccount user, Instant now) {
@@ -53,6 +56,8 @@ class AccountErasure {
         // Comptes reliés et appareils connus (EXT-50, EXT-52) : plus rien ne mène à la personne
         externalIdentities.deleteAllOf(user.id());
         knownDevices.forgetAllOf(user.id());
+        // Notifications, préférences et alertes de prix (EXT-53, EXT-54) : retirées par leur module
+        notices.erased(user.id());
         user.anonymize(now);
     }
 }

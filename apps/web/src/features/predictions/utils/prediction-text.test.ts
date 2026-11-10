@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { TrendModelResponse } from "@/shared/lib/api/generated/ai-service";
 import { fakeTrendModel } from "@/test/fake-ai";
 
-import { formatFeatureValue, sentimentComparisonText } from "./prediction-text";
+import { formatFeatureValue, sentimentComparisonText, verdictOf } from "./prediction-text";
 
 const WITH_SENTIMENT: TrendModelResponse["scores"][number] = {
   algorithm: "XGBOOST_SENTIMENT",
@@ -66,5 +66,37 @@ describe("comparaison avec ou sans sentiment (IA-SNT-03)", () => {
 
   it("écrit un sentiment avec son signe", () => {
     expect(formatFeatureValue(0.254, "SCORE")).toBe("+0,25");
+  });
+});
+
+describe("verdict du modèle face à la référence naïve (IA-PRD-01)", () => {
+  function modelWithErrors(chosenError: number, baselineError: number, beats: boolean) {
+    const model = fakeTrendModel();
+    return {
+      ...model,
+      scores: model.scores.map((scores) =>
+        scores.algorithm === model.chosenAlgorithm
+          ? { ...scores, meanAbsoluteError: chosenError, beatsBaseline: beats }
+          : scores.isBaseline
+            ? { ...scores, meanAbsoluteError: baselineError }
+            : scores,
+      ),
+    };
+  }
+
+  it("donne assez de décimales pour que les deux erreurs se distinguent", () => {
+    // Relevé le 09/11/2026 : « erreur moyenne de 2,83 % contre 2,83 % » paraissait contradictoire
+    const text = verdictOf(modelWithErrors(0.028309, 0.028341, true))?.text.replace(/\s/gu, " ");
+    expect(text).toContain("erreur moyenne de 2,831 % contre 2,834 %");
+  });
+
+  it("dit « à égalité » quand les erreurs ne se distinguent pas, même à quatre décimales", () => {
+    const text = verdictOf(modelWithErrors(0.0283411, 0.0283412, false))?.text.replace(/\s/gu, " ");
+    expect(text).toContain("erreur moyenne à égalité (2,8341 %)");
+  });
+
+  it("garde deux décimales quand elles suffisent", () => {
+    const text = verdictOf(modelWithErrors(0.0192, 0.021, true))?.text.replace(/\s/gu, " ");
+    expect(text).toContain("erreur moyenne de 1,92 % contre 2,10 %");
   });
 });

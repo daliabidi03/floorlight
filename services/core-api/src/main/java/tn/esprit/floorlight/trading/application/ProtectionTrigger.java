@@ -5,9 +5,11 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 import tn.esprit.floorlight.portfolio.PortfolioLedger;
+import tn.esprit.floorlight.trading.OrderNotice;
 import tn.esprit.floorlight.trading.domain.OrderSource;
 import tn.esprit.floorlight.trading.domain.Protection;
 import tn.esprit.floorlight.trading.domain.ProtectionStatus;
@@ -32,6 +34,7 @@ class ProtectionTrigger {
     private final PortfolioLedger ledger;
     private final OrderService orders;
     private final TransactionTemplate transaction;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     ProtectionTrigger(
@@ -39,11 +42,13 @@ class ProtectionTrigger {
             PortfolioLedger ledger,
             OrderService orders,
             TransactionTemplate transaction,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.protections = protections;
         this.ledger = ledger;
         this.orders = orders;
         this.transaction = transaction;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -77,6 +82,18 @@ class ProtectionTrigger {
         }
         Optional<OrderSource> trigger = protection.observe(price, now);
         protections.save(protection);
+        // Dans la transaction du déclenchement : le propriétaire en est prévenu (EXT-53)
+        trigger.ifPresent(source -> events.publishEvent(new OrderNotice(
+                protection.ownerId(),
+                protection.portfolioId(),
+                protection.symbol(),
+                OrderNotice.Kind.STOP_TRIGGERED,
+                false,
+                held,
+                price,
+                null,
+                source.name(),
+                now)));
         return trigger.map(source -> new Decision(protection, source, held));
     }
 }

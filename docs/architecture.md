@@ -414,6 +414,8 @@ flowchart LR
     admin["admin"]:::module
     audit["audit"]:::module
     demo["demo<br/>rejeu des clients de démonstration<br/>(profil demo-replay seulement)"]:::module
+    jobs["jobs<br/>relais de la progression des calculs"]:::module
+    notifications["notifications<br/>cloche, préférences, alertes de prix,<br/>annonces (ADR-052)"]:::module
     shared["shared<br/>Money, Currency, erreurs"]:::shared
 
     trading --> portfolio
@@ -440,13 +442,23 @@ flowchart LR
     demo --> market
     demo --> trading
     demo --> risk
+    notifications --> identity
+    notifications --> market
 
     trading -. "OrderExecuted" .-> audit
     trading -. "OrderExecuted" .-> challenges
     trading -. "OrderExecuted" .-> risk
     identity -. "UserRegistered, RoleChanged, LoginSucceeded" .-> audit
     admin -. "SettingChanged" .-> audit
+    trading -. "OrderNotice" .-> notifications
+    jobs -. "JobFinished" .-> notifications
+    challenges -. "CompetitionFinished" .-> notifications
+    identity -. "SecurityNotice, AccountErased" .-> notifications
+    audit -. "ExternalActionRecorded (GAME_LEVEL_PASSED)" .-> notifications
+    market -. "PriceChanged" .-> notifications
 ```
+
+Les écouteurs du module `notifications` sont des `@ApplicationModuleListener` (ADR-052 D1) : ils s'exécutent après la validation du fait, dans leur propre transaction, sur le petit groupe de fils `evenements-` (`AsyncEventsConfiguration`) ; une notification qui échoue n'annule jamais un ordre. La notification écrite est poussée sur `/user/queue/notifications`, puis envoyée par e-mail si son destinataire l'a choisi.
 
 Chaque module suit les couches `api → application → domain` et `infrastructure → domain` (CLAUDE.md §6). Le module `shared` ne dépend de personne.
 

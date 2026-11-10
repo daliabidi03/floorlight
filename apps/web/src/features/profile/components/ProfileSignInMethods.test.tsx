@@ -30,6 +30,8 @@ function stubProfile(handlers: Record<string, FakeHandler>) {
     ...sessionHandlers(fakeAccount()),
     "GET /api/v1/auth/oidc/providers": () => jsonResponse(200, PROVIDERS),
     "GET /api/v1/me/external-identities": () => jsonResponse(200, []),
+    // Le profil lit aussi les préférences de notification (EXT-54)
+    "GET /api/v1/me/notification-preferences": () => jsonResponse(200, []),
     ...handlers,
   });
 }

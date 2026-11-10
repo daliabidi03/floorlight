@@ -6,6 +6,7 @@ import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { AssetScoreCard } from "@/features/predictions/components/AssetScoreCard";
 import { MarketSignalsCard } from "@/features/predictions/components/MarketSignalsCard";
 import { SentimentCard } from "@/features/predictions/components/SentimentCard";
+import { PriceAlertCard } from "@/features/notifications/components/PriceAlertCard";
 import { TrendPredictionCard } from "@/features/predictions/components/TrendPredictionCard";
 import { BackLink } from "@/shared/ui/BackLink";
 import type { AssetClass, InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
@@ -87,6 +88,7 @@ function instrumentTabs(instrument: InstrumentDetail, canUseAi: boolean): TabIte
       content: (
         <div className="flex flex-col gap-6">
           <InstrumentQuoteCard instrument={instrument} />
+          <PriceAlertCard symbol={instrument.symbol} currency={instrument.currency} />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <InstrumentTermsCard instrument={instrument} />
             <TradingHoursCard market={instrument.market} />

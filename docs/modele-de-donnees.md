@@ -67,12 +67,16 @@ Index partiels sur les jobs en attente (`created_at`) et en cours (`heartbeat_at
 | Entité | Module | Rôle | Exigences |
 |---|---|---|---|
 | `users` | identity | compte : e-mail chiffré + empreinte HMAC, pseudonyme, hash Argon2id, type de compte, statut, verrouillage, 2FA (V3) ; nouvelle adresse en attente de confirmation, chiffrée (V71) ; client de démonstration (`is_demo`, `demo_cohort`, V29, V30, ADR-017) : étiqueté « Démonstration », retiré par désactivation, jamais effacé | SEC-01, SEC-03, SEC-05, CTX-01 |
-| `roles` · `permissions` · `role_permissions` · `user_roles` | identity | RBAC à permissions fines ; catalogue créé par la migration V3 (4 rôles), 26 permissions depuis V70 (`game_room:manage`) | SEC-02, ADM-01 |
+| `roles` · `permissions` · `role_permissions` · `user_roles` | identity | RBAC à permissions fines ; catalogue créé par la migration V3 (4 rôles), 27 permissions depuis V72 (`game_room:manage` en V70, `announcements:send` en V72) | SEC-02, ADM-01 |
 | `refresh_tokens` | identity | jetons de rafraîchissement hachés, famille de rotation (détection de réutilisation) (V3) | SEC-01 |
 | `verification_tokens` | identity | jetons à usage unique hachés : vérification d'e-mail, mot de passe oublié, invitation, défi 2FA (V3) ; ticket de connexion sociale (1 minute) et changement d'adresse (24 heures) (V71) | SEC-01, CTX-01, EXT-50, EXT-52 |
 | `external_identities` | identity | comptes reliés à un fournisseur OpenID Connect (Google, Microsoft, Apple, test) : sujet du fournisseur, indice d'adresse « j***@… », `PENDING` tant que le lien reçu par e-mail n'est pas ouvert (V71, ADR-051 D2) | EXT-50, EXT-51 |
 | `oidc_requests` | identity | connexions commencées chez un fournisseur : `state` et cookie hachés, `nonce`, 10 minutes, une seule utilisation ; le vérificateur PKCE n'est pas gardé (V71, ADR-051 D1) | EXT-50 |
 | `known_devices` | identity | appareils déjà vus d'un compte, en empreinte HMAC (navigateur, système, réseau) : alerte de nouvelle connexion (V71, ADR-051 D6) | EXT-52 |
+| `notifications` | notifications | notifications rédigées par le serveur : type, titre, texte, lien interne, lue ou non (V72, ADR-052) | EXT-53 |
+| `notification_preferences` | notifications | le choix de chaque compte, type par type : dans l'application, aussi par e-mail, ou désactivé ; jamais « par e-mail » seul pour la sécurité (V72, ADR-052 D3) | EXT-54 |
+| `price_alerts` | notifications | alertes de prix : symbole, sens, seuil ; déclenchées une seule fois (`triggered_at`, `trigger_price`) (V72, ADR-052 D4) | EXT-53 |
+| `announcements` | notifications | historique des annonces de l'administration : public (tous ou un rôle), titre, texte, nombre de destinataires (V72, ADR-052 D5) | EXT-55 |
 | `user_preferences` | identity | thème (vide = celui du système), devise de référence, fuseau (V3, simplifiée par V7) | NFR-04 |
 | `dashboard_layouts` ✅ | identity | widgets choisis par un utilisateur, dans leur ordre (12 au plus) ; sans ligne, la disposition par défaut de son rôle (ADR-012 D20) | UI-02 |
 | `platform_settings` | admin | paramètres globaux (seuils, activation de l'assistant EXT-09…) | ADM-06 |

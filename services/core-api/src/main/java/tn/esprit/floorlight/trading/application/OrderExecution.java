@@ -2,6 +2,8 @@ package tn.esprit.floorlight.trading.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -22,12 +24,14 @@ import tn.esprit.floorlight.portfolio.TradeSide;
 import tn.esprit.floorlight.portfolio.TradingAccount;
 import tn.esprit.floorlight.shared.AuditAction;
 import tn.esprit.floorlight.shared.AuditableAction;
+import tn.esprit.floorlight.trading.OrderNotice;
 import tn.esprit.floorlight.trading.domain.Execution;
 import tn.esprit.floorlight.trading.domain.ExecutionModel;
 import tn.esprit.floorlight.trading.domain.ExecutionQuery;
 import tn.esprit.floorlight.trading.domain.Executions;
 import tn.esprit.floorlight.trading.domain.Order;
 import tn.esprit.floorlight.trading.domain.OrderSide;
+import tn.esprit.floorlight.trading.domain.OrderStatus;
 import tn.esprit.floorlight.trading.domain.OrderUpdated;
 import tn.esprit.floorlight.trading.domain.Orders;
 import tn.esprit.floorlight.trading.domain.Protection;
@@ -51,6 +55,9 @@ import tn.esprit.floorlight.trading.domain.SimulationOutcome;
 class OrderExecution {
 
     static final String ORDER_TARGET = "ORDER";
+
+    /** Le déclencheur d'un ordre stop ou stop-limite, dans un avis (les protections ont le leur). */
+    private static final String STOP_ORDER_TRIGGER = "STOP";
 
     private final Orders orders;
     private final Executions executions;
@@ -211,7 +218,70 @@ class OrderExecution {
         notifyOwner(order);
     }
 
+    /** Le résultat face au marché, puis ce qu'il faut en dire au propriétaire (EXT-53). */
     private Order apply(
+            Order order,
+            TradingAccount account,
+            InstrumentTerms terms,
+            LatestPrice price,
+            SimulationOutcome outcome,
+            Set<String> roles) {
+        boolean wasStopTriggered = order.isStopTriggered();
+        Order result = applyOutcome(order, account, terms, price, outcome, roles);
+        noticesOf(result, wasStopTriggered, terms).forEach(events::publishEvent);
+        return result;
+    }
+
+    /**
+     * Exécuté en entier, rejeté, ou seuil d'un ordre stop tout juste atteint. Une exécution partielle ne
+     * dit rien : l'ordre continue.
+     */
+    private List<OrderNotice> noticesOf(Order order, boolean wasStopTriggered, InstrumentTerms terms) {
+        Instant now = clock.instant();
+        boolean isBuy = order.side() == OrderSide.BUY;
+        List<OrderNotice> notices = new ArrayList<>();
+        if (!wasStopTriggered && order.isStopTriggered()) {
+            notices.add(new OrderNotice(
+                    order.ownerId(),
+                    order.portfolioId(),
+                    order.symbol(),
+                    OrderNotice.Kind.STOP_TRIGGERED,
+                    isBuy,
+                    order.quantity(),
+                    order.stopPrice().orElse(null),
+                    terms.currency(),
+                    STOP_ORDER_TRIGGER,
+                    now));
+        }
+        if (order.status() == OrderStatus.FILLED) {
+            notices.add(new OrderNotice(
+                    order.ownerId(),
+                    order.portfolioId(),
+                    order.symbol(),
+                    OrderNotice.Kind.EXECUTED,
+                    isBuy,
+                    order.filledQuantity(),
+                    order.averageFillPrice().orElse(null),
+                    terms.currency(),
+                    null,
+                    now));
+        } else if (order.status() == OrderStatus.REJECTED) {
+            notices.add(new OrderNotice(
+                    order.ownerId(),
+                    order.portfolioId(),
+                    order.symbol(),
+                    OrderNotice.Kind.REJECTED,
+                    isBuy,
+                    order.quantity(),
+                    null,
+                    null,
+                    order.statusDetail().orElse(null),
+                    now));
+        }
+        return notices;
+    }
+
+    private Order applyOutcome(
             Order order,
             TradingAccount account,
             InstrumentTerms terms,

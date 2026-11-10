@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.identity.SecurityNotice;
 import tn.esprit.floorlight.identity.domain.AccountStatus;
 import tn.esprit.floorlight.identity.domain.DeviceFingerprint;
 import tn.esprit.floorlight.identity.domain.EmailFingerprint;
@@ -45,6 +46,7 @@ public class AuthenticationService {
     private final IdentityAudit audit;
     private final IdentityProperties properties;
     private final KnownDevices devices;
+    private final IdentityNotices notices;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
     /** Haché une fois : vérifier un mot de passe prend le même temps, que le compte existe ou non. */
@@ -62,6 +64,7 @@ public class AuthenticationService {
             IdentityAudit audit,
             IdentityProperties properties,
             KnownDevices devices,
+            IdentityNotices notices,
             Clock clock) {
         this.accounts = accounts;
         this.refreshTokens = refreshTokens;
@@ -74,6 +77,7 @@ public class AuthenticationService {
         this.audit = audit;
         this.properties = properties;
         this.devices = devices;
+        this.notices = notices;
         this.clock = clock;
         this.unknownAccountHash =
                 passwordHasher.hash(OpaqueToken.generate(random).value());
@@ -193,6 +197,7 @@ public class AuthenticationService {
         KnownDevices.Recognition recognition = devices.remember(user.id(), emailFingerprint.of(device.material()), now);
         if (recognition == KnownDevices.Recognition.NEW_DEVICE) {
             user.email().ifPresent(email -> mailer.sendNewLoginAlert(email, user.displayName(), device.label(), now));
+            notices.security(user.id(), SecurityNotice.Kind.NEW_LOGIN, device.label(), now);
         }
     }
 

@@ -52,6 +52,25 @@ export function chosenScores(model: TrendModelResponse): AlgorithmScoresResponse
   return model.scores.find((scores) => scores.algorithm === model.chosenAlgorithm);
 }
 
+/** Deux décimales d'abord ; plus, jusqu'à quatre, quand les deux erreurs s'écriraient pareil. */
+const MIN_ERROR_DIGITS = 2;
+const MAX_ERROR_DIGITS = 4;
+
+/**
+ * « erreur moyenne de 2,831 % contre 2,834 % » : assez de décimales pour que les deux erreurs se
+ * distinguent ; « à égalité » si elles restent identiques à quatre décimales.
+ */
+function errorComparison(modelError: number, baselineError: number): string {
+  for (let digits = MIN_ERROR_DIGITS; digits <= MAX_ERROR_DIGITS; digits += 1) {
+    const model = formatRate(modelError, digits);
+    const baseline = formatRate(baselineError, digits);
+    if (model !== baseline) {
+      return `erreur moyenne de ${model} contre ${baseline}`;
+    }
+  }
+  return `erreur moyenne à égalité (${formatRate(modelError, MAX_ERROR_DIGITS)})`;
+}
+
 /** « XGBoost fait mieux que la référence naïve : erreur moyenne de 1,92 % contre 2,10 %. » */
 export function verdictOf(model: TrendModelResponse): { beats: boolean; text: string } | null {
   const chosen = chosenScores(model);
@@ -59,7 +78,7 @@ export function verdictOf(model: TrendModelResponse): { beats: boolean; text: st
   if (chosen === undefined || baseline === undefined) {
     return null;
   }
-  const errors = `erreur moyenne de ${formatRate(chosen.meanAbsoluteError, 2)} contre ${formatRate(baseline.meanAbsoluteError, 2)}`;
+  const errors = errorComparison(chosen.meanAbsoluteError, baseline.meanAbsoluteError);
   return chosen.beatsBaseline
     ? { beats: true, text: `${model.chosenLabel} fait mieux que la référence naïve : ${errors}.` }
     : {

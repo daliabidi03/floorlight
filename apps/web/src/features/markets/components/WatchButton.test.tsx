@@ -34,6 +34,8 @@ describe("Suivre un instrument depuis sa fiche (EXT-42)", () => {
       ...sessionHandlers(TRADER),
       ...marketHandlers([COCA]),
       "GET /api/v1/me/watchlist": () => jsonResponse(200, EMPTY),
+      // La fiche lit aussi les alertes de prix (EXT-53)
+      "GET /api/v1/me/price-alerts": () => jsonResponse(200, []),
       "PUT /api/v1/me/watchlist/KO": () => jsonResponse(200, WATCHING_COCA),
       "DELETE /api/v1/me/watchlist/KO": () => jsonResponse(200, EMPTY),
     });
@@ -57,6 +59,8 @@ describe("Suivre un instrument depuis sa fiche (EXT-42)", () => {
       ...sessionHandlers(TRADER),
       ...marketHandlers([COCA]),
       "GET /api/v1/me/watchlist": () => jsonResponse(200, EMPTY),
+      // La fiche lit aussi les alertes de prix (EXT-53)
+      "GET /api/v1/me/price-alerts": () => jsonResponse(200, []),
       "PUT /api/v1/me/watchlist/KO": () =>
         jsonResponse(422, {
           title: "Règle non respectée",

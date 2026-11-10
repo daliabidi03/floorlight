@@ -68,7 +68,8 @@ function MarketClock({ now, timezone }: { now: Date; timezone: string }) {
         </span>
       )}
       <MarketsStatusMenu />
-      {status !== null && <DataModeBadge status={status} labelClassName="max-[379px]:sr-only" />}
+      {/* Sous 420 px, le mode en icône : la cloche des notifications (EXT-53) prend sa place */}
+      {status !== null && <DataModeBadge status={status} labelClassName="max-[419px]:sr-only" />}
     </>
   );
 }

@@ -1,5 +1,6 @@
 import {
   Activity,
+  Bell,
   ArrowLeftRight,
   BookOpen,
   Bot,
@@ -18,6 +19,7 @@ import {
   LayoutDashboard,
   LogIn,
   type LucideIcon,
+  Megaphone,
   ScrollText,
   ShieldCheck,
   SlidersHorizontal,
@@ -327,6 +329,16 @@ export const NAVIGATION: NavigationGroup[] = [
         permission: "game_room:manage",
       },
       {
+        path: "/admin/announcements",
+        label: "Annonces",
+        title: "Annonces",
+        description: "Une annonce à tous les comptes ou à un rôle ; l'historique des envois.",
+        requirements: ["EXT-55"],
+        phase: 14,
+        icon: Megaphone,
+        permission: "announcements:send",
+      },
+      {
         path: "/admin/results",
         label: "Résultats",
         title: "Résultats des simulations",
@@ -524,6 +536,15 @@ export const OTHER_SCREENS: Screen[] = [
     phase: 6,
     icon: Trophy,
     permission: "arena:compete",
+  },
+  {
+    path: "/notifications",
+    label: "Notifications",
+    title: "Toutes les notifications",
+    description: "Ordres, alertes, calculs, concours, sécurité et annonces ; filtres par type.",
+    requirements: ["EXT-53", "EXT-54"],
+    phase: 14,
+    icon: Bell,
   },
   {
     path: "/profile",

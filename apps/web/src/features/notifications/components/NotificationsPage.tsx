@@ -1,0 +1,106 @@
+import { useState } from "react";
+
+import type { NotificationResponseType } from "@/shared/lib/api/generated/core-api";
+import { Button } from "@/shared/ui/Button";
+import { Card } from "@/shared/ui/Card";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Pagination } from "@/shared/ui/Pagination";
+import { Skeleton } from "@/shared/ui/Skeleton";
+import { TogglePill } from "@/shared/ui/TogglePill";
+
+import { useNotificationActions, useNotificationList } from "../hooks/useNotifications";
+import { NotificationItem } from "./NotificationItem";
+import { NotificationTypeFilter } from "./NotificationTypeFilter";
+
+const PAGE_SIZE = 50;
+
+/** Toutes les notifications (EXT-53) : filtres par type et « non lues », 50 par page. */
+export function NotificationsPage() {
+  const [type, setType] = useState<NotificationResponseType | null>(null);
+  const [isUnreadOnly, setIsUnreadOnly] = useState(false);
+  const [pageIndex, setPageIndex] = useState(0);
+  const { markRead, markAllRead, isMarkingAll } = useNotificationActions();
+  const { page, isLoading, isError, retry } = useNotificationList({
+    ...(type === null ? {} : { type }),
+    unreadOnly: isUnreadOnly,
+    page: pageIndex,
+    pageSize: PAGE_SIZE,
+  });
+  return (
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageHeader
+        title="Toutes les notifications"
+        description="Ordres, alertes, calculs, concours, sécurité et annonces. Réglez chaque type dans votre profil."
+        actions={
+          <Button
+            variant="secondary"
+            disabled={isMarkingAll || page === null || page.unreadCount === 0}
+            onClick={markAllRead}
+          >
+            Tout marquer comme lu
+          </Button>
+        }
+      />
+      <Card>
+        <div className="mb-4 flex flex-wrap items-end gap-4">
+          <div className="w-full sm:w-64">
+            <NotificationTypeFilter
+              value={type}
+              onChange={(next) => {
+                setType(next);
+                setPageIndex(0);
+              }}
+            />
+          </div>
+          <TogglePill
+            label="Non lues seulement"
+            count={page === null ? null : page.unreadCount}
+            isPressed={isUnreadOnly}
+            onChange={(next) => {
+              setIsUnreadOnly(next);
+              setPageIndex(0);
+            }}
+          />
+        </div>
+        {isLoading && <Skeleton className="h-40 w-full" />}
+        {isError && (
+          <ErrorState message="Vos notifications n'ont pas pu être chargées." onRetry={retry} />
+        )}
+        {page !== null && page.items.length === 0 && (
+          <EmptyState
+            title={isUnreadOnly || type !== null ? "Rien avec ces filtres" : "Aucune notification"}
+            description={
+              isUnreadOnly || type !== null
+                ? "Changez de type ou affichez aussi les notifications lues."
+                : "Un ordre exécuté, une alerte de prix ou une annonce apparaîtront ici."
+            }
+          />
+        )}
+        {page !== null && page.items.length > 0 && (
+          <>
+            <ul className="flex flex-col gap-1">
+              {page.items.map((notification) => (
+                <NotificationItem
+                  key={notification.id}
+                  notification={notification}
+                  onMarkRead={markRead}
+                />
+              ))}
+            </ul>
+            <div className="mt-4">
+              <Pagination
+                page={page.page}
+                pageCount={Math.max(1, Math.ceil(page.total / PAGE_SIZE))}
+                totalCount={page.total}
+                itemLabel="notifications"
+                onPageChange={setPageIndex}
+              />
+            </div>
+          </>
+        )}
+      </Card>
+    </div>
+  );
+}

@@ -96,10 +96,29 @@ def test_a_locked_or_unknown_level_is_refused(
     assert unknown.json()["code"] == "LEVEL_NOT_FOUND"
 
 
+def passed_levels_in_outbox(database_url: str, run_id: str) -> list[dict[str, str]]:
+    """Les niveaux réussis inscrits pour cette partie dans la boîte d'envoi d'audit (ADR-052 D2)."""
+    engine = create_engine(database_url)
+    try:
+        with engine.connect() as connection:
+            return list(
+                connection.execute(
+                    text(
+                        "SELECT details FROM audit_outbox"
+                        " WHERE action = 'GAME_LEVEL_PASSED' AND target_id = :run"
+                    ),
+                    {"run": run_id},
+                ).scalars()
+            )
+    finally:
+        engine.dispose()
+
+
 def test_a_level_is_played_judged_once_and_opens_the_next(
     api: TestClient,
     internal_api: TestClient,
     learner: Callable[[UUID], dict[str, str]],
+    database_url: str,
 ) -> None:
     owner = uuid4()
     headers = learner(owner)
@@ -131,6 +150,14 @@ def test_a_level_is_played_judged_once_and_opens_the_next(
     again = api.get(f"{ROUTE}/runs/{run['id']}", headers=headers).json()
     assert again["finishedAt"] == judged["finishedAt"]
     assert again["score"] == judged["score"]
+    # Le niveau réussi part une seule fois vers core-api, qui en prévient le joueur (EXT-53)
+    [passed] = passed_levels_in_outbox(database_url, run["id"])
+    assert passed["level"] == FIRST_LEVEL
+    assert passed["position"] == "1"
+    assert passed["score"] == str(judged["score"])
+    assert passed["title"] == run["levelTitle"]
+    assert passed["nextTitle"]
+    assert passed["isTest"] == "false"
 
     room = api.get(ROUTE, headers=headers).json()
     levels = levels_of(room)
