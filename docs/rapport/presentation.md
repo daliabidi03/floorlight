@@ -70,7 +70,7 @@ Mouhamed Ali ABIDI
 
 ---
 
-## Les marchés : 1 105 instruments, 164 places du monde
+## Les marchés : 1 105 instruments, 62 places avec des données
 
 ![h:500](captures/06-marches.jpg)
 

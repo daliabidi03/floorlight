@@ -13,6 +13,7 @@ from sqlalchemy import Engine
 
 from app.api.dependencies import get_database_engine
 from app.api.problems import NOT_FOUND_RESPONSES
+from app.api.public_cache import cached_publicly
 from app.core.config import API_PREFIX
 from app.domain.instrument import SYMBOL_PATTERN
 from app.services.errors import NotFoundError
@@ -29,6 +30,7 @@ LOGO_MAX_AGE_SECONDS = 7 * 24 * 3600
     operation_id="getInstrumentLogo",
     summary="Petite image d'un instrument : logo, drapeau ou matière première (WebP)",
     response_class=Response,
+    dependencies=[cached_publicly(LOGO_MAX_AGE_SECONDS)],
     responses={
         200: {"content": {"image/webp": {}}, "description": "L'image, 96 px de côté au plus"},
         **NOT_FOUND_RESPONSES,
@@ -41,6 +43,8 @@ def get_instrument_logo(
     image = InstrumentLogoRepository(engine).image_of(symbol)
     if image is None:
         raise NotFoundError("LOGO_NOT_FOUND", f"Aucune image pour {symbol} : un monogramme suffit.")
+    # Une réponse construite ici ne reprend pas les en-têtes posés par la dépendance : la même
+    # durée y est écrite
     return Response(
         content=image.image,
         media_type=image.media_type,

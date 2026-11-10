@@ -131,7 +131,7 @@ Droits vérifiés par le serveur à chaque appel ; l'interface ne fait que masqu
 |---|---|---|---|
 | Accueil `/` | La salle de marché du monde : places ouvertes, instruments cotés, marchés, actualités | La plateforme est vivante, chaque chiffre a sa source | Commencer, voir les marchés |
 | Découvrir `/discover` | Le fonctionnement d'une salle de marché, en récit | Ce qu'on apprendra | Lire, s'inscrire |
-| Places du monde `/markets/places` | 164 places, leur état en direct | Où et quand on cote | Filtrer, ouvrir une place |
+| Places du monde `/markets/places` | les 62 places qui ont des données (les 164 du registre restent dans l'administration, EXT-66) | Où et quand on cote | Filtrer, ouvrir une place |
 | Apprendre · Sources · À propos | Aperçu de l'Académie ; chaque source et sa licence ; le projet | Honnêteté des données | Lire |
 | Inscription · Connexion | Formulaires | Compte TRADER, e-mail confirmé | Créer un compte, se connecter |
 

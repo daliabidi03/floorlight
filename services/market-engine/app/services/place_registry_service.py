@@ -10,6 +10,7 @@ from app.domain.place_registry import (
     PlaceRecord,
     component_list_of,
     components_status,
+    has_data,
 )
 from app.services.catalogue_service import CatalogueService, MarketView
 from app.services.errors import NotFoundError
@@ -21,6 +22,8 @@ class PlaceView:
     market: MarketView | None
     components: ComponentsStatus
     component_count: int
+    # Des instruments ou un indice suivi : affichée au public (EXT-66)
+    has_data: bool = True
 
 
 class PlaceRegistryService:
@@ -28,7 +31,9 @@ class PlaceRegistryService:
         self.engine = engine
         self.catalogue = catalogue
 
-    def places(self, now: datetime) -> list[PlaceView]:
+    def places(self, now: datetime, *, include_empty: bool = False) -> list[PlaceView]:
+        """Les places qui ont des données ; avec `include_empty`, tout le registre
+        (administration, imports)."""
         with self.engine.connect() as connection:
             rows = connection.execute(
                 text(
@@ -53,18 +58,22 @@ class PlaceRegistryService:
                 )
             }
         markets = {view.market.code: view for view in self.catalogue.describe_markets(now)}
+        active = frozenset(
+            instrument.symbol for instrument in self.catalogue.search_instruments(None, None)
+        )
         views = []
         for row in rows:
             record = PlaceRecord(**row._mapping)
             count = counts.get(component_list_of(record.index_symbol) or "", 0)
-            views.append(
-                PlaceView(
-                    record,
-                    None if record.market_code is None else markets.get(record.market_code),
-                    components_status(record.index_name, count),
-                    count,
-                )
+            view = PlaceView(
+                record,
+                None if record.market_code is None else markets.get(record.market_code),
+                components_status(record.index_name, count),
+                count,
+                has_data(record, active),
             )
+            if include_empty or view.has_data:
+                views.append(view)
         return views
 
     def place(self, mic: str, now: datetime) -> PlaceView:
