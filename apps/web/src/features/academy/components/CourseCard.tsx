@@ -7,13 +7,17 @@ import type {
   CourseResponse,
   LessonProgressResponse,
 } from "@/shared/lib/api/generated/core-api";
+import { ArchivePicture } from "@/shared/ui/ArchivePicture";
 import { lessonPath } from "@/shared/lib/academy-links";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 
 import { durationText, evaluationPath, exercisesText } from "../utils/academy-text";
+import { COURSE_IMAGES } from "../utils/lesson-reading";
 import { LEVEL_LABELS, nextStepOf, remainingTimeText } from "../utils/next-step";
 import { CourseProgressBar } from "./CourseProgressBar";
+
+const COURSE_IMAGE_SIZE = 48;
 
 function LessonStatus({ state }: { state: LessonProgressResponse | undefined }) {
   if (state?.isPassed === true) {
@@ -66,6 +70,7 @@ export function CourseCard({ course, progress }: CourseCardProps) {
       }
     >
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <ArchivePicture slug={COURSE_IMAGES[course.level]} size={COURSE_IMAGE_SIZE} />
         <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text">
           Niveau {LEVEL_LABELS[course.level]}
         </span>

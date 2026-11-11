@@ -1,4 +1,5 @@
 import { CheckCircle2, Clock, Play } from "lucide-react";
+import { Fragment } from "react";
 import { Link, useParams } from "react-router";
 
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
@@ -13,14 +14,45 @@ import { useLesson } from "../hooks/useLesson";
 import { useMarkLessonRead } from "../hooks/useMarkLessonRead";
 import { durationText, positionText } from "../utils/academy-text";
 import { LessonDiagram } from "./diagrams/LessonDiagram";
-import { LessonBlockView } from "./LessonBlockView";
 import { LessonExercises } from "./LessonExercises";
 import { LessonKeyword } from "./LessonKeyword";
 import { LessonNavigation } from "./LessonNavigation";
+import { type PlanStep, LessonPlan } from "./LessonPlan";
 import { LessonQuiz } from "./LessonQuiz";
+import { LessonSection } from "./LessonSection";
 import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const NOT_FOUND = 404;
+const DIAGRAM_ANCHOR = "schema";
+// L'essentiel, puis les sections ; le schéma (après la première), le quiz et la pratique s'y ajoutent
+const FIXED_STEPS = 4;
+
+/** Le rang d'une section dans le plan : 2 pour la première, puis après le schéma. */
+function sectionStep(index: number): number {
+  const essentials = 1;
+  const diagram = index === 0 ? 0 : 1;
+  return essentials + index + 1 + diagram;
+}
+
+function sectionAnchor(index: number): string {
+  return `section-${String(index + 1)}`;
+}
+
+/** Le plan : l'essentiel, chaque section (le schéma après la première), le quiz, la pratique. */
+function planOf(headings: string[]): PlanStep[] {
+  const sections = headings.map((heading, index) => ({
+    title: heading,
+    anchor: sectionAnchor(index),
+  }));
+  return [
+    { title: "L'essentiel", anchor: "competences" },
+    ...sections.slice(0, 1),
+    { title: "Le schéma à manipuler", anchor: DIAGRAM_ANCHOR },
+    ...sections.slice(1),
+    { title: "Le quiz", anchor: "quiz-de-la-lecon" },
+    { title: "À vous", anchor: "essayer" },
+  ];
+}
 
 /**
  * Une leçon de l'Académie (FOR-01, FOR-02, CTX-03) : ce qu'on saura faire, le texte en sections,
@@ -84,8 +116,12 @@ export function LessonPage() {
             <PagePurpose />
             <p className="text-lg text-text-muted">{lesson.summary}</p>
           </header>
-          <section aria-labelledby="competences" className="flex flex-col gap-2">
-            <h2 id="competences" className="text-base font-semibold text-text">
+          <section
+            id="competences"
+            aria-labelledby="competences-titre"
+            className="flex scroll-mt-24 flex-col gap-2"
+          >
+            <h2 id="competences-titre" className="text-base font-semibold text-text">
               À la fin de cette leçon, vous saurez
             </h2>
             <ul className="flex flex-col gap-1.5">
@@ -101,15 +137,23 @@ export function LessonPage() {
               ))}
             </ul>
           </section>
-          {lesson.sections.map((section) => (
-            <section key={section.heading} className="flex flex-col gap-3">
-              <h2 className="text-xl font-semibold text-text">{section.heading}</h2>
-              {section.blocks.map((block, index) => (
-                <LessonBlockView key={`${block.kind}-${String(index)}`} block={block} />
-              ))}
-            </section>
+          <LessonPlan steps={planOf(lesson.sections.map((section) => section.heading))} />
+          {lesson.sections.map((section, index) => (
+            <Fragment key={section.heading}>
+              <LessonSection
+                section={section}
+                anchor={sectionAnchor(index)}
+                step={sectionStep(index)}
+                stepCount={lesson.sections.length + FIXED_STEPS}
+              />
+              {/* Le schéma vient tôt : après la première section, on manipule */}
+              {index === 0 && (
+                <div id={DIAGRAM_ANCHOR} className="scroll-mt-24">
+                  <LessonDiagram key={lesson.slug} diagram={lesson.diagram} />
+                </div>
+              )}
+            </Fragment>
           ))}
-          <LessonDiagram key={lesson.slug} diagram={lesson.diagram} />
           <LessonQuiz key={`quiz-${lesson.slug}`} slug={lesson.slug} />
           <LessonExercises slug={lesson.slug} />
           <section

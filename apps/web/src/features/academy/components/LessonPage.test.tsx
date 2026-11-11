@@ -51,6 +51,17 @@ describe("Leçon de l'Académie (FOR-01, CTX-03)", () => {
       screen.getByRole("complementary", { name: /^Exemple chiffré : Coca-Cola cote 71,23 USD/ }),
     ).toHaveTextContent("−1,73 %");
     expect(screen.getAllByText("À retenir :").length).toBeGreaterThanOrEqual(1);
+    // Guidée pas à pas (EXT-81) : le plan, l'étape de chaque section, le schéma tôt
+    const plan = screen.getByRole("navigation", { name: "Le plan de la leçon" });
+    const links = within(plan).getAllByRole("link");
+    expect(links[0]).toHaveTextContent("L'essentiel");
+    expect(links[2]).toHaveTextContent("Le schéma à manipuler");
+    expect(links[2]).toHaveAttribute("href", "#schema");
+    expect(links.at(-1)).toHaveTextContent("À vous");
+    // Chaque section porte son rang dans le plan, schéma compté
+    const limit = screen.getByRole("region", { name: "L'ordre à cours limité" });
+    const rank = links.findIndex((link) => link.textContent.includes("L'ordre à cours limité"));
+    expect(limit).toHaveTextContent(`Étape ${String(rank + 1)} sur ${String(links.length)}`);
   });
 
   it("envoie essayer dans le simulateur et mène aux leçons voisines", async () => {

@@ -12,6 +12,7 @@ import { useLearningProgress } from "../hooks/useLearningProgress";
 import { AssetClassSheets } from "./AssetClassSheets";
 import { AssistantCard } from "./AssistantCard";
 import { CourseCard } from "./CourseCard";
+import { HowToLearn } from "./HowToLearn";
 import { NextStepCard } from "./NextStepCard";
 import { NextStepCardPlaceholder } from "./NextStepCardPlaceholder";
 import { recommendedStep } from "../utils/next-step";
@@ -70,6 +71,7 @@ export function AcademyPage() {
         }
       />
       {recommended !== null && <NextStepCard recommended={recommended} />}
+      <HowToLearn />
       {recommended === null && isLoading && <NextStepCardPlaceholder />}
       <AssistantCard />
       {isLoading && (
