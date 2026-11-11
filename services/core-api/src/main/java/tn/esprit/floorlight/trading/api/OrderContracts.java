@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
@@ -77,7 +78,13 @@ final class OrderContracts {
                     description = "Stop suiveur : vendre si le cours recule de cette part depuis son plus haut",
                     example = "0.05")
             @Pattern(regexp = PERCENT_PATTERN, message = PERCENT_MESSAGE)
-            String trailingPercent) {
+            String trailingPercent,
+
+            @Schema(
+                    description = "Pourquoi cet ordre, en une phrase (facultatif, EXT-76)",
+                    example = "Acheter avant les résultats : objectif +5 % en un mois.")
+            @Size(max = Order.MAX_NOTE_LENGTH, message = "Une raison tient en 280 caractères au plus.")
+            String note) {
 
         /** Protection jointe à l'ordre, s'il en a une. */
         Optional<ProtectionLevels> protection() {
@@ -152,6 +159,11 @@ final class OrderContracts {
             OrderSource source,
 
             @Schema(
+                    description = "Pourquoi cet ordre, écrit par son auteur (EXT-76)",
+                    types = {"string", "null"})
+            String note,
+
+            @Schema(
                     description = "Fin d'un ordre « jour » : clôture de sa séance",
                     types = {"string", "null"},
                     format = "date-time")
@@ -180,6 +192,7 @@ final class OrderContracts {
                     order.statusReason().orElse(null),
                     order.statusDetail().orElse(null),
                     order.source(),
+                    order.note().orElse(null),
                     order.expiresAt().orElse(null),
                     order.createdAt(),
                     order.updatedAt(),

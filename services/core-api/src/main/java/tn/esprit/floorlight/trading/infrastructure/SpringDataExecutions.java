@@ -19,4 +19,9 @@ public interface SpringDataExecutions extends JpaRepository<Execution, UUID>, Ex
     @Override
     @Query("SELECT execution FROM Execution execution WHERE execution.orderId = :orderId ORDER BY execution.executedAt")
     List<Execution> findByOrder(@Param("orderId") UUID orderId);
+
+    @Override
+    @Query("SELECT execution FROM Execution execution WHERE execution.portfolioId = :portfolioId"
+            + " AND execution.symbol = :symbol ORDER BY execution.executedAt, execution.id")
+    List<Execution> findByPortfolioAndSymbol(@Param("portfolioId") UUID portfolioId, @Param("symbol") String symbol);
 }

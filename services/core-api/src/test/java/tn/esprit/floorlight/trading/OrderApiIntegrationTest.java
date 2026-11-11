@@ -214,6 +214,49 @@ class OrderApiIntegrationTest {
         assertThat(summary.get("isValuationComplete").asBoolean()).isTrue();
     }
 
+    /**
+     * Analyse d'un ordre (EXT-76, F-TRD-15) : 10 achetés à 100, 5 vendus à 110 avec leur raison ;
+     * réalisé (110 − 100) × 5 = 50 USD avant frais.
+     */
+    @Test
+    void anOrderIsExplainedWithItsReasonItsResultAndItsPosition() {
+        String portfolioId = openPortfolio("USD", "10000");
+        model.thenFill("AAPL", "100", "1");
+        placed(portfolioId, "BUY", "AAPL", "10");
+        model.thenFill("AAPL", "110", "0.55");
+        MvcTestResult sold = api.post(
+                ORDERS,
+                Map.of(
+                        "portfolioId", portfolioId,
+                        "symbol", "AAPL",
+                        "side", "SELL",
+                        "orderType", "MARKET",
+                        "quantity", "5",
+                        "timeInForce", "DAY",
+                        "note", "  Prendre la moitié du gain.  "),
+                trader,
+                "Idempotency-Key",
+                UUID.randomUUID().toString());
+        assertThat(sold).hasStatus(201);
+        String saleId = api.body(sold).get("id").asString();
+
+        JsonNode analysis = api.body(api.get(ORDERS + "/" + saleId + "/analysis", trader));
+
+        assertThat(analysis.get("order").get("note").asString()).isEqualTo("Prendre la moitié du gain.");
+        assertThat(analysis.get("reason").asString()).isEqualTo("Prendre la moitié du gain.");
+        assertThat(analysis.get("isReasonWritten").asBoolean()).isTrue();
+        assertThat(analysis.get("currency").asString()).isEqualTo("USD");
+        JsonNode result = analysis.get("result");
+        assertThat(result.get("kind").asString()).isEqualTo("REALIZED");
+        assertThat(new BigDecimal(result.get("entryPrice").asString())).isEqualByComparingTo("100");
+        assertThat(new BigDecimal(result.get("grossAmount").asString())).isEqualByComparingTo("50");
+        assertThat(new BigDecimal(result.get("netAmount").asString())).isEqualByComparingTo("49.45");
+        assertThat(analysis.get("trades")).hasSize(2);
+        String stranger = api.login(api.registerVerifiedClient("curieux", "Curieux"), ApiClient.STRONG_PASSWORD)
+                .accessToken();
+        assertThat(api.get(ORDERS + "/" + saleId + "/analysis", stranger)).hasStatus(404);
+    }
+
     @Test
     void theSameKeySentTwiceCreatesOneOrderAndSpendsOnce() {
         String portfolioId = openPortfolio("USD", "10000");

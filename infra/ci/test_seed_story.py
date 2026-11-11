@@ -68,6 +68,8 @@ class ExamplePortfolioTest(unittest.TestCase):
             [("LIMIT", "270.00", None), ("STOP", None, "170.00")],
         )
         self.assertTrue(all(line["timeInForce"] == "GTC" for line in pending))
+        # Chaque ordre dit pourquoi il est passé (EXT-76), en une phrase de 280 caractères au plus
+        self.assertTrue(all(0 < len(line["note"]) <= 280 for line in lines))
 
     def test_every_account_that_can_trade_gets_one_the_administrator_too(self) -> None:
         self.assertIn("admin@floorlight.test", EXAMPLE_OWNER_EMAILS)

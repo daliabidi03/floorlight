@@ -108,6 +108,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-TRD-12 | Stop-loss, take-profit et stop suiveur : seuils et déclenchement | RSK-03, TRD-03, UI-04 | `core-api trading/domain/Protection.java#observe`, `#trailingStopPrice` ; `ProtectionLevels.java#check` | `ProtectionTest`, `ProtectionsIntegrationTest` | ✅ |
 | F-TRD-13 | Ordres d'un rééquilibrage | IA-PRD-02 | `core-api trading/domain/RebalancePlanner.java`, `trading/application/RebalanceService.java` | `RebalancePlannerTest`, `RebalanceApiIntegrationTest` | ✅ |
 | F-TRD-14 | Carnet d'ordres implicite du modèle d'exécution | EXT-75 | `libs/execution-model order_book.py::implied_book` ; `market-engine order_book_service.py` | `test_order_book.py`, `test_order_book_integration.py` | ✅ |
+| F-TRD-15 | Résultat d'un ordre : réalisé (vente) ou latent (achat) | EXT-76 | `core-api trading/domain/OrderResult.java#of` ; `OrderAnalysisService` | `OrderResultTest`, `OrderApiIntegrationTest#anOrderIsExplainedWithItsReasonItsResultAndItsPosition` | ✅ |
 | F-RSK-01 | Simulation historique du portefeuille d'aujourd'hui, rendements, volatilité annualisée | RSK-02, UI-08 | `market-engine domain/portfolio_history.py` ; `risk_metrics.py::simple_returns`, `period_return`, `annualized_volatility` | `test_portfolio_history.py`, `test_risk_metrics.py::TestReturnsAndVolatility`, `test_risk_integration.py` | ✅ |
 | F-RSK-02 | VaR et Expected Shortfall historiques | RSK-02, UI-08 | `value_at_risk.py::tail_size`, `historical_loss` | `test_value_at_risk.py::TestTail`, `TestHistorical`, `test_risk_integration.py::test_the_three_var_methods_with_95_percent_and_one_day` | ✅ |
 | F-RSK-03 | VaR et Expected Shortfall paramétriques (loi normale) | RSK-02 | `value_at_risk.py::parametric_loss` | `test_value_at_risk.py::TestParametric` | ✅ |
@@ -876,6 +877,19 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 - **Implémentation :** `libs/execution-model/src/floorlight_execution_model/order_book.py::implied_book`, `quantity_up_to` ; `market-engine services/order_book_service.py`
 - **Test :** `test_order_book.py` (exemple à la main ; propriété : le total d'un niveau ne glisse pas au-delà de son prix, un lot de plus le dépasserait) ; `test_order_book_integration.py`
 
+
+### F-TRD-15 — Résultat d'un ordre : réalisé ou latent
+
+- **Exigences :** EXT-76 (analyse d'un ordre : résultat, entrée et sortie).
+- **Définition :** les exécutions de l'instrument dans le portefeuille, depuis sa dernière réinitialisation, sont rejouées dans l'ordre au prix moyen pondéré $\bar P$ (F-TRD-08 ; une position revenue à zéro repart de zéro). Pour l'ordre étudié, de quantité exécutée $q$ et de frais $f$ :
+
+  $$ \text{vente : } R = \sum_i (p_i - \bar P_i)\, q_i \qquad \text{achat : } R = (P_{\text{dernier}} - \bar p_{\text{achat}})\, q $$
+
+  avec $\bar P_i$ le prix moyen de la position au moment de chaque vente. Le résultat net vaut $R - f$ ; le rapport $R$ / coût d'entrée de la quantité. En devise de cotation.
+- **Hypothèses et limites :** sans l'effet de change (le résultat du portefeuille, F-TRD-09, le compte) ; un achat se mesure au dernier prix connu, latent même si la position a été vendue depuis.
+- **Exemple calculé à la main :** 10 achetés à 100, 10 à 120 : $\bar P = 110$ ; vente de 5 à 130, frais 0,65 : $R = (130 - 110) \times 5 = $ **100**, net **99,35**, $100 / 550 = $ **18,18 %**. Achat de 10 à 100, frais 1, dernier prix 104 : latent **40**, net **39**.
+- **Implémentation :** `core-api trading/domain/OrderResult.java#of` ; `trading/application/OrderAnalysisService.java`
+- **Test :** `OrderResultTest` ; `OrderApiIntegrationTest#anOrderIsExplainedWithItsReasonItsResultAndItsPosition`
 ### F-RSK-01 — Simulation historique du portefeuille d'aujourd'hui, rendements, volatilité annualisée
 
 - **Exigences :** RSK-02 (volatilité), UI-08 (rendement, volatilité).

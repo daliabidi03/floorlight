@@ -100,6 +100,39 @@ EXAMPLE_PARTIAL_SALE = ("XOM", "30", "15")
 EXAMPLE_LIMIT_BUY = ("JPM", "10", "0.90")
 EXAMPLE_STOP_SELL = ("AAPL", "15", "0.85")
 PRICE_STEP = Decimal("0.01")
+# La raison de chaque ordre d'exemple (EXT-76) : la même phrase que la migration V78 de core-api
+EXAMPLE_REASONS = {
+    ("AAPL", "BUY", "MARKET"): (
+        "Ouvrir une position en actions américaines : Apple, très échangée, à la fourchette étroite."
+    ),
+    ("MC", "BUY", "MARKET"): (
+        "Diversifier en Europe : LVMH, cotée à Paris en euros, une autre devise que le portefeuille."
+    ),
+    ("EURUSD", "BUY", "MARKET"): (
+        "S'exposer à l'euro face au dollar : une position de change, sans frais de courtage."
+    ),
+    ("GC", "BUY", "MARKET"): "Un peu d'or : il réagit souvent autrement que les actions.",
+    ("UST-2031", "BUY", "MARKET"): (
+        "Une obligation du Trésor américain : un revenu fixe et un risque plus faible."
+    ),
+    ("KO", "BUY", "MARKET"): (
+        "Aller-retour sur Coca-Cola : acheter puis revendre aussitôt, pour voir ce que coûtent "
+        "la fourchette et les frais."
+    ),
+    ("KO", "SELL", "MARKET"): (
+        "Fermer l'aller-retour : le résultat montre le coût de la fourchette, du glissement et "
+        "des frais."
+    ),
+    ("XOM", "BUY", "MARKET"): "Acheter ExxonMobil, pour en revendre la moitié ensuite.",
+    ("XOM", "SELL", "MARKET"): (
+        "Vendre la moitié : le résultat réalisé porte sur ces titres, le reste de la position "
+        "reste ouvert."
+    ),
+    ("JPM", "BUY", "LIMIT"): (
+        "Acheter JPMorgan seulement si le cours baisse de 10 % : un ordre à cours limité qui attend."
+    ),
+    ("AAPL", "SELL", "STOP"): "Protéger la position Apple : vendre si le cours perd 15 %.",
+}
 
 # Pages vivantes (EXT-29) : chaque page vide d'un compte de task seed reçoit un exemple réaliste,
 # calculé par la plateforme ; ce qui porte un nom porte « Exemple »
@@ -291,7 +324,14 @@ def example_order_lines(prices: dict[str, str]) -> list[dict[str, str]]:
             "timeInForce": "GTC",
         },
     ]
-    return [{"timeInForce": "DAY", **line} for line in lines]
+    return [
+        {
+            "timeInForce": "DAY",
+            **line,
+            "note": EXAMPLE_REASONS[(line["symbol"], line["side"], line["orderType"])],
+        }
+        for line in lines
+    ]
 
 
 def open_example_portfolio(owner_id: str) -> dict[str, Any]:
