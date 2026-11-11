@@ -1,9 +1,13 @@
+import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Tabs } from "@/shared/ui/Tabs";
 
+import { LIST_STEP } from "../utils/arena-steps";
+import { ArenaGuideCard } from "./ArenaGuideCard";
+import { ArenaTabGuide } from "./ArenaTabGuide";
 import { ChallengesSection } from "./ChallengesSection";
 import { CompetitionsSection } from "./CompetitionsSection";
 import { GameRoomLeaderboardSection } from "./GameRoomLeaderboardSection";
@@ -14,6 +18,24 @@ const COMPETITIONS_TAB = "concours";
 const CHALLENGES_TAB = "defis";
 const GAME_ROOM_TAB = "salle-des-jeux";
 const TABS = [COMPETITIONS_TAB, CHALLENGES_TAB, GAME_ROOM_TAB];
+
+/** Un onglet, précédé de « vous êtes ici » et de ce qu'on y fait (EXT-83). */
+function TabWithGuide({
+  code,
+  currentIndex,
+  children,
+}: {
+  code: string;
+  currentIndex?: number;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-6">
+      <ArenaTabGuide code={code} currentIndex={currentIndex} />
+      {children}
+    </div>
+  );
+}
 
 /**
  * L'Arène (FOR-06, ADR-026) : des concours entre élèves, au classement ajusté au risque, des
@@ -30,6 +52,7 @@ export function ArenaPage() {
         badges={<DataBadge kind="simulated" />}
         description="Des concours entre élèves, au même capital et aux mêmes dates, classés en tenant compte du risque pris ; des défis personnels, chacun avec son badge ; et le classement de la Salle des jeux."
       />
+      <ArenaGuideCard />
       <Tabs
         label="Arène"
         value={tab}
@@ -37,12 +60,32 @@ export function ArenaPage() {
           setParams({ [TAB_PARAMETER]: value }, { replace: true });
         }}
         items={[
-          { value: COMPETITIONS_TAB, label: "Concours", content: <CompetitionsSection /> },
-          { value: CHALLENGES_TAB, label: "Défis et badges", content: <ChallengesSection /> },
+          {
+            value: COMPETITIONS_TAB,
+            label: "Concours",
+            content: (
+              <TabWithGuide code={COMPETITIONS_TAB} currentIndex={LIST_STEP}>
+                <CompetitionsSection />
+              </TabWithGuide>
+            ),
+          },
+          {
+            value: CHALLENGES_TAB,
+            label: "Défis et badges",
+            content: (
+              <TabWithGuide code={CHALLENGES_TAB}>
+                <ChallengesSection />
+              </TabWithGuide>
+            ),
+          },
           {
             value: GAME_ROOM_TAB,
             label: "Salle des jeux",
-            content: <GameRoomLeaderboardSection />,
+            content: (
+              <TabWithGuide code={GAME_ROOM_TAB}>
+                <GameRoomLeaderboardSection />
+              </TabWithGuide>
+            ),
           },
         ]}
       />

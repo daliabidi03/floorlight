@@ -30,6 +30,8 @@ import {
 import { ArchiveCompetitionModal } from "./ArchiveCompetitionModal";
 import { CompetitionEditorModal } from "./CompetitionEditorModal";
 import { LeaderboardTable } from "./LeaderboardTable";
+import { competitionStep } from "../utils/arena-steps";
+import { ArenaTabGuide } from "./ArenaTabGuide";
 import { MyEntryCard } from "./MyEntryCard";
 import { ScoreExplanation } from "./ScoreExplanation";
 import { StatusPill } from "./StatusPill";
@@ -134,6 +136,7 @@ export function CompetitionPage() {
               </div>
             )}
           </header>
+          <ArenaTabGuide code="concours" currentIndex={competitionStep(competition)} />
           {join.problem !== null && (
             <Notice tone="warning" title="Inscription impossible">
               {join.problem}

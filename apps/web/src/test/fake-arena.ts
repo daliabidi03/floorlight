@@ -35,6 +35,40 @@ export const FAKE_INSTRUCTOR_CHALLENGES = challenges.instructor as ChallengesRes
 const ROUTE = "/api/v1/competitions";
 
 /** La liste et les classements, tels que le serveur les a renvoyés. */
+/** Le guide de l'Arène, réduit, comme core-api le donne (EXT-83). */
+export const FAKE_ARENA_GUIDE = {
+  answers: [
+    { question: "Qu'est-ce que l'Arène ?", answer: "L'endroit où l'on se mesure aux autres." },
+    { question: "Comment ça marche ?", answer: "Le même capital, sur les mêmes dates." },
+  ],
+  tabs: [
+    {
+      code: "concours",
+      title: "Concours",
+      purpose: "Vous êtes dans les concours : on s'y mesure aux autres élèves.",
+      steps: [
+        { title: "Choisir", text: "Un concours ouvert." },
+        { title: "S'inscrire", text: "Un portefeuille du concours est créé." },
+        { title: "Trader", text: "Passer ses ordres dans ce portefeuille." },
+        { title: "Suivre", text: "Son rang et son score." },
+        { title: "Finir", text: "Le classement final est figé." },
+      ],
+    },
+    {
+      code: "defis",
+      title: "Défis et badges",
+      purpose: "Vous êtes dans les défis : on s'y mesure à soi-même.",
+      steps: [{ title: "Lire le défi", text: "Ce qu'il demande." }],
+    },
+  ],
+  choices: [
+    {
+      choice: "Score = rendement − 50 % de la plus forte baisse",
+      why: "Une grosse chute coûte des places.",
+    },
+  ],
+};
+
 export function arenaHandlers(
   competitions: CompetitionResponse[] = FAKE_TRADER_COMPETITIONS,
 ): Record<string, FakeHandler> {
@@ -42,6 +76,7 @@ export function arenaHandlers(
   return {
     [`GET ${ROUTE}`]: () => jsonResponse(200, competitions),
     "GET /api/v1/me/challenges": () => jsonResponse(200, FAKE_TRADER_CHALLENGES),
+    "GET /api/v1/arena/guide": () => jsonResponse(200, FAKE_ARENA_GUIDE),
     ...Object.fromEntries(
       boards.map((board) => [
         `GET ${ROUTE}/${board.competition.id}/leaderboard`,
