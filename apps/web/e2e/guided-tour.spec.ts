@@ -47,11 +47,11 @@ test.describe("visite guidée sur la plateforme démarrée", () => {
 
     const question = page.getByLabel("Votre question");
     await question.fill("C'est quoi un stop-loss ?");
-    await page.getByRole("button", { name: "Demander" }).click();
+    await page.getByRole("button", { name: "Demander", exact: true }).click();
     await expect(page.getByText(/Exemple :/)).toBeVisible();
 
     await question.fill("Quelle est la capitale de la France ?");
-    await page.getByRole("button", { name: "Demander" }).click();
+    await page.getByRole("button", { name: "Demander", exact: true }).click();
     await expect(page.getByText("Ce mot n'est pas dans le glossaire")).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
