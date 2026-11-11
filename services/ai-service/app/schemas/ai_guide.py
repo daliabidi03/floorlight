@@ -4,6 +4,9 @@ from pydantic import Field
 
 from app.schemas.trend import CamelModel
 from app.services.ai_guide import (
+    AGENT_ALGORITHMS,
+    AGENT_QUESTIONS,
+    AGENT_STEPS,
     MODELS,
     QUESTIONS,
     SIGNALS,
@@ -51,11 +54,27 @@ class SignalGuideResponse(CamelModel):
     thresholds: list[ThresholdResponse]
 
 
+class AgentAlgorithmResponse(CamelModel):
+    code: str = Field(examples=["PPO"])
+    family: str
+    learns: str = Field(description="Ce que la méthode apprend")
+    settings: str = Field(description="Ses réglages, lus dans le code")
+
+
+class AgentGuideResponse(CamelModel):
+    """L'agent de trading (EXT-78) : quelle IA, pourquoi, où, comment, sur quelles données."""
+
+    questions: list[GuideQuestionResponse]
+    steps: list[GuideStepResponse]
+    algorithms: list[AgentAlgorithmResponse]
+
+
 class AiGuideResponse(CamelModel):
     questions: list[GuideQuestionResponse]
     trend_steps: list[GuideStepResponse]
     models: list[ModelGuideResponse]
     signals: list[SignalGuideResponse]
+    agent: AgentGuideResponse
 
 
 def _model(model: ModelGuide) -> ModelGuideResponse:
@@ -92,4 +111,16 @@ def to_ai_guide() -> AiGuideResponse:
         trend_steps=[GuideStepResponse(title=step.title, text=step.text) for step in TREND_STEPS],
         models=[_model(model) for model in MODELS],
         signals=[_signal(signal) for signal in SIGNALS],
+        agent=AgentGuideResponse(
+            questions=[
+                GuideQuestionResponse(question=q.question, answer=q.answer) for q in AGENT_QUESTIONS
+            ],
+            steps=[GuideStepResponse(title=step.title, text=step.text) for step in AGENT_STEPS],
+            algorithms=[
+                AgentAlgorithmResponse(
+                    code=item.code, family=item.family, learns=item.learns, settings=item.settings
+                )
+                for item in AGENT_ALGORITHMS
+            ],
+        ),
     )

@@ -7734,6 +7734,72 @@
         ],
         "title": "AgentAlgorithm"
       },
+      "AgentAlgorithmResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "PPO"
+            ]
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "learns": {
+            "type": "string",
+            "title": "Learns",
+            "description": "Ce que la méthode apprend"
+          },
+          "settings": {
+            "type": "string",
+            "title": "Settings",
+            "description": "Ses réglages, lus dans le code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "family",
+          "learns",
+          "settings"
+        ],
+        "title": "AgentAlgorithmResponse"
+      },
+      "AgentGuideResponse": {
+        "properties": {
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/GuideQuestionResponse"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/GuideStepResponse"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "algorithms": {
+            "items": {
+              "$ref": "#/components/schemas/AgentAlgorithmResponse"
+            },
+            "type": "array",
+            "title": "Algorithms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "questions",
+          "steps",
+          "algorithms"
+        ],
+        "title": "AgentGuideResponse",
+        "description": "L'agent de trading (EXT-78) : quelle IA, pourquoi, où, comment, sur quelles données."
+      },
       "AgentRunRequest": {
         "properties": {
           "symbol": {
@@ -8204,6 +8270,9 @@
             },
             "type": "array",
             "title": "Signals"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/AgentGuideResponse"
           }
         },
         "type": "object",
@@ -8211,7 +8280,8 @@
           "questions",
           "trendSteps",
           "models",
-          "signals"
+          "signals",
+          "agent"
         ],
         "title": "AiGuideResponse"
       },
