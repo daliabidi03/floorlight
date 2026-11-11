@@ -12,6 +12,7 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { useCancelOrderAction } from "../hooks/useOrders";
 import { ORDER_TYPE_LABELS, SIDE_LABELS, SOURCE_LABELS, isActive } from "../utils/labels";
 import { ModifyOrderModal } from "./ModifyOrderModal";
+import { OrderAnalysisModal } from "./OrderAnalysisModal";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 
 function CancelOrderButton({ order }: { order: OrderResponse }) {
@@ -61,54 +62,44 @@ function columns(
       sortValue: (order) => order.createdAt,
     },
     {
-      key: "symbol",
-      header: "Instrument",
-      render: (order) => <span className="font-numeric">{order.symbol}</span>,
-      sortValue: (order) => order.symbol,
-    },
-    {
-      key: "side",
-      header: "Sens",
-      render: (order) => SIDE_LABELS[order.side],
-      sortValue: (order) => order.side,
-    },
-    {
-      key: "type",
-      header: "Type",
+      key: "order",
+      header: "Ordre",
       render: (order) => (
-        <span>
-          {ORDER_TYPE_LABELS[order.orderType]}
+        <span className="flex flex-col">
+          <span className="font-medium text-text">
+            {SIDE_LABELS[order.side]} de {formatPlainNumber(order.quantity, 8)}{" "}
+            <span className="font-numeric">{order.symbol}</span>
+          </span>
+          <span className="text-xs text-text-muted">
+            {[ORDER_TYPE_LABELS[order.orderType], prices(order, tickSizes[order.symbol])]
+              .filter((part) => part !== "")
+              .join(" · ")}
+          </span>
           {order.source !== "MANUAL" && (
-            <span className="block text-xs text-text-muted">{SOURCE_LABELS[order.source]}</span>
-          )}
-          {prices(order, tickSizes[order.symbol]) !== "" && (
-            <span className="block text-xs text-text-muted">
-              {prices(order, tickSizes[order.symbol])}
-            </span>
+            <span className="text-xs text-text-muted">{SOURCE_LABELS[order.source]}</span>
           )}
         </span>
       ),
-      sortValue: (order) => order.orderType,
+      sortValue: (order) => order.symbol,
     },
     {
       key: "quantity",
       header: "Exécuté / total",
+      glossaryCode: "partial-fill",
       isNumeric: true,
       render: (order) => (
-        <span className="whitespace-nowrap">
-          {formatPlainNumber(order.filledQuantity, 8)} / {formatPlainNumber(order.quantity, 8)}
+        <span className="flex flex-col items-end">
+          <span className="whitespace-nowrap">
+            {formatPlainNumber(order.filledQuantity, 8)} / {formatPlainNumber(order.quantity, 8)}
+          </span>
+          {order.averageFillPrice !== null && (
+            <span className="text-xs whitespace-nowrap text-text-muted">
+              à {priceText(order.averageFillPrice, tickSizes[order.symbol])}
+            </span>
+          )}
         </span>
       ),
       sortValue: (order) => Number(order.quantity),
-    },
-    {
-      key: "averageFillPrice",
-      header: "Prix moyen",
-      glossaryCode: "average-price",
-      isNumeric: true,
-      render: (order) =>
-        order.averageFillPrice === null ? "—" : formatPlainNumber(order.averageFillPrice, 10),
-      sortValue: (order) => Number(order.averageFillPrice ?? 0),
     },
     {
       key: "status",
@@ -131,13 +122,17 @@ function columns(
     {
       key: "actions",
       header: "Actions",
-      render: (order) =>
-        isActive(order.status) ? (
-          <span className="flex flex-wrap gap-2">
-            <ModifyOrderModal order={order} />
-            <CancelOrderButton order={order} />
-          </span>
-        ) : null,
+      render: (order) => (
+        <span className="flex flex-wrap gap-2">
+          <OrderAnalysisModal order={order} tickSize={tickSizes[order.symbol] ?? "0.01"} />
+          {isActive(order.status) && (
+            <>
+              <ModifyOrderModal order={order} />
+              <CancelOrderButton order={order} />
+            </>
+          )}
+        </span>
+      ),
     },
   ];
 }

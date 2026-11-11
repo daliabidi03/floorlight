@@ -22,6 +22,9 @@ import java.util.UUID;
 @Table(name = "orders")
 public class Order {
 
+    /** Une raison tient en une phrase : celle d'une note de journal de trading. */
+    public static final int MAX_NOTE_LENGTH = 280;
+
     private static final int PRICE_SCALE = 10;
 
     @Id
@@ -74,6 +77,10 @@ public class Order {
 
     @Column(name = "status_detail")
     private String statusDetail;
+
+    /** Pourquoi l'ordre a été passé, écrit par son auteur (EXT-76) ; vide s'il n'a rien écrit. */
+    @Column(name = "note")
+    private String note;
 
     @Enumerated(EnumType.STRING)
     private OrderSource source;
@@ -310,6 +317,22 @@ public class Order {
 
     public Optional<String> statusDetail() {
         return Optional.ofNullable(statusDetail);
+    }
+
+    public Optional<String> note() {
+        return Optional.ofNullable(note);
+    }
+
+    /**
+     * La raison de l'ordre, en une phrase (EXT-76) : espaces retirés, vide si rien n'est écrit,
+     * {@value #MAX_NOTE_LENGTH} caractères au plus.
+     */
+    public void describe(String text) {
+        String trimmed = text == null ? "" : text.strip();
+        if (trimmed.length() > MAX_NOTE_LENGTH) {
+            throw new IllegalArgumentException("Une raison tient en " + MAX_NOTE_LENGTH + " caractères au plus.");
+        }
+        note = trimmed.isEmpty() ? null : trimmed;
     }
 
     public OrderSource source() {

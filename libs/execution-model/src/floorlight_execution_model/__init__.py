@@ -9,6 +9,7 @@ from floorlight_execution_model.execution import (
     simulate_execution,
 )
 from floorlight_execution_model.market import MarketSnapshot
+from floorlight_execution_model.order_book import BookLevel, ImpliedBook, implied_book
 from floorlight_execution_model.orders import OrderSide, OrderToExecute, OrderType
 from floorlight_execution_model.parameters import (
     DEFAULT_PARAMETERS,
@@ -21,15 +22,18 @@ __all__ = [
     "DEFAULT_PARAMETERS",
     "MODEL_VERSION",
     "AssetClass",
+    "BookLevel",
     "ExecutionOutcome",
     "ExecutionParameters",
     "Fill",
+    "ImpliedBook",
     "MarketSnapshot",
     "OrderSide",
     "OrderToExecute",
     "OrderType",
     "OutcomeStatus",
     "WaitReason",
+    "implied_book",
     "is_stop_reached",
     "simulate_execution",
 ]

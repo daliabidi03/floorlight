@@ -50,6 +50,7 @@ from app.services.news_service import NewsService
 from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.official_report_repository import OfficialReportRepository
 from app.services.option_lab_service import OptionLabService
+from app.services.order_book_service import OrderBookService
 from app.services.pairs_backtest_repository import PairsBacktestRepository
 from app.services.pairs_backtest_service import PairsBacktestService
 from app.services.performance_service import PerformanceService
@@ -283,6 +284,14 @@ def get_execution_service(
     return ExecutionService(CatalogueRepository(engine), SimulationRepository(engine), parameters)
 
 
+def get_order_book_service(
+    executions: Annotated[ExecutionService, Depends(get_execution_service)],
+    quotes: Annotated[RedisLatestQuotes, Depends(get_latest_quotes)],
+    candles: Annotated[CandleService, Depends(get_candle_service)],
+) -> OrderBookService:
+    return OrderBookService(executions, quotes, candles)
+
+
 def get_backtest_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     executions: Annotated[ExecutionService, Depends(get_execution_service)],
@@ -488,6 +497,7 @@ ExecutionParametersManager = Annotated[
     ExecutionParametersService, Depends(get_execution_parameters_service)
 ]
 ExecutionSimulator = Annotated[ExecutionService, Depends(get_execution_service)]
+OrderBooks = Annotated[OrderBookService, Depends(get_order_book_service)]
 Backtests = Annotated[BacktestService, Depends(get_backtest_service)]
 CurveLab = Annotated[CurveLabService, Depends(get_curve_lab_service)]
 IslamicScreening = Annotated[IslamicScreeningService, Depends(get_islamic_screening_service)]

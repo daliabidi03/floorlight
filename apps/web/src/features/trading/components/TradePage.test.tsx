@@ -106,6 +106,34 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(screen.getByRole("button", { name: "Acheter" })).toBeDisabled();
   });
 
+  it("montre le carnet simulé : fourchette, échelle, profondeur, séance et dernières minutes (EXT-75)", async () => {
+    stubPlatform(tradingHandlers());
+    await renderAppAt("/trade?symbol=KO");
+
+    const book = await screen.findByRole("region", { name: "Carnet d'ordres" });
+    expect(within(book).getByText("Simulé")).toBeInTheDocument();
+    const ladder = await within(book).findByRole("table", {
+      name: "Carnet d'ordres simulé de KO : quantités à l'achat et à la vente, par prix",
+    });
+    const rows = within(ladder).getAllByRole("row");
+    // En-tête, quatre prix vendeurs puis deux prix acheteurs
+    expect(rows).toHaveLength(7);
+    expect(rows[1]).toHaveTextContent("100,093 490");
+    expect(normalizeSpaces(book.textContent)).toContain(
+      "acheter 6 702 titres ferait monter le prix",
+    );
+    expect(
+      within(book).getByRole("img", { name: /Profondeur du carnet simulé/ }),
+    ).toBeInTheDocument();
+    expect(within(book).getByRole("region", { name: "La séance" })).toHaveTextContent("Plus haut");
+    expect(
+      within(book).getByRole("table", { name: "Dernières minutes de cotation de KO" }),
+    ).toHaveTextContent("+0,03");
+    expect(
+      within(book).getByRole("button", { name: "C'est quoi : Carnet d'ordres ?" }),
+    ).toBeVisible();
+  });
+
   it("dit le graphique indisponible sans empêcher de passer l'ordre", async () => {
     stubPlatform(
       tradingHandlers({
@@ -119,6 +147,154 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(await screen.findByText("Fiche indisponible.")).toBeInTheDocument();
     await user.type(screen.getByLabelText("Quantité"), "10");
     expect(screen.getByRole("button", { name: "Acheter 10 KO" })).toBeEnabled();
+  });
+
+  it("explique chaque champ du ticket et d'où vient chaque valeur de l'estimation (EXT-74)", async () => {
+    stubPlatform(tradingHandlers());
+    await renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText("Quantité"), "10");
+    const estimate = await screen.findByRole("region", { name: "Coût estimé" });
+    for (const name of [
+      "Prix estimé",
+      "Montant",
+      "Fourchette",
+      "Glissement",
+      "Frais de courtage",
+    ]) {
+      expect(
+        await within(estimate).findByRole("button", { name: `C'est quoi : ${name} ?` }),
+      ).toBeInTheDocument();
+    }
+    expect(screen.getByRole("button", { name: "C'est quoi : Sens de l'ordre ?" })).toBeVisible();
+    expect(normalizeSpaces(estimate.textContent)).toContain(
+      "D'où viennent ces valeurs : dernier prix 100,00 USD (Réel différé,",
+    );
+    expect(normalizeSpaces(estimate.textContent)).toContain("fourchette de 5 pb et frais de 10 pb");
+  });
+
+  it("guide « Comment trader ici » avec les coûts en vigueur (EXT-74)", async () => {
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/market/trading-guide": () =>
+          jsonResponse(200, {
+            steps: [
+              { title: "Le portefeuille et l'instrument", text: "Le portefeuille paie l'achat." },
+              { title: "Envoyer, puis suivre", text: "Vous êtes prévenu à son exécution." },
+            ],
+            answers: [
+              {
+                question: "Puis-je vendre ce que je n'ai pas ?",
+                answer: "Non : la vente à découvert n'est pas permise.",
+              },
+            ],
+            costs: [
+              {
+                assetClass: "EQUITY",
+                spreadBps: "5",
+                commissionBps: "10",
+                impactCoefficient: "0.5",
+                maxParticipation: "0.05",
+                defaultAnnualVolatility: "0.25",
+                defaultDailyVolume: "1000000",
+                version: 1,
+              },
+            ],
+          }),
+      }),
+    );
+    await renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Comment trader ici" }));
+    const dialog = await screen.findByRole("dialog", { name: "Comment trader ici" });
+    expect(await within(dialog).findByText("Le portefeuille et l'instrument")).toBeVisible();
+    expect(dialog).toHaveTextContent("la vente à découvert n'est pas permise");
+    const costs = within(dialog).getByRole("table");
+    expect(within(costs).getByRole("row", { name: /Actions 5 pb 10 pb 0,5 5/ })).toBeVisible();
+  });
+
+  it("analyse un ordre : raison, coûts, résultat et risque au moment de l'ordre (EXT-76)", async () => {
+    const order = fakeOrder({ side: "SELL", quantity: "5", filledQuantity: "5" });
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/orders": () => jsonResponse(200, [order]),
+        [`GET /api/v1/orders/${order.id}/analysis`]: () =>
+          jsonResponse(200, {
+            order,
+            reason: "Prendre la moitié du gain.",
+            isReasonWritten: true,
+            currency: "USD",
+            result: {
+              kind: "REALIZED",
+              quantity: "5",
+              entryPrice: "100",
+              exitPrice: "110",
+              grossAmount: "50",
+              fees: "0.55",
+              netAmount: "49.45",
+              ratio: "0.1",
+            },
+            trades: [],
+            lastPrice: "111",
+          }),
+        [`GET /api/v1/orders/${order.id}/executions`]: () =>
+          jsonResponse(200, [
+            {
+              id: "e1",
+              quantity: "5",
+              price: "110",
+              currency: "USD",
+              notional: "550",
+              commission: "0.55",
+              spreadCost: "0.14",
+              impactCost: "0.01",
+              referencePrice: "110.03",
+              modelVersion: "1.0.0",
+              parametersVersion: 1,
+              executedAt: "2026-11-11T15:00:00Z",
+            },
+          ]),
+        [`GET /api/v1/portfolios/${PORTFOLIO.id}/risk-snapshots`]: () =>
+          jsonResponse(200, {
+            referenceCurrency: "USD",
+            snapshots: [
+              {
+                executionId: "e1",
+                symbol: "KO",
+                side: "SELL",
+                quantity: "5",
+                executedAt: "2026-11-11T15:00:00Z",
+                measuredAt: "2026-11-11T15:00:01Z",
+                value: { before: "10000", after: "10049" },
+                exposure: { before: "0.30", after: "0.25" },
+                weight: { before: "0.10", after: "0.05" },
+                varRatio: { before: "0.012", after: "0.010" },
+                varAmount: { before: "120", after: "100" },
+                volatility: { before: "0.2", after: "0.18" },
+                diversification: { before: 40, after: 38 },
+              },
+            ],
+          }),
+      }),
+    );
+    await renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Analyser l'ordre : Vente de 5 KO" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Analyse : Vente de 5 KO" });
+    expect(await within(dialog).findByText(/Prendre la moitié du gain/)).toBeVisible();
+    expect(dialog).toHaveTextContent("raison écrite");
+    const text = normalizeSpaces(dialog.textContent);
+    expect(text).toContain("Réalisé, avant frais");
+    expect(text).toContain("50,00 USD");
+    expect(text).toContain("49,45 USD");
+    expect(text).toContain("0,70 USD");
+    expect(text).toContain("10,0 % → 5,0 %");
+    expect(text).toContain("40 → 38");
   });
 
   it("garde visible un seuil de protection saisi", async () => {
@@ -238,7 +414,9 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     stubPlatform(tradingHandlers());
     await renderAppAt("/trade?symbol=AIR");
 
-    expect(await screen.findByText("Euronext Paris est fermée")).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Euronext Paris est fermée : l.ordre attendra son ouverture/),
+    ).toBeInTheDocument();
   });
 
   it("vérifie le cours limite au pas de cotation avant tout envoi", async () => {

@@ -29,6 +29,7 @@ export type DataKind =
   | "example"
   | "fictional"
   | "simulated"
+  | "simulated-execution"
   | "synthetic"
   | "replay"
   | "real-delayed"
@@ -59,6 +60,12 @@ const LABELS: Record<DataKind, { label: string; glossaryCode: GlossaryCode; Icon
     simulated: {
       label: "Simulé",
       glossaryCode: "simulated-price",
+      Icon: FlaskConical,
+    },
+    // Trader : les prix peuvent être réels, l'exécution et l'argent ne le sont jamais (lot C)
+    "simulated-execution": {
+      label: "Exécution simulée",
+      glossaryCode: "simulated-execution",
       Icon: FlaskConical,
     },
     synthetic: {

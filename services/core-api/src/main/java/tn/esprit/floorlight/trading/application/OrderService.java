@@ -111,13 +111,25 @@ public class OrderService {
             OrderTicket ticket,
             UUID idempotencyKey,
             Optional<ProtectionLevels> protection) {
+        return place(owner, portfolioId, ticket, idempotencyKey, protection, Optional.empty());
+    }
+
+    /** Le même ordre, avec sa raison écrite par son auteur (EXT-76). */
+    public Order place(
+            OrderOwner owner,
+            UUID portfolioId,
+            OrderTicket ticket,
+            UUID idempotencyKey,
+            Optional<ProtectionLevels> protection,
+            Optional<String> note) {
         if (protection.isPresent() && ticket.side() != OrderSide.BUY) {
             throw new BusinessException(
                     Kind.RULE_VIOLATION,
                     "PROTECTION_ON_SELL",
                     "Une protection s'attache à un achat : la vente à découvert est fermée (ADR-012 D1).");
         }
-        return submit(owner, portfolioId, ticket, idempotencyKey, OrderSource.MANUAL, protection, Optional.empty());
+        return submit(
+                owner, portfolioId, ticket, idempotencyKey, OrderSource.MANUAL, protection, Optional.empty(), note);
     }
 
     /**
@@ -132,6 +144,7 @@ public class OrderService {
                 ticket,
                 idempotencyKey,
                 OrderSource.STRATEGY,
+                Optional.empty(),
                 Optional.empty(),
                 Optional.empty());
     }
@@ -156,7 +169,8 @@ public class OrderService {
                 protection.id(),
                 source,
                 Optional.empty(),
-                Optional.of(new ProtectionSale(protection.id(), triggerPrice)));
+                Optional.of(new ProtectionSale(protection.id(), triggerPrice)),
+                Optional.empty());
     }
 
     private Order submit(
@@ -166,7 +180,8 @@ public class OrderService {
             UUID idempotencyKey,
             OrderSource source,
             Optional<ProtectionLevels> protection,
-            Optional<ProtectionSale> protectionSale) {
+            Optional<ProtectionSale> protectionSale,
+            Optional<String> note) {
         Optional<Order> already = orders.findByOwnerAndIdempotencyKey(owner.id(), idempotencyKey);
         if (already.isPresent()) {
             return sameRequest(already.get(), portfolioId, ticket);
@@ -200,6 +215,7 @@ public class OrderService {
                 source,
                 outcome.sessionClosesAt(),
                 now);
+        note.ifPresent(draft::describe);
         Order placed;
         try {
             placed = execution.recordNew(draft, terms, price, outcome, owner.roles(), protection, protectionSale);

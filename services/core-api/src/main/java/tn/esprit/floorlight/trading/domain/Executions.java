@@ -9,4 +9,7 @@ public interface Executions {
     Execution append(Execution execution);
 
     List<Execution> findByOrder(UUID orderId);
+
+    /** Les exécutions d'un instrument dans un portefeuille, de la plus ancienne à la plus récente. */
+    List<Execution> findByPortfolioAndSymbol(UUID portfolioId, String symbol);
 }

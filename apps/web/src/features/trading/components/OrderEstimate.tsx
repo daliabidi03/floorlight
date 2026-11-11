@@ -101,13 +101,17 @@ export function OrderEstimate({
     <div aria-live="polite" className="flex flex-col gap-3">
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <div>
-          <dt className="text-text-muted">Prix estimé</dt>
+          <dt className="text-text-muted">
+            <TermLabel label="Prix estimé" code="estimated-price" />
+          </dt>
           <dd className="font-numeric">
             {formatPrice(fill.price, tickSize)} {currency}
           </dd>
         </div>
         <div>
-          <dt className="text-text-muted">Montant</dt>
+          <dt className="text-text-muted">
+            <TermLabel label="Montant" code="order-amount" />
+          </dt>
           <dd className="font-numeric">
             {formatNumber(fill.notional)} {currency}
           </dd>

@@ -76,7 +76,7 @@ export function RiskLight({
         />
         {position !== undefined && (
           <BeforeAfter
-            label={`Part de ${symbol}`}
+            label={<TermLabel label={`Part de ${symbol}`} code="position-weight" />}
             value={`${formatRate(position.before, 1)} → ${formatRate(position.after, 1)}`}
             note={thresholdsText(position.warningThreshold, position.blockingThreshold)}
           />

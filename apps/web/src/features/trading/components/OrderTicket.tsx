@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Clock } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
@@ -25,10 +25,11 @@ import type { InstrumentSummary } from "@/shared/lib/api/generated/market-engine
 import { type ProblemDetails, toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
 import { ComboboxField } from "@/shared/ui/ComboboxField";
-import { Notice } from "@/shared/ui/Notice";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { SelectField } from "@/shared/ui/SelectField";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { TermLabel } from "@/shared/ui/TermLabel";
+import { TextAreaField } from "@/shared/ui/TextAreaField";
 import { TextField } from "@/shared/ui/TextField";
 import { useToastStore } from "@/shared/ui/toast-store";
 
@@ -49,11 +50,15 @@ import {
   orderProblems,
   orderSchema,
   riskRequest,
+  MAX_NOTE_LENGTH,
+  toPlacedRequest,
   toRequest,
 } from "../utils/order-form";
+import { EstimateSources } from "./EstimateSources";
 import { OrderEstimate } from "./OrderEstimate";
 import { ProtectionFields } from "./ProtectionFields";
 import { RiskLight } from "./RiskLight";
+import { TradingGuideModal } from "./TradingGuideModal";
 
 /** Attente après la dernière frappe avant d'estimer l'ordre : pas un appel par touche. */
 const PREVIEW_DELAY_MS = 400;
@@ -141,6 +146,7 @@ export function OrderTicket({
       stopLossPrice: "",
       takeProfitPrice: "",
       trailingPercent: "",
+      note: "",
     },
   });
   const values = useWatch({ control: form.control }) as OrderValues;
@@ -193,7 +199,7 @@ export function OrderTicket({
     if (Object.keys(fieldProblems).length > 0) {
       return;
     }
-    const request = toRequest(submitted);
+    const request = toPlacedRequest(submitted);
     const text = JSON.stringify(request);
     const key = submission?.request === text ? submission.key : crypto.randomUUID();
     setSubmission({ request: text, key });
@@ -222,10 +228,11 @@ export function OrderTicket({
         className="flex min-h-0 flex-1 flex-col"
       >
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
-          <header>
+          <header className="flex flex-wrap items-center justify-between gap-2">
             <h2 id={titleId} className="text-lg text-text">
               Votre ordre
             </h2>
+            <TradingGuideModal />
           </header>
           <SelectField
             label="Portefeuille"
@@ -295,27 +302,32 @@ export function OrderTicket({
             </div>
           )}
           {market !== undefined && market.sessionState !== "OPEN" && (
-            <Notice tone="info" title={`${market.name} est fermée`}>
-              <p>
-                Votre ordre attendra son ouverture ; un ordre « jour » vaut pour la prochaine
-                séance.
-              </p>
-            </Notice>
+            // Une ligne sans cadre : Sens, Type, Quantité et Total tiennent dans le premier écran
+            // à 1 440 × 900 (critique du lot C) ; la validité dit ce que devient un ordre « jour »
+            <p role="status" className="-mt-2 flex items-start gap-1.5 text-xs text-info-text">
+              <Clock size={14} aria-hidden="true" className="mt-px shrink-0" />
+              {market.name} est fermée : l'ordre attendra son ouverture.
+            </p>
           )}
           <Controller
             control={form.control}
             name="side"
             render={({ field }) => (
-              <SegmentedControl
-                label="Sens de l'ordre"
-                size="large"
-                value={field.value}
-                options={[
-                  { value: "BUY", label: "Acheter" },
-                  { value: "SELL", label: "Vendre" },
-                ]}
-                onChange={field.onChange}
-              />
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <SegmentedControl
+                    label="Sens de l'ordre"
+                    size="large"
+                    value={field.value}
+                    options={[
+                      { value: "BUY", label: "Acheter" },
+                      { value: "SELL", label: "Vendre" },
+                    ]}
+                    onChange={field.onChange}
+                  />
+                </div>
+                <InfoBubble code="order-side" label="Sens de l'ordre" />
+              </div>
             )}
           />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:[&_select]:text-sm">
@@ -421,6 +433,31 @@ export function OrderTicket({
               </div>
             </details>
           )}
+          <details className="group rounded-field border border-border">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-field px-3 text-sm font-medium text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+              Noter la raison (facultatif)
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                className="shrink-0 transition-transform group-open:rotate-180"
+              />
+            </summary>
+            {/* La bulle hors du résumé : un bouton dans un <summary> serait un contrôle imbriqué */}
+            <div className="flex flex-col gap-1 px-3 pb-3">
+              <p className="flex items-center gap-1 text-xs text-text-muted">
+                Elle revient dans l'analyse de l'ordre.
+                <InfoBubble code="order-reason" label="Raison de l'ordre" />
+              </p>
+              <TextAreaField
+                label="Pourquoi cet ordre ?"
+                rows={2}
+                maxLength={MAX_NOTE_LENGTH}
+                hint="Une phrase : on juge mieux une décision à ses raisons qu'à son seul résultat."
+                error={form.formState.errors.note?.message}
+                {...form.register("note")}
+              />
+            </div>
+          </details>
           <section aria-label="Coût estimé" className={RESULT_PANEL}>
             <h3 className="mb-2 text-sm font-medium text-text-muted">
               Coût estimé, au prix du moment
@@ -432,6 +469,7 @@ export function OrderTicket({
               currency={instrument?.currency ?? ""}
               tickSize={instrument?.tickSize ?? "0.01"}
             />
+            {instrument !== undefined && <EstimateSources symbol={instrument.symbol} />}
           </section>
           <section aria-label="Feu de risque" className={RESULT_PANEL}>
             <h3 className="mb-2 text-sm font-medium text-text-muted">

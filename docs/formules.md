@@ -107,6 +107,8 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-TRD-11 | P&L latent d'une position, en montant et en pourcentage | UI-04 | `PortfolioValuation.java#value` ; `PositionView.java#unrealizedPnlRatio` | `PositionsApiIntegrationTest#anOpenPositionShowsItsLastPriceAndItsUnrealizedResultInPercent`, `OrderApiIntegrationTest#theOpenPositionIsValuedAtTheLastPriceConverted` | ✅ |
 | F-TRD-12 | Stop-loss, take-profit et stop suiveur : seuils et déclenchement | RSK-03, TRD-03, UI-04 | `core-api trading/domain/Protection.java#observe`, `#trailingStopPrice` ; `ProtectionLevels.java#check` | `ProtectionTest`, `ProtectionsIntegrationTest` | ✅ |
 | F-TRD-13 | Ordres d'un rééquilibrage | IA-PRD-02 | `core-api trading/domain/RebalancePlanner.java`, `trading/application/RebalanceService.java` | `RebalancePlannerTest`, `RebalanceApiIntegrationTest` | ✅ |
+| F-TRD-14 | Carnet d'ordres implicite du modèle d'exécution | EXT-75 | `libs/execution-model order_book.py::implied_book` ; `market-engine order_book_service.py` | `test_order_book.py`, `test_order_book_integration.py` | ✅ |
+| F-TRD-15 | Résultat d'un ordre : réalisé (vente) ou latent (achat) | EXT-76 | `core-api trading/domain/OrderResult.java#of` ; `OrderAnalysisService` | `OrderResultTest`, `OrderApiIntegrationTest#anOrderIsExplainedWithItsReasonItsResultAndItsPosition` | ✅ |
 | F-RSK-01 | Simulation historique du portefeuille d'aujourd'hui, rendements, volatilité annualisée | RSK-02, UI-08 | `market-engine domain/portfolio_history.py` ; `risk_metrics.py::simple_returns`, `period_return`, `annualized_volatility` | `test_portfolio_history.py`, `test_risk_metrics.py::TestReturnsAndVolatility`, `test_risk_integration.py` | ✅ |
 | F-RSK-02 | VaR et Expected Shortfall historiques | RSK-02, UI-08 | `value_at_risk.py::tail_size`, `historical_loss` | `test_value_at_risk.py::TestTail`, `TestHistorical`, `test_risk_integration.py::test_the_three_var_methods_with_95_percent_and_one_day` | ✅ |
 | F-RSK-03 | VaR et Expected Shortfall paramétriques (loi normale) | RSK-02 | `value_at_risk.py::parametric_loss` | `test_value_at_risk.py::TestParametric` | ✅ |
@@ -771,7 +773,7 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
   - **Stop :** un stop d'achat se déclenche quand $m \ge$ seuil, un stop de vente quand $m \le$ seuil ; il devient alors un ordre au marché (stop) ou à cours limité (stop-limite), et le reste.
   - **Limite :** un achat limité à $L$ attend tant que $\text{ask} > L$ ; exécuté, son prix est $\min(\text{prix}, L)$ (jamais au-delà de la limite) ; symétrique à la vente ($\text{bid} \ge L$, prix $\max(\text{prix}, L)$).
   - **Quantité :** en un passage, au plus $\lfloor p\,V / \text{lot} \rfloor \times \text{lot}$ (au moins un lot), avec $p$ la part du volume quotidien ($5\ \%$) ; le reste attend le prix suivant (`PARTIALLY_FILLED`).
-- **Hypothèses et limites :** le carnet d'ordres n'est pas simulé ; un passage par prix reçu, au plus un à la fois par instrument (core-api, `PendingOrders`) ; la vente à découvert est refusée par core-api (ADR-012 D1), pas par le modèle.
+- **Hypothèses et limites :** pas de vrai carnet : celui qu'on montre se déduit du modèle (F-TRD-14) et ne contient pas les ordres des autres ; un passage par prix reçu, au plus un à la fois par instrument (core-api, `PendingOrders`) ; la vente à découvert est refusée par core-api (ADR-012 D1), pas par le modèle.
 - **Source :** définitions des ordres au marché, à cours limité, stop et stop-limite des places de cotation (ex. règles de négociation d'Euronext).
 - **Exemple calculé à la main :** action peu échangée, $V = 20\,000$ : 5 % = **1 000** titres par passage ; un ordre de 3 000 en exécute 1 000 (impact $0{,}5 \times 0{,}0126 \times \sqrt{0{,}05} = 0{,}001\,41$ ; $10{,}0025 \times 1{,}001\,41 = 10{,}0166$ → **10,02 TND**), 2 000 attendent. Achat limité à 250,20 USD de 4 000 000 Apple : 2 050 000 exécutables, prix calculé 250,49 ramené à **250,20**. Stop de vente à 245 : attend à 250, se déclenche à 244,90 (vendu **244,83**).
 - **Implémentation :** `costs.py::fillable_quantity` ; `execution.py::simulate_execution`, `is_stop_reached`
@@ -861,6 +863,33 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 
 Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-engine sur l'historique des cours (ADR-012 D13). Conventions communes : rendements simples journaliers (`simpleReturn`), 252 séances par an (`TRADING_DAYS_PER_YEAR`), fenêtre des 252 derniers rendements, au moins 60 rendements (`MIN_RISK_OBSERVATIONS`, sinon « historique trop court », rien n'est inventé), VaR et ES positives = pertes, niveau de confiance 95 %, horizon 1 jour. Nombres à virgule flottante (CLAUDE.md §9) ; les montants sont arrondis aux décimales de la devise par core-api (F-TRD-03).
 
+### F-TRD-14 — Carnet d'ordres implicite du modèle d'exécution
+
+- **Exigences :** EXT-75 (carnet d'ordres simulé, cohérent avec le modèle d'exécution).
+- **Définition :** le modèle achète une quantité $q$ à $\text{ask} \times (1 + i(q))$ avec $i(q) = k\,\sigma_j \sqrt{q / V}$ (F-TRD-05). La quantité qu'on peut acheter jusqu'au prix $p$ est l'inverse de cette loi :
+
+  $$ Q(p) = V \left( \frac{p / \text{ask} - 1}{k\,\sigma_j} \right)^2 $$
+
+  (côté vendeur, $1 - p / \text{bid}$). Les niveaux tombent sur une grille régulière : le premier prix au pas de cotation à partir de la fourchette, puis une demi-fourchette arrondie au pas (au moins un pas) à chaque niveau. Chaque niveau montre $Q$ en lots entiers (arrondi vers le bas) et ce qui s'ajoute depuis le niveau précédent ; un niveau au-delà de 5 % d'impact n'est pas montré.
+- **Hypothèses et limites :** un carnet simulé, étiqueté « Simulé » : les vrais carnets sont payants. Il ne bouge qu'avec le dernier prix ; il ne montre pas les ordres des autres utilisateurs. Un ordre ne s'exécute qu'à la part du volume quotidien permise par passage (F-TRD-07). Sans impact ($k = 0$), le modèle n'a pas de profondeur à montrer : seule la fourchette s'affiche.
+- **Source :** loi en racine carrée de F-TRD-05 (Almgren et al., 2005), inversée.
+- **Exemple calculé à la main :** prix 100, fourchette de 5 pb : bid 99,975, ask 100,025 ; pas 0,01, une demi-fourchette vaut 2,5 pas, arrondie à 2 : niveaux 100,03 ; 100,05 ; 100,07 ; 100,09. $\sigma = 0{,}252$ : $\sigma_j = 0{,}015\,874\,5$ ; $k = 0{,}5$, $V = 1\,000\,000$. À 100,05 : $100{,}05 / 100{,}025 - 1 = 0{,}000\,249\,94$ ; $Q = 1\,000\,000 \times (0{,}000\,249\,94 / 0{,}007\,937\,25)^2 = $ **991** actions jusqu'à ce prix, dont 952 à ce niveau (39 à 100,03).
+- **Implémentation :** `libs/execution-model/src/floorlight_execution_model/order_book.py::implied_book`, `quantity_up_to` ; `market-engine services/order_book_service.py`
+- **Test :** `test_order_book.py` (exemple à la main ; propriété : le total d'un niveau ne glisse pas au-delà de son prix, un lot de plus le dépasserait) ; `test_order_book_integration.py`
+
+
+### F-TRD-15 — Résultat d'un ordre : réalisé ou latent
+
+- **Exigences :** EXT-76 (analyse d'un ordre : résultat, entrée et sortie).
+- **Définition :** les exécutions de l'instrument dans le portefeuille, depuis sa dernière réinitialisation, sont rejouées dans l'ordre au prix moyen pondéré $\bar P$ (F-TRD-08 ; une position revenue à zéro repart de zéro). Pour l'ordre étudié, de quantité exécutée $q$ et de frais $f$ :
+
+  $$ \text{vente : } R = \sum_i (p_i - \bar P_i)\, q_i \qquad \text{achat : } R = (P_{\text{dernier}} - \bar p_{\text{achat}})\, q $$
+
+  avec $\bar P_i$ le prix moyen de la position au moment de chaque vente. Le résultat net vaut $R - f$ ; le rapport $R$ / coût d'entrée de la quantité. En devise de cotation.
+- **Hypothèses et limites :** sans l'effet de change (le résultat du portefeuille, F-TRD-09, le compte) ; un achat se mesure au dernier prix connu, latent même si la position a été vendue depuis.
+- **Exemple calculé à la main :** 10 achetés à 100, 10 à 120 : $\bar P = 110$ ; vente de 5 à 130, frais 0,65 : $R = (130 - 110) \times 5 = $ **100**, net **99,35**, $100 / 550 = $ **18,18 %**. Achat de 10 à 100, frais 1, dernier prix 104 : latent **40**, net **39**.
+- **Implémentation :** `core-api trading/domain/OrderResult.java#of` ; `trading/application/OrderAnalysisService.java`
+- **Test :** `OrderResultTest` ; `OrderApiIntegrationTest#anOrderIsExplainedWithItsReasonItsResultAndItsPosition`
 ### F-RSK-01 — Simulation historique du portefeuille d'aujourd'hui, rendements, volatilité annualisée
 
 - **Exigences :** RSK-02 (volatilité), UI-08 (rendement, volatilité).

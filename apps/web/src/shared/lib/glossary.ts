@@ -141,6 +141,17 @@ export const GLOSSARY_CODES = [
   "cost-basis",
   "realized-pnl",
   "unrealized-pnl",
+  // Trader expliqué (EXT-74, EXT-75) : carnet d'ordres simulé et champs du ticket
+  "order-book",
+  "market-depth",
+  "order-side",
+  "estimated-price",
+  "order-amount",
+  "position-weight",
+  "quote-minute",
+  "order-reason",
+  "order-result",
+  "simulated-execution",
   // Protections d'une position (Phase 4)
   "stop-loss",
   "take-profit",

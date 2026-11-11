@@ -5,6 +5,59 @@
 
 ---
 
+## 11/11/2026 — Lot F : Trader expliqué (EXT-74 à EXT-76)
+
+Programme de la semaine, lot F (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-74-trader`. Décisions : [ADR-059](decisions/ADR-059-trader-explique.md). Captures : [`docs/captures/design/lot-f/`](captures/design/lot-f/).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| « Votre ordre » : chaque champ expliqué (ce que c'est, d'où vient chaque valeur : prix, spread, frais) | une bulle par champ, les 31 termes du Trader avec leurs quatre réponses (V77, V79, V80) ; sous l'estimation, « D'où viennent ces valeurs » : dernier prix, sa source et son heure, fourchette, frais et glissement appliqués à l'instrument | `trading-explanations.test.ts`, `TradePage.test.tsx`, `e2e/trading.spec.ts` |
+| Un guide simple « comment trader ici » | une fenêtre depuis le ticket : le chemin d'un ordre en cinq étapes, cinq réponses, les coûts en vigueur par classe d'actif lus dans market-engine | `GET /api/v1/market/trading-guide`, `test_order_book_integration.py`, capture `trader-*` |
+| Carnet en tableau (achat, prix, vente), profondeur, graphique de profondeur | carnet déduit du modèle qui exécute les ordres : à chaque prix, ce qu'il exécuterait jusqu'à lui (F-TRD-14) ; échelle avec barres de profondeur, graphique en marches ; 5 niveaux par côté sur téléphone | `test_order_book.py` (exemple à la main, propriété), `order-book.test.ts` |
+| Dernières transactions, fourchette en direct, statistiques de la séance | dernières minutes de cotation avec leur source (les transactions une à une sont payantes) ; bid, ask et fourchette relus toutes les 5 s ; ouverture, plus haut, plus bas, clôture précédente, volume, avec leur vraie origine | `TradePage.test.tsx`, capture `trader-*` |
+| Simulé autour du dernier prix, cohérent avec le modèle d'exécution, étiqueté « Simulé » | même loi que l'exécution (F-TRD-05 inversée), badge « Simulé » | `test_each_level_holds_what_the_model_would_fill_up_to_its_price` |
+| Ordres du portefeuille d'exemple compréhensibles et expliqués ; un clic ouvre une analyse complète (raison, moment, prix, frais, résultat, graphique avec l'entrée et la sortie, risque au moment de l'ordre) | chaque ordre se lit « Achat de 40 KO », type et cours ; « Analyser » ouvre la fenêtre : raison (les 11 ordres d'exemple ont la leur, V78), moment, prix obtenu face au dernier prix, coûts, résultat réalisé ou latent avant et après frais (F-TRD-15), cours avec ▲ entrées et ▼ sorties, risque avant → après ; la raison s'écrit aussi dans le ticket | `OrderResultTest`, `OrderApiIntegrationTest`, `test_seed_story.py`, `TradePage.test.tsx`, `e2e/trading.spec.ts`, capture `analyse-sombre-390` |
+| Reprises du lot C : ticket à 1 440 × 900, tableau des ordres tronqué, badge « Simulé » du titre | Quantité au-dessus du pied collant (avis de fermeture en une ligne) ; ordres en pleine largeur, hors de la grille, cinq colonnes ; badge « Exécution simulée » avec sa bulle | captures `trader-*`, mesure du premier écran |
+
+**Décisions prises à ta place :**
+- Le carnet se déduit du modèle d'exécution, plutôt que d'ordres tirés au hasard (ADR-059 D1).
+- « Dernières transactions » montre les minutes publiées, sans volume par minute (D2).
+- La raison d'un ordre devient un champ facultatif ; les ordres d'exemple reçoivent la leur, sans toucher les ordres passés ensuite par l'utilisateur (D4).
+- Le résultat d'un ordre se recalcule depuis les exécutions ; le risque est relu dans la revue après exécution (D5).
+
+**Problèmes rencontrés et corrigés :**
+- La dernière minute affichait un volume de 116 millions : le cumul de la séance donné par le fournisseur. Colonne retirée plutôt qu'un chiffre faux.
+- Le parcours réel a trouvé une bulle dans le `<summary>` d'un volet (contrôle imbriqué, axe) : elle passe dans le contenu.
+- Le ticket collant recouvrait le tableau des ordres placé dans la même grille : le tableau sort de la grille.
+- La fiche F-TRD-07 disait encore « le carnet d'ordres n'est pas simulé » : corrigée.
+
+**Relu seul (règle d'or 18.5) :** captures critiquées selon la grille de `docs/02` §11, sans sous-agent (limite de la session atteinte).
+
+**Reporté :** aucun point de la demande du lot F.
+
+**Vérification (ADR-032, minutes de CI épuisées)** sur le commit `6bc832e2` (les commits suivants ne touchent que le journal et les documents exportés) :
+- `task check` vert, plateforme arrêtée : interface 1 503 tests, market-engine 1 415, ai-service 252, risk-lab 299, bibliothèques Python, `verify` de gateway et core-api ;
+- `task test:e2e:stack` vert : 216 parcours réussis, 140 ignorés (propres au mode interface), aucun en échec, aucune reprise (38,3 min) ;
+- plateforme remise en mode normal (réel différé) après la série. Disque : 1,0 Go libre après la reconstruction des images, 5,5 Go après le nettoyage du cache de construction.
+
+---
+
+## 11/11/2026 — Lot F : plan (Trader, EXT-74 à EXT-76)
+
+Branche `feature/EXT-74-trader`, une PR en fin de lot. Demande relue (`docs/demandes/2026-11-09-semaine.md`, lot F).
+
+| Tranche | Contenu |
+|---|---|
+| F1 | carnet d'ordres simulé (EXT-75) : profondeur implicite du modèle d'exécution (`libs/execution-model`, la quantité à chaque prix est celle que le modèle exécuterait jusqu'à ce prix), route market-engine, tableau achat / prix / vente, graphique de profondeur, fourchette en direct, statistiques de la séance, dernières transactions ; tout ce qui est simulé étiqueté « Simulé » |
+| F2 | « Votre ordre » expliqué (EXT-74) : chaque champ du ticket avec sa bulle (quatre réponses du glossaire), d'où vient chaque valeur (prix, fourchette, frais) ; guide « Comment trader ici » lu dans market-engine avec les vrais paramètres d'exécution |
+| F3 | analyse d'un ordre (EXT-76) : raison de l'ordre (champ facultatif, rempli pour les ordres d'exemple), fenêtre d'analyse (raison, moment, prix, frais, résultat, graphique avec l'entrée et la sortie, risque au moment de l'ordre, lu dans `risk_snapshots`) |
+| F4 | reprises du lot C : ticket à 1 440 × 900 (quantité sous le pied collant, place fermée), tableau des ordres tronqué, badge « Simulé » du titre |
+| F5 | boucle de design, documents (ADR-059), vérification, PR |
+
+**À ton attention :** en début de lot, j'ai lancé par erreur un quatrième sous-agent de la session (une recherche dans le code), au-delà de la limite de trois (règle d'or 8). Je l'ai arrêté aussitôt, avant tout résultat, et j'ai fait la recherche moi-même ; rien de ce lot ne vient de lui.
+
+---
+
 ## 11/11/2026 — Lot E : Marchés expliqués (EXT-73)
 
 Programme de la semaine, lot E (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-73-marches-expliques`. Décisions : [ADR-058](decisions/ADR-058-marches-expliques.md). Captures : [`docs/captures/design/lot-e/`](captures/design/lot-e/).

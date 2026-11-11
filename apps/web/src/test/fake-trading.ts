@@ -3,6 +3,7 @@ import type {
   OrderResponse,
   PreTradeCheckResponse,
 } from "@/shared/lib/api/generated/core-api";
+import type { OrderBookResponse } from "@/shared/lib/api/generated/market-engine";
 
 /** Ordre de test : achat au marché de 10 KO, exécuté, sauf ce qui est précisé. */
 export function fakeOrder(overrides: Partial<OrderResponse> = {}): OrderResponse {
@@ -24,6 +25,7 @@ export function fakeOrder(overrides: Partial<OrderResponse> = {}): OrderResponse
     statusReason: null,
     statusDetail: null,
     source: "MANUAL",
+    note: null,
     expiresAt: "2026-10-27T20:00:00Z",
     createdAt: "2026-10-27T14:00:00Z",
     updatedAt: "2026-10-27T14:00:00Z",
@@ -105,6 +107,69 @@ export function fakePreTradeCheck(
     cashShortfall: null,
     diversificationBefore: 5,
     diversificationAfter: 43,
+    ...overrides,
+  };
+}
+
+/** Le carnet simulé de l'exemple de docs/formules.md (F-TRD-14), réduit à quatre niveaux. */
+export function fakeOrderBook(overrides: Partial<OrderBookResponse> = {}): OrderBookResponse {
+  return {
+    symbol: "KO",
+    currency: "USD",
+    tickSize: "0.01",
+    lotSize: "1",
+    lastPrice: "100.00",
+    quotedAt: "2026-11-11T15:42:00Z",
+    priceOrigin: "REAL_DELAYED",
+    priceProvider: "YAHOO_FINANCE",
+    bid: "99.975",
+    ask: "100.025",
+    spread: "0.050",
+    bids: [
+      { price: "99.97", quantity: "39", cumulative: "39" },
+      { price: "99.95", quantity: "953", cumulative: "992" },
+    ],
+    asks: [
+      { price: "100.03", quantity: "39", cumulative: "39" },
+      { price: "100.05", quantity: "952", cumulative: "991" },
+      { price: "100.07", quantity: "2221", cumulative: "3212" },
+      { price: "100.09", quantity: "3490", cumulative: "6702" },
+    ],
+    model: {
+      spreadBps: "5",
+      commissionBps: "10",
+      impactCoefficient: "0.5",
+      annualVolatility: "0.252",
+      averageDailyVolume: "1000000",
+      maxParticipation: "0.05",
+    },
+    session: { previousClose: "99.40", open: "99.50", high: "100.40", low: "99.20", volume: 12400 },
+    minutes: [
+      {
+        endedAt: "2026-11-11T15:42:00Z",
+        price: "100.00",
+        change: "0.03",
+        volume: 1200,
+        source: "YAHOO_FINANCE",
+      },
+      {
+        endedAt: "2026-11-11T15:41:00Z",
+        price: "99.97",
+        change: null,
+        volume: 900,
+        source: "YAHOO_FINANCE",
+      },
+    ],
+    minuteSources: [
+      {
+        code: "YAHOO_FINANCE",
+        name: "Yahoo Finance",
+        url: "https://finance.yahoo.com",
+        licence: "Usage personnel",
+        retrievedAt: null,
+      },
+    ],
+    isSimulated: true,
     ...overrides,
   };
 }

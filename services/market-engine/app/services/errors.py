@@ -64,3 +64,17 @@ class QuoteReservedError(ServiceError):
             f"Les cours de {symbol} viennent d'un fournisseur dont les conditions ne permettent "
             "pas de les afficher à un visiteur : connectez-vous pour les voir.",
         )
+
+
+class PriceUnavailableError(ServiceError):
+    """Aucune cotation encore publiée pour l'instrument : rien autour de quoi bâtir le carnet."""
+
+    status = 503
+    title = "Cours indisponible"
+
+    def __init__(self, symbol: str) -> None:
+        super().__init__(
+            "PRICE_UNAVAILABLE",
+            f"Aucun cours n'est encore publié pour {symbol} : le carnet se construit autour du "
+            "dernier prix. Réessayez dans un instant.",
+        )
