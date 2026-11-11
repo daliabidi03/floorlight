@@ -269,16 +269,18 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
       name: "Les écarts de « Hausse des taux », par année",
     });
     expect(within(rates).getByRole("columnheader", { name: "2027" })).toBeInTheDocument();
-    expect(within(rates).getByRole("row", { name: /Taux d'intérêt/ })).toHaveTextContent(
-      "+3 points",
-    );
+    const rateRow = within(rates).getByRole("row", { name: /Taux d'intérêt, en points/ });
+    expect(rateRow).toHaveTextContent("+3");
+    expect(rateRow).toHaveTextContent("+2");
     // Les banques et leurs sites officiels ; une banque fictive le dit
     const banks = screen.getByRole("table", { name: "Les banques du panel et pourquoi" });
     expect(within(banks).getByRole("link", { name: /Banque Zitouna/ })).toHaveAttribute(
       "href",
       "https://www.banquezitouna.com",
     );
-    expect(within(banks).getByText("Aucun : banque fictive")).toBeInTheDocument();
+    // Les banques fictives, dites une seule fois, hors du tableau des banques publiées
+    expect(within(banks).queryByText(/Banque islamique A/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Banque islamique A :/)).toBeVisible();
     // Les modèles : ce qu'ils ont appris
     expect(screen.getByText("+7,5 %")).toBeVisible();
   });

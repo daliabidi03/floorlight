@@ -43,10 +43,7 @@ export function StressTestingPage() {
   const canManageScenarios = useCurrentUser().hasPermission(MANAGE_PERMISSION);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Cette banque résiste-t-elle au scénario ?"
-        description="Les banques du panel, à fin 2024, d'après la Banque centrale de Tunisie."
-      />
+      <PageHeader title="Cette banque résiste-t-elle au scénario ?" />
       {banks !== null && scenarios !== null && (
         <Tabs<StressTab>
           label="Parties du stress testing"

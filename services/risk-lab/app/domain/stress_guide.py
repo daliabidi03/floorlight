@@ -74,8 +74,8 @@ class IndicatorGuide:
 
 
 READING_MARK_TEXT = (
-    "Repère de lecture du simulateur, pas une règle : la BCT ne fixe pas de seuil pour cet "
-    "indicateur. L'administrateur peut le régler."
+    "La BCT ne fixe pas de seuil pour cet indicateur : celui-ci aide à lire le résultat, et "
+    "l'administrateur peut le régler."
 )
 
 INDICATOR_GUIDES = {
@@ -137,9 +137,9 @@ INDICATOR_GUIDES = {
         "Actifs liquides rapportés aux dépôts.",
         "Dit si la banque peut rembourser des retraits sans vendre ses actifs à perte.",
         ThresholdBasis.READING_MARK,
-        "Repère de lecture du simulateur. La BCT impose un ratio de liquidité à court terme "
-        "(LCR) que les chiffres publiés par groupe de banques ne permettent pas de recalculer : "
-        "ce ratio simple le remplace. L'administrateur peut régler le seuil.",
+        "La BCT impose un ratio de liquidité à court terme (LCR) que les chiffres publiés par "
+        "groupe de banques ne permettent pas de recalculer : ce ratio simple le remplace, avec "
+        "un seuil de lecture que l'administrateur peut régler.",
         None,
     ),
 }

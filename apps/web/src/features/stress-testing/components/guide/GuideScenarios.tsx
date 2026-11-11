@@ -1,8 +1,14 @@
+import { formatNumber } from "@/shared/i18n/format";
 import type { ScenarioGuideResponse } from "@/shared/lib/api/generated/risk-lab";
 import { ARCHIVE_IMAGES, archiveImageUrl } from "@/shared/lib/archive-images";
 
-import { shockText } from "../../utils/scenario-editor";
 import { scenarioImageOf } from "../../utils/scenario-images";
+
+/** Un écart avec son signe, une décimale au plus : « +3 », « −2,6 », « 0 ». */
+function signedValue(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return `${rounded > 0 ? "+" : ""}${formatNumber(rounded, Number.isInteger(rounded) ? 0 : 1)}`;
+}
 
 /** Les côtés réservés de l'image : rien ne bouge à son arrivée. */
 const IMAGE_WIDTH = 720;
@@ -62,13 +68,16 @@ export function GuideScenarios({
                     <tr key={shock.variable} className="border-t border-border">
                       <th scope="row" className="py-1 pr-2 text-left font-normal">
                         {shock.label}
+                        <span className="text-text-muted">
+                          , en {units[shock.variable] ?? "points"}
+                        </span>
                       </th>
                       {scenario.years.map((year, index) => (
                         <td
                           key={year}
                           className="px-1 py-1 text-right font-numeric whitespace-nowrap"
                         >
-                          {shockText(shock.values[index] ?? 0, units[shock.variable] ?? "points")}
+                          {signedValue(shock.values[index] ?? 0)}
                         </td>
                       ))}
                     </tr>
