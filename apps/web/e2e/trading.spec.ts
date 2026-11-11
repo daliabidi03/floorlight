@@ -102,12 +102,29 @@ test.describe("ordres sur la plateforme démarrée", () => {
     await page.getByLabel("Quantité", { exact: true }).fill("10");
     const estimate = page.getByRole("region", { name: "Coût estimé" });
     await expect(estimate).toContainText(/Prix estimé|L'ordre attendrait/);
+    // D'où vient chaque valeur, et le carnet simulé autour du dernier prix (EXT-74, EXT-75)
+    await expect(estimate).toContainText("D'où viennent ces valeurs");
+    const book = page.getByRole("region", { name: "Carnet d'ordres" });
+    await expect(book).toContainText("Simulé");
+    await expect(
+      book.getByRole("table", { name: /Carnet d'ordres simulé de AIR/ }).getByRole("row"),
+    ).not.toHaveCount(1);
+    await page.getByRole("button", { name: "Comment trader ici" }).click();
+    const guide = page.getByRole("dialog", { name: "Comment trader ici" });
+    await expect(guide.getByRole("table")).toContainText("Actions");
+    await page.keyboard.press("Escape");
     await expectNoAccessibilityViolation(page);
     await page.screenshot({ path: testInfo.outputPath("ticket.png"), fullPage: true });
 
     await page.getByRole("button", { name: "Acheter 10 AIR" }).click();
     const outcome = await lastToastTitle(page, ["Ordre exécuté", "Ordre en attente"]);
     const orders = page.getByRole("table", { name: "Ordres du portefeuille" });
+    // Un clic sur l'ordre ouvre son analyse (EXT-76)
+    await orders.getByRole("button", { name: "Analyser l'ordre : Achat de 10 AIR" }).click();
+    const analysis = page.getByRole("dialog", { name: "Analyse : Achat de 10 AIR" });
+    await expect(analysis).toContainText("Aucune raison écrite");
+    await expect(analysis).toContainText("Le risque au moment de l'ordre");
+    await page.keyboard.press("Escape");
     if (outcome === "Ordre exécuté") {
       await expect(orders).toContainText("Exécuté");
       // Au journal : l'achat en dollars, converti depuis l'euro au taux du moment

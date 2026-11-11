@@ -435,19 +435,24 @@ export function OrderTicket({
           )}
           <details className="group rounded-field border border-border">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-field px-3 text-sm font-medium text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
-              <TermLabel label="Noter la raison (facultatif)" code="order-reason" />
+              Noter la raison (facultatif)
               <ChevronDown
                 size={16}
                 aria-hidden="true"
                 className="shrink-0 transition-transform group-open:rotate-180"
               />
             </summary>
-            <div className="px-3 pb-3">
+            {/* La bulle hors du résumé : un bouton dans un <summary> serait un contrôle imbriqué */}
+            <div className="flex flex-col gap-1 px-3 pb-3">
+              <p className="flex items-center gap-1 text-xs text-text-muted">
+                Elle revient dans l'analyse de l'ordre.
+                <InfoBubble code="order-reason" label="Raison de l'ordre" />
+              </p>
               <TextAreaField
                 label="Pourquoi cet ordre ?"
                 rows={2}
                 maxLength={MAX_NOTE_LENGTH}
-                hint="Une phrase : on juge mieux une décision à ses raisons qu'à son seul résultat. Elle revient dans l'analyse de l'ordre."
+                hint="Une phrase : on juge mieux une décision à ses raisons qu'à son seul résultat."
                 error={form.formState.errors.note?.message}
                 {...form.register("note")}
               />
