@@ -8,6 +8,7 @@ import { HomePage } from "@/features/home/components/HomePage";
 
 import { AppShell } from "./layout/AppShell";
 import { AuthLayout } from "./layout/AuthLayout";
+import { MOVED_SCREENS } from "./moved-routes";
 import { PublicLayout } from "./layout/PublicLayout";
 import { SessionAwareLayout } from "./layout/SessionAwareLayout";
 import { ALL_SCREENS, type Screen } from "./navigation";
@@ -156,12 +157,6 @@ const AUTHENTICATION_ROUTES: Record<string, ScreenLoader> = {
     (await import("@/features/auth/components/LinkAccountPage")).LinkAccountPage,
   "/confirm-email-change": async () =>
     (await import("@/features/auth/components/ConfirmEmailChangePage")).ConfirmEmailChangePage,
-};
-
-/** Les écrans qui ont changé d'adresse : un ancien lien mène toujours au bon écran. */
-const MOVED_SCREENS: Record<string, string> = {
-  // Dans la section Stress testing depuis le 11/11/2026 (EXT-71)
-  "/admin/stress-scenarios": "/stress-testing/scenarios-and-thresholds",
 };
 
 /** Écran de l'application connectée, protégé par sa permission (masqué sans elle). */
