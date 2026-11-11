@@ -20,12 +20,12 @@ import {
 
 const RATE_DIGITS = 1;
 
-/** Trajectoires par indicateur (ST-RES-02, ST-RES-04) : une courbe par banque, de 2024 à la fin. */
+/** Trajectoires par indicateur (ST-RES-02, ST-RES-04) : une courbe par banque, du départ à la fin. */
 export function IndicatorTrajectories({ run }: { run: StressRunResponse }) {
   const choices = indicatorChoices(run);
   const [code, setCode] = useState("SOLVENCY_RATIO");
   const label = choices.find((item) => item.code === code)?.label ?? "";
-  const dates = trajectoryDates(run.horizon);
+  const dates = trajectoryDates(run);
   const lines = trajectoryLines(run, code);
   const charted = chartedLines(lines);
   const isPartial = charted.length < lines.length;
@@ -33,7 +33,7 @@ export function IndicatorTrajectories({ run }: { run: StressRunResponse }) {
     <ChartCard
       title="Comment chaque indicateur évolue"
       actions={<DataBadge kind="simulated" />}
-      subtitle={`${label}, en %, de fin 2024 à la fin du scénario.${isPartial ? ` Les ${String(charted.length)} banques qui bougent le plus ; toutes sont dans les données.` : ""}`}
+      subtitle={`${label}, en %, de fin ${String(run.baseYear)} à fin ${String(run.years.at(-1) ?? run.baseYear)}.${isPartial ? ` Les ${String(charted.length)} banques qui bougent le plus ; toutes sont dans les données.` : ""}`}
       takeaway={trajectoryTakeaway(run, code)}
       dataTable={
         <DataTable<TrajectoryLine>

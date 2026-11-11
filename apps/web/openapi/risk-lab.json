@@ -10316,7 +10316,19 @@
               }
             ],
             "title": "Yearsbeforebreach",
-            "description": "L'année où la solvabilité passe sous le minimum ; rien si elle tient"
+            "description": "Le rang de l'année où la solvabilité passe sous le minimum (1 : la première) ; rien si elle tient"
+          },
+          "breachYear": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breachyear",
+            "description": "La vraie année où la solvabilité passe sous le minimum (EXT-70) ; rien si elle tient"
           },
           "worstZone": {
             "$ref": "#/components/schemas/Zone"
@@ -10337,6 +10349,7 @@
           "capitalNeed",
           "resilienceScore",
           "yearsBeforeBreach",
+          "breachYear",
           "worstZone"
         ],
         "title": "BankResultResponse"
@@ -12914,6 +12927,21 @@
             "type": "integer",
             "title": "Horizon"
           },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years",
+            "description": "L'année de chaque écart (EXT-70) : celle qui suit les bilans de départ, puis les suivantes",
+            "examples": [
+              [
+                2025,
+                2026,
+                2027
+              ]
+            ]
+          },
           "shocks": {
             "items": {
               "$ref": "#/components/schemas/ShockResponse"
@@ -12929,6 +12957,7 @@
           "name",
           "description",
           "horizon",
+          "years",
           "shocks"
         ],
         "title": "ScenarioResponse"
@@ -13007,6 +13036,21 @@
             "examples": [
               "points"
             ]
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years",
+            "description": "Les années qu'un écart peut couvrir (EXT-70)",
+            "examples": [
+              [
+                2025,
+                2026,
+                2027
+              ]
+            ]
           }
         },
         "type": "object",
@@ -13015,7 +13059,8 @@
           "label",
           "minimum",
           "maximum",
-          "unit"
+          "unit",
+          "years"
         ],
         "title": "ShockBoundsResponse"
       },
@@ -13193,6 +13238,12 @@
             "type": "integer",
             "title": "Horizon"
           },
+          "baseYear": {
+            "type": "integer",
+            "title": "Baseyear",
+            "description": "Les bilans de départ, en fin d'année (EXT-70)",
+            "default": 2024
+          },
           "scenarioDescription": {
             "type": "string",
             "title": "Scenariodescription"
@@ -13227,6 +13278,15 @@
             "type": "string",
             "title": "Method",
             "default": "Bilan statique : sans choc, chaque indicateur garde sa valeur de 2024. Les sensibilités de crédit sont estimées sur 24 ans de banques américaines (FDIC, Banque mondiale), faute d'historique assez long en Tunisie : elles donnent un ordre de grandeur, pas une prévision."
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years",
+            "description": "La vraie année de chaque pas du scénario (EXT-70)",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -13236,12 +13296,15 @@
           "scenarioName",
           "computedAt",
           "horizon",
+          "baseYear",
           "scenarioDescription",
           "shocks",
           "banks",
           "gdpSensitivity",
           "unemploymentSensitivity",
-          "rateSensitivity"
+          "rateSensitivity",
+          "method",
+          "years"
         ],
         "title": "StressRunResponse"
       },
@@ -13268,6 +13331,21 @@
           "horizon": {
             "type": "integer",
             "title": "Horizon"
+          },
+          "baseYear": {
+            "type": "integer",
+            "title": "Baseyear",
+            "description": "Les bilans de départ, en fin d'année (EXT-70)",
+            "default": 2024
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years",
+            "description": "La vraie année de chaque pas du scénario (EXT-70)",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -13276,7 +13354,9 @@
           "scenarioCode",
           "scenarioName",
           "computedAt",
-          "horizon"
+          "horizon",
+          "baseYear",
+          "years"
         ],
         "title": "StressRunSummaryResponse"
       },

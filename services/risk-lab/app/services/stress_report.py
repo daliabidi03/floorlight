@@ -23,6 +23,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from app.domain.bank_panel import BASE_YEAR, projection_years
 from app.schemas.stress_tests import METHOD
 from app.services.bank_catalogue import SOURCE_NAME
 
@@ -107,10 +108,15 @@ def _absorbed_sentence(bank: Mapping[str, Any]) -> str:
 
 
 def _bank_section(
-    bank: Mapping[str, Any], horizon: int, width: float, styles: dict[str, ParagraphStyle]
+    bank: Mapping[str, Any],
+    horizon: int,
+    base_year: int,
+    width: float,
+    styles: dict[str, ParagraphStyle],
 ) -> Flowable:
-    years = [f"Année {year + 1}" for year in range(horizon)]
-    rows = [["Indicateur", "2024", *years, "Zone finale"]]
+    # Les vraies années (EXT-70) : les bilans de départ, puis chaque année du scénario
+    years = [str(year) for year in projection_years(horizon, base_year)]
+    rows = [["Indicateur", str(base_year), *years, "Zone finale"]]
     for line in bank["indicators"]:
         values = [_rate(value) for value in line["values"]]
         rows.append([line["label"], _rate(line["start"]), *values, ZONE_LABELS[line["zones"][-1]]])
@@ -118,7 +124,7 @@ def _bank_section(
     others = (width - first) / (horizon + 2)
     breach = bank["years_before_breach"]
     verdict = (
-        f"La solvabilité passe sous le minimum en année {breach}."
+        f"La solvabilité passe sous le minimum en {base_year + breach}."
         if breach is not None
         else "La solvabilité reste au-dessus du minimum."
     )
@@ -166,7 +172,11 @@ def render_stress_report(run: Mapping[str, Any], generated_at: datetime) -> byte
         Spacer(1, 3 * mm),
         Paragraph(_xml(run["scenario_description"]), styles["body"]),
     ]
-    story.extend(_bank_section(bank, run["horizon"], width, styles) for bank in run["banks"])
+    # Un résultat enregistré avant le 11/11/2026 n'a pas d'année de départ : c'était fin 2024
+    base_year = int(run.get("base_year", BASE_YEAR))
+    story.extend(
+        _bank_section(bank, run["horizon"], base_year, width, styles) for bank in run["banks"]
+    )
     story.extend(
         [
             Paragraph("Méthode", styles["heading"]),

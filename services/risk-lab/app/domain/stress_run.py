@@ -53,3 +53,5 @@ class StressRun:
     gdp_sensitivity: float
     unemployment_sensitivity: float
     rate_sensitivity: float
+    # Les bilans de départ (fin d'année) : l'année n du scénario est `base_year + n` (EXT-70)
+    base_year: int

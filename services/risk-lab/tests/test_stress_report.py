@@ -55,6 +55,10 @@ def test_the_report_says_the_scenario_the_figures_and_that_it_is_a_simulation() 
     assert "Rouge" in text
     assert "absorbent 13" in text
     assert "Banque centrale de Tunisie" in text
+    # Les vraies années (EXT-70) : 2024 au départ, puis 2025 à 2027 ; rupture la première année
+    assert "2025" in text and "2027" in text
+    assert "sous le minimum en 2025" in text
+    assert "Année 1" not in text
 
 
 def test_a_conventional_bank_has_no_depositor_sentence() -> None:

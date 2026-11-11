@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ScenarioResponse } from "@/shared/lib/api/generated/risk-lab";
 
-import { pathsOf, shockText, toScenarioRequest } from "./scenario-editor";
+import { horizonOptions, pathsOf, shockText, toScenarioRequest } from "./scenario-editor";
 
 const MODEL = {
   shocks: [{ variable: "POLICY_RATE", label: "Taux", values: [3, 2] }],
@@ -32,5 +32,23 @@ describe("éditeur de scénario", () => {
     expect(shockText(-30, "%")).toBe("-30 %");
     expect(shockText(3, "points")).toBe("+3 points");
     expect(shockText(0.5, "points")).toBe("+0,5 point");
+  });
+});
+
+describe("horizon d'un scénario (EXT-70)", () => {
+  it("se dit en vraies années, celles de l'API", () => {
+    expect(horizonOptions([2025, 2026, 2027]).map((option) => option.label)).toEqual([
+      "jusqu'en 2025",
+      "jusqu'en 2026",
+      "jusqu'en 2027",
+    ]);
+  });
+
+  it("dit le nombre d'années tant que l'API n'a pas répondu", () => {
+    expect(horizonOptions(undefined).map((option) => option.label)).toEqual([
+      "1 an",
+      "2 ans",
+      "3 ans",
+    ]);
   });
 });

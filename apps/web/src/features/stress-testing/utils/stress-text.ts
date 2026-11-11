@@ -8,10 +8,10 @@ const SOLVENCY = "SOLVENCY_RATIO";
 /** La ligne « À retenir » d'une banque (ST-RES-07) : tient-elle, et ce qu'il lui faudrait. */
 export function bankTakeaway(bank: BankResultResponse): string {
   const score = formatNumber(bank.resilienceScore, 0);
-  if (bank.yearsBeforeBreach === null) {
+  if (bank.breachYear == null) {
     return `La solvabilité reste au-dessus du minimum : résilience de ${score} sur 100.`;
   }
-  return `La solvabilité passe sous le minimum en année ${String(bank.yearsBeforeBreach)} : il faudrait ${millionsOfDinars(bank.capitalNeed)} de fonds propres.`;
+  return `La solvabilité passe sous le minimum en ${String(bank.breachYear)} : il faudrait ${millionsOfDinars(bank.capitalNeed)} de fonds propres.`;
 }
 
 /** ST-MDL-04 : l'alerte d'un test, ou rien si aucune banque n'atteint la zone rouge. */

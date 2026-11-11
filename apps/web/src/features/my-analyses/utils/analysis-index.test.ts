@@ -44,6 +44,8 @@ const ENTRIES = indexAnalyses({
       scenarioName: "Hausse des taux",
       computedAt: "2026-11-07T09:00:00Z",
       horizon: 3,
+      baseYear: 2024,
+      years: [2025, 2026, 2027],
     },
   ],
   predictions: [

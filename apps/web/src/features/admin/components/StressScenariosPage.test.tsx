@@ -46,7 +46,14 @@ const SOLVENCY: ThresholdResponse = {
   changedAt: null,
 };
 const BOUNDS: ShockBoundsResponse[] = [
-  { variable: "GDP_GROWTH", label: "Croissance du PIB", minimum: -10, maximum: 5, unit: "points" },
+  {
+    variable: "GDP_GROWTH",
+    label: "Croissance du PIB",
+    minimum: -10,
+    maximum: 5,
+    unit: "points",
+    years: [2025, 2026, 2027],
+  },
 ];
 
 function stubAdmin(handlers: Record<string, FakeHandler> = {}, account = ADMIN) {

@@ -6,7 +6,6 @@ import type {
   StressRunResponse,
 } from "@/shared/lib/api/generated/risk-lab";
 
-const BASE_YEAR = 2024;
 const RATE_DIGITS = 1;
 const MAX_SERIES = 6;
 const SOLVENCY = "SOLVENCY_RATIO";
@@ -21,15 +20,27 @@ export function indicatorChoices(run: StressRunResponse): { code: string; label:
   return (run.banks[0]?.indicators ?? []).map(({ code, label }) => ({ code, label }));
 }
 
-/** 2024, puis une date par année du scénario : l'axe du graphique des trajectoires. */
-export function trajectoryDates(horizon: number): string[] {
-  return Array.from({ length: horizon + 1 }, (_, year) => `${String(BASE_YEAR + year)}-12-31`);
+/**
+ * Les fins d'année de l'axe des trajectoires (EXT-70) : les bilans de départ, puis chaque année du
+ * scénario, toutes données par l'API (`baseYear`, `years`).
+ */
+export function trajectoryDates(run: Pick<StressRunResponse, "baseYear" | "years">): string[] {
+  return [run.baseYear, ...run.years].map((year) => `${String(year)}-12-31`);
 }
 
-/** « 2024 » pour le départ, « Année 2 » ensuite : les années d'un scénario sont fictives. */
+/** Les années d'un scénario en quelques mots (EXT-70) : « 2025 », « 2025 à 2027 ». */
+export function yearSpan(years: readonly number[]): string {
+  const first = years.at(0);
+  const last = years.at(-1);
+  if (first === undefined || last === undefined) {
+    return "";
+  }
+  return first === last ? String(first) : `${String(first)} à ${String(last)}`;
+}
+
+/** L'année d'une fin d'année de l'axe : « 2024 », « 2025 »… */
 export function trajectoryYear(day: string): string {
-  const year = Number(day.slice(0, 4)) - BASE_YEAR;
-  return year === 0 ? String(BASE_YEAR) : `Année ${String(year)}`;
+  return day.slice(0, 4);
 }
 
 function lineOf(bank: BankResultResponse, code: string): IndicatorPathResponse | undefined {

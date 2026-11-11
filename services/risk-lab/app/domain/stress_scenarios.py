@@ -7,7 +7,11 @@ Sans écart, la banque reste exactement à son point de départ : c'est la réf�
 from dataclasses import dataclass
 from enum import StrEnum
 
+from app.domain.bank_panel import BASE_YEAR
+
 MAX_HORIZON_YEARS = 3
+# La première année d'un scénario : celle qui suit les bilans de départ (EXT-70)
+FIRST_SCENARIO_YEAR = BASE_YEAR + 1
 
 
 class ShockVariable(StrEnum):
@@ -120,7 +124,7 @@ RATE_SHOCK = Scenario(
 MARKET_CRASH = Scenario(
     "MARKET_CRASH",
     "Chute des marchés",
-    "Les marchés perdent 30 % la première année et ne remontent que lentement.",
+    f"Les marchés perdent 30 % en {FIRST_SCENARIO_YEAR} et ne remontent que lentement.",
     {ShockVariable.EQUITY_MARKET: (-30.0, -25.0, -15.0)},
 )
 UNEMPLOYMENT_RISE = Scenario(

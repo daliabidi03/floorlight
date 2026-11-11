@@ -82,6 +82,7 @@ const SCENARIO: ScenarioResponse = {
   name: "Récession",
   description: "La croissance perd 4 points, puis 2.",
   horizon: 3,
+  years: [2025, 2026, 2027],
   shocks: [{ variable: "GDP_GROWTH", label: "Croissance du PIB", values: [-4, -2, 0] }],
 };
 const RUN: StressRunResponse = {
@@ -90,6 +91,8 @@ const RUN: StressRunResponse = {
   scenarioName: "Récession",
   computedAt: "2026-11-06T09:00:00Z",
   horizon: 3,
+  baseYear: 2024,
+  years: [2025, 2026, 2027],
   scenarioDescription: "La croissance perd 4 points, puis 2.",
   shocks: SCENARIO.shocks,
   gdpSensitivity: -0.009,
@@ -119,13 +122,21 @@ const RUN: StressRunResponse = {
       capitalNeed: 42,
       resilienceScore: 0,
       yearsBeforeBreach: 3,
+      breachYear: 2027,
       worstZone: "RED",
     },
   ],
 };
 
 const BOUNDS: ShockBoundsResponse[] = [
-  { variable: "POLICY_RATE", label: "Taux d'intérêt", minimum: -5, maximum: 15, unit: "points" },
+  {
+    variable: "POLICY_RATE",
+    label: "Taux d'intérêt",
+    minimum: -5,
+    maximum: 15,
+    unit: "points",
+    years: [2025, 2026, 2027],
+  },
 ];
 const RANKED: RankedScenarioResponse = {
   code: "RECESSION",
@@ -305,7 +316,10 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     expect(table).toHaveTextContent(/13,4\s%/);
     expect(table).toHaveTextContent(/9,5\s%/);
     expect(table).toHaveTextContent("Rouge");
-    expect(screen.getByText(/passe sous le minimum en année 3/)).toBeInTheDocument();
+    // Les vraies années (EXT-70) : les colonnes et l'année où le minimum est franchi
+    expect(within(table).getByRole("columnheader", { name: "2027" })).toBeInTheDocument();
+    expect(screen.getByText(/passe sous le minimum en 2027/)).toBeInTheDocument();
+    expect(screen.queryByText(/Année \d/)).not.toBeInTheDocument();
     expect(screen.getByText(/absorbent/)).toHaveTextContent(/18 MDT/);
     expect(screen.getByText("Alerte de vulnérabilité")).toBeVisible();
     expect(

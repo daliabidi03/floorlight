@@ -1,12 +1,12 @@
 """Contrats du stress testing (ST-00, ADR-037)."""
 
 from datetime import datetime
-from typing import Any, Literal
+from typing import Any, Literal, Self
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import ConfigDict, Field, computed_field, model_validator
 
-from app.domain.bank_panel import BankType, indicator_label
+from app.domain.bank_panel import BASE_YEAR, BankType, indicator_label, projection_years
 from app.domain.scenario_ranking import RankedScenario
 from app.domain.stress_outcome import HeatRow, Zone
 from app.domain.stress_scenarios import (
@@ -57,6 +57,11 @@ class ScenarioResponse(CamelModel):
     name: str
     description: str
     horizon: int
+    years: list[int] = Field(
+        description="L'année de chaque écart (EXT-70) : celle qui suit les bilans de départ, puis "
+        "les suivantes",
+        examples=[[2025, 2026, 2027]],
+    )
     shocks: list[ShockResponse]
 
 
@@ -78,6 +83,9 @@ class ShockBoundsResponse(CamelModel):
     minimum: float
     maximum: float
     unit: str = Field(examples=["points"])
+    years: list[int] = Field(
+        description="Les années qu'un écart peut couvrir (EXT-70)", examples=[[2025, 2026, 2027]]
+    )
 
 
 class ScenarioGenerationRequest(CamelModel):
@@ -172,7 +180,15 @@ class IndicatorPathResponse(CamelModel):
     zones: list[Zone]
 
 
+# Une réponse donne toujours ses champs, valeur par défaut comprise : le contrat les dit présents
+OUTPUT_CONFIG = ConfigDict(
+    **CamelModel.model_config, json_schema_serialization_defaults_required=True
+)
+
+
 class BankResultResponse(CamelModel):
+    model_config = OUTPUT_CONFIG
+
     bank_code: str
     bank_name: str
     bank_type: str
@@ -188,17 +204,34 @@ class BankResultResponse(CamelModel):
     capital_need: float
     resilience_score: float = Field(description="De 0 à 100 ; 100 : la solvabilité ne bouge pas")
     years_before_breach: int | None = Field(
-        description="L'année où la solvabilité passe sous le minimum ; rien si elle tient"
+        description="Le rang de l'année où la solvabilité passe sous le minimum (1 : la "
+        "première) ; rien si elle tient"
+    )
+    breach_year: int | None = Field(
+        default=None,
+        description="La vraie année où la solvabilité passe sous le minimum (EXT-70) ; rien si "
+        "elle tient",
     )
     worst_zone: Zone
 
 
 class StressRunSummaryResponse(CamelModel):
+    model_config = OUTPUT_CONFIG
+
     id: UUID
     scenario_code: str
     scenario_name: str
     computed_at: datetime
     horizon: int
+    # Un résultat enregistré avant le 11/11/2026 n'a pas d'année de départ : c'était fin 2024
+    base_year: int = Field(
+        default=BASE_YEAR, description="Les bilans de départ, en fin d'année (EXT-70)"
+    )
+
+    @computed_field(description="La vraie année de chaque pas du scénario (EXT-70)")  # type: ignore[prop-decorator]
+    @property
+    def years(self) -> list[int]:
+        return projection_years(self.horizon, self.base_year)
 
 
 class StressRunResponse(StressRunSummaryResponse):
@@ -209,6 +242,14 @@ class StressRunResponse(StressRunSummaryResponse):
     unemployment_sensitivity: float
     rate_sensitivity: float
     method: str = METHOD
+
+    @model_validator(mode="after")
+    def _breach_years(self) -> Self:
+        """La vraie année de rupture de chaque banque, depuis son rang (EXT-70)."""
+        for bank in self.banks:
+            if bank.years_before_breach is not None:
+                bank.breach_year = self.base_year + bank.years_before_breach
+        return self
 
 
 class ModelScoresResponse(CamelModel):
@@ -266,6 +307,7 @@ def to_scenario_response(kind: str, scenario: Scenario) -> ScenarioResponse:
         name=scenario.name,
         description=scenario.description,
         horizon=scenario.horizon,
+        years=projection_years(scenario.horizon),
         shocks=[
             ShockResponse(variable=variable.value, label=SHOCK_LABELS[variable], values=list(path))
             for variable, path in scenario.shocks.items()
@@ -281,6 +323,7 @@ def shock_bounds() -> list[ShockBoundsResponse]:
             minimum=bounds[0],
             maximum=bounds[1],
             unit=SHOCK_UNITS[variable],
+            years=projection_years(MAX_HORIZON_YEARS),
         )
         for variable, bounds in SHOCK_BOUNDS.items()
     ]
