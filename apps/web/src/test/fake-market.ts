@@ -54,6 +54,7 @@ import { filterInstruments } from "@/features/markets/utils/search";
 import { normalizeForSearch } from "@/shared/lib/search-text";
 
 import { type FakeHandler, sentJson } from "./fake-api";
+import { fakeOrderBook } from "./fake-trading";
 import { jsonResponse } from "./render";
 import {
   fakeInstrumentSentiment,
@@ -423,6 +424,9 @@ export function marketHandlers(
       jsonResponse(200, { symbol: detail.symbol, score: null });
     handlers[`GET /api/v1/ai/sentiment/instruments/${detail.symbol}`] = () =>
       jsonResponse(200, fakeInstrumentSentiment({ symbol: detail.symbol }));
+    // Trader : le carnet simulé de l'exemple de docs/formules.md (EXT-75)
+    handlers[`GET /api/v1/market/instruments/${detail.symbol}/order-book`] = () =>
+      jsonResponse(200, fakeOrderBook({ symbol: detail.symbol, currency: detail.currency }));
   }
   return handlers;
 }

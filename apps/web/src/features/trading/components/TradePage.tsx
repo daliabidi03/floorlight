@@ -13,6 +13,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useOrders } from "../hooks/useOrders";
+import { OrderBookCard } from "./OrderBookCard";
 import { OrdersTable } from "./OrdersTable";
 import { OrderTicket } from "./OrderTicket";
 import { TradeChartPanel } from "./TradeChartPanel";
@@ -103,6 +104,7 @@ export function TradePage() {
           </div>
           <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2">
             <TradeChartPanel symbol={symbol} />
+            {symbol !== "" && <OrderBookCard symbol={symbol} />}
             <Card
               title={`Ordres de « ${portfolio.name} »`}
               description="Les ordres en attente s'exécutent seuls quand le marché le permet ; vous êtes prévenu en direct."

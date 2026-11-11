@@ -229,6 +229,18 @@
       "standard": "US GAAP ou IFRS, selon le rapport."
     },
     {
+      "code": "order-book",
+      "term": "Carnet d'ordres",
+      "definition": "La liste des prix auxquels on peut acheter et vendre, avec la quantité disponible à chacun. Ici il est simulé : les vrais carnets sont payants.",
+      "example": "Cours 100, 1 000 000 titres échangés par jour, volatilité de 25,2 % : jusqu'à 100,05, le modèle achèterait 991 actions.",
+      "category": "TRADING",
+      "lessonSlug": null,
+      "method": "La fourchette du modèle, puis dix prix de chaque côté ; jusqu'à un prix p, la quantité est celle que le modèle exécuterait : V × ((p ÷ ask − 1) ÷ (k × σ du jour))².",
+      "data": "Le dernier prix, la fourchette, la volatilité et le volume quotidien moyen de l'instrument.",
+      "source": "market-engine, avec le modèle qui exécute vos ordres ; le dernier prix vient du fil (différé ou simulé).",
+      "standard": "F-TRD-14 ; carnet simulé, étiqueté « Simulé »."
+    },
+    {
       "code": "dashboard-briefing",
       "term": "Ce qui compte maintenant",
       "definition": "Un résumé de ce qui demande votre attention : alertes, ce qui a changé depuis votre dernière visite, la position qui bouge le plus, la prochaine échéance, une proposition disponible. Chaque ligne mène au geste à faire.",
@@ -637,6 +649,18 @@
       "standard": "Une valeur est officielle, différée, calculée ou simulée, et le dit (ADR-034) ; un prix simulé ne remplace jamais un vrai cours (ADR-053)."
     },
     {
+      "code": "quote-minute",
+      "term": "Dernières minutes de cotation",
+      "definition": "Le dernier prix de chaque minute et son volume : les transactions une à une sont payantes, la minute est ce que le fil publie.",
+      "example": "15:42 : 70,12 USD, +0,03 depuis la minute d'avant, 12 400 titres.",
+      "category": "DATA",
+      "lessonSlug": null,
+      "method": "Bougies d'une minute du fil des prix : clôture, écart avec la minute précédente, volume.",
+      "data": "Les bougies d'une minute de l'instrument.",
+      "source": "Fil des prix de Floorlight : Yahoo Finance en différé, ou le moteur en mode Simulé, selon la source affichée.",
+      "standard": "Bougies OHLCV (F-MKT-11)."
+    },
+    {
       "code": "financial-debt",
       "term": "Dette financière",
       "definition": "Argent emprunté par l'entreprise : prêts bancaires et obligations émises.",
@@ -931,10 +955,10 @@
       "example": "8 000 USD de positions sur 10 000 USD : exposition de 80 %.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Exposition brute = somme des valeurs absolues des positions ÷ valeur totale ; nette = somme des valeurs ÷ valeur totale.",
+      "data": "Les positions au dernier prix et les liquidités.",
+      "source": "market-engine (mesures du risque) ; positions de core-api.",
+      "standard": "F-RSK-08."
     },
     {
       "code": "insurance-exposure",
@@ -955,10 +979,10 @@
       "example": "Coca-Cola passerait de 30 % à 45 % du portefeuille (avertissement à 40 %, blocage à 60 %) : score 70, feu orange, l'ordre passe.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Pour chaque limite (instrument, classe d'actif, devise, VaR), la part avant et après l'ordre donne un score de 0 à 100 : vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué.",
+      "data": "La composition du portefeuille, l'ordre envisagé et ses limites de risque.",
+      "source": "core-api (risque avant l'ordre) ; VaR calculée par market-engine.",
+      "standard": "F-RSK-11 ; par défaut, avertissement au-delà de 40 % et blocage au-delà de 60 % par instrument."
     },
     {
       "code": "fictional-world",
@@ -979,10 +1003,10 @@
       "example": "Dernier prix 250 USD, fourchette de 5 points de base : bid 249,94 USD, ask 250,06 USD.",
       "category": "TRADING",
       "lessonSlug": "lire-un-prix",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "bid = dernier prix × (1 − fourchette ÷ 2) ; ask = dernier prix × (1 + fourchette ÷ 2) ; un achat paie l'ask, une vente reçoit le bid.",
+      "data": "Le dernier prix et la fourchette de la classe d'actif : par défaut 5 pb (actions, matières premières), 4 pb (obligations), 2 pb (devises).",
+      "source": "Paramètres du modèle d'exécution par classe d'actif, réglables par l'administrateur (market-engine).",
+      "standard": "F-TRD-04 ; ordres de grandeur pédagogiques."
     },
     {
       "code": "brokerage-fee",
@@ -991,10 +1015,10 @@
       "example": "10 points de base (0,10 %) de 100 028 USD : 100,03 USD de frais.",
       "category": "TRADING",
       "lessonSlug": "les-couts-d-une-operation",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Frais = montant échangé × taux de la classe d'actif : par défaut 10 pb (actions), 5 pb (obligations, matières premières), 0 (devises).",
+      "data": "Le montant de l'exécution.",
+      "source": "Paramètres du modèle d'exécution par classe d'actif, réglables par l'administrateur (market-engine).",
+      "standard": "F-TRD-06."
     },
     {
       "code": "insurance-deductible",
@@ -1063,10 +1087,10 @@
       "example": "Acheter 5 % du volume quotidien d'une action peu échangée fait monter le prix payé d'environ 0,14 %.",
       "category": "TRADING",
       "lessonSlug": "les-couts-d-une-operation",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Impact = k × σ du jour × √(quantité ÷ volume quotidien moyen), plafonné à 5 % ; le prix glisse d'autant, puis s'arrondit au pas contre vous.",
+      "data": "La quantité, la volatilité annuelle et le volume quotidien moyen de l'instrument (ceux de sa classe s'il n'a pas les siens).",
+      "source": "Le modèle d'exécution unique (libs/execution-model), appelé par core-api pour chaque ordre.",
+      "standard": "F-TRD-05 ; loi en racine carrée (Almgren et al., Risk, 2005)."
     },
     {
       "code": "option-greeks",
@@ -1279,10 +1303,10 @@
       "example": "Achat limité à 90 USD posé lundi : toujours actif vendredi tant que le cours n'est pas descendu à 90 USD.",
       "category": "TRADING",
       "lessonSlug": "passer-son-premier-ordre",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Reste en attente d'une séance à l'autre, jusqu'à son exécution ou votre annulation.",
+      "data": "L'ordre et les prix reçus.",
+      "source": "core-api (ordres en attente).",
+      "standard": "ADR-012 D4."
     },
     {
       "code": "lei",
@@ -1339,10 +1363,10 @@
       "example": "100 000 USD de liquidités ; achat de 10 actions à 250 USD avec 2 USD de frais : il reste 97 498 USD.",
       "category": "TRADING",
       "lessonSlug": "suivre-son-portefeuille",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Capital initial, moins les achats et leurs frais, plus les ventes moins leurs frais, chaque montant converti au taux du moment.",
+      "data": "Les exécutions du portefeuille, leurs frais et les taux de change utilisés.",
+      "source": "core-api, journal des transactions du portefeuille.",
+      "standard": "Montants en décimal exact, arrondis aux décimales de la devise (F-TRD-03)."
     },
     {
       "code": "macd",
@@ -1513,6 +1537,18 @@
       "standard": null
     },
     {
+      "code": "order-amount",
+      "term": "Montant de l'ordre",
+      "definition": "La quantité exécutable maintenant multipliée par le prix estimé, en devise de cotation, avant frais.",
+      "example": "400 × 250,07 USD = 100 028 USD.",
+      "category": "TRADING",
+      "lessonSlug": null,
+      "method": "Quantité exécutable × prix estimé ; les frais s'y appliquent ensuite.",
+      "data": "Votre ordre et le prix estimé.",
+      "source": "market-engine (simulation d'une exécution).",
+      "standard": "F-TRD-06 (base des frais) et F-TRD-07 (quantité exécutable)."
+    },
+    {
       "code": "murabaha",
       "term": "Mourabaha",
       "definition": "La banque islamique achète un bien et le revend à son client avec une marge fixée dans le contrat. La marge ne change pas si les taux du marché bougent.",
@@ -1663,10 +1699,10 @@
       "example": "Achat limité à 245 USD : rien ne se passe à 250 USD ; exécuté quand le prix vendeur descend à 245 USD ou moins.",
       "category": "TRADING",
       "lessonSlug": "passer-son-premier-ordre",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Attend tant que l'exécution dépasserait votre limite ; dès que le cours la permet, il s'exécute, jamais au-delà de la limite.",
+      "data": "Votre limite, le dernier prix et les coûts du modèle d'exécution.",
+      "source": "core-api compare chaque prix reçu à la limite ; market-engine calcule l'exécution.",
+      "standard": "F-TRD-07."
     },
     {
       "code": "market-order",
@@ -1675,10 +1711,10 @@
       "example": "Achat au marché de 10 actions quand le prix vendeur est 250,06 USD : exécuté vers 250,07 USD.",
       "category": "TRADING",
       "lessonSlug": "passer-son-premier-ordre",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Exécuté tout de suite : à l'ask pour un achat, au bid pour une vente, plus le glissement de sa taille, arrondi au pas de cotation contre vous.",
+      "data": "Le dernier prix, la fourchette, la volatilité et le volume quotidien moyen de l'instrument.",
+      "source": "Le modèle d'exécution unique (libs/execution-model), appelé par core-api pour chaque ordre.",
+      "standard": "F-TRD-04, F-TRD-05 et F-TRD-07."
     },
     {
       "code": "pending-order",
@@ -1699,10 +1735,10 @@
       "example": "Passé à 15:00 à Paris, où la séance ferme à 17:30 : s'il n'est pas exécuté, il expire à 17:30.",
       "category": "TRADING",
       "lessonSlug": "passer-son-premier-ordre",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Annulé automatiquement à la clôture de la séance de sa place, s'il n'a pas été exécuté.",
+      "data": "Les horaires et les jours fériés de la place.",
+      "source": "Calendriers des places (exchange_calendars), lus par market-engine.",
+      "standard": "ADR-012 D4 : un ordre « jour » expire à la clôture de sa place."
     },
     {
       "code": "daily-orders",
@@ -1723,10 +1759,10 @@
       "example": "Stop de vente à 240 USD sur une action achetée 250 USD : vendue au marché si le cours tombe à 240 USD, perte limitée vers −4 %.",
       "category": "TRADING",
       "lessonSlug": "passer-son-premier-ordre",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Dort jusqu'à ce que le cours atteigne le seuil, puis devient un ordre au marché.",
+      "data": "Votre seuil et les prix reçus.",
+      "source": "core-api (ordres en attente) ; modèle d'exécution de market-engine.",
+      "standard": "F-TRD-07."
     },
     {
       "code": "stop-limit-order",
@@ -1735,10 +1771,10 @@
       "example": "Seuil 240 USD, limite 238 USD : déclenché à 240 USD, vendu seulement à 238 USD ou plus.",
       "category": "TRADING",
       "lessonSlug": "passer-son-premier-ordre",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Au seuil, il devient un ordre à cours limité : il ne s'exécute jamais au-delà de sa limite.",
+      "data": "Votre seuil, votre limite et les prix reçus.",
+      "source": "core-api (ordres en attente) ; modèle d'exécution de market-engine.",
+      "standard": "F-TRD-07."
     },
     {
       "code": "open-price",
@@ -1799,6 +1835,18 @@
       "data": null,
       "source": null,
       "standard": null
+    },
+    {
+      "code": "position-weight",
+      "term": "Part d'une position",
+      "definition": "La valeur d'une position rapportée à la valeur totale du portefeuille, avant et après l'ordre.",
+      "example": "Coca-Cola 3 000 USD sur 10 000 : 30 % ; après un achat de 1 500 USD : 45 %.",
+      "category": "RISK",
+      "lessonSlug": null,
+      "method": "Valeur de la position ÷ valeur totale, liquidités comprises, au dernier prix et au taux du moment.",
+      "data": "Les positions, les liquidités et l'ordre envisagé.",
+      "source": "core-api (risque avant l'ordre).",
+      "standard": "F-RSK-11."
     },
     {
       "code": "risk-share",
@@ -1951,10 +1999,10 @@
       "example": "« Croissance » : 100 000 USD au départ, dont 60 000 USD placés en actions et 40 000 USD gardés en liquidités.",
       "category": "TRADING",
       "lessonSlug": "suivre-son-portefeuille",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Un capital virtuel de départ dans une devise de référence ; chaque exécution débite ou crédite ses liquidités et met à jour sa position dans la même transaction.",
+      "data": "Le capital initial, les ordres exécutés et les cotations du moment.",
+      "source": "core-api (module portefeuille) ; prix du fil de Floorlight.",
+      "standard": "Argent virtuel (ADR-012) ; liquidités et position écrites ensemble (ADR-002 D6)."
     },
     {
       "code": "trend-prediction",
@@ -2089,16 +2137,28 @@
       "standard": "Cotation des obligations en pourcentage du pair (F-MKT-06)."
     },
     {
+      "code": "estimated-price",
+      "term": "Prix estimé",
+      "definition": "Le prix auquel l'ordre s'exécuterait maintenant, fourchette, glissement et arrondi au pas compris.",
+      "example": "Achat de 400 Apple, ask 250,0625 : prix estimé 250,07 USD.",
+      "category": "TRADING",
+      "lessonSlug": null,
+      "method": "Le modèle d'exécution est appelé avec votre ordre et le dernier prix, sans rien enregistrer.",
+      "data": "Votre ordre, le dernier prix et les paramètres de la classe d'actif.",
+      "source": "market-engine (simulation d'une exécution), appelé par core-api.",
+      "standard": "F-TRD-04 à F-TRD-07 : le même calcul que l'ordre lui-même."
+    },
+    {
       "code": "average-price",
       "term": "Prix moyen",
       "definition": "Prix d'achat moyen d'une position, pondéré par les quantités, sans les frais.",
       "example": "10 actions à 100 USD puis 10 à 120 USD : prix moyen de 110 USD.",
       "category": "TRADING",
       "lessonSlug": "suivre-son-portefeuille",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Moyenne des prix d'achat pondérée par les quantités, sans les frais ; une vente ne la change pas.",
+      "data": "Les exécutions de la position.",
+      "source": "core-api (module portefeuille).",
+      "standard": "F-TRD-08."
     },
     {
       "code": "clean-price",
@@ -2161,16 +2221,28 @@
       "standard": null
     },
     {
+      "code": "market-depth",
+      "term": "Profondeur du marché",
+      "definition": "La quantité cumulée qu'on peut échanger en s'éloignant du dernier prix : plus elle monte vite, moins un gros ordre fait bouger le prix.",
+      "example": "De 100,03 à 100,09, la profondeur passe de 39 à 6 702 actions.",
+      "category": "TRADING",
+      "lessonSlug": null,
+      "method": "Somme des quantités du carnet, niveau après niveau, de chaque côté de la fourchette.",
+      "data": "Les niveaux du carnet simulé.",
+      "source": "market-engine (carnet implicite du modèle d'exécution).",
+      "standard": "F-TRD-14."
+    },
+    {
       "code": "lot-size",
       "term": "Quotité",
       "definition": "Plus petite quantité que l'on peut acheter ou vendre en un ordre.",
       "example": "Quotité de 1 : on peut acheter 1, 2 ou 37 actions, mais pas 2,5.",
       "category": "MARKETS",
       "lessonSlug": "fiche-matieres-premieres",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "La quantité d'un ordre est un multiple de cette taille ; l'exécution et le carnet comptent en lots entiers.",
+      "data": "La fiche de l'instrument dans le catalogue.",
+      "source": "Catalogue de market-engine, d'après les règles de chaque place.",
+      "standard": "F-TRD-07 : quantités exécutées en lots entiers."
     },
     {
       "code": "hedge-ratio",
@@ -2407,10 +2479,10 @@
       "example": "Trois positions (50 %, 30 %, 20 %) en actions et obligations, corrélation moyenne 0,13 : 13 + 8 + 22 = 43 sur 100, diversification moyenne.",
       "category": "RISK",
       "lessonSlug": "diversifier",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Sur 100 : 50 points pour le nombre effectif de positions (1 ÷ HHI, jusqu'à 10), 25 pour les classes d'actifs détenues, 25 pour des corrélations faibles.",
+      "data": "Les parts des positions, leurs classes d'actifs et les corrélations de leurs rendements.",
+      "source": "market-engine (domain/diversification.py).",
+      "standard": "F-RSK-12 ; indice de Herfindahl-Hirschman (F-RSK-08)."
     },
     {
       "code": "trading-session",
@@ -2459,6 +2531,18 @@
       "data": "Les listes de constituants citées et la fiche de la société.",
       "source": "Le catalogue de Floorlight, d'après les listes citées (ADR-016).",
       "standard": "Grands secteurs du type GICS, nommés en français."
+    },
+    {
+      "code": "order-side",
+      "term": "Sens de l'ordre",
+      "definition": "Acheter (vous payez l'ask) ou vendre (vous recevez le bid). Ici, on ne vend que ce qu'on détient : pas de vente à découvert.",
+      "example": "Vendre à 100 avec une fourchette de 5 pb : 99,975 par titre, avant frais.",
+      "category": "TRADING",
+      "lessonSlug": null,
+      "method": "Le sens choisit le côté de la fourchette et le sens de l'arrondi au pas de cotation, toujours contre vous.",
+      "data": "Votre choix et vos positions.",
+      "source": "core-api refuse une vente au-delà de la quantité détenue ; market-engine calcule le prix.",
+      "standard": "F-TRD-04 ; pas de vente à découvert (ADR-012 D1)."
     },
     {
       "code": "rate-sensitivity",
@@ -2563,10 +2647,10 @@
       "example": "Action achetée 100 USD, stop-loss à 95 USD : à 95 USD, elle est vendue ; perte limitée vers −5 %, plus les frais.",
       "category": "TRADING",
       "lessonSlug": "stop-loss-et-take-profit",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Une vente automatique quand le cours touche le seuil fixé sous le prix ; elle part comme un ordre au marché.",
+      "data": "Votre seuil et les prix reçus.",
+      "source": "core-api (protections) ; modèle d'exécution de market-engine.",
+      "standard": "F-TRD-12."
     },
     {
       "code": "trailing-stop",
@@ -2575,10 +2659,10 @@
       "example": "Stop suiveur à 5 % : achat à 100 USD, seuil 95 ; le cours monte à 110, le seuil passe à 104,50 ; à 104,50 la position est vendue.",
       "category": "TRADING",
       "lessonSlug": "stop-loss-et-take-profit",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Le seuil suit le plus haut atteint, à la distance choisie en pourcentage, et ne redescend jamais ; touché, il vend au marché.",
+      "data": "Votre distance et les prix reçus.",
+      "source": "core-api (protections) ; modèle d'exécution de market-engine.",
+      "standard": "F-TRD-12."
     },
     {
       "code": "straddle",
@@ -2635,10 +2719,10 @@
       "example": "Action achetée 100 USD, take-profit à 120 USD : à 120 USD, elle est vendue ; gain d'environ +20 %, moins les frais.",
       "category": "TRADING",
       "lessonSlug": "stop-loss-et-take-profit",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Une vente automatique quand le cours touche le seuil fixé au-dessus du prix ; elle part comme un ordre au marché.",
+      "data": "Votre seuil et les prix reçus.",
+      "source": "core-api (protections) ; modèle d'exécution de market-engine.",
+      "standard": "F-TRD-12."
     },
     {
       "code": "cross-rate",
@@ -2683,10 +2767,10 @@
       "example": "EUR/USD = 1,0800 : 1 000 EUR valent 1 080 USD ; un achat de 1 000 EUR coûte 1 080 USD à un portefeuille en dollars.",
       "category": "TRADING",
       "lessonSlug": "fiche-devises",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Paire directe, inverse ou croisée par le dollar, au taux du moment ; la conversion est enregistrée avec l'exécution.",
+      "data": "Les cotations des paires de devises.",
+      "source": "Yahoo Finance en différé, la Banque centrale de Tunisie pour le dinar ; le moteur en mode Simulé.",
+      "standard": "F-TRD-01 ; chaque conversion est tracée (CLAUDE.md §9)."
     },
     {
       "code": "policy-rate",
@@ -2839,10 +2923,10 @@
       "example": "VaR 95 % à 1 jour de 1 500 USD : 19 jours sur 20, la perte de la journée reste sous 1 500 USD.",
       "category": "RISK",
       "lessonSlug": "value-at-risk",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "VaR historique : la perte dépassée les 5 % de jours les pires, sur les rendements passés du portefeuille d'aujourd'hui, à 1 jour.",
+      "data": "Les rendements quotidiens historiques des positions.",
+      "source": "market-engine, sur l'historique réel ou synthétique (signalé).",
+      "standard": "F-RSK-01 et F-RSK-02 ; un nombre positif est une perte (CLAUDE.md §9)."
     },
     {
       "code": "historical-var",

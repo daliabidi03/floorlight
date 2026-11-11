@@ -6277,6 +6277,225 @@
         }
       }
     },
+    "/api/v1/market/instruments/{symbol}/order-book": {
+      "get": {
+        "tags": [
+          "Carnet d'ordres"
+        ],
+        "summary": "Carnet d'ordres simulé autour du dernier prix, la séance et ses dernières minutes",
+        "operationId": "getOrderBook",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "description": "Symbole, ex. KO",
+              "title": "Symbol"
+            },
+            "description": "Symbole, ex. KO"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderBookResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/engine-settings": {
       "get": {
         "tags": [
@@ -21930,6 +22149,31 @@
         ],
         "title": "BondTerms"
       },
+      "BookLevelResponse": {
+        "properties": {
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity",
+            "description": "Quantité qui s'ajoute à ce prix"
+          },
+          "cumulative": {
+            "type": "string",
+            "title": "Cumulative",
+            "description": "Quantité totale depuis la fourchette"
+          }
+        },
+        "type": "object",
+        "required": [
+          "price",
+          "quantity",
+          "cumulative"
+        ],
+        "title": "BookLevelResponse"
+      },
       "CalendarDayResponse": {
         "properties": {
           "day": {
@@ -23717,6 +23961,49 @@
           "assetClasses"
         ],
         "title": "ExecutionModelResponse"
+      },
+      "ExecutionModelUsedResponse": {
+        "properties": {
+          "spreadBps": {
+            "type": "string",
+            "title": "Spreadbps",
+            "description": "Fourchette complète, en points de base"
+          },
+          "commissionBps": {
+            "type": "string",
+            "title": "Commissionbps",
+            "description": "Frais de courtage, en points de base"
+          },
+          "impactCoefficient": {
+            "type": "string",
+            "title": "Impactcoefficient",
+            "description": "Coefficient k de l'impact (F-TRD-05)"
+          },
+          "annualVolatility": {
+            "type": "string",
+            "title": "Annualvolatility"
+          },
+          "averageDailyVolume": {
+            "type": "string",
+            "title": "Averagedailyvolume"
+          },
+          "maxParticipation": {
+            "type": "string",
+            "title": "Maxparticipation",
+            "description": "Part du volume exécutable par passage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spreadBps",
+          "commissionBps",
+          "impactCoefficient",
+          "annualVolatility",
+          "averageDailyVolume",
+          "maxParticipation"
+        ],
+        "title": "ExecutionModelUsedResponse",
+        "description": "Ce qui a servi à bâtir le carnet : les réglages du modèle qui exécute les ordres."
       },
       "ExecutionParametersDefaults": {
         "properties": {
@@ -28565,6 +28852,134 @@
         ],
         "title": "OptionStrategyShapeResponse"
       },
+      "OrderBookResponse": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol",
+            "examples": [
+              "KO"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "tickSize": {
+            "type": "string",
+            "title": "Ticksize"
+          },
+          "lotSize": {
+            "type": "string",
+            "title": "Lotsize"
+          },
+          "lastPrice": {
+            "type": "string",
+            "title": "Lastprice"
+          },
+          "quotedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Quotedat",
+            "description": "Instant du dernier prix sur sa place (UTC)"
+          },
+          "priceOrigin": {
+            "$ref": "#/components/schemas/DataSource",
+            "description": "D'où vient le dernier prix"
+          },
+          "priceProvider": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuoteProvider"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Le fournisseur du cours réel (BCT : cours officiel), aucun s'il est simulé"
+          },
+          "bid": {
+            "type": "string",
+            "title": "Bid",
+            "description": "Dernier prix moins une demi-fourchette du modèle"
+          },
+          "ask": {
+            "type": "string",
+            "title": "Ask",
+            "description": "Dernier prix plus une demi-fourchette du modèle"
+          },
+          "spread": {
+            "type": "string",
+            "title": "Spread",
+            "description": "Ask moins bid, en devise de cotation"
+          },
+          "bids": {
+            "items": {
+              "$ref": "#/components/schemas/BookLevelResponse"
+            },
+            "type": "array",
+            "title": "Bids",
+            "description": "Du meilleur prix acheteur au moins bon"
+          },
+          "asks": {
+            "items": {
+              "$ref": "#/components/schemas/BookLevelResponse"
+            },
+            "type": "array",
+            "title": "Asks",
+            "description": "Du meilleur prix vendeur au moins bon"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ExecutionModelUsedResponse"
+          },
+          "session": {
+            "$ref": "#/components/schemas/SessionResponse"
+          },
+          "minutes": {
+            "items": {
+              "$ref": "#/components/schemas/RecentMinuteResponse"
+            },
+            "type": "array",
+            "title": "Minutes",
+            "description": "La plus récente d'abord"
+          },
+          "minuteSources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            },
+            "type": "array",
+            "title": "Minutesources"
+          },
+          "isSimulated": {
+            "type": "boolean",
+            "title": "Issimulated",
+            "description": "Le carnet est toujours simulé : les vrais carnets sont payants",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "currency",
+          "tickSize",
+          "lotSize",
+          "lastPrice",
+          "quotedAt",
+          "priceOrigin",
+          "priceProvider",
+          "bid",
+          "ask",
+          "spread",
+          "bids",
+          "asks",
+          "model",
+          "session",
+          "minutes",
+          "minuteSources",
+          "isSimulated"
+        ],
+        "title": "OrderBookResponse"
+      },
       "OrderSide": {
         "type": "string",
         "enum": [
@@ -31168,6 +31583,51 @@
         ],
         "title": "RealDelayedResponse"
       },
+      "RecentMinuteResponse": {
+        "properties": {
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Endedat",
+            "description": "Fin de la minute (UTC)"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price",
+            "description": "Dernier prix de la minute"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change",
+            "description": "Écart avec la minute d'avant"
+          },
+          "volume": {
+            "type": "integer",
+            "title": "Volume"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Code de la source (voir `minuteSources`)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endedAt",
+          "price",
+          "change",
+          "volume",
+          "source"
+        ],
+        "title": "RecentMinuteResponse"
+      },
       "ReferencePriceResponse": {
         "properties": {
           "value": {
@@ -32564,6 +33024,40 @@
           "isUp"
         ],
         "title": "ServiceStateResponse"
+      },
+      "SessionResponse": {
+        "properties": {
+          "previousClose": {
+            "type": "string",
+            "title": "Previousclose"
+          },
+          "open": {
+            "type": "string",
+            "title": "Open"
+          },
+          "high": {
+            "type": "string",
+            "title": "High"
+          },
+          "low": {
+            "type": "string",
+            "title": "Low"
+          },
+          "volume": {
+            "type": "integer",
+            "title": "Volume",
+            "description": "Volume de la séance (0 : non publié, ex. devises)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "previousClose",
+          "open",
+          "high",
+          "low",
+          "volume"
+        ],
+        "title": "SessionResponse"
       },
       "SessionState": {
         "type": "string",

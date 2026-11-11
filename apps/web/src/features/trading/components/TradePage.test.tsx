@@ -106,6 +106,34 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(screen.getByRole("button", { name: "Acheter" })).toBeDisabled();
   });
 
+  it("montre le carnet simulé : fourchette, échelle, profondeur, séance et dernières minutes (EXT-75)", async () => {
+    stubPlatform(tradingHandlers());
+    await renderAppAt("/trade?symbol=KO");
+
+    const book = await screen.findByRole("region", { name: "Carnet d'ordres" });
+    expect(within(book).getByText("Simulé")).toBeInTheDocument();
+    const ladder = await within(book).findByRole("table", {
+      name: "Carnet d'ordres simulé de KO : quantités à l'achat et à la vente, par prix",
+    });
+    const rows = within(ladder).getAllByRole("row");
+    // En-tête, quatre prix vendeurs puis deux prix acheteurs
+    expect(rows).toHaveLength(7);
+    expect(rows[1]).toHaveTextContent("100,093 490");
+    expect(normalizeSpaces(book.textContent)).toContain(
+      "acheter 6 702 titres ferait monter le prix",
+    );
+    expect(
+      within(book).getByRole("img", { name: /Profondeur du carnet simulé/ }),
+    ).toBeInTheDocument();
+    expect(within(book).getByRole("region", { name: "La séance" })).toHaveTextContent("Plus haut");
+    expect(
+      within(book).getByRole("table", { name: "Dernières minutes de cotation de KO" }),
+    ).toHaveTextContent("+0,03");
+    expect(
+      within(book).getByRole("button", { name: "C'est quoi : Carnet d'ordres ?" }),
+    ).toBeVisible();
+  });
+
   it("dit le graphique indisponible sans empêcher de passer l'ordre", async () => {
     stubPlatform(
       tradingHandlers({
