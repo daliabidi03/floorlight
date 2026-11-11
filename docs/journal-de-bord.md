@@ -5,6 +5,20 @@
 
 ---
 
+## 11/11/2026 — Lot D : plan (stress testing, EXT-69 à EXT-72)
+
+Branche `feature/EXT-69-stress-testing`, une PR en fin de lot. Demande relue (`docs/demandes/2026-11-09-semaine.md`, lot D : « la partie la plus importante, à soigner au maximum »).
+
+| Tranche | Exigences | Contenu |
+|---|---|---|
+| D1 | EXT-70 | les vraies années partout : départ = bilans de fin 2024 (`BASE_YEAR` du panel), puis 2025, 2026, 2027 ; l'année est donnée par l'API (scénario, bornes, résultat), jamais codée dans l'interface ; textes du serveur (« passe sous le minimum en 2026 »), PDF, exports |
+| D2 | EXT-71 | « Scénarios de stress et seuils » déplacé dans la section Stress testing (ancienne adresse redirigée), avec pourquoi, comment, ce qu'il fait et d'où vient chaque valeur (seuil réglementaire de la BCT ou repère de lecture, dit tel quel) |
+| D3 | EXT-69, EXT-64 | onglet « Comprendre » : pourquoi un stress test, ce qu'est un scénario, la chaîne scénario → canaux de perte → indicateurs → zones en schéma, chaque indicateur et chaque variable avec sa raison, ce que contient chaque scénario, les données (BCT, FDIC, Banque mondiale, Réserve fédérale) avec leur site officiel, le choix des banques, les modèles (pourquoi, test sur la crise 2007-2010, base de données) ; tout lu dans une route `stress-guide` du risk-lab ; une image d'archive par scénario |
+| D4 | EXT-72 | rapport PDF détaillé et soigné : couverture, synthèse, méthode, scénario année par année, chaque banque (tableaux et courbes), canaux de perte, données et sources, modèles, limites, glossaire |
+| D5 | EXT-69 à 72 | relecture de toute la section, boucle de design, documents, vérification, PR |
+
+---
+
 ## 10/11/2026 — Lot C : fondations, clarté et beauté (EXT-61 à EXT-68)
 
 Programme de la semaine, lot C (`docs/demandes/2026-11-09-semaine.md`). Branche `feature/EXT-61-fondations`. Décisions : [ADR-054](decisions/ADR-054-typographie.md), [ADR-055](decisions/ADR-055-logos-des-instruments.md), [ADR-056](decisions/ADR-056-references-de-design.md), ADR-051 D9. Captures : [`docs/captures/design/lot-c/`](captures/design/lot-c/).
