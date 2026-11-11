@@ -149,6 +149,72 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(screen.getByRole("button", { name: "Acheter 10 KO" })).toBeEnabled();
   });
 
+  it("explique chaque champ du ticket et d'où vient chaque valeur de l'estimation (EXT-74)", async () => {
+    stubPlatform(tradingHandlers());
+    await renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText("Quantité"), "10");
+    const estimate = await screen.findByRole("region", { name: "Coût estimé" });
+    for (const name of [
+      "Prix estimé",
+      "Montant",
+      "Fourchette",
+      "Glissement",
+      "Frais de courtage",
+    ]) {
+      expect(
+        await within(estimate).findByRole("button", { name: `C'est quoi : ${name} ?` }),
+      ).toBeInTheDocument();
+    }
+    expect(screen.getByRole("button", { name: "C'est quoi : Sens de l'ordre ?" })).toBeVisible();
+    expect(normalizeSpaces(estimate.textContent)).toContain(
+      "D'où viennent ces valeurs : dernier prix 100,00 USD (Réel différé,",
+    );
+    expect(normalizeSpaces(estimate.textContent)).toContain("fourchette de 5 pb et frais de 10 pb");
+  });
+
+  it("guide « Comment trader ici » avec les coûts en vigueur (EXT-74)", async () => {
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/market/trading-guide": () =>
+          jsonResponse(200, {
+            steps: [
+              { title: "Le portefeuille et l'instrument", text: "Le portefeuille paie l'achat." },
+              { title: "Envoyer, puis suivre", text: "Vous êtes prévenu à son exécution." },
+            ],
+            answers: [
+              {
+                question: "Puis-je vendre ce que je n'ai pas ?",
+                answer: "Non : la vente à découvert n'est pas permise.",
+              },
+            ],
+            costs: [
+              {
+                assetClass: "EQUITY",
+                spreadBps: "5",
+                commissionBps: "10",
+                impactCoefficient: "0.5",
+                maxParticipation: "0.05",
+                defaultAnnualVolatility: "0.25",
+                defaultDailyVolume: "1000000",
+                version: 1,
+              },
+            ],
+          }),
+      }),
+    );
+    await renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Comment trader ici" }));
+    const dialog = await screen.findByRole("dialog", { name: "Comment trader ici" });
+    expect(await within(dialog).findByText("Le portefeuille et l'instrument")).toBeVisible();
+    expect(dialog).toHaveTextContent("la vente à découvert n'est pas permise");
+    const costs = within(dialog).getByRole("table");
+    expect(within(costs).getByRole("row", { name: /Actions 5 pb 10 pb 0,5 5/ })).toBeVisible();
+  });
+
   it("garde visible un seuil de protection saisi", async () => {
     stubPlatform(tradingHandlers());
     await renderAppAt("/trade?symbol=KO");

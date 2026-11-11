@@ -28,6 +28,7 @@ import { ComboboxField } from "@/shared/ui/ComboboxField";
 import { Notice } from "@/shared/ui/Notice";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { SelectField } from "@/shared/ui/SelectField";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { TermLabel } from "@/shared/ui/TermLabel";
 import { TextField } from "@/shared/ui/TextField";
 import { useToastStore } from "@/shared/ui/toast-store";
@@ -51,9 +52,11 @@ import {
   riskRequest,
   toRequest,
 } from "../utils/order-form";
+import { EstimateSources } from "./EstimateSources";
 import { OrderEstimate } from "./OrderEstimate";
 import { ProtectionFields } from "./ProtectionFields";
 import { RiskLight } from "./RiskLight";
+import { TradingGuideModal } from "./TradingGuideModal";
 
 /** Attente après la dernière frappe avant d'estimer l'ordre : pas un appel par touche. */
 const PREVIEW_DELAY_MS = 400;
@@ -222,10 +225,11 @@ export function OrderTicket({
         className="flex min-h-0 flex-1 flex-col"
       >
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
-          <header>
+          <header className="flex flex-wrap items-center justify-between gap-2">
             <h2 id={titleId} className="text-lg text-text">
               Votre ordre
             </h2>
+            <TradingGuideModal />
           </header>
           <SelectField
             label="Portefeuille"
@@ -306,16 +310,21 @@ export function OrderTicket({
             control={form.control}
             name="side"
             render={({ field }) => (
-              <SegmentedControl
-                label="Sens de l'ordre"
-                size="large"
-                value={field.value}
-                options={[
-                  { value: "BUY", label: "Acheter" },
-                  { value: "SELL", label: "Vendre" },
-                ]}
-                onChange={field.onChange}
-              />
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <SegmentedControl
+                    label="Sens de l'ordre"
+                    size="large"
+                    value={field.value}
+                    options={[
+                      { value: "BUY", label: "Acheter" },
+                      { value: "SELL", label: "Vendre" },
+                    ]}
+                    onChange={field.onChange}
+                  />
+                </div>
+                <InfoBubble code="order-side" label="Sens de l'ordre" />
+              </div>
             )}
           />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:[&_select]:text-sm">
@@ -432,6 +441,7 @@ export function OrderTicket({
               currency={instrument?.currency ?? ""}
               tickSize={instrument?.tickSize ?? "0.01"}
             />
+            {instrument !== undefined && <EstimateSources symbol={instrument.symbol} />}
           </section>
           <section aria-label="Feu de risque" className={RESULT_PANEL}>
             <h3 className="mb-2 text-sm font-medium text-text-muted">

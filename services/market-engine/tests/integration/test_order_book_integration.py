@@ -89,3 +89,16 @@ def test_an_index_has_no_book_and_reading_markets_is_required(
     assert index.status_code == 422
     assert index.json()["code"] == "INSTRUMENT_NOT_TRADABLE"
     assert refused.status_code == 403
+
+
+def test_the_trading_guide_quotes_the_costs_in_force(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    body = api.get("/api/v1/market/trading-guide", headers=authorization()).json()
+
+    assert body["steps"][0]["title"] == "Le portefeuille et l'instrument"
+    assert len(body["steps"]) == 5
+    costs = {item["assetClass"]: item for item in body["costs"]}
+    assert set(costs) == {"EQUITY", "BOND", "COMMODITY", "FOREX"}
+    assert (costs["EQUITY"]["spreadBps"], costs["EQUITY"]["commissionBps"]) == ("5", "10")
+    assert "5\u00a0%" in body["answers"][0]["answer"]

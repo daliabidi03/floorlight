@@ -62,6 +62,7 @@ from app.api import (
     scenario_admin,
     scenarios,
     strategy_studies,
+    trading_guide,
 )
 from app.api.internal_access import INTERNAL_PREFIX, require_service_token
 from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
@@ -89,6 +90,7 @@ protected_router.include_router(islamic_screening.admin_router)
 protected_router.include_router(market_overview.router)
 protected_router.include_router(candles.router)
 protected_router.include_router(order_book.router)
+protected_router.include_router(trading_guide.router)
 protected_router.include_router(engine_settings.router)
 protected_router.include_router(model_parameters.router)
 protected_router.include_router(execution_parameters.router)
