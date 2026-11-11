@@ -94,7 +94,7 @@ def _decimal(value: float) -> str:
     return f"{value:g}".replace(".", ",")
 
 
-def _thousands(value: int) -> str:
+def thousands(value: int) -> str:
     """Un entier à la française : 40 000 et non 40000 (espace fine insécable)."""
     return f"{value:,}".replace(",", "\u202f")
 
@@ -185,7 +185,7 @@ QUESTIONS = (
 TREND_STEPS = (
     GuideStep(
         "Les cotations et les variables",
-        f"{_thousands(TRAINING_SESSIONS)} séances de clôtures et de volumes (environ cinq ans). "
+        f"{thousands(TRAINING_SESSIONS)} séances de clôtures et de volumes (environ cinq ans). "
         "Chaque jour, "
         f"{len(FEATURE_NAMES)} variables calculées sur le seul passé : rendements sur 1, 5 et "
         f"{SHORT_WINDOW} séances, volatilité, RSI {RSI_PERIOD}, écarts aux moyennes de "
@@ -411,7 +411,7 @@ AGENT_QUESTIONS = (
     ),
     GuideQuestion(
         f"Sur quelles données apprend-elle{NBSP}?",
-        f"{_thousands(AGENT_SESSIONS_READ)} séances de l'instrument : les plus anciennes pour "
+        f"{thousands(AGENT_SESSIONS_READ)} séances de l'instrument : les plus anciennes pour "
         f"apprendre, les {AGENT_TEST_SESSIONS} dernières jamais vues, pour la tester. Variables : "
         f"rendements, volatilité, RSI, écarts aux moyennes, volume relatif et sentiment des "
         "actualités, centrés sur les seules séances d'apprentissage.",
@@ -430,7 +430,7 @@ AGENT_STEPS = (
     ),
     GuideStep(
         "Apprendre",
-        f"{_thousands(AGENT_TRAINING_STEPS)} pas sur les séances d'apprentissage, puis un test "
+        f"{thousands(AGENT_TRAINING_STEPS)} pas sur les séances d'apprentissage, puis un test "
         "sur une année jamais vue.",
     ),
 )
@@ -441,7 +441,7 @@ AGENT_ALGORITHMS = (
         "Optimisation de politique (Proximal Policy Optimization)",
         "Une politique : la probabilité de chaque action selon ce qu'il observe, améliorée par "
         "petits pas prudents.",
-        f"Réseau de {AGENT_LAYERS}, {_thousands(AGENT_TRAINING_STEPS)} pas, mises à jour toutes "
+        f"Réseau de {AGENT_LAYERS}, {thousands(AGENT_TRAINING_STEPS)} pas, mises à jour toutes "
         f"les {AGENT_ROLLOUT} décisions, lots de {AGENT_BATCH}.",
     ),
     AgentAlgorithmGuide(
@@ -449,8 +449,8 @@ AGENT_ALGORITHMS = (
         "Valeur d'action (Deep Q-Network)",
         "La valeur attendue de chaque action : il choisit celle qui vaut le plus, en "
         "explorant au début.",
-        f"Réseau de {AGENT_LAYERS}, {_thousands(AGENT_TRAINING_STEPS)} pas, mémoire de "
-        f"{_thousands(AGENT_BUFFER)} décisions, {AGENT_WARM_UP} pas d'exploration avant "
+        f"Réseau de {AGENT_LAYERS}, {thousands(AGENT_TRAINING_STEPS)} pas, mémoire de "
+        f"{thousands(AGENT_BUFFER)} décisions, {AGENT_WARM_UP} pas d'exploration avant "
         f"d'apprendre, lots de {AGENT_BATCH}.",
     ),
 )
