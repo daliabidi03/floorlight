@@ -5,6 +5,26 @@
 
 ---
 
+## 12/11/2026 — Lot J : finitions et bilan (EXT-85)
+
+Programme de la semaine, lot J (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-85-finitions`. Bilan complet de la demande, point par point : [`docs/demandes/2026-11-09-semaine-bilan.md`](demandes/2026-11-09-semaine-bilan.md).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Repasser sur toutes les pages avec la boucle de design et les références du lot C | finitions reportées reprises : badge « Calculé » de la carte « Rendement actuariel » (le libellé restait sur deux lignes : le badge passe dessous) ; hauteurs des cartes du tableau de bord, en-tête du portefeuille à 390 px, vérifiés sur la plateforme (déjà corrigés par les lots précédents) ; barre du haut tenue de 320 à 1 280 px avec Dali | captures du lot, `e2e/responsive.spec.ts` |
+| Chaque page a son objectif, ses explications, ses images et ses logos ; tout fonctionne | vérifié par les parcours d'écrans sur la plateforme réelle (objectif, accessibilité, décalages, console de chaque route) et les parcours réels de chaque lot | `e2e/screens.spec.ts`, `e2e/site-audit.spec.ts` |
+| Mettre à jour le guide de compréhension, le rapport, la présentation et `docs/soutenance.md` | chronologie et Dali au guide ; modules, compteurs et tests au rapport ; diapositive « Semaine du 10/11 » et chiffres à la présentation ; démonstration de Dali, trois questions et deux limites à la soutenance ; exports PDF et PPTX (`task rapport`) | `docs/rapport/` |
+| Terminer par le tableau complet de toute la demande | `docs/demandes/2026-11-09-semaine-bilan.md` | |
+
+**Décisions prises à ta place :**
+- Le libellé d'une carte de chiffre reste sur une ligne ; c'est le badge qui passe dessous (`KpiCard`, partout).
+
+**Reporté, avec sa raison :**
+- Connexion Google et Microsoft avec les vraies clés : absentes de `.env` ; le parcours est prouvé avec le fournisseur de test.
+- CI verte sur GitHub : minutes épuisées (paiement refusé) ; vérification locale complète à la place (ADR-032), à rejouer dès leur retour.
+
+---
+
 ## 11/11/2026 — Lot I : Dali, l'assistant du site (EXT-84)
 
 Programme de la semaine, lot I (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-84-dali`. Décisions : [ADR-062](decisions/ADR-062-dali-assistant-du-site.md). Captures : [`docs/captures/design/lot-i/`](captures/design/lot-i/).

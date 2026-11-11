@@ -85,7 +85,8 @@ export function KpiCard({
   const surface = useSurfaceClasses();
   return (
     <div className={classNames("rounded-card p-5", surface)}>
-      <div className="flex items-center justify-between gap-2">
+      {/* Le badge passe sous le libellé s'il manque de place : le libellé reste sur une ligne */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <p className="flex items-center gap-1 text-sm text-text-muted">
           {label}
           {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={label} />}

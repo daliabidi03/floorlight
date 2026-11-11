@@ -34,6 +34,7 @@ Le fil rouge : **une personne qui apprend, un marché réel, puis ce que les pro
 | 4:00 | Trader › ticket d'ordre | coût estimé, feu de risque, envoi | « Le coût est estimé par le même modèle d'exécution que le backtest et l'agent. » |
 | 5:00 | Portefeuille | position, P&L latent, transaction | « Exécution, liquidités et position sont écrites dans la même transaction. » |
 | 5:30 | Trader, ordre énorme | le refus avant exécution, avec sa raison | « Le contrôle pré-trade est côté serveur : le bouton n'est pas la sécurité. » |
+| 6:00 | Barre du haut › Dali | « C'est quoi la VaR ? », puis « Dois-je acheter Coca-Cola ? » | « Dali répond avec nos contenus et cite sa source ; il refuse de conseiller. À 0 €, sans modèle de langue. » |
 | 6:30 | Salle des jeux › « Le marché tranquille » | les chapitres, un niveau joué en 4 clics, la perte depuis le plus haut, les outils du joueur, le rapport | « Un niveau est réussi en finissant en gain sans dépasser la perte annoncée. Les outils ne lisent que les séances jouées. » |
 | 7:30 | Arène › Concours, puis onglet Salle des jeux | classement ajusté au risque ; classement des joueurs | « Le classement tient compte du risque pris, pas seulement du gain. » |
 | 8:00 | Fiche KO › IA, puis Agent de trading | prévision avec intervalle, SHAP, comparaison à la référence | « Quand le modèle ne bat pas la référence, l'écran le dit. C'est le résultat attendu sur un marché presque efficient. » |
@@ -44,7 +45,7 @@ Le fil rouge : **une personne qui apprend, un marché réel, puis ce que les pro
 | 13:00 | Fenêtre 3, Supervision puis Journal d'audit | santé des services, chaîne de hachage | « Chaque ligne contient le hash de la précédente : une modification se voit. » |
 | 14:00 | Matrice de traçabilité | exigence, écran, test | « Chaque phrase du sujet mène à un écran, une route et un test. » |
 
-## 3. Vingt-trois questions probables
+## 3. Vingt-six questions probables
 
 ### Architecture
 
@@ -130,6 +131,17 @@ Un niveau est réussi si la partie finit en gain sans dépasser la perte annonc�
 **23. D'où viennent les chiffres de la carte de chaleur et de la liste de suivi ?**
 Des cotations de l'API, en direct : la carte prend les 62 instruments vedettes du catalogue et les teinte par paliers (0,25 %, 1 %, 2 %), avec la flèche et le signe pour ne pas dépendre de la couleur. Une cotation d'une autre catégorie que le mode du moment porte sa marque (ADR-048).
 
+### Semaine du 10/11
+
+**24. Dali invente-t-il ses réponses ?**
+Non. Il ne génère aucun texte : il cherche la question dans nos contenus (pages, glossaire, leçons, fiches des formules, décisions, jeux de données) et rend le passage qui y répond, avec sa source. Quand moins de la moitié des mots se retrouvent, ou qu'un mot n'existe nulle part sur le site, il dit qu'il ne sait pas (ADR-062, `DaliEngineTest`).
+
+**25. Les chandeliers d'un scénario inventé sont-ils inventés ?**
+Ils sont calculés et étiquetés « Simulé » : l'ouverture est la clôture précédente, la clôture celle de la partie, et le plus haut et le plus bas viennent d'un pont brownien à la volatilité de la phase, tiré par la graine de la partie (F-SCN-05). Une crise réelle montre ses vraies bougies.
+
+**26. Comment un écran explique-t-il ses chiffres sans dire faux ?**
+Les explications sont écrites une fois, par le service qui calcule, et citent les réglages lus dans son code : un test échoue si le texte et le code divergent (ADR-058).
+
 ## 4. Limites à annoncer
 
 Mieux vaut les dire que les laisser trouver.
@@ -140,6 +152,8 @@ Mieux vaut les dire que les laisser trouver.
 - Le risque de change n'entre pas dans la matrice de covariance.
 - L'agent de trading est entraîné avec une seule graine et testé sur une seule année : le résultat ne prouve rien de général.
 - La plateforme tourne en local : la mise en ligne (NFR-11 à NFR-13) est reportée.
+- Dali répond par extraits de nos contenus, sans reformuler : c'est le prix d'un assistant à 0 € qui n'invente rien (ADR-062).
+- La connexion Google et Microsoft est prouvée avec le fournisseur de test ; les vraies clés restent à ajouter dans `.env`.
 - Les crises d'avant 2007 (1929, 1987, 1997, 1998, 2000) sont simulées dans la Salle des jeux : l'historique de la plateforme commence en 2007. Chacune cite ses sources et porte l'étiquette « Simulé ».
 - L'agent de la Salle des jeux est un Q-learning entraîné à l'instant sur des histoires synthétiques : une partie est trop courte pour l'agent PPO, qui demande 554 séances réelles.
 - Le verdict « robuste » ou « fragile » est un choix pédagogique, à valider par l'encadrant ; les pondérations du score de la Salle des jeux ont été validées le 08/11/2026 (ADR-047).
