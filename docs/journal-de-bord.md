@@ -5,6 +5,22 @@
 
 ---
 
+## 11/11/2026 — Lot F : plan (Trader, EXT-74 à EXT-76)
+
+Branche `feature/EXT-74-trader`, une PR en fin de lot. Demande relue (`docs/demandes/2026-11-09-semaine.md`, lot F).
+
+| Tranche | Contenu |
+|---|---|
+| F1 | carnet d'ordres simulé (EXT-75) : profondeur implicite du modèle d'exécution (`libs/execution-model`, la quantité à chaque prix est celle que le modèle exécuterait jusqu'à ce prix), route market-engine, tableau achat / prix / vente, graphique de profondeur, fourchette en direct, statistiques de la séance, dernières transactions ; tout ce qui est simulé étiqueté « Simulé » |
+| F2 | « Votre ordre » expliqué (EXT-74) : chaque champ du ticket avec sa bulle (quatre réponses du glossaire), d'où vient chaque valeur (prix, fourchette, frais) ; guide « Comment trader ici » lu dans market-engine avec les vrais paramètres d'exécution |
+| F3 | analyse d'un ordre (EXT-76) : raison de l'ordre (champ facultatif, rempli pour les ordres d'exemple), fenêtre d'analyse (raison, moment, prix, frais, résultat, graphique avec l'entrée et la sortie, risque au moment de l'ordre, lu dans `risk_snapshots`) |
+| F4 | reprises du lot C : ticket à 1 440 × 900 (quantité sous le pied collant, place fermée), tableau des ordres tronqué, badge « Simulé » du titre |
+| F5 | boucle de design, documents (ADR-059), vérification, PR |
+
+**À ton attention :** en début de lot, j'ai lancé par erreur un quatrième sous-agent de la session (une recherche dans le code), au-delà de la limite de trois (règle d'or 8). Je l'ai arrêté aussitôt, avant tout résultat, et j'ai fait la recherche moi-même ; rien de ce lot ne vient de lui.
+
+---
+
 ## 11/11/2026 — Lot E : Marchés expliqués (EXT-73)
 
 Programme de la semaine, lot E (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-73-marches-expliques`. Décisions : [ADR-058](decisions/ADR-058-marches-expliques.md). Captures : [`docs/captures/design/lot-e/`](captures/design/lot-e/).
