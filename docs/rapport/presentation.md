@@ -201,8 +201,8 @@ CI : interface, Python, Java, **plateforme réelle** démarrée et parcourue
 ## Couverture du cahier des charges
 
 <div class="chiffres">
-<div><b>209</b>exigences faites</div>
-<div><b>17</b>en cours (semaine du 10/11)</div>
+<div><b>213</b>exigences faites</div>
+<div><b>13</b>en cours (semaine du 10/11)</div>
 <div><b>3</b>reportées (mise en ligne)</div>
 </div>
 
@@ -214,7 +214,7 @@ Faits : interface, trading, risque, analyse, formation, IA et XAI, stress testin
 
 ## La suite — merci
 
-Programme de la semaine : prix réels au maximum et site plus clair (faits) ; stress testing détaillé, Dali l'assistant (en cours)
+Programme de la semaine : prix réels, site plus clair, stress testing qui s'explique (faits) ; marchés et Trader expliqués, Dali l'assistant (en cours)
 Relance de la CI dès le retour des minutes · seuils pédagogiques validés par l'encadrant · mise en ligne à 0 €
 
 **Merci.** Questions ?

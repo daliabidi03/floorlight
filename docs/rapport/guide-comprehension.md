@@ -383,7 +383,7 @@ Chaque formule a sa fiche et un test avec un exemple calculé à la main ([`docs
 | 08/11 | Lots 7 et 8 | Salle des jeux (20 niveaux) ; finitions du tableau de bord, relecture à 768 px. |
 | 08/11 | Lot 9 | Un seul composant d'onglets, en-têtes harmonisés, 164 places, rapport final. |
 | 09-10/11 | Série « guide et corrections » | Ce guide ; thème mémorisé partout ; Salle des jeux administrée et suivi des joueurs ; connexion Google et Microsoft, e-mails de sécurité ; notifications, alertes de prix et annonces. |
-| 10/11 | Programme de la semaine | Lot B : prix réels au maximum. Lot C : chaque page dit à quoi elle sert, nouvelle typographie, images d'archives, un logo par instrument, seulement les places qui ont des données, connexion en écran partagé, références de design en principes. Lots D à J en cours : stress testing détaillé, marchés et ticket expliqués, Dali. |
+| 10/11 | Programme de la semaine | Lot B : prix réels au maximum. Lot C : chaque page dit à quoi elle sert, nouvelle typographie, images d'archives, un logo par instrument, seulement les places qui ont des données, connexion en écran partagé, références de design en principes. Lot D : le stress testing répond lui-même à chaque question (onglet « Comprendre »), vraies années, scénarios et seuils sourcés, rapport PDF détaillé. Lots E à J en cours : marchés et ticket expliqués, Dali. |
 
 ## 9. Les limites honnêtes
 
