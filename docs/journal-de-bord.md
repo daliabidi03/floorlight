@@ -32,6 +32,8 @@ Programme de la semaine, lot I (`docs/demandes/2026-11-09-semaine.md`, relu au d
 
 **Reporté :** aucun point de la demande du lot I.
 
+**Vérification (ADR-032, minutes de CI épuisées) :** `task check` vert hors e2e (web 1 532 tests, market-engine 1 423, ai-service 256, risk-lab 299, dépôt 36) ; l'étape e2e a trouvé la barre du haut trop serrée à 320 px avec l'icône de Dali (boutons d'icône à 36 px sur téléphone), relancée : 210 réussis, aucune nouvelle tentative. Parcours réels : 215 réussis, 1 échec, la même barre avec les vraies données (−16,7 px à 1 280 px, −24,3 px à 320 px) : rappel « Ctrl K » à partir de 1 536 px, logo masqué sous 360 px, marges remesurées (11,8 px et 54,8 px) ; parcours de l'affichage mobile, des écrans et de la visite guidée relancés sur la plateforme : 38 réussis, 0 échec, aucune nouvelle tentative. Plateforme remise en réel différé.
+
 ---
 
 ## 11/11/2026 — Lot H : Académie, Salle des jeux, Arène (EXT-81 à EXT-83)
