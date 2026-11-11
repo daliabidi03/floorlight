@@ -145,7 +145,11 @@ export function StrategiesPage() {
         <BacktestMeasures backtest={result.backtest} />
       )}
       {backtestId !== null && result.backtest !== null && templates.templates !== null && (
-        <RobustnessCard backtest={result.backtest} templates={templates.templates} />
+        <RobustnessCard
+          backtest={result.backtest}
+          templates={templates.templates}
+          canGoLive={canTrade}
+        />
       )}
       {isStudyOpen && (
         <StrategyStudyResults

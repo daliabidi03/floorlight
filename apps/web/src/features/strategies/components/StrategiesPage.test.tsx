@@ -338,6 +338,20 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     ).toBeInTheDocument();
   });
 
+  it("ne propose la marche en direct qu'à un compte qui gère des portefeuilles, sans lui demander ses portefeuilles", async () => {
+    const analyst = fakeAccount({
+      roles: ["ANALYST"],
+      permissions: TRADER_PERMISSIONS.filter((permission) => permission !== "portfolio:manage"),
+    });
+    const portfolios = vi.fn(() => jsonResponse(403, { status: 403, detail: "Accès refusé." }));
+    stubStrategies({ ...sessionHandlers(analyst), "GET /api/v1/portfolios": portfolios });
+    await renderAppAt(`/strategies?backtest=${BACKTEST_ID}`);
+
+    expect(await screen.findByText("KO du 26/10/2021 au 26/10/2026")).toBeInTheDocument();
+    expect(screen.queryByText(/Branchez-la sur les cotations en direct/)).not.toBeInTheDocument();
+    expect(portfolios).not.toHaveBeenCalled();
+  });
+
   it("explique le résultat de la stratégie choisie, phrase par phrase (EXT-34)", async () => {
     stubStrategies();
     await renderAppAt(`/strategies?backtest=${BACKTEST_ID}`);

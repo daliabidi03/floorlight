@@ -43,48 +43,49 @@ export function BacktestGuide() {
                 text: `${step.tool}. ${step.text}`,
               }))}
             />
-            <div className="relative overflow-x-auto">
-              <table className="w-full min-w-[40rem] text-sm">
-                <caption className="sr-only">Chaque mesure, son calcul et ce qu'elle dit</caption>
-                <thead>
-                  <tr className="border-b border-border text-left text-text-muted">
-                    <th scope="col" className="py-2 font-medium">
-                      Mesure
-                    </th>
-                    <th scope="col" className="py-2 pl-4 font-medium">
-                      Comment on l'obtient
-                    </th>
-                    <th scope="col" className="py-2 pl-4 font-medium">
-                      Ce qu'elle dit
-                    </th>
-                    <th scope="col" className="py-2 pl-4 font-medium">
-                      Fiche
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {guide.metrics.map((metric) => (
-                    <tr
-                      key={metric.code}
-                      className="border-b border-border align-top last:border-0"
-                    >
-                      <th scope="row" className="py-2 text-left font-medium text-text">
-                        {isGlossaryCode(metric.glossaryCode) ? (
-                          <TermLabel label={metric.label} code={metric.glossaryCode} />
-                        ) : (
-                          metric.label
-                        )}
-                      </th>
-                      <td className="py-2 pl-4 text-text">{metric.how}</td>
-                      <td className="py-2 pl-4 text-text-muted">{metric.meaning}</td>
-                      <td className="py-2 pl-4 font-numeric text-xs text-text-muted">
-                        {metric.formula}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <section aria-labelledby="backtest-guide-metrics" className="flex flex-col gap-2">
+              <h3 id="backtest-guide-metrics" className="font-medium text-text">
+                Chaque mesure, son calcul et ce qu'elle dit
+              </h3>
+              <div
+                aria-hidden="true"
+                className="hidden border-b border-border pb-2 text-sm text-text-muted lg:grid lg:grid-cols-[11rem_1fr_1fr_9rem] lg:gap-4"
+              >
+                <span>Mesure</span>
+                <span>Comment on l'obtient</span>
+                <span>Ce qu'elle dit</span>
+                <span>Fiche</span>
+              </div>
+              <ul className="flex flex-col">
+                {guide.metrics.map((metric) => (
+                  <li
+                    key={metric.code}
+                    aria-label={metric.label}
+                    className="grid gap-1 border-b border-border py-3 text-sm last:border-0 lg:grid-cols-[11rem_1fr_1fr_9rem] lg:gap-4"
+                  >
+                    <span className="font-medium text-text">
+                      {isGlossaryCode(metric.glossaryCode) ? (
+                        <TermLabel label={metric.label} code={metric.glossaryCode} />
+                      ) : (
+                        metric.label
+                      )}
+                    </span>
+                    <span className="text-text">
+                      <span className="sr-only">Comment on l'obtient : </span>
+                      {metric.how}
+                    </span>
+                    <span className="text-text-muted">
+                      <span className="sr-only">Ce qu'elle dit : </span>
+                      {metric.meaning}
+                    </span>
+                    <span className="font-numeric text-xs text-text-muted">
+                      <span className="sr-only">Fiche : </span>
+                      {metric.formula}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </>
         )}
       </div>

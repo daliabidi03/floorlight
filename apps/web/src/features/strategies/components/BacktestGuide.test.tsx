@@ -42,7 +42,7 @@ describe("comment un résultat de backtest est obtenu (EXT-77)", () => {
       name: "Le calcul d'un backtest, étape par étape",
     });
     expect(chain).toHaveTextContent("Le modèle d'exécution. À l'ouverture suivante.");
-    const row = screen.getByRole("row", { name: /Ratio de Sharpe/ });
+    const row = screen.getByRole("listitem", { name: "Ratio de Sharpe" });
     expect(row).toHaveTextContent("F-RSK-05");
     expect(
       within(row).getByRole("button", { name: "C'est quoi : Ratio de Sharpe ?" }),

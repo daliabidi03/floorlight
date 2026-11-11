@@ -20,6 +20,8 @@ import { GoLiveForm } from "./GoLiveForm";
 interface RobustnessCardProps {
   backtest: BacktestResponse;
   templates: readonly StrategyTemplateResponse[];
+  /** La marche en direct passe des ordres : réservée à qui gère des portefeuilles (EXT-16). */
+  canGoLive: boolean;
 }
 
 /**
@@ -27,7 +29,7 @@ interface RobustnessCardProps {
  * des chemins possibles, l'épreuve face à l'incertitude (autres histoires, sous-périodes, frais et
  * réglages, avec un verdict), et le réglage jugé sur des séances gardées, quand il y a un réglage.
  */
-export function RobustnessCard({ backtest, templates }: RobustnessCardProps) {
+export function RobustnessCard({ backtest, templates, canGoLive }: RobustnessCardProps) {
   const study = useRobustnessStudy();
   const [strategyKey, setStrategyKey] = useState(backtest.strategies[0]?.key ?? "");
   const strategy = backtest.strategies.find((item) => item.key === strategyKey);
@@ -114,12 +116,14 @@ export function RobustnessCard({ backtest, templates }: RobustnessCardProps) {
         {study.jobId !== null && study.job === null && study.jobError !== null && (
           <ErrorState message="Ce calcul est introuvable ou n'est plus lisible." />
         )}
-        <div className="flex flex-col gap-2 border-t border-border pt-4">
-          <p className="text-sm text-text-muted">
-            Envie de la voir tourner ? Branchez-la sur les cotations en direct, en argent virtuel.
-          </p>
-          <GoLiveForm backtest={backtest} strategyKey={strategyKey} />
-        </div>
+        {canGoLive && (
+          <div className="flex flex-col gap-2 border-t border-border pt-4">
+            <p className="text-sm text-text-muted">
+              Envie de la voir tourner ? Branchez-la sur les cotations en direct, en argent virtuel.
+            </p>
+            <GoLiveForm backtest={backtest} strategyKey={strategyKey} />
+          </div>
+        )}
       </div>
     </Card>
   );
