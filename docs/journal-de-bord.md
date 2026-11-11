@@ -5,6 +5,37 @@
 
 ---
 
+## 11/11/2026 — Lot H : Académie, Salle des jeux, Arène (EXT-81 à EXT-83)
+
+Programme de la semaine, lot H (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-81-academie-jeux-arene`. Décisions : [ADR-061](decisions/ADR-061-academie-salle-des-jeux-arene-guidees.md). Captures : [`docs/captures/design/lot-h/`](captures/design/lot-h/). Règle de charge appliquée (CLAUDE.md §14), une série lourde à la fois.
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Académie : beaucoup moins de texte, des images et des graphiques partout, guidée pas à pas, compréhensible par un jeune débutant | chaque leçon donne son plan en étapes (l'essentiel, les sections, le schéma à manipuler juste après la première section, le quiz, la pratique) ; chaque section porte son rang et montre d'abord ce qu'il faut retenir, la première explication et l'exemple chiffré, le reste se dépliant ; l'accueil montre les quatre gestes de chaque leçon et une image par parcours | `lesson-reading.test.ts`, `LessonPage.test.tsx`, `AcademyPage.test.tsx`, captures `lecon-*`, `academie-*` |
+| Salle des jeux : chaque scénario guidé, chandeliers japonais, images, « ce qui s'est passé et pourquoi » | chandeliers servis par market-engine : vraies bougies pour une crise réelle, bougies calculées et étiquetées pour les autres (F-SCN-05), un repère à chaque phase ; pour chaque phase, la nouvelle, le pourquoi (81 phases, migration 0052) et l'effet chiffré sur chaque actif ; une image d'archive par niveau | `GET /api/v1/market/scenario-runs/{runId}/candles`, `test_session_candles.py`, `test_scenarios_integration.py`, `phase-story.test.ts`, captures `partie-*` |
+| Temps compressé (vitesses au choix, pause) ; à la fin, le niveau suivant s'ouvre | lecture et pause, quatre vitesses, pause d'elle-même à chaque nouvelle phase ; la compression est dite (« 83 jours de crise joués en 5 min 48 s ») ; le niveau réussi ouvre le suivant, bouton « Niveau suivant » en tête du rapport (EXT-40) | `time-controls.test.ts`, `ScenariosPage.test.tsx`, `GameRunPage.test.tsx` |
+| Arène : ce que c'est, comment ça marche, ce qu'on y trouve et pourquoi chaque choix ; l'utilisateur sait toujours où il est et ce qu'il va faire | guide écrit par core-api : quatre réponses, chaque choix et sa raison (règles citées : relevé toutes les 60 minutes, 50 % de la plus forte baisse, podium à partir de 5 inscrits) ; chaque onglet et la page d'un concours disent « vous êtes ici », l'étape en cours marquée | `GET /api/v1/arena/guide`, `ArenaGuideTest`, `ArenaPage.test.tsx`, `CompetitionPage.test.tsx`, captures `arene-*` |
+
+**Décisions prises à ta place :**
+- Les chandeliers viennent du moteur, jamais du navigateur ; un scénario inventé a des bougies calculées, étiquetées « Simulé » (ADR-061 D1).
+- Le temps compressé avance une séance à la fois dans le navigateur ; les scénarios durent 60 séances au plus, la compression réelle est affichée (D2).
+- Le « pourquoi » est rattaché au titre de chaque phase : une phase réécrite par un instructeur n'est pas touchée (D3).
+- Les images viennent du catalogue d'archives existant, déjà crédité (D4).
+- Une leçon reste une page : le plan guide, le détail se déplie, rien n'est retiré (D5).
+
+**Problèmes rencontrés et corrigés :**
+- `CandleResponse` entrait en collision avec le contrat des bougies des marchés : renommé `ScenarioCandleResponse`.
+- La méthode `candles` masquait l'attribut `candles` du service : renommée `run_candles`.
+- Le codec écrivait `why` vide partout : il ne l'écrit que s'il existe, les définitions sans lui restent identiques.
+- Une leçon numérotait ses sections sans compter le schéma : corrigé et testé.
+- Un parcours réel cherchait le titre d'une section par son texte, désormais aussi lien du plan : l'assertion vise le titre de niveau 2.
+
+**Relu seul (règle d'or 18.5) :** captures critiquées selon la grille de `docs/02` §11, sans sous-agent (limite de la session atteinte).
+
+**Reporté :** aucun point de la demande du lot H.
+
+---
+
 ## 11/11/2026 — Lot H : plan (Académie, Salle des jeux, Arène ; EXT-81 à EXT-83)
 
 Branche `feature/EXT-81-academie-jeux-arene`, une PR en fin de lot. Demande relue (`docs/demandes/2026-11-09-semaine.md`, lot H). Règle de charge appliquée (CLAUDE.md §14).
