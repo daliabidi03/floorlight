@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends
 from app.api import (
     access,
     admin_results,
+    backtest_guide,
     backtests,
     candles,
     catalogue,
@@ -91,6 +92,7 @@ protected_router.include_router(market_overview.router)
 protected_router.include_router(candles.router)
 protected_router.include_router(order_book.router)
 protected_router.include_router(trading_guide.router)
+protected_router.include_router(backtest_guide.router)
 protected_router.include_router(engine_settings.router)
 protected_router.include_router(model_parameters.router)
 protected_router.include_router(execution_parameters.router)
