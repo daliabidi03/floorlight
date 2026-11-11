@@ -1,3 +1,5 @@
+import type { ArchiveSlug } from "@/shared/lib/archive-images";
+
 /**
  * Les textes de la page « Découvrir » (EXT-21). Aucun chiffre ici : ceux de la page viennent de
  * l'API. Chaque phrase décrit ce que la plateforme fait vraiment aujourd'hui, sans partenaire, sans
@@ -47,49 +49,91 @@ export const AUDIENCES: Audience[] = [
   },
 ];
 
+export type ActivityTheme = "MARKETS" | "RISK" | "LAB" | "LEARN";
+
+export const ACTIVITY_THEMES: { value: ActivityTheme; label: string }[] = [
+  { value: "MARKETS", label: "Marchés" },
+  { value: "RISK", label: "Risque" },
+  { value: "LAB", label: "Laboratoire" },
+  { value: "LEARN", label: "Apprendre" },
+];
+
 export interface Activity {
   name: string;
+  /** Une ligne (EXT-61). */
   description: string;
+  theme: ActivityTheme;
+  /** L'écran où on le fait (un compte gratuit est demandé à l'entrée). */
+  to: string;
+  image: ArchiveSlug;
+  /** Une information discrète : d'où viennent les chiffres, ou ce qui l'accompagne. */
+  note: string;
 }
 
 export const ACTIVITIES: Activity[] = [
   {
     name: "Passer des ordres",
-    description:
-      "Au marché, à cours limité ou stop, sur les actions, les obligations, les matières premières et les devises, avec écart, frais et glissement.",
+    description: "Au marché, à cours limité ou stop, avec écart, frais et glissement.",
+    theme: "MARKETS",
+    to: "/trade",
+    image: "parquet-new-york-1963",
+    note: "Cours différés ou simulés, toujours signalés",
   },
   {
     name: "Suivre un portefeuille",
-    description:
-      "Valeur, gains réalisés et latents, positions et historique, recalculés avec les prix du fil.",
+    description: "Valeur, gains réalisés et latents, recalculés à chaque cours.",
+    theme: "MARKETS",
+    to: "/portfolios",
+    image: "registre",
+    note: "Argent virtuel uniquement",
   },
   {
     name: "Mesurer le risque",
-    description:
-      "Valeur à risque, exposition, limites, et un feu qui dit avant chaque ordre ce qu'il change.",
+    description: "Valeur à risque, exposition et limites ; un feu avant chaque ordre.",
+    theme: "RISK",
+    to: "/portfolios",
+    image: "chambre-forte-1967",
+    note: "Niveau de confiance et horizon toujours dits",
   },
   {
     name: "Tester une stratégie",
-    description:
-      "Choisissez-en une ou construisez la vôtre, puis rejouez-la sur l'historique. Un détecteur prévient quand elle est trop réglée sur le passé.",
+    description: "Rejouez une idée sur l'historique ; un détecteur signale le surapprentissage.",
+    theme: "LAB",
+    to: "/strategies",
+    image: "telescripteur",
+    note: "Même modèle d'exécution que le trading",
   },
   {
     name: "Comprendre avec l'IA",
-    description:
-      "Prédictions, sentiment des actualités et agent de trading, chacun avec son incertitude et son explication.",
+    description: "Prédictions, sentiment des actualités et agent de trading, expliqués.",
+    theme: "LAB",
+    to: "/ai-agent",
+    image: "ordinateur-ibm-704",
+    note: "Toujours avec son incertitude",
   },
   {
     name: "Éprouver une banque",
-    description:
-      "Des stress tests sur des banques conventionnelles et islamiques, à partir des chiffres de la Banque centrale de Tunisie.",
+    description: "Stress tests de banques conventionnelles et islamiques.",
+    theme: "RISK",
+    to: "/stress-testing",
+    image: "wall-street-1929",
+    note: "Chiffres de la Banque centrale de Tunisie",
   },
   {
     name: "Tarifer une assurance",
-    description: "Tarification, marges, sinistralité et provisionnement, sur des données étudiées.",
+    description: "Tarification, marges, sinistralité et provisionnement.",
+    theme: "RISK",
+    to: "/actuarial",
+    image: "machine-a-calculer",
+    note: "Sur des données étudiées, signalées",
   },
   {
     name: "Apprendre et se mesurer",
-    description: "Parcours de l'Académie, scénarios de marché, défis, concours et classements.",
+    description: "Leçons de l'Académie, scénarios de marché, défis et concours.",
+    theme: "LEARN",
+    to: "/academy",
+    image: "salle-de-lecture",
+    note: "Progression suivie leçon par leçon",
   },
 ];
 

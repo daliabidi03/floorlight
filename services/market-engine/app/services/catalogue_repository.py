@@ -20,7 +20,8 @@ from app.domain.trading_session import SessionWindow, WeeklySchedule, WeeklyTime
 
 _INSTRUMENT_COLUMNS = """
     symbol, name, asset_class, market_code, currency, tick_size, lot_size, description,
-    attributes, is_active, history_symbol, quote_provider, quote_delay_minutes, sector, is_featured
+    attributes, is_active, history_symbol, quote_provider, quote_delay_minutes, sector, is_featured,
+    EXISTS (SELECT 1 FROM instrument_logos logo WHERE logo.symbol = instruments.symbol) AS has_logo
 """
 
 
@@ -94,8 +95,12 @@ class CatalogueRepository:
             return set(rows)
 
     def catalogue_version(self) -> tuple[int, int]:
-        """Nombre d'instruments (actifs ou non) et somme de leurs numéros de version."""
-        query = text("SELECT count(*), coalesce(sum(version), 0) FROM instruments")
+        """Nombre d'instruments (actifs ou non) et somme de leurs numéros de version, plus le nombre
+        de logos : un nouveau téléchargement (`task data:logos`) renouvelle aussi le catalogue."""
+        query = text(
+            "SELECT count(*), coalesce(sum(version), 0) + (SELECT count(*) FROM instrument_logos) "
+            "FROM instruments"
+        )
         with self.engine.connect() as connection:
             count, version_sum = connection.execute(query).one()
         return int(count), int(version_sum)
@@ -240,6 +245,7 @@ def _to_instrument(row: RowMapping) -> Instrument:
         quote_route=_quote_route(row),
         sector=Sector(row["sector"]) if row["sector"] is not None else None,
         is_featured=row["is_featured"],
+        has_logo=row["has_logo"],
     )
 
 

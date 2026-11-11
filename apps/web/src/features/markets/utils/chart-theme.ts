@@ -22,7 +22,7 @@ const PALETTE_TOKENS = [
   "--chart-6",
 ];
 
-const FALLBACK_FONT = "IBM Plex Mono, ui-monospace, monospace";
+const FALLBACK_FONT = "Atkinson Hyperlegible Mono Variable, ui-monospace, monospace";
 
 /** Valeurs des tokens sur <html> au moment de l'appel (thème déjà appliqué). */
 export function readChartColors(root: HTMLElement = document.documentElement): ChartColors {

@@ -1,18 +1,27 @@
 import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
 
 import { HomeSectionTitle } from "@/features/home/components/HomeSectionTitle";
+import { FilterPills } from "@/shared/ui/FilterPills";
 
-import { ACTIVITIES } from "../utils/discover-content";
+import { ACTIVITIES, ACTIVITY_THEMES, type ActivityTheme } from "../utils/discover-content";
+import { ActivityCard } from "./ActivityCard";
 
 export const TRADING_FLOOR_PATH = "/discover/trading-floor";
 
-/** Ce qu'on y fait (EXT-21) : le titre reste à gauche, la liste complète défile à côté. */
+/**
+ * Ce qu'on y fait (EXT-21) : une grille de cartes, quatre par rangée sur grand écran, filtrée par
+ * thème en pilules (EXT-68). Chaque carte mène à l'écran où on le fait.
+ */
 export function ActivitiesSection() {
+  const [theme, setTheme] = useState<ActivityTheme | null>(null);
+  const shown =
+    theme === null ? ACTIVITIES : ACTIVITIES.filter((activity) => activity.theme === theme);
   return (
     <section aria-labelledby="ce-qu-on-y-fait" className="home-band-petrol">
-      <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-12 px-4 py-16 md:px-8 md:py-24 lg:grid-cols-12">
-        <div className="flex flex-col gap-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-16 md:px-8 md:py-24">
+        <div className="flex flex-col gap-4">
           <HomeSectionTitle
             id="ce-qu-on-y-fait"
             size="quiet"
@@ -27,14 +36,25 @@ export function ActivitiesSection() {
             <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
-        <dl className="grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
-          {ACTIVITIES.map(({ name, description }) => (
-            <div key={name} className="flex flex-col gap-2">
-              <dt className="font-display text-xl font-light">{name}</dt>
-              <dd className="text-text-muted">{description}</dd>
-            </div>
+        <FilterPills<ActivityTheme>
+          label="Activités affichées"
+          value={theme}
+          allOption={{ label: "Toutes", count: ACTIVITIES.length }}
+          options={ACTIVITY_THEMES.map(({ value, label }) => ({
+            value,
+            label,
+            count: ACTIVITIES.filter((activity) => activity.theme === value).length,
+          }))}
+          onChange={setTheme}
+          layout="line"
+        />
+        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {shown.map((activity) => (
+            <li key={activity.name}>
+              <ActivityCard activity={activity} />
+            </li>
           ))}
-        </dl>
+        </ul>
       </div>
     </section>
   );

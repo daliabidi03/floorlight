@@ -23,6 +23,13 @@ export function dayChangeOf(
   return performance?.returns.find((period) => period.period === "ONE_DAY") ?? null;
 }
 
+/** La variation sur une semaine (période « 1 semaine », F-PRF-02), à côté de la mini-courbe. */
+export function weekChangeOf(
+  performance: PortfolioPerformanceResponse | null,
+): PeriodPerformanceResponse | null {
+  return performance?.returns.find((period) => period.period === "ONE_WEEK") ?? null;
+}
+
 /**
  * La variation affichée sous la valeur en direct (critique de design, passe 3) : le serveur la
  * calcule sur la valeur de fin de sa courbe, l'en-tête montre la valeur reçue à chaque cours. Les

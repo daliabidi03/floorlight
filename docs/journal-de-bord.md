@@ -5,6 +5,79 @@
 
 ---
 
+## 10/11/2026 — Lot C : fondations, clarté et beauté (EXT-61 à EXT-68)
+
+Programme de la semaine, lot C (`docs/demandes/2026-11-09-semaine.md`). Branche `feature/EXT-61-fondations`. Décisions : [ADR-054](decisions/ADR-054-typographie.md), [ADR-055](decisions/ADR-055-logos-des-instruments.md), [ADR-056](decisions/ADR-056-references-de-design.md), ADR-051 D9. Captures : [`docs/captures/design/lot-c/`](captures/design/lot-c/).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Texte minimaliste : une idée par phrase, le détail à la demande (EXT-61) | descriptions redondantes retirées, pavés raccourcis, détail dans les bulles ⓘ et « Comment c'est calculé » | `src/test/short-text.test.ts` (aucun paragraphe visible de plus de 220 caractères hors détail) |
+| « À quoi sert cette page » sur chaque page (EXT-62) | une ligne et une vignette d'archive sous le titre des 59 routes et de l'accueil | `src/app/page-purposes.test.ts` (chaque route : objectif ≤ 90 caractères et image), `e2e/screens.spec.ts` |
+| Typographie : affichage, texte, mono tabulaire, gratuites, accents ; échelle, interlignes (EXT-63) | Newsreader, Atkinson Hyperlegible Next et Mono, auto-hébergées ; interlignes et espacements revus | ADR-054, `e2e/fonts.spec.ts`, docs/02 §3 |
+| Images réelles libres à la place des icônes décoratives ; crédits ; WebP ; chargement différé (EXT-64) | 13 photographies et documents d'archives (Wikimedia Commons, domaine public ou CC0) en WebP 192 et 720 px : objectif de chaque page, états vides, cartes de Découvrir ; crédités sur la page des sources ; vidéo Pexels à la connexion | `archive-images.ts`, `ArchiveImageCredits`, `DiscoverPage.test.tsx`, captures |
+| Un logo à côté de chaque instrument, licence et cache local, drapeaux, matières premières, monogramme (EXT-65) | 857 images (709 logos, 124 drapeaux, 24 matières premières) gardées en base, route publique ; une pastille à initiales pour les 248 autres ; trois tailles ; partout : marchés, fiches, recherche, bandeau, ticket, positions, liste de suivi, classements de l'accueil, widgets du tableau de bord | `test_instrument_logo.py`, `test_logo_download.py`, `test_logos_integration.py`, `test_overview_logo.py`, `InstrumentLogo.test.tsx`, `TickerBand.test.tsx`, `HomePage.test.tsx` |
+| Places sans données retirées de l'affichage, registre complet dans l'administration (EXT-66) | 62 places au public sur 164 ; « Registre des places » dans Administration › Données de marché | `test_place_registry*`, `PlaceRegistryPanel.test.tsx` |
+| Connexion et inscription en écran partagé, sans pied de page ni défilement, vidéo libre en pause si moins d'animations ; Google et Microsoft (EXT-67) | `AuthLayout` ; vidéo seulement page au repos, sur grand écran, sans « réduire les animations » ; fournisseurs d'abord, puis « ou avec votre adresse e-mail » | `AuthLayout.test.tsx`, `e2e/social-login.spec.ts` (fournisseur de test) |
+| Références de design en principes, sans copie ni chiffre inventé (EXT-68) | barre du haut en pilules ; liste de suivi en cartes défilantes à mini-courbes ; Découvrir en grille de cartes filtrée par thème ; positions avec courbe de 7 jours, investi, rendement fléché, « Acheter » ; variation de la semaine sur le tableau de bord ; « Dernière mise à jour il y a … » ; pied de page à colonnes et bannière | `TopBar.test.tsx`, `CardRow.test.tsx`, `PortfolioPage.test.tsx`, `DashboardPage.test.tsx`, `MarketsPage.test.tsx`, `real-delayed.test.ts`, `DiscoverPage.test.tsx`, docs/02 §16 |
+| Boucle de design et critique indépendante | 1 440, 768, 390 px, sombre et clair, console propre ; critique par sous-agent des sept écrans majeurs ; ses remarques du lot corrigées (ADR-056 D7) | captures `lot-c/`, `PriceChange.test.tsx`, `BriefingList.test.tsx` |
+
+**Décisions prises à ta place :**
+- Polices : Newsreader (titres), Atkinson Hyperlegible Next (texte) et Mono (chiffres tabulaires), auto-hébergées (ADR-054).
+- Images : archives en noir et blanc de Wikimedia Commons (domaine public ou CC0), une famille cohérente, plutôt que des photos de banque d'images en couleur ; vidéo Pexels pour la connexion.
+- Logos : téléchargés une fois et gardés en base (`instrument_logos`), servis par Floorlight, jamais par Wikimedia depuis le navigateur ; logos en toutes lettres gardés (la demande veut le logo de Wikidata), trois tailles (ADR-055).
+- Places : au public, une place qui a des instruments au catalogue ou un indice suivi ; les autres seulement dans l'administration.
+- Connexion : fournisseurs d'abord, en pleine largeur, puis « ou avec votre adresse e-mail » ; pas de boutons carrés, Floorlight n'a que deux fournisseurs (ADR-056 D5).
+- Mini-courbes : la période « 1 semaine » existante, une question par instrument, sans nouvelle route (ADR-056 D1) ; positions : prix moyen sous la quantité, investi sous la valeur, pour tenir dans 1 440 px (D2).
+- Pied de page : exception écrite à la règle des capitales espacées, limitée au pied de page, parce que la demande la décrit (ADR-056 D6) ; phrase de la bannière : « En pleine lumière », le nom du projet dit en français.
+- Critique indépendante : corrigé ce qui touche le lot ; le reste confié au lot qui refait l'écran, nommé ci-dessous (ADR-056 D7).
+
+**Reporté, avec la raison :**
+
+| Point | Raison | Repris par |
+|---|---|---|
+| Connexion Google et Microsoft avec les vraies clés | les clés ne sont pas dans `.env` ; tout le parcours est prouvé avec le fournisseur de test | dès que les clés sont ajoutées (`docs/guides/connexion-sociale.md`) |
+| Image par carte de scénario (stress testing), par chapitre (Salle des jeux), par parcours (Académie) | ces écrans sont refaits dans leur lot | lots D et H |
+| Ticket Trader à 1 440 × 900 (quantité sous le pied collant quand la place est fermée), tableau des ordres tronqué, badge « Simulé » du titre | écran refait au lot Trader ; le défaut précède le lot C | lot F |
+| Mur des villes (tableau de bord, Découvrir), axe du TUNINDEX coupé, rythme vertical de l'accueil et de Découvrir, drapeau des taux à 10 ans | écrans des marchés et des places expliqués | lot E |
+| Hauteurs des cartes côte à côte, étiquettes du graphique face à l'indice, en-tête du portefeuille à 390 px | finitions | lot J |
+| Boutons carrés des autres fournisseurs, conversion rapide | non repris (ADR-056 D5) | — |
+
+**Problèmes rencontrés et corrigés (fin de lot) :**
+- Premier passage de `task check` : 2 tests de l'Arène cherchaient « Passer un ordre » dans tout l'écran ; la nouvelle pilule de la barre du haut porte le même nom. Les tests visent maintenant le lien de la page (`main`).
+- Premier passage des parcours réels (210 réussis, 5 en échec, 39 min) : `places.spec.ts` attendait encore 164 places au public (62 depuis C5) et ouvrait Amman, passée à l'administration ; parcours réécrit (Amman absente au public, présente au registre). Crédits : un titre et une liste dans un `<dl>` (axe `definition-list`), sortis de la liste, test unitaire qui échoue sur l'ancien code. Pilule « Passer un ordre » sur l'horloge de séance à 1 024 px : montrée dès 1 280 px. Actualités de l'accueil : 893 px pour 880 réservés avec les nouveaux interlignes ; pire cas remesuré (1 077 / 911 / 893 px), réserve relevée. Leçon gardée : chercher dans `e2e/` chaque libellé ou nombre qu'une tranche change.
+
+**Vérification (ADR-032) :** commit vérifié `c2f2c3f0`. `task check` vert, plateforme arrêtée : interface 1 472 tests, market-engine 1 410, ai-service 248, risk-lab 281, bibliothèques Python, `verify` de gateway et core-api, parcours d'interface 210. `task test:e2e:stack` vert : 216 parcours réussis, 140 ignorés (propres au mode interface), aucun en échec, aucune reprise (39 min). Plateforme remise en mode normal (réel différé) après chaque série.
+
+---
+
+## 10/11/2026 — Lot C : plan (fondations, clarté et beauté, EXT-61 à EXT-68)
+
+Branche `feature/EXT-61-fondations`, une PR en fin de lot. Tranches, dans l'ordre de la demande :
+
+| Tranche | Exigences | Contenu |
+|---|---|---|
+| C1 | EXT-61, EXT-62 | « À quoi sert cette page » en haut de chaque route (`PageHeader`, pages publiques) ; pavés de texte relevés par un script, raccourcis, détail dans des bulles ⓘ ou des panneaux « Comment c'est calculé » ; test sur toutes les routes |
+| C2 | EXT-63 | polices d'affichage, de texte et mono à chiffres tabulaires (gratuites, accents français), auto-hébergées ; échelle, interlignes, espacements ; ADR |
+| C3 | EXT-64 | images réelles sous licence libre (Pexels, Unsplash, Pixabay, Wikimedia Commons), WebP, chargement différé, crédits sur la page des sources ; icônes gardées pour les commandes |
+| C4 | EXT-65 | logo de chaque instrument : Wikidata et Commons (licence, cache local), drapeaux pour les devises, image par matière première, drapeau de la place pour les indices, monogramme sinon |
+| C5 | EXT-66 | places sans instrument ni information retirées de l'affichage, registre complet gardé dans l'administration |
+| C6 | EXT-67 | connexion et inscription en écran partagé, vidéo libre (pause si `prefers-reduced-motion`), OIDC prouvé avec le faux fournisseur, ce qui attend les vraies clés dit clairement |
+| C7 | EXT-68 | références appliquées en principes : barre du haut, cartes défilantes, grilles de quatre cartes, footer à colonnes, tableau de suivi, tableau de bord, version sombre |
+
+Chaque écran touché : skills de design, boucle de captures (1 440, 768, 390 px ; sombre et clair ; console propre) ; le dernier sous-agent de la session sert à la critique indépendante des écrans majeurs.
+
+**Avancement (10/11/2026, soir) :**
+- C1 fait (65802e23) : `shared/lib/page-purposes.ts`, ligne « À quoi sert cette page » sur les 59 routes (test du routeur, parcours `screens.spec.ts`) ; descriptions redondantes retirées ; test `short-text.test.ts` (aucun paragraphe visible de plus de 220 caractères hors « Comment c'est calculé »).
+- C2 fait (0eef29ca) : Newsreader, Atkinson Hyperlegible Next et Mono, interlignes ; ADR-054 ; logo dessiné dans la barre latérale.
+- C3 fait (a89a5bc9) : 13 images d'archives (domaine public ou CC0, Wikimedia Commons), `shared/lib/archive-images.ts`, vignette à côté de l'objectif de chaque page, états vides en image, crédits sur la page des sources. Reporté aux lots D et H, avec leur refonte : une image par carte de scénario (stress testing), par chapitre (Salle des jeux) et par parcours (Académie).
+- C4 fait (1a0e5864) : logos (ADR-055), migration 0051, `task data:logos` (857 images, 248 monogrammes), route publique, `InstrumentLogo` et `SymbolLogo` dans la liste des marchés, les fiches, la recherche, les positions, la liste de suivi ; crédit dans « Données et provenance ». Reste à poser le logo dans le bandeau des cotations, le ticket d'ordre et les mouvements (C7, avec la refonte des écrans concernés).
+- C5 fait (b8619c3e) : au public, 62 places sur 164 (instruments au catalogue ou indice suivi) ; registre complet dans Administration › Données de marché › Registre des places ; deux tests de garde de market-engine oubliés en C4 corrigés (route publique des logos, cache public).
+- Machine saturée à nouveau vers 20 h 45 (charge 240 : simulateur iOS et processus Java hors du projet) : 39 tests d'interface en échec par délai, tous verts une fois rejoués (27 fichiers) ou seuls (2 fichiers).
+- C6 fait (5b19d782) : `AuthLayout` en écran partagé, vidéo libre (Tima Miroshnichenko, Pexels), aucune vidéo avec « réduire les animations » ni sur téléphone, fournisseur d'abord puis « ou avec votre adresse e-mail » ; ADR-051 D9. Connexion Google et Microsoft : **les clés ne sont pas dans `.env`** (vérifié sans lire les valeurs) ; le parcours complet est prouvé avec le fournisseur de test (`e2e/social-login.spec.ts`), le reste attend les clés (guide `docs/guides/connexion-sociale.md`).
+- Prochaine tranche : C7, références de design en principes. Plan : (a) accueil et Découvrir : rangée de cartes d'instruments défilantes (logo, nom, place, classe, dernier chiffre), grilles de quatre cartes (titre et chevron, onglets en pilules, aperçu de graphique, une ligne, informations discrètes), pied de page en colonnes et bannière finale ; (b) tableau de bord : carte « Valeur actuelle » (variation de la semaine, mini-courbe), liste de suivi à mini-graphiques, « Dernière mise à jour il y a … » ; (c) portefeuille : tableau des positions avec logo, mini-courbe, investi, valeur actuelle, rendement fléché et bouton « Acheter » en pilule ; (d) logos restants (bandeau des cotations, ticket d'ordre, mouvements) ; (e) version sombre : bordures internes fines, reflets discrets.
+
+---
+
 ## 10/11/2026 — Lot B : les prix réels (EXT-56 à EXT-60)
 
 Programme de la semaine, lot B (`docs/demandes/2026-11-09-semaine.md`). Branche `feature/EXT-56-prix-reels`. Décisions : [ADR-053](decisions/ADR-053-prix-reels.md). Audit : [`docs/audit-provenance-prix.md`](audit-provenance-prix.md).

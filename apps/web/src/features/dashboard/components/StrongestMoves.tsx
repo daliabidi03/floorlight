@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { LivePrice } from "@/features/markets/components/LivePrice";
 import { PriceChange } from "@/features/markets/components/PriceChange";
 import { QuoteSourceMark } from "@/features/markets/components/QuoteSourceMark";
+import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
@@ -58,9 +59,21 @@ export function StrongestMoves({ count }: { count: number }) {
             key={live.quote.symbol}
             className="flex items-center justify-between gap-3 py-2 text-sm"
           >
-            <Link to={`/markets/${live.quote.symbol}`} className="min-w-0 hover:underline">
-              <span className="block font-numeric font-medium text-text">{live.quote.symbol}</span>
-              <span className="block truncate text-xs text-text-muted">{instrument?.name}</span>
+            <Link
+              to={`/markets/${live.quote.symbol}`}
+              className="flex min-w-0 items-center gap-2 hover:underline"
+            >
+              <SymbolLogo
+                symbol={live.quote.symbol}
+                size="row"
+                {...(instrument === undefined ? {} : { name: instrument.name })}
+              />
+              <span className="min-w-0">
+                <span className="block font-numeric font-medium text-text">
+                  {live.quote.symbol}
+                </span>
+                <span className="block truncate text-xs text-text-muted">{instrument?.name}</span>
+              </span>
             </Link>
             <span className="flex flex-col items-end gap-0.5">
               <span className="inline-flex items-center gap-1">

@@ -5,7 +5,7 @@ export function MethodList() {
   return (
     <section aria-labelledby="methodes" className="flex flex-col gap-6">
       <div className="flex max-w-3xl flex-col gap-2">
-        <h2 id="methodes" className="font-display text-2xl font-light">
+        <h2 id="methodes" className="font-display text-2xl font-normal">
           Les chiffres calculés par Floorlight
         </h2>
         <p className="text-text-muted">

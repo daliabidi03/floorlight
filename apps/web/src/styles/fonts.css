@@ -1,27 +1,31 @@
 /*
- * Polices de l'interface (docs/02 §3, ADR-013 D9) : les fichiers de Fontsource, déclarés ici pour
+ * Polices de l'interface (docs/02 §3, ADR-054) : les fichiers de Fontsource, déclarés ici pour
  * choisir l'affichage de chacun (Fontsource impose « swap » partout).
+ *
+ * - Newsreader (titres) : un caractère à empattements de la presse, pour les titres seulement ;
+ * - Atkinson Hyperlegible Next (texte) : dessinée pour la lisibilité, l / I / 1 et 0 / O distincts ;
+ * - Atkinson Hyperlegible Mono (chiffres) : la même famille, à chasse fixe, pour les colonnes.
+ * Trois polices variables (graisses 200 à 800) : un fichier par police et par jeu de caractères.
  *
  * Seuls les jeux « latin » (le français, les chiffres, l'euro) et « latin étendu » (noms propres
  * étrangers des actualités et des sociétés : ğ, ł, Š…) sont déclarés. Le navigateur ne télécharge
  * un fichier que si la page contient un caractère de sa plage (unicode-range).
  *
  * Deux règles, pour qu'aucun texte ne change de police sous les yeux (aucun décalage, NFR-02) :
- * - « swap » pour les quatre faces du premier écran, préchargées par index.html : elles arrivent
- *   avant le premier rendu ;
- * - « optional » pour toutes les autres : chargées à leur premier usage, elles servent si elles
- *   arrivent dans les 100 ms ; sinon le texte garde la police de secours jusqu'au prochain
- *   chargement de la page (elles sont alors en cache), sans jamais en changer.
+ * - « swap » pour les trois fichiers « latin », préchargés par index.html : ils arrivent avant le
+ *   premier rendu ;
+ * - « optional » pour le latin étendu : chargé à son premier usage, il sert s'il arrive dans les
+ *   100 ms ; sinon le texte garde la police de secours jusqu'au prochain chargement de la page.
  */
 
 /* --- Premier écran : préchargées (index.html), affichage « swap » ---------------------------- */
 
 @font-face {
-  font-family: "Sora Variable";
+  font-family: "Newsreader Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 100 800;
-  src: url("../../node_modules/@fontsource-variable/sora/files/sora-latin-wght-normal.woff2")
+  font-weight: 200 800;
+  src: url("../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2")
     format("woff2-variations");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -29,75 +33,37 @@
 }
 
 @font-face {
-  font-family: "IBM Plex Sans";
+  font-family: "Atkinson Hyperlegible Next Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 400;
-  src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2")
-    format("woff2");
+  font-weight: 200 800;
+  src: url("../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2")
+    format("woff2-variations");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "IBM Plex Sans";
+  font-family: "Atkinson Hyperlegible Mono Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 500;
-  src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2")
-    format("woff2");
+  font-weight: 200 800;
+  src: url("../../node_modules/@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2")
-    format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* --- Plus bas dans la page ou sur d'autres écrans : affichage « optional » ------------------ */
+/* --- Latin étendu : affichage « optional » ------------------------------------------------- */
 
 @font-face {
-  font-family: "IBM Plex Sans";
+  font-family: "Newsreader Variable";
   font-style: normal;
   font-display: optional;
-  font-weight: 600;
-  src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2")
-    format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-display: optional;
-  font-weight: 500;
-  src: url("../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")
-    format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* --- Latin étendu : rare, jamais préchargé, affichage « optional » ------------------------- */
-
-@font-face {
-  font-family: "Sora Variable";
-  font-style: normal;
-  font-display: optional;
-  font-weight: 100 800;
-  src: url("../../node_modules/@fontsource-variable/sora/files/sora-latin-ext-wght-normal.woff2")
+  font-weight: 200 800;
+  src: url("../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-ext-wght-normal.woff2")
     format("woff2-variations");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
@@ -106,12 +72,12 @@
 }
 
 @font-face {
-  font-family: "IBM Plex Sans";
+  font-family: "Atkinson Hyperlegible Next Variable";
   font-style: normal;
   font-display: optional;
-  font-weight: 400;
-  src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-400-normal.woff2")
-    format("woff2");
+  font-weight: 200 800;
+  src: url("../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2")
+    format("woff2-variations");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
@@ -119,51 +85,12 @@
 }
 
 @font-face {
-  font-family: "IBM Plex Sans";
+  font-family: "Atkinson Hyperlegible Mono Variable";
   font-style: normal;
   font-display: optional;
-  font-weight: 500;
-  src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-500-normal.woff2")
-    format("woff2");
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-display: optional;
-  font-weight: 600;
-  src: url("../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-ext-600-normal.woff2")
-    format("woff2");
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-display: optional;
-  font-weight: 400;
-  src: url("../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-400-normal.woff2")
-    format("woff2");
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-display: optional;
-  font-weight: 500;
-  src: url("../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-500-normal.woff2")
-    format("woff2");
+  font-weight: 200 800;
+  src: url("../../node_modules/@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-ext-wght-normal.woff2")
+    format("woff2-variations");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,

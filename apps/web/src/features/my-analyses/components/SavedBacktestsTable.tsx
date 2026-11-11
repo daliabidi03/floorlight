@@ -1,5 +1,3 @@
-import { FlaskConical } from "lucide-react";
-
 import { formatDateTime, formatPercent } from "@/shared/i18n/format";
 import type { BacktestSummaryResponse } from "@/shared/lib/api/generated/market-engine";
 import { csvDecimal } from "@/shared/lib/csv";
@@ -58,7 +56,7 @@ export function SavedBacktestsTable({
       emptyState={
         <EmptyState
           isCompact
-          icon={<FlaskConical size={24} aria-hidden="true" />}
+          image="joueurs-d-echecs"
           title="Aucun backtest enregistré"
           description="Chaque backtest calculé dans l'écran Stratégies est rangé ici, rouvrable et exportable."
           action={

@@ -12,6 +12,7 @@ import {
 } from "@/test/fake-api";
 import { useToastStore } from "@/shared/ui/toast-store";
 import { FAKE_COMPETITION_PORTFOLIO } from "@/test/fake-arena";
+import { fakeOverviewItem } from "@/test/fake-home";
 import { marketHandlers } from "@/test/fake-market";
 import {
   fakeAllocation,
@@ -74,6 +75,11 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
     expect(normalizeSpaces(rows[2]?.textContent ?? null)).toContain(
       "Capital initial+100 000,00 USD",
     );
+    // Un flux de trésorerie n'est ni un gain ni une perte : le signe, sans vert ni rouge
+    const feeRow = rows[1];
+    if (feeRow === undefined) throw new Error("ligne des frais absente");
+    const fee = within(feeRow).getByText(/-18\s000,00\sUSD/);
+    expect(fee).not.toHaveClass("text-loss-text");
   });
 
   it("réinitialise après confirmation, puis relit le portefeuille, ses positions, sa répartition et son risque", async () => {
@@ -254,6 +260,42 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
     expect(row).toContain("112,00 USD");
     expect(row).toContain("+120,00 USD");
     expect(row).toContain("+12,00 %");
+  });
+
+  it("dit la valeur actuelle et le montant investi, et propose « Acheter » à qui peut passer un ordre (EXT-68)", async () => {
+    stubPortfolio({
+      "GET /api/v1/market/overview/series/KO": () =>
+        jsonResponse(200, fakeOverviewItem({ symbol: "KO", changeRatio: 0.023 })),
+    });
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+
+    const table = await screen.findByRole("table", { name: "Positions ouvertes" });
+    const headers = within(table)
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    expect(headers).toEqual(expect.arrayContaining(["Valeur actuelle"]));
+    const row = normalizeSpaces(within(table).getAllByRole("row")[1]?.textContent ?? null);
+    expect(row).toContain("prix moyen à 100,00 USD");
+    expect(row).toContain("1 120,00 USD");
+    expect(row).toContain("investi 1 000,00 USD");
+    // La mini-courbe de la semaine, dite aux lecteurs d'écran
+    expect(await within(table).findByText("Sur 7 jours : +2,30 %")).toBeInTheDocument();
+    expect(within(table).getByRole("link", { name: /Acheter/ })).toHaveAttribute(
+      "href",
+      `/trade?portfolioId=${PORTFOLIO.id}&symbol=KO`,
+    );
+  });
+
+  it("ne propose pas « Acheter » à un compte qui ne peut pas passer d'ordre (EXT-68)", async () => {
+    const analyst = fakeAccount({
+      roles: ["ANALYST"],
+      permissions: TRADER_PERMISSIONS.filter((permission) => permission !== "order:place"),
+    });
+    stubPortfolio(sessionHandlers(analyst));
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+
+    const table = await screen.findByRole("table", { name: "Positions ouvertes" });
+    expect(within(table).queryByRole("link", { name: /Acheter/ })).not.toBeInTheDocument();
   });
 
   it("montre les positions fermées : dates, prix d'entrée et de sortie, P&L réalisé, durée de détention", async () => {

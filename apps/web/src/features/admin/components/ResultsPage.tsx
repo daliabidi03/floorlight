@@ -1,4 +1,3 @@
-import { FolderSearch } from "lucide-react";
 import { useState } from "react";
 
 import { formatDateTime } from "@/shared/i18n/format";
@@ -35,7 +34,7 @@ export function ResultsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Résultats des simulations"
-        description="Tout ce qui a été calculé sur la plateforme, par qui et quand : les 200 plus récents de chaque module."
+        description="Les 200 plus récents de chaque module."
       />
       {missing.map((item) => (
         <Notice key={item.module} tone="warning" title={`Résultats manquants : ${item.module}`}>
@@ -83,7 +82,7 @@ export function ResultsPage() {
             pageSize={20}
             emptyState={
               <EmptyState
-                icon={<FolderSearch size={24} aria-hidden="true" />}
+                image="registre"
                 title="Aucun résultat"
                 description="Rien ne correspond : essayez un autre mot, ou un autre module."
               />

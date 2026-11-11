@@ -1,0 +1,50 @@
+import { screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
+import { marketHandlers, quoteHandlers } from "@/test/fake-market";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+/** Un écran léger du simulateur : l'historique, sans transaction. */
+const EMPTY_HISTORY = {
+  "GET /api/v1/portfolios": () => jsonResponse(200, []),
+  "GET /api/v1/executions": () =>
+    jsonResponse(200, { items: [], page: 0, size: 25, totalCount: 0 }),
+};
+
+async function topBar(permissions: string[]) {
+  stubPlatform({
+    ...sessionHandlers(fakeAccount({ roles: ["TRADER"], permissions })),
+    ...marketHandlers(),
+    ...quoteHandlers(),
+    ...EMPTY_HISTORY,
+  });
+  await renderAppAt("/transactions");
+  const search = await screen.findByRole("button", { name: /Rechercher un actif/ });
+  const header = search.closest("header");
+  if (header === null) throw new Error("barre du haut absente");
+  return header;
+}
+
+describe("barre du haut (docs/02 §7, EXT-68)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("propose « Passer un ordre » en pilule à qui peut passer un ordre", async () => {
+    const header = await topBar(TRADER_PERMISSIONS);
+
+    expect(within(header).getByRole("link", { name: "Passer un ordre" })).toHaveAttribute(
+      "href",
+      "/trade",
+    );
+  });
+
+  it("ne le propose pas à un compte qui ne peut pas passer d'ordre", async () => {
+    const header = await topBar(
+      TRADER_PERMISSIONS.filter((permission) => permission !== "order:place"),
+    );
+
+    expect(within(header).queryByRole("link", { name: "Passer un ordre" })).not.toBeInTheDocument();
+  });
+});

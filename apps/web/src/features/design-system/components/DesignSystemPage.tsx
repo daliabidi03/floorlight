@@ -14,6 +14,7 @@ import { OverlaysGallery } from "./OverlaysGallery";
 import { ShapeTokens } from "./ShapeTokens";
 import { StatesGallery } from "./StatesGallery";
 import { TypographyScale } from "./TypographyScale";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 /** Guide vivant du design system (docs/02 §7) : tokens et composants, dans chaque thème. */
 export function DesignSystemPage() {
@@ -21,6 +22,7 @@ export function DesignSystemPage() {
     <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10 md:px-6">
       <header className="flex flex-col gap-4">
         <h1 className="text-2xl">Design system de Floorlight</h1>
+        <PagePurpose />
         <p className="max-w-3xl text-text-muted">
           « La salle de marché, le soir » : fond encre, données qui s'allument, un seul accent
           ambre. Chaque élément ci-dessous s'affiche dans le thème choisi ; les couleurs indiquent

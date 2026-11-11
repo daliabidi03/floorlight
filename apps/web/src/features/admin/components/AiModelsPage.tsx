@@ -31,10 +31,7 @@ export function AiModelsPage() {
   const { models, error, retry } = useTrendModels();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Modèles d'IA"
-        description="Chaque modèle, ses mesures hors échantillon face à sa référence, son activation et son ré-entraînement."
-      />
+      <PageHeader title="Modèles d'IA" />
       <AssetScoreModelsCard />
       <SentimentAnalysisCard />
       <AgentRunsCard />
@@ -52,9 +49,9 @@ export function AiModelsPage() {
       </section>
       <Card title="Recalculés à chaque lecture">
         <p className="text-text">
-          Les régimes de marché, les séances inhabituelles et les recommandations de portefeuille
-          n'ont pas de version à activer : ils se recalculent sur les dernières données, avec leurs
-          méthodes et leurs sources affichées à côté de chaque résultat.
+          Régimes de marché, séances inhabituelles, recommandations : aucune version à activer. Ils
+          se recalculent sur les dernières données. Méthode et sources sont à côté de chaque
+          résultat.
         </p>
       </Card>
       <TrendTrainingCard />

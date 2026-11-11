@@ -1,4 +1,4 @@
-import { Plus, Trophy } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
@@ -86,7 +86,7 @@ export function CompetitionsSection() {
             </div>
           ) : competitions.length === 0 ? (
             <EmptyState
-              icon={<Trophy size={24} aria-hidden="true" />}
+              image="joueurs-d-echecs"
               title="Aucun concours pour l'instant"
               description={
                 canManage

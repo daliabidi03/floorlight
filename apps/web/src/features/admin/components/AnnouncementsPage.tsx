@@ -72,7 +72,7 @@ export function AnnouncementsPage() {
     <div className="flex max-w-3xl flex-col gap-6">
       <PageHeader
         title="Annonces"
-        description="Prévenez tous les comptes, ou un rôle. L'annonce arrive dans leur cloche, et par e-mail s'ils l'ont choisi."
+        description="Elle arrive dans la cloche, et par e-mail pour qui l'a choisi."
       />
       <Card title="Nouvelle annonce">
         <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">

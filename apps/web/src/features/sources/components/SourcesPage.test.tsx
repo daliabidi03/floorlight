@@ -36,8 +36,23 @@ describe("Sources et méthodologie (ADR-029 D4)", () => {
       "href",
       "https://www.pexels.com/video/hong-kong-city-at-night-7206746/",
     );
-    expect(within(credits).getByText(/Licence Pexels/)).toBeVisible();
+    // Les deux vidéos : l'accueil, puis la connexion et l'inscription (EXT-67)
+    expect(within(credits).getAllByText(/Licence Pexels/)).toHaveLength(2);
+    expect(
+      within(credits).getByRole("link", { name: "Tima Miroshnichenko, sur Pexels" }),
+    ).toHaveAttribute("href", "https://www.pexels.com/video/financial-market-7579577/");
     expect(within(credits).getByText(/TradingView Lightweight Charts/)).toBeVisible();
+    // Une liste de définitions ne contient que des groupes « terme, définition » (axe,
+    // definition-list) : les images d'archives ont leur propre titre et leur liste, à côté
+    for (const list of credits.querySelectorAll("dl")) {
+      for (const group of list.children) {
+        const tags = [...group.children].map((child) => child.tagName);
+        expect(tags.every((tag) => tag === "DT" || tag === "DD")).toBe(true);
+      }
+    }
+    expect(
+      within(credits).getByRole("heading", { name: "Images d'archives (Wikimedia Commons)" }),
+    ).toBeVisible();
   });
 
   it("dit la nature de chaque chiffre, puis chaque source par famille, avec sa licence et son lien", async () => {

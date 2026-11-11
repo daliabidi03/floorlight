@@ -1,5 +1,3 @@
-import { CandlestickChart } from "lucide-react";
-
 import { InstrumentChartCard } from "@/features/markets/components/InstrumentChartCard";
 import { useInstrumentSheet } from "@/features/markets/hooks/useInstrumentSheet";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -31,7 +29,7 @@ export function TradeChartPanel({ symbol }: { symbol: string }) {
   if (symbol === "") {
     return (
       <EmptyState
-        icon={<CandlestickChart size={32} aria-hidden="true" />}
+        image="telescripteur"
         title="Choisissez un instrument"
         description="Son graphique s'affiche ici : vous voyez le marché avant de décider."
       />

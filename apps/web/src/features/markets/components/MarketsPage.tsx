@@ -13,6 +13,7 @@ import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { useMarketStatuses } from "../hooks/useMarketStatuses";
 import { EconomicCalendarCard } from "./EconomicCalendarCard";
+import { LastUpdateNote } from "./LastUpdateNote";
 import { MacroIndicatorsCard } from "./MacroIndicatorsCard";
 import { MarketsCatalogue } from "./MarketsCatalogue";
 import { NewsCard } from "./NewsCard";
@@ -56,7 +57,7 @@ export function MarketsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Marchés"
-        description="Les quatre classes d'actifs, chacune sur sa place de cotation."
+        description={<LastUpdateNote status={status} />}
         actions={
           <ButtonLink to="/markets/places" variant="secondary">
             Toutes les places du monde

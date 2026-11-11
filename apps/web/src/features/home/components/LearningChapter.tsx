@@ -1,4 +1,4 @@
-import { GraduationCap, Search } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
@@ -70,7 +70,7 @@ export function LearningChapter() {
             {hasError && <ErrorState message="Le glossaire n'a pas pu être lu." onRetry={retry} />}
             {!isLoading && !hasError && results.length === 0 && (
               <EmptyState
-                icon={<Search size={20} aria-hidden="true" />}
+                image="registre"
                 title="Aucune notion trouvée"
                 description="Essayez un autre mot, sans accent ou au singulier."
               />

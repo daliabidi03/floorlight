@@ -19,6 +19,7 @@ import { usePublicPlaces } from "../hooks/usePublicPlaces";
 import { type CatalogueQuery, catalogueQueryOf, searchParamsOf } from "../utils/catalogue-query";
 import { ASSET_CLASS_LABELS, ASSET_CLASSES } from "../utils/labels";
 import { PublicInstrumentTable } from "./PublicInstrumentTable";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 /** La frappe est envoyée au serveur une fois terminée. */
 const SEARCH_DELAY_MS = 300;
@@ -61,9 +62,10 @@ export function PublicMarketsPage() {
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 md:px-6 md:py-16">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="flex max-w-3xl flex-col gap-3">
-          <h1 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-tight font-light tracking-[-0.03em]">
+          <h1 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-tight font-normal tracking-[-0.015em]">
             Marchés
           </h1>
+          <PagePurpose />
           <p className="text-lg text-text-muted">
             Actions, obligations, matières premières, devises et indices de toutes les places.
             Ouvrez une fiche pour comprendre un instrument.{" "}

@@ -2,6 +2,7 @@ import { formatDate, formatDateTime } from "@/shared/i18n/format";
 import type { BacktestResponse } from "@/shared/lib/api/generated/market-engine";
 import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
+import { MoreDetails } from "@/shared/ui/MoreDetails";
 import { Notice } from "@/shared/ui/Notice";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
@@ -49,12 +50,21 @@ export function BacktestResultView({ backtest }: { backtest: BacktestResponse })
           {backtest.sources.map((source) => `${source.name} — ${source.licence}`).join(" · ")}
         </p>
         <p className="mt-3 text-sm text-text-muted">
-          Sans <TermLabel label="biais d'anticipation" code="look-ahead-bias" /> : chaque jour, la
-          stratégie décide à la clôture avec les seuls cours connus, et son ordre passe le lendemain
-          à l'ouverture, avec la fourchette et les frais du trading manuel (modèle d'exécution{" "}
-          {backtest.executionModelVersion}, paramètres version {backtest.executionParametersVersion}
-          ). Sharpe calculé avec un taux sans risque nul.
+          Sans <TermLabel label="biais d'anticipation" code="look-ahead-bias" /> : la stratégie ne
+          voit que les cours déjà connus.
         </p>
+        <div className="mt-2">
+          <MoreDetails label="Comment c'est calculé">
+            <p className="text-sm text-text-muted">
+              Chaque jour, la stratégie décide à la clôture. Son ordre passe le lendemain à
+              l'ouverture, avec la fourchette et les frais du trading manuel.
+            </p>
+            <p className="text-sm text-text-muted">
+              Modèle d'exécution {backtest.executionModelVersion}, paramètres version{" "}
+              {backtest.executionParametersVersion}. Sharpe calculé avec un taux sans risque nul.
+            </p>
+          </MoreDetails>
+        </div>
       </Card>
       <EquityCurvesCard backtest={backtest} />
     </div>

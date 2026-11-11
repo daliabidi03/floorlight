@@ -42,7 +42,6 @@ export function StressScenariosPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Scénarios de stress et seuils"
-        description="Ce que les analystes peuvent jouer, et quand une banque passe à l'orange ou au rouge."
         actions={
           <Button
             icon={<Plus size={16} aria-hidden="true" />}

@@ -16,7 +16,7 @@ const ATTRIBUTIONS = [
     notice: "Made with Natural Earth — https://www.naturalearthdata.com/",
   },
   {
-    name: "Sora, IBM Plex Sans, IBM Plex Mono (polices)",
+    name: "Newsreader, Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono (polices)",
     licence: "SIL Open Font License 1.1",
     notice: "",
   },

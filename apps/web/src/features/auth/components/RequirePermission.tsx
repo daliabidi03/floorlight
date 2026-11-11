@@ -1,4 +1,3 @@
-import { ShieldX } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ButtonLink } from "@/shared/ui/ButtonLink";
@@ -51,7 +50,7 @@ export function RequirePermission({ permission, title, children }: RequirePermis
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <h1 className="text-2xl">{title}</h1>
         <EmptyState
-          icon={<ShieldX size={32} aria-hidden="true" />}
+          image="chambre-forte-1967"
           title="Accès réservé"
           description={`Cet écran demande la permission « ${permission} », que vos rôles ne donnent pas. Un administrateur peut vous l'attribuer.`}
           action={

@@ -3,10 +3,12 @@ import { Link } from "react-router";
 
 import { LivePrice } from "@/features/markets/components/LivePrice";
 import { PriceChange } from "@/features/markets/components/PriceChange";
+import { WeekCurve } from "@/features/markets/components/WeekCurve";
 import { QuoteSourceMark } from "@/features/markets/components/QuoteSourceMark";
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
+import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
 import { useWatchlist } from "@/features/markets/hooks/useWatchlist";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
@@ -15,6 +17,9 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
+import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import { CardRow } from "@/shared/ui/CardRow";
 
 /**
  * Ma liste de suivi (EXT-42) : les instruments que je suis, au dernier cours et à la variation du
@@ -27,6 +32,8 @@ export function WatchlistWidget({ title }: { title: string }) {
   const { quotes } = useLiveQuotes(items.map((item) => item.symbol));
   const platformSource = useMarketFeedStatus().status?.source;
   const instrumentOf = new Map(instruments.map((instrument) => [instrument.symbol, instrument]));
+  const { markets } = useMarketStatuses();
+  const marketNames = new Map(markets.map((market) => [market.code, market.name]));
   return (
     <Card
       title={title}
@@ -63,27 +70,49 @@ export function WatchlistWidget({ title }: { title: string }) {
         </p>
       )}
       {items.length > 0 && (
-        <ul aria-label="Instruments suivis" className="flex flex-col divide-y divide-border">
+        <CardRow label="Instruments suivis">
           {items.map((item) => {
             const live = quotes[item.symbol];
             const instrument = instrumentOf.get(item.symbol);
             return (
               <li
                 key={item.symbol}
-                className="flex items-center justify-between gap-3 py-2 text-sm"
+                className="relative flex w-56 shrink-0 snap-start flex-col gap-3 rounded-card border border-border bg-surface-1 p-4 text-sm"
               >
-                <Link to={`/markets/${item.symbol}`} className="min-w-0 hover:underline">
-                  <span className="block font-numeric font-medium text-text">{item.symbol}</span>
-                  <span className="block truncate text-xs text-text-muted">
-                    {item.name ?? "Retiré du catalogue"}
+                <Link
+                  to={`/markets/${item.symbol}`}
+                  className="flex min-w-0 items-center gap-3 pr-8 hover:underline"
+                >
+                  <SymbolLogo
+                    symbol={item.symbol}
+                    size="row"
+                    {...(item.name === null ? {} : { name: item.name })}
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium text-text">
+                      {item.name ?? "Retiré du catalogue"}
+                    </span>
+                    <span className="block font-numeric text-xs text-text-muted">
+                      {item.symbol}
+                    </span>
                   </span>
                 </Link>
-                <span className="flex items-center gap-3">
-                  {live === undefined ? (
-                    <span className="text-text-muted">Pas encore de cours</span>
-                  ) : (
-                    <span className="flex flex-col items-end gap-0.5">
-                      <span className="inline-flex items-center gap-1">
+                {instrument !== undefined && (
+                  <span className="flex min-w-0 items-center gap-2 text-xs text-text-muted">
+                    <span className="shrink-0 rounded-full border border-border px-2 py-0.5">
+                      {ASSET_CLASS_LABELS[instrument.assetClass].singular}
+                    </span>
+                    <span className="truncate">
+                      {marketNames.get(instrument.marketCode) ?? instrument.marketCode}
+                    </span>
+                  </span>
+                )}
+                {live === undefined ? (
+                  <span className="text-text-muted">Pas encore de cours</span>
+                ) : (
+                  <span className="flex items-end justify-between gap-3">
+                    <span className="flex flex-col gap-0.5">
+                      <span className="inline-flex items-center gap-1 text-lg font-semibold">
                         <QuoteSourceMark
                           source={live.quote.source}
                           provider={instrument?.quoteProvider}
@@ -93,23 +122,26 @@ export function WatchlistWidget({ title }: { title: string }) {
                       </span>
                       <PriceChange quote={live.quote} />
                     </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      watchlist.unwatch(item.symbol);
-                    }}
-                    disabled={watchlist.isChanging}
-                    className="inline-flex size-8 items-center justify-center rounded-md text-text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
-                  >
-                    <X size={16} aria-hidden="true" />
-                    <span className="sr-only">Ne plus suivre {item.symbol}</span>
-                  </button>
-                </span>
+                    <span className="flex flex-col items-end gap-0.5 text-xs text-text-muted">
+                      <WeekCurve symbol={item.symbol} width={64} height={28} />7 jours
+                    </span>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    watchlist.unwatch(item.symbol);
+                  }}
+                  disabled={watchlist.isChanging}
+                  className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-md text-text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
+                >
+                  <X size={16} aria-hidden="true" />
+                  <span className="sr-only">Ne plus suivre {item.symbol}</span>
+                </button>
               </li>
             );
           })}
-        </ul>
+        </CardRow>
       )}
     </Card>
   );

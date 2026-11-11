@@ -6,7 +6,7 @@ import { ANONYMOUS_HANDLERS, stubPlatform } from "@/test/fake-api";
 import { homeHandlers, overviewHandlers } from "@/test/fake-home";
 import { renderAppAt } from "@/test/render";
 
-import { AUDIENCES, QUESTIONS, STEPS } from "../utils/discover-content";
+import { ACTIVITIES, AUDIENCES, QUESTIONS, STEPS } from "../utils/discover-content";
 
 const REQUIRED_SECTIONS = [
   "Une salle de marché où l'on apprend sans risque",
@@ -43,6 +43,26 @@ describe("page Découvrir, pour tout le monde (EXT-21)", () => {
     expect(STEPS).toHaveLength(3);
     const steps = screen.getByRole("region", { name: "Trois étapes pour commencer" });
     expect(within(steps).getAllByRole("listitem")).toHaveLength(STEPS.length);
+  });
+
+  it("range les activités en cartes, filtrées par thème en pilules, chacune vers son écran (EXT-68)", async () => {
+    const user = userEvent.setup();
+    await renderDiscover();
+
+    const section = await screen.findByRole("region", { name: "Ce que l'on fait dans la salle" });
+    expect(within(section).getAllByRole("listitem")).toHaveLength(ACTIVITIES.length);
+
+    await user.click(within(section).getByRole("radio", { name: /Risque/ }));
+
+    const shown = within(section).getAllByRole("link", {
+      name: /Éprouver une banque|Tarifer|Mesurer/,
+    });
+    expect(shown).toHaveLength(3);
+    expect(within(section).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(section).getByRole("link", { name: /Éprouver une banque/ })).toHaveAttribute(
+      "href",
+      "/stress-testing",
+    );
   });
 
   it("n'invente ni partenaire ni témoignage", async () => {

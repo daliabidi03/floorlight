@@ -55,7 +55,7 @@ function CurrentRegime({ signals }: { signals: MarketSignalsResponse }) {
         <TermLabel label="Régime de marché" code="market-regime" />
       </p>
       <p className="flex flex-wrap items-baseline gap-x-3">
-        <span className="font-display text-2xl font-light text-text">{regime.label}</span>
+        <span className="font-display text-2xl font-normal text-text">{regime.label}</span>
         <span className="text-sm text-text-muted">
           depuis le {formatDate(regime.since)}, {regime.sessions}{" "}
           {regime.sessions > 1 ? "séances" : "séance"}

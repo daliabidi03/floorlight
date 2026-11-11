@@ -6,7 +6,6 @@ import { formatAmount } from "@/shared/i18n/currencies";
 import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
 import type { PortfolioTransactionResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
-import { classNames } from "@/shared/lib/class-names";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Card } from "@/shared/ui/Card";
 import type { DataSource } from "@/shared/lib/api/generated/market-engine";
@@ -104,17 +103,9 @@ function journalColumns(
       key: "amount",
       header: "Montant",
       isNumeric: true,
-      render: (line) => (
-        <span
-          className={classNames(
-            "whitespace-nowrap",
-            Number(line.amount) > 0 && "text-gain-text",
-            Number(line.amount) < 0 && "text-loss-text",
-          )}
-        >
-          {signedAmount(line)}
-        </span>
-      ),
+      // Un flux de trésorerie (achat, frais, dépôt) n'est ni un gain ni une perte : son signe suffit,
+      // sans le vert ni le rouge réservés aux gains et aux pertes (docs/02 §11, critique du lot C)
+      render: (line) => <span className="whitespace-nowrap">{signedAmount(line)}</span>,
       sortValue: (line) => Number(line.amount),
       csvValue: (line) => csvDecimal(line.amount),
     },

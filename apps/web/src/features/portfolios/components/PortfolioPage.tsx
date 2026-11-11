@@ -5,6 +5,7 @@ import { formatAmount } from "@/shared/i18n/currencies";
 import { formatDate, formatRate } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
+import { trendOf } from "@/shared/lib/trend";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { KpiCard } from "@/shared/ui/KpiCard";
@@ -32,6 +33,7 @@ import { RiskLimitsCard } from "./RiskLimitsCard";
 import { RiskSnapshotsCard } from "./RiskSnapshotsCard";
 import { TradingHabitsCard } from "./TradingHabitsCard";
 import { WeeklyReportCard } from "./WeeklyReportCard";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 /** Phrase « À retenir » sous les indicateurs : où est l'argent du portefeuille. */
 function summarize(portfolio: PortfolioResponse): string {
@@ -96,6 +98,7 @@ export function PortfolioPage() {
                 <DataBadge kind="simulated" />
                 {portfolio.kind === "EXAMPLE" && <DataBadge kind="example" />}
               </div>
+              <PagePurpose />
               <p className="text-sm text-text-muted">
                 Ouvert le {formatDate(portfolio.createdAt)} avec{" "}
                 {formatAmount(portfolio.initialCapital, portfolio.referenceCurrency)}
@@ -119,7 +122,9 @@ export function PortfolioPage() {
               <KpiCard
                 label="Gain depuis le début"
                 glossaryCode="profit-since-start"
-                value={formatAmount(portfolio.profitSinceStart, portfolio.referenceCurrency)}
+                // Un gain s'écrit avec son signe et sa flèche, comme le P&L des positions
+                value={`${Number(portfolio.profitSinceStart) > 0 ? "+" : ""}${formatAmount(portfolio.profitSinceStart, portfolio.referenceCurrency)}`}
+                valueTrend={trendOf(Number(portfolio.profitSinceStart))}
                 change={profitRatio(portfolio)}
                 changeDecimals={2}
                 period="du capital initial"

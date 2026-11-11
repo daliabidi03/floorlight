@@ -1,5 +1,6 @@
 import { ChapterContents } from "./ChapterContents";
 import { LiveStatusBoard } from "./LiveStatusBoard";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 /**
  * Chapitre 00, l'ouverture du récit (ADR-015 D1 ; B2, ADR-022 D13) : une page de contenu, pas une
@@ -12,10 +13,11 @@ export function OpeningChapter() {
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <h1
           id="ouverture-title"
-          className="max-w-4xl font-display text-3xl leading-tight font-light tracking-[-0.03em] text-balance md:text-5xl"
+          className="max-w-4xl font-display text-3xl leading-tight font-normal tracking-[-0.015em] text-balance md:text-5xl"
         >
           Comment fonctionne une salle de marché
         </h1>
+        <PagePurpose />
         <p className="mt-4 max-w-3xl text-lg text-text-muted">
           Sept chapitres pour voir, avec les vrais modèles de la plateforme, comment naît un prix,
           comment un ordre s'exécute, comment on mesure un risque et ce qui tourne sous le capot.

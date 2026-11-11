@@ -20,7 +20,10 @@ export function SectionTitle({ id, title, to, description, actions }: SectionTit
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
-        <h2 id={id} className="font-display text-2xl font-light tracking-[-0.025em] md:text-[2rem]">
+        <h2
+          id={id}
+          className="font-display text-2xl font-normal tracking-[-0.015em] md:text-[2rem]"
+        >
           {to === undefined ? (
             title
           ) : (

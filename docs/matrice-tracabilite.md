@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 201 |
+| ✅ fait et testé | 209 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 25 |
+| ⬜ à faire | 17 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -278,14 +278,14 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-58** | Audit de provenance des prix | P15 lot B | market-engine `price_provenance`, `price_provenance_audit`, commande `audit_prices` (`task audit:prices`) | `docs/audit-provenance-prix.md` | `test_price_provenance.py`, `test_price_provenance_audit.py` (catalogue compté à la main) ; relevé du 10/11/2026 15:10 UTC : 93,3 % réels, 74 simulés, chacun avec sa raison ; avant : 72,6 % (12:03 UTC) | ✅ |
 | **EXT-59** | Le maximum de valeurs réelles | P15 lot B | market-engine `real_delayed_feed` (omis de la question groupée, symbole inconnu), `market_data_provider` (HTTP 404) | Marchés | `test_a_symbol_left_out_without_any_real_price_gets_a_detailed_question_that_gives_it`, `test_a_symbol_left_out_with_a_recent_real_price_keeps_it_without_any_extra_question`, `test_a_real_price_older_than_four_days_gets_one_detailed_question_an_hour`, `test_an_unknown_symbol_never_interrupts_the_provider_and_is_named_in_its_status`, `test_an_unknown_symbol_concerns_the_instrument_alone` ; devises 44/44, matières premières 25/25, obligations 29/31 réelles ; BCE, EIA et FRED non ajoutées comme cours (classes déjà entièrement réelles, ADR-053 D7) | ✅ |
 | **EXT-60** | Nature de la valeur sur Marchés | P15 lot B | market-engine `catalogue_filter` (`priceNature`, `priceNatures`, `realShare`), `simulatedReason` · web `markets` (`RealShareLine`, `CatalogueFiltersDialog`, `PriceNatureIcon`) | Marchés | `test_the_nature_of_the_value_filters_and_is_counted_with_the_other_filters`, `test_the_real_share_counts_official_delayed_and_computed_values`, `test_the_nature_of_each_value_filters_the_page_and_the_real_share_covers_the_catalogue` ; `MarketsPage.test.tsx` (part en haut, raccourci, filtre), `catalogue-query.test.ts`, `catalogue-chips.test.ts` ; captures à 1 440, 768 et 390 px, sombre et clair | ✅ |
-| **EXT-61** | Texte minimaliste sur tout le site | P15 lot C | web (toutes les pages) | toutes les routes | — | ⬜ |
-| **EXT-62** | Objectif de chaque page | P15 lot C | web `shared/ui` | toutes les routes | — | ⬜ |
-| **EXT-63** | Nouvelle typographie | P15 lot C | web `styles` | toutes les routes | — | ⬜ |
-| **EXT-64** | Images réelles sous licence libre | P15 lot C | web `shared/ui`, `public` | toutes les routes, Sources | — | ⬜ |
-| **EXT-65** | Logo de chaque instrument | P15 lot C | market-engine · web `shared/ui` | partout où un instrument apparaît | — | ⬜ |
-| **EXT-66** | Seulement des places qui ont des données | P15 lot C | market-engine `places` · web `markets`, `admin` | Places | — | ⬜ |
-| **EXT-67** | Connexion et inscription en écran partagé | P15 lot C | web `auth` · core-api `identity` | `/login`, `/register` | — | ⬜ |
-| **EXT-68** | Références de design appliquées en principes | P15 lot C | web (barre du haut, cartes, footer, tableaux) | toutes les routes | — | ⬜ |
+| **EXT-61** | Texte minimaliste sur tout le site | P15 lot C | web (toutes les pages) | toutes les routes | `short-text.test.ts` | ✅ |
+| **EXT-62** | Objectif de chaque page | P15 lot C | web `shared/ui` (`PagePurpose`, `page-purposes.ts`) | toutes les routes | `page-purposes.test.ts`, `e2e/screens.spec.ts` | ✅ |
+| **EXT-63** | Nouvelle typographie | P15 lot C | web `styles` (ADR-054) | toutes les routes | `e2e/fonts.spec.ts` | ✅ |
+| **EXT-64** | Images réelles sous licence libre | P15 lot C | web `shared/ui` (`ArchivePicture`, `EmptyState`), `public/images/archives` | toutes les routes, Découvrir, Sources | `page-purposes.test.ts`, `DiscoverPage.test.tsx`, `SourcesPage.test.tsx` ; cartes de l'Académie, de la Salle des jeux et du stress testing aux lots D et H | ✅ |
+| **EXT-65** | Logo de chaque instrument | P15 lot C | market-engine (`instrument_logos`, ADR-055) · web `InstrumentLogo`, `SymbolLogo` | `GET /api/v1/market/public/logos/{symbol}` ; marchés, fiches, recherche, bandeau, ticket, positions, suivi, accueil, tableau de bord | `test_instrument_logo.py`, `test_logo_download.py`, `test_logos_integration.py`, `test_overview_logo.py`, `InstrumentLogo.test.tsx`, `TickerBand.test.tsx` | ✅ |
+| **EXT-66** | Seulement des places qui ont des données | P15 lot C | market-engine `places` · web `markets`, `admin` | Places ; `GET /api/v1/market/admin/place-registry` | `test_place_registry.py`, `test_place_registry_integration.py`, `PlaceRegistryPanel.test.tsx` | ✅ |
+| **EXT-67** | Connexion et inscription en écran partagé | P15 lot C | web `auth` (`AuthLayout`, `AuthVideo`) · core-api `identity` | `/login`, `/register` | `AuthLayout.test.tsx`, `e2e/social-login.spec.ts` ; vraies clés Google et Microsoft absentes de `.env` | ✅ |
+| **EXT-68** | Références de design appliquées en principes | P15 lot C | web (barre du haut, cartes, footer, tableaux ; docs/02 §16, ADR-056) | toutes les routes | `TopBar.test.tsx`, `CardRow.test.tsx`, `PortfolioPage.test.tsx`, `DashboardPage.test.tsx`, `MarketsPage.test.tsx`, `DiscoverPage.test.tsx`, captures `lot-c/` | ✅ |
 | **EXT-69** | Stress testing qui répond à toutes les questions | P15 lot D | risk-lab · web `stress-testing` | Stress testing | — | ⬜ |
 | **EXT-70** | Les vraies années | P15 lot D | risk-lab · web `stress-testing` | Stress testing, exports, rapport | — | ⬜ |
 | **EXT-71** | Scénarios de stress et seuils dans la section Stress testing | P15 lot D | web `stress-testing`, `admin` · risk-lab | Stress testing | — | ⬜ |

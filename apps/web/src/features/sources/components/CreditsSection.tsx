@@ -1,8 +1,11 @@
 import { LibraryAttributions } from "@/features/home/components/LibraryAttributions";
-import { HERO_VIDEO_URL } from "@/features/sources/utils/credits";
+import { AUTH_VIDEO_URL, HERO_VIDEO_URL } from "@/features/sources/utils/credits";
+
+import { ArchiveImageCredits } from "./ArchiveImageCredits";
 
 /**
- * Les crédits (EXT-19) : ceux de la vidéo du premier écran et du logotype, puis les licences des
+ * Les crédits (EXT-19) : ceux de la vidéo du premier écran, du logotype et des images d'archives
+ * (EXT-64), puis les licences des
  * bibliothèques. La vidéo n'exige pas d'attribution (licence Pexels) : le crédit reste un choix.
  */
 export function CreditsSection() {
@@ -13,7 +16,7 @@ export function CreditsSection() {
       className="flex scroll-mt-24 flex-col gap-6"
     >
       <div className="flex max-w-3xl flex-col gap-2">
-        <h2 id="credits-title" className="font-display text-2xl font-light">
+        <h2 id="credits-title" className="font-display text-2xl font-normal">
           Crédits
         </h2>
         <p className="text-text-muted">Ce que Floorlight doit aux autres, avec leurs licences.</p>
@@ -35,10 +38,27 @@ export function CreditsSection() {
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">
+          <dt className="font-medium">Vidéo de la connexion et de l'inscription</dt>
+          <dd className="text-text-muted">
+            Un carnet d'ordres sur un écran de marché, par{" "}
+            <a
+              href={AUTH_VIDEO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-4"
+            >
+              Tima Miroshnichenko, sur Pexels
+            </a>
+            . Licence Pexels : usage gratuit. Décorative : ses chiffres ne sont pas des données.
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1 border-t border-border pt-4">
           <dt className="font-medium">Logotype</dt>
           <dd className="text-text-muted">Dessiné d'après Sora, licence SIL Open Font 1.1.</dd>
         </div>
       </dl>
+      {/* Hors de la liste de définitions : un titre et une liste n'y ont pas leur place (axe) */}
+      <ArchiveImageCredits />
       <LibraryAttributions />
     </section>
   );

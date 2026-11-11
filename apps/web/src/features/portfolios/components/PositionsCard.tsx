@@ -1,4 +1,6 @@
+import { Link } from "react-router";
 import { DataBadge } from "@/shared/ui/DataBadge";
+import { WeekCurve } from "@/features/markets/components/WeekCurve";
 import { useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { ASSET_CLASS_LABELS, DATA_KIND_OF_SOURCE } from "@/features/markets/utils/labels";
 import { formatPrice } from "@/features/markets/utils/price-format";
@@ -30,6 +32,9 @@ import { usePortfolioPositions } from "../hooks/usePortfolios";
 import { debriefKey } from "../utils/debrief";
 import { formatHoldingDuration } from "../utils/holding";
 import { PositionDebriefButton } from "./PositionDebriefButton";
+import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
+import { TrendIcon } from "@/shared/ui/TrendIcon";
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 
 /** Un prix aux décimales du pas de l'instrument (« 191,60 »). */
 function priceText(price: string, tickSize: string | undefined): string {
@@ -55,14 +60,20 @@ function SignedAmount({ amount, currency }: { amount: string; currency: Referenc
 
 function instrumentCell(position: PositionResponse) {
   return (
-    <span className="flex flex-col">
-      <span className="font-numeric">{position.symbol}</span>
-      <span className="text-xs text-text-muted">
-        {ASSET_CLASS_LABELS[position.assetClass as AssetClass].singular}
+    <span className="flex items-center gap-2">
+      <SymbolLogo symbol={position.symbol} size="row" />
+      <span className="flex flex-col">
+        <span className="font-numeric">{position.symbol}</span>
+        <span className="text-xs text-text-muted">
+          {ASSET_CLASS_LABELS[position.assetClass as AssetClass].singular}
+        </span>
       </span>
     </span>
   );
 }
+
+/** Passer un ordre depuis une position : seulement pour un compte qui peut trader. */
+const TRADE_PERMISSION = "order:place";
 
 function openColumns(
   portfolioId: string,
@@ -70,22 +81,26 @@ function openColumns(
   timezone: string,
   tickSizes: Record<string, string>,
   protections: Record<string, ProtectionResponse>,
+  canTrade: boolean,
 ): DataTableColumn<PositionResponse>[] {
   return [
     { key: "symbol", header: "Instrument", render: instrumentCell, sortValue: (row) => row.symbol },
     {
+      // Le prix moyen sous la quantité, l'investi sous la valeur : le tableau tient dans la largeur
+      // d'un écran de 1 440 px avec la mini-courbe et « Acheter » (EXT-68)
       key: "quantity",
       header: "Quantité",
       isNumeric: true,
-      render: (row) => formatPlainNumber(row.quantity, 8),
+      render: (row) => (
+        <span className="flex flex-col items-end gap-1">
+          {formatPlainNumber(row.quantity, 8)}
+          <span className="text-xs whitespace-nowrap text-text-muted">
+            <span className="sr-only">prix moyen </span>à{" "}
+            {priceText(row.averagePrice, tickSizes[row.symbol])} {row.currency}
+          </span>
+        </span>
+      ),
       sortValue: (row) => Number(row.quantity),
-    },
-    {
-      key: "averagePrice",
-      header: "Prix moyen",
-      glossaryCode: "average-price",
-      isNumeric: true,
-      render: (row) => `${priceText(row.averagePrice, tickSizes[row.symbol])} ${row.currency}`,
     },
     {
       key: "lastPrice",
@@ -110,10 +125,22 @@ function openColumns(
         ),
     },
     {
+      key: "week",
+      header: "7 jours",
+      render: (row) => <WeekCurve symbol={row.symbol} width={64} height={28} />,
+    },
+    {
       key: "marketValue",
-      header: "Valeur",
+      header: "Valeur actuelle",
       isNumeric: true,
-      render: (row) => (row.marketValue === null ? "—" : formatAmount(row.marketValue, currency)),
+      render: (row) => (
+        <span className="flex flex-col items-end gap-1">
+          {row.marketValue === null ? "—" : formatAmount(row.marketValue, currency)}
+          <span className="text-xs whitespace-nowrap text-text-muted">
+            investi {formatAmount(row.costBasis, currency)}
+          </span>
+        </span>
+      ),
       sortValue: (row) => Number(row.marketValue ?? row.costBasis),
     },
     {
@@ -128,7 +155,11 @@ function openColumns(
           <span className="flex flex-col items-end">
             <SignedAmount amount={row.unrealizedPnl} currency={currency} />
             {row.unrealizedPnlRatio !== null && (
-              <span className="text-xs text-text-muted">
+              // Le rendement fléché (références de design, EXT-68) : le sens se lit sans la couleur
+              <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                {Number(row.unrealizedPnlRatio) !== 0 && (
+                  <TrendIcon trend={Number(row.unrealizedPnlRatio) > 0 ? "up" : "down"} size={12} />
+                )}
                 {formatPercent(row.unrealizedPnlRatio, 2)}
               </span>
             )}
@@ -155,6 +186,23 @@ function openColumns(
         </span>
       ),
     },
+    ...(canTrade
+      ? [
+          {
+            key: "buy",
+            header: "Ordre",
+            render: (row: PositionResponse) => (
+              <Link
+                to={`/trade?portfolioId=${portfolioId}&symbol=${encodeURIComponent(row.symbol)}`}
+                className="inline-flex min-h-9 items-center rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast hover:opacity-90"
+              >
+                Acheter
+                <span className="sr-only"> {row.symbol}</span>
+              </Link>
+            ),
+          },
+        ]
+      : []),
   ];
 }
 
@@ -243,6 +291,7 @@ export function PositionsCard({
   portfolioId: string;
   currency: ReferenceCurrency;
 }) {
+  const { hasPermission } = useCurrentUser();
   const open = usePortfolioPositions(portfolioId, "OPEN");
   const closed = usePortfolioPositions(portfolioId, "CLOSED");
   const { debrief } = usePortfolioDebrief(portfolioId);
@@ -289,6 +338,7 @@ export function PositionsCard({
                     timezone,
                     tickSizes,
                     protectionBySymbol,
+                    hasPermission(TRADE_PERMISSION),
                   )}
                   rows={open.positions}
                   getRowId={(row) => row.symbol}

@@ -88,6 +88,8 @@ class Instrument:
     sector: Sector | None = None
     # Instrument du catalogue d'origine, montré dans le bandeau des cotations (ADR-016)
     is_featured: bool = False
+    # Une petite image est en base (logo, drapeau, matière première ; EXT-65)
+    has_logo: bool = False
 
     @property
     def is_tradable(self) -> bool:

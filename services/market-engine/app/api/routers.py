@@ -51,9 +51,11 @@ from app.api import (
     option_lab,
     pairs_backtests,
     place_registry,
+    place_registry_admin,
     price_moves,
     public_catalogue,
     public_demo,
+    public_logos,
     public_market,
     public_places,
     scenario_admin,
@@ -71,6 +73,7 @@ public_router.include_router(public_demo.router)
 public_router.include_router(market_overview.public_router)
 public_router.include_router(public_market.router)
 public_router.include_router(public_catalogue.router)
+public_router.include_router(public_logos.router)
 
 protected_router = APIRouter(
     dependencies=[Depends(get_authenticated_user)], responses=AUTHENTICATION_RESPONSES
@@ -102,6 +105,7 @@ protected_router.include_router(fundamentals.router)
 protected_router.include_router(news.router)
 protected_router.include_router(news_feeds.router)
 protected_router.include_router(instrument_admin.router)
+protected_router.include_router(place_registry_admin.router)
 protected_router.include_router(admin_results.router)
 protected_router.include_router(price_moves.router)
 

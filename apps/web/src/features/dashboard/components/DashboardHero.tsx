@@ -11,15 +11,16 @@ import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { AnimatedNumber } from "@/shared/ui/motion/AnimatedNumber";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
-import { dayChangeOf, liveChangeOf } from "../utils/dashboard-text";
+import { dayChangeOf, liveChangeOf, weekChangeOf } from "../utils/dashboard-text";
 import { DayChangeLine } from "./DayChangeLine";
 import { PortfolioSpectrum } from "./PortfolioSpectrum";
 import { ValueSparkline } from "./ValueSparkline";
+import { WeekChangeLine } from "./WeekChangeLine";
 
 /** La valeur bouge à chaque cours ; la variation du jour est recalculée chaque minute. */
 const DAY_CHANGE_REFRESH_MS = 60_000;
 
-/** En Sora très fine, l'espace fine des milliers ne se voit plus : une espace insécable la remplace. */
+/** En graisse fine, l'espace fine des milliers se voit mal : une espace insécable la remplace. */
 const NARROW_SPACE = "\u202f";
 
 /** Bloc de la valeur : même hauteur chargé ou non, rien ne saute quand les chiffres arrivent. */
@@ -44,6 +45,11 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
     serverChange === null || performance === null
       ? null
       : liveChangeOf(serverChange, performance.points, shown.totalValue, currency);
+  const serverWeek = weekChangeOf(performance);
+  const weekChange =
+    serverWeek === null || performance === null
+      ? null
+      : liveChangeOf(serverWeek, performance.points, shown.totalValue, currency);
   const problem = live.error === null ? null : toProblem(live.error);
 
   return (
@@ -69,7 +75,7 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
               format={(value) => formatAmount(value, currency).replaceAll(NARROW_SPACE, " ")}
               decimals={MINOR_UNITS[currency]}
               isCountingFromZero
-              className="font-display text-[clamp(1.7rem,8.4vw,2.6rem)] leading-[1.05] font-extralight tracking-[-0.03em] whitespace-nowrap text-text"
+              className="font-display text-[clamp(1.7rem,8.4vw,2.6rem)] leading-[1.05] font-light tracking-[-0.02em] whitespace-nowrap text-text"
             />
           ) : (
             <ErrorState
@@ -104,6 +110,7 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
                 <ValueSparkline points={performance.points} />
               )}
             </div>
+            {weekChange !== null && <WeekChangeLine week={weekChange} currency={currency} />}
             <div className="flex min-h-6 flex-wrap items-center gap-2 text-xs text-text-muted">
               <Link
                 to={`/portfolios/${shown.id}`}

@@ -107,15 +107,15 @@ Thème sombre, **pas sombres** de la même palette (décision du 31/10/2026, ADR
 
 Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes.
 
-### Typographie (Google Fonts)
+### Typographie (ADR-054, 10/11/2026 ; auto-hébergée, licence OFL)
 
 | Rôle | Police | Graisse |
 |---|---|---|
-| Titres | **Sora** | 200 (grands chiffres et titre de l'accueil), 500 |
-| Texte d'interface | **IBM Plex Sans** | 400, 500, 600 |
-| Chiffres, prix, code | **IBM Plex Mono** avec `font-variant-numeric: tabular-nums` | 400, 500 |
+| Titres | **Newsreader** (police à empattements de la presse) | 300 (grands chiffres et titres de l'accueil), 500 |
+| Texte d'interface | **Atkinson Hyperlegible Next** | 400, 500, 600 |
+| Chiffres, prix, code | **Atkinson Hyperlegible Mono** avec `font-variant-numeric: tabular-nums` | 400, 500 |
 
-Échelle : 12 · 14 · 16 · 20 · 24 · 32 · 44 px. Aucune donnée en dessous de 14 px.
+Échelle : 12 · 14 · 16 · 20 · 24 · 32 · 44 px. Aucune donnée en dessous de 14 px. Interlignes : 1,6 pour le texte courant (16 px), 1,5 à 1,55 pour 12 et 14 px, 1,45 à 1,3 pour 20 et 24 px, 1,2 et 1,12 pour les titres de 32 et 44 px. Approche des titres : −0,01 em (−0,02 em au plus aux grandes tailles).
 
 Tailles d'affichage, **pages publiques seulement** (accueil et « Découvrir » ; ajoutées le 29/10/2026, ADR-015 D9), fluides (`clamp`) :
 - titre principal : 56 à 136 px ;
@@ -385,7 +385,7 @@ Chaque écran construit ou modifié est ouvert dans le navigateur (serveur MCP P
 | **Hiérarchie** | Une seule chose domine l'écran ; le regard va du titre à l'information principale, puis aux détails (§6.2). | Deux blocs de même poids se disputent l'attention ; un détail plus gros que l'essentiel. |
 | **Alignement** | Tout commence sur les colonnes de la grille de 12 ; les titres de section au même bord ; les chiffres alignés à droite dans les tableaux. | Un bloc décalé de quelques pixels ; un texte centré au milieu d'un écran aligné à gauche. |
 | **Espacements** | Échelle de 4 px seulement ; même écart entre sections d'une page (96 px sur grand écran, 64 px sur téléphone), même écart dans une carte (24 px). | Écarts différents entre sections sœurs ; carte serrée à côté d'une carte aérée. |
-| **Typographie** | Trois rôles (§3) ; titres en Sora ; chiffres en IBM Plex Mono à chasse fixe ; lignes de 80 caractères au plus ; aucun texte de donnée sous 14 px ; **aucune étiquette en capitales espacées** (une étiquette s'écrit en minuscules, en texte secondaire de 13 à 14 px). | Capitales espacées au-dessus d'un titre ; paragraphe sur toute la largeur ; trois tailles proches dans une même carte. |
+| **Typographie** | Trois rôles (§3) ; titres en Newsreader ; chiffres en Atkinson Hyperlegible Mono à chasse fixe ; lignes de 80 caractères au plus ; aucun texte de donnée sous 14 px ; **aucune étiquette en capitales espacées** (une étiquette s'écrit en minuscules, en texte secondaire de 13 à 14 px). | Capitales espacées au-dessus d'un titre ; paragraphe sur toute la largeur ; trois tailles proches dans une même carte. |
 | **Couleurs** | Un seul accent violet, pour l'action principale et l'élément actif ; le champagne `--gold` pour les détails précieux seulement ; le vert et le rouge sont réservés aux gains, aux pertes et aux états de succès ou d'erreur, jamais à un choix (acheter, vendre) ni à l'état d'une place ; gain et perte avec signe et triangle ; contrastes AA dans les deux thèmes. | Deux boutons colorés côte à côte ; une couleur seule pour dire un sens ; un texte gris sur gris. |
 | **Cohérence** | Mêmes composants que les autres écrans (`PageHeader`, `Card`, `DataTable`, `ChangeValue`, `DataBadge`, `InfoBubble`) ; mêmes libellés pour les mêmes actions. | Un bouton maison à côté du composant partagé ; « Valider » ici, « Enregistrer » là pour la même action. |
 | **États** | Chargement (squelette à la taille du contenu), vide (explication et action), erreur (message humain, « Réessayer »), donnée ancienne (badge et heure). | Écran blanc, texte « undefined », squelette plus haut que le contenu qui arrive. |
@@ -503,3 +503,23 @@ Aucune valeur de marché n'est inventée, estimée en silence ou approximée (CL
 - **Une phrase au plus sous un bloc :** « À retenir ». La description d'une carte passe dans une bulle (`CardHint`), sources et méthode dans un détail replié (`MoreDetails`).
 - **Sans portefeuille :** une seule invitation, jamais une série de cartes vides.
 - **Une couleur porte un sens :** vert et rouge sur le chiffre qui gagne ou perd, ambre sur une alerte, jamais sur la mise en page.
+
+## 16. Références de design en principes (10/11/2026, lot C, EXT-68, ADR-056)
+
+Les références données le 10/11/2026 servent de **principes**, jamais de modèles : aucun nom, slogan, image ni mise en page recopiés ; jamais de faux badge, réseau social, auteur ou chiffre ; l'identité Floorlight (couleurs, Newsreader et Atkinson Hyperlegible, images d'archives en noir et blanc) reste dans les deux thèmes.
+
+| Principe | Où il est appliqué |
+|---|---|
+| Barre du haut : recherche en pilule avec son raccourci, l'action principale en pilule | `TopBar` : « Rechercher un actif » et « Ctrl K » ; « Passer un ordre » dès 1 280 px (plus étroit, elle chevauchait l'horloge de séance), pour qui peut trader |
+| Rangée de cartes défilante : logo, nom, place, classe, dernier chiffre en gras, flèches | liste de suivi du tableau de bord (`CardRow`) ; les flèches s'effacent quand tout tient |
+| Grille de quatre cartes : titre en gras et chevron, onglets en pilules, aperçu, une ligne, information discrète | « Ce que l'on fait dans la salle » (Découvrir) : image d'archive en aperçu, filtre par thème ; sur téléphone, l'image passe en vignette à gauche |
+| Pied de page à colonnes : marque, langue, sources, titres en petites capitales grises, bannière finale | `SiteFooter` : « Français · formats fr-FR », sources officielles lues dans l'API, bannière « En pleine lumière » sur une ligne |
+| Tableau de suivi : logo, mini-courbe verte ou rouge, prix, investi, valeur actuelle, rendement fléché, « Acheter » en pilule | positions ouvertes : courbe de 7 jours, prix moyen sous la quantité, investi sous la valeur actuelle (le tableau tient dans 1 084 px) |
+| Tableau de bord d'investissement : valeur avec variation de la semaine et mini-courbe ; liste de suivi à mini-courbes | en-tête du tableau de bord (variation du jour, puis de la semaine près de la courbe) ; cartes de la liste de suivi |
+| Version sombre : fond profond, bordures fines, densité, bandeau des cotations, « Dernière mise à jour il y a … », grands chiffres, tableau triable | thème sombre existant (§12, §15) ; logos dans le bandeau ; « Dernière mise à jour des cours différés il y a … » sur Marchés |
+
+**Logos et pastilles :** trois tailles seulement, 20 px dans une ligne de texte (bandeau, ticket), 32 px dans une rangée ou une carte, 48 px en tête d'une fiche ; une seule pastille à initiales pour un instrument sans image, teintée d'après son symbole (jamais vert ni rouge), de la même taille que le logo qu'elle remplace (ADR-055).
+
+**Exception à §11 (capitales espacées), limitée au pied de page :** la référence demande des titres de colonnes en petites capitales grises et une bannière finale en grandes capitales espacées. Ce sont des repères de navigation et une phrase signature, pas des étiquettes au-dessus d'un titre : ils restent, et nulle part ailleurs (ADR-056 D6).
+
+**Chiffres et couleurs (critique du lot C) :** un flux de trésorerie (achat, frais, dépôt) s'écrit avec son signe, sans vert ni rouge ; une variation arrondie à 0,00 % n'a ni flèche ni couleur ; un gain ou une perte en tête de ligne a sa flèche, et le symbole qui le précède garde la couleur du texte.

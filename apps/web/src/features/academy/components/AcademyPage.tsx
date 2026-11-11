@@ -1,4 +1,4 @@
-import { FlaskConical, Gamepad2, GraduationCap, LineChart, Zap } from "lucide-react";
+import { FlaskConical, Gamepad2, LineChart, Zap } from "lucide-react";
 
 import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -36,7 +36,6 @@ export function AcademyPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Académie"
-        description="Trois parcours de leçons courtes : chacune explique un mécanisme, propose un schéma à manipuler et un quiz, puis vous envoie l'essayer dans le simulateur."
         actions={
           <div className="flex flex-wrap gap-2">
             <ButtonLink
@@ -92,7 +91,7 @@ export function AcademyPage() {
         <EmptyState
           title="Aucun parcours pour l'instant"
           description="Les parcours apparaissent ici dès qu'un formateur les publie."
-          icon={<GraduationCap size={20} aria-hidden="true" />}
+          image="salle-de-lecture"
         />
       )}
       {courses !== null && courses.length > 0 && (

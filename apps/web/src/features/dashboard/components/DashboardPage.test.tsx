@@ -321,7 +321,10 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
             { day: "2026-10-27", value: "97100.00" },
             { day: "2026-10-28", value: "100000.00" },
           ],
-          returns: performance.returns.map((period) => ({ ...period, valueChange: "2900.00" })),
+          returns: [
+            ...performance.returns,
+            { ...performance.returns[0], period: "ONE_WEEK", isSinceStart: true },
+          ].map((period) => ({ ...period, valueChange: "2900.00" })),
         }),
     });
 
@@ -333,6 +336,10 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(await within(hero).findByText("hausse de 3,0 % :")).toBeInTheDocument();
     expect(within(hero).getByText(/^\(\+2,99\s%\)$/)).toBeInTheDocument();
     expect(within(hero).getByText(/depuis la clôture du 27\/10\/2026/)).toBeInTheDocument();
+    // La semaine, à côté de la mini-courbe : moins d'une semaine d'âge, elle part de l'ouverture
+    // (EXT-68), ramenée elle aussi à la valeur en direct
+    expect(within(hero).getByText("Depuis l'ouverture")).toBeInTheDocument();
+    expect(within(hero).getByText(/^\+2\s900,00\sUSD \(\+2,99\s%\)$/)).toBeInTheDocument();
     expect(
       within(hero).getByRole("img", {
         name: "Valeur du portefeuille sur 2 jours ouvrés, du 27/10/2026 au 28/10/2026",

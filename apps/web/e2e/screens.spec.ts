@@ -149,6 +149,8 @@ async function checkScreens(
   for (const screen of screens) {
     await page.goto(screen.path);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    // EXT-62 : chaque page dit à quoi elle sert, visible sous son titre
+    await expect(page.getByText("À quoi sert cette page :").first(), screen.name).toBeVisible();
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.fonts.ready);
     const shiftAtLoad = await loadShift(page);

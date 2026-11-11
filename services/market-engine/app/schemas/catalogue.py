@@ -11,8 +11,10 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 from pydantic.alias_generators import to_camel
 
+from app.core.config import API_PREFIX
 from app.domain.catalogue_filter import CatalogueFacets, FacetCount, InstrumentPage
 from app.domain.instrument import AssetClass, Instrument
+from app.domain.instrument_logo import LogoKind
 from app.domain.price_provenance import simulated_reason
 from app.domain.quote_route import QuoteProvider
 from app.domain.sector_taxonomy import SECTOR_LABELS, Sector
@@ -24,6 +26,7 @@ from app.services.catalogue_service import (
     InstrumentView,
     MarketView,
 )
+from app.services.instrument_logo_repository import LogoCredit
 from app.services.link_checker import LinkOutcome
 from app.services.official_links import LinkKind
 
@@ -107,6 +110,12 @@ class InstrumentSummary(CamelModel):
         description="Délai publié par ce fournisseur pour la place, en minutes (0 : temps réel) ; "
         "vide s'il ne le publie pas",
         examples=[15],
+    )
+    logo_url: str | None = Field(
+        default=None,
+        description="Adresse de sa petite image (logo, drapeau, matière première) ; vide : "
+        "monogramme à l'écran (EXT-65)",
+        examples=["/api/v1/market/public/logos/KO"],
     )
     simulated_reason: str | None = Field(
         default=None,
@@ -202,6 +211,15 @@ class InstrumentHistoryResponse(CamelModel):
     )
 
 
+class LogoCreditResponse(CamelModel):
+    kind: LogoKind = Field(
+        description="Logo de la société, drapeau ou image de la matière première"
+    )
+    licence: str = Field(examples=["Public domain"])
+    author: str | None
+    source_page: str = Field(description="Sa page sur Wikimedia Commons")
+
+
 class InstrumentDetail(InstrumentSummary):
     description: str = Field(description="Explication en une phrase, affichée sur la fiche")
     market: MarketResponse
@@ -218,6 +236,11 @@ class InstrumentDetail(InstrumentSummary):
     )
     link_note: str | None = Field(description="Pourquoi le site de l'émetteur manque ; vide sinon")
     history: InstrumentHistoryResponse | None = Field(description="Vide sans historique")
+    logo: LogoCreditResponse | None = Field(
+        default=None,
+        description="D'où vient sa petite image (logo, drapeau, matière première) ; vide : "
+        "monogramme (EXT-65)",
+    )
 
 
 def to_market_response(view: MarketView) -> MarketResponse:
@@ -259,6 +282,13 @@ def to_market_response(view: MarketView) -> MarketResponse:
     )
 
 
+LOGO_PATH = f"{API_PREFIX}/public/logos"
+
+
+def logo_url_of(instrument: Instrument) -> str | None:
+    return f"{LOGO_PATH}/{instrument.symbol}" if instrument.has_logo else None
+
+
 def to_instrument_summary(instrument: Instrument) -> InstrumentSummary:
     route = instrument.quote_route
     sector = instrument.sector
@@ -274,6 +304,7 @@ def to_instrument_summary(instrument: Instrument) -> InstrumentSummary:
         quote_provider=None if route is None else route.provider,
         quote_delay_minutes=None if route is None else route.delay_minutes,
         simulated_reason=simulated_reason(instrument),
+        logo_url=logo_url_of(instrument),
         sector=sector,
         sector_label=None if sector is None else SECTOR_LABELS[sector],
         is_featured=instrument.is_featured,
@@ -339,6 +370,16 @@ def to_instrument_detail(view: InstrumentView) -> InstrumentDetail:
         official_links=[to_official_link(checked) for checked in view.origin.links],
         link_note=view.origin.link_note,
         history=None if view.origin.history is None else to_history_response(view.origin.history),
+        logo=None if view.logo is None else to_logo_credit_response(view.logo),
+    )
+
+
+def to_logo_credit_response(credit: LogoCredit) -> LogoCreditResponse:
+    return LogoCreditResponse(
+        kind=credit.kind,
+        licence=credit.licence,
+        author=credit.author,
+        source_page=credit.source_page,
     )
 
 

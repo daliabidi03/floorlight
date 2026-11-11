@@ -30,24 +30,42 @@
 
 @theme {
   /* Polices : titres, interface, chiffres (docs/02 §3) */
-  --font-display: "Sora Variable", system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "Newsreader Variable", Georgia, serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
 
-  /* Échelle typographique imposée : 12 · 14 · 16 · 20 · 24 · 32 · 44 px */
+  /* Échelle typographique imposée : 12 · 14 · 16 · 20 · 24 · 32 · 44 px. Interlignes (ADR-054) :
+     de l'air pour le texte courant, plus serrés pour les titres */
   --text-*: initial;
   --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
   --text-sm: 0.875rem;
+  --text-sm--line-height: 1.55;
   --text-base: 1rem;
+  --text-base--line-height: 1.6;
   --text-lg: 1.25rem;
+  --text-lg--line-height: 1.45;
   --text-xl: 1.5rem;
+  --text-xl--line-height: 1.3;
   --text-2xl: 2rem;
+  --text-2xl--line-height: 1.2;
   --text-3xl: 2.75rem;
+  --text-3xl--line-height: 1.12;
 
   /* Rayons : champs et boutons, cartes, fenêtres */
   --radius-field: 6px;
   --radius-card: 10px;
   --radius-dialog: 16px;
+}
+
+/* Images réelles du site (EXT-64) : une seule famille, en noir et blanc, un peu adoucie sur le
+   fond sombre pour ne pas éblouir */
+@utility archive-image {
+  filter: grayscale(1) contrast(1.05);
+}
+
+:root[data-theme="dark"] .archive-image {
+  filter: grayscale(1) contrast(1.05) brightness(0.85);
 }
 
 /* Chiffres et prix : police mono à chasse fixe, pour que les colonnes s'alignent */
@@ -62,6 +80,7 @@
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 100%;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -75,7 +94,8 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 500;
-    letter-spacing: -0.02em;
+    /* Une police à empattements se serre moins qu'une linéale (ADR-054) */
+    letter-spacing: -0.01em;
   }
 
   /* Focus toujours visible : anneau ambre (docs/02 §8) */

@@ -94,7 +94,7 @@ export function KpiCard({
       </div>
       <p
         className={classNames(
-          "mt-2 flex items-center gap-1.5 font-display text-[1.85rem] leading-tight font-light tracking-[-0.02em]",
+          "mt-2 flex items-center gap-1.5 font-display text-[1.85rem] leading-tight font-normal tracking-[-0.01em]",
           valueTrend === undefined && "text-text",
           valueTrend === "up" && "text-gain-text",
           valueTrend === "down" && "text-loss-text",

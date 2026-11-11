@@ -35,6 +35,7 @@ from app.services.hedge_lab_service import HedgeLabService
 from app.services.history_coverage_service import HistoryCoverageService
 from app.services.indicator_service import IndicatorService
 from app.services.instrument_admin_service import InstrumentAdminService
+from app.services.instrument_logo_repository import InstrumentLogoRepository
 from app.services.islamic_screening_service import IslamicScreeningService
 from app.services.link_check_repository import LinkCheckRepository
 from app.services.live_strategy_service import LiveStrategyService
@@ -114,6 +115,7 @@ def get_catalogue_service(
         CandleRepository(engine),
         DataSourceRepository(engine),
         cache,
+        InstrumentLogoRepository(engine),
     )
 
 

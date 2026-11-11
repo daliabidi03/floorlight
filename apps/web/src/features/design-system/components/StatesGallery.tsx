@@ -1,5 +1,3 @@
-import { Wallet } from "lucide-react";
-
 import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -22,7 +20,7 @@ export function StatesGallery() {
         <Skeleton className="h-24 w-full" />
       </div>
       <EmptyState
-        icon={<Wallet size={32} aria-hidden="true" />}
+        image="monnaies-romaines"
         title="Aucune position ouverte"
         description="Vous n'avez encore rien acheté dans ce portefeuille. Passez un premier ordre pour commencer."
         action={<Button size="sm">Passer un ordre</Button>}

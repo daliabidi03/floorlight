@@ -1,5 +1,3 @@
-import { FileText } from "lucide-react";
-
 import { formatDate, formatDateTime } from "@/shared/i18n/format";
 import type { WeeklyReportResponse } from "@/shared/lib/api/generated/core-api";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
@@ -23,7 +21,7 @@ export function SavedWeeklyReportsTable({ reports }: { reports: WeeklyReportResp
       emptyState={
         <EmptyState
           isCompact
-          icon={<FileText size={24} aria-hidden="true" />}
+          image="registre"
           title="Aucun rapport pour l'instant"
           description="Chaque lundi, un rapport par portefeuille se range ici automatiquement."
           action={

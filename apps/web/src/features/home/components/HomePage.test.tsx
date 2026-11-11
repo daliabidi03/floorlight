@@ -167,10 +167,10 @@ describe("page d'accueil, la salle de marché du monde (ADR-033)", () => {
     const gainers = await within(markets).findByRole("region", {
       name: "Plus fortes hausses : Actions",
     });
-    expect(within(gainers).getByRole("link", { name: /Amen Bank/ })).toHaveAttribute(
-      "href",
-      "/markets/AB",
-    );
+    const amenBank = within(gainers).getByRole("link", { name: /Amen Bank/ });
+    expect(amenBank).toHaveAttribute("href", "/markets/AB");
+    // Sa petite image, servie par Floorlight (EXT-65)
+    expect(amenBank.querySelector("img")).toHaveAttribute("src", "/api/v1/market/public/logos/AB");
     expect(normalized(gainers.textContent)).toContain("+5,00 %");
     const losers = within(markets).getByRole("region", { name: "Plus fortes baisses : Actions" });
     expect(normalized(losers.textContent)).toContain("-10,00 %");

@@ -69,7 +69,7 @@ export function StrategiesSection() {
               provenance={strategiesProvenance(showcase)}
               label={best.name}
               className={classNames(
-                "inline-flex items-center gap-3 font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums",
+                "inline-flex items-center gap-3 font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-none font-light tracking-[-0.02em] lining-nums tabular-nums",
                 TREND_COLORS[trendOf(best.totalReturn)],
               )}
             >

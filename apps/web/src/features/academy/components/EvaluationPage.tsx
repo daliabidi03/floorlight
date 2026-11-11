@@ -66,7 +66,7 @@ export function EvaluationPage() {
         <>
           <PageHeader
             title={title}
-            description="10 questions tirées au sort parmi les quiz des leçons, sur tout le parcours. Il faut 7 bonnes réponses pour le valider."
+            description="10 questions tirées au sort ; 7 bonnes réponses valident le parcours."
           />
           {problem !== null && (
             <ErrorState

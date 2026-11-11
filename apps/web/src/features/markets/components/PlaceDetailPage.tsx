@@ -13,6 +13,7 @@ import { useRegisteredPlace } from "../hooks/usePlaceRegistry";
 import { componentsText, countryName, indexQuoteText } from "../utils/place-registry";
 import { PlaceStateMark } from "./PlaceStateMark";
 import { TradingHoursCard } from "./TradingHoursCard";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 /**
  * La fiche d'une place (EXT-24, EXT-25) : qui elle est, ses horaires et jours fermés s'ils sont
@@ -52,6 +53,7 @@ export function PlaceDetailPage() {
               <span>{place.name}</span>
               <span className="font-numeric text-base text-text-muted">{place.mic}</span>
             </h1>
+            <PagePurpose />
             <p className="text-text-muted">
               {place.city}, {countryName(place.countryCode)}, fuseau {place.timezone}
             </p>

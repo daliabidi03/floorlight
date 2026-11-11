@@ -1,5 +1,3 @@
-import { Radio } from "lucide-react";
-
 import { formatDate } from "@/shared/i18n/format";
 import type { LiveStrategyResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -40,7 +38,7 @@ export function LiveStrategiesCard() {
           getRowId={(strategy) => strategy.id}
           emptyState={
             <EmptyState
-              icon={<Radio size={24} aria-hidden="true" />}
+              image="telescripteur"
               title="Aucune stratégie en direct"
               description="Après un backtest, branchez une stratégie sur un portefeuille."
             />

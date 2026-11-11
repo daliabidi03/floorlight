@@ -59,6 +59,27 @@ describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
     expect(within(band).getAllByRole("link", { name: /KO/ })).toHaveLength(1);
   });
 
+  it("montre la petite image de chaque instrument, ou ses initiales sans image (EXT-65)", async () => {
+    const [coca, ...others] = FAKE_INSTRUMENTS;
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      ...catalogueHandlers([
+        ...(coca === undefined ? [] : [{ ...coca, logoUrl: "/api/v1/market/public/logos/KO" }]),
+        ...others,
+      ]),
+      ...quoteHandlers(),
+      ...EMPTY_HISTORY,
+    });
+    await renderAppAt(SHELL_SCREEN);
+
+    const cocaLink = await screen.findByRole("link", { name: /KO 91,41/ });
+    expect(cocaLink.querySelector("img")).toHaveAttribute("src", "/api/v1/market/public/logos/KO");
+    const airbus = screen.getByRole("link", { name: /AIR 190,50/ });
+    expect(airbus.querySelector("img")).toBeNull();
+    expect(airbus).toHaveTextContent(/^AAIR/);
+  });
+
   it("ne fait défiler que les instruments du catalogue d'origine, pas les 1 000 (ADR-016)", async () => {
     const bbva: InstrumentSummary = {
       symbol: "BBVA",

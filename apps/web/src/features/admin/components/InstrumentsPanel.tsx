@@ -1,4 +1,3 @@
-import { Search } from "lucide-react";
 import { useState } from "react";
 
 import { ASSET_CLASS_LABELS, ASSET_CLASSES } from "@/features/markets/utils/labels";
@@ -309,7 +308,7 @@ export function InstrumentsPanel() {
                 <EmptyState
                   title="Aucun instrument ne correspond"
                   description="Essayez un autre mot, ou affichez tous les instruments, archivés compris."
-                  icon={<Search size={20} aria-hidden="true" />}
+                  image="registre"
                 />
               }
             />

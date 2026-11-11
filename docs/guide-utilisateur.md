@@ -43,9 +43,13 @@ Ce guide suit l'ordre dans lequel on découvre la plateforme : d'abord sans comp
 
 La page **Sources** détaille chaque fournisseur, sa licence et ce qu'il couvre.
 
+**À quoi sert cette page.** Sous le titre de chaque page, une ligne le dit en une phrase.
+
+**Reconnaître un instrument.** Un petit rond le précède partout : le logo de la société, le drapeau du pays (devise, indice, obligation) ou une photo de la matière première. Sans image libre, ses initiales. La fiche, onglet **Données et provenance**, donne la licence et l'auteur de l'image.
+
 **Comprendre un mot.** L'icône ⓘ à côté d'un terme ouvre sa définition, avec un exemple chiffré. Le glossaire complet est dans **Apprendre**.
 
-**Le clavier.** `Ctrl K` ouvre la recherche d'un instrument. Toute l'interface s'utilise au clavier. Le bouton soleil ou lune change de thème, et votre choix est gardé dans votre profil.
+**Le clavier.** `Ctrl K` ouvre la recherche d'un instrument (la pilule « Rechercher un actif » de la barre du haut ; à côté, **Passer un ordre** sur grand écran). Toute l'interface s'utilise au clavier. Le bouton soleil ou lune change de thème, et votre choix est gardé dans votre profil.
 
 ## 2. Découvrir sans compte
 
@@ -64,6 +68,8 @@ Il répond à une question : **comment va mon portefeuille ?**
 ![Tableau de bord d'un client](captures/guide/10-tableau-de-bord.webp)
 
 - **Ce qui compte maintenant** liste ce qui a changé depuis votre dernière visite, vos alertes, la position qui bouge le plus et la prochaine échéance économique. Chaque ligne mène à l'action à faire.
+- **La valeur du portefeuille** donne sa variation du jour, puis celle de la semaine à côté de sa mini-courbe.
+- **La liste de suivi** montre vos instruments en cartes qui défilent, avec leur courbe des 7 derniers jours. Suivez un instrument avec **Suivre**, sur sa fiche.
 - **Personnaliser** choisit et ordonne les blocs.
 - **Comment lire cet écran** déplie une explication courte.
 
@@ -71,7 +77,7 @@ Il répond à une question : **comment va mon portefeuille ?**
 
 ## 4. Marchés et fiches
 
-**Marchés** a trois onglets : Instruments, Actualités et Économie. Recherchez par symbole, nom ou ISIN. Les filtres réduisent la liste par classe d'actifs, place ou secteur.
+**Marchés** a trois onglets : Instruments, Actualités et Économie. Sous le titre, l'heure de la dernière mise à jour des cours (« il y a 2 minutes »). Recherchez par symbole, nom ou ISIN. Les filtres réduisent la liste par classe d'actifs, place ou secteur.
 
 ![Liste des marchés](captures/guide/11-marches.webp)
 
@@ -111,7 +117,7 @@ Vous pouvez ouvrir plusieurs portefeuilles, un par stratégie. Chacun a son capi
 ![Portefeuille](captures/guide/16-portefeuille.webp)
 
 - **Performance** compare le portefeuille au S&P 500.
-- **Positions** donne le prix moyen, le P&L latent et les protections. Le bouton **Protéger** ajoute un stop.
+- **Positions** donne, pour chaque ligne, la quantité et son prix moyen, le dernier cours, la courbe des 7 jours, la valeur actuelle et le montant investi, le P&L latent fléché et les protections. Le bouton **Protéger** ajoute un stop ; **Acheter** ouvre l'écran Trader sur cet instrument.
 - **Fermées** montre les positions soldées. **Comprendre** explique chacune d'elles.
 - **Vos habitudes de trading** analyse vos positions fermées, par exemple si vous coupez vos gains trop vite.
 - **Risque** présente la VaR, l'Expected Shortfall, la concentration et les limites que vous réglez vous-même.

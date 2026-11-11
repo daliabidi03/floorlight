@@ -5,6 +5,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { portfolioOptionLabel } from "@/features/portfolios/utils/portfolio-label";
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
+import { InstrumentLogo } from "@/features/markets/components/InstrumentLogo";
 import { LivePrice } from "@/features/markets/components/LivePrice";
 import { QuoteSourceMark } from "@/features/markets/components/QuoteSourceMark";
 import { SessionStateBadge } from "@/features/markets/components/SessionStateBadge";
@@ -264,20 +265,28 @@ export function OrderTicket({
           />
           {instrument !== undefined && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-live="polite">
-              <span>
-                Dernier prix :{" "}
-                {live === undefined ? (
-                  <span className="text-text-muted">pas encore reçu</span>
-                ) : (
-                  <>
-                    <LivePrice live={live} tickSize={instrument.tickSize} /> {instrument.currency}{" "}
-                    <QuoteSourceMark
-                      source={live.quote.source}
-                      provider={instrument.quoteProvider}
-                      platformSource={platformSource}
-                    />
-                  </>
-                )}
+              {/* Le logo seul : le champ au-dessus dit déjà le symbole et le nom */}
+              <span className="inline-flex items-center gap-2">
+                <InstrumentLogo
+                  logoUrl={instrument.logoUrl}
+                  name={instrument.name}
+                  symbol={instrument.symbol}
+                />
+                <span>
+                  Dernier prix :{" "}
+                  {live === undefined ? (
+                    <span className="text-text-muted">pas encore reçu</span>
+                  ) : (
+                    <>
+                      <LivePrice live={live} tickSize={instrument.tickSize} /> {instrument.currency}{" "}
+                      <QuoteSourceMark
+                        source={live.quote.source}
+                        provider={instrument.quoteProvider}
+                        platformSource={platformSource}
+                      />
+                    </>
+                  )}
+                </span>
               </span>
               {market !== undefined && <SessionStateBadge state={market.sessionState} />}
               <span className="text-text-muted">
@@ -449,7 +458,7 @@ export function OrderTicket({
             {total === null || portfolio === undefined ? (
               <span className="text-sm text-text-muted">à calculer</span>
             ) : (
-              <span className="font-display text-2xl font-light tracking-tight tabular-nums">
+              <span className="font-display text-2xl font-normal tracking-tight lining-nums tabular-nums">
                 {formatAmount(total, portfolio.referenceCurrency)}
               </span>
             )}

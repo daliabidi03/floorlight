@@ -45,3 +45,12 @@ def components_status(index_name: str | None, component_count: int) -> Component
     if component_count > 0:
         return ComponentsStatus.IMPORTED
     return ComponentsStatus.NO_FREE_LIST if index_name else ComponentsStatus.NO_MAIN_INDEX
+
+
+def has_data(record: PlaceRecord, active_symbols: frozenset[str]) -> bool:
+    """Une place a des données réelles et claires (EXT-66) : des instruments s'y négocient au
+    catalogue, ou son indice principal y est suivi. Les autres restent au registre, pour les
+    imports de l'administration, sans paraître à l'écran public."""
+    if record.market_code is not None:
+        return True
+    return record.index_symbol is not None and record.index_symbol in active_symbols

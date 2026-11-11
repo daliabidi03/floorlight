@@ -4,6 +4,7 @@ import { Tabs } from "@/shared/ui/Tabs";
 import { DataSourcesPanel } from "./DataSourcesPanel";
 import { InstrumentsPanel } from "./InstrumentsPanel";
 import { NewsFeedsPanel } from "./NewsFeedsPanel";
+import { PlaceRegistryPanel } from "./PlaceRegistryPanel";
 
 /**
  * Données de marché et actualités (ADM-02) : les instruments du catalogue, les flux d'actualités
@@ -27,6 +28,7 @@ export function MarketDataPage() {
           { value: "instruments", label: "Instruments", content: <InstrumentsPanel /> },
           { value: "news", label: "Flux d'actualités", content: <NewsFeedsPanel /> },
           { value: "sources", label: "Sources de données", content: <DataSourcesPanel /> },
+          { value: "places", label: "Registre des places", content: <PlaceRegistryPanel /> },
         ]}
       />
     </div>

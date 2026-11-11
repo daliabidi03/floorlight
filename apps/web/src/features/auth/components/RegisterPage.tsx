@@ -58,7 +58,6 @@ export function RegisterPage() {
   return (
     <AuthPanel
       title="Créer un compte"
-      description="Un compte gratuit pour apprendre et pratiquer le trading avec de l'argent virtuel."
       footer={
         <p>
           Déjà inscrit ?{" "}
@@ -70,6 +69,7 @@ export function RegisterPage() {
     >
       {sentTo === null ? (
         <div className="flex flex-col gap-6">
+          <SocialLoginButtons redirection="/dashboard" />
           <form
             noValidate
             onSubmit={(event) => void onSubmit(event)}
@@ -108,7 +108,6 @@ export function RegisterPage() {
               {register.isPending ? "Création…" : "Créer mon compte"}
             </Button>
           </form>
-          <SocialLoginButtons redirection="/dashboard" />
         </div>
       ) : (
         <Notice tone="success" title="Vérifiez votre boîte aux lettres">

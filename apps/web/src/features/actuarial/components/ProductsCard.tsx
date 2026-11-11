@@ -1,4 +1,4 @@
-import { Pencil, Plus, ShieldCheck } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 
 import { ArchiveButton } from "@/features/admin/components/ArchiveButton";
@@ -52,7 +52,7 @@ export function ProductsCard() {
           hasCardsOnPhone
           emptyState={
             <EmptyState
-              icon={<ShieldCheck size={24} aria-hidden="true" />}
+              image="machine-a-calculer"
               title="Aucun produit"
               description="Créez un produit : ses conditions serviront au tarif et aux marges."
               action={

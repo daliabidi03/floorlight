@@ -1,4 +1,3 @@
-import { ShieldQuestion } from "lucide-react";
 import { Link } from "react-router";
 
 import {
@@ -38,7 +37,7 @@ export function SavedStrategyStudiesTable({ studies }: { studies: StudySummaryRe
       emptyState={
         <EmptyState
           isCompact
-          icon={<ShieldQuestion size={24} aria-hidden="true" />}
+          image="joueurs-d-echecs"
           title="Aucun test de robustesse"
           description="Après un backtest, demandez si le résultat tient : le test se retrouve ici."
           action={

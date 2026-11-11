@@ -13,7 +13,7 @@ from app.domain.instrument import AssetClass
 from app.domain.market_overview import OverviewPeriod, Ranking
 from app.domain.quote_route import PROVIDER_NAMES, QuoteProvider
 from app.schemas.candles import DataSourceResponse, to_source_response
-from app.schemas.catalogue import CamelModel
+from app.schemas.catalogue import LOGO_PATH, CamelModel
 from app.services.data_source_repository import DataSource
 from app.services.market_overview_service import (
     ItemKind,
@@ -58,6 +58,9 @@ class OverviewItemResponse(CamelModel):
     relative_volume: float | None = Field(description="Activité relative (F-MKT-22)")
     is_shorter_than_period: bool
     has_synthetic_history: bool
+    logo_url: str | None = Field(
+        description="Petite image de l'instrument (EXT-65) ; aucune : monogramme à l'écran"
+    )
     points: list[OverviewPointResponse]
     sources: list[DataSourceResponse]
 
@@ -104,6 +107,7 @@ def to_item_response(item: OverviewItem) -> OverviewItemResponse:
         relative_volume=item.relative_volume,
         is_shorter_than_period=item.is_shorter_than_period,
         has_synthetic_history=item.has_synthetic_history,
+        logo_url=f"{LOGO_PATH}/{item.symbol}" if item.has_logo else None,
         points=[OverviewPointResponse(at=point.at, value=point.value) for point in item.points],
         sources=[to_source_response(source) for source in item.sources],
     )

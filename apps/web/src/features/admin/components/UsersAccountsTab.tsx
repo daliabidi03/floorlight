@@ -1,4 +1,4 @@
-import { Lock, Search, ShieldCheck } from "lucide-react";
+import { Lock, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
@@ -334,7 +334,7 @@ export function UsersAccountsTab() {
               <EmptyState
                 title="Aucun compte ne correspond"
                 description="Retirez un filtre, ou invitez un collaborateur."
-                icon={<Search size={20} aria-hidden="true" />}
+                image="registre"
               />
             }
           />

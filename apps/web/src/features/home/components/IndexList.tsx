@@ -7,8 +7,8 @@ import type {
 } from "@/shared/lib/api/generated/market-engine";
 import { classNames } from "@/shared/lib/class-names";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
-import { Monogram } from "@/shared/ui/Monogram";
 import { SourceHint } from "@/shared/ui/SourceHint";
+import { InstrumentLogo } from "@/features/markets/components/InstrumentLogo";
 
 import { ReservedSummary } from "./ReservedSummary";
 
@@ -68,7 +68,12 @@ export function IndexList({
                   "focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-default",
                 )}
               >
-                <Monogram symbol={item.symbol} size="sm" />
+                <InstrumentLogo
+                  logoUrl={item.logoUrl}
+                  name={item.name}
+                  symbol={item.symbol}
+                  size="row"
+                />
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 block text-sm font-medium">{item.name}</span>
                   {item.symbol !== item.name && (

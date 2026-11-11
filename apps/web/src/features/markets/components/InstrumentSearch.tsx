@@ -8,6 +8,7 @@ import { useInstrumentSearch } from "../hooks/useInstrumentSearch";
 import { usePlaceRegistry } from "../hooks/usePlaceRegistry";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
 import { countryName, matchesPlace } from "../utils/place-registry";
+import { SymbolLogo } from "./SymbolLogo";
 
 /** Ctrl+K (ou Cmd+K sur Mac) : la recherche d'actif s'ouvre depuis n'importe quel écran. */
 function isSearchShortcut(event: KeyboardEvent): boolean {
@@ -60,6 +61,7 @@ export function InstrumentSearch() {
   const instruments = search.hits.map((hit) => ({
     id: hit.symbol,
     title: `${hit.name} · ${hit.symbol}`,
+    visual: <SymbolLogo symbol={hit.symbol} name={hit.name} size="row" />,
     subtitle: [
       ASSET_CLASS_LABELS[hit.assetClass].singular,
       hit.currency,
@@ -86,11 +88,11 @@ export function InstrumentSearch() {
           setIsOpen(true);
         }}
         aria-keyshortcuts="Control+K Meta+K"
-        className="inline-flex min-h-10 items-center gap-2 rounded-field border border-border px-3 text-sm text-text-muted hover:text-text"
+        className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-surface-1 px-3 text-sm text-text-muted hover:text-text 2xl:min-w-64"
       >
         <Search size={16} aria-hidden="true" />
         <span className="sr-only xl:not-sr-only">Rechercher un actif</span>{" "}
-        <kbd className="hidden rounded border border-border px-1.5 font-numeric text-xs xl:inline">
+        <kbd className="ml-auto hidden rounded-full border border-border px-2 font-numeric text-xs xl:inline">
           Ctrl K
         </kbd>
       </button>

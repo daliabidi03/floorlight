@@ -32,7 +32,7 @@ export function NotificationsPage() {
     <div className="flex max-w-3xl flex-col gap-6">
       <PageHeader
         title="Toutes les notifications"
-        description="Ordres, alertes, calculs, concours, sécurité et annonces. Réglez chaque type dans votre profil."
+        description="Réglez chaque type dans votre profil."
         actions={
           <Button
             variant="secondary"

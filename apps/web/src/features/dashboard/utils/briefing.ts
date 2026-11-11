@@ -16,6 +16,8 @@ export type BriefingTone = "alert" | "gain" | "loss" | "neutral";
 /** Une ligne du résumé : le fait, en quelques mots, puis l'action à faire. */
 export interface BriefingItem {
   key: "alert" | "visit" | "mover" | "risk" | "event" | "recommendation";
+  /** Ce dont parle le chiffre (un symbole), écrit sans la couleur du chiffre. */
+  subject?: string;
   lead: string;
   /** Un chiffre ou une date, en chasse fixe ; sinon un mot. */
   isFigure: boolean;
@@ -103,7 +105,8 @@ function moverItem({ positions, quotes }: BriefingFacts): BriefingItem | null {
   const ratio = Number(strongest.changeRatio);
   return {
     key: "mover",
-    lead: `${strongest.symbol} ${formatPercent(ratio, 2)}`,
+    subject: strongest.symbol,
+    lead: formatPercent(ratio, 2),
     isFigure: true,
     text: "votre position qui bouge le plus aujourd'hui.",
     tone: toneOf(ratio),

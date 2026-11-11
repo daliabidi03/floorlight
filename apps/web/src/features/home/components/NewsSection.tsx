@@ -138,7 +138,7 @@ function NewsItem({
         className={classNames(
           "group inline-flex items-start gap-1 text-text hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
           isLead
-            ? "max-w-4xl font-display text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.18] font-light tracking-[-0.02em]"
+            ? "max-w-4xl font-display text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.18] font-normal tracking-[-0.01em]"
             : "font-medium",
         )}
       >

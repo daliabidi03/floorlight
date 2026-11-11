@@ -42,6 +42,9 @@ import { InstrumentTermsCard } from "./InstrumentTermsCard";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { TechnicalReadingsCard } from "./TechnicalReadingsCard";
 import { TradingHoursCard } from "./TradingHoursCard";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
+import { InstrumentLogo } from "./InstrumentLogo";
+import { LogoCreditCard } from "./LogoCreditCard";
 
 const AI_PERMISSION = "ai:use";
 
@@ -134,7 +137,12 @@ function instrumentTabs(instrument: InstrumentDetail, canUseAi: boolean): TabIte
     {
       value: "donnees",
       label: "Données et provenance",
-      content: <InstrumentHistoryCard instrument={instrument} />,
+      content: (
+        <div className="flex flex-col gap-6">
+          <InstrumentHistoryCard instrument={instrument} />
+          <LogoCreditCard instrument={instrument} />
+        </div>
+      ),
     },
     {
       value: "liens",
@@ -196,7 +204,13 @@ export function InstrumentPage() {
                 ·
                 <TermLabel label={sheet.instrument.market.name} code="exchange" />
               </p>
-              <h1 className="flex flex-wrap items-baseline gap-3 text-2xl">
+              <h1 className="flex flex-wrap items-center gap-3 text-2xl">
+                <InstrumentLogo
+                  logoUrl={sheet.instrument.logoUrl}
+                  name={sheet.instrument.name}
+                  symbol={sheet.instrument.symbol}
+                  size="header"
+                />
                 <ViewTransition name={instrumentTransitionName(sheet.instrument.symbol)}>
                   <span>{sheet.instrument.name}</span>
                 </ViewTransition>
@@ -204,6 +218,7 @@ export function InstrumentPage() {
                   {sheet.instrument.symbol}
                 </span>
               </h1>
+              <PagePurpose />
               <span className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1">
                   <SessionStateBadge state={sheet.instrument.market.sessionState} />

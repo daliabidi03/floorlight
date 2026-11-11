@@ -38,7 +38,7 @@ export function LearnSection() {
         {GESTURES.map(({ title, to, label, picture }) => (
           <li key={to} className="flex flex-col gap-5">
             {picture}
-            <p className="font-display text-2xl font-light">{title}</p>
+            <p className="font-display text-2xl font-normal">{title}</p>
             <Link
               to={to}
               className="inline-flex min-h-10 w-fit items-center gap-1 text-accent-text hover:underline"

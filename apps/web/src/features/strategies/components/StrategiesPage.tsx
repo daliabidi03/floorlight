@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { LineChart as CurvesIcon } from "lucide-react";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
@@ -134,7 +133,7 @@ export function StrategiesPage() {
             templates.templates !== null && (
               <Card>
                 <EmptyState
-                  icon={<CurvesIcon size={28} aria-hidden="true" />}
+                  image="joueurs-d-echecs"
                   title="Aucun backtest affiché"
                   description="Choisissez un instrument, une période et des stratégies, puis lancez le backtest : les courbes et les mesures s'afficheront ici."
                 />

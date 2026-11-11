@@ -8,6 +8,7 @@ import { CreditsSection } from "./CreditsSection";
 import { DataNatures } from "./DataNatures";
 import { MethodList } from "./MethodList";
 import { SourceGroupSection } from "./SourceGroupSection";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const SKELETON_GROUPS = 3;
 
@@ -24,20 +25,17 @@ export function SourcesPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12 md:px-6 md:py-16">
       <header className="flex max-w-3xl flex-col gap-4">
-        <h1 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-tight font-light tracking-[-0.03em] text-balance">
+        <h1 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-tight font-normal tracking-[-0.015em] text-balance">
           Sources et méthodologie
         </h1>
-        <p className="text-lg text-text-muted">
-          D'où vient chaque chiffre de Floorlight, à quelle fréquence, sous quelle licence, et ce
-          qui est calculé ou simulé.
-        </p>
+        <PagePurpose />
       </header>
 
       <DataNatures />
 
       <section aria-labelledby="sources" className="flex flex-col gap-6">
         <div className="flex max-w-3xl flex-col gap-2">
-          <h2 id="sources" className="font-display text-2xl font-light">
+          <h2 id="sources" className="font-display text-2xl font-normal">
             Les sources
           </h2>
           <p className="text-text-muted">

@@ -1,4 +1,3 @@
-import { Wallet } from "lucide-react";
 import { useSearchParams } from "react-router";
 
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
@@ -45,7 +44,7 @@ export function TradePage() {
   const header = (
     <PageHeader
       title="Passer un ordre"
-      description="Le coût estimé (fourchette, glissement, frais, conversion) s'affiche avant l'envoi."
+      description="Le coût estimé s'affiche avant l'envoi."
       badges={<DataBadge kind="simulated" />}
     />
   );
@@ -67,7 +66,7 @@ export function TradePage() {
       )}
       {portfolios !== null && portfolios.length === 0 && (
         <EmptyState
-          icon={<Wallet size={32} aria-hidden="true" />}
+          image="monnaies-romaines"
           title="Ouvrez d'abord un portefeuille"
           description="Un ordre se passe toujours dans un portefeuille : c'est lui qui paie l'achat et reçoit la vente."
           action={<ButtonLink to="/portfolios">Ouvrir un portefeuille</ButtonLink>}

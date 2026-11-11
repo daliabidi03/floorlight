@@ -30,6 +30,7 @@ from app.services.catalogue_cache import ActiveCatalogue, CatalogueCache
 from app.services.catalogue_repository import CatalogueRepository, IndexList, ReferencePrice
 from app.services.data_source_repository import DataSource, DataSourceRepository
 from app.services.errors import InstrumentNotFoundError
+from app.services.instrument_logo_repository import InstrumentLogoRepository, LogoCredit
 from app.services.link_check_repository import LinkCheckRepository
 from app.services.link_checker import LinkCheck
 from app.services.official_links import (
@@ -88,6 +89,8 @@ class InstrumentView:
     reference: ReferencePrice
     origin: InstrumentOrigin
     index_lists: list[IndexList]
+    # D'où vient sa petite image (EXT-65) ; aucune : monogramme à l'écran
+    logo: LogoCredit | None = None
 
 
 class DayChanges(Protocol):
@@ -115,8 +118,10 @@ class CatalogueService:
         candles: CandleRepository,
         sources: DataSourceRepository,
         cache: CatalogueCache | None = None,
+        logos: InstrumentLogoRepository | None = None,
     ) -> None:
         self.repository = repository
+        self.logos = logos
         self.link_checks = link_checks
         self.candles = candles
         self.sources = sources
@@ -232,6 +237,7 @@ class CatalogueService:
             reference,
             self._origin(instrument),
             self.repository.index_lists_of(symbol),
+            None if self.logos is None else self.logos.credit_of(symbol),
         )
 
     def origin_of(self, symbol: str) -> InstrumentOrigin:

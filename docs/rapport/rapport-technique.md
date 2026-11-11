@@ -46,7 +46,7 @@
 | Instruments au catalogue | **1 105** : 956 actions, 31 obligations, 25 matières premières, 44 paires de devises, 49 indices ; 62 instruments vedettes | [`catalogue_facts.py`](../../services/market-engine/tests/integration/catalogue_facts.py) · [`e2e/markets.spec.ts`](../../apps/web/e2e/markets.spec.ts) |
 | Places boursières | **164** au registre : les membres et affiliés de la WFE, 29 grandes places hors de la fédération, et une bourse de valeurs (ISO 10383) pour chacun des 48 pays qui n'en avaient pas ; 62 avec horaires et jours fériés, 53 qui portent des instruments | [ADR-043](../decisions/ADR-043-places-du-monde.md) · [`test_place_registry.py`](../../services/market-engine/tests/domain/test_place_registry.py) |
 | Sources de données citées | **44** codes de source, dont **22** officielles | `GET /api/v1/market/public/sources` · [`test_public_demo_integration.py`](../../services/market-engine/tests/integration/test_public_demo_integration.py) |
-| Exigences du cahier des charges | **188** : **182** faites, **3** du lot 8 (finitions, en cours de vérification), **3** reportées (mise en ligne) | [`matrice-tracabilite.md`](../matrice-tracabilite.md) |
+| Exigences du cahier des charges | **229** : **209** faites, **17** du programme de la semaine en cours (lots D à J), **3** reportées (mise en ligne) | [`matrice-tracabilite.md`](../matrice-tracabilite.md) |
 | Formules documentées | **190** fiches, chacune avec son test | [`formules.md`](../formules.md) |
 | Décisions d'architecture (ADR) | **49** | [`docs/decisions/`](../decisions/) |
 | Historique | plus de 420 commits depuis le 26/10/2026 | `git log` |
@@ -354,7 +354,11 @@ Décisions détaillées : [ADR-005](../decisions/ADR-005-securite-identite-audit
 ## 11. Design et ergonomie
 
 Les règles sont dans [`docs/02-design-et-ux.md`](../02-design-et-ux.md) :
-- **identité propre** : accent ambre « signal », polices Bricolage Grotesque (titres), IBM Plex Sans (texte) et IBM Plex Mono (chiffres) ;
+- **identité propre** : un seul accent violet « lumière » ; polices Newsreader (titres), Atkinson Hyperlegible Next (texte) et Atkinson Hyperlegible Mono (chiffres tabulaires), gratuites et lisibles avec les accents français ([ADR-054](../decisions/ADR-054-typographie.md)) ;
+- **clair et court** (lot C) : une idée par phrase, le détail à la demande ; en haut de chaque page, une ligne « À quoi sert cette page », vérifiée sur toutes les routes par un test ;
+- **images réelles** : photographies et documents d'archives de l'histoire des marchés (Wikimedia Commons, domaine public ou CC0), en noir et blanc, à la place des icônes décoratives ; crédités sur la page des sources ;
+- **un logo par instrument** : logo de la société, drapeau ou matière première, tirés de Wikidata et Wikimedia Commons avec leur licence et gardés en base ; une pastille à initiales sinon ([ADR-055](../decisions/ADR-055-logos-des-instruments.md)) ;
+- **références de design en principes** : barre du haut en pilules, cartes défilantes, grilles de cartes, tableau de suivi avec mini-courbe, pied de page à colonnes, sans rien copier ni inventer ([ADR-056](../decisions/ADR-056-references-de-design.md)) ;
 - **tokens** : toutes les couleurs sont des variables CSS, redéfinies pour le thème clair ([`tokens.css`](../../apps/web/src/styles/tokens.css)) ; leur contraste WCAG AA est vérifié par un test ([`tokens.test.ts`](../../apps/web/src/styles/tokens.test.ts)) ;
 - **lisible par tous** : chaque terme financier a sa bulle « C'est quoi ? » (glossaire central) ; chaque graphique a une ligne « À retenir » ; une variation s'écrit toujours avec son signe et ▲ ▼, jamais par la couleur seule ;
 - **mouvement mesuré** : animations courtes, coupées si l'utilisateur réduit les animations ;
@@ -602,4 +606,8 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 [049 Lot 9 : reports de la série](../decisions/ADR-049-lot-9-reports.md) ·
 [050 Série du 09/11/2026 : guide, thème, Salle des jeux administrée](../decisions/ADR-050-serie-guide-et-corrections.md) ·
 [051 Connexion avec Google, Microsoft et Apple ; e-mails de sécurité](../decisions/ADR-051-connexion-sociale.md) ·
-[052 Notifications, préférences, alertes de prix et annonces](../decisions/ADR-052-notifications.md)
+[052 Notifications, préférences, alertes de prix et annonces](../decisions/ADR-052-notifications.md) ·
+[053 Prix réels au maximum](../decisions/ADR-053-prix-reels.md) ·
+[054 Typographie](../decisions/ADR-054-typographie.md) ·
+[055 Le logo de chaque instrument](../decisions/ADR-055-logos-des-instruments.md) ·
+[056 Les références de design appliquées en principes](../decisions/ADR-056-references-de-design.md)

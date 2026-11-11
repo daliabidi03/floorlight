@@ -44,12 +44,15 @@ PUBLIC_REGISTRY_PATHS = {
     f"{API_PREFIX}/public/place-registry",
     f"{API_PREFIX}/public/place-registry/{{mic}}",
 }
+# Petite image d'un instrument (EXT-65) : un logo ou un drapeau n'est pas un cours
+PUBLIC_LOGO_PATH = f"{API_PREFIX}/public/logos/{{symbol}}"
 PUBLIC_PATHS = {
     HEALTH_PATH,
     PUBLIC_PLACES_PATH,
     *PUBLIC_DEMO_PATHS,
     *PUBLIC_OVERVIEW_PATHS,
     *PUBLIC_REGISTRY_PATHS,
+    PUBLIC_LOGO_PATH,
 }
 # `{symbol}`, `{job_id}`… : remplacés par une valeur quelconque, la requête doit échouer avant.
 PATH_PARAMETER = re.compile(r"\{[^}]+\}")

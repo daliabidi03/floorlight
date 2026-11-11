@@ -1,4 +1,4 @@
-import { BookOpen, CheckCircle2, ClipboardCheck, Dumbbell, Sparkles } from "lucide-react";
+import { BookOpen, CheckCircle2, ClipboardCheck, Dumbbell } from "lucide-react";
 import { Link } from "react-router";
 
 import { formatDateTime } from "@/shared/i18n/format";
@@ -152,7 +152,7 @@ export function LearningProgressView({
             <EmptyState
               title="Pas encore de compétence"
               description={wording.noSkill}
-              icon={<Sparkles size={20} aria-hidden="true" />}
+              image="salle-de-lecture"
             />
           ) : (
             <ul className="flex flex-col gap-2">

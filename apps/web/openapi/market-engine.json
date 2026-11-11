@@ -1058,6 +1058,45 @@
         }
       }
     },
+    "/api/v1/market/public/logos/{symbol}": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Petite image d'un instrument : logo, drapeau ou matière première (WebP)",
+        "operationId": "getInstrumentLogo",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "title": "Symbol"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "L'image, 96 px de côté au plus",
+            "content": {
+              "image/webp": {}
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/access": {
       "get": {
         "tags": [
@@ -20018,6 +20057,195 @@
         }
       }
     },
+    "/api/v1/market/admin/place-registry": {
+      "get": {
+        "tags": [
+          "Données de marché et actualités"
+        ],
+        "summary": "Tout le registre des places, avec celles qui n'ont encore aucune donnée",
+        "operationId": "listAllRegisteredPlaces",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPlaceResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listallregisteredplaces"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/market/admin/results": {
       "get": {
         "tags": [
@@ -20854,6 +21082,68 @@
           "updatedAt"
         ],
         "title": "AdminInstrumentResponse"
+      },
+      "AdminPlaceResponse": {
+        "properties": {
+          "mic": {
+            "type": "string",
+            "title": "Mic",
+            "examples": [
+              "XPAR"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "countryCode": {
+            "type": "string",
+            "title": "Countrycode"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "marketCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketcode",
+            "description": "Place du catalogue ; vide : aucun instrument"
+          },
+          "indexSymbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indexsymbol"
+          },
+          "hasData": {
+            "type": "boolean",
+            "title": "Hasdata",
+            "description": "Paraît à l'écran public : des instruments s'y négocient, ou son indice est suivi (EXT-66)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mic",
+          "name",
+          "countryCode",
+          "city",
+          "marketCode",
+          "indexSymbol",
+          "hasData"
+        ],
+        "title": "AdminPlaceResponse"
       },
       "AdminScenarioResponse": {
         "properties": {
@@ -24973,6 +25263,21 @@
               15
             ]
           },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl",
+            "description": "Adresse de sa petite image (logo, drapeau, matière première) ; vide : monogramme à l'écran (EXT-65)",
+            "examples": [
+              "/api/v1/market/public/logos/KO"
+            ]
+          },
           "simulatedReason": {
             "anyOf": [
               {
@@ -25097,6 +25402,17 @@
               }
             ],
             "description": "Vide sans historique"
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogoCreditResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "D'où vient sa petite image (logo, drapeau, matière première) ; vide : monogramme (EXT-65)"
           }
         },
         "type": "object",
@@ -25423,6 +25739,21 @@
             "description": "Délai publié par ce fournisseur pour la place, en minutes (0 : temps réel) ; vide s'il ne le publie pas",
             "examples": [
               15
+            ]
+          },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl",
+            "description": "Adresse de sa petite image (logo, drapeau, matière première) ; vide : monogramme à l'écran (EXT-65)",
+            "examples": [
+              "/api/v1/market/public/logos/KO"
             ]
           },
           "simulatedReason": {
@@ -25974,6 +26305,54 @@
           "UNREACHABLE"
         ],
         "title": "LinkOutcome"
+      },
+      "LogoCreditResponse": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/LogoKind",
+            "description": "Logo de la société, drapeau ou image de la matière première"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence",
+            "examples": [
+              "Public domain"
+            ]
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "sourcePage": {
+            "type": "string",
+            "title": "Sourcepage",
+            "description": "Sa page sur Wikimedia Commons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "licence",
+          "author",
+          "sourcePage"
+        ],
+        "title": "LogoCreditResponse"
+      },
+      "LogoKind": {
+        "type": "string",
+        "enum": [
+          "COMPANY_LOGO",
+          "FLAG",
+          "COMMODITY"
+        ],
+        "title": "LogoKind"
       },
       "MacroFigureResponse": {
         "properties": {
@@ -28382,6 +28761,18 @@
             "type": "boolean",
             "title": "Hassynthetichistory"
           },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl",
+            "description": "Petite image de l'instrument (EXT-65) ; aucune : monogramme à l'écran"
+          },
           "points": {
             "items": {
               "$ref": "#/components/schemas/OverviewPointResponse"
@@ -28417,6 +28808,7 @@
           "relativeVolume",
           "isShorterThanPeriod",
           "hasSyntheticHistory",
+          "logoUrl",
           "points",
           "sources"
         ],
@@ -30091,6 +30483,21 @@
             "description": "Délai publié par ce fournisseur pour la place, en minutes (0 : temps réel) ; vide s'il ne le publie pas",
             "examples": [
               15
+            ]
+          },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl",
+            "description": "Adresse de sa petite image (logo, drapeau, matière première) ; vide : monogramme à l'écran (EXT-65)",
+            "examples": [
+              "/api/v1/market/public/logos/KO"
             ]
           },
           "simulatedReason": {

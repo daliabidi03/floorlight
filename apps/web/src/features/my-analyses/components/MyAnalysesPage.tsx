@@ -454,7 +454,7 @@ export function MyAnalysesPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Mes analyses"
-        description="Vos calculs : leur statut, leurs résultats ; rouvrez-les, comparez-les, exportez-les en CSV ou en PDF."
+        description="Rouvrez, comparez, exportez en CSV ou en PDF."
       />
       {!canBacktest && (
         <Notice tone="info" title="Pas de backtest pour votre rôle">

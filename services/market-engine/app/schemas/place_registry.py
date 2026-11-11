@@ -68,3 +68,29 @@ def to_place_detail(view: PlaceView) -> PlaceDetailResponse:
         place=to_registered_place(view),
         market=None if view.market is None else to_market_response(view.market),
     )
+
+
+class AdminPlaceResponse(CamelModel):
+    mic: str = Field(examples=["XPAR"])
+    name: str
+    country_code: str
+    city: str
+    market_code: str | None = Field(description="Place du catalogue ; vide : aucun instrument")
+    index_symbol: str | None
+    has_data: bool = Field(
+        description="Paraît à l'écran public : des instruments s'y négocient, ou son indice est "
+        "suivi (EXT-66)"
+    )
+
+
+def to_admin_place(view: PlaceView) -> AdminPlaceResponse:
+    record = view.record
+    return AdminPlaceResponse(
+        mic=record.mic,
+        name=record.name,
+        country_code=record.country_code,
+        city=record.city,
+        market_code=record.market_code,
+        index_symbol=record.index_symbol,
+        has_data=view.has_data,
+    )
