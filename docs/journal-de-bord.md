@@ -5,6 +5,40 @@
 
 ---
 
+## 11/11/2026 — Lot E : Marchés expliqués (EXT-73)
+
+Programme de la semaine, lot E (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-73-marches-expliques`. Décisions : [ADR-058](decisions/ADR-058-marches-expliques.md). Captures : [`docs/captures/design/lot-e/`](captures/design/lot-e/).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Tout ce qui est affiché s'explique en un clic, avec sa logique écrite : comment on l'obtient, sur quelles données, d'où elles viennent, selon quelle norme, un petit exemple | la bulle « C'est quoi ? » de chaque terme dit, sous sa définition et son exemple chiffré : comment on l'obtient, sur quelles données, d'où elles viennent, selon quelle norme ; les 90 termes utilisés sur Marchés et la fiche d'un instrument les ont toutes (77 remplis, 13 nouveaux) | `GlossaryIntegrationTest`, `InfoBubble.test.tsx`, `market-explanations.test.ts` (chaque terme de Marchés a ses quatre réponses) |
+| Chaque indicateur, chaque tableau, chaque valeur calculée | bulles ajoutées là où il en manquait : chaque modèle du tableau de comparaison et le modèle retenu, prix attendu, colonne « Prédictions », variables des explications, colonnes des séances inhabituelles, « Sur un an » des comptes, calendrier économique, alerte de prix, historique, laboratoire de courbe (modèle choisi, prix, rendement), titres des cartes de l'IA | captures `lot-e/fiche-*`, `market-explanations.test.ts` |
+| « Régime de marché » et « séances inhabituelles » : méthode, seuils, normes | volet « Méthode, seuils et normes » sous les signaux : régime (moyenne de 50 séances, volatilité de 20 séances au-delà de 1,25 fois sa médiane de 252), z-score, Isolation Forest (100 arbres, 1 % des séances, réapprise toutes les 63) ; chaque seuil lu dans le code ; le régime présenté comme un repère, pas comme une norme | `test_ai_guide.py`, `MarketSignalsCard.test.tsx`, capture `fiche-technique-*` |
+| Le Z-score : d'où il vient et ce qu'il veut dire | le score centré réduit de la statistique ; au-delà de 3 écarts types, 0,27 % du temps sous une loi normale (une séance sur 370) ; les marchés ont des queues épaisses, il signale plus souvent | `test_ai_guide.py` |
+| « Tendance prévue par l'IA » : quelle IA, comment elle fonctionne, comment les valeurs sont calculées | volet « Comment cette IA prévoit » : quatre réponses, le calcul en quatre étapes ; bulles du prix attendu (clôture × e puissance la prévision) et de l'intervalle (quantiles 10 % et 90 % des erreurs passées) | `GET /api/v1/ai/guide`, `TrendPredictionCard.test.tsx`, capture `fiche-prediction-*` |
+| Les 5 modèles : comment ils sont construits, entraînés et utilisés | une fiche par modèle (construit, entraîné, utilisé, expliqué) avec ses vrais réglages : ARIMA(1,0,0), 150 arbres de profondeur 3, XGBoost avec le ton des 7 jours d'avant, LSTM de 16 unités sur 20 séances et 20 époques, walk-forward de 252 séances puis blocs de 63 et purge de 5 ; une bulle par modèle dans le tableau | `test_ai_guide.py` (`test_each_model_quotes_the_settings_the_code_applies`), `model-terms.test.ts` |
+| Détaillé dans le fond, minimaliste et simple à l'écran | volets repliés, lus à leur première ouverture ; à l'écran, une bulle de 16 px à côté de chaque libellé | captures `lot-e/` |
+| Reprises du lot C : mur des villes, axe du TUNINDEX, rythme vertical de l'accueil et de Découvrir, drapeau des taux à 10 ans | liste « Choisir une ville » et 12 pastilles au plus (6 rangées à 390 px au lieu d'environ 35), alignée sur la page ; marge de l'axe calculée sur ses étiquettes ; 64 et 96 px entre sections, réserves remesurées ; drapeau de l'État émetteur ; chiffres de Découvrir à 44 px | `planet.test.ts`, `e2e/planet.spec.ts`, `chart-scale.test.ts`, `e2e/home.spec.ts` (réseau lent), `test_the_ten_year_rate_wears_the_flag_of_its_issuer`, captures `accueil-*`, `decouvrir-*`, `tableau-de-bord-*` |
+
+**Décisions prises à ta place :**
+- Les quatre réponses vivent dans le glossaire central, une fois par terme, plutôt qu'un texte par écran ; une migration appliquée n'est jamais modifiée, la suivante corrige (ADR-058 D1).
+- Le guide de l'IA est écrit une fois dans ai-service et cite les réglages lus dans le code ; à l'écran, deux volets repliés (D2).
+- Le mur des villes devient une liste et quelques pastilles ; plus de zoom au défilement sur la planète (D3).
+- Un taux à 10 ans prend le drapeau d'une obligation de son État (D4).
+- Un seul écart entre sections de l'accueil ; un test garde l'échelle typographique (D5) ; la marge des graphiques suit leurs étiquettes (D6).
+
+**Problèmes rencontrés et corrigés :**
+- `text-4xl` à `text-6xl` n'existent pas dans l'échelle du projet : rien ne s'appliquait, les chiffres de Découvrir faisaient 16 px. Test qui le repère (`text-scale.test.ts`), puis correction.
+- Relu dans le glossaire : la tendance comptait « trois modèles appris » (il y en a quatre), une parenthèse doublée dans la source du z-score, un exemple de prix attendu qui citait un cours pouvant passer pour celui d'une vraie action : corrigés par V75 et V76.
+- Le décalage de la liste des villes venait du zoom au défilement (92 % tant que le centre du bloc n'était pas au milieu de l'écran).
+- Le fond de Découvrir « coupé net » à 900 px est un calque fixé à l'écran, figé en haut par la capture pleine page : dans le navigateur, il reste derrière le contenu. Rien à corriger.
+
+**Relu seul (règle d'or 18.5) :** les trois sous-agents de la session ont servi aux lots C et D ; les écrans ont été critiqués sur leurs captures selon la grille de `docs/02` §11 (hiérarchie, alignement, espacements, lisibilité des chiffres, couleurs, états), en sombre et en clair, à 1 440, 768 et 390 px.
+
+**Reporté :** dans la carte « Rendement actuariel » d'une obligation, le badge « Calculé » renvoie le libellé sur deux lignes à 1 440 px (défaut antérieur, finitions du lot J).
+
+---
+
 ## 11/11/2026 — Lot E : plan (Marchés expliqués, EXT-73)
 
 Branche `feature/EXT-73-marches-expliques`, une PR en fin de lot. Demande relue : tout ce qui est affiché s'explique en un clic (comment on l'obtient, sur quelles données, d'où elles viennent, selon quelle norme, un petit exemple), détaillé dans le fond, minimaliste à l'écran.
