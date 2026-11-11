@@ -34,6 +34,8 @@ Programme de la semaine, lot G (`docs/demandes/2026-11-09-semaine.md`, relu au d
 
 **Reporté :** aucun point de la demande du lot G.
 
+**Vérification (ADR-032, minutes de CI épuisées) :** sur 0100b335 (depuis, documents seulement), `task check` vert hors e2e : web 1 521 tests, market-engine 1 417, ai-service 256, risk-lab 299 ; e2e interface 210 réussis, aucune nouvelle tentative. Parcours réels (`task test:e2e:stack`, machine libérée, charge 8,9) : 216 réussis, 0 échec, 140 sautés (propres à l'interface seule), aucune nouvelle tentative, 38 min ; plateforme remise en réel différé, 20 conteneurs sains.
+
 ---
 
 ## 11/11/2026 — Lot G : plan (Stratégies, Agent IA, Mes analyses, Modèles d'IA ; EXT-77 à EXT-80)
