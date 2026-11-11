@@ -27,6 +27,7 @@ Programme de la semaine, lot G (`docs/demandes/2026-11-09-semaine.md`, relu au d
 - À 390 px, les tableaux des mesures du backtest et des méthodes de l'agent cachaient des colonnes derrière un défilement horizontal : ils deviennent des listes.
 - L'export classait `mlflowRunId` dans les résultats et la valeur de départ d'un indicateur dans les paramètres : règles corrigées et testées.
 - La machine a redémarré pendant le lot : dossier temporaire vidé, captures refaites.
+- Vérification gênée par la charge de la machine (charge moyenne 22 à 27 : simulateur iOS et tests Maestro du projet mobile, auxquels je ne touche pas). Deux `task check` sur 0100b335 : tout vert sauf `theme.spec.ts` (connecté), au-delà de 30 s ; la trace ne montre aucun blocage, chaque page met 1 à 2,4 s ; seul, il passe en 17,6 s. Délai non élargi ; l'étape e2e relancée seule passe (210 réussis, aucune nouvelle tentative). Le premier parcours réel s'est arrêté sur la latence (`/portfolios/{id}/risk`, 95e centile 437 ms pour 300, endpoint non touché par le lot) : relancé quand la charge a baissé.
 
 **Relu seul (règle d'or 18.5) :** captures critiquées selon la grille de `docs/02` §11, sans sous-agent (limite de la session atteinte).
 
