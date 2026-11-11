@@ -58,10 +58,17 @@ describe("La planète des marchés sur la page Découvrir (EXT-11)", () => {
     const user = userEvent.setup();
     const planet = await findPlanet();
 
-    await user.click(await within(planet).findByRole("button", { name: /^Paris/ }));
-    expect(within(planet).getByRole("button", { name: /^Paris/ })).toHaveAttribute(
+    // Les villes ouvertes en pastilles ; toutes dans la liste, même fermées (EXT-73)
+    const cities = await within(planet).findByRole("group", { name: "Villes de la carte" });
+    expect(within(cities).getByRole("button", { name: /^New York/ })).toHaveAttribute(
       "aria-pressed",
       "true",
+    );
+    expect(within(cities).queryByRole("button", { name: /^Paris/ })).not.toBeInTheDocument();
+    await user.selectOptions(within(cities).getByLabelText("Choisir une ville"), "Paris");
+    expect(within(cities).getByRole("button", { name: /^New York/ })).toHaveAttribute(
+      "aria-pressed",
+      "false",
     );
     expect(within(planet).getByText("Euronext Paris")).toBeInTheDocument();
     expect(within(planet).getByText(/pré-ouverture à/)).toBeInTheDocument();

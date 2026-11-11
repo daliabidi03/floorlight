@@ -88,8 +88,8 @@ export function SpectrumSection() {
   const { figures } = usePublicFigures();
   return (
     <section aria-labelledby="quatre-marches" className="relative">
-      <div aria-hidden="true" className="home-dawn h-32 md:h-56" />
-      <div className="mx-auto flex max-w-[1500px] flex-col gap-12 px-4 pt-12 pb-20 md:px-8 md:pt-16 md:pb-28">
+      <div aria-hidden="true" className="home-dawn h-10 md:h-16" />
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-12 px-4 pt-6 pb-8 md:px-8 md:pt-8 md:pb-12">
         <HomeSectionTitle id="quatre-marches" title="Quatre marchés, une seule salle." />
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-20">
           <RayFigure figures={figures} assetClass="EQUITY" token="--ray-equity" isLeading />

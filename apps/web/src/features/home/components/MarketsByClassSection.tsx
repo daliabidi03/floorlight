@@ -29,7 +29,7 @@ export function MarketsByClassSection() {
       aria-labelledby="marches-par-classe"
       className={classNames("home-band-plum", RESERVED_HEIGHTS.movers)}
     >
-      <div className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-8 md:px-8 md:py-12">
         <HomeSectionTitle id="marches-par-classe" title="Ce qui bouge." size="quiet" />
         <Tabs
           label="Marché affiché"

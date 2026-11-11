@@ -31,7 +31,7 @@ export function LearnSection() {
   return (
     <section
       aria-labelledby="apprendre"
-      className="mx-auto max-w-[1500px] px-4 py-20 md:px-8 md:py-28"
+      className="mx-auto max-w-[1500px] px-4 py-8 md:px-8 md:py-12"
     >
       <HomeSectionTitle id="apprendre" title="Comprendre, s'exercer, mesurer." />
       <ul className="mt-14 grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">

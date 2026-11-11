@@ -26,6 +26,22 @@ function niceStep(rawStep: number): number {
   return (NICE_STEPS.find((nice) => nice * magnitude >= rawStep) ?? 10) * magnitude;
 }
 
+/**
+ * Chasse d'un caractère des étiquettes de l'axe (police à chasse fixe, 11 px) : 0,6 em, arrondi
+ * au-dessus pour l'espace fine des milliers.
+ */
+const AXIS_CHARACTER_PX = 7;
+
+/**
+ * La place à gauche du tracé pour que la plus longue étiquette de l'axe tienne entière
+ * (« 18 750,00 » du TUNINDEX, rognée avec une marge fixe de 64 px, critique du lot C), jamais moins
+ * que `minimum`.
+ */
+export function axisLabelSpace(labels: string[], gap: number, minimum: number): number {
+  const longest = Math.max(0, ...labels.map((label) => label.length));
+  return Math.max(minimum, gap + longest * AXIS_CHARACTER_PX);
+}
+
 /** Une étiquette sur `every` : assez de place pour chacune (environ 44 px), aucune ne chevauche. */
 export function labelEvery(count: number, plotWidth: number, labelWidth = 44): number {
   if (count === 0 || plotWidth <= 0) {

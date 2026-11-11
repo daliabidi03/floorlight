@@ -60,11 +60,13 @@ class RateDefinition:
     name: str
     curve: str
     maturity_years: float
+    # L'État émetteur (ISO 3166-1) : le taux prend son drapeau, celui de ses obligations (EXT-65)
+    issuer_country: str
 
 
 TEN_YEAR_RATES = (
-    RateDefinition("US10Y", "Taux à 10 ans des États-Unis", "US_TREASURY", 10.0),
-    RateDefinition("DE10Y", "Taux à 10 ans de l'Allemagne", "BUNDESBANK_YIELD_CURVE", 10.0),
+    RateDefinition("US10Y", "Taux à 10 ans des États-Unis", "US_TREASURY", 10.0, "US"),
+    RateDefinition("DE10Y", "Taux à 10 ans de l'Allemagne", "BUNDESBANK_YIELD_CURVE", 10.0, "DE"),
 )
 
 
@@ -105,6 +107,9 @@ class OverviewItem:
     has_synthetic_history: bool = False
     # Une image gardée par Floorlight (logo, drapeau, matière première ; EXT-65)
     has_logo: bool = False
+    # L'instrument dont l'image représente l'élément : lui-même, ou pour un taux une obligation
+    # du même État, qui porte son drapeau
+    logo_symbol: str | None = None
     points: list[OverviewPoint] = field(default_factory=list)
     sources: list[DataSource] = field(default_factory=list)
 
@@ -388,6 +393,7 @@ class MarketOverviewService:
         values = [_rate_of(curve, definition) for curve in ordered]
         sources = self.data_sources.find_all([definition.curve])
         return OverviewItem(
+            logo_symbol=self._issuer_flag(definition.issuer_country),
             symbol=definition.code,
             name=definition.name,
             kind=ItemKind.RATE,
@@ -409,6 +415,17 @@ class MarketOverviewService:
                 size,
             ),
             sources=sources,
+        )
+
+    def _issuer_flag(self, country: str) -> str | None:
+        """Une obligation de cet État qui a son image : le drapeau du pays (ADR-055)."""
+        return next(
+            (
+                bond.symbol
+                for bond in self.catalogue.list_instruments(AssetClass.BOND)
+                if bond.attributes.get("issuerCountry") == country and bond.has_logo
+            ),
+            None,
         )
 
 

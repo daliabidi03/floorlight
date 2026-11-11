@@ -46,7 +46,7 @@ export function MarketSummarySection() {
     <section
       aria-labelledby="resume-des-marches"
       className={classNames(
-        "mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28",
+        "mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-8 md:px-8 md:py-12",
         RESERVED_HEIGHTS.summary,
       )}
     >

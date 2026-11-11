@@ -1,5 +1,4 @@
 import { MarketsPlanet } from "@/features/markets/components/MarketsPlanet";
-import { ScrollZoom } from "@/shared/ui/motion/ScrollZoom";
 
 /** La planète des marchés (EXT-11) : la version interactive complète reste sur « Découvrir ». */
 export function DiscoverPlanet() {
@@ -20,9 +19,10 @@ export function DiscoverPlanet() {
           Choisissez une ville pour voir son heure locale et son état.
         </p>
       </div>
-      <ScrollZoom className="mt-6">
+      {/* Sans zoom au défilement : un bloc qu'on manipule reste aligné sur la page (lot E) */}
+      <div className="mt-6">
         <MarketsPlanet variant="full" />
-      </ScrollZoom>
+      </div>
     </section>
   );
 }

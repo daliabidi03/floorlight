@@ -26,10 +26,12 @@ export function DiscoverFigures() {
   return (
     <dl className="grid grid-cols-1 gap-5 sm:grid-cols-3">
       {rows.map(({ label, value }) => (
-        <div key={label} className="flex flex-col-reverse gap-1">
+        // En colonne inversée, `justify-end` range le chiffre en haut : les trois chiffres restent
+        // sur une même ligne, même quand un libellé passe sur deux lignes
+        <div key={label} className="flex flex-col-reverse justify-end gap-1">
           <dt className="text-text-muted">{label}</dt>
           <dd className="flex min-h-11 items-center gap-1">
-            <span className="font-display text-5xl font-light lining-nums tabular-nums">
+            <span className="font-display text-3xl font-light lining-nums tabular-nums">
               {value}
             </span>
             {figures !== null && (

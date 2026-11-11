@@ -13,7 +13,7 @@ export function OpeningChapter() {
       <div className="mx-auto max-w-6xl px-4 md:px-6">
         <h1
           id="ouverture-title"
-          className="max-w-4xl font-display text-3xl leading-tight font-normal tracking-[-0.015em] text-balance md:text-5xl"
+          className="max-w-4xl font-display text-3xl leading-tight font-normal tracking-[-0.015em] text-balance"
         >
           Comment fonctionne une salle de marché
         </h1>

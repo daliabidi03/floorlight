@@ -26,7 +26,7 @@ export function EconomySection() {
       aria-labelledby="economie"
       className={classNames("home-band-petrol", RESERVED_HEIGHTS.economy)}
     >
-      <div className="mx-auto flex max-w-[1500px] flex-col gap-10 px-4 py-20 md:px-8 md:py-28">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-10 px-4 py-8 md:px-8 md:py-12">
         <HomeSectionTitle id="economie" title="Ce que regardent les banques centrales." />
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-4">

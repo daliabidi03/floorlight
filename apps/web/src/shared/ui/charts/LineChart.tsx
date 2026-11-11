@@ -4,7 +4,7 @@ import type { Trend } from "@/shared/lib/trend";
 import { useElementWidth } from "@/shared/lib/use-element-width";
 
 import { ChartReveal } from "../motion/ChartReveal";
-import { distinctAxisLabels, labelEvery, niceRangeTicks } from "./chart-scale";
+import { axisLabelSpace, distinctAxisLabels, labelEvery, niceRangeTicks } from "./chart-scale";
 import {
   areaPath,
   indexAt,
@@ -144,19 +144,20 @@ export function LineChart({
     series.length <= MAX_DIRECT_LABELS &&
     width >= MIN_WIDTH_FOR_DIRECT_LABELS;
   const right = hasDirectLabels ? RIGHT_WITH_LABELS : RIGHT_WITHOUT_LABELS;
-  const plotWidth = Math.max(0, width - MARGIN.left - right);
-  const plotHeight = height - MARGIN.top - MARGIN.bottom;
-  const baseline = MARGIN.top + plotHeight;
   const values = [
     ...series.flatMap((item) => item.values.filter((value) => value !== null)),
     ...(area?.reference === undefined ? [] : [area.reference]),
   ];
   const ticks =
     values.length === 0 ? [0, 1] : niceRangeTicks(Math.min(...values), Math.max(...values));
+  const left = axisLabelSpace(ticks.map(formatAxisValue), TICK_LABEL_GAP, MARGIN.left);
+  const plotWidth = Math.max(0, width - left - right);
+  const plotHeight = height - MARGIN.top - MARGIN.bottom;
+  const baseline = MARGIN.top + plotHeight;
   const low = ticks[0] ?? 0;
   const high = ticks.at(-1) ?? 1;
   const count = dates.length;
-  const xOf = (index: number) => scaleX(index, count, MARGIN.left, plotWidth);
+  const xOf = (index: number) => scaleX(index, count, left, plotWidth);
   const yOf = (value: number) => scaleY(value, low, high, baseline, plotHeight);
   const every = labelEvery(count, plotWidth, AXIS_LABEL_WIDTH);
   // Mémorisés par le React Compiler : les tracés ne sont refaits qu'avec les données ou la taille
@@ -189,8 +190,8 @@ export function LineChart({
 
   function onPointerMove(event: PointerEvent<SVGRectElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - bounds.left + MARGIN.left;
-    setActive(indexAt(x, MARGIN.left, plotWidth, count));
+    const x = event.clientX - bounds.left + left;
+    setActive(indexAt(x, left, plotWidth, count));
   }
 
   const activeDay = active === null ? undefined : dates[active];
@@ -235,15 +236,15 @@ export function LineChart({
               {ticks.map((tick) => (
                 <g key={tick}>
                   <line
-                    x1={MARGIN.left}
-                    x2={MARGIN.left + plotWidth}
+                    x1={left}
+                    x2={left + plotWidth}
                     y1={yOf(tick)}
                     y2={yOf(tick)}
                     stroke="var(--grid-line)"
                     strokeWidth={1}
                   />
                   <text
-                    x={MARGIN.left - TICK_LABEL_GAP}
+                    x={left - TICK_LABEL_GAP}
                     y={yOf(tick)}
                     textAnchor="end"
                     dominantBaseline="middle"
@@ -279,8 +280,8 @@ export function LineChart({
                   />
                   {area.reference !== undefined && (
                     <line
-                      x1={MARGIN.left}
-                      x2={MARGIN.left + plotWidth}
+                      x1={left}
+                      x2={left + plotWidth}
                       y1={yOf(area.reference)}
                       y2={yOf(area.reference)}
                       stroke="var(--text-muted)"
@@ -310,7 +311,7 @@ export function LineChart({
                   return (
                     <text
                       key={item.key}
-                      x={MARGIN.left + plotWidth + LABEL_OFFSET}
+                      x={left + plotWidth + LABEL_OFFSET}
                       y={labelYs[rank]}
                       dominantBaseline="middle"
                       className="fill-text text-xs"
@@ -347,7 +348,7 @@ export function LineChart({
               )}
               {/* Zone de survol : tout le graphique, plus large que les courbes */}
               <rect
-                x={MARGIN.left}
+                x={left}
                 y={MARGIN.top}
                 width={plotWidth}
                 height={plotHeight}

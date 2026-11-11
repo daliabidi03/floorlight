@@ -13,13 +13,24 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { MoreDetails } from "@/shared/ui/MoreDetails";
+import { SelectField } from "@/shared/ui/SelectField";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import type { LiveQuote } from "../api/quote-store";
 import { PlanetStage } from "../planet3d/PlanetStage";
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { usePublicPlaces } from "../hooks/usePublicPlaces";
-import { overTheCounter, type PlaceHub, placeHubs, planetTakeaway } from "../utils/planet";
+import {
+  citiesByName,
+  cityOptionText,
+  liveCityChips,
+  openPlaceCount,
+  openPlacesText,
+  overTheCounter,
+  type PlaceHub,
+  placeHubs,
+  planetTakeaway,
+} from "../utils/planet";
 import { PlaceDetails } from "./PlaceDetails";
 import { PlacesTable } from "./PlacesTable";
 import { SessionStateBadge } from "./SessionStateBadge";
@@ -134,6 +145,7 @@ const PlanetView = memo(function PlanetView({
   const isTouchScreen = useMediaQuery(TOUCH_SCREEN_QUERY);
   const hubs = useMemo(() => placeHubs(places), [places]);
   const otc = overTheCounter(places);
+  const chips = useMemo(() => liveCityChips(hubs), [hubs]);
   const selected: PlaceHub | null =
     hubs.find((hub) => hub.city === chosenCity) ??
     hubs.find((hub) => hub.state === "OPEN") ??
@@ -213,7 +225,7 @@ const PlanetView = memo(function PlanetView({
             ne déplace rien sur la page. Sous la carte (tablette, téléphone), il est borné de même
             et défile, avec un fondu qui dit que la liste continue (passe de design 3) */}
         <div className="relative min-w-0">
-          <div className="max-h-72 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_85%,transparent)] lg:absolute lg:inset-0 lg:max-h-none lg:[mask-image:none]">
+          <div className="max-h-72 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_85%,transparent)] lg:absolute lg:inset-0 lg:max-h-none">
             {/* Un panneau par ville : rien n'y est déplacé quand la ville change (CLS nul) */}
             {selected !== null && (
               <PlaceDetails
@@ -229,39 +241,57 @@ const PlanetView = memo(function PlanetView({
         </div>
       </div>
 
-      <p className="text-sm text-text-muted">
-        À côté de chaque ville : ses places ouvertes, sur toutes ses places de cotation.
-      </p>
-      <div role="group" aria-label="Villes de la carte" className="flex flex-wrap gap-2">
-        {hubs.map((hub) => {
-          const open = hub.places.filter((place) => place.sessionState === "OPEN").length;
-          const openText = `${String(open)} ${open > 1 ? "places ouvertes" : "place ouverte"}`;
-          return (
-            <Button
-              key={hub.city}
-              variant="secondary"
-              size="sm"
-              aria-pressed={hub.city === selected?.city}
-              // Ni graisse ni taille qui changent : la ville choisie ne pousse pas ses voisines
-              className={
-                hub.city === selected?.city ? "border-accent bg-surface-2 text-accent-text" : ""
-              }
-              onFocus={() => {
-                setChosenCity(hub.city);
-              }}
-              onClick={() => {
-                setChosenCity(hub.city);
-              }}
-            >
-              {/* Le nom lu commence par le texte visible (WCAG 2.5.3) ; « 1/2 » est dit en toutes lettres */}
-              {hub.city}
-              <span aria-hidden="true" className="font-numeric text-sm">
-                {String(open)}/{String(hub.places.length)}
-              </span>
-              <span className="sr-only">{`, ${openText} sur ${String(hub.places.length)}`}</span>
-            </Button>
-          );
-        })}
+      <div
+        role="group"
+        aria-label="Villes de la carte"
+        className="flex flex-col gap-3 md:flex-row md:items-end md:gap-6"
+      >
+        <SelectField
+          label="Choisir une ville"
+          className="shrink-0 md:w-72"
+          value={selected?.city ?? ""}
+          options={citiesByName(hubs).map((hub) => ({
+            value: hub.city,
+            label: cityOptionText(hub),
+          }))}
+          onChange={(event) => {
+            setChosenCity(event.target.value);
+          }}
+        />
+        {chips.length > 0 && (
+          <div className="flex min-w-0 flex-col gap-2">
+            <p className="text-sm text-text-muted">
+              Ouvertes ou en pré-ouverture : places ouvertes, sur toutes celles de la ville
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {chips.map((hub) => (
+                <Button
+                  key={hub.city}
+                  variant="secondary"
+                  size="sm"
+                  aria-pressed={hub.city === selected?.city}
+                  // Ni graisse ni taille qui changent : la ville choisie ne pousse pas ses voisines
+                  className={
+                    hub.city === selected?.city ? "border-accent bg-surface-2 text-accent-text" : ""
+                  }
+                  onFocus={() => {
+                    setChosenCity(hub.city);
+                  }}
+                  onClick={() => {
+                    setChosenCity(hub.city);
+                  }}
+                >
+                  {/* Le nom lu commence par le texte visible (WCAG 2.5.3) ; « 1/2 » est dit en toutes lettres */}
+                  {hub.city}
+                  <span aria-hidden="true" className="font-numeric text-sm">
+                    {String(openPlaceCount(hub))}/{String(hub.places.length)}
+                  </span>
+                  <span className="sr-only">{`, ${openPlacesText(hub)}`}</span>
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className={classNames("flex flex-col gap-4", PLANET_FOOTER_HEIGHT)}>
