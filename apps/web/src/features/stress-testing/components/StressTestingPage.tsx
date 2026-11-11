@@ -20,8 +20,9 @@ import { ScenarioRanking } from "./ScenarioRanking";
 import { StressAssumptionsCard } from "./StressAssumptionsCard";
 import { StressRunResult } from "./StressRunResult";
 import { StressTestForm } from "./StressTestForm";
+import { StressGuide } from "./guide/StressGuide";
 
-type StressTab = "test" | "scenarios" | "models" | "banks";
+type StressTab = "understand" | "test" | "scenarios" | "models" | "banks";
 
 const OWN_KINDS = ["CUSTOM", "MONTE_CARLO", "REVERSE"];
 const MANAGE_PERMISSION = "stress_scenario:manage";
@@ -52,6 +53,12 @@ export function StressTestingPage() {
           value={tab}
           onValueChange={setTab}
           items={[
+            {
+              // Le guide d'abord dans la rangée : il répond à « pourquoi » avant « comment » (EXT-69)
+              value: "understand",
+              label: "Comprendre",
+              content: <StressGuide />,
+            },
             {
               value: "test",
               label: "Lancer un test",

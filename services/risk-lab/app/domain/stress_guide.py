@@ -188,9 +188,11 @@ VARIABLE_GUIDES = {
     ShockVariable.POLICY_RATE: VariableGuide(
         ShockVariable.POLICY_RATE,
         "Écart du taux d'intérêt directeur, en points.",
-        "Le coût de l'argent : il comprime la marge, fait baisser les titres à taux fixe et "
-        "alourdit les échéances des emprunteurs.",
-        (LossChannel.MARGIN, LossChannel.MARKET, LossChannel.CREDIT, LossChannel.LIQUIDITY),
+        "Le coût de l'argent : il comprime la marge et fait baisser les titres à taux fixe ; "
+        "chez une banque islamique, il pousse aux retraits de dépôts participatifs. Son effet sur "
+        "les impayés est fixé à zéro : dans l'historique, il sort avec le mauvais signe, les taux "
+        "baissant pendant les crises (ADR-037).",
+        (LossChannel.MARGIN, LossChannel.MARKET, LossChannel.LIQUIDITY),
     ),
     ShockVariable.EQUITY_MARKET: VariableGuide(
         ShockVariable.EQUITY_MARKET,
@@ -300,3 +302,123 @@ SYNTHETIC_CHOICE = (
 
 def bank_choice(code: str) -> BankChoice:
     return BANK_CHOICES.get(code, BankChoice(code, SYNTHETIC_CHOICE, ()))
+
+
+@dataclass(frozen=True)
+class GuideAnswer:
+    """Une question qu'on se pose, et sa réponse en une ou deux phrases."""
+
+    question: str
+    answer: str
+
+
+PURPOSE_ANSWERS = (
+    GuideAnswer(
+        "Pourquoi un stress test ?",
+        "Pour savoir, avant qu'une crise n'arrive, si une banque garde assez de fonds propres "
+        "pour continuer à prêter et à rembourser ses déposants.",
+    ),
+    GuideAnswer(
+        "Quel besoin ?",
+        "Le régulateur fixe des minimums ; le stress test dit s'ils tiendraient sous un choc, et "
+        "combien de capital il faudrait lever sinon.",
+    ),
+    GuideAnswer(
+        "Qu'est-ce qu'un scénario de stress ?",
+        "Une crise écrite à l'avance : année par année, de combien la croissance, le chômage, "
+        "les taux, les marchés ou les impayés s'écartent de leur trajectoire normale.",
+    ),
+    GuideAnswer(
+        "Pourquoi des résultats sur les indicateurs ?",
+        "Un montant de pertes ne dit pas si la banque tient. Les indicateurs (solvabilité, "
+        "impayés, rentabilité, liquidité) se comparent aux seuils et d'une banque à l'autre.",
+    ),
+)
+
+
+@dataclass(frozen=True)
+class ChainStep:
+    """Une étape du calcul, pour le schéma : du scénario aux zones."""
+
+    title: str
+    text: str
+
+
+CHAIN_STEPS = (
+    ChainStep("Scénario", "Les écarts de chaque variable, année par année."),
+    ChainStep(
+        "Canaux de perte",
+        "Impayés et provisions, baisse des titres, marge comprimée, commissions en moins, "
+        "retraits de dépôts.",
+    ),
+    ChainStep(
+        "Fonds propres",
+        "Seul l'écart au résultat normal touche le capital : sans choc, rien ne bouge.",
+    ),
+    ChainStep(
+        "Indicateurs et zones",
+        "Chaque indicateur, année par année, comparé à ses seuils : vert, orange, rouge.",
+    ),
+)
+
+DATA_ANSWERS = (
+    GuideAnswer(
+        "Stabilité",
+        "Ce qu'une banque garde de fonds propres, de rentabilité et de liquidité quand tout va "
+        f"mal, en partant de ses bilans de fin {BASE_YEAR}.",
+    ),
+    GuideAnswer(
+        "Probabilité de défaut",
+        "Elle n'est pas publiée par groupe de banques en Tunisie. Le simulateur suit les "
+        "créances classées, qui montent avec les défauts ; leur sensibilité à l'économie est "
+        "estimée sur l'historique américain.",
+    ),
+    GuideAnswer(
+        "Créances douteuses",
+        "Les impayés de plus de 90 jours et les créances incertaines : la part non couverte par "
+        "les provisions et les garanties devient une perte.",
+    ),
+    GuideAnswer(
+        "Indices",
+        "La baisse des marchés d'actions pèse sur les titres détenus ; l'historique utilise le "
+        "rendement du marché américain publié par la Banque mondiale.",
+    ),
+    GuideAnswer(
+        "Références",
+        "Le minimum de solvabilité de la BCT, la méthode à bilan statique du test européen de "
+        "l'EBA, et les normes de l'IFSB pour les banques islamiques.",
+    ),
+)
+
+MODEL_ANSWERS = (
+    GuideAnswer(
+        "Pourquoi un modèle ?",
+        "Pour traduire un scénario en impayés : de combien les créances classées montent par "
+        "point de chômage ou de croissance perdue.",
+    ),
+    GuideAnswer(
+        "Pourquoi une régression ?",
+        "Ses signes sont contraints : un choc plus fort ne peut jamais améliorer la banque. Elle "
+        "travaille en variation relative, transposable à des ratios tunisiens, et se vérifie "
+        "à la main.",
+    ),
+    GuideAnswer(
+        "Sur quelle base de données ?",
+        "400 banques américaines tirées par taille (FDIC), de 2001 à 2025, banques disparues "
+        "pendant la crise comprises ; croissance, chômage et marchés de la Banque mondiale ; "
+        "taux de la Réserve fédérale. Aucune série tunisienne n'est assez longue.",
+    ),
+    GuideAnswer(
+        "Comment a-t-il été testé ?",
+        "Régression, forêt aléatoire et réseau de neurones, face à la référence « rien ne "
+        "change » : appris jusqu'en 2006, testés sur la crise de 2007 à 2010, jamais vue.",
+    ),
+)
+
+LIMITS = (
+    "Une projection à bilan statique, pas une prévision : la banque ne réagit pas au choc.",
+    "Les sensibilités viennent de banques américaines : un ordre de grandeur, pas une mesure "
+    "tunisienne.",
+    "Six banques du panel sont fictives ; les deux autres sont des groupes publiés par la BCT, "
+    "jamais une banque nommée.",
+)

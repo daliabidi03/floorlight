@@ -1162,6 +1162,192 @@
         ]
       }
     },
+    "/api/v1/risk-lab/stress-guide": {
+      "get": {
+        "tags": [
+          "Stress testing"
+        ],
+        "summary": "Comprendre le stress testing : chaque question, sa réponse et ses sources",
+        "description": "Le guide de l'écran « Comprendre » (EXT-69), avec les seuils en vigueur.",
+        "operationId": "getStressGuide",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StressGuideResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/risk-lab/scenarios/bounds": {
       "get": {
         "tags": [
@@ -10250,6 +10436,48 @@
         ],
         "title": "BankGapResponse"
       },
+      "BankGuideResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "bankType": {
+            "$ref": "#/components/schemas/BankType"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin",
+            "description": "REPORTED, COMPUTED ou SYNTHETIC"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/SourceResponse"
+            },
+            "type": "array",
+            "title": "Members",
+            "description": "Les banques réelles qu'elle réunit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "bankType",
+          "origin",
+          "why",
+          "members"
+        ],
+        "title": "BankGuideResponse"
+      },
       "BankResultResponse": {
         "properties": {
           "bankCode": {
@@ -10428,6 +10656,24 @@
           "ISLAMIC"
         ],
         "title": "BankType"
+      },
+      "ChainStepResponse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "text"
+        ],
+        "title": "ChainStepResponse"
       },
       "ChannelLossResponse": {
         "properties": {
@@ -10841,6 +11087,24 @@
         ],
         "title": "FieldError"
       },
+      "GuideAnswerResponse": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer"
+        ],
+        "title": "GuideAnswerResponse"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -11002,6 +11266,102 @@
         ],
         "title": "IndicatorCode",
         "description": "Le même code pour les deux types de banque ; le libellé change à l'écran (ADR-003 §4)."
+      },
+      "IndicatorGuideResponse": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/IndicatorCode"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Le nom chez une banque conventionnelle"
+          },
+          "islamicLabel": {
+            "type": "string",
+            "title": "Islamiclabel",
+            "description": "Le nom chez une banque islamique (ADR-003)"
+          },
+          "definition": {
+            "type": "string",
+            "title": "Definition"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "orange": {
+            "type": "number",
+            "title": "Orange",
+            "description": "Le seuil orange en vigueur"
+          },
+          "red": {
+            "type": "number",
+            "title": "Red"
+          },
+          "isLowBad": {
+            "type": "boolean",
+            "title": "Islowbad"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/ThresholdBasis"
+          },
+          "basisText": {
+            "type": "string",
+            "title": "Basistext"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conventionalValue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conventionalvalue",
+            "description": "Les banques conventionnelles au départ (calculé d'après la BCT)"
+          },
+          "islamicValue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Islamicvalue",
+            "description": "Les banques islamiques au départ (publié par la BCT)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "label",
+          "islamicLabel",
+          "definition",
+          "why",
+          "orange",
+          "red",
+          "isLowBad",
+          "basis",
+          "basisText",
+          "source",
+          "conventionalValue",
+          "islamicValue"
+        ],
+        "title": "IndicatorGuideResponse"
       },
       "IndicatorPathResponse": {
         "properties": {
@@ -12875,6 +13235,76 @@
         ],
         "title": "ScenarioGenerationRequest"
       },
+      "ScenarioGuideResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "RECESSION"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "PREDEFINED, HISTORICAL, CUSTOM, MONTE_CARLO ou REVERSE",
+            "examples": [
+              "PREDEFINED"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "horizon": {
+            "type": "integer",
+            "title": "Horizon"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years",
+            "description": "L'année de chaque écart (EXT-70) : celle qui suit les bilans de départ, puis les suivantes",
+            "examples": [
+              [
+                2025,
+                2026,
+                2027
+              ]
+            ]
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/ShockResponse"
+            },
+            "type": "array",
+            "title": "Shocks"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale",
+            "description": "D'où viennent ses valeurs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "kind",
+          "name",
+          "description",
+          "horizon",
+          "years",
+          "shocks",
+          "rationale"
+        ],
+        "title": "ScenarioGuideResponse"
+      },
       "ScenarioRequest": {
         "properties": {
           "name": {
@@ -13028,6 +13458,31 @@
         ],
         "title": "SegmentMarginResponse"
       },
+      "SensitivityResponse": {
+        "properties": {
+          "gdpGrowth": {
+            "type": "number",
+            "title": "Gdpgrowth",
+            "description": "Variation relative des créances classées par point"
+          },
+          "unemployment": {
+            "type": "number",
+            "title": "Unemployment"
+          },
+          "policyRate": {
+            "type": "number",
+            "title": "Policyrate",
+            "description": "Fixée à zéro : son signe est faux dans l'historique"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gdpGrowth",
+          "unemployment",
+          "policyRate"
+        ],
+        "title": "SensitivityResponse"
+      },
       "ShockBoundsResponse": {
         "properties": {
           "variable": {
@@ -13142,6 +13597,30 @@
         "title": "ShockVariable",
         "description": "Unité entre parenthèses ; un écart en points se lit par rapport à la situation de base."
       },
+      "SourceResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Le site officiel"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "note"
+        ],
+        "title": "SourceResponse"
+      },
       "StressAssumptionResponse": {
         "properties": {
           "code": {
@@ -13228,6 +13707,113 @@
           "panel"
         ],
         "title": "StressExplanationsResponse"
+      },
+      "StressGuideResponse": {
+        "properties": {
+          "baseYear": {
+            "type": "integer",
+            "title": "Baseyear",
+            "description": "Les bilans de départ, en fin d'année"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years",
+            "description": "Les années d'un scénario complet"
+          },
+          "purpose": {
+            "items": {
+              "$ref": "#/components/schemas/GuideAnswerResponse"
+            },
+            "type": "array",
+            "title": "Purpose"
+          },
+          "chain": {
+            "items": {
+              "$ref": "#/components/schemas/ChainStepResponse"
+            },
+            "type": "array",
+            "title": "Chain"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/IndicatorGuideResponse"
+            },
+            "type": "array",
+            "title": "Indicators"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/VariableGuideResponse"
+            },
+            "type": "array",
+            "title": "Variables"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioGuideResponse"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/GuideAnswerResponse"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceResponse"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "banks": {
+            "items": {
+              "$ref": "#/components/schemas/BankGuideResponse"
+            },
+            "type": "array",
+            "title": "Banks"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/GuideAnswerResponse"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "sensitivity": {
+            "$ref": "#/components/schemas/SensitivityResponse"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "baseYear",
+          "years",
+          "purpose",
+          "chain",
+          "indicators",
+          "variables",
+          "scenarios",
+          "data",
+          "sources",
+          "banks",
+          "models",
+          "sensitivity",
+          "limits"
+        ],
+        "title": "StressGuideResponse"
       },
       "StressRunResponse": {
         "properties": {
@@ -13799,6 +14385,48 @@
           "errors"
         ],
         "title": "ValidationProblem"
+      },
+      "VariableGuideResponse": {
+        "properties": {
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Channels",
+            "description": "Les canaux de perte qu'elle touche"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variable",
+          "label",
+          "unit",
+          "meaning",
+          "why",
+          "channels"
+        ],
+        "title": "VariableGuideResponse"
       },
       "VariableOptionResponse": {
         "properties": {

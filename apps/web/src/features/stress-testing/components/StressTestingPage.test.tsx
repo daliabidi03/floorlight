@@ -22,6 +22,7 @@ import {
   stubPlatform,
 } from "@/test/fake-api";
 import { captureDownloads } from "@/test/downloads";
+import { FAKE_STRESS_GUIDE } from "@/test/fake-stress-guide";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const ANALYST = fakeAccount({ roles: ["ANALYST"], permissions: ["stress_test:run"] });
@@ -237,12 +238,64 @@ function stubBanks(handlers: Record<string, FakeHandler> = {}) {
     "GET /api/v1/risk-lab/scenarios/heatmaps/CONVENTIONAL-SECTOR": () =>
       jsonResponse(200, [HEAT_ROW]),
     "GET /api/v1/risk-lab/stress-tests/run-1/explanations": () => jsonResponse(200, EXPLANATIONS),
+    "GET /api/v1/risk-lab/stress-guide": () => jsonResponse(200, FAKE_STRESS_GUIDE),
     "GET /api/v1/risk-lab/stress-tests/run-1/bank-gaps": () => jsonResponse(200, GAP),
     ...handlers,
   });
 }
 
 describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
+  it("« Comprendre » répond à chaque question, avec un schéma et ses sources (EXT-69)", async () => {
+    const user = userEvent.setup();
+    stubBanks();
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Comprendre" }));
+
+    // Les parties du guide, chacune atteignable d'un clic
+    const parts = await screen.findByRole("navigation", { name: "Parties du guide" });
+    expect(within(parts).getAllByRole("link")).toHaveLength(8);
+    expect(screen.getByText("Pourquoi un stress test ?")).toBeVisible();
+    // Le calcul en schéma : quatre étapes dans l'ordre
+    const chain = screen.getByRole("list", { name: "Le calcul d'un stress test, étape par étape" });
+    expect(within(chain).getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getByText(/Les bilans de fin 2024, puis 2025, 2026, 2027/)).toBeVisible();
+    // Un indicateur : seuils, origine, banques au départ
+    expect(
+      screen.getByText("Chez une banque islamique : Financements non performants"),
+    ).toBeVisible();
+    expect(screen.getAllByText("Règle de la BCT")[0]).toBeVisible();
+    // « Hausse des taux » : ses variables en vraies années, d'où viennent ses valeurs
+    const rates = screen.getByRole("table", {
+      name: "Les écarts de « Hausse des taux », par année",
+    });
+    expect(within(rates).getByRole("columnheader", { name: "2027" })).toBeInTheDocument();
+    expect(within(rates).getByRole("row", { name: /Taux d'intérêt/ })).toHaveTextContent(
+      "+3 points",
+    );
+    // Les banques et leurs sites officiels ; une banque fictive le dit
+    const banks = screen.getByRole("table", { name: "Les banques du panel et pourquoi" });
+    expect(within(banks).getByRole("link", { name: /Banque Zitouna/ })).toHaveAttribute(
+      "href",
+      "https://www.banquezitouna.com",
+    );
+    expect(within(banks).getByText("Aucun : banque fictive")).toBeInTheDocument();
+    // Les modèles : ce qu'ils ont appris
+    expect(screen.getByText("+7,5 %")).toBeVisible();
+  });
+
+  it("dit quand le guide ne se charge pas, et propose de réessayer", async () => {
+    const user = userEvent.setup();
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-guide": () =>
+        jsonResponse(503, { status: 503, detail: "Le risk-lab ne répond pas." }),
+    });
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Comprendre" }));
+
+    expect(await screen.findByText("Le risk-lab ne répond pas.")).toBeVisible();
+    expect(screen.getByRole("button", { name: /Réessayer/ })).toBeEnabled();
+  });
+
   it("sépare les deux types de banques, et dit d'où viennent les chiffres", async () => {
     const user = userEvent.setup();
     stubBanks();
