@@ -5,6 +5,19 @@
 
 ---
 
+## 11/11/2026 — Lot H : plan (Académie, Salle des jeux, Arène ; EXT-81 à EXT-83)
+
+Branche `feature/EXT-81-academie-jeux-arene`, une PR en fin de lot. Demande relue (`docs/demandes/2026-11-09-semaine.md`, lot H). Règle de charge appliquée (CLAUDE.md §14).
+
+| Tranche | Contenu |
+|---|---|
+| H1 | Salle des jeux (EXT-82) : chandeliers japonais (vraies bougies pour les niveaux réels, bougies calculées par le moteur et étiquetées pour les autres), temps compressé (vitesses au choix, pause, pause d'elle-même à chaque nouvelle phase), « ce qui s'est passé et pourquoi » à chaque phase, une image par niveau (libre de droits, créditée), le niveau suivant visible à la fin |
+| H2 | Arène (EXT-83) : ce que c'est, comment ça marche, ce qu'on y trouve et pourquoi chaque choix ; où l'on est et ce qu'on va faire, toujours visible |
+| H3 | Académie (EXT-81) : beaucoup moins de texte, images et graphiques, parcours guidé pas à pas pour un jeune débutant |
+| H4 | boucle de design, documents (ADR-061), vérification, PR |
+
+---
+
 ## 11/11/2026 — Lot G : Stratégies, Agent IA, Mes analyses, Modèles d'IA (EXT-77 à EXT-80)
 
 Programme de la semaine, lot G (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot et après la coupure). Branche `feature/EXT-77-strategies-ia`. Décisions : [ADR-060](decisions/ADR-060-strategies-agent-analyses-modeles-expliques.md). Captures : [`docs/captures/design/lot-g/`](captures/design/lot-g/).
