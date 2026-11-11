@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from app.domain.bank_panel import BASE_YEAR, IndicatorCode
+from app.domain.historical_scenarios import EPISODES
 from app.domain.stress_scenarios import ShockVariable
 
 
@@ -249,6 +250,29 @@ GENERATED_RATIONALES = {
     "REVERSE": "Cherché à rebours : le plus petit choc qui fait passer la banque sous le seuil "
     "choisi.",
 }
+
+
+OWN_SCENARIO_RATIONALE = (
+    "Composé à l'éditeur, tiré au hasard ou cherché à rebours : ses valeurs sont celles du "
+    "tableau ci-dessous."
+)
+HISTORICAL_CODES = frozenset(episode.code for episode in EPISODES)
+
+
+def rationale_of_run(scenario_code: str) -> str:
+    """Pourquoi ces valeurs, pour un résultat enregistré : plusieurs scénarios s'écrivent
+    « A+B », un scénario personnel a pour code un identifiant."""
+    rationales: list[str] = []
+    for code in scenario_code.split("+"):
+        if code in SCENARIO_RATIONALES:
+            rationale = SCENARIO_RATIONALES[code]
+        elif code in HISTORICAL_CODES:
+            rationale = HISTORICAL_RATIONALE
+        else:
+            rationale = OWN_SCENARIO_RATIONALE
+        if rationale not in rationales:
+            rationales.append(rationale)
+    return " ".join(rationales)
 
 
 def scenario_rationale(kind: str, code: str) -> str:

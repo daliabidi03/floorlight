@@ -244,9 +244,10 @@ def get_stress_test_report(
     run_id: Annotated[UUID, Path(alias="runId")],
     user: CurrentUser,
     tests: StressTests,
+    scenarios: Scenarios,
     clock: ClockDependency,
 ) -> Response:
-    pdf = render_stress_report(tests.run_of(user, run_id), clock())
+    pdf = render_stress_report(tests.run_of(user, run_id), clock(), scenarios.thresholds.current())
     return Response(
         content=pdf,
         media_type=PDF_MEDIA_TYPE,
