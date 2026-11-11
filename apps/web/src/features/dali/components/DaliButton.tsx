@@ -36,7 +36,7 @@ export function DaliButton() {
   }
   return (
     <Popover.Root>
-      <Popover.Trigger className="inline-flex size-10 items-center justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text">
+      <Popover.Trigger className="inline-flex size-9 items-center sm:size-10 justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text">
         <span className="sr-only">Demander à Dali</span>
         <MessageCircleQuestion size={18} aria-hidden="true" />
       </Popover.Trigger>
