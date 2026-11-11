@@ -840,7 +840,8 @@
         "firstSession": 1,
         "title": "Des semaines sans histoire",
         "headline": "Les ventes de Lumen progressent comme prévu.",
-        "liquidityFactor": 1.0
+        "liquidityFactor": 1.0,
+        "why": "Les ventes s'enchaînent : chacun vend avant les autres."
       }
     ],
     "pending": [],
@@ -1237,13 +1238,15 @@
         "firstSession": 1,
         "title": "Des semaines sans histoire",
         "headline": "Les ventes de Lumen progressent comme prévu.",
-        "liquidityFactor": 1.0
+        "liquidityFactor": 1.0,
+        "why": "Les ventes s'enchaînent : chacun vend avant les autres."
       },
       {
         "firstSession": 11,
         "title": "Un trimestre solide",
         "headline": "Lumen confirme ses objectifs ; le marché reste calme.",
-        "liquidityFactor": 1.0
+        "liquidityFactor": 1.0,
+        "why": "Les ventes s'enchaînent : chacun vend avant les autres."
       }
     ],
     "pending": [],
@@ -1270,7 +1273,8 @@
             "OBLIG": 0.002,
             "OR": 0.0
           },
-          "liquidityFactor": 1.0
+          "liquidityFactor": 1.0,
+          "why": "Les ventes s'enchaînent : chacun vend avant les autres."
         },
         {
           "title": "Un trimestre solide",
@@ -1282,7 +1286,8 @@
             "OBLIG": 0.001996007984031936,
             "OR": 0.01
           },
-          "liquidityFactor": 1.0
+          "liquidityFactor": 1.0,
+          "why": "Les ventes s'enchaînent : chacun vend avant les autres."
         }
       ]
     }

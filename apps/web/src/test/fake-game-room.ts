@@ -9,6 +9,7 @@ import type {
 import type { FakeHandler } from "./fake-api";
 import game from "./fixtures/game-room.json" with { type: "json" };
 import { jsonResponse } from "./render";
+import { fakeRunCandles } from "./fake-scenarios";
 
 /**
  * Une vraie partie du premier niveau de la Salle des jeux (market-engine du 08/11/2026, base de
@@ -52,6 +53,7 @@ export function gameRunHandlers(
   return {
     [`GET ${GAME_RUN_PATH}`]: () => jsonResponse(200, run),
     [`GET ${SCENARIO_RUN_PATH}`]: () => jsonResponse(200, scenario),
+    [`GET ${SCENARIO_RUN_PATH}/candles`]: () => jsonResponse(200, fakeRunCandles(scenario)),
     [`GET ${GAME_RUN_PATH}/tools`]: () => jsonResponse(200, tools),
   };
 }

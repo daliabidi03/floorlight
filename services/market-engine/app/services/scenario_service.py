@@ -13,7 +13,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from app.domain.candles import CandleSeries, Timeframe
+from app.domain.candles import Candle, CandleSeries, Timeframe
 from app.domain.instrument import AssetClass
 from app.domain.scenarios.debrief import Debrief, debrief_of, reference_values
 from app.domain.scenarios.definition import HistoricalReplay, Scenario
@@ -26,6 +26,12 @@ from app.domain.scenarios.game import (
     start_state,
 )
 from app.domain.scenarios.paths import generate_closes, rebased_closes
+from app.domain.scenarios.session_candles import (
+    RealBar,
+    SessionCandle,
+    rebased_candles,
+    simulated_candles,
+)
 from app.services.candle_repository import SYNTHETIC_SOURCE, CandleRepository
 from app.services.errors import NotFoundError, RuleViolationError
 from app.services.execution_parameters_service import ExecutionParametersService
@@ -55,6 +61,16 @@ class RunView:
     # Valeur de l'investisseur passif aux mêmes séances
     reference_values: tuple[Decimal, ...]
     debrief: Debrief | None
+
+
+@dataclass(frozen=True, slots=True)
+class RunCandles:
+    """Les bougies des séances jouées (EXT-82) : vraies pour une crise réelle, sinon calculées."""
+
+    is_real: bool
+    # Le jour réel de chaque séance d'une crise rejouée ; aucun pour un scénario généré
+    days: tuple[date | None, ...]
+    candles: list[dict[str, SessionCandle]]
 
 
 class ScenarioService:
@@ -127,11 +143,16 @@ class ScenarioService:
         return rebased_closes(closes_by_asset)
 
     def _closes_of(self, symbol: str, history: HistoricalReplay) -> dict[date, Decimal]:
+        return {day: candle.close for day, candle in self._bars_of(symbol, history).items()}
+
+    def _bars_of(self, symbol: str, history: HistoricalReplay) -> dict[date, Candle]:
         stored = self.candles.load(
             symbol,
             Timeframe.D1,
             [CandleSeries.HISTORICAL],
             MAX_HISTORY_BARS,
+            # Rien d'autre que la crise : les bougies se relisent à chaque séance jouée
+            since=datetime.combine(history.first_day - timedelta(days=WEEK_DAYS), time(), UTC),
             before=datetime.combine(history.last_day + timedelta(days=1), time(), UTC),
         )
         kept = {
@@ -141,7 +162,43 @@ class ScenarioService:
         }
         if not kept or any(item.source == SYNTHETIC_SOURCE for item in kept.values()):
             raise _history_missing()
-        return {day: item.candle.close for day, item in kept.items()}
+        return {day: item.candle for day, item in kept.items()}
+
+    def run_candles(self, owner_id: UUID, run_id: UUID) -> RunCandles:
+        """F-SCN-05 : les bougies des séances déjà jouées, jamais celles de l'avenir."""
+        run = self._owned(self.scenarios.find_run(run_id), owner_id)
+        played = run.state.step
+        history = run.scenario.history
+        if history is None:
+            return RunCandles(
+                is_real=False,
+                days=(None,) * played,
+                candles=simulated_candles(run.scenario, run.closes, run.seed, played),
+            )
+        calendar, bars = self._real_bars(history, run.scenario.session_count)
+        return RunCandles(
+            is_real=True,
+            days=tuple(calendar[1 : played + 1]),
+            candles=rebased_candles(bars)[:played],
+        )
+
+    def _real_bars(
+        self, history: HistoricalReplay, session_count: int
+    ) -> tuple[list[date], dict[str, list[RealBar]]]:
+        """Les vraies bougies, sur le calendrier des clôtures de la partie ; un jour où la place
+        d'un actif était fermée, sa dernière clôture connue, sans plus haut ni plus bas inventés."""
+        by_asset = {
+            code: self._bars_of(symbol, history) for code, symbol in history.symbols.items()
+        }
+        first_asset = next(iter(by_asset.values()))
+        calendar = sorted(day for day in first_asset if day >= history.first_day)
+        if len(calendar) != session_count + 1:
+            raise _history_missing()
+        bars: dict[str, list[RealBar]] = {}
+        for code, candles in by_asset.items():
+            closes = {day: candle.close for day, candle in candles.items()}
+            bars[code] = [_bar_at(candles, closes, day) for day in calendar]
+        return calendar, bars
 
     def run(self, owner_id: UUID, run_id: UUID) -> RunView:
         return self._view(self._owned(self.scenarios.find_run(run_id), owner_id))
@@ -219,6 +276,14 @@ def _close_at(closes: Mapping[date, Decimal], day: date) -> Decimal:
     if not known:
         raise _history_missing()
     return closes[max(known)]
+
+
+def _bar_at(candles: Mapping[date, Candle], closes: Mapping[date, Decimal], day: date) -> RealBar:
+    candle = candles.get(day)
+    if candle is None:
+        close = _close_at(closes, day)
+        return RealBar(open=close, high=close, low=close, close=close)
+    return RealBar(open=candle.open, high=candle.high, low=candle.low, close=candle.close)
 
 
 def _history_missing() -> RuleViolationError:

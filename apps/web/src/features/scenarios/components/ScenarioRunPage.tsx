@@ -15,6 +15,7 @@ import { DebriefSection } from "./DebriefSection";
 import { ScenarioDuelCard } from "./ScenarioDuelCard";
 import { NewsFeed } from "./NewsFeed";
 import { PositionsCard } from "./PositionsCard";
+import { RunCandlesChart } from "./RunCandlesChart";
 import { RunCharts } from "./RunCharts";
 import { RunStatusCard } from "./RunStatusCard";
 import { ScenarioOrderForm } from "./ScenarioOrderForm";
@@ -69,7 +70,13 @@ export function ScenarioRunPage() {
               {game.moveProblem}
             </Notice>
           )}
-          <RunStatusCard run={run} isMoving={game.isMoving} onAdvance={game.advance} />
+          <RunStatusCard
+            run={run}
+            isMoving={game.isMoving}
+            hasProblem={game.moveProblem !== null}
+            onAdvance={game.advance}
+          />
+          <RunCandlesChart run={run} />
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <NewsFeed run={run} />
             {run.status === "IN_PROGRESS" ? (

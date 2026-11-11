@@ -1654,6 +1654,14 @@ Parties de scénarios de l'Académie (FOR-05, ADR-025). Cours fictifs, sur des a
 
 **Unité :** base 100. **Test :** `test_real_closes_keep_the_real_returns`.
 
+### F-SCN-05 — Les chandeliers d'une partie
+
+**Définition.** Crise réelle : chaque prix de la vraie bougie journalière (ouverture, plus haut, plus bas, clôture) est rebasé comme les clôtures, 100 × prix / clôture(0) (F-SCN-04) ; un jour où la place d'un actif était fermée, sa bougie est sa dernière clôture connue, sans plus haut ni plus bas inventés. Scénario généré : la bougie de la séance t s'ouvre sur la clôture de t − 1 (le prix auquel la partie exécute les ordres de la séance) et se ferme sur la clôture de t. Entre les deux, un pont brownien de 16 pas en échelle logarithmique : ln P(u) = ln O + u × (ln C − ln O) + B(u), avec B(0) = B(1) = 0 et un écart type par pas de σ / √252 / √16, où σ est la volatilité annuelle de l'actif dans la phase ; plus haut = max(chemin, O, C), plus bas = min(chemin, O, C), au centime. Le pont est tiré par la graine de la partie et le numéro de la séance : la même partie montre toujours les mêmes bougies, et les clôtures ne changent pas.
+
+**Exemple à la main.** Crise réelle, première clôture 50, puis une bougie 51 / 53 / 49,5 / 52 : 102 / 106 / 99 / 104. Scénario sans volatilité où l'actif passe de 100 à 101,92 : la bougie va droit de 100 à 101,92 ; plus haut 101,92, plus bas 100.
+
+**Unité :** base 100. **Tests :** `test_session_candles.py` (exemple, propriété sur des graines et des volatilités tirées au hasard), `test_scenarios_integration.py` (vraies bougies d'une crise rejouée).
+
 ## Arène (F-ARN)
 
 Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calculés par core-api (`challenges`).

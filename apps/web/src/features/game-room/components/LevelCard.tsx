@@ -7,7 +7,12 @@ import { classNames } from "@/shared/lib/class-names";
 import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
 
+import { scenarioImage } from "@/features/scenarios/utils/scenario-images";
+import { ArchivePicture } from "@/shared/ui/ArchivePicture";
+
 import { natureBadgeOf } from "../utils/game-labels";
+
+const IMAGE_SIZE = 56;
 
 /**
  * Un niveau, une ligne du chapitre (EXT-40) : son rang dans l'ordre, sa nature, la perte maximale
@@ -41,51 +46,56 @@ export function LevelCard({
       >
         {level.position}
       </span>
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h3 className={classNames("font-medium", isLocked ? "text-text-muted" : "text-text")}>
-            <span className="sr-only">Niveau {level.position} :</span> {level.title}
-          </h3>
-          <DataBadge kind={natureBadgeOf(level.nature)} />
+      <div className="flex min-w-0 gap-4">
+        <div className={classNames("hidden sm:block", isLocked && "opacity-60")}>
+          <ArchivePicture slug={scenarioImage(level.scenarioCode)} size={IMAGE_SIZE} />
         </div>
-        <p className="mt-1 max-w-prose text-sm text-text-muted">{level.summary}</p>
-        <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          <div className="flex gap-1.5">
-            <dt className="text-text-muted">Perte maximale autorisée</dt>
-            <dd className="font-numeric">{formatRate(level.maxDrawdown, 0)}</dd>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h3 className={classNames("font-medium", isLocked ? "text-text-muted" : "text-text")}>
+              <span className="sr-only">Niveau {level.position} :</span> {level.title}
+            </h3>
+            <DataBadge kind={natureBadgeOf(level.nature)} />
           </div>
-          {level.bestScore !== null && (
+          <p className="mt-1 max-w-prose text-sm text-text-muted">{level.summary}</p>
+          <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
             <div className="flex gap-1.5">
-              <dt className="text-text-muted">Meilleur score</dt>
-              <dd className="font-numeric">{formatNumber(level.bestScore, 0)}</dd>
+              <dt className="text-text-muted">Perte maximale autorisée</dt>
+              <dd className="font-numeric">{formatRate(level.maxDrawdown, 0)}</dd>
             </div>
-          )}
-          {level.attempts > 0 && (
-            <div className="flex gap-1.5">
-              <dt className="text-text-muted">Parties</dt>
-              <dd className="font-numeric">{formatNumber(level.attempts, 0)}</dd>
-            </div>
-          )}
-          {level.places.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              <dt className="text-text-muted">Cotés à</dt>
-              <dd>
-                {level.places.map((place, index) => (
-                  <span key={place.mic}>
-                    {index > 0 && ", "}
-                    <Link
-                      to={`/markets/places/${place.mic}`}
-                      className="text-text underline decoration-border underline-offset-2 hover:text-accent-text"
-                    >
-                      {place.city}
-                      <span className="sr-only"> ({place.name})</span>
-                    </Link>
-                  </span>
-                ))}
-              </dd>
-            </div>
-          )}
-        </dl>
+            {level.bestScore !== null && (
+              <div className="flex gap-1.5">
+                <dt className="text-text-muted">Meilleur score</dt>
+                <dd className="font-numeric">{formatNumber(level.bestScore, 0)}</dd>
+              </div>
+            )}
+            {level.attempts > 0 && (
+              <div className="flex gap-1.5">
+                <dt className="text-text-muted">Parties</dt>
+                <dd className="font-numeric">{formatNumber(level.attempts, 0)}</dd>
+              </div>
+            )}
+            {level.places.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                <dt className="text-text-muted">Cotés à</dt>
+                <dd>
+                  {level.places.map((place, index) => (
+                    <span key={place.mic}>
+                      {index > 0 && ", "}
+                      <Link
+                        to={`/markets/places/${place.mic}`}
+                        className="text-text underline decoration-border underline-offset-2 hover:text-accent-text"
+                      >
+                        {place.city}
+                        <span className="sr-only"> ({place.name})</span>
+                      </Link>
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
       </div>
       <div className="col-start-2 flex flex-wrap items-center gap-3 md:col-start-3 md:row-start-1 md:justify-end md:self-center">
         {isLocked ? (

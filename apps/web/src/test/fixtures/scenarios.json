@@ -334,7 +334,8 @@
         "firstSession": 1,
         "title": "Un marché nerveux",
         "headline": "Les indices touchent des records, mais les séances deviennent agitées : les écarts d'un jour à l'autre grandissent.",
-        "liquidityFactor": 1
+        "liquidityFactor": 1,
+        "why": "Les ventes s'enchaînent : chacun vend avant les autres."
       }
     ],
     "pending": [],
@@ -633,19 +634,22 @@
         "firstSession": 1,
         "title": "Un marché nerveux",
         "headline": "Les indices touchent des records, mais les séances deviennent agitées : les écarts d'un jour à l'autre grandissent.",
-        "liquidityFactor": 1
+        "liquidityFactor": 1,
+        "why": "Les ventes s'enchaînent : chacun vend avant les autres."
       },
       {
         "firstSession": 9,
         "title": "La semaine noire",
         "headline": "Lundi noir : les ventes s'enchaînent, les actions chutent comme jamais ; les investisseurs se réfugient dans les obligations et l'or.",
-        "liquidityFactor": 2
+        "liquidityFactor": 2,
+        "why": "Les ventes s'enchaînent : chacun vend avant les autres."
       },
       {
         "firstSession": 12,
         "title": "Le rebond hésitant",
         "headline": "Les banques centrales promettent des liquidités ; les marchés rebondissent, par à-coups.",
-        "liquidityFactor": 1
+        "liquidityFactor": 1,
+        "why": "Les ventes s'enchaînent : chacun vend avant les autres."
       }
     ],
     "pending": [],
@@ -682,7 +686,8 @@
           "firstSession": 1,
           "lastSession": 8,
           "moves": { "ACTIONS": 0.02, "OBLIGATIONS": 0, "OR": 0.01, "EURUSD": 0 },
-          "liquidityFactor": 1
+          "liquidityFactor": 1,
+          "why": "Les ventes s'enchaînent : chacun vend avant les autres."
         },
         {
           "title": "La semaine noire",
@@ -690,7 +695,8 @@
           "firstSession": 9,
           "lastSession": 11,
           "moves": { "ACTIONS": -0.22, "OBLIGATIONS": 0.03, "OR": 0.04, "EURUSD": 0.01 },
-          "liquidityFactor": 2
+          "liquidityFactor": 2,
+          "why": "Les ventes s'enchaînent : chacun vend avant les autres."
         },
         {
           "title": "Le rebond hésitant",
@@ -703,7 +709,8 @@
             "OR": -0.009996191926884996,
             "EURUSD": 0
           },
-          "liquidityFactor": 1
+          "liquidityFactor": 1,
+          "why": "Les ventes s'enchaînent : chacun vend avant les autres."
         }
       ]
     }

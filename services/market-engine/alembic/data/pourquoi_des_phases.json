@@ -1,0 +1,132 @@
+{
+  "source": "Lot H (EXT-82) : le mécanisme de chaque phase, en une phrase, rattaché au titre de la phase.",
+  "scenarios": {
+    "marche-tranquille": {
+      "Des semaines sans histoire": "Aucune surprise : les cours suivent les résultats attendus et chaque actif bouge peu. C'est un marché calme, la référence des autres niveaux.",
+      "Un trimestre solide": "Des objectifs confirmés n'ajoutent aucun risque : les investisseurs gardent leurs titres et les prix montent lentement."
+    },
+    "la-rumeur": {
+      "Le calme": "Sans nouvelle, une société stable n'attire pas les spéculateurs : son action varie peu.",
+      "La rumeur": "Un rachat se paie souvent avec une prime : des acheteurs anticipent ce prix avant toute confirmation, d'où la hausse et l'agitation.",
+      "Le démenti": "Le démenti supprime la prime espérée : ceux qui avaient acheté sur la rumeur vendent ensemble, et vendre coûte plus cher.",
+      "Retour au calme": "Sans rachat, l'action revient à ce que valent ses résultats : la rumeur n'avait rien changé à la société."
+    },
+    "etude-de-marche": {
+      "Avant l'étude": "Tant que rien ne les distingue, deux sociétés du même secteur suivent le même marché.",
+      "L'étude": "Une étude qui annonce où ira la demande change les bénéfices attendus : on achète le gagnant probable, on vend l'autre.",
+      "Le marché tranche": "Les commandes confirment l'étude : les prix suivent maintenant des chiffres, plus seulement des prévisions."
+    },
+    "panique-bancaire": {
+      "Les rumeurs": "Une banque vit de la confiance : la crainte de prêts non remboursés fait douter de ses fonds propres, et son action baisse.",
+      "La course aux guichets": "Quand chacun retire ses dépôts en même temps, même une banque saine manque de liquidités : l'action s'effondre, l'or et les obligations servent de refuge.",
+      "Le sauvetage": "La garantie des dépôts arrête la course aux guichets : la cause de la panique disparaît et l'action remonte en partie."
+    },
+    "contagion": {
+      "La crise en Orientie": "Un pays qui ne rembourse plus fait perdre ses créanciers : ses actifs chutent et l'on vend ce qui est risqué.",
+      "La contagion": "Les banques qui avaient prêté à l'Orientie subissent ses pertes : la crise passe d'un pays à l'autre par les bilans des banques.",
+      "Les banques centrales": "Des taux plus bas rendent le crédit moins cher et soutiennent les prix : actions et obligations remontent."
+    },
+    "bulle-de-valmont": {
+      "L'engouement": "Une histoire séduisante attire des acheteurs qui achètent parce que le prix monte, plus que pour les bénéfices.",
+      "La folie": "Le prix dépasse de loin ce que la société gagne : seuls de nouveaux acheteurs peuvent encore le faire monter, et l'agitation grandit.",
+      "L'éclatement": "Les ventes réelles démentent les promesses : chacun veut sortir en même temps et il manque d'acheteurs.",
+      "Le réveil": "Les investisseurs recalculent la valeur à partir des bénéfices réels : le cours cherche son niveau, sans retrouver l'euphorie."
+    },
+    "choc-de-taux-valmont": {
+      "L'inflation surprend": "Une inflation plus forte annonce des taux plus hauts : les obligations en place, qui rapportent moins, perdent de la valeur.",
+      "La hausse brutale": "Quand le taux monte, les nouvelles obligations rapportent davantage : le prix des anciennes baisse, et les bénéfices futurs des sociétés valent moins aujourd'hui.",
+      "Le marché s'ajuste": "Une inflation qui ralentit éloigne de nouvelles hausses de taux : obligations et actions reprennent une partie de leur baisse."
+    },
+    "dette-2011": {
+      "Le plafond de la dette": "L'accord évite un défaut de paiement, mais la croissance faible et la dette européenne inquiètent : les actions reculent, l'or monte.",
+      "La note abaissée": "Perdre la meilleure note rend la dette américaine moins sûre aux yeux des investisseurs : ils vendent les actions et achètent de l'or.",
+      "Des rebonds nerveux": "Les achats de la BCE font baisser les taux italiens et espagnols : le risque immédiat recule, mais les doutes restent.",
+      "La Grèce au bord du défaut": "Un défaut grec ferait perdre les banques qui détiennent sa dette : les actions européennes et l'euro baissent ; l'or, à un record début septembre, recule fortement."
+    },
+    "krach-eclair-2010": {
+      "Une matinée inquiète": "La crise grecque rend les investisseurs prudents : les actions reculent doucement.",
+      "Le trou d'air": "Un très gros ordre de vente automatique ne trouve plus d'acheteurs : les prix tombent sans nouvelle, faute de contrepartie.",
+      "La reprise": "Rien n'avait changé dans les sociétés : dès que les acheteurs reviennent, les prix remontent presque aussi vite.",
+      "La clôture": "Le calme revient, mais la séance garde une partie de la baisse."
+    },
+    "bulle-internet-2000": {
+      "Le sommet": "Les investisseurs paient très cher les promesses d'Internet : les valeurs technologiques montent bien plus que le reste.",
+      "L'effondrement": "Les sociétés sans bénéfices ne trouvent plus d'argent : leurs actions s'effondrent et les obligations servent de refuge.",
+      "Le faux rebond": "Des acheteurs voient des prix « bradés » et reviennent ; la remontée ne change pas les bénéfices, elle ne dure pas."
+    },
+    "ltcm-1998": {
+      "Le défaut russe": "Le défaut d'un grand pays fait fuir le risque : les investisseurs vendent les actions et achètent des obligations d'État sûres.",
+      "LTCM au bord du gouffre": "LTCM avait emprunté des sommes énormes : sa faillite aurait forcé des ventes massives, d'où la peur et le sauvetage organisé.",
+      "La Réserve fédérale baisse ses taux": "Des taux plus bas soutiennent l'économie et le crédit : les actions remontent, les obligations rendent un peu de leur hausse."
+    },
+    "crise-asiatique-1997": {
+      "Les devises asiatiques plongent": "Des pays endettés en dollars voient leur dette grossir quand leur monnaie s'effondre : la confiance recule dans la région.",
+      "Hong Kong décroche": "Pour défendre sa monnaie, Hong Kong laisse ses taux s'envoler : les actions, moins attrayantes, chutent brutalement.",
+      "Wall Street suit": "Les investisseurs craignent une contagion au monde entier : ils vendent aussi les actions américaines.",
+      "Le rebond": "Des prix tombés très bas attirent les acheteurs : la peur recule aussi vite qu'elle était venue."
+    },
+    "lundi-noir-1987": {
+      "Une semaine nerveuse": "Des taux en hausse rendent les obligations plus attirantes que les actions : les ventes commencent.",
+      "Le lundi noir": "Les ventes automatiques et la peur s'entretiennent : chacun vend, personne n'achète, et la baisse s'accélère.",
+      "Le rebond": "La Réserve fédérale promet des liquidités aux banques : les acheteurs reviennent sur des prix devenus bas.",
+      "La convalescence": "Le choc passé, les investisseurs restent prudents : les cours hésitent sans retrouver leur niveau d'avant."
+    },
+    "jeudi-noir-1929": {
+      "L'automne inquiet": "Beaucoup avaient acheté à crédit : quand les prix baissent, les prêteurs exigent d'être remboursés, ce qui force des ventes.",
+      "Le jeudi noir": "La panique fait chuter les prix à l'ouverture ; les achats organisés par de grandes banques limitent la baisse ce jour-là.",
+      "Lundi et mardi noirs": "Les acheteurs à crédit doivent vendre pour rembourser : chaque vente fait baisser les prix et en force d'autres.",
+      "La glissade de novembre": "Les ventes forcées continuent : la confiance ne revient pas avant le point bas de mi-novembre."
+    },
+    "tempete-parfaite": {
+      "L'inflation": "Une inflation forte fait craindre des taux plus hauts : obligations et actions baissent, l'or monte.",
+      "La hausse des taux": "Une hausse de taux brutale fait baisser les obligations en place et la valeur des bénéfices futurs.",
+      "La faillite": "La faillite du premier assureur fait craindre pour tous ceux qui lui étaient liés : les actions chutent, l'or et les obligations servent de refuge.",
+      "L'accalmie": "Le soutien public écarte le pire : les actions remontent en partie."
+    },
+    "crise-2008": {
+      "Fannie Mae et Freddie Mac": "La mise sous tutelle montre que les pertes sur les crédits immobiliers frappent même des géants : le doute gagne les banques.",
+      "La chute de Lehman Brothers": "La faillite d'une grande banque fait craindre que d'autres ne remboursent plus : les banques cessent de se prêter entre elles.",
+      "Le plan de sauvetage rejeté": "Sans plan de sauvetage, rien n'arrête les pertes des banques : les investisseurs vendent tout ce qui est risqué.",
+      "Les banques centrales agissent ensemble": "La baisse commune des taux vise à rétablir le crédit, mais les ventes forcées continuent : tout baisse, même l'or, vendu pour trouver des liquidités.",
+      "La récession s'installe": "Les entreprises licencient et vendent moins : la crise financière devient une récession, et les bénéfices attendus baissent."
+    },
+    "covid-2020": {
+      "Le record, puis la peur": "Le virus menace l'activité mondiale : les investisseurs commencent à vendre les actions.",
+      "La pandémie": "Les confinements arrêtent une partie de l'économie : chacun cherche des liquidités et vend, même l'or.",
+      "La Réserve fédérale frappe fort": "Des achats de titres sans limite rassurent sur le financement de l'économie : les acheteurs reviennent.",
+      "Le plan de soutien": "Le soutien de l'État aux ménages et aux entreprises limite les faillites attendues : la remontée continue."
+    },
+    "taux-2022": {
+      "L'espoir d'une pause": "Les investisseurs espèrent que la Réserve fédérale ralentira ses hausses de taux : les actions tiennent.",
+      "Le discours de Jackson Hole": "Le président de la Réserve fédérale annonce des taux hauts plus longtemps : actions et obligations reculent.",
+      "L'inflation résiste": "Une inflation plus forte que prévu rend d'autres hausses de taux certaines : les actions chutent et le dollar se renforce.",
+      "La tempête britannique": "Le plan budgétaire britannique fait bondir les taux du Royaume-Uni : la Banque d'Angleterre achète des obligations pour arrêter les ventes forcées."
+    },
+    "krach": {
+      "Un marché nerveux": "Des écarts quotidiens qui grandissent montrent que les investisseurs hésitent : les prix sont hauts, la confiance fragile.",
+      "La semaine noire": "Quand les ventes s'enchaînent, chacun vend avant les autres : les actions chutent, obligations et or servent de refuge.",
+      "Le rebond hésitant": "La promesse de liquidités rassure par moments : les acheteurs reviennent, puis repartent."
+    },
+    "hausse-des-taux": {
+      "L'inflation surprend": "Des prix qui montent vite annoncent des taux plus hauts : les obligations en place perdent de la valeur.",
+      "La banque centrale frappe fort": "Un taux plus haut rend les nouvelles obligations plus intéressantes : le prix des anciennes baisse, et les bénéfices futurs valent moins.",
+      "Nouvelle donne": "Les taux restent hauts : les prix ne remontent pas, ils s'adaptent au nouveau niveau."
+    },
+    "bulle": {
+      "L'euphorie": "Les acheteurs paient l'histoire d'une nouvelle technologie plus que ses bénéfices : les prix montent chaque jour.",
+      "Tout le monde s'y met": "Acheter à crédit gonfle encore les prix : ils s'éloignent de ce que les sociétés gagnent vraiment.",
+      "L'éclatement": "Les résultats ne suivent pas : ceux qui ont acheté à crédit doivent vendre, et la baisse s'entretient d'elle-même."
+    },
+    "flash-crash": {
+      "Une semaine ordinaire": "Sans nouvelle importante, les prix suivent doucement la tendance.",
+      "Le trou d'air": "Les ordres de vente ne trouvent plus d'acheteurs : le prix tombe jusqu'à en trouver, sans que rien n'ait changé dans les sociétés.",
+      "Le retour": "Les acheteurs reviennent sur des prix trop bas : la baisse s'efface presque aussitôt.",
+      "Comme si de rien n'était": "La cause était technique : la confiance revient et les marchés retrouvent leur calme."
+    },
+    "crise-de-liquidite": {
+      "Inquiétudes": "L'inquiétude rend les acheteurs rares : l'écart entre prix d'achat et de vente s'élargit.",
+      "Plus d'acheteurs": "Tout le monde a besoin de liquidités en même temps : on vend ce qui peut l'être, même les refuges, faute d'acheteurs.",
+      "Les banques centrales interviennent": "Les banques centrales deviennent l'acheteur qui manquait : les prix remontent et vendre redevient moins cher."
+    }
+  }
+}

@@ -246,3 +246,64 @@ def test_a_crisis_is_replayed_with_its_real_closes(
     assert started.status_code == 201, started.text
     run = started.json()
     assert run["scenario"]["history"] == {"firstDay": "2022-08-16", "lastDay": "2022-10-12"}
+
+
+def test_the_candles_of_a_generated_run_frame_its_closes_and_stop_at_the_played_session(
+    api: TestClient, learner: Callable[..., dict[str, str]]
+) -> None:
+    owner = uuid4()
+    run = start(api, learner(owner))
+    played = api.post(
+        f"{ROUTE}/{run['id']}/advance", json={"sessions": 3}, headers=learner(owner)
+    ).json()
+
+    body = api.get(f"{ROUTE}/{run['id']}/candles", headers=learner(owner)).json()
+    stranger = api.get(f"{ROUTE}/{run['id']}/candles", headers=learner(uuid4()))
+
+    assert body["isReal"] is False and "pont brownien" in body["method"]
+    # La phase révélée dit pourquoi les prix bougent (migration 0052)
+    assert played["phases"][0]["why"].startswith("Des écarts quotidiens")
+    assert [item["session"] for item in body["sessions"]] == [1, 2, 3]
+    for item in body["sessions"]:
+        closes = played["sessions"][item["session"]]["closes"]
+        previous = played["sessions"][item["session"] - 1]["closes"]
+        assert item["day"] is None
+        for code, candle in item["candles"].items():
+            assert Decimal(candle["close"]) == Decimal(closes[code])
+            assert Decimal(candle["open"]) == Decimal(previous[code])
+            assert Decimal(candle["low"]) <= Decimal(candle["open"]) <= Decimal(candle["high"])
+    assert stranger.status_code == 404
+
+
+def test_a_real_crisis_shows_its_real_candles_rebased_like_its_closes(
+    api: TestClient, learner: Callable[..., dict[str, str]], database_engine: Engine
+) -> None:
+    """Clôtures 200, 201, 202… : la séance 1 s'ouvre à 200 et ferme à 201, soit 100 et 100,50."""
+    repository = CandleRepository(database_engine)
+    days = sorted(
+        day for day in business_days_before(date(2022, 10, 13), 60) if day >= date(2022, 8, 16)
+    )[:41]
+    closes = [Decimal(200 + index) for index in range(len(days))]
+    symbols = ("SPX", "KO", "GC", "EURUSD")
+    owner = uuid4()
+    for symbol in symbols:
+        repository.replace_history(symbol, candles(days, closes), "YAHOO_FINANCE")
+    try:
+        run = start(api, learner(owner), "taux-2022")
+        api.post(f"{ROUTE}/{run['id']}/advance", json={"sessions": 2}, headers=learner(owner))
+        body = api.get(f"{ROUTE}/{run['id']}/candles", headers=learner(owner)).json()
+    finally:
+        for symbol in symbols:
+            repository.replace_history(symbol, [], "SYNTHETIC")
+        ensure_history(database_engine, date(2026, 10, 27))
+
+    assert body["isReal"] is True
+    first = body["sessions"][0]
+    assert first["day"] == days[1].isoformat()
+    assert first["candles"]["KO"] == {
+        "open": "100.00",
+        "high": "100.50",
+        "low": "100.00",
+        "close": "100.50",
+    }
+    assert len(body["sessions"]) == 2
