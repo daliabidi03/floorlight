@@ -46,7 +46,7 @@ Programme de la semaine, lot C (`docs/demandes/2026-11-09-semaine.md`). Branche 
 - Premier passage de `task check` : 2 tests de l'Arène cherchaient « Passer un ordre » dans tout l'écran ; la nouvelle pilule de la barre du haut porte le même nom. Les tests visent maintenant le lien de la page (`main`).
 - Premier passage des parcours réels (210 réussis, 5 en échec, 39 min) : `places.spec.ts` attendait encore 164 places au public (62 depuis C5) et ouvrait Amman, passée à l'administration ; parcours réécrit (Amman absente au public, présente au registre). Crédits : un titre et une liste dans un `<dl>` (axe `definition-list`), sortis de la liste, test unitaire qui échoue sur l'ancien code. Pilule « Passer un ordre » sur l'horloge de séance à 1 024 px : montrée dès 1 280 px. Actualités de l'accueil : 893 px pour 880 réservés avec les nouveaux interlignes ; pire cas remesuré (1 077 / 911 / 893 px), réserve relevée. Leçon gardée : chercher dans `e2e/` chaque libellé ou nombre qu'une tranche change.
 
-**Vérification (ADR-032) :** VERIFICATION_A_COMPLETER
+**Vérification (ADR-032) :** commit vérifié `c2f2c3f0`. `task check` vert, plateforme arrêtée : interface 1 472 tests, market-engine 1 410, ai-service 248, risk-lab 281, bibliothèques Python, `verify` de gateway et core-api, parcours d'interface 210. `task test:e2e:stack` vert : 216 parcours réussis, 140 ignorés (propres au mode interface), aucun en échec, aucune reprise (39 min). Plateforme remise en mode normal (réel différé) après chaque série.
 
 ---
 
