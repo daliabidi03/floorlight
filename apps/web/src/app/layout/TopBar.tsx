@@ -2,6 +2,7 @@ import { Link } from "react-router";
 
 import { UserMenu } from "@/features/auth/components/UserMenu";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { DaliButton } from "@/features/dali/components/DaliButton";
 import { InstrumentSearch } from "@/features/markets/components/InstrumentSearch";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
@@ -41,6 +42,7 @@ export function TopBar() {
         <span className="hidden md:inline-flex">
           <ThemeToggle />
         </span>
+        <DaliButton />
         <NotificationBell />
         <UserMenu />
       </div>
