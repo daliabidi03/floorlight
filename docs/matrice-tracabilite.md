@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 214 |
+| ✅ fait et testé | 217 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 12 |
+| ⬜ à faire | 9 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -291,9 +291,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-71** | Scénarios de stress et seuils dans la section Stress testing | P15 lot D | web `admin` (`ScenariosAndThresholdsGuide`), `app/moved-routes.ts` · risk-lab (base et source de chaque seuil, raison de chaque scénario) | `/stress-testing/scenarios-and-thresholds` (ancienne adresse redirigée) | `StressScenariosPage.test.tsx`, `test_stress_admin_integration.py`, `e2e/stress-admin.spec.ts` | ✅ |
 | **EXT-72** | Rapport de stress test détaillé | P15 lot D | risk-lab `services/stress_report.py`, `stress_report_layout.py`, `stress_report_charts.py`, `stress_report_sections.py` | PDF exporté (dix pages pour huit banques) | `test_stress_report.py`, `docs/captures/design/lot-d/rapport-chocs-simultanes.pdf` | ✅ |
 | **EXT-73** | Chaque valeur de Marchés expliquée en un clic | P15 lot E | core-api `learning` (glossaire : méthode, données, source, norme ; V73 à V76, ADR-058) · ai-service `services/ai_guide.py` · web `markets`, `predictions` (`TrendGuide`, `SignalsGuide`, `ModelName`), `shared/ui` (`InfoBubble`, `Card`, `StepChain`) | Marchés, fiche instrument (prédiction, technique, fondamentaux, laboratoire de courbe, données) ; `GET /api/v1/ai/guide` | `GlossaryIntegrationTest`, `market-explanations.test.ts`, `test_ai_guide.py`, `TrendPredictionCard.test.tsx`, `MarketSignalsCard.test.tsx`, `planet.test.ts`, `text-scale.test.ts`, `e2e/planet.spec.ts`, captures `lot-e/` | ✅ |
-| **EXT-74** | « Votre ordre » expliqué | P15 lot F | web `trading` | Trader | — | ⬜ |
-| **EXT-75** | Carnet d'ordres simulé | P15 lot F | market-engine · web `trading` | Trader | — | ⬜ |
-| **EXT-76** | Analyse d'un ordre du portefeuille d'exemple | P15 lot F | core-api `trading` · web `portfolio` | Portefeuille | — | ⬜ |
+| **EXT-74** | « Votre ordre » expliqué | P15 lot F | web `trading` (`EstimateSources`, `TradingGuideModal`) · market-engine `domain/trading_guide.py` · core-api glossaire (V77, V80) | Trader ; `GET /api/v1/market/trading-guide` | `trading-explanations.test.ts`, `TradePage.test.tsx`, `test_order_book_integration.py`, `e2e/trading.spec.ts`, captures `lot-f/` | ✅ |
+| **EXT-75** | Carnet d'ordres simulé | P15 lot F | `libs/execution-model` `order_book.py` (F-TRD-14, ADR-059) · market-engine `order_book_service.py` · web `OrderBookCard` | Trader ; `GET /api/v1/market/instruments/{symbol}/order-book` | `test_order_book.py`, `test_order_book_integration.py`, `order-book.test.ts`, `TradePage.test.tsx`, `e2e/trading.spec.ts` | ✅ |
+| **EXT-76** | Analyse d'un ordre du portefeuille d'exemple | P15 lot F | core-api `trading` (`OrderResult` F-TRD-15, `OrderAnalysisService`, `orders.note` V78) · web `OrderAnalysisModal` | Trader, liste des ordres ; `GET /api/v1/orders/{orderId}/analysis` | `OrderResultTest`, `OrderApiIntegrationTest`, `test_seed_story.py`, `TradePage.test.tsx`, `e2e/trading.spec.ts` | ✅ |
 | **EXT-77** | Stratégies et backtesting expliqués | P15 lot G | web `strategies` | Stratégies | — | ⬜ |
 | **EXT-78** | Agent de trading IA expliqué | P15 lot G | web `ai-agent` | Agent IA | — | ⬜ |
 | **EXT-79** | Export CSV détaillé de « Mes analyses » | P15 lot G | web `my-analyses` · services Python | Mes analyses | — | ⬜ |
