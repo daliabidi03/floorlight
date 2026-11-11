@@ -5,6 +5,20 @@
 
 ---
 
+## 11/11/2026 — Lot G : plan (Stratégies, Agent IA, Mes analyses, Modèles d'IA ; EXT-77 à EXT-80)
+
+Branche `feature/EXT-77-strategies-ia`, une PR en fin de lot. Demande relue (`docs/demandes/2026-11-09-semaine.md`, lot G).
+
+| Tranche | Contenu |
+|---|---|
+| G1 | Stratégies et backtesting (EXT-77) : un guide écrit une fois dans market-engine, lu dans le code (règle de chaque stratégie, outil, mesures et leur calcul, chaîne historique → signaux → ordres au modèle d'exécution → courbe → mesures) ; peu de texte : un schéma, un tableau, des bulles |
+| G2 | Agent de trading IA (EXT-78) : quelle IA, ce qu'on en fait et pourquoi, où elle tourne (ai-service, worker ai-jobs), comment elle apprend (environnement, observations, récompense, PPO et DQN), sur quelles données ; guide d'ai-service, réglages lus dans le code |
+| G3 | Mes analyses (EXT-79) : export CSV détaillé (paramètres, provenance, versions, résultats étape par étape, horodatage), lu dans le détail de chaque analyse, avec un dictionnaire des colonnes à l'écran et en CSV |
+| G4 | Modèles d'IA, administration (EXT-80) : pourquoi la page existe, quand s'en servir, à quoi elle sert, comment et sur quels critères chaque modèle a été choisi |
+| G5 | boucle de design, documents (ADR-060), vérification, PR |
+
+---
+
 ## 11/11/2026 — Lot F : Trader expliqué (EXT-74 à EXT-76)
 
 Programme de la semaine, lot F (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-74-trader`. Décisions : [ADR-059](decisions/ADR-059-trader-explique.md). Captures : [`docs/captures/design/lot-f/`](captures/design/lot-f/).
