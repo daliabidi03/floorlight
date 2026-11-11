@@ -35,6 +35,7 @@ export function InstrumentHistoryCard({
   return (
     <Card
       title="Historique"
+      glossaryCode="price-history"
       actions={<DataBadge kind={kindOf(history.sourceCode, history.isSynthetic)} />}
     >
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">

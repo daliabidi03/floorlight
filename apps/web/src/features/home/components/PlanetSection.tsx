@@ -27,7 +27,7 @@ export function PlanetSection() {
       aria-labelledby="planete"
       className={classNames("home-band-petrol relative overflow-hidden", RESERVED_HEIGHTS.planet)}
     >
-      <div className="mx-auto grid max-w-[1500px] grid-cols-1 items-center gap-10 px-4 py-20 md:px-8 md:py-28 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-[1500px] grid-cols-1 items-center gap-10 px-4 py-8 md:px-8 md:py-12 lg:grid-cols-12">
         <div className="relative z-10 flex flex-col gap-8 lg:col-span-6">
           <HomeSectionTitle
             id="planete"

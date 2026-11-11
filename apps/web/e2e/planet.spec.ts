@@ -49,10 +49,12 @@ test.describe("la planète des marchés", () => {
   }) => {
     await page.goto("/discover");
     const planet = page.getByRole("region", { name: "La planète des marchés" });
-    const paris = planet.getByRole("button", { name: /^Paris/ });
+    // Toutes les villes sont dans la liste ; seules les villes ouvertes ont leur pastille (EXT-73)
+    const cities = planet.getByLabel("Choisir une ville");
 
-    await paris.focus();
-    await expect(paris).toHaveAttribute("aria-pressed", "true");
+    await cities.focus();
+    await cities.selectOption("Paris");
+    await expect(cities).toHaveValue("Paris");
     await expect(planet).toContainText("Euronext Paris");
     await expect(planet).toContainText("heure locale");
 
@@ -109,7 +111,8 @@ test.describe("la planète des marchés", () => {
         await page.mouse.move(box.x + (box.width * step) / 20, box.y + box.height * 0.3);
       }
     }
-    await planet.getByRole("button", { name: /^Tokyo/ }).focus();
+    // Une ville choisie dans la liste se détaille aussi, sans rien déplacer (EXT-73)
+    await planet.getByLabel("Choisir une ville").selectOption("Tokyo");
     await page.waitForTimeout(2_500);
 
     const tasks = await stopMainThreadTrace(trace);

@@ -1,12 +1,16 @@
 import { type ReactNode, useContext, useId } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
+import type { GlossaryCode } from "@/shared/lib/glossary";
 import { QuietCardsContext, useSurfaceClasses } from "@/shared/lib/surface";
 
 import { CardHint } from "./CardHint";
+import { InfoBubble } from "./InfoBubble";
 
 interface CardProps {
   title?: string;
+  /** Le terme qui explique ce que la carte montre : bulle « C'est quoi ? » après le titre (EXT-73). */
+  glossaryCode?: GlossaryCode;
   description?: string;
   /** Actions placées à droite du titre (boutons, filtres). */
   actions?: ReactNode;
@@ -22,6 +26,7 @@ interface CardProps {
  */
 export function Card({
   title,
+  glossaryCode,
   description,
   actions,
   headingLevel = 2,
@@ -33,6 +38,12 @@ export function Card({
   const isQuiet = useContext(QuietCardsContext);
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const isHint = isQuiet && title !== undefined && description !== undefined;
+  const heading = title !== undefined && (
+    <Heading id={titleId} className="text-lg text-text text-balance [overflow-wrap:anywhere]">
+      {title}
+      {isHint && <CardHint title={title} text={description} />}
+    </Heading>
+  );
   return (
     <section
       aria-labelledby={title === undefined ? undefined : titleId}
@@ -43,15 +54,16 @@ export function Card({
         // design 3) : un badge ne la resserre plus en colonne étroite. Sur un petit écran, tout
         // s'empile
         <header className="mb-4 grid grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4">
-          {title !== undefined && (
-            <Heading
-              id={titleId}
-              className="text-lg text-text text-balance [overflow-wrap:anywhere]"
-            >
-              {title}
-              {isHint && <CardHint title={title} text={description} />}
-            </Heading>
-          )}
+          {title !== undefined &&
+            (glossaryCode === undefined ? (
+              heading
+            ) : (
+              // La bulle à côté du titre, hors du titre : le nom de la section reste le titre seul
+              <div className="flex items-center gap-1">
+                {heading}
+                <InfoBubble code={glossaryCode} label={title} />
+              </div>
+            ))}
           {actions !== undefined && (
             <div className="order-last flex flex-wrap items-center gap-2 pt-2 sm:order-none sm:col-start-2 sm:row-start-1 sm:justify-end sm:pt-0">
               {actions}

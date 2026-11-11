@@ -13,6 +13,7 @@ from app.api import (
     access,
     admin_results,
     ai_datasets,
+    ai_guide,
     asset_analyses,
     asset_scores,
     health,
@@ -36,6 +37,7 @@ protected_router = APIRouter(
 protected_router.include_router(access.router)
 protected_router.include_router(predictions.router)
 protected_router.include_router(market_signals.router)
+protected_router.include_router(ai_guide.router)
 protected_router.include_router(asset_scores.scores_router)
 protected_router.include_router(asset_analyses.router)
 protected_router.include_router(portfolio_recommendations.router)

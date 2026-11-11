@@ -32,19 +32,52 @@ public class GlossaryController {
         this.glossary = glossary;
     }
 
-    /** {@code lessonSlug} : la leçon de l'Académie qui explique le terme, ou {@code null}. */
+    /**
+     * {@code lessonSlug} : la leçon de l'Académie qui explique le terme, ou {@code null}. {@code method},
+     * {@code data}, {@code source}, {@code standard} : comment on obtient la valeur, sur quelles données,
+     * d'où elles viennent, selon quelle norme (EXT-73) ; {@code null} pour un mot du vocabulaire.
+     */
     public record GlossaryTermResponse(
             String code,
             String term,
             String definition,
             String example,
             GlossaryCategory category,
-            @Schema(types = {"string", "null"}) String lessonSlug) {
+            @Schema(types = {"string", "null"}) String lessonSlug,
+
+            @Schema(
+                    types = {"string", "null"},
+                    description = "Comment on obtient la valeur")
+            String method,
+
+            @Schema(
+                    types = {"string", "null"},
+                    description = "Sur quelles données")
+            String data,
+
+            @Schema(
+                    types = {"string", "null"},
+                    description = "D'où viennent les données")
+            String source,
+
+            @Schema(
+                    types = {"string", "null"},
+                    description = "Selon quelle norme ou référence")
+            String standard) {
 
         static GlossaryTermResponse of(GlossaryQueries.Entry entry) {
             GlossaryTerm term = entry.term();
             return new GlossaryTermResponse(
-                    term.code(), term.term(), term.definition(), term.example(), term.category(), entry.lessonSlug());
+                    term.code(),
+                    term.term(),
+                    term.definition(),
+                    term.example(),
+                    term.category(),
+                    entry.lessonSlug(),
+                    term.method(),
+                    term.dataUsed(),
+                    term.source(),
+                    term.standard());
         }
     }
 

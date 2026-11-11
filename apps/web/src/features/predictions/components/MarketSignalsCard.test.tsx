@@ -9,7 +9,7 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
-import { fakeMarketSignals } from "@/test/fake-ai";
+import { fakeAiGuide, fakeMarketSignals } from "@/test/fake-ai";
 import { marketHandlers } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -121,6 +121,26 @@ describe("signaux de marché sur la fiche actif (IA-PRD-03)", () => {
       within(card).getByRole("heading", { name: "Pourquoi la séance du 12/10/2026 ?" }),
     ).toBeInTheDocument();
     expect(card).toHaveTextContent("Simulation éducative");
+  });
+
+  it("donne la méthode, les seuils et la norme de chaque signal, lus à l'ouverture (EXT-73)", async () => {
+    const user = userEvent.setup();
+    const guide = vi.fn(() => jsonResponse(200, fakeAiGuide()));
+    stubInstrument({ "GET /api/v1/ai/guide": guide });
+    await renderAppAt(`/markets/${SYMBOL}?onglet=technique`);
+
+    const card = await signalsCard();
+    await within(card).findByText("Baisse agitée");
+    expect(guide).not.toHaveBeenCalled();
+    await user.click(within(card).getByText("Méthode, seuils et normes"));
+
+    const z = await within(card).findByRole("region", { name: "Z-score" });
+    expect(within(z).getByRole("list", { name: "Seuils : Z-score" })).toHaveTextContent(
+      "Signalée au-delà de3 écarts types",
+    );
+    expect(z).toHaveTextContent("Règle des trois sigmas");
+    expect(within(z).getByRole("button", { name: "C'est quoi : Z-score ?" })).toBeVisible();
+    expect(guide).toHaveBeenCalledTimes(1);
   });
 
   it("le dit quand aucune séance ne sort de l'ordinaire", async () => {

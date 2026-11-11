@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 213 |
+| ✅ fait et testé | 214 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 13 |
+| ⬜ à faire | 12 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -289,8 +289,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-69** | Stress testing qui répond à toutes les questions | P15 lot D | risk-lab `domain/stress_guide.py` (ADR-057) · web `stress-testing/components/guide` | Stress testing › Comprendre ; `GET /api/v1/risk-lab/stress-guide` | `test_stress_guide.py`, `test_stress_guide_integration.py`, `StressTestingPage.test.tsx`, captures `lot-d/comprendre-*` | ✅ |
 | **EXT-70** | Les vraies années | P15 lot D | risk-lab (`baseYear`, `years`, `breachYear`) · web `stress-testing`, `my-analyses` | Stress testing, Mes analyses, éditeur, PDF | `test_real_years.py`, `test_stress_report.py`, `stress-results.test.ts`, `scenario-editor.test.ts`, `MyAnalysesPage.test.tsx` | ✅ |
 | **EXT-71** | Scénarios de stress et seuils dans la section Stress testing | P15 lot D | web `admin` (`ScenariosAndThresholdsGuide`), `app/moved-routes.ts` · risk-lab (base et source de chaque seuil, raison de chaque scénario) | `/stress-testing/scenarios-and-thresholds` (ancienne adresse redirigée) | `StressScenariosPage.test.tsx`, `test_stress_admin_integration.py`, `e2e/stress-admin.spec.ts` | ✅ |
-| **EXT-72** | Rapport de stress test détaillé | P15 lot D | risk-lab `services/stress_report*.py` | PDF exporté (dix pages pour huit banques) | `test_stress_report.py`, `docs/captures/design/lot-d/rapport-chocs-simultanes.pdf` | ✅ |
-| **EXT-73** | Chaque valeur de Marchés expliquée en un clic | P15 lot E | web `markets` · ai-service | Marchés, fiche instrument | — | ⬜ |
+| **EXT-72** | Rapport de stress test détaillé | P15 lot D | risk-lab `services/stress_report.py`, `stress_report_layout.py`, `stress_report_charts.py`, `stress_report_sections.py` | PDF exporté (dix pages pour huit banques) | `test_stress_report.py`, `docs/captures/design/lot-d/rapport-chocs-simultanes.pdf` | ✅ |
+| **EXT-73** | Chaque valeur de Marchés expliquée en un clic | P15 lot E | core-api `learning` (glossaire : méthode, données, source, norme ; V73 à V76, ADR-058) · ai-service `services/ai_guide.py` · web `markets`, `predictions` (`TrendGuide`, `SignalsGuide`, `ModelName`), `shared/ui` (`InfoBubble`, `Card`, `StepChain`) | Marchés, fiche instrument (prédiction, technique, fondamentaux, laboratoire de courbe, données) ; `GET /api/v1/ai/guide` | `GlossaryIntegrationTest`, `market-explanations.test.ts`, `test_ai_guide.py`, `TrendPredictionCard.test.tsx`, `MarketSignalsCard.test.tsx`, `planet.test.ts`, `text-scale.test.ts`, `e2e/planet.spec.ts`, captures `lot-e/` | ✅ |
 | **EXT-74** | « Votre ordre » expliqué | P15 lot F | web `trading` | Trader | — | ⬜ |
 | **EXT-75** | Carnet d'ordres simulé | P15 lot F | market-engine · web `trading` | Trader | — | ⬜ |
 | **EXT-76** | Analyse d'un ordre du portefeuille d'exemple | P15 lot F | core-api `trading` · web `portfolio` | Portefeuille | — | ⬜ |

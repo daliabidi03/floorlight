@@ -4,6 +4,7 @@ import { formatDate, formatDateTime, formatPercent } from "@/shared/i18n/format"
 import type { MarketAnomalyResponse } from "@/shared/lib/api/generated/ai-service";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { Modal } from "@/shared/ui/Modal";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
@@ -57,7 +58,10 @@ export function PriceMoveModal({ symbol, anomaly, onClose }: PriceMoveModalProps
             <TakeawayLine>{context.sentence}</TakeawayLine>
             {modelReasons.length > 0 && (
               <section aria-label="Ce que le modèle a vu" className="flex flex-col gap-2">
-                <h3 className="text-sm font-medium text-text">Ce que le modèle a vu</h3>
+                <div className="flex items-center gap-1">
+                  <h3 className="text-sm font-medium text-text">Ce que le modèle a vu</h3>
+                  <InfoBubble code="model-features" label="Ce que le modèle a vu" />
+                </div>
                 <ul className="flex flex-col gap-1">
                   {modelReasons.map((item) => (
                     <li key={item.feature} className="text-sm text-text">
@@ -69,10 +73,13 @@ export function PriceMoveModal({ symbol, anomaly, onClose }: PriceMoveModalProps
             )}
             {context.events.length > 0 && (
               <section aria-label="Calendrier économique" className="flex flex-col gap-2">
-                <h3 className="flex items-center gap-2 text-sm font-medium text-text">
-                  <CalendarDays size={16} aria-hidden="true" />
-                  Calendrier économique
-                </h3>
+                <div className="flex items-center gap-1">
+                  <h3 className="flex items-center gap-2 text-sm font-medium text-text">
+                    <CalendarDays size={16} aria-hidden="true" />
+                    Calendrier économique
+                  </h3>
+                  <InfoBubble code="economic-calendar" label="Calendrier économique" />
+                </div>
                 <ul className="flex flex-col gap-2">
                   {context.events.map((event) => (
                     <li key={`${event.source}-${event.title}`} className="text-sm text-text">

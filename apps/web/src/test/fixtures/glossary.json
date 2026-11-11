@@ -6,7 +6,11 @@
       "definition": "Acheter une fois au début et garder jusqu'à la fin, sans rien faire d'autre. C'est la référence : une stratégie active ne vaut la peine que si elle fait mieux, frais compris.",
       "example": "100 actions achetées à 50 USD, gardées 5 ans, revendues 65 USD : +30 % avant dividendes.",
       "category": "TRADING",
-      "lessonSlug": "backtester-sans-se-tromper"
+      "lessonSlug": "backtester-sans-se-tromper",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "equity",
@@ -14,7 +18,23 @@
       "definition": "Part du capital d'une entreprise cotée : elle donne droit à une part des bénéfices (le dividende) et suit la valeur de l'entreprise.",
       "example": "10 actions achetées à 70 USD coûtent 700 USD ; si le cours passe à 77 USD, elles valent 770 USD (+10 %).",
       "category": "MARKETS",
-      "lessonSlug": "fiche-actions"
+      "lessonSlug": "fiche-actions",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
+    },
+    {
+      "code": "price-alert",
+      "term": "Alerte de prix",
+      "definition": "Un seuil que vous fixez, au-dessus ou au-dessous du cours : quand une cotation le franchit, une notification vous prévient, une seule fois.",
+      "example": "Alerte à 100 USD au-dessus d'une action à 98 USD : la notification part quand une cotation atteint 100 USD.",
+      "category": "TRADING",
+      "lessonSlug": null,
+      "method": "Chaque cotation reçue est comparée aux seuils actifs de l'instrument ; au premier franchissement, la notification part et l'alerte s'éteint. 20 alertes actives au plus ; un seuil déjà franchi est refusé.",
+      "data": "Les cotations en direct de l'instrument.",
+      "source": "Le fil des prix de Floorlight (Yahoo Finance en différé, ou le moteur en mode Simulé), vérifié par core-api.",
+      "standard": "Notifications de Floorlight (ADR-052 D4) ; un prix différé garde son retard."
     },
     {
       "code": "reinforcement-learning",
@@ -22,7 +42,11 @@
       "definition": "Un programme apprend par essais et erreurs : il agit, reçoit une récompense, et retient ce qui a bien marché. Ici, la récompense est le gain du jour, moins une pénalité quand le portefeuille atteint une nouvelle baisse record.",
       "example": "Après 40 000 décisions rejouées, l'agent sait qu'acheter juste avant une baisse lui coûte plus que rester en liquidités.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "backtest",
@@ -30,7 +54,11 @@
       "definition": "Rejouer une stratégie sur l'historique d'un actif : chaque jour, elle décide avec les seuls cours connus ce jour-là, et ses ordres passent avec les mêmes frais qu'un vrai ordre. Le résultat dit ce qu'elle aurait donné, pas ce qu'elle donnera.",
       "example": "Stratégie testée de 2021 à 2025 sur Coca-Cola : 10 000 USD deviennent 12 300 USD, soit +23 %.",
       "category": "SIMULATION",
-      "lessonSlug": "backtester-sans-se-tromper"
+      "lessonSlug": "backtester-sans-se-tromper",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "bollinger-bands",
@@ -38,7 +66,11 @@
       "definition": "Une moyenne entourée de bandes à 2 écarts-types : un prix hors des bandes est inhabituel ; des bandes qui s'écartent annoncent plus de volatilité.",
       "example": "Clôtures 10, 11 et 12 : moyenne 11, écart-type 0,82, bandes à 9,37 et 12,63.",
       "category": "TECHNICAL_ANALYSIS",
-      "lessonSlug": "rsi-macd-bollinger"
+      "lessonSlug": "rsi-macd-bollinger",
+      "method": "Moyenne mobile des N dernières clôtures, plus ou moins k écarts types de ces clôtures.",
+      "data": "Les clôtures des bougies affichées.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "Bandes de John Bollinger, écart type de la population (F-ANA-04) ; réglage usuel 20, 2."
     },
     {
       "code": "central-bank",
@@ -46,7 +78,11 @@
       "definition": "Institution qui émet la monnaie d'un pays ou d'une zone et fixe son taux directeur.",
       "example": "La Banque centrale européenne fixe le taux directeur des 21 pays de la zone euro.",
       "category": "MACROECONOMICS",
-      "lessonSlug": "fiche-devises"
+      "lessonSlug": "fiche-devises",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "cost-basis",
@@ -54,7 +90,11 @@
       "definition": "Ce qu'a coûté la quantité encore détenue, frais d'achat compris, dans la devise du portefeuille.",
       "example": "10 actions à 100 USD et 1 USD de frais : base de coût de 1 001 USD.",
       "category": "TRADING",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "earnings-per-share",
@@ -62,7 +102,11 @@
       "definition": "Résultat net divisé par le nombre d'actions, en comptant celles qui pourraient être créées (options, actions gratuites).",
       "example": "3,04 USD : chaque action Coca-Cola a « gagné » 3,04 USD en 2025.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le bénéfice par action dilué publié dans le rapport annuel, relevé tel quel.",
+      "data": "Le rapport annuel de la société.",
+      "source": "SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF)",
+      "standard": "BPA dilué selon US GAAP (ASC 260) ou IFRS (IAS 33)."
     },
     {
       "code": "beta",
@@ -70,7 +114,11 @@
       "definition": "Sensibilité à l'indice de référence : de combien le portefeuille bouge, en moyenne, quand l'indice bouge de 1 %.",
       "example": "Bêta de 1,2 : quand le S&P 500 monte de 1 %, le portefeuille monte en moyenne de 1,2 % (et baisse d'autant).",
       "category": "RISK",
-      "lessonSlug": "sharpe-et-sortino"
+      "lessonSlug": "sharpe-et-sortino",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "look-ahead-bias",
@@ -78,7 +126,11 @@
       "definition": "Erreur d'un backtest qui décide un jour donné avec un cours qu'on ne connaissait pas encore ce jour-là. Le résultat paraît bien meilleur qu'il ne l'aurait été. Floorlight décide à la clôture et exécute le lendemain à l'ouverture.",
       "example": "Acheter le 3 mars parce que le cours du 4 mars monte de 5 % : impossible en vrai, +5 % gagnés à tort.",
       "category": "SIMULATION",
-      "lessonSlug": "backtester-sans-se-tromper"
+      "lessonSlug": "backtester-sans-se-tromper",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "block-bootstrap",
@@ -86,7 +138,11 @@
       "definition": "Fabriquer un autre historique possible en tirant au hasard des blocs de séances réelles : les séances voisines restent ensemble, et les périodes agitées le restent aussi.",
       "example": "Avec des blocs de 20 séances, 240 séances se refont à partir de 12 tirages.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "bornhuetter-ferguson",
@@ -94,7 +150,11 @@
       "definition": "Une méthode de provision qui mêle ce que dit le triangle et une estimation a priori. Elle reste stable sur les années récentes, où le triangle dit peu.",
       "example": "Pour une année connue à 20 %, 80 % de la provision vient de l'a priori.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "candlestick",
@@ -102,7 +162,11 @@
       "definition": "Résume une période du graphique : le corps va de l'ouverture à la clôture, les mèches jusqu'au plus haut et au plus bas. Sa couleur dit si le prix a monté ou baissé.",
       "example": "Ouverture 100, plus haut 104, plus bas 99, clôture 103 : bougie de hausse, corps de 100 à 103, mèches de 99 à 104.",
       "category": "MARKETS",
-      "lessonSlug": "lire-un-graphique"
+      "lessonSlug": "lire-un-graphique",
+      "method": "Les cotations d'une période regroupées en quatre prix : ouverture, plus haut, plus bas, clôture, avec le volume.",
+      "data": "Toutes les cotations de la période de la bougie.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "Agrégation OHLCV, journée de bourse de la place (F-MKT-11)."
     },
     {
       "code": "tradable-now",
@@ -110,7 +174,23 @@
       "definition": "Une bourse (place de cotation) est un lieu de marché avec ses horaires ; un instrument est ce que l'on achète ou vend (une action, une obligation, une paire de devises). Un instrument se négocie quand sa place est en séance ; un indice se suit sans se négocier.",
       "example": "À 15:00 heure de Tunis, New York et Paris sont ouvertes, Tokyo est fermée : les actions de Coca-Cola et d'Airbus se négocient, celles de Toyota attendent l'ouverture de Tokyo.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Un instrument est négociable maintenant si sa place est en séance à cette minute.",
+      "data": "L'état de chaque place (séance, pré-ouverture, fermée) et le catalogue.",
+      "source": "Les horaires de la bibliothèque exchange_calendars et le catalogue de Floorlight (ADR-043).",
+      "standard": "Même règle que l'état des places affiché partout (F-MKT-07)."
+    },
+    {
+      "code": "economic-calendar",
+      "term": "Calendrier économique",
+      "definition": "Les prochaines publications officielles qui font bouger les marchés : croissance, inflation, emploi, décisions de taux. L'heure est donnée dans votre fuseau, quand la source la publie.",
+      "example": "Une publication annoncée à 13:30 UTC s'affiche à 14:30 à Paris en hiver (UTC+1).",
+      "category": "MACROECONOMICS",
+      "lessonSlug": null,
+      "method": "Les calendriers officiels sont lus dans leurs fichiers publics (iCalendar ou page web), puis triés par date ; une heure n'est affichée que si la source la publie, et le compte à rebours la suit.",
+      "data": "Les dates et heures annoncées par chaque institution.",
+      "source": "Réserve fédérale (FOMC), BCE, Eurostat, Bureau of Economic Analysis, Banque nationale suisse et INS ; BLS, Banque d'Angleterre, Banque du Japon et BCT sont seulement cités, avec leur lien.",
+      "standard": "Format iCalendar (RFC 5545) quand la source le publie ; heures stockées en UTC, affichées dans votre fuseau."
     },
     {
       "code": "covered-call",
@@ -118,7 +198,11 @@
       "definition": "Détenir une action et vendre un call sur elle : la prime amortit une baisse, en échange d'un gain plafonné au prix d'exercice.",
       "example": "Action achetée 100, call 110 vendu 1,50 : si l'action finit à 120, le gain est plafonné à 10 + 1,50 = 11,50.",
       "category": "DERIVATIVES",
-      "lessonSlug": "strategies-d-options"
+      "lessonSlug": "strategies-d-options",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "initial-capital",
@@ -126,7 +210,11 @@
       "definition": "Somme virtuelle déposée à l'ouverture du portefeuille, dans sa devise de référence : le point de départ pour mesurer le gain ou la perte.",
       "example": "Capital initial 100 000 USD, valeur totale 104 500 USD : gain de 4 500 USD, soit +4,5 %.",
       "category": "TRADING",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "shareholders-equity",
@@ -134,7 +222,11 @@
       "definition": "Ce qui appartient aux actionnaires : ce que vaut l'entreprise dans ses comptes, une fois ses dettes retirées.",
       "example": "32,17 Md USD de capitaux propres pour 45,49 Md USD de dette.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Les capitaux propres part du groupe au bilan, relevés dans le rapport annuel.",
+      "data": "Le bilan de fin d'exercice.",
+      "source": "SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF)",
+      "standard": "US GAAP ou IFRS, selon le rapport."
     },
     {
       "code": "dashboard-briefing",
@@ -142,7 +234,11 @@
       "definition": "Un résumé de ce qui demande votre attention : alertes, ce qui a changé depuis votre dernière visite, la position qui bouge le plus, la prochaine échéance, une proposition disponible. Chaque ligne mène au geste à faire.",
       "example": "« +120,40 USD depuis votre visite d'hier soir, 3 ordres exécutés » mène à l'historique.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "chain-ladder",
@@ -150,7 +246,11 @@
       "definition": "La méthode de référence pour provisionner : elle suppose que les sinistres récents se développeront comme les anciens, et complète le triangle avec les rapports observés.",
       "example": "Si les sinistres passent en moyenne de 100 à 150 entre deux années, 200 deviennent 300.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "premium-loading",
@@ -158,7 +258,11 @@
       "definition": "La part du tarif qui ne paie pas les sinistres : les frais de gestion et de vente, et le bénéfice de l'assureur.",
       "example": "25 % de frais et 5 % de bénéfice laissent 70 % du tarif pour les sinistres.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "revenue",
@@ -166,7 +270,11 @@
       "definition": "Total des ventes de l'année, avant toute dépense.",
       "example": "47,94 Md USD : Coca-Cola a vendu pour 47,94 milliards de dollars en 2025.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le chiffre d'affaires de l'exercice, relevé dans le rapport annuel.",
+      "data": "Le compte de résultat du dernier exercice.",
+      "source": "SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF)",
+      "standard": "US GAAP (ASC 606) ou IFRS (IFRS 15)."
     },
     {
       "code": "unemployment",
@@ -174,7 +282,11 @@
       "definition": "Part des actifs sans emploi qui en cherchent un, corrigée des variations saisonnières.",
       "example": "4,2 % : sur 1 000 actifs, 42 cherchent un emploi.",
       "category": "MACROECONOMICS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le taux de chômage publié, corrigé des variations saisonnières quand la source le fait.",
+      "data": "La série officielle du pays.",
+      "source": "Banque mondiale (SL.UEM.TOTL.ZS), INS pour la Tunisie, OCDE.",
+      "standard": "Définition du chômage du Bureau international du travail (F-MAC-01)."
     },
     {
       "code": "asset-class",
@@ -182,7 +294,11 @@
       "definition": "Famille d'instruments qui se ressemblent : actions, obligations, matières premières, devises. Chaque classe a ses propres risques.",
       "example": "Un portefeuille à 60 % en actions et 40 % en obligations est réparti sur deux classes d'actifs.",
       "category": "MARKETS",
-      "lessonSlug": "diversifier"
+      "lessonSlug": "diversifier",
+      "method": "Chaque instrument du catalogue est rangé dans une classe : action, obligation, matière première, devise, ou indice suivi.",
+      "data": "La fiche de l'instrument au catalogue.",
+      "source": "Le catalogue de Floorlight (ADR-009, ADR-016).",
+      "standard": "Classes d'actifs usuelles des salles de marché ; un indice se suit mais ne se négocie pas."
     },
     {
       "code": "active-clients",
@@ -190,7 +306,11 @@
       "definition": "Les clients qui ont utilisé la plateforme ce jour-là : une connexion, un ordre ou une leçon.",
       "example": "12 aujourd'hui et 48 sur 7 jours : beaucoup reviennent d'un jour à l'autre sans être là tous les jours.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "previous-close",
@@ -198,7 +318,11 @@
       "definition": "Dernier cours de la séance d'avant : la référence de la variation du jour.",
       "example": "Clôture d'hier à 74,94 EUR, cours actuel à 74,83 EUR : variation de −0,15 %.",
       "category": "MARKETS",
-      "lessonSlug": "lire-un-prix"
+      "lessonSlug": "lire-un-prix",
+      "method": "Le dernier cours de la séance précédente de la place, gardé comme référence de la journée.",
+      "data": "Les cotations de la séance d'avant, à la clôture.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "Journée de bourse de la place, dans son fuseau horaire (F-MKT-11)."
     },
     {
       "code": "isin",
@@ -206,7 +330,11 @@
       "definition": "Identifiant international d'un titre (norme ISO 6166) : deux lettres du pays d'émission, neuf caractères propres au titre, un chiffre de contrôle. Il reste le même quel que soit la place où le titre se négocie.",
       "example": "L'action LVMH porte le code FR0000121014 : FR pour la France, puis son identifiant et son chiffre de contrôle.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le code de l'instrument, relevé tel quel à la construction du catalogue.",
+      "data": "La fiche de la société sur Wikidata (propriété P946).",
+      "source": "Wikidata (CC0), cité sur la fiche de l'instrument (ADR-016).",
+      "standard": "Norme ISO 6166."
     },
     {
       "code": "published-accounts",
@@ -214,7 +342,11 @@
       "definition": "Chiffres tirés du rapport annuel officiel de l'entreprise, déposé auprès du régulateur.",
       "example": "Le chiffre d'affaires 2025 de Coca-Cola, lu dans son rapport annuel 10-K déposé à la SEC.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "concentration-index",
@@ -222,7 +354,11 @@
       "definition": "Somme des parts au carré : de 1/n quand n positions ont la même taille, à 1 quand tout est sur une seule. Plus il est haut, moins le portefeuille est diversifié.",
       "example": "Parts de 50 %, 30 % et 20 % : 0,25 + 0,09 + 0,04 = 0,38, comme 2,6 positions égales.",
       "category": "RISK",
-      "lessonSlug": "diversifier"
+      "lessonSlug": "diversifier",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "agent-confidence",
@@ -230,7 +366,11 @@
       "definition": "La part que l'agent donne à l'action qu'il choisit, entre ses trois actions : acheter, vendre, conserver. Ce n'est pas la probabilité d'avoir raison : c'est sa préférence ce jour-là.",
       "example": "60 % sur « Acheter » : l'agent préfère acheter, sans écarter les deux autres actions.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "index-constituent",
@@ -238,7 +378,11 @@
       "definition": "Société retenue dans la liste qui sert à calculer un indice. Le fournisseur de l'indice revoit la liste à dates fixes ; une société peut faire partie de plusieurs indices.",
       "example": "Airbus fait partie du CAC 40, de l'Euro Stoxx 50 et du DAX : sa variation compte dans les trois.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "La liste des sociétés de l'indice est relevée puis reliée au catalogue.",
+      "data": "Les listes de constituants publiées.",
+      "source": "Les pages des constituants citées (ADR-016 D1) et le fournisseur de l'indice.",
+      "standard": "Règles de sélection publiées par le fournisseur de l'indice."
     },
     {
       "code": "educational-content",
@@ -246,7 +390,11 @@
       "definition": "Texte rédigé pour expliquer, et non donnée de marché : il ne change pas avec les prix.",
       "example": "Les 4 facteurs qui font bouger le prix du pétrole, avec la publication à suivre pour chacun.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "shap-value",
@@ -254,7 +402,11 @@
       "definition": "Part d'une prévision due à chaque variable, calculée par la méthode SHAP : la valeur de base plus toutes les contributions redonne exactement la prévision.",
       "example": "Base +0,2 %, rendement des 5 séances −0,5 %, RSI +0,1 % : prévision de −0,2 %.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "pre-trade-check",
@@ -262,7 +414,11 @@
       "definition": "Vérification faite avant de passer l'ordre, puis refaite par le serveur au moment où il est passé : l'aperçu de l'écran ne suffit jamais à l'autoriser.",
       "example": "Feu vert quand Coca-Cola pesait 30 % ; entre-temps, un ordre limité l'a portée à 58 % : l'achat qui la porterait à 65 % est refusé au passage (blocage à 60 %).",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "correlation",
@@ -270,7 +426,11 @@
       "definition": "Nombre de −1 à +1 qui dit si deux prix bougent ensemble : +1 toujours dans le même sens, 0 sans lien, −1 en sens contraire. Des positions peu corrélées se compensent et réduisent le risque.",
       "example": "Corrélation de 0,9 entre deux banques : quand l'une baisse, l'autre baisse presque toujours aussi.",
       "category": "RISK",
-      "lessonSlug": "diversifier"
+      "lessonSlug": "diversifier",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "coupon",
@@ -278,7 +438,11 @@
       "definition": "Intérêt versé par une obligation, en pourcentage de sa valeur nominale (le montant prêté).",
       "example": "Coupon de 4 % sur 1 000 USD : 40 USD par an, soit 20 USD tous les six mois s'il est semestriel.",
       "category": "BONDS",
-      "lessonSlug": "fiche-obligations"
+      "lessonSlug": "fiche-obligations",
+      "method": "Le taux de coupon de l'émission au catalogue : une émission type, choisie pour l'apprentissage, proche des emprunts réels du pays.",
+      "data": "La fiche de l'obligation au catalogue.",
+      "source": "Le catalogue de Floorlight ; le prix, lui, est calculé d'après la courbe officielle du pays émetteur.",
+      "standard": "Coupon fixe en pourcentage du nominal."
     },
     {
       "code": "calibration-curve",
@@ -286,7 +450,11 @@
       "definition": "Compare ce que le modèle annonce à ce qui arrive vraiment. Quand il annonce 10 %, environ 10 % des contrats doivent connaître un sinistre.",
       "example": "Des contrats annoncés à 5 % avec 5,2 % de sinistres observés sont bien calibrés.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "lorenz-curve",
@@ -294,7 +462,23 @@
       "definition": "Les contrats sont classés du moins risqué au plus risqué selon le tarif, et la courbe montre quelle part des sinistres ils portent. Plus elle s'écarte de la diagonale, mieux le tarif sépare les risques.",
       "example": "Si les 50 % de contrats jugés les moins risqués ne portent que 25 % des sinistres, le tarif classe bien.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
+    },
+    {
+      "code": "nelson-siegel-curve",
+      "term": "Courbe de Nelson-Siegel",
+      "definition": "Une formule à quatre réglages qui dessine toute la courbe des taux : niveau, pente, courbure et forme. Le laboratoire montre le prix de l'obligation sur votre courbe.",
+      "example": "Niveau 4 %, pente −1 %, courbure 0, forme τ de 1,5 an : taux à 10 ans de 4 % − 1 % × 0,15 = 3,85 %.",
+      "category": "BONDS",
+      "lessonSlug": null,
+      "method": "taux(m) = β0 + β1 × (1 − e^(−m/τ)) / (m/τ) + β2 × [(1 − e^(−m/τ)) / (m/τ) − e^(−m/τ)] ; le prix actualise chaque flux de l'obligation à ce taux plus l'écart de crédit.",
+      "data": "Vos réglages et les flux de l'obligation ; au départ, la dernière courbe officielle de l'émetteur.",
+      "source": "Courbes officielles : Trésor américain, Bundesbank (taux zéro des titres fédéraux) et BCE (courbe AAA de la zone euro).",
+      "standard": "Nelson et Siegel, 1987 (F-MKT-04) ; prix d'une obligation à taux fixe (F-MKT-06)."
     },
     {
       "code": "yield-curve",
@@ -302,7 +486,11 @@
       "definition": "Taux d'intérêt d'un même émetteur selon la durée du prêt, de quelques mois à 30 ans.",
       "example": "3,5 % à 2 ans et 4,5 % à 30 ans : la courbe monte, prêter plus longtemps rapporte plus.",
       "category": "BONDS",
-      "lessonSlug": "taux-inflation-et-marches"
+      "lessonSlug": "taux-inflation-et-marches",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "equity-curve",
@@ -310,7 +498,11 @@
       "definition": "Valeur du portefeuille d'une stratégie à la clôture de chaque séance : ses liquidités, plus ses titres au cours du jour.",
       "example": "10 000 USD au départ, 10 970 USD après une hausse de 10 %, 9 881 USD après une baisse de 10 %.",
       "category": "SIMULATION",
-      "lessonSlug": "backtester-sans-se-tromper"
+      "lessonSlug": "backtester-sans-se-tromper",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "cost-of-risk",
@@ -318,7 +510,11 @@
       "definition": "Ce que la banque met de côté dans l'année pour couvrir ses impayés, rapporté à ses crédits. Il passe directement en charge dans le résultat.",
       "example": "94 MDT de provisions pour 9 068 MDT de financements donnent 1,04 %.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "hedging",
@@ -326,7 +522,11 @@
       "definition": "Position prise pour compenser une perte possible sur une autre : elle réduit le risque, et aussi le gain possible.",
       "example": "Créance de 34 000 TND en euros couverte à 80 % : si l'euro baisse de 3 %, la perte passe de 1 020 à 204 TND.",
       "category": "DERIVATIVES",
-      "lessonSlug": "couverture-et-paires"
+      "lessonSlug": "couverture-et-paires",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "interval-coverage",
@@ -334,7 +534,11 @@
       "definition": "Part des fois où la vraie valeur est réellement tombée dans l'intervalle annoncé. Proche du niveau annoncé, l'intervalle est honnête.",
       "example": "Intervalle annoncé à 80 %, couverture mesurée de 76 % : l'incertitude est un peu sous-estimée.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Part des vraies valeurs tombées dans l'intervalle annoncé, en validation.",
+      "data": "Les intervalles annoncés en validation et ce qui est vraiment arrivé.",
+      "source": "Calculé par ai-service.",
+      "standard": "Couverture empirique (F-AI-03) ; proche de 80 %, l'intervalle est honnête."
     },
     {
       "code": "delta-hedging",
@@ -342,7 +546,11 @@
       "definition": "Acheter ou vendre l'actif pour que la position ne gagne ni ne perde sur un petit mouvement de son cours ; à refaire quand le delta change.",
       "example": "100 calls de delta 0,52 : vendre 52 actions rend la position neutre à un petit mouvement de l'action.",
       "category": "DERIVATIVES",
-      "lessonSlug": "couverture-et-paires"
+      "lessonSlug": "couverture-et-paires",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "npl-ratio",
@@ -350,7 +558,11 @@
       "definition": "La part des engagements d'une banque que ses clients ne remboursent plus normalement. Dans une banque islamique, on parle de financements non performants.",
       "example": "754 MDT classés sur 11 254 MDT d'engagements donnent 6,7 %.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "moving-average-crossover",
@@ -358,7 +570,11 @@
       "definition": "Comparer une moyenne courte et une moyenne longue des cours : la courte au-dessus de la longue signale une tendance haussière, en dessous une tendance baissière.",
       "example": "Moyenne sur 20 séances à 105, sur 50 séances à 101 : tendance haussière, la stratégie est investie.",
       "category": "TECHNICAL_ANALYSIS",
-      "lessonSlug": "moyennes-mobiles"
+      "lessonSlug": "moyennes-mobiles",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "gdp-growth",
@@ -366,7 +582,11 @@
       "definition": "Variation de la production du pays, hors effet des prix, par rapport au même trimestre de l'année précédente.",
       "example": "2,2 % : l'économie a produit 2,2 % de plus qu'un an plus tôt.",
       "category": "MACROECONOMICS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "La variation publiée du produit intérieur brut en volume, sur un an ; l'écart avec le chiffre précédent est calculé.",
+      "data": "La série officielle du pays, à sa date de publication.",
+      "source": "Banque mondiale (NY.GDP.MKTP.KD.ZG), INS pour la Tunisie, OCDE.",
+      "standard": "Comptabilité nationale (SCN 2008) ; F-MAC-01."
     },
     {
       "code": "demo-data",
@@ -374,7 +594,11 @@
       "definition": "Compte ou donnée de démonstration : un client fictif, créé pour montrer la plateforme en marche. Ses ordres ont été rejoués aux vrais cours passés, par le même modèle d'exécution qu'un vrai client ; ce n'est jamais un vrai client.",
       "example": "200 clients de démonstration, 6 mois d'ordres rejoués : les statistiques de l'administration les séparent des vrais clients.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "participatory-deposits",
@@ -382,7 +606,11 @@
       "definition": "Les comptes d'investissement d'une banque islamique. Leurs titulaires partagent les profits et, sauf faute de la banque, supportent les pertes : ce ne sont pas des dépôts garantis.",
       "example": "1 921 MDT sur 9 422 MDT de dépôts dans les banques islamiques tunisiennes en 2024.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "drift",
@@ -390,7 +618,11 @@
       "definition": "Tendance moyenne du prix sur un an (μ), hors hasard.",
       "example": "6 % : le prix monte en moyenne de 6 % par an, hors hasard.",
       "category": "SIMULATION",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "last-price",
@@ -398,7 +630,11 @@
       "definition": "Prix le plus récent connu pour l'instrument : celui de la dernière cotation reçue.",
       "example": "Dernier cours de 91,16 USD : 10 actions valent en ce moment 911,60 USD.",
       "category": "MARKETS",
-      "lessonSlug": "la-salle-de-marche"
+      "lessonSlug": "la-salle-de-marche",
+      "method": "La dernière cotation reçue du fil des prix, arrondie au pas de cotation de l'instrument.",
+      "data": "Les cotations de l'instrument, une à une ; pour une obligation, la courbe des taux officielle du jour.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran ; obligations : prix calculé d'après la courbe officielle (Trésor américain, BCE, Bundesbank).",
+      "standard": "Une valeur est officielle, différée, calculée ou simulée, et le dit (ADR-034) ; un prix simulé ne remplace jamais un vrai cours (ADR-053)."
     },
     {
       "code": "financial-debt",
@@ -406,7 +642,11 @@
       "definition": "Argent emprunté par l'entreprise : prêts bancaires et obligations émises.",
       "example": "45,49 Md USD à rembourser, à court et à long terme.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "La somme des emprunts à court et long terme publiés ; non affichée si la société ne les balise pas en concept standard.",
+      "data": "Le bilan de fin d'exercice.",
+      "source": "SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF)",
+      "standard": "Concepts XBRL standard de dette financière ; rien n'est approché."
     },
     {
       "code": "model-deviance",
@@ -414,7 +654,11 @@
       "definition": "L'erreur d'un modèle adaptée à ce qu'il prédit : un nombre de sinistres ou un coût. Plus elle est basse, mieux le modèle colle aux données mises de côté.",
       "example": "Une déviance de 33,4 bat une référence à 34,1.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "quote-currency",
@@ -422,7 +666,11 @@
       "definition": "Monnaie dans laquelle le prix d'un instrument est donné.",
       "example": "Airbus est cotée en EUR : à 190 EUR l'action, 5 actions coûtent 950 EUR.",
       "category": "MARKETS",
-      "lessonSlug": "fiche-devises"
+      "lessonSlug": "fiche-devises",
+      "method": "La devise dans laquelle la place publie le prix.",
+      "data": "La fiche de l'instrument au catalogue.",
+      "source": "Le catalogue de Floorlight (ADR-016), d'après la place de cotation.",
+      "standard": "Codes de devises ISO 4217."
     },
     {
       "code": "reference-currency",
@@ -430,7 +678,11 @@
       "definition": "Monnaie dans laquelle vos montants sont additionnés et comparés : un portefeuille en USD affiche sa valeur totale en dollars, même s'il contient des actions cotées en euros.",
       "example": "10 actions Airbus à 190 EUR, avec 1 EUR = 1,08 USD : 2 052 USD dans un portefeuille en USD.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "jump-volatility",
@@ -438,7 +690,11 @@
       "definition": "Écart-type de la taille des sauts.",
       "example": "6 % : la plupart des sauts vont de −10 % à +2 % si le saut moyen est de −4 %.",
       "category": "SIMULATION",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "dividend-per-share",
@@ -446,7 +702,11 @@
       "definition": "Part du bénéfice versée en argent à chaque actionnaire, pour une action détenue.",
       "example": "2,04 USD par action : 100 actions ont rapporté 204 USD en 2025.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": "fiche-actions"
+      "lessonSlug": "fiche-actions",
+      "method": "Le dividende par action déclaré pour l'exercice, relevé dans le rapport annuel.",
+      "data": "Le rapport annuel de la société.",
+      "source": "SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF)",
+      "standard": "Concepts XBRL standard des dividendes déclarés."
     },
     {
       "code": "max-drawdown",
@@ -454,7 +714,11 @@
       "definition": "Plus forte baisse entre un sommet et le creux qui suit : la pire perte qu'aurait subie quelqu'un qui aurait acheté au plus haut.",
       "example": "100 → 120 → 90 : baisse de 30 depuis le sommet de 120, soit un drawdown maximal de 25 %.",
       "category": "RISK",
-      "lessonSlug": "volatilite-et-drawdown"
+      "lessonSlug": "volatilite-et-drawdown",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "duration",
@@ -462,7 +726,11 @@
       "definition": "Durée de vie moyenne d'une obligation, en années, chaque flux pesant sa valeur actuelle. La duration modifiée dit de combien de pour cent le prix baisse quand les taux montent d'un point.",
       "example": "Duration modifiée de 4,3 : si les taux montent de 1 point, le prix baisse d'environ 4,3 %.",
       "category": "RISK",
-      "lessonSlug": "taux-inflation-et-marches"
+      "lessonSlug": "taux-inflation-et-marches",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "rate-differential",
@@ -470,7 +738,11 @@
       "definition": "Taux de la devise de base moins celui de la devise de cotation. À risque égal, l'argent va vers la devise la mieux rémunérée : c'est le « portage » (carry trade).",
       "example": "2,50 % pour l'euro, 3,875 % pour le dollar : −1,375 point, en faveur du dollar.",
       "category": "MACROECONOMICS",
-      "lessonSlug": "taux-inflation-et-marches"
+      "lessonSlug": "taux-inflation-et-marches",
+      "method": "Taux directeur de la zone de la devise de base moins celui de la zone de la devise de cotation, en points.",
+      "data": "Les deux derniers taux directeurs publiés.",
+      "source": "Les banques centrales des deux zones (BCT, BCE, Fed, BRI).",
+      "standard": "Écart de taux entre deux zones (F-MAC-02)."
     },
     {
       "code": "z-score",
@@ -478,7 +750,11 @@
       "definition": "Distance d'une valeur à sa moyenne, comptée en écarts-types : au-delà de 2 dans un sens ou dans l'autre, la valeur est rare.",
       "example": "Écart de 0,30 pour une moyenne de 0,10 et un écart-type de 0,08 : z = (0,30 − 0,10) / 0,08 = 2,5.",
       "category": "RISK",
-      "lessonSlug": "couverture-et-paires"
+      "lessonSlug": "couverture-et-paires",
+      "method": "(rendement du jour − moyenne des 60 rendements précédents) ÷ leur écart type ; le jour testé n'entre pas dans sa fenêtre. Séance signalée au-delà de 3.",
+      "data": "Les rendements logarithmiques quotidiens des 60 séances précédentes.",
+      "source": "Les clôtures de l'instrument (Yahoo Finance, cotation différée ; retard affiché pour chaque place), calculé par ai-service.",
+      "standard": "Score centré réduit (F-AI-07) ; seuil de 3 écarts types, règle classique de détection des valeurs extrêmes."
     },
     {
       "code": "maturity",
@@ -486,7 +762,11 @@
       "definition": "Date à laquelle l'émetteur rend le montant prêté ; l'obligation s'arrête ce jour-là.",
       "example": "Échéance le 15/05/2035 : le dernier coupon et les 1 000 USD prêtés sont versés ce jour-là.",
       "category": "BONDS",
-      "lessonSlug": "fiche-obligations"
+      "lessonSlug": "fiche-obligations",
+      "method": "La date de remboursement de l'émission type au catalogue.",
+      "data": "La fiche de l'obligation au catalogue.",
+      "source": "Le catalogue de Floorlight (émission type).",
+      "standard": "Date d'échéance ; le temps restant compte en jours sur 365 dans le prix (F-MKT-06)."
     },
     {
       "code": "disposition-effect",
@@ -494,7 +774,11 @@
       "definition": "La tendance à vendre vite ce qui gagne et à garder longtemps ce qui perd, pour ne pas reconnaître une perte. La perte reste ouverte, et elle peut grandir.",
       "example": "Des gains gardés 4 heures et des pertes gardées 12 heures : 3 fois plus longtemps.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "issuer",
@@ -502,7 +786,11 @@
       "definition": "État ou entreprise qui a emprunté en émettant l'obligation : c'est lui qui doit payer les coupons et rembourser.",
       "example": "Le Trésor des États-Unis est l'émetteur des obligations UST ; il doit rembourser 1 000 USD par titre à l'échéance.",
       "category": "BONDS",
-      "lessonSlug": "fiche-obligations"
+      "lessonSlug": "fiche-obligations",
+      "method": "L'émetteur est relevé dans la fiche de l'obligation, avec le site de son agence de la dette.",
+      "data": "La fiche de l'obligation au catalogue.",
+      "source": "L'agence de la dette du pays émetteur.",
+      "standard": "Identification de l'émetteur souverain."
     },
     {
       "code": "audit-fingerprint",
@@ -510,7 +798,11 @@
       "definition": "Code calculé à partir d'une ligne du journal et de la ligne précédente : modifier une ligne change toutes les empreintes suivantes, et la vérification le voit.",
       "example": "Une ligne modifiée en douce : la vérification désigne, par exemple, la ligne 1 532 comme altérée.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "data-fingerprint",
@@ -518,7 +810,11 @@
       "definition": "Une suite de caractères calculée à partir du contenu d'un fichier. Si un seul caractère change, l'empreinte change : elle prouve que le fichier utilisé est bien celui qui est cité.",
       "example": "Deux fichiers avec la même empreinte de 64 caractères ont le même contenu.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "gearing",
@@ -526,7 +822,11 @@
       "definition": "Dette financière moins la trésorerie, rapportée aux capitaux propres. Négatif : l'entreprise a plus de trésorerie que de dette.",
       "example": "(45,49 − 10,27) / 32,17 = 109 % : la dette nette dépasse les capitaux propres.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "(dette financière − trésorerie) ÷ capitaux propres part du groupe ; pas de ratio sans capitaux propres positifs.",
+      "data": "La dette, la trésorerie et les capitaux propres du dernier bilan.",
+      "source": "SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF)",
+      "standard": "Endettement net (F-ANA-08)."
     },
     {
       "code": "mean-absolute-error",
@@ -534,7 +834,11 @@
       "definition": "Moyenne des écarts entre la prévision et la réalité, sans tenir compte de leur signe. Plus elle est petite, plus le modèle est précis.",
       "example": "Erreurs de +1 %, −3 % et +2 % : erreur absolue moyenne de 2 %.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Moyenne des écarts absolus entre prévision et réalité.",
+      "data": "Les prévisions faites en validation et ce qui est vraiment arrivé.",
+      "source": "Calculé par ai-service.",
+      "standard": "Erreur absolue moyenne, hors échantillon (F-AI-03)."
     },
     {
       "code": "mack-standard-error",
@@ -542,7 +846,11 @@
       "definition": "Mesure l'incertitude d'une provision Chain-Ladder, à partir de la dispersion des rapports observés. Elle dit de combien la provision peut se tromper.",
       "example": "Une provision de 1 000 avec une erreur de 150 peut raisonnablement valoir 700 ou 1 300.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "data-source-state",
@@ -550,7 +858,11 @@
       "definition": "Où en est la collecte d'une source : à jour, en retard, jamais relevée. Un import ponctuel et un calcul interne n'ont pas de retard.",
       "example": "Un flux d'actualités relu toutes les 15 minutes passe « en retard » après 2 heures sans lecture.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "atr",
@@ -558,7 +870,11 @@
       "definition": "Amplitude moyenne d'une bougie, écarts d'ouverture compris : elle mesure la volatilité, dans l'unité du prix.",
       "example": "Étendues vraies 2, 2 et 2, puis 3 : ATR 3 = (2 × 2 + 3) / 3 = 2,33.",
       "category": "TECHNICAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Étendue vraie de chaque bougie (le plus grand de : haut − bas, |haut − clôture d'avant|, |bas − clôture d'avant|), lissée par une moyenne de Wilder.",
+      "data": "Les plus hauts, plus bas et clôtures des bougies.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "ATR de Wilder (F-ANA-05 ; J. W. Wilder, 1978) ; réglage usuel 14."
     },
     {
       "code": "partial-fill",
@@ -566,7 +882,11 @@
       "definition": "Une partie seulement de l'ordre est exécutée ; le reste attend la suite du marché.",
       "example": "Ordre de 3 000 titres sur une action qui en échange 20 000 par jour : 1 000 exécutés tout de suite, 2 000 en attente.",
       "category": "TRADING",
-      "lessonSlug": "passer-son-premier-ordre"
+      "lessonSlug": "passer-son-premier-ordre",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "example-data",
@@ -574,7 +894,11 @@
       "definition": "Donnée d'exemple : créée par la plateforme pour que l'écran ne soit pas vide dès la première visite. Les ordres ont été passés en argent virtuel, aux cours du fil, par le même modèle d'exécution que les vôtres ; vous pouvez la modifier ou la réinitialiser.",
       "example": "Le « Portefeuille d'exemple » de chaque compte : 100 000 USD virtuels, des positions ouvertes et fermées, des ordres en attente et leur historique.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "fiscal-year",
@@ -582,7 +906,11 @@
       "definition": "Période de 12 mois couverte par les comptes annuels d'une entreprise, souvent l'année civile.",
       "example": "Exercice 2025 : du 1er janvier au 31 décembre 2025.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "expected-shortfall",
@@ -590,7 +918,11 @@
       "definition": "Perte moyenne des pires journées, celles qui dépassent la VaR : ce que l'on perd en moyenne quand cela va vraiment mal.",
       "example": "VaR 1 500 USD, Expected Shortfall 2 100 USD : les mauvais jours, la perte moyenne est de 2 100 USD.",
       "category": "RISK",
-      "lessonSlug": "value-at-risk"
+      "lessonSlug": "value-at-risk",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "market-exposure",
@@ -598,7 +930,11 @@
       "definition": "Part de la valeur du portefeuille engagée sur les marchés ; le reste est en liquidités et ne bouge pas avec les cours.",
       "example": "8 000 USD de positions sur 10 000 USD : exposition de 80 %.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "insurance-exposure",
@@ -606,7 +942,11 @@
       "definition": "Le temps pendant lequel un contrat a été couvert, en années. C'est la bonne mesure du risque porté, pas le nombre de contrats.",
       "example": "Deux contrats suivis six mois chacun font 1 année d'exposition.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "risk-light",
@@ -614,7 +954,11 @@
       "definition": "Un score de 0 à 100 pour la limite la plus sollicitée, avant chaque ordre et pour le portefeuille tel qu'il est : 60 au seuil d'avertissement, 100 au seuil de blocage. Vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué. Trois raisons disent pourquoi.",
       "example": "Coca-Cola passerait de 30 % à 45 % du portefeuille (avertissement à 40 %, blocage à 60 %) : score 70, feu orange, l'ordre passe.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "fictional-world",
@@ -622,7 +966,11 @@
       "definition": "Un monde inventé pour comprendre un phénomène : les entreprises, les pays et les chiffres sont fictifs, seul le mécanisme est vrai.",
       "example": "« Le marché tranquille » : la Brasserie Lumen, entreprise inventée de Valmont, gagne 3 % en 10 séances.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "bid-ask-spread",
@@ -630,7 +978,11 @@
       "definition": "Écart entre le prix acheteur (bid, ce que l'on reçoit en vendant) et le prix vendeur (ask, ce que l'on paie en achetant) : un coût caché de chaque ordre.",
       "example": "Dernier prix 250 USD, fourchette de 5 points de base : bid 249,94 USD, ask 250,06 USD.",
       "category": "TRADING",
-      "lessonSlug": "lire-un-prix"
+      "lessonSlug": "lire-un-prix",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "brokerage-fee",
@@ -638,7 +990,11 @@
       "definition": "Commission prélevée sur chaque exécution, en part du montant échangé.",
       "example": "10 points de base (0,10 %) de 100 028 USD : 100,03 USD de frais.",
       "category": "TRADING",
-      "lessonSlug": "les-couts-d-une-operation"
+      "lessonSlug": "les-couts-d-une-operation",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "insurance-deductible",
@@ -646,7 +1002,11 @@
       "definition": "La somme qui reste à la charge de l'assuré à chaque sinistre. Un sinistre plus petit que la franchise ne coûte rien à l'assureur.",
       "example": "Sur un sinistre de 300 EUR, une franchise de 150 EUR laisse 150 EUR à l'assureur.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "coupon-frequency",
@@ -654,7 +1014,11 @@
       "definition": "Nombre de coupons versés chaque année.",
       "example": "2 par an : une obligation à 4 % verse 2 % de sa valeur nominale tous les six mois.",
       "category": "BONDS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le nombre de coupons par an de l'émission type, d'après l'usage de l'État émetteur.",
+      "data": "La fiche de l'obligation au catalogue.",
+      "source": "Le catalogue de Floorlight (émission type).",
+      "standard": "Convention des emprunts d'État : deux coupons par an aux États-Unis, un en zone euro."
     },
     {
       "code": "jump-intensity",
@@ -662,7 +1026,11 @@
       "definition": "Nombre moyen de chocs soudains par an (λ, modèle de Merton).",
       "example": "0,5 : un saut tous les deux ans en moyenne.",
       "category": "SIMULATION",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "claim-frequency",
@@ -670,7 +1038,11 @@
       "definition": "Le nombre de sinistres par année d'exposition. Un contrat suivi six mois compte pour une demi-année.",
       "example": "4 007 sinistres pour 52 703 années d'exposition donnent 7,6 %.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "profit-since-start",
@@ -678,7 +1050,11 @@
       "definition": "Valeur totale moins capital initial : gains des ventes et des positions encore ouvertes, frais déduits. Il repart de zéro après une réinitialisation.",
       "example": "Valeur totale 101 500 USD, capital initial 100 000 USD : +1 500 USD, soit +1,5 %.",
       "category": "TRADING",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "slippage",
@@ -686,7 +1062,11 @@
       "definition": "Écart entre le prix attendu et le prix obtenu, d'autant plus grand que l'ordre est gros face aux échanges du jour.",
       "example": "Acheter 5 % du volume quotidien d'une action peu échangée fait monter le prix payé d'environ 0,14 %.",
       "category": "TRADING",
-      "lessonSlug": "les-couts-d-une-operation"
+      "lessonSlug": "les-couts-d-une-operation",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "option-greeks",
@@ -694,7 +1074,23 @@
       "definition": "Sensibilités du prix d'une option : au cours de l'actif (delta), à la variation du delta (gamma), à la volatilité (vega), au temps qui passe (theta) et au taux (rho).",
       "example": "Call de delta 0,52 : si l'action gagne 1, le call gagne environ 0,52 ; de theta −0,012, il perd environ 0,012 par jour.",
       "category": "DERIVATIVES",
-      "lessonSlug": "les-options"
+      "lessonSlug": "les-options",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
+    },
+    {
+      "code": "price-history",
+      "term": "Historique des cours",
+      "definition": "Les séances passées de l'instrument : réelles quand une source les publie, calculées pour une obligation, synthétiques sinon, et toujours signalées.",
+      "example": "Une année de bourse compte environ 252 séances : 5 ans d'historique, près de 1 260.",
+      "category": "DATA",
+      "lessonSlug": null,
+      "method": "Importé depuis la source nommée ; « Séances » compte les jours enregistrés, « Mise à jour » date la dernière écriture. Une obligation est calculée sur les courbes officielles ; sans historique réel, une série est tirée à rebours depuis le dernier vrai cours.",
+      "data": "Les ouvertures, plus hauts, plus bas, clôtures et volumes quotidiens.",
+      "source": "Yahoo Finance pour les cotations, Trésor américain, BCE et Bundesbank pour les courbes ; le moteur de marché pour l'historique synthétique.",
+      "standard": "Bougies OHLCV (F-MKT-11) ; historique synthétique à rebours (F-MKT-12), étiqueté (ADR-034, ADR-035 D6)."
     },
     {
       "code": "historical-data",
@@ -702,7 +1098,11 @@
       "definition": "Cours réels du passé, importés d'une source citée avec sa licence et sa date de récupération.",
       "example": "Clôtures journalières de Coca-Cola depuis le 03/01/2007, récupérées sur Yahoo Finance le 27/10/2026.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "synthetic-history",
@@ -710,7 +1110,11 @@
       "definition": "Passé reconstruit par calcul quand aucun historique réel n'est importé ; il est toujours étiqueté comme tel.",
       "example": "5 ans de bougies synthétiques pour un instrument ajouté aujourd'hui, raccordées à son prix du jour.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "ibnr-reserve",
@@ -718,7 +1122,11 @@
       "definition": "Les sinistres survenus mais pas encore déclarés ou pas encore payés en entier. C'est l'argent à garder pour ce que l'on ne connaît pas encore.",
       "example": "Une charge finale estimée à 1 200 pour 1 000 déjà connus donne 200 d'IBNR.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "ijara",
@@ -726,7 +1134,11 @@
       "definition": "Une location : la banque islamique reste propriétaire du bien et le loue à son client. Elle supporte donc le risque sur la valeur du bien à la fin du contrat.",
       "example": "16 % du portefeuille des banques islamiques tunisiennes en 2024.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "feature-importance",
@@ -734,7 +1146,11 @@
       "definition": "Poids de chaque variable dans les prévisions du modèle en général, et non dans une seule : la moyenne des contributions SHAP, prises sans leur signe.",
       "example": "Volatilité sur 20 séances : 0,4 point en moyenne ; volume relatif : 0,05 point. Le modèle regarde surtout la volatilité.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "stock-index",
@@ -742,7 +1158,11 @@
       "definition": "Valeur moyenne d'un panier d'actions, pondérée par leur taille en bourse : il résume l'humeur d'un marché. Il se suit mais ne s'achète pas directement ; il sert de point de comparaison pour un portefeuille.",
       "example": "Le S&P 500 passe de 7 700 à 7 777 points : les 500 grandes entreprises américaines ont gagné 1 % en moyenne.",
       "category": "MARKETS",
-      "lessonSlug": "fiche-actions"
+      "lessonSlug": "fiche-actions",
+      "method": "Le fournisseur de l'indice le calcule à partir des cours de ses constituants, pondérés par leur taille en bourse ; Floorlight relève la valeur publiée.",
+      "data": "La valeur publiée de l'indice, cotation par cotation.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; la liste des constituants vient des pages citées (ADR-016).",
+      "standard": "Méthodologie publiée par le fournisseur de l'indice (S&P Dow Jones, STOXX, Euronext, BVMT…)."
     },
     {
       "code": "rsi",
@@ -750,7 +1170,11 @@
       "definition": "Force des hausses face aux baisses, de 0 à 100 : au-dessus de 70, le marché est en surachat ; au-dessous de 30, en survente.",
       "example": "Hausses moyennes 2/3, baisses moyennes 1/3 : RS = 2, RSI = 100 − 100 / 3 = 66,7.",
       "category": "TECHNICAL_ANALYSIS",
-      "lessonSlug": "rsi-macd-bollinger"
+      "lessonSlug": "rsi-macd-bollinger",
+      "method": "Moyenne des hausses et moyenne des baisses sur N bougies (moyennes de Wilder) ; RSI = 100 − 100 ÷ (1 + hausses ÷ baisses).",
+      "data": "Les variations entre clôtures successives.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "RSI de Wilder (F-ANA-02 ; J. W. Wilder, New Concepts in Technical Trading Systems, 1978) ; réglage usuel 14."
     },
     {
       "code": "gini-index",
@@ -758,7 +1182,11 @@
       "definition": "Mesure en un chiffre l'écart entre la courbe de Lorenz et la diagonale. 0 : le tarif ne classe rien. Plus il monte, mieux le tarif sépare les bons et les mauvais risques.",
       "example": "Un Gini de 0,37 classe mieux les contrats qu'un Gini de 0,31.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "benchmark-index",
@@ -766,7 +1194,11 @@
       "definition": "Indice auquel on compare le portefeuille : S&P 500 pour le dollar, Euro Stoxx 50 pour l'euro, TUNINDEX pour le dinar ; le plus proche pour les autres devises.",
       "example": "Portefeuille en livres sterling : comparé à l'Euro Stoxx 50, l'indice suivi le plus proche.",
       "category": "RISK",
-      "lessonSlug": "sharpe-et-sortino"
+      "lessonSlug": "sharpe-et-sortino",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "inflation",
@@ -774,7 +1206,11 @@
       "definition": "Hausse des prix à la consommation sur les 12 derniers mois.",
       "example": "3,4 % : un panier qui coûtait 100 USD il y a un an en coûte 103,40 USD.",
       "category": "MACROECONOMICS",
-      "lessonSlug": "taux-inflation-et-marches"
+      "lessonSlug": "taux-inflation-et-marches",
+      "method": "Le glissement annuel publié de l'indice des prix à la consommation.",
+      "data": "La série officielle de l'indice des prix du pays.",
+      "source": "INS (ligne « Ensemble ») pour la Tunisie, BRI (WS_LONG_CPI), BCE, OCDE.",
+      "standard": "Indice des prix à la consommation, glissement sur 12 mois (F-MAC-01)."
     },
     {
       "code": "instrument",
@@ -782,7 +1218,11 @@
       "definition": "Tout ce qui s'achète et se vend sur un marché : une action, une obligation, une matière première ou une paire de devises.",
       "example": "Acheter 10 actions Coca-Cola, c'est acheter 10 unités de l'instrument KO.",
       "category": "MARKETS",
-      "lessonSlug": "la-salle-de-marche"
+      "lessonSlug": "la-salle-de-marche",
+      "method": "Un instrument entre au catalogue avec son symbole, sa place, sa devise et sa source de cotation.",
+      "data": "Le catalogue des instruments.",
+      "source": "Le catalogue de Floorlight, construit d'après les listes officielles et les constituants publiés (ADR-016).",
+      "standard": "Identifiants ISIN (ISO 6166) et LEI (ISO 17442) quand ils existent."
     },
     {
       "code": "prediction-interval",
@@ -790,7 +1230,11 @@
       "definition": "Fourchette dans laquelle la vraie valeur devrait tomber avec une probabilité donnée. Ici, elle est tirée des erreurs passées du modèle, sur des séances qu'il n'avait pas vues.",
       "example": "Intervalle à 80 % de −2 % à +3 % : sur 100 prévisions, environ 80 réalisations tombent dedans.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Prévision plus les 10e et 90e centiles des erreurs passées du modèle, mesurées hors échantillon.",
+      "data": "Les erreurs du modèle pendant la validation walk-forward.",
+      "source": "Calculé par ai-service sur les cotations de l'instrument.",
+      "standard": "Intervalle empirique à 80 %, sans loi supposée (F-AI-03)."
     },
     {
       "code": "isolation-forest",
@@ -798,7 +1242,11 @@
       "definition": "Modèle qui cherche ce qui sort du lot : il coupe les séances au hasard selon leurs mesures, et une séance étrange se retrouve seule après très peu de coupes. Il regarde plusieurs mesures à la fois, là où le z-score n'en regarde qu'une.",
       "example": "Une baisse de 2 % avec un volume 4 fois plus fort que d'habitude peut être repérée par la forêt, pas par le z-score.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "100 arbres coupent les séances au hasard selon leurs mesures ; une séance isolée en peu de coupes est une anomalie. Part attendue : 1 %, réentraîné chaque trimestre.",
+      "data": "Les mesures de chaque séance : rendements, volatilité, RSI, écarts aux moyennes, volume relatif.",
+      "source": "Les cotations de l'instrument (Yahoo Finance), calculé par ai-service.",
+      "standard": "Liu, Ting et Zhou, Isolation Forest, ICDM 2008 (F-AI-08) ; comparé au z-score."
     },
     {
       "code": "market-holiday",
@@ -806,7 +1254,11 @@
       "definition": "Jour de semaine où une place reste fermée (fête nationale ou religieuse) : aucun échange, les ordres attendent la séance suivante. Chaque place a son calendrier.",
       "example": "Le jeudi 26/11/2026 (Thanksgiving), New York est fermé alors que Paris est ouvert.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le jour férié de la place, lu dans son calendrier : aucune séance, les ordres attendent.",
+      "data": "Le calendrier des jours fériés de la place.",
+      "source": "La bibliothèque exchange_calendars (ADR-043).",
+      "standard": "Calendrier officiel de la place."
     },
     {
       "code": "transaction-journal",
@@ -814,7 +1266,11 @@
       "definition": "Chaque entrée et sortie de liquidités (capital, achats, ventes, frais, réinitialisation), dans l'ordre. Une ligne écrite ne peut plus être modifiée ni effacée.",
       "example": "Ligne 2 : achat de 10 AAPL, −2 502,00 USD ; liquidités après le mouvement : 97 498,00 USD.",
       "category": "TRADING",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "good-till-cancelled",
@@ -822,7 +1278,11 @@
       "definition": "L'ordre reste actif tant que vous ne l'annulez pas, séance après séance.",
       "example": "Achat limité à 90 USD posé lundi : toujours actif vendredi tant que le cours n'est pas descendu à 90 USD.",
       "category": "TRADING",
-      "lessonSlug": "passer-son-premier-ordre"
+      "lessonSlug": "passer-son-premier-ordre",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "lei",
@@ -830,7 +1290,11 @@
       "definition": "Code de 20 caractères (norme ISO 17442) qui identifie une société elle-même, et non un de ses titres. Les régulateurs l'exigent pour suivre les opérations financières d'une entreprise.",
       "example": "Une banque qui a émis 1 action et 3 obligations a un seul LEI, mais 4 codes ISIN : un par titre.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le code de la société, relevé tel quel à la construction du catalogue.",
+      "data": "La fiche de la société sur Wikidata (propriété P1278).",
+      "source": "Wikidata (CC0), qui reprend le registre de la GLEIF.",
+      "standard": "Norme ISO 17442."
     },
     {
       "code": "bank-leverage",
@@ -838,7 +1302,11 @@
       "definition": "Pour une banque, les dettes sont l'activité elle-même (dépôts, financements) : on regarde plutôt combien d'actifs chaque unité de fonds propres porte.",
       "example": "4 424,90 / 362,44 = 12,2 : 12,2 USD d'actifs pour 1 USD de fonds propres.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Total de l'actif ÷ capitaux propres.",
+      "data": "Le dernier bilan de la banque.",
+      "source": "SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF)",
+      "standard": "Levier d'une banque (F-ANA-09) ; la dette nette n'a pas de sens pour une banque."
     },
     {
       "code": "lime",
@@ -846,7 +1314,11 @@
       "definition": "Méthode d'explication qui imite le modèle autour d'une seule prévision par une formule simple ; ses poids disent quelles variables comptent à cet endroit. Elle sert à vérifier SHAP.",
       "example": "Si LIME et SHAP désignent tous deux le RSI sur 14 séances comme la variable principale, l'explication est solide.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "risk-limit",
@@ -854,7 +1326,11 @@
       "definition": "Part maximale de la valeur du portefeuille qu'un instrument, une classe d'actifs, une devise ou la VaR peut atteindre. Au-delà du seuil d'avertissement, le feu passe à l'orange et l'ordre reste possible ; au-delà du seuil de blocage, l'ordre qui alourdirait la part est refusé.",
       "example": "Avertissement à 40 %, blocage à 60 % par instrument : avec 10 000 USD, porter Coca-Cola à 4 500 USD (45 %) passe avec un avertissement ; à 6 500 USD (65 %), l'achat est bloqué.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "available-cash",
@@ -862,7 +1338,11 @@
       "definition": "Argent du portefeuille qui n'est pas placé : il paie les achats et les frais et reçoit le produit des ventes. Jamais négatif : ni découvert, ni effet de levier.",
       "example": "100 000 USD de liquidités ; achat de 10 actions à 250 USD avec 2 USD de frais : il reste 97 498 USD.",
       "category": "TRADING",
-      "lessonSlug": "suivre-son-portefeuille"
+      "lessonSlug": "suivre-son-portefeuille",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "macd",
@@ -870,7 +1350,11 @@
       "definition": "Écart entre une moyenne rapide et une moyenne lente ; quand il croise sa ligne de signal, la tendance change peut-être.",
       "example": "EMA 12 à 101 et EMA 26 à 100 : MACD = 1, la tendance courte est au-dessus de la longue.",
       "category": "TECHNICAL_ANALYSIS",
-      "lessonSlug": "rsi-macd-bollinger"
+      "lessonSlug": "rsi-macd-bollinger",
+      "method": "Moyenne exponentielle rapide moins lente ; signal = moyenne exponentielle du MACD ; histogramme = MACD − signal.",
+      "data": "Les clôtures des bougies affichées.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "MACD de Gerald Appel (F-ANA-03) ; réglage usuel 12, 26, 9."
     },
     {
       "code": "over-the-counter",
@@ -878,7 +1362,11 @@
       "definition": "Marché sans bourse ni lieu unique : banques et courtiers traitent directement entre eux. Les devises et les emprunts d'État s'y échangent ; ils n'ont donc pas de ville sur la carte des places.",
       "example": "La paire EUR/USD s'échange 24 h sur 24, 5 jours sur 7, sans bourse centrale.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "market-closed",
@@ -886,7 +1374,11 @@
       "definition": "Hors séance, aucun prix n'est fixé : le dernier cours affiché reste celui de la clôture.",
       "example": "À 22:00 à Paris, Euronext est fermée : Airbus garde le cours de sa clôture de 17:30.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "premium-margin",
@@ -894,7 +1386,11 @@
       "definition": "La différence entre les primes collectées et les sinistres attendus. Elle doit couvrir les frais et laisser un bénéfice.",
       "example": "100 EUR de primes et 70 EUR de sinistres attendus laissent 30 EUR de marge.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "net-margin",
@@ -902,7 +1398,11 @@
       "definition": "Ce que la banque gagne sur son activité de prêt, rapporté à son bilan. Marge d'intérêt pour une banque conventionnelle, marge de financement pour une banque islamique.",
       "example": "455 MDT de marge pour 12 378 MDT d'actifs donnent 3,7 %.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "commodity",
@@ -910,7 +1410,11 @@
       "definition": "Produit de base échangé en grande quantité : pétrole, gaz, métaux, produits agricoles. Son prix dépend de l'offre, de la demande et des stocks.",
       "example": "Un baril de pétrole WTI à 70 USD : 100 barils valent 7 000 USD.",
       "category": "MARKETS",
-      "lessonSlug": "fiche-matieres-premieres"
+      "lessonSlug": "fiche-matieres-premieres",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "data-mode",
@@ -918,7 +1422,23 @@
       "definition": "D'où viennent les prix affichés : Simulé (calculés par le moteur), Rejeu historique (vrais prix du passé rejoués) ou Réel différé (vrais cours, avec un retard). Le mode est toujours affiché en haut de l'écran.",
       "example": "En Réel différé, Coca-Cola affiche son vrai cours de 21:00, reçu 15 minutes plus tard.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le mode du moteur de marché, réglé par l'administrateur : Simulé, Rejeu historique ou Réel différé.",
+      "data": "Le réglage en vigueur et la santé de chaque fournisseur de cotations.",
+      "source": "Le moteur de marché de Floorlight (écran Supervision pour l'état de chaque source).",
+      "standard": "Quatre catégories de valeurs : officielle, différée, calculée, simulée, toujours signalées (ADR-034)."
+    },
+    {
+      "code": "arima-model",
+      "term": "Modèle ARIMA(1,0,0)",
+      "definition": "Modèle statistique des séries temporelles : le rendement de demain ressemble à celui d'aujourd'hui, ramené vers sa moyenne. Simple, il s'explique entièrement.",
+      "example": "Moyenne 0,04 %, persistance 0,1, rendement du jour 1,04 % : prévision des 5 séances +0,31 %.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null,
+      "method": "Construit avec statsmodels sur les rendements quotidiens : prévision = 5 × moyenne + (rendement du jour − moyenne) × (φ + φ² + … + φ⁵). Entraîné en walk-forward ; utilisé s'il a la plus petite erreur des modèles appris.",
+      "data": "Les rendements logarithmiques quotidiens de l'instrument.",
+      "source": "Calculé par ai-service sur les cotations de l'instrument (Yahoo Finance) ; chaque version est enregistrée dans MLflow.",
+      "standard": "Box et Jenkins (1970) ; F-AI-04. Validation walk-forward : 252 séances d'apprentissage, blocs de 63 séances, purge de 5 (F-AI-02), graine fixée."
     },
     {
       "code": "black-scholes",
@@ -926,7 +1446,59 @@
       "definition": "Formule qui donne le prix théorique d'une option à partir du prix de l'actif, du prix d'exercice, du temps restant, de la volatilité et du taux sans risque.",
       "example": "Action à 100, prix d'exercice 100, échéance 1 an, volatilité 20 %, taux 0 % : un call vaut environ 7,97.",
       "category": "DERIVATIVES",
-      "lessonSlug": "les-options"
+      "lessonSlug": "les-options",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
+    },
+    {
+      "code": "vasicek-model",
+      "term": "Modèle de Vasicek",
+      "definition": "Une autre façon de dessiner la courbe : partir du taux court d'aujourd'hui et de la vitesse à laquelle il revient vers sa moyenne de long terme.",
+      "example": "Taux court 3 %, taux long 5 %, vitesse 1, sans volatilité : taux à 1 an de 5 % − 2 % × 0,632 = 3,74 %.",
+      "category": "BONDS",
+      "lessonSlug": null,
+      "method": "B(t) = (1 − e^(−a t)) / a ; R∞ = b − σ² / (2 a²) ; taux(t) = R∞ + (r − R∞) × B(t) / t + σ² / (4 a) × B(t)² / t.",
+      "data": "Vos réglages : taux court r, taux long b, vitesse a et volatilité σ.",
+      "source": "Calculé par le moteur de marché ; les prix du laboratoire sont vos hypothèses, jamais des cours.",
+      "standard": "Vasicek, Journal of Financial Economics, 1977 (F-EXT-11)."
+    },
+    {
+      "code": "lstm-model",
+      "term": "Modèle LSTM",
+      "definition": "Un réseau de neurones à mémoire : il lit les 20 dernières séances dans l'ordre et en tire la tendance des 5 séances à venir.",
+      "example": "Une couche de 16 unités, des séquences de 20 séances, 20 passages sur les données d'apprentissage.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null,
+      "method": "Construit avec PyTorch : une couche LSTM de 16 unités, séquences de 20 séances, 20 époques, graine fixée. Entraîné en walk-forward ; expliqué par SHAP (KernelExplainer) ; utilisé s'il a la plus petite erreur des modèles appris.",
+      "data": "Les variables du jour sur les 20 dernières séances.",
+      "source": "Calculé par ai-service sur les cotations de l'instrument (Yahoo Finance) ; chaque version est enregistrée dans MLflow.",
+      "standard": "Hochreiter et Schmidhuber, Long Short-Term Memory, 1997 ; F-AI-04. Validation walk-forward : 252 séances d'apprentissage, blocs de 63 séances, purge de 5 (F-AI-02), graine fixée."
+    },
+    {
+      "code": "xgboost-model",
+      "term": "Modèle XGBoost",
+      "definition": "Une forêt d'arbres de décision construits l'un après l'autre, chacun corrigeant les erreurs des précédents. Il capte des effets qu'une droite ne voit pas.",
+      "example": "150 arbres de profondeur 3, appris sur 252 séances, puis réappris toutes les 63 séances.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null,
+      "method": "Construit avec la bibliothèque XGBoost : 150 arbres de profondeur 3, sur les variables du jour. Entraîné en walk-forward ; expliqué par SHAP (TreeExplainer) ; utilisé s'il a la plus petite erreur des modèles appris.",
+      "data": "Rendements sur 1, 5 et 20 séances, volatilité, RSI, écarts aux moyennes de 20 et 50 séances, volume relatif.",
+      "source": "Calculé par ai-service sur les cotations de l'instrument (Yahoo Finance) ; chaque version est enregistrée dans MLflow.",
+      "standard": "Chen et Guestrin, XGBoost, 2016 ; F-AI-04. Validation walk-forward : 252 séances d'apprentissage, blocs de 63 séances, purge de 5 (F-AI-02), graine fixée."
+    },
+    {
+      "code": "xgboost-sentiment-model",
+      "term": "Modèle XGBoost avec sentiment",
+      "definition": "Le même XGBoost, avec deux variables de plus : le ton des actualités de l'actif et du marché sur les 7 jours d'avant. Il dit si les actualités améliorent la prévision.",
+      "example": "Sentiment de l'actif sur 7 jours : 2 titres à +0,6 et 1 à −0,3 donnent (1,2 − 0,3) / 3 = +0,3.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null,
+      "method": "Construit comme XGBoost, plus le sentiment connu avant la séance (le jour même est exclu pour ne pas lire l'avenir). Entraîné en walk-forward ; comparé au XGBoost sans sentiment sur les mêmes séances.",
+      "data": "Les variables du XGBoost et le score des titres d'actualité des 7 jours précédents.",
+      "source": "Calculé par ai-service ; titres lus par FinBERT (anglais) ou une régression logistique TF-IDF (français), cotations Yahoo Finance.",
+      "standard": "F-AI-13 ; FinBERT (Araci, 2020). Validation walk-forward : 252 séances d'apprentissage, blocs de 63 séances, purge de 5 (F-AI-02), graine fixée."
     },
     {
       "code": "momentum",
@@ -934,7 +1506,11 @@
       "definition": "Variation du cours sur une période : cours du jour divisé par celui d'il y a n séances, moins 1. Une stratégie de momentum reste investie tant que cette variation est positive.",
       "example": "Cours de 120 aujourd'hui, de 100 il y a 60 séances : momentum de +20 %.",
       "category": "TECHNICAL_ANALYSIS",
-      "lessonSlug": "moyennes-mobiles"
+      "lessonSlug": "moyennes-mobiles",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "murabaha",
@@ -942,7 +1518,11 @@
       "definition": "La banque islamique achète un bien et le revend à son client avec une marge fixée dans le contrat. La marge ne change pas si les taux du marché bougent.",
       "example": "65 % du portefeuille des banques islamiques tunisiennes en 2024.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "ema",
@@ -950,7 +1530,11 @@
       "definition": "Moyenne qui donne plus de poids aux dernières bougies : elle réagit plus vite que la moyenne simple.",
       "example": "EMA 3 (poids 0,5) : à 11, une clôture à 13 la porte à 0,5 × 13 + 0,5 × 11 = 12.",
       "category": "TECHNICAL_ANALYSIS",
-      "lessonSlug": "moyennes-mobiles"
+      "lessonSlug": "moyennes-mobiles",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "sma",
@@ -958,7 +1542,11 @@
       "definition": "Moyenne des clôtures des N dernières bougies : elle lisse les à-coups et montre la tendance.",
       "example": "SMA 3 de 10, 11 et 12 : (10 + 11 + 12) / 3 = 11.",
       "category": "TECHNICAL_ANALYSIS",
-      "lessonSlug": "moyennes-mobiles"
+      "lessonSlug": "moyennes-mobiles",
+      "method": "Somme des clôtures des N dernières bougies, divisée par N ; rien n'est affiché avant N bougies.",
+      "data": "Les clôtures des bougies affichées.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "Moyenne mobile simple (F-ANA-01 ; J. Murphy, Technical Analysis of the Financial Markets, 1999)."
     },
     {
       "code": "confidence-level",
@@ -966,7 +1554,11 @@
       "definition": "Part des journées couvertes par la VaR : à 95 %, une journée sur vingt peut faire pire que la VaR.",
       "example": "Sur 252 séances, à 95 %, environ 13 séances dépassent la VaR.",
       "category": "RISK",
-      "lessonSlug": "value-at-risk"
+      "lessonSlug": "value-at-risk",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "credit-rating",
@@ -974,7 +1566,11 @@
       "definition": "Avis d'une agence sur la capacité de l'émetteur à rembourser. AAA (S&P, Fitch) ou Aaa (Moody's) est la meilleure note ; chaque cran plus bas (AA+, AA, AA-…) signale un risque un peu plus grand.",
       "example": "Passer de AA+ à AA, c'est descendre de 1 cran sur une échelle de 22 crans, de AAA à D.",
       "category": "BONDS",
-      "lessonSlug": "fiche-obligations"
+      "lessonSlug": "fiche-obligations",
+      "method": "La dernière note de chaque grande agence pour le pays émetteur, avec sa date de décision.",
+      "data": "Les décisions publiées par les agences.",
+      "source": "Les communiqués de S&P Global, Moody's et Fitch, cités avec leur lien et leur date.",
+      "standard": "Échelles de notation des agences (AAA / Aaa le meilleur)."
     },
     {
       "code": "expected-performance",
@@ -982,7 +1578,11 @@
       "definition": "Note de 0 à 100 qui situe le rendement attendu d'un actif sur 20 séances par rapport à celui du panier appris. Ce n'est ni une promesse ni un conseil : prédire un rendement est très difficile, et le modèle est comparé à une référence pour le montrer.",
       "example": "Une note de 60 : le rendement attendu dépasse celui de 60 % des prédictions du panier.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Un modèle XGBoost prédit le rendement des 20 prochaines séances ; la note est le rang de cette prédiction parmi celles du panier, de 0 à 100.",
+      "data": "Les mesures de 23 actions, devises et matières premières, de 2024 à aujourd'hui.",
+      "source": "Les cotations (Yahoo Finance), calculé par ai-service.",
+      "standard": "Rang centile (F-AI-10) ; comparé à la référence « rendement nul », que le modèle ne bat pas, et l'écran le dit."
     },
     {
       "code": "asset-risk-score",
@@ -990,7 +1590,11 @@
       "definition": "Note de 0 à 100 qui situe la volatilité attendue d'un actif sur 20 séances par rapport à celle du panier d'instruments appris. Plus elle est haute, plus l'actif devrait bouger fort, dans un sens ou dans l'autre.",
       "example": "Une note de 80 : la volatilité attendue dépasse celle de 80 % des prédictions du panier.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Un modèle XGBoost prédit la volatilité des 20 prochaines séances ; la note est le rang de cette prédiction parmi celles du panier, de 0 à 100.",
+      "data": "Les mesures de 23 actions, devises et matières premières, de 2024 à aujourd'hui.",
+      "source": "Les cotations (Yahoo Finance), calculé par ai-service.",
+      "standard": "Rang centile (F-AI-09, F-AI-10) ; XGBoost (Chen et Guestrin, 2016), comparé à la volatilité d'aujourd'hui."
     },
     {
       "code": "bond",
@@ -998,7 +1602,11 @@
       "definition": "Prêt fait à un État ou à une entreprise : il rapporte des intérêts réguliers (les coupons), et le montant prêté est rendu à l'échéance.",
       "example": "Une obligation de 1 000 EUR à 3 % rapporte 30 EUR par an, puis rend les 1 000 EUR à l'échéance.",
       "category": "MARKETS",
-      "lessonSlug": "fiche-obligations"
+      "lessonSlug": "fiche-obligations",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "supply-demand",
@@ -1006,7 +1614,11 @@
       "definition": "L'offre (production, stocks) et la demande (consommation) fixent le prix d'une matière première : moins d'offre ou plus de demande le font monter.",
       "example": "Si les producteurs de pétrole retirent 1 million de barils par jour du marché, le prix du baril monte souvent.",
       "category": "COMMODITIES",
-      "lessonSlug": "fiche-matieres-premieres"
+      "lessonSlug": "fiche-matieres-premieres",
+      "method": "Le prix monte quand l'offre (production, stocks) baisse face à la demande (consommation), et inversement.",
+      "data": "Les cours de la matière première ; les rapports d'offre et de demande des agences.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) pour le cours ; Agence américaine de l'énergie (EIA) pour les séries officielles.",
+      "standard": "Principe de l'offre et de la demande, enseigné dans l'Académie."
     },
     {
       "code": "mean-variance",
@@ -1014,7 +1626,11 @@
       "definition": "Choisir les parts qui donnent le meilleur rendement attendu, moins un coût pour le risque pris. Le résultat dépend beaucoup des rendements attendus : une erreur sur eux se retrouve dans les parts.",
       "example": "Avec un rendement attendu de 5 % et 10 % et des volatilités de 10 % et 20 %, sans lien : 55 % et 45 %.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "call-option",
@@ -1022,7 +1638,11 @@
       "definition": "Droit, sans obligation, d'acheter un actif à un prix fixé (le prix d'exercice) jusqu'à une date donnée, en échange d'une prime.",
       "example": "Call de prix d'exercice 100 payé 4 : si l'actif finit à 110, il rapporte 110 − 100 − 4 = 6 par action.",
       "category": "DERIVATIVES",
-      "lessonSlug": "les-options"
+      "lessonSlug": "les-options",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "put-option",
@@ -1030,7 +1650,11 @@
       "definition": "Droit, sans obligation, de vendre un actif à un prix fixé (le prix d'exercice) jusqu'à une date donnée, en échange d'une prime.",
       "example": "Put de prix d'exercice 100 payé 3 : si l'actif finit à 90, il rapporte 100 − 90 − 3 = 7 par action.",
       "category": "DERIVATIVES",
-      "lessonSlug": "les-options"
+      "lessonSlug": "les-options",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "limit-order",
@@ -1038,7 +1662,11 @@
       "definition": "Achète au plus à votre limite, ou vend au moins à votre limite. Il attend tant que le marché ne l'atteint pas.",
       "example": "Achat limité à 245 USD : rien ne se passe à 250 USD ; exécuté quand le prix vendeur descend à 245 USD ou moins.",
       "category": "TRADING",
-      "lessonSlug": "passer-son-premier-ordre"
+      "lessonSlug": "passer-son-premier-ordre",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "market-order",
@@ -1046,7 +1674,11 @@
       "definition": "S'exécute tout de suite au meilleur prix disponible : le prix vendeur à l'achat, le prix acheteur à la vente. Rapide, mais le prix n'est pas garanti.",
       "example": "Achat au marché de 10 actions quand le prix vendeur est 250,06 USD : exécuté vers 250,07 USD.",
       "category": "TRADING",
-      "lessonSlug": "passer-son-premier-ordre"
+      "lessonSlug": "passer-son-premier-ordre",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "pending-order",
@@ -1054,7 +1686,11 @@
       "definition": "Ordre accepté mais pas encore exécuté : place fermée, limite ou seuil pas atteint. On peut le modifier ou l'annuler.",
       "example": "Achat limité à 245 USD alors que le cours est à 250 USD : l'ordre attend.",
       "category": "TRADING",
-      "lessonSlug": "passer-son-premier-ordre"
+      "lessonSlug": "passer-son-premier-ordre",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "day-order",
@@ -1062,7 +1698,11 @@
       "definition": "Valable jusqu'à la clôture de la séance de sa place ; non exécuté, il expire. Passé place fermée, il vaut pour la séance suivante.",
       "example": "Passé à 15:00 à Paris, où la séance ferme à 17:30 : s'il n'est pas exécuté, il expire à 17:30.",
       "category": "TRADING",
-      "lessonSlug": "passer-son-premier-ordre"
+      "lessonSlug": "passer-son-premier-ordre",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "daily-orders",
@@ -1070,7 +1710,11 @@
       "definition": "Les ordres passés aujourd'hui par tous les clients, avec ceux qui ont été exécutés et ceux que le contrôle du risque a refusés.",
       "example": "1 234 ordres, dont 1 200 exécutés et 4 refusés : les autres attendent leur prix.",
       "category": "TRADING",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "stop-order",
@@ -1078,7 +1722,11 @@
       "definition": "Dort jusqu'à ce que le cours touche un seuil, puis devient un ordre au marché. Sert surtout à couper une perte.",
       "example": "Stop de vente à 240 USD sur une action achetée 250 USD : vendue au marché si le cours tombe à 240 USD, perte limitée vers −4 %.",
       "category": "TRADING",
-      "lessonSlug": "passer-son-premier-ordre"
+      "lessonSlug": "passer-son-premier-ordre",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "stop-limit-order",
@@ -1086,7 +1734,11 @@
       "definition": "Comme un ordre stop, mais il devient un ordre à cours limité une fois le seuil touché : le prix est garanti, l'exécution ne l'est pas.",
       "example": "Seuil 240 USD, limite 238 USD : déclenché à 240 USD, vendu seulement à 238 USD ou plus.",
       "category": "TRADING",
-      "lessonSlug": "passer-son-premier-ordre"
+      "lessonSlug": "passer-son-premier-ordre",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "open-price",
@@ -1094,7 +1746,11 @@
       "definition": "Premier cours de la séance du jour.",
       "example": "Ouverture à 190 EUR, cours actuel à 192 EUR : +2 EUR depuis le début de la séance.",
       "category": "MARKETS",
-      "lessonSlug": "lire-un-graphique"
+      "lessonSlug": "lire-un-graphique",
+      "method": "Le premier cours de la séance du jour, sorti de la pré-ouverture.",
+      "data": "Les cotations de la séance, à l'ouverture.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "Bougie de la journée de bourse : ouverture, plus haut, plus bas, clôture (F-MKT-11)."
     },
     {
       "code": "unrealized-pnl",
@@ -1102,7 +1758,11 @@
       "definition": "Gain ou perte d'une position encore ouverte, au dernier cours : il bouge avec le marché tant que l'on ne vend pas.",
       "example": "10 actions payées 1 001 USD frais compris, qui valent 1 210 USD au dernier cours : +209 USD latents.",
       "category": "TRADING",
-      "lessonSlug": "suivre-son-portefeuille"
+      "lessonSlug": "suivre-son-portefeuille",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "realized-pnl",
@@ -1110,7 +1770,11 @@
       "definition": "Gain ou perte devenu définitif par une vente : liquidités reçues moins ce qu'avait coûté la part vendue, frais compris.",
       "example": "Vente de 5 actions pour 649,35 USD nets, qui avaient coûté 550,55 USD : +98,80 USD réalisés.",
       "category": "TRADING",
-      "lessonSlug": "suivre-son-portefeuille"
+      "lessonSlug": "suivre-son-portefeuille",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "currency-pair",
@@ -1118,7 +1782,11 @@
       "definition": "Prix d'une devise (la devise de base) exprimé dans une autre (la devise de cotation).",
       "example": "EUR/USD à 1,0850 : 1 euro vaut 1,0850 dollar, donc 1 000 EUR valent 1 085 USD.",
       "category": "MARKETS",
-      "lessonSlug": "fiche-devises"
+      "lessonSlug": "fiche-devises",
+      "method": "Le prix d'une unité de la devise de base, exprimé dans la devise de cotation ; une paire croisée passe par le dollar.",
+      "data": "Les cotations de la paire, ou des deux paires contre le dollar.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; taux de référence de la BCE et de la BCT pour les devises qu'ils publient.",
+      "standard": "Paire directe, inverse ou croisée par le dollar (F-TRD-01) ; codes ISO 4217."
     },
     {
       "code": "risk-parity",
@@ -1126,7 +1794,11 @@
       "definition": "Une répartition où chaque ligne apporte la même part du risque total. Une ligne agitée pèse moins de capital, une ligne calme pèse plus. Elle n'a pas besoin de prédire les cours.",
       "example": "Deux lignes sans lien, à 10 % et 20 % de volatilité : 2/3 du capital sur la première, 1/3 sur la seconde.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "risk-share",
@@ -1134,7 +1806,11 @@
       "definition": "Ce qu'une ligne apporte au risque du portefeuille. Elle diffère de sa part du capital : une ligne agitée ou liée aux autres pèse plus dans le risque que dans le capital. Les parts du risque font 100 %.",
       "example": "Deux lignes à parts égales, à 10 % et 20 % de volatilité : 20 % et 80 % du risque.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "tick-size",
@@ -1142,7 +1818,11 @@
       "definition": "Plus petit écart possible entre deux prix d'un instrument.",
       "example": "Pas de 0,01 USD : un prix peut être 91,16 ou 91,17 USD, jamais 91,165 USD.",
       "category": "MARKETS",
-      "lessonSlug": "lire-un-prix"
+      "lessonSlug": "lire-un-prix",
+      "method": "Le plus petit écart de prix accepté ; chaque prix affiché ou saisi y est arrondi.",
+      "data": "Le pas de cotation de l'instrument, au catalogue.",
+      "source": "Le catalogue de Floorlight, d'après les règles de la place (ADR-016).",
+      "standard": "Arrondi au pas de cotation (F-MKT-09)."
     },
     {
       "code": "lunch-break",
@@ -1150,7 +1830,11 @@
       "definition": "Interruption de la séance à la mi-journée, sur certaines places d'Asie : le marché ferme entre la séance du matin et celle de l'après-midi.",
       "example": "Tokyo : séance de 09:00 à 11:30, pause, puis de 12:30 à 15:30, soit 5 h 30 d'échanges.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "La pause de la mi-journée, lue dans le calendrier de la place ; aucun prix n'est fixé pendant ce temps.",
+      "data": "Les horaires de séance de la place.",
+      "source": "La bibliothèque exchange_calendars (ADR-043).",
+      "standard": "Horaires publiés par la place (Tokyo, Hong Kong, Shanghai…)."
     },
     {
       "code": "price-earnings",
@@ -1158,7 +1842,11 @@
       "definition": "Combien d'années de bénéfice actuel le cours représente : plus il est élevé, plus le marché attend de croissance.",
       "example": "Un cours de 70 USD pour un BPA de 3,04 USD donne un PER de 23,0.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": "fiche-actions"
+      "lessonSlug": "fiche-actions",
+      "method": "Cours ÷ bénéfice par action dilué, dans la même devise ; pas de PER sans bénéfice.",
+      "data": "Le dernier cours et le bénéfice par action du dernier exercice publié.",
+      "source": "Cours : Yahoo Finance (cotation différée, retard affiché pour chaque place) ; bénéfice : SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF).",
+      "standard": "PER sur bénéfice dilué (F-ANA-06) ; normes comptables US GAAP ou IFRS du rapport."
     },
     {
       "code": "formation-period",
@@ -1166,7 +1854,11 @@
       "definition": "Séances qui servent seulement à estimer le modèle d'une stratégie, avant qu'elle ne passe le moindre ordre : la suite est jugée sur des cours que le modèle n'a jamais vus.",
       "example": "120 séances de formation pour estimer bêta, la moyenne et l'écart-type de l'écart, puis 1 an de trading.",
       "category": "SIMULATION",
-      "lessonSlug": "couverture-et-paires"
+      "lessonSlug": "couverture-et-paires",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "rating-outlook",
@@ -1174,7 +1866,11 @@
       "definition": "Ce que l'agence prévoit pour la note dans les 12 à 24 mois : positive (hausse possible), stable ou négative (baisse possible).",
       "example": "AA avec une perspective négative : la note pourrait passer à AA- dans les 12 à 24 mois.",
       "category": "BONDS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "La perspective publiée avec la note par l'agence.",
+      "data": "Les décisions publiées par les agences.",
+      "source": "Les communiqués de S&P Global, Moody's et Fitch, cités avec leur lien et leur date.",
+      "standard": "Perspectives positive, stable ou négative, sur 12 à 24 mois."
     },
     {
       "code": "exchange",
@@ -1182,7 +1878,11 @@
       "definition": "Marché où un instrument s'échange, avec son fuseau horaire et ses heures de séance : une bourse, un marché de gré à gré ou le marché des devises.",
       "example": "Coca-Cola est cotée à New York, de 9:30 à 16:00 heure de New York, soit de 15:30 à 22:00 à Tunis en hiver.",
       "category": "MARKETS",
-      "lessonSlug": "la-salle-de-marche"
+      "lessonSlug": "la-salle-de-marche",
+      "method": "Chaque instrument est relié à sa place de cotation, avec son fuseau et ses horaires.",
+      "data": "La liste officielle des places et leurs calendriers.",
+      "source": "La liste ISO 10383 des codes MIC et les membres de la Fédération mondiale des bourses (WFE) ; horaires de la bibliothèque exchange_calendars (ADR-043).",
+      "standard": "Codes MIC de la norme ISO 10383."
     },
     {
       "code": "coverage-limit",
@@ -1190,7 +1890,11 @@
       "definition": "L'indemnisation maximale par sinistre. Au-delà, le reste n'est pas pris en charge.",
       "example": "Avec un plafond de 200 EUR, un sinistre de 300 EUR coûte 200 EUR à l'assureur.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "day-low",
@@ -1198,7 +1902,11 @@
       "definition": "Cours le plus faible atteint pendant la séance.",
       "example": "Plus bas à 188,20 EUR et plus haut à 193,50 EUR : le cours a parcouru 5,30 EUR dans la journée.",
       "category": "MARKETS",
-      "lessonSlug": "lire-un-graphique"
+      "lessonSlug": "lire-un-graphique",
+      "method": "Le plus bas cours relevé depuis l'ouverture de la séance.",
+      "data": "Toutes les cotations de la séance du jour.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "Plus bas de la bougie du jour (F-MKT-11)."
     },
     {
       "code": "day-high",
@@ -1206,7 +1914,11 @@
       "definition": "Cours le plus élevé atteint pendant la séance.",
       "example": "Plus haut à 193,50 EUR : personne n'a payé plus cher aujourd'hui.",
       "category": "MARKETS",
-      "lessonSlug": "lire-un-graphique"
+      "lessonSlug": "lire-un-graphique",
+      "method": "Le plus haut cours relevé depuis l'ouverture de la séance.",
+      "data": "Toutes les cotations de la séance du jour.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "Plus haut de la bougie du jour (F-MKT-11)."
     },
     {
       "code": "basis-point",
@@ -1214,7 +1926,11 @@
       "definition": "Un centième de pour cent (0,01 %) : l'unité des petits écarts de prix et de taux.",
       "example": "5 points de base de 250 USD : 0,05 % × 250 = 0,125 USD.",
       "category": "TRADING",
-      "lessonSlug": "lire-un-prix"
+      "lessonSlug": "lire-un-prix",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "percentage-point",
@@ -1222,7 +1938,11 @@
       "definition": "Écart entre deux pourcentages, compté en points : à ne pas confondre avec une variation en pourcentage.",
       "example": "De 3 % à 3,5 %, le taux monte de 0,5 point, soit une hausse relative de 16,7 %.",
       "category": "MACROECONOMICS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "portfolio",
@@ -1230,7 +1950,11 @@
       "definition": "Argent virtuel et titres détenus pour une même stratégie : des liquidités dans une devise de référence et des positions sur des instruments. On peut en ouvrir plusieurs.",
       "example": "« Croissance » : 100 000 USD au départ, dont 60 000 USD placés en actions et 40 000 USD gardés en liquidités.",
       "category": "TRADING",
-      "lessonSlug": "suivre-son-portefeuille"
+      "lessonSlug": "suivre-son-portefeuille",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "trend-prediction",
@@ -1238,7 +1962,11 @@
       "definition": "Estimation, par un modèle, de la variation d'un prix sur les prochaines séances, avec une fourchette d'incertitude. Elle se trompe souvent : c'est un exercice, pas une promesse.",
       "example": "Prévision de +0,8 % sur 5 séances pour KO, fourchette de −2,1 % à +3,5 % : environ 8 fois sur 10, la vraie variation y tombe.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Quatre modèles appris (ARIMA, XGBoost, XGBoost avec sentiment, LSTM) prédisent le rendement des 5 séances suivantes et sont comparés à la référence naïve ; celui qui a la plus petite erreur moyenne en validation est affiché, avec son intervalle.",
+      "data": "Les clôtures et volumes de l'instrument : rendements sur 1, 5 et 20 séances, volatilité, RSI, écarts aux moyennes de 20 et 50 séances, volume relatif ; pour le XGBoost avec sentiment, le ton des actualités des 7 jours d'avant.",
+      "source": "Les cotations de l'instrument (Yahoo Finance), calculé par ai-service ; versions dans MLflow.",
+      "standard": "Validation walk-forward avec purge, jamais de mélange (F-AI-01 à F-AI-04)."
     },
     {
       "code": "pre-open",
@@ -1246,7 +1974,11 @@
       "definition": "Moment avant la séance où la place reçoit les ordres sans les exécuter ; le premier cours de la séance en sort.",
       "example": "Euronext Paris : pré-ouverture de 7:15 à 9:00, puis ouverture de la séance à 9:00.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "La phase qui précède l'ouverture, d'après le calendrier de la place : les ordres attendent, le premier cours en sort.",
+      "data": "Les horaires de pré-ouverture de la place.",
+      "source": "La bibliothèque exchange_calendars et le site officiel de la place (ADR-043).",
+      "standard": "Fixing d'ouverture des places à carnet d'ordres."
     },
     {
       "code": "commercial-premium",
@@ -1254,7 +1986,11 @@
       "definition": "Ce que l'assuré paie : la prime pure, plus les frais et le bénéfice de l'assureur. Les chargements sont des parts du tarif, pas de la prime pure.",
       "example": "Une prime pure de 70 EUR avec 30 % de chargements donne 100 EUR, et non 91 EUR.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "option-premium",
@@ -1262,7 +1998,11 @@
       "definition": "Prix payé par l'acheteur d'une option à son vendeur ; c'est tout ce que l'acheteur peut perdre.",
       "example": "Prime de 4 par action sur 100 actions : 400 payés, la perte maximale de l'acheteur.",
       "category": "DERIVATIVES",
-      "lessonSlug": "les-options"
+      "lessonSlug": "les-options",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "pure-premium",
@@ -1270,7 +2010,23 @@
       "definition": "Ce que coûtent en moyenne les sinistres d'un contrat sur un an, sans frais ni bénéfice. Elle vaut la fréquence multipliée par le coût moyen.",
       "example": "0,08 sinistre par an à 1 900 EUR donne une prime pure de 152 EUR.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
+    },
+    {
+      "code": "expected-price",
+      "term": "Prix attendu",
+      "definition": "Le dernier cours prolongé par la variation que prévoit le modèle retenu sur les 5 prochaines séances. Une estimation, avec son intervalle, jamais une promesse.",
+      "example": "Dernière clôture 100,00 USD, rendement prévu de 0,31 % : 100 × e^0,0031 = 100,31 USD.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null,
+      "method": "Dernière clôture × e^(rendement logarithmique prévu), soit la clôture × (1 + variation prévue).",
+      "data": "La dernière clôture et la prévision du modèle retenu.",
+      "source": "Calculé par ai-service sur les cotations de l'instrument (Yahoo Finance) ; chaque version est enregistrée dans MLflow.",
+      "standard": "F-AI-04 ; rendements logarithmiques pour calculer, simples pour afficher (CLAUDE.md §9)."
     },
     {
       "code": "computed-price",
@@ -1278,7 +2034,11 @@
       "definition": "Prix obtenu par une formule à partir de données réelles, quand aucun cours n'est publié : par exemple le prix d'une obligation, calculé sur la courbe des taux réelle du jour.",
       "example": "Une obligation à 4 % sur 10 ans, actualisée au taux de 4,5 % de la courbe : prix d'environ 96,0.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "long-term-price",
@@ -1286,7 +2046,11 @@
       "definition": "Prix vers lequel la matière première revient à long terme, par exemple son coût de production.",
       "example": "100 USD le baril : un pétrole à 120 USD tend à redescendre.",
       "category": "SIMULATION",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "strike-price",
@@ -1294,7 +2058,11 @@
       "definition": "Prix auquel une option permet d'acheter (call) ou de vendre (put) l'actif sous-jacent.",
       "example": "Un call de prix d'exercice 100 permet d'acheter à 100 une action qui en vaut 110.",
       "category": "DERIVATIVES",
-      "lessonSlug": "les-options"
+      "lessonSlug": "les-options",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "reference-price",
@@ -1302,7 +2070,11 @@
       "definition": "Dernier cours réel relevé, d'où la simulation repart quand aucun historique n'a été importé. Sa date et sa source sont affichées sur la fiche.",
       "example": "Coca-Cola démarre à 91,18 USD, son dernier cours du 27/10/2026 relevé sur Yahoo Finance.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le dernier vrai cours relevé, d'où le moteur repart quand aucun historique n'a été importé.",
+      "data": "Une cotation réelle datée, gardée avec sa source.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place)",
+      "standard": "Données de départ d'un instrument du catalogue élargi (F-MKT-18)."
     },
     {
       "code": "par-value",
@@ -1310,7 +2082,11 @@
       "definition": "Le prix d'une obligation s'exprime en pourcentage de sa valeur nominale : 100, c'est le montant prêté (le « pair »).",
       "example": "Prix de 98 : on paie 980 USD une obligation qui rendra 1 000 USD à l'échéance.",
       "category": "BONDS",
-      "lessonSlug": "fiche-obligations"
+      "lessonSlug": "fiche-obligations",
+      "method": "Le prix s'écrit en pourcentage du nominal : 100 vaut le montant prêté.",
+      "data": "Le prix calculé et le nominal de l'obligation.",
+      "source": "Prix calculé d'après la courbe officielle du pays émetteur.",
+      "standard": "Cotation des obligations en pourcentage du pair (F-MKT-06)."
     },
     {
       "code": "average-price",
@@ -1318,7 +2094,23 @@
       "definition": "Prix d'achat moyen d'une position, pondéré par les quantités, sans les frais.",
       "example": "10 actions à 100 USD puis 10 à 120 USD : prix moyen de 110 USD.",
       "category": "TRADING",
-      "lessonSlug": "suivre-son-portefeuille"
+      "lessonSlug": "suivre-son-portefeuille",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
+    },
+    {
+      "code": "clean-price",
+      "term": "Prix pied de coupon",
+      "definition": "Le prix d'une obligation sans le coupon couru, pour 100 de nominal : c'est le prix que l'on cote. Il baisse quand les taux montent.",
+      "example": "Coupon de 4 %, deux ans, taux de 4 % : 4 × e^(−0,04) + 104 × e^(−0,08) = 99,85.",
+      "category": "BONDS",
+      "lessonSlug": null,
+      "method": "Somme des flux actualisés au taux de la courbe plus l'écart de crédit, moins le coupon couru depuis le dernier paiement.",
+      "data": "Le coupon, l'échéance et les dates de paiement de l'obligation, et la courbe des taux.",
+      "source": "Calculé par le moteur de marché sur la courbe choisie (votre courbe ou la courbe officielle de départ).",
+      "standard": "F-MKT-06 ; coupon couru en ACT/ACT (ICMA, règle 251)."
     },
     {
       "code": "simulated-price",
@@ -1326,7 +2118,11 @@
       "definition": "Prix calculé par le moteur de Floorlight à partir de modèles mathématiques : il ressemble au marché, mais ce n'est pas un vrai cours.",
       "example": "Badge « Simulé » sur 91,16 USD : ce prix n'a été payé par personne sur un vrai marché.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "ruin-probability",
@@ -1334,7 +2130,11 @@
       "definition": "La chance que les sinistres épuisent le capital et les primes sur la période simulée. Elle dépend du capital de départ, du tarif et de la dispersion des sinistres.",
       "example": "12 ruines sur 10 000 simulations donnent 0,12 %.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "claim-probability",
@@ -1342,7 +2142,11 @@
       "definition": "La chance qu'un contrat connaisse au moins un sinistre dans l'année. Un sinistre peut aussi arriver deux fois : ce n'est pas la fréquence.",
       "example": "Une fréquence de 8 % par an donne une probabilité d'environ 7,7 %.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "isolation-depth",
@@ -1350,7 +2154,11 @@
       "definition": "Le nombre moyen de coupes qu'il faut à l'Isolation Forest pour isoler une séance. Moins il en faut, plus la séance est inhabituelle.",
       "example": "Une séance ordinaire demande 11 coupes, un krach 6.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "lot-size",
@@ -1358,7 +2166,11 @@
       "definition": "Plus petite quantité que l'on peut acheter ou vendre en un ordre.",
       "example": "Quotité de 1 : on peut acheter 1, 2 ou 37 actions, mais pas 2,5.",
       "category": "MARKETS",
-      "lessonSlug": "fiche-matieres-premieres"
+      "lessonSlug": "fiche-matieres-premieres",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "hedge-ratio",
@@ -1366,7 +2178,11 @@
       "definition": "Montant de l'instrument de couverture à vendre pour chaque unité de la position couverte ; celui de variance minimale vaut covariance des rendements divisée par variance de la couverture.",
       "example": "Si A bouge en moyenne de 1,4 % quand B bouge de 1 %, le ratio vaut 1,4 : pour 10 000 USD de A, vendre 14 000 USD de B.",
       "category": "DERIVATIVES",
-      "lessonSlug": "couverture-et-paires"
+      "lessonSlug": "couverture-et-paires",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "sharpe-ratio",
@@ -1374,7 +2190,11 @@
       "definition": "Rendement au-delà du taux sans risque, divisé par la volatilité : ce qu'a rapporté chaque unité de risque prise. Au-dessus de 1, c'est très bien.",
       "example": "Rendement 8 %, taux sans risque 3 %, volatilité 10 % : (8 % − 3 %) / 10 % = 0,5.",
       "category": "RISK",
-      "lessonSlug": "sharpe-et-sortino"
+      "lessonSlug": "sharpe-et-sortino",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "solvency-ratio",
@@ -1382,7 +2202,11 @@
       "definition": "Les fonds propres d'une banque rapportés à ses actifs pondérés par les risques. Il mesure sa capacité à absorber des pertes. En Tunisie, il ne peut pas descendre sous 10 %.",
       "example": "1 134 MDT de fonds propres pour 8 463 MDT d'actifs pondérés donnent 13,4 %.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "sortino-ratio",
@@ -1390,7 +2214,11 @@
       "definition": "Comme le ratio de Sharpe, mais seule la volatilité des mauvaises journées compte : les hausses ne sont pas pénalisées.",
       "example": "Même rendement que l'exemple de Sharpe, volatilité des baisses de 6 % : (8 % − 3 %) / 6 % = 0,83.",
       "category": "RISK",
-      "lessonSlug": "sharpe-et-sortino"
+      "lessonSlug": "sharpe-et-sortino",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "loss-ratio",
@@ -1398,7 +2226,11 @@
       "definition": "Les sinistres payés rapportés aux primes encaissées. Sous 100 %, les primes couvrent les sinistres, avant les frais.",
       "example": "70 EUR de sinistres pour 100 EUR de primes donnent 70 %.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "real-delayed",
@@ -1406,7 +2238,11 @@
       "definition": "Vrai cours d'un marché, transmis avec un retard fixé par la source (souvent 15 minutes) ; l'heure du cours est toujours affichée.",
       "example": "Cours de 21:00:02 affiché à 21:15 : il est différé de 15 minutes.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "naive-baseline",
@@ -1414,7 +2250,11 @@
       "definition": "La prévision la plus simple possible, ici la tendance moyenne passée. Un modèle plus compliqué n'est utile que s'il se trompe moins qu'elle.",
       "example": "Si KO a pris en moyenne 0,1 % par séance, la référence prévoit +0,5 % sur 5 séances, quoi qu'il arrive.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "La moyenne des rendements des séances d'apprentissage, reprise comme prévision.",
+      "data": "Les cibles d'apprentissage du modèle.",
+      "source": "Calculé par ai-service.",
+      "standard": "Référence d'abord : un modèle ne vaut que s'il la bat (CLAUDE.md §10, F-AI-04)."
     },
     {
       "code": "market-regime",
@@ -1422,7 +2262,11 @@
       "definition": "L'humeur d'un actif, résumée en deux questions : le cours est-il au-dessus de sa moyenne des 50 séances, et sa volatilité dépasse-t-elle nettement sa normale de l'année ?",
       "example": "Cours sous sa moyenne et volatilité 1,6 fois sa normale : « baisse agitée ».",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Deux questions chaque jour : le cours est-il au-dessus de sa moyenne des 50 séances (hausse ou baisse) ; sa volatilité des 20 séances dépasse-t-elle 1,25 fois sa médiane de l'année (agitée ou calme).",
+      "data": "Les clôtures des 252 dernières séances au plus, jamais l'avenir.",
+      "source": "Les cotations de l'instrument (Yahoo Finance), calculé par ai-service.",
+      "standard": "Règle de l'équipe, lisible : moyenne mobile et volatilité réalisée (F-AI-06 ; Hull)."
     },
     {
       "code": "portfolio-reset",
@@ -1430,7 +2274,11 @@
       "definition": "Remet le portefeuille à son capital initial : ordres en attente annulés, positions retirées sans être vendues. Le journal garde tout l'historique.",
       "example": "Un portefeuille tombé à 82 000 USD repart à 100 000 USD ; la ligne « Réinitialisation, +18 000 USD » reste au journal.",
       "category": "TRADING",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "historical-replay",
@@ -1438,7 +2286,11 @@
       "definition": "Le marché d'une date passée, rejoué à vitesse réglable avec les vrais prix de l'époque, sans jamais montrer l'avenir.",
       "example": "Rejeu du 02/01/2007 à ×1000 : une séance de 6 h 30 à New York passe en 23 secondes.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "yield-to-maturity",
@@ -1446,7 +2298,11 @@
       "definition": "Taux annuel qui, appliqué à tous les flux restants (coupons et remboursement), redonne le prix payé : ce que rapporte l'obligation par an si on la garde jusqu'à l'échéance.",
       "example": "Achetée 98 pour 100, une obligation à 4 % sur 2 ans rapporte 5,08 % par an : les coupons, plus le gain de 2 au remboursement.",
       "category": "BONDS",
-      "lessonSlug": "fiche-obligations"
+      "lessonSlug": "fiche-obligations",
+      "method": "Le taux annuel qui, appliqué à tous les flux restants (coupons et remboursement), redonne le prix plein payé.",
+      "data": "Le prix coté, le coupon couru, les dates des coupons et l'échéance.",
+      "source": "Prix calculé d'après la courbe officielle du pays émetteur (Trésor américain, BCE, Bundesbank).",
+      "standard": "Rendement actuariel (F-ANA-11), jours comptés sur 365 ; prix d'une obligation à taux fixe (F-MKT-06)."
     },
     {
       "code": "annualized-return",
@@ -1454,7 +2310,11 @@
       "definition": "Rendement ramené à une année, intérêts composés : (1 + rendement de la période) puissance (252 / nombre de séances), moins 1. Il permet de comparer des périodes de longueurs différentes.",
       "example": "+21 % en 126 séances, soit une demi-année : 1,21 × 1,21 - 1 = +46,41 % par an.",
       "category": "RISK",
-      "lessonSlug": "volatilite-et-drawdown"
+      "lessonSlug": "volatilite-et-drawdown",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "dividend-yield",
@@ -1462,7 +2322,11 @@
       "definition": "Dividende par action divisé par le cours : ce que l'action rapporte en argent par an.",
       "example": "2,04 USD de dividende pour un cours de 70 USD : 2,91 % par an.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": "fiche-actions"
+      "lessonSlug": "fiche-actions",
+      "method": "Dividende par action de l'exercice ÷ dernier cours.",
+      "data": "Le dividende par action publié et le dernier cours.",
+      "source": "Cours : Yahoo Finance (cotation différée, retard affiché pour chaque place) ; dividende : SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF).",
+      "standard": "Rendement du dividende (F-ANA-07)."
     },
     {
       "code": "log-return",
@@ -1470,7 +2334,11 @@
       "definition": "Logarithme du rapport entre deux prix. Pour de petites variations, il est presque égal au rendement simple, et il s'additionne d'une séance à l'autre.",
       "example": "De 100 à 101 USD : rendement simple de 1 %, rendement logarithmique de 0,995 %.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "ln(prix d'arrivée ÷ prix de départ).",
+      "data": "Deux prix du même instrument, en général deux clôtures successives.",
+      "source": "Les cotations de l'instrument (Yahoo Finance (cotation différée, retard affiché pour chaque place), ou le moteur en mode Simulé).",
+      "standard": "Convention des modèles de Floorlight : rendements logarithmiques pour calculer, simples pour afficher (CLAUDE.md §9)."
     },
     {
       "code": "period-return",
@@ -1478,7 +2346,11 @@
       "definition": "Variation de la valeur entre le début et la fin de la période, en pourcentage de la valeur de départ.",
       "example": "10 000 USD il y a un an, 10 800 USD aujourd'hui : rendement de +8 %.",
       "category": "RISK",
-      "lessonSlug": "volatilite-et-drawdown"
+      "lessonSlug": "volatilite-et-drawdown",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "net-income",
@@ -1486,7 +2358,11 @@
       "definition": "Bénéfice de l'année qui revient aux actionnaires, après toutes les dépenses et les impôts.",
       "example": "13,11 Md USD de bénéfice sur 47,94 Md USD de ventes : 27 USD gagnés pour 100 vendus.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le résultat net part du groupe, relevé dans le rapport annuel.",
+      "data": "Le compte de résultat du dernier exercice.",
+      "source": "SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF)",
+      "standard": "US GAAP ou IFRS, selon le rapport."
     },
     {
       "code": "mean-reversion-strategy",
@@ -1494,7 +2370,11 @@
       "definition": "Pari qu'un cours parti loin de sa moyenne y reviendra : acheter quand il tombe sous la bande basse de Bollinger, revendre quand il repasse au-dessus de sa moyenne.",
       "example": "Moyenne à 100, bande basse à 94 : achat à 93, revente quand le cours repasse 100.",
       "category": "TECHNICAL_ANALYSIS",
-      "lessonSlug": "rsi-macd-bollinger"
+      "lessonSlug": "rsi-macd-bollinger",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "jump-mean",
@@ -1502,7 +2382,11 @@
       "definition": "Taille moyenne d'un saut, en logarithme du prix.",
       "example": "−4 % : un saut fait en moyenne baisser le prix d'environ 4 %.",
       "category": "SIMULATION",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "competition-score",
@@ -1510,7 +2394,11 @@
       "definition": "Note d'un portefeuille de concours dans l'Arène : son rendement, diminué de la moitié de son drawdown maximal. À rendement égal, celui qui a moins chuté en chemin passe devant.",
       "example": "Rendement +8 % et drawdown maximal 6 % : score = 8 − ½ × 6 = +5 points.",
       "category": "RISK",
-      "lessonSlug": "sharpe-et-sortino"
+      "lessonSlug": "sharpe-et-sortino",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "diversification-score",
@@ -1518,7 +2406,11 @@
       "definition": "Note sur 100 de la façon dont le risque est réparti : 50 points pour le nombre de positions de même taille équivalent (jusqu'à 10), 25 pour le nombre de classes d'actifs détenues, 25 pour des positions peu corrélées entre elles. Faible sous 40, bon à partir de 70.",
       "example": "Trois positions (50 %, 30 %, 20 %) en actions et obligations, corrélation moyenne 0,13 : 13 + 8 + 22 = 43 sur 100, diversification moyenne.",
       "category": "RISK",
-      "lessonSlug": "diversifier"
+      "lessonSlug": "diversifier",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "trading-session",
@@ -1526,7 +2418,11 @@
       "definition": "Période pendant laquelle une place de cotation accepte les ordres et fixe des prix.",
       "example": "Euronext Paris : séance de 9:00 à 17:30, heure de Paris.",
       "category": "MARKETS",
-      "lessonSlug": "la-salle-de-marche"
+      "lessonSlug": "la-salle-de-marche",
+      "method": "L'heure locale de la place comparée à ses horaires et à son calendrier de jours fériés, à la minute.",
+      "data": "Les horaires de séance et les jours fériés de la place.",
+      "source": "La bibliothèque exchange_calendars, qui reprend les calendriers publiés par les places (ADR-043).",
+      "standard": "Fuseau horaire de la place (base IANA) ; aucune place sans horaires connus n'est dite « fermée »."
     },
     {
       "code": "early-close",
@@ -1534,7 +2430,23 @@
       "definition": "Séance qui se termine plus tôt que d'habitude, souvent la veille ou le lendemain d'un jour férié.",
       "example": "Le vendredi 27/11/2026, New York ferme à 13:00 au lieu de 16:00 : 3 h 30 de séance au lieu de 6 h 30.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "La fermeture avancée, lue dans le calendrier de la place pour ce jour-là.",
+      "data": "Le calendrier des séances écourtées de la place.",
+      "source": "La bibliothèque exchange_calendars (ADR-043).",
+      "standard": "Calendrier officiel de la place."
+    },
+    {
+      "code": "unusual-session",
+      "term": "Séance inhabituelle",
+      "definition": "Une séance qui sort de l'ordinaire : un écart au-delà de 3 écarts types, ou une séance qu'Isolation Forest isole trop vite. Le tableau dit qui l'a repérée.",
+      "example": "Rendement de +5 % quand les 60 séances d'avant variaient de ±1 % : z-score de 4,96, séance signalée.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null,
+      "method": "Deux détecteurs sur les mêmes séances : le z-score du rendement (au-delà de 3) et Isolation Forest (1 % des séances). La séance est expliquée par SHAP.",
+      "data": "Les rendements, la volatilité, le RSI, les écarts aux moyennes et le volume relatif de chaque séance.",
+      "source": "Calculé par ai-service sur les cotations de l'instrument (Yahoo Finance) ; chaque version est enregistrée dans MLflow.",
+      "standard": "F-AI-07 (z-score sur 60 séances, seuil 3) et F-AI-08 (Isolation Forest de 100 arbres, réentraînée chaque trimestre ; Liu, Ting et Zhou, ICDM 2008)."
     },
     {
       "code": "sector",
@@ -1542,7 +2454,11 @@
       "definition": "Domaine économique d'une entreprise (énergie, banque, santé…). Les entreprises d'un même secteur réagissent souvent aux mêmes nouvelles.",
       "example": "TotalEnergies est dans l'énergie : un pétrole qui passe de 70 à 80 USD le baril l'aide souvent.",
       "category": "MARKETS",
-      "lessonSlug": "fiche-actions"
+      "lessonSlug": "fiche-actions",
+      "method": "Chaque action du catalogue reçoit un secteur d'activité à la construction du catalogue.",
+      "data": "Les listes de constituants citées et la fiche de la société.",
+      "source": "Le catalogue de Floorlight, d'après les listes citées (ADR-016).",
+      "standard": "Grands secteurs du type GICS, nommés en français."
     },
     {
       "code": "rate-sensitivity",
@@ -1550,7 +2466,11 @@
       "definition": "Perte, en montant, d'une obligation ou d'un portefeuille d'obligations quand les taux montent d'un point de base (0,01 %).",
       "example": "10 000 USD d'obligations de duration modifiée 4,3 : DV01 ≈ 4,30 USD ; +1 point de taux ≈ −430 USD.",
       "category": "RISK",
-      "lessonSlug": "taux-inflation-et-marches"
+      "lessonSlug": "taux-inflation-et-marches",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "news-sentiment",
@@ -1558,7 +2478,11 @@
       "definition": "Le ton d'un titre, lu par un modèle : positif, neutre ou négatif. Le score va de -1 à +1 : c'est la probabilité que le titre soit positif moins celle qu'il soit négatif. Seul le titre est lu, jamais l'article.",
       "example": "Un titre positif à 80 % et négatif à 5 % a un score de +0,75.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Un modèle lit chaque titre : probabilité positive moins probabilité négative, de −1 à +1 ; un actif un jour : la moyenne de ses titres.",
+      "data": "Les titres, la source et la date des actualités ; jamais le texte des articles.",
+      "source": "Les flux d'actualités cités sur chaque titre ; FinBERT en anglais, un modèle appris en français, dans ai-service.",
+      "standard": "FinBERT (Araci, 2020) ; F-AI-11 ; comparé à la classe majoritaire."
     },
     {
       "code": "service-availability",
@@ -1566,7 +2490,11 @@
       "definition": "Le nombre de services de la plateforme qui répondent à leur dernière vérification, sur le nombre total. Si un service ne répond pas, son nom est donné.",
       "example": "« 4/5 » : un service sur cinq ne répond plus, l'écran dit lequel.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "breakeven-price",
@@ -1574,7 +2502,11 @@
       "definition": "Cours de l'actif à l'échéance pour lequel une stratégie ne gagne ni ne perd, primes comprises.",
       "example": "Call 100 payé 4 : seuil à 104 ; au-dessous, perte ; au-dessus, gain.",
       "category": "DERIVATIVES",
-      "lessonSlug": "strategies-d-options"
+      "lessonSlug": "strategies-d-options",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "deflated-sharpe",
@@ -1582,7 +2514,11 @@
       "definition": "La probabilité que le Sharpe observé dépasse vraiment zéro, une fois compté le nombre de réglages essayés : plus on essaie, plus le meilleur résultat peut venir du hasard.",
       "example": "Un meilleur Sharpe trouvé parmi 24 réglages et dégonflé à 60 % n'est pas une preuve.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "historical-simulation",
@@ -1590,7 +2526,11 @@
       "definition": "On rejoue la dernière année avec le portefeuille d'aujourd'hui : mêmes quantités, cours de chaque séance passée, convertis au taux du jour. Les indicateurs décrivent ainsi le risque de la composition actuelle.",
       "example": "10 Apple détenues aujourd'hui : leur valeur est recalculée pour chacune des 252 dernières séances, au cours de ce jour-là.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "vertical-spread",
@@ -1598,7 +2538,11 @@
       "definition": "Achat d'une option et vente d'une autre de même type et même échéance à un autre prix d'exercice : le coût baisse, le gain est plafonné.",
       "example": "Achat du call 100 à 4, vente du call 110 à 1,50 : coût 2,50, gain maximal 7,50.",
       "category": "DERIVATIVES",
-      "lessonSlug": "strategies-d-options"
+      "lessonSlug": "strategies-d-options",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "official-statistic",
@@ -1606,7 +2550,11 @@
       "definition": "Chiffre publié par un organisme public (banque centrale, OCDE…), avec sa date et sa source.",
       "example": "L'inflation américaine d'août 2026, publiée par la Banque des règlements internationaux.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "stop-loss",
@@ -1614,7 +2562,11 @@
       "definition": "Seuil de perte : si le cours descend jusqu'à lui, toute la position est vendue au marché, automatiquement. Il limite la perte, sans garantir le prix exact.",
       "example": "Action achetée 100 USD, stop-loss à 95 USD : à 95 USD, elle est vendue ; perte limitée vers −5 %, plus les frais.",
       "category": "TRADING",
-      "lessonSlug": "stop-loss-et-take-profit"
+      "lessonSlug": "stop-loss-et-take-profit",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "trailing-stop",
@@ -1622,7 +2574,11 @@
       "definition": "Stop-loss qui monte avec le cours : il reste à une distance fixe, en pourcentage, sous le plus haut atteint, et ne redescend jamais.",
       "example": "Stop suiveur à 5 % : achat à 100 USD, seuil 95 ; le cours monte à 110, le seuil passe à 104,50 ; à 104,50 la position est vendue.",
       "category": "TRADING",
-      "lessonSlug": "stop-loss-et-take-profit"
+      "lessonSlug": "stop-loss-et-take-profit",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "straddle",
@@ -1630,7 +2586,11 @@
       "definition": "Achat d'un call et d'un put au même prix d'exercice : gagne si le prix bouge beaucoup, dans un sens ou dans l'autre.",
       "example": "Call 100 payé 4 et put 100 payé 3,50 : gain si l'actif finit au-dessus de 107,50 ou au-dessous de 92,50.",
       "category": "DERIVATIVES",
-      "lessonSlug": "strategies-d-options"
+      "lessonSlug": "strategies-d-options",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "overfitting",
@@ -1638,7 +2598,11 @@
       "definition": "Une stratégie trop réglée sur le passé : elle a appris le hasard de cette période, pas une règle durable. Elle brille sur les séances vues et déçoit sur les autres.",
       "example": "Un Sharpe de 2,1 sur les séances vues et de 0,3 sur les séances gardées est un signal d'alerte.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "overtrading",
@@ -1646,7 +2610,11 @@
       "definition": "Passer trop d'ordres : chaque aller-retour paie des frais, et ces frais finissent par manger les gains. Beaucoup d'activité ne veut pas dire de meilleurs résultats.",
       "example": "Sur 100 USD gagnés avant frais, 35 USD de frais laissent 65 USD.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "symbol",
@@ -1654,7 +2622,11 @@
       "definition": "Code court et unique qui désigne un instrument dans Floorlight.",
       "example": "KO pour Coca-Cola, EURUSD pour l'euro contre le dollar, UST-2035 pour une obligation du Trésor américain qui arrive à échéance en 2035.",
       "category": "MARKETS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "take-profit",
@@ -1662,7 +2634,11 @@
       "definition": "Objectif de gain : si le cours monte jusqu'à lui, toute la position est vendue au marché, automatiquement, pour encaisser le gain.",
       "example": "Action achetée 100 USD, take-profit à 120 USD : à 120 USD, elle est vendue ; gain d'environ +20 %, moins les frais.",
       "category": "TRADING",
-      "lessonSlug": "stop-loss-et-take-profit"
+      "lessonSlug": "stop-loss-et-take-profit",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "cross-rate",
@@ -1670,7 +2646,11 @@
       "definition": "Taux entre deux devises calculé en passant par le dollar, quand aucune paire du catalogue ne les relie directement.",
       "example": "GBP/USD = 1,27 et USD/TND = 3,10 : 1 GBP = 1,27 × 3,10 = 3,937 TND.",
       "category": "TRADING",
-      "lessonSlug": "fiche-devises"
+      "lessonSlug": "fiche-devises",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "error-ratio",
@@ -1678,7 +2658,11 @@
       "definition": "La part des réponses en erreur du service sur les 5 dernières minutes. L'écran montre le service le plus touché ; à partir de 1 %, il faut regarder.",
       "example": "0,20 % : 2 réponses en erreur sur 1 000.",
       "category": "DATA",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "direction-accuracy",
@@ -1686,7 +2670,11 @@
       "definition": "Part des prévisions qui annoncent le bon sens, hausse ou baisse. Une pièce de monnaie fait 50 % : il faut faire nettement mieux.",
       "example": "Le bon sens annoncé 540 fois sur 1 000 : taux de bonne direction de 54 %.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Part des prévisions dont le sens (hausse ou baisse) est le bon, parmi les mouvements non nuls.",
+      "data": "Les prévisions faites en validation et ce qui est vraiment arrivé.",
+      "source": "Calculé par ai-service.",
+      "standard": "Mesure hors échantillon, validation walk-forward (F-AI-03) ; une pièce de monnaie fait 50 %."
     },
     {
       "code": "exchange-rate",
@@ -1694,7 +2682,11 @@
       "definition": "Prix d'une devise dans une autre. Un achat dans une autre devise que celle du portefeuille est converti au taux du moment, noté au journal avec sa source.",
       "example": "EUR/USD = 1,0800 : 1 000 EUR valent 1 080 USD ; un achat de 1 000 EUR coûte 1 080 USD à un portefeuille en dollars.",
       "category": "TRADING",
-      "lessonSlug": "fiche-devises"
+      "lessonSlug": "fiche-devises",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "policy-rate",
@@ -1702,7 +2694,11 @@
       "definition": "Taux auquel la banque centrale prête aux banques. Il guide le coût du crédit dans tout le pays et pèse sur la devise.",
       "example": "Un taux qui passe de 3,625 % à 3,875 % monte de 0,25 point : emprunter coûte plus cher, la devise est souvent soutenue.",
       "category": "MACROECONOMICS",
-      "lessonSlug": "taux-inflation-et-marches"
+      "lessonSlug": "taux-inflation-et-marches",
+      "method": "Le taux directeur en vigueur, relevé à sa date de décision.",
+      "data": "Les décisions de politique monétaire publiées.",
+      "source": "BCT, BCE, Fed de New York (EFFR et fourchette cible), BRI (WS_CBPOL).",
+      "standard": "Série des taux directeurs de la BRI (F-MAC-01)."
     },
     {
       "code": "risk-free-rate",
@@ -1710,7 +2706,11 @@
       "definition": "Rendement d'un placement sans risque, ici le taux directeur de la banque centrale de la devise du portefeuille : le minimum qu'un placement risqué doit battre.",
       "example": "Taux directeur de la Fed à 3,75 % : un portefeuille en dollars qui rapporte 3 % a fait moins bien que le placement sans risque.",
       "category": "RISK",
-      "lessonSlug": "sharpe-et-sortino"
+      "lessonSlug": "sharpe-et-sortino",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "rising-theme",
@@ -1718,7 +2718,11 @@
       "definition": "Un mot qui revient plus souvent dans les titres de la semaine que dans ceux des quatre semaines d'avant, et dans au moins trois titres. Le multiplicateur compare ces deux fréquences.",
       "example": "×6 : le mot pèse six fois plus dans les titres de la semaine qu'avant.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Pour chaque mot, (part des titres de la semaine qui le contiennent) ÷ (part des titres des 4 semaines d'avant), lissé ; 3 titres au moins.",
+      "data": "Les titres des 35 derniers jours.",
+      "source": "Les flux d'actualités cités, calculé par ai-service.",
+      "standard": "Rapport de fréquences lissé (F-AI-12)."
     },
     {
       "code": "total-assets",
@@ -1726,7 +2730,11 @@
       "definition": "Tout ce que l'entreprise possède ; pour une banque, surtout les prêts qu'elle a accordés.",
       "example": "4 424,90 Md USD pour JPMorgan Chase fin 2025.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le total de l'actif au bilan, relevé dans le rapport annuel.",
+      "data": "Le bilan de fin d'exercice.",
+      "source": "SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF)",
+      "standard": "US GAAP ou IFRS, selon le rapport."
     },
     {
       "code": "pairs-trading",
@@ -1734,7 +2742,11 @@
       "definition": "Acheter un actif et vendre un actif proche quand l'écart entre eux s'éloigne de sa moyenne, en pariant sur son retour.",
       "example": "Rapport habituel de 1,50 entre deux banques, aujourd'hui 1,62 : on vend la plus chère et on achète l'autre.",
       "category": "DERIVATIVES",
-      "lessonSlug": "couverture-et-paires"
+      "lessonSlug": "couverture-et-paires",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "cash",
@@ -1742,7 +2754,11 @@
       "definition": "Argent disponible tout de suite sur les comptes de l'entreprise.",
       "example": "10,27 Md USD : de quoi rembourser une partie de la dette sans attendre.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "La trésorerie et ses équivalents au bilan, relevés dans le rapport annuel.",
+      "data": "Le bilan de fin d'exercice.",
+      "source": "SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF)",
+      "standard": "US GAAP ou IFRS, selon le rapport."
     },
     {
       "code": "development-triangle",
@@ -1750,7 +2766,11 @@
       "definition": "Un tableau des sinistres par année de survenance et par année de recul. Le coin en bas à droite est vide : c'est ce qu'il reste à prévoir.",
       "example": "Les sinistres de 2020 sont connus sur 5 ans, ceux de 2024 sur 1 an.",
       "category": "RISK",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "commodity-unit",
@@ -1758,7 +2778,11 @@
       "definition": "Quantité à laquelle s'applique le prix d'une matière première : le baril, l'once, la tonne, le boisseau…",
       "example": "Or coté 2 400 USD l'once (31,1 grammes) : 10 onces valent 24 000 USD.",
       "category": "COMMODITIES",
-      "lessonSlug": "fiche-matieres-premieres"
+      "lessonSlug": "fiche-matieres-premieres",
+      "method": "L'unité du contrat à terme de référence : le baril, l'once troy, la tonne, le boisseau.",
+      "data": "La fiche de la matière première au catalogue.",
+      "source": "Le catalogue de Floorlight, d'après la bourse de la matière première (CME, ICE, LME).",
+      "standard": "Unité du contrat de référence de la bourse qui le cote."
     },
     {
       "code": "timeframe",
@@ -1766,7 +2790,11 @@
       "definition": "Durée résumée par chaque bougie du graphique, de 1 minute à 1 mois.",
       "example": "En unité « 1 j », chaque bougie résume une journée de bourse : 20 bougies couvrent environ un mois.",
       "category": "MARKETS",
-      "lessonSlug": "lire-un-graphique"
+      "lessonSlug": "lire-un-graphique",
+      "method": "La durée choisie découpe l'historique en bougies : 1 minute à 1 mois.",
+      "data": "L'historique des cotations de l'instrument.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "Agrégation OHLCV (F-MKT-11) ; au-delà d'un jour, les bougies suivent les séances de la place."
     },
     {
       "code": "invested-value",
@@ -1774,7 +2802,11 @@
       "definition": "Ce que valent les positions au dernier cours, converti dans la devise de référence du portefeuille.",
       "example": "10 actions Airbus à 180 EUR, avec 1 EUR = 1,08 USD : 10 × 180 × 1,08 = 1 944 USD investis.",
       "category": "TRADING",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "total-value",
@@ -1782,7 +2814,11 @@
       "definition": "Liquidités + valeur investie : ce que vaudrait le portefeuille si tout était vendu au dernier cours, sans frais.",
       "example": "40 000 USD de liquidités + 61 500 USD investis = 101 500 USD.",
       "category": "TRADING",
-      "lessonSlug": "suivre-son-portefeuille"
+      "lessonSlug": "suivre-son-portefeuille",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "walk-forward",
@@ -1790,7 +2826,11 @@
       "definition": "Tester un modèle comme dans la vraie vie : il apprend sur le passé, prédit la période suivante, puis on avance et on recommence. Il ne voit jamais l'avenir qu'il prédit.",
       "example": "Apprendre sur 2021, prédire le 1er trimestre 2022 ; apprendre jusqu'à mars 2022, prédire le 2e trimestre ; et ainsi de suite.",
       "category": "ARTIFICIAL_INTELLIGENCE",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Le modèle apprend sur le passé, prédit les 63 séances suivantes, puis on avance ; les séances dont la cible n'est pas encore connue sont retirées (purge).",
+      "data": "L'historique de l'instrument, dans l'ordre du temps.",
+      "source": "Calculé par ai-service.",
+      "standard": "Validation des séries temporelles sans fuite d'information (F-AI-02)."
     },
     {
       "code": "value-at-risk",
@@ -1798,7 +2838,11 @@
       "definition": "Perte d'une journée qui n'est dépassée qu'une fois sur vingt, au niveau de confiance de 95 %. Toujours écrite en positif : c'est une perte.",
       "example": "VaR 95 % à 1 jour de 1 500 USD : 19 jours sur 20, la perte de la journée reste sous 1 500 USD.",
       "category": "RISK",
-      "lessonSlug": "value-at-risk"
+      "lessonSlug": "value-at-risk",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "historical-var",
@@ -1806,7 +2850,23 @@
       "definition": "VaR lue sur les journées réellement observées : les 252 derniers rendements sont rangés du pire au meilleur, et la VaR à 95 % est le 13e pire.",
       "example": "13e pire rendement de l'année : −1,8 % ; sur 10 000 USD, VaR historique de 180 USD.",
       "category": "RISK",
-      "lessonSlug": "value-at-risk"
+      "lessonSlug": "value-at-risk",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
+    },
+    {
+      "code": "model-features",
+      "term": "Variables du modèle",
+      "definition": "Ce que le modèle regarde chaque jour pour prévoir : rendements récents, volatilité, RSI, écarts aux moyennes, volume relatif. Toutes viennent des séances déjà connues.",
+      "example": "Rendement des 5 dernières séances : ln(105 / 100) = 4,9 %.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null,
+      "method": "Calculées chaque jour sur les seules séances passées : rendements sur 1, 5 et 20 séances, écart type des 20 derniers rendements, RSI sur 14 séances, cours ÷ moyenne de 20 et de 50 séances − 1, volume ÷ moyenne des 20 derniers.",
+      "data": "Les clôtures et les volumes de l'instrument.",
+      "source": "Calculé par ai-service sur les cotations de l'instrument (Yahoo Finance) ; chaque version est enregistrée dans MLflow.",
+      "standard": "F-AI-01 ; un test vérifie que changer une clôture future ne change aucune variable du jour."
     },
     {
       "code": "price-change",
@@ -1814,7 +2874,11 @@
       "definition": "Écart entre le dernier cours et la clôture de la séance précédente, en pourcentage. Le signe et la flèche disent s'il s'agit d'une hausse ou d'une baisse.",
       "example": "Clôture précédente à 100 USD, dernier cours à 102 USD : variation de +2 %.",
       "category": "MARKETS",
-      "lessonSlug": "lire-un-prix"
+      "lessonSlug": "lire-un-prix",
+      "method": "(dernier cours − clôture de la séance précédente) ÷ clôture de la séance précédente, en pourcentage.",
+      "data": "Le dernier cours et la clôture de la séance précédente de la même place.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "Rendement simple, avec son signe et sa flèche (F-MKT-10) ; jamais la couleur seule."
     },
     {
       "code": "portfolio-day-change",
@@ -1822,7 +2886,11 @@
       "definition": "Écart entre la valeur du portefeuille au dernier cours et sa valeur à la clôture de la veille, en montant et en pourcentage. Un achat ne la fait pas bouger (les liquidités baissent d'autant) ; ses frais, si.",
       "example": "10 170 USD à la clôture d'hier, 10 290 USD maintenant : +120 USD, soit +1,18 %.",
       "category": "TRADING",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "annual-growth",
@@ -1830,7 +2898,11 @@
       "definition": "Évolution d'un chiffre des comptes par rapport à l'exercice précédent, en pourcentage.",
       "example": "Ventes de 47,06 Md USD puis de 47,94 Md USD : +1,87 % en un an.",
       "category": "FUNDAMENTAL_ANALYSIS",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": "Chiffre de l'exercice ÷ chiffre de l'exercice précédent − 1, dans la même devise ; rien si l'exercice précédent est une perte ou nul.",
+      "data": "Les deux derniers rapports annuels de la société (chiffre d'affaires, résultat, bénéfice par action, dividende).",
+      "source": "SEC EDGAR (companyfacts, rapports 10-K et 20-F) et filings.xbrl.org (rapports européens ESEF).",
+      "standard": "Rendement simple (F-ANA-10) ; normes US GAAP ou IFRS, selon le rapport."
     },
     {
       "code": "monte-carlo-var",
@@ -1838,7 +2910,11 @@
       "definition": "VaR lue sur 10 000 journées tirées au hasard, qui respectent la volatilité de chaque instrument et leurs corrélations. La graine du tirage est fixe : le même portefeuille donne le même résultat.",
       "example": "500e pire journée simulée sur 10 000 : −1,7 % ; c'est la VaR Monte Carlo à 95 %.",
       "category": "RISK",
-      "lessonSlug": "value-at-risk"
+      "lessonSlug": "value-at-risk",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "parametric-var",
@@ -1846,7 +2922,11 @@
       "definition": "VaR calculée comme si les rendements suivaient une loi normale (courbe en cloche) de même moyenne et de même volatilité. Simple, mais elle sous-estime les krachs.",
       "example": "Écart-type journalier de 1 % : VaR 95 % ≈ 1,645 × 1 % = 1,6 % de la valeur.",
       "category": "RISK",
-      "lessonSlug": "value-at-risk"
+      "lessonSlug": "value-at-risk",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "short-selling",
@@ -1854,7 +2934,11 @@
       "definition": "Vendre un titre que l'on ne possède pas, pour le racheter plus tard moins cher. Fermée dans cette version du simulateur.",
       "example": "Vendre 10 actions à 100 USD sans les avoir, les racheter à 90 USD : gain de 100 USD, hors frais.",
       "category": "TRADING",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "out-of-sample",
@@ -1862,7 +2946,11 @@
       "definition": "Juger une méthode sur des données qu'elle n'a pas vues pendant son réglage : sur ses propres données, elle paraît toujours meilleure qu'elle ne l'est.",
       "example": "Ratio de couverture estimé sur les 126 premières séances de l'année, couverture vérifiée sur les 126 suivantes.",
       "category": "SIMULATION",
-      "lessonSlug": "backtester-sans-se-tromper"
+      "lessonSlug": "backtester-sans-se-tromper",
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "mean-reversion",
@@ -1870,7 +2958,11 @@
       "definition": "Force qui ramène le prix ou le taux vers son équilibre (κ, modèles d'Ornstein-Uhlenbeck et de Vasicek).",
       "example": "1 par an : un écart à l'équilibre diminue de moitié en 8 mois environ (ln 2 / κ ans).",
       "category": "SIMULATION",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "replay-speed",
@@ -1878,7 +2970,11 @@
       "definition": "Nombre de secondes du passé rejouées pendant une seconde réelle.",
       "example": "×60 : une heure de bourse de 2008 défile en une minute.",
       "category": "SIMULATION",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "volatility",
@@ -1886,7 +2982,11 @@
       "definition": "Ampleur des variations du prix, le plus souvent sur un an (σ) : plus elle est grande, plus le prix peut s'écarter de sa tendance.",
       "example": "19 % par an : sur un an, le prix s'écarte typiquement de 19 % de sa tendance.",
       "category": "SIMULATION",
-      "lessonSlug": "volatilite-et-drawdown"
+      "lessonSlug": "volatilite-et-drawdown",
+      "method": "L'écart type des rendements logarithmiques quotidiens de la période, multiplié par √252 pour le ramener à un an.",
+      "data": "Les clôtures quotidiennes de la période choisie.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "Volatilité historique annualisée, 252 séances par an (F-MKT-21 ; Hull, Options, Futures, and Other Derivatives)."
     },
     {
       "code": "curvature-volatility",
@@ -1894,7 +2994,11 @@
       "definition": "Variation annuelle typique de la bosse des taux à moyen terme (β2).",
       "example": "1,5 point : les taux à 2-5 ans s'écartent des autres d'environ 1,5 point par an.",
       "category": "SIMULATION",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "slope-volatility",
@@ -1902,7 +3006,11 @@
       "definition": "Variation annuelle typique de l'écart entre taux courts et taux longs (β1).",
       "example": "1 point : la courbe se pentifie ou s'aplatit d'environ 1 point par an.",
       "category": "SIMULATION",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "level-volatility",
@@ -1910,7 +3018,11 @@
       "definition": "Variation annuelle typique du niveau de toute la courbe des taux (β0 de Nelson-Siegel).",
       "example": "0,80 point : tous les taux bougent ensemble d'environ 0,8 point par an.",
       "category": "SIMULATION",
-      "lessonSlug": null
+      "lessonSlug": null,
+      "method": null,
+      "data": null,
+      "source": null,
+      "standard": null
     },
     {
       "code": "volume",
@@ -1918,7 +3030,11 @@
       "definition": "Quantité échangée sur une période (actions, barils, contrats…). Un volume élevé montre un marché actif, où l'on achète et vend facilement.",
       "example": "15 millions d'actions Coca-Cola échangées dans la journée, soit plus de 1,3 milliard de dollars à 91 USD l'action.",
       "category": "MARKETS",
-      "lessonSlug": "la-salle-de-marche"
+      "lessonSlug": "la-salle-de-marche",
+      "method": "La somme des quantités échangées sur la période de la bougie ou de la séance.",
+      "data": "Les échanges publiés par la place ; une paire de devises n'a pas de volume publié.",
+      "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
+      "standard": "Volume de la bougie (F-MKT-08, F-MKT-11)."
     }
   ]
 }

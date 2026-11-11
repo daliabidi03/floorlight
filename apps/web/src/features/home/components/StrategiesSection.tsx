@@ -39,7 +39,7 @@ export function StrategiesSection() {
     <section
       aria-labelledby="strategies"
       className={classNames(
-        "mx-auto flex max-w-[1500px] flex-col gap-10 px-4 py-20 md:px-8 md:py-28",
+        "mx-auto flex max-w-[1500px] flex-col gap-10 px-4 py-8 md:px-8 md:py-12",
         RESERVED_HEIGHTS.strategies,
       )}
     >

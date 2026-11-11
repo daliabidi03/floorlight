@@ -48,6 +48,45 @@ export function placeHubs(places: PublicPlaceResponse[]): PlaceHub[] {
   return [...hubs.values()];
 }
 
+/** Pastilles sous la carte : les villes vivantes seulement, les autres sont dans la liste (EXT-73). */
+export const MAX_CITY_CHIPS = 12;
+
+/** Le nombre de places ouvertes d'une ville. */
+export function openPlaceCount(hub: PlaceHub): number {
+  return hub.places.filter((place) => place.sessionState === "OPEN").length;
+}
+
+/**
+ * Les villes ouvertes ou en pré-ouverture, celles qui ont le plus de places d'abord,
+ * {@link MAX_CITY_CHIPS} au plus : un « mur » de 71 villes ne se lit pas (critique du lot C).
+ */
+export function liveCityChips(hubs: PlaceHub[]): PlaceHub[] {
+  return hubs
+    .filter((hub) => hub.state !== "CLOSED")
+    .sort(
+      (first, second) =>
+        second.places.length - first.places.length || first.city.localeCompare(second.city, "fr"),
+    )
+    .slice(0, MAX_CITY_CHIPS);
+}
+
+/** Toutes les villes, dans l'ordre alphabétique, pour la liste déroulante. */
+export function citiesByName(hubs: PlaceHub[]): PlaceHub[] {
+  return [...hubs].sort((first, second) => first.city.localeCompare(second.city, "fr"));
+}
+
+/** « 0 place ouverte sur 1 » : les places ouvertes d'une ville, en toutes lettres. */
+export function openPlacesText(hub: PlaceHub): string {
+  const open = openPlaceCount(hub);
+  return `${String(open)} ${open > 1 ? "places ouvertes" : "place ouverte"} sur ${String(hub.places.length)}`;
+}
+
+/** « New York : 1 ouverte sur 8 » : une ville dans la liste déroulante, courte et en mots. */
+export function cityOptionText(hub: PlaceHub): string {
+  const open = openPlaceCount(hub);
+  return `${hub.city} : ${String(open)} ${open > 1 ? "ouvertes" : "ouverte"} sur ${String(hub.places.length)}`;
+}
+
 /** Marchés de gré à gré, sans lieu unique : montrés sous la carte. */
 export function overTheCounter(places: PublicPlaceResponse[]): PublicPlaceResponse[] {
   return places.filter((place) => place.city === null);

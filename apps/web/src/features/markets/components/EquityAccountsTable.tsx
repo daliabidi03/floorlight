@@ -1,6 +1,7 @@
 import type { EquityFundamentalsResponse } from "@/shared/lib/api/generated/market-engine";
 import { formatPercent } from "@/shared/i18n/format";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
+import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { dividendBasisLabel, formatAccountAmount, METRIC_LABELS } from "../utils/fundamentals";
 
@@ -35,7 +36,7 @@ export function EquityAccountsTable({ equity }: { equity: EquityFundamentalsResp
               {year - 1}
             </th>
             <th scope="col" className={`${HEADER} text-right`}>
-              Sur un an
+              <TermLabel label="Sur un an" code="annual-growth" />
             </th>
           </tr>
         </thead>

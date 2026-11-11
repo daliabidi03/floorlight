@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { distinctAxisLabels, labelEvery, niceRangeTicks, niceTicks } from "./chart-scale";
+import {
+  axisLabelSpace,
+  distinctAxisLabels,
+  labelEvery,
+  niceRangeTicks,
+  niceTicks,
+} from "./chart-scale";
 
 describe("graduations des graphiques", () => {
   it("monte de 0 par pas ronds jusqu'au-dessus du maximum", () => {
@@ -46,5 +52,14 @@ describe("libellés de l'axe des dates", () => {
     expect(distinctAxisLabels(days, 2, (day) => day.slice(0, 7)).map((tick) => tick.index)).toEqual(
       [0, 2],
     );
+  });
+});
+
+describe("axisLabelSpace (lot E)", () => {
+  it("laisse assez de place à gauche pour la plus longue étiquette de l'axe", () => {
+    // « 18 750,00 » : 9 caractères de 7 px et 8 px d'écart, au-delà des 64 px d'avant
+    expect(axisLabelSpace(["18 600,00", "18 750,00"], 8, 64)).toBe(71);
+    expect(axisLabelSpace(["4,0 %", "5,0 %"], 8, 64)).toBe(64);
+    expect(axisLabelSpace([], 8, 64)).toBe(64);
   });
 });

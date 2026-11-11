@@ -9,14 +9,17 @@ import type {
   VasicekBody,
 } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
+import type { GlossaryCode } from "@/shared/lib/glossary";
 import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { LineChart } from "@/shared/ui/charts/LineChart";
 import { Notice } from "@/shared/ui/Notice";
 import { RangeField } from "@/shared/ui/RangeField";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { useCurveLab } from "../hooks/useCurveLab";
 
@@ -25,9 +28,20 @@ type LabModel = CurveLabRequest["model"];
 const RATE_STEP = 0.0005;
 const percent = (value: number) => formatRate(value, 2);
 
-const MODELS: { value: LabModel; label: string }[] = [
-  { value: "NELSON_SIEGEL", label: "Nelson-Siegel" },
-  { value: "VASICEK", label: "Vasicek" },
+interface LabModelOption {
+  value: LabModel;
+  label: string;
+  glossaryCode: GlossaryCode;
+}
+
+const NELSON_SIEGEL: LabModelOption = {
+  value: "NELSON_SIEGEL",
+  label: "Nelson-Siegel",
+  glossaryCode: "nelson-siegel-curve",
+};
+const MODELS: LabModelOption[] = [
+  NELSON_SIEGEL,
+  { value: "VASICEK", label: "Vasicek", glossaryCode: "vasicek-model" },
 ];
 
 function CurveChart({ pricing }: { pricing: CurveLabPricingResponse }) {
@@ -171,12 +185,20 @@ function LabBody({ start, symbol }: { start: CurveLabStartResponse; symbol: stri
   const [vasicek, setVasicek] = useState(start.vasicek);
   const [spread, setSpread] = useState(start.creditSpreadBps);
   const { price, pricing, problem } = lab;
+  const chosen = MODELS.find((item) => item.value === model) ?? NELSON_SIEGEL;
   useEffect(() => {
     price({ model, nelsonSiegel, vasicek, creditSpreadBps: spread });
   }, [model, nelsonSiegel, price, spread, vasicek]);
   return (
     <div className="flex flex-col gap-4">
-      <SegmentedControl label="Modèle" options={MODELS} value={model} onChange={setModel} />
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+        <SegmentedControl label="Modèle" options={MODELS} value={model} onChange={setModel} />
+        {/* Une bulle, celle du modèle choisi : les noms sont déjà écrits dans le sélecteur */}
+        <span className="inline-flex items-center gap-1 pb-2 text-sm text-text-muted">
+          Le modèle choisi
+          <InfoBubble code={chosen.glossaryCode} label={chosen.label} />
+        </span>
+      </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {model === "NELSON_SIEGEL" ? (
           <NelsonSiegelFields values={nelsonSiegel} onChange={setNelsonSiegel} />
@@ -198,15 +220,25 @@ function LabBody({ start, symbol }: { start: CurveLabStartResponse; symbol: stri
           <CurveChart pricing={pricing} />
           <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-text-muted">Prix sur votre courbe</dt>
+              <dt className="text-text-muted">
+                <TermLabel label="Prix sur votre courbe" code="clean-price" />
+              </dt>
               <dd className="font-numeric text-text">{formatNumber(pricing.cleanPrice, 3)}</dd>
             </div>
             <div>
-              <dt className="text-text-muted">Prix avec les réglages de départ</dt>
+              <dt className="text-text-muted">
+                <TermLabel
+                  label="Prix avec les réglages de départ"
+                  code="clean-price"
+                  context="Le même calcul, sur la courbe de départ : l'écart montre l'effet de vos réglages."
+                />
+              </dt>
               <dd className="font-numeric text-text">{formatNumber(pricing.startPrice, 3)}</dd>
             </div>
             <div>
-              <dt className="text-text-muted">Rendement sur votre courbe</dt>
+              <dt className="text-text-muted">
+                <TermLabel label="Rendement sur votre courbe" code="yield-to-maturity" />
+              </dt>
               <dd className="font-numeric text-text">{percent(pricing.yieldToMaturity)}</dd>
             </div>
           </dl>

@@ -10,7 +10,7 @@ export function ClosingSection() {
       data-theme="dark"
       className="home-closing relative isolate overflow-hidden text-text"
     >
-      <div className="mx-auto flex max-w-[1500px] flex-col items-start gap-8 px-4 py-28 md:px-8 md:py-40">
+      <div className="mx-auto flex max-w-[1500px] flex-col items-start gap-8 px-4 py-16 md:px-8 md:py-24">
         <h2
           id="entrer"
           className="font-display text-[clamp(3rem,8vw,7.5rem)] leading-[0.98] font-light tracking-[-0.02em]"

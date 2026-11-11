@@ -2,7 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import type { PublicPlaceResponse } from "@/shared/lib/api/generated/market-engine";
 
-import { nextOpening, openFlows, overTheCounter, placeHubs, planetTakeaway } from "./planet";
+import {
+  citiesByName,
+  cityOptionText,
+  liveCityChips,
+  MAX_CITY_CHIPS,
+  nextOpening,
+  openFlows,
+  openPlacesText,
+  overTheCounter,
+  placeHubs,
+  planetTakeaway,
+} from "./planet";
 
 function place(overrides: Partial<PublicPlaceResponse>): PublicPlaceResponse {
   return {
@@ -94,5 +105,30 @@ describe("planète des marchés (EXT-11)", () => {
         "UTC",
       ),
     ).toBe("aucune place n'est ouverte en ce moment (2 suivies).");
+  });
+});
+
+describe("villes sous la carte : une liste et quelques pastilles (EXT-73)", () => {
+  it("ne montre en pastilles que les villes vivantes, la plus grande place d'abord", () => {
+    const hubs = placeHubs(PLACES);
+
+    expect(liveCityChips(hubs).map((hub) => hub.city)).toEqual(["New York", "Francfort", "Paris"]);
+    expect(citiesByName(hubs).map((hub) => hub.city)).toEqual([
+      "Francfort",
+      "New York",
+      "Paris",
+      "Tokyo",
+    ]);
+    const newYork = hubs.find((hub) => hub.city === "New York");
+    expect(newYork === undefined ? "" : openPlacesText(newYork)).toBe("1 place ouverte sur 2");
+    expect(newYork === undefined ? "" : cityOptionText(newYork)).toBe("New York : 1 ouverte sur 2");
+  });
+
+  it("n'en montre jamais plus de douze, même quand tout est ouvert", () => {
+    const many = Array.from({ length: 30 }, (_, index) =>
+      place({ code: `P${String(index)}`, city: `Ville ${String(index)}`, sessionState: "OPEN" }),
+    );
+
+    expect(liveCityChips(placeHubs(many))).toHaveLength(MAX_CITY_CHIPS);
   });
 });

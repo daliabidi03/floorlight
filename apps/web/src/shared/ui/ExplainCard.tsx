@@ -58,6 +58,8 @@ interface ExplainCardProps {
   barTone?: DivergingTone;
   /** Ce que sont les lignes du tableau (« Variable », « Ligne »). */
   rowHeading?: string;
+  /** Le terme qui dit d'où viennent ces lignes (les variables du modèle, EXT-73). */
+  rowGlossaryCode?: GlossaryCode;
   /** Ce que dit la colonne de valeur (« Valeur ce jour-là », « Part du capital »). */
   valueHeading?: string;
 }
@@ -103,6 +105,7 @@ export function ExplainCard({
   localLabel = "Cette prédiction",
   barTone = "gainLoss",
   rowHeading = "Variable",
+  rowGlossaryCode,
   valueHeading = "Valeur ce jour-là",
 }: ExplainCardProps) {
   const [scope, setScope] = useState<Scope>("local");
@@ -167,7 +170,11 @@ export function ExplainCard({
                 <thead>
                   <tr className="border-b border-border text-left text-text-muted">
                     <th scope="col" className="py-2 font-medium">
-                      {rowHeading}
+                      {rowGlossaryCode === undefined ? (
+                        rowHeading
+                      ) : (
+                        <TermLabel label={rowHeading} code={rowGlossaryCode} />
+                      )}
                     </th>
                     <th scope="col" className="py-2 text-right font-medium">
                       {valueHeading}

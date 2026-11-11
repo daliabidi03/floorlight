@@ -19,6 +19,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
 from app.domain.candles import Candle, CandleSeries, Timeframe
+from app.domain.instrument_logo import LogoKind
 from app.domain.official_curve import OfficialCurve
 from app.domain.synthetic_history import business_days_before
 from app.services.candle_repository import CandleRepository
@@ -26,6 +27,8 @@ from app.services.candle_service import CandleService
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.data_source_repository import DataSourceRepository
 from app.services.history_service import ensure_history
+from app.services.instrument_logo_repository import InstrumentLogoRepository
+from app.services.logo_download import DownloadedLogo
 from app.services.market_overview_service import MarketOverviewService, Movers
 from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.period_statistics_repository import PeriodStatisticsRepository
@@ -287,6 +290,33 @@ class TestSummary:
         assert rate["changeRatio"] is None
         assert rate["lastDay"] == "2026-10-26"
         assert rate["sources"][0]["code"] == "US_TREASURY"
+
+    def test_the_ten_year_rate_wears_the_flag_of_its_issuer(
+        self, api: TestClient, measured: None, database_engine: Engine
+    ) -> None:
+        # Le drapeau américain est gardé pour une obligation du Trésor (EXT-65) : le taux le reprend
+        InstrumentLogoRepository(database_engine).save_all(
+            [
+                DownloadedLogo(
+                    symbol="UST-2028",
+                    kind=LogoKind.FLAG,
+                    media_type="image/webp",
+                    image=b"drapeau",
+                    source_page="https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States.svg",
+                    licence="Public domain",
+                    author="Dbenbenn",
+                    fetched_at=FIXED_NOW,
+                )
+            ]
+        )
+        try:
+            body = get(api, "/api/v1/market/public/overview/summary")
+        finally:
+            with database_engine.begin() as connection:
+                connection.execute(text("DELETE FROM instrument_logos WHERE symbol = 'UST-2028'"))
+
+        rate = next(item for item in body["indicators"] if item["symbol"] == "US10Y")
+        assert rate["logoUrl"] == "/api/v1/market/public/logos/UST-2028"
 
     def test_a_trader_sees_the_figures_of_every_index(
         self, api: TestClient, authorization: AuthorizationHeader, measured: None

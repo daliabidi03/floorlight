@@ -32,6 +32,19 @@ public class GlossaryTerm {
     @Column(name = "lesson_slug")
     private String lessonSlug;
 
+    /** Comment on obtient la valeur (EXT-73), ou {@code null} pour un mot du vocabulaire. */
+    private String method;
+
+    /** Sur quelles données elle repose (EXT-73), ou {@code null}. */
+    @Column(name = "data_used")
+    private String dataUsed;
+
+    /** D'où viennent ces données (EXT-73), ou {@code null}. */
+    private String source;
+
+    /** Selon quelle norme ou quelle référence (EXT-73), ou {@code null}. */
+    private String standard;
+
     /** Réservé à JPA. */
     protected GlossaryTerm() {}
 
@@ -57,5 +70,21 @@ public class GlossaryTerm {
 
     public String lessonSlug() {
         return lessonSlug;
+    }
+
+    public String method() {
+        return method;
+    }
+
+    public String dataUsed() {
+        return dataUsed;
+    }
+
+    public String source() {
+        return source;
+    }
+
+    public String standard() {
+        return standard;
     }
 }

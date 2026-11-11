@@ -26,6 +26,7 @@ export function TrendPredictionCard({ symbol }: { symbol: string }) {
   return (
     <Card
       title="Tendance prévue par l'IA"
+      glossaryCode="trend-prediction"
       description="Prévision sur les 5 prochaines séances, son incertitude et son explication."
       actions={
         prediction !== null && (

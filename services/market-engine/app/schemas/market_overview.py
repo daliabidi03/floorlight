@@ -87,6 +87,13 @@ class MarketSummaryResponse(CamelModel):
     indicators: list[OverviewItemResponse]
 
 
+def _logo_url(item: OverviewItem) -> str | None:
+    """L'image de l'élément : la sienne, ou celle qui le représente (le drapeau d'un taux)."""
+    if item.logo_symbol is not None:
+        return f"{LOGO_PATH}/{item.logo_symbol}"
+    return f"{LOGO_PATH}/{item.symbol}" if item.has_logo else None
+
+
 def to_item_response(item: OverviewItem) -> OverviewItemResponse:
     return OverviewItemResponse(
         symbol=item.symbol,
@@ -107,7 +114,7 @@ def to_item_response(item: OverviewItem) -> OverviewItemResponse:
         relative_volume=item.relative_volume,
         is_shorter_than_period=item.is_shorter_than_period,
         has_synthetic_history=item.has_synthetic_history,
-        logo_url=f"{LOGO_PATH}/{item.symbol}" if item.has_logo else None,
+        logo_url=_logo_url(item),
         points=[OverviewPointResponse(at=point.at, value=point.value) for point in item.points],
         sources=[to_source_response(source) for source in item.sources],
     )

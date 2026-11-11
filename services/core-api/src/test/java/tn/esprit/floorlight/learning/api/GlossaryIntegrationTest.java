@@ -57,6 +57,29 @@ class GlossaryIntegrationTest {
     }
 
     @Test
+    void aCalculatedValueSaysHowWhatFromWhereAndAgainstWhichStandard() {
+        JsonNode zScore = null;
+        JsonNode sector = null;
+        for (JsonNode term : terms()) {
+            if (term.get("code").asString().equals("z-score")) {
+                zScore = term;
+            }
+            if (term.get("code").asString().equals("isin")) {
+                sector = term;
+            }
+        }
+
+        // EXT-73 : comment on l'obtient, sur quelles données, d'où elles viennent, selon quelle norme
+        assertThat(zScore).isNotNull();
+        assertThat(zScore.get("method").asString()).contains("60 rendements");
+        assertThat(zScore.get("data").asString()).isNotBlank();
+        assertThat(zScore.get("source").asString()).contains("ai-service");
+        assertThat(zScore.get("standard").asString()).contains("F-AI-07");
+        assertThat(sector).isNotNull();
+        assertThat(sector.get("standard").asString()).contains("ISO 6166");
+    }
+
+    @Test
     void termsAreSortedAlphabeticallyForReading() {
         List<String> names = new ArrayList<>();
         terms().forEach(term -> names.add(term.get("term").asString()));
