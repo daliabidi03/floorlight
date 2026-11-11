@@ -113,6 +113,10 @@ class ScenarioService:
         self.clock = clock
         self.seed = seed
 
+    def built_ins(self) -> list[ListedScenario]:
+        """Les modèles et les crises rejouées en service, archivés exceptés."""
+        return self._active_built_ins()
+
     def _active_built_ins(self) -> list[ListedScenario]:
         archived = self.repository.archived_codes()
         return [item for item in built_in_scenarios() if item.scenario.code not in archived]

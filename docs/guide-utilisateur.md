@@ -175,11 +175,15 @@ Le score corrige le rendement du risque pris : `score = rendement − ½ × bais
 
 ![Résultat d'un stress test](captures/guide/30-stress-test.webp)
 
-1. Choisissez un scénario, une crise rejouée ou votre propre scénario.
+**Comprendre** répond d'abord à chaque question : pourquoi un stress test, le calcul en quatre étapes, ce que mesure chaque indicateur et d'où viennent ses seuils, ce que touche chaque variable, sur quoi repose chaque scénario, les données et leurs sites officiels, le choix des banques et les modèles.
+
+1. Choisissez un scénario, une crise rejouée, un scénario publié pour tous ou le vôtre.
 2. Choisissez les banques à tester.
 3. Lancez : le calcul se termine en quelques secondes et se retrouve dans **Mes analyses**.
 
-Le résultat présente la trajectoire de chaque indicateur, les zones vert, orange et rouge, le besoin en capital, et le poids de chaque choc. Le **Rapport PDF** résume le tout.
+Les années sont les vraies : les bilans de fin 2024, puis 2025, 2026 et 2027. Le résultat présente la trajectoire de chaque indicateur, les zones vert, orange et rouge, le besoin en capital et le poids de chaque choc. Le **Rapport PDF** reprend tout, en détail : synthèse et courbes, scénario, chaque banque, seuils, sources, modèles et limites.
+
+**Scénarios et seuils** (administrateur, dans la même section) publie un scénario pour tous les analystes et règle les seuils des zones. Chaque seuil dit s'il vient d'une règle de la BCT (la solvabilité, 10 %) ou d'un repère de lecture.
 
 Les agrégats viennent de la Banque centrale de Tunisie. Les banques A, B et C sont **synthétiques**, et l'écran l'indique. Les scénarios, eux, sont **simulés**.
 

@@ -6,6 +6,7 @@ import type { StressRunSummaryResponse } from "@/shared/lib/api/generated/risk-l
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { DataTable } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { yearSpan } from "@/features/stress-testing/utils/stress-results";
 
 /** Mes stress tests (UI-09) : chacun se rouvre tel qu'il a été calculé, ou part en PDF. */
 export function SavedStressTestsTable({ runs }: { runs: StressRunSummaryResponse[] }) {
@@ -40,9 +41,9 @@ export function SavedStressTestsTable({ runs }: { runs: StressRunSummaryResponse
         },
         {
           key: "horizon",
-          header: "Horizon",
-          isNumeric: true,
-          render: (run) => (run.horizon === 1 ? "1 an" : `${String(run.horizon)} ans`),
+          header: "Années",
+          // Les vraies années du scénario (EXT-70) : « 2025 », « 2025 à 2027 »
+          render: (run) => yearSpan(run.years),
         },
         { key: "date", header: "Calculé le", render: (run) => formatDateTime(run.computedAt) },
         {

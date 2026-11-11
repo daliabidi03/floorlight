@@ -1,4 +1,4 @@
-"""Le rapport PDF d'un stress test (ST-RES-01)."""
+"""Le rapport PDF d'un stress test (ST-RES-01, EXT-72) : détaillé, en vraies années, sourcé."""
 
 from datetime import UTC, datetime
 from io import BytesIO
@@ -8,54 +8,137 @@ from pypdf import PdfReader
 
 from app.services.stress_report import render_stress_report
 
-GENERATED_AT = datetime(2026, 11, 6, 15, 32, tzinfo=UTC)
+GENERATED_AT = datetime(2026, 11, 11, 15, 32, tzinfo=UTC)
 
 
-def stressed_bank(absorbed: float) -> dict[str, Any]:
+def indicator(
+    code: str, label: str, start: float, values: list[float], zones: list[str]
+) -> dict[str, Any]:
+    return {"code": code, "label": label, "start": start, "values": values, "zones": zones}
+
+
+def stressed_bank(absorbed: float, breach: int | None = 1) -> dict[str, Any]:
     return {
+        "bank_code": "ISLAMIC-SECTOR",
         "bank_name": "Banques islamiques tunisiennes (3)",
+        "bank_type": "ISLAMIC",
         "origin": "REPORTED",
         "indicators": [
-            {
-                "label": "Ratio de solvabilité",
-                "start": 0.134,
-                "values": [0.097, 0.088, 0.086],
-                "zones": ["RED", "RED", "RED"],
-            }
+            indicator(
+                "SOLVENCY_RATIO",
+                "Ratio de solvabilité",
+                0.134,
+                [0.097, 0.088, 0.086],
+                ["RED", "RED", "RED"],
+            ),
+            indicator(
+                "NPL_RATIO",
+                "Financements non performants",
+                0.067,
+                [0.08, 0.09, 0.095],
+                ["GREEN", "GREEN", "GREEN"],
+            ),
         ],
         "credit_losses": 79.0,
         "market_losses": 228.0,
         "revenue_losses": 18.0,
         "absorbed_by_depositors": absorbed,
+        "equity_impact": -312.0,
         "capital_need": 119.0,
         "resilience_score": 0.0,
-        "years_before_breach": 1,
+        "years_before_breach": breach,
+        "worst_zone": "RED",
     }
 
 
-def report_text(absorbed: float) -> str:
-    run = {
+def stored_run(absorbed: float = 13.0, **overrides: Any) -> dict[str, Any]:
+    run: dict[str, Any] = {
+        "id": "8f0b6c1e-5d1a-4f5e-9a51-0c9a4c2f6f10",
+        "scenario_code": "RECESSION+RATE_SHOCK",
         "scenario_name": "Chocs simultanés",
         "scenario_description": "Récession & hausse des taux",
         "horizon": 3,
+        "shocks": [
+            {"variable": "GDP_GROWTH", "label": "Croissance du PIB", "values": [-4.0, -2.0, 0.0]},
+            {"variable": "POLICY_RATE", "label": "Taux d'intérêt", "values": [3.0, 3.0, 2.0]},
+            {
+                "variable": "EQUITY_MARKET",
+                "label": "Marchés financiers",
+                "values": [-30.0, -25.0, -15.0],
+            },
+        ],
         "banks": [stressed_bank(absorbed)],
+        "computed_at": "2026-11-11T09:00:00+00:00",
+        "gdp_sensitivity": -0.009,
+        "unemployment_sensitivity": 0.075,
+        "rate_sensitivity": 0.0,
+        "base_year": 2024,
     }
+    run.update(overrides)
+    return run
+
+
+def report_text(run: dict[str, Any]) -> str:
     reader = PdfReader(BytesIO(render_stress_report(run, GENERATED_AT)))
-    return " ".join(page.extract_text() for page in reader.pages).replace("\n", " ")
+    text = " ".join(page.extract_text() for page in reader.pages)
+    return text.replace("\n", " ").replace("\u00a0", " ")
 
 
 def test_the_report_says_the_scenario_the_figures_and_that_it_is_a_simulation() -> None:
-    text = report_text(absorbed=13.0)
+    text = report_text(stored_run())
 
-    assert "Stress test : Chocs simultanés" in text
+    assert "Chocs simultanés" in text
     assert "Récession & hausse des taux" in text
     assert "Simulation éducative" in text
     assert "13,4" in text
     assert "8,6" in text
     assert "Rouge" in text
-    assert "absorbent 13" in text
+    assert "Absorbé par les dépôts participatifs" in text
     assert "Banque centrale de Tunisie" in text
 
 
-def test_a_conventional_bank_has_no_depositor_sentence() -> None:
-    assert "absorbent" not in report_text(absorbed=0.0)
+def test_the_report_answers_every_question_of_the_guide() -> None:
+    text = report_text(stored_run())
+
+    for section in (
+        "1. Synthèse",
+        "2. Pourquoi un stress test, et le calcul",
+        "3. Le scénario",
+        "4. Les résultats, banque par banque",
+        "5. Les indicateurs et leurs seuils",
+        "6. Les données, les sources et les banques",
+        "7. Les modèles et les hypothèses",
+        "8. Les limites",
+    ):
+        assert section in text
+    # Pourquoi, le calcul, d'où viennent les valeurs du scénario (les deux composants)
+    assert "Pourquoi un stress test ?" in text
+    assert "Canaux de perte" in text
+    assert "Réserve fédérale" in text and "récession sévère" in text
+    # Les seuils et leur origine, les sources et leurs sites, les banques réelles réunies
+    assert "circulaire 2018-06" in text
+    assert "www.fdic.gov" in text
+    assert "Banque Zitouna" in text
+    # Les modèles : leur base, leur test et ce que ce calcul a utilisé
+    assert "400 banques américaines" in text
+    assert "7,5 %" in text
+    assert "Duration modifiée des titres" in text
+
+
+def test_the_report_uses_the_real_years() -> None:
+    text = report_text(stored_run())
+
+    assert "2025" in text and "2026" in text and "2027" in text
+    assert "sous le minimum en 2025" in text
+    assert "Année 1" not in text
+
+
+def test_a_conventional_bank_has_no_depositor_line() -> None:
+    assert "Absorbé par les dépôts participatifs" not in report_text(stored_run(absorbed=0.0))
+
+
+def test_a_run_saved_before_the_years_still_starts_from_2024() -> None:
+    run = stored_run()
+    del run["base_year"]
+
+    assert "Solvabilité fin 2024" in report_text(run)

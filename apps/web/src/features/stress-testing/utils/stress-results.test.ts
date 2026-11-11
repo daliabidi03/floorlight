@@ -15,6 +15,7 @@ import {
   trajectoryYear,
   typeSummaries,
   typeTakeaway,
+  yearSpan,
 } from "./stress-results";
 
 function bank(
@@ -45,6 +46,7 @@ function bank(
     capitalNeed: 0,
     resilienceScore: 80,
     yearsBeforeBreach: null,
+    breachYear: null,
     worstZone: "GREEN",
   };
 }
@@ -57,6 +59,8 @@ function runOf(banks: BankResultResponse[]): StressRunResponse {
     scenarioDescription: "Une récession.",
     computedAt: "2026-11-06T09:00:00Z",
     horizon: 2,
+    baseYear: 2024,
+    years: [2025, 2026],
     shocks: [],
     gdpSensitivity: 0,
     unemploymentSensitivity: 0,
@@ -81,11 +85,11 @@ function heatRow(name: string, zones: ("GREEN" | "RED")[]): HeatRowResponse {
 }
 
 describe("Trajectoires des indicateurs", () => {
-  it("part de 2024 et compte ensuite en années de scénario", () => {
-    const dates = trajectoryDates(2);
+  it("part des bilans de fin 2024, puis dit les vraies années du scénario (EXT-70)", () => {
+    const dates = trajectoryDates({ baseYear: 2024, years: [2025, 2026] });
 
     expect(dates).toEqual(["2024-12-31", "2025-12-31", "2026-12-31"]);
-    expect(dates.map(trajectoryYear)).toEqual(["2024", "Année 1", "Année 2"]);
+    expect(dates.map(trajectoryYear)).toEqual(["2024", "2025", "2026"]);
   });
 
   it("met le départ avant les années du scénario", () => {
@@ -170,5 +174,13 @@ describe("Carte de chaleur (ST-RES-07)", () => {
     expect(heatmapTakeaway([heatRow("Doux", ["GREEN"])])).toBe(
       "Aucun scénario ne fait passer un indicateur en zone rouge pour cette banque.",
     );
+  });
+});
+
+describe("années d'un scénario (EXT-70)", () => {
+  it("se disent en vraies années", () => {
+    expect(yearSpan([2025, 2026, 2027])).toBe("2025 à 2027");
+    expect(yearSpan([2025])).toBe("2025");
+    expect(yearSpan([])).toBe("");
   });
 });

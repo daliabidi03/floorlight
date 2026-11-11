@@ -126,7 +126,7 @@ test.describe("captures du guide utilisateur", () => {
     await open(page, "/admin/supervision", "46-supervision");
     await open(page, "/admin/audit-log", "47-journal-d-audit");
     await open(page, "/admin/ai-models", "48-modeles-ia");
-    await open(page, "/admin/stress-scenarios", "49-scenarios-de-stress");
+    await open(page, "/stress-testing/scenarios-and-thresholds", "49-scenarios-de-stress");
     await open(page, "/admin/learning-content", "50-contenus");
   });
 });

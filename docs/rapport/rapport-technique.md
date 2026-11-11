@@ -46,7 +46,7 @@
 | Instruments au catalogue | **1 105** : 956 actions, 31 obligations, 25 matières premières, 44 paires de devises, 49 indices ; 62 instruments vedettes | [`catalogue_facts.py`](../../services/market-engine/tests/integration/catalogue_facts.py) · [`e2e/markets.spec.ts`](../../apps/web/e2e/markets.spec.ts) |
 | Places boursières | **164** au registre : les membres et affiliés de la WFE, 29 grandes places hors de la fédération, et une bourse de valeurs (ISO 10383) pour chacun des 48 pays qui n'en avaient pas ; 62 avec horaires et jours fériés, 53 qui portent des instruments | [ADR-043](../decisions/ADR-043-places-du-monde.md) · [`test_place_registry.py`](../../services/market-engine/tests/domain/test_place_registry.py) |
 | Sources de données citées | **44** codes de source, dont **22** officielles | `GET /api/v1/market/public/sources` · [`test_public_demo_integration.py`](../../services/market-engine/tests/integration/test_public_demo_integration.py) |
-| Exigences du cahier des charges | **229** : **209** faites, **17** du programme de la semaine en cours (lots D à J), **3** reportées (mise en ligne) | [`matrice-tracabilite.md`](../matrice-tracabilite.md) |
+| Exigences du cahier des charges | **229** : **213** faites, **13** du programme de la semaine en cours (lots E à J), **3** reportées (mise en ligne) | [`matrice-tracabilite.md`](../matrice-tracabilite.md) |
 | Formules documentées | **190** fiches, chacune avec son test | [`formules.md`](../formules.md) |
 | Décisions d'architecture (ADR) | **49** | [`docs/decisions/`](../decisions/) |
 | Historique | plus de 420 commits depuis le 26/10/2026 | `git log` |
@@ -61,7 +61,7 @@
 | IA des marchés et XAI | prédiction de tendance comparée à une référence simple, recommandations, régimes et anomalies, sentiment des actualités (FinBERT), agent de trading PPO et DQN, explications SHAP et LIME | [ADR-028](../decisions/ADR-028-ia-des-marches.md) |
 | Académie et Arène | parcours, leçons, quiz, évaluations, stratégies avancées, scénarios de marché et crises réelles rejouées, concours au classement ajusté au risque, défis et badges | [ADR-023](../decisions/ADR-023-academie-et-arene.md) à [ADR-027](../decisions/ADR-027-contenus-pedagogiques.md) |
 | Salle des jeux | 20 niveaux en 5 chapitres (crises réelles, simulées et mondes fictifs), outils du joueur (modèles, stratégies, agent), score, classement dans l'Arène, rapport de fin de niveau | [ADR-047](../decisions/ADR-047-salle-des-jeux.md) |
-| Stress testing bancaire | banques conventionnelles et islamiques, scénarios, modèles comparés, résultats expliqués | [ADR-003](../decisions/ADR-003-banques-non-conventionnelles.md), [ADR-037](../decisions/ADR-037-stress-testing-bancaire.md) |
+| Stress testing bancaire | banques conventionnelles et islamiques, scénarios, modèles comparés, résultats expliqués ; un onglet « Comprendre » qui répond à chaque question, les vraies années, la source de chaque seuil et de chaque scénario, un rapport PDF détaillé | [ADR-003](../decisions/ADR-003-banques-non-conventionnelles.md), [ADR-037](../decisions/ADR-037-stress-testing-bancaire.md), [ADR-057](../decisions/ADR-057-stress-testing-qui-s-explique.md) |
 | Actuariat | tarification, marges, sinistralité, provisionnement (Chain Ladder), probabilité de ruine | [ADR-038](../decisions/ADR-038-actuariat.md) |
 | Administration et supervision | comptes (cycle de vie complet, actions groupées, continuité de l'administrateur), données de marché, paramètres de simulation, résultats, statistiques, supervision, journal d'audit chaîné | [ADR-019](../decisions/ADR-019-console-d-administration.md), [ADR-039](../decisions/ADR-039-administration-des-resultats.md), [ADR-044](../decisions/ADR-044-gestion-des-utilisateurs.md) |
 | Tableau de bord | planète des marchés, liste de suivi, carte de chaleur, plus fortes variations, calendrier macroéconomique, widgets du portefeuille, disposition personnalisable | [ADR-036](../decisions/ADR-036-tableau-de-bord-verre-intelligent.md), [ADR-048](../decisions/ADR-048-finitions.md) |
@@ -610,4 +610,5 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 [053 Prix réels au maximum](../decisions/ADR-053-prix-reels.md) ·
 [054 Typographie](../decisions/ADR-054-typographie.md) ·
 [055 Le logo de chaque instrument](../decisions/ADR-055-logos-des-instruments.md) ·
-[056 Les références de design appliquées en principes](../decisions/ADR-056-references-de-design.md)
+[056 Les références de design appliquées en principes](../decisions/ADR-056-references-de-design.md) ·
+[057 Un stress testing qui s'explique lui-même](../decisions/ADR-057-stress-testing-qui-s-explique.md)

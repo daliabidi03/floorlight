@@ -24,8 +24,16 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 /** Une banque sous un scénario : avant, après, pertes, zones (ST-RES-04, ST-MDL-03 à 05). */
-export function BankStressCard({ bank, horizon }: { bank: BankResultResponse; horizon: number }) {
-  const years = Array.from({ length: horizon }, (_, index) => index);
+export function BankStressCard({
+  bank,
+  baseYear,
+  years,
+}: {
+  bank: BankResultResponse;
+  /** Les bilans de départ et les années du scénario, donnés par l'API (EXT-70). */
+  baseYear: number;
+  years: readonly number[];
+}) {
   return (
     <Card
       title={bank.bankName}
@@ -66,16 +74,16 @@ export function BankStressCard({ bank, horizon }: { bank: BankResultResponse; ho
             { key: "label", header: "Indicateur", render: (line) => line.label },
             {
               key: "start",
-              header: "2024",
+              header: String(baseYear),
               isNumeric: true,
               render: (line) => formatRate(line.start, RATE_DIGITS),
             },
-            ...years.map((year) => ({
+            ...years.map((year, index) => ({
               key: `year-${String(year)}`,
-              header: `Année ${String(year + 1)}`,
+              header: String(year),
               isNumeric: true,
               render: (line: IndicatorPathResponse) =>
-                formatRate(line.values[year] ?? 0, RATE_DIGITS),
+                formatRate(line.values[index] ?? 0, RATE_DIGITS),
             })),
             {
               key: "zone",

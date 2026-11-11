@@ -59,6 +59,9 @@ def test_a_stress_test_gives_each_bank_its_trajectory_and_its_losses(
 
     assert run["scenarioName"] == "Récession"
     assert run["horizon"] == 3
+    # Les vraies années (EXT-70) : bilans de fin 2024, puis 2025 à 2027
+    assert run["baseYear"] == 2024
+    assert run["years"] == [2025, 2026, 2027]
     conventional, islamic = run["banks"]
     assert conventional["bankType"] == "CONVENTIONAL"
     solvency = next(item for item in islamic["indicators"] if item["code"] == "SOLVENCY_RATIO")

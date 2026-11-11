@@ -26,7 +26,8 @@ export function ShockPathFields({ horizon, paths, onChange }: ShockPathFieldsPro
               return (
                 <RangeField
                   key={year}
-                  label={`Année ${String(year + 1)}`}
+                  // La vraie année de l'écart (EXT-70), donnée par l'API avec les bornes
+                  label={String(bound.years[year] ?? year + 1)}
                   value={value}
                   min={bound.minimum}
                   max={bound.maximum}

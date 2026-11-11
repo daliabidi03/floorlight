@@ -24,7 +24,7 @@ test.describe("administration du stress testing sur la plateforme démarrée", (
     async ({ page }) => {
       const consoleProblems = collectConsoleProblems(page);
       await openAdminSession(page);
-      await page.goto("/admin/stress-scenarios");
+      await page.goto("/stress-testing/scenarios-and-thresholds");
 
       const name = `Partagé ${String(Date.now())}`;
       await page.getByRole("button", { name: "En partir : Récession" }).click();
@@ -39,7 +39,7 @@ test.describe("administration du stress testing sur la plateforme démarrée", (
       await page.goto("/stress-testing");
       await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
 
-      await page.goto("/admin/stress-scenarios");
+      await page.goto("/stress-testing/scenarios-and-thresholds");
       await page.getByLabel("Chercher un scénario").fill(name);
       await page.getByRole("button", { name: `Archiver ${name}` }).click();
       await expect(page.getByRole("button", { name: `Réactiver ${name}` })).toBeVisible();

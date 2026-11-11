@@ -11,6 +11,7 @@ function bank(overrides: Partial<BankResultResponse>): BankResultResponse {
     resilienceScore: 62,
     capitalNeed: 0,
     yearsBeforeBreach: null,
+    breachYear: null,
     indicators: [],
     ...overrides,
   } as BankResultResponse;
@@ -23,9 +24,11 @@ describe("à retenir d'une banque", () => {
     );
   });
 
-  it("dit quand le minimum est franchi, et ce qu'il faudrait lever", () => {
-    expect(normalized(bankTakeaway(bank({ yearsBeforeBreach: 2, capitalNeed: 1250 })))).toBe(
-      "La solvabilité passe sous le minimum en année 2 : il faudrait 1 250 MDT de fonds propres.",
+  it("dit l'année où le minimum est franchi, la vraie (EXT-70), et ce qu'il faudrait lever", () => {
+    expect(
+      normalized(bankTakeaway(bank({ yearsBeforeBreach: 2, breachYear: 2026, capitalNeed: 1250 }))),
+    ).toBe(
+      "La solvabilité passe sous le minimum en 2026 : il faudrait 1 250 MDT de fonds propres.",
     );
   });
 });

@@ -92,7 +92,7 @@ export function BankDetailModal({ bank }: { bank: BankSummaryResponse }) {
       open={isOpen}
       onOpenChange={setIsOpen}
       title={bank.name}
-      description="Bilan de fin 2024, en millions de dinars."
+      description={`Bilan de fin ${String(bank.baseYear)}, en millions de dinars.`}
       trigger={
         <button
           type="button"

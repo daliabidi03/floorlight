@@ -223,6 +223,17 @@ export const NAVIGATION: NavigationGroup[] = [
         permission: "stress_test:run",
       },
       {
+        // Dans la section Stress testing, à côté des tests qu'il règle (EXT-71)
+        path: "/stress-testing/scenarios-and-thresholds",
+        label: "Scénarios et seuils",
+        title: "Scénarios de stress et seuils",
+        description: "Scénarios publiés pour tous et seuils des zones verte, orange, rouge.",
+        requirements: ["ADM-05", "EXT-71"],
+        phase: 8,
+        icon: ShieldCheck,
+        permission: "stress_scenario:manage",
+      },
+      {
         path: "/actuarial",
         label: "Actuariat",
         title: "Ce produit d'assurance est-il bien tarifé ?",
@@ -296,16 +307,6 @@ export const NAVIGATION: NavigationGroup[] = [
         phase: 6,
         icon: Waves,
         permission: "market_scenario:manage",
-      },
-      {
-        path: "/admin/stress-scenarios",
-        label: "Scénarios de stress",
-        title: "Scénarios de stress et seuils",
-        description: "Scénarios de stress bancaire et seuils des zones verte, orange, rouge.",
-        requirements: ["ADM-05"],
-        phase: 8,
-        icon: ShieldCheck,
-        permission: "stress_scenario:manage",
       },
       {
         path: "/admin/simulation-settings",

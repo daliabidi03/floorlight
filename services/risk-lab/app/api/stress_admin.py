@@ -17,6 +17,7 @@ from app.schemas.stress_admin import (
     to_threshold_response,
 )
 from app.schemas.stress_tests import ScenarioRequest
+from app.services.bank_catalogue import starting_values
 from floorlight_audit import Author
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
 from floorlight_observability import current_correlation_id
@@ -117,7 +118,8 @@ def set_stress_scenario_status(
     response_model=list[ThresholdResponse],
 )
 def list_stress_thresholds(admin: StressAdmin) -> list[ThresholdResponse]:
-    return [to_threshold_response(item) for item in admin.managed_thresholds()]
+    values = starting_values()
+    return [to_threshold_response(item, values) for item in admin.managed_thresholds()]
 
 
 @router.put(
@@ -135,4 +137,6 @@ def set_stress_threshold(
     clock: ClockDependency,
 ) -> ThresholdResponse:
     author = Author(user, current_correlation_id(), clock())
-    return to_threshold_response(admin.set_threshold(author, code, request.orange, request.red))
+    return to_threshold_response(
+        admin.set_threshold(author, code, request.orange, request.red), starting_values()
+    )

@@ -165,6 +165,8 @@ def test_the_ranking_puts_what_matters_first_with_its_consequence(
     assert weights == sorted(weights, reverse=True)
     assert all(0 <= item["plausibility"] <= 100 for item in ranking)
     assert all(item["consequence"].startswith("La solvabilité perd") for item in ranking)
+    # Les vraies années, jamais « en année 1 » (EXT-70)
+    assert not any("en année" in item["consequence"] for item in ranking)
 
 
 def test_the_heatmap_gives_every_indicator_for_every_scenario(

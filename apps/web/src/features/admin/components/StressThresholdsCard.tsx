@@ -14,6 +14,40 @@ import { StressThresholdModal } from "./StressThresholdModal";
 
 const RATE_DIGITS = 1;
 
+/** La valeur de départ d'un groupe de banques, ou un tiret si la BCT ne la publie pas. */
+function startingValue(value: number | null): string {
+  return value === null ? "—" : formatRate(value, RATE_DIGITS);
+}
+
+/** Règle de la BCT (avec son lien) ou repère de lecture, puis la raison en une phrase (EXT-71). */
+function ThresholdBasisNote({ threshold }: { threshold: ThresholdResponse }) {
+  const isRule = threshold.basis === "REGULATORY";
+  return (
+    <span className="flex max-w-sm flex-col gap-0.5">
+      <span className="font-medium text-text">
+        {isRule ? "Règle de la BCT" : "Repère de lecture"}
+      </span>
+      <span className="text-xs text-text-muted">
+        {threshold.basisText}
+        {threshold.sourceUrl !== null && (
+          <>
+            {" "}
+            <a
+              href={threshold.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-2"
+            >
+              La source
+              <span className="sr-only"> : {threshold.sourceName} (nouvel onglet)</span>
+            </a>
+          </>
+        )}
+      </span>
+    </span>
+  );
+}
+
 /** Les seuils des zones verte, orange et rouge (ST-MDL-04), réglables par l'administrateur. */
 export function StressThresholdsCard() {
   const { thresholds, problem, retry } = useStressThresholds();
@@ -21,7 +55,7 @@ export function StressThresholdsCard() {
   return (
     <Card
       title="Seuils des zones"
-      description="Au-delà du seuil orange, la vigilance ; au-delà du rouge, l'alerte. Le seuil rouge de solvabilité sert aussi de minimum au besoin en capital."
+      description="Au-delà de l'orange, la vigilance ; au-delà du rouge, l'alerte. Le rouge de la solvabilité est aussi le minimum du capital à lever."
     >
       {thresholds !== null && (
         <DataTable<ThresholdResponse>
@@ -43,6 +77,24 @@ export function StressThresholdsCard() {
               header: "Rouge",
               isNumeric: true,
               render: (threshold) => formatRate(threshold.red, RATE_DIGITS),
+            },
+            {
+              key: "basis",
+              header: "D'où vient ce seuil",
+              render: (threshold) => <ThresholdBasisNote threshold={threshold} />,
+              csvValue: (threshold) => threshold.basisText,
+            },
+            {
+              key: "conventional",
+              header: `Conventionnelles fin ${String(thresholds[0]?.baseYear ?? "")}`,
+              isNumeric: true,
+              render: (threshold) => startingValue(threshold.conventionalValue),
+            },
+            {
+              key: "islamic",
+              header: `Islamiques fin ${String(thresholds[0]?.baseYear ?? "")}`,
+              isNumeric: true,
+              render: (threshold) => startingValue(threshold.islamicValue),
             },
             {
               key: "changed",

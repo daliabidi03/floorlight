@@ -66,7 +66,8 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/admin/ai-data": "Voir les données d'entraînement de l'IA : source, licence, version.",
   "/admin/ai-models": "Comparer, activer et réentraîner les modèles d'IA.",
   "/admin/market-scenarios": "Créer et régler les scénarios de crise de marché.",
-  "/admin/stress-scenarios": "Créer les scénarios de stress bancaire et régler les seuils.",
+  "/stress-testing/scenarios-and-thresholds":
+    "Publier des scénarios de stress pour tous et régler les seuils des zones.",
   "/admin/simulation-settings": "Choisir le mode des prix et régler la simulation.",
   "/admin/players": "Suivre les joueurs de la Salle des jeux.",
   "/admin/announcements": "Envoyer une annonce à tous ou à un rôle.",

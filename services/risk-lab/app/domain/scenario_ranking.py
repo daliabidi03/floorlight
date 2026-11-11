@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from app.domain.bank_panel import IndicatorCode
+from app.domain.bank_panel import BASE_YEAR, IndicatorCode
 from app.domain.stress_chain import Projection
 from app.domain.stress_outcome import Threshold, outcome_of
 
@@ -37,11 +37,11 @@ def consequence_of(
     outcome = outcome_of(projection, thresholds)
     lost = f"La solvabilité perd {_points(severity)} points"
     if outcome.years_before_breach is not None and outcome.capital_need < MIN_STATED_NEED:
-        return f"{lost} et touche le minimum en année {outcome.years_before_breach}."
+        return f"{lost} et touche le minimum en {BASE_YEAR + outcome.years_before_breach}."
     if outcome.years_before_breach is not None:
         need = f"{outcome.capital_need:,.0f}".replace(",", NARROW_NO_BREAK_SPACE)
         return (
-            f"{lost} et passe sous le minimum en année {outcome.years_before_breach} : "
+            f"{lost} et passe sous le minimum en {BASE_YEAR + outcome.years_before_breach} : "
             f"il faudrait {need} MDT."
         )
     return f"{lost} et reste au-dessus du minimum."

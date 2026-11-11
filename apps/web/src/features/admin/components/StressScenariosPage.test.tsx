@@ -25,8 +25,10 @@ const RECESSION: ManagedScenarioResponse = {
   name: "Récession",
   description: "Le PIB recule.",
   horizon: 3,
+  years: [2025, 2026, 2027],
   shocks: [{ variable: "GDP_GROWTH", label: "Croissance du PIB", values: [-3, -2, -1] }],
   isArchived: false,
+  rationale: "Une récession sévère mais plausible.",
 };
 const SHARED: ManagedScenarioResponse = {
   ...RECESSION,
@@ -34,6 +36,8 @@ const SHARED: ManagedScenarioResponse = {
   kind: "SHARED",
   name: "Choc partagé",
   horizon: 2,
+  years: [2025, 2026],
+  rationale: "Publié par un administrateur : ses valeurs sont les siennes.",
 };
 const SOLVENCY: ThresholdResponse = {
   code: "SOLVENCY_RATIO",
@@ -44,9 +48,23 @@ const SOLVENCY: ThresholdResponse = {
   defaultRed: 0.1,
   isLowBad: true,
   changedAt: null,
+  basis: "REGULATORY",
+  basisText: "Rouge : le minimum réglementaire de 10 % (BCT, circulaire 2018-06).",
+  sourceName: "Banque centrale de Tunisie, Rapport annuel sur la supervision bancaire 2024",
+  sourceUrl: "https://www.bct.gov.tn/bct/siteprod/documents/sup_bc_fr_2024.pdf",
+  baseYear: 2024,
+  conventionalValue: 0.139,
+  islamicValue: 0.134,
 };
 const BOUNDS: ShockBoundsResponse[] = [
-  { variable: "GDP_GROWTH", label: "Croissance du PIB", minimum: -10, maximum: 5, unit: "points" },
+  {
+    variable: "GDP_GROWTH",
+    label: "Croissance du PIB",
+    minimum: -10,
+    maximum: 5,
+    unit: "points",
+    years: [2025, 2026, 2027],
+  },
 ];
 
 function stubAdmin(handlers: Record<string, FakeHandler> = {}, account = ADMIN) {
@@ -62,7 +80,7 @@ function stubAdmin(handlers: Record<string, FakeHandler> = {}, account = ADMIN) 
 describe("Scénarios de stress et seuils (ADM-05)", () => {
   it("liste les scénarios : on part d'un modèle, on modifie un scénario partagé", async () => {
     stubAdmin();
-    await renderAppAt("/admin/stress-scenarios");
+    await renderAppAt("/stress-testing/scenarios-and-thresholds");
 
     const table = await screen.findByRole("table", { name: "Scénarios de stress" });
     const model = within(table).getByRole("row", { name: /Récession/ });
@@ -76,6 +94,51 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
     expect(within(shared).getByRole("button", { name: "Modifier Choc partagé" })).toBeEnabled();
   });
 
+  it("dit pourquoi, comment, ce qu'il change et d'où vient chaque valeur (EXT-71)", async () => {
+    stubAdmin();
+    await renderAppAt("/stress-testing/scenarios-and-thresholds");
+
+    const guide = await screen.findByRole("region", { name: "Comprendre cet écran" });
+    for (const question of [
+      "Pourquoi cet écran ?",
+      "Comment ?",
+      "Ce qu'il change",
+      "D'où vient chaque valeur ?",
+    ]) {
+      expect(within(guide).getByText(question)).toBeVisible();
+    }
+    // Un seuil : sa règle, sa source, et les banques au départ
+    const thresholds = await screen.findByRole("table", { name: "Seuils des zones" });
+    const solvency = within(thresholds).getByRole("row", { name: /Ratio de solvabilité/ });
+    expect(solvency).toHaveTextContent("Règle de la BCT");
+    expect(within(solvency).getByRole("link", { name: /La source/ })).toHaveAttribute(
+      "href",
+      "https://www.bct.gov.tn/bct/siteprod/documents/sup_bc_fr_2024.pdf",
+    );
+    expect(solvency).toHaveTextContent(/13,9\s%/);
+    expect(
+      within(thresholds).getByRole("columnheader", { name: "Conventionnelles fin 2024" }),
+    ).toBeInTheDocument();
+    // Un scénario : ses années et d'où viennent ses chiffres
+    const scenarios = await screen.findByRole("table", { name: "Scénarios de stress" });
+    const model = within(scenarios).getByRole("row", { name: /Récession/ });
+    expect(model).toHaveTextContent("2025 à 2027");
+    expect(model).toHaveTextContent("Une récession sévère mais plausible.");
+  });
+
+  it("l'ancienne adresse de l'administration mène à l'écran, dans la section Stress testing", async () => {
+    stubAdmin();
+    await renderAppAt("/admin/stress-scenarios");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Scénarios de stress et seuils" }),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: /Stress testing/ })).toHaveAttribute(
+      "href",
+      "/stress-testing",
+    );
+  });
+
   it("archive un scénario", async () => {
     const user = userEvent.setup();
     let sent: unknown = null;
@@ -85,7 +148,7 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
         return jsonResponse(200, { ...RECESSION, isArchived: true });
       },
     });
-    await renderAppAt("/admin/stress-scenarios");
+    await renderAppAt("/stress-testing/scenarios-and-thresholds");
 
     await user.click(await screen.findByRole("button", { name: "Archiver Récession" }));
 
@@ -103,7 +166,7 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
         return jsonResponse(201, SHARED);
       },
     });
-    await renderAppAt("/admin/stress-scenarios");
+    await renderAppAt("/stress-testing/scenarios-and-thresholds");
 
     await user.click(await screen.findByRole("button", { name: "En partir : Récession" }));
     const dialog = await screen.findByRole("dialog", { name: "Publier un scénario" });
@@ -130,7 +193,7 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
       [`PUT ${ROUTE}/stress-scenarios/${SHARED.code}`]: () =>
         jsonResponse(400, { detail: "Écart hors bornes pour : GDP_GROWTH." }),
     });
-    await renderAppAt("/admin/stress-scenarios");
+    await renderAppAt("/stress-testing/scenarios-and-thresholds");
 
     await user.click(await screen.findByRole("button", { name: "Modifier Choc partagé" }));
     const dialog = await screen.findByRole("dialog", { name: "Modifier Choc partagé" });
@@ -148,7 +211,7 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
         return jsonResponse(200, { ...SOLVENCY, orange: 0.13 });
       },
     });
-    await renderAppAt("/admin/stress-scenarios");
+    await renderAppAt("/stress-testing/scenarios-and-thresholds");
 
     expect(await screen.findByRole("table", { name: "Seuils des zones" })).toHaveTextContent(
       /12,0\s%/,
@@ -176,7 +239,7 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
     stubAdmin({
       [`GET ${ROUTE}/stress-scenarios`]: () => jsonResponse(503, { detail: "Indisponible." }),
     });
-    await renderAppAt("/admin/stress-scenarios");
+    await renderAppAt("/stress-testing/scenarios-and-thresholds");
 
     expect(await screen.findByRole("button", { name: /Réessayer/ })).toBeVisible();
     expect(await screen.findByRole("table", { name: "Seuils des zones" })).toBeVisible();
@@ -184,7 +247,7 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
 
   it("ne s'ouvre pas sans la permission", async () => {
     stubAdmin({}, ANALYST);
-    await renderAppAt("/admin/stress-scenarios");
+    await renderAppAt("/stress-testing/scenarios-and-thresholds");
 
     expect(await screen.findByText("Accès réservé")).toBeInTheDocument();
   });

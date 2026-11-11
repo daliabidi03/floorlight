@@ -181,7 +181,7 @@ export const PAGE_IMAGES: Record<string, ArchiveSlug> = {
   "/admin/ai-data": "ordinateur-ibm-704",
   "/admin/ai-models": "ordinateur-ibm-704",
   "/admin/market-scenarios": "wall-street-1929",
-  "/admin/stress-scenarios": "chambre-forte-1967",
+  "/stress-testing/scenarios-and-thresholds": "chambre-forte-1967",
   "/admin/simulation-settings": "telescripteur",
   "/admin/players": "joueurs-d-echecs",
   "/admin/announcements": "telescripteur",

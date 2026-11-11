@@ -54,7 +54,7 @@ export function ScenarioHeatmap({ banks }: { banks: BankSummaryResponse[] }) {
     <Card
       title="Ce que chaque scénario touche"
       actions={<DataBadge kind="simulated" />}
-      description="Chaque case : l'indicateur au plus mal, son écart à 2024, et sa zone."
+      description={`Chaque case : l'indicateur au plus mal, son écart à fin ${String(banks[0]?.baseYear ?? "")}, et sa zone.`}
       headingLevel={3}
     >
       <div className="flex flex-col gap-3">

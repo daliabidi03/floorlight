@@ -15,7 +15,9 @@ from app.api.dependencies import (
 )
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
+from app.ml.reference_satellite import reference_sensitivity
 from app.schemas.jobs import JobResponse, to_job_response
+from app.schemas.stress_guide import StressGuideResponse, to_stress_guide
 from app.schemas.stress_tests import (
     BankGapResponse,
     HeatRowResponse,
@@ -37,6 +39,7 @@ from app.schemas.stress_tests import (
     to_run_summary,
     to_scenario_response,
 )
+from app.services.bank_catalogue import load_catalogue, starting_values
 from app.services.scenario_service import bank_of
 from app.services.stress_report import PDF_MEDIA_TYPE, render_stress_report
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
@@ -57,6 +60,24 @@ router = APIRouter(
 )
 def list_stress_scenarios(user: CurrentUser, scenarios: Scenarios) -> list[ScenarioResponse]:
     return [to_scenario_response(item.kind, item.scenario) for item in scenarios.listed(user)]
+
+
+@router.get(
+    "/stress-guide",
+    operation_id="getStressGuide",
+    summary="Comprendre le stress testing : chaque question, sa réponse et ses sources",
+    response_model=StressGuideResponse,
+)
+def get_stress_guide(scenarios: Scenarios) -> StressGuideResponse:
+    """Le guide de l'écran « Comprendre » (EXT-69), avec les seuils en vigueur."""
+    catalogue = load_catalogue()
+    return to_stress_guide(
+        thresholds=scenarios.thresholds.current(),
+        scenarios=scenarios.built_ins(),
+        banks=catalogue.banks,
+        starting_values=starting_values(),
+        sensitivity=reference_sensitivity(),
+    )
 
 
 @router.get(
@@ -223,9 +244,10 @@ def get_stress_test_report(
     run_id: Annotated[UUID, Path(alias="runId")],
     user: CurrentUser,
     tests: StressTests,
+    scenarios: Scenarios,
     clock: ClockDependency,
 ) -> Response:
-    pdf = render_stress_report(tests.run_of(user, run_id), clock())
+    pdf = render_stress_report(tests.run_of(user, run_id), clock(), scenarios.thresholds.current())
     return Response(
         content=pdf,
         media_type=PDF_MEDIA_TYPE,

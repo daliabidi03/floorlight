@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from app.domain.bank_panel import Bank, IndicatorCode, indicator_label
+from app.domain.bank_panel import BASE_YEAR, Bank, IndicatorCode, indicator_label
 from app.domain.stress_chain import CreditSensitivity, Projection, project
 from app.domain.stress_outcome import DEFAULT_THRESHOLDS, Threshold, outcome_of, zone_of
 from app.domain.stress_run import BankResult, IndicatorLine, ShockLine, StressRun
@@ -84,6 +84,7 @@ def build_run(
         gdp_sensitivity=sensitivity.gdp_growth,
         unemployment_sensitivity=sensitivity.unemployment,
         rate_sensitivity=sensitivity.policy_rate,
+        base_year=BASE_YEAR,
     )
 
 

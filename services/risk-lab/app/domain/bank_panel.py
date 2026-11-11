@@ -13,7 +13,14 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 
 PERCENT = 100.0
+# Les bilans de départ : fin 2024, la dernière année publiée par la BCT (rapport de 2024)
 BASE_YEAR = 2024
+
+
+def projection_years(horizon: int, base_year: int = BASE_YEAR) -> list[int]:
+    """Les vraies années d'un scénario (EXT-70) : celle qui suit les bilans de départ, puis les
+    suivantes ; l'année n du calcul est `base_year + n`."""
+    return [base_year + offset for offset in range(1, horizon + 1)]
 
 
 class BankType(StrEnum):

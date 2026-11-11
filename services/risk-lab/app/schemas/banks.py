@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from app.domain.bank_panel import (
+    BASE_YEAR,
     Bank,
     BankType,
     DataOrigin,
@@ -63,6 +64,7 @@ class BankSummaryResponse(CamelModel):
         "SYNTHETIC : banque fictive"
     )
     total_assets: float = Field(description="Millions de dinars")
+    base_year: int = Field(description="L'année des bilans de départ, en fin d'année (EXT-70)")
     indicators: list[IndicatorResponse]
 
 
@@ -141,6 +143,7 @@ def to_bank_summary(bank: Bank) -> BankSummaryResponse:
         bank_type=bank.bank_type,
         origin=bank.origin,
         total_assets=bank.profile.total_assets,
+        base_year=BASE_YEAR,
         indicators=_indicators(bank),
     )
 

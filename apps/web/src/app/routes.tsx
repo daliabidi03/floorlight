@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { RouteObject } from "react-router";
+import { Navigate, type RouteObject } from "react-router";
 
 import { loadSocialProviders } from "@/features/auth/api/load-social-providers";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
@@ -8,6 +8,7 @@ import { HomePage } from "@/features/home/components/HomePage";
 
 import { AppShell } from "./layout/AppShell";
 import { AuthLayout } from "./layout/AuthLayout";
+import { MOVED_SCREENS } from "./moved-routes";
 import { PublicLayout } from "./layout/PublicLayout";
 import { SessionAwareLayout } from "./layout/SessionAwareLayout";
 import { ALL_SCREENS, type Screen } from "./navigation";
@@ -96,7 +97,7 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
     (await import("@/features/notifications/components/NotificationsPage")).NotificationsPage,
   "/admin/results": async () =>
     (await import("@/features/admin/components/ResultsPage")).ResultsPage,
-  "/admin/stress-scenarios": async () =>
+  "/stress-testing/scenarios-and-thresholds": async () =>
     (await import("@/features/admin/components/StressScenariosPage")).StressScenariosPage,
   "/admin/market-scenarios": async () =>
     (await import("@/features/admin/components/MarketScenariosPage")).MarketScenariosPage,
@@ -255,9 +256,15 @@ export const ROUTES: RouteObject[] = [
             <AppShell />
           </RequireAuth>
         ),
-        children: ALL_SCREENS.filter((screen) => !(screen.path in VISITOR_SCREENS)).map(
-          screenRoute,
-        ),
+        children: [
+          ...ALL_SCREENS.filter((screen) => !(screen.path in VISITOR_SCREENS)).map(screenRoute),
+          ...Object.entries(MOVED_SCREENS).map(([path, target]) => ({
+            path,
+            element: <Navigate to={target} replace />,
+            // Une redirection, pas une page : ni objectif ni image (EXT-62, EXT-64)
+            handle: { movedTo: target },
+          })),
+        ],
       },
     ],
   },

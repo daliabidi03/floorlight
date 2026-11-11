@@ -1,8 +1,9 @@
 import { useState } from "react";
 
 import { ShockPathFields } from "@/features/stress-testing/components/ShockPathFields";
+import { useShockBounds } from "@/features/stress-testing/hooks/useScenarios";
 import {
-  HORIZON_OPTIONS,
+  horizonOptions,
   MIN_NAME_LENGTH,
   pathsOf,
   type ShockPaths,
@@ -37,6 +38,7 @@ export function StressScenarioModal({
   const { source, isNew } = edited;
   const [name, setName] = useState(isNew ? "" : (source?.name ?? ""));
   const [description, setDescription] = useState(source?.description ?? "");
+  const { bounds } = useShockBounds();
   const [horizon, setHorizon] = useState(
     source === null ? DEFAULT_HORIZON : String(source.horizon),
   );
@@ -84,7 +86,7 @@ export function StressScenarioModal({
         <SegmentedControl
           label="Horizon"
           value={horizon}
-          options={HORIZON_OPTIONS}
+          options={horizonOptions(bounds?.[0]?.years)}
           onChange={setHorizon}
         />
         <ShockPathFields horizon={Number(horizon)} paths={paths} onChange={setPaths} />

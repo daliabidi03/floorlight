@@ -4,13 +4,16 @@ import { describe, expect, it } from "vitest";
 import { ARCHIVE_IMAGES, PAGE_IMAGES, pageImageOf } from "@/shared/lib/archive-images";
 import { PAGE_PURPOSES, purposeOf } from "@/shared/lib/page-purposes";
 
+import { isRedirectRoute } from "./moved-routes";
 import { ROUTES } from "./routes";
 
-/** Toutes les adresses déclarées par le routeur, page introuvable exceptée. */
+/** Toutes les adresses déclarées par le routeur, page introuvable et redirections exceptées. */
 function routePaths(routes: RouteObject[]): string[] {
   return routes.flatMap((route) => [
     ...(route.index === true ? ["/"] : []),
-    ...(route.path !== undefined && route.path !== "*" ? [route.path] : []),
+    ...(route.path !== undefined && route.path !== "*" && !isRedirectRoute(route)
+      ? [route.path]
+      : []),
     ...routePaths(route.children ?? []),
   ]);
 }

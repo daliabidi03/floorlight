@@ -149,6 +149,8 @@ describe("Mes analyses (UI-09)", () => {
               scenarioName: "Récession",
               computedAt: "2026-11-06T09:00:00Z",
               horizon: 3,
+              baseYear: 2024,
+              years: [2025, 2026, 2027],
             },
           ]),
       },
@@ -157,7 +159,8 @@ describe("Mes analyses (UI-09)", () => {
     await renderAppAt("/my-analyses?onglet=stress-tests");
 
     const row = await screen.findByRole("row", { name: /Récession/ });
-    expect(row).toHaveTextContent("3 ans");
+    // Les vraies années du scénario (EXT-70)
+    expect(row).toHaveTextContent("2025 à 2027");
     expect(within(row).getByRole("link", { name: "Récession" })).toHaveAttribute(
       "href",
       "/stress-testing?run=run-1",

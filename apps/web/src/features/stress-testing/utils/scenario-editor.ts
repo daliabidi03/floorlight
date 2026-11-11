@@ -10,11 +10,26 @@ export type ShockPaths = Partial<Record<ShockVariable, number[]>>;
 const MAX_YEARS = 3;
 
 export const MIN_NAME_LENGTH = 3;
-export const HORIZON_OPTIONS = [
-  { value: "1", label: "1 an" },
-  { value: "2", label: "2 ans" },
-  { value: "3", label: "3 ans" },
-];
+/**
+ * Les horizons possibles, dits en vraies années (EXT-70) : « jusqu'en 2025 », « jusqu'en 2026 »…
+ * Les années viennent de l'API ; avant leur arrivée, le nombre d'années.
+ */
+export function horizonOptions(years: readonly number[] | undefined): {
+  value: string;
+  label: string;
+}[] {
+  return Array.from({ length: MAX_YEARS }, (_, index) => {
+    const year = years?.[index];
+    const count = index + 1;
+    return {
+      value: String(count),
+      label:
+        year === undefined
+          ? `${String(count)} an${count > 1 ? "s" : ""}`
+          : `jusqu'en ${String(year)}`,
+    };
+  });
+}
 
 /** Repartir d'un modèle (ST-SCN-03 à 10 : chaque modèle est modifiable). */
 export function pathsOf(scenario: Pick<ScenarioResponse, "shocks"> | undefined): ShockPaths {

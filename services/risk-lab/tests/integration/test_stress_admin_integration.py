@@ -211,3 +211,32 @@ def test_every_threshold_is_listed_with_its_direction(
     assert by_code["SOLVENCY_RATIO"]["isLowBad"] is True
     assert by_code["NPL_RATIO"]["isLowBad"] is False
     assert by_code["NPL_RATIO"]["label"] == "Créances classées / Financements non performants"
+
+
+def test_every_threshold_says_where_it_comes_from_and_where_the_banks_start(
+    api: TestClient, authorization: Authorization
+) -> None:
+    listed = api.get(f"{ADMIN_ROUTE}/stress-thresholds", headers=authorization(MANAGE)).json()
+    by_code = {item["code"]: item for item in listed}
+    solvency = by_code["SOLVENCY_RATIO"]
+
+    # La solvabilité : une règle de la BCT, citée ; les autres : des repères, dits tels quels
+    assert solvency["basis"] == "REGULATORY"
+    assert solvency["sourceUrl"].startswith("https://www.bct.gov.tn")
+    assert by_code["NPL_RATIO"]["basis"] == "READING_MARK"
+    assert by_code["NPL_RATIO"]["sourceUrl"] is None
+    # Les banques au départ, fin 2024 : au-dessus du minimum de 10 %
+    assert solvency["baseYear"] == 2024
+    assert solvency["conventionalValue"] > 0.10
+    assert solvency["islamicValue"] > 0.10
+
+
+def test_every_scenario_says_where_its_values_come_from(
+    api: TestClient, authorization: Authorization
+) -> None:
+    listed = api.get(f"{ADMIN_ROUTE}/stress-scenarios", headers=authorization(MANAGE)).json()
+    by_code = {item["code"]: item for item in listed}
+
+    assert "Réserve fédérale" in by_code["RATE_SHOCK"]["rationale"]
+    assert "États-Unis" in by_code["CRISIS_2008"]["rationale"]
+    assert by_code["RATE_SHOCK"]["years"] == [2025, 2026, 2027]

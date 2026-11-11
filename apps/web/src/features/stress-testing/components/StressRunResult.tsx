@@ -48,7 +48,7 @@ export function StressRunResult({
       <BankTypeComparison run={run} />
       <StressQuestions run={run} banks={banks} />
       {run.banks.map((bank) => (
-        <BankStressCard key={bank.bankCode} bank={bank} horizon={run.horizon} />
+        <BankStressCard key={bank.bankCode} bank={bank} baseYear={run.baseYear} years={run.years} />
       ))}
       <MoreDetails label="Méthode">
         <p className="text-sm text-text-muted">{run.method}</p>

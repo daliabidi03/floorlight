@@ -1,6 +1,7 @@
 import type { RouteObject } from "react-router";
 import { describe, expect, it } from "vitest";
 
+import { isRedirectRoute } from "@/app/moved-routes";
 import { ROUTES } from "@/app/routes";
 
 import { adminScreens, clientScreens, PUBLIC_SCREENS } from "../../e2e/audited-screens";
@@ -16,7 +17,10 @@ const EXAMPLE_PATHS = {
 function declaredPaths(routes: RouteObject[]): string[] {
   return routes.flatMap((route) => [
     ...(route.index === true ? ["/"] : []),
-    ...(route.path === undefined || route.path === "*" ? [] : [route.path]),
+    // Une redirection vers un écran déplacé n'est pas une page : l'écran est audité à sa place
+    ...(route.path === undefined || route.path === "*" || isRedirectRoute(route)
+      ? []
+      : [route.path]),
     ...declaredPaths(route.children ?? []),
   ]);
 }

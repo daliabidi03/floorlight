@@ -22,6 +22,7 @@ import {
   stubPlatform,
 } from "@/test/fake-api";
 import { captureDownloads } from "@/test/downloads";
+import { FAKE_STRESS_GUIDE } from "@/test/fake-stress-guide";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const ANALYST = fakeAccount({ roles: ["ANALYST"], permissions: ["stress_test:run"] });
@@ -40,6 +41,7 @@ const ISLAMIC: BankSummaryResponse = {
   bankType: "ISLAMIC",
   origin: "REPORTED",
   totalAssets: 12378.07,
+  baseYear: 2024,
   indicators: INDICATORS,
 };
 const FICTIONAL: BankSummaryResponse = {
@@ -82,6 +84,7 @@ const SCENARIO: ScenarioResponse = {
   name: "Récession",
   description: "La croissance perd 4 points, puis 2.",
   horizon: 3,
+  years: [2025, 2026, 2027],
   shocks: [{ variable: "GDP_GROWTH", label: "Croissance du PIB", values: [-4, -2, 0] }],
 };
 const RUN: StressRunResponse = {
@@ -90,6 +93,8 @@ const RUN: StressRunResponse = {
   scenarioName: "Récession",
   computedAt: "2026-11-06T09:00:00Z",
   horizon: 3,
+  baseYear: 2024,
+  years: [2025, 2026, 2027],
   scenarioDescription: "La croissance perd 4 points, puis 2.",
   shocks: SCENARIO.shocks,
   gdpSensitivity: -0.009,
@@ -119,13 +124,21 @@ const RUN: StressRunResponse = {
       capitalNeed: 42,
       resilienceScore: 0,
       yearsBeforeBreach: 3,
+      breachYear: 2027,
       worstZone: "RED",
     },
   ],
 };
 
 const BOUNDS: ShockBoundsResponse[] = [
-  { variable: "POLICY_RATE", label: "Taux d'intérêt", minimum: -5, maximum: 15, unit: "points" },
+  {
+    variable: "POLICY_RATE",
+    label: "Taux d'intérêt",
+    minimum: -5,
+    maximum: 15,
+    unit: "points",
+    years: [2025, 2026, 2027],
+  },
 ];
 const RANKED: RankedScenarioResponse = {
   code: "RECESSION",
@@ -226,12 +239,84 @@ function stubBanks(handlers: Record<string, FakeHandler> = {}) {
     "GET /api/v1/risk-lab/scenarios/heatmaps/CONVENTIONAL-SECTOR": () =>
       jsonResponse(200, [HEAT_ROW]),
     "GET /api/v1/risk-lab/stress-tests/run-1/explanations": () => jsonResponse(200, EXPLANATIONS),
+    "GET /api/v1/risk-lab/stress-guide": () => jsonResponse(200, FAKE_STRESS_GUIDE),
     "GET /api/v1/risk-lab/stress-tests/run-1/bank-gaps": () => jsonResponse(200, GAP),
     ...handlers,
   });
 }
 
 describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
+  it("« Comprendre » répond à chaque question, avec un schéma et ses sources (EXT-69)", async () => {
+    const user = userEvent.setup();
+    stubBanks();
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Comprendre" }));
+
+    // Les parties du guide, chacune atteignable d'un clic
+    const parts = await screen.findByRole("navigation", { name: "Parties du guide" });
+    expect(within(parts).getAllByRole("link")).toHaveLength(8);
+    expect(screen.getByText("Pourquoi un stress test ?")).toBeVisible();
+    // Le calcul en schéma : quatre étapes dans l'ordre
+    const chain = screen.getByRole("list", { name: "Le calcul d'un stress test, étape par étape" });
+    expect(within(chain).getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getByText(/Les bilans de fin 2024, puis 2025, 2026, 2027/)).toBeVisible();
+    // Un indicateur : seuils, origine, banques au départ
+    expect(
+      screen.getByText("Chez une banque islamique : Financements non performants"),
+    ).toBeVisible();
+    expect(screen.getAllByText("Règle de la BCT")[0]).toBeVisible();
+    // « Hausse des taux » : ses variables en vraies années, d'où viennent ses valeurs
+    const rates = screen.getByRole("table", {
+      name: "Les écarts de « Hausse des taux », par année",
+    });
+    expect(within(rates).getByRole("columnheader", { name: "2027" })).toBeInTheDocument();
+    const rateRow = within(rates).getByRole("row", { name: /Taux d'intérêt, en points/ });
+    expect(rateRow).toHaveTextContent("+3");
+    expect(rateRow).toHaveTextContent("+2");
+    // Les banques et leurs sites officiels ; une banque fictive le dit
+    const banks = screen.getByRole("table", { name: "Les banques du panel et pourquoi" });
+    expect(within(banks).getByRole("link", { name: /Banque Zitouna/ })).toHaveAttribute(
+      "href",
+      "https://www.banquezitouna.com",
+    );
+    // Les banques fictives, dites une seule fois, hors du tableau des banques publiées
+    expect(within(banks).queryByText(/Banque islamique A/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Banque islamique A :/)).toBeVisible();
+    // Les modèles : ce qu'ils ont appris
+    expect(screen.getByText("+7,5 %")).toBeVisible();
+  });
+
+  it("dit quand le guide ne se charge pas, et propose de réessayer", async () => {
+    const user = userEvent.setup();
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-guide": () =>
+        jsonResponse(503, { status: 503, detail: "Le risk-lab ne répond pas." }),
+    });
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Comprendre" }));
+
+    expect(await screen.findByText("Le risk-lab ne répond pas.")).toBeVisible();
+    expect(screen.getByRole("button", { name: /Réessayer/ })).toBeEnabled();
+  });
+
+  it("range un scénario publié par l'administration à part, ni modèle ni personnel (EXT-71)", async () => {
+    const user = userEvent.setup();
+    stubBanks({
+      "GET /api/v1/risk-lab/scenarios": () =>
+        jsonResponse(200, [
+          SCENARIO,
+          { ...SCENARIO, code: "shared-1", kind: "SHARED", name: "Choc publié" },
+        ]),
+    });
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Lancer un test" }));
+
+    const published = await screen.findByRole("group", { name: "Publiés pour tous" });
+    expect(within(published).getByRole("button", { name: "Choc publié" })).toBeInTheDocument();
+    const models = screen.getByRole("group", { name: "Modèles" });
+    expect(within(models).queryByRole("button", { name: "Choc publié" })).not.toBeInTheDocument();
+  });
+
   it("sépare les deux types de banques, et dit d'où viennent les chiffres", async () => {
     const user = userEvent.setup();
     stubBanks();
@@ -259,6 +344,8 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     );
 
     const dialog = await screen.findByRole("dialog");
+    // L'année des bilans vient de l'API (EXT-70)
+    expect(within(dialog).getByText("Bilan de fin 2024, en millions de dinars.")).toBeVisible();
     expect(await within(dialog).findByText(/9\s068 MDT/)).toBeInTheDocument();
     expect(dialog).toHaveTextContent("Fonds propres déduits");
     await user.click(within(dialog).getByRole("button", { name: "Ce que publie la BCT" }));
@@ -305,7 +392,10 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     expect(table).toHaveTextContent(/13,4\s%/);
     expect(table).toHaveTextContent(/9,5\s%/);
     expect(table).toHaveTextContent("Rouge");
-    expect(screen.getByText(/passe sous le minimum en année 3/)).toBeInTheDocument();
+    // Les vraies années (EXT-70) : les colonnes et l'année où le minimum est franchi
+    expect(within(table).getByRole("columnheader", { name: "2027" })).toBeInTheDocument();
+    expect(screen.getByText(/passe sous le minimum en 2027/)).toBeInTheDocument();
+    expect(screen.queryByText(/Année \d/)).not.toBeInTheDocument();
     expect(screen.getByText(/absorbent/)).toHaveTextContent(/18 MDT/);
     expect(screen.getByText("Alerte de vulnérabilité")).toBeVisible();
     expect(
@@ -430,6 +520,31 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     const table = await screen.findByRole("table", { name: "Scénarios classés pour cette banque" });
     expect(table).toHaveTextContent("38 / 100");
     expect(table).toHaveTextContent("reste au-dessus du minimum");
+    // Un analyste ne règle ni les scénarios publiés ni les seuils : pas de lien
+    expect(
+      within(screen.getByRole("main")).queryByRole("link", { name: "Scénarios et seuils" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("mène qui gère les scénarios à « Scénarios et seuils », dans la même section (EXT-71)", async () => {
+    const user = userEvent.setup();
+    stubBanks(
+      sessionHandlers(
+        fakeAccount({
+          roles: ["ADMIN"],
+          permissions: ["stress_test:run", "stress_scenario:manage"],
+        }),
+      ),
+    );
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Scénarios" }));
+
+    // Le lien de la page ; la barre latérale a le sien
+    const main = screen.getByRole("main");
+    expect(await within(main).findByRole("link", { name: "Scénarios et seuils" })).toHaveAttribute(
+      "href",
+      "/stress-testing/scenarios-and-thresholds",
+    );
   });
 
   it("n'enregistre un scénario qu'avec un nom et au moins un choc (ST-SCN-01)", async () => {

@@ -8,9 +8,9 @@ import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
 
-import { useScenarioChanges } from "../hooks/useScenarios";
+import { useScenarioChanges, useShockBounds } from "../hooks/useScenarios";
 import {
-  HORIZON_OPTIONS,
+  horizonOptions,
   MIN_NAME_LENGTH,
   pathsOf,
   type ShockPaths,
@@ -24,6 +24,7 @@ export function ScenarioEditor({ scenarios }: { scenarios: ScenarioResponse[] })
   const [name, setName] = useState("");
   const [modelCode, setModelCode] = useState("");
   const [horizon, setHorizon] = useState("3");
+  const { bounds } = useShockBounds();
   const [paths, setPaths] = useState<ShockPaths>({});
   const request = toScenarioRequest(name.trim(), "", Number(horizon), paths);
   const canSave = name.trim().length >= MIN_NAME_LENGTH && request.shocks.length > 0;
@@ -61,7 +62,7 @@ export function ScenarioEditor({ scenarios }: { scenarios: ScenarioResponse[] })
         <SegmentedControl
           label="Horizon"
           value={horizon}
-          options={HORIZON_OPTIONS}
+          options={horizonOptions(bounds?.[0]?.years)}
           onChange={setHorizon}
         />
         <ShockPathFields horizon={Number(horizon)} paths={paths} onChange={setPaths} />
