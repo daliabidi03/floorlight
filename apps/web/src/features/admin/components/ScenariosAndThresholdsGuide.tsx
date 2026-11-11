@@ -1,12 +1,12 @@
-/** Les quatre réponses de l'écran (EXT-71), une phrase chacune. */
+/** Les quatre réponses de l'écran (EXT-71), une phrase chacune ; espace insécable avant « ? ». */
 const ANSWERS = [
   {
-    question: "Pourquoi cet écran ?",
+    question: "Pourquoi cet écran\u00a0?",
     answer:
       "Pour comparer des banques, tous les analystes doivent utiliser les mêmes scénarios et les mêmes lignes rouges.",
   },
   {
-    question: "Comment ?",
+    question: "Comment\u00a0?",
     answer:
       "Un scénario fixe, année par année, l'écart de chaque variable : taux, croissance, chômage, marchés. Un seuil fixe où commencent l'orange et le rouge d'un indicateur.",
   },
@@ -16,7 +16,7 @@ const ANSWERS = [
       "Un scénario publié entre dans la liste de chaque analyste. Un seuil colore tous les résultats ; le rouge de la solvabilité fixe aussi le capital à lever.",
   },
   {
-    question: "D'où vient chaque valeur ?",
+    question: "D'où vient chaque valeur\u00a0?",
     answer:
       "Chaque seuil dit s'il vient d'une règle de la BCT ou d'un repère de lecture ; chaque scénario dit d'où viennent ses chiffres.",
   },

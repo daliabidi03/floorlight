@@ -338,22 +338,22 @@ class GuideAnswer:
 
 PURPOSE_ANSWERS = (
     GuideAnswer(
-        "Pourquoi un stress test ?",
+        "Pourquoi un stress test\u00a0?",
         "Pour savoir, avant qu'une crise n'arrive, si une banque garde assez de fonds propres "
         "pour continuer à prêter et à rembourser ses déposants.",
     ),
     GuideAnswer(
-        "Quel besoin ?",
+        "Quel besoin\u00a0?",
         "Le régulateur fixe des minimums ; le stress test dit s'ils tiendraient sous un choc, et "
         "combien de capital il faudrait lever sinon.",
     ),
     GuideAnswer(
-        "Qu'est-ce qu'un scénario de stress ?",
+        "Qu'est-ce qu'un scénario de stress\u00a0?",
         "Une crise écrite à l'avance : année par année, de combien la croissance, le chômage, "
         "les taux, les marchés ou les impayés s'écartent de leur trajectoire normale.",
     ),
     GuideAnswer(
-        "Pourquoi des résultats sur les indicateurs ?",
+        "Pourquoi des résultats sur les indicateurs\u00a0?",
         "Un montant de pertes ne dit pas si la banque tient. Les indicateurs (solvabilité, "
         "impayés, rentabilité, liquidité) se comparent aux seuils et d'une banque à l'autre.",
     ),
@@ -416,24 +416,24 @@ DATA_ANSWERS = (
 
 MODEL_ANSWERS = (
     GuideAnswer(
-        "Pourquoi un modèle ?",
+        "Pourquoi un modèle\u00a0?",
         "Pour traduire un scénario en impayés : de combien les créances classées montent par "
         "point de chômage ou de croissance perdue.",
     ),
     GuideAnswer(
-        "Pourquoi une régression ?",
+        "Pourquoi une régression\u00a0?",
         "Ses signes sont contraints : un choc plus fort ne peut jamais améliorer la banque. Elle "
         "travaille en variation relative, transposable à des ratios tunisiens, et se vérifie "
         "à la main.",
     ),
     GuideAnswer(
-        "Sur quelle base de données ?",
+        "Sur quelle base de données\u00a0?",
         "400 banques américaines tirées par taille (FDIC), de 2001 à 2025, banques disparues "
         "pendant la crise comprises ; croissance, chômage et marchés de la Banque mondiale ; "
         "taux de la Réserve fédérale. Aucune série tunisienne n'est assez longue.",
     ),
     GuideAnswer(
-        "Comment a-t-il été testé ?",
+        "Comment a-t-il été testé\u00a0?",
         "Régression, forêt aléatoire et réseau de neurones, face à la référence « rien ne "
         "change » : appris jusqu'en 2006, testés sur la crise de 2007 à 2010, jamais vue.",
     ),

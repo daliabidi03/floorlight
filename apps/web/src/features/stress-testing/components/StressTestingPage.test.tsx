@@ -299,6 +299,24 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     expect(screen.getByRole("button", { name: /Réessayer/ })).toBeEnabled();
   });
 
+  it("range un scénario publié par l'administration à part, ni modèle ni personnel (EXT-71)", async () => {
+    const user = userEvent.setup();
+    stubBanks({
+      "GET /api/v1/risk-lab/scenarios": () =>
+        jsonResponse(200, [
+          SCENARIO,
+          { ...SCENARIO, code: "shared-1", kind: "SHARED", name: "Choc publié" },
+        ]),
+    });
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Lancer un test" }));
+
+    const published = await screen.findByRole("group", { name: "Publiés pour tous" });
+    expect(within(published).getByRole("button", { name: "Choc publié" })).toBeInTheDocument();
+    const models = screen.getByRole("group", { name: "Modèles" });
+    expect(within(models).queryByRole("button", { name: "Choc publié" })).not.toBeInTheDocument();
+  });
+
   it("sépare les deux types de banques, et dit d'où viennent les chiffres", async () => {
     const user = userEvent.setup();
     stubBanks();

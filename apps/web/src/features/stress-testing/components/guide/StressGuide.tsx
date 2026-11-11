@@ -68,12 +68,13 @@ export function StressGuide() {
   return (
     <div className="flex flex-col gap-12">
       <nav aria-label="Parties du guide">
-        <ul className="flex flex-wrap gap-2">
+        {/* Sur téléphone, une seule rangée qui défile : le guide commence tout de suite */}
+        <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
           {SECTIONS.map(({ id, title }) => (
             <li key={id}>
               <a
                 href={`#${id}`}
-                className="inline-flex min-h-9 items-center rounded-full border border-border px-3 text-sm text-text-muted hover:border-text-muted hover:text-text"
+                className="inline-flex min-h-9 items-center rounded-full border border-border px-3 text-sm whitespace-nowrap text-text-muted hover:border-text-muted hover:text-text"
               >
                 {title}
               </a>

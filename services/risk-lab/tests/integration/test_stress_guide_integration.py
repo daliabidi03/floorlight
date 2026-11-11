@@ -18,7 +18,8 @@ def test_the_guide_answers_every_question_with_its_sources(
     # Les vraies années (EXT-70)
     assert guide["baseYear"] == 2024
     assert guide["years"] == [2025, 2026, 2027]
-    assert guide["purpose"][0]["question"] == "Pourquoi un stress test ?"
+    # Une espace insécable avant « ? », comme le veut la typographie française
+    assert guide["purpose"][0]["question"] == "Pourquoi un stress test\u00a0?"
     assert len(guide["chain"]) == 4
     # Chaque indicateur : définition, raison, seuils en vigueur, valeurs de départ
     assert len(guide["indicators"]) == 7

@@ -80,7 +80,8 @@ def stored_run(absorbed: float = 13.0, **overrides: Any) -> dict[str, Any]:
 
 def report_text(run: dict[str, Any]) -> str:
     reader = PdfReader(BytesIO(render_stress_report(run, GENERATED_AT)))
-    return " ".join(page.extract_text() for page in reader.pages).replace("\n", " ")
+    text = " ".join(page.extract_text() for page in reader.pages)
+    return text.replace("\n", " ").replace("\u00a0", " ")
 
 
 def test_the_report_says_the_scenario_the_figures_and_that_it_is_a_simulation() -> None:
