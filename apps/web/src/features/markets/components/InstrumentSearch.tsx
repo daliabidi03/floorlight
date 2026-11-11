@@ -92,7 +92,7 @@ export function InstrumentSearch() {
       >
         <Search size={16} aria-hidden="true" />
         <span className="sr-only xl:not-sr-only">Rechercher un actif</span>{" "}
-        <kbd className="ml-auto hidden rounded-full border border-border px-2 font-numeric text-xs xl:inline">
+        <kbd className="ml-auto hidden rounded-full border border-border px-2 font-numeric text-xs 2xl:inline">
           Ctrl K
         </kbd>
       </button>

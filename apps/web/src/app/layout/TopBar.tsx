@@ -21,8 +21,13 @@ export function TopBar() {
   const canTrade = hasPermission("order:place");
   return (
     <header className="flex h-14 min-w-0 items-center justify-between gap-2 glass-bar border-b border-border px-2 sm:px-4 lg:px-6">
-      {/* Sur un téléphone, la barre latérale n'est plus là : le logo mène ici à l'accueil */}
-      <Link to="/" aria-label="Floorlight, page d'accueil" className="shrink-0 md:hidden">
+      {/* Sur un téléphone, la barre latérale n'est plus là : le logo mène ici à l'accueil. Sous
+          360 px, il laisse sa place à Dali (EXT-84) ; la barre du bas mène au tableau de bord */}
+      <Link
+        to="/"
+        aria-label="Floorlight, page d'accueil"
+        className="shrink-0 max-[359px]:hidden md:hidden"
+      >
         <BrandMark />
       </Link>
       <SessionClock canReadMarkets={canReadMarkets} />
