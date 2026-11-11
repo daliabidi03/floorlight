@@ -25,6 +25,7 @@ export function fakeOrder(overrides: Partial<OrderResponse> = {}): OrderResponse
     statusReason: null,
     statusDetail: null,
     source: "MANUAL",
+    note: null,
     expiresAt: "2026-10-27T20:00:00Z",
     createdAt: "2026-10-27T14:00:00Z",
     updatedAt: "2026-10-27T14:00:00Z",

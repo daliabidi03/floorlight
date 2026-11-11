@@ -12,6 +12,7 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { useCancelOrderAction } from "../hooks/useOrders";
 import { ORDER_TYPE_LABELS, SIDE_LABELS, SOURCE_LABELS, isActive } from "../utils/labels";
 import { ModifyOrderModal } from "./ModifyOrderModal";
+import { OrderAnalysisModal } from "./OrderAnalysisModal";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 
 function CancelOrderButton({ order }: { order: OrderResponse }) {
@@ -131,13 +132,17 @@ function columns(
     {
       key: "actions",
       header: "Actions",
-      render: (order) =>
-        isActive(order.status) ? (
-          <span className="flex flex-wrap gap-2">
-            <ModifyOrderModal order={order} />
-            <CancelOrderButton order={order} />
-          </span>
-        ) : null,
+      render: (order) => (
+        <span className="flex flex-wrap gap-2">
+          <OrderAnalysisModal order={order} tickSize={tickSizes[order.symbol] ?? "0.01"} />
+          {isActive(order.status) && (
+            <>
+              <ModifyOrderModal order={order} />
+              <CancelOrderButton order={order} />
+            </>
+          )}
+        </span>
+      ),
     },
   ];
 }

@@ -2245,6 +2245,18 @@
       "standard": "F-TRD-07 : quantités exécutées en lots entiers."
     },
     {
+      "code": "order-reason",
+      "term": "Raison de l'ordre",
+      "definition": "Pourquoi l'ordre a été passé, en une phrase. L'écrire aide à juger ensuite la décision sur ses raisons, pas seulement sur son résultat.",
+      "example": "« Acheter avant les résultats du 28/10 : objectif +5 % en un mois. »",
+      "category": "TRADING",
+      "lessonSlug": null,
+      "method": "Écrite par l'auteur dans le ticket, facultative ; un ordre automatique (stop-loss, take-profit, stop suiveur, stratégie) dit la règle qui l'a passé.",
+      "data": "Le texte de l'auteur, 280 caractères au plus.",
+      "source": "core-api, enregistrée avec l'ordre.",
+      "standard": "Journal de trading : une décision se relit à ses raisons (ADR-059)."
+    },
+    {
       "code": "hedge-ratio",
       "term": "Ratio de couverture",
       "definition": "Montant de l'instrument de couverture à vendre pour chaque unité de la position couverte ; celui de variance minimale vaut covariance des rendements divisée par variance de la couverture.",
@@ -2423,6 +2435,18 @@
       "data": null,
       "source": null,
       "standard": null
+    },
+    {
+      "code": "order-result",
+      "term": "Résultat d'un ordre",
+      "definition": "Ce que l'ordre a rapporté ou coûté : réalisé pour une vente, latent au dernier prix pour un achat, avant puis après ses frais.",
+      "example": "10 achetés à 100 et 10 à 120, 5 vendus à 130 : (130 − 110) × 5 = 100, moins 0,65 de frais.",
+      "category": "TRADING",
+      "lessonSlug": null,
+      "method": "Les exécutions de la position sont rejouées au prix moyen pondéré : vente, (prix de vente − prix moyen du moment) × quantité ; achat, (dernier prix − prix d'achat) × quantité.",
+      "data": "Les exécutions de l'instrument dans le portefeuille depuis sa réinitialisation, et le dernier prix.",
+      "source": "core-api (module trading), prix du fil de Floorlight.",
+      "standard": "F-TRD-15 ; prix moyen pondéré (F-TRD-08), en devise de cotation, sans l'effet de change."
     },
     {
       "code": "net-income",

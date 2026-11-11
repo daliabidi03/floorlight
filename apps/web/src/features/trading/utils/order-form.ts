@@ -17,6 +17,8 @@ export interface TradingTerms {
 }
 
 const MAX_QUANTITY_DECIMALS = 8;
+/** La raison d'un ordre tient en une phrase (core-api, `Order.MAX_NOTE_LENGTH`). */
+export const MAX_NOTE_LENGTH = 280;
 
 export const orderSchema = z.object({
   portfolioId: z.string().min(1, "Choisissez un portefeuille."),
@@ -31,6 +33,8 @@ export const orderSchema = z.object({
   stopLossPrice: z.string(),
   takeProfitPrice: z.string(),
   trailingPercent: z.string(),
+  // Pourquoi cet ordre (EXT-76), facultatif : envoyé avec l'ordre, jamais avec l'estimation
+  note: z.string().max(MAX_NOTE_LENGTH, "Une raison tient en 280 caractères au plus."),
 });
 export type OrderValues = z.infer<typeof orderSchema>;
 
@@ -112,6 +116,12 @@ export function toRequest(values: OrderValues): PlaceOrderRequest {
     timeInForce: values.timeInForce,
     ...(values.side === "BUY" ? protectionRequest(values) : {}),
   };
+}
+
+/** L'ordre envoyé : celui de l'estimation, plus sa raison si elle est écrite (EXT-76). */
+export function toPlacedRequest(values: OrderValues): PlaceOrderRequest {
+  const note = values.note.trim();
+  return note === "" ? toRequest(values) : { ...toRequest(values), note };
 }
 
 /** Ce que le feu de risque évalue (RSK-01) : l'ordre et son prix, sans validité ni protection. */

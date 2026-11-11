@@ -215,6 +215,88 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(within(costs).getByRole("row", { name: /Actions 5 pb 10 pb 0,5 5/ })).toBeVisible();
   });
 
+  it("analyse un ordre : raison, coûts, résultat et risque au moment de l'ordre (EXT-76)", async () => {
+    const order = fakeOrder({ side: "SELL", quantity: "5", filledQuantity: "5" });
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/orders": () => jsonResponse(200, [order]),
+        [`GET /api/v1/orders/${order.id}/analysis`]: () =>
+          jsonResponse(200, {
+            order,
+            reason: "Prendre la moitié du gain.",
+            isReasonWritten: true,
+            currency: "USD",
+            result: {
+              kind: "REALIZED",
+              quantity: "5",
+              entryPrice: "100",
+              exitPrice: "110",
+              grossAmount: "50",
+              fees: "0.55",
+              netAmount: "49.45",
+              ratio: "0.1",
+            },
+            trades: [],
+            lastPrice: "111",
+          }),
+        [`GET /api/v1/orders/${order.id}/executions`]: () =>
+          jsonResponse(200, [
+            {
+              id: "e1",
+              quantity: "5",
+              price: "110",
+              currency: "USD",
+              notional: "550",
+              commission: "0.55",
+              spreadCost: "0.14",
+              impactCost: "0.01",
+              referencePrice: "110.03",
+              modelVersion: "1.0.0",
+              parametersVersion: 1,
+              executedAt: "2026-11-11T15:00:00Z",
+            },
+          ]),
+        [`GET /api/v1/portfolios/${PORTFOLIO.id}/risk-snapshots`]: () =>
+          jsonResponse(200, {
+            referenceCurrency: "USD",
+            snapshots: [
+              {
+                executionId: "e1",
+                symbol: "KO",
+                side: "SELL",
+                quantity: "5",
+                executedAt: "2026-11-11T15:00:00Z",
+                measuredAt: "2026-11-11T15:00:01Z",
+                value: { before: "10000", after: "10049" },
+                exposure: { before: "0.30", after: "0.25" },
+                weight: { before: "0.10", after: "0.05" },
+                varRatio: { before: "0.012", after: "0.010" },
+                varAmount: { before: "120", after: "100" },
+                volatility: { before: "0.2", after: "0.18" },
+                diversification: { before: 40, after: 38 },
+              },
+            ],
+          }),
+      }),
+    );
+    await renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Analyser l'ordre : Vente de 5 KO" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Analyse : Vente de 5 KO" });
+    expect(await within(dialog).findByText(/Prendre la moitié du gain/)).toBeVisible();
+    expect(dialog).toHaveTextContent("raison écrite");
+    const text = normalizeSpaces(dialog.textContent);
+    expect(text).toContain("Réalisé, avant frais");
+    expect(text).toContain("50,00 USD");
+    expect(text).toContain("49,45 USD");
+    expect(text).toContain("0,70 USD");
+    expect(text).toContain("10,0 % → 5,0 %");
+    expect(text).toContain("40 → 38");
+  });
+
   it("garde visible un seuil de protection saisi", async () => {
     stubPlatform(tradingHandlers());
     await renderAppAt("/trade?symbol=KO");

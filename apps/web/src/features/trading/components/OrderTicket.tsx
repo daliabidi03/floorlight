@@ -30,6 +30,7 @@ import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { SelectField } from "@/shared/ui/SelectField";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { TermLabel } from "@/shared/ui/TermLabel";
+import { TextAreaField } from "@/shared/ui/TextAreaField";
 import { TextField } from "@/shared/ui/TextField";
 import { useToastStore } from "@/shared/ui/toast-store";
 
@@ -50,6 +51,8 @@ import {
   orderProblems,
   orderSchema,
   riskRequest,
+  MAX_NOTE_LENGTH,
+  toPlacedRequest,
   toRequest,
 } from "../utils/order-form";
 import { EstimateSources } from "./EstimateSources";
@@ -144,6 +147,7 @@ export function OrderTicket({
       stopLossPrice: "",
       takeProfitPrice: "",
       trailingPercent: "",
+      note: "",
     },
   });
   const values = useWatch({ control: form.control }) as OrderValues;
@@ -196,7 +200,7 @@ export function OrderTicket({
     if (Object.keys(fieldProblems).length > 0) {
       return;
     }
-    const request = toRequest(submitted);
+    const request = toPlacedRequest(submitted);
     const text = JSON.stringify(request);
     const key = submission?.request === text ? submission.key : crypto.randomUUID();
     setSubmission({ request: text, key });
@@ -430,6 +434,26 @@ export function OrderTicket({
               </div>
             </details>
           )}
+          <details className="group rounded-field border border-border">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-field px-3 text-sm font-medium text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+              <TermLabel label="Noter la raison (facultatif)" code="order-reason" />
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                className="shrink-0 transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <div className="px-3 pb-3">
+              <TextAreaField
+                label="Pourquoi cet ordre ?"
+                rows={2}
+                maxLength={MAX_NOTE_LENGTH}
+                hint="Une phrase : on juge mieux une décision à ses raisons qu'à son seul résultat. Elle revient dans l'analyse de l'ordre."
+                error={form.formState.errors.note?.message}
+                {...form.register("note")}
+              />
+            </div>
+          </details>
           <section aria-label="Coût estimé" className={RESULT_PANEL}>
             <h3 className="mb-2 text-sm font-medium text-text-muted">
               Coût estimé, au prix du moment
