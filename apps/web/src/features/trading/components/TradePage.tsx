@@ -46,7 +46,7 @@ export function TradePage() {
     <PageHeader
       title="Passer un ordre"
       description="Le coût estimé s'affiche avant l'envoi."
-      badges={<DataBadge kind="simulated" />}
+      badges={<DataBadge kind="simulated-execution" />}
     />
   );
 
@@ -105,21 +105,27 @@ export function TradePage() {
           <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2">
             <TradeChartPanel symbol={symbol} />
             {symbol !== "" && <OrderBookCard symbol={symbol} />}
-            <Card
-              title={`Ordres de « ${portfolio.name} »`}
-              description="Les ordres en attente s'exécutent seuls quand le marché le permet ; vous êtes prévenu en direct."
-            >
-              {orders.isLoading && <Skeleton className="h-32 w-full" />}
-              {orders.error !== null && (
-                <ErrorState message={toProblem(orders.error).detail} onRetry={orders.retry} />
-              )}
-              {orders.orders !== null && <OrdersTable orders={orders.orders} />}
-              <TakeawayLine>
-                un ordre au marché s'exécute tout de suite au meilleur prix disponible ; un ordre à
-                cours limité ne s'exécute jamais au-delà de sa limite.
-              </TakeawayLine>
-            </Card>
           </div>
+        </div>
+      )}
+      {isReady && (
+        // Les ordres sur toute la largeur, hors de la grille : le ticket collant s'arrête avant eux,
+        // et rien n'y est tronqué (critique du lot C)
+        <div className="min-w-0">
+          <Card
+            title={`Ordres de « ${portfolio.name} »`}
+            description="Les ordres en attente s'exécutent seuls quand le marché le permet ; vous êtes prévenu en direct."
+          >
+            {orders.isLoading && <Skeleton className="h-32 w-full" />}
+            {orders.error !== null && (
+              <ErrorState message={toProblem(orders.error).detail} onRetry={orders.retry} />
+            )}
+            {orders.orders !== null && <OrdersTable orders={orders.orders} />}
+            <TakeawayLine>
+              un ordre au marché s'exécute tout de suite au meilleur prix disponible ; un ordre à
+              cours limité ne s'exécute jamais au-delà de sa limite.
+            </TakeawayLine>
+          </Card>
         </div>
       )}
     </div>

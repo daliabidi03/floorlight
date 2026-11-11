@@ -414,7 +414,9 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     stubPlatform(tradingHandlers());
     await renderAppAt("/trade?symbol=AIR");
 
-    expect(await screen.findByText("Euronext Paris est fermée")).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Euronext Paris est fermée : l.ordre attendra son ouverture/),
+    ).toBeInTheDocument();
   });
 
   it("vérifie le cours limite au pas de cotation avant tout envoi", async () => {

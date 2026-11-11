@@ -151,6 +151,7 @@ export const GLOSSARY_CODES = [
   "quote-minute",
   "order-reason",
   "order-result",
+  "simulated-execution",
   // Protections d'une position (Phase 4)
   "stop-loss",
   "take-profit",

@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Clock } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
@@ -25,7 +25,6 @@ import type { InstrumentSummary } from "@/shared/lib/api/generated/market-engine
 import { type ProblemDetails, toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
 import { ComboboxField } from "@/shared/ui/ComboboxField";
-import { Notice } from "@/shared/ui/Notice";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { SelectField } from "@/shared/ui/SelectField";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
@@ -303,12 +302,12 @@ export function OrderTicket({
             </div>
           )}
           {market !== undefined && market.sessionState !== "OPEN" && (
-            <Notice tone="info" title={`${market.name} est fermée`}>
-              <p>
-                Votre ordre attendra son ouverture ; un ordre « jour » vaut pour la prochaine
-                séance.
-              </p>
-            </Notice>
+            // Une ligne sans cadre : Sens, Type, Quantité et Total tiennent dans le premier écran
+            // à 1 440 × 900 (critique du lot C) ; la validité dit ce que devient un ordre « jour »
+            <p role="status" className="-mt-2 flex items-start gap-1.5 text-xs text-info-text">
+              <Clock size={14} aria-hidden="true" className="mt-px shrink-0" />
+              {market.name} est fermée : l'ordre attendra son ouverture.
+            </p>
           )}
           <Controller
             control={form.control}
