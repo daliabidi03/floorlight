@@ -12520,6 +12520,223 @@
         }
       }
     },
+    "/api/v1/market/scenario-runs/{runId}/candles": {
+      "get": {
+        "tags": [
+          "Scénarios de marché"
+        ],
+        "summary": "Les chandeliers des séances jouées : vrais pour une crise réelle, sinon calculés",
+        "operationId": "getScenarioRunCandles",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Runid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunCandlesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Partie terminée, vente à découvert, actif inconnu, trop d'ordres",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/scenario-runs/{runId}/orders": {
       "post": {
         "tags": [
@@ -30485,6 +30702,10 @@
             "type": "string",
             "title": "Headline"
           },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
           "firstSession": {
             "type": "integer",
             "title": "Firstsession"
@@ -30510,6 +30731,7 @@
         "required": [
           "title",
           "headline",
+          "why",
           "firstSession",
           "lastSession",
           "moves",
@@ -30534,6 +30756,13 @@
             "maxLength": 1000,
             "minLength": 1,
             "title": "Headline"
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Why",
+            "description": "Pourquoi les prix bougent ainsi, en une phrase",
+            "default": ""
           },
           "liquidityFactor": {
             "type": "number",
@@ -32361,6 +32590,11 @@
             "title": "Headline",
             "description": "La nouvelle qui ouvre la phase"
           },
+          "why": {
+            "type": "string",
+            "title": "Why",
+            "description": "Pourquoi les prix bougent ainsi ; vide s'il n'est pas écrit"
+          },
           "liquidityFactor": {
             "type": "number",
             "title": "Liquidityfactor",
@@ -32372,6 +32606,7 @@
           "firstSession",
           "title",
           "headline",
+          "why",
           "liquidityFactor"
         ],
         "title": "RevealedPhaseResponse"
@@ -32464,6 +32699,35 @@
         ],
         "title": "RulesCheckResponse",
         "description": "Le constructeur, pendant la saisie : règles valables ou non, et leur description."
+      },
+      "RunCandlesResponse": {
+        "properties": {
+          "isReal": {
+            "type": "boolean",
+            "title": "Isreal",
+            "description": "Vraies bougies (crise réelle) ou bougies calculées"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "Comment les bougies sont obtenues"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/SessionCandlesResponse"
+            },
+            "type": "array",
+            "title": "Sessions",
+            "description": "Les séances jouées seulement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "isReal",
+          "method",
+          "sessions"
+        ],
+        "title": "RunCandlesResponse"
       },
       "RunStatus": {
         "type": "string",
@@ -32563,6 +32827,34 @@
           "assetClass"
         ],
         "title": "ScenarioAssetSchema"
+      },
+      "ScenarioCandleResponse": {
+        "properties": {
+          "open": {
+            "type": "string",
+            "title": "Open"
+          },
+          "high": {
+            "type": "string",
+            "title": "High"
+          },
+          "low": {
+            "type": "string",
+            "title": "Low"
+          },
+          "close": {
+            "type": "string",
+            "title": "Close"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open",
+          "high",
+          "low",
+          "close"
+        ],
+        "title": "ScenarioCandleResponse"
       },
       "ScenarioDefinitionSchema-Input": {
         "properties": {
@@ -33490,6 +33782,43 @@
           "isUp"
         ],
         "title": "ServiceStateResponse"
+      },
+      "SessionCandlesResponse": {
+        "properties": {
+          "session": {
+            "type": "integer",
+            "title": "Session",
+            "description": "1 : la première séance jouée"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day",
+            "description": "Le jour réel de la séance, pour une crise rejouée"
+          },
+          "candles": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ScenarioCandleResponse"
+            },
+            "type": "object",
+            "title": "Candles",
+            "description": "La bougie de chaque actif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session",
+          "day",
+          "candles"
+        ],
+        "title": "SessionCandlesResponse"
       },
       "SessionResponse": {
         "properties": {

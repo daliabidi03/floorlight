@@ -1,11 +1,15 @@
 import type { ReactNode } from "react";
 
+import type { GlossaryCode } from "@/shared/lib/glossary";
+
 import { Card } from "./Card";
 import { TakeawayLine } from "./TakeawayLine";
 
 interface ChartCardProps {
   /** La question à laquelle le graphique répond, ou ce qu'il montre. */
   title: string;
+  /** Le terme que le graphique montre : bulle « C'est quoi ? » après le titre. */
+  glossaryCode?: GlossaryCode;
   /** Unité, période et source (docs/02 §6, règle 4). */
   subtitle: string;
   /** La phrase « À retenir », calculée à partir des données. */
@@ -25,6 +29,7 @@ interface ChartCardProps {
  */
 export function ChartCard({
   title,
+  glossaryCode,
   subtitle,
   takeaway,
   dataTable,
@@ -33,7 +38,13 @@ export function ChartCard({
   children,
 }: ChartCardProps) {
   return (
-    <Card title={title} description={subtitle} headingLevel={3} actions={actions}>
+    <Card
+      title={title}
+      glossaryCode={glossaryCode}
+      description={subtitle}
+      headingLevel={3}
+      actions={actions}
+    >
       <div className="flex flex-col gap-3">
         {children}
         {takeaway !== undefined && <TakeawayLine>{takeaway}</TakeawayLine>}

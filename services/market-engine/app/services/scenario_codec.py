@@ -51,6 +51,9 @@ def _scenario_fields(scenario: Scenario) -> dict[str, Any]:
                 "sessions": phase.sessions,
                 "title": phase.title,
                 "headline": phase.headline,
+                # Le « pourquoi » n'est écrit que s'il existe : les définitions sans lui restent
+                # identiques, octet pour octet
+                **({"why": phase.why} if phase.why else {}),
                 "liquidityFactor": phase.liquidity_factor,
                 "moves": {
                     code: {"totalReturn": move.total_return, "volatility": move.volatility}
@@ -82,6 +85,7 @@ def scenario_from_json(data: dict[str, Any]) -> Scenario:
                 sessions=int(item["sessions"]),
                 title=item["title"],
                 headline=item["headline"],
+                why=item.get("why", ""),
                 liquidity_factor=float(item.get("liquidityFactor", 1.0)),
                 moves={
                     code: AssetMove(float(move["totalReturn"]), float(move["volatility"]))

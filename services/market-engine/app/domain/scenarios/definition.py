@@ -103,6 +103,8 @@ class Phase:
     headline: str
     moves: dict[str, AssetMove]
     liquidity_factor: float = 1.0
+    # Pourquoi les prix bougent ainsi (EXT-82) : le mécanisme, en une phrase ; vide s'il manque
+    why: str = ""
 
     def __post_init__(self) -> None:
         if not 1 <= self.sessions <= MAX_PHASE_SESSIONS:
@@ -111,6 +113,8 @@ class Phase:
             raise ValueError("Une phase a un titre et une nouvelle")
         if not MIN_LIQUIDITY_FACTOR <= self.liquidity_factor <= MAX_LIQUIDITY_FACTOR:
             raise ValueError("Facteur de liquidité : entre 1 (normal) et 20")
+        if len(self.why) > MAX_TEXT_LENGTH:
+            raise ValueError(f"Le « pourquoi » d'une phase tient en {MAX_TEXT_LENGTH} caractères")
 
 
 @dataclass(frozen=True, slots=True)

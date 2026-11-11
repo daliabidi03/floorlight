@@ -103,6 +103,31 @@ describe("Une partie de scénario (FOR-05)", () => {
     expect(plain(trades.textContent)).toContain("Vente de 200 Panier d'actions");
   });
 
+  it("joue seul en temps compressé, puis se met en pause quand une phase commence (EXT-82)", async () => {
+    const user = userEvent.setup();
+    await open(RUN_PATH);
+
+    expect(await screen.findByText(/20 séances de bourse jouées en 2 min/)).toBeVisible();
+    await user.click(screen.getByRole("radio", { name: /Éclair/ }));
+    await user.click(screen.getByRole("button", { name: "Lecture" }));
+    expect(screen.getByRole("status", { name: "" })).toHaveTextContent("Lecture en cours.");
+
+    expect(
+      await screen.findByText(
+        "Pause : nouvelle phase, « Un marché nerveux ». Lisez ce qui s'est passé, puis reprenez.",
+        undefined,
+        { timeout: 3000 },
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Reprendre" })).toBeVisible();
+    const story = screen.getByText("Séance 1 : Un marché nerveux").closest("li");
+    expect(story).toHaveTextContent("Pourquoi.");
+    expect(story).toHaveTextContent("Panier d'actions");
+    expect(
+      await screen.findByRole("heading", { name: "Les chandeliers de « Panier d'actions »" }),
+    ).toBeVisible();
+  });
+
   it("montre le débriefing à la fin : objectif, phases révélées, leçon", async () => {
     await open(RUN_PATH, {
       [`GET /api/v1/market/scenario-runs/${FAKE_RUN_FINISHED.id}`]: () =>

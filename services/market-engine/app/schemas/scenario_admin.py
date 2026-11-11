@@ -47,6 +47,9 @@ class PhaseSchema(CamelModel):
     sessions: int
     title: Title
     headline: Text
+    why: str = Field(
+        default="", max_length=1_000, description="Pourquoi les prix bougent ainsi, en une phrase"
+    )
     liquidity_factor: float = Field(default=1.0, description="1 : normale ; 8 : 8 fois plus cher")
     moves: dict[str, AssetMoveSchema]
 

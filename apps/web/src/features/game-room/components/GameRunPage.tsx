@@ -2,6 +2,7 @@ import { useParams } from "react-router";
 
 import { NewsFeed } from "@/features/scenarios/components/NewsFeed";
 import { PositionsCard } from "@/features/scenarios/components/PositionsCard";
+import { RunCandlesChart } from "@/features/scenarios/components/RunCandlesChart";
 import { RunCharts } from "@/features/scenarios/components/RunCharts";
 import { RunStatusCard } from "@/features/scenarios/components/RunStatusCard";
 import { ScenarioOrderForm } from "@/features/scenarios/components/ScenarioOrderForm";
@@ -74,7 +75,13 @@ export function GameRunPage() {
               <DrawdownMeter drawdown={run.drawdownSoFar} allowed={run.maxDrawdownAllowed} />
             </Card>
           )}
-          <RunStatusCard run={scenario} isMoving={play.isMoving} onAdvance={play.advance} />
+          <RunStatusCard
+            run={scenario}
+            isMoving={play.isMoving}
+            hasProblem={play.moveProblem !== null}
+            onAdvance={play.advance}
+          />
+          <RunCandlesChart run={scenario} />
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <NewsFeed run={scenario} />
             {scenario.status === "IN_PROGRESS" ? (

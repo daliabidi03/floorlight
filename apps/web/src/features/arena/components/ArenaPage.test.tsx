@@ -51,6 +51,26 @@ describe("L'Arène : concours (FOR-06)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("dit ce qu'est l'Arène, pourquoi chaque choix, et où l'on est dans chaque onglet (EXT-83)", async () => {
+    const user = userEvent.setup();
+    await open();
+
+    expect(await screen.findByText("Qu'est-ce que l'Arène ?")).toBeVisible();
+    await user.click(screen.getByText("Pourquoi chaque choix"));
+    expect(screen.getByText("Une grosse chute coûte des places.")).toBeVisible();
+    const here = screen.getByRole("region", { name: "Où vous êtes : Concours" });
+    expect(here).toHaveTextContent("Vous êtes dans les concours");
+    // Les pastilles du téléphone et le schéma : chacun marque la même étape
+    for (const current of within(here).getAllByRole("listitem", { current: "step" })) {
+      expect(current).toHaveTextContent("Choisir");
+    }
+
+    await user.click(screen.getByRole("tab", { name: "Défis et badges" }));
+    expect(
+      await screen.findByRole("region", { name: "Où vous êtes : Défis et badges" }),
+    ).toBeVisible();
+  });
+
   it("montre les concours en cours, puis à venir, puis terminés, avec ma participation", async () => {
     await open();
 

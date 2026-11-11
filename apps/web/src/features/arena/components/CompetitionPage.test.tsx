@@ -62,6 +62,11 @@ describe("Un concours et son classement (FOR-06)", () => {
       `/trade?portfolioId=${running.myEntry?.portfolioId ?? ""}`,
     );
     expect(screen.getByRole("link", { name: "Mon portefeuille de concours" })).toBeVisible();
+    // Inscrit à un concours en cours : il en est à trader (EXT-83)
+    const here = await screen.findByRole("region", { name: "Où vous êtes : Concours" });
+    for (const current of within(here).getAllByRole("listitem", { current: "step" })) {
+      expect(current).toHaveTextContent("Trader");
+    }
   });
 
   it("terminé : le classement final est figé, avec mon rang", async () => {

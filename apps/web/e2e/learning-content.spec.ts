@@ -95,7 +95,10 @@ test.describe("contenus pédagogiques sur la plateforme démarrée", () => {
     await signInAsNewClient(page, "contenus");
     await page.goto(`/academy/lessons/${slug}`);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    await expect(page.getByText("Ce qu'il faut savoir")).toBeVisible();
+    // La section a son titre ; le plan de la leçon (EXT-81) la cite aussi, en lien
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Ce qu'il faut savoir" }),
+    ).toBeVisible();
 
     // Le formateur le retrouve dans le suivi des apprenants, sous son pseudonyme
     await signOut(page);

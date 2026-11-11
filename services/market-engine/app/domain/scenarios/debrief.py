@@ -28,6 +28,8 @@ class PhaseOutcome:
     last_session: int
     moves: dict[str, float]
     liquidity_factor: float
+    # Pourquoi les prix ont bougé ainsi (EXT-82)
+    why: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +83,7 @@ def debrief_of(
             PhaseOutcome(
                 title=phase.title,
                 headline=phase.headline,
+                why=phase.why,
                 first_session=first,
                 last_session=last,
                 moves={

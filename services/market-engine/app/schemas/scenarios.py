@@ -89,6 +89,7 @@ class RevealedPhaseResponse(CamelModel):
     first_session: int
     title: str
     headline: str = Field(description="La nouvelle qui ouvre la phase")
+    why: str = Field(description="Pourquoi les prix bougent ainsi ; vide s'il n'est pas écrit")
     liquidity_factor: float = Field(description="1 : normale ; 8 : vendre coûte 8 fois plus cher")
 
 
@@ -122,6 +123,7 @@ class ScenarioTradeResponse(CamelModel):
 class PhaseOutcomeResponse(CamelModel):
     title: str
     headline: str
+    why: str
     first_session: int
     last_session: int
     moves: dict[str, float] = Field(description="Mouvement réalisé de chaque actif")
@@ -236,6 +238,7 @@ def _debrief_response(debrief: Debrief, scenario: Scenario) -> DebriefResponse:
             PhaseOutcomeResponse(
                 title=phase.title,
                 headline=phase.headline,
+                why=phase.why,
                 first_session=phase.first_session,
                 last_session=phase.last_session,
                 moves=phase.moves,
@@ -289,6 +292,7 @@ def to_run_response(view: RunView) -> ScenarioRunResponse:
                 first_session=scenario.first_session_of(index),
                 title=phase.title,
                 headline=phase.headline,
+                why=phase.why,
                 liquidity_factor=phase.liquidity_factor,
             )
             for index, phase in enumerate(scenario.phases)

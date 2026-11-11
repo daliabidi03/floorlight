@@ -31,6 +31,10 @@ describe("Académie (FOR-01, FOR-02)", () => {
       const lessons = screen.getByRole("list", { name: `Leçons du parcours ${course}` });
       expect(within(lessons).getAllByRole("listitem").length).toBeGreaterThanOrEqual(6);
     }
+    // Comment apprendre ici (EXT-81) : les quatre gestes de chaque leçon
+    const how = screen.getByRole("list", { name: "Les quatre gestes de chaque leçon" });
+    expect(within(how).getAllByText(/^Étape \d sur 4$/)).toHaveLength(4);
+    expect(how).toHaveTextContent("Manipuler le schéma");
   });
 
   it("donne un accès direct aux quatre fiches des classes d'actifs", async () => {

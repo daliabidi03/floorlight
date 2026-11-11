@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 221 |
+| ✅ fait et testé | 224 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 5 |
+| ⬜ à faire | 2 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -298,9 +298,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-78** | Agent de trading IA expliqué | P15 lot G | ai-service `services/ai_guide.py` (section `agent`, réglages lus dans `ml/trading_agent.py`) · web `ai-agent` (`AgentGuide`) | Agent IA ; `GET /api/v1/ai/guide` | `test_ai_guide.py`, `AiAgentPage.test.tsx`, captures `lot-g/agent-*` | ✅ |
 | **EXT-79** | Export CSV détaillé de « Mes analyses » | P15 lot G | web `my-analyses` (`utils/detailed-export.ts`, `api/analysis-records.ts`, `DetailedExport`) · détail lu dans market-engine, ai-service, risk-lab et core-api par le client généré | Mes analyses, « Toutes » : « Exporter le détail (CSV) », « Dictionnaire (CSV) » | `detailed-export.test.ts`, `analysis-records.test.ts`, `MyAnalysesPage.test.tsx`, `csv.test.ts`, export réel vérifié (22 220 lignes), captures `lot-g/export-*` | ✅ |
 | **EXT-80** | Modèles d'IA (administration) expliqués | P15 lot G | ai-service `services/models_guide.py` · web `admin` (`ModelsGuideCard`) | Administration, Modèles d'IA ; `GET /api/v1/ai/models-guide` (`ai_model:manage`) | `test_models_guide.py`, `AiModelsPage.test.tsx`, captures `lot-g/modeles-*` | ✅ |
-| **EXT-81** | Académie guidée pour un débutant | P15 lot H | web `academy` · core-api `learning` | Académie | — | ⬜ |
-| **EXT-82** | Salle des jeux guidée, en temps compressé | P15 lot H | market-engine `game_room` · web `game-room` | Salle des jeux | — | ⬜ |
-| **EXT-83** | Arène expliquée | P15 lot H | web `arena` | Arène | — | ⬜ |
+| **EXT-81** | Académie guidée pour un débutant | P15 lot H | web `academy` (`LessonPlan`, `LessonSection`, `HowToLearn`, `utils/lesson-reading.ts`), `shared/ui/StepChain` · ADR-061 D5 | Académie, chaque leçon | `lesson-reading.test.ts`, `LessonPage.test.tsx`, `AcademyPage.test.tsx`, `e2e/academy.spec.ts`, `e2e/learning-content.spec.ts`, captures `lot-h/lecon-*`, `lot-h/academie-*` | ✅ |
+| **EXT-82** | Salle des jeux guidée, en temps compressé | P15 lot H | market-engine `domain/scenarios/session_candles.py` (F-SCN-05), `pourquoi_des_phases.json` (migration 0052) · web `scenarios` (`RunCandlesChart`, `TimeControls`, `useAutoPlay`, `NewsFeed`), `game-room` (`LevelCard`) · ADR-061 D1 à D4 | Salle des jeux, partie de niveau, scénarios de l'Académie ; `GET /api/v1/market/scenario-runs/{runId}/candles` | `test_session_candles.py`, `test_scenarios_integration.py`, `phase-story.test.ts`, `time-controls.test.ts`, `ScenariosPage.test.tsx`, `e2e/game-room.spec.ts`, captures `lot-h/partie-*` | ✅ |
+| **EXT-83** | Arène expliquée | P15 lot H | core-api `challenges` (`ArenaGuide`, `ArenaGuideController`) · web `arena` (`ArenaGuideCard`, `ArenaTabGuide`, `utils/arena-steps.ts`) · ADR-061 D6 | Arène, page d'un concours ; `GET /api/v1/arena/guide` | `ArenaGuideTest`, `ArenaPage.test.tsx`, `CompetitionPage.test.tsx`, `arena-steps.test.ts`, captures `lot-h/arene-*` | ✅ |
 | **EXT-84** | Dali, l'assistant du site | P15 lot I | core-api ou ai-service · web | barre du haut | — | ⬜ |
 | **EXT-85** | Finitions de tout le site | P15 lot J | web · documentation | toutes les routes | — | ⬜ |
 

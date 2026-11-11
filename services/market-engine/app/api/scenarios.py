@@ -15,6 +15,7 @@ from app.api.dependencies import Scenarios
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.domain.scenarios.game import ScenarioOrder
+from app.schemas.scenario_candles import RunCandlesResponse, to_run_candles_response
 from app.schemas.scenarios import (
     AdvanceRequest,
     ScenarioOrderRequest,
@@ -89,6 +90,19 @@ def get_scenario_run(
     run_id: RunIdPath, user: CurrentUser, scenarios: Scenarios
 ) -> ScenarioRunResponse:
     return to_run_response(scenarios.run(user.user_id, run_id))
+
+
+@router.get(
+    "/scenario-runs/{runId}/candles",
+    operation_id="getScenarioRunCandles",
+    summary="Les chandeliers des séances jouées : vrais pour une crise réelle, sinon calculés",
+    response_model=RunCandlesResponse,
+    responses={**NOT_FOUND_RESPONSES, **MOVE_RULES},
+)
+def get_scenario_run_candles(
+    run_id: RunIdPath, user: CurrentUser, scenarios: Scenarios
+) -> RunCandlesResponse:
+    return to_run_candles_response(scenarios.run_candles(user.user_id, run_id))
 
 
 @router.post(
