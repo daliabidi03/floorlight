@@ -3,6 +3,7 @@ import { formatNumber, formatRate } from "@/shared/i18n/format";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { sentimentComparisonText } from "../utils/prediction-text";
+import { ModelName } from "./ModelName";
 
 /** Ce que dit chaque ligne face à la référence naïve : le texte, jamais la seule couleur. */
 function comparisonText(isBaseline: boolean, beatsBaseline: boolean): string {
@@ -42,7 +43,11 @@ export function ModelComparisonTable({ model }: { model: TrendModelResponse }) {
                 <TermLabel label="Couverture" code="interval-coverage" />
               </th>
               <th scope="col" className="py-2 pl-4 text-right font-medium">
-                Prédictions
+                <TermLabel
+                  label="Prédictions"
+                  code="walk-forward"
+                  context="Ici : le nombre de séances de test sur lesquelles le modèle a prédit, sans les avoir vues."
+                />
               </th>
               <th scope="col" className="py-2 pl-4 text-right font-medium">
                 <TermLabel label="Face à la référence" code="naive-baseline" />
@@ -55,7 +60,7 @@ export function ModelComparisonTable({ model }: { model: TrendModelResponse }) {
               return (
                 <tr key={scores.algorithm} className="border-b border-border last:border-0">
                   <th scope="row" className="py-2 text-left font-normal text-text">
-                    {scores.label}
+                    <ModelName algorithm={scores.algorithm} label={scores.label} />
                     {isChosen && (
                       <span className="ml-2 rounded-field border border-accent px-2 py-0.5 text-xs font-medium text-accent-text">
                         Retenu

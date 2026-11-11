@@ -59,6 +59,7 @@ export function PriceAlertCard({ symbol, currency }: PriceAlertCardProps) {
   return (
     <Card
       title="Alerte de prix"
+      glossaryCode="price-alert"
       description="Une notification quand le cours passe votre seuil. Elle sonne une fois."
     >
       <form

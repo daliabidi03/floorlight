@@ -20,6 +20,7 @@ import {
   verdictOf,
 } from "../utils/prediction-text";
 import { ModelComparisonTable } from "./ModelComparisonTable";
+import { ModelName } from "./ModelName";
 
 function Figure({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
@@ -68,7 +69,9 @@ export function TrendPredictionView({ prediction }: { prediction: TrendPredictio
         >
           {intervalText(prediction)}
         </Figure>
-        <Figure label="Prix attendu">{formatMoney(prediction.expectedPrice, currency)}</Figure>
+        <Figure label={<TermLabel label="Prix attendu" code="expected-price" />}>
+          {formatMoney(prediction.expectedPrice, currency)}
+        </Figure>
         <Figure label={<TermLabel label="Référence naïve" code="naive-baseline" />}>
           <ChangeValue ratio={prediction.baselineChange} />
         </Figure>
@@ -86,6 +89,7 @@ export function TrendPredictionView({ prediction }: { prediction: TrendPredictio
         method={explanation.method}
         outputLabel={explanation.outputLabel}
         outputGlossaryCode="log-return"
+        rowGlossaryCode="model-features"
         baseValue={explanation.baseValue}
         output={explanation.prediction}
         formatOutput={formatModelOutput}
@@ -130,9 +134,10 @@ export function TrendPredictionView({ prediction }: { prediction: TrendPredictio
         </div>
       </details>
       <p className="text-sm text-text-muted">
-        {model.chosenLabel}, version {model.version} pour {model.symbol}, entraîné le{" "}
-        {formatDateTime(model.trainedAt, timezone)} · prévision calculée le{" "}
-        {formatDateTime(prediction.computedAt, timezone)} · graine {model.seed}
+        <ModelName algorithm={model.chosenAlgorithm} label={model.chosenLabel} />, version{" "}
+        {model.version} pour {model.symbol}, entraîné le {formatDateTime(model.trainedAt, timezone)}{" "}
+        · prévision calculée le {formatDateTime(prediction.computedAt, timezone)} · graine{" "}
+        {model.seed}
       </p>
       <SourcesLine sources={model.dataSources} timezone={timezone} />
       <p role="note" className="text-sm font-medium text-warning-text">

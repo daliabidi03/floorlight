@@ -25,6 +25,7 @@ export function AssetScoreCard({ symbol }: { symbol: string }) {
   return (
     <Card
       title="Risque et performance attendue"
+      glossaryCode="asset-risk-score"
       description="Deux notes de 0 à 100, lues par rapport aux instruments du panier."
       actions={
         score !== null && (

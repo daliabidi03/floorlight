@@ -70,6 +70,7 @@ export function EconomicCalendarCard({
   return (
     <Card
       title={title}
+      glossaryCode="economic-calendar"
       headingLevel={headingLevel}
       description={
         isCompact

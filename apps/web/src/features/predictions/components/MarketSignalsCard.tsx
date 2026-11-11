@@ -87,12 +87,14 @@ function AnomaliesTable({
           {
             key: "change",
             header: "Variation",
+            glossaryCode: "price-change",
             isNumeric: true,
             render: (anomaly) => <ChangeValue ratio={anomaly.change} />,
           },
           {
             key: "zScore",
             header: "Z-score",
+            glossaryCode: "z-score",
             isNumeric: true,
             render: (anomaly) =>
               anomaly.zScore === null ? "" : formatNumber(String(anomaly.zScore), Z_SCORE_DIGITS),
@@ -100,6 +102,7 @@ function AnomaliesTable({
           {
             key: "detectors",
             header: "Repérée par",
+            glossaryCode: "unusual-session",
             render: (anomaly) =>
               anomaly.detectors.map((detector) => DETECTOR_LABELS[detector]).join(" et "),
           },
@@ -159,7 +162,7 @@ export function SignalsView({ signals }: { signals: MarketSignalsResponse }) {
             symbol={signals.symbol}
           />
           <p className="flex flex-wrap gap-x-4 text-sm text-text-muted">
-            <TermLabel label="Z-score" code="z-score" />
+            <TermLabel label="Séance inhabituelle" code="unusual-session" />
             <TermLabel label="Isolation Forest" code="isolation-forest" />
           </p>
         </>
@@ -195,6 +198,7 @@ export function SignalsView({ signals }: { signals: MarketSignalsResponse }) {
             weight: item.weight,
           }))}
           localLabel="Cette séance"
+          rowGlossaryCode="model-features"
           barTone="neutral"
         />
       )}
