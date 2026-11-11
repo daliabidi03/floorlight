@@ -5,6 +5,42 @@
 
 ---
 
+## 11/11/2026 — Lot D : le stress testing s'explique lui-même (EXT-69 à EXT-72)
+
+Programme de la semaine, lot D (`docs/demandes/2026-11-09-semaine.md`, « la partie la plus importante »). Branche `feature/EXT-69-stress-testing`. Décisions : [ADR-057](decisions/ADR-057-stress-testing-qui-s-explique.md). Captures et rapport réel : [`docs/captures/design/lot-d/`](captures/design/lot-d/).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Pourquoi un stress test, quel besoin, qu'est-ce qu'un scénario, pourquoi des résultats sur les indicateurs | onglet « Comprendre », en tête de la rangée : quatre réponses courtes, le calcul en schéma (scénario → canaux de perte → fonds propres → indicateurs et zones) | `GET /api/v1/risk-lab/stress-guide`, `test_stress_guide_integration.py`, `StressTestingPage.test.tsx`, capture `comprendre-*` |
+| Quels indicateurs et pourquoi ; chaque variable et pourquoi elle est là | sept cartes : définition, raison, seuils en vigueur et leur origine, valeurs de départ des deux groupes ; tableau des variables : sens, raison, canaux touchés | `tests/domain/test_stress_guide.py` (chaque indicateur et chaque variable ont leur réponse) |
+| Sur quoi repose chaque scénario, quelles variables font une « hausse des taux » | une carte par scénario : variables en vraies années, d'où viennent ses valeurs, image d'archive ; le taux n'agit pas sur les impayés (sensibilité fixée à zéro, dit tel quel) | `test_stress_guide_integration.py` (« Hausse des taux » = taux seul, pas de perte de crédit) |
+| Les données : stabilité, défaut, créances douteuses, indices, références, ce qu'on calcule avec quoi | cinq réponses, puis chaque source avec son site officiel (BCT, rapport de supervision 2024, FDIC, Banque mondiale, Réserve fédérale H.15, IFSB) | `test_every_source_is_an_official_https_site` |
+| Le choix des banques, le site officiel de chaque banque et de chaque source | deux groupes publiés par la BCT avec leur raison ; les trois banques islamiques réunies nommées avec leur site (vérifiées dans le rapport de la BCT) ; les six banques fictives dites une fois | `test_each_bank_says_why_it_is_there_with_official_sites` |
+| Les modèles : pourquoi, comment testés, sur quelle base | quatre réponses (régression aux signes contraints ; 400 banques FDIC 2001-2025 ; testés sur 2007-2010) et les coefficients réellement appris | carte « Les modèles », PDF §7 |
+| Les vraies années partout (écran, exports, rapport) | 2025 à 2027 à partir des bilans de fin 2024, donnés par l'API (`baseYear`, `years`, `breachYear`) ; phrases du serveur, tableaux, éditeur (« jusqu'en 2026 »), Mes analyses, PDF | `tests/test_real_years.py`, `stress-results.test.ts`, `scenario-editor.test.ts`, `MyAnalysesPage.test.tsx` |
+| « Scénarios de stress et seuils » dans la section Stress testing, avec pourquoi, comment, ce qu'il fait, d'où vient chaque valeur | `/stress-testing/scenarios-and-thresholds`, ancienne adresse redirigée ; quatre réponses ; chaque seuil : règle de la BCT (solvabilité 10 %, circulaire 2018-06) ou repère de lecture, avec les valeurs de départ ; chaque scénario : d'où viennent ses chiffres | `StressScenariosPage.test.tsx`, `test_stress_admin_integration.py`, `e2e/stress-admin.spec.ts` |
+| Rapport PDF très détaillé, qui répond à toutes ces questions | dix pages pour huit banques : synthèse et courbes, pourquoi et calcul, scénario sourcé, chaque banque (zones colorées et nommées), indicateurs et seuils, données et sites, modèles et hypothèses, limites | `tests/test_stress_report.py`, `rapport-chocs-simultanes.pdf` |
+| Relire toute la section et corriger chaque erreur | relu à l'écran et dans le PDF : années de départ codées dans l'interface (bilan, carte de chaleur, méthode, source) passées à l'API, phrase du meilleur modèle, scénarios publiés rangés à part, espaces insécables avant « ? », répétition « Repère de lecture » retirée | commits `0b6191d1`, `fd784f2e` |
+
+**Décisions prises à ta place :**
+- Les années viennent de l'API, depuis l'année des bilans de départ (fin 2024) : rien n'est codé dans l'interface, et un ancien résultat part de 2024 (ADR-057 D1).
+- Le guide est écrit une seule fois dans le risk-lab et partagé par l'écran, l'écran des seuils et le PDF (D2).
+- Seule la solvabilité est présentée comme une règle ; les autres seuils sont des repères de lecture, dits tels quels (D3).
+- Les banques islamiques sont nommées avec leur site, jamais leurs chiffres un par un (D4).
+- L'écran des scénarios et des seuils garde sa permission ; les scénarios publiés ont leur propre groupe dans le formulaire (D5).
+- Rapport en polices standard du PDF, en trois fichiers courts (D6) ; une image d'archive par scénario (D7).
+
+**À ton attention :** un scénario partagé nommé « test » existe dans la base (publié depuis un compte administrateur) ; il apparaît chez tous les analystes. Si c'était un essai : Stress testing › Scénarios et seuils › Archiver. Je ne l'ai pas touché.
+
+**Problèmes rencontrés et corrigés :**
+- Premier `task check` : la redirection de l'ancienne adresse comptait comme une route dans l'inventaire de l'audit d'accessibilité (`audited-screens.test.ts`), comme plus tôt dans celui des objectifs de page. Une redirection porte `handle.movedTo` (`app/moved-routes.ts`) et les deux inventaires la sautent. Leçon gardée : une tranche qui ajoute ou déplace une route lance aussi les tests de `src/app` et `src/test`.
+- Deuxième `task check` : un test de la Salle des jeux, sans lien avec le lot, a dépassé son attente d'une seconde pendant le chargement d'un écran (charge de la machine à 8, processus hors du projet) ; 3 passages sur 3 seul, puis la suite entière verte au passage suivant.
+- Relecture : années codées dans l'interface, phrase du meilleur modèle, scénario publié rangé parmi les modèles, répétition du libellé « Repère de lecture », tableaux de scénarios trop larges dans leurs cartes, banques fictives répétées six fois : corrigés (voir le tableau).
+
+**Vérification (ADR-032) :** commit vérifié `cced5509`. `task check` vert, plateforme arrêtée : interface 1 481 tests, market-engine 1 410, ai-service 248, risk-lab 299, bibliothèques Python, `verify` de gateway et core-api, parcours d'interface 210. `task test:e2e:stack` vert : 216 parcours réussis, 140 ignorés (propres au mode interface), aucun en échec, aucune reprise (38 min). Plateforme remise en mode normal après chaque série.
+
+---
+
 ## 11/11/2026 — Lot D : plan (stress testing, EXT-69 à EXT-72)
 
 Branche `feature/EXT-69-stress-testing`, une PR en fin de lot. Demande relue (`docs/demandes/2026-11-09-semaine.md`, lot D : « la partie la plus importante, à soigner au maximum »).

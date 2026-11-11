@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 209 |
+| ✅ fait et testé | 213 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 17 |
+| ⬜ à faire | 13 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -286,10 +286,10 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-66** | Seulement des places qui ont des données | P15 lot C | market-engine `places` · web `markets`, `admin` | Places ; `GET /api/v1/market/admin/place-registry` | `test_place_registry.py`, `test_place_registry_integration.py`, `PlaceRegistryPanel.test.tsx` | ✅ |
 | **EXT-67** | Connexion et inscription en écran partagé | P15 lot C | web `auth` (`AuthLayout`, `AuthVideo`) · core-api `identity` | `/login`, `/register` | `AuthLayout.test.tsx`, `e2e/social-login.spec.ts` ; vraies clés Google et Microsoft absentes de `.env` | ✅ |
 | **EXT-68** | Références de design appliquées en principes | P15 lot C | web (barre du haut, cartes, footer, tableaux ; docs/02 §16, ADR-056) | toutes les routes | `TopBar.test.tsx`, `CardRow.test.tsx`, `PortfolioPage.test.tsx`, `DashboardPage.test.tsx`, `MarketsPage.test.tsx`, `DiscoverPage.test.tsx`, captures `lot-c/` | ✅ |
-| **EXT-69** | Stress testing qui répond à toutes les questions | P15 lot D | risk-lab · web `stress-testing` | Stress testing | — | ⬜ |
-| **EXT-70** | Les vraies années | P15 lot D | risk-lab · web `stress-testing` | Stress testing, exports, rapport | — | ⬜ |
-| **EXT-71** | Scénarios de stress et seuils dans la section Stress testing | P15 lot D | web `stress-testing`, `admin` · risk-lab | Stress testing | — | ⬜ |
-| **EXT-72** | Rapport de stress test détaillé | P15 lot D | risk-lab `reports` | PDF exporté | — | ⬜ |
+| **EXT-69** | Stress testing qui répond à toutes les questions | P15 lot D | risk-lab `domain/stress_guide.py` (ADR-057) · web `stress-testing/components/guide` | Stress testing › Comprendre ; `GET /api/v1/risk-lab/stress-guide` | `test_stress_guide.py`, `test_stress_guide_integration.py`, `StressTestingPage.test.tsx`, captures `lot-d/comprendre-*` | ✅ |
+| **EXT-70** | Les vraies années | P15 lot D | risk-lab (`baseYear`, `years`, `breachYear`) · web `stress-testing`, `my-analyses` | Stress testing, Mes analyses, éditeur, PDF | `test_real_years.py`, `test_stress_report.py`, `stress-results.test.ts`, `scenario-editor.test.ts`, `MyAnalysesPage.test.tsx` | ✅ |
+| **EXT-71** | Scénarios de stress et seuils dans la section Stress testing | P15 lot D | web `admin` (`ScenariosAndThresholdsGuide`), `app/moved-routes.ts` · risk-lab (base et source de chaque seuil, raison de chaque scénario) | `/stress-testing/scenarios-and-thresholds` (ancienne adresse redirigée) | `StressScenariosPage.test.tsx`, `test_stress_admin_integration.py`, `e2e/stress-admin.spec.ts` | ✅ |
+| **EXT-72** | Rapport de stress test détaillé | P15 lot D | risk-lab `services/stress_report*.py` | PDF exporté (dix pages pour huit banques) | `test_stress_report.py`, `docs/captures/design/lot-d/rapport-chocs-simultanes.pdf` | ✅ |
 | **EXT-73** | Chaque valeur de Marchés expliquée en un clic | P15 lot E | web `markets` · ai-service | Marchés, fiche instrument | — | ⬜ |
 | **EXT-74** | « Votre ordre » expliqué | P15 lot F | web `trading` | Trader | — | ⬜ |
 | **EXT-75** | Carnet d'ordres simulé | P15 lot F | market-engine · web `trading` | Trader | — | ⬜ |
