@@ -2827,6 +2827,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-062",
+   "kind": "DECISION",
+   "title": "ADR-062 — Dali, l'assistant du site, à 0 €",
+   "text": "La demande : un assistant nommé Dali, son icône dans la barre du haut, à qui demander n'importe quoi sur le site (écrans, chiffres, méthodes, sources, comment faire) ; il s'appuie sur nos propres contenus, cite toujours la page ou le document, dit quand il ne sait pas, ne donne jamais de conseil en investissement et respecte les rôles ; un moteur à 0 €, justifié, avec un repli qui marche toujours ; reprendre l'assistant actuel s'il le remplace.",
+   "link": "",
+   "source": "docs/decisions/ADR-062-dali-assistant-du-site.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",
