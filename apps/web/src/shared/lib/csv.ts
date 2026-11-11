@@ -15,7 +15,7 @@ export interface CsvColumn<Row> {
 
 /** Début d'une formule pour un tableur (CWE-1236) ; un nombre négatif n'en est pas une. */
 const FORMULA_START = /^[=+\-@\t\r]/;
-const NUMBER = /^-?\d+([.,]\d+)?$/;
+const NUMBER = /^-?\d+([.,]\d+)?([eE][+-]?\d+)?$/;
 
 /**
  * Une cellule sûre pour un tableur : celle qui commencerait une formule est précédée d'une

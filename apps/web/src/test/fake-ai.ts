@@ -619,5 +619,23 @@ export function fakeAiGuide(): AiGuideResponse {
         ],
       },
     ],
+    agent: {
+      questions: [
+        { question: "Quelle IA ?", answer: "Un agent d'apprentissage par renforcement." },
+        { question: "Où tourne-t-elle ?", answer: "Dans ai-service, par son worker ai-jobs." },
+      ],
+      steps: [
+        { title: "Observer", text: "Les variables du jour et la position." },
+        { title: "Décider", text: "Conserver, acheter ou vendre." },
+      ],
+      algorithms: [
+        {
+          code: "PPO",
+          family: "Optimisation de politique (Proximal Policy Optimization)",
+          learns: "La probabilité de chaque action selon ce qu'il observe.",
+          settings: "Réseau de 2 couches de 32 neurones, 40 000 pas.",
+        },
+      ],
+    },
   };
 }

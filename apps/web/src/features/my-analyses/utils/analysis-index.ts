@@ -1,19 +1,28 @@
-import type {
-  AgentRunSummaryResponse,
-  AssetAnalysisResponse,
-  JobResponse,
-  PredictionAnalysisResponse,
-  RecommendationSummaryResponse,
+import {
+  type AgentRunSummaryResponse,
+  type AssetAnalysisResponse,
+  getGetAiJobUrl,
+  getListMyPortfolioRecommendationsUrl,
+  type JobResponse,
+  type PredictionAnalysisResponse,
+  type RecommendationSummaryResponse,
 } from "@/shared/lib/api/generated/ai-service";
-import type { WeeklyReportResponse } from "@/shared/lib/api/generated/core-api";
-import type {
-  BacktestSummaryResponse,
-  PairsBacktestSummaryResponse,
-  StudySummaryResponse as StrategyStudyResponse,
+import {
+  getListWeeklyReportsUrl,
+  type WeeklyReportResponse,
+} from "@/shared/lib/api/generated/core-api";
+import {
+  type BacktestSummaryResponse,
+  getGetMarketJobUrl,
+  getListStrategyStudiesUrl,
+  type PairsBacktestSummaryResponse,
+  type StudySummaryResponse as StrategyStudyResponse,
 } from "@/shared/lib/api/generated/market-engine";
-import type {
-  StressRunSummaryResponse,
-  StudySummaryResponse as ActuarialStudyResponse,
+import {
+  getGetRiskLabJobUrl,
+  type StressRunSummaryResponse,
+  type StudySummaryResponse as ActuarialStudyResponse,
+  type StudySummaryResponseTab as ActuarialTab,
 } from "@/shared/lib/api/generated/risk-lab";
 import {
   PATHS_STUDY_PARAM,
@@ -49,6 +58,34 @@ export const ANALYSIS_STATUSES = {
 } as const;
 export type AnalysisStatus = keyof typeof ANALYSIS_STATUSES;
 
+/** Le service qui a calculé l'analyse et la garde. */
+export type ServiceName = "market-engine" | "ai-service" | "risk-lab" | "core-api";
+
+/** Un calcul d'un des trois services, avec le service qui l'a répondu. */
+export type ServiceJob = JobResponse & { service: Exclude<ServiceName, "core-api"> };
+
+/**
+ * Où relire tout ce que le service garde de l'analyse, pour l'export détaillé (EXT-79) : son
+ * détail par identifiant, sa ligne dans la liste de son onglet (étude actuarielle), ou le résumé
+ * déjà reçu quand le service ne garde rien de plus (rapport, recommandation, calcul en cours).
+ */
+export type AnalysisRecord =
+  | {
+      kind:
+        | "backtest"
+        | "tuning"
+        | "paths"
+        | "uncertainty"
+        | "pairs"
+        | "prediction"
+        | "asset"
+        | "agent"
+        | "stress";
+      id: string;
+    }
+  | { kind: "actuarial"; tab: ActuarialTab; id: string }
+  | { kind: "summary"; service: ServiceName; endpoint: string; value: object };
+
 /** Comment rouvrir le résultat : une adresse, ou la fenêtre d'une analyse gardée. */
 export type Reopen =
   | { kind: "link"; to: string }
@@ -69,6 +106,7 @@ export interface AnalysisEntry {
   /** Raison d'un échec, ou état d'un calcul en cours. */
   detail: string | null;
   reopen: Reopen;
+  record: AnalysisRecord;
 }
 
 /** Ce que l'écran a reçu des trois services ; une liste absente (droit manquant) compte vide. */
@@ -84,7 +122,7 @@ export interface AnalysisSources {
   stressRuns?: StressRunSummaryResponse[] | null;
   actuarialStudies?: ActuarialStudyResponse[] | null;
   /** Les derniers calculs des trois services : seuls ceux qui n'ont pas abouti s'ajoutent. */
-  jobs?: JobResponse[] | null;
+  jobs?: ServiceJob[] | null;
 }
 
 const JOB_TYPES: Record<string, AnalysisType> = {
@@ -107,6 +145,29 @@ const STUDY_PARAMS: Record<string, string> = {
   TUNING: TUNING_STUDY_PARAM,
   UNCERTAINTY: UNCERTAINTY_STUDY_PARAM,
 };
+/** Le détail de chaque sorte d'étude de robustesse. */
+const STUDY_RECORDS: Record<string, "tuning" | "paths" | "uncertainty"> = {
+  PATHS: "paths",
+  TUNING: "tuning",
+  UNCERTAINTY: "uncertainty",
+};
+const JOB_URLS: Record<ServiceJob["service"], (jobId: string) => string> = {
+  "market-engine": getGetMarketJobUrl,
+  "ai-service": getGetAiJobUrl,
+  "risk-lab": getGetRiskLabJobUrl,
+};
+
+function studyRecord(study: StrategyStudyResponse): AnalysisRecord {
+  const kind = STUDY_RECORDS[study.kind];
+  return kind === undefined
+    ? {
+        kind: "summary",
+        service: "market-engine",
+        endpoint: getListStrategyStudiesUrl(),
+        value: study,
+      }
+    : { kind, id: study.id };
+}
 
 function done(
   entry: Omit<AnalysisEntry, "status" | "detail" | "isSynthetic"> & { isSynthetic?: boolean },
@@ -114,7 +175,7 @@ function done(
   return { status: "DONE", detail: null, isSynthetic: false, ...entry };
 }
 
-function unfinishedJobs(jobs: JobResponse[]): AnalysisEntry[] {
+function unfinishedJobs(jobs: ServiceJob[]): AnalysisEntry[] {
   return jobs
     .filter((job) => job.status !== "SUCCEEDED")
     .map((job) => {
@@ -129,7 +190,13 @@ function unfinishedJobs(jobs: JobResponse[]): AnalysisEntry[] {
         isSynthetic: false,
         detail: job.status === "FAILED" ? job.error : job.message,
         reopen: { kind: "none" },
-      };
+        record: {
+          kind: "summary",
+          service: job.service,
+          endpoint: JOB_URLS[job.service](job.jobId),
+          value: job,
+        },
+      } satisfies AnalysisEntry;
     });
 }
 
@@ -149,6 +216,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         at: backtest.createdAt,
         isSynthetic: backtest.isSynthetic,
         reopen: { kind: "link", to: `/strategies?backtest=${backtest.id}` },
+        record: { kind: "backtest", id: backtest.id },
       }),
     ),
     ...(sources.strategyStudies ?? []).map((study) =>
@@ -162,6 +230,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
           kind: "link",
           to: `/strategies?${STUDY_PARAMS[study.kind] ?? TUNING_STUDY_PARAM}=${study.id}`,
         },
+        record: studyRecord(study),
       }),
     ),
     ...(sources.pairs ?? []).map((pair) =>
@@ -176,6 +245,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
           kind: "link",
           to: `/academy/advanced-strategies?onglet=paires&resultat=${pair.id}`,
         },
+        record: { kind: "pairs", id: pair.id },
       }),
     ),
     ...(sources.predictions ?? []).map((analysis) =>
@@ -186,6 +256,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         instrument: analysis.symbol,
         at: analysis.createdAt,
         reopen: { kind: "prediction", id: analysis.id },
+        record: { kind: "prediction", id: analysis.id },
       }),
     ),
     ...(sources.assetAnalyses ?? []).map((analysis) =>
@@ -196,6 +267,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         instrument: analysis.symbol,
         at: analysis.createdAt,
         reopen: { kind: "asset", id: analysis.id },
+        record: { kind: "asset", id: analysis.id },
       }),
     ),
     ...(sources.weeklyReports ?? []).map((report) =>
@@ -206,6 +278,12 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         instrument: null,
         at: report.createdAt,
         reopen: { kind: "link", to: `/portfolios/${report.portfolioId}` },
+        record: {
+          kind: "summary",
+          service: "core-api",
+          endpoint: getListWeeklyReportsUrl(),
+          value: report,
+        },
       }),
     ),
     ...(sources.recommendations ?? []).map((recommendation) =>
@@ -216,6 +294,12 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         instrument: null,
         at: recommendation.computedAt,
         reopen: { kind: "link", to: `/portfolios/${recommendation.portfolioId}` },
+        record: {
+          kind: "summary",
+          service: "ai-service",
+          endpoint: getListMyPortfolioRecommendationsUrl(),
+          value: recommendation,
+        },
       }),
     ),
     ...(sources.agentRuns ?? []).map((run) =>
@@ -227,6 +311,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         at: run.computedAt,
         isSynthetic: run.isSynthetic,
         reopen: { kind: "link", to: `/ai-agent?run=${run.id}` },
+        record: { kind: "agent", id: run.id },
       }),
     ),
     ...(sources.stressRuns ?? []).map((run) =>
@@ -237,6 +322,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         instrument: null,
         at: run.computedAt,
         reopen: { kind: "link", to: `/stress-testing?run=${run.id}` },
+        record: { kind: "stress", id: run.id },
       }),
     ),
     ...(sources.actuarialStudies ?? []).map((study) =>
@@ -247,6 +333,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         instrument: null,
         at: study.createdAt,
         reopen: { kind: "link", to: `/actuarial?onglet=${study.tab}&etude=${study.id}` },
+        record: { kind: "actuarial", tab: study.tab, id: study.id },
       }),
     ),
     ...unfinishedJobs(sources.jobs ?? []),

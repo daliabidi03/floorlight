@@ -7,6 +7,7 @@ import { Notice } from "@/shared/ui/Notice";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { money } from "../utils/backtest-format";
+import { BacktestGuide } from "./BacktestGuide";
 import { BacktestMetricsTable } from "./BacktestMetricsTable";
 import { BacktestReportButton } from "./BacktestReportButton";
 import { EquityCurvesCard } from "./EquityCurvesCard";
@@ -81,6 +82,7 @@ export function BacktestMeasures({ backtest }: { backtest: BacktestResponse }) {
       <Card title="Mesures de chaque stratégie" headingLevel={3}>
         <BacktestMetricsTable backtest={backtest} />
       </Card>
+      <BacktestGuide />
       <StrategyExplanationCard backtest={backtest} />
       <StrategyRulesCard backtest={backtest} />
       <Notice tone="info" title="Simulation éducative">

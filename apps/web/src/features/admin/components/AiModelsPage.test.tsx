@@ -25,6 +25,28 @@ const WAITING = fakeTrendModel({
   trainedAt: "2026-11-03T11:00:00Z",
 });
 
+/** Le guide de la page, réduit, comme ai-service le donne (EXT-80). */
+const MODELS_GUIDE = {
+  questions: [
+    {
+      question: "Pourquoi cette page existe-t-elle ?",
+      answer: "Une IA doit être choisie par une personne.",
+    },
+    { question: "Quand s'en sert-on ?", answer: "Pour un nouvel instrument, sans prédiction." },
+  ],
+  families: [
+    {
+      code: "TREND",
+      title: "Prédiction de tendance",
+      candidates: "ARIMA(1,0,0), XGBoost, XGBoost avec sentiment, LSTM.",
+      validation: "Walk-forward sur 1 260 séances : 252 pour apprendre.",
+      criterion: "La plus petite erreur absolue moyenne hors échantillon.",
+      reference: "Référence naïve (tendance moyenne).",
+      activation: "La première version d'un instrument devient active.",
+    },
+  ],
+};
+
 function stubModels(handlers: Record<string, FakeHandler> = {}) {
   return stubPlatform({
     ...sessionHandlers(ADMIN),
@@ -36,6 +58,7 @@ function stubModels(handlers: Record<string, FakeHandler> = {}) {
     "GET /api/v1/ai/sentiment/status": () =>
       jsonResponse(200, { latestRun: null, analysedArticles: 0, credit: "FinBERT" }),
     "GET /api/v1/risk-lab/model-comparisons/latest": () => jsonResponse(200, { comparison: null }),
+    "GET /api/v1/ai/models-guide": () => jsonResponse(200, MODELS_GUIDE),
     ...handlers,
   });
 }
@@ -43,6 +66,33 @@ function stubModels(handlers: Record<string, FakeHandler> = {}) {
 describe("Modèles d'IA (ADM-07)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("dit pourquoi la page existe, quand s'en servir, et les critères de chaque famille (EXT-80)", async () => {
+    stubModels();
+    await renderAppAt("/admin/ai-models");
+    const user = userEvent.setup();
+
+    expect(await screen.findByText("Pourquoi cette page existe-t-elle ?")).toBeInTheDocument();
+    expect(screen.getByText("Pour un nouvel instrument, sans prédiction.")).toBeInTheDocument();
+    await user.click(screen.getByText("Les critères de choix, famille par famille"));
+    const trend = screen.getByRole("listitem", { name: "Prédiction de tendance" });
+    expect(trend).toHaveTextContent("Retenu selon");
+    expect(trend).toHaveTextContent("Référence naïve (tendance moyenne).");
+  });
+
+  it("dit quand le guide de la page est indisponible, et le relit", async () => {
+    const guide = vi
+      .fn()
+      .mockReturnValueOnce(jsonResponse(503, { status: 503, detail: "ai-service ne répond pas." }))
+      .mockReturnValue(jsonResponse(200, MODELS_GUIDE));
+    stubModels({ "GET /api/v1/ai/models-guide": guide });
+    await renderAppAt("/admin/ai-models");
+    const user = userEvent.setup();
+
+    expect(await screen.findByText("ai-service ne répond pas.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Réessayer/ }));
+    expect(await screen.findByText("Pourquoi cette page existe-t-elle ?")).toBeInTheDocument();
   });
 
   it("montre aussi les modèles du stress testing, et dit qu'ils ne s'activent pas", async () => {

@@ -22,6 +22,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useAgentRun, useAgentRuns, useStartAgentTraining } from "../hooks/useAgentRuns";
 import { AGENT_METHODS } from "../utils/agent-methods";
+import { AgentGuide } from "./AgentGuide";
 import { AgentMethodCard } from "./AgentMethodCard";
 import { AgentRunResult } from "./AgentRunResult";
 
@@ -50,6 +51,7 @@ export function AiAgentPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Agent de trading IA" badges={<DataBadge kind="simulated" />} />
+      <AgentGuide />
       <Card title="Entraîner l'agent">
         <form
           className="flex flex-wrap items-end gap-4"

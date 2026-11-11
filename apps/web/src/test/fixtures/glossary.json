@@ -55,10 +55,10 @@
       "example": "Stratégie testée de 2021 à 2025 sur Coca-Cola : 10 000 USD deviennent 12 300 USD, soit +23 %.",
       "category": "SIMULATION",
       "lessonSlug": "backtester-sans-se-tromper",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "La stratégie rejoue l'historique jour par jour : décision à la clôture avec les seuls cours connus, exécution à l'ouverture suivante par le modèle d'exécution, valeur à chaque clôture.",
+      "data": "Les bougies d'un jour de l'instrument (réelles importées, ou synthétiques signalées), le capital et les règles de la stratégie.",
+      "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
+      "standard": "F-STR-03 ; même modèle d'exécution que les ordres (ADR-002 D7)."
     },
     {
       "code": "bollinger-bands",
@@ -127,10 +127,10 @@
       "example": "Acheter le 3 mars parce que le cours du 4 mars monte de 5 % : impossible en vrai, +5 % gagnés à tort.",
       "category": "SIMULATION",
       "lessonSlug": "backtester-sans-se-tromper",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Le moteur ne donne à la stratégie que les cours déjà connus à la clôture ; sa décision s'exécute le lendemain. Un test vérifie qu'un cours futur changé ne change aucune décision passée.",
+      "data": "Les bougies d'un jour, lues jusqu'à la séance en cours seulement.",
+      "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
+      "standard": "F-STR-03 ; test test_look_ahead.py."
     },
     {
       "code": "block-bootstrap",
@@ -139,10 +139,10 @@
       "example": "Avec des blocs de 20 séances, 240 séances se refont à partir de 12 tirages.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Des blocs de 20 séances consécutives sont tirés au hasard, avec remise, jusqu'à couvrir la période, pour fabriquer d'autres histoires plausibles.",
+      "data": "Les écarts d'ouverture et de séance de l'historique de l'instrument.",
+      "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
+      "standard": "F-EXT-03 ; Künsch, 1989 (bootstrap par blocs)."
     },
     {
       "code": "bornhuetter-ferguson",
@@ -211,10 +211,10 @@
       "example": "Capital initial 100 000 USD, valeur totale 104 500 USD : gain de 4 500 USD, soit +4,5 %.",
       "category": "TRADING",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Le montant virtuel donné au départ ; le backtest achète tout ce qu'il permet, en lots entiers.",
+      "data": "Le capital choisi dans le formulaire.",
+      "source": "Votre réglage, gardé avec le résultat.",
+      "standard": "Argent virtuel (ADR-012) ; F-STR-03."
     },
     {
       "code": "shareholders-equity",
@@ -739,10 +739,10 @@
       "example": "100 → 120 → 90 : baisse de 30 depuis le sommet de 120, soit un drawdown maximal de 25 %.",
       "category": "RISK",
       "lessonSlug": "volatilite-et-drawdown",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "La plus forte chute de la valeur depuis son plus haut précédent, en pourcentage.",
+      "data": "La courbe de valeur, une valeur par séance.",
+      "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
+      "standard": "F-RSK-06 ; un nombre positif est une baisse."
     },
     {
       "code": "duration",
@@ -2287,10 +2287,10 @@
       "example": "Rendement 8 %, taux sans risque 3 %, volatilité 10 % : (8 % − 3 %) / 10 % = 0,5.",
       "category": "RISK",
       "lessonSlug": "sharpe-et-sortino",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "(Rendement moyen annualisé − taux sans risque) ÷ volatilité annualisée ; taux sans risque de 0 dans le backtest.",
+      "data": "Les rendements quotidiens de la courbe de valeur.",
+      "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
+      "standard": "F-RSK-05 ; W. Sharpe, 1966 et 1994."
     },
     {
       "code": "solvency-ratio",
@@ -2407,10 +2407,10 @@
       "example": "+21 % en 126 séances, soit une demi-année : 1,21 × 1,21 - 1 = +46,41 % par an.",
       "category": "RISK",
       "lessonSlug": "volatilite-et-drawdown",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "(1 + rendement total)^(252 ÷ nombre de séances) − 1.",
+      "data": "Le rendement total et le nombre de séances de la période.",
+      "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
+      "standard": "F-STR-02 ; 252 séances par an (CLAUDE.md §9)."
     },
     {
       "code": "dividend-yield",
@@ -2443,10 +2443,10 @@
       "example": "10 000 USD il y a un an, 10 800 USD aujourd'hui : rendement de +8 %.",
       "category": "RISK",
       "lessonSlug": "volatilite-et-drawdown",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Valeur finale ÷ valeur de départ − 1, coûts compris.",
+      "data": "La courbe de valeur, une valeur par séance.",
+      "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
+      "standard": "Rendement simple (CLAUDE.md §9) ; F-STR-03."
     },
     {
       "code": "order-result",
@@ -2635,10 +2635,10 @@
       "example": "Un meilleur Sharpe trouvé parmi 24 réglages et dégonflé à 60 % n'est pas une preuve.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "La probabilité que le meilleur Sharpe des essais dépasse ce que le hasard donnerait parmi autant d'essais, compte tenu de l'asymétrie et des queues des rendements.",
+      "data": "Le Sharpe de chaque essai, le nombre de séances, l'asymétrie et le kurtosis des rendements.",
+      "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
+      "standard": "F-EXT-01 ; Bailey et López de Prado, The Deflated Sharpe Ratio, 2014."
     },
     {
       "code": "historical-simulation",
@@ -2719,10 +2719,10 @@
       "example": "Un Sharpe de 2,1 sur les séances vues et de 0,3 sur les séances gardées est un signal d'alerte.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "L'écran avertit si le Sharpe des séances gardées vaut moins de la moitié de celui des séances vues pour régler, ou si le Sharpe dégonflé reste sous 95 %.",
+      "data": "Les rendements des séances vues et des séances gardées, et les essais du réglage.",
+      "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
+      "standard": "F-EXT-02 ; Bailey et López de Prado, 2014."
     },
     {
       "code": "overtrading",
@@ -2731,10 +2731,10 @@
       "example": "Sur 100 USD gagnés avant frais, 35 USD de frais laissent 65 USD.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Signalé quand au moins 10 positions sont fermées en 7 jours glissants, ou quand les frais dépassent 30 % des gains avant frais.",
+      "data": "Les positions fermées, leurs frais et leurs gains.",
+      "source": "core-api (habitudes de trading) ; le backtest compte ses transactions.",
+      "standard": "F-EXT-05."
     },
     {
       "code": "symbol",
@@ -2935,10 +2935,10 @@
       "example": "40 000 USD de liquidités + 61 500 USD investis = 101 500 USD.",
       "category": "TRADING",
       "lessonSlug": "suivre-son-portefeuille",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Liquidités + quantité détenue × dernier cours, à chaque clôture.",
+      "data": "Les liquidités, la position et les cours de clôture.",
+      "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
+      "standard": "F-STR-03."
     },
     {
       "code": "walk-forward",

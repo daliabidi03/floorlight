@@ -5,6 +5,53 @@
 
 ---
 
+## 11/11/2026 — Lot G : Stratégies, Agent IA, Mes analyses, Modèles d'IA (EXT-77 à EXT-80)
+
+Programme de la semaine, lot G (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot et après la coupure). Branche `feature/EXT-77-strategies-ia`. Décisions : [ADR-060](decisions/ADR-060-strategies-agent-analyses-modeles-expliques.md). Captures : [`docs/captures/design/lot-g/`](captures/design/lot-g/).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Stratégies et backtesting : tout clair, avec quel outil, comment et pourquoi on obtient ce résultat, le moins de texte possible | sous le résultat, le volet « Comment ce résultat est obtenu » : cinq étapes en schéma, chacune avec son outil (market-engine, modèle d'exécution, moteur de backtest, `docs/formules.md`), puis une ligne par mesure : son calcul, ce qu'elle dit, sa fiche ; 12 termes avec leurs quatre réponses (V81) ; écrit par market-engine | `GET /api/v1/market/backtest-guide`, `test_backtest_guide.py`, `BacktestGuide.test.tsx`, `strategies-explanations.test.ts`, captures `backtest-*` |
+| Agent de trading IA : ce qu'est cette IA, ce qu'on en fait et pourquoi, où elle tourne, comment elle fonctionne, sur quelles données elle apprend | volet « Comprendre l'agent » en tête de page : cinq réponses (apprentissage par renforcement ; comparé à deux références sur une année jamais vue ; ai-service, processus ai-jobs, MLflow ; observer, décider, exécuter au même modèle d'exécution, être récompensé ; 1 260 séances dont les 252 dernières gardées pour le test), une décision en cinq étapes, PPO et DQN avec leurs réglages lus dans le code | `GET /api/v1/ai/guide` (section `agent`), `test_ai_guide.py`, `AiAgentPage.test.tsx`, captures `agent-*` |
+| Mes analyses : un export CSV beaucoup plus détaillé (paramètres, provenance, versions, résultats étape par étape, horodatage), avec un dictionnaire des colonnes | « Exporter le détail (CSV) » : le détail complet de chaque analyse affichée, relu par le client généré, une ligne par valeur, quinze colonnes (analyse, service, adresse d'API, niveau de détail, section, chemin, étape et sa date, valeur sans arrondi, nature, heure de lecture) ; neuf sections ; « Dictionnaire (CSV) » et le dictionnaire à l'écran ; vérifié sur la plateforme : 22 220 lignes en 0,2 s pour quatre analyses | `detailed-export.test.ts`, `analysis-records.test.ts`, `MyAnalysesPage.test.tsx`, `csv.test.ts`, captures `export-*` |
+| Modèles d'IA (administration) : pourquoi cette page existe, quand on en a besoin, à quoi elle sert, comment et sur quels critères les modèles ont été choisis | carte « À quoi sert cette page » : les quatre réponses ; volet « Les critères de choix, famille par famille » : pour la tendance, la note des actifs, le sentiment et l'agent, les modèles en concurrence, les séances qui les jugent, le critère du retenu, la référence à battre, l'activation ; écrit par ai-service | `GET /api/v1/ai/models-guide`, `test_models_guide.py`, `AiModelsPage.test.tsx`, captures `modeles-*` |
+
+**Décisions prises à ta place :**
+- Les explications sont écrites par le service qui calcule, réglages lus dans le code (ADR-060 D1).
+- L'export détaillé est au format long, construit à partir du détail que chaque service garde ; vingt analyses au plus par export ; « résumé » quand le service ne garde rien de plus (D3).
+- Les modèles de tarif et de sinistralité joignent la fiche du jeu d'assurance comme provenance (D3).
+- Sur la page « Modèles d'IA », les quatre réponses sont visibles, les critères dans un volet (D4).
+
+**Problèmes rencontrés et corrigés :**
+- Défaut existant (EXT-16) : un analyste ouvrant un backtest recevait un 403 (`/api/v1/portfolios`), le formulaire de marche en direct lisant ses portefeuilles. Test qui le reproduit, puis le formulaire ne s'affiche qu'avec `portfolio:manage` (D5).
+- À 390 px, les tableaux des mesures du backtest et des méthodes de l'agent cachaient des colonnes derrière un défilement horizontal : ils deviennent des listes.
+- L'export classait `mlflowRunId` dans les résultats et la valeur de départ d'un indicateur dans les paramètres : règles corrigées et testées.
+- La machine a redémarré pendant le lot : dossier temporaire vidé, captures refaites.
+- Vérification gênée par la charge de la machine (charge moyenne 22 à 27 : simulateur iOS et tests Maestro du projet mobile, auxquels je ne touche pas). Deux `task check` sur 0100b335 : tout vert sauf `theme.spec.ts` (connecté), au-delà de 30 s ; la trace ne montre aucun blocage, chaque page met 1 à 2,4 s ; seul, il passe en 17,6 s. Délai non élargi ; l'étape e2e relancée seule passe (210 réussis, aucune nouvelle tentative). Le premier parcours réel s'est arrêté sur la latence (`/portfolios/{id}/risk`, 95e centile 437 ms pour 300, endpoint non touché par le lot) : relancé quand la charge a baissé.
+- La relance des parcours réels (1 h, charge jusqu'à 74, swap plein, une autre session sur mytrainia) a fait tomber Docker Desktop : 192 parcours réussis, 19 échecs en fin de série quand la plateforme a disparu. Docker relancé à la main (processus de fond bloqué, arrêté sans machine virtuelle en marche) ; volumes et base intacts (1 566 comptes, 10 backtests). Redis refusait de démarrer : la fin de son AOF (`appendonly.aof.574.incr.aof`) était tronquée. Copie complète du dossier dans le volume (`appendonlydir.copie-avant-reparation-20261111`), puis `redis-check-aof --fix` : 26 016 octets sur 51,6 Mo coupés (les dernières secondes de cotations en cache). Docker Desktop a ensuite été quitté (20 h 18) : parcours réels du lot G à refaire, PR non ouverte.
+
+**Relu seul (règle d'or 18.5) :** captures critiquées selon la grille de `docs/02` §11, sans sous-agent (limite de la session atteinte).
+
+**Reporté :** aucun point de la demande du lot G.
+
+**Vérification (ADR-032, minutes de CI épuisées) :** sur 0100b335 (depuis, documents seulement), `task check` vert hors e2e : web 1 521 tests, market-engine 1 417, ai-service 256, risk-lab 299 ; e2e interface 210 réussis, aucune nouvelle tentative. Parcours réels (`task test:e2e:stack`, machine libérée, charge 8,9) : 216 réussis, 0 échec, 140 sautés (propres à l'interface seule), aucune nouvelle tentative, 38 min ; plateforme remise en réel différé, 20 conteneurs sains.
+
+---
+
+## 11/11/2026 — Lot G : plan (Stratégies, Agent IA, Mes analyses, Modèles d'IA ; EXT-77 à EXT-80)
+
+Branche `feature/EXT-77-strategies-ia`, une PR en fin de lot. Demande relue (`docs/demandes/2026-11-09-semaine.md`, lot G).
+
+| Tranche | Contenu |
+|---|---|
+| G1 | Stratégies et backtesting (EXT-77) : un guide écrit une fois dans market-engine, lu dans le code (règle de chaque stratégie, outil, mesures et leur calcul, chaîne historique → signaux → ordres au modèle d'exécution → courbe → mesures) ; peu de texte : un schéma, un tableau, des bulles |
+| G2 | Agent de trading IA (EXT-78) : quelle IA, ce qu'on en fait et pourquoi, où elle tourne (ai-service, worker ai-jobs), comment elle apprend (environnement, observations, récompense, PPO et DQN), sur quelles données ; guide d'ai-service, réglages lus dans le code |
+| G3 | Mes analyses (EXT-79) : export CSV détaillé (paramètres, provenance, versions, résultats étape par étape, horodatage), lu dans le détail de chaque analyse, avec un dictionnaire des colonnes à l'écran et en CSV |
+| G4 | Modèles d'IA, administration (EXT-80) : pourquoi la page existe, quand s'en servir, à quoi elle sert, comment et sur quels critères chaque modèle a été choisi |
+| G5 | boucle de design, documents (ADR-060), vérification, PR |
+
+---
+
 ## 11/11/2026 — Lot F : Trader expliqué (EXT-74 à EXT-76)
 
 Programme de la semaine, lot F (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-74-trader`. Décisions : [ADR-059](decisions/ADR-059-trader-explique.md). Captures : [`docs/captures/design/lot-f/`](captures/design/lot-f/).

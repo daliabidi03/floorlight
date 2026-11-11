@@ -4,8 +4,16 @@ from fastapi.testclient import TestClient
 
 from app.domain.market_signals import AGITATED_RATIO, TREND_WINDOW, ZSCORE_THRESHOLD, ZSCORE_WINDOW
 from app.ml.anomaly_detection import TREES
+from app.ml.trading_agent import TRAINING_STEPS, AgentAlgorithm
 from app.ml.trend_models import EPOCHS, HIDDEN_SIZE, LABELS, SEQUENCE_LENGTH, XGB_TREES, all_models
-from app.services.ai_guide import MODELS, QUESTIONS, SIGNALS, TREND_STEPS
+from app.services.ai_guide import (
+    AGENT_ALGORITHMS,
+    AGENT_QUESTIONS,
+    MODELS,
+    QUESTIONS,
+    SIGNALS,
+    TREND_STEPS,
+)
 from floorlight_auth.testing import TokenFactory
 
 GUIDE_PATH = "/api/v1/ai/guide"
@@ -71,4 +79,16 @@ def test_the_guide_is_served_to_whoever_may_use_the_ai(
         "unit": "STANDARD_DEVIATIONS",
     }
     assert body["trendSteps"][0]["title"] == "Les cotations et les variables"
+    assert [item["code"] for item in body["agent"]["algorithms"]] == ["PPO", "DQN"]
+    assert len(body["agent"]["questions"]) == 5 and len(body["agent"]["steps"]) == 5
     assert refused.status_code == 403
+
+
+def test_the_agent_says_what_it_is_where_it_runs_and_what_it_learns_from() -> None:
+    answers = " ".join(item.answer for item in AGENT_QUESTIONS)
+    codes = [item.code for item in AGENT_ALGORITHMS]
+
+    assert codes == [algorithm.value for algorithm in AgentAlgorithm]
+    assert "ai-service" in answers and "ai-jobs" in answers and "MLflow" in answers
+    assert "1\u202f260 séances" in answers and "252 dernières jamais vues" in answers
+    assert f"{TRAINING_STEPS:,}".replace(",", "\u202f") in AGENT_ALGORITHMS[0].settings

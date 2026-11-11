@@ -57,8 +57,8 @@
 |---|---|---|
 | Marchés et trading | 1 105 instruments en direct (simulé, rejeu historique ou réel différé), fiche à onglets, ordres au marché, limite, stop et stop-limite, coût et risque avant l'envoi, protections ; chaque valeur affichée s'explique en un clic : comment on l'obtient, sur quelles données, d'où elles viennent, selon quelle norme, avec un exemple ; un carnet d'ordres simulé, déduit du modèle d'exécution, un guide « Comment trader ici » et l'analyse de chaque ordre (raison, coûts, résultat, risque) | [ADR-012](../decisions/ADR-012-trading-portefeuille-risque.md), [ADR-016](../decisions/ADR-016-catalogue-de-500-instruments.md), [ADR-034](../decisions/ADR-034-valeurs-de-marche.md), [ADR-058](../decisions/ADR-058-marches-expliques.md), [ADR-059](../decisions/ADR-059-trader-explique.md) |
 | Portefeuilles et risque | P&L réalisé et latent, VaR et ES, limites de risque, alertes, performance contre un indice, portefeuille d'exemple étiqueté « Exemple » | [ADR-012](../decisions/ADR-012-trading-portefeuille-risque.md), [ADR-045](../decisions/ADR-045-portefeuilles-d-exemple.md) |
-| Stratégies | backtests au même modèle d'exécution que les ordres, rapport expliqué, test face à l'incertitude (300 histoires, verdict écrit), stratégie en marche réelle | [ADR-021](../decisions/ADR-021-strategies-et-backtesting.md), [ADR-040](../decisions/ADR-040-fonctionnalites-originales.md), [ADR-046](../decisions/ADR-046-strategies-et-agent.md) |
-| IA des marchés et XAI | prédiction de tendance comparée à une référence simple, recommandations, régimes et anomalies, sentiment des actualités (FinBERT), agent de trading PPO et DQN, explications SHAP et LIME ; un guide qui dit quelle IA prévoit, comment ses cinq modèles sont construits, entraînés et utilisés, et la méthode, les seuils et les normes de ses signaux, lus dans son code | [ADR-028](../decisions/ADR-028-ia-des-marches.md), [ADR-058](../decisions/ADR-058-marches-expliques.md) |
+| Stratégies | backtests au même modèle d'exécution que les ordres, rapport expliqué, test face à l'incertitude (300 histoires, verdict écrit), stratégie en marche réelle ; « Comment ce résultat est obtenu » : l'outil de chaque étape et le calcul de chaque mesure ; « Mes analyses » s'exporte en détail, une ligne par valeur, avec son dictionnaire | [ADR-021](../decisions/ADR-021-strategies-et-backtesting.md), [ADR-040](../decisions/ADR-040-fonctionnalites-originales.md), [ADR-046](../decisions/ADR-046-strategies-et-agent.md), [ADR-060](../decisions/ADR-060-strategies-agent-analyses-modeles-expliques.md) |
+| IA des marchés et XAI | prédiction de tendance comparée à une référence simple, recommandations, régimes et anomalies, sentiment des actualités (FinBERT), agent de trading PPO et DQN, explications SHAP et LIME ; un guide qui dit quelle IA prévoit, comment ses cinq modèles sont construits, entraînés et utilisés, et la méthode, les seuils et les normes de ses signaux, lus dans son code ; l'agent dit ce qu'il est, où il tourne et sur quelles données il apprend ; la page « Modèles d'IA » dit pourquoi elle existe et sur quels critères chaque modèle est choisi | [ADR-028](../decisions/ADR-028-ia-des-marches.md), [ADR-058](../decisions/ADR-058-marches-expliques.md), [ADR-060](../decisions/ADR-060-strategies-agent-analyses-modeles-expliques.md) |
 | Académie et Arène | parcours, leçons, quiz, évaluations, stratégies avancées, scénarios de marché et crises réelles rejouées, concours au classement ajusté au risque, défis et badges | [ADR-023](../decisions/ADR-023-academie-et-arene.md) à [ADR-027](../decisions/ADR-027-contenus-pedagogiques.md) |
 | Salle des jeux | 20 niveaux en 5 chapitres (crises réelles, simulées et mondes fictifs), outils du joueur (modèles, stratégies, agent), score, classement dans l'Arène, rapport de fin de niveau | [ADR-047](../decisions/ADR-047-salle-des-jeux.md) |
 | Stress testing bancaire | banques conventionnelles et islamiques, scénarios, modèles comparés, résultats expliqués ; un onglet « Comprendre » qui répond à chaque question, les vraies années, la source de chaque seuil et de chaque scénario, un rapport PDF détaillé | [ADR-003](../decisions/ADR-003-banques-non-conventionnelles.md), [ADR-037](../decisions/ADR-037-stress-testing-bancaire.md), [ADR-057](../decisions/ADR-057-stress-testing-qui-s-explique.md) |
@@ -91,11 +91,11 @@ Le sujet a été réécrit en exigences numérotées, chacune avec un critère d
 | 9. Sécurité (SEC) | 8 | 0 | 0 |
 | 10. Administration (ADM) | 12 | 0 | 0 |
 | 11. Benchmark (REF) | 1 | 0 | 0 |
-| 12. Fonctionnalités originales (EXT) | 76 | 9 | 0 |
+| 12. Fonctionnalités originales (EXT) | 80 | 5 | 0 |
 | 13. Exigences non fonctionnelles (NFR) | 10 | 0 | 3 |
-| **Total** | **217** | **9** | **3** |
+| **Total** | **221** | **5** | **3** |
 
-La série du 09/11/2026 (EXT-45 à EXT-55) a été vérifiée partie par partie sur la plateforme réelle, puis fusionnée (§13). Les 30 exigences du programme du 10/11/2026 (EXT-56 à EXT-85) avancent lot par lot (journal de bord) : 21 faites à la fin du lot F (notifications, prix réels, fondations, stress testing, Marchés expliqués, Trader), 9 à faire. **Reportées** : NFR-11 à NFR-13, qui supposent une mise en ligne ; elle attend une solution à 0 € ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
+La série du 09/11/2026 (EXT-45 à EXT-55) a été vérifiée partie par partie sur la plateforme réelle, puis fusionnée (§13). Les 30 exigences du programme du 10/11/2026 (EXT-56 à EXT-85) avancent lot par lot (journal de bord) : 25 faites à la fin du lot G (notifications, prix réels, fondations, stress testing, Marchés expliqués, Trader, Stratégies, Agent IA, Mes analyses, Modèles d'IA), 5 à faire. **Reportées** : NFR-11 à NFR-13, qui supposent une mise en ligne ; elle attend une solution à 0 € ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
 
 ---
 
@@ -265,7 +265,7 @@ Toutes les sources sont dans la table `data_sources` avec leur licence, et affic
 
 | Schéma | Migrations | Tables | Contenu |
 |---|---|---|---|
-| `core` | Flyway, 77 fichiers, V1 à V80 ([`db/migration`](../../services/core-api/src/main/resources/db/migration/)) | 48 + 5 vues matérialisées | comptes, rôles, sessions, comptes reliés, portefeuilles, ordres, exécutions, risque, formation, concours, notifications, audit, glossaire, statistiques |
+| `core` | Flyway, 78 fichiers, V1 à V81 ([`db/migration`](../../services/core-api/src/main/resources/db/migration/)) | 48 + 5 vues matérialisées | comptes, rôles, sessions, comptes reliés, portefeuilles, ordres, exécutions, risque, formation, concours, notifications, audit, glossaire, statistiques |
 | `market` | Alembic, 50 fichiers ([`alembic/versions`](../../services/market-engine/alembic/versions/)) | 43 | places, instruments, bougies, paramètres des modèles, sources, données officielles, actualités, jobs, backtests, scénarios, Salle des jeux |
 | `ai` | Alembic, 12 fichiers | 14 | modèles de tendance et de score, sentiments, signaux, recommandations, agent, jobs |
 | `risklab` | Alembic, 9 fichiers | 11 | banques et leurs indicateurs, scénarios, stress tests, produits et études actuarielles, jobs |
@@ -613,4 +613,5 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 [056 Les références de design appliquées en principes](../decisions/ADR-056-references-de-design.md) ·
 [057 Un stress testing qui s'explique lui-même](../decisions/ADR-057-stress-testing-qui-s-explique.md) ·
 [058 Marchés expliqués](../decisions/ADR-058-marches-expliques.md) ·
-[059 Trader expliqué](../decisions/ADR-059-trader-explique.md)
+[059 Trader expliqué](../decisions/ADR-059-trader-explique.md) ·
+[060 Stratégies, Agent IA, Mes analyses et Modèles d'IA expliqués](../decisions/ADR-060-strategies-agent-analyses-modeles-expliques.md)

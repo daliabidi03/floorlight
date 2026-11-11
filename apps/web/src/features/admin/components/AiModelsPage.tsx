@@ -10,6 +10,7 @@ import { ModelComparisonPanel } from "@/features/stress-testing/components/Model
 
 import { AgentRunsCard } from "./AgentRunsCard";
 import { AssetScoreModelsCard } from "./AssetScoreModelsCard";
+import { ModelsGuideCard } from "./ModelsGuideCard";
 import { SentimentAnalysisCard } from "./SentimentAnalysisCard";
 import { TrendModelVersionsTable } from "./TrendModelVersionsTable";
 import { TrendTrainingCard } from "./TrendTrainingCard";
@@ -32,6 +33,7 @@ export function AiModelsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Modèles d'IA" />
+      <ModelsGuideCard />
       <AssetScoreModelsCard />
       <SentimentAnalysisCard />
       <AgentRunsCard />

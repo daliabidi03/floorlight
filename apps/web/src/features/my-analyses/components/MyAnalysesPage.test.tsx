@@ -13,6 +13,7 @@ import { FAKE_PAIRS_SUMMARY } from "@/test/fake-advanced-strategies";
 import { fakeAgentRun, fakeAgentRunSummary } from "@/test/fake-agent";
 import { fakeAssetScore, fakeMarketSignals, fakePredictionAnalysis } from "@/test/fake-ai";
 import { fakeBacktest, fakeBacktestSummary } from "@/test/fake-strategies";
+import { captureDownloads } from "@/test/downloads";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -87,6 +88,41 @@ describe("Mes analyses : toutes sur une liste (EXT-30)", () => {
       "/strategies?backtest=b1",
     );
     expect(screen.getByRole("button", { name: /Exporter en CSV/ })).toBeInTheDocument();
+  });
+
+  it("exporte le détail des analyses affichées, une ligne par valeur, et son dictionnaire (EXT-79)", async () => {
+    const downloads = captureDownloads();
+    stubAnalyses({
+      "GET /api/v1/market/jobs": () => jsonResponse(200, [FAILED_BACKTEST_JOB]),
+      "GET /api/v1/market/backtests/b2": () =>
+        jsonResponse(404, { status: 404, code: "NOT_FOUND", detail: "Backtest introuvable." }),
+    });
+    await renderAppAt("/my-analyses");
+    const user = userEvent.setup();
+    await screen.findByRole("link", { name: FIRST.name });
+
+    await user.click(screen.getByRole("button", { name: "Exporter le détail (CSV)" }));
+
+    await waitFor(() => {
+      expect(downloads.names[0]).toMatch(/^mes-analyses-detail-\d{4}-\d{2}-\d{2}\.csv$/);
+    });
+    const csv = (await downloads.files[0]?.text()) ?? "";
+    const firstDay = FIRST.strategies[0]?.equity[0]?.day ?? "";
+    expect(csv).toContain(
+      `b1;Backtest;${FIRST.name};KO;${FIRST.createdAt};market-engine;/api/v1/market/backtests/b1;complet;Étapes;strategies[0].equity[0].value;1;${firstDay};`,
+    );
+    expect(csv).toContain(
+      "/api/v1/market/backtests/b2;complet;Lecture impossible;;;;Backtest introuvable.;texte",
+    );
+    expect(csv).toContain(
+      "market-engine;/api/v1/market/jobs/j-failed;résumé;Résultats;error;;;Trop peu de séances",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Dictionnaire (CSV)" }));
+    expect(downloads.names).toContain("mes-analyses-dictionnaire.csv");
+    await user.click(screen.getByText("Dictionnaire des colonnes"));
+    expect(screen.getByText("date_etape")).toBeVisible();
+    vi.restoreAllMocks();
   });
 
   it("filtre par type, statut et instrument, et garde les filtres dans l'adresse", async () => {

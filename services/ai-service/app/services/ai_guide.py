@@ -19,6 +19,12 @@ from app.domain.market_signals import (
     ZSCORE_WINDOW,
 )
 from app.domain.sentiment import ROLLING_DAYS
+from app.domain.trading_agent import (
+    LONG_AVERAGE as LONG_AVERAGE_AGENT,
+)
+from app.domain.trading_agent import (
+    SHORT_AVERAGE as SHORT_AVERAGE_AGENT,
+)
 from app.domain.trend_features import (
     FEATURE_NAMES,
     HORIZON_SESSIONS,
@@ -28,6 +34,24 @@ from app.domain.trend_features import (
     SHORT_WINDOW,
 )
 from app.ml.anomaly_detection import EXPECTED_SHARE, RETRAIN_STEP, TREES
+from app.ml.trading_agent import (
+    BATCH_SIZE as AGENT_BATCH,
+)
+from app.ml.trading_agent import (
+    DQN_BUFFER as AGENT_BUFFER,
+)
+from app.ml.trading_agent import (
+    DQN_WARM_UP_STEPS as AGENT_WARM_UP,
+)
+from app.ml.trading_agent import (
+    HIDDEN_LAYERS,
+)
+from app.ml.trading_agent import (
+    PPO_ROLLOUT_STEPS as AGENT_ROLLOUT,
+)
+from app.ml.trading_agent import (
+    TRAINING_STEPS as AGENT_TRAINING_STEPS,
+)
 from app.ml.trend_evaluation import MIN_TRAIN_ROWS, REFIT_STEP
 from app.ml.trend_models import (
     ARIMA_CODE,
@@ -46,6 +70,12 @@ from app.ml.trend_models import (
     XGBOOST,
     XGBOOST_SENTIMENT,
 )
+from app.services.trading_agent_service import (
+    SESSIONS_READ as AGENT_SESSIONS_READ,
+)
+from app.services.trading_agent_service import (
+    TEST_SESSIONS as AGENT_TEST_SESSIONS,
+)
 from app.services.trend_training_service import TRAINING_SESSIONS
 
 NBSP = "\u00a0"
@@ -55,11 +85,18 @@ MINUS = "\u2212"
 NORMAL_TAIL_SHARE = 0.0027
 # L'intervalle laisse autant d'erreurs dessous que dessus : 10 % et 90 % pour un niveau de 80 %
 LOWER_QUANTILE = (1 - INTERVAL_LEVEL) / 2
+# « 2 couches de 32 neurones »
+AGENT_LAYERS = f"{len(HIDDEN_LAYERS)} couches de {HIDDEN_LAYERS[0]} neurones"
 
 
 def _decimal(value: float) -> str:
     """Un nombre écrit à la française : 0,05 et non 0.05."""
     return f"{value:g}".replace(".", ",")
+
+
+def thousands(value: int) -> str:
+    """Un entier à la française : 40 000 et non 40000 (espace fine insécable)."""
+    return f"{value:,}".replace(",", "\u202f")
 
 
 def _percent(share: float) -> str:
@@ -148,7 +185,8 @@ QUESTIONS = (
 TREND_STEPS = (
     GuideStep(
         "Les cotations et les variables",
-        f"{TRAINING_SESSIONS} séances de clôtures et de volumes (environ cinq ans). Chaque jour, "
+        f"{thousands(TRAINING_SESSIONS)} séances de clôtures et de volumes (environ cinq ans). "
+        "Chaque jour, "
         f"{len(FEATURE_NAMES)} variables calculées sur le seul passé : rendements sur 1, 5 et "
         f"{SHORT_WINDOW} séances, volatilité, RSI {RSI_PERIOD}, écarts aux moyennes de "
         f"{SHORT_WINDOW} et {LONG_WINDOW} séances, volume relatif.",
@@ -329,5 +367,90 @@ SIGNALS = (
             Threshold("Séances jugées anormales", EXPECTED_SHARE, ThresholdUnit.SHARE),
             Threshold("Nouvel apprentissage toutes les", RETRAIN_STEP, ThresholdUnit.SESSIONS),
         ),
+    ),
+)
+
+
+# --- L'agent de trading (EXT-78) : quelle IA, ce qu'on en fait, où elle tourne, comment elle
+# apprend et sur quelles données ; chaque réglage est lu dans le code de l'agent.
+
+
+@dataclass(frozen=True)
+class AgentAlgorithmGuide:
+    code: str
+    family: str
+    learns: str
+    settings: str
+
+
+AGENT_QUESTIONS = (
+    GuideQuestion(
+        f"Quelle IA{NBSP}?",
+        "Un agent d'apprentissage par renforcement : il apprend seul, par essais et erreurs, "
+        "quand acheter, vendre ou conserver un instrument, en cherchant la meilleure "
+        "récompense. Deux méthodes au choix : PPO et DQN (Stable-Baselines3).",
+    ),
+    GuideQuestion(
+        f"Qu'en fait-on, et pourquoi{NBSP}?",
+        "On le compare à deux références simples sur une année qu'il n'a jamais vue : "
+        "l'achat-conservation et le croisement de moyennes "
+        f"{SHORT_AVERAGE_AGENT} et {LONG_AVERAGE_AGENT} séances. Il montre ce qu'une IA "
+        "apprend vraiment, et quand elle ne bat pas une règle simple.",
+    ),
+    GuideQuestion(
+        f"Où tourne-t-elle{NBSP}?",
+        "Dans ai-service, le service d'IA de Floorlight : l'entraînement est un calcul long, "
+        "pris par son processus de calcul (ai-jobs) ; chaque version est enregistrée dans "
+        "MLflow avec sa graine. Aucun service extérieur.",
+    ),
+    GuideQuestion(
+        f"Comment fonctionne-t-elle{NBSP}?",
+        "Chaque soir, elle observe les variables du jour et sa position, choisit une action, "
+        "puis touche une récompense : le rendement du lendemain, moins toute baisse record "
+        "nouvellement atteinte. Ses ordres passent par le même modèle d'exécution que les vôtres.",
+    ),
+    GuideQuestion(
+        f"Sur quelles données apprend-elle{NBSP}?",
+        f"{thousands(AGENT_SESSIONS_READ)} séances de l'instrument : les plus anciennes pour "
+        f"apprendre, les {AGENT_TEST_SESSIONS} dernières jamais vues, pour la tester. Variables : "
+        f"rendements, volatilité, RSI, écarts aux moyennes, volume relatif et sentiment des "
+        "actualités, centrés sur les seules séances d'apprentissage.",
+    ),
+)
+
+AGENT_STEPS = (
+    GuideStep("Observer", "Les variables du jour et la position : investi ou non."),
+    GuideStep("Décider", "Conserver, acheter ou vendre, tout le capital ou rien."),
+    GuideStep(
+        "Exécuter", "À la clôture, par le modèle d'exécution : fourchette, glissement, frais."
+    ),
+    GuideStep(
+        "Être récompensé",
+        "ln(valeur du lendemain ÷ valeur du jour), moins la baisse record nouvellement atteinte.",
+    ),
+    GuideStep(
+        "Apprendre",
+        f"{thousands(AGENT_TRAINING_STEPS)} pas sur les séances d'apprentissage, puis un test "
+        "sur une année jamais vue.",
+    ),
+)
+
+AGENT_ALGORITHMS = (
+    AgentAlgorithmGuide(
+        "PPO",
+        "Optimisation de politique (Proximal Policy Optimization)",
+        "Une politique : la probabilité de chaque action selon ce qu'il observe, améliorée par "
+        "petits pas prudents.",
+        f"Réseau de {AGENT_LAYERS}, {thousands(AGENT_TRAINING_STEPS)} pas, mises à jour toutes "
+        f"les {AGENT_ROLLOUT} décisions, lots de {AGENT_BATCH}.",
+    ),
+    AgentAlgorithmGuide(
+        "DQN",
+        "Valeur d'action (Deep Q-Network)",
+        "La valeur attendue de chaque action : il choisit celle qui vaut le plus, en "
+        "explorant au début.",
+        f"Réseau de {AGENT_LAYERS}, {thousands(AGENT_TRAINING_STEPS)} pas, mémoire de "
+        f"{thousands(AGENT_BUFFER)} décisions, {AGENT_WARM_UP} pas d'exploration avant "
+        f"d'apprendre, lots de {AGENT_BATCH}.",
     ),
 )

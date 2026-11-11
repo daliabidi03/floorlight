@@ -1,8 +1,9 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { fakeAgentRun, fakeAgentRunSummary } from "@/test/fake-agent";
+import { fakeAiGuide } from "@/test/fake-ai";
 import {
   fakeAccount,
   type FakeHandler,
@@ -26,6 +27,24 @@ function stubAgent(handlers: Record<string, FakeHandler> = {}) {
 }
 
 describe("Agent de trading (IA-AGT-01 à 04)", () => {
+  it("dit quelle IA, où elle tourne, comment elle décide et ses réglages, à la première ouverture (EXT-78)", async () => {
+    const guide = vi.fn(() => jsonResponse(200, fakeAiGuide()));
+    stubAgent({ "GET /api/v1/ai/guide": guide });
+    await renderAppAt("/ai-agent");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByText("Comprendre l'agent"));
+
+    expect(await screen.findByText("Où tourne-t-elle ?")).toBeInTheDocument();
+    expect(screen.getByText("Dans ai-service, par son worker ai-jobs.")).toBeInTheDocument();
+    const chain = screen.getByRole("list", { name: "Une décision de l'agent, étape par étape" });
+    expect(within(chain).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByRole("listitem", { name: "Méthode PPO" })).toHaveTextContent(
+      "Réseau de 2 couches de 32 neurones, 40 000 pas.",
+    );
+    expect(guide).toHaveBeenCalledTimes(1);
+  });
+
   it("explique chaque méthode : ce qu'elle apprend, ses forces, ses limites, quand la choisir (EXT-36)", async () => {
     stubAgent();
     await renderAppAt("/ai-agent");

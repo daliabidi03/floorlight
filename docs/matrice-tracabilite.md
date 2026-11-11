@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 217 |
+| ✅ fait et testé | 221 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 9 |
+| ⬜ à faire | 5 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -294,10 +294,10 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-74** | « Votre ordre » expliqué | P15 lot F | web `trading` (`EstimateSources`, `TradingGuideModal`) · market-engine `domain/trading_guide.py` · core-api glossaire (V77, V80) | Trader ; `GET /api/v1/market/trading-guide` | `trading-explanations.test.ts`, `TradePage.test.tsx`, `test_order_book_integration.py`, `e2e/trading.spec.ts`, captures `lot-f/` | ✅ |
 | **EXT-75** | Carnet d'ordres simulé | P15 lot F | `libs/execution-model` `order_book.py` (F-TRD-14, ADR-059) · market-engine `order_book_service.py` · web `OrderBookCard` | Trader ; `GET /api/v1/market/instruments/{symbol}/order-book` | `test_order_book.py`, `test_order_book_integration.py`, `order-book.test.ts`, `TradePage.test.tsx`, `e2e/trading.spec.ts` | ✅ |
 | **EXT-76** | Analyse d'un ordre du portefeuille d'exemple | P15 lot F | core-api `trading` (`OrderResult` F-TRD-15, `OrderAnalysisService`, `orders.note` V78) · web `OrderAnalysisModal` | Trader, liste des ordres ; `GET /api/v1/orders/{orderId}/analysis` | `OrderResultTest`, `OrderApiIntegrationTest`, `test_seed_story.py`, `TradePage.test.tsx`, `e2e/trading.spec.ts` | ✅ |
-| **EXT-77** | Stratégies et backtesting expliqués | P15 lot G | web `strategies` | Stratégies | — | ⬜ |
-| **EXT-78** | Agent de trading IA expliqué | P15 lot G | web `ai-agent` | Agent IA | — | ⬜ |
-| **EXT-79** | Export CSV détaillé de « Mes analyses » | P15 lot G | web `my-analyses` · services Python | Mes analyses | — | ⬜ |
-| **EXT-80** | Modèles d'IA (administration) expliqués | P15 lot G | web `admin` | Modèles d'IA | — | ⬜ |
+| **EXT-77** | Stratégies et backtesting expliqués | P15 lot G | market-engine `domain/backtest/guide.py` · core-api glossaire (V81) · web `strategies` (`BacktestGuide`, `StepChain`) · ADR-060 | Stratégies, résultat d'un backtest ; `GET /api/v1/market/backtest-guide` | `test_backtest_guide.py`, `BacktestGuide.test.tsx`, `strategies-explanations.test.ts`, `StrategiesPage.test.tsx`, captures `lot-g/backtest-*` | ✅ |
+| **EXT-78** | Agent de trading IA expliqué | P15 lot G | ai-service `services/ai_guide.py` (section `agent`, réglages lus dans `ml/trading_agent.py`) · web `ai-agent` (`AgentGuide`) | Agent IA ; `GET /api/v1/ai/guide` | `test_ai_guide.py`, `AiAgentPage.test.tsx`, captures `lot-g/agent-*` | ✅ |
+| **EXT-79** | Export CSV détaillé de « Mes analyses » | P15 lot G | web `my-analyses` (`utils/detailed-export.ts`, `api/analysis-records.ts`, `DetailedExport`) · détail lu dans market-engine, ai-service, risk-lab et core-api par le client généré | Mes analyses, « Toutes » : « Exporter le détail (CSV) », « Dictionnaire (CSV) » | `detailed-export.test.ts`, `analysis-records.test.ts`, `MyAnalysesPage.test.tsx`, `csv.test.ts`, export réel vérifié (22 220 lignes), captures `lot-g/export-*` | ✅ |
+| **EXT-80** | Modèles d'IA (administration) expliqués | P15 lot G | ai-service `services/models_guide.py` · web `admin` (`ModelsGuideCard`) | Administration, Modèles d'IA ; `GET /api/v1/ai/models-guide` (`ai_model:manage`) | `test_models_guide.py`, `AiModelsPage.test.tsx`, captures `lot-g/modeles-*` | ✅ |
 | **EXT-81** | Académie guidée pour un débutant | P15 lot H | web `academy` · core-api `learning` | Académie | — | ⬜ |
 | **EXT-82** | Salle des jeux guidée, en temps compressé | P15 lot H | market-engine `game_room` · web `game-room` | Salle des jeux | — | ⬜ |
 | **EXT-83** | Arène expliquée | P15 lot H | web `arena` | Arène | — | ⬜ |

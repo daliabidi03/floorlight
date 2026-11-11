@@ -34,6 +34,8 @@ describe("export CSV", () => {
     expect(escapeCell("+33 6 00")).toBe("'+33 6 00");
     expect(escapeCell("@SOMME(A1)")).toBe("'@SOMME(A1)");
     expect(escapeCell("-cmd")).toBe("'-cmd");
+    // Un nombre en notation scientifique reste un nombre (export détaillé, EXT-79)
+    expect(escapeCell("-1,2e-05")).toBe("-1,2e-05");
     expect(escapeCell("-0,1534")).toBe("-0,1534");
     expect(escapeCell("-12")).toBe("-12");
   });
