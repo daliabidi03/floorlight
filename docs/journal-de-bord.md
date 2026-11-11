@@ -5,6 +5,20 @@
 
 ---
 
+## 11/11/2026 — Lot E : plan (Marchés expliqués, EXT-73)
+
+Branche `feature/EXT-73-marches-expliques`, une PR en fin de lot. Demande relue : tout ce qui est affiché s'explique en un clic (comment on l'obtient, sur quelles données, d'où elles viennent, selon quelle norme, un petit exemple), détaillé dans le fond, minimaliste à l'écran.
+
+| Tranche | Contenu |
+|---|---|
+| E1 | le glossaire central (EXT-08, `glossary_terms`) gagne quatre champs facultatifs : méthode, données, source, norme ; la bulle ⓘ les montre sous la définition ; un test exige les quatre pour chaque terme utilisé sur Marchés |
+| E2 | inventaire des valeurs de Marchés (liste, fiche, graphique et indicateurs, chiffres clés, actualités, économie) : chaque indicateur, tableau et valeur calculée reçoit sa bulle, contenus écrits d'après `docs/formules.md` et le code |
+| E3 | régime de marché et séances inhabituelles (méthode, seuils, normes), Z-score, « Tendance prévue par l'IA » (quelle IA, comment, quelles valeurs), les cinq modèles (construction, entraînement, usage), lus dans ai-service |
+| E4 | reprises du lot C : mur des villes (tableau de bord, Découvrir), axe du TUNINDEX, rythme vertical de l'accueil et de Découvrir, drapeau des taux à 10 ans |
+| E5 | boucle de design, documents, vérification, PR |
+
+---
+
 ## 11/11/2026 — Lot D : le stress testing s'explique lui-même (EXT-69 à EXT-72)
 
 Programme de la semaine, lot D (`docs/demandes/2026-11-09-semaine.md`, « la partie la plus importante »). Branche `feature/EXT-69-stress-testing`. Décisions : [ADR-057](decisions/ADR-057-stress-testing-qui-s-explique.md). Captures et rapport réel : [`docs/captures/design/lot-d/`](captures/design/lot-d/).
