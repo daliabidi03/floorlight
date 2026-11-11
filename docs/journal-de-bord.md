@@ -35,6 +35,11 @@ Programme de la semaine, lot F (`docs/demandes/2026-11-09-semaine.md`, relu au d
 
 **Reporté :** aucun point de la demande du lot F.
 
+**Vérification (ADR-032, minutes de CI épuisées)** sur le commit `6bc832e2` (les commits suivants ne touchent que le journal et les documents exportés) :
+- `task check` vert, plateforme arrêtée : interface 1 503 tests, market-engine 1 415, ai-service 252, risk-lab 299, bibliothèques Python, `verify` de gateway et core-api ;
+- `task test:e2e:stack` vert : 216 parcours réussis, 140 ignorés (propres au mode interface), aucun en échec, aucune reprise (38,3 min) ;
+- plateforme remise en mode normal (réel différé) après la série. Disque : 1,0 Go libre après la reconstruction des images, 5,5 Go après le nettoyage du cache de construction.
+
 ---
 
 ## 11/11/2026 — Lot F : plan (Trader, EXT-74 à EXT-76)
