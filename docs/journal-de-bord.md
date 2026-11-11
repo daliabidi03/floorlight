@@ -34,6 +34,8 @@ Programme de la semaine, lot H (`docs/demandes/2026-11-09-semaine.md`, relu au d
 
 **Reporté :** aucun point de la demande du lot H.
 
+**Vérification (ADR-032, minutes de CI épuisées) :** `task check` vert hors e2e (web 1 531 tests, market-engine 1 423, ai-service 256, risk-lab 299) ; l'étape e2e a trouvé deux parcours de l'interface seule sans réponse simulée pour les chandeliers et le guide de l'Arène : réponses ajoutées, étape relancée, 210 réussis, aucune nouvelle tentative. Parcours réels : 215 réussis, 1 échec, le décalage au chargement de l'Académie (0,102 pour 0,1) dû à « Comment apprendre ici » placé sous un bloc chargé après coup ; déplacé, mesuré à 0,024, puis les parcours des écrans, de l'Académie, des contenus, du mobile, de la Salle des jeux et des scénarios relancés sur la plateforme : 44 réussis, 0 échec, aucune nouvelle tentative. Plateforme remise en réel différé.
+
 ---
 
 ## 11/11/2026 — Lot H : plan (Académie, Salle des jeux, Arène ; EXT-81 à EXT-83)
