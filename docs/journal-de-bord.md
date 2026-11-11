@@ -37,6 +37,13 @@ Programme de la semaine, lot E (`docs/demandes/2026-11-09-semaine.md`, relu au d
 
 **Reporté :** dans la carte « Rendement actuariel » d'une obligation, le badge « Calculé » renvoie le libellé sur deux lignes à 1 440 px (défaut antérieur, finitions du lot J).
 
+**Vérification (ADR-032, minutes de CI épuisées)** sur le commit `07777f6e` (les commits suivants ne touchent que le journal et les documents exportés) :
+- `task check` vert, plateforme arrêtée : interface 1 493 tests, market-engine 1 411, ai-service 252, risk-lab 299, bibliothèques Python, `verify` de gateway et core-api, images reconstruites ;
+- `task test:e2e:stack` vert : 216 parcours réussis, 140 ignorés (propres au mode interface), aucun en échec, aucune reprise (39,7 min) ;
+- plateforme remise en mode normal (réel différé) après la série.
+
+Premier passage de `task check` en échec sur `test_traceability` : la ligne EXT-72 de la matrice citait `stress_report*.py`, un motif et non un fichier, écrite après la vérification du lot D. Les quatre fichiers sont nommés (`07777f6e`). Disque : 2,9 Go libres après la reconstruction des images, 5,0 Go après le nettoyage du cache de construction.
+
 ---
 
 ## 11/11/2026 — Lot E : plan (Marchés expliqués, EXT-73)
