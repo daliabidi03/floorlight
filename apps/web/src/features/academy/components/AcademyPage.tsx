@@ -70,8 +70,9 @@ export function AcademyPage() {
           </div>
         }
       />
-      {recommended !== null && <NextStepCard recommended={recommended} />}
+      {/* Statique, sous l'en-tête : rien au-dessus ne se charge après coup, rien ne la pousse */}
       <HowToLearn />
+      {recommended !== null && <NextStepCard recommended={recommended} />}
       {recommended === null && isLoading && <NextStepCardPlaceholder />}
       <AssistantCard />
       {isLoading && (
