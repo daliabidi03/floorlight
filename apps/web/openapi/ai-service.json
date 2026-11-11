@@ -1097,6 +1097,191 @@
         }
       }
     },
+    "/api/v1/ai/guide": {
+      "get": {
+        "tags": [
+          "Guide de l'IA"
+        ],
+        "summary": "Quelle IA, comment elle prévoit, ses cinq modèles et les seuils de ses signaux",
+        "operationId": "getAiGuide",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiGuideResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/ai/asset-scores/{symbol}": {
       "get": {
         "tags": [
@@ -7990,6 +8175,46 @@
         ],
         "title": "AiDatasetResponse"
       },
+      "AiGuideResponse": {
+        "properties": {
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/GuideQuestionResponse"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "trendSteps": {
+            "items": {
+              "$ref": "#/components/schemas/GuideStepResponse"
+            },
+            "type": "array",
+            "title": "Trendsteps"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelGuideResponse"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/SignalGuideResponse"
+            },
+            "type": "array",
+            "title": "Signals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "questions",
+          "trendSteps",
+          "models",
+          "signals"
+        ],
+        "title": "AiGuideResponse"
+      },
       "AlgorithmScoresResponse": {
         "properties": {
           "algorithm": {
@@ -9186,6 +9411,42 @@
         ],
         "title": "FieldError"
       },
+      "GuideQuestionResponse": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer"
+        ],
+        "title": "GuideQuestionResponse"
+      },
+      "GuideStepResponse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "text"
+        ],
+        "title": "GuideStepResponse"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -9734,6 +9995,57 @@
           "disclaimer"
         ],
         "title": "MarketSignalsResponse"
+      },
+      "ModelGuideResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "XGBOOST"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family",
+            "description": "Référence, statistique, arbres de décision, réseau…"
+          },
+          "built": {
+            "type": "string",
+            "title": "Built",
+            "description": "Comment il est construit"
+          },
+          "trained": {
+            "type": "string",
+            "title": "Trained",
+            "description": "Comment il est entraîné"
+          },
+          "used": {
+            "type": "string",
+            "title": "Used",
+            "description": "Comment il est utilisé"
+          },
+          "explained": {
+            "type": "string",
+            "title": "Explained",
+            "description": "Comment sa prévision est expliquée"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "label",
+          "family",
+          "built",
+          "trained",
+          "used",
+          "explained"
+        ],
+        "title": "ModelGuideResponse"
       },
       "PastResultResponse": {
         "properties": {
@@ -10741,6 +11053,62 @@
         ],
         "title": "SentimentThemesResponse"
       },
+      "SignalGuideResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "Z_SCORE"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "glossaryCode": {
+            "type": "string",
+            "title": "Glossarycode"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning",
+            "description": "Ce qu'il veut dire, et d'où il vient"
+          },
+          "standard": {
+            "type": "string",
+            "title": "Standard",
+            "description": "La norme ou la référence suivie"
+          },
+          "example": {
+            "type": "string",
+            "title": "Example"
+          },
+          "thresholds": {
+            "items": {
+              "$ref": "#/components/schemas/ThresholdResponse"
+            },
+            "type": "array",
+            "title": "Thresholds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "title",
+          "glossaryCode",
+          "method",
+          "meaning",
+          "standard",
+          "example",
+          "thresholds"
+        ],
+        "title": "SignalGuideResponse"
+      },
       "SourceResponse": {
         "properties": {
           "code": {
@@ -10795,6 +11163,40 @@
           "explanation"
         ],
         "title": "StoredTitleExplanationResponse"
+      },
+      "ThresholdResponse": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "Le réglage appliqué par le code"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ThresholdUnit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "ThresholdResponse"
+      },
+      "ThresholdUnit": {
+        "type": "string",
+        "enum": [
+          "SESSIONS",
+          "RATIO",
+          "SHARE",
+          "STANDARD_DEVIATIONS",
+          "TREES"
+        ],
+        "title": "ThresholdUnit"
       },
       "TitleExplanationResponse": {
         "properties": {

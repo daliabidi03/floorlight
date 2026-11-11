@@ -1,4 +1,5 @@
 import type {
+  AiGuideResponse,
   AssetScoreModelResponse,
   AssetScoreResponse,
   InstrumentSentimentResponse,
@@ -567,5 +568,56 @@ export function fakeRecommendation(
     methodNote: "Covariance sur un an de rendements quotidiens",
     disclaimer: "Simulation éducative — pas un conseil en investissement.",
     ...overrides,
+  };
+}
+
+/** Le guide de l'IA réduit à l'essentiel, comme ai-service le donne (EXT-73). */
+export function fakeAiGuide(): AiGuideResponse {
+  return {
+    questions: [
+      { question: "Quelle IA ?", answer: "Cinq modèles de prévision, appris par ai-service." },
+      { question: "Que prévoit-elle ?", answer: "La variation des 5 prochaines séances." },
+    ],
+    trendSteps: [
+      { title: "Les cotations et les variables", text: "1260 séances, 8 variables par jour." },
+      { title: "Cinq modèles", text: "Chacun prévoit le rendement des 5 séances suivantes." },
+      { title: "La validation walk-forward", text: "252 séances pour apprendre, puis 63." },
+      { title: "Le modèle retenu, et sa prévision", text: "La plus petite erreur moyenne." },
+    ],
+    models: [
+      {
+        code: "NAIVE",
+        label: "Référence naïve (tendance moyenne)",
+        family: "Référence",
+        built: "La moyenne des rendements à 5 séances.",
+        trained: "Recalculée au début de chaque bloc de 63 séances.",
+        used: "Jamais affichée comme prévision : c'est la mesure à battre.",
+        explained: "Sans variable, elle n'a rien à expliquer.",
+      },
+      {
+        code: "LSTM",
+        label: "LSTM",
+        family: "Réseau de neurones",
+        built: "PyTorch : une couche LSTM de 16 unités ; il lit 20 séances de variables.",
+        trained: "20 passages sur les données (époques), par lots de 64.",
+        used: "Retenu s'il a la plus petite erreur moyenne des modèles appris.",
+        explained: "SHAP générique (KernelExplainer) sur le dernier jour, LIME en complément.",
+      },
+    ],
+    signals: [
+      {
+        code: "Z_SCORE",
+        title: "Z-score",
+        glossaryCode: "z-score",
+        method: "z = (rendement du jour − moyenne des 60 rendements précédents) ÷ leur écart type.",
+        meaning: "Sous une loi normale, 3 écarts types n'arrivent que 0,27 % du temps.",
+        standard: "Règle des trois sigmas (F-AI-07).",
+        example: "Rendement +5 %, moyenne 0 %, écart type 1 % : z = 5.",
+        thresholds: [
+          { label: "Rendements de référence", value: 60, unit: "SESSIONS" },
+          { label: "Signalée au-delà de", value: 3, unit: "STANDARD_DEVIATIONS" },
+        ],
+      },
+    ],
   };
 }

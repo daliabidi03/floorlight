@@ -33,6 +33,12 @@ LABELS = {
     LSTM: "LSTM",
 }
 
+# XGBoost : beaucoup de petits arbres, appris lentement, chacun sur 80 % des séances
+XGB_TREES = 150
+XGB_DEPTH = 3
+XGB_LEARNING_RATE = 0.05
+XGB_SUBSAMPLE = 0.8
+
 # LSTM : 20 séances de variables par séquence, un petit réseau entraîné sur le processeur
 SEQUENCE_LENGTH = 20
 HIDDEN_SIZE = 16
@@ -99,10 +105,10 @@ class XGBoostTrend:
 
     def __init__(self, seed: int) -> None:
         self.model = XGBRegressor(
-            n_estimators=150,
-            max_depth=3,
-            learning_rate=0.05,
-            subsample=0.8,
+            n_estimators=XGB_TREES,
+            max_depth=XGB_DEPTH,
+            learning_rate=XGB_LEARNING_RATE,
+            subsample=XGB_SUBSAMPLE,
             # Toutes les colonnes : un tirage ferait différer les deux XGBoost sans le sentiment
             colsample_bytree=1.0,
             tree_method="hist",

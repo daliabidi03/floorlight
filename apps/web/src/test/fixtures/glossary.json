@@ -2020,7 +2020,7 @@
       "code": "expected-price",
       "term": "Prix attendu",
       "definition": "Le dernier cours prolongé par la variation que prévoit le modèle retenu sur les 5 prochaines séances. Une estimation, avec son intervalle, jamais une promesse.",
-      "example": "Cours 70,85 USD, variation prévue +0,31 % : prix attendu 71,07 USD.",
+      "example": "Dernière clôture 100,00 USD, rendement prévu de 0,31 % : 100 × e^0,0031 = 100,31 USD.",
       "category": "ARTIFICIAL_INTELLIGENCE",
       "lessonSlug": null,
       "method": "Dernière clôture × e^(rendement logarithmique prévu), soit la clôture × (1 + variation prévue).",

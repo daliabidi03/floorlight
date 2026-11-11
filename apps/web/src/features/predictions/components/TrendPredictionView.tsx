@@ -21,6 +21,7 @@ import {
 } from "../utils/prediction-text";
 import { ModelComparisonTable } from "./ModelComparisonTable";
 import { ModelName } from "./ModelName";
+import { TrendGuide } from "./TrendGuide";
 
 function Figure({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
@@ -133,6 +134,7 @@ export function TrendPredictionView({ prediction }: { prediction: TrendPredictio
           <ModelComparisonTable model={model} />
         </div>
       </details>
+      <TrendGuide />
       <p className="text-sm text-text-muted">
         <ModelName algorithm={model.chosenAlgorithm} label={model.chosenLabel} />, version{" "}
         {model.version} pour {model.symbol}, entraîné le {formatDateTime(model.trainedAt, timezone)}{" "}

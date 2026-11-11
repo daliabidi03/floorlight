@@ -30,6 +30,7 @@ import {
 } from "../utils/market-signals";
 import { formatFeatureValue } from "../utils/prediction-text";
 import { PriceMoveModal } from "./PriceMoveModal";
+import { SignalsGuide } from "./SignalsGuide";
 
 /** Assez de lignes pour voir les dernières alertes ; le graphique les montre toutes. */
 const SHOWN_ANOMALIES = 8;
@@ -202,6 +203,7 @@ export function SignalsView({ signals }: { signals: MarketSignalsResponse }) {
           barTone="neutral"
         />
       )}
+      <SignalsGuide />
       <p className="text-sm text-text-muted">
         Calculé le {formatDateTime(signals.computedAt, timezone)} sur la dernière clôture
         {signals.lastDay === null ? "" : ` du ${formatDate(signals.lastDay)}`}.

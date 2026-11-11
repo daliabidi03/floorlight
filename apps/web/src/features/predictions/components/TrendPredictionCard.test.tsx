@@ -10,7 +10,12 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
-import { fakePredictionAnalysis, fakeTrendModel, fakeTrendPrediction } from "@/test/fake-ai";
+import {
+  fakeAiGuide,
+  fakePredictionAnalysis,
+  fakeTrendModel,
+  fakeTrendPrediction,
+} from "@/test/fake-ai";
 import { marketHandlers } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
 import { useToastStore } from "@/shared/ui/toast-store";
@@ -55,6 +60,27 @@ describe("Tendance prévue sur la fiche actif (IA-PRD-01, XAI-INT)", () => {
     expect(
       within(card).getByRole("row", { name: /Le RSI sur 14 séances 61,4/ }),
     ).toBeInTheDocument();
+  });
+
+  it("dit quelle IA prévoit, son calcul et ses modèles, à l'ouverture (EXT-73)", async () => {
+    const user = userEvent.setup();
+    stubInstrument({
+      [PREDICTION_ROUTE]: () => jsonResponse(200, { symbol: SYMBOL, prediction: PREDICTION }),
+      "GET /api/v1/ai/guide": () => jsonResponse(200, fakeAiGuide()),
+    });
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
+
+    const card = await predictionCard();
+    await user.click(await within(card).findByText("Comment cette IA prévoit"));
+
+    expect(await within(card).findByText("Quelle IA ?")).toBeVisible();
+    const chain = within(card).getByRole("list", {
+      name: "Le calcul d'une prévision, étape par étape",
+    });
+    expect(chain).toHaveTextContent("Étape 3 sur 4La validation walk-forward");
+    const models = within(card).getByRole("list", { name: "Les modèles de la tendance" });
+    expect(models).toHaveTextContent("Réseau de neurones");
+    expect(within(models).getByRole("button", { name: "C'est quoi : LSTM ?" })).toBeVisible();
   });
 
   it("dit qu'un modèle ne bat pas la référence et marque des données synthétiques", async () => {
