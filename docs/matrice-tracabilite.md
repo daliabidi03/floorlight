@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 224 |
+| ✅ fait et testé | 225 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 2 |
+| ⬜ à faire | 1 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -301,7 +301,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-81** | Académie guidée pour un débutant | P15 lot H | web `academy` (`LessonPlan`, `LessonSection`, `HowToLearn`, `utils/lesson-reading.ts`), `shared/ui/StepChain` · ADR-061 D5 | Académie, chaque leçon | `lesson-reading.test.ts`, `LessonPage.test.tsx`, `AcademyPage.test.tsx`, `e2e/academy.spec.ts`, `e2e/learning-content.spec.ts`, captures `lot-h/lecon-*`, `lot-h/academie-*` | ✅ |
 | **EXT-82** | Salle des jeux guidée, en temps compressé | P15 lot H | market-engine `domain/scenarios/session_candles.py` (F-SCN-05), `pourquoi_des_phases.json` (migration 0052) · web `scenarios` (`RunCandlesChart`, `TimeControls`, `useAutoPlay`, `NewsFeed`), `game-room` (`LevelCard`) · ADR-061 D1 à D4 | Salle des jeux, partie de niveau, scénarios de l'Académie ; `GET /api/v1/market/scenario-runs/{runId}/candles` | `test_session_candles.py`, `test_scenarios_integration.py`, `phase-story.test.ts`, `time-controls.test.ts`, `ScenariosPage.test.tsx`, `e2e/game-room.spec.ts`, captures `lot-h/partie-*` | ✅ |
 | **EXT-83** | Arène expliquée | P15 lot H | core-api `challenges` (`ArenaGuide`, `ArenaGuideController`) · web `arena` (`ArenaGuideCard`, `ArenaTabGuide`, `utils/arena-steps.ts`) · ADR-061 D6 | Arène, page d'un concours ; `GET /api/v1/arena/guide` | `ArenaGuideTest`, `ArenaPage.test.tsx`, `CompetitionPage.test.tsx`, `arena-steps.test.ts`, captures `lot-h/arene-*` | ✅ |
-| **EXT-84** | Dali, l'assistant du site | P15 lot I | core-api ou ai-service · web | barre du haut | — | ⬜ |
+| **EXT-84** | Dali, l'assistant du site | P15 lot I | core-api `learning` (`DaliEngine`, `DaliService`, `DaliController`, corpus `resources/dali/corpus.json`) · `infra/scripts/build_dali_corpus.py` · web `dali` (`DaliButton`, `DaliAnswer`, `useDali`) · ADR-062 | barre du haut, sur toutes les pages connectées ; `POST /api/v1/dali/questions` | `DaliEngineTest`, `DaliApiIntegrationTest`, `infra/ci/test_dali_corpus.py`, `DaliButton.test.tsx`, captures `lot-i/dali-*` | ✅ |
 | **EXT-85** | Finitions de tout le site | P15 lot J | web · documentation | toutes les routes | — | ⬜ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)

@@ -5,6 +5,37 @@
 
 ---
 
+## 11/11/2026 — Lot I : Dali, l'assistant du site (EXT-84)
+
+Programme de la semaine, lot I (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-84-dali`. Décisions : [ADR-062](decisions/ADR-062-dali-assistant-du-site.md). Captures : [`docs/captures/design/lot-i/`](captures/design/lot-i/).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Un chatbot nommé « Dali », avec son icône dans la barre du haut | l'icône « Demander à Dali » ouvre la conversation, sur toutes les pages connectées, de 390 à 1 440 px | `DaliButton.test.tsx`, captures `dali-*` |
+| On lui demande n'importe quoi sur le site : écrans, chiffres, méthodes, sources, comment faire ; il répond de façon claire | il cherche dans 328 passages du dépôt (pages et leur objectif, 193 fiches de formules, 62 décisions, fiches des jeux de données), le glossaire et les leçons publiées ; il rend le passage qui répond et trois passages voisins | `DaliEngineTest`, `DaliApiIntegrationTest` |
+| Il cite toujours la page ou le document, dit quand il ne sait pas | chaque réponse porte sa source (lien vers la page ou la leçon, ou le document du dépôt) ; « Je ne sais pas… » quand moins de la moitié des mots se retrouvent, ou une question hors du site | `DaliEngineTest` (« capitale du Pérou »), `DaliApiIntegrationTest` |
+| Jamais de conseil en investissement ; respecte les rôles | une demande de conseil reçoit un refus et une proposition d'explication ; chaque passage porte la permission qui l'ouvre, filtrée côté serveur : un client ne lit rien de l'administration | `DaliEngineTest`, `DaliApiIntegrationTest`, `test_dali_corpus.py` |
+| Moteur à 0 €, justifié dans un ADR, avec un repli qui marche toujours ; reprendre l'assistant actuel | recherche dans nos contenus, sans modèle de langue ni service extérieur : c'est aussi le repli ; l'assistant de vocabulaire de l'Académie reste, Dali le prolonge à tout le site | ADR-062 |
+
+**Décisions prises à ta place :**
+- Pas de modèle de langue local : la machine le supporte mal, il pourrait inventer, et le repli serait de toute façon cette recherche (ADR-062 D1).
+- Le corpus des documents est construit par un script et vérifié à jour par un test ; un document modifié se reconstruit avec `python infra/scripts/build_dali_corpus.py` (D2).
+- L'assistant de l'Académie n'est pas supprimé (D4).
+
+**Problèmes rencontrés et corrigés :**
+- « Comment sont calculés les chandeliers ? » ne trouvait rien : « sont » comptait comme un mot cherché ; mots vides complétés.
+- « La capitale du Pérou » trouvait « Capital de départ » : un mot inconnu de tout le site exige désormais les trois quarts des mots.
+- « C'est quoi la VaR ? » rendait une fiche de formule : pour une définition, le glossaire passe d'abord.
+- La dernière réponse sortait du panneau : la conversation descend jusqu'à elle.
+
+**Relu seul (règle d'or 18.5) :** captures critiquées selon la grille de `docs/02` §11, sans sous-agent (limite de la session atteinte).
+
+**Reporté :** aucun point de la demande du lot I.
+
+**Vérification (ADR-032, minutes de CI épuisées) :** `task check` vert hors e2e (web 1 532 tests, market-engine 1 423, ai-service 256, risk-lab 299, dépôt 36) ; l'étape e2e a trouvé la barre du haut trop serrée à 320 px avec l'icône de Dali (boutons d'icône à 36 px sur téléphone), relancée : 210 réussis, aucune nouvelle tentative. Parcours réels : 215 réussis, 1 échec, la même barre avec les vraies données (−16,7 px à 1 280 px, −24,3 px à 320 px) : rappel « Ctrl K » à partir de 1 536 px, logo masqué sous 360 px, marges remesurées (11,8 px et 54,8 px) ; parcours de l'affichage mobile, des écrans et de la visite guidée relancés sur la plateforme : 38 réussis, 0 échec, aucune nouvelle tentative. Plateforme remise en réel différé.
+
+---
+
 ## 11/11/2026 — Lot H : Académie, Salle des jeux, Arène (EXT-81 à EXT-83)
 
 Programme de la semaine, lot H (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-81-academie-jeux-arene`. Décisions : [ADR-061](decisions/ADR-061-academie-salle-des-jeux-arene-guidees.md). Captures : [`docs/captures/design/lot-h/`](captures/design/lot-h/). Règle de charge appliquée (CLAUDE.md §14), une série lourde à la fois.

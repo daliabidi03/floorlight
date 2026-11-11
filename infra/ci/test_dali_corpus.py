@@ -1,0 +1,46 @@
+"""Le corpus de Dali (EXT-84, ADR-062) : à jour, sourcé, et fermé à qui n'a pas les droits."""
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from build_dali_corpus import CORPUS, EVERYONE, MAX_TEXT, build
+
+
+class DaliCorpusTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.entries = json.loads(build())["entries"]
+
+    def test_the_committed_corpus_is_up_to_date(self) -> None:
+        self.assertEqual(
+            CORPUS.read_text(encoding="utf-8"),
+            build(),
+            "python infra/scripts/build_dali_corpus.py",
+        )
+
+    def test_every_passage_says_where_it_comes_from(self) -> None:
+        kinds = {entry["kind"] for entry in self.entries}
+        self.assertEqual(kinds, {"PAGE", "FORMULA", "DECISION", "DATASET"})
+        for entry in self.entries:
+            self.assertTrue(entry["source"], entry["id"])
+            self.assertTrue(entry["text"], entry["id"])
+            self.assertLessEqual(len(entry["text"]), MAX_TEXT + 2, entry["id"])
+
+    def test_no_administration_page_is_open_to_everyone(self) -> None:
+        admin = [entry for entry in self.entries if entry["id"].startswith("page:/admin")]
+        self.assertGreater(len(admin), 5)
+        for entry in admin:
+            self.assertNotEqual(entry["audience"], EVERYONE, entry["id"])
+
+    def test_a_formula_and_a_decision_are_found_by_their_identifier(self) -> None:
+        ids = {entry["id"] for entry in self.entries}
+        self.assertIn("formula:F-SCN-05", ids)
+        self.assertIn("decision:ADR-061", ids)
+        self.assertNotIn("formula:F-XXX-00", ids)
+
+
+if __name__ == "__main__":
+    unittest.main()
