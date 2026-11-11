@@ -18,6 +18,7 @@ import {
   type AnalysisType,
   filterAnalyses,
 } from "../utils/analysis-index";
+import { DetailedExport } from "./DetailedExport";
 
 const STATUS_ICONS: Record<AnalysisStatus, { Icon: typeof Clock; className: string }> = {
   DONE: { Icon: CircleCheck, className: "text-gain-text" },
@@ -263,6 +264,7 @@ export function AllAnalysesPanel({
           },
         ]}
       />
+      <DetailedExport entries={shown} />
     </div>
   );
 }

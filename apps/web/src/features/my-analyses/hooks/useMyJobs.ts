@@ -3,6 +3,8 @@ import { useListMyAiJobs } from "@/shared/lib/api/generated/ai-service";
 import { useListMyMarketJobs } from "@/shared/lib/api/generated/market-engine";
 import { useListMyRiskLabJobs } from "@/shared/lib/api/generated/risk-lab";
 
+import type { ServiceJob } from "../utils/analysis-index";
+
 /** Un calcul en file ou en cours : la liste se relit à ce rythme jusqu'à ce qu'il aboutisse. */
 const ACTIVE_REFRESH_MS = 5_000;
 
@@ -46,10 +48,19 @@ export function useMyJobs({ canUseAi, canUseRiskLab }: MyJobsAccess) {
           : false,
     },
   });
-  const lists = [
-    market.data?.status === 200 ? market.data.data : [],
-    ai.data?.status === 200 ? ai.data.data : [],
-    riskLab.data?.status === 200 ? riskLab.data.data : [],
+  const lists: ServiceJob[][] = [
+    (market.data?.status === 200 ? market.data.data : []).map((job) => ({
+      ...job,
+      service: "market-engine" as const,
+    })),
+    (ai.data?.status === 200 ? ai.data.data : []).map((job) => ({
+      ...job,
+      service: "ai-service" as const,
+    })),
+    (riskLab.data?.status === 200 ? riskLab.data.data : []).map((job) => ({
+      ...job,
+      service: "risk-lab" as const,
+    })),
   ];
   return {
     jobs: lists.flat(),

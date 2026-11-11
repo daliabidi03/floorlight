@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import type { JobResponse } from "@/shared/lib/api/generated/ai-service";
-
-import { filterAnalyses, indexAnalyses, NO_ANALYSIS_FILTERS } from "./analysis-index";
+import {
+  filterAnalyses,
+  indexAnalyses,
+  NO_ANALYSIS_FILTERS,
+  type ServiceJob,
+} from "./analysis-index";
 
 const NOW = new Date("2026-11-08T12:00:00Z");
 
-function job(overrides: Partial<JobResponse>): JobResponse {
+function job(overrides: Partial<ServiceJob>): ServiceJob {
   return {
+    service: "market-engine",
     jobId: "job-1",
     kind: "backtest",
     status: "RUNNING",
