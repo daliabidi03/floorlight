@@ -327,6 +327,9 @@ Couverture visée : ≥ 80 % sur `domain/` et sur les formules. Tests Playwright
   - commit et push après chaque tranche ;
   - la CI exécute aussi les parcours sur la vraie plateforme : une fois par jour sur `main` si `main` a changé, et à la demande (workflow « Plateforme réelle », ADR-032). Les jobs rapides dépendent des dossiers modifiés.
 - **Boucle de design** (règle d'or 18) : chaque écran construit ou modifié passe par les skills `frontend-design`, `ui-ux-pro-max` et `taste-skill`, le serveur `21st` pour les pièces les plus visibles, `context7` pour les API des bibliothèques, les captures Playwright (sombre et clair ; 1 440, 768, 390 px) critiquées selon la grille de `docs/02` §11, la trace de performance `chrome-devtools` de ses animations, et, pour un écran majeur, le sous-agent « critique de design ». Captures avant / après d'une passe de design dans `docs/captures/design/` (WebP versionnés ; captures brutes hors du dépôt).
+- **Charge de la machine** (règle du 11/11/2026) :
+  - avant une série lourde (`task check`, parcours réels, builds), attendre seulement que la charge sur 1 minute passe sous 10, pendant 15 minutes au plus, puis lancer la série ;
+  - une seule série lourde à la fois sur la machine. Si un autre projet consomme beaucoup, le noter dans le résumé, avancer sur ce qui est léger, et ne pas relancer en boucle.
 - Projet individuel : un seul développeur ; le calendrier prévisionnel est dans `docs/planning.md`.
 - À la fin de chaque étape, résumé court : ce qui est fait (identifiants), comment le vérifier moi-même en 5 étapes maximum, ce qui reste, les risques.
 - Si tu trouves une erreur dans du code existant : signale-la, écris un test qui la reproduit, puis corrige.
