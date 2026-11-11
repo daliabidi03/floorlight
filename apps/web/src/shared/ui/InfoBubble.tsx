@@ -3,6 +3,7 @@ import { Popover } from "radix-ui";
 import { Link, useLocation } from "react-router";
 
 import { lessonPath } from "@/shared/lib/academy-links";
+import type { GlossaryTermResponse } from "@/shared/lib/api/generated/core-api";
 import { type GlossaryCode, useGlossaryTerm } from "@/shared/lib/glossary";
 
 export interface InfoBubbleProps {
@@ -12,6 +13,34 @@ export interface InfoBubbleProps {
   label: string;
   /** Précision propre à cet écran, ajoutée sous l'exemple (ex. « Ici : sur 14 bougies. »). */
   context?: string;
+}
+
+/** Les quatre réponses d'une valeur calculée (EXT-73), dans cet ordre ; un mot du vocabulaire n'en a pas. */
+const METHOD_LABELS = [
+  ["method", "Comment on l'obtient"],
+  ["data", "Sur quelles données"],
+  ["source", "D'où elles viennent"],
+  ["standard", "Selon quelle norme"],
+] as const;
+
+function MethodFacts({ term }: { term: GlossaryTermResponse }) {
+  const facts = METHOD_LABELS.flatMap(([key, label]) => {
+    const value = term[key];
+    return value === null ? [] : [{ key, label, value }];
+  });
+  if (facts.length === 0) {
+    return null;
+  }
+  return (
+    <dl className="mt-2 flex flex-col gap-1.5 border-t border-border pt-2 text-xs">
+      {facts.map(({ key, label, value }) => (
+        <div key={key}>
+          <dt className="font-medium text-text">{label}</dt>
+          <dd className="text-text-muted">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 function BubbleContent({ code, context }: Omit<InfoBubbleProps, "label">) {
@@ -30,6 +59,7 @@ function BubbleContent({ code, context }: Omit<InfoBubbleProps, "label">) {
     <>
       <p className="font-semibold">{term.term}</p>
       <p className="mt-1">{term.definition}</p>
+      <MethodFacts term={term} />
       <p className="mt-2 text-text-muted">Exemple : {term.example}</p>
       {context !== undefined && <p className="mt-2">{context}</p>}
       {/* La leçon qui explique le terme (CTX-03), sauf si on la lit déjà */}
@@ -67,7 +97,7 @@ export function InfoBubble({ code, label, context }: InfoBubbleProps) {
         <Popover.Content
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 max-w-xs rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
+          className="z-50 max-h-[min(36rem,75vh)] max-w-sm overflow-y-auto rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
         >
           <BubbleContent code={code} {...(context === undefined ? {} : { context })} />
           <Popover.Arrow className="fill-border" />

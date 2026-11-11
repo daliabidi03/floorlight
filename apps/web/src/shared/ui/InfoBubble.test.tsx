@@ -34,6 +34,19 @@ describe("InfoBubble", () => {
     expect(screen.getByText("Ici : calculé sur 14 bougies.")).toBeVisible();
   });
 
+  it("dit comment on obtient la valeur, sur quelles données, d'où et selon quelle norme (EXT-73)", async () => {
+    stubPlatform({});
+    renderAt("/markets/KO", <InfoBubble code="rsi" label="RSI 14" />);
+
+    await userEvent.click(screen.getByRole("button", { name: "C'est quoi : RSI 14 ?" }));
+
+    expect(await screen.findByText("Comment on l'obtient")).toBeVisible();
+    for (const label of ["Sur quelles données", "D'où elles viennent", "Selon quelle norme"]) {
+      expect(screen.getByText(label)).toBeVisible();
+    }
+    expect(screen.getByText(/New Concepts in Technical Trading Systems/)).toBeVisible();
+  });
+
   it("mène à la leçon de l'Académie qui explique le terme (CTX-03)", async () => {
     stubPlatform({});
     renderAt("/markets/KO", <InfoBubble code="rsi" label="RSI" />);
