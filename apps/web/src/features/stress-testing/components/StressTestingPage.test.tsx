@@ -41,6 +41,7 @@ const ISLAMIC: BankSummaryResponse = {
   bankType: "ISLAMIC",
   origin: "REPORTED",
   totalAssets: 12378.07,
+  baseYear: 2024,
   indicators: INDICATORS,
 };
 const FICTIONAL: BankSummaryResponse = {
@@ -325,6 +326,8 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     );
 
     const dialog = await screen.findByRole("dialog");
+    // L'année des bilans vient de l'API (EXT-70)
+    expect(within(dialog).getByText("Bilan de fin 2024, en millions de dinars.")).toBeVisible();
     expect(await within(dialog).findByText(/9\s068 MDT/)).toBeInTheDocument();
     expect(dialog).toHaveTextContent("Fonds propres déduits");
     await user.click(within(dialog).getByRole("button", { name: "Ce que publie la BCT" }));

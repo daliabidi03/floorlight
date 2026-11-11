@@ -20,7 +20,8 @@ from app.domain.stress_scenarios import (
 from app.schemas.banks import CamelModel
 
 METHOD = (
-    "Bilan statique : sans choc, chaque indicateur garde sa valeur de 2024. Les sensibilités de "
+    f"Bilan statique : sans choc, chaque indicateur garde sa valeur de fin {BASE_YEAR}. Les "
+    "sensibilités de "
     "crédit sont estimées sur 24 ans de banques américaines (FDIC, Banque mondiale), faute "
     "d'historique assez long en Tunisie : elles donnent un ordre de grandeur, pas une prévision."
 )
@@ -109,7 +110,7 @@ class HeatCellResponse(CamelModel):
     code: str
     label: str
     worst: float = Field(description="L'indicateur au plus mal sur tout le scénario")
-    change: float = Field(description="Son écart à la valeur de 2024")
+    change: float = Field(description="Son écart à la valeur de départ (fin d'année des bilans)")
     zone: Zone
 
 
@@ -175,7 +176,7 @@ class StressTestRequest(CamelModel):
 class IndicatorPathResponse(CamelModel):
     code: str
     label: str
-    start: float = Field(description="Valeur de 2024")
+    start: float = Field(description="Valeur de départ (fin d'année des bilans)")
     values: list[float] = Field(description="Une valeur par année du scénario")
     zones: list[Zone]
 

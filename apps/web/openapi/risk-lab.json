@@ -10294,6 +10294,11 @@
             "title": "Totalassets",
             "description": "Millions de dinars"
           },
+          "baseYear": {
+            "type": "integer",
+            "title": "Baseyear",
+            "description": "L'année des bilans de départ, en fin d'année (EXT-70)"
+          },
           "indicators": {
             "items": {
               "$ref": "#/components/schemas/IndicatorResponse"
@@ -10333,6 +10338,7 @@
           "bankType",
           "origin",
           "totalAssets",
+          "baseYear",
           "indicators",
           "balance",
           "assumptions",
@@ -10630,6 +10636,11 @@
             "title": "Totalassets",
             "description": "Millions de dinars"
           },
+          "baseYear": {
+            "type": "integer",
+            "title": "Baseyear",
+            "description": "L'année des bilans de départ, en fin d'année (EXT-70)"
+          },
           "indicators": {
             "items": {
               "$ref": "#/components/schemas/IndicatorResponse"
@@ -10645,6 +10656,7 @@
           "bankType",
           "origin",
           "totalAssets",
+          "baseYear",
           "indicators"
         ],
         "title": "BankSummaryResponse"
@@ -11188,7 +11200,7 @@
           "change": {
             "type": "number",
             "title": "Change",
-            "description": "Son écart à la valeur de 2024"
+            "description": "Son écart à la valeur de départ (fin d'année des bilans)"
           },
           "zone": {
             "$ref": "#/components/schemas/Zone"
@@ -11376,7 +11388,7 @@
           "start": {
             "type": "number",
             "title": "Start",
-            "description": "Valeur de 2024"
+            "description": "Valeur de départ (fin d'année des bilans)"
           },
           "values": {
             "items": {
@@ -13878,7 +13890,7 @@
           "method": {
             "type": "string",
             "title": "Method",
-            "default": "Bilan statique : sans choc, chaque indicateur garde sa valeur de 2024. Les sensibilités de crédit sont estimées sur 24 ans de banques américaines (FDIC, Banque mondiale), faute d'historique assez long en Tunisie : elles donnent un ordre de grandeur, pas une prévision."
+            "default": "Bilan statique : sans choc, chaque indicateur garde sa valeur de fin 2024. Les sensibilités de crédit sont estimées sur 24 ans de banques américaines (FDIC, Banque mondiale), faute d'historique assez long en Tunisie : elles donnent un ordre de grandeur, pas une prévision."
           },
           "years": {
             "items": {

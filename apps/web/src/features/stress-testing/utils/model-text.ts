@@ -11,5 +11,5 @@ export function comparisonSentence(target: TargetComparisonResponse): string {
   if (!target.beatsReference || best.family === REFERENCE) {
     return "Aucun modèle ne bat la référence : appris sans avoir vu de crise, aucun ne l'a prévue.";
   }
-  return `${best.label} fait le mieux, et bat la référence.`;
+  return `Meilleur modèle : ${best.label.toLocaleLowerCase("fr-FR")}, et il bat la référence.`;
 }

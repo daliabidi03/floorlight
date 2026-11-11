@@ -16,9 +16,9 @@ from app.domain.bank_panel import (
 )
 
 DATA_FILE = Path(__file__).resolve().parents[1] / "data" / "bct-secteur.csv"
-SOURCE_NAME = "Banque centrale de Tunisie, Rapport annuel sur la supervision bancaire 2024"
-SOURCE_URL = "https://www.bct.gov.tn/bct/siteprod/documents/sup_bc_fr_2024.pdf"
-SOURCE_LICENCE = "Usage personnel, source citée ; chiffres de 2024 provisoires selon la BCT"
+SOURCE_NAME = f"Banque centrale de Tunisie, Rapport annuel sur la supervision bancaire {BASE_YEAR}"
+SOURCE_URL = f"https://www.bct.gov.tn/bct/siteprod/documents/sup_bc_fr_{BASE_YEAR}.pdf"
+SOURCE_LICENCE = f"Usage personnel, source citée ; chiffres de {BASE_YEAR} provisoires selon la BCT"
 SECTOR = "SECTOR"
 ISLAMIC = "ISLAMIC"
 

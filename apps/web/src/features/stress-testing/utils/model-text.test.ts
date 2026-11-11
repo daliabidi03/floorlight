@@ -13,7 +13,7 @@ function target(family: string, label: string, beatsReference: boolean) {
 
 it("dit quel modèle bat la référence", () => {
   expect(comparisonSentence(target("RANDOM_FOREST", "Forêt aléatoire", true))).toBe(
-    "Forêt aléatoire fait le mieux, et bat la référence.",
+    "Meilleur modèle : forêt aléatoire, et il bat la référence.",
   );
 });
 

@@ -105,7 +105,7 @@ export interface TypeSummary {
   value: string;
   label: string;
   bankCount: number;
-  /** Baisse moyenne de la solvabilité, en points de pourcentage, de 2024 à la fin du scénario. */
+  /** Baisse moyenne de la solvabilité, en points de pourcentage, du départ à la fin du scénario. */
   solvencyChange: number;
   /** Le plus bas atteint, en moyenne sur les banques de ce type. */
   lowestSolvency: number;
