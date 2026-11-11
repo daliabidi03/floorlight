@@ -11319,6 +11319,14 @@
             "type": "integer",
             "title": "Horizon"
           },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years",
+            "description": "L'année de chaque écart (EXT-70)"
+          },
           "shocks": {
             "items": {
               "$ref": "#/components/schemas/ShockResponse"
@@ -11329,6 +11337,11 @@
           "isArchived": {
             "type": "boolean",
             "title": "Isarchived"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale",
+            "description": "D'où viennent les valeurs du scénario (EXT-71)"
           }
         },
         "type": "object",
@@ -11338,8 +11351,10 @@
           "name",
           "description",
           "horizon",
+          "years",
           "shocks",
-          "isArchived"
+          "isArchived",
+          "rationale"
         ],
         "title": "ManagedScenarioResponse"
       },
@@ -13503,6 +13518,15 @@
         ],
         "title": "TargetComparisonResponse"
       },
+      "ThresholdBasis": {
+        "type": "string",
+        "enum": [
+          "REGULATORY",
+          "READING_MARK"
+        ],
+        "title": "ThresholdBasis",
+        "description": "D'où vient un seuil : une règle de la BCT, ou un repère de lecture du simulateur."
+      },
       "ThresholdRequest": {
         "properties": {
           "orange": {
@@ -13566,6 +13590,66 @@
               }
             ],
             "title": "Changedat"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/ThresholdBasis",
+            "description": "REGULATORY : une règle de la BCT ; READING_MARK : un repère de lecture"
+          },
+          "basisText": {
+            "type": "string",
+            "title": "Basistext",
+            "description": "D'où viennent ces seuils, en une ou deux phrases (EXT-71)"
+          },
+          "sourceName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcename"
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourceurl"
+          },
+          "baseYear": {
+            "type": "integer",
+            "title": "Baseyear",
+            "description": "L'année des valeurs de départ ci-dessous"
+          },
+          "conventionalValue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conventionalvalue",
+            "description": "Les banques conventionnelles tunisiennes au départ (calculé d'après la BCT)"
+          },
+          "islamicValue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Islamicvalue",
+            "description": "Les banques islamiques tunisiennes au départ (publié par la BCT)"
           }
         },
         "type": "object",
@@ -13577,7 +13661,14 @@
           "defaultOrange",
           "defaultRed",
           "isLowBad",
-          "changedAt"
+          "changedAt",
+          "basis",
+          "basisText",
+          "sourceName",
+          "sourceUrl",
+          "baseYear",
+          "conventionalValue",
+          "islamicValue"
         ],
         "title": "ThresholdResponse"
       },

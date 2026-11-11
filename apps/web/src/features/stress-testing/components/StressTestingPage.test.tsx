@@ -444,6 +444,31 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     const table = await screen.findByRole("table", { name: "Scénarios classés pour cette banque" });
     expect(table).toHaveTextContent("38 / 100");
     expect(table).toHaveTextContent("reste au-dessus du minimum");
+    // Un analyste ne règle ni les scénarios publiés ni les seuils : pas de lien
+    expect(
+      within(screen.getByRole("main")).queryByRole("link", { name: "Scénarios et seuils" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("mène qui gère les scénarios à « Scénarios et seuils », dans la même section (EXT-71)", async () => {
+    const user = userEvent.setup();
+    stubBanks(
+      sessionHandlers(
+        fakeAccount({
+          roles: ["ADMIN"],
+          permissions: ["stress_test:run", "stress_scenario:manage"],
+        }),
+      ),
+    );
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Scénarios" }));
+
+    // Le lien de la page ; la barre latérale a le sien
+    const main = screen.getByRole("main");
+    expect(await within(main).findByRole("link", { name: "Scénarios et seuils" })).toHaveAttribute(
+      "href",
+      "/stress-testing/scenarios-and-thresholds",
+    );
   });
 
   it("n'enregistre un scénario qu'avec un nom et au moins un choc (ST-SCN-01)", async () => {

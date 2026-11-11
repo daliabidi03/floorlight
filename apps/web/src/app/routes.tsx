@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { RouteObject } from "react-router";
+import { Navigate, type RouteObject } from "react-router";
 
 import { loadSocialProviders } from "@/features/auth/api/load-social-providers";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
@@ -96,7 +96,7 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
     (await import("@/features/notifications/components/NotificationsPage")).NotificationsPage,
   "/admin/results": async () =>
     (await import("@/features/admin/components/ResultsPage")).ResultsPage,
-  "/admin/stress-scenarios": async () =>
+  "/stress-testing/scenarios-and-thresholds": async () =>
     (await import("@/features/admin/components/StressScenariosPage")).StressScenariosPage,
   "/admin/market-scenarios": async () =>
     (await import("@/features/admin/components/MarketScenariosPage")).MarketScenariosPage,
@@ -156,6 +156,12 @@ const AUTHENTICATION_ROUTES: Record<string, ScreenLoader> = {
     (await import("@/features/auth/components/LinkAccountPage")).LinkAccountPage,
   "/confirm-email-change": async () =>
     (await import("@/features/auth/components/ConfirmEmailChangePage")).ConfirmEmailChangePage,
+};
+
+/** Les écrans qui ont changé d'adresse : un ancien lien mène toujours au bon écran. */
+const MOVED_SCREENS: Record<string, string> = {
+  // Dans la section Stress testing depuis le 11/11/2026 (EXT-71)
+  "/admin/stress-scenarios": "/stress-testing/scenarios-and-thresholds",
 };
 
 /** Écran de l'application connectée, protégé par sa permission (masqué sans elle). */
@@ -255,9 +261,15 @@ export const ROUTES: RouteObject[] = [
             <AppShell />
           </RequireAuth>
         ),
-        children: ALL_SCREENS.filter((screen) => !(screen.path in VISITOR_SCREENS)).map(
-          screenRoute,
-        ),
+        children: [
+          ...ALL_SCREENS.filter((screen) => !(screen.path in VISITOR_SCREENS)).map(screenRoute),
+          ...Object.entries(MOVED_SCREENS).map(([path, target]) => ({
+            path,
+            element: <Navigate to={target} replace />,
+            // Une redirection, pas une page : ni objectif ni image (EXT-62, EXT-64)
+            handle: { movedTo: target },
+          })),
+        ],
       },
     ],
   },

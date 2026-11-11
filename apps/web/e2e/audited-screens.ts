@@ -94,7 +94,7 @@ export function adminScreens(paths: AdminPaths): AuditedScreen[] {
     { name: "coûts d'exécution", path: "/admin/simulation-settings?onglet=execution" },
     { name: "historique des réglages", path: "/admin/simulation-settings?onglet=historique" },
     { name: "scénarios de marché (administration)", path: "/admin/market-scenarios" },
-    { name: "scénarios de stress (administration)", path: "/admin/stress-scenarios" },
+    { name: "scénarios de stress et seuils", path: "/stress-testing/scenarios-and-thresholds" },
     { name: "résultats", path: "/admin/results" },
     { name: "suivi des joueurs", path: "/admin/players" },
     { name: "annonces", path: "/admin/announcements" },

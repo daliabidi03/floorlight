@@ -1,7 +1,9 @@
 import { CopyPlus, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 
+import { yearSpan } from "@/features/stress-testing/utils/stress-results";
 import type { ManagedScenarioResponse } from "@/shared/lib/api/generated/risk-lab";
+import { BackLink } from "@/shared/ui/BackLink";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { DataTable } from "@/shared/ui/DataTable";
@@ -15,6 +17,7 @@ import { TextField } from "@/shared/ui/TextField";
 import { useManagedStressScenarios, useStressScenarioChanges } from "../hooks/useStressAdmin";
 import { ArchiveButton } from "./ArchiveButton";
 import { type EditedStressScenario, StressScenarioModal } from "./StressScenarioModal";
+import { ScenariosAndThresholdsGuide } from "./ScenariosAndThresholdsGuide";
 import { StressThresholdsCard } from "./StressThresholdsCard";
 
 const KIND_LABELS: Record<string, string> = {
@@ -40,6 +43,7 @@ export function StressScenariosPage() {
   const changes = useStressScenarioChanges(() => undefined);
   return (
     <div className="flex flex-col gap-6">
+      <BackLink to="/stress-testing" label="Stress testing" />
       <PageHeader
         title="Scénarios de stress et seuils"
         actions={
@@ -53,6 +57,7 @@ export function StressScenariosPage() {
           </Button>
         }
       />
+      <ScenariosAndThresholdsGuide />
       <StressThresholdsCard />
       {changes.problem !== null && (
         <Notice tone="error" title="Changement refusé">
@@ -88,9 +93,15 @@ export function StressScenariosPage() {
               {
                 key: "name",
                 header: "Scénario",
-                render: (scenario) => scenario.name,
+                // D'où viennent ses valeurs, sous son nom (EXT-71)
+                render: (scenario) => (
+                  <span className="flex max-w-md flex-col gap-0.5">
+                    <span className="font-medium text-text">{scenario.name}</span>
+                    <span className="text-xs text-text-muted">{scenario.rationale}</span>
+                  </span>
+                ),
                 sortValue: (scenario) => scenario.name,
-                csvValue: (scenario) => scenario.name,
+                csvValue: (scenario) => `${scenario.name} : ${scenario.rationale}`,
               },
               {
                 key: "kind",
@@ -100,12 +111,10 @@ export function StressScenariosPage() {
               },
               {
                 key: "horizon",
-                header: "Horizon",
-                isNumeric: true,
-                render: (scenario) =>
-                  scenario.horizon === 1 ? "1 an" : `${String(scenario.horizon)} ans`,
+                header: "Années",
+                render: (scenario) => yearSpan(scenario.years),
                 sortValue: (scenario) => scenario.horizon,
-                csvValue: (scenario) => String(scenario.horizon),
+                csvValue: (scenario) => yearSpan(scenario.years),
               },
               {
                 key: "shocks",

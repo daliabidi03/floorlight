@@ -56,7 +56,7 @@ const ADMIN_SCREENS = [
   "/admin/learning-content",
   "/admin/ai-models",
   "/admin/ai-data",
-  "/admin/stress-scenarios",
+  "/stress-testing/scenarios-and-thresholds",
   "/stress-testing",
   "/actuarial",
   "/academy/learners",

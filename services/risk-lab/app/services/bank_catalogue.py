@@ -5,7 +5,15 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from app.domain.bank_panel import BASE_YEAR, Bank, BankType, DataOrigin, build_panel
+from app.domain.bank_panel import (
+    BASE_YEAR,
+    Bank,
+    BankType,
+    DataOrigin,
+    IndicatorCode,
+    build_panel,
+    indicators_of,
+)
 
 DATA_FILE = Path(__file__).resolve().parents[1] / "data" / "bct-secteur.csv"
 SOURCE_NAME = "Banque centrale de Tunisie, Rapport annuel sur la supervision bancaire 2024"
@@ -70,3 +78,8 @@ def load_catalogue(path: Path = DATA_FILE) -> BankCatalogue:
     reported = _read(path)
     banks = build_panel(_of_base_year(reported[SECTOR]), _of_base_year(reported[ISLAMIC]))
     return BankCatalogue(banks, reported)
+
+
+def starting_values() -> dict[str, dict[IndicatorCode, float]]:
+    """Les indicateurs de départ de chaque banque du panel, par code de banque."""
+    return {bank.code: indicators_of(bank.profile) for bank in load_catalogue().banks}
