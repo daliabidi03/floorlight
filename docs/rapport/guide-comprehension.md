@@ -189,6 +189,10 @@ Droits vérifiés par le serveur à chaque appel ; l'interface ne fait que masqu
 <tr><td><img src="captures/guide/09-actuariat.jpg" alt="Provisions"><br>9. Actuariat : triangle de provisions</td><td><img src="captures/guide/10-journal-d-audit.jpg" alt="Journal d'audit"><br>10. Journal d'audit (ADMIN)</td></tr>
 </table>
 
+### Dali, l'assistant du site (tous les rôles connectés)
+
+L'icône « Demander à Dali », dans la barre du haut, ouvre une conversation. Dali cherche la question dans nos contenus : les pages et leur objectif, le glossaire, les leçons, les fiches des formules, les décisions et les fiches des jeux de données. Il rend le passage qui répond, toujours avec sa source (le lien de la page ou le nom du document), dit quand il ne sait pas, refuse tout conseil en investissement et ne lit que ce que les droits du compte ouvrent. Il ne génère aucun texte : il ne peut rien inventer, et il ne coûte rien ([ADR-062](../decisions/ADR-062-dali-assistant-du-site.md)).
+
 ## 5. L'IA, modèle par modèle
 
 Règles communes ([`CLAUDE.md`](../../CLAUDE.md) §10, [ADR-028](../decisions/ADR-028-ia-des-marches.md)) : chaque modèle est comparé à une **référence simple** ; jamais de mélange aléatoire des dates ; graine fixée ; chaque entraînement est dans **MLflow** (`http://localhost:5050`) ; chaque prédiction affiche son incertitude, sa date, sa version, son explication et « Simulation éducative — pas un conseil en investissement ».
@@ -384,6 +388,7 @@ Chaque formule a sa fiche et un test avec un exemple calculé à la main ([`docs
 | 08/11 | Lot 9 | Un seul composant d'onglets, en-têtes harmonisés, 164 places, rapport final. |
 | 09-10/11 | Série « guide et corrections » | Ce guide ; thème mémorisé partout ; Salle des jeux administrée et suivi des joueurs ; connexion Google et Microsoft, e-mails de sécurité ; notifications, alertes de prix et annonces. |
 | 10/11 | Programme de la semaine | Lot B : prix réels au maximum. Lot C : chaque page dit à quoi elle sert, nouvelle typographie, images d'archives, un logo par instrument, seulement les places qui ont des données, connexion en écran partagé, références de design en principes. Lot D : le stress testing répond lui-même à chaque question (onglet « Comprendre »), vraies années, scénarios et seuils sourcés, rapport PDF détaillé. Lots E à J en cours : marchés et ticket expliqués, Dali. |
+| 11-12/11 | Programme de la semaine (suite) | Lot D : le stress testing répond à ses propres questions. Lots E à G : Marchés, Trader, Stratégies, Agent IA, Mes analyses et Modèles d'IA expliqués, chaque valeur en un clic. Lot H : Académie guidée, Salle des jeux en chandeliers et en temps compressé, Arène expliquée. Lot I : Dali, l'assistant du site. Lot J : finitions et bilan. |
 
 ## 9. Les limites honnêtes
 

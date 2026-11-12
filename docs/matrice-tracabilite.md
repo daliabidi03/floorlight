@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 225 |
+| ✅ fait et testé | 226 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 1 |
+| ⬜ à faire | 0 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -302,7 +302,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-82** | Salle des jeux guidée, en temps compressé | P15 lot H | market-engine `domain/scenarios/session_candles.py` (F-SCN-05), `pourquoi_des_phases.json` (migration 0052) · web `scenarios` (`RunCandlesChart`, `TimeControls`, `useAutoPlay`, `NewsFeed`), `game-room` (`LevelCard`) · ADR-061 D1 à D4 | Salle des jeux, partie de niveau, scénarios de l'Académie ; `GET /api/v1/market/scenario-runs/{runId}/candles` | `test_session_candles.py`, `test_scenarios_integration.py`, `phase-story.test.ts`, `time-controls.test.ts`, `ScenariosPage.test.tsx`, `e2e/game-room.spec.ts`, captures `lot-h/partie-*` | ✅ |
 | **EXT-83** | Arène expliquée | P15 lot H | core-api `challenges` (`ArenaGuide`, `ArenaGuideController`) · web `arena` (`ArenaGuideCard`, `ArenaTabGuide`, `utils/arena-steps.ts`) · ADR-061 D6 | Arène, page d'un concours ; `GET /api/v1/arena/guide` | `ArenaGuideTest`, `ArenaPage.test.tsx`, `CompetitionPage.test.tsx`, `arena-steps.test.ts`, captures `lot-h/arene-*` | ✅ |
 | **EXT-84** | Dali, l'assistant du site | P15 lot I | core-api `learning` (`DaliEngine`, `DaliService`, `DaliController`, corpus `resources/dali/corpus.json`) · `infra/scripts/build_dali_corpus.py` · web `dali` (`DaliButton`, `DaliAnswer`, `useDali`) · ADR-062 | barre du haut, sur toutes les pages connectées ; `POST /api/v1/dali/questions` | `DaliEngineTest`, `DaliApiIntegrationTest`, `infra/ci/test_dali_corpus.py`, `DaliButton.test.tsx`, captures `lot-i/dali-*` | ✅ |
-| **EXT-85** | Finitions de tout le site | P15 lot J | web · documentation | toutes les routes | — | ⬜ |
+| **EXT-85** | Finitions de tout le site | P15 lot J | web `shared/ui/KpiCard` (badge sous le libellé), `app/layout/TopBar` (barre de 320 à 1 280 px) · documents (guide de compréhension, rapport, présentation, soutenance, bilan de la demande) | toutes les routes | `e2e/screens.spec.ts`, `e2e/responsive.spec.ts`, `e2e/site-audit.spec.ts`, `docs/demandes/2026-11-09-semaine-bilan.md` | ✅ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)
 

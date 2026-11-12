@@ -92,11 +92,11 @@ Le sujet a été réécrit en exigences numérotées, chacune avec un critère d
 | 9. Sécurité (SEC) | 8 | 0 | 0 |
 | 10. Administration (ADM) | 12 | 0 | 0 |
 | 11. Benchmark (REF) | 1 | 0 | 0 |
-| 12. Fonctionnalités originales (EXT) | 84 | 1 | 0 |
+| 12. Fonctionnalités originales (EXT) | 85 | 0 | 0 |
 | 13. Exigences non fonctionnelles (NFR) | 10 | 0 | 3 |
-| **Total** | **225** | **1** | **3** |
+| **Total** | **226** | **0** | **3** |
 
-La série du 09/11/2026 (EXT-45 à EXT-55) a été vérifiée partie par partie sur la plateforme réelle, puis fusionnée (§13). Les 30 exigences du programme du 10/11/2026 (EXT-56 à EXT-85) avancent lot par lot (journal de bord) : 29 faites à la fin du lot I (notifications, prix réels, fondations, stress testing, Marchés expliqués, Trader, Stratégies, Agent IA, Mes analyses, Modèles d'IA, Académie, Salle des jeux, Arène, Dali), 1 à faire (les finitions, lot J). **Reportées** : NFR-11 à NFR-13, qui supposent une mise en ligne ; elle attend une solution à 0 € ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
+La série du 09/11/2026 (EXT-45 à EXT-55) a été vérifiée partie par partie sur la plateforme réelle, puis fusionnée (§13). Les 30 exigences du programme du 10/11/2026 (EXT-56 à EXT-85) avancent lot par lot (journal de bord) : toutes faites à la fin du lot J (notifications, prix réels, fondations, stress testing, Marchés expliqués, Trader, Stratégies, Agent IA, Mes analyses, Modèles d'IA, Académie, Salle des jeux, Arène, Dali, finitions) ; bilan point par point : [`docs/demandes/2026-11-09-semaine-bilan.md`](../demandes/2026-11-09-semaine-bilan.md). **Reportées** : NFR-11 à NFR-13, qui supposent une mise en ligne ; elle attend une solution à 0 € ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
 
 ---
 
@@ -393,19 +393,19 @@ Versions figées le 26/10/2026 ([ADR-001](../decisions/ADR-001-stack.md)).
 
 ## 13. Qualité
 
-**Tests automatisés** (comptés le 08/11/2026 sur le passage final de `task check`, tous verts) :
+**Tests automatisés** (comptés le 12/11/2026 sur le passage de `task check` du lot I, tous verts ; core-api, gateway et bibliothèques Python : comptes du 08/11/2026, depuis enrichis — Maven tourne en mode silencieux) :
 
 | Partie | Tests | Outils |
 |---|---:|---|
-| core-api | 887 (148 classes) | JUnit 5, Testcontainers (vraie PostgreSQL et Redis), ArchUnit, Spring Modulith |
+| core-api | 887 au 08/11, plus les tests des lots E à I (glossaire, analyse d'un ordre, guide de l'Arène, Dali) | JUnit 5, Testcontainers (vraie PostgreSQL et Redis), ArchUnit, Spring Modulith |
 | gateway | 93 (12 classes) | JUnit 5, Testcontainers |
-| market-engine | 1 365 | pytest, hypothesis, vraie PostgreSQL |
-| ai-service · risk-lab | 248 · 281 | pytest |
+| market-engine | 1 423 | pytest, hypothesis, vraie PostgreSQL |
+| ai-service · risk-lab | 256 · 299 | pytest |
 | Bibliothèques Python partagées | 136 | pytest |
-| Interface (composants et logique) | 1 395 (232 fichiers) | Vitest, Testing Library |
-| Contrôles du dépôt | 30 | unittest : choix des jobs de la CI, traçabilité de la matrice, récit de `task seed`, nettoyage des données de test |
-| Parcours de bout en bout | 343 cas (67 fichiers) | Playwright, axe-core : 208 sur l'interface seule, 203 sur la **plateforme réelle** (certains tournent dans les deux modes) |
-| **Total** | **4 778** | |
+| Interface (composants et logique) | 1 532 | Vitest, Testing Library |
+| Contrôles du dépôt | 36 | unittest : choix des jobs de la CI, traçabilité de la matrice, récit de `task seed`, nettoyage des données de test, fraîcheur du corpus de Dali |
+| Parcours de bout en bout | 356 cas | Playwright, axe-core : 210 sur l'interface seule, 215 sur la **plateforme réelle** (certains tournent dans les deux modes) |
+| **Total** | **au moins 5 018** | |
 
 **Contrôles avant chaque commit** : `task check` lance linters (ESLint, Prettier, Ruff, mypy, Spotless), types, tous les tests et la construction ([`Taskfile.yml`](../../Taskfile.yml)). **Avant chaque fin de tranche** : les parcours réels sur la plateforme démarrée (`task test:e2e:stack`).
 

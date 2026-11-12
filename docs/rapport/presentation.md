@@ -139,6 +139,18 @@ Mouhamed Ali ABIDI
 
 ---
 
+## Semaine du 10/11 : tout s'explique
+
+- **Des prix réels** : 93,3 % des valeurs réelles, « fil interrompu » plutôt qu'un faux prix
+- **Chaque valeur en un clic** : comment, sur quelles données, d'où, selon quelle norme
+- **Stress testing, Trader, Stratégies, Agent IA** : chaque écran répond à ses propres questions
+- **Salle des jeux** : chandeliers, temps compressé, « ce qui s'est passé et pourquoi »
+- **Dali** : l'assistant du site, à 0 €, qui cite toujours sa source et ne conseille jamais
+
+<!-- _footer: ADR-053 à ADR-062 · EXT-56 à EXT-85 -->
+
+---
+
 ## Architecture
 
 ![diagramme h:480](diagrammes/architecture-diapo.svg)
@@ -184,10 +196,10 @@ Mouhamed Ali ABIDI
 ## Qualité et chiffres
 
 <div class="chiffres">
-<div><b>4 778</b>tests automatisés</div>
-<div><b>343</b>cas de parcours Playwright</div>
-<div><b>190</b>formules documentées</div>
-<div><b>52</b>décisions (ADR)</div>
+<div><b>5 018+</b>tests automatisés</div>
+<div><b>356</b>cas de parcours Playwright</div>
+<div><b>192</b>formules documentées</div>
+<div><b>62</b>décisions (ADR)</div>
 <div><b>p95 &lt; 300 ms</b>budget de l'API</div>
 <div><b>0 €</b>outils et données</div>
 </div>
