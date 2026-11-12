@@ -9,7 +9,6 @@ import jakarta.persistence.Table;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.util.Optional;
 import java.util.UUID;
 import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
@@ -24,11 +23,6 @@ public class UserPreferences {
 
     public static final String DEFAULT_TIMEZONE = "Africa/Tunis";
 
-    public enum Theme {
-        DARK,
-        LIGHT
-    }
-
     /** Les six devises de référence des portefeuilles (ADR-012 D2) : celle du profil est proposée par défaut. */
     public enum ReferenceCurrency {
         USD,
@@ -42,9 +36,6 @@ public class UserPreferences {
     @Id
     @Column(name = "user_id")
     private UUID userId;
-
-    @Enumerated(EnumType.STRING)
-    private Theme theme;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "reference_currency")
@@ -83,14 +74,6 @@ public class UserPreferences {
 
     public UUID userId() {
         return userId;
-    }
-
-    /**
-     * Thème choisi avant le 12/11/2026 ; vide sinon. L'interface ne le lit plus (EXT-88) : il reste
-     * dans l'export des données personnelles tant que sa colonne existe (ADR-064 D3).
-     */
-    public Optional<Theme> theme() {
-        return Optional.ofNullable(theme);
     }
 
     public ReferenceCurrency referenceCurrency() {

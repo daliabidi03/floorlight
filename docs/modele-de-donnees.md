@@ -157,7 +157,6 @@ erDiagram
     }
     user_preferences {
         uuid user_id PK, FK
-        text theme "DARK, LIGHT ou vide (système)"
         text reference_currency "USD, EUR, TND"
         text timezone "IANA, ex. Africa/Tunis"
         timestamptz updated_at

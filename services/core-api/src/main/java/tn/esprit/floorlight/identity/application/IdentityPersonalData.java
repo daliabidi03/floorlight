@@ -56,7 +56,6 @@ class IdentityPersonalData implements PersonalDataSection {
         account.put("lastLoginAt", user.lastLoginAt().map(Object::toString).orElse(null));
         preferencesStore.findById(userId).ifPresent(preferences -> {
             Map<String, Object> saved = new LinkedHashMap<>();
-            saved.put("theme", preferences.theme().map(Enum::name).orElse(null));
             saved.put("referenceCurrency", preferences.referenceCurrency().name());
             saved.put("timezone", preferences.timezone());
             account.put("preferences", saved);
