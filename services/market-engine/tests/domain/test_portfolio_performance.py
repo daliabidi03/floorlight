@@ -69,6 +69,12 @@ def test_period_starts_go_back_by_calendar_and_month_ends_are_kept() -> None:
     assert period_start_day(Period.ONE_MONTH, date(2026, 3, 31)) == date(2026, 2, 28)
     assert period_start_day(Period.THREE_MONTHS, date(2026, 1, 15)) == date(2025, 10, 15)
     assert period_start_day(Period.ONE_YEAR, date(2028, 2, 29)) == date(2027, 2, 28)
+    # Depuis le début de l'année (EXT-89) : au départ, la dernière valeur de l'année précédente
+    assert period_start_day(Period.YEAR_TO_DATE, date(2026, 11, 13)) == date(2025, 12, 31)
+    assert period_start_day(Period.YEAR_TO_DATE, date(2027, 1, 4)) == date(2026, 12, 31)
+    # Cinq ans : 60 mois de calendrier, fin de mois gardée (29 février → 28 février)
+    assert period_start_day(Period.FIVE_YEARS, date(2026, 11, 13)) == date(2021, 11, 13)
+    assert period_start_day(Period.FIVE_YEARS, date(2028, 2, 29)) == date(2023, 2, 28)
     assert period_start_day(Period.SINCE_START, date(2026, 10, 23)) is None
 
 
