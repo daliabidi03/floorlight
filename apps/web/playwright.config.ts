@@ -11,6 +11,8 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const STACK_URL = process.env.E2E_BASE_URL;
 const PREVIEW_URL = "http://localhost:5174";
+/** Le port 9 (« discard ») est fermé : le relais de l'aperçu y échoue tout de suite. */
+const ISOLATED_GATEWAY_URL = "http://127.0.0.1:9";
 const isContinuousIntegration = process.env.CI !== undefined;
 /** Valeur par défaut de Playwright : un navigateur pour deux cœurs (1 en CI, sur 2 processeurs). */
 const DEFAULT_WORKERS = Math.max(1, Math.floor(availableParallelism() / 2));
@@ -84,6 +86,10 @@ export default defineConfig({
           url: PREVIEW_URL,
           reuseExistingServer: !isContinuousIntegration,
           timeout: 180_000,
+          // Interface seule : une route non simulée ne doit jamais atteindre une plateforme
+          // démarrée. Le vrai gateway répondait 401 au jeton factice, la session se relançait sans
+          // fin et la page n'était jamais au repos (thème, 12/11/2026). Un port fermé rend 502.
+          env: { GATEWAY_URL: ISOLATED_GATEWAY_URL },
         },
       }
     : {}),
