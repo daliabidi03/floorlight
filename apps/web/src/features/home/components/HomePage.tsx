@@ -5,9 +5,11 @@ import "../home.css";
 import { useHomeMark } from "../hooks/useHomeMark";
 import { useRevealObserver } from "../hooks/useRevealObserver";
 import { useScrollChoreography } from "../hooks/useScrollChoreography";
+import { EconomyBand } from "./EconomyBand";
 import { HeroStage } from "./HeroStage";
 import { HomeFaq } from "./HomeFaq";
 import { MarketsStage } from "./MarketsStage";
+import { MarketSummaryBand } from "./MarketSummaryBand";
 import { ModulesTable } from "./ModulesTable";
 import { RevealStage } from "./RevealStage";
 import { StatementBand } from "./StatementBand";
@@ -15,7 +17,7 @@ import { StatementBand } from "./StatementBand";
 /**
  * Page d'accueil publique, « scroll-chorégraphiée » (ADR-063) : trois étages épinglés (l'ouverture,
  * la révélation du port de nuit, les quatre marchés) entre des bandes sur fonds alternés (la
- * phrase, « Ce que vous trouvez ici », les questions). Un seul gestionnaire de défilement écrit les
+ * phrase, le résumé des marchés, l'économie, « Ce que vous trouvez ici », les questions). Un seul gestionnaire de défilement écrit les
  * valeurs animées, un seul IntersectionObserver fait apparaître les éléments. Avec moins
  * d'animations : des sections ordinaires, sans épinglage ni mots découpés.
  */
@@ -32,6 +34,8 @@ export function HomePage() {
       <StatementBand />
       <RevealStage />
       <MarketsStage />
+      <MarketSummaryBand />
+      <EconomyBand />
       <ModulesTable />
       <HomeFaq />
     </div>

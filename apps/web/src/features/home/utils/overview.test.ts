@@ -1,22 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { fakeMovers, fakeOverviewItem, fakeVisitorSummary } from "@/test/fake-home";
+import { fakeOverviewItem } from "@/test/fake-home";
 
 import {
   dataKindsOf,
   formatOverviewValue,
-  moversTakeaway,
   rateChangeText,
   sharedDataKinds,
-  summaryTakeaway,
   unitOf,
+  valueDayOf,
 } from "./overview";
 
 function spaces(text: string): string {
   return text.replace(/[\u00a0\u202f]/g, " ");
 }
 
-describe("résumé des marchés : textes calculés sur les données (ADR-022)", () => {
+describe("résumé des marchés : textes calculés sur les données (ADR-022, EXT-90)", () => {
   it("écrit un cours avec 2 décimales, une devise sous 10 avec 4, un taux en %", () => {
     expect(spaces(formatOverviewValue(fakeOverviewItem({ lastValue: 9090.5 })))).toBe("9 090,50");
     expect(formatOverviewValue(fakeOverviewItem({ lastValue: 1.08421 }))).toBe("1,0842");
@@ -62,18 +61,8 @@ describe("résumé des marchés : textes calculés sur les données (ADR-022)", 
     expect(rateChangeText(fakeOverviewItem())).toBeUndefined();
   });
 
-  it("« À retenir » compte les indices qui montent et nomme le plus fort mouvement", () => {
-    expect(spaces(summaryTakeaway(fakeVisitorSummary()))).toBe(
-      "Depuis la clôture de la veille, 1 indice sur 1 monte ; le plus fort mouvement : TUNINDEX, qui monte de 1,00 %.",
-    );
-    expect(summaryTakeaway({ ...fakeVisitorSummary(), indices: [] })).toBe(
-      "Aucun indice n'est encore mesuré sur cette période.",
-    );
-  });
-
-  it("« À retenir » d'un marché nomme sa plus forte hausse et sa plus forte baisse", () => {
-    expect(spaces(moversTakeaway(fakeMovers()))).toBe(
-      "Depuis la clôture de la veille, Amen Bank mène la hausse (+5,00 %), Air Liquide Tunisie la baisse (-10,00 %), sur 2 instruments classés.",
-    );
+  it("date chaque chiffre de son jour, et rien pour un chiffre réservé (ADR-034)", () => {
+    expect(valueDayOf(fakeOverviewItem({ lastDay: "2026-11-12" }))).toBe("au 12/11/2026");
+    expect(valueDayOf(fakeOverviewItem({ lastDay: null }))).toBeNull();
   });
 });

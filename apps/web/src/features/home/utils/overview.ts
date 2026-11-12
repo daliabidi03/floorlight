@@ -1,39 +1,6 @@
-import { formatNumber, formatPercent } from "@/shared/i18n/format";
+import { formatDate, formatNumber } from "@/shared/i18n/format";
 import type { DataKind } from "@/shared/ui/DataBadge";
-import type {
-  MarketSummaryResponse,
-  MoversResponse,
-  OverviewItemResponse,
-  OverviewPeriod,
-} from "@/shared/lib/api/generated/market-engine";
-
-export interface PeriodOption {
-  value: OverviewPeriod;
-  label: string;
-  accessibleName: string;
-}
-
-/** Sélecteur 1J, 1S, 1M, 1A, Tout (refonte 2). */
-export const PERIOD_OPTIONS: PeriodOption[] = [
-  { value: "ONE_DAY", label: "1J", accessibleName: "1 jour" },
-  { value: "ONE_WEEK", label: "1S", accessibleName: "1 semaine" },
-  { value: "ONE_MONTH", label: "1M", accessibleName: "1 mois" },
-  { value: "ONE_YEAR", label: "1A", accessibleName: "1 an" },
-  { value: "SINCE_START", label: "Tout", accessibleName: "tout l'historique" },
-];
-
-const PERIOD_PHRASES: Record<OverviewPeriod, string> = {
-  ONE_DAY: "depuis la clôture de la veille",
-  ONE_WEEK: "sur une semaine",
-  ONE_MONTH: "sur un mois",
-  ONE_YEAR: "sur un an",
-  SINCE_START: "depuis le début de l'historique",
-};
-
-/** « sur un mois », « depuis la clôture de la veille »… */
-export function periodPhrase(period: OverviewPeriod): string {
-  return PERIOD_PHRASES[period];
-}
+import type { OverviewItemResponse } from "@/shared/lib/api/generated/market-engine";
 
 /** Deux décimales toujours ; sous 10 (devises, actions de Tunis), jusqu'à 4 quand elles comptent. */
 const PRICE_DIGITS = 2;
@@ -70,78 +37,6 @@ export function rateChangeText(item: OverviewItemResponse): string | undefined {
 }
 
 /**
- * « À retenir » du résumé : combien d'indices montent sur la période, et le plus fort mouvement.
- * Calculé sur les seuls indices affichés ; rien d'inventé s'il n'y en a aucun.
- */
-export function summaryTakeaway(summary: MarketSummaryResponse): string {
-  const measured = summary.indices.filter((item) => item.changeRatio !== null);
-  if (measured.length === 0) {
-    return "Aucun indice n'est encore mesuré sur cette période.";
-  }
-  const rising = measured.filter((item) => (item.changeRatio ?? 0) > 0).length;
-  const strongest = measured.reduce((best, item) =>
-    Math.abs(item.changeRatio ?? 0) > Math.abs(best.changeRatio ?? 0) ? item : best,
-  );
-  const verb = (strongest.changeRatio ?? 0) >= 0 ? "monte" : "baisse";
-  return `${periodPhrase(summary.period).charAt(0).toUpperCase()}${periodPhrase(summary.period).slice(1)}, ${String(rising)} indice${rising > 1 ? "s" : ""} sur ${String(measured.length)} ${rising > 1 ? "montent" : "monte"} ; le plus fort mouvement : ${strongest.name}, qui ${verb} de ${formatPercent(Math.abs(strongest.changeRatio ?? 0), 2).replace("+", "")}.`;
-}
-
-/** « À retenir » d'un marché : l'écart entre la plus forte hausse et la plus forte baisse. */
-export function moversTakeaway(movers: MoversResponse): string {
-  const best = movers.gainers[0];
-  const worst = movers.losers[0];
-  if (best === undefined && worst === undefined) {
-    return `Aucun instrument ne bouge ${periodPhrase(movers.period)} dans cette sélection.`;
-  }
-  const parts = [
-    best === undefined
-      ? null
-      : `${best.name} mène la hausse (${formatPercent(best.changeRatio ?? 0, 2)})`,
-    worst === undefined
-      ? null
-      : `${worst.name} la baisse (${formatPercent(worst.changeRatio ?? 0, 2)})`,
-  ].filter((part) => part !== null);
-  return `${periodPhrase(movers.period).charAt(0).toUpperCase()}${periodPhrase(movers.period).slice(1)}, ${parts.join(", ")}, sur ${String(movers.measured)} instruments classés.`;
-}
-
-/** Axe horizontal du grand graphique : l'heure sur un jour, le jour sinon. */
-export function axisLabelOf(period: OverviewPeriod): (at: string) => string {
-  return (at: string) => {
-    const date = new Date(at);
-    if (period === "ONE_DAY") {
-      return new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(date);
-    }
-    if (period === "ONE_WEEK" || period === "ONE_MONTH") {
-      return new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit" }).format(date);
-    }
-    return new Intl.DateTimeFormat("fr-FR", { month: "2-digit", year: "2-digit" }).format(date);
-  };
-}
-
-/** L'instant d'un point dans l'infobulle : avec l'heure en intrajournalier, le jour sinon. */
-export function pointLabelOf(period: OverviewPeriod): (at: string) => string {
-  return (at: string) => {
-    const date = new Date(at);
-    if (period === "ONE_DAY" || period === "ONE_WEEK") {
-      return new Intl.DateTimeFormat("fr-FR", {
-        weekday: "long",
-        day: "2-digit",
-        month: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(date);
-    }
-    return new Intl.DateTimeFormat("fr-FR", {
-      weekday: "long",
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(date);
-  };
-}
-
-/**
  * Ce que vaut un chiffre du résumé (règle d'or 6) : simulé, calculé sur une courbe officielle, réel
  * différé d'un fournisseur, ou taux officiel ; « Synthétique » en plus si son historique l'est.
  */
@@ -167,4 +62,12 @@ export function sharedDataKinds(items: OverviewItemResponse[]): DataKind[] | nul
   const keys = new Set(items.map((item) => dataKindsOf(item).join("+")));
   const [first] = items;
   return keys.size === 1 && first !== undefined ? dataKindsOf(first) : null;
+}
+
+/**
+ * Le jour du chiffre (ADR-034) : « au 12/11/2026 » ; un taux officiel cite aussi sa source. Rien
+ * pour un chiffre réservé, qui n'a pas de valeur.
+ */
+export function valueDayOf(item: OverviewItemResponse): string | null {
+  return item.lastDay === null ? null : `au ${formatDate(item.lastDay)}`;
 }
