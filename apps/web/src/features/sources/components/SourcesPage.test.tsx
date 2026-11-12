@@ -71,7 +71,7 @@ describe("Sources et méthodologie (ADR-029 D4)", () => {
       expect(screen.getAllByText(badge).length).toBeGreaterThan(0);
     }
     expect(document.getElementById("cours-reserves")).toHaveTextContent(
-      "Cours réservés aux inscrits.",
+      "Cours visibles après connexion.",
     );
 
     // La première famille est ouverte : à quoi ressemble une source

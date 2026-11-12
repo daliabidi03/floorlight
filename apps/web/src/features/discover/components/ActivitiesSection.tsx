@@ -20,7 +20,7 @@ export function ActivitiesSection() {
     theme === null ? ACTIVITIES : ACTIVITIES.filter((activity) => activity.theme === theme);
   return (
     <section aria-labelledby="ce-qu-on-y-fait" className="home-band-petrol">
-      <div className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-16 md:px-8 md:py-24">
+      <div className="public-frame flex flex-col gap-8 py-16 md:py-24">
         <div className="flex flex-col gap-4">
           <HomeSectionTitle
             id="ce-qu-on-y-fait"

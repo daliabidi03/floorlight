@@ -48,7 +48,6 @@ const MENU: PublicNavItem[] = [
     description: "Le projet, pour qui il est fait et qui l'a construit.",
   },
 ];
-const WIDE_PAGES = ["/", "/discover"];
 // Une description s'ouvre vite au survol : elle aide à choisir, elle ne doit pas se faire attendre
 const DESCRIPTION_DELAY_MS = 300;
 
@@ -103,13 +102,8 @@ export function PublicLayout() {
       {/* Sur l'accueil, l'avertissement est dans le pied de page (NFR-10, ADR-033 D8) */}
       {location.pathname !== "/" && <DisclaimerBanner status={null} />}
       <header className="site-header sticky top-0 z-30 border-b border-border">
-        <div
-          className={classNames(
-            "mx-auto flex min-h-16 items-center gap-3 px-4 py-2",
-            // Ces pages sont plus larges que les autres : logo et titre partent du même bord
-            WIDE_PAGES.includes(location.pathname) ? "max-w-[1500px] md:px-8" : "max-w-6xl md:px-6",
-          )}
-        >
+        {/* Un seul bord pour toute la partie publique : logo, titres et pied de page s'alignent */}
+        <div className="public-frame flex min-h-16 items-center gap-3 py-2">
           <Link to="/" className="mr-2 flex shrink-0 items-center gap-2.5">
             <BrandMark size={30} />
             <Logotype height={21} />

@@ -337,15 +337,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top;
+  /* Le bras levé qui tient l'ordre reste dans le cadre, en portrait comme en paysage */
+  object-position: 60% 35%;
   transform: scale(calc(1.08 - var(--p) * 0.08));
   transform-origin: top center;
   will-change: transform;
-}
-
-html[data-home]:not([data-theme="dark"]) .d-frame__picture--sombre,
-html[data-home][data-theme="dark"] .d-frame__picture--clair {
-  display: none;
 }
 
 /* L'étiquette pleine, dans l'accent, au coin bas gauche */
@@ -367,15 +363,15 @@ html[data-home][data-theme="dark"] .d-frame__picture--clair {
     gap: 1.25rem;
   }
 
+  /* L'étage tient dans un écran : l'image passe en pleine largeur, recadrée en paysage */
   .d-frame {
-    justify-self: start;
-    width: auto;
-    height: min(34svh, 24rem);
-    aspect-ratio: 4 / 5;
+    justify-self: stretch;
+    width: 100%;
   }
 
   .d-frame__window {
-    height: 100%;
+    height: min(26svh, 18rem);
+    aspect-ratio: auto;
   }
 
   .d-market-row {
@@ -857,6 +853,11 @@ html[data-choreography] [data-rev]:not([data-in]) {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem 0.75rem;
+}
+
+/* La variation suit la police de la page, comme la valeur à côté d'elle */
+.d-figure .font-numeric {
+  font-family: var(--d-serif);
 }
 
 .d-figure__value {

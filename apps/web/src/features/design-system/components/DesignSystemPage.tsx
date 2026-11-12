@@ -17,7 +17,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 /** Guide vivant du design system (docs/02 §7) : tokens et composants, dans le registre public. */
 export function DesignSystemPage() {
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10 md:px-6">
+    <div className="public-frame flex flex-col gap-10 py-10">
       <PageHeader title="Design system" />
 
       <GallerySection title="Couleurs" description="Définis dans styles/tokens.css.">

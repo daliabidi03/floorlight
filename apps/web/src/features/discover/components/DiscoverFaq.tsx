@@ -10,7 +10,7 @@ export function DiscoverFaq() {
   return (
     <section
       aria-labelledby="questions"
-      className="mx-auto grid max-w-[1500px] grid-cols-1 gap-10 px-4 py-16 md:px-8 md:py-24 lg:grid-cols-12"
+      className="public-frame grid grid-cols-1 gap-10 py-16 md:py-24 lg:grid-cols-12"
     >
       <div className="lg:col-span-4">
         <HomeSectionTitle id="questions" size="quiet" title="Questions fréquentes" />

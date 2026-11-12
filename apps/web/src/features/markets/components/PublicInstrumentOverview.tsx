@@ -62,7 +62,7 @@ export function PublicInstrumentOverview({
             <p className="flex max-w-2xl items-start gap-3 text-text">
               <Lock size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text" />
               <span>
-                Réservé aux inscrits.{" "}
+                Visible après connexion.{" "}
                 <span className="text-text-muted">{instrument.reservedReason}</span>{" "}
                 <Link
                   to="/sources#cours-reserves"

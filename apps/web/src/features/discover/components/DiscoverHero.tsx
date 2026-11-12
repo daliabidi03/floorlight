@@ -11,7 +11,7 @@ export function DiscoverHero() {
   return (
     <section
       aria-labelledby="discover-title"
-      className="mx-auto flex max-w-[1500px] flex-col gap-10 px-4 pt-12 pb-16 md:px-8 md:pt-20 md:pb-24"
+      className="public-frame flex flex-col gap-10 pt-12 pb-16 md:pt-20 md:pb-24"
     >
       <PageHeader
         title={<span id="discover-title">Apprendre sans risque</span>}

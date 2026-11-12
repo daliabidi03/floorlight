@@ -33,7 +33,7 @@ function PriceCell({ row }: { row: PublicInstrumentRow }) {
     return (
       <span className="inline-flex items-center gap-1.5 text-sm text-text-muted">
         <Lock size={14} aria-hidden="true" />
-        Réservé aux inscrits
+        Visible après connexion
       </span>
     );
   }
@@ -53,7 +53,7 @@ function PriceCell({ row }: { row: PublicInstrumentRow }) {
 
 /**
  * Le catalogue d'un visiteur (ADR-029 D2, D3) : chaque instrument mène à sa fiche publique ; un
- * cours de fournisseur tiers est nommé « Réservé aux inscrits », jamais remplacé par un autre.
+ * cours de fournisseur tiers est nommé « Visible après connexion », jamais remplacé par un autre.
  */
 export function PublicInstrumentTable({
   rows,

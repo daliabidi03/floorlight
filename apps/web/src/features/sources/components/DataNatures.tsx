@@ -65,12 +65,12 @@ export function DataNatures() {
         ))}
       </dl>
       <p id="cours-reserves" className="max-w-3xl scroll-mt-24 border-l-2 border-accent pl-4">
-        <span className="font-medium text-text">Cours réservés aux inscrits.</span>{" "}
+        <span className="font-medium text-text">Cours visibles après connexion.</span>{" "}
         <span className="text-text-muted">
           Yahoo Finance et la BCT l'exigent ; la fiche reste lisible.
         </span>
         <CardHint
-          title="Cours réservés aux inscrits"
+          title="Cours visibles après connexion"
           text="Yahoo Finance et la Banque centrale de Tunisie ne permettent pas d'afficher leurs cours à un visiteur. Sans compte, l'instrument est nommé et sa fiche se lit, sans aucun prix."
         />
       </p>

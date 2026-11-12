@@ -3,10 +3,7 @@ import { MarketsPlanet } from "@/features/markets/components/MarketsPlanet";
 /** La planète des marchés (EXT-11) : la version interactive complète reste sur « Découvrir ». */
 export function DiscoverPlanet() {
   return (
-    <section
-      aria-labelledby="planet-title"
-      className="mx-auto max-w-[1500px] px-4 pb-16 md:px-8 md:pb-24"
-    >
+    <section aria-labelledby="planet-title" className="public-frame pb-16 md:pb-24">
       <div className="flex flex-col gap-2">
         <h2
           id="planet-title"

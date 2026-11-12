@@ -23,7 +23,7 @@ export function SourcesPage() {
   useScrollToHash(sources !== null);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12 md:px-6 md:py-16">
+    <div className="public-frame flex flex-col gap-16 py-12 md:py-16">
       <PageHeader title="Sources et méthodologie" />
 
       <DataNatures />

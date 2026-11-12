@@ -22,10 +22,10 @@ import { Words } from "./Words";
 const ZONES: Zone[] = ["US", "EA", "TN", "GB", "JP", "CH"];
 /** Les quatre chiffres de chaque zone, en libellés courts (EXT-87). */
 const KINDS: { kind: MacroIndicatorKind; label: string }[] = [
-  { kind: "INFLATION", label: "Inflation" },
+  { kind: "INFLATION", label: "Inflation annuelle" },
   { kind: "POLICY_RATE", label: "Taux directeur" },
   { kind: "UNEMPLOYMENT", label: "Chômage" },
-  { kind: "GDP_GROWTH", label: "Croissance" },
+  { kind: "GDP_GROWTH", label: "Croissance annuelle" },
 ];
 /**
  * Le taux directeur de la BCT n'est pas donné à un visiteur (ADR-022 D1) : « visible après
@@ -113,6 +113,10 @@ export function EconomyBand() {
   const calendarSourceOf = (code: string) =>
     calendar.sources.find((source) => source.code === code);
   const events = calendar.events.slice(0, SHOWN_EVENTS);
+  // Toutes les sources de la bande, chiffres et calendrier, chacune une fois
+  const sources = [...macro.sources, ...calendar.sources].filter(
+    (source, index, all) => all.findIndex((other) => other.code === source.code) === index,
+  );
   const hasError = macro.error !== null || calendar.error !== null;
   return (
     <section ref={ref} aria-labelledby="economie" className="d-band d-economy">
@@ -192,13 +196,13 @@ export function EconomyBand() {
               </ol>
             )}
           </section>
-          {macro.sources.length > 0 && (
+          {sources.length > 0 && (
             <section aria-labelledby="economie-sources" className="d-summary__list">
               <div className="d-summary__list-head">
                 <h3 id="economie-sources">Sources</h3>
               </div>
               <ul>
-                {macro.sources.map((source) => (
+                {sources.map((source) => (
                   <li key={source.code} className="d-summary__row">
                     <span className="d-summary__name">
                       <SourceLink source={source} />

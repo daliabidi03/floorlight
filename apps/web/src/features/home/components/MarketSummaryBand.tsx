@@ -151,6 +151,16 @@ function SummaryList({
   );
 }
 
+/**
+ * Le titre d'un classement dit ce qu'il classe : un visiteur ne voit bouger que les obligations
+ * calculées sur les courbes officielles, le titre le précise alors (critique de design, EXT-90).
+ */
+function rankingTitle(title: string, items: OverviewItemResponse[]): string {
+  return items.length > 0 && items.every((item) => item.assetClass === "BOND")
+    ? `${title} des obligations`
+    : title;
+}
+
 /** Un taux officiel cite sa source, avec son lien et le jour du chiffre (ADR-034). */
 function RateSource({ item }: { item: OverviewItemResponse }) {
   const [source] = item.sources;
@@ -213,13 +223,13 @@ export function MarketSummaryBand() {
           <div className="d-summary__lists">
             <SummaryList
               id="resume-hausses"
-              title="Plus fortes hausses"
+              title={rankingTitle("Plus fortes hausses", movers?.gainers ?? [])}
               items={movers?.gainers ?? []}
               emptyText="Aucune hausse mesurée aujourd'hui."
             />
             <SummaryList
               id="resume-baisses"
-              title="Plus fortes baisses"
+              title={rankingTitle("Plus fortes baisses", movers?.losers ?? [])}
               items={movers?.losers ?? []}
               emptyText="Aucune baisse mesurée aujourd'hui."
             />
