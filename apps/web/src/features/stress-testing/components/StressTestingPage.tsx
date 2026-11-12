@@ -20,6 +20,7 @@ import { ScenarioRanking } from "./ScenarioRanking";
 import { StressAssumptionsCard } from "./StressAssumptionsCard";
 import { StressRunResult } from "./StressRunResult";
 import { StressTestForm } from "./StressTestForm";
+import { StressIntro } from "./StressIntro";
 import { StressGuide } from "./guide/StressGuide";
 
 type StressTab = "understand" | "test" | "scenarios" | "models" | "banks";
@@ -44,6 +45,7 @@ export function StressTestingPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Stress testing bancaire" />
+      {banks !== null && <StressIntro />}
       {banks !== null && scenarios !== null && (
         <Tabs<StressTab>
           label="Parties du stress testing"

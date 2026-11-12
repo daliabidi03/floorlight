@@ -55,7 +55,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/arena": "Participer à des concours et comparer vos résultats.",
   "/arena/competitions/:competitionId": "Lire les règles d'un concours et suivre le classement.",
   // Risk Lab
-  "/stress-testing": "Mesurer comment une banque résiste à une crise.",
+  "/stress-testing": "Choisir une banque et une crise, puis lire le verdict.",
   "/actuarial": "Tarifer une assurance et provisionner ses sinistres.",
   // Administration
   "/admin/users": "Gérer les comptes, les rôles et les permissions.",

@@ -28,6 +28,34 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await expect(page.getByText("Hypothèse à valider par l'encadrant")).toBeVisible();
   });
 
+  test("compris en 5 secondes : la phrase, les quatre étapes, la démo guidée et son verdict (EXT-91)", async ({
+    page,
+  }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, ANALYST_EMAIL);
+    await page.goto("/stress-testing");
+
+    const intro = page.locator("section[aria-labelledby='stress-en-bref']");
+    await expect(
+      intro.getByText("On simule une crise sur une banque pour voir si elle reste solide."),
+    ).toBeVisible();
+    const chain = intro.getByRole("list", { name: "Les quatre étapes d'un stress test" });
+    await expect(chain.getByRole("listitem").filter({ hasText: "Étape" })).toHaveCount(4);
+
+    await intro.getByRole("button", { name: "Démo guidée" }).click();
+    await expect(chain).toContainText("vues comme une seule", { timeout: RUN_TIMEOUT_MS });
+    for (let step = 1; step < 4; step += 1) {
+      await intro.getByRole("button", { name: "Étape suivante" }).click();
+    }
+    await expect(chain).toContainText(/(Résiste|Fragile) : /);
+    const verdict = intro.getByRole("article", { name: /Banques conventionnelles tunisiennes/ });
+    await expect(verdict).toContainText(/Résiste|Fragile/);
+    await expect(verdict).toContainText("Minimum réglementaire");
+    const axe = await analyzeAccessibility(page);
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    expect(consoleProblems).toEqual([]);
+  });
+
   test("du panel à la page du rapport de la BCT", async ({ page }) => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, ANALYST_EMAIL);

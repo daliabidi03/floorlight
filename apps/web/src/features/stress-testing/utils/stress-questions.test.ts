@@ -18,6 +18,12 @@ describe("Questions d'un stress test", () => {
     const [bar] = contributionBars([{ code: "RATE", label: "Taux", points: -2 }]);
 
     expect(bar).toMatchObject({ key: "RATE", label: "Taux", value: -2 });
+    // Un écart affiché « 0,0 pt » ne dessine aucune barre, même à côté d'écarts aussi petits
+    const tiny = contributionBars([
+      { code: "CAPITAL", label: "Fonds propres", points: -0.04 },
+      { code: "RATE", label: "Taux", points: 0.03 },
+    ]);
+    expect(tiny.map((item) => item.value)).toEqual([-0, 0]);
   });
 
   it("compare une banque à la moins touchée du panel", () => {

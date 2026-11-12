@@ -9,12 +9,18 @@ export function pointsText(points: number): string {
   return formatPoints(points / POINTS_PER_UNIT, POINTS_DIGITS);
 }
 
+/** Des points arrondis comme à l'écran : une barre ne dessine jamais un écart affiché « 0,0 pt ». */
+function shownPoints(points: number): number {
+  const factor = 10 ** POINTS_DIGITS;
+  return Math.round(points * factor) / factor;
+}
+
 /** Les parts d'une explication, telles que les barres divergentes les attendent. */
 export function contributionBars(contributions: ContributionResponse[]) {
   return contributions.map((item) => ({
     key: item.code,
     label: item.label,
-    value: item.points,
+    value: shownPoints(item.points),
     valueText: pointsText(item.points),
   }));
 }
