@@ -5,6 +5,37 @@
 
 ---
 
+## 12/11/2026 — Lot 2 : le tableau de bord professionnel et le cadre de toute l'application (EXT-89, EXT-87)
+
+Branche `feature/EXT-89-tableau-de-bord`. Décisions : [ADR-065](decisions/ADR-065-tableau-de-bord-et-cadre-de-l-application.md). Captures avant et après : [`docs/captures/design/lot-2/`](captures/design/lot-2/) (aux vraies données de la plateforme en ligne).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Fond presque noir, cartes un peu plus claires, filets d'un pixel, rayons de 16 à 20 px, pas d'ombre lourde, un seul accent or, vert et rouge pour les gains et pertes, grands chiffres aux décimales atténuées | jetons de l'application (`tokens.css`), `MutedDecimals`, rayons 18 et 20 px | `tokens.test.ts`, `MutedDecimals.test.tsx`, captures `lot-2/apres` |
+| Barre latérale : logo et devise, recherche en pilule, petites capitales, entrée active en pilule claire, groupes titrés, liste de suivi aux vraies données, repliable, petites images en couleur d'un seul jeu libre, crédit | `Sidebar`, `SidebarWatchlist`, `nav-art.ts` : Fluent Emoji 3D (MIT), choisies avec la critique indépendante, créditées dans Sources | `nav-art.test.ts`, `e2e/navigation.spec.ts` (256 / 76 px, WCAG 2.2 AA) |
+| Barre du haut : puces d'état en pilule, un bouton blanc, puis Dali, cloche, compte | `TopBar`, `AlertsChip`, `SessionClock` ; sans chevauchement de 320 à 1 440 px | `e2e/responsive.spec.ts`, audit de la règle n° 1 |
+| Ligne de contexte, onglets soulignés | portefeuille, badges, Vue d'ensemble · Positions · Marchés · Mes widgets (la grille d'avant, entière) | `DashboardPage.test.tsx`, `e2e/dashboard.spec.ts` |
+| Carte gain / perte : barres verticales or et gris, feu de risque en pilule, quatre valeurs | `ProfitLossCard` : 30 séances, séances à venir en pointillé, liquidités, investi, réalisé, latent | `DashboardPage.test.tsx`, `value-periods.test.ts` |
+| Valeur très grande, variation, courbe fine sur grille pointillée, réticule, périodes 1J à Tout | `PortfolioValueCard`, `ValueCurve` (souris et clavier) ; YTD et 5 ans ajoutés au moteur de marché, un bouton sans valeur serveur est désactivé | `test_portfolio_performance.py`, F-PRF-02 |
+| Bande de 6 à 8 indicateurs | `IndicatorStrip` : 7 indicateurs serveur, ⓘ, effet du dernier ordre et mini-barres | `DashboardPage.test.tsx` |
+| Historique : recherche, mono à droite, pilules Achat / Vente, résultat coloré | `TradeHistoryTable` ; le résultat réalisé de chaque vente vient de core-api (V83) | `OrderApiIntegrationTest`, `JournalReplayTest` |
+| Dock flottant sur téléphone | `BottomNavigation` : cinq entrées à images et la recherche | `e2e/responsive.spec.ts`, capture `dashboard-390` |
+| Même cadre pour l'administration et chaque page ; inventaire avant, vérification après ; rien ne disparaît | cadre commun à toutes les routes ; tableau de bord admin « Pilotage de la plateforme » avec son propre objectif ; inventaire de 55 écrans à 3 largeurs : 1 conforme au départ, 165 sur 165 à la fin | `e2e/text-density-app.spec.ts` (toutes les routes, sans exception) |
+| Règle n° 1 dans toute l'application | descriptions longues derrière ⓘ, « À retenir » découpées à une frontière d'idée (réponse en tête), libellés de 3 mots, contenu de cours marqué comme contenu | `takeaway.test.ts`, `test/hints.ts`, 1 516 tests web |
+
+**Décisions prises à ta place :**
+- La capture de référence n'était pas jointe : seuls les principes écrits dans la demande ont servi.
+- Le groupe « Marchés » de la barre latérale devient « Salle » (il contient aussi le tableau de bord et Trader).
+- Achat et Vente en pilules verte et rouge, comme demandé, bien que `docs/02` §11 réserve ces couleurs aux gains et pertes.
+- Les ventes d'avant V83 gardent un tiret dans « Résultat » : aucun chiffre reconstruit après coup.
+- Une phrase « À retenir » trop longue n'est jamais tronquée : sa première proposition reste visible, la phrase entière derrière ⓘ ; quand la réponse venait après la coupure, la phrase est réécrite (rang avant meneur d'un concours, verdict de la ruine avant sa probabilité, rendement de la meilleure stratégie).
+- L'intervalle d'une prime ou d'une probabilité actuarielle reste visible, le modèle et sa date aussi (CLAUDE.md §10), même si la description de la carte passe derrière ⓘ.
+- Les onglets du tableau de bord défilent horizontalement sur téléphone (« Mes widgets » se découvre en glissant), plutôt que de passer sur deux lignes.
+
+**Problèmes trouvés et corrigés :** sur les vraies données (que l'audit sur réponses simulées ne voyait pas) : la pilule de recherche sur deux lignes, l'objectif du tableau de bord admin qui parlait de « votre argent », une liste de 45 mots de sources à revoir ; à 768 et 390 px : le pied collant du ticket de Trader recouvrait une phrase (l'audit compare désormais couche par couche), un nom de marché coupé, des titres de leçon sur trois lignes, 123 mots au premier écran d'une leçon ; dix tests web cherchaient une phrase passée derrière ⓘ ; le parcours de la Salle des jeux ne simulait pas les alertes de la nouvelle barre du haut.
+
+**Vérification de jour (règle de journée, sans l'étape `build`) :** lint, types, Prettier ; web 1 516 tests ; parcours d'interface 432 réussis (audit de la règle n° 1 : 22 routes publiques et toutes les routes de l'application, à trois largeurs) ; tests du dépôt 36 (corpus de Dali régénéré). **À faire la nuit du 12 au 13/11/2026 (1 h à 7 h) :** `task db:backup`, images core-api (V82, V83), market-engine et web, parcours réels complets, Lighthouse du tableau de bord, puis fusion et mise en ligne.
+
 ## 12/11/2026 — Lot 2 : plan (tableau de bord professionnel, cadre de toute l'application ; EXT-89, EXT-87)
 
 Branche `feature/EXT-89-tableau-de-bord`, une PR en fin de lot. La capture de référence n'est pas arrivée avec le message : le lot suit les principes écrits de la demande.
