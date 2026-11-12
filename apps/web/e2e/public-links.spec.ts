@@ -46,8 +46,8 @@ interface SourceAddress {
 
 /** Le survol de chaque chiffre de l'accueil, puis la vérification de chaque adresse en ligne. */
 const HINTS_TIMEOUT_MS = 300_000;
-/** Les quatre marchés et les cinq modules du tableau (ADR-063). */
-const MIN_SOURCE_QUESTIONS = 8;
+/** Les quatre marchés et les six modules du tableau (ADR-063). */
+const MIN_SOURCE_QUESTIONS = 9;
 const LINK_TIMEOUT_MS = 15_000;
 const WHOLE_PAGE_PX = 11_000;
 const WHEEL_STEP_PX = 600;

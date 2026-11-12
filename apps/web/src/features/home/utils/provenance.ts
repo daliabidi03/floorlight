@@ -7,6 +7,7 @@ import type {
   OfficialOriginResponse,
   OverviewItemResponse,
   PublicFiguresResponse,
+  PublicGameRoomFiguresResponse,
   PublicPlaceResponse,
   PublicSourceResponse,
   StrategyShowcaseResponse,
@@ -175,4 +176,16 @@ export function officialSourcesProvenance(sources: PublicSourceResponse[]): Prov
 /** Les leçons publiées : un compte fait par Floorlight sur son propre contenu. */
 export function academyProvenance(): Provenance {
   return { kind: "computed", method: ACADEMY_NOTE, sources: [] };
+}
+
+/** Les niveaux de la Salle des jeux : un compte fait par Floorlight, détaillé par nature. */
+export function gameRoomProvenance(figures: PublicGameRoomFiguresResponse): Provenance {
+  const natures = figures.byNature
+    .map((nature) => `${String(nature.levels)} « ${nature.label} »`)
+    .join(", ");
+  return {
+    kind: "computed",
+    method: `Floorlight compte les niveaux ouverts aux joueurs, activés et au scénario jouable, en ${String(figures.chapters)} chapitres : ${natures}.`,
+    sources: [],
+  };
 }

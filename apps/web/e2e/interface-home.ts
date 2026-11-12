@@ -314,6 +314,19 @@ export async function mockHome(page: Page): Promise<void> {
   await page.route("**/api/v1/market/public/macro-indicators", (route) =>
     route.fulfill({ json: { indicators: [], sources: [] } }),
   );
+  await page.route("**/api/v1/market/public/game-room/figures", (route) =>
+    route.fulfill({
+      json: {
+        levels: 20,
+        chapters: 5,
+        byNature: [
+          { nature: "FICTIVE", label: "Fictif", levels: 9 },
+          { nature: "SIMULATED", label: "Simulé", levels: 4 },
+          { nature: "REAL", label: "Réel", levels: 7 },
+        ],
+      },
+    }),
+  );
   await page.route("**/api/v1/public/academy", (route) =>
     route.fulfill({ json: INTERFACE_ACADEMY }),
   );

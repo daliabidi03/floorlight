@@ -9,6 +9,7 @@ import type {
   PlatformPulseResponse,
   PricePathResponse,
   PublicFiguresResponse,
+  PublicGameRoomFiguresResponse,
   StrategyShowcaseResponse,
   WorldInflationResponse,
 } from "@/shared/lib/api/generated/market-engine";
@@ -449,6 +450,17 @@ export function overviewHandlers(
   };
 }
 
+/** Les niveaux de la Salle des jeux comptés pour l'accueil (ADR-063 D4). */
+export const FAKE_GAME_ROOM_FIGURES: PublicGameRoomFiguresResponse = {
+  levels: 20,
+  chapters: 5,
+  byNature: [
+    { nature: "FICTIVE", label: "Fictif", levels: 9 },
+    { nature: "SIMULATED", label: "Simulé", levels: 4 },
+    { nature: "REAL", label: "Réel", levels: 7 },
+  ],
+};
+
 /** Les routes publiques de la page d'accueil (ADR-015), chacune remplaçable par le test. */
 export function homeHandlers(
   overrides: Record<string, FakeHandler> = {},
@@ -460,6 +472,7 @@ export function homeHandlers(
     "POST /api/v1/market/public/demo/execution": () => jsonResponse(200, fakeDemoExecution()),
     "GET /api/v1/market/public/pulse": () => jsonResponse(200, fakePulse()),
     "GET /api/v1/market/public/sources": () => jsonResponse(200, FAKE_PUBLIC_SOURCES),
+    "GET /api/v1/market/public/game-room/figures": () => jsonResponse(200, FAKE_GAME_ROOM_FIGURES),
     "GET /api/v1/platform/info": () =>
       jsonResponse(200, { name: "Floorlight", version: "0.1.0", environment: "test" }),
     ...overrides,

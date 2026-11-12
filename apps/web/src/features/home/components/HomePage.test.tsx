@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
 import { FAKE_COURSES } from "@/test/fake-academy";
 import {
+  FAKE_GAME_ROOM_FIGURES,
   FAKE_OFFICIAL_SOURCES,
   FAKE_SHOWCASE,
   homeHandlers,
@@ -176,11 +177,15 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
         `${String(FAKE_OFFICIAL_SOURCES.length)} institutions`,
       );
     });
-    // Chaque chiffre a son « ? » ; la Salle des jeux n'a pas de ligne : son nombre n'est pas public
+    await waitFor(() => {
+      expect(normalized(tableRow("Salle des jeux").textContent)).toContain(
+        `${String(FAKE_GAME_ROOM_FIGURES.levels)} niveaux`,
+      );
+    });
+    // Chaque chiffre a son « ? »
     expect(
       within(screen.getByRole("table")).getAllByRole("button", { name: /^D'où vient ce chiffre/ }),
-    ).toHaveLength(5);
-    expect(screen.queryByRole("rowheader", { name: /Salle des jeux/ })).not.toBeInTheDocument();
+    ).toHaveLength(6);
   });
 
   it("une source muette laisse un tiret, jamais un chiffre inventé", async () => {
@@ -242,6 +247,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
       "140ms",
       "210ms",
       "280ms",
+      "350ms",
     ]);
     // Barre et pied de page apparaissent aussi à leur tour
     const navigation = screen.getByRole("navigation", { name: "Navigation du site" });

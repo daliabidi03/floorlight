@@ -105,7 +105,9 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     await expect(markets.getByRole("listitem")).toHaveCount(4);
     await expect(markets.getByRole("listitem").first()).toContainText(/\d\s*instruments/);
     const table = page.getByRole("table");
-    await expect(table.getByRole("row")).toHaveCount(6);
+    await expect(table.getByRole("row")).toHaveCount(7);
+    await expect(table.getByRole("rowheader", { name: "Salle des jeux" })).toBeVisible();
+    await expect(table).toContainText(/\d+\s*niveaux/);
     await expect(table.getByRole("rowheader", { name: "Marchés" })).toBeVisible();
     await expect(table).toContainText(/\d[\d\u00a0]*\s*instruments/);
     await expect(page.getByRole("region", { name: "Questions fréquentes" })).toBeVisible();

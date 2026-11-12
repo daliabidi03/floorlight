@@ -6,11 +6,13 @@ import { FigureQuestion } from "@/shared/ui/FigureQuestion";
 
 import { useOfficialSources } from "../hooks/useOfficialSources";
 import { usePublicFigures } from "../hooks/usePublicFacts";
+import { usePublicGameRoomFigures } from "../hooks/usePublicGameRoomFigures";
 import { useStrategyShowcase } from "../hooks/useStrategyShowcase";
 import { formatCount } from "../utils/format-count";
 import {
   academyProvenance,
   catalogueProvenance,
+  gameRoomProvenance,
   officialSourcesProvenance,
   strategiesProvenance,
 } from "../utils/provenance";
@@ -35,18 +37,22 @@ interface ModuleLine {
 /**
  * « Ce que vous trouvez ici » (ADR-063 D1) : un module par ligne, sa description en italique et un
  * vrai chiffre dans l'accent, lu dans l'API. Chaque chiffre s'explique au clic sur « ? » (EXT-20).
- * La Salle des jeux n'a pas de ligne : le nombre de ses niveaux n'est pas public (ADR-063 D4).
  */
 export function ModulesTable() {
   const figures = usePublicFigures();
   const academy = usePublicAcademy();
   const official = useOfficialSources(true);
   const strategies = useStrategyShowcase();
+  const gameRoom = usePublicGameRoomFigures();
   const { courses } = academy;
   const { sources } = official;
   const { showcase } = strategies;
   const hasError =
-    figures.hasError || academy.hasError || official.hasError || strategies.error !== null;
+    figures.hasError ||
+    academy.hasError ||
+    official.hasError ||
+    gameRoom.hasError ||
+    strategies.error !== null;
   const lessons = courses?.reduce((total, course) => total + course.lessons.length, 0) ?? null;
   const lines: ModuleLine[] = [
     {
@@ -72,6 +78,14 @@ export function ModulesTable() {
       count: lessons,
       unit: "leçons",
       provenance: courses === null ? null : academyProvenance(),
+    },
+    {
+      name: "Salle des jeux",
+      to: null,
+      description: "de vraies crises rejouées et des mondes fictifs, en temps compressé",
+      count: gameRoom.figures?.levels ?? null,
+      unit: "niveaux",
+      provenance: gameRoom.figures === null ? null : gameRoomProvenance(gameRoom.figures),
     },
     {
       name: "Stratégies",
@@ -169,6 +183,7 @@ export function ModulesTable() {
                 academy.retry();
                 official.retry();
                 strategies.retry();
+                gameRoom.retry();
               }}
             >
               Réessayer

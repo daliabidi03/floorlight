@@ -16,6 +16,7 @@ from app.domain.game_room import (
     level_report,
     level_score,
     outcome_of,
+    public_level_counts,
     rescaled_phases,
     total_score,
     unlocked_levels,
@@ -187,3 +188,28 @@ def test_the_settings_of_a_level_are_bounded() -> None:
         LevelSettings(True, 0.15, Decimal(500))
     with pytest.raises(ValueError, match="10 à 60 séances"):
         LevelSettings(True, 0.15, None, 61)
+
+
+def test_the_public_counts_keep_only_the_levels_a_player_can_meet() -> None:
+    levels = [
+        Level("calme", 1, 1, "calme", Nature.FICTIVE, 0.15),
+        Level("rumeur", 1, 2, "rumeur", Nature.SIMULATED, 0.15),
+        Level("dette", 3, 3, "dette-2011", Nature.REAL, 0.25),
+        # Désactivé par l'administrateur (EXT-49) : fermé à tous, non compté
+        Level("ferme", 2, 4, "ferme", Nature.REAL, 0.25, is_enabled=False),
+        # Son scénario est archivé : injouable, non compté
+        Level("archive", 2, 5, "archive", Nature.FICTIVE, 0.25),
+    ]
+
+    counts = public_level_counts(levels, {"calme", "rumeur", "dette-2011", "ferme"})
+
+    assert counts.levels == 3
+    assert counts.chapters == 2
+    assert counts.by_nature == {Nature.FICTIVE: 1, Nature.SIMULATED: 1, Nature.REAL: 1}
+
+
+def test_no_playable_level_gives_zeros_for_every_nature() -> None:
+    counts = public_level_counts([LEVEL], set())
+
+    assert (counts.levels, counts.chapters) == (0, 0)
+    assert set(counts.by_nature.values()) == {0}

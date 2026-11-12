@@ -730,6 +730,27 @@
         }
       }
     },
+    "/api/v1/market/public/game-room/figures": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Niveaux de la Salle des jeux ouverts aux joueurs, par chapitre et par nature",
+        "operationId": "getPublicGameRoomFigures",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicGameRoomFiguresResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/public/instruments/page": {
       "get": {
         "tags": [
@@ -28260,6 +28281,29 @@
         ],
         "title": "Nature"
       },
+      "NatureCountResponse": {
+        "properties": {
+          "nature": {
+            "$ref": "#/components/schemas/Nature"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "« Fictif », « Simulé » ou « Réel », tel qu'affiché"
+          },
+          "levels": {
+            "type": "integer",
+            "title": "Levels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nature",
+          "label",
+          "levels"
+        ],
+        "title": "NatureCountResponse"
+      },
       "NeighbourOutcomeResponse": {
         "properties": {
           "label": {
@@ -31513,6 +31557,34 @@
           "catalogueBuiltAt"
         ],
         "title": "PublicFiguresResponse"
+      },
+      "PublicGameRoomFiguresResponse": {
+        "properties": {
+          "levels": {
+            "type": "integer",
+            "title": "Levels",
+            "description": "Niveaux ouverts aux joueurs : activés, au scénario jouable"
+          },
+          "chapters": {
+            "type": "integer",
+            "title": "Chapters",
+            "description": "Chapitres qui contiennent au moins un de ces niveaux"
+          },
+          "byNature": {
+            "items": {
+              "$ref": "#/components/schemas/NatureCountResponse"
+            },
+            "type": "array",
+            "title": "Bynature"
+          }
+        },
+        "type": "object",
+        "required": [
+          "levels",
+          "chapters",
+          "byNature"
+        ],
+        "title": "PublicGameRoomFiguresResponse"
       },
       "PublicInstrumentDetail": {
         "properties": {

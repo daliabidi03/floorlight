@@ -15,11 +15,13 @@ from sqlalchemy import Connection
 from app.domain.game_room import (
     Level,
     LevelOutcome,
+    PublicLevelCounts,
     adjusted_scenario,
     drawdown_of,
     level_is_open,
     level_report,
     outcome_of,
+    public_level_counts,
     total_score,
     unlocked_levels,
 )
@@ -269,6 +271,11 @@ class GameRoomService:
             strategies=strategy_advice(closes, quantity),
             agent=train_agent(closes, quantity > 0, cost, seed),
         )
+
+    def public_counts(self) -> PublicLevelCounts:
+        """Les comptes publics des niveaux (ADR-063 D4) : pour l'accueil, sans aucun joueur."""
+        playable = {stored.scenario.code for stored in self.scenarios.playable()}
+        return public_level_counts(self.repository.levels(), playable)
 
     def leaderboard(self) -> list[LeaderboardLine]:
         return self.repository.leaderboard()
