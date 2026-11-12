@@ -6,17 +6,16 @@ export type ButtonSize = "sm" | "md";
 // Le libellé passe à la ligne s'il manque de place : un bouton long ne doit jamais élargir la page
 // sur un petit écran (NFR-03).
 // Pression : le bouton s'enfonce légèrement (98 %), en 120 ms ; immobile avec moins d'animations.
-// Survol du bouton principal : une lueur ambrée, la lumière de Floorlight (docs/02 §4), sans ombre.
+// Des pilules dans l'application (EXT-89) ; aucun arrondi dans la partie publique (EXT-88, la règle
+// de didone.css). Le bouton principal est ivoire dans l'application, à l'encre dans le public.
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-field text-center font-medium " +
+  "inline-flex items-center justify-center gap-2 rounded-full text-center font-medium " +
   "transition-[filter,background-color,border-color,transform,box-shadow] duration-fast ease-standard " +
   "active:scale-[0.98] motion-reduce:active:scale-100 " +
   "disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:active:scale-100";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    "bg-accent text-accent-contrast hover:brightness-110 " +
-    "hover:shadow-[0_0_24px_-6px_var(--accent)] disabled:shadow-none aria-disabled:shadow-none",
+  primary: "bg-button-primary text-button-primary-text hover:opacity-90",
   secondary: "border border-border bg-surface-2 text-text hover:border-text-muted",
   ghost: "bg-transparent text-text hover:bg-surface-2",
   danger: "border border-loss bg-transparent text-loss-text hover:bg-surface-2",

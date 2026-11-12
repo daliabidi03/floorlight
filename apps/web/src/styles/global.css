@@ -13,6 +13,8 @@
   --color-accent-contrast: var(--accent-contrast);
   --color-accent-text: var(--accent-text);
   --color-pill-active: var(--pill-active);
+  --color-button-primary: var(--button-primary);
+  --color-button-primary-text: var(--button-primary-text);
   --color-pill-active-text: var(--pill-active-text);
   --color-gain: var(--gain);
   --color-gain-text: var(--gain-text);

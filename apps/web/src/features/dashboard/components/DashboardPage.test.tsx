@@ -13,6 +13,7 @@ import {
 } from "@/test/fake-api";
 import { marketHandlers } from "@/test/fake-market";
 import {
+  fakeJournalLine,
   fakePerformance,
   fakePortfolio,
   fakePosition,
@@ -64,7 +65,14 @@ function dashboard(
   };
 }
 
-async function showDashboard(handlers: Record<string, FakeHandler>) {
+/**
+ * Le tableau de bord d'un client ; par défaut sur l'onglet « Mes widgets » (EXT-89), celui de la
+ * grille personnalisable.
+ */
+async function showDashboard(
+  handlers: Record<string, FakeHandler>,
+  path = "/dashboard?onglet=widgets",
+) {
   stubPlatform({
     ...sessionHandlers(TRADER),
     ...marketHandlers(),
@@ -81,7 +89,7 @@ async function showDashboard(handlers: Record<string, FakeHandler>) {
       jsonResponse(200, { items: [fakeExecution()], page: 0, size: 5, totalCount: 1 }),
     ...handlers,
   });
-  await renderAppAt("/dashboard");
+  await renderAppAt(path);
 }
 
 function widgetTitles(): string[] {
@@ -309,45 +317,91 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(await screen.findByRole("heading", { level: 2, name: SUMMARY })).toBeInTheDocument();
   });
 
-  it("ouvre sur la valeur du portefeuille, sa variation du jour et sa mini-courbe", async () => {
-    // Une courbe qui finit à la valeur du portefeuille (100 000,00) : +2 900,00 sur le jour
+  it("ouvre sur la vue d'ensemble : gain / perte, valeur, période, indicateurs, derniers ordres (EXT-89)", async () => {
+    const user = userEvent.setup();
     const performance = fakePerformance();
-    await showDashboard({
-      "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["RECENT_TRANSACTIONS"], true)),
-      [`GET /api/v1/portfolios/${PORTFOLIO.id}/performance`]: () =>
-        jsonResponse(200, {
-          ...performance,
-          points: [
-            { day: "2026-10-27", value: "97100.00" },
-            { day: "2026-10-28", value: "100000.00" },
-          ],
-          returns: [
-            ...performance.returns,
-            { ...performance.returns[0], period: "ONE_WEEK", isSinceStart: true },
-          ].map((period) => ({ ...period, valueChange: "2900.00" })),
-        }),
-    });
+    await showDashboard(
+      {
+        "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["POSITIONS"], true)),
+        [`GET /api/v1/portfolios/${PORTFOLIO.id}/performance`]: () =>
+          jsonResponse(200, {
+            ...performance,
+            points: [
+              { day: "2026-10-26", value: "99000.00" },
+              { day: "2026-10-27", value: "97100.00" },
+              { day: "2026-10-28", value: "100000.00" },
+            ],
+            returns: [
+              { ...performance.returns[0], period: "ONE_MONTH", valueChange: "2900.00" },
+              {
+                ...performance.returns[0],
+                period: "SINCE_START",
+                startDay: "2026-10-26",
+                valueChange: "1000.00",
+                isSinceStart: true,
+              },
+            ],
+          }),
+        [`GET /api/v1/portfolios/${PORTFOLIO.id}/transactions`]: () =>
+          jsonResponse(200, [
+            fakeJournalLine({
+              id: "achat",
+              kind: "BUY",
+              symbol: "KO",
+              quantity: "10",
+              amount: "-600.00",
+              occurredAt: "2026-10-27T10:00:00Z",
+            }),
+            fakeJournalLine({
+              id: "vente",
+              kind: "SELL",
+              symbol: "KO",
+              quantity: "10",
+              amount: "642.17",
+              realizedPnl: "42.17",
+              occurredAt: "2026-10-28T10:00:00Z",
+            }),
+          ]),
+        [`GET /api/v1/portfolios/${PORTFOLIO.id}/risk-snapshots`]: () =>
+          jsonResponse(200, { referenceCurrency: "USD", snapshots: [] }),
+      },
+      "/dashboard",
+    );
 
-    const hero = await screen.findByRole("region", { name: "Portefeuille Croissance" });
-    // La valeur exacte de l'API, lue par les lecteurs d'écran (le compteur défile à côté)
-    expect(await within(hero).findByText(/^100\s000,00\sUSD$/)).toBeInTheDocument();
-    // Départ 100 000,00 − 2 900,00 = 97 100,00 ; variation depuis la valeur en direct :
-    // +2 900,00 USD, 2 900 / 97 100 = +2,99 % (3,0 % à une décimale), depuis la clôture du 27/10
-    expect(await within(hero).findByText("hausse de 3,0 % :")).toBeInTheDocument();
-    expect(within(hero).getByText(/^\(\+2,99\s%\)$/)).toBeInTheDocument();
-    expect(within(hero).getByText(/depuis la clôture du 27\/10\/2026/)).toBeInTheDocument();
-    // La semaine, à côté de la mini-courbe : moins d'une semaine d'âge, elle part de l'ouverture
-    // (EXT-68), ramenée elle aussi à la valeur en direct
-    expect(within(hero).getByText("Depuis l'ouverture")).toBeInTheDocument();
-    expect(within(hero).getByText(/^\+2\s900,00\sUSD \(\+2,99\s%\)$/)).toBeInTheDocument();
     expect(
-      within(hero).getByRole("img", {
-        name: "Valeur du portefeuille sur 2 jours ouvrés, du 27/10/2026 au 28/10/2026",
-      }),
+      await screen.findByRole("heading", { level: 1, name: "Tableau de bord" }),
     ).toBeInTheDocument();
-    // La séance (heure, places ouvertes, mode des données) est dans la barre du haut : l'en-tête
-    // ne la répète plus (critique de design, passe 3)
-    expect(within(hero).queryByText("2 bourses ouvertes sur 3")).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole("tab", { name: "Vue d'ensemble", selected: true }),
+    ).toBeVisible();
+    // Gain / perte : deux séances, −1 900 puis +2 900 ; le feu de risque en pilule
+    const profit = await screen.findByRole("region", { name: /Gain \/ perte/ });
+    expect(
+      await within(profit).findByRole("img", { name: "2 séances : 1 en hausse, 1 en baisse" }),
+    ).toBeVisible();
+    expect(within(profit).getByText(/Feu orange · 70\/100/)).toBeVisible();
+    // La valeur en très grand ; la variation du mois, calculée par le serveur
+    const value = screen.getByRole("region", { name: /Valeur du portefeuille/ });
+    expect(within(value).getByText(/^\+2\s900,00\sUSD/)).toBeInTheDocument();
+    // Depuis l'ouverture : la courbe repart du premier point
+    await user.click(within(value).getByRole("button", { name: "Depuis l'ouverture" }));
+    expect(within(value).getByRole("button", { name: "Depuis l'ouverture" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(value).getByText(/depuis l'ouverture, le 26\/10\/2026/)).toBeInTheDocument();
+    // Une période que le serveur ne calcule pas encore n'est pas proposée
+    expect(within(value).getByRole("button", { name: "5 ans" })).toBeDisabled();
+    // Les indicateurs, puis les derniers ordres : la vente porte son résultat, signé
+    expect(await screen.findByRole("region", { name: "Indicateurs de risque" })).toBeVisible();
+    const history = screen.getByRole("table", { name: "Derniers ordres exécutés du portefeuille" });
+    const [, sale, purchase] = within(history).getAllByRole("row");
+    if (sale === undefined || purchase === undefined) {
+      throw new Error("les deux ordres sont attendus");
+    }
+    expect(within(sale).getByText("Vente")).toBeVisible();
+    expect(within(sale).getByText(/^\+42,17\sUSD$/)).toBeVisible();
+    expect(within(purchase).getByText("Achat")).toBeVisible();
   });
 
   it("dit quel risque le portefeuille prend : feu, raisons, VaR avec confiance et horizon", async () => {
@@ -474,7 +528,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     await renderAppAt("/dashboard");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Que se passe-t-il sur les marchés ?" }),
+      await screen.findByRole("heading", { level: 1, name: "Tableau de bord" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Séance" })).toBeInTheDocument();
     expect(
@@ -492,16 +546,19 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
   });
 
   it("dit ce qui compte maintenant, chaque ligne menant au geste à faire", async () => {
-    await showDashboard({
-      "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["POSITIONS"], true)),
-      [`POST /api/v1/portfolios/${PORTFOLIO.id}/visits`]: () =>
-        jsonResponse(200, {
-          previousVisitAt: "2026-11-05T21:04:00Z",
-          valueChange: "120.40",
-          referenceCurrency: "USD",
-          tradeCount: 3,
-        }),
-    });
+    await showDashboard(
+      {
+        "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["POSITIONS"], true)),
+        [`POST /api/v1/portfolios/${PORTFOLIO.id}/visits`]: () =>
+          jsonResponse(200, {
+            previousVisitAt: "2026-11-05T21:04:00Z",
+            valueChange: "120.40",
+            referenceCurrency: "USD",
+            tradeCount: 3,
+          }),
+      },
+      "/dashboard",
+    );
 
     const briefing = await screen.findByRole("region", { name: /Ce qui compte maintenant/ });
 
@@ -520,9 +577,10 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     });
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Que se passe-t-il sur les marchés ?" }),
+      await screen.findByRole("heading", { level: 1, name: "Tableau de bord" }),
     ).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Ouvrir un portefeuille" })).toBeVisible();
+    await screen.findByRole("list", { name: "Widgets du tableau de bord" });
     expect(widgetTitles()).toEqual(["Où les marchés sont-ils ouverts en ce moment ?"]);
   });
 
@@ -566,7 +624,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     await renderAppAt("/dashboard");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Comment va la plateforme ?" }),
+      await screen.findByRole("heading", { level: 1, name: "Pilotage de la plateforme" }),
     ).toBeInTheDocument();
     const glance = await screen.findByRole("region", { name: "En un coup d'œil" });
     expect(await within(glance).findByText("1/1")).toBeVisible();
