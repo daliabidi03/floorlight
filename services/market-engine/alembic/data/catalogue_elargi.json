@@ -35504,7 +35504,7 @@
   },
   {
    "symbol": "BUND-2028",
-   "name": "Bund 2, % 2028",
+   "name": "Bund 2 % 2028",
    "assetClass": "BOND",
    "marketCode": "BONDS_EUR",
    "currency": "EUR",
@@ -35632,7 +35632,7 @@
   },
   {
    "symbol": "BUND-2056",
-   "name": "Bund 3, % 2056",
+   "name": "Bund 3 % 2056",
    "assetClass": "BOND",
    "marketCode": "BONDS_EUR",
    "currency": "EUR",
@@ -35895,7 +35895,7 @@
   },
   {
    "symbol": "OLO-2036",
-   "name": "OLO 3, % 2036",
+   "name": "OLO 3 % 2036",
    "assetClass": "BOND",
    "marketCode": "BONDS_EUR",
    "currency": "EUR",
@@ -35961,7 +35961,7 @@
   },
   {
    "symbol": "PGB-2035",
-   "name": "OT 3, % 2035",
+   "name": "OT 3 % 2035",
    "assetClass": "BOND",
    "marketCode": "BONDS_EUR",
    "currency": "EUR",
