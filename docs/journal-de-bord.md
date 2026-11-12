@@ -5,6 +5,99 @@
 
 ---
 
+## 12/11/2026 — Accueil « scroll-chorégraphié », registre Didone (EXT-86 proposé)
+
+Demande du 12/11/2026, enregistrée mot pour mot : [`docs/demandes/2026-11-12-accueil-scroll-choregraphie.md`](demandes/2026-11-12-accueil-scroll-choregraphie.md). Branche `feature/EXT-86-accueil-scroll`. Décisions : [ADR-063](decisions/ADR-063-accueil-scroll-choregraphie.md). Captures avant et après : [`docs/captures/design/accueil-scroll/`](captures/design/accueil-scroll/).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Ne pas redémarrer la plateforme ni reconstruire en journée ; `task dev:web` et tests ciblés ; conteneur web et parcours réels la nuit (1 h à 7 h), 5443 vérifié avant 7 h | journée sur le serveur de développement (5174) et des tests ciblés ; aucune action sur les conteneurs avant la nuit | voir « Vérification de nuit » |
+| Registre Didone : Bodoni Moda (romain, italique, opsz), petit texte espacé 10,5 px, mot-logo d'affiche ; Caveat Brush trois fois, inclinée ; filets, aucun arrondi, aucune ombre, aucun dégradé ; courbe `cubic-bezier(.16,1,.3,1)` | `home.css` sous `html[data-home]` ; polices auto-hébergées (OFL) ; exactement trois moments script, inclinés de 1,5° | `HomePage.test.tsx` (trois `.d-script`), captures |
+| Plâtre, papiers, encre, sauge ; pas de rose ni de violet ; l'accent du logo et une teinte claire tirée de lui ; accent rationné, un seul bouton | or de la dalle allumée du logo (#806014 / #E3BD76), bandes #EFE7D3 ; bouton de la barre à l'encre | `e2e/home.spec.ts` (couleur du bouton), ADR-063 D8 |
+| Le reste du site ne change pas | tout est sous `html[data-home]`, posé par l'accueil seulement et retiré en le quittant | `HomePage.test.tsx` (« en quittant l'accueil ») |
+| Trois étages épinglés (300 à 360 svh, `sticky`, 100 svh, `overflow: hidden`) entre des bandes ; un seul gestionnaire de défilement limité par rAF | `useScrollChoreography` écrit `--p` et `--page-p`, le CSS calcule le reste ; plus courts sur téléphone | `choreography.test.ts`, `HomePage.test.tsx`, `e2e/home.spec.ts` |
+| 1. Ouverture : photo de nature morte financière en `multiply`, 1,04 → 1,11, monte de 3 % ; FLOORLIGHT en Bodoni 600, interligne 0,8, −0,05 em, taille selon le nombre de caractères ; ligne script ; trois bandeaux plus foncés ; le bloc monte de 46 px et s'efface | papiers de cotation de Kindel Media (Pexels), retouchés ; `wordmarkFontSize` ; bandeaux #2B2B27 ; effacé, le bloc ne se tabule plus | `e2e/home.spec.ts` (mot-logo jamais coupé, `data-faded`) |
+| 2. Révélation : la vidéo de Hong Kong du bas vers le haut ; titre en `difference` qui s'efface ; légende après 45 % ; crédit sur la page des sources | masque `inset(calc(100% − p×100%) 0 0 0)` (le sens « du bas vers le haut » demandé, ADR-063 D2) ; légende avec le vrai nombre de places | `e2e/home.spec.ts` (masque, mélange, légende) |
+| 3. Quatre marchés sur presque noir : titre en partie italique, quatre lignes filetées à 0,28, numéro dans l'accent, nom en gras, vrai nombre ; floor(p × 4) ; DOM touché au changement ; capture du tableau de bord 4/5, 1,08 → 1,00, étiquette pleine | `data-lit` écrit seulement au changement ; capture du 12/11/2026 sans aucun cours de tiers | `HomePage.test.tsx` (« un seul gestionnaire »), `e2e/home.spec.ts` (`data-lit` 1, 3, 4) |
+| 4. Bandes : phrase avec italique et mot script sur trois colonnes ; tableau « Ce que vous trouvez ici » à vrais chiffres, deux colonnes sous 700 px, « ? » gardés ; FAQ en `details` avec « + » en CSS | cinq modules à chiffre lu dans l'API ; erreur dite avec « Réessayer » ; cinq questions | `HomePage.test.tsx`, `e2e/home.spec.ts` (clavier) |
+| 5. Mots découpés (0,4 em, 38 ms) ; `data-rev` et `--d` de 40 à 90 ms partout, barre et pied de page compris ; un seul IntersectionObserver, seuil 0,12 | `Words`, `revealProps`, `useRevealObserver` | `HomePage.test.tsx` (mots, délais, `data-in`) |
+| Garder la barre pour tout le monde, le pied de page, les sources officielles, le thème, Dali et la cloche ; thème sombre en `screen` | Dali et la cloche ajoutés à la barre publique pour une session ouverte ; photo en `screen`, assombrie | `HomePage.test.tsx` (session ouverte), captures sombres |
+| Rien d'inventé | aucun témoignage, partenaire ni prix ; tous les nombres viennent de l'API ; un tiret sinon | `HomePage.test.tsx` (« une source muette ») |
+| Mouvement réduit : ni épinglage ni mots découpés ; révélation sans masque et titre en mélange normal | étages à la hauteur de leur contenu, vidéo en image fixe | `HomePage.reduced-motion.test.tsx`, `e2e/home.spec.ts` |
+| Aucun débordement à 320, 390, 768, 1 280 et 1 440 px ; mot-logo jamais coupé | mesuré à chaque largeur, page entière parcourue | `e2e/home.spec.ts` (cinq largeurs) |
+| Contraste AA partout, titre en `difference` mesuré | vidéo assombrie à 30 % sous le titre (4,1:1 au minimum, contre 13,5 % des pixels sous 3:1 avant) ; lignes éteintes à 4,8:1 | ADR-063 D7, `e2e/home.spec.ts` (axe, deux thèmes) |
+| Lighthouse téléphone ≥ 90 / 100 / CLS 0 ; AVIF ou WebP libres, différées, créditées | AVIF et WebP ; capture et vidéo en différé ; photo de l'ouverture tout de suite (plus grande image du premier écran) ; crédits sur la page des sources | voir « Vérification de nuit » |
+| Tests : composant, mouvement réduit, débordement, e2e ; boucle de design ; critique indépendante par sous-agent ; ADR | tests ci-dessus ; boucle à 1 440, 768, 390 px dans les deux thèmes ; ADR-063 | captures `accueil-scroll/` |
+
+**Décisions prises à ta place :**
+- La planète, le résumé des marchés, les classements, l'économie et les titres du jour quittent l'accueil. Ils restent sur Marchés, Découvrir et le tableau de bord. EXT-11 demandait la planète sur l'accueil : son amendement est à valider (ADR-063 D1).
+- La Salle des jeux n'a pas de ligne dans le tableau : le nombre de ses niveaux n'a pas de route publique, et en ajouter une demande de reconstruire `market-engine`, ce qui est interdit jusqu'à lundi.
+- Le masque de la révélation suit le sens demandé, du bas vers le haut. La formule écrite dans la spécification découvrait l'image du haut vers le bas.
+- « Lignes à 0,28 d'opacité » : du texte à 28 % tombe sous AA. Les 0,28 s'appliquent aux filets, et le texte éteint prend un gris à 4,8:1.
+- L'or du logo devient l'accent. La ligne script posée sur la photo prend sa nuance profonde (#6E5210), pour garder 3:1.
+- Les polices sont copiées dans `public/fonts/` (adresse stable) et préchargées page par page. Les paquets npm de polices sont retirés (ADR-001).
+- La capture du tableau de bord est recadrée sous le bandeau de cours : aucun cours de Yahoo Finance dans une image publique.
+- Écarts assumés à la grille de `docs/02` §11 sur l'accueil seulement, parce que la demande les impose : bandeaux en capitales espacées, chiffres en Bodoni, accent or au lieu du violet.
+
+**Préparé, non exécuté (attend ton accord) :**
+- Retrait des 34 fichiers de l'ancien accueil devenus inutilisés (sections, graphiques, utilitaires et leurs deux tests). La suppression a été refusée par la protection de la session (règle d'or 10). Ils restent testés et typés en attendant. Commande prête :
+
+  ```sh
+  git rm apps/web/src/features/home/components/ClosingSection.tsx \
+  apps/web/src/features/home/components/EconomySection.tsx \
+  apps/web/src/features/home/components/HeroVideo.tsx \
+  apps/web/src/features/home/components/HomeHero.tsx \
+  apps/web/src/features/home/components/HomeIllustrations.tsx \
+  apps/web/src/features/home/components/HomeMarkets.tsx \
+  apps/web/src/features/home/components/IndexList.tsx \
+  apps/web/src/features/home/components/IndicatorCards.tsx \
+  apps/web/src/features/home/components/LearnSection.tsx \
+  apps/web/src/features/home/components/MarketSummarySection.tsx \
+  apps/web/src/features/home/components/MarketsByClassSection.tsx \
+  apps/web/src/features/home/components/MoverRow.tsx \
+  apps/web/src/features/home/components/MoversPanel.tsx \
+  apps/web/src/features/home/components/NewsSection.tsx \
+  apps/web/src/features/home/components/OverviewBadge.tsx \
+  apps/web/src/features/home/components/PeriodPicker.tsx \
+  apps/web/src/features/home/components/PlanetSection.tsx \
+  apps/web/src/features/home/components/ReservedSummary.tsx \
+  apps/web/src/features/home/components/SpectrumSection.tsx \
+  apps/web/src/features/home/components/StrategiesSection.tsx \
+  apps/web/src/features/home/components/StrategyShowcaseTable.tsx \
+  apps/web/src/features/home/components/SummaryChart.tsx \
+  apps/web/src/features/home/components/WorldInflationMap.tsx \
+  apps/web/src/features/home/hooks/useEconomyOverview.ts \
+  apps/web/src/features/home/hooks/useMarketOverview.ts \
+  apps/web/src/features/home/utils/inflation.ts \
+  apps/web/src/features/home/utils/overview.ts \
+  apps/web/src/features/home/utils/reserved-heights.ts \
+  apps/web/src/features/home/utils/room-status.ts \
+  apps/web/src/features/home/utils/world-map.ts \
+  apps/web/src/shared/lib/use-element-height.ts \
+  apps/web/src/shared/ui/FilterSelect.tsx \
+  apps/web/src/shared/ui/HorizontalScroller.tsx \
+  apps/web/src/shared/ui/SectionTitle.tsx \
+  apps/web/src/features/home/utils/overview.test.ts \
+  apps/web/src/features/home/utils/room-status.test.ts
+  ```
+
+- Ajouter EXT-86 (cette refonte) à `docs/01` et amender EXT-11.
+
+**Relu seul (règle d'or 18.5) :** la limite de trois sous-agents de la session est atteinte. Captures critiquées selon la grille de `docs/02` §11. Corrections faites :
+- un seul bord pour la barre, le contenu et le pied de page ;
+- erreur dite avec « Réessayer » ;
+- cibles de 44 px ;
+- photo sombre plus noire ;
+- étiquette de la capture raccourcie ;
+- espace des milliers que Bodoni dessine (« 1 105 » s'affichait « 1105 ») ;
+- ponctuation haute insécable.
+
+**Trace de performance (chrome-devtools, serveur de développement) :** CLS 0. Premier passage : 5 images sur 153 au-delà de 50 ms, aux premiers chargements (vidéo, décodage des images, modules de développement). Second passage, cache chaud : 230 images, aucune au-delà de 34 ms.
+
+**Vérification de nuit :** en cours.
+
+---
+
 ## 12/11/2026 — Lot J : finitions et bilan (EXT-85)
 
 Programme de la semaine, lot J (`docs/demandes/2026-11-09-semaine.md`, relu au début du lot). Branche `feature/EXT-85-finitions`. Bilan complet de la demande, point par point : [`docs/demandes/2026-11-09-semaine-bilan.md`](demandes/2026-11-09-semaine-bilan.md).
