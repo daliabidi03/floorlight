@@ -149,3 +149,25 @@ Script-face accents in pink, rotated, rationed to three moments against an other
 
 Composition rows advancing on a scroll-derived index beside a scaling product still
 ```
+
+## Réponses de l'utilisateur du 12/11/2026 (après le premier résumé), mot pour mot
+
+```text
+Réponses à tes décisions :
+
+1. EXT-86 : oui, ajoute cette refonte à docs/01 comme EXT-86, avec son critère
+   d'acceptation (autorisation explicite).
+2. EXT-11 : oui, modifie-la. La planète n'est plus exigée sur l'accueil. Elle reste sur
+   Découvrir, Marchés et le tableau de bord. Note-le dans l'ADR-063 et la matrice.
+3. Les 34 anciens fichiers de l'accueil : oui, lance la commande git rm préparée, pendant
+   la série de nuit, avant task check. Vérifie ensuite qu'aucun import ni test ne les
+   cite encore.
+4. Salle des jeux : ajoute cette nuit l'endpoint public du nombre de niveaux et sa ligne
+   dans « Ce que vous trouvez ici ». La reconstruction de market-engine est autorisée
+   dans la même fenêtre de nuit (1 h – 7 h), en plus du conteneur web.
+5. Sens de la révélation : garde le bas vers le haut.
+
+Le reste de ton plan de nuit est validé : task check, reconstruction, parcours réels,
+Lighthouse, retour au mode réel différé, fusion de la PR #49 seulement si tout est vert,
+et https://localhost:5443 qui répond avant 7 h. Ensuite, fais le résumé et continue.
+```

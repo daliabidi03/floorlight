@@ -1,7 +1,7 @@
 # ADR-063 — Accueil « scroll-chorégraphié », registre Didone
 
 - **Statut :** accepté le 12/11/2026, décisions prises en autonomie (demande du 12/11/2026, [`docs/demandes/2026-11-12-accueil-scroll-choregraphie.md`](../demandes/2026-11-12-accueil-scroll-choregraphie.md)).
-- **Exigences :** UI-01, EXT-19, EXT-20, EXT-62, NFR-02, NFR-10 ; nouvelle exigence proposée **EXT-86** (à ajouter à `docs/01` avec l'accord de l'utilisateur) ; conflit avec EXT-11, décrit en D1.
+- **Exigences :** **EXT-86** (ajoutée à `docs/01` le 12/11/2026, autorisation explicite de l'utilisateur) ; UI-01, EXT-19, EXT-20, EXT-62, NFR-02, NFR-10 ; EXT-11 modifiée (D1).
 - **Liens :** remplace la composition de l'accueil d'[ADR-033](ADR-033-accueil-premium.md) D1 et D3 ; garde sa vidéo (D2), ses fiches de source (D4) et son avertissement (D8). [ADR-054](ADR-054-typographie.md) (polices du reste du site), [ADR-029](ADR-029-site-public.md) D3 (cours de tiers).
 
 ## Contexte
@@ -28,9 +28,9 @@ Contrainte : la professeure consulte la plateforme jusqu'à lundi ; seul le cont
 
 **Ce que la page ne contient plus :** le résumé des marchés, les classements, la planète, la vitrine des stratégies, l'économie, les titres du jour. La spécification décrit une page complète et n'en parle pas. Ces contenus restent ailleurs : Marchés, Découvrir (planète interactive), tableau de bord (planète compacte).
 
-**Conflit avec EXT-11 :** son critère place la planète « dans une section à elle de la page d'accueil » (décision du 05/11/2026). La demande du 12/11 est postérieure et décrit toute la structure de la page. Retenu : la nouvelle structure. Il reste à amender EXT-11, avec l'accord de l'utilisateur (`docs/01` n'est pas modifié sans demande).
+**EXT-11 modifiée (décision de l'utilisateur du 12/11/2026) :** son critère plaçait la planète « dans une section à elle de la page d'accueil » (décision du 05/11/2026). La planète n'est plus exigée sur l'accueil ; elle reste sur Découvrir, Marchés et le tableau de bord. `docs/01` et la matrice sont mis à jour.
 
-**Fichiers de l'ancien accueil :** 34 fichiers ne sont plus importés (sections, graphiques, utilitaires). La règle d'or 10 interdit de supprimer des fichiers sans accord : ils restent dans le dépôt, testés et typés. Le retrait est préparé (journal du 12/11/2026) et attend l'accord de l'utilisateur.
+**Fichiers de l'ancien accueil :** 34 fichiers ne sont plus importés (sections, graphiques, utilitaires), avec deux tests. Retirés avec l'accord de l'utilisateur du 12/11/2026 (règle d'or 10), pendant la série de nuit, avant `task check` ; aucun import ni test ne les cite plus.
 
 ## D2 — Le mouvement : un gestionnaire, un observateur
 
@@ -46,7 +46,7 @@ Contrainte : la professeure consulte la plateforme jusqu'à lundi ; seul le cont
   - la capture : de 1,08 à 1,00.
 - **Un seul IntersectionObserver** (`useRevealObserver`, seuil 0,12) : chaque `[data-rev]` et `[data-words]` du document reçoit `data-in` une fois. Cela vaut pour les colonnes, lignes et cellules du tableau, les questions, les bandeaux, les boutons, les liens de la barre et les lignes du pied de page, chacun avec un délai `--d` de 40 à 90 ms par rang. Les titres, chapeaux, phrases et légendes sont découpés en mots (`span` en ligne) qui montent de 0,4 em, à 38 ms d'intervalle.
 - **Hors de l'accueil, aucun effet :** les styles d'apparition ne valent que sous `html[data-choreography]`, posé par l'accueil avant le premier affichage et retiré en le quittant.
-- **Masque de la révélation :** la spécification écrit `inset(0 0 calc(100% - p × 100%) 0)`, ce qui découvre l'image du haut vers le bas. La demande dit « du bas vers le haut » : le masque retenu est `inset(calc(100% - p × 100%) 0 0 0)`.
+- **Masque de la révélation (sens confirmé par l'utilisateur le 12/11/2026) :** la spécification écrit `inset(0 0 calc(100% - p × 100%) 0)`, ce qui découvre l'image du haut vers le bas. La demande dit « du bas vers le haut » : le masque retenu est `inset(calc(100% - p × 100%) 0 0 0)`.
 - **Courbe :** `cubic-bezier(.16, 1, .3, 1)`.
 
 ## D3 — Registre Didone limité à l'accueil, polices à adresse stable
@@ -76,7 +76,12 @@ Chaque nombre est lu dans les routes publiques existantes :
 
 Tant qu'un nombre n'est pas arrivé, la page affiche « — » ; la place du « ? » est réservée, donc rien ne bouge à son arrivée.
 
-**Salle des jeux :** le nombre de ses niveaux n'a pas de route publique, et en ajouter une demanderait de reconstruire `market-engine`, ce qui est interdit jusqu'à lundi. Elle n'a donc pas de ligne dans le tableau : aucun chiffre n'est inventé. La route est à ajouter après lundi.
+**Salle des jeux (autorisée par l'utilisateur le 12/11/2026, reconstruction de `market-engine` dans la fenêtre de nuit) :** nouvelle route publique `GET /api/v1/market/public/game-room/figures`. Elle donne :
+- les niveaux ouverts aux joueurs, c'est-à-dire activés par l'administrateur (EXT-49) et dont le scénario est jouable ;
+- le nombre de chapitres ;
+- la répartition par nature (Fictif, Simulé, Réel).
+
+Elle ne contient rien d'un joueur et elle est mise en cache 10 minutes. La passerelle l'ouvrait déjà (`/api/v1/market/public/**`). Le calcul est une fonction pure du domaine (`public_level_counts`), testée sur un niveau désactivé et un scénario archivé. La ligne « Salle des jeux » du tableau montre ce nombre, avec son « ? » qui détaille les natures.
 
 ## D5 — Images
 
@@ -153,7 +158,5 @@ Les mesures sont faites sur les fichiers d'images, par script (Pillow), et l'ana
   - `choreography.test.ts`, `format-count.test.ts` ;
   - `HomePage.test.tsx`, `HomePage.reduced-motion.test.tsx` ;
   - `e2e/home.spec.ts` (cinq largeurs, deux thèmes, mouvement réduit), `e2e/fonts.spec.ts`, `e2e/public-links.spec.ts`.
-- Reportés, avec leur raison :
-  - la route publique du nombre de niveaux de la Salle des jeux, qui demande de reconstruire `market-engine` ;
-  - le retrait des 34 fichiers de l'ancien accueil, qui attend l'accord de l'utilisateur ;
-  - l'amendement d'EXT-11 et l'ajout d'EXT-86 à `docs/01`, qui attendent l'accord de l'utilisateur.
+- Le sens de la révélation, du bas vers le haut, est confirmé par l'utilisateur le 12/11/2026.
+- Rien n'est reporté.

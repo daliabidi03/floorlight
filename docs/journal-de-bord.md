@@ -5,7 +5,7 @@
 
 ---
 
-## 12/11/2026 — Accueil « scroll-chorégraphié », registre Didone (EXT-86 proposé)
+## 12/11/2026 — Accueil « scroll-chorégraphié », registre Didone (EXT-86)
 
 Demande du 12/11/2026, enregistrée mot pour mot : [`docs/demandes/2026-11-12-accueil-scroll-choregraphie.md`](demandes/2026-11-12-accueil-scroll-choregraphie.md). Branche `feature/EXT-86-accueil-scroll`. Décisions : [ADR-063](decisions/ADR-063-accueil-scroll-choregraphie.md). Captures avant et après : [`docs/captures/design/accueil-scroll/`](captures/design/accueil-scroll/).
 
@@ -31,7 +31,7 @@ Demande du 12/11/2026, enregistrée mot pour mot : [`docs/demandes/2026-11-12-ac
 
 **Décisions prises à ta place :**
 - La planète, le résumé des marchés, les classements, l'économie et les titres du jour quittent l'accueil. Ils restent sur Marchés, Découvrir et le tableau de bord. EXT-11 demandait la planète sur l'accueil : son amendement est à valider (ADR-063 D1).
-- La Salle des jeux n'a pas de ligne dans le tableau : le nombre de ses niveaux n'a pas de route publique, et en ajouter une demande de reconstruire `market-engine`, ce qui est interdit jusqu'à lundi.
+- Salle des jeux : nouvelle route publique `GET /api/v1/market/public/game-room/figures` (niveaux activés au scénario jouable, chapitres, natures), et sa ligne dans le tableau. Reconstruction de `market-engine` autorisée par l'utilisateur dans la fenêtre de nuit.
 - Le masque de la révélation suit le sens demandé, du bas vers le haut. La formule écrite dans la spécification découvrait l'image du haut vers le bas.
 - « Lignes à 0,28 d'opacité » : du texte à 28 % tombe sous AA. Les 0,28 s'appliquent aux filets, et le texte éteint prend un gris à 4,8:1.
 - L'or du logo devient l'accent. La ligne script posée sur la photo prend sa nuance profonde (#6E5210), pour garder 3:1.
@@ -39,49 +39,12 @@ Demande du 12/11/2026, enregistrée mot pour mot : [`docs/demandes/2026-11-12-ac
 - La capture du tableau de bord est recadrée sous le bandeau de cours : aucun cours de Yahoo Finance dans une image publique.
 - Écarts assumés à la grille de `docs/02` §11 sur l'accueil seulement, parce que la demande les impose : bandeaux en capitales espacées, chiffres en Bodoni, accent or au lieu du violet.
 
-**Préparé, non exécuté (attend ton accord) :**
-- Retrait des 34 fichiers de l'ancien accueil devenus inutilisés (sections, graphiques, utilitaires et leurs deux tests). La suppression a été refusée par la protection de la session (règle d'or 10). Ils restent testés et typés en attendant. Commande prête :
-
-  ```sh
-  git rm apps/web/src/features/home/components/ClosingSection.tsx \
-  apps/web/src/features/home/components/EconomySection.tsx \
-  apps/web/src/features/home/components/HeroVideo.tsx \
-  apps/web/src/features/home/components/HomeHero.tsx \
-  apps/web/src/features/home/components/HomeIllustrations.tsx \
-  apps/web/src/features/home/components/HomeMarkets.tsx \
-  apps/web/src/features/home/components/IndexList.tsx \
-  apps/web/src/features/home/components/IndicatorCards.tsx \
-  apps/web/src/features/home/components/LearnSection.tsx \
-  apps/web/src/features/home/components/MarketSummarySection.tsx \
-  apps/web/src/features/home/components/MarketsByClassSection.tsx \
-  apps/web/src/features/home/components/MoverRow.tsx \
-  apps/web/src/features/home/components/MoversPanel.tsx \
-  apps/web/src/features/home/components/NewsSection.tsx \
-  apps/web/src/features/home/components/OverviewBadge.tsx \
-  apps/web/src/features/home/components/PeriodPicker.tsx \
-  apps/web/src/features/home/components/PlanetSection.tsx \
-  apps/web/src/features/home/components/ReservedSummary.tsx \
-  apps/web/src/features/home/components/SpectrumSection.tsx \
-  apps/web/src/features/home/components/StrategiesSection.tsx \
-  apps/web/src/features/home/components/StrategyShowcaseTable.tsx \
-  apps/web/src/features/home/components/SummaryChart.tsx \
-  apps/web/src/features/home/components/WorldInflationMap.tsx \
-  apps/web/src/features/home/hooks/useEconomyOverview.ts \
-  apps/web/src/features/home/hooks/useMarketOverview.ts \
-  apps/web/src/features/home/utils/inflation.ts \
-  apps/web/src/features/home/utils/overview.ts \
-  apps/web/src/features/home/utils/reserved-heights.ts \
-  apps/web/src/features/home/utils/room-status.ts \
-  apps/web/src/features/home/utils/world-map.ts \
-  apps/web/src/shared/lib/use-element-height.ts \
-  apps/web/src/shared/ui/FilterSelect.tsx \
-  apps/web/src/shared/ui/HorizontalScroller.tsx \
-  apps/web/src/shared/ui/SectionTitle.tsx \
-  apps/web/src/features/home/utils/overview.test.ts \
-  apps/web/src/features/home/utils/room-status.test.ts
-  ```
-
-- Ajouter EXT-86 (cette refonte) à `docs/01` et amender EXT-11.
+**Réponses de l'utilisateur (12/11/2026, ajoutées à la demande) :**
+- EXT-86 ajoutée à `docs/01`, avec son critère d'acceptation.
+- EXT-11 modifiée : la planète n'est plus exigée sur l'accueil.
+- Les 34 anciens fichiers seront retirés pendant la série de nuit, avant `task check`.
+- La route publique de la Salle des jeux est ajoutée.
+- Le sens de la révélation, du bas vers le haut, est gardé.
 
 **Relu seul (règle d'or 18.5) :** la limite de trois sous-agents de la session est atteinte. Captures critiquées selon la grille de `docs/02` §11. Corrections faites :
 - un seul bord pour la barre, le contenu et le pied de page ;
