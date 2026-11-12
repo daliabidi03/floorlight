@@ -6,7 +6,7 @@ author: Mouhamed Ali ABIDI
 paginate: true
 size: 16:9
 style: |
-  @import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Atkinson+Hyperlegible+Next:wght@400;600&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Atkinson+Hyperlegible+Next:wght@400;600&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap');
   section {
     background: #08070f;
     color: #f1f0fa;
@@ -15,7 +15,7 @@ style: |
     padding: 56px 72px;
   }
   h1, h2 {
-    font-family: "Newsreader", Georgia, serif;
+    font-family: "Bodoni Moda", Georgia, serif;
     font-weight: 400;
     color: #f1f0fa;
     letter-spacing: -0.01em;

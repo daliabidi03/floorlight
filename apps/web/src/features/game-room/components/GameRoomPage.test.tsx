@@ -24,6 +24,9 @@ function open(handlers: Record<string, FakeHandler> = {}) {
   return { fetchSpy, rendered: renderAppAt("/game-room") };
 }
 
+/** Attente d'un écran chargé à la demande (même convention que DashboardPage.test.tsx). */
+const LAZY_SCREEN_WAIT = { timeout: 5000 };
+
 describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -95,8 +98,14 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
       await screen.findByRole("button", { name: "Jouer le niveau 1 : Le marché tranquille" }),
     );
 
+    // L'écran de la partie est chargé à la demande : sous forte charge, son fichier arrive après la
+    // seconde d'attente par défaut (échecs du 12/11/2026 à une charge de 21, puis pendant task test)
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Le marché tranquille" }),
+      await screen.findByRole(
+        "heading",
+        { level: 1, name: "Le marché tranquille" },
+        LAZY_SCREEN_WAIT,
+      ),
     ).toBeVisible();
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/v1/market/game-room/levels/marche-tranquille/runs",

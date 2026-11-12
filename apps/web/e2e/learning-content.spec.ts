@@ -14,7 +14,7 @@ const QUIZ_LENGTH = 5;
 async function signOut(page: Page): Promise<void> {
   await page.getByRole("button", { name: /Mon compte/ }).click();
   await page.getByRole("button", { name: "Se déconnecter" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Se connecter" })).toBeVisible();
 }
 
 async function addQuestion(page: Page, number: number): Promise<void> {

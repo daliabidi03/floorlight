@@ -25,7 +25,9 @@ describe("accès aux écrans selon la session et les permissions", () => {
 
     await renderAppAt("/admin/users");
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Connexion" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Se connecter" }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("navigation", { name: "Navigation principale" }),
     ).not.toBeInTheDocument();
@@ -36,7 +38,9 @@ describe("accès aux écrans selon la session et les permissions", () => {
 
     await renderAppAt("/trade");
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Connexion" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Se connecter" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
         "Passer un ordre demande un compte : votre portefeuille virtuel et vos ordres vous appartiennent.",

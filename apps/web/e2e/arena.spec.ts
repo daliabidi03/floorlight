@@ -25,7 +25,7 @@ function localInput(instant: Date): string {
 async function signOut(page: Page): Promise<void> {
   await page.getByRole("button", { name: /Mon compte/ }).click();
   await page.getByRole("button", { name: "Se déconnecter" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Se connecter" })).toBeVisible();
 }
 
 /**

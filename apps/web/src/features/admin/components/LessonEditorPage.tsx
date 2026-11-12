@@ -49,10 +49,18 @@ export function LessonEditorPage() {
       <BackLink to="/admin/learning-content" label="Contenus pédagogiques" />
       <PageHeader
         title={isNew ? "Nouvelle leçon" : (lesson?.title ?? "Leçon")}
+        isEntityTitle={!isNew}
+        badges={
+          lesson === null ? undefined : (
+            <span className="text-sm text-text-muted">
+              {`${LEVEL_LABELS[lesson.level]} · rang ${String(lesson.position)} · ${STATUS_LABELS[lesson.status]} · version ${String(lesson.version)}`}
+            </span>
+          )
+        }
         description={
           lesson === null
             ? "Une nouvelle leçon naît en brouillon : les élèves ne la voient qu'une fois publiée."
-            : `${LEVEL_LABELS[lesson.level]} · rang ${String(lesson.position)} · ${STATUS_LABELS[lesson.status]} · version ${String(lesson.version)}, modifiée le ${formatDateTime(lesson.updatedAt)}`
+            : `Modifiée le ${formatDateTime(lesson.updatedAt)}.`
         }
         actions={
           lesson !== null && (

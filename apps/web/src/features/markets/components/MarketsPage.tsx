@@ -57,7 +57,7 @@ export function MarketsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Marchés"
-        description={<LastUpdateNote status={status} />}
+        badges={<LastUpdateNote status={status} />}
         actions={
           <ButtonLink to="/markets/places" variant="secondary">
             Toutes les places du monde

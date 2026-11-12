@@ -80,8 +80,8 @@ export function LoginPage() {
   const reason = searchParams.has("redirection") ? signInReasonOf(redirection) : null;
   return (
     <AuthPanel
-      title="Connexion"
-      {...(reason === null ? {} : { description: reason })}
+      title="Se connecter"
+      reason={reason}
       footer={
         <>
           <Link to="/forgot-password" className="underline hover:text-text">

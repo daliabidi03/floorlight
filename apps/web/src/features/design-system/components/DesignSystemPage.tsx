@@ -1,5 +1,3 @@
-import { ThemeToggle } from "@/shared/ui/ThemeToggle";
-
 import { ActionsGallery } from "./ActionsGallery";
 import { BrandGallery } from "./BrandGallery";
 import { ColorTokens } from "./ColorTokens";
@@ -14,31 +12,15 @@ import { OverlaysGallery } from "./OverlaysGallery";
 import { ShapeTokens } from "./ShapeTokens";
 import { StatesGallery } from "./StatesGallery";
 import { TypographyScale } from "./TypographyScale";
-import { PagePurpose } from "@/shared/ui/PagePurpose";
+import { PageHeader } from "@/shared/ui/PageHeader";
 
-/** Guide vivant du design system (docs/02 §7) : tokens et composants, dans chaque thème. */
+/** Guide vivant du design system (docs/02 §7) : tokens et composants, dans le registre public. */
 export function DesignSystemPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10 md:px-6">
-      <header className="flex flex-col gap-4">
-        <h1 className="text-2xl">Design system de Floorlight</h1>
-        <PagePurpose />
-        <p className="max-w-3xl text-text-muted">
-          « La salle de marché, le soir » : fond encre, données qui s'allument, un seul accent
-          ambre. Chaque élément ci-dessous s'affiche dans le thème choisi ; les couleurs indiquent
-          leur contraste WCAG. Une seule palette gain / perte : la couleur n'est jamais le seul
-          signal (flèches ↗ ↘ et signes + / −).
-        </p>
-        <p className="flex items-center gap-2 text-sm text-text-muted">
-          <ThemeToggle />
-          Thème sombre ou clair : ce bouton, aussi en haut de chaque page.
-        </p>
-      </header>
+      <PageHeader title="Design system" />
 
-      <GallerySection
-        title="Couleurs"
-        description="Tokens de docs/02 §3, définis dans styles/tokens.css."
-      >
+      <GallerySection title="Couleurs" description="Définis dans styles/tokens.css.">
         <ColorTokens />
       </GallerySection>
       <GallerySection

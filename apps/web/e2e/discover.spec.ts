@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { mockHome } from "./interface-home";
-import { THEME_VARIANTS, usePreferences } from "./preferences";
 import { collectConsoleProblems, isAgainstRunningStack } from "./session";
 
 /**
@@ -36,7 +35,7 @@ test.describe("page Découvrir, pour tout le monde", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Une salle de marché où l'on apprend sans risque",
+        name: "Apprendre sans risque",
       }),
     ).toBeVisible();
     for (const name of SECTIONS) {
@@ -78,9 +77,7 @@ test.describe("page Découvrir, pour tout le monde", () => {
 
     await page.getByRole("link", { name: "Voir comment fonctionne une salle de marché" }).click();
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Comment fonctionne une salle de marché" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Visiter la salle" })).toBeVisible();
   });
 
   test("sur un petit mobile, la page tient dans la largeur de l'écran", async ({ page }) => {
@@ -94,13 +91,10 @@ test.describe("page Découvrir, pour tout le monde", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  for (const variant of THEME_VARIANTS) {
-    test(`WCAG 2.2 AA sur toute la page — thème ${variant.name}`, async ({ page }) => {
-      await usePreferences(page, variant);
-      await page.goto("/discover");
-      await expect(page.getByRole("heading", { name: "Questions fréquentes" })).toBeAttached();
+  test(`WCAG 2.2 AA sur toute la page (thème fixe de l'espace, EXT-88)`, async ({ page }) => {
+    await page.goto("/discover");
+    await expect(page.getByRole("heading", { name: "Questions fréquentes" })).toBeAttached();
 
-      expect((await analyzeAccessibility(page)).violations).toEqual([]);
-    });
-  }
+    expect((await analyzeAccessibility(page)).violations).toEqual([]);
+  });
 });

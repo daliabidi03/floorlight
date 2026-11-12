@@ -6,8 +6,8 @@ import { TickerBand } from "@/features/markets/components/TickerBand";
 import { GuidedTour } from "@/features/tour/components/GuidedTour";
 import { useRiskAlertNotices } from "@/features/portfolios/hooks/useRiskAlertNotices";
 import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
-import { useGlassGlow } from "@/shared/lib/useGlassGlow";
 import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
+import { useSpace } from "@/shared/lib/space";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
 
@@ -29,7 +29,8 @@ const PHONE_QUERY = "(max-width: 767px)";
 export function AppShell() {
   const { hasPermission, isAwaitingFirstAnswer } = useCurrentUser();
   const isPhone = useMediaQuery(PHONE_QUERY);
-  useGlassGlow();
+  // L'application, toujours en sombre (EXT-88), y compris pendant l'ouverture de l'espace
+  useSpace("app");
   useLightRenderingMark();
   // Exécutions en direct (TRD-03), où que l'on soit dans l'application
   useOrderUpdates(hasPermission("order:place"));
@@ -44,7 +45,6 @@ export function AppShell() {
   }
   return (
     <div className="relative isolate flex min-h-screen bg-bg text-text">
-      <div aria-hidden="true" className="light-room fixed -z-10" />
       <GuidedTour />
       <a
         href="#main-content"

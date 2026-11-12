@@ -1,13 +1,13 @@
 import { useMemo } from "react";
 
-import { useEffectiveTheme } from "@/shared/lib/use-effective-theme";
+import { useSpaceTheme } from "@/shared/lib/space";
 
 /**
- * Valeurs réelles des tokens CSS dans le thème courant. Le thème est appliqué sur <html> avant le
- * nouveau rendu (main.tsx) : il suffit donc de relire les valeurs quand il change.
+ * Valeurs réelles des tokens CSS dans le thème de l'espace affiché (EXT-88) : relues quand il
+ * change.
  */
 export function useResolvedTokens(tokenNames: readonly string[]): Record<string, string> {
-  const theme = useEffectiveTheme();
+  const theme = useSpaceTheme();
 
   return useMemo(() => {
     const styles = getComputedStyle(document.documentElement);

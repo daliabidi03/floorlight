@@ -427,7 +427,7 @@ Demande enregistrée mot pour mot dans `docs/demandes/2026-11-09-guide-et-correc
 
 - **EXT-45 — Guide de compréhension pour la soutenance** : Renforce NFR-08.
   *Acceptation :* `docs/rapport/guide-comprehension.md`, exporté en PDF, 20 pages au plus, en français facile, en tableaux ; il couvre le projet en une page, l'architecture et la raison de chaque technologie, la source et la nature de chaque donnée, chaque écran rôle par rôle (10 captures au plus), chaque modèle d'IA (données, préparation, méthode, protection contre la fuite d'information, référence, résultat, XAI, où le voir), les formules clés avec un exemple chiffré, la sécurité, les tests, la chronologie, les limites, 25 questions probables du jury avec leur réponse et un glossaire ; chaque fait vient du dépôt, une colonne « D'où ça vient » cite le fichier, l'ADR ou le lien officiel.
-- **EXT-46 — Thème mémorisé sur toutes les routes** : Renforce NFR-04.
+- **EXT-46 — Thème mémorisé sur toutes les routes** : Renforce NFR-04. *(Sans objet depuis le 12/11/2026 : EXT-88 fixe un thème par espace et retire le choix du thème.)*
   *Acceptation :* le thème choisi reste le même d'une page à l'autre et après rechargement, pour un visiteur comme pour un compte connecté ; il est appliqué avant le premier affichage (aucun flash du mauvais thème) ; un test le reproduit et le vérifie sur les routes publiques, client et administration.
 - **EXT-47 — Salle des jeux : accès complet de l'administrateur** : Renforce EXT-40, ADM-08.
   *Acceptation :* pour un administrateur, tous les chapitres et tous les niveaux sont ouverts ; il peut jouer pour tester ; ses parties n'entrent jamais au classement ; vérifié côté serveur.
@@ -554,6 +554,45 @@ Demande enregistrée mot pour mot dans `docs/demandes/2026-11-09-semaine.md`. Le
   - **images** : AVIF ou WebP sous licence libre, différées hors du premier écran, créditées sur la page des sources ;
   - **tests** : composant, mouvement réduit, débordement à toutes les largeurs, parcours e2e ; boucle de design ; ADR.
 
+**Identité unique, tableau de bord professionnel, clarté maximale (demande du 12/11/2026, ajoutée avec l'autorisation explicite de l'utilisateur)**
+
+- **EXT-87 — Peu de texte, jamais serré** : Renforce UI-01, NFR-02, NFR-03.
+  *Acceptation :*
+  - **en-tête identique sur chaque page** : un titre de 2 à 4 mots, une seule ligne « à quoi sert cette page » de 12 mots au plus, 3 actions principales au plus ;
+  - **dans l'application** : aucun paragraphe visible ; libellés de 3 mots au plus, phrases de 15 mots au plus ; 120 mots visibles au plus au premier écran, hors données des tableaux ; le reste derrière ⓘ, « Comment c'est calculé » ou un volet repliable ;
+  - le chiffre ou le graphique qui répond à la question de la page vient en premier ;
+  - **de l'air** : 16 px au moins entre deux blocs de texte, interligne de 1,4 au moins, aucune donnée sous 12 px ;
+  - **tests automatiques sur toutes les routes**, à 1 440, 768 et 390 px, dans `task check` et bloquants : aucun chevauchement entre deux textes visibles (boîtes englobantes), aucun texte coupé (débordement caché, points de suspension sur un libellé clé), budget de mots du premier écran respecté, en-tête complet.
+- **EXT-88 — Une seule identité, un thème fixe par espace** : Renforce UI-01, EXT-86 ; modifie NFR-04 et EXT-46.
+  *Acceptation :*
+  - la partie publique suit le registre de l'accueil (Didone, fond plâtre, encre presque noire, accent doré, filets fins, aucun arrondi) : Découvrir, Marchés publics, Places, Académie publique, Sources, À propos, connexion et inscription (page fixe, sans pied de page, formulaire et petite vidéo) ;
+  - l'application (après connexion) suit le registre du tableau de bord d'EXT-89 et partage avec la partie publique le logo, l'accent doré et la police des titres ;
+  - aucun bouton de thème : clair pour la partie publique, sombre pour l'application ; la synchronisation du thème et ses tests sont retirés ; `docs/02` et `CLAUDE.md` §12 sont à jour (le sujet officiel n'exige pas le choix du thème, vérifié le 12/11/2026) ;
+  - Dali et la cloche des notifications n'apparaissent que dans l'application.
+- **EXT-89 — Tableau de bord de niveau professionnel, cadre de toute l'application** : Renforce UI-02 à UI-05, EXT-68 ; d'après les principes d'une capture de référence, sans son nom, ses textes, ses données, son avatar ni ses éléments crypto.
+  *Acceptation :*
+  - fond presque noir, cartes à peine plus claires, bordures de 1 px, rayons de 16 à 20 px, aucune ombre lourde ; un seul accent doré ; vert et rouge pour les seuls gains et pertes ; grands chiffres aux décimales atténuées ;
+  - barre latérale repliable : logo et devise courte, recherche en pilule, entrées en petites majuscules, entrée active en pilule claire, groupes titrés, liste de suivi compacte en bas (logo, symbole, prix, variation) aux vraies données ; icônes en petites images en couleur d'un seul jeu sous licence libre, de 20 à 24 px, chacune avec son nom accessible et son crédit dans les sources ;
+  - barre du haut : puces en pilules (état du marché, mode des données, alertes), un seul bouton principal blanc en pilule, puis Dali, la cloche et le compte ;
+  - ligne de contexte : le portefeuille choisi et ses badges, puis des onglets soulignés ;
+  - rangée héros : carte « Gain / perte » en fines barres verticales (or pour les gains, gris pour les pertes), feu de risque en pilule et 4 valeurs clés ; à côté, la valeur du portefeuille en très grand, sa variation, une courbe fine sur grille pointillée avec réticule, et les périodes 1J, 1S, 1M, 3M, YTD, 1A, 5A, Tout ;
+  - bande de 6 à 8 indicateurs séparés par des filets : libellé court avec ⓘ, grand chiffre, petite variation, mini-graphique en barres ;
+  - tableau d'historique : recherche, chiffres alignés à droite en police mono, Achat et Vente en petites pilules, résultat coloré ;
+  - sur téléphone, un dock flottant en bas (5 icônes et la recherche) ;
+  - le même cadre sur le tableau de bord d'administration puis sur chaque page de l'application, inventaire des routes fait avant et coché après ; rien ne disparaît : ce qui sort du premier écran va dans un onglet ou un volet.
+- **EXT-90 — Accueil : résumé des marchés, économie, nouvelle image** : Renforce UI-01, OBJ-03, EXT-86 ; respecte ADR-010 et ADR-034.
+  *Acceptation :*
+  - section « Résumé des marchés » dans le registre de l'accueil : grands indices en cartes (nom, valeur, variation, mini-courbe), plus fortes hausses et baisses, matières premières, devises, taux à 10 ans ; chaque valeur porte sa nature et son heure ou sa date ; ce qu'un visiteur n'a pas le droit de voir affiche « visible après connexion », jamais un prix inventé ;
+  - section « Économie » : inflation, taux directeur, chômage et croissance des grandes économies (dont États-Unis, zone euro, Tunisie) et le calendrier macroéconomique ; sources officielles seulement, avec la date et le lien de chaque valeur ;
+  - l'image de « Quatre marchés, une seule salle » remplacée : trois candidates (dont une capture du nouveau tableau de bord et des photos sous licence libre), la meilleure choisie avec la critique indépendante, captures avant et après.
+- **EXT-91 — Stress testing compris en 5 secondes** : Renforce ST-RES-01 à ST-RES-07, EXT-69.
+  *Acceptation :*
+  - en entrant : une phrase « On simule une crise sur une banque pour voir si elle reste solide » ; un schéma en 4 étapes (Banque → Crise (choc) → Effets sur ses indicateurs → Verdict) ;
+  - le verdict d'abord : « Résiste » ou « Fragile » en grand, le chiffre clé avant et après (solvabilité, liquidité) et le seuil réglementaire bien visible ;
+  - un mode « Démo guidée » : un bouton lance un scénario prêt sur une banque du panel et montre les 4 étapes une par une, une phrase courte chacune ;
+  - le détail (variables, formules, sources, modèles) derrière ⓘ et les volets, jamais au premier écran ;
+  - la critique indépendante répond « oui » à « Après 10 secondes, peux-tu dire ce que fait cette page ? ».
+
 ---
 
 ## 13. Exigences non fonctionnelles (ajouts de l'équipe)
@@ -561,7 +600,7 @@ Demande enregistrée mot pour mot dans `docs/demandes/2026-11-09-semaine.md`. Le
 - **NFR-01 — Performance** : prix affiché moins d'1 seconde après sa génération ; API p95 < 300 ms hors calculs longs ; calculs longs en jobs asynchrones avec barre de progression.
 - **NFR-02 — Accessibilité** : WCAG 2.2 niveau AA, navigation au clavier, information jamais portée par la couleur seule.
 - **NFR-03 — Responsive** : desktop prioritaire (≥ 1280 px), tablette correcte, mobile en consultation.
-- **NFR-04 — Thèmes** sombre et clair, basculés en un clic par un bouton de la barre du haut (soleil / lune, libellé accessible) ; choix mémorisé dans le profil, côté serveur ; préférence du système utilisée tant que l'utilisateur n'a rien choisi (et avant la connexion). Une seule palette gain / perte (docs/02 §3) : la couleur n'est jamais le seul signal, flèches ▲ ▼ et signes + / − toujours affichés (NFR-02). *(Décision du 28/10/2026 : la palette pour daltoniens est retirée.)*
+- **NFR-04 — Thèmes** : un thème fixe par espace, clair pour la partie publique, sombre pour l'application ; aucun bouton de thème *(modifiée le 12/11/2026 par EXT-88 ; auparavant : thèmes sombre et clair basculés par un bouton de la barre du haut, mémorisés dans le profil)*. Une seule palette gain / perte (docs/02 §3) : la couleur n'est jamais le seul signal, flèches ▲ ▼ et signes + / − toujours affichés (NFR-02). *(Décision du 28/10/2026 : la palette pour daltoniens est retirée.)*
 - **NFR-05 — Observabilité** : logs JSON, correlation-id de bout en bout, métriques Prometheus, tableau de bord Grafana, healthchecks.
 - **NFR-06 — Tests** : couverture ≥ 80 % sur le domaine et les formules, tests de bout en bout des parcours critiques, CI verte obligatoire.
 - **NFR-07 — Déploiement** : toute la plateforme démarre avec une commande ; données de démonstration et un compte par rôle via `task seed`.

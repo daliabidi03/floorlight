@@ -1,167 +1,14 @@
 /*
  * Accueil « scroll-chorégraphié », registre « Didone » (ADR-063).
  *
- * Tout vaut sous html[data-home], posé par la page d'accueil seulement : le reste du site ne change
- * pas. Une seule famille (Bodoni Moda), une police script trois fois au plus, des filets fins, aucun
- * arrondi, aucune ombre, aucun dégradé. Un accent unique, celui du logo (la dalle allumée), rationné :
+ * Le registre (couleurs, polices, filets, bouton, bandes) est partagé par toute la partie publique
+ * (styles/didone.css, EXT-88) ; ici, les étages et les pièces propres à l'accueil. Une police script
+ * trois fois au plus. Un accent unique, celui du logo (la dalle allumée), rationné :
  * les moments script, les numéros, les chiffres du tableau, la barre de progression, un bouton.
  *
  * Valeurs animées : `--p` (progression d'un étage, de 0 à 1) et `--page-p`, écrites par un seul
  * gestionnaire de défilement (useScrollChoreography) ; tout le reste est calculé ici.
  */
-
-/* --- Couleurs et polices --------------------------------------------------------------------- */
-
-html[data-home] {
-  --d-ground: #f7f7f4;
-  --d-paper: #f1f1ed;
-  --d-paper-2: #e4e5e0;
-  /* Teinte claire tirée de l'accent du logo, pour les bandes (le rose de la référence est retiré) */
-  --d-band: #efe7d3;
-  --d-ink: #070707;
-  --d-ink-muted: #5c5c56;
-  /* Bandeaux posés sur la photo : plus foncés que le texte gris, lisibles sur ses parties claires */
-  --d-strap: #2b2b27;
-  --d-sage: #b7baa9;
-  /* La dalle allumée du logo (--gold du thème clair) : 5,4:1 sur le plâtre, 4,7:1 sur la bande */
-  --d-accent: #806014;
-  --d-on-accent: #ffffff;
-  /* L'accent posé sur la photo : la nuance plus profonde du même or (--gold-strong), 3:1 au moins */
-  --d-accent-deep: #6e5210;
-  --d-rule: color-mix(in oklab, var(--d-ink) 22%, transparent);
-  /* Le troisième étage, presque noir dans les deux thèmes */
-  --d-night: #070707;
-  --d-night-ink: #f7f7f4;
-  /* Ligne éteinte : un gris qui garde 4,8:1 sur le presque noir (AA) */
-  --d-night-dim: #7c7c74;
-  --d-night-accent: #e3bd76;
-  --d-night-accent-dim: #9a7f45;
-  --d-photo-blend: multiply;
-  --d-photo-filter: none;
-  --d-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --d-serif: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
-  --d-script-face: "Caveat Brush", "Bradley Hand", cursive;
-
-  /* Les jetons du site, repris par la barre, le pied de page et les fiches « ? » */
-  --bg: var(--d-ground);
-  --surface-1: var(--d-paper);
-  --surface-2: var(--d-paper-2);
-  --border: var(--d-rule);
-  --hairline: var(--d-rule);
-  --text: var(--d-ink);
-  --text-muted: var(--d-ink-muted);
-  --accent: var(--d-ink);
-  --accent-contrast: var(--d-ground);
-  --accent-text: var(--d-accent);
-  --font-display: var(--d-serif);
-  --font-sans: var(--d-serif);
-  --font-mono: var(--d-serif);
-  --radius-field: 0;
-  --radius-card: 0;
-  --radius-dialog: 0;
-  --pane-shadow: transparent;
-  background: var(--d-ground);
-}
-
-html[data-home][data-theme="dark"] {
-  --d-ground: #070707;
-  --d-paper: #10100e;
-  --d-paper-2: #191916;
-  --d-band: #19150d;
-  --d-ink: #f7f7f4;
-  --d-ink-muted: #a3a39b;
-  --d-strap: #dcdcd5;
-  --d-sage: #6f725f;
-  --d-accent: #e3bd76;
-  --d-on-accent: #070707;
-  --d-accent-deep: #e3bd76;
-  --d-night: #000000;
-  --d-photo-blend: screen;
-  /* En « screen », une photo claire blanchirait tout : assombrie, elle éclaire le noir en douceur */
-  --d-photo-filter: brightness(0.15) contrast(1.2);
-}
-
-html[data-home] body {
-  background: var(--d-ground);
-}
-
-/* Le décor lumineux du site n'a pas sa place ici : aucun dégradé */
-html[data-home] .light-room,
-html[data-home] .terminal-grid {
-  display: none;
-}
-
-/* La barre, presque pleine et sans flou : un flou recalculé sur la photo qui bouge coûterait cher */
-html[data-home] header {
-  background: color-mix(in oklab, var(--d-ground) 94%, transparent);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-/* Un seul bord pour toute la page : la barre et le pied de page s'alignent sur le contenu */
-html[data-home] {
-  --d-edge: clamp(1rem, 6vw, 5.5rem);
-}
-
-html[data-home] header > div,
-html[data-home] footer > div {
-  max-width: none;
-  padding-inline: var(--d-edge);
-}
-
-.didone {
-  font-family: var(--d-serif);
-  color: var(--d-ink);
-  background: var(--d-ground);
-  font-optical-sizing: auto;
-  font-variant-numeric: lining-nums;
-}
-
-.didone a {
-  text-underline-offset: 0.2em;
-}
-
-.didone :focus-visible {
-  outline: 2px solid currentcolor;
-  outline-offset: 3px;
-}
-
-/* --- Les petits textes espacés, les moments script, les titres --------------------------------- */
-
-.d-strap,
-.d-frame__label,
-.d-table__unit {
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.d-script {
-  display: inline-block;
-  font-family: var(--d-script-face);
-  font-weight: 400;
-  color: var(--d-accent);
-  transform: rotate(-1.5deg);
-}
-
-.d-title {
-  font-size: clamp(2.25rem, 5vw, 4.5rem);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
-.d-title em,
-.d-statement em {
-  font-style: italic;
-  font-weight: 400;
-}
-
-.d-numeral {
-  font-variant-numeric: lining-nums tabular-nums;
-}
 
 /* --- Les étages épinglés ----------------------------------------------------------------------- */
 
@@ -272,32 +119,6 @@ html[data-home] footer > div {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.75rem;
-}
-
-/* Le seul bouton dans l'accent de la page */
-.d-button {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  padding: 0 1.4rem;
-  background: var(--d-accent);
-  color: var(--d-on-accent);
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
-.d-button:hover {
-  background: color-mix(in oklab, var(--d-accent) 86%, var(--d-ink));
-}
-
-.d-link {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  font-size: 1rem;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
 }
 
 .d-straps {
@@ -579,26 +400,6 @@ html[data-home][data-theme="dark"] .d-frame__picture--clair {
   .d-markets__note {
     display: none;
   }
-}
-
-/* --- Les bandes ----------------------------------------------------------------------------------- */
-
-.d-band {
-  padding: clamp(4rem, 12vh, 8rem) 0;
-}
-
-.d-band--tint {
-  background: var(--d-band);
-}
-
-.d-band--paper {
-  background: var(--d-paper);
-}
-
-.d-band__inner {
-  max-width: 1500px;
-  margin: 0 auto;
-  padding: 0 var(--d-edge);
 }
 
 .d-statement {

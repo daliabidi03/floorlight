@@ -50,17 +50,17 @@ const TEXT_TOKENS = [
 const UI_TOKENS = ["--accent", "--gain", "--loss", "--warning", "--info"];
 const CHART_TOKENS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
 
-describe("tokens de docs/02 §3", () => {
-  it("reprend exactement les valeurs du thème sombre", () => {
+describe("tokens de docs/02 §3 (EXT-88)", () => {
+  it("l'application : presque noir, cartes à peine plus claires, un seul accent doré", () => {
     expect(dark).toMatchObject({
-      "--bg": "#08070f",
-      "--surface-1": "#100f1c",
-      "--surface-2": "#191828",
-      "--border": "#2a2840",
-      "--text": "#f1f0fa",
-      "--text-muted": "#a5a3bd",
-      "--accent": "#b4a4ff",
-      "--accent-contrast": "#120c2e",
+      "--bg": "#0a0a0b",
+      "--surface-1": "#131315",
+      "--surface-2": "#1c1c1f",
+      "--border": "#2a2a2e",
+      "--text": "#f4f2ec",
+      "--text-muted": "#a8a69e",
+      "--accent": "#e3bd76",
+      "--accent-contrast": "#0a0a0b",
       "--gain": "#34e3a0",
       "--loss": "#ff6079",
       "--warning": "#ff9f43",
@@ -68,20 +68,31 @@ describe("tokens de docs/02 §3", () => {
     });
   });
 
-  it("reprend exactement les valeurs du thème clair", () => {
+  it("la partie publique : le plâtre, les papiers et l'encre de l'accueil, l'or pour l'accent", () => {
     expect(light).toMatchObject({
-      "--bg": "#f6f6fc",
-      "--surface-1": "#ffffff",
-      "--surface-2": "#eeedf8",
-      "--border": "#dedcf0",
-      "--text": "#13122a",
-      "--text-muted": "#55536f",
-      "--accent": "#5b3df5",
+      "--bg": "#f7f7f4",
+      "--surface-1": "#f1f1ed",
+      "--surface-2": "#e4e5e0",
+      "--text": "#070707",
+      "--text-muted": "#5c5c56",
+      "--accent": "#070707",
+      "--accent-text": "#806014",
       "--gain": "#0f8a6a",
       "--loss": "#d64545",
       "--warning": "#c76a12",
-      "--info": "#2f6fd1",
+      "--info": "#3d3d38",
+      "--info-text": "#070707",
     });
+  });
+
+  it("les deux espaces partagent la police des titres ; le public n'a aucun arrondi", () => {
+    const publicSpace = block('[data-space="public"]');
+    const appSpace = block('[data-space="app"]');
+
+    expect(publicSpace["--font-display"]).toBe(appSpace["--font-display"]);
+    expect(publicSpace["--font-display"]).toMatch(/^"Bodoni Moda Variable"/);
+    expect(publicSpace).toMatchObject({ "--radius-card": "0", "--radius-field": "0" });
+    expect(appSpace["--radius-card"]).toBe("18px");
   });
 });
 
@@ -125,64 +136,3 @@ describe("séries de graphiques (ADR-019 D7)", () => {
     }
   });
 });
-
-/** « color-mix(in srgb, var(--x) 80%, transparent) » : le token mélangé et son opacité. */
-function translucent(tokens: Tokens, name: string): { color: string; alpha: number } {
-  const match = /color-mix\(in srgb, (var\((--[\w-]+)\)|#[0-9a-f]{6}) (\d+)%, transparent\)/i.exec(
-    tokens[name] ?? "",
-  );
-  if (match === null) {
-    throw new Error(`${name} n'est pas un mélange sRGB avec la transparence`);
-  }
-  const color = match[2] === undefined ? (match[1] ?? "") : resolve(tokens, match[2]);
-  return { color, alpha: Number(match[3]) / 100 };
-}
-
-/** Une couleur d'opacité `alpha` posée sur un fond opaque, comme le navigateur la compose. */
-function composite(top: string, alpha: number, bottom: string): string {
-  const channels = (hex: string) =>
-    [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
-  const mixed = channels(top).map((channel, index) =>
-    Math.round(channel * alpha + (channels(bottom)[index] ?? 0) * (1 - alpha)),
-  );
-  return `#${mixed.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
-}
-
-const PAGE_GLOWS = ["--page-glow-1", "--page-glow-2", "--page-glow-3"];
-
-describe.each(Object.entries(variants))(
-  "tableau de bord « verre » — thème %s (ADR-022 D9)",
-  (_name, tokens) => {
-    // Le pire cas : une carte en verre posée au cœur de chaque lueur du fond, à pleine intensité,
-    // ou là où deux lueurs se croisent
-    const glowOver = (glow: string, backdrop: string) => {
-      const { color, alpha } = translucent(tokens, glow);
-      return composite(color, alpha, backdrop);
-    };
-    const background = resolve(tokens, "--bg");
-    const glowsOnBackground = PAGE_GLOWS.map((glow) => glowOver(glow, background));
-    const crossedGlows = PAGE_GLOWS.flatMap((glow) =>
-      PAGE_GLOWS.filter((other) => other !== glow).map((other) =>
-        glowOver(other, glowOver(glow, background)),
-      ),
-    );
-    const fill = translucent(tokens, "--glass-fill");
-    const glassCards = [background, ...glowsOnBackground, ...crossedGlows].map((backdrop) =>
-      composite(fill.color, fill.alpha, backdrop),
-    );
-
-    it.each(TEXT_TOKENS)("%s se lit sur une carte en verre, partout (≥ 4,5:1)", (textToken) => {
-      for (const card of glassCards) {
-        const ratio = contrastRatio(resolve(tokens, textToken), card);
-        expect(ratio, `${textToken} sur ${card}`).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
-      }
-    });
-
-    it.each(UI_TOKENS)("%s se distingue d'une carte en verre (≥ 3:1)", (uiToken) => {
-      for (const card of glassCards) {
-        const ratio = contrastRatio(resolve(tokens, uiToken), card);
-        expect(ratio, `${uiToken} sur ${card}`).toBeGreaterThanOrEqual(AA_LARGE_TEXT_AND_UI);
-      }
-    });
-  },
-);

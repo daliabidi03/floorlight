@@ -9,7 +9,7 @@ import { renderAppAt } from "@/test/render";
 import { ACTIVITIES, AUDIENCES, QUESTIONS, STEPS } from "../utils/discover-content";
 
 const REQUIRED_SECTIONS = [
-  "Une salle de marché où l'on apprend sans risque",
+  "Apprendre sans risque",
   "Quatre façons d'entrer en salle",
   "Ce que l'on fait dans la salle",
   "Trois étapes pour commencer",

@@ -30,8 +30,11 @@ describe("« À quoi sert cette page » (EXT-62)", () => {
     expect(missing).toEqual([]);
   });
 
-  it("chaque objectif est une phrase courte, sans pavé (EXT-61)", () => {
-    const tooLong = Object.entries(PAGE_PURPOSES).filter(([, purpose]) => purpose.length > 90);
+  it("chaque objectif tient en une ligne de 12 mots au plus (EXT-61, EXT-87)", () => {
+    const wordsOf = (text: string) => text.split(/\s+/).filter((word) => /\p{L}/u.test(word));
+    const tooLong = Object.entries(PAGE_PURPOSES).filter(
+      ([, purpose]) => purpose.length > 90 || wordsOf(purpose).length > 12,
+    );
 
     expect(tooLong).toEqual([]);
   });

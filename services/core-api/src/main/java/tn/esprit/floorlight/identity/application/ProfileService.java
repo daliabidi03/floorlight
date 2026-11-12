@@ -18,7 +18,6 @@ import tn.esprit.floorlight.identity.domain.UserAccount;
 import tn.esprit.floorlight.identity.domain.UserAccounts;
 import tn.esprit.floorlight.identity.domain.UserPreferences;
 import tn.esprit.floorlight.identity.domain.UserPreferences.ReferenceCurrency;
-import tn.esprit.floorlight.identity.domain.UserPreferences.Theme;
 import tn.esprit.floorlight.identity.domain.UserPreferencesStore;
 import tn.esprit.floorlight.shared.AuditAction;
 import tn.esprit.floorlight.shared.BusinessException;
@@ -109,10 +108,9 @@ public class ProfileService {
     }
 
     @Transactional
-    public UserPreferences updatePreferences(
-            UUID userId, Theme theme, ReferenceCurrency referenceCurrency, String timezone) {
+    public UserPreferences updatePreferences(UUID userId, ReferenceCurrency referenceCurrency, String timezone) {
         UserPreferences preferences = preferences(userId);
-        preferences.update(theme, referenceCurrency, timezone, clock.instant());
+        preferences.update(referenceCurrency, timezone, clock.instant());
         return preferences;
     }
 

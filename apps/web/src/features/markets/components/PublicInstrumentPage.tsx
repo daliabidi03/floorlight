@@ -23,7 +23,7 @@ import { PublicInstrumentOverview } from "./PublicInstrumentOverview";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { SourcesLine } from "./SourcesLine";
 import { TradingHoursCard } from "./TradingHoursCard";
-import { PagePurpose } from "@/shared/ui/PagePurpose";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { InstrumentLogo } from "./InstrumentLogo";
 
 const TABS = ["apercu", "actualites", "donnees", "liens"] as const;
@@ -48,6 +48,44 @@ export function PublicInstrumentPage() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 px-4 py-10 md:px-6">
       <BackLink to="/markets" label="Tous les marchés" />
+      {/* L'en-tête reste là pendant le chargement et en cas d'erreur : la page a toujours son titre */}
+      <PageHeader
+        isEntityTitle
+        title={
+          instrument === null ? (
+            symbol
+          ) : (
+            <span className="inline-flex items-center gap-3">
+              <InstrumentLogo
+                logoUrl={instrument.logoUrl}
+                name={instrument.name}
+                symbol={instrument.symbol}
+                size="header"
+              />
+              {instrument.name}
+            </span>
+          )
+        }
+        badges={
+          instrument === null ? undefined : (
+            <>
+              <span className="font-numeric text-sm text-text-muted">{instrument.symbol}</span>
+              <SessionStateBadge state={instrument.market.sessionState} />
+              {!instrument.isTradable && <NonTradableBadge />}
+            </>
+          )
+        }
+      >
+        {instrument !== null && (
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 text-sm text-text-muted">
+            <TermLabel
+              label={ASSET_CLASS_LABELS[instrument.assetClass].singular}
+              code={ASSET_CLASS_GLOSSARY_CODES[instrument.assetClass]}
+            />
+            <TermLabel label={instrument.market.name} code="exchange" />
+          </p>
+        )}
+      </PageHeader>
       {sheet.isLoading && (
         // Tout l'écran est réservé : le pied de page n'apparaît pas pour être aussitôt repoussé
         <div aria-busy="true" className="flex min-h-dvh flex-col gap-4">
@@ -75,32 +113,6 @@ export function PublicInstrumentPage() {
       )}
       {instrument !== null && (
         <>
-          <header className="flex flex-col gap-2">
-            <p className="flex flex-wrap items-center gap-x-1 text-sm text-text-muted">
-              <TermLabel
-                label={ASSET_CLASS_LABELS[instrument.assetClass].singular}
-                code={ASSET_CLASS_GLOSSARY_CODES[instrument.assetClass]}
-              />
-              ·
-              <TermLabel label={instrument.market.name} code="exchange" />
-            </p>
-            <h1 className="flex flex-wrap items-center gap-3 text-3xl">
-              <InstrumentLogo
-                logoUrl={instrument.logoUrl}
-                name={instrument.name}
-                symbol={instrument.symbol}
-                size="header"
-              />
-              <span>{instrument.name}</span>
-              <span className="font-numeric text-base text-text-muted">{instrument.symbol}</span>
-            </h1>
-            <PagePurpose />
-            <span className="flex flex-wrap items-center gap-3">
-              <SessionStateBadge state={instrument.market.sessionState} />
-              {!instrument.isTradable && <NonTradableBadge />}
-            </span>
-          </header>
-
           <Tabs
             label="Parties de la fiche"
             value={tab}

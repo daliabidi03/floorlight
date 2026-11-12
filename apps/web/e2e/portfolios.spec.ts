@@ -5,7 +5,6 @@ import { expect, type Page, test } from "@playwright/test";
 import { analyzeAccessibility } from "./accessibility";
 import { INTERFACE_PORTFOLIO_ID } from "./interface-portfolios";
 import { marketOrder } from "./orders";
-import { THEME_VARIANTS, usePreferences } from "./preferences";
 import {
   collectConsoleProblems,
   DEMO_PASSWORD,
@@ -27,66 +26,63 @@ async function expectNoAccessibilityViolation(page: Page) {
 test.describe("écrans des portefeuilles (interface seule)", () => {
   test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
 
-  for (const variant of THEME_VARIANTS) {
-    test(`la liste et un portefeuille respectent WCAG 2.2 AA en thème ${variant.name}`, async ({
-      page,
-    }) => {
-      await usePreferences(page, variant);
-      await openAdminSession(page);
+  test(`la liste et un portefeuille respectent WCAG 2.2 AA (thème fixe de l'espace, EXT-88)`, async ({
+    page,
+  }) => {
+    await openAdminSession(page);
 
-      await page.goto("/portfolios");
-      await expect(page.getByRole("link", { name: "Croissance" })).toBeVisible();
-      await expectNoAccessibilityViolation(page);
+    await page.goto("/portfolios");
+    await expect(page.getByRole("link", { name: "Croissance" })).toBeVisible();
+    await expectNoAccessibilityViolation(page);
 
-      await page.goto(`/portfolios/${INTERFACE_PORTFOLIO_ID}`);
-      await expect(
-        page.getByRole("table", { name: "Journal des mouvements de liquidités" }),
-      ).toBeVisible();
-      // Risque (RSK-02, UI-08) : indicateurs, VaR par méthode, positions et carte des corrélations
-      await expect(
-        page.getByRole("region", { name: "Indicateurs de risque essentiels" }),
-      ).toBeVisible();
-      await expect(page.getByRole("table", { name: "Risque de chaque position" })).toBeVisible();
-      await expect(
-        page.getByRole("table", { name: "Limites de risque du portefeuille" }),
-      ).toContainText("Votre règle");
-      await expect(
-        page.getByRole("table", { name: "Corrélations des rendements journaliers" }),
-      ).toBeVisible();
-      // Performance (UI-05) : rendements par période face à l'indice
-      await expect(
-        page.getByRole("table", { name: "Rendement du portefeuille et de l'indice par période" }),
-      ).toContainText("Depuis le début");
-      // Après l'ordre (RSK-04) : alertes et effet des dernières exécutions
-      await expect(page.getByRole("list", { name: "Alertes du portefeuille" })).toContainText(
-        "Seuil de blocage dépassé",
-      );
-      await expect(
-        page.getByRole("table", { name: "Effet des dernières exécutions sur le risque" }),
-      ).toBeVisible();
-      await expectNoAccessibilityViolation(page);
+    await page.goto(`/portfolios/${INTERFACE_PORTFOLIO_ID}`);
+    await expect(
+      page.getByRole("table", { name: "Journal des mouvements de liquidités" }),
+    ).toBeVisible();
+    // Risque (RSK-02, UI-08) : indicateurs, VaR par méthode, positions et carte des corrélations
+    await expect(
+      page.getByRole("region", { name: "Indicateurs de risque essentiels" }),
+    ).toBeVisible();
+    await expect(page.getByRole("table", { name: "Risque de chaque position" })).toBeVisible();
+    await expect(
+      page.getByRole("table", { name: "Limites de risque du portefeuille" }),
+    ).toContainText("Votre règle");
+    await expect(
+      page.getByRole("table", { name: "Corrélations des rendements journaliers" }),
+    ).toBeVisible();
+    // Performance (UI-05) : rendements par période face à l'indice
+    await expect(
+      page.getByRole("table", { name: "Rendement du portefeuille et de l'indice par période" }),
+    ).toContainText("Depuis le début");
+    // Après l'ordre (RSK-04) : alertes et effet des dernières exécutions
+    await expect(page.getByRole("list", { name: "Alertes du portefeuille" })).toContainText(
+      "Seuil de blocage dépassé",
+    );
+    await expect(
+      page.getByRole("table", { name: "Effet des dernières exécutions sur le risque" }),
+    ).toBeVisible();
+    await expectNoAccessibilityViolation(page);
 
-      // Tableau de bord (UI-02) : en-tête, widgets du portefeuille, puis le mode « Personnaliser »
-      await page.goto("/dashboard");
-      const widgets = page.getByRole("list", { name: "Widgets du tableau de bord" });
-      await expect(widgets).toContainText("Qu'ai-je fait dernièrement ?");
-      await expect(widgets).toContainText("Feu rouge · score 100 sur 100");
-      await expect(page.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
-      await expect(page.getByRole("region", { name: "Portefeuille Croissance" })).toContainText(
-        "depuis la clôture du 27/10/2026",
-      );
-      await page.getByRole("button", { name: "Personnaliser" }).click();
-      await expect(page.getByRole("button", { name: "Monter « Performance »" })).toBeVisible();
-      await expectNoAccessibilityViolation(page);
+    // Tableau de bord (UI-02) : en-tête, widgets du portefeuille, puis le mode « Personnaliser »
+    await page.goto("/dashboard");
+    const widgets = page.getByRole("list", { name: "Widgets du tableau de bord" });
+    await expect(widgets).toContainText("Qu'ai-je fait dernièrement ?");
+    await expect(widgets).toContainText("Feu rouge · score 100 sur 100");
+    await expect(page.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Portefeuille Croissance" })).toContainText(
+      "depuis la clôture du 27/10/2026",
+    );
+    await page.getByRole("button", { name: "Personnaliser" }).click();
+    await expect(page.getByRole("button", { name: "Monter « Performance »" })).toBeVisible();
+    await expectNoAccessibilityViolation(page);
 
-      // Historique des transactions (TRD-05)
-      await page.goto("/transactions");
-      await expect(page.getByRole("table", { name: "Historique des transactions" })).toContainText(
-        "Déclenché par le stop-loss",
-      );
-      await expectNoAccessibilityViolation(page);
-    });
-  }
+    // Historique des transactions (TRD-05)
+    await page.goto("/transactions");
+    await expect(page.getByRole("table", { name: "Historique des transactions" })).toContainText(
+      "Déclenché par le stop-loss",
+    );
+    await expectNoAccessibilityViolation(page);
+  });
 });
 
 /**

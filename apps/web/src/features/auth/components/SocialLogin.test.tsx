@@ -88,7 +88,7 @@ describe("connexion avec un fournisseur (EXT-50)", () => {
     setTimeout(answer, 100);
     await renderAppAt("/login");
 
-    await screen.findByRole("heading", { level: 1, name: "Connexion" });
+    await screen.findByRole("heading", { level: 1, name: "Se connecter" });
     expect(
       screen.getByRole("button", { name: "Continuer avec Fournisseur de test" }),
     ).toBeInTheDocument();

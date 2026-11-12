@@ -355,7 +355,7 @@ Décisions détaillées : [ADR-005](../decisions/ADR-005-securite-identite-audit
 ## 11. Design et ergonomie
 
 Les règles sont dans [`docs/02-design-et-ux.md`](../02-design-et-ux.md) :
-- **identité propre** : un seul accent violet « lumière » ; polices Newsreader (titres), Atkinson Hyperlegible Next (texte) et Atkinson Hyperlegible Mono (chiffres tabulaires), gratuites et lisibles avec les accents français ([ADR-054](../decisions/ADR-054-typographie.md)) ;
+- **identité propre** : un seul accent, l'or du logo ; partie publique claire dans le registre Didone, application sombre (EXT-88) ; polices Bodoni Moda (titres), Atkinson Hyperlegible Next (texte) et Atkinson Hyperlegible Mono (chiffres tabulaires), gratuites et lisibles avec les accents français ([ADR-054](../decisions/ADR-054-typographie.md)) ;
 - **clair et court** (lot C) : une idée par phrase, le détail à la demande ; en haut de chaque page, une ligne « À quoi sert cette page », vérifiée sur toutes les routes par un test ;
 - **images réelles** : photographies et documents d'archives de l'histoire des marchés (Wikimedia Commons, domaine public ou CC0), en noir et blanc, à la place des icônes décoratives ; crédités sur la page des sources ;
 - **un logo par instrument** : logo de la société, drapeau ou matière première, tirés de Wikidata et Wikimedia Commons avec leur licence et gardés en base ; une pastille à initiales sinon ([ADR-055](../decisions/ADR-055-logos-des-instruments.md)) ;

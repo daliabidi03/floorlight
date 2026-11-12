@@ -25,6 +25,9 @@ function open(path: string, handlers: Record<string, FakeHandler> = {}) {
   return renderAppAt(path);
 }
 
+/** Attente d'un écran chargé à la demande (même convention que DashboardPage.test.tsx). */
+const LAZY_SCREEN_WAIT = { timeout: 5000 };
+
 describe("Scénarios de marché (FOR-05)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -63,7 +66,11 @@ describe("Scénarios de marché (FOR-05)", () => {
 
     await user.click(await screen.findByRole("button", { name: "Jouer Le krach" }));
 
-    expect(await screen.findByText("Départ, avant la séance 1 sur 20")).toBeVisible();
+    // L'écran de la partie est chargé à la demande : sous forte charge, son fichier arrive après la
+    // seconde d'attente par défaut (échec du 12/11/2026 à une charge de 45)
+    expect(
+      await screen.findByText("Départ, avant la séance 1 sur 20", {}, LAZY_SCREEN_WAIT),
+    ).toBeVisible();
     expect(screen.getByText(/Les actions montent depuis cinq ans/)).toBeVisible();
   });
 
@@ -86,7 +93,11 @@ describe("Une partie de scénario (FOR-05)", () => {
     const user = userEvent.setup();
     await open(RUN_PATH);
 
-    expect(await screen.findByText("Départ, avant la séance 1 sur 20")).toBeVisible();
+    // L'écran de la partie est chargé à la demande : sous forte charge, son fichier arrive après la
+    // seconde d'attente par défaut (échec du 12/11/2026 à une charge de 45)
+    expect(
+      await screen.findByText("Départ, avant la séance 1 sur 20", {}, LAZY_SCREEN_WAIT),
+    ).toBeVisible();
     await user.selectOptions(screen.getByRole("combobox", { name: "Actif" }), "ACTIONS");
     await user.type(screen.getByRole("textbox", { name: "Quantité" }), "200");
     await user.click(screen.getByRole("button", { name: "Ajouter l'ordre" }));

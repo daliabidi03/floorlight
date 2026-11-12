@@ -318,10 +318,10 @@
   {
    "id": "page:/discover",
    "kind": "PAGE",
-   "title": "Comprendre ce que fait une salle de marché, avant de créer un compte.",
-   "text": "Comprendre ce que fait une salle de marché, avant de créer un compte.",
+   "title": "Comprendre une salle de marché avant de créer un compte.",
+   "text": "Comprendre une salle de marché avant de créer un compte.",
    "link": "/discover",
-   "source": "La page Comprendre ce que fait une salle de marché, avant de créer un compte.",
+   "source": "La page Comprendre une salle de marché avant de créer un compte.",
    "audience": "ALL"
   },
   {
@@ -381,10 +381,10 @@
   {
    "id": "page:/login",
    "kind": "PAGE",
-   "title": "Connexion",
-   "text": "Se connecter à son compte. Connexion sécurisée, avec double authentification (2FA) optionnelle.",
+   "title": "Se connecter",
+   "text": "Retrouver votre portefeuille virtuel et vos ordres. Connexion sécurisée, avec double authentification (2FA) optionnelle.",
    "link": "/login",
-   "source": "La page Connexion",
+   "source": "La page Se connecter",
    "audience": "ALL"
   },
   {
@@ -408,10 +408,10 @@
   {
    "id": "page:/markets/places",
    "kind": "PAGE",
-   "title": "Toutes les places boursières du monde",
+   "title": "Places boursières du monde",
    "text": "Voir les places de cotation, leurs horaires et leurs indices. Codes MIC, fuseaux, horaires, indices principaux et sites officiels.",
    "link": "/markets/places",
-   "source": "La page Toutes les places boursières du monde",
+   "source": "La page Places boursières du monde",
    "audience": "market:read"
   },
   {
@@ -472,7 +472,7 @@
    "id": "page:/register",
    "kind": "PAGE",
    "title": "Créer un compte",
-   "text": "Créer un compte gratuit, avec de l'argent virtuel. Inscription avec vérification de l'adresse e-mail.",
+   "text": "Accéder gratuitement à la salle, avec de l'argent virtuel. Inscription avec vérification de l'adresse e-mail.",
    "link": "/register",
    "source": "La page Créer un compte",
    "audience": "ALL"
@@ -517,7 +517,7 @@
    "id": "page:/stress-testing/scenarios-and-thresholds",
    "kind": "PAGE",
    "title": "Scénarios de stress et seuils",
-   "text": "Publier des scénarios de stress pour tous et régler les seuils des zones. Scénarios publiés pour tous et seuils des zones verte, orange, rouge.",
+   "text": "Publier les scénarios de stress et régler les seuils des zones. Scénarios publiés pour tous et seuils des zones verte, orange, rouge.",
    "link": "/stress-testing/scenarios-and-thresholds",
    "source": "La page Scénarios de stress et seuils",
    "audience": "stress_scenario:manage"
@@ -2842,6 +2842,15 @@
    "text": "L'utilisateur demande une refonte de la page d'accueil d'après une spécification de design (une parfumerie fictive, « Orris ») dont on reprend la technique et le registre, pas le contenu ni le rose. Les points demandés : registre : « Didone », Bodoni Moda pour tout, Caveat Brush trois fois au plus, filets, aucun arrondi, aucune ombre, aucun dégradé ; couleurs : plâtre, papiers, encre presque noire, sauge, et l'accent unique de Floorlight à la place du rose ; structure : trois étages épinglés entre des bandes ; animation : un seul gestionnaire de défilement, un seul IntersectionObserver, une …",
    "link": "",
    "source": "docs/decisions/ADR-063-accueil-scroll-choregraphie.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-064",
+   "kind": "DECISION",
+   "title": "ADR-064 — Une seule identité, un thème fixe par espace, peu de texte",
+   "text": "Le site avait deux identités : l'accueil en Didone (plâtre, encre, or, filets), le reste en « verre et lumière » violet, chacun en sombre et en clair au choix. L'utilisateur demande une seule famille, un thème fixe par espace et beaucoup moins de texte. Le sujet officiel (PDF, relu le 12/11/2026) n'exige aucun choix de thème : ce choix disparaît partout, profil compris.",
+   "link": "",
+   "source": "docs/decisions/ADR-064-identite-unique-et-peu-de-texte.md",
    "audience": "ALL"
   },
   {

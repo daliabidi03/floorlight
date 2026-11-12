@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
-import { THEME_VARIANTS, usePreferences } from "./preferences";
 import {
   pageLongTasks,
   renderingReport,
@@ -26,23 +25,20 @@ test.describe("la planète des marchés", () => {
     }
   });
 
-  for (const variant of THEME_VARIANTS) {
-    test(`s'allume sur la page Découvrir et respecte WCAG 2.2 AA — thème ${variant.name}`, async ({
-      page,
-    }, testInfo) => {
-      await usePreferences(page, variant);
-      await page.goto("/discover");
+  test(`s'allume sur la page Découvrir et respecte WCAG 2.2 AA (thème fixe de l'espace, EXT-88)`, async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/discover");
 
-      const planet = page.getByRole("region", { name: "La planète des marchés" });
-      await expect(
-        planet.getByRole("img", { name: /places de cotation ouvertes sur/ }),
-      ).toBeVisible();
-      await expect(planet.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
-      await expect(planet).toContainText("À retenir");
-      expect((await analyzeAccessibility(page)).violations).toEqual([]);
-      await planet.screenshot({ path: testInfo.outputPath(`planete-${variant.name}.png`) });
-    });
-  }
+    const planet = page.getByRole("region", { name: "La planète des marchés" });
+    await expect(
+      planet.getByRole("img", { name: /places de cotation ouvertes sur/ }),
+    ).toBeVisible();
+    await expect(planet.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
+    await expect(planet).toContainText("À retenir");
+    expect((await analyzeAccessibility(page)).violations).toEqual([]);
+    await planet.screenshot({ path: testInfo.outputPath("planete.png") });
+  });
 
   test("au clavier, chaque ville se détaille ; le tableau des places dit tout sans le dessin", async ({
     page,

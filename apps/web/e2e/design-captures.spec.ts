@@ -19,7 +19,6 @@ const SERIES = process.env.DESIGN_CAPTURES;
 const FOLDER = fileURLToPath(
   new URL(`../../../docs/captures/design/${SERIES ?? "aucune"}/`, import.meta.url),
 );
-const THEMES = ["sombre", "clair"] as const;
 const LEGACY_WIDTH = 1280;
 const CAPTURE_HEIGHT = 900;
 const WIDTHS = (process.env.DESIGN_WIDTHS ?? String(LEGACY_WIDTH)).split(",").map(Number);
@@ -32,7 +31,6 @@ const GIF_FRAME_MS = 700;
 const HOME_SCROLL_STEPS = 18;
 const HOME_SCROLL_PX = 450;
 const DASHBOARD_FRAMES = 16;
-type Theme = (typeof THEMES)[number];
 
 /** Un portefeuille dans les quatre classes d'actifs : chaque écran montre de vraies données. */
 const PURCHASES = [
@@ -42,50 +40,22 @@ const PURCHASES = [
   { symbol: "EURUSD", quantity: "5000" },
 ];
 
-async function setTheme(page: Page, theme: Theme) {
-  const wanted = theme === "sombre" ? "dark" : "light";
-  const current = await page.evaluate(() => document.documentElement.dataset.theme);
-  if (current !== wanted) {
-    await page
-      .getByRole("button", {
-        name: wanted === "dark" ? "Passer au thème sombre" : "Passer au thème clair",
-      })
-      .first()
-      .click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", wanted);
-  }
-}
-
+/** Chaque capture dans le thème fixe de son espace (EXT-88), à chaque largeur. */
 async function capture(page: Page, name: string, path: string, ready: () => Promise<void>) {
-  // Le thème se choisit à la plus grande largeur : sous 640 px, son bouton passe dans le menu du
-  // compte (docs/02 §7) ; il est ensuite gardé avec les préférences pour les autres largeurs.
-  const widest = Math.max(...WIDTHS);
-  for (const theme of THEMES) {
-    await page.setViewportSize({ width: widest, height: CAPTURE_HEIGHT });
+  for (const width of WIDTHS) {
+    // Une seule largeur, celle d'origine : les noms de fichiers d'avant sont gardés
+    const suffix = WIDTHS.length === 1 && width === LEGACY_WIDTH ? "" : `-${String(width)}`;
+    await page.setViewportSize({ width, height: CAPTURE_HEIGHT });
     await page.goto(path);
-    // Écran prêt d'abord : le profil relu (thème enregistré) ne doit pas défaire la bascule
     await ready();
     await page.waitForLoadState("networkidle");
-    await setTheme(page, theme);
-    for (const width of WIDTHS) {
-      // Une seule largeur, celle d'origine : les noms de fichiers d'avant sont gardés
-      const suffix = WIDTHS.length === 1 && width === LEGACY_WIDTH ? "" : `-${String(width)}`;
-      await page.setViewportSize({ width, height: CAPTURE_HEIGHT });
-      await page.goto(path);
-      await ready();
-      await page.waitForLoadState("networkidle");
-      await expect(page.locator("html")).toHaveAttribute(
-        "data-theme",
-        theme === "sombre" ? "dark" : "light",
-      );
-      await page.screenshot({
-        path: `${FOLDER}${name}-${theme}${suffix}.jpg`,
-        type: "jpeg",
-        quality: 80,
-        animations: "disabled",
-        fullPage: IS_FULL_PAGE,
-      });
-    }
+    await page.screenshot({
+      path: `${FOLDER}${name}${suffix}.jpg`,
+      type: "jpeg",
+      quality: 80,
+      animations: "disabled",
+      fullPage: IS_FULL_PAGE,
+    });
   }
 }
 
@@ -206,7 +176,6 @@ test.describe("captures du design", () => {
     await page.goto("/");
     await heading(page);
     await page.waitForLoadState("networkidle");
-    await setTheme(page, "sombre");
     await recordGif(page, "accueil", HOME_SCROLL_STEPS, async (index) => {
       if (index > 0) {
         await page.mouse.wheel(0, HOME_SCROLL_PX);
@@ -218,7 +187,6 @@ test.describe("captures du design", () => {
     await page.goto("/dashboard");
     await heading(page);
     await page.waitForLoadState("networkidle");
-    await setTheme(page, "sombre");
     await recordGif(page, "tableau-de-bord", DASHBOARD_FRAMES, () =>
       page.waitForTimeout(GIF_FRAME_MS),
     );

@@ -1,10 +1,11 @@
 import type { CourseResponse } from "@/shared/lib/api/generated/core-api";
 import { formatPlainNumber } from "@/shared/i18n/format";
+import { CardHint } from "@/shared/ui/CardHint";
 
 /** Les premières leçons montrées ; les autres sont comptées. */
-const SHOWN_LESSONS = 4;
+const SHOWN_LESSONS = 3;
 
-/** Un parcours de l'Académie pour un visiteur : son but, ses leçons, sa durée totale. */
+/** Un parcours de l'Académie pour un visiteur : ses leçons et sa durée ; son but derrière ⓘ (EXT-87). */
 export function CourseOverview({ course, rank }: { course: CourseResponse; rank: number }) {
   const minutes = course.lessons.reduce((total, lesson) => total + lesson.durationMinutes, 0);
   const others = course.lessons.length - SHOWN_LESSONS;
@@ -15,10 +16,10 @@ export function CourseOverview({ course, rank }: { course: CourseResponse; rank:
       className="flex flex-col gap-4 rounded-card surface-glass border p-6"
     >
       <p className="font-numeric text-sm text-accent-text">Parcours {rank}</p>
-      <h3 id={headingId} className="text-xl">
+      <h3 id={headingId} className="flex items-center gap-1 text-xl">
         {course.title}
+        <CardHint title={course.title} text={course.summary} />
       </h3>
-      <p className="text-text-muted">{course.summary}</p>
       <p className="text-sm text-text-muted">
         <span className="font-numeric text-text">{formatPlainNumber(course.lessons.length)}</span>{" "}
         leçons, environ <span className="font-numeric text-text">{formatPlainNumber(minutes)}</span>{" "}

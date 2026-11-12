@@ -30,9 +30,10 @@ export function PurposeLine({
           className="archive-image size-12 shrink-0 rounded-field object-cover"
         />
       )}
+      {/* Une seule ligne, sans étiquette visible (EXT-87) : le lecteur d'écran l'annonce */}
       <p className="text-text-muted">
-        <span className="font-medium text-text">À quoi sert cette page : </span>
-        {purpose}
+        <span className="sr-only">À quoi sert cette page : </span>
+        <span data-page-purpose="">{purpose}</span>
       </p>
     </div>
   );
