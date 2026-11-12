@@ -60,7 +60,7 @@ export function SourceGroupSection({ group, isInitiallyOpen = false }: SourceGro
         />
         <span className="col-span-2 text-sm text-text-muted">{group.summary}</span>
         {!isOpen && (
-          <span className="col-span-2 min-w-0 truncate text-sm text-text-muted">
+          <span className="col-span-2 min-w-0 text-sm text-text-muted">
             {others === 0
               ? names.join(", ")
               : `${names.join(", ")} et ${formatPlainNumber(others)} ${others > 1 ? "autres" : "autre"}`}

@@ -37,10 +37,7 @@ export function LearnPage() {
           <h2 id="parcours" className="text-2xl">
             Les parcours de l'Académie
           </h2>
-          <p className="text-text-muted">
-            Dans l'ordre : chaque parcours s'appuie sur le précédent. Les leçons se lisent avec un
-            compte gratuit, qui garde votre progression.
-          </p>
+          <p className="text-text-muted">Dans l'ordre : chacun s'appuie sur le précédent.</p>
         </div>
         {courses !== null ? (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

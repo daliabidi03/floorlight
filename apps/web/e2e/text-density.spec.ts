@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { PUBLIC_SCREENS } from "./audited-screens";
 import { mockHome } from "./interface-home";
+import { isAgainstRunningStack } from "./session";
 import { auditText, FIRST_SCREEN_WORD_BUDGET } from "./text-audit";
 
 /**
@@ -9,7 +10,8 @@ import { auditText, FIRST_SCREEN_WORD_BUDGET } from "./text-audit";
  * route, à 1 440, 768 et 390 px : aucun chevauchement, aucun texte coupé, aucun texte sous 12 px,
  * un interligne de 1,4 au moins, 120 mots au plus au premier écran, l'en-tête commun complet.
  *
- * Interface seule (dans `task check`, bloquant) : les routes publiques et leurs réponses simulées.
+ * Interface seule (dans `task check`, bloquant) : les routes publiques et leurs réponses simulées ;
+ * sur la plateforme réelle (E2E_BASE_URL), les mêmes routes avec les vraies données.
  * Les écrans de l'application rejoignent cette liste au fil du lot 2, page par page.
  */
 const WIDTHS = [
@@ -27,7 +29,10 @@ for (const viewport of WIDTHS) {
 
     for (const screen of PUBLIC_SCREENS) {
       test(`${screen.name} (${screen.path})`, async ({ page }) => {
-        await mockHome(page);
+        // Sur la plateforme réelle, les vraies données ; sinon, les réponses simulées
+        if (!isAgainstRunningStack) {
+          await mockHome(page);
+        }
         await page.goto(screen.path);
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
         // Les données simulées arrivent, les polices sont prêtes : la page ne bouge plus
