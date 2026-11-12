@@ -30,7 +30,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
     "Tout savoir d'un instrument avant de le trader : cours, graphique, chiffres.",
   "/markets/places": "Voir les places de cotation, leurs horaires et leurs indices.",
   "/markets/places/:mic": "Voir les horaires, les jours fermés et l'indice d'une place.",
-  "/trade": "Passer un ordre, après un contrôle du risque.",
+  "/trade": "Acheter ou vendre, après un contrôle du risque.",
   "/portfolios": "Suivre vos portefeuilles : positions, gains et risques.",
   "/portfolios/:portfolioId": "Suivre un portefeuille : valeur, positions et mouvements.",
   "/transactions": "Retrouver chaque exécution, la filtrer et l'exporter.",

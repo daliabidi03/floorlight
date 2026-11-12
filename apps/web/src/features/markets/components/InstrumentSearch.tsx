@@ -27,7 +27,7 @@ export type InstrumentSearchVariant = "sidebar" | "icon";
 
 const TRIGGER_CLASSES: Record<InstrumentSearchVariant, string> = {
   sidebar:
-    "flex min-h-10 w-full items-center gap-2 rounded-full border border-[color-mix(in_oklab,var(--text)_22%,transparent)] bg-bg px-3 text-sm text-text-muted hover:text-text",
+    "flex min-h-10 w-full items-center gap-2 rounded-full border border-[color-mix(in_oklab,var(--text)_22%,transparent)] bg-bg pr-20 pl-3 text-sm text-text-muted hover:text-text",
   icon: "inline-flex size-10 items-center justify-center rounded-full text-text-muted hover:bg-surface-2 hover:text-text",
 };
 
@@ -92,29 +92,32 @@ export function InstrumentSearch({ variant }: { variant: InstrumentSearchVariant
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          setIsOpen(true);
-        }}
-        aria-keyshortcuts="Control+K Meta+K"
-        aria-label={variant === "icon" ? "Rechercher un actif" : undefined}
-        title={variant === "icon" ? "Rechercher un actif (Ctrl K)" : undefined}
-        className={TRIGGER_CLASSES[variant]}
-      >
-        <Search size={16} aria-hidden="true" />
+      {/* Le raccourci est posé sur la pilule, hors du bouton : le nom accessible contient alors
+          tout le texte visible du bouton (WCAG 2.5.3) */}
+      <div className={variant === "sidebar" ? "relative" : "contents"}>
+        <button
+          type="button"
+          onClick={() => {
+            setIsOpen(true);
+          }}
+          aria-keyshortcuts="Control+K Meta+K"
+          aria-label="Rechercher un actif"
+          title={variant === "icon" ? "Rechercher un actif (Ctrl K)" : undefined}
+          className={TRIGGER_CLASSES[variant]}
+        >
+          <Search size={16} aria-hidden="true" />
+          {/* Un mot visible : la pilule tient sur une ligne dans la barre de 256 px */}
+          {variant === "sidebar" && <span>Rechercher</span>}
+        </button>
         {variant === "sidebar" && (
-          <>
-            <span>Rechercher un actif</span>
-            <kbd
-              aria-hidden="true"
-              className="ml-auto rounded-full border border-border px-2 font-numeric text-xs"
-            >
-              Ctrl K
-            </kbd>
-          </>
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-full border border-border px-2 font-numeric text-xs whitespace-nowrap text-text-muted"
+          >
+            Ctrl K
+          </kbd>
         )}
-      </button>
+      </div>
       <CommandPalette
         open={isOpen}
         onOpenChange={(open) => {

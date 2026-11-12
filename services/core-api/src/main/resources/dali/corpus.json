@@ -526,7 +526,7 @@
    "id": "page:/trade",
    "kind": "PAGE",
    "title": "Passer un ordre",
-   "text": "Passer un ordre, après un contrôle du risque. Ticket d'ordre et feu de risque avant chaque transaction.",
+   "text": "Acheter ou vendre, après un contrôle du risque. Ticket d'ordre et feu de risque avant chaque transaction.",
    "link": "/trade",
    "source": "La page Passer un ordre",
    "audience": "order:place"

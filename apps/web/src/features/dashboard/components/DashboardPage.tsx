@@ -25,6 +25,8 @@ import { ProfitLossCard } from "./ProfitLossCard";
 import { SessionSummary } from "./SessionSummary";
 import { TradeHistoryTable } from "./TradeHistoryTable";
 
+/** L'objectif du tableau de bord d'un administrateur : la plateforme d'abord (12 mots au plus). */
+const SUPERVISOR_PURPOSE = "Vérifier la santé de la plateforme, puis le portefeuille d'exemple.";
 /** Les onglets du tableau de bord d'un portefeuille (EXT-89), dans l'adresse (`?onglet=`). */
 const TABS = ["apercu", "positions", "marches", "widgets"] as const;
 /** Les widgets montrés tels quels dans les onglets Positions et Marchés. */
@@ -121,7 +123,10 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={isSupervisor ? "Pilotage de la plateforme" : "Tableau de bord"} />
+      <PageHeader
+        title={isSupervisor ? "Pilotage de la plateforme" : "Tableau de bord"}
+        purpose={isSupervisor ? SUPERVISOR_PURPOSE : undefined}
+      />
       {isSupervisor && <AdminBriefing />}
       {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
       {portfolio !== null && (

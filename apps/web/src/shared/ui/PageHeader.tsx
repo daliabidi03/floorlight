@@ -21,6 +21,8 @@ interface PageHeaderProps {
    * 2 à 4 mots d'un titre de page ; il tient sur deux lignes au plus (EXT-87).
    */
   isEntityTitle?: boolean;
+  /** L'objectif de la page quand il dépend de qui la lit (12 mots au plus) ; sinon celui de l'adresse. */
+  purpose?: string;
   /** 1 pour un écran ; 3 pour le montrer en exemple dans une page (/design). */
   headingLevel?: 1 | 3;
 }
@@ -40,6 +42,7 @@ export function PageHeader({
   actions,
   children,
   isEntityTitle = false,
+  purpose,
   headingLevel = 1,
 }: PageHeaderProps) {
   const Heading = headingLevel === 1 ? "h1" : "h3";
@@ -71,7 +74,7 @@ export function PageHeader({
           )}
         </div>
         {/* L'objectif de la page (EXT-62) ; pas dans un en-tête montré en exemple (/design) */}
-        {headingLevel === 1 && <PagePurpose className="mt-2" />}
+        {headingLevel === 1 && <PagePurpose className="mt-2" purpose={purpose} />}
         {children}
       </div>
       {actions !== undefined && (

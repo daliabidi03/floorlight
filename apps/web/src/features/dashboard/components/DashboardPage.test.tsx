@@ -616,7 +616,17 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
             apiP95LatencyMilliseconds: 80,
             apiLatencyTargetMilliseconds: 300,
           },
-          sources: [],
+          sources: [
+            {
+              code: "NEWS",
+              name: "Actualités",
+              state: "DEGRADED",
+              lastSuccessAt: null,
+              detail: null,
+              instruments: null,
+              realPrices: null,
+            },
+          ],
           database: { sizeBytes: 1, isQueryTrackingAvailable: false, slowQueries: [] },
           checkedAt: "2026-11-06T10:00:00Z",
         }),
@@ -626,6 +636,10 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Pilotage de la plateforme" }),
     ).toBeInTheDocument();
+    // L'objectif dit ce que fait un superviseur ici, pas « votre argent »
+    expect(
+      screen.getByText("Vérifier la santé de la plateforme, puis le portefeuille d'exemple."),
+    ).toBeVisible();
     const glance = await screen.findByRole("region", { name: "En un coup d'œil" });
     expect(await within(glance).findByText("1/1")).toBeVisible();
     expect(await within(glance).findByText("62 exécutés, 0 refusés.")).toBeVisible();
@@ -633,6 +647,9 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       "href",
       "/admin/market-data",
     );
+    // Le nombre de sources à revoir reste visible ; leurs noms, souvent longs, derrière ⓘ
+    const review = within(glance).getByText(/^À revoir : 1 source/);
+    expect(await readHint(userEvent.setup(), review, "À revoir")).toBe("Actualités (dégradée).");
   });
 
   it("garde l'explication repliée, et l'ouvre à la demande", async () => {
