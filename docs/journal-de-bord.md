@@ -5,6 +5,28 @@
 
 ---
 
+## 12/11/2026 — Lot 4 : le stress testing compris en 5 secondes (EXT-91)
+
+Branche `feature/EXT-91-stress-testing-5-secondes` (partie du lot 3). Décisions : [ADR-067](decisions/ADR-067-stress-testing-en-5-secondes.md). Captures : [`docs/captures/design/lot-4/`](captures/design/lot-4/).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| En entrant : « On simule une crise sur une banque pour voir si elle reste solide » ; schéma Banque → Crise (choc) → Effets sur ses indicateurs → Verdict | carte `StressIntro` sous l'en-tête, phrase mot pour mot, `StepChain` (deux colonnes sur téléphone) | `StressTestingPage.test.tsx`, captures `lot-4/apres/stress-testing-*` |
+| Verdict d'abord : « Résiste » ou « Fragile » en grand, chiffre clé avant et après (solvabilité, liquidité), seuil réglementaire bien visible | `StressVerdict` en tête de chaque résultat ; « au départ → au plus bas » ; « Minimum réglementaire : 10,0 % » ; règle unique (ADR-067 D2) | `verdict.test.ts`, `StressTestingPage.test.tsx` |
+| « Démo guidée » : un scénario prêt sur une banque du panel, les 4 étapes une par une, une phrase courte chacune | hausse des taux sur les banques conventionnelles tunisiennes, vrai calcul de risk-lab (1 s sur la plateforme), étapes calculées sur le résultat | `StressTestingPage.test.tsx`, `e2e/stress-testing.spec.ts`, captures `lot-4/apres/demo-etape-*` |
+| Détail derrière ⓘ et volets, jamais au premier écran | onglets et ⓘ inchangés ; seuils et définitions derrière ⓘ | critique, critère 5 « oui » |
+| Critique : « Après 10 secondes, peux-tu dire ce que fait cette page ? » | **oui** à 1 440 et à 390 px ; neuf remarques corrigées | ADR-067 « Critique indépendante » |
+
+**Décisions prises à ta place :**
+- « Fragile » ne dépend que de la solvabilité et de la liquidité, les chiffres affichés ; un autre indicateur rouge est « À surveiller » (ADR-067 D2). La première version suivait la zone rouge de tous les indicateurs : la démo disait « Fragile » à cause du ROA alors que les deux chiffres affichés tenaient.
+- La démo porte sur le profil réel (calculé d'après la BCT) des 19 banques conventionnelles, dit « vues comme une seule », plutôt que sur une banque fictive.
+- Le groupe « Modèles » du formulaire devient « Scénarios types ».
+- **À valider :** un scénario nommé « test », publié pour tous, apparaît dans le formulaire de la plateforme (une donnée, non supprimée sans ton accord).
+
+**Problèmes trouvés et corrigés :** `text-4xl` n'existe pas dans l'échelle de l'application (le mot « Fragile » restait petit) ; chiffres du verdict qui se chevauchaient dans une carte étroite ; barre rouge pleine pour un écart affiché « 0,0 pt » (les barres prennent la valeur arrondie affichée, test ajouté) ; étapes de largeurs différentes qui sautaient pendant la démo ; entrée active de la barre latérale hors de vue sur les pages du bas de la liste.
+
+**Vérification de jour :** lint, types, web 1 535 tests ; parcours d'interface 310 (audit de la règle n° 1, écrans, navigation, responsive, Académie, stress testing) ; démo jouée sur la plateforme réelle à 1 440 et 390 px, console propre. **La nuit :** parcours réel de la démo (`e2e/stress-testing.spec.ts`).
+
 ## 12/11/2026 — Lot 3 : l'accueil, résumé des marchés, économie, nouvelle image (EXT-90)
 
 Branche `feature/EXT-90-accueil-marches-economie` (partie du lot 2). Décisions : [ADR-066](decisions/ADR-066-accueil-marches-economie-image.md). Captures avant, après et candidates : [`docs/captures/design/lot-3/`](captures/design/lot-3/).

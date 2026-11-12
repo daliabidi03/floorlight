@@ -508,7 +508,7 @@
    "id": "page:/stress-testing",
    "kind": "PAGE",
    "title": "Stress testing bancaire",
-   "text": "Mesurer comment une banque résiste à une crise. Banques conventionnelles et islamiques, scénarios, modèles, résultats, questions XAI.",
+   "text": "Choisir une banque et une crise, puis lire le verdict. Banques conventionnelles et islamiques, scénarios, modèles, résultats, questions XAI.",
    "link": "/stress-testing",
    "source": "La page Stress testing bancaire",
    "audience": "stress_test:run"
@@ -2869,6 +2869,15 @@
    "text": "L'accueil scroll-chorégraphié (EXT-86) avait retiré l'ancien résumé des marchés. La demande le rétablit dans le registre Didone, ajoute l'économie, et remplace l'image de « Quatre marchés, une seule salle », une capture du tableau de bord en thème clair qui n'existe plus depuis le lot 1.",
    "link": "",
    "source": "docs/decisions/ADR-066-accueil-marches-economie-image.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-067",
+   "kind": "DECISION",
+   "title": "ADR-067 — Le stress testing compris en 5 secondes",
+   "text": "L'écran ouvrait sur un titre-question et un formulaire : il fallait lire plusieurs cartes pour savoir ce qu'il faisait et si une banque tenait. La demande fixe un critère simple : une critique indépendante doit répondre « oui » à « Après 10 secondes, peux-tu dire ce que fait cette page ? ».",
+   "link": "",
+   "source": "docs/decisions/ADR-067-stress-testing-en-5-secondes.md",
    "audience": "ALL"
   },
   {

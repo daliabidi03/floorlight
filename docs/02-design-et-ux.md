@@ -543,3 +543,9 @@ D'après les principes d'une capture de référence décrite dans la demande (no
 - **Un seul bord pour toute la partie publique** : `public-frame` (`--d-edge`, 1 500 px au plus) pour la barre, les pages et le pied de page.
 - L'image de « Quatre marchés » est une photo d'archive en noir et blanc (parquet du NYSE, 1963), dite comme telle dans son étiquette.
 
+## 19. Le stress testing compris en 5 secondes (12/11/2026, lot 4, EXT-91, ADR-067)
+
+- En entrant : une phrase (« On simule une crise sur une banque pour voir si elle reste solide. »), le schéma en quatre étapes et « Démo guidée ».
+- Le verdict d'abord : « Résiste » ou « Fragile » en grand, solvabilité et liquidité « au départ → au plus bas », le seuil écrit en clair ; un autre indicateur rouge est « À surveiller ».
+- Un schéma en étapes (`StepChain`) donne la même largeur à chaque étape ; sur téléphone, il peut passer en deux colonnes sans flèches.
+
