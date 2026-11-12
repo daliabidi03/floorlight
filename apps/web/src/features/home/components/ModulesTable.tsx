@@ -38,27 +38,32 @@ interface ModuleLine {
  * La Salle des jeux n'a pas de ligne : le nombre de ses niveaux n'est pas public (ADR-063 D4).
  */
 export function ModulesTable() {
-  const { figures } = usePublicFigures();
-  const { courses } = usePublicAcademy();
-  const { sources } = useOfficialSources(true);
-  const { showcase } = useStrategyShowcase();
+  const figures = usePublicFigures();
+  const academy = usePublicAcademy();
+  const official = useOfficialSources(true);
+  const strategies = useStrategyShowcase();
+  const { courses } = academy;
+  const { sources } = official;
+  const { showcase } = strategies;
+  const hasError =
+    figures.hasError || academy.hasError || official.hasError || strategies.error !== null;
   const lessons = courses?.reduce((total, course) => total + course.lessons.length, 0) ?? null;
   const lines: ModuleLine[] = [
     {
       name: "Marchés",
       to: "/markets",
       description: "chaque instrument a sa fiche, ouverte sans compte",
-      count: figures?.instruments ?? null,
+      count: figures.figures?.instruments ?? null,
       unit: "instruments",
-      provenance: figures === null ? null : catalogueProvenance(figures),
+      provenance: figures.figures === null ? null : catalogueProvenance(figures.figures),
     },
     {
       name: "Places de cotation",
       to: null,
       description: "leurs horaires et leurs jours fériés, dans votre fuseau horaire",
-      count: figures?.places ?? null,
+      count: figures.figures?.places ?? null,
       unit: "places",
-      provenance: figures === null ? null : catalogueProvenance(figures),
+      provenance: figures.figures === null ? null : catalogueProvenance(figures.figures),
     },
     {
       name: "Académie",
@@ -153,6 +158,23 @@ export function ModulesTable() {
             })}
           </tbody>
         </table>
+        {hasError && (
+          <p role="status" className="d-table__error">
+            Un chiffre n'a pas pu être lu, il reste un tiret.{" "}
+            <button
+              type="button"
+              className="d-table__retry"
+              onClick={() => {
+                figures.retry();
+                academy.retry();
+                official.retry();
+                strategies.retry();
+              }}
+            >
+              Réessayer
+            </button>
+          </p>
+        )}
       </div>
     </section>
   );

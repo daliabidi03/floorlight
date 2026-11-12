@@ -98,6 +98,17 @@ html[data-home] header {
   backdrop-filter: none;
 }
 
+/* Un seul bord pour toute la page : la barre et le pied de page s'alignent sur le contenu */
+html[data-home] {
+  --d-edge: clamp(1rem, 6vw, 5.5rem);
+}
+
+html[data-home] header > div,
+html[data-home] footer > div {
+  max-width: none;
+  padding-inline: var(--d-edge);
+}
+
 .didone {
   font-family: var(--d-serif);
   color: var(--d-ink);
@@ -222,7 +233,7 @@ html[data-home] header {
   flex-direction: column;
   justify-content: center;
   gap: clamp(0.75rem, 2.2vh, 1.5rem);
-  padding: 5rem clamp(1rem, 6vw, 5.5rem) 9rem;
+  padding: 5rem var(--d-edge) 9rem;
   transform: translate3d(0, calc(var(--p) * -46px), 0);
   opacity: calc(1 - var(--p) / 0.7);
 }
@@ -386,7 +397,7 @@ html[data-home] header {
 
 .d-reveal__caption {
   position: absolute;
-  left: clamp(1rem, 6vw, 5.5rem);
+  left: var(--d-edge);
   bottom: clamp(1.25rem, 5vh, 3rem);
   z-index: 1;
   max-width: 30rem;
@@ -404,7 +415,7 @@ html[data-home] header {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   align-items: center;
   gap: clamp(2rem, 6vw, 6rem);
-  padding: 5rem clamp(1rem, 6vw, 5.5rem) 2rem;
+  padding: 5rem var(--d-edge) 2rem;
   background: var(--d-night);
   color: var(--d-night-ink);
 }
@@ -433,6 +444,9 @@ html[data-home] header {
 }
 
 .d-market-row__name {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
   font-size: clamp(1.375rem, 2.6vw, 2.25rem);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -584,7 +598,7 @@ html[data-home][data-theme="dark"] .d-frame__picture--clair {
 .d-band__inner {
   max-width: 1500px;
   margin: 0 auto;
-  padding: 0 clamp(1rem, 6vw, 5.5rem);
+  padding: 0 var(--d-edge);
 }
 
 .d-statement {
@@ -659,7 +673,23 @@ html[data-home][data-theme="dark"] .d-frame__picture--clair {
 }
 
 .d-table__name a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
   text-decoration: none;
+}
+
+.d-table__error {
+  margin-top: 1.25rem;
+  color: var(--d-ink-muted);
+}
+
+.d-table__retry {
+  min-height: 2.75rem;
+  margin-left: 0.25rem;
+  color: var(--d-ink);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .d-table__name a:hover {

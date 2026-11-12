@@ -195,6 +195,10 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     });
     expect(normalized(tableRow("Marchés").textContent)).toContain("— instruments");
     expect(within(tableRow("Marchés")).queryByRole("button")).not.toBeInTheDocument();
+    // L'erreur est dite, avec de quoi réessayer
+    const status = await screen.findByRole("status", { name: "" });
+    expect(status).toHaveTextContent("Un chiffre n'a pas pu être lu, il reste un tiret.");
+    expect(within(status).getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
   });
 
   it("les questions s'ouvrent comme des `details` natifs", async () => {
