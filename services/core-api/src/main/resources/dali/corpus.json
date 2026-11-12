@@ -2863,6 +2863,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-066",
+   "kind": "DECISION",
+   "title": "ADR-066 — L'accueil : résumé des marchés, économie, nouvelle image",
+   "text": "L'accueil scroll-chorégraphié (EXT-86) avait retiré l'ancien résumé des marchés. La demande le rétablit dans le registre Didone, ajoute l'économie, et remplace l'image de « Quatre marchés, une seule salle », une capture du tableau de bord en thème clair qui n'existe plus depuis le lot 1.",
+   "link": "",
+   "source": "docs/decisions/ADR-066-accueil-marches-economie-image.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",
