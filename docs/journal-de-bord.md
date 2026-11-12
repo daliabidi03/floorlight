@@ -46,6 +46,16 @@ Demande du 12/11/2026, enregistrée mot pour mot : [`docs/demandes/2026-11-12-id
 
 **Incident du 12/11/2026, 17 h (de ma faute) :** `task check` complet, lancé sans vider le cache de construction alors que le Mac n'avait que 10 Go libres, a rempli le disque pendant `build:images` (122 Mo libres). Docker Desktop s'est arrêté : **la plateforme (5443) est hors ligne**. Avant cet arrêt, toutes les étapes de contrôle étaient vertes : lint, types, dépôt 36, web 1 502, Python (market-engine 1 426, ai-service 256, risk-lab 299, bibliothèques), Java, parcours d'interface 267 (audit de la règle n° 1 compris). Libéré sans sortir du projet : artefacts de build, captures temporaires (346 Mo, insuffisant). En attente de l'utilisateur : redémarrer Docker Desktop et autoriser la libération de place hors du projet.
 
+**Reprise après l'incident (réponses de l'utilisateur du 12/11/2026, 18 h 45) :** 23 Go libérés par l'utilisateur, Docker redémarré ; `docker builder prune -f` (6 Go). Les 20 conteneurs étaient revenus « healthy » ; `docker compose up -d --wait` a recréé ai-service et risk-lab avec les images construites à 17 h depuis cette branche (code Python identique à `main`). AOF de Redis vérifié en lecture seule (« All AOF files and manifest are valid ») : aucune réparation ; PostgreSQL redémarré proprement. Site de nouveau en ligne.
+
+**Mise en ligne du lot 1 (web seul) :** image en service étiquetée `floorlight-web:avant-lot1` ; image construite pendant que le site tournait (52 s, après `docker builder prune -f`, 27 Go libres) ; bascule `docker compose up -d --no-deps --wait web` : **coupure de 3,4 s**. Retour en une commande : `docker tag floorlight-web:avant-lot1 floorlight-web:latest && docker compose up -d --no-deps --wait web`. core-api (préférences sans thème, migration V82) attend la fenêtre de nuit, après `task db:backup`.
+
+**Parcours réels ciblés (pages publiques, connexion, audit) :** 143 réussis, 4 échecs de l'audit que les données simulées ne montraient pas : 188 mots au premier écran d'Apprendre ; aperçus des familles de sources coupés. Corrigés (trois leçons par parcours, but du parcours derrière ⓘ ; aperçu qui passe à la ligne), revérifiés sur les vraies données.
+
+**Réponses de l'utilisateur appliquées :** colonne `theme` retirée (migration V82) ; Newsreader retirée (fichiers et mentions des documents vivants) ; `CLAUDE.md` règle 18.3 et §14 « dans le thème de l'espace » et nouvelle règle de journée (protection levée puis remise).
+
+**Vérification (ADR-032, règle de journée : sans l'étape `build`) :** lint, types, dépôt 36, web 1 502, Python (market-engine 1 426, ai-service 256, risk-lab 299, bibliothèques 147), Java (core-api 952, gateway 95), parcours d'interface 267 : tout vert. Deux tests web tombaient sous une charge de 21 puis 45, toujours au même endroit : l'écran de partie chargé à la demande, attendu une seconde. Ils attendent désormais 5 s, comme le tableau de bord.
+
 **Relu seul (règle d'or 18.5) :** la critique indépendante de l'ensemble « accueil, pages publiques et connexion » est faite au lot 3, après la nouvelle section de l'accueil, pour garder trois sous-agents en tout (tableau de bord, stress testing, ensemble public).
 
 ---
