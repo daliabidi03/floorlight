@@ -5,6 +5,7 @@ import {
   FLUENT_EMOJI_URL,
   HERO_VIDEO_URL,
   HOME_PHOTO_URL,
+  NYSE_PHOTO_URL,
 } from "@/features/sources/utils/credits";
 
 /** Le nom de chaque image de la barre, dans l'ordre des entrées (EXT-89). */
@@ -80,10 +81,19 @@ export function CreditsSection() {
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">
-          <dt className="font-medium">Capture du tableau de bord</dt>
+          <dt className="font-medium">Photo de l'étage « Quatre marchés »</dt>
           <dd className="text-text-muted">
-            Faite sur Floorlight le 12/11/2026 : un portefeuille de concours en argent virtuel.
-            Aucun cours d'un fournisseur tiers n'y figure.
+            Agents de change sur le parquet du New York Stock Exchange, 26/09/1963, par Thomas J.
+            O'Halloran (U.S. News &amp; World Report),{" "}
+            <a
+              href={NYSE_PHOTO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-4"
+            >
+              Bibliothèque du Congrès, via Wikimedia Commons
+            </a>
+            . Domaine public. Recadrée au format 4:5.
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">

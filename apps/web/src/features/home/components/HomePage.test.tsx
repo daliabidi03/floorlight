@@ -148,12 +148,10 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     expect(
       within(card).getByRole("link", { name: "Source : New York Stock Exchange (nouvel onglet)" }),
     ).toHaveAttribute("href", "https://www.nyse.com/");
-    // Une capture par thème, chacune chargée seulement à l'approche (le CSS masque l'autre thème)
-    const captures = screen.getAllByRole("img", {
-      name: /Capture du tableau de bord de Floorlight/,
-    });
-    expect(captures).toHaveLength(2);
-    expect(captures.every((capture) => capture.getAttribute("loading") === "lazy")).toBe(true);
+    // Une photo d'archive, dite comme telle, chargée seulement à l'approche (EXT-90)
+    const photo = screen.getByRole("img", { name: /parquet du New York Stock Exchange en 1963/ });
+    expect(photo).toHaveAttribute("loading", "lazy");
+    expect(screen.getByText("New York, 1963 · T. J. O'Halloran")).toBeInTheDocument();
   });
 
   it("« Ce que vous trouvez ici » : un vrai chiffre par module, lu dans l'API", async () => {
