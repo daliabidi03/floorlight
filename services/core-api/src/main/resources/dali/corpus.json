@@ -2836,6 +2836,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-063",
+   "kind": "DECISION",
+   "title": "ADR-063 — Accueil « scroll-chorégraphié », registre Didone",
+   "text": "L'utilisateur demande une refonte de la page d'accueil d'après une spécification de design (une parfumerie fictive, « Orris ») dont on reprend la technique et le registre, pas le contenu ni le rose. Les points demandés : registre : « Didone », Bodoni Moda pour tout, Caveat Brush trois fois au plus, filets, aucun arrondi, aucune ombre, aucun dégradé ; couleurs : plâtre, papiers, encre presque noire, sauge, et l'accent unique de Floorlight à la place du rose ; structure : trois étages épinglés entre des bandes ; animation : un seul gestionnaire de défilement, un seul IntersectionObserver, une …",
+   "link": "",
+   "source": "docs/decisions/ADR-063-accueil-scroll-choregraphie.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",

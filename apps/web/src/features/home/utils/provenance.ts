@@ -8,6 +8,7 @@ import type {
   OverviewItemResponse,
   PublicFiguresResponse,
   PublicPlaceResponse,
+  PublicSourceResponse,
   StrategyShowcaseResponse,
   WorldInflationResponse,
 } from "@/shared/lib/api/generated/market-engine";
@@ -155,4 +156,23 @@ export function articleProvenance(
       },
     ],
   };
+}
+
+const OFFICIAL_SOURCES_NOTE =
+  "Floorlight compte les institutions publiques dont il cite les données : banques centrales, trésors, offices de statistique.";
+const ACADEMY_NOTE =
+  "Floorlight compte les leçons publiées de ses parcours, celles que l'aperçu de l'Académie montre à tous.";
+
+/** Les institutions publiques citées par Floorlight, chacune vers son site (ADR-063). */
+export function officialSourcesProvenance(sources: PublicSourceResponse[]): Provenance {
+  return {
+    kind: "computed",
+    method: OFFICIAL_SOURCES_NOTE,
+    sources: sources.map((source) => fromDataSource(source, null)),
+  };
+}
+
+/** Les leçons publiées : un compte fait par Floorlight sur son propre contenu. */
+export function academyProvenance(): Provenance {
+  return { kind: "computed", method: ACADEMY_NOTE, sources: [] };
 }

@@ -36,8 +36,13 @@ describe("Sources et méthodologie (ADR-029 D4)", () => {
       "href",
       "https://www.pexels.com/video/hong-kong-city-at-night-7206746/",
     );
-    // Les deux vidéos : l'accueil, puis la connexion et l'inscription (EXT-67)
-    expect(within(credits).getAllByText(/Licence Pexels/)).toHaveLength(2);
+    // Les deux vidéos (l'accueil, la connexion et l'inscription, EXT-67) et la photo de l'accueil
+    expect(within(credits).getAllByText(/Licence Pexels/)).toHaveLength(3);
+    expect(within(credits).getByRole("link", { name: "Kindel Media, sur Pexels" })).toHaveAttribute(
+      "href",
+      "https://www.pexels.com/photo/magnifying-glass-on-top-of-document-6801648/",
+    );
+    expect(within(credits).getByText(/Bodoni Moda, Caveat Brush/)).toBeInTheDocument();
     expect(
       within(credits).getByRole("link", { name: "Tima Miroshnichenko, sur Pexels" }),
     ).toHaveAttribute("href", "https://www.pexels.com/video/financial-market-7579577/");

@@ -22,8 +22,8 @@ test.describe("rendu léger sans carte graphique", () => {
     // Ni globe ni vidéo : l'image fixe suffit
     await expect(page.locator("canvas")).toHaveCount(0);
     await expect(page.locator("video")).toHaveCount(0);
-    const pane = page.locator(".glass-pane").first();
-    await expect(pane).toHaveCSS("backdrop-filter", "none");
+    // Aucun flou : la barre du haut de l'accueil est pleine (ADR-063)
+    await expect(page.locator("header").first()).toHaveCSS("backdrop-filter", "none");
     // Le reflet des squelettes s'arrête avec le chargement : seul un décor sans fin coûte en continu
     const endless = await page.evaluate(() =>
       document

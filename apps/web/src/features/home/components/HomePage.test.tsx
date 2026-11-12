@@ -1,408 +1,302 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { catalogueQueryOf } from "@/features/markets/utils/catalogue-query";
 import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
-import { homeHandlers, overviewHandlers } from "@/test/fake-home";
+import { FAKE_COURSES } from "@/test/fake-academy";
+import {
+  FAKE_OFFICIAL_SOURCES,
+  FAKE_SHOWCASE,
+  homeHandlers,
+  overviewHandlers,
+} from "@/test/fake-home";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
-// Le portail sous l'ouverture est un fichier JavaScript à part : chargé d'avance pour les tests
-import "./HomeMarkets";
+const LESSONS = FAKE_COURSES.courses.reduce((total, course) => total + course.lessons.length, 0);
 
-const SUMMARY = "Le marché, maintenant.";
-const MOVERS = "Ce qui bouge.";
-const STRATEGIES = "Cinq ans pour juger une idée.";
-const ECONOMY = "Ce que regardent les banques centrales.";
-const NEWS = "Les titres du jour.";
-
-function visitorPlatform(overrides = {}) {
-  return stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...overviewHandlers(overrides) });
+function homePlatform(overrides = {}) {
+  return {
+    ...homeHandlers(),
+    ...overviewHandlers(),
+    "GET /api/v1/public/academy": () => jsonResponse(200, FAKE_COURSES),
+    ...overrides,
+  };
 }
 
-function region(name: string | RegExp) {
-  return screen.findByRole("region", { name });
+function visitorPlatform(overrides = {}) {
+  return stubPlatform({ ...ANONYMOUS_HANDLERS, ...homePlatform(overrides) });
 }
 
 function normalized(text: string | null): string {
   return (text ?? "").replace(/[\u00a0\u202f]/g, " ");
 }
 
-describe("page d'accueil, la salle de marché du monde (ADR-033)", () => {
+/** Le texte d'une ligne du tableau « Ce que vous trouvez ici », par son module. */
+function tableRow(name: string): HTMLElement {
+  const table = screen.getByRole("table");
+  const header = within(table).getByRole("rowheader", { name });
+  const row = header.closest("tr");
+  if (row === null) {
+    throw new Error(`Ligne introuvable : ${name}`);
+  }
+  return row;
+}
+
+describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("ouvre sur une phrase, les vrais chiffres de la plateforme et l'inscription gratuite", async () => {
+  it("ouvre sur le mot-logo, sa phrase, l'inscription gratuite et à quoi sert la page", async () => {
     visitorPlatform();
     await renderAppAt("/");
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Voyez clair dans les marchés." }),
-    ).toBeInTheDocument();
-    const hero = screen.getByRole("region", { name: "Voyez clair dans les marchés." });
-    // Les instruments des places ouvertes : New York (345) et le Forex (44) ; Paris est fermée
-    await waitFor(() => {
-      expect(normalized(hero.textContent)).toMatch(/389\s*instruments cotés en ce moment/);
-    });
-    expect(normalized(hero.textContent)).toContain("sur 1 082");
-    expect(normalized(hero.textContent)).toMatch(/Places ouvertes : 2.* sur 3/);
+    expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
+    const hero = screen.getByRole("region", { name: "Floorlight" });
+    expect(within(hero).getByText("la lumière du trading floor")).toBeInTheDocument();
+    expect(normalized(hero.textContent)).toContain(
+      "Un simulateur de salle de marché : de l'argent virtuel, de vraies règles",
+    );
     expect(within(hero).getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
       "/register",
     );
-    expect(within(hero).getByText("0 €, sans carte bancaire")).toBeInTheDocument();
     expect(within(hero).getByRole("link", { name: "Voir les marchés" })).toHaveAttribute(
       "href",
       "/markets",
     );
-    // L'avertissement a quitté le haut de l'accueil pour le pied de page (NFR-10, ADR-033 D8)
+    expect(
+      within(hero).getByText(
+        "À quoi sert cette page : Découvrir Floorlight et entrer dans la salle de marché.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(hero).getByText("Argent virtuel, aucun conseil en investissement"),
+    ).toBeInTheDocument();
+    // L'avertissement reste discret, dans le pied de page (NFR-10, ADR-033 D8)
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
-    const footer = screen.getByRole("contentinfo");
-    expect(within(footer).getByText(/aucun conseil en investissement/)).toBeInTheDocument();
-  });
-
-  it("chaque chiffre du premier écran montre ses sources officielles, jamais une page du site", async () => {
-    visitorPlatform();
-    await renderAppAt("/");
-
-    const trigger = await screen.findByRole("button", {
-      name: /^389 instruments cotés en ce moment : voir la source$/,
-    });
-    await userEvent.hover(trigger);
-
-    const dialog = await screen.findByRole("dialog");
-    const link = within(dialog).getByRole("link", {
-      name: "Source : New York Stock Exchange (nouvel onglet)",
-    });
-    expect(link).toHaveAttribute("href", "https://www.nyse.com/");
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(within(dialog).getAllByText("Donnée du 28/10/2026").length).toBeGreaterThan(0);
-    expect(within(dialog).getAllByText(/^Site relu le/).length).toBeGreaterThan(0);
-  });
-
-  it("un nombre d'instruments s'explique au clic sur « ? », jamais au survol (EXT-20)", async () => {
-    visitorPlatform();
-    await renderAppAt("/");
-
-    await userEvent.hover(await screen.findByText("956"));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-
-    await userEvent.click(
-      await screen.findByRole("button", { name: "D'où vient ce chiffre : 956 Actions ?" }),
-    );
-
-    const dialog = await screen.findByRole("dialog");
     expect(
-      within(dialog).getByText(/Floorlight compte les instruments actifs/),
+      within(screen.getByRole("contentinfo")).getByText(/aucun conseil en investissement/),
     ).toBeInTheDocument();
-    expect(within(dialog).getByText("Donnée du 30/10/2026")).toBeInTheDocument();
-    expect(
-      within(dialog).getByRole("link", { name: /^Source : New York Stock Exchange/ }),
-    ).toHaveAttribute("href", "https://www.nyse.com/");
   });
 
-  it("résume les marchés : un visiteur lit ce qu'il peut voir, et les cours réservés sont comptés", async () => {
+  it("trois étages épinglés, entre des bandes ; la police script trois fois, pas une de plus", async () => {
     visitorPlatform();
-    await renderAppAt("/");
+    const { container } = await renderAppAt("/");
 
-    const summary = await region(SUMMARY);
-    const watchList = await within(summary).findByRole("region", { name: "À suivre" });
-    // Le S&P 500 et l'or, réservés aux inscrits, ne sont ni chiffrés ni montrés vides : comptés
-    expect(normalized(watchList.textContent)).not.toContain("S&P 500");
-    expect(normalized(watchList.textContent)).toContain("2 cours réservés aux inscrits.");
-    expect(within(watchList).getByRole("link", { name: "Pourquoi ?" })).toHaveAttribute(
-      "href",
-      "/sources#cours-reserves",
+    const stages = [...container.querySelectorAll("[data-stage]")].map(
+      (stage) => (stage as HTMLElement).dataset.stage,
     );
-    // Le TUNINDEX, simulé, est montré en grand d'office
-    const tunindex = within(watchList).getByRole("button", {
-      name: /^(?!.*voir la source).*TUNINDEX/,
-    });
-    expect(tunindex).toHaveAttribute("aria-pressed", "true");
-    const value = within(watchList).getByRole("button", { name: /TUNINDEX : voir la source$/ });
-    expect(normalized(value.textContent)).toContain("9 090,00");
-    expect(within(value).getByText("en hausse de")).toBeInTheDocument();
-    const chart = within(summary).getByRole("region", { name: /TUNINDEX/ });
-    expect(normalized(chart.textContent)).toContain("+1,00 %");
-    expect(within(chart).getByText("Simulé")).toBeInTheDocument();
-    // Un visiteur n'a pas la rangée de cartes : les taux qu'il peut voir sont dans « À suivre »
+    expect(stages).toEqual(["hero", "reveal", "markets"]);
     expect(
-      within(summary).queryByRole("list", { name: "Devises, matières premières et taux" }),
-    ).not.toBeInTheDocument();
-    // Un cours simulé le dit dans sa fiche : aucune source officielle ne le publie
-    await userEvent.hover(value);
-    expect(within(await screen.findByRole("dialog")).getByText("Simulé")).toBeInTheDocument();
-  });
-
-  it("un taux, choisi dans « À suivre », passe dans le grand graphique avec son écart en points", async () => {
-    visitorPlatform();
-    await renderAppAt("/");
-
-    const summary = await region(SUMMARY);
-    const watchList = await within(summary).findByRole("region", { name: "À suivre" });
-    await userEvent.click(
-      within(watchList).getByRole("button", {
-        name: /^(?!.*voir la source).*Taux à 10 ans des États-Unis/,
-      }),
-    );
-
-    const chart = await within(summary).findByRole("region", {
-      name: /Taux à 10 ans des États-Unis/,
-    });
-    expect(normalized(chart.textContent)).toContain("4,52 %");
-    expect(normalized(chart.textContent)).toContain("+0,05 pt");
-    expect(
-      within(watchList).getByRole("button", {
-        name: /^(?!.*voir la source).*Taux à 10 ans des États-Unis/,
-      }),
-    ).toHaveAttribute("aria-pressed", "true");
-  });
-
-  it("classe chaque marché ; un marché réservé aux inscrits le dit et propose l'inscription", async () => {
-    visitorPlatform();
-    await renderAppAt("/");
-
-    const markets = await region(MOVERS);
-    const gainers = await within(markets).findByRole("region", {
-      name: "Plus fortes hausses : Actions",
-    });
-    const amenBank = within(gainers).getByRole("link", { name: /Amen Bank/ });
-    expect(amenBank).toHaveAttribute("href", "/markets/AB");
-    // Sa petite image, servie par Floorlight (EXT-65)
-    expect(amenBank.querySelector("img")).toHaveAttribute("src", "/api/v1/market/public/logos/AB");
-    expect(normalized(gainers.textContent)).toContain("+5,00 %");
-    const losers = within(markets).getByRole("region", { name: "Plus fortes baisses : Actions" });
-    expect(normalized(losers.textContent)).toContain("-10,00 %");
-    expect(normalized(markets.textContent)).toContain(
-      "885 autres instruments de ce marché sont réservés aux inscrits et ne sont pas classés ici.",
-    );
-
-    // « Voir tout » ouvre l'écran Marchés déjà filtré : son paramètre est « classe »
-    const all = within(markets).getByRole("link", { name: "Voir tout : Actions" });
-    const target = new URL(all.getAttribute("href") ?? "", "http://localhost");
-    expect(catalogueQueryOf(target.searchParams).assetClass).toBe("EQUITY");
-
-    await userEvent.click(within(markets).getByRole("tab", { name: "Devises" }));
-    expect(
-      await within(markets).findByText("Devises : cours réservés aux inscrits"),
+      screen.getByRole("heading", { level: 2, name: "Une salle de marché, ouverte à tous." }),
     ).toBeInTheDocument();
-    expect(within(markets).getByRole("link", { name: "Créer un compte gratuit" })).toHaveAttribute(
-      "href",
-      "/register",
-    );
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Comprendre les marchés en y passant des ordres, avec de l'argent virtuel.",
+      }),
+    ).toBeInTheDocument();
+    for (const column of ["Apprendre", "Trader", "Analyser"]) {
+      expect(screen.getByRole("heading", { level: 3, name: column })).toBeInTheDocument();
+    }
+    expect(container.querySelectorAll(".d-script")).toHaveLength(3);
   });
 
-  it("montre le grand titre du jour et les suivants, avec leur fiche, et les filtre par classe d'actifs", async () => {
-    const fetchSpy = visitorPlatform();
+  it("la légende de la vidéo cite le vrai nombre de places suivies", async () => {
+    visitorPlatform();
     await renderAppAt("/");
 
-    const news = await region(NEWS);
-    const title = await within(news).findByRole("link", {
-      name: /La BCE maintient ses taux directeurs/,
-    });
-    expect(title).toHaveAttribute("href", "https://www.ecb.europa.eu/press/pr/1");
-    expect(title).toHaveAttribute("target", "_blank");
-    expect(within(news).getByRole("link", { name: "EURUSD" })).toHaveAttribute(
-      "href",
-      "/markets/EURUSD",
-    );
-
-    await userEvent.hover(
-      within(news).getAllByRole("button", { name: /voir la source$/ })[0] as Element,
-    );
-    const card = await screen.findByRole("dialog");
-    expect(within(card).getByRole("link", { name: /^Source : / })).toHaveAttribute(
-      "href",
-      "https://www.ecb.europa.eu/press/pr/1",
-    );
-
-    await userEvent.click(within(news).getByRole("radio", { name: "Devises" }));
+    const reveal = screen.getByRole("region", { name: "Une salle de marché, ouverte à tous." });
     await waitFor(() => {
-      expect(
-        fetchSpy.mock.calls.some(([input]) =>
-          input.includes("/api/v1/market/public/news?limit=7&assetClass=FOREX"),
-        ),
-      ).toBe(true);
+      expect(normalized(reveal.textContent)).toContain(
+        "Sa Bourse est l'une des 30 places dont Floorlight suit les horaires.",
+      );
     });
   });
 
-  it("une personne connectée lit tous les cours, et ouvre le simulateur", async () => {
-    stubPlatform({
-      ...sessionHandlers(fakeAccount({ displayName: "Inès" })),
-      ...homeHandlers(),
-      ...overviewHandlers(),
-    });
+  it("les quatre marchés : leur vrai nombre d'instruments, dans l'ordre, et « ? » au clic seulement (EXT-20)", async () => {
+    visitorPlatform();
     await renderAppAt("/");
 
-    const summary = await region(SUMMARY);
-    const indices = await within(summary).findByRole("region", { name: "Indices majeurs" });
-    const spx = await within(indices).findByRole("button", {
-      name: /^(?!.*voir la source).*S&P 500/,
+    const markets = screen.getByRole("region", { name: "Quatre marchés, une seule salle." });
+    const rows = within(markets).getAllByRole("listitem");
+    expect(rows.map((row) => within(row).getByRole("link").textContent)).toEqual([
+      "Actions",
+      "Obligations",
+      "Matières premières",
+      "Devises",
+    ]);
+    await waitFor(() => {
+      expect(normalized(rows[0]?.textContent ?? "")).toContain("956 instruments");
     });
-    expect(spx).toBeEnabled();
-    const value = within(indices).getByRole("button", { name: /S&P 500 : voir la source$/ });
-    expect(within(value).getByText("en baisse de")).toBeInTheDocument();
-    expect(normalized(indices.textContent)).not.toContain("réservés aux inscrits");
-    // Connectée, elle a aussi la rangée du dinar, de l'or et des taux
+    expect(normalized(rows[1]?.textContent ?? "")).toContain("31 instruments");
+    // Une classe absente de la réponse n'invente rien
+    expect(normalized(rows[2]?.textContent ?? "")).toContain("— instruments");
+    expect(normalized(markets.textContent)).toContain(
+      "Avec 26 indices suivis, qui ne se négocient pas : 1 082 instruments en tout.",
+    );
+
+    const question = within(markets).getByRole("button", {
+      name: "D'où vient ce chiffre : 956 Actions ?",
+    });
+    await userEvent.hover(question);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await userEvent.click(question);
+    const card = await screen.findByRole("dialog");
     expect(
-      within(summary).getByRole("list", { name: "Devises, matières premières et taux" }),
-    ).toBeInTheDocument();
-    expect(
-      screen
-        .getAllByRole("link", { name: "Ouvrir le simulateur" })
-        .every((link) => link.getAttribute("href") === "/dashboard"),
-    ).toBe(true);
+      within(card).getByRole("link", { name: "Source : New York Stock Exchange (nouvel onglet)" }),
+    ).toHaveAttribute("href", "https://www.nyse.com/");
+    // Une capture par thème, chacune chargée seulement à l'approche (le CSS masque l'autre thème)
+    const captures = screen.getAllByRole("img", {
+      name: /Capture du tableau de bord de Floorlight/,
+    });
+    expect(captures).toHaveLength(2);
+    expect(captures.every((capture) => capture.getAttribute("loading") === "lazy")).toBe(true);
   });
 
-  it("un résumé illisible le dit et propose de réessayer ; les autres sections restent", async () => {
+  it("« Ce que vous trouvez ici » : un vrai chiffre par module, lu dans l'API", async () => {
+    visitorPlatform();
+    await renderAppAt("/");
+
+    await waitFor(() => {
+      expect(normalized(tableRow("Marchés").textContent)).toContain("1 082 instruments");
+    });
+    expect(normalized(tableRow("Places de cotation").textContent)).toContain("30 places");
+    await waitFor(() => {
+      expect(normalized(tableRow("Académie").textContent)).toContain(`${String(LESSONS)} leçons`);
+    });
+    await waitFor(() => {
+      expect(normalized(tableRow("Stratégies").textContent)).toContain(
+        `${String(FAKE_SHOWCASE.strategies.length)} stratégies`,
+      );
+    });
+    await waitFor(() => {
+      expect(normalized(tableRow("Sources officielles").textContent)).toContain(
+        `${String(FAKE_OFFICIAL_SOURCES.length)} institutions`,
+      );
+    });
+    // Chaque chiffre a son « ? » ; la Salle des jeux n'a pas de ligne : son nombre n'est pas public
+    expect(
+      within(screen.getByRole("table")).getAllByRole("button", { name: /^D'où vient ce chiffre/ }),
+    ).toHaveLength(5);
+    expect(screen.queryByRole("rowheader", { name: /Salle des jeux/ })).not.toBeInTheDocument();
+  });
+
+  it("une source muette laisse un tiret, jamais un chiffre inventé", async () => {
     visitorPlatform({
-      "GET /api/v1/market/public/overview/summary": () =>
+      "GET /api/v1/market/public/figures": () =>
         jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
     });
     await renderAppAt("/");
 
-    const summary = await region(SUMMARY);
-    expect(
-      await within(summary).findByText("Le résumé des marchés n'a pas pu être lu."),
-    ).toBeInTheDocument();
-    expect(within(summary).getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
-    expect(await region(NEWS)).toBeInTheDocument();
-  });
-
-  it("un marché sans mouvement le dit au lieu de cartes vides", async () => {
-    visitorPlatform({
-      "GET /api/v1/market/public/overview/movers": () =>
-        jsonResponse(200, {
-          period: "ONE_DAY",
-          assetClass: "EQUITY",
-          marketCode: null,
-          measured: 3,
-          restricted: 0,
-          measuredAt: null,
-          gainers: [],
-          losers: [],
-          mostActive: [],
-          mostVolatile: [],
-        }),
+    await waitFor(() => {
+      expect(normalized(tableRow("Académie").textContent)).toContain(`${String(LESSONS)} leçons`);
     });
-    await renderAppAt("/");
-
-    const markets = await region(MOVERS);
-    expect(
-      await within(markets).findByText("Aucune hausse depuis la clôture de la veille."),
-    ).toBeInTheDocument();
-    expect(
-      within(markets).getByText(
-        "Aucun instrument ne bouge depuis la clôture de la veille dans cette sélection.",
-      ),
-    ).toBeInTheDocument();
+    expect(normalized(tableRow("Marchés").textContent)).toContain("— instruments");
+    expect(within(tableRow("Marchés")).queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("montre les stratégies testées sur cinq ans, en tableau, avec leurs mesures", async () => {
+  it("les questions s'ouvrent comme des `details` natifs", async () => {
     visitorPlatform();
-    await renderAppAt("/");
+    const { container } = await renderAppAt("/");
 
-    const strategies = await region(STRATEGIES);
-    const table = await within(strategies).findByRole("table", {
-      name: "Stratégies de la bibliothèque et leur backtest",
-    });
-    // Une ligne d'en-têtes, puis une ligne par stratégie
-    expect(within(table).getAllByRole("row")).toHaveLength(3);
-    expect(within(table).getByRole("columnheader", { name: "Rendement" })).toBeInTheDocument();
-    expect(
-      within(table).getByRole("rowheader", { name: /Achat-conservation/ }),
-    ).toBeInTheDocument();
-    expect(normalized(table.textContent)).toContain("+4,20 %");
-    expect(normalized(table.textContent)).toContain("-18,3 %");
-    expect(normalized(strategies.textContent)).toContain("sur Bon du Trésor américain 2035");
-    expect(normalized(strategies.textContent)).toContain("100 000 USD au départ");
-    expect(within(strategies).getByText(/« Achat-conservation »/)).toBeInTheDocument();
-    expect(normalized(strategies.textContent)).toContain("+4,20 %");
-
-    await userEvent.hover(
-      within(strategies).getAllByRole("button", {
-        name: /Achat-conservation : voir la source$/,
-      })[0] as Element,
-    );
-    expect(
-      within(await screen.findByRole("dialog")).getByText(/Chaque stratégie est testée/),
-    ).toBeInTheDocument();
-  });
-
-  it("dit que la vitrine des stratégies se calcule encore, sans erreur", async () => {
-    visitorPlatform({
-      "GET /api/v1/market/public/overview/strategies": () =>
-        jsonResponse(404, { status: 404, code: "SHOWCASE_NOT_READY", detail: "En cours" }),
-    });
-    await renderAppAt("/");
-
-    const strategies = await region(STRATEGIES);
-    expect(
-      await within(strategies).findByText(/se calculent quelques minutes après le démarrage/),
-    ).toBeInTheDocument();
-    expect(within(strategies).queryByRole("button", { name: /Réessayer/ })).not.toBeInTheDocument();
-  });
-
-  it("le calendrier de l'accueil est court : les prochaines publications et un lien vers tout", async () => {
-    visitorPlatform();
-    await renderAppAt("/");
-
-    const calendar = await within(await region(ECONOMY)).findByRole("region", {
-      name: "Calendrier économique",
-    });
-    const events = await within(calendar).findByRole("list", { name: "Prochaines publications" });
-    expect(within(events).getAllByRole("listitem").length).toBeLessThanOrEqual(3);
-    expect(within(calendar).getByRole("link", { name: "Tout le calendrier" })).toHaveAttribute(
+    const faq = screen.getByRole("region", { name: "Questions fréquentes" });
+    const items = faq.querySelectorAll("details");
+    expect(items).toHaveLength(5);
+    expect([...items].every((item) => !item.open)).toBe(true);
+    await userEvent.click(within(faq).getByText(/Est-ce vraiment gratuit/));
+    expect(items[0]?.open).toBe(true);
+    expect(within(faq).getByRole("link", { name: "Sources et méthodologie" })).toHaveAttribute(
       "href",
-      "/markets#economie",
+      "/sources",
     );
-    // Les calendriers à consulter sur place restent sur l'écran Marchés
-    expect(
-      within(calendar).queryByText("Autres calendriers officiels, à consulter sur place"),
-    ).not.toBeInTheDocument();
+    expect(container.querySelectorAll("summary")).toHaveLength(5);
   });
 
-  it("colore la carte de l'inflation par classes et la dit aussi en tableau", async () => {
+  it("chaque titre est découpé en mots, chaque ligne a son délai ; le document est marqué", async () => {
     visitorPlatform();
-    await renderAppAt("/");
+    const { container } = await renderAppAt("/");
 
-    const economy = await region(ECONOMY);
-    expect(
-      await within(economy).findByRole("img", {
-        name: /l'inflation médiane des 3 pays publiés est de 6,1 %/,
-      }),
-    ).toBeInTheDocument();
-    expect(within(economy).getByRole("list", { name: "Légende de la carte" })).toHaveTextContent(
-      "plus de 20 %",
-    );
-    await userEvent.click(
-      within(economy).getByRole("button", { name: "Voir les pays en tableau" }),
-    );
-    const rows = within(economy).getAllByRole("row");
-    expect(rows[1]).toHaveTextContent("Argentine");
-    // La Banque mondiale est citée avec sa licence, et sa fiche ouvre la donnée officielle
-    expect(
-      within(economy).getByText(/Banque mondiale, Licence CC BY 4\.0 de la Banque mondiale/),
-    ).toBeInTheDocument();
-    await userEvent.hover(
-      within(economy).getByRole("button", { name: /inflation médiane.*voir la source$/ }),
-    );
-    const official = await within(await screen.findByRole("dialog")).findByRole("link", {
-      name: "Source : Banque mondiale, World Development Indicators (nouvel onglet)",
+    const title = screen.getByRole("heading", {
+      level: 2,
+      name: "Quatre marchés, une seule salle.",
     });
-    expect(official).toHaveAttribute("href", "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG");
-    expect(official).toHaveAttribute("target", "_blank");
-    expect(official).toHaveAttribute("rel", "noopener noreferrer");
+    expect(title).toHaveAttribute("data-words");
+    expect([...title.querySelectorAll(".d-word")].map((word) => word.textContent)).toEqual([
+      "Quatre",
+      "marchés,",
+      "une",
+      "seule",
+      "salle.",
+    ]);
+    expect(title.querySelector("em")?.textContent).toBe("une seule salle.");
+    const rows = container.querySelectorAll<HTMLElement>(".d-table__row[data-rev]");
+    expect([...rows].map((row) => row.style.getPropertyValue("--d"))).toEqual([
+      "0ms",
+      "70ms",
+      "140ms",
+      "210ms",
+      "280ms",
+    ]);
+    // Barre et pied de page apparaissent aussi à leur tour
+    const navigation = screen.getByRole("navigation", { name: "Navigation du site" });
+    expect(within(navigation).getByRole("link", { name: "Marchés" })).toHaveAttribute("data-rev");
+    expect(document.documentElement).toHaveAttribute("data-home");
+    expect(document.documentElement).toHaveAttribute("data-choreography");
+    // jsdom voit tout à l'écran : l'IntersectionObserver révèle chaque élément
+    await waitFor(() => {
+      expect(title).toHaveAttribute("data-in");
+    });
   });
 
-  it("aucun lien « source » de l'accueil ne mène à une page de Floorlight", async () => {
+  it("un seul gestionnaire de défilement écrit la progression de chaque étage", async () => {
     visitorPlatform();
+    const { container } = await renderAppAt("/");
+    const markets = container.querySelector<HTMLElement>("[data-stage='markets']");
+    if (markets === null) {
+      throw new Error("Étage introuvable");
+    }
+    // Étage de 3 000 px, écran de 768 px : 2 232 px de course, haut à −1 000 px → p = 0,448
+    vi.spyOn(markets, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 0, y: -1000, width: 1024, height: 3000 }),
+    );
+    await act(async () => {
+      window.dispatchEvent(new Event("scroll"));
+      await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    });
+
+    expect(markets.style.getPropertyValue("--p")).toBe("0.4480");
+    expect(markets).toHaveAttribute("data-lit", "2");
+  });
+
+  it("en quittant l'accueil, le reste du site reprend ses couleurs", async () => {
+    visitorPlatform({
+      "GET /api/v1/market/public/instruments/page": () =>
+        jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
+    });
+    const { router } = await renderAppAt("/");
+    expect(document.documentElement).toHaveAttribute("data-home");
+
+    await act(() => router.navigate("/about"));
+    expect(document.documentElement).not.toHaveAttribute("data-home");
+    expect(document.documentElement).not.toHaveAttribute("data-choreography");
+  });
+
+  it("une personne connectée ouvre le simulateur, et garde Dali et la cloche", async () => {
+    stubPlatform({
+      ...sessionHandlers(fakeAccount({ displayName: "Inès" })),
+      ...homePlatform(),
+      "GET /api/v1/me/notifications/unread-count": () => jsonResponse(200, { unreadCount: 0 }),
+    });
     await renderAppAt("/");
 
-    await within(await region(ECONOMY)).findByRole("img", { name: /inflation médiane/ });
-    await within(await region(NEWS)).findByRole("link", { name: /La BCE maintient/ });
-    expect(screen.queryAllByRole("link", { name: /^Source : / })).toEqual([]);
-    expect(screen.getAllByRole("button", { name: /voir la source$/ }).length).toBeGreaterThan(8);
+    const hero = screen.getByRole("region", { name: "Floorlight" });
+    expect(await within(hero).findByRole("link", { name: "Ouvrir le simulateur" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
+    expect(await screen.findByRole("button", { name: "Demander à Dali" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Notifications/ })).toBeInTheDocument();
   });
 });

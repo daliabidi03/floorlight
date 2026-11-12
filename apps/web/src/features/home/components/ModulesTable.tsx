@@ -1,0 +1,159 @@
+import { Link } from "react-router";
+
+import { usePublicAcademy } from "@/features/learn/hooks/usePublicAcademy";
+import type { Provenance } from "@/shared/lib/provenance";
+import { FigureQuestion } from "@/shared/ui/FigureQuestion";
+
+import { useOfficialSources } from "../hooks/useOfficialSources";
+import { usePublicFigures } from "../hooks/usePublicFacts";
+import { useStrategyShowcase } from "../hooks/useStrategyShowcase";
+import { formatCount } from "../utils/format-count";
+import {
+  academyProvenance,
+  catalogueProvenance,
+  officialSourcesProvenance,
+  strategiesProvenance,
+} from "../utils/provenance";
+import { revealProps } from "../utils/reveal";
+import { QuestionSlot } from "./QuestionSlot";
+import { Words } from "./Words";
+
+const NOT_KNOWN = "—";
+const ROW_STEP_MS = 70;
+const CELL_STEP_MS = 40;
+
+interface ModuleLine {
+  name: string;
+  to: string | null;
+  description: string;
+  /** Le nombre, lu dans l'API ; null tant qu'il n'est pas arrivé. */
+  count: number | null;
+  unit: string;
+  provenance: Provenance | null;
+}
+
+/**
+ * « Ce que vous trouvez ici » (ADR-063 D1) : un module par ligne, sa description en italique et un
+ * vrai chiffre dans l'accent, lu dans l'API. Chaque chiffre s'explique au clic sur « ? » (EXT-20).
+ * La Salle des jeux n'a pas de ligne : le nombre de ses niveaux n'est pas public (ADR-063 D4).
+ */
+export function ModulesTable() {
+  const { figures } = usePublicFigures();
+  const { courses } = usePublicAcademy();
+  const { sources } = useOfficialSources(true);
+  const { showcase } = useStrategyShowcase();
+  const lessons = courses?.reduce((total, course) => total + course.lessons.length, 0) ?? null;
+  const lines: ModuleLine[] = [
+    {
+      name: "Marchés",
+      to: "/markets",
+      description: "chaque instrument a sa fiche, ouverte sans compte",
+      count: figures?.instruments ?? null,
+      unit: "instruments",
+      provenance: figures === null ? null : catalogueProvenance(figures),
+    },
+    {
+      name: "Places de cotation",
+      to: null,
+      description: "leurs horaires et leurs jours fériés, dans votre fuseau horaire",
+      count: figures?.places ?? null,
+      unit: "places",
+      provenance: figures === null ? null : catalogueProvenance(figures),
+    },
+    {
+      name: "Académie",
+      to: "/learn",
+      description: "des leçons guidées pas à pas, du premier ordre au risque d'un portefeuille",
+      count: lessons,
+      unit: "leçons",
+      provenance: courses === null ? null : academyProvenance(),
+    },
+    {
+      name: "Stratégies",
+      to: null,
+      description: "comparées sur le même historique, sa période dans leur fiche",
+      count: showcase?.strategies.length ?? null,
+      unit: "stratégies",
+      provenance: showcase === null ? null : strategiesProvenance(showcase),
+    },
+    {
+      name: "Sources officielles",
+      to: "/sources",
+      description: "banques centrales, trésors et statistiques publiques, citées et datées",
+      count: sources.length > 0 ? sources.length : null,
+      unit: "institutions",
+      provenance: sources.length > 0 ? officialSourcesProvenance(sources) : null,
+    },
+  ];
+  return (
+    <section aria-labelledby="home-modules" className="d-band d-band--paper">
+      <div className="d-band__inner">
+        <Words
+          as="h2"
+          id="home-modules"
+          className="d-title"
+          parts={[{ text: "Ce que vous trouvez ici" }]}
+        />
+        <table className="d-table" role="table">
+          <thead className="sr-only">
+            <tr role="row">
+              <th scope="col" role="columnheader">
+                Module
+              </th>
+              <th scope="col" role="columnheader">
+                Ce que c'est
+              </th>
+              <th scope="col" role="columnheader">
+                Chiffre
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((line, index) => {
+              const text = line.count === null ? NOT_KNOWN : formatCount(line.count);
+              return (
+                <tr
+                  key={line.name}
+                  role="row"
+                  className="d-table__row"
+                  {...revealProps(index, ROW_STEP_MS)}
+                >
+                  <th
+                    scope="row"
+                    role="rowheader"
+                    className="d-table__name"
+                    {...revealProps(0, CELL_STEP_MS)}
+                  >
+                    {line.to === null ? line.name : <Link to={line.to}>{line.name}</Link>}
+                  </th>
+                  <td
+                    role="cell"
+                    className="d-table__description"
+                    {...revealProps(1, CELL_STEP_MS)}
+                  >
+                    <em>{line.description}</em>
+                  </td>
+                  <td role="cell" className="d-table__figure" {...revealProps(2, CELL_STEP_MS)}>
+                    <span className="d-table__value">
+                      <span className="d-numeral">
+                        {text} <span className="d-table__unit">{line.unit}</span>
+                      </span>
+                      {line.provenance === null ? (
+                        <QuestionSlot />
+                      ) : (
+                        <FigureQuestion
+                          provenance={line.provenance}
+                          label={`${text} ${line.unit}`}
+                        />
+                      )}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

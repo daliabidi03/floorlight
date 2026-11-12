@@ -1,0 +1,929 @@
+/*
+ * Accueil « scroll-chorégraphié », registre « Didone » (ADR-063).
+ *
+ * Tout vaut sous html[data-home], posé par la page d'accueil seulement : le reste du site ne change
+ * pas. Une seule famille (Bodoni Moda), une police script trois fois au plus, des filets fins, aucun
+ * arrondi, aucune ombre, aucun dégradé. Un accent unique, celui du logo (la dalle allumée), rationné :
+ * les moments script, les numéros, les chiffres du tableau, la barre de progression, un bouton.
+ *
+ * Valeurs animées : `--p` (progression d'un étage, de 0 à 1) et `--page-p`, écrites par un seul
+ * gestionnaire de défilement (useScrollChoreography) ; tout le reste est calculé ici.
+ */
+
+/* --- Couleurs et polices --------------------------------------------------------------------- */
+
+html[data-home] {
+  --d-ground: #f7f7f4;
+  --d-paper: #f1f1ed;
+  --d-paper-2: #e4e5e0;
+  /* Teinte claire tirée de l'accent du logo, pour les bandes (le rose de la référence est retiré) */
+  --d-band: #efe7d3;
+  --d-ink: #070707;
+  --d-ink-muted: #5c5c56;
+  /* Bandeaux posés sur la photo : plus foncés que le texte gris, lisibles sur ses parties claires */
+  --d-strap: #2b2b27;
+  --d-sage: #b7baa9;
+  /* La dalle allumée du logo (--gold du thème clair) : 5,4:1 sur le plâtre, 4,7:1 sur la bande */
+  --d-accent: #806014;
+  --d-on-accent: #ffffff;
+  /* L'accent posé sur la photo : la nuance plus profonde du même or (--gold-strong), 3:1 au moins */
+  --d-accent-deep: #6e5210;
+  --d-rule: color-mix(in oklab, var(--d-ink) 22%, transparent);
+  /* Le troisième étage, presque noir dans les deux thèmes */
+  --d-night: #070707;
+  --d-night-ink: #f7f7f4;
+  /* Ligne éteinte : un gris qui garde 4,8:1 sur le presque noir (AA) */
+  --d-night-dim: #7c7c74;
+  --d-night-accent: #e3bd76;
+  --d-night-accent-dim: #9a7f45;
+  --d-photo-blend: multiply;
+  --d-photo-filter: none;
+  --d-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --d-serif: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --d-script-face: "Caveat Brush", "Bradley Hand", cursive;
+
+  /* Les jetons du site, repris par la barre, le pied de page et les fiches « ? » */
+  --bg: var(--d-ground);
+  --surface-1: var(--d-paper);
+  --surface-2: var(--d-paper-2);
+  --border: var(--d-rule);
+  --hairline: var(--d-rule);
+  --text: var(--d-ink);
+  --text-muted: var(--d-ink-muted);
+  --accent: var(--d-ink);
+  --accent-contrast: var(--d-ground);
+  --accent-text: var(--d-accent);
+  --font-display: var(--d-serif);
+  --font-sans: var(--d-serif);
+  --font-mono: var(--d-serif);
+  --radius-field: 0;
+  --radius-card: 0;
+  --radius-dialog: 0;
+  --pane-shadow: transparent;
+  background: var(--d-ground);
+}
+
+html[data-home][data-theme="dark"] {
+  --d-ground: #070707;
+  --d-paper: #10100e;
+  --d-paper-2: #191916;
+  --d-band: #19150d;
+  --d-ink: #f7f7f4;
+  --d-ink-muted: #a3a39b;
+  --d-strap: #dcdcd5;
+  --d-sage: #6f725f;
+  --d-accent: #e3bd76;
+  --d-on-accent: #070707;
+  --d-accent-deep: #e3bd76;
+  --d-night: #000000;
+  --d-photo-blend: screen;
+  /* En « screen », une photo claire blanchirait tout : assombrie, elle éclaire le noir en douceur */
+  --d-photo-filter: brightness(0.15) contrast(1.2);
+}
+
+html[data-home] body {
+  background: var(--d-ground);
+}
+
+/* Le décor lumineux du site n'a pas sa place ici : aucun dégradé */
+html[data-home] .light-room,
+html[data-home] .terminal-grid {
+  display: none;
+}
+
+/* La barre, presque pleine et sans flou : un flou recalculé sur la photo qui bouge coûterait cher */
+html[data-home] header {
+  background: color-mix(in oklab, var(--d-ground) 94%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.didone {
+  font-family: var(--d-serif);
+  color: var(--d-ink);
+  background: var(--d-ground);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+}
+
+.didone a {
+  text-underline-offset: 0.2em;
+}
+
+.didone :focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 3px;
+}
+
+/* --- Les petits textes espacés, les moments script, les titres --------------------------------- */
+
+.d-strap,
+.d-frame__label,
+.d-table__unit {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.d-script {
+  display: inline-block;
+  font-family: var(--d-script-face);
+  font-weight: 400;
+  color: var(--d-accent);
+  transform: rotate(-1.5deg);
+}
+
+.d-title {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.d-title em,
+.d-statement em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.d-numeral {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* --- Les étages épinglés ----------------------------------------------------------------------- */
+
+.d-stage {
+  --p: 0;
+  position: relative;
+}
+
+.d-stage--hero {
+  height: 300svh;
+  /* Sous la barre du haut (4 rem et son filet) : l'ouverture remplit tout le premier écran */
+  margin-top: calc(-4rem - 1px);
+}
+
+.d-stage--reveal {
+  height: 320svh;
+}
+
+.d-stage--markets {
+  height: 360svh;
+}
+
+.d-stage__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Sur téléphone, des étages plus courts : moins de défilement pour la même histoire */
+@media (max-width: 699px) {
+  .d-stage--hero {
+    height: 200svh;
+  }
+
+  .d-stage--reveal {
+    height: 220svh;
+  }
+
+  .d-stage--markets {
+    height: 240svh;
+  }
+}
+
+/* --- 1. L'ouverture ------------------------------------------------------------------------------ */
+
+.d-hero {
+  background: var(--d-ground);
+}
+
+.d-hero__photo img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: var(--d-photo-blend);
+  filter: var(--d-photo-filter);
+  transform: translate3d(0, calc(var(--p) * -3%), 0) scale(calc(1.04 + var(--p) * 0.07));
+  will-change: transform;
+}
+
+.d-hero__type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.75rem, 2.2vh, 1.5rem);
+  padding: 5rem clamp(1rem, 6vw, 5.5rem) 9rem;
+  transform: translate3d(0, calc(var(--p) * -46px), 0);
+  opacity: calc(1 - var(--p) / 0.7);
+}
+
+/* Effacé, il ne se tabule plus : rien d'invisible ne reçoit le focus */
+.d-stage[data-faded] .d-hero__type {
+  visibility: hidden;
+}
+
+.d-hero__overline {
+  color: var(--d-accent-deep);
+  font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+  line-height: 1.1;
+  height: 1.1em;
+}
+
+.d-wordmark {
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  /* Le romain de grande taille : l'axe optique de Bodoni passe à son dessin d'affiche */
+  font-variation-settings: "opsz" 96;
+}
+
+.d-lede {
+  max-width: 34rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.d-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+}
+
+/* Le seul bouton dans l'accent de la page */
+.d-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0 1.4rem;
+  background: var(--d-accent);
+  color: var(--d-on-accent);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.d-button:hover {
+  background: color-mix(in oklab, var(--d-accent) 86%, var(--d-ink));
+}
+
+.d-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.d-straps {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--d-rule);
+  background: color-mix(in oklab, var(--d-ground) 72%, transparent);
+}
+
+.d-strap {
+  padding: 0.85rem clamp(1rem, 2vw, 1.5rem);
+  color: var(--d-strap);
+  line-height: 1.5;
+}
+
+.d-strap + .d-strap {
+  border-left: 1px solid var(--d-rule);
+}
+
+@media (max-width: 899px) {
+  .d-straps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .d-strap + .d-strap {
+    border-left: 0;
+    border-top: 1px solid var(--d-rule);
+  }
+
+  .d-strap {
+    padding-block: 0.55rem;
+  }
+
+  .d-hero__type {
+    padding-bottom: 10.5rem;
+  }
+}
+
+/* --- 2. La révélation ----------------------------------------------------------------------------- */
+
+.d-reveal {
+  background: var(--d-ground);
+}
+
+.d-reveal__media {
+  position: absolute;
+  inset: 0;
+  /* Du bas vers le haut : le bord haut de la vidéo descend de 100 % à 0 */
+  clip-path: inset(calc(100% - var(--p) * 100%) 0 0 0);
+  /*
+   * Contraste mesuré (ADR-063 D7) : à 30 % de luminosité, le titre en « différence » garde 4,1:1
+   * au moins sur toute l'image ; le titre effacé, la vidéo remonte à 45 %, où la légende blanche
+   * garde 4,7:1 au moins.
+   */
+  filter: brightness(calc(0.3 + clamp(0, (var(--p) - 0.8) * 5, 1) * 0.15));
+}
+
+.d-reveal__video,
+.d-reveal__video img,
+.d-reveal__film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 32% 50%;
+}
+
+.d-reveal__film {
+  opacity: 0;
+  transition: opacity 1.2s var(--d-ease);
+}
+
+.d-reveal__film.is-playing {
+  opacity: 1;
+}
+
+.d-reveal__title {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 1;
+  width: min(92vw, 68rem);
+  transform: translate(-50%, -50%);
+  margin: 0;
+  color: #ffffff;
+  mix-blend-mode: difference;
+  font-size: clamp(2.5rem, 8vw, 8rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-align: center;
+  text-wrap: balance;
+  opacity: clamp(0, calc((1 - var(--p)) * 5), 1);
+}
+
+.d-reveal__caption {
+  position: absolute;
+  left: clamp(1rem, 6vw, 5.5rem);
+  bottom: clamp(1.25rem, 5vh, 3rem);
+  z-index: 1;
+  max-width: 30rem;
+  color: #f7f7f4;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  font-style: italic;
+  line-height: 1.5;
+  opacity: clamp(0, calc((var(--p) - 0.45) * 8), 1);
+}
+
+/* --- 3. Les quatre marchés ------------------------------------------------------------------------ */
+
+.d-markets {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: 5rem clamp(1rem, 6vw, 5.5rem) 2rem;
+  background: var(--d-night);
+  color: var(--d-night-ink);
+}
+
+.d-market-rows {
+  margin-top: clamp(1.5rem, 4vh, 2.75rem);
+  border-top: 1px solid color-mix(in oklab, var(--d-night-ink) 28%, transparent);
+}
+
+.d-market-row {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  min-height: clamp(3.5rem, 9vh, 5rem);
+  border-bottom: 1px solid color-mix(in oklab, var(--d-night-ink) 28%, transparent);
+  color: var(--d-night-dim);
+  transition: color 0.6s var(--d-ease);
+}
+
+.d-market-row .d-index {
+  color: var(--d-night-accent-dim);
+  font-size: 0.95rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  transition: color 0.6s var(--d-ease);
+}
+
+.d-market-row__name {
+  font-size: clamp(1.375rem, 2.6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.d-market-row__name:hover {
+  text-decoration: underline;
+}
+
+.d-market-row__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+/* Allumées une à une : floor(p × 4), cumulé (useScrollChoreography n'écrit que le changement) */
+.d-stage[data-lit="1"] .d-market-row:nth-child(-n + 1),
+.d-stage[data-lit="2"] .d-market-row:nth-child(-n + 2),
+.d-stage[data-lit="3"] .d-market-row:nth-child(-n + 3),
+.d-stage[data-lit="4"] .d-market-row {
+  color: var(--d-night-ink);
+  border-bottom-color: color-mix(in oklab, var(--d-night-ink) 60%, transparent);
+}
+
+.d-stage[data-lit="1"] .d-market-row:nth-child(-n + 1) .d-index,
+.d-stage[data-lit="2"] .d-market-row:nth-child(-n + 2) .d-index,
+.d-stage[data-lit="3"] .d-market-row:nth-child(-n + 3) .d-index,
+.d-stage[data-lit="4"] .d-market-row .d-index {
+  color: var(--d-night-accent);
+}
+
+/* Le bouton « ? » : carré comme le reste de la page ; sur l'étage noir, de la couleur de sa ligne */
+.didone [aria-haspopup] span {
+  border-radius: 0;
+}
+
+.d-markets [aria-haspopup] span {
+  border-color: currentcolor;
+  color: inherit;
+}
+
+.d-markets__note {
+  min-height: 3lh;
+  margin-top: 1.25rem;
+  color: #b9b9b1;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.d-frame {
+  position: relative;
+  justify-self: end;
+  width: min(100%, 30rem);
+  margin: 0;
+}
+
+.d-frame__window {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--d-night-ink) 28%, transparent);
+}
+
+.d-frame__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transform: scale(calc(1.08 - var(--p) * 0.08));
+  transform-origin: top center;
+  will-change: transform;
+}
+
+html[data-home]:not([data-theme="dark"]) .d-frame__picture--sombre,
+html[data-home][data-theme="dark"] .d-frame__picture--clair {
+  display: none;
+}
+
+/* L'étiquette pleine, dans l'accent, au coin bas gauche */
+.d-frame__label {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 85%;
+  padding: 0.55rem 0.8rem;
+  background: var(--d-night-accent);
+  color: #070707;
+  line-height: 1.4;
+}
+
+@media (max-width: 1023px) {
+  .d-markets {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 1.25rem;
+  }
+
+  .d-frame {
+    justify-self: start;
+    width: auto;
+    height: min(34svh, 24rem);
+    aspect-ratio: 4 / 5;
+  }
+
+  .d-frame__window {
+    height: 100%;
+  }
+
+  .d-market-row {
+    min-height: 3.25rem;
+  }
+
+  .d-markets__note {
+    min-height: 2lh;
+    margin-top: 0.75rem;
+  }
+}
+
+@media (max-width: 699px) {
+  .d-markets {
+    padding-top: 4.5rem;
+  }
+
+  .d-markets .d-title {
+    font-size: 2rem;
+  }
+
+  .d-markets__note {
+    display: none;
+  }
+}
+
+/* --- Les bandes ----------------------------------------------------------------------------------- */
+
+.d-band {
+  padding: clamp(4rem, 12vh, 8rem) 0;
+}
+
+.d-band--tint {
+  background: var(--d-band);
+}
+
+.d-band--paper {
+  background: var(--d-paper);
+}
+
+.d-band__inner {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 6vw, 5.5rem);
+}
+
+.d-statement {
+  max-width: 22ch;
+  font-size: clamp(2.25rem, 6vw, 5.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.d-statement .d-script {
+  font-size: 1.05em;
+  letter-spacing: 0;
+}
+
+.d-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin-top: clamp(3rem, 8vh, 5rem);
+  border-top: 1px solid var(--d-rule);
+}
+
+.d-column {
+  padding-top: 1.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.d-column__title {
+  margin-bottom: 0.5rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 799px) {
+  .d-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .d-column + .d-column {
+    border-top: 1px solid var(--d-rule);
+  }
+}
+
+/* « Ce que vous trouvez ici » : trois colonnes, deux sous 700 px */
+.d-table {
+  width: 100%;
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+  border-collapse: collapse;
+  border-top: 1px solid var(--d-ink);
+}
+
+.d-table__row {
+  border-bottom: 1px solid var(--d-rule);
+}
+
+.d-table th,
+.d-table td {
+  padding: 1.15rem 1rem 1.15rem 0;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.d-table__name {
+  width: 26%;
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.d-table__name a {
+  text-decoration: none;
+}
+
+.d-table__name a:hover {
+  text-decoration: underline;
+}
+
+.d-table__description {
+  color: var(--d-ink-muted);
+  font-size: 1.0625rem;
+}
+
+.d-table__figure {
+  padding-right: 0;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.d-table__value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.d-table__figure .d-numeral {
+  color: var(--d-accent);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.d-table__unit {
+  color: var(--d-ink-muted);
+}
+
+@media (max-width: 699px) {
+  .d-table__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    padding: 1rem 0;
+  }
+
+  .d-table th,
+  .d-table td {
+    padding: 0;
+  }
+
+  .d-table__name {
+    width: auto;
+  }
+
+  .d-table__description {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0.25rem;
+  }
+
+  .d-table__figure {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .d-table__figure .d-numeral {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.1;
+  }
+}
+
+/* Les questions : `details` natifs, « + » dessiné en CSS */
+.d-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 6vw, 6rem);
+}
+
+.d-faq__aside {
+  margin-top: 0.75rem;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+.d-faq__list {
+  border-top: 1px solid var(--d-ink);
+}
+
+.d-faq__item {
+  border-bottom: 1px solid var(--d-rule);
+}
+
+.d-faq__question {
+  position: relative;
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+  padding: 1rem 2.75rem 1rem 0;
+  cursor: pointer;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 500;
+  list-style: none;
+}
+
+.d-faq__question::-webkit-details-marker {
+  display: none;
+}
+
+.d-faq__question::before,
+.d-faq__question::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  width: 1rem;
+  height: 1px;
+  background: currentcolor;
+  transition: transform 0.5s var(--d-ease);
+}
+
+.d-faq__question::after {
+  transform: rotate(90deg);
+}
+
+.d-faq__item[open] .d-faq__question::before {
+  transform: rotate(45deg);
+}
+
+.d-faq__item[open] .d-faq__question::after {
+  transform: rotate(135deg);
+}
+
+.d-faq__answer {
+  max-width: 40rem;
+  padding-bottom: 1.25rem;
+  color: var(--d-ink-muted);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.d-faq__answer a {
+  color: var(--d-ink);
+  text-decoration: underline;
+}
+
+@media (max-width: 899px) {
+  .d-faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* La barre de progression, dans l'accent */
+.d-rail {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: 2px;
+  background: var(--d-accent);
+  transform: scaleX(var(--page-p, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* --- Apparitions, atome par atome (un seul IntersectionObserver) --------------------------------- */
+
+html[data-choreography] [data-words] .d-word {
+  display: inline-block;
+  transition:
+    opacity 0.9s var(--d-ease),
+    transform 0.9s var(--d-ease);
+  transition-delay: calc(var(--i, 0) * 38ms);
+}
+
+html[data-choreography] [data-words]:not([data-in]) .d-word {
+  opacity: 0;
+  transform: translateY(0.4em);
+}
+
+html[data-choreography] [data-rev] {
+  transition:
+    opacity 0.9s var(--d-ease),
+    transform 0.9s var(--d-ease),
+    color 0.6s var(--d-ease);
+  transition-delay: var(--d, 0ms), var(--d, 0ms), 0ms;
+}
+
+html[data-choreography] [data-rev]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+/* --- Moins d'animations : des sections ordinaires ------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .d-stage {
+    height: auto;
+  }
+
+  .d-stage__pin {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .d-hero__type {
+    position: relative;
+    min-height: 100svh;
+    transform: none;
+    opacity: 1;
+  }
+
+  .d-hero__photo img {
+    transform: none;
+  }
+
+  .d-reveal__media {
+    clip-path: none;
+    /* Titre blanc toujours visible : 4,7:1 au moins sur la vidéo à 45 % */
+    filter: brightness(0.45);
+  }
+
+  /* Sans révélation, le titre reviendrait au blanc sur blanc : mélange normal, sur la vidéo */
+  .d-reveal__title {
+    mix-blend-mode: normal;
+    opacity: 1;
+  }
+
+  .d-reveal__caption {
+    opacity: 1;
+  }
+
+  .d-markets {
+    min-height: 100svh;
+    padding-block: 5rem;
+  }
+
+  .d-market-row,
+  .d-market-row .d-index {
+    transition: none;
+  }
+
+  .d-stage .d-market-row {
+    color: var(--d-night-ink);
+  }
+
+  .d-stage .d-market-row .d-index {
+    color: var(--d-night-accent);
+  }
+
+  .d-markets__note {
+    display: block;
+  }
+
+  .d-frame__picture img {
+    transform: none;
+  }
+
+  .d-faq__question::before,
+  .d-faq__question::after {
+    transition: none;
+  }
+
+  .d-rail {
+    display: none;
+  }
+}

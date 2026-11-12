@@ -1,5 +1,5 @@
 import { LibraryAttributions } from "@/features/home/components/LibraryAttributions";
-import { AUTH_VIDEO_URL, HERO_VIDEO_URL } from "@/features/sources/utils/credits";
+import { AUTH_VIDEO_URL, HERO_VIDEO_URL, HOME_PHOTO_URL } from "@/features/sources/utils/credits";
 
 import { ArchiveImageCredits } from "./ArchiveImageCredits";
 
@@ -50,6 +50,29 @@ export function CreditsSection() {
               Tima Miroshnichenko, sur Pexels
             </a>
             . Licence Pexels : usage gratuit. Décorative : ses chiffres ne sont pas des données.
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1 border-t border-border pt-4">
+          <dt className="font-medium">Photo de l'ouverture de la page d'accueil</dt>
+          <dd className="text-text-muted">
+            Des papiers de cotation, une loupe et des lunettes, par{" "}
+            <a
+              href={HOME_PHOTO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-4"
+            >
+              Kindel Media, sur Pexels
+            </a>
+            . Licence Pexels : usage gratuit, modification permise. Retouchée : marques floutées,
+            tons réchauffés et éclaircis.
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1 border-t border-border pt-4">
+          <dt className="font-medium">Capture du tableau de bord</dt>
+          <dd className="text-text-muted">
+            Faite sur Floorlight le 12/11/2026 : un portefeuille de concours en argent virtuel.
+            Aucun cours d'un fournisseur tiers n'y figure.
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">

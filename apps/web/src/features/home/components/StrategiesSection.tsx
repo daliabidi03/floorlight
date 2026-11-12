@@ -8,7 +8,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { SourceHint } from "@/shared/ui/SourceHint";
 import { TrendIcon } from "@/shared/ui/TrendIcon";
 
-import { useStrategyShowcase } from "../hooks/useEconomyOverview";
+import { useStrategyShowcase } from "../hooks/useStrategyShowcase";
 import { strategiesProvenance } from "../utils/provenance";
 import { RESERVED_HEIGHTS } from "../utils/reserved-heights";
 import { HomeSectionTitle } from "./HomeSectionTitle";

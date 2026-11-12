@@ -46,7 +46,8 @@ interface SourceAddress {
 
 /** Le survol de chaque chiffre de l'accueil, puis la vérification de chaque adresse en ligne. */
 const HINTS_TIMEOUT_MS = 300_000;
-const MIN_SOURCE_HINTS = 20;
+/** Les quatre marchés et les cinq modules du tableau (ADR-063). */
+const MIN_SOURCE_QUESTIONS = 8;
 const LINK_TIMEOUT_MS = 15_000;
 const WHOLE_PAGE_PX = 11_000;
 const WHEEL_STEP_PX = 600;
@@ -86,10 +87,11 @@ async function scrollToTheEnd(page: Page): Promise<void> {
 }
 
 /** Ouvre la fiche d'un chiffre au survol et lit ses liens. */
-async function addressesOfHint(page: Page, index: number): Promise<SourceAddress[]> {
-  const hint = page.locator("[data-source-hint]").nth(index);
-  await hint.scrollIntoViewIfNeeded();
-  await hint.hover();
+/** Les liens de la fiche d'un chiffre de l'accueil, ouverte au clic sur son « ? » (EXT-20). */
+async function addressesOfQuestion(page: Page, index: number): Promise<SourceAddress[]> {
+  const question = page.getByRole("button", { name: /^D'où vient ce chiffre/ }).nth(index);
+  await question.scrollIntoViewIfNeeded();
+  await question.click();
   const card = page.getByRole("dialog");
   await expect(card).toBeVisible();
   const links = await card.getByRole("link").evaluateAll((items) =>
@@ -100,7 +102,7 @@ async function addressesOfHint(page: Page, index: number): Promise<SourceAddress
       text: link.textContent.trim(),
     })),
   );
-  await page.mouse.move(0, 0);
+  await page.keyboard.press("Escape");
   await expect(card).toHaveCount(0);
   return links;
 }
@@ -192,16 +194,14 @@ test.describe("liens des pages publiques", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await scrollToTheEnd(page);
-    await expect(
-      page.getByRole("region", { name: "Les titres du jour." }).getByRole("listitem").first(),
-    ).toBeVisible();
+    await expect(page.getByRole("table")).toContainText(/\d\s*instruments/);
 
-    const hints = page.locator("[data-source-hint]");
-    const hintCount = await hints.count();
-    expect(hintCount, "les chiffres de la page").toBeGreaterThan(MIN_SOURCE_HINTS);
+    const questions = page.getByRole("button", { name: /^D'où vient ce chiffre/ });
+    const questionCount = await questions.count();
+    expect(questionCount, "les chiffres de la page").toBeGreaterThanOrEqual(MIN_SOURCE_QUESTIONS);
     const links: SourceAddress[] = [];
-    for (let index = 0; index < hintCount; index += 1) {
-      links.push(...(await addressesOfHint(page, index)));
+    for (let index = 0; index < questionCount; index += 1) {
+      links.push(...(await addressesOfQuestion(page, index)));
     }
 
     expect(links.length).toBeGreaterThan(0);

@@ -153,6 +153,47 @@ const INTERFACE_MOVERS = {
   mostVolatile: [interfaceItem("AL", "Air Liquide Tunisie", false, -0.03)],
 };
 
+/** L'aperçu public de l'Académie : deux parcours, trois leçons publiées (ADR-063, tableau). */
+const INTERFACE_ACADEMY = {
+  courses: [
+    {
+      level: "BEGINNER",
+      title: "Débutant",
+      summary: "Ce qu'est un marché, lire un prix, passer un premier ordre.",
+      lessons: [
+        {
+          slug: "la-salle-de-marche",
+          title: "Ce qui se passe sur un marché",
+          summary: "Des acheteurs et des vendeurs se rencontrent dans un carnet d'ordres.",
+          durationMinutes: 6,
+          assetClass: null,
+        },
+        {
+          slug: "fiche-actions",
+          title: "Fiche : les actions",
+          summary: "Une action est une part d'une entreprise.",
+          durationMinutes: 5,
+          assetClass: "EQUITY",
+        },
+      ],
+    },
+    {
+      level: "INTERMEDIATE",
+      title: "Intermédiaire",
+      summary: "Le risque d'un portefeuille.",
+      lessons: [
+        {
+          slug: "la-volatilite",
+          title: "La volatilité",
+          summary: "Mesurer l'ampleur des variations.",
+          durationMinutes: 7,
+          assetClass: null,
+        },
+      ],
+    },
+  ],
+};
+
 /** Toutes les routes de la page d'accueil, servies par l'API simulée. */
 /** Vitrine des stratégies (ADR-022 D6) : une stratégie, sa courbe en base 100. */
 const INTERFACE_SHOWCASE = {
@@ -272,6 +313,9 @@ export async function mockHome(page: Page): Promise<void> {
   );
   await page.route("**/api/v1/market/public/macro-indicators", (route) =>
     route.fulfill({ json: { indicators: [], sources: [] } }),
+  );
+  await page.route("**/api/v1/public/academy", (route) =>
+    route.fulfill({ json: INTERFACE_ACADEMY }),
   );
   await page.route("**/api/v1/platform/info", (route) =>
     route.fulfill({ json: { name: "Floorlight", version: "0.1.0", environment: "test" } }),
