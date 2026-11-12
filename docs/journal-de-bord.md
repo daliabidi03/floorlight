@@ -5,6 +5,51 @@
 
 ---
 
+## 12/11/2026 — Lot 2 : plan (tableau de bord professionnel, cadre de toute l'application ; EXT-89, EXT-87)
+
+Branche `feature/EXT-89-tableau-de-bord`, une PR en fin de lot. La capture de référence n'est pas arrivée avec le message : le lot suit les principes écrits de la demande.
+
+| Tranche | Contenu |
+|---|---|
+| L2.1 | Cadre : barre latérale (logo et devise, recherche en pilule, entrées en petites capitales, entrée active en pilule claire, groupes titrés, liste de suivi aux vraies données, repliable, icônes en couleur choisies par la critique), barre du haut (puces d'état, un bouton blanc en pilule, Dali, cloche, compte), dock flottant sur téléphone |
+| L2.2 | Tableau de bord : ligne de contexte (portefeuille, badges, onglets soulignés), rangée héros (gain / perte en barres, feu de risque, 4 valeurs ; valeur en très grand, courbe sur grille pointillée avec réticule, périodes 1J à Tout — YTD et 5A ajoutés à market-engine), bande de 6 à 8 indicateurs, tableau d'historique ; les widgets existants dans des onglets |
+| L2.3 | Administration : même cadre sur son tableau de bord |
+| L2.4 | Chaque page de l'application : inventaire des routes, en-tête commun, cartes, indicateurs, tableaux ; règle n° 1 vérifiée route par route par l'audit, chaque route ajoutée à `text-density.spec.ts` |
+| L2.5 | Critique indépendante (tableau de bord et choix des icônes), Lighthouse du tableau de bord, ADR-065, mise en ligne |
+
+## 12/11/2026 — Lot 1 : une seule identité, un thème fixe par espace, peu de texte (EXT-87, EXT-88)
+
+Demande du 12/11/2026, enregistrée mot pour mot : [`docs/demandes/2026-11-12-identite-tableau-de-bord-clarte.md`](demandes/2026-11-12-identite-tableau-de-bord-clarte.md). EXT-87 à EXT-91 ajoutées à `docs/01` (autorisation explicite). Branche `feature/EXT-87-identite-unique`. Décisions : [ADR-064](decisions/ADR-064-identite-unique-et-peu-de-texte.md). Captures avant et après : [`docs/captures/design/identite-lot-1/`](captures/design/identite-lot-1/).
+
+**Sujet officiel relu (PDF) :** il n'exige aucun choix de thème. Le choix disparaît partout, profil compris.
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Partie publique dans le registre de l'accueil : Découvrir, Marchés publics, Places, Académie publique, Sources, À propos, connexion et inscription | le registre Didone (plâtre, encre, or, filets, aucun arrondi, Bodoni Moda) vaut pour tout l'espace public (`styles/didone.css`, jetons de `tokens.css`) ; connexion et inscription : page fixe, sans pied de page, formulaire et petite vidéo encadrée en noir et blanc | captures `identite-lot-1/`, `tokens.test.ts` |
+| Application dans le registre du tableau de bord, avec le logo, l'or et la police des titres en commun | presque noir, cartes pleines au filet d'un pixel, un seul accent or, titres en Bodoni Moda ; le cadre complet vient au lot 2 | `tokens.test.ts` (« polices partagées »), capture `dashboard-1440` |
+| Retirer les boutons de thème, la synchronisation et ses tests ; thème fixe par espace | `space-init.js` pose l'espace avant le premier affichage ; bouton, synchronisation du thème, `theme.spec.ts` et le thème du profil (API) retirés | `space-init.test.ts`, `space.test.tsx`, `e2e/navigation.spec.ts`, `AccountLifecycleIntegrationTest` |
+| Mettre à jour docs/02 et CLAUDE.md §12 (protection levée puis remise) | docs/02 §2, §3, §5, §7, §9 ; CLAUDE.md §12 « thème de l'espace vérifié », remis en lecture seule | commit `38614798` |
+| Dali et la cloche seulement dans l'application | retirés de la barre publique | `HomePage.test.tsx` |
+| Règle n° 1 : en-tête identique, aucun paragraphe, budgets de mots, de l'air, tests bloquants à 1 440, 768 et 390 px | `PageHeader` commun ; le complément derrière ⓘ (`PageDetails`) ; audit `e2e/text-density.spec.ts` dans les parcours d'interface, donc dans `task check` ; routes publiques conformes au lot 1, routes de l'application au lot 2 | 66 audits verts (22 routes × 3 largeurs) |
+
+**Décisions prises à ta place :**
+- La couverture de l'audit est progressive : les 22 routes publiques au lot 1, les écrans de l'application au fil du lot 2 ; une route n'entre dans la liste que conforme, aucun contrôle n'est affaibli (ADR-064 D5).
+- Le budget de 120 mots se compte dans le contenu (`main`), hors barre, menu, cellules de tableau et nombres ; le contrôle de l'interligne exempte les grands titres (plus de 20 px).
+- Le nom d'un objet (place, instrument, leçon) n'est pas un titre de page : exempt des 2 à 4 mots, il tient sur deux lignes au plus.
+- La colonne `theme` des préférences reste en base, avec les choix déjà faits ; l'API ne la lit ni ne l'écrit plus. **À valider :** sa suppression.
+- Les fichiers de Newsreader (plus utilisée) restent dans `public/fonts`. **À valider :** leur suppression.
+- Les prix des Marchés publics gardent la police mono ; l'information et les liens publics sont à l'encre ; aucun arrondi public, pastilles comprises.
+- Titres renommés pour tenir en 2 à 4 mots (« Se connecter », « Apprendre la finance », « Les marchés », « Apprendre sans risque », « Visiter la salle »…).
+- `CLAUDE.md` règle d'or 18.3 et §14 parlent encore de captures « en sombre et en clair » : non modifiés, ta demande ne visait que §12. **À valider :** les aligner sur « dans le thème de l'espace ».
+
+**Problèmes trouvés par l'audit et corrigés :** « compte gratuit » chevauchait la colonne voisine du pied de page à 768 px ; une pastille coupée dans la barre de filtres des Marchés publics ; trois bandeaux de l'accueil en 10,5 px ; 239 mots au premier écran de Sources, 194 d'À propos ; un titre de 8 mots ; une fiche sans titre de niveau 1 pendant son chargement ; l'audit lui-même comptait le lien d'évitement (`sr-only` rogné par `clip-path`) et les marges des polices comme des chevauchements.
+
+**Incident du 12/11/2026, 17 h (de ma faute) :** `task check` complet, lancé sans vider le cache de construction alors que le Mac n'avait que 10 Go libres, a rempli le disque pendant `build:images` (122 Mo libres). Docker Desktop s'est arrêté : **la plateforme (5443) est hors ligne**. Avant cet arrêt, toutes les étapes de contrôle étaient vertes : lint, types, dépôt 36, web 1 502, Python (market-engine 1 426, ai-service 256, risk-lab 299, bibliothèques), Java, parcours d'interface 267 (audit de la règle n° 1 compris). Libéré sans sortir du projet : artefacts de build, captures temporaires (346 Mo, insuffisant). En attente de l'utilisateur : redémarrer Docker Desktop et autoriser la libération de place hors du projet.
+
+**Relu seul (règle d'or 18.5) :** la critique indépendante de l'ensemble « accueil, pages publiques et connexion » est faite au lot 3, après la nouvelle section de l'accueil, pour garder trois sous-agents en tout (tableau de bord, stress testing, ensemble public).
+
+---
+
 ## 12/11/2026 — Accueil « scroll-chorégraphié », registre Didone (EXT-86)
 
 Demande du 12/11/2026, enregistrée mot pour mot : [`docs/demandes/2026-11-12-accueil-scroll-choregraphie.md`](demandes/2026-11-12-accueil-scroll-choregraphie.md). Branche `feature/EXT-86-accueil-scroll`. Décisions : [ADR-063](decisions/ADR-063-accueil-scroll-choregraphie.md). Captures avant et après : [`docs/captures/design/accueil-scroll/`](captures/design/accueil-scroll/).

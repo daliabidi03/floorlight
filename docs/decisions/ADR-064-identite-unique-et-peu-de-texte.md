@@ -24,12 +24,12 @@ Le site avait deux identités : l'accueil en Didone (plâtre, encre, or, filets)
 - Le bouton soleil / lune : barre du haut, en-tête public, connexion, menu du compte, page Design.
 - La synchronisation du thème avec le profil, son état mémorisé (version 3 des préférences : la devise, le fuseau et la barre latérale sont repris) et le parcours `e2e/theme.spec.ts`. Les parcours qui passaient chaque écran dans les deux thèmes le passent dans le thème de son espace.
 - Le décor « verre et lumière » : fond de lumière, flou des cartes, lueur qui suit la souris (`useGlassGlow`). Les cartes gardent leur nom de classe (`surface-glass`), désormais pleines.
-- Newsreader n'est plus chargée (titres en Bodoni Moda) ; ses fichiers restent dans `public/fonts` tant que leur suppression n'est pas validée (règle d'or 10).
+- Newsreader n'est plus chargée (titres en Bodoni Moda) ; ses fichiers et ses mentions sont retirés (accord de l'utilisateur du 12/11/2026).
 - Dali et la cloche n'apparaissent plus sur les pages publiques.
 
 ## D3 — Le profil n'a plus de thème
 
-`GET` et `PUT /api/v1/me/preferences` ne portent plus que la devise de référence et le fuseau ; un ancien client qui envoie encore `theme` est ignoré. La colonne `core.user_preferences.theme` reste en base, avec les choix déjà faits : la retirer efface des données (règle d'or 10). Elle n'est plus écrite ; l'export des données personnelles la montre tant qu'elle existe. **À valider :** une migration qui la supprime.
+`GET` et `PUT /api/v1/me/preferences` ne portent plus que la devise de référence et le fuseau ; un ancien client qui envoie encore `theme` est ignoré. La colonne `core.user_preferences.theme` et les choix déjà faits sont retirés par la migration V82, avec l'accord de l'utilisateur du 12/11/2026, après une sauvegarde de la base (`task db:backup`) faite avant la mise en ligne de core-api. L'export des données personnelles ne contient plus de thème.
 
 ## D4 — L'en-tête commun et le complément derrière ⓘ
 

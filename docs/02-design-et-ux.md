@@ -376,15 +376,15 @@ Un seul système de mouvement, réutilisé partout. **En cas de conflit, la lisi
 
 ## 11. Boucle de design : grille de relecture (règle d'or 18, ajoutée le 03/11/2026)
 
-Chaque écran construit ou modifié est ouvert dans le navigateur (serveur MCP Playwright), en **sombre et en clair**, à **1 440, 768 et 390 px**, puis relu point par point. Une remarque se corrige, puis l'écran est relu de nouveau, jusqu'à ce que plus rien ne reste à améliorer. Les écrans majeurs (accueil, tableau de bord, marchés, trader, portefeuille) sont aussi relus par un sous-agent « critique de design » qui ne voit que les captures et cette grille.
+Chaque écran construit ou modifié est ouvert dans le navigateur (serveur MCP Playwright), **dans le thème de son espace** (clair public, sombre application, EXT-88), à **1 440, 768 et 390 px**, puis relu point par point. Une remarque se corrige, puis l'écran est relu de nouveau, jusqu'à ce que plus rien ne reste à améliorer. Les écrans majeurs (accueil, tableau de bord, marchés, trader, portefeuille) sont aussi relus par un sous-agent « critique de design » qui ne voit que les captures et cette grille.
 
 | Critère | Ce que l'on vérifie | Signe d'un défaut |
 |---|---|---|
 | **Hiérarchie** | Une seule chose domine l'écran ; le regard va du titre à l'information principale, puis aux détails (§6.2). | Deux blocs de même poids se disputent l'attention ; un détail plus gros que l'essentiel. |
 | **Alignement** | Tout commence sur les colonnes de la grille de 12 ; les titres de section au même bord ; les chiffres alignés à droite dans les tableaux. | Un bloc décalé de quelques pixels ; un texte centré au milieu d'un écran aligné à gauche. |
 | **Espacements** | Échelle de 4 px seulement ; même écart entre sections d'une page (96 px sur grand écran, 64 px sur téléphone), même écart dans une carte (24 px). | Écarts différents entre sections sœurs ; carte serrée à côté d'une carte aérée. |
-| **Typographie** | Trois rôles (§3) ; titres en Newsreader ; chiffres en Atkinson Hyperlegible Mono à chasse fixe ; lignes de 80 caractères au plus ; aucun texte de donnée sous 14 px ; **aucune étiquette en capitales espacées** (une étiquette s'écrit en minuscules, en texte secondaire de 13 à 14 px). | Capitales espacées au-dessus d'un titre ; paragraphe sur toute la largeur ; trois tailles proches dans une même carte. |
-| **Couleurs** | Un seul accent violet, pour l'action principale et l'élément actif ; le champagne `--gold` pour les détails précieux seulement ; le vert et le rouge sont réservés aux gains, aux pertes et aux états de succès ou d'erreur, jamais à un choix (acheter, vendre) ni à l'état d'une place ; gain et perte avec signe et triangle ; contrastes AA dans les deux thèmes. | Deux boutons colorés côte à côte ; une couleur seule pour dire un sens ; un texte gris sur gris. |
+| **Typographie** | Rôles du §3 ; titres en Bodoni Moda ; chiffres en Atkinson Hyperlegible Mono à chasse fixe ; lignes de 80 caractères au plus ; aucun texte sous 12 px ; les petites capitales espacées sont réservées aux entrées de la barre latérale de l'application et aux bandeaux de l'accueil (demandes du 12/11/2026) ; ailleurs, une étiquette s'écrit en minuscules. | Capitales espacées au-dessus d'un titre ; paragraphe sur toute la largeur ; trois tailles proches dans une même carte. |
+| **Couleurs** | Un seul accent, l'or du logo, pour l'élément actif et les détails ; dans l'application, un seul bouton principal (blanc, en pilule) par écran ; le vert et le rouge sont réservés aux gains, aux pertes et aux états de succès ou d'erreur, jamais à un choix (acheter, vendre) ni à l'état d'une place ; gain et perte avec signe et triangle ; contrastes AA dans le thème de l'espace. | Deux boutons colorés côte à côte ; une couleur seule pour dire un sens ; un texte gris sur gris. |
 | **Cohérence** | Mêmes composants que les autres écrans (`PageHeader`, `Card`, `DataTable`, `ChangeValue`, `DataBadge`, `InfoBubble`) ; mêmes libellés pour les mêmes actions. | Un bouton maison à côté du composant partagé ; « Valider » ici, « Enregistrer » là pour la même action. |
 | **États** | Chargement (squelette à la taille du contenu), vide (explication et action), erreur (message humain, « Réessayer »), donnée ancienne (badge et heure). | Écran blanc, texte « undefined », squelette plus haut que le contenu qui arrive. |
 | **Animations** | Une seule mise en scène par page ; chaque animation aide à comprendre un changement ; trace `chrome-devtools` : aucune image perdue, aucune tâche longue de plus de 50 ms, aucun décalage (§8 bis). | Fondus d'apparition sur chaque section ; animation qui retarde un clic. |
@@ -504,7 +504,7 @@ Aucune valeur de marché n'est inventée, estimée en silence ou approximée (CL
 
 ## 16. Références de design en principes (10/11/2026, lot C, EXT-68, ADR-056)
 
-Les références données le 10/11/2026 servent de **principes**, jamais de modèles : aucun nom, slogan, image ni mise en page recopiés ; jamais de faux badge, réseau social, auteur ou chiffre ; l'identité Floorlight (couleurs, Newsreader et Atkinson Hyperlegible, images d'archives en noir et blanc) reste dans les deux thèmes.
+Les références données le 10/11/2026 servent de **principes**, jamais de modèles : aucun nom, slogan, image ni mise en page recopiés ; jamais de faux badge, réseau social, auteur ou chiffre ; l'identité Floorlight (couleurs, Bodoni Moda et Atkinson Hyperlegible, images d'archives en noir et blanc) reste dans les deux thèmes.
 
 | Principe | Où il est appliqué |
 |---|---|
