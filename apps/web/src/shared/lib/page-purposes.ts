@@ -15,7 +15,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/sources": "Savoir d'où vient chaque chiffre, et s'il est réel, calculé ou simulé.",
   "/design": "Voir les couleurs, les textes et les composants de l'interface.",
   "/login": "Retrouver votre portefeuille virtuel et vos ordres.",
-  "/register": "Créer un compte gratuit, avec de l'argent virtuel.",
+  "/register": "Accéder gratuitement à la salle, avec de l'argent virtuel.",
   "/forgot-password": "Recevoir un lien pour choisir un nouveau mot de passe.",
   "/reset-password": "Choisir un nouveau mot de passe.",
   "/verify-email": "Confirmer son adresse e-mail pour activer le compte.",

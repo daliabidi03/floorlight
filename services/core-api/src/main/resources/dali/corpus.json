@@ -472,7 +472,7 @@
    "id": "page:/register",
    "kind": "PAGE",
    "title": "Créer un compte",
-   "text": "Créer un compte gratuit, avec de l'argent virtuel. Inscription avec vérification de l'adresse e-mail.",
+   "text": "Accéder gratuitement à la salle, avec de l'argent virtuel. Inscription avec vérification de l'adresse e-mail.",
    "link": "/register",
    "source": "La page Créer un compte",
    "audience": "ALL"
