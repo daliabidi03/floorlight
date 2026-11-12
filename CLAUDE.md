@@ -292,7 +292,7 @@ Pour chaque tâche :
 - [ ] `task check` passe (lint, format, typecheck, tests, build)
 - [ ] Vérifié en lançant : endpoint appelé, écran ouvert, cas d'erreur essayé
 - [ ] États vide, chargement et erreur gérés à l'écran
-- [ ] Mode sombre et clair vérifiés ; navigation au clavier possible
+- [ ] Thème de l'espace vérifié (clair pour la partie publique, sombre pour l'application, EXT-88) ; navigation au clavier possible
 - [ ] OpenAPI à jour ; `docs/formules.md` si formule ; ADR si décision
 - [ ] Matrice de traçabilité et journal de bord mis à jour
 - [ ] Commit en Conventional Commits avec l'identifiant
