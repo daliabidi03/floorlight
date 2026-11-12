@@ -46,38 +46,28 @@ class AccountLifecycleIntegrationTest {
         String email = api.registerVerifiedClient("preferences", "Preferences");
         String token = api.login(email, ApiClient.STRONG_PASSWORD).accessToken();
 
-        // Thème non choisi : l'interface suit la préférence du système (étape A, NFR-04)
         JsonNode defaults = api.body(api.get("/api/v1/me/preferences", token));
-        assertThat(defaults.get("theme").isNull()).isTrue();
         assertThat(defaults.get("referenceCurrency").asString()).isEqualTo("USD");
         assertThat(defaults.get("timezone").asString()).isEqualTo("Africa/Tunis");
-        // Un seul mode (guidé) et une seule palette : ces réglages n'existent plus
+        // Un seul mode (guidé), une seule palette, un thème fixe par espace (EXT-88) : ces réglages
+        // n'existent plus
         assertThat(defaults.has("interfaceMode")).isFalse();
         assertThat(defaults.has("isColorblindPalette")).isFalse();
+        assertThat(defaults.has("theme")).isFalse();
 
-        Map<String, Object> light = Map.of("theme", "LIGHT", "referenceCurrency", "TND", "timezone", "Europe/Paris");
-        assertThat(api.put("/api/v1/me/preferences", light, token)).hasStatusOk();
+        Map<String, Object> chosen = Map.of("referenceCurrency", "TND", "timezone", "Europe/Paris");
+        assertThat(api.put("/api/v1/me/preferences", chosen, token)).hasStatusOk();
         JsonNode saved = api.body(api.get("/api/v1/me/preferences", token));
-        assertThat(saved.get("theme").asString()).isEqualTo("LIGHT");
         assertThat(saved.get("referenceCurrency").asString()).isEqualTo("TND");
+        assertThat(saved.get("timezone").asString()).isEqualTo("Europe/Paris");
+        assertThat(saved.has("theme")).isFalse();
 
-        Map<String, Object> backToSystem = new HashMap<>(light);
-        backToSystem.put("theme", null);
-        assertThat(api.put("/api/v1/me/preferences", backToSystem, token)).hasStatusOk();
-        assertThat(api.body(api.get("/api/v1/me/preferences", token))
-                        .get("theme")
-                        .isNull())
-                .isTrue();
-
-        Map<String, Object> badTimezone = new HashMap<>(light);
+        Map<String, Object> badTimezone = new HashMap<>(chosen);
         badTimezone.put("timezone", "Lune/Tranquillité");
         assertThat(api.put("/api/v1/me/preferences", badTimezone, token)).hasStatus(400);
-        Map<String, Object> badCurrency = new HashMap<>(light);
+        Map<String, Object> badCurrency = new HashMap<>(chosen);
         badCurrency.put("referenceCurrency", "BTC");
         assertThat(api.put("/api/v1/me/preferences", badCurrency, token)).hasStatus(400);
-        Map<String, Object> badTheme = new HashMap<>(light);
-        badTheme.put("theme", "DALTONIEN");
-        assertThat(api.put("/api/v1/me/preferences", badTheme, token)).hasStatus(400);
     }
 
     @Test

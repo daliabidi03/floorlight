@@ -15,7 +15,6 @@ import tn.esprit.floorlight.identity.domain.AccountType;
 import tn.esprit.floorlight.identity.domain.UserAccount;
 import tn.esprit.floorlight.identity.domain.UserPreferences;
 import tn.esprit.floorlight.identity.domain.UserPreferences.ReferenceCurrency;
-import tn.esprit.floorlight.identity.domain.UserPreferences.Theme;
 
 /** Corps des requêtes et des réponses du profil ({@code /api/v1/me}) et de l'administration des comptes. */
 public final class AccountContracts {
@@ -93,19 +92,13 @@ public final class AccountContracts {
         }
     }
 
-    /** {@code theme} vide : pas encore choisi, l'interface suit la préférence du système. */
+    /** Aucun thème : chaque espace de l'interface a le sien (EXT-88). */
     public record PreferencesPayload(
-            @Schema(
-                    types = {"string", "null"},
-                    allowableValues = {"DARK", "LIGHT"})
-            Theme theme,
-
             @NotNull ReferenceCurrency referenceCurrency,
             @NotBlank @Size(max = 64) String timezone) {
 
         static PreferencesPayload from(UserPreferences preferences) {
-            return new PreferencesPayload(
-                    preferences.theme().orElse(null), preferences.referenceCurrency(), preferences.timezone());
+            return new PreferencesPayload(preferences.referenceCurrency(), preferences.timezone());
         }
     }
 

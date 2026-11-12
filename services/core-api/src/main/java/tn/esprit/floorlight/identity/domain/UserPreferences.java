@@ -15,9 +15,8 @@ import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
 
 /**
- * Préférences enregistrées dans le profil (NFR-04, CLAUDE.md §3) : thème, devise de référence,
- * fuseau horaire. Un thème vide signifie « pas encore choisi » : l'interface suit alors la
- * préférence du système de l'utilisateur.
+ * Préférences enregistrées dans le profil (CLAUDE.md §3) : devise de référence et fuseau horaire.
+ * Le thème ne se choisit plus : chaque espace de l'interface a le sien (EXT-88).
  */
 @Entity
 @Table(name = "user_preferences")
@@ -59,17 +58,15 @@ public class UserPreferences {
     /** Réservé à JPA. */
     protected UserPreferences() {}
 
-    /** Valeurs par défaut : thème du système, USD, heure de Tunis. */
+    /** Valeurs par défaut : USD, heure de Tunis. */
     public static UserPreferences defaultsFor(UUID userId, Instant now) {
         UserPreferences preferences = new UserPreferences();
         preferences.userId = userId;
-        preferences.update(null, ReferenceCurrency.USD, DEFAULT_TIMEZONE, now);
+        preferences.update(ReferenceCurrency.USD, DEFAULT_TIMEZONE, now);
         return preferences;
     }
 
-    /** {@code newTheme} vide : l'interface suivra la préférence du système. */
-    public void update(Theme newTheme, ReferenceCurrency newReferenceCurrency, String newTimezone, Instant now) {
-        theme = newTheme;
+    public void update(ReferenceCurrency newReferenceCurrency, String newTimezone, Instant now) {
         referenceCurrency = newReferenceCurrency;
         timezone = requireKnownTimezone(newTimezone);
         updatedAt = now;
@@ -88,7 +85,10 @@ public class UserPreferences {
         return userId;
     }
 
-    /** Thème choisi ; vide s'il n'a jamais été choisi (préférence du système). */
+    /**
+     * Thème choisi avant le 12/11/2026 ; vide sinon. L'interface ne le lit plus (EXT-88) : il reste
+     * dans l'export des données personnelles tant que sa colonne existe (ADR-064 D3).
+     */
     public Optional<Theme> theme() {
         return Optional.ofNullable(theme);
     }

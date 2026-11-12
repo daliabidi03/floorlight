@@ -90,21 +90,17 @@ public class ProfileController {
     }
 
     @GetMapping("/preferences")
-    @Operation(
-            operationId = "getMyPreferences",
-            summary = "Mes préférences : thème, devise de référence, fuseau horaire")
+    @Operation(operationId = "getMyPreferences", summary = "Mes préférences : devise de référence, fuseau horaire")
     public PreferencesPayload getMyPreferences(@AuthenticationPrincipal Jwt jwt) {
         return PreferencesPayload.from(profileService.preferences(CurrentUser.idOf(jwt)));
     }
 
     @PutMapping("/preferences")
-    @Operation(
-            operationId = "updateMyPreferences",
-            summary = "Enregistrer mes préférences (thème vide : celui du système)")
+    @Operation(operationId = "updateMyPreferences", summary = "Enregistrer mes préférences")
     public PreferencesPayload updateMyPreferences(
             @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PreferencesPayload request) {
         return PreferencesPayload.from(profileService.updatePreferences(
-                CurrentUser.idOf(jwt), request.theme(), request.referenceCurrency(), request.timezone()));
+                CurrentUser.idOf(jwt), request.referenceCurrency(), request.timezone()));
     }
 
     @PostMapping("/totp/setup")
