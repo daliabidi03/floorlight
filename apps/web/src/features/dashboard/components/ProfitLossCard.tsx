@@ -115,13 +115,17 @@ export function ProfitLossCard({ portfolio }: { portfolio: PortfolioResponse }) 
                 return (
                   <span
                     key={`slot-${String(slot)}`}
-                    className="my-auto h-1/2 min-w-0 flex-1 rounded-full border border-dashed border-border"
+                    className="mx-auto my-auto h-1/2 w-full max-w-2 min-w-0 flex-1 rounded-full border border-dashed border-border"
                   />
                 );
               }
               const height = largest === 0 ? 0 : (Math.abs(move.value) / largest) * 100;
               return (
-                <span key={move.day} className="flex min-w-0 flex-1 flex-col">
+                // Une barre fine, même quand la carte prend toute la largeur (1 024 à 1 279 px)
+                <span
+                  key={move.day}
+                  className="mx-auto flex w-full max-w-2 min-w-0 flex-1 flex-col"
+                >
                   {/* Un gain monte au-dessus de la ligne du zéro, une perte descend dessous */}
                   <span className="flex flex-1 items-end">
                     {move.value > 0 && (
