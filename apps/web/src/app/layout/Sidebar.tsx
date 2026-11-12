@@ -1,5 +1,6 @@
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { Link, NavLink } from "react-router";
+import { useEffect, useRef } from "react";
+import { Link, NavLink, useLocation } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { InstrumentSearch } from "@/features/markets/components/InstrumentSearch";
@@ -51,6 +52,14 @@ export function Sidebar() {
   const isCollapsed = isSidebarCollapsed || !isWideScreen;
   const { hasPermission } = useCurrentUser();
   const groups = visibleNavigation(hasPermission);
+  const entries = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+  // L'entrée de la page ouverte reste visible, même loin dans la liste (Risk Lab, administration)
+  useEffect(() => {
+    entries.current
+      ?.querySelector<HTMLElement>("[aria-current='page']")
+      ?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
 
   return (
     // z-20 : le menu reste au-dessus du contenu qui défile à côté (WCAG 2.5.8, ADR-013 D12)
@@ -80,7 +89,7 @@ export function Sidebar() {
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto px-3 pb-4">
+      <div ref={entries} className="flex-1 overflow-y-auto px-3 pb-4">
         {groups.map((group, index) => (
           <div
             key={group.label}

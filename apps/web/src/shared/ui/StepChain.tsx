@@ -17,25 +17,33 @@ export function StepChain({
   steps,
   label,
   currentIndex,
+  isCompactOnPhone = false,
 }: {
   steps: ChainStep[];
   label: string;
   currentIndex?: number;
+  /** Deux colonnes sans flèches sous 1 024 px : quatre étapes tiennent sur un écran de téléphone. */
+  isCompactOnPhone?: boolean;
 }) {
-  // Une colonne par étape et une par flèche
-  const columns = { "--chain-columns": String(steps.length * 2 - 1) } as CSSProperties;
+  // Une colonne de même largeur par étape, une étroite par flèche : rien ne saute quand un texte change
+  const columns = {
+    "--chain-columns": steps.map(() => "minmax(0,1fr)").join(" auto "),
+  } as CSSProperties;
   return (
     <ol
       aria-label={label}
       style={columns}
-      className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-[repeat(var(--chain-columns),auto)] lg:gap-3"
+      className={classNames(
+        "grid items-stretch gap-2 lg:grid-cols-[var(--chain-columns)] lg:gap-3",
+        isCompactOnPhone ? "grid-cols-2" : "grid-cols-1",
+      )}
     >
       {steps.map((step, index) => (
         <Fragment key={step.title}>
           <li
             aria-current={index === currentIndex ? "step" : undefined}
             className={classNames(
-              "flex min-w-0 flex-col gap-1 rounded-card border bg-surface-1 p-4 lg:max-w-64",
+              "flex min-w-0 flex-col gap-1 rounded-card border bg-surface-1 p-4",
               index === currentIndex ? "border-accent" : "border-border",
             )}
           >
@@ -49,7 +57,13 @@ export function StepChain({
             <span className="text-sm text-text-muted">{step.text}</span>
           </li>
           {index < steps.length - 1 && (
-            <li aria-hidden="true" className="flex items-center justify-center text-text-muted">
+            <li
+              aria-hidden="true"
+              className={classNames(
+                "items-center justify-center text-text-muted",
+                isCompactOnPhone ? "hidden lg:flex" : "flex",
+              )}
+            >
               <ArrowDown size={18} className="lg:hidden" />
               <ArrowRight size={18} className="hidden lg:block" />
             </li>
