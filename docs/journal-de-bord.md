@@ -94,6 +94,13 @@ Demande du 12/11/2026, enregistrée mot pour mot : [`docs/demandes/2026-11-12-ac
 
 **Trace de performance (chrome-devtools, serveur de développement) :** CLS 0. Premier passage : 5 images sur 153 au-delà de 50 ms, aux premiers chargements (vidéo, décodage des images, modules de développement). Second passage, cache chaud : 230 images, aucune au-delà de 34 ms.
 
+**Problèmes rencontrés et corrigés :**
+- **Bodoni Moda et l'espace fine** : la police ne dessine pas l'espace fine insécable de fr-FR, et « 1 105 » s'affichait « 1105 ». `formatCount` met l'espace insécable.
+- **Tableau qui grandissait** : sur téléphone, le tableau grandissait de 163 px à l'arrivée des données (descriptions allongées, « ? » apparu). Les descriptions sont fixes et la place du « ? » est réservée ; parcours « réseau lent » vert.
+- **Titre en « différence »** : 13,5 % des pixels de la vidéo le passaient sous 3:1. La vidéo est assombrie sous le titre.
+- **Polices préchargées sans servir** : connexion et inscription préchargeaient la police mono, qui n'y sert pas. Elle n'est plus préchargée sur ces deux pages.
+- **Parcours du thème qui n'aboutissait plus** (`e2e/theme.spec.ts`, aussi sur `main`). En interface seule, une route non simulée atteignait le vrai gateway de la plateforme démarrée : réponse 401 au jeton factice, session relancée sans fin, réseau jamais au repos. Le serveur des parcours d'interface relaie désormais vers un port fermé, et le parcours passe en 12 s.
+
 **Vérification de nuit :** en cours.
 
 ---
