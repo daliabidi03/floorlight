@@ -5,6 +5,27 @@
 
 ---
 
+## 12/11/2026 — Lot 3 : l'accueil, résumé des marchés, économie, nouvelle image (EXT-90)
+
+Branche `feature/EXT-90-accueil-marches-economie` (partie du lot 2). Décisions : [ADR-066](decisions/ADR-066-accueil-marches-economie-image.md). Captures avant, après et candidates : [`docs/captures/design/lot-3/`](captures/design/lot-3/).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| « Résumé des marchés » : indices en cartes (nom, valeur, variation, mini-courbe), hausses et baisses, matières premières, devises, taux à 10 ans ; nature et heure ou date de chaque valeur ; « visible après connexion » pour ce qu'un visiteur ne peut pas voir | `MarketSummaryBand` : cartes des indices chiffrés, indices réservés nommés ensemble, quatre listes, relevé daté ; aucune route nouvelle (routes publiques existantes) | `HomeMarketBands.test.tsx` (visiteur, inscrit, échec), captures `lot-3/apres/resume-marches-*` |
+| « Économie » : inflation, taux directeur, chômage, croissance (dont États-Unis, zone euro, Tunisie) ; calendrier ; sources officielles avec date et lien | `EconomyBand` : six zones, chaque chiffre avec période et source liée ; taux de la BCT « visible après connexion » ; publications à venir ; sources avec date de relevé | `HomeMarketBands.test.tsx`, captures `lot-3/apres/economie-*` |
+| Remplacer l'image de « Quatre marchés », trois candidates, critique indépendante, avant et après | capture du tableau de bord, photo O'Halloran 1963, photo Highsmith ; la critique choisit O'Halloran (registre noir et blanc, lisible à 390 px) ; crédit dans Sources | `lot-3/candidates/`, `lot-3/avant/`, `lot-3/apres/quatre-marches-*`, `e2e/home.spec.ts` (photo décodée) |
+| Critique indépendante de l'ensemble public | 12 remarques, note 6/10 ; corrigées : un seul bord sur toutes les pages publiques, bouton principal unique, « visible après connexion » partout, libellés « annuelle », sources du calendrier, classement « des obligations », police des variations, lien qui débordait à 390 px | logo et titre à 86 px (1 440) et 23 px (390) sur huit pages, parcours publics 233 verts |
+
+**Décisions prises à ta place :**
+- Les indices réservés sont nommés ensemble dans une seule case, au lieu d'une carte vide chacun.
+- Les deux bandes lisent leurs données à l'approche de l'écran : leur hauteur dépend des données, elles grandissent hors de la vue (ADR-066 D4).
+- Le taux directeur de la BCT affiche « visible après connexion » à un visiteur (réservé par sa source, ADR-022 D1) ; un chiffre vraiment absent affiche « non publié ».
+- Non retenus ce soir (ADR-066 D6) : le bouton doré de l'ouverture (voulu par ADR-063), les ⓘ seuls sur leur ligne, l'alignement des « ? », le bandeau en capitales du bas de l'accueil. **À valider :** le bouton « Continuer avec Fournisseur de test » des pages de connexion (fournisseur de démonstration, à renommer ou masquer) ; la suppression des anciennes captures `public/media/accueil/tableau-de-bord-*`, plus affichées.
+
+**Problèmes trouvés et corrigés :** un nom de catalogue « Bund 3, % 2056 » (coupon entier : virgule orpheline dans le constructeur ; corrigé avec un test, migration 0053 pour les quatre obligations en base) ; un débordement de 20 px à 320 px (« Taux directeur » et « visible après connexion » sur une ligne) ; la hauteur des bandes qui changeait à l'arrivée des données ; la photo en AVIF que Chromium ne décodait pas (profil couleur en niveaux de gris recopié par Pillow ; contrôle ajouté au parcours, qui échouait avant la correction) ; à 1 024–1 279 px, les barres de la carte gain / perte du tableau de bord devenaient de grosses pilules.
+
+**Vérification de jour :** lint, types, web 1 532 tests ; parcours d'interface de l'accueil et des pages publiques 233 ; market-engine : tests du catalogue et intégration du catalogue (migrations jusqu'à 0053) verts. **La nuit :** image market-engine (0053), Lighthouse de l'accueil, parcours réels.
+
 ## 12/11/2026 — Lot 2 : le tableau de bord professionnel et le cadre de toute l'application (EXT-89, EXT-87)
 
 Branche `feature/EXT-89-tableau-de-bord`. Décisions : [ADR-065](decisions/ADR-065-tableau-de-bord-et-cadre-de-l-application.md). Captures avant et après : [`docs/captures/design/lot-2/`](captures/design/lot-2/) (aux vraies données de la plateforme en ligne).

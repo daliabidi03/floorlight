@@ -536,3 +536,10 @@ D'après les principes d'une capture de référence décrite dans la demande (no
 | Tableau de bord | ligne de contexte (portefeuille, badges, onglets soulignés Vue d'ensemble · Positions · Marchés · Mes widgets) ; rangée principale « Gain / perte » (barres verticales or et gris, feu de risque en pilule, quatre valeurs clés) et valeur du portefeuille (très grande, courbe fine sur grille pointillée, réticule, périodes 1J à Tout) ; bande de sept indicateurs avec ⓘ et mini-barres ; derniers ordres avec recherche |
 | Administrateur | même cadre ; « Pilotage de la plateforme » à la place de la vue du portefeuille |
 
+## 18. L'accueil : résumé des marchés et économie (12/11/2026, lot 3, EXT-90, ADR-066)
+
+- Deux bandes après « Quatre marchés », sur papier puis plâtre : « Résumé des marchés » (cartes d'indices à filet, sans arrondi ; quatre listes) et « Économie » (une carte par zone, quatre chiffres ; publications à venir ; sources datées).
+- Chaque chiffre porte sa nature (badge) et sa date ; un cours réservé aux inscrits dit « visible après connexion », jamais un chiffre.
+- **Un seul bord pour toute la partie publique** : `public-frame` (`--d-edge`, 1 500 px au plus) pour la barre, les pages et le pied de page.
+- L'image de « Quatre marchés » est une photo d'archive en noir et blanc (parquet du NYSE, 1963), dite comme telle dans son étiquette.
+
