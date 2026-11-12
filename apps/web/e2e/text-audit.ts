@@ -320,8 +320,9 @@ function auditInPage(options: TextAuditOptions): TextAuditReport {
       if (isHidden(label)) {
         continue;
       }
-      const name = label.getAttribute("aria-label") ?? label.textContent;
-      if (wordsOf(name).length > MAX_LABEL_WORDS) {
+      // Le texte visible seul : le nom d'un bouton-icône (« C'est quoi : … ») n'est pas un libellé
+      const visible = (label as HTMLElement).innerText;
+      if (wordsOf(visible).length > MAX_LABEL_WORDS) {
         longLabels.add(describe(label));
       }
     }

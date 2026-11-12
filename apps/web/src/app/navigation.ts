@@ -64,7 +64,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/dashboard",
         label: "Tableau de bord",
-        title: "Comment va mon portefeuille ?",
+        title: "Tableau de bord",
         description: "Vue d'ensemble personnalisable : valeur, performance et risque, en widgets.",
         requirements: ["UI-02", "UI-03", "UI-05", "UI-08"],
         phase: 4,

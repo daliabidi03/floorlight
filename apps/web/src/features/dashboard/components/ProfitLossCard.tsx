@@ -95,47 +95,60 @@ export function ProfitLossCard({ portfolio }: { portfolio: PortfolioResponse }) 
           ratio={profit}
           direction={profit}
           text={formatSignedAmount(shown.profitSinceStart, currency)}
-          className="font-display text-[clamp(1.75rem,3.6vw,2.5rem)] leading-none"
+          className="font-sans text-[2rem] leading-none font-medium tabular-nums"
         />
-        <span className="text-xs text-text-muted">depuis l'ouverture du portefeuille</span>
+        <span className="text-xs text-text-muted">depuis l'ouverture</span>
       </div>
       {performance === null ? (
-        <Skeleton className="h-20 w-full" />
-      ) : moves.length === 0 ? (
-        <p className="flex h-20 items-center text-sm text-text-muted">
-          Les barres arrivent avec les premières séances.
-        </p>
+        <Skeleton className="h-28 w-full" />
       ) : (
-        <div
-          role="img"
-          aria-label={`${formatPlainNumber(moves.length)} séances : ${formatPlainNumber(gains)} en hausse, ${formatPlainNumber(losses)} en baisse`}
-          className="flex h-24 items-stretch justify-end gap-1"
-        >
-          {moves.map((move) => {
-            const height = largest === 0 ? 0 : (Math.abs(move.value) / largest) * 100;
-            return (
-              <span key={move.day} className="flex w-1.5 shrink-0 flex-col">
-                {/* Un gain monte au-dessus de la ligne du zéro, une perte descend dessous */}
-                <span className="flex flex-1 items-end">
-                  {move.value > 0 && (
-                    <span
-                      className="w-full rounded-full bg-accent"
-                      style={{ height: `${String(Math.max(height, 4))}%` }}
-                    />
-                  )}
+        <div className="flex flex-col gap-2">
+          <div
+            role="img"
+            aria-label={`${formatPlainNumber(moves.length)} séances : ${formatPlainNumber(gains)} en hausse, ${formatPlainNumber(losses)} en baisse`}
+            className="flex h-28 items-stretch gap-[3px]"
+          >
+            {Array.from({ length: SHOWN_SESSIONS }, (_, slot) => {
+              const move = moves[slot];
+              if (move === undefined) {
+                // Les séances à venir de la période : une place en pointillé, sans valeur
+                return (
+                  <span
+                    key={`slot-${String(slot)}`}
+                    className="my-auto h-1/2 min-w-0 flex-1 rounded-full border border-dashed border-border"
+                  />
+                );
+              }
+              const height = largest === 0 ? 0 : (Math.abs(move.value) / largest) * 100;
+              return (
+                <span key={move.day} className="flex min-w-0 flex-1 flex-col">
+                  {/* Un gain monte au-dessus de la ligne du zéro, une perte descend dessous */}
+                  <span className="flex flex-1 items-end">
+                    {move.value > 0 && (
+                      <span
+                        className="w-full rounded-full bg-accent"
+                        style={{ height: `${String(Math.max(height, 4))}%` }}
+                      />
+                    )}
+                  </span>
+                  <span className="h-px w-full bg-border" />
+                  <span className="flex flex-1 items-start">
+                    {move.value < 0 && (
+                      <span
+                        className="w-full rounded-full bg-text-muted/50"
+                        style={{ height: `${String(Math.max(height, 4))}%` }}
+                      />
+                    )}
+                  </span>
                 </span>
-                <span className="h-px w-full bg-border" />
-                <span className="flex flex-1 items-start">
-                  {move.value < 0 && (
-                    <span
-                      className="w-full rounded-full bg-text-muted/50"
-                      style={{ height: `${String(Math.max(height, 4))}%` }}
-                    />
-                  )}
-                </span>
-              </span>
-            );
-          })}
+              );
+            })}
+          </div>
+          <p className="text-xs text-text-muted">
+            {moves.length === 0
+              ? "Les barres arrivent avec les premières séances."
+              : `${formatPlainNumber(moves.length)} séances · or : gain, gris : perte`}
+          </p>
         </div>
       )}
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-4">

@@ -96,12 +96,12 @@ export function TradeHistoryTable({
         </p>
       )}
       {trades.length > 0 && (
-        <div className="-mx-6 overflow-x-auto px-6">
-          <table className="w-full min-w-[40rem] text-sm">
+        <div className="-mx-6 overflow-x-auto px-6 sm:overflow-x-auto">
+          <table className="w-full text-sm sm:min-w-[40rem]">
             <caption className="sr-only">Derniers ordres exécutés du portefeuille</caption>
             <thead>
               <tr className="border-b border-border text-left text-xs text-text-muted">
-                <th scope="col" className="py-2 pr-4 font-normal">
+                <th scope="col" className="hidden py-2 pr-4 font-normal sm:table-cell">
                   Date
                 </th>
                 <th scope="col" className="py-2 pr-4 font-normal">
@@ -110,10 +110,10 @@ export function TradeHistoryTable({
                 <th scope="col" className="py-2 pr-4 font-normal">
                   Sens
                 </th>
-                <th scope="col" className="py-2 pr-4 text-right font-normal">
+                <th scope="col" className="hidden py-2 pr-4 text-right font-normal sm:table-cell">
                   Quantité
                 </th>
-                <th scope="col" className="py-2 pr-4 text-right font-normal">
+                <th scope="col" className="hidden py-2 pr-4 text-right font-normal md:table-cell">
                   Montant
                 </th>
                 <th scope="col" className="py-2 text-right font-normal">
@@ -129,10 +129,14 @@ export function TradeHistoryTable({
                   typeof trade.realizedPnl === "string" ? Number(trade.realizedPnl) : null;
                 return (
                   <tr key={trade.id} className="border-b border-border last:border-b-0">
-                    <td className="py-3 pr-4 font-numeric text-text-muted">
+                    <td className="hidden py-3 pr-4 font-numeric text-text-muted sm:table-cell">
                       {formatDateTime(trade.occurredAt, timezone)}
                     </td>
                     <td className="py-3 pr-4">
+                      {/* Sur un téléphone, la date passe sous l'instrument : deux niveaux */}
+                      <span className="block font-numeric text-xs text-text-muted sm:hidden">
+                        {formatDateTime(trade.occurredAt, timezone)}
+                      </span>
                       {trade.symbol === null ? (
                         "—"
                       ) : (
@@ -156,10 +160,10 @@ export function TradeHistoryTable({
                         </span>
                       )}
                     </td>
-                    <td className="py-3 pr-4 text-right font-numeric">
+                    <td className="hidden py-3 pr-4 text-right font-numeric sm:table-cell">
                       {trade.quantity === null ? "—" : formatPlainNumber(trade.quantity)}
                     </td>
-                    <td className="py-3 pr-4 text-right font-numeric">
+                    <td className="hidden py-3 pr-4 text-right font-numeric md:table-cell">
                       {formatAmount(trade.amount, currency)}
                     </td>
                     <td className="py-3 text-right">

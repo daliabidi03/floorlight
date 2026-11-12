@@ -50,7 +50,7 @@ function MarketClock({ now, timezone }: { now: Date; timezone: string }) {
   return (
     <>
       {/* La puce de la séance : l'heure, puis les places ouvertes (menu) */}
-      <span className="topbar-chip min-w-0 pr-1">
+      <span className="topbar-chip shrink-0 pr-1">
         <Clock size={14} aria-hidden="true" className="shrink-0 text-text-muted max-sm:hidden" />
         {replayed === null ? (
           <time dateTime={now.toISOString()} className="font-numeric text-sm text-text">
@@ -77,7 +77,7 @@ function MarketClock({ now, timezone }: { now: Date; timezone: string }) {
       {/* Sous 420 px, le mode en icône : la cloche des notifications (EXT-53) prend sa place */}
       {status !== null && (
         <span className="topbar-badge">
-          <DataModeBadge status={status} labelClassName="max-[419px]:sr-only" />
+          <DataModeBadge status={status} labelClassName="max-lg:sr-only" />
         </span>
       )}
     </>

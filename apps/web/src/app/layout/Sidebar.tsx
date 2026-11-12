@@ -61,16 +61,17 @@ export function Sidebar() {
         isCollapsed ? "w-[var(--sidebar-width-collapsed)]" : "w-[var(--sidebar-width)]",
       )}
     >
-      <Link
-        to="/"
-        aria-label="Floorlight, page d'accueil"
-        className="flex min-h-16 flex-col justify-center px-6 pt-3 text-text"
-      >
+      <Link to="/" className="flex min-h-16 flex-col justify-center px-6 pt-3 text-text">
         <span className="flex items-center gap-3">
           <BrandMark />
           {!isCollapsed && <Logotype height={19} />}
+          <span className="sr-only">Floorlight, page d'accueil</span>
         </span>
-        {!isCollapsed && <span className="mt-1 text-xs text-text-muted">{MOTTO}</span>}
+        {!isCollapsed && (
+          <span aria-hidden="true" className="mt-1 text-xs text-text-muted">
+            {MOTTO}
+          </span>
+        )}
       </Link>
 
       {hasPermission("market:read") && (
@@ -80,8 +81,11 @@ export function Sidebar() {
       )}
 
       <div className="flex-1 overflow-y-auto px-3 pb-4">
-        {groups.map((group) => (
-          <div key={group.label}>
+        {groups.map((group, index) => (
+          <div
+            key={group.label}
+            className={classNames(isCollapsed && index > 0 && "mt-3 border-t border-border pt-3")}
+          >
             <h2
               className={classNames(
                 "px-3 pt-6 pb-2 font-sans text-xs text-text-muted",

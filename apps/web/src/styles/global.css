@@ -555,3 +555,14 @@
     padding-inline: 0.75rem;
   }
 }
+
+/* L'en-tête commun dans l'application (critique du lot 2) : un titre de 36 px, la ligne d'objectif
+   collée dessous et sa vignette réduite ; le premier écran laisse la place aux chiffres */
+html[data-space="app"] .page-header h1 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+html[data-space="app"] .page-header img {
+  width: 2rem;
+  height: 2rem;
+}

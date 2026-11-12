@@ -132,7 +132,7 @@ export function DataBadge({
     return (
       <span
         title={term?.definition === undefined ? label : `${label} : ${term.definition}`}
-        className="inline-flex size-5 items-center justify-center rounded-field border border-info text-info-text"
+        className="inline-flex size-5 items-center justify-center rounded-full border border-border text-text-muted"
       >
         <Icon size={12} aria-hidden="true" />
         <span className="sr-only">{label}</span>
@@ -142,7 +142,7 @@ export function DataBadge({
   const badge = (
     <span
       title={term?.definition ?? label}
-      className="inline-flex items-center gap-1 rounded-field border border-info px-2 py-0.5 text-xs font-medium whitespace-nowrap text-info-text"
+      className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-text-muted"
     >
       <Icon size={12} aria-hidden="true" />
       <span className={labelClassName}>{label}</span>

@@ -384,14 +384,14 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     const value = screen.getByRole("region", { name: /Valeur du portefeuille/ });
     expect(within(value).getByText(/^\+2\s900,00\sUSD/)).toBeInTheDocument();
     // Depuis l'ouverture : la courbe repart du premier point
-    await user.click(within(value).getByRole("button", { name: "Depuis l'ouverture" }));
-    expect(within(value).getByRole("button", { name: "Depuis l'ouverture" })).toHaveAttribute(
+    await user.click(within(value).getByRole("button", { name: "Tout, depuis l'ouverture" }));
+    expect(within(value).getByRole("button", { name: "Tout, depuis l'ouverture" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     expect(within(value).getByText(/depuis l'ouverture, le 26\/10\/2026/)).toBeInTheDocument();
     // Une période que le serveur ne calcule pas encore n'est pas proposée
-    expect(within(value).getByRole("button", { name: "5 ans" })).toBeDisabled();
+    expect(within(value).getByRole("button", { name: "5A, 5 ans" })).toBeDisabled();
     // Les indicateurs, puis les derniers ordres : la vente porte son résultat, signé
     expect(await screen.findByRole("region", { name: "Indicateurs de risque" })).toBeVisible();
     const history = screen.getByRole("table", { name: "Derniers ordres exécutés du portefeuille" });
@@ -641,7 +641,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["POSITIONS"], true)),
     });
 
-    const guide = await screen.findByRole("button", { name: "Comment lire cet écran" });
+    const guide = await screen.findByRole("button", { name: "Lire cet écran" });
     expect(screen.queryByText(/une visite compte après 30 minutes/)).not.toBeInTheDocument();
     await user.click(guide);
 

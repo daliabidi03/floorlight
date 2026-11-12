@@ -56,7 +56,7 @@ export function PortfolioValueCard({ portfolio }: { portfolio: PortfolioResponse
         <div className="flex min-w-0 flex-col gap-2">
           <MutedDecimals
             text={formatAmount(shown.totalValue, currency)}
-            className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-none font-medium tracking-[-0.02em] text-text"
+            className="font-sans text-[clamp(2.25rem,4.5vw,3.25rem)] leading-none font-medium tracking-[-0.02em] text-text tabular-nums"
           />
           <div className="min-h-6 text-sm">
             {chosen !== null && (
@@ -75,7 +75,11 @@ export function PortfolioValueCard({ portfolio }: { portfolio: PortfolioResponse
             )}
           </div>
         </div>
-        <div role="group" aria-label="Période de la courbe" className="flex flex-wrap gap-1">
+        <div
+          role="group"
+          aria-label="Période de la courbe"
+          className="-mx-1 flex max-w-full gap-0.5 overflow-x-auto px-1"
+        >
           {VALUE_PERIODS.map((option) => {
             const isAvailable =
               performance !== null && periodReturnOf(performance, option.code) !== null;
@@ -84,14 +88,14 @@ export function PortfolioValueCard({ portfolio }: { portfolio: PortfolioResponse
                 key={option.code}
                 type="button"
                 aria-pressed={period === option.code}
-                aria-label={option.name}
+                aria-label={`${option.short}, ${option.name.toLowerCase()}`}
                 title={isAvailable ? option.name : `${option.name} : pas encore calculée`}
                 disabled={!isAvailable}
                 onClick={() => {
                   setPeriod(option.code);
                 }}
                 className={classNames(
-                  "min-h-9 min-w-10 rounded-full px-2.5 font-numeric text-xs disabled:opacity-40",
+                  "min-h-9 min-w-9 shrink-0 rounded-full px-2 font-numeric text-xs disabled:opacity-40",
                   period === option.code
                     ? "bg-pill-active text-pill-active-text"
                     : "text-text-muted hover:bg-surface-2 hover:text-text",

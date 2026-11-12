@@ -43,7 +43,7 @@ export function BottomNavigation() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full border border-border bg-[color-mix(in_oklab,var(--surface-1)_94%,transparent)] px-2 py-1"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full border border-border bg-surface-1 px-2 py-1"
     >
       <ul className="flex items-center justify-between">
         {primaryDestinations(groups).map(({ path, label }) => (

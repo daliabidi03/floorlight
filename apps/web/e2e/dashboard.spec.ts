@@ -218,7 +218,7 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     // Le glisser émulé par Playwright ne fait pas défiler la page pendant le geste : écran assez
     // haut pour les deux premiers widgets
     await page.setViewportSize({ width: 1280, height: 2400 });
-    await page.goto("/dashboard");
+    await page.goto("/dashboard?onglet=widgets");
     await expect
       .poll(async () => (await widgetTitles(page)).slice(0, 2))
       .toEqual([PLANET, WATCHLIST]);
@@ -258,17 +258,22 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await openPortfolio(page, "Vitrine");
     await page.goto("/dashboard");
 
-    // Valeur totale, telle que l'API la donne : tout en liquidités, 100 000 USD
-    const hero = page.getByRole("region", { name: "Portefeuille Vitrine" });
+    // Vue d'ensemble (EXT-89) : la valeur totale, telle que l'API la donne, 100 000 USD
+    const hero = page.getByRole("region", { name: /Valeur du portefeuille/ });
     await expect(hero).toContainText(/100\s000,00\sUSD/);
     // Un portefeuille ouvert aujourd'hui : la variation part de son ouverture
     await expect(hero).toContainText("depuis l'ouverture, le");
+    await expect(page.getByRole("region", { name: /Gain \/ perte/ })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Indicateurs de risque" })).toBeVisible();
     // La séance est dans la barre du haut, sur chaque écran : l'en-tête ne la répète plus (passe de
     // design 3). Le bouton des marchés y dit combien de places sont ouvertes
     await expect(hero).not.toContainText(/bourses? ouvertes?/);
     await expect(
       page.getByRole("button", { name: /Marchés : \d+\s*\/\s*\d+ ouverts/ }),
     ).toBeVisible();
+    // La vue d'ensemble, accessible ; puis les widgets dans leur onglet
+    await expectNoAccessibilityViolation(page);
+    await page.getByRole("tab", { name: "Mes widgets" }).click();
     // Tout en liquidités : rien à mesurer, feu vert ; aucune position, ni actualité de position
     const risk = page.getByRole("region", { name: RISK });
     await expect(risk).toContainText("Feu vert · score 0 sur 100");
@@ -301,7 +306,7 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       "Place fermée à cette heure : les ordres attendent l'ouverture (vérifié par trading.spec.ts).",
     );
 
-    await page.goto("/dashboard");
+    await page.goto("/dashboard?onglet=widgets");
     const table = page.getByRole("table", { name: "Positions ouvertes en direct" });
     await expect(table).toContainText("EURUSD");
     await expect(table).toContainText("KO");

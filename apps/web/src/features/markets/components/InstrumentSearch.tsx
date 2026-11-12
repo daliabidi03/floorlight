@@ -98,15 +98,18 @@ export function InstrumentSearch({ variant }: { variant: InstrumentSearchVariant
           setIsOpen(true);
         }}
         aria-keyshortcuts="Control+K Meta+K"
-        aria-label="Rechercher un actif"
+        aria-label={variant === "icon" ? "Rechercher un actif" : undefined}
         title={variant === "icon" ? "Rechercher un actif (Ctrl K)" : undefined}
         className={TRIGGER_CLASSES[variant]}
       >
         <Search size={16} aria-hidden="true" />
         {variant === "sidebar" && (
           <>
-            <span>Rechercher</span>
-            <kbd className="ml-auto rounded-full border border-border px-2 font-numeric text-xs">
+            <span>Rechercher un actif</span>
+            <kbd
+              aria-hidden="true"
+              className="ml-auto rounded-full border border-border px-2 font-numeric text-xs"
+            >
               Ctrl K
             </kbd>
           </>

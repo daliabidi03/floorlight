@@ -157,7 +157,7 @@ export function IndicatorStrip({
       {indicators.map((indicator) => (
         <dl
           key={indicator.label}
-          className="flex min-w-0 flex-col gap-2 border-b border-l border-border px-4 py-5 [&:nth-child(2n+1)]:border-l-0 sm:[&:nth-child(2n+1)]:border-l sm:[&:nth-child(4n+1)]:border-l-0 xl:border-b-0 xl:[&:nth-child(4n+1)]:border-l xl:first:border-l-0"
+          className="flex min-w-0 flex-col gap-1.5 border-b border-l border-border px-4 py-4 last:col-span-2 sm:py-5 sm:last:col-span-1 [&:nth-child(2n+1)]:border-l-0 sm:[&:nth-child(2n+1)]:border-l sm:[&:nth-child(4n+1)]:border-l-0 xl:border-b-0 xl:[&:nth-child(4n+1)]:border-l xl:first:border-l-0"
         >
           <dt className="flex items-center gap-0.5 text-xs text-text-muted">
             {indicator.label}
@@ -166,10 +166,12 @@ export function IndicatorStrip({
           <dd className="font-numeric text-lg whitespace-nowrap text-text">
             <MutedDecimals text={indicator.value} />
           </dd>
-          <dd className="flex min-h-6 items-end justify-between gap-2">
-            <span className="text-xs text-text-muted">{indicator.change ?? ""}</span>
-            {indicator.history.length > 1 && <MiniBars history={indicator.history} />}
-          </dd>
+          {(indicator.change !== null || indicator.history.length > 1) && (
+            <dd className="flex items-end justify-between gap-2">
+              <span className="text-xs text-text-muted">{indicator.change ?? ""}</span>
+              {indicator.history.length > 1 && <MiniBars history={indicator.history} />}
+            </dd>
+          )}
         </dl>
       ))}
     </section>

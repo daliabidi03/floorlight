@@ -1,12 +1,10 @@
-import { RiskDataBadges } from "@/features/portfolios/components/RiskDataBadges";
-import { usePortfolioPerformance } from "@/features/portfolios/hooks/usePortfolioPerformance";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { DataBadge } from "@/shared/ui/DataBadge";
 
 /**
  * La ligne de contexte du tableau de bord (EXT-89) : le portefeuille affiché, choisi dans une
- * pilule quand il y en a plusieurs, puis ses badges — sa nature (Exemple, Concours), sa devise et
- * celle de ses données (Réel différé, Simulé…), lue dans le calcul du serveur.
+ * pilule quand il y en a plusieurs, puis ses badges : sa nature (Exemple) et sa devise. Le mode des
+ * données est dans la barre du haut, une seule fois (critique du lot 2).
  */
 export function DashboardContext({
   portfolios,
@@ -17,7 +15,6 @@ export function DashboardContext({
   portfolio: PortfolioResponse;
   onChoose: (portfolioId: string) => void;
 }) {
-  const { performance } = usePortfolioPerformance(portfolio.id);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       {portfolios.length > 1 ? (
@@ -47,15 +44,9 @@ export function DashboardContext({
         <p className="text-sm font-medium text-text">{portfolio.name}</p>
       )}
       {portfolio.kind === "EXAMPLE" && <DataBadge kind="example" />}
-      {portfolio.kind === "COMPETITION" && (
-        <span className="rounded-full border border-border px-2.5 py-0.5 text-xs text-text">
-          Concours
-        </span>
-      )}
       <span className="rounded-full border border-border px-2.5 py-0.5 font-numeric text-xs text-text-muted">
         {portfolio.referenceCurrency}
       </span>
-      {performance !== null && <RiskDataBadges risk={performance} />}
     </div>
   );
 }

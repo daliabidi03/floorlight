@@ -21,7 +21,7 @@ export function UserMenu() {
         className="inline-flex min-h-10 items-center gap-2 rounded-field px-2 text-sm text-text-muted hover:bg-surface-2 hover:text-text"
       >
         <UserRound size={18} aria-hidden="true" />
-        <span className="hidden max-w-40 truncate sm:inline">{account?.displayName}</span>
+        <span className="hidden max-w-40 truncate xl:inline">{account?.displayName}</span>
         {account?.isExampleAccount === true && <DataBadge kind="example" isCompact />}
       </Popover.Trigger>
       <Popover.Portal>
