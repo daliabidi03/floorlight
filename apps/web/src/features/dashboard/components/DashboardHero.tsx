@@ -57,7 +57,6 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
       aria-label={`Portefeuille ${shown.name}`}
       className="relative isolate h-full min-w-0 pr-3 pb-3"
     >
-      <div aria-hidden="true" className="light-room -z-20 rounded-[22px]" />
       <div
         aria-hidden="true"
         className="glass-pane absolute inset-[18px_0_0_18px] -z-10 opacity-70"

@@ -17,7 +17,6 @@ describe("Mon profil (NFR-04, SEC-01, SEC-05)", () => {
   it("enregistre dans le profil une préférence changée", async () => {
     const savePreferences = vi.fn<FakeHandler>(() =>
       jsonResponse(200, {
-        theme: null,
         referenceCurrency: "TND",
         timezone: "Africa/Tunis",
       }),

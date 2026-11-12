@@ -83,9 +83,9 @@ test.describe("parcours réel sur la plateforme démarrée (task up, task seed)"
 
     await page.getByRole("button", { name: /Mon compte/ }).click();
     await page.getByRole("button", { name: "Se déconnecter" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Se connecter" })).toBeVisible();
     await page.goto("/profile");
-    await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Se connecter" })).toBeVisible();
   });
 
   test(

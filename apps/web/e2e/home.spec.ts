@@ -2,7 +2,6 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { mockHome } from "./interface-home";
-import { THEME_VARIANTS, usePreferences } from "./preferences";
 import {
   loadShift,
   pageLongTasks,
@@ -117,19 +116,16 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     expect(problems).toEqual([]);
   });
 
-  for (const variant of THEME_VARIANTS) {
-    test(`WCAG 2.2 AA sur toute la page — thème ${variant.name}`, async ({ page }) => {
-      await usePreferences(page, variant);
-      await page.goto("/");
-      await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
-      expect((await analyzeAccessibility(page)).violations).toEqual([]);
+  test(`WCAG 2.2 AA sur toute la page (thème fixe de l'espace, EXT-88)`, async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+    expect((await analyzeAccessibility(page)).violations).toEqual([]);
 
-      // Tout révélé, chaque étage à mi-course : les lignes éteintes gardent 4,5:1
-      await scrollThrough(page);
-      await scrollStageTo(page, "markets", 0.1);
-      expect((await analyzeAccessibility(page)).violations).toEqual([]);
-    });
-  }
+    // Tout révélé, chaque étage à mi-course : les lignes éteintes gardent 4,5:1
+    await scrollThrough(page);
+    await scrollStageTo(page, "markets", 0.1);
+    expect((await analyzeAccessibility(page)).violations).toEqual([]);
+  });
 
   for (const width of WIDTHS) {
     test(`${String(width)} px : aucun débordement, le mot-logo jamais coupé`, async ({ page }) => {

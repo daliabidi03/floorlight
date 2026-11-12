@@ -28,7 +28,7 @@ describe("Marchés pour un visiteur (ADR-029 D1, D2, D3)", () => {
     visitorPlatform();
     await renderAppAt("/markets");
 
-    expect(screen.getByRole("heading", { level: 1, name: "Marchés" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Les marchés" })).toBeInTheDocument();
     const table = await screen.findByRole("table", { name: "Instruments du catalogue" });
     const bond = within(table).getByRole("row", { name: /Bon du Trésor américain 2031/ });
     expect(normalized(bond.textContent)).toContain("98,40");

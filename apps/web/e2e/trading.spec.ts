@@ -1,7 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
-import { THEME_VARIANTS, usePreferences } from "./preferences";
 import { chooseInstrument } from "./orders";
 import {
   collectConsoleProblems,
@@ -41,27 +40,24 @@ async function lastToastTitle(page: Page, titles: string[]): Promise<string> {
 test.describe("écran Trader (interface seule)", () => {
   test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
 
-  for (const variant of THEME_VARIANTS) {
-    test(`le ticket, l'estimation et les ordres respectent WCAG 2.2 AA en thème ${variant.name}`, async ({
-      page,
-    }) => {
-      await usePreferences(page, variant);
-      await openAdminSession(page);
+  test(`le ticket, l'estimation et les ordres respectent WCAG 2.2 AA (thème fixe de l'espace, EXT-88)`, async ({
+    page,
+  }) => {
+    await openAdminSession(page);
 
-      await page.goto("/trade?symbol=KO");
-      await page.getByLabel("Quantité", { exact: true }).fill("10");
-      await expect(page.getByRole("region", { name: "Coût estimé" })).toContainText("Prix estimé");
-      // Feu de risque (RSK-01) : bloqué, avec ses raisons ; le bouton d'envoi est désactivé
-      await expect(page.getByRole("region", { name: "Feu de risque" })).toContainText(
-        "Ordre bloqué par une limite de risque",
-      );
-      await expect(page.getByRole("button", { name: "Acheter 10 KO" })).toBeDisabled();
-      await expect(page.getByRole("table", { name: "Ordres du portefeuille" })).toContainText(
-        "Le cours n'a pas encore atteint votre limite.",
-      );
-      await expectNoAccessibilityViolation(page);
-    });
-  }
+    await page.goto("/trade?symbol=KO");
+    await page.getByLabel("Quantité", { exact: true }).fill("10");
+    await expect(page.getByRole("region", { name: "Coût estimé" })).toContainText("Prix estimé");
+    // Feu de risque (RSK-01) : bloqué, avec ses raisons ; le bouton d'envoi est désactivé
+    await expect(page.getByRole("region", { name: "Feu de risque" })).toContainText(
+      "Ordre bloqué par une limite de risque",
+    );
+    await expect(page.getByRole("button", { name: "Acheter 10 KO" })).toBeDisabled();
+    await expect(page.getByRole("table", { name: "Ordres du portefeuille" })).toContainText(
+      "Le cours n'a pas encore atteint votre limite.",
+    );
+    await expectNoAccessibilityViolation(page);
+  });
 });
 
 /**

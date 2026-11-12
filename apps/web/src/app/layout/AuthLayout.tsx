@@ -1,6 +1,6 @@
 import { Link, Outlet } from "react-router";
 
-import { ThemeToggle } from "@/shared/ui/ThemeToggle";
+import { useSpace } from "@/shared/lib/space";
 
 import { AuthVideo } from "./AuthVideo";
 import { BrandMark } from "./BrandMark";
@@ -14,6 +14,7 @@ import { useAcknowledgeSignOut } from "./useAcknowledgeSignOut";
  * fenêtre ; sur un téléphone, le formulaire seul. L'avertissement reste en haut (NFR-10).
  */
 export function AuthLayout() {
+  useSpace("public");
   useAcknowledgeSignOut();
   return (
     <div className="flex min-h-svh flex-col bg-bg text-text md:h-svh md:overflow-hidden">
@@ -36,7 +37,6 @@ export function AuthLayout() {
               <BrandMark size={28} />
               <Logotype height={19} />
             </Link>
-            <ThemeToggle />
           </div>
           <main id="main-content" className="flex flex-1 items-center justify-center">
             <Outlet />

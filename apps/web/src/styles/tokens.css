@@ -1,6 +1,8 @@
 /*
  * Design tokens de Floorlight — valeurs exactes de docs/02-design-et-ux.md §3.
- * Thème : <html data-theme="dark | light">. Une seule palette gain / perte : la couleur n'est
+ * Deux espaces, chacun son thème fixe (EXT-88, ADR-064) : <html data-space="app" data-theme="dark">
+ * pour l'application connectée, <html data-space="public" data-theme="light"> pour la partie
+ * publique, dans le registre de l'accueil (plâtre, encre, or). Aucun choix de thème. Une seule palette gain / perte : la couleur n'est
  * jamais le seul signal (flèches ▲ ▼ et signes + / −, NFR-02).
  *
  * Les variables --*-text sont les teintes à utiliser quand une couleur sémantique colore du TEXTE.
@@ -14,14 +16,15 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #08070f;
-  --surface-1: #100f1c;
-  --surface-2: #191828;
-  --border: #2a2840;
-  --text: #f1f0fa;
-  --text-muted: #a5a3bd;
-  --accent: #b4a4ff;
-  --accent-contrast: #120c2e;
+  /* L'application : un fond presque noir, des cartes à peine plus claires, un seul accent doré */
+  --bg: #0a0a0b;
+  --surface-1: #131315;
+  --surface-2: #1c1c1f;
+  --border: #2a2a2e;
+  --text: #f4f2ec;
+  --text-muted: #a8a69e;
+  --accent: #e3bd76;
+  --accent-contrast: #0a0a0b;
   --gain: #34e3a0;
   --loss: #ff6079;
   --warning: #ff9f43;
@@ -55,13 +58,6 @@
   --ray-forex: #ff7ad9;
   --ray-cash: #8e8ca8;
   --beam: #ffffff;
-  --page-glow-1: color-mix(in srgb, #6e56ff 34%, transparent);
-  --page-glow-2: color-mix(in srgb, #2bb8ff 20%, transparent);
-  --page-glow-3: color-mix(in srgb, #ff5fd2 16%, transparent);
-  --pane-fill: color-mix(in srgb, #0d0b1e 62%, transparent);
-  --pane-edge: color-mix(in srgb, #ffffff 26%, transparent);
-  --pane-shine: color-mix(in srgb, #ffffff 11%, transparent);
-  --pane-shadow: color-mix(in srgb, #000000 62%, transparent);
 
   /*
    * Nuit de la page d'accueil (ADR-033 D5) : quatre encres profondes pour les fonds, un champagne
@@ -103,40 +99,33 @@
   --seq-5: #e99355;
   --seq-6: #f8ae7b;
   --seq-7: #ffcaa5;
-
-  /*
-   * Tableau de bord « verre » (refonte 2, ADR-022 D9) : un fond en dégradé doux aux couleurs de
-   * Floorlight, des cartes translucides au-dessus. Mélanges en sRGB, comme le navigateur compose
-   * une transparence : tokens.test.ts vérifie les contrastes sur le cas le plus clair.
-   */
-  --glass-fill: color-mix(in srgb, var(--surface-1) 60%, transparent);
-  --glass-border: color-mix(in srgb, var(--text) 22%, transparent);
-  --glass-highlight: color-mix(in srgb, var(--text) 9%, transparent);
-  --glass-glow: color-mix(in srgb, var(--accent) 14%, transparent);
-  --glass-shadow: color-mix(in srgb, #000000 50%, transparent);
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f6f6fc;
-  --surface-1: #ffffff;
-  --surface-2: #eeedf8;
-  --border: #dedcf0;
-  --text: #13122a;
-  --text-muted: #55536f;
-  --accent: #5b3df5;
-  --accent-contrast: #ffffff;
+  /* La partie publique, registre de l'accueil (ADR-063) : plâtre, papiers, encre presque noire. Le
+     bouton principal est à l'encre ; l'or (la dalle allumée du logo) colore le texte d'accent */
+  --bg: #f7f7f4;
+  --surface-1: #f1f1ed;
+  --surface-2: #e4e5e0;
+  --border: color-mix(in oklab, #070707 22%, transparent);
+  --text: #070707;
+  --text-muted: #5c5c56;
+  --accent: #070707;
+  --accent-contrast: #f7f7f4;
   --gain: #0f8a6a;
   --loss: #d64545;
   --warning: #c76a12;
-  --info: #2f6fd1;
+  /* Aucun bleu dans le registre public : l'information et les liens sont à l'encre */
+  --info: #3d3d38;
 
-  --accent-text: #5236e6;
-  --gain-text: #0d785c;
-  --loss-text: #c62c2c;
-  --warning-text: #9f550e;
-  --info-text: #2b67c3;
+  /* Assombries pour le texte : 4,5:1 au moins sur le plâtre et sur les deux papiers */
+  --accent-text: #806014;
+  --gain-text: #0b6e54;
+  --loss-text: #b42626;
+  --warning-text: #8f4c0c;
+  --info-text: #070707;
 
   --planet-ocean: #fbfaf7;
   --planet-land: #d9cfba;
@@ -156,14 +145,7 @@
   --ray-commodity: #c98300;
   --ray-forex: #d4238f;
   --ray-cash: #77758f;
-  --beam: #13122a;
-  --page-glow-1: color-mix(in srgb, #7a66ff 26%, transparent);
-  --page-glow-2: color-mix(in srgb, #2bb8ff 22%, transparent);
-  --page-glow-3: color-mix(in srgb, #ff7ad9 20%, transparent);
-  --pane-fill: color-mix(in srgb, #ffffff 72%, transparent);
-  --pane-edge: color-mix(in srgb, #ffffff 92%, transparent);
-  --pane-shine: color-mix(in srgb, #ffffff 80%, transparent);
-  --pane-shadow: color-mix(in srgb, #2a2070 22%, transparent);
+  --beam: #070707;
 
   --night-0: #05040c;
   --night-1: #0b0a1e;
@@ -197,13 +179,27 @@
   --seq-5: #a44700;
   --seq-6: #8c3800;
   --seq-7: #712c00;
+}
 
-  /* Verre du tableau de bord : bordure lumineuse, ombre chaude légère */
-  --glass-fill: color-mix(in srgb, var(--surface-1) 62%, transparent);
-  --glass-border: color-mix(in srgb, #ffffff 75%, transparent);
-  --glass-highlight: color-mix(in srgb, #ffffff 90%, transparent);
-  --glass-glow: color-mix(in srgb, var(--accent) 10%, transparent);
-  --glass-shadow: color-mix(in srgb, #3a2a10 16%, transparent);
+/*
+ * Ce qui distingue les deux espaces au-delà des couleurs (EXT-88). Ils partagent le logo, l'or et
+ * la police des titres (Bodoni Moda) : tout le site reste une seule famille.
+ * - Public : une seule famille serif pour le texte, des filets, aucun arrondi, aucune ombre.
+ * - Application : texte en Atkinson Hyperlegible, cartes aux grands rayons, bordures d'un pixel.
+ */
+[data-space="public"] {
+  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --font-sans: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --radius-field: 0;
+  --radius-card: 0;
+  --radius-dialog: 0;
+}
+
+[data-space="app"] {
+  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --radius-field: 10px;
+  --radius-card: 18px;
+  --radius-dialog: 20px;
 }
 
 :root {

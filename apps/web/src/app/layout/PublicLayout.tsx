@@ -3,15 +3,12 @@ import { useId, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { useSession } from "@/features/auth/hooks/useSession";
-import { DaliButton } from "@/features/dali/components/DaliButton";
 import { revealProps } from "@/features/home/utils/reveal";
-import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { classNames } from "@/shared/lib/class-names";
-import { useGlassGlow } from "@/shared/lib/useGlassGlow";
 import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
+import { useSpace } from "@/shared/lib/space";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
-import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 import { Tooltip } from "radix-ui";
 
 import { BrandMark } from "./BrandMark";
@@ -80,24 +77,10 @@ function AccountLinks() {
   );
 }
 
-/** Dali et la cloche, pour une session ouverte : les mêmes que dans l'application (EXT-84). */
-function SessionTools() {
-  const status = useSession();
-  if (status !== "authenticated") {
-    return null;
-  }
-  return (
-    <>
-      <DaliButton />
-      <NotificationBell />
-    </>
-  );
-}
-
 /**
  * Cadre des pages publiques (refonte 2, ADR-029 D1) : en-tête avec le logo, la navigation d'un
- * visiteur (chaque lien décrit au survol et au focus), le thème, « Se connecter » et un seul bouton
- * coloré ; pied de page en colonnes.
+ * visiteur (chaque lien décrit au survol et au focus), « Se connecter » et un seul bouton coloré ;
+ * pied de page en colonnes. Ni Dali ni la cloche : ils n'existent que dans l'application (EXT-88).
  */
 export function PublicLayout() {
   // Le menu d'un petit écran est ouvert sur une page : il se referme dès qu'on en change
@@ -105,12 +88,12 @@ export function PublicLayout() {
   const menuId = useId();
   const location = useLocation();
   const isMenuOpen = menuOpenOn === location.pathname;
-  useGlassGlow();
+  // La partie publique, toujours en clair, dans le registre de l'accueil (EXT-88)
+  useSpace("public");
   useLightRenderingMark();
   useAcknowledgeSignOut();
   return (
     <div className="relative isolate flex min-h-screen flex-col bg-bg text-text">
-      <div aria-hidden="true" className="light-room fixed -z-10" />
       <a
         href="#main-content"
         className="sr-only z-50 rounded-field bg-accent px-4 py-2 text-accent-contrast focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -119,7 +102,7 @@ export function PublicLayout() {
       </a>
       {/* Sur l'accueil, l'avertissement est dans le pied de page (NFR-10, ADR-033 D8) */}
       {location.pathname !== "/" && <DisclaimerBanner status={null} />}
-      <header className="sticky top-0 z-30 border-b border-border bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] backdrop-blur-md">
+      <header className="site-header sticky top-0 z-30 border-b border-border">
         <div
           className={classNames(
             "mx-auto flex min-h-16 items-center gap-3 px-4 py-2",
@@ -145,8 +128,6 @@ export function PublicLayout() {
             <div className="hidden items-center gap-1 sm:flex">
               <AccountLinks />
             </div>
-            <SessionTools />
-            <ThemeToggle />
             <button
               type="button"
               aria-expanded={isMenuOpen}

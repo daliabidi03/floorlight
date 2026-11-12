@@ -80,21 +80,25 @@ test("la barre latérale se replie et reste repliée après rechargement", async
   expect(widthAfter).toBe(72);
 });
 
-test("le thème suit le système, puis le choix fait par le bouton, mémorisé (NFR-04)", async ({
+test("chaque espace a son thème fixe, sans aucun bouton de thème (NFR-04, EXT-88)", async ({
   page,
 }) => {
   test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
+  // Le système demande du sombre : la partie publique reste claire
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/about");
+  await expect(page.locator("html")).toHaveAttribute("data-space", "public");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  // Le système demande du clair : l'application reste sombre, même rechargée
   await page.emulateMedia({ colorScheme: "light" });
   await openAdminSession(page);
   await page.goto("/dashboard");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-
-  await page.getByRole("button", { name: "Passer au thème sombre" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-space", "app");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
-
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.getByRole("button", { name: "Passer au thème clair" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Passer au thème/ })).toHaveCount(0);
   // Plus de panneau de préférences, ni de Mode Pro, ni de palette daltonien
   await expect(page.getByRole("button", { name: "Préférences d'affichage" })).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveAttribute("data-mode", /.+/);
@@ -115,5 +119,5 @@ test("le cadre de l'application respecte WCAG 2.2 AA", async ({ page }) => {
 test("une adresse inconnue affiche une page claire", async ({ page }) => {
   await page.goto("/nulle-part");
 
-  await expect(page.getByText("Cette page n'existe pas")).toBeVisible();
+  await expect(page.getByText("Cette adresse n'existe pas")).toBeVisible();
 });

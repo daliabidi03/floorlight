@@ -16,23 +16,20 @@ Un professionnel doit aussi y être efficace : raccourcis clavier (`Ctrl+K`…),
 
 ---
 
-## 2. Concept visuel : « Verre et lumière » (ADR-030, 04/11/2026)
+## 2. Concept visuel : une famille, deux espaces (ADR-064, 12/11/2026)
 
-Le marché est de la lumière : elle traverse la planète et ressort décomposée en classes d'actifs. Des vitres posées devant portent les chiffres réels. Le fond est une encre violette en sombre, un cristal en clair.
+Le nom **Floorlight** (« la lumière du *trading floor* ») porte le concept : la salle s'éclaire, et voir clair dans le marché est la promesse du produit. L'or de la dalle allumée du logo est le seul accent du site.
 
-Le nom **Floorlight** (« la lumière du *trading floor* ») porte ce concept : la salle s'éclaire, et voir clair dans le marché est la promesse du produit.
+| Espace | Thème | Registre |
+|---|---|---|
+| **Partie publique** (accueil, Découvrir, Marchés et Places pour un visiteur, Apprendre, Sources, À propos, Design, connexion et inscription) | clair, fixe | « Didone » de l'accueil (ADR-063) : Bodoni Moda pour tout, plâtre, papiers, encre presque noire, or pour le texte d'accent, filets fins, aucun arrondi, aucune ombre, aucun dégradé |
+| **Application** (tout ce qui suit la connexion) | sombre, fixe | presque noir, cartes à peine plus claires, bordure d'un pixel, grands rayons, un seul accent or, titres en Bodoni Moda, texte en Atkinson Hyperlegible ; le cadre complet est celui du tableau de bord (EXT-89) |
 
-Chaque couleur de rayon désigne une classe d'actifs, jamais un gain ou une perte. Ce que l'on veut éviter : la couleur sans signification, les cartes toutes identiques, les icônes génériques.
-
-### Le verre, partout (ADR-030)
-
-- **Un seul fond de lumière**, fixe, derrière toute l'application et le site public (`.light-room`).
-- **Toutes les cartes en verre** (`.surface-glass`, `useSurfaceClasses`) : flou de 16 px sur grand écran, sans flou et plus couvrant sous 1 024 px. Les éléments flottants (menus, barre de filtres collante) restent opaques.
-- **Lueur au survol** : elle suit la souris dans la carte survolée (`useGlassGlow`), un seul écouteur pour tout l'écran, aucune mise à jour de React ; absente au tactile et avec moins d'animations.
-- **Titres** : Sora fine (`font-light`, `font-extralight` pour l'accueil et les grands chiffres) ; `font-numeric` reste réservée aux prix et aux tableaux.
-- **Couleurs de classe d'actifs** : `--ray-equity`, `--ray-bond`, `--ray-commodity`, `--ray-forex`. Les séries de graphiques gardent la palette Okabe-Ito (ADR-019 D7) : lisible par les daltoniens, elle ne change pas.
-
-- **Sans carte graphique** : `data-rendering="light"` retire le flou et les animations continues, et le globe laisse la place à la carte 2D (ADR-030 D4).
+- **Aucun bouton de thème** (EXT-88) : `public/space-init.js` pose `data-space` et `data-theme` sur `<html>` avant le premier affichage ; le cadre de la page le confirme.
+- Les deux espaces partagent le logo, l'or et la police des titres.
+- La direction « verre et lumière » (ADR-030 : fond de lumière violet, cartes floutées, lueur au survol) est retirée ; les cartes sont pleines.
+- **Couleurs de classe d'actifs** : `--ray-equity`, `--ray-bond`, `--ray-commodity`, `--ray-forex`, jamais un gain ou une perte. Les séries de graphiques gardent la palette Okabe-Ito (ADR-019 D7).
+- **Sans carte graphique** : `data-rendering="light"` arrête les animations continues, et le globe laisse la place à la carte 2D (ADR-030 D4).
 
 ### La planète (EXT-11)
 
@@ -42,54 +39,51 @@ Globe three.js partout où WebGL le permet : accueil, tableau de bord, Découvri
 
 ## 3. Design tokens (`apps/web/src/styles/tokens.css`)
 
-### Couleurs — thème sombre (par défaut)
+### Couleurs — application (thème sombre, fixe)
 
 | Token | Valeur | Usage |
 |---|---|---|
-| `--bg` | `#08070F` | fond de page |
-| `--surface-1` | `#100F1C` | cartes |
-| `--surface-2` | `#191828` | cartes imbriquées, survol |
-| `--border` | `#2A2840` | séparateurs |
-| `--text` | `#F1F0FA` | texte principal |
-| `--text-muted` | `#A5A3BD` | texte secondaire |
-| `--accent` | `#B4A4FF` | accent « lumière » : action principale, focus, élément actif |
-| `--accent-contrast` | `#120C2E` | texte sur accent |
+| `--bg` | `#0A0A0B` | fond de page, presque noir |
+| `--surface-1` | `#131315` | cartes, à peine plus claires |
+| `--surface-2` | `#1C1C1F` | cartes imbriquées, survol |
+| `--border` | `#2A2A2E` | bordures d'un pixel |
+| `--text` | `#F4F2EC` | texte principal |
+| `--text-muted` | `#A8A69E` | texte secondaire |
+| `--accent` | `#E3BD76` | l'or du logo : focus, élément actif, accent rationné |
+| `--accent-contrast` | `#0A0A0B` | texte sur l'or |
 | `--gain` | `#34E3A0` | hausse, gain |
 | `--loss` | `#FF6079` | baisse, perte |
 | `--warning` | `#FF9F43` | alerte, zone orange |
 | `--info` | `#5AA9FF` | information |
-| `--night-0`, `--night-1` | `#05040C`, `#0B0A1E` | nuit du premier écran (ADR-033 D5) |
-| `--night-indigo`, `--night-petrol`, `--night-plum` | `#17134A`, `#0A2436`, `#260F3E` | encres des bandes de l'accueil |
 | `--gold` | `#F3DCAE` | détail précieux : logo, ligne fine ; jamais une couleur de marché |
 
-### Couleurs — thème clair
+### Couleurs — partie publique (thème clair, fixe ; registre de l'accueil)
 
 | Token | Valeur |
 |---|---|
-| `--bg` | `#F6F6FC` |
-| `--surface-1` | `#FFFFFF` |
-| `--surface-2` | `#EEEDF8` |
-| `--border` | `#DEDCF0` |
-| `--text` | `#13122A` |
-| `--text-muted` | `#55536F` |
-| `--accent` | `#5B3DF5` |
-| `--gain` | `#0F8A6A` |
-| `--loss` | `#D64545` |
-| `--warning` | `#C76A12` |
-| `--info` | `#2F6FD1` |
+| `--bg` | `#F7F7F4` (plâtre) |
+| `--surface-1` | `#F1F1ED` (papier) |
+| `--surface-2` | `#E4E5E0` (papier foncé) |
+| `--border` | encre à 22 % (filet) |
+| `--text` | `#070707` (encre) |
+| `--text-muted` | `#5C5C56` |
+| `--accent` | `#070707` (le bouton principal est à l'encre) |
+| `--accent-text` | `#806014` (l'or, pour le texte d'accent) |
+| `--gain` · `--loss` · `--warning` | `#0F8A6A` · `#D64545` · `#C76A12` |
+| `--info` · `--info-text` | `#3D3D38` · `#070707` (aucun bleu : liens et informations à l'encre) |
 
 ### Variantes pour le texte : `--*-text` (ADR-004 §4, validé le 27/10/2026)
 
 Les couleurs `--accent`, `--gain`, `--loss`, `--warning` et `--info` ci-dessus restent **inchangées** pour les graphiques, icônes, bordures, indicateurs et autres éléments visuels : elles atteignent 3:1, le seuil WCAG AA des éléments d'interface.
 Dès qu'une de ces couleurs colore du **texte** (variation en %, statut, lien, message), on utilise sa variante `--*-text`, qui atteint **4,5:1** (WCAG AA, texte normal) sur `--bg`, `--surface-1` et `--surface-2`. En Tailwind : `text-gain-text`, jamais `text-gain`.
 
-| Token | Thème sombre | Thème clair | Contraste minimal en clair (base → texte) |
+| Token | Application (sombre) | Partie publique (claire) | Contraste minimal en clair, sur le papier foncé |
 |---|---|---|---|
-| `--accent-text` | = `--accent` | `#5236E6` | voir `tokens.test.ts` |
-| `--gain-text` | = `--gain` | `#0D785C` | 3,66 → 4,62:1 |
-| `--loss-text` | = `--loss` | `#C62C2C` | 3,71 → 4,69:1 |
-| `--warning-text` | = `--warning` | `#9F550E` | 3,24 → 4,71:1 |
-| `--info-text` | = `--info` | `#2B67C3` | 4,13 → 4,65:1 |
+| `--accent-text` | = `--accent` | `#806014` | 4,6:1 |
+| `--gain-text` | = `--gain` | `#0B6E54` | 4,9:1 |
+| `--loss-text` | = `--loss` | `#B42626` | 5,1:1 |
+| `--warning-text` | = `--warning` | `#8F4C0C` | 5,2:1 |
+| `--info-text` | = `--info` | `#070707` | 15,9:1 |
 
 En thème sombre, les couleurs de base dépassent déjà 6:1 : les variantes leur sont identiques.
 
@@ -107,15 +101,17 @@ Thème sombre, **pas sombres** de la même palette (décision du 31/10/2026, ADR
 
 Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes.
 
-### Typographie (ADR-054, 10/11/2026 ; auto-hébergée, licence OFL)
+### Typographie (ADR-054, ADR-064 ; auto-hébergée, licence OFL)
 
 | Rôle | Police | Graisse |
 |---|---|---|
-| Titres | **Newsreader** (police à empattements de la presse) | 300 (grands chiffres et titres de l'accueil), 500 |
-| Texte d'interface | **Atkinson Hyperlegible Next** | 400, 500, 600 |
+| Titres, partout | **Bodoni Moda** (Didone, axe de taille optique) | 400 à 600 |
+| Texte de la partie publique | **Bodoni Moda** | 400, 500 |
+| Texte de l'application | **Atkinson Hyperlegible Next** | 400, 500, 600 |
 | Chiffres, prix, code | **Atkinson Hyperlegible Mono** avec `font-variant-numeric: tabular-nums` | 400, 500 |
+| Trois moments de l'accueil | **Caveat Brush** | 400 |
 
-Échelle : 12 · 14 · 16 · 20 · 24 · 32 · 44 px. Aucune donnée en dessous de 14 px. Interlignes : 1,6 pour le texte courant (16 px), 1,5 à 1,55 pour 12 et 14 px, 1,45 à 1,3 pour 20 et 24 px, 1,2 et 1,12 pour les titres de 32 et 44 px. Approche des titres : −0,01 em (−0,02 em au plus aux grandes tailles).
+Échelle : 12 · 14 · 16 · 20 · 24 · 32 · 44 px. Aucun texte en dessous de 12 px (EXT-87). Interlignes : 1,6 pour le texte courant (16 px), 1,5 à 1,55 pour 12 et 14 px, 1,45 à 1,3 pour 20 et 24 px, 1,2 et 1,12 pour les titres de 32 et 44 px. Approche des titres : −0,01 em (−0,02 em au plus aux grandes tailles).
 
 Tailles d'affichage, **pages publiques seulement** (accueil et « Découvrir » ; ajoutées le 29/10/2026, ADR-015 D9), fluides (`clamp`) :
 - titre principal : 56 à 136 px ;
@@ -127,7 +123,7 @@ Mêmes polices, aucune nouvelle.
 ### Espacements, formes, grille
 
 - Base 4 px : 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64.
-- Rayons : 6 px (champs, boutons), 10 px (cartes), 16 px (fenêtres).
+- Rayons : partie publique 0 partout ; application 10 px (champs), 18 px (cartes), 20 px (fenêtres), boutons en pilule.
 - Ombres minimales : la profondeur vient de la couleur des surfaces.
 - Grille de 12 colonnes, gouttière 24 px. Barre latérale 240 px, repliable à 72 px.
 
@@ -192,7 +188,7 @@ Barre latérale groupée, libellés en français simple :
 
 Pages publiques (ADR-029 D1), sans compte : accueil, Marchés (`/markets` : même adresse, deux vues ; un visiteur lit le catalogue et ses cours affichables, une personne connectée l'écran du simulateur), fiche publique d'un instrument (`/markets/{symbole}`), Découvrir, Apprendre (`/learn` : plan des parcours de l'Académie et glossaire interrogeable), Sources et méthodologie (`/sources`), À propos. Un écran qui demande un compte (ordre, portefeuille, stratégies, Arène, Risk Lab…) mène à la connexion, qui dit pourquoi en une phrase puis ramène à la page demandée.
 
-Écrans hors barre latérale : connexion / inscription, profil (devise de référence, fuseau horaire, 2FA, export / suppression du compte ; le thème se change par le bouton soleil / lune de la barre du haut), page `/design` (guide vivant du design system, utile en soutenance).
+Écrans hors barre latérale : connexion / inscription, profil (devise de référence, fuseau horaire, 2FA, export / suppression du compte ; aucun choix de thème, EXT-88), page `/design` (guide vivant du design system, utile en soutenance).
 
 ---
 
@@ -229,7 +225,7 @@ Pages publiques (ADR-029 D1), sans compte : accueil, Marchés (`/markets` : mêm
 
 ## 7. Composants du design system (`shared/ui`)
 
-`AppShell` · `Sidebar` · `TopBar` · `SiteFooter` · `GlassSurface` (tableau de bord, §10) · `AdminTable` · `ColumnPicker` · `FilterPanel` · `SidePanel` · `FilterPills` · `TogglePill` · `FilterChip` · `FilterCount` · `SectionTitle` (titre et chevron « › ») · `PillTabs` · `HorizontalScroller` · `ChangeValue` · `Monogram` · `Sparkline` (horloge de séance, recherche d'actif `Ctrl+K`, bouton de thème soleil / lune, notifications, profil) · `ThemeToggle` · `TickerBand` · `PageHeader` · `TrendIcon` · `RangeField` · `Formula` · `KpiCard` · `ChartCard` · `PriceChart` · `DataTable` · `OrderTicket` · `RiskLight` · `ExplainCard` · `InfoBubble` · `TakeawayLine` · `BeforeAfter` · `ScenarioEditor` (curseurs de chocs) · `ModelComparisonTable` · `JobProgress` · `ProgressRing` · `DataBadge` · `EmptyState` · `ErrorState` · `Skeleton` · `Toast` · `Modal` · `Tabs` · `Stepper` · `CommandPalette`.
+`AppShell` · `Sidebar` · `TopBar` · `SiteFooter` · `GlassSurface` (tableau de bord, §10) · `AdminTable` · `ColumnPicker` · `FilterPanel` · `SidePanel` · `FilterPills` · `TogglePill` · `FilterChip` · `FilterCount` · `SectionTitle` (titre et chevron « › ») · `PillTabs` · `HorizontalScroller` · `ChangeValue` · `Monogram` · `Sparkline` (horloge de séance, recherche d'actif `Ctrl+K`, notifications, profil) · `TickerBand` · `PageHeader` (en-tête commun, EXT-87) · `PageDetails` (le complément derrière ⓘ) · `TrendIcon` · `RangeField` · `Formula` · `KpiCard` · `ChartCard` · `PriceChart` · `DataTable` · `OrderTicket` · `RiskLight` · `ExplainCard` · `InfoBubble` · `TakeawayLine` · `BeforeAfter` · `ScenarioEditor` (curseurs de chocs) · `ModelComparisonTable` · `JobProgress` · `ProgressRing` · `DataBadge` · `EmptyState` · `ErrorState` · `Skeleton` · `Toast` · `Modal` · `Tabs` · `Stepper` · `CommandPalette`.
 
 Chaque composant est montré sur la page `/design` avec ses variantes, dans les deux thèmes.
 
@@ -345,6 +341,8 @@ Un seul système de mouvement, réutilisé partout. **En cas de conflit, la lisi
 ---
 
 ## 9. Textes de l'interface
+
+**Règle n° 1 (EXT-87, 12/11/2026) : peu de texte, jamais serré.** En-tête identique sur chaque page : un titre de 2 à 4 mots, une ligne « à quoi sert cette page » de 12 mots au plus, 3 actions au plus. Dans l'application, aucun paragraphe visible : libellés de 3 mots au plus, phrases de 15 mots au plus, 120 mots au plus au premier écran (hors tableaux) ; le reste derrière ⓘ, « Comment c'est calculé » ou un volet. Le chiffre ou le graphique qui répond à la question de la page vient en premier. 16 px au moins entre deux blocs de texte, interligne de 1,4 au moins, aucun texte sous 12 px. Vérifié sur chaque route, à 1 440, 768 et 390 px (`e2e/text-density.spec.ts`, ADR-064 D5).
 
 - Vouvoiement, phrases courtes, vocabulaire simple.
 - Boutons = verbe d'action : « Passer l'ordre », « Lancer le stress test », « Comparer les modèles ».

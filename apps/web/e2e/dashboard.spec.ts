@@ -280,18 +280,10 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     );
     await expect(page.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
 
-    for (const theme of ["dark", "light"] as const) {
-      const html = page.locator("html");
-      if ((await html.getAttribute("data-theme")) !== theme) {
-        await page.getByRole("button", { name: /Passer au thème/ }).click();
-        await expect(html).toHaveAttribute("data-theme", theme);
-      }
-      await expectNoAccessibilityViolation(page);
-      await page.screenshot({
-        path: testInfo.outputPath(`tableau-vitrine-${theme}.png`),
-        fullPage: true,
-      });
-    }
+    // Un seul thème dans l'application, le sombre (EXT-88)
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expectNoAccessibilityViolation(page);
+    await page.screenshot({ path: testInfo.outputPath("tableau-vitrine.png"), fullPage: true });
     expect(consoleProblems).toEqual([]);
   });
 

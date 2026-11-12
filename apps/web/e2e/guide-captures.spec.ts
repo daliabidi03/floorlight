@@ -12,7 +12,6 @@ import { isAgainstRunningStack, signIn } from "./session";
  * puis `docs/captures/guide/webp_from_jpeg.py <brutes>` pour les convertir en WebP versionnés.
  */
 const FOLDER = process.env.GUIDE_CAPTURES_FOLDER ?? "test-results/guide/";
-const THEME = process.env.GUIDE_CAPTURES_THEME ?? "dark";
 const SCREEN_WIDTH = Number(process.env.GUIDE_CAPTURES_WIDTH ?? 1440);
 const SCREEN_HEIGHT = SCREEN_WIDTH > 500 ? 900 : 844;
 const CAPTURE_TIMEOUT_MS = 6 * 60_000;
@@ -35,16 +34,6 @@ async function open(page: Page, path: string, name: string): Promise<void> {
   await shoot(page, name);
 }
 
-async function setTheme(page: Page): Promise<void> {
-  const current = await page.evaluate(() => document.documentElement.dataset.theme);
-  const toggle = page.getByRole("button", { name: /Passer au thème/ }).first();
-  // Sur un téléphone, le bouton est dans le menu du compte : le thème reste celui du compte
-  if (current !== THEME && (await toggle.isVisible())) {
-    await toggle.click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", THEME);
-  }
-}
-
 test.describe("captures du guide utilisateur", () => {
   test.skip(
     !isAgainstRunningStack || process.env.GUIDE_CAPTURES === undefined,
@@ -56,7 +45,6 @@ test.describe("captures du guide utilisateur", () => {
     test.setTimeout(CAPTURE_TIMEOUT_MS);
     await mkdir(FOLDER, { recursive: true });
     await page.goto("/about");
-    await setTheme(page);
     await open(page, "/markets", "01-marches-visiteur");
     await open(page, "/learn", "02-apprendre");
     await open(page, "/sources", "03-sources");
@@ -65,7 +53,6 @@ test.describe("captures du guide utilisateur", () => {
   test("un client", async ({ page }) => {
     test.setTimeout(CAPTURE_TIMEOUT_MS);
     await signIn(page, "debutant@floorlight.test");
-    await setTheme(page);
     await open(page, "/dashboard", "10-tableau-de-bord");
     await open(page, "/markets", "11-marches");
     await open(page, "/markets/KO", "12-fiche-action");
@@ -98,7 +85,6 @@ test.describe("captures du guide utilisateur", () => {
   test("un analyste", async ({ page }) => {
     test.setTimeout(CAPTURE_TIMEOUT_MS);
     await signIn(page, "analyste@floorlight.test");
-    await setTheme(page);
     await page.goto("/my-analyses");
     const saved = page.getByRole("table", { name: "Mes stress tests" });
     await saved.getByRole("link", { name: "Hausse des taux", exact: true }).first().click();
@@ -116,7 +102,6 @@ test.describe("captures du guide utilisateur", () => {
   test("un administrateur", async ({ page }) => {
     test.setTimeout(CAPTURE_TIMEOUT_MS);
     await signIn(page, "admin@floorlight.test");
-    await setTheme(page);
     await open(page, "/dashboard", "40-tableau-de-bord-admin");
     await open(page, "/admin/users", "41-utilisateurs");
     await open(page, "/admin/market-data", "42-donnees-de-marche");

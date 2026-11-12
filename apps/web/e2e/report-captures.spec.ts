@@ -24,22 +24,9 @@ const PURCHASES = [
 const BACKTEST_TIMEOUT_MS = 90_000;
 const ORDER_TIMEOUT_MS = 30_000;
 
-async function switchTheme(page: Page, theme: "dark" | "light") {
-  const current = await page.evaluate(() => document.documentElement.dataset.theme);
-  if (current !== theme) {
-    await page
-      .getByRole("button", {
-        name: theme === "dark" ? "Passer au thème sombre" : "Passer au thème clair",
-      })
-      .first()
-      .click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-  }
-}
-
-async function shoot(page: Page, name: string, theme: "dark" | "light" = "dark") {
+/** Chaque capture dans le thème fixe de son espace (EXT-88). */
+async function shoot(page: Page, name: string) {
   await page.waitForLoadState("networkidle");
-  await switchTheme(page, theme);
   await page.screenshot({
     path: `${FOLDER}${name}.jpg`,
     type: "jpeg",
@@ -64,7 +51,6 @@ test.describe("captures du rapport", () => {
     await mkdir(FOLDER, { recursive: true });
     await open(page, "/");
     await shoot(page, "01-accueil");
-    await shoot(page, "01-accueil-clair", "light");
     await open(page, "/discover");
     await shoot(page, "02-decouvrir");
     await open(page, "/register");
@@ -111,7 +97,6 @@ test.describe("captures du rapport", () => {
 
     await open(page, "/dashboard");
     await shoot(page, "05-tableau-de-bord");
-    await shoot(page, "05-tableau-de-bord-clair", "light");
     await open(page, "/markets");
     await shoot(page, "06-marches");
     await open(page, "/markets/KO");

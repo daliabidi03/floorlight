@@ -13,7 +13,7 @@ import { useRegisteredPlace } from "../hooks/usePlaceRegistry";
 import { componentsText, countryName, indexQuoteText } from "../utils/place-registry";
 import { PlaceStateMark } from "./PlaceStateMark";
 import { TradingHoursCard } from "./TradingHoursCard";
-import { PagePurpose } from "@/shared/ui/PagePurpose";
+import { PageHeader } from "@/shared/ui/PageHeader";
 
 /**
  * La fiche d'une place (EXT-24, EXT-25) : qui elle est, ses horaires et jours fermés s'ils sont
@@ -27,6 +27,27 @@ export function PlaceDetailPage() {
   return (
     <div className="flex flex-col gap-6">
       <BackLink to="/markets/places" label="Toutes les places" />
+      {/* L'en-tête reste là pendant le chargement et en cas d'erreur : la page a toujours son titre */}
+      <PageHeader
+        title={place?.name ?? mic}
+        isEntityTitle
+        badges={
+          place === null ? undefined : (
+            <>
+              <span className="font-numeric text-sm text-text-muted">{place.mic}</span>
+              <PlaceStateMark state={place.sessionState} />
+            </>
+          )
+        }
+        description={
+          place === null ? undefined : (
+            <>
+              {place.city}, {countryName(place.countryCode)}, fuseau {place.timezone}.
+              {place.isWfeMember && " Membre de la World Federation of Exchanges."}
+            </>
+          )
+        }
+      />
       {isLoading && <Skeleton className="h-96 w-full" />}
       {problem?.status === 404 && (
         <EmptyState
@@ -48,24 +69,6 @@ export function PlaceDetailPage() {
       )}
       {place !== null && (
         <>
-          <header className="flex flex-col gap-2">
-            <h1 className="flex flex-wrap items-baseline gap-3 text-2xl">
-              <span>{place.name}</span>
-              <span className="font-numeric text-base text-text-muted">{place.mic}</span>
-            </h1>
-            <PagePurpose />
-            <p className="text-text-muted">
-              {place.city}, {countryName(place.countryCode)}, fuseau {place.timezone}
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <PlaceStateMark state={place.sessionState} />
-              {place.isWfeMember && (
-                <span className="text-sm text-text-muted">
-                  Membre de la World Federation of Exchanges
-                </span>
-              )}
-            </div>
-          </header>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card title="Indice principal et composants">
               <div className="flex flex-col gap-3">

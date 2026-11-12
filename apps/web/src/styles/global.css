@@ -30,7 +30,7 @@
 
 @theme {
   /* Polices : titres, interface, chiffres (docs/02 §3) */
-  --font-display: "Newsreader Variable", Georgia, serif;
+  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
 
@@ -380,95 +380,8 @@
   animation: architecture-flow 1.2s linear infinite;
 }
 
-/*
- * Tableau de bord « verre » (refonte 2, ADR-022 D9). Le verre ne nuit jamais à la lecture : les
- * contrastes sont vérifiés sur le fond le plus clair (tokens.test.ts) ; sans flou d'arrière-plan,
- * ou si l'utilisateur demande moins de transparence, la carte redevient opaque.
- */
+/* Composants dessinés en CSS : bandes de Découvrir, planète en CSS (ADR-030 D3), cartes */
 @layer components {
-  /* « Verre et lumière » : le fond de lumière, la vitre, la sphère et son anneau de spectre */
-  .light-room {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(46% 42% at 22% 12%, var(--page-glow-1), transparent 72%),
-      radial-gradient(40% 40% at 86% 18%, var(--page-glow-2), transparent 72%),
-      radial-gradient(44% 44% at 6% 74%, var(--page-glow-2), transparent 72%),
-      radial-gradient(56% 50% at 66% 100%, var(--page-glow-3), transparent 72%);
-  }
-
-  /* La page d'accueil (ADR-033 D5) : la nuit du port, puis des bandes de couleur profonde */
-  .hero-veil {
-    background:
-      linear-gradient(
-        to right,
-        color-mix(in srgb, var(--night-1) 76%, transparent) 0%,
-        color-mix(in srgb, var(--night-1) 34%, transparent) 42%,
-        transparent 68%
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in srgb, var(--night-1) 70%, transparent) 0%,
-        color-mix(in srgb, var(--night-1) 22%, transparent) 40%,
-        transparent 60%
-      ),
-      linear-gradient(
-        to top,
-        var(--night-0) 0%,
-        color-mix(in srgb, var(--night-0) 72%, transparent) 26%,
-        transparent 52%
-      ),
-      linear-gradient(
-        110deg,
-        color-mix(in srgb, var(--night-indigo) 52%, transparent),
-        color-mix(in srgb, var(--night-petrol) 24%, transparent) 62%,
-        color-mix(in srgb, var(--night-plum) 34%, transparent)
-      );
-  }
-
-  /* Sur téléphone, le texte occupe toute la largeur : le voile vient du haut, pas de la gauche */
-  @media (max-width: 639px) {
-    .hero-veil {
-      background:
-        linear-gradient(
-          to bottom,
-          color-mix(in srgb, var(--night-1) 86%, transparent) 0%,
-          color-mix(in srgb, var(--night-1) 54%, transparent) 46%,
-          transparent 64%
-        ),
-        linear-gradient(to top, var(--night-0) 0%, transparent 40%);
-    }
-  }
-
-  /* Une nappe d'ombre derrière les chiffres : ils se lisent sur toutes les images de la vidéo */
-  .hero-readout {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .hero-readout::before {
-    content: "";
-    position: absolute;
-    inset: -2.5rem -6rem -2rem -3rem;
-    z-index: -1;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--night-0) 92%, transparent) 55%,
-      transparent
-    );
-  }
-
-  /* L'aube : la nuit du port passe au thème choisi par une couleur, jamais par du gris */
-  .home-dawn {
-    background: linear-gradient(
-      to bottom,
-      var(--night-0),
-      var(--night-indigo) 30%,
-      color-mix(in srgb, var(--dawn) 72%, var(--night-indigo)) 56%,
-      var(--bg)
-    );
-  }
-
   .home-band-indigo {
     background: linear-gradient(170deg, var(--section-tint-1), transparent 72%);
     border-block: 1px solid var(--hairline);
@@ -491,23 +404,12 @@
       linear-gradient(170deg, var(--night-indigo), var(--night-0));
   }
 
+  /* Un panneau posé sur la planète : une carte pleine, au filet d'un pixel (EXT-89) */
   .glass-pane {
     position: relative;
-    border-radius: 22px;
-    background: linear-gradient(140deg, var(--pane-shine), transparent 42%), var(--pane-fill);
-    box-shadow:
-      inset 0 0 0 1px var(--pane-edge),
-      0 24px 60px -28px var(--pane-shadow);
-    -webkit-backdrop-filter: blur(22px) saturate(1.5);
-    backdrop-filter: blur(22px) saturate(1.5);
-  }
-
-  /* Sur téléphone, un flou deux fois plus court : le verre reste, le processeur graphique respire */
-  @media (max-width: 1023px) {
-    .glass-pane {
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-    }
+    border-radius: var(--radius-card);
+    background: var(--surface-1);
+    box-shadow: inset 0 0 0 1px var(--border);
   }
 
   .prism-ring {
@@ -582,75 +484,20 @@
     }
   }
 
+  /*
+   * Les cartes (EXT-89, ADR-064) : à peine plus claires que le fond, une bordure d'un pixel, aucune
+   * ombre lourde, aucun flou. Le nom de classe reste celui de la direction « verre » (ADR-030) :
+   * chaque carte du site le porte (useSurfaceClasses).
+   */
   .surface-glass {
     position: relative;
-    border-color: var(--glass-border);
-    background-color: var(--glass-fill);
-    box-shadow:
-      inset 0 1px 0 0 var(--glass-highlight),
-      0 14px 32px -20px var(--glass-shadow);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    border-color: var(--border);
+    background-color: var(--surface-1);
   }
 
-  /* Sur téléphone, le verre sans flou : plus couvrant, et léger pour le processeur graphique */
-  @media (max-width: 1023px) {
-    .surface-glass {
-      background-color: color-mix(in srgb, var(--surface-1) 90%, transparent);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-
-  /* Barre latérale et barres du haut : du verre posé sur le fond de lumière */
+  /* Barre latérale et barres du haut : pleines */
   .glass-bar {
-    background-color: color-mix(in srgb, var(--surface-1) 78%, transparent);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-  }
-
-  @media (max-width: 1023px) {
-    .glass-bar {
-      background-color: var(--surface-1);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-
-  /* La lueur suit la souris (useGlassGlow) ; rien sur écran tactile ni avec moins d'animations */
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .surface-glass::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      opacity: 0;
-      background: radial-gradient(
-        320px circle at var(--glow-x, 50%) var(--glow-y, 0%),
-        var(--glass-glow),
-        transparent 72%
-      );
-      transition: opacity var(--duration-standard) var(--ease-standard);
-    }
-
-    .surface-glass:hover::before {
-      opacity: 1;
-    }
-  }
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .surface-glass {
-      background-color: var(--surface-1);
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .surface-glass {
-      background-color: var(--surface-1);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
+    background-color: var(--surface-1);
   }
 }
 
@@ -665,18 +512,9 @@
 }
 
 /*
- * Sans carte graphique, le processeur refait chaque image : le verre devient plein, les animations
- * continues s'arrêtent et le bandeau avance par petits sauts (ADR-030 ; 254 % de processeur mesurés
- * sans cette règle). Hors de toute couche : elle doit passer devant les utilitaires `animate-*`.
+ * Sans carte graphique, le processeur refait chaque image : les animations continues s'arrêtent et
+ * le bandeau avance par petits sauts (ADR-030 ; 254 % de processeur mesurés sans cette règle). Hors de toute couche : elle doit passer devant les utilitaires `animate-*`.
  */
-:root[data-rendering="light"] .surface-glass,
-:root[data-rendering="light"] .glass-pane,
-:root[data-rendering="light"] .glass-bar {
-  background-color: color-mix(in srgb, var(--surface-1) 90%, transparent);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
 :root[data-rendering="light"] .prism-ring,
 :root[data-rendering="light"] .animate-planet-glow,
 :root[data-rendering="light"] .animate-planet-flow {

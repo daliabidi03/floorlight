@@ -26,9 +26,7 @@ describe("le récit de la salle de marché (ADR-015)", () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
     await renderAppAt("/discover/trading-floor");
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Comment fonctionne une salle de marché" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Visiter la salle" })).toBeInTheDocument();
     const contents = screen.getByRole("navigation", { name: "Sommaire" });
     expect(
       within(contents)
@@ -48,7 +46,7 @@ describe("le récit de la salle de marché (ADR-015)", () => {
       "#le-risque",
     );
     // Une page de contenu : pas d'inscription en tête, elle vient à la fin du récit (B2)
-    const opening = screen.getByRole("region", { name: "Comment fonctionne une salle de marché" });
+    const opening = screen.getByRole("region", { name: "Visiter la salle" });
     expect(within(opening).queryByRole("link", { name: "S'inscrire" })).not.toBeInTheDocument();
     const closing = screen.getByRole("region", { name: "À vous de passer un ordre" });
     expect(within(closing).getByRole("link", { name: "S'inscrire" })).toHaveAttribute(

@@ -22,8 +22,6 @@ const VIEWPORTS = [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ];
-const THEMES = ["sombre", "clair"] as const;
-type Theme = (typeof THEMES)[number];
 const SETTLE_MS = 5_000;
 const READY_TIMEOUT_MS = 45_000;
 const GIF_PART_MS = 5_000;
@@ -35,37 +33,16 @@ const PURCHASES = [
   { symbol: "EURUSD", quantity: "5000" },
 ];
 
-async function setTheme(page: Page, theme: Theme): Promise<void> {
-  const wanted = theme === "sombre" ? "dark" : "light";
-  const current = await page.evaluate(() => document.documentElement.dataset.theme);
-  if (current !== wanted) {
-    await page
-      .getByRole("button", {
-        name: wanted === "dark" ? "Passer au thème sombre" : "Passer au thème clair",
-      })
-      .first()
-      .click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", wanted);
-  }
-}
-
+/** Chaque capture dans le thème fixe de son espace (EXT-88), à chaque largeur. */
 async function capture(page: Page, name: string, path: string, ready?: RegExp): Promise<void> {
-  for (const theme of THEMES) {
-    await page.setViewportSize({ width: 1440, height: 900 });
+  for (const viewport of VIEWPORTS) {
+    await page.setViewportSize(viewport);
     await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-    await setTheme(page, theme);
-    for (const viewport of VIEWPORTS) {
-      await page.setViewportSize(viewport);
-      await page.goto(path);
-      if (ready !== undefined) {
-        await expect(page.getByText(ready).first()).toBeVisible({ timeout: READY_TIMEOUT_MS });
-      }
-      await page.waitForTimeout(SETTLE_MS);
-      await page.screenshot({
-        path: `${FOLDER}${name}-${theme}-${String(viewport.width)}.png`,
-      });
+    if (ready !== undefined) {
+      await expect(page.getByText(ready).first()).toBeVisible({ timeout: READY_TIMEOUT_MS });
     }
+    await page.waitForTimeout(SETTLE_MS);
+    await page.screenshot({ path: `${FOLDER}${name}-${String(viewport.width)}.png` });
   }
 }
 
@@ -103,7 +80,6 @@ test.describe("captures d'une direction artistique", () => {
     await mkdir(frames, { recursive: true });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await setTheme(page, "sombre");
     await page.reload();
     const homeFrames = await recordPart(page, frames, 0);
 
@@ -132,7 +108,6 @@ test.describe("captures d'une direction artistique", () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/dashboard");
-    await setTheme(page, "sombre");
     await page.goto("/dashboard");
     const total = await recordPart(page, frames, homeFrames);
 

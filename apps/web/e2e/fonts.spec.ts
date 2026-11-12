@@ -5,9 +5,8 @@ import { isAgainstRunningStack } from "./session";
 
 /**
  * Polices préchargées (public/font-preloads.js, src/styles/fonts.css, ADR-013 D9, ADR-054, ADR-063
- * D3) : exactement les faces du premier écran des pages d'entrée publiques, sur mobile et sur
- * ordinateur. L'accueil, tout en Bodoni Moda, a les siennes ; connexion et inscription partagent
- * celles du reste du site.
+ * D3, ADR-064) : exactement les faces du premier écran des pages d'entrée publiques, sur mobile et
+ * sur ordinateur. Toute la partie publique est en Bodoni Moda ; l'accueil y ajoute sa police script.
  * - Une face du premier écran qui ne serait pas préchargée arriverait après le premier rendu : en
  *   « optional », le texte garderait la police de secours ; en « swap », il en changerait sous les
  *   yeux (décalage).
@@ -23,7 +22,6 @@ const VIEWPORTS = [
 
 /** Le fichier latin du romain de chaque famille (public/fonts) : un fichier par police variable. */
 const FONT_FILES: Record<string, string> = {
-  "Newsreader Variable": "newsreader-latin-wght-normal",
   "Atkinson Hyperlegible Next Variable": "atkinson-hyperlegible-next-latin-wght-normal",
   "Atkinson Hyperlegible Mono Variable": "atkinson-hyperlegible-mono-latin-wght-normal",
   "Bodoni Moda Variable": "bodoni-moda-latin-normal",

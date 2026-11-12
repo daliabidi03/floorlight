@@ -19,7 +19,7 @@ import { usePublicPlaces } from "../hooks/usePublicPlaces";
 import { type CatalogueQuery, catalogueQueryOf, searchParamsOf } from "../utils/catalogue-query";
 import { ASSET_CLASS_LABELS, ASSET_CLASSES } from "../utils/labels";
 import { PublicInstrumentTable } from "./PublicInstrumentTable";
-import { PagePurpose } from "@/shared/ui/PagePurpose";
+import { PageHeader } from "@/shared/ui/PageHeader";
 
 /** La frappe est envoyée au serveur une fois terminée. */
 const SEARCH_DELAY_MS = 300;
@@ -60,33 +60,29 @@ export function PublicMarketsPage() {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 md:px-6 md:py-16">
-      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="flex max-w-3xl flex-col gap-3">
-          <h1 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-tight font-normal tracking-[-0.015em]">
-            Marchés
-          </h1>
-          <PagePurpose />
-          <p className="text-lg text-text-muted">
+      <PageHeader
+        title="Les marchés"
+        description={
+          <>
             Actions, obligations, matières premières, devises et indices de toutes les places.
             Ouvrez une fiche pour comprendre un instrument.{" "}
             <SourceLink href={methodHref("catalogue")} sourceName={methodSourceName("catalogue")} />
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <ButtonLink to="/markets/places" variant="ghost">
-            Toutes les places du monde
-          </ButtonLink>
-          <ButtonLink to="/register" variant="secondary">
-            Commencer gratuitement
-          </ButtonLink>
-        </div>
-      </header>
+          </>
+        }
+        actions={
+          <>
+            <ButtonLink to="/markets/places" variant="ghost">
+              Places du monde
+            </ButtonLink>
+            <ButtonLink to="/register" variant="secondary">
+              Commencer gratuitement
+            </ButtonLink>
+          </>
+        }
+      />
 
       <p id="cours-reserves" className="max-w-3xl border-l-2 border-accent pl-4 text-sm">
-        <span className="text-text">
-          Les cours simulés et calculés se voient sans compte ; ceux de Yahoo Finance et de la
-          Banque centrale de Tunisie, après connexion.
-        </span>{" "}
+        <span className="text-text">Certains cours sont visibles après connexion.</span>{" "}
         <Link
           to="/sources#cours-reserves"
           className="text-accent-text underline underline-offset-4"
@@ -99,9 +95,9 @@ export function PublicMarketsPage() {
         <div
           role="group"
           aria-label="Filtres des instruments"
-          className="glass-bar flex flex-col gap-2 rounded-card border border-border p-2 md:flex-row md:items-center"
+          className="glass-bar flex flex-col gap-2 rounded-card border border-border p-2 lg:flex-row lg:flex-wrap lg:items-center"
         >
-          <label className="relative block md:w-56 md:shrink-0">
+          <label className="relative block lg:w-56 lg:shrink-0">
             <span className="sr-only">Rechercher un instrument</span>
             <Search
               size={16}
@@ -122,7 +118,6 @@ export function PublicMarketsPage() {
           <div className="min-w-0 flex-1">
             <FilterPills<AssetClass>
               label="Classe d'actifs"
-              layout="line"
               value={query.assetClass}
               allOption={{ label: "Toutes", count: catalogue?.totalCount ?? null }}
               options={ASSET_CLASSES.map((assetClass) => ({

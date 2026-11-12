@@ -2,7 +2,6 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { mockHome } from "./interface-home";
-import { THEME_VARIANTS, usePreferences } from "./preferences";
 import {
   pageLongTasks,
   renderingReport,
@@ -69,9 +68,7 @@ test.describe("le récit de la salle de marché", () => {
     const problems = collectConsoleProblems(page);
     await page.goto(TRADING_FLOOR_PATH);
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Comment fonctionne une salle de marché" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Visiter la salle" })).toBeVisible();
     for (const title of CHAPTER_TITLES) {
       await expect(page.getByRole("heading", { level: 2, name: title })).toBeAttached();
     }
@@ -100,28 +97,25 @@ test.describe("le récit de la salle de marché", () => {
     expect(problems).toEqual([]);
   });
 
-  for (const variant of THEME_VARIANTS) {
-    test(`WCAG 2.2 AA sur toute la page, chapitres chargés — thème ${variant.name}`, async ({
-      page,
-    }) => {
-      await usePreferences(page, variant);
-      await page.goto(TRADING_FLOOR_PATH);
-      await scrollThrough(page);
-      await expect(
-        page.getByRole("list", { name: "Étapes de l'ordre" }).getByText(/P&L latent/),
-      ).toBeVisible({ timeout: 10_000 });
-      // Tout est chargé ; l'analyse se fait depuis le haut, où l'en-tête collant ne cache rien (là
-      // où la molette s'arrête, il peut couvrir les premiers liens du pied de page : sur la CI, axe
-      // les comptait alors comme des cibles trop petites). Retour en haut à la molette : le
-      // défilement doux de la page reprendrait la main sur un simple `scrollTo`
-      await expect(async () => {
-        await page.mouse.wheel(0, -(await pageHeight(page)));
-        expect(await page.evaluate(() => window.scrollY)).toBe(0);
-      }).toPass({ timeout: 15_000 });
+  test(`WCAG 2.2 AA sur toute la page, chapitres chargés (thème fixe de l'espace, EXT-88)`, async ({
+    page,
+  }) => {
+    await page.goto(TRADING_FLOOR_PATH);
+    await scrollThrough(page);
+    await expect(
+      page.getByRole("list", { name: "Étapes de l'ordre" }).getByText(/P&L latent/),
+    ).toBeVisible({ timeout: 10_000 });
+    // Tout est chargé ; l'analyse se fait depuis le haut, où l'en-tête collant ne cache rien (là
+    // où la molette s'arrête, il peut couvrir les premiers liens du pied de page : sur la CI, axe
+    // les comptait alors comme des cibles trop petites). Retour en haut à la molette : le
+    // défilement doux de la page reprendrait la main sur un simple `scrollTo`
+    await expect(async () => {
+      await page.mouse.wheel(0, -(await pageHeight(page)));
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    }).toPass({ timeout: 15_000 });
 
-      expect((await analyzeAccessibility(page)).violations).toEqual([]);
-    });
-  }
+    expect((await analyzeAccessibility(page)).violations).toEqual([]);
+  });
 
   test("au clavier : le sommaire mène au chapitre, les curseurs et le bouton répondent", async ({
     page,
@@ -168,9 +162,7 @@ test.describe("le récit de la salle de marché", () => {
     page,
   }) => {
     await page.goto(TRADING_FLOOR_PATH);
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Comment fonctionne une salle de marché" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Visiter la salle" })).toBeVisible();
     await page.waitForLoadState("networkidle");
     await startRenderingWatch(page);
     const trace = await startMainThreadTrace(page);
@@ -222,9 +214,7 @@ test.describe("le récit de la salle de marché", () => {
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Comment fonctionne une salle de marché" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Visiter la salle" })).toBeVisible();
     await expect(page.locator("html")).not.toHaveClass(/lenis/);
     await page.getByRole("heading", { level: 2, name: "Le prix" }).scrollIntoViewIfNeeded();
     // Les grands numéros ne glissent plus ; la trajectoire est entière dès son arrivée

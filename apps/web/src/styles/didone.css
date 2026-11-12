@@ -1,0 +1,190 @@
+/*
+ * Le registre « Didone » de la partie publique (EXT-88, ADR-064), né sur l'accueil (ADR-063) :
+ * plâtre, papiers, encre presque noire, l'or du logo rationné ; Bodoni Moda pour tout ; des filets,
+ * aucun arrondi, aucune ombre, aucun dégradé. Tout vaut sous html[data-space="public"], posé avant
+ * le premier affichage (public/space-init.js) et confirmé par le cadre des pages publiques. Les
+ * jetons du site (fond, texte, accent, polices, rayons) sont dans tokens.css ; ici, les nuances et
+ * les pièces propres au registre, partagées par l'accueil et les autres pages publiques.
+ */
+
+/* --- Couleurs et polices --------------------------------------------------------------------- */
+
+html[data-space="public"] {
+  --d-ground: #f7f7f4;
+  --d-paper: #f1f1ed;
+  --d-paper-2: #e4e5e0;
+  /* Teinte claire tirée de l'accent du logo, pour les bandes (le rose de la référence est retiré) */
+  --d-band: #efe7d3;
+  --d-ink: #070707;
+  --d-ink-muted: #5c5c56;
+  /* Bandeaux posés sur la photo : plus foncés que le texte gris, lisibles sur ses parties claires */
+  --d-strap: #2b2b27;
+  --d-sage: #b7baa9;
+  /* La dalle allumée du logo (--gold du thème clair) : 5,4:1 sur le plâtre, 4,7:1 sur la bande */
+  --d-accent: #806014;
+  --d-on-accent: #ffffff;
+  /* L'accent posé sur la photo : la nuance plus profonde du même or (--gold-strong), 3:1 au moins */
+  --d-accent-deep: #6e5210;
+  --d-rule: color-mix(in oklab, var(--d-ink) 22%, transparent);
+  /* Le troisième étage, presque noir dans les deux thèmes */
+  --d-night: #070707;
+  --d-night-ink: #f7f7f4;
+  /* Ligne éteinte : un gris qui garde 4,8:1 sur le presque noir (AA) */
+  --d-night-dim: #7c7c74;
+  --d-night-accent: #e3bd76;
+  --d-night-accent-dim: #9a7f45;
+  --d-photo-blend: multiply;
+  --d-photo-filter: none;
+  --d-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --d-serif: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --d-script-face: "Caveat Brush", "Bradley Hand", cursive;
+
+  background: var(--d-ground);
+}
+
+html[data-space="public"] body {
+  background: var(--d-ground);
+}
+
+/* Aucun décor : ni grille ni dégradé */
+html[data-space="public"] .terminal-grid {
+  display: none;
+}
+
+/* La barre, presque pleine et sans flou : un flou recalculé sur la photo qui bouge coûterait cher */
+html[data-space="public"] .site-header {
+  background: color-mix(in oklab, var(--d-ground) 94%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-space="public"] {
+  --d-edge: clamp(1rem, 6vw, 5.5rem);
+}
+
+/* Sur l'accueil, un seul bord pour toute la page : la barre et le pied de page s'alignent sur ses
+   étages, qui vont d'un bord à l'autre ; les autres pages gardent la largeur de leur contenu */
+html[data-home] .site-header > div,
+html[data-home] .site-footer > div {
+  max-width: none;
+  padding-inline: var(--d-edge);
+}
+
+.didone {
+  font-family: var(--d-serif);
+  color: var(--d-ink);
+  background: var(--d-ground);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+}
+
+.didone a {
+  text-underline-offset: 0.2em;
+}
+
+.didone :focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 3px;
+}
+
+/* --- Les petits textes espacés, les moments script, les titres --------------------------------- */
+
+.d-strap,
+.d-frame__label,
+.d-table__unit {
+  /* 12 px : aucun texte plus petit sur le site (EXT-87) */
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.d-script {
+  display: inline-block;
+  font-family: var(--d-script-face);
+  font-weight: 400;
+  color: var(--d-accent);
+  transform: rotate(-1.5deg);
+}
+
+.d-title {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.d-title em,
+.d-statement em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.d-numeral {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Le seul bouton dans l'accent de la page */
+.d-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0 1.4rem;
+  background: var(--d-accent);
+  color: var(--d-on-accent);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.d-button:hover {
+  background: color-mix(in oklab, var(--d-accent) 86%, var(--d-ink));
+}
+
+.d-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+/* --- Les bandes ----------------------------------------------------------------------------------- */
+
+.d-band {
+  padding: clamp(4rem, 12vh, 8rem) 0;
+}
+
+.d-band--tint {
+  background: var(--d-band);
+}
+
+.d-band--paper {
+  background: var(--d-paper);
+}
+
+.d-band__inner {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 var(--d-edge);
+}
+
+/* L'en-tête commun des pages publiques (EXT-87) : le titre en Didone d'affiche */
+html[data-space="public"] .page-header h1 {
+  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+/* Connexion et inscription : le titre tient sur une ligne dans la colonne du formulaire */
+html[data-space="public"] .auth-panel .page-header h1 {
+  font-size: clamp(2.25rem, 3.6vw, 3rem);
+}
+
+/* Aucun arrondi dans le registre public : pastilles, filtres et puces aussi (EXT-88) */
+html[data-space="public"] .rounded-full {
+  border-radius: 0;
+}

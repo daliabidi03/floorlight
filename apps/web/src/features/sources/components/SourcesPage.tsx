@@ -8,7 +8,7 @@ import { CreditsSection } from "./CreditsSection";
 import { DataNatures } from "./DataNatures";
 import { MethodList } from "./MethodList";
 import { SourceGroupSection } from "./SourceGroupSection";
-import { PagePurpose } from "@/shared/ui/PagePurpose";
+import { PageHeader } from "@/shared/ui/PageHeader";
 
 const SKELETON_GROUPS = 3;
 
@@ -24,12 +24,7 @@ export function SourcesPage() {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12 md:px-6 md:py-16">
-      <header className="flex max-w-3xl flex-col gap-4">
-        <h1 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-tight font-normal tracking-[-0.015em] text-balance">
-          Sources et méthodologie
-        </h1>
-        <PagePurpose />
-      </header>
+      <PageHeader title="Sources et méthodologie" />
 
       <DataNatures />
 
@@ -38,9 +33,7 @@ export function SourcesPage() {
           <h2 id="sources" className="font-display text-2xl font-normal">
             Les sources
           </h2>
-          <p className="text-text-muted">
-            Rangées par famille ; ouvrez-en une pour lire chaque source, sa licence et son lien.
-          </p>
+          <p className="text-text-muted">Ouvrez une famille pour lire ses sources.</p>
         </div>
         {sources !== null ? (
           <div className="border-b border-border">

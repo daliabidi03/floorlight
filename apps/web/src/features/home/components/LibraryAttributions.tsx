@@ -16,12 +16,12 @@ const ATTRIBUTIONS = [
     notice: "Made with Natural Earth — https://www.naturalearthdata.com/",
   },
   {
-    name: "Newsreader, Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono (polices)",
+    name: "Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono (polices de l'application)",
     licence: "SIL Open Font License 1.1",
     notice: "",
   },
   {
-    name: "Bodoni Moda, Caveat Brush (polices de la page d'accueil)",
+    name: "Bodoni Moda, Caveat Brush (titres du site, partie publique)",
     licence: "SIL Open Font License 1.1",
     notice:
       "The Bodoni Moda Project Authors ; Google Inc. Caveat Brush réduite aux minuscules utilisées.",

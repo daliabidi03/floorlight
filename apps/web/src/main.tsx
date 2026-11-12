@@ -1,5 +1,6 @@
 import "./styles/fonts.css";
 import "./styles/global.css";
+import "./styles/didone.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -8,21 +9,9 @@ import { RouterProvider } from "react-router/dom";
 
 import { Providers } from "./app/Providers";
 import { ROUTES } from "./app/routes";
-import {
-  applyPreferencesToDocument,
-  followSystemTheme,
-  usePreferencesStore,
-} from "./shared/lib/preferences-store";
 
-// Thème appliqué avant le premier affichage (public/theme-init.js, puis ici), à chaque choix de
-// l'utilisateur, et à chaque changement du thème du système tant que rien n'est choisi.
-applyPreferencesToDocument(usePreferencesStore.getState());
-usePreferencesStore.subscribe((preferences) => {
-  applyPreferencesToDocument(preferences);
-});
-followSystemTheme(() => {
-  applyPreferencesToDocument(usePreferencesStore.getState());
-});
+// L'espace et son thème fixe sont posés avant le premier affichage (public/space-init.js), puis
+// confirmés par le cadre de chaque page (EXT-88).
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) {

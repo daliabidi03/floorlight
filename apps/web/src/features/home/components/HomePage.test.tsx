@@ -293,7 +293,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     expect(document.documentElement).not.toHaveAttribute("data-choreography");
   });
 
-  it("une personne connectée ouvre le simulateur, et garde Dali et la cloche", async () => {
+  it("une personne connectée ouvre le simulateur ; ni Dali ni la cloche hors de l'application (EXT-88)", async () => {
     stubPlatform({
       ...sessionHandlers(fakeAccount({ displayName: "Inès" })),
       ...homePlatform(),
@@ -306,7 +306,8 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
       "href",
       "/dashboard",
     );
-    expect(await screen.findByRole("button", { name: "Demander à Dali" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Notifications/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Demander à Dali" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Notifications/ })).not.toBeInTheDocument();
+    expect(document.documentElement.dataset).toMatchObject({ space: "public", theme: "light" });
   });
 });

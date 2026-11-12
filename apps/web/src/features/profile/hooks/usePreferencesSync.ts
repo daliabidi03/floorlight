@@ -11,43 +11,26 @@ import {
 import {
   type ProfilePreferences,
   profilePreferencesOf,
-  type Theme,
   usePreferencesStore,
 } from "@/shared/lib/preferences-store";
 import { useSessionStore } from "@/shared/lib/session-store";
 
-function themeFromPayload(theme: PreferencesPayload["theme"]): Theme | null {
-  if (theme === null) {
-    return null;
-  }
-  return theme === "LIGHT" ? "light" : "dark";
-}
-
 function fromPayload(payload: PreferencesPayload): ProfilePreferences {
-  return {
-    theme: themeFromPayload(payload.theme),
-    referenceCurrency: payload.referenceCurrency,
-    timezone: payload.timezone,
-  };
+  return { referenceCurrency: payload.referenceCurrency, timezone: payload.timezone };
 }
 
 function toPayload(preferences: ProfilePreferences): PreferencesPayload {
-  const themes = { dark: "DARK", light: "LIGHT" } as const;
-  return {
-    theme: preferences.theme === null ? null : themes[preferences.theme],
-    referenceCurrency: preferences.referenceCurrency,
-    timezone: preferences.timezone,
-  };
+  return { referenceCurrency: preferences.referenceCurrency, timezone: preferences.timezone };
 }
 
 /**
- * Préférences enregistrées dans le profil (NFR-04) : elles suivent l'utilisateur d'un appareil à
- * l'autre. À la connexion, celles du profil s'appliquent ; un thème choisi avant la connexion, sur
- * un profil qui n'en a pas encore, est gardé et enregistré. Ensuite, chaque changement (bouton de
- * thème, page Profil) est enregistré.
+ * Préférences enregistrées dans le profil : la devise de référence et le fuseau suivent
+ * l'utilisateur d'un appareil à l'autre. À la connexion, celles du profil s'appliquent ; ensuite,
+ * chaque changement de la page Profil est enregistré. Le thème n'en fait plus partie : chaque
+ * espace a le sien (EXT-88).
  *
  * Le profil gardé en cache suit chaque enregistrement (EXT-46) : relu plus tard, par exemple par
- * un cadre remonté, il ne ramène jamais un thème d'avant le choix.
+ * un cadre remonté, il ne ramène jamais une valeur d'avant le choix.
  */
 export function usePreferencesSync(): void {
   const isAuthenticated = useSessionStore((state) => state.status === "authenticated");
@@ -69,8 +52,7 @@ export function usePreferencesSync(): void {
     }
     const fromProfile = fromPayload(saved.data.data);
     lastSaved.current = JSON.stringify(profilePreferencesOf(fromProfile));
-    const store = usePreferencesStore.getState();
-    store.applyProfilePreferences({ ...fromProfile, theme: fromProfile.theme ?? store.theme });
+    usePreferencesStore.getState().applyProfilePreferences(fromProfile);
   }, [saved.data]);
 
   useEffect(() => {

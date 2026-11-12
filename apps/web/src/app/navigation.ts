@@ -398,7 +398,7 @@ export const OTHER_SCREENS: Screen[] = [
   {
     path: "/markets/places",
     label: "Places du monde",
-    title: "Toutes les places boursières du monde",
+    title: "Places boursières du monde",
     description: "Codes MIC, fuseaux, horaires, indices principaux et sites officiels.",
     requirements: ["EXT-24", "EXT-25"],
     phase: 13,
@@ -569,7 +569,7 @@ export const AUTHENTICATION_SCREENS: Screen[] = [
   {
     path: "/login",
     label: "Connexion",
-    title: "Connexion",
+    title: "Se connecter",
     description: "Connexion sécurisée, avec double authentification (2FA) optionnelle.",
     requirements: ["SEC-01"],
     phase: 2,

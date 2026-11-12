@@ -5,14 +5,13 @@ import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { DaliButton } from "@/features/dali/components/DaliButton";
 import { InstrumentSearch } from "@/features/markets/components/InstrumentSearch";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
-import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 
 import { BrandMark } from "./BrandMark";
 import { SessionClock } from "./SessionClock";
 
 /**
  * Barre du haut (docs/02 §7) : horloge de séance et état des marchés à gauche ; recherche d'actif
- * en pilule (Ctrl+K), « Passer un ordre » en pilule dès 1 280 px (EXT-68), bouton de thème, cloche
+ * en pilule (Ctrl+K), « Passer un ordre » en pilule dès 1 280 px (EXT-68), Dali, cloche
  * des notifications (EXT-53) et compte à droite. Tient sans débordement dès 320 px de large.
  */
 export function TopBar() {
@@ -43,10 +42,6 @@ export function TopBar() {
             Passer un ordre
           </Link>
         )}
-        {/* Sous 768 px, le thème se change dans le menu du compte : la cloche a pris sa place */}
-        <span className="hidden md:inline-flex">
-          <ThemeToggle />
-        </span>
         <DaliButton />
         <NotificationBell />
         <UserMenu />

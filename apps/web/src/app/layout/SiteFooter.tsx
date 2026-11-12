@@ -12,8 +12,6 @@ import { Logotype } from "./Logotype";
 
 interface FooterColumn {
   title: string;
-  /** Ce que la colonne a en commun, quand ce n'est pas évident (compte nécessaire). */
-  note?: string;
   links: { to: string; label: string }[];
 }
 
@@ -41,7 +39,6 @@ const COLUMNS: FooterColumn[] = [
   },
   {
     title: "Simulateur",
-    note: "compte gratuit",
     links: [
       { to: "/dashboard", label: "Tableau de bord" },
       { to: "/trade", label: "Trader" },
@@ -112,7 +109,7 @@ function OfficialSources() {
  */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[var(--hairline)] bg-surface-1">
+    <footer className="site-footer border-t border-[var(--hairline)] bg-surface-1">
       <div className="mx-auto max-w-[1500px] px-4 pt-14 pb-8 md:px-8">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
           {/* Sur l'accueil, chaque ligne apparaît à son tour (ADR-063 D2) ; ailleurs, l'attribut est inerte */}
@@ -135,15 +132,7 @@ export function SiteFooter() {
           </div>
           {COLUMNS.map((column, columnIndex) => (
             <nav key={column.title} aria-label={column.title} {...revealProps(columnIndex + 1)}>
-              {/* La note tient sur la ligne du titre : les premiers liens des colonnes restent alignés */}
-              <h2 className={COLUMN_HEADING}>
-                {column.title}
-                {column.note !== undefined && (
-                  <span className="ml-2 font-normal tracking-normal whitespace-nowrap normal-case">
-                    {column.note}
-                  </span>
-                )}
-              </h2>
+              <h2 className={COLUMN_HEADING}>{column.title}</h2>
               <ul className="mt-3 flex flex-col gap-1 text-sm">
                 {column.links.map((link, linkIndex) => (
                   <li key={link.to} {...revealProps(linkIndex)}>

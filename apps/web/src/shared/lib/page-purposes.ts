@@ -8,13 +8,13 @@ import { matchedPattern } from "./route-patterns";
 export const PAGE_PURPOSES: Record<string, string> = {
   // Pages publiques
   "/": "Découvrir Floorlight et entrer dans la salle de marché.",
-  "/discover": "Comprendre ce que fait une salle de marché, avant de créer un compte.",
+  "/discover": "Comprendre une salle de marché avant de créer un compte.",
   "/discover/trading-floor": "Visiter la salle de marché poste par poste.",
   "/learn": "Voir les parcours de formation et ce qu'ils apprennent.",
   "/about": "Savoir qui a fait Floorlight, pourquoi et avec quels outils.",
   "/sources": "Savoir d'où vient chaque chiffre, et s'il est réel, calculé ou simulé.",
   "/design": "Voir les couleurs, les textes et les composants de l'interface.",
-  "/login": "Se connecter à son compte.",
+  "/login": "Retrouver votre portefeuille virtuel et vos ordres.",
   "/register": "Créer un compte gratuit, avec de l'argent virtuel.",
   "/forgot-password": "Recevoir un lien pour choisir un nouveau mot de passe.",
   "/reset-password": "Choisir un nouveau mot de passe.",
@@ -67,7 +67,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/admin/ai-models": "Comparer, activer et réentraîner les modèles d'IA.",
   "/admin/market-scenarios": "Créer et régler les scénarios de crise de marché.",
   "/stress-testing/scenarios-and-thresholds":
-    "Publier des scénarios de stress pour tous et régler les seuils des zones.",
+    "Publier les scénarios de stress et régler les seuils des zones.",
   "/admin/simulation-settings": "Choisir le mode des prix et régler la simulation.",
   "/admin/players": "Suivre les joueurs de la Salle des jeux.",
   "/admin/announcements": "Envoyer une annonce à tous ou à un rôle.",

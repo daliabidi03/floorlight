@@ -103,7 +103,7 @@ describe("navigation de l'application", () => {
   it("répond par une page claire à une adresse inconnue", async () => {
     await renderAppAt("/adresse-inconnue");
 
-    expect(screen.getByText("Cette page n'existe pas")).toBeInTheDocument();
+    expect(screen.getByText("Cette adresse n'existe pas")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Revenir à l'accueil" })).toHaveAttribute("href", "/");
     // Elle aussi dit à quoi elle sert (EXT-62)
     expect(screen.getByText("À quoi sert cette page :")).toBeInTheDocument();

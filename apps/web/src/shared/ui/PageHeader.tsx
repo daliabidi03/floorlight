@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { BackLink } from "./BackLink";
+import { PageDetails } from "./PageDetails";
 import { PagePurpose } from "./PagePurpose";
 
 interface PageHeaderProps {
@@ -9,21 +10,27 @@ interface PageHeaderProps {
   backLink?: { to: string; label: string };
   /** La nature des données de l'écran (« Simulé », « Fictif »…), toujours juste après le titre. */
   badges?: ReactNode;
-  /** Ce que l'écran permet, en une ou deux phrases. */
+  /** Le complément de la page, derrière un ⓘ à côté du titre : jamais sous lui (EXT-87). */
   description?: ReactNode;
-  /** Boutons et choix de l'écran, à droite du titre (sous lui sur un petit écran). */
+  /** Boutons et choix de l'écran, à droite du titre (sous lui sur un petit écran) : 3 au plus. */
   actions?: ReactNode;
   /** Ce qui suit la description (exigences couvertes, badges). */
   children?: ReactNode;
+  /**
+   * Le titre est le nom d'un objet (une place, un instrument, une leçon) : une donnée, exempte des
+   * 2 à 4 mots d'un titre de page ; il tient sur deux lignes au plus (EXT-87).
+   */
+  isEntityTitle?: boolean;
   /** 1 pour un écran ; 3 pour le montrer en exemple dans une page (/design). */
   headingLevel?: 1 | 3;
 }
 
 /**
- * En-tête de chaque écran de l'application (étape C, homogénéité) : le lien de retour en haut à
- * gauche, le titre suivi de la nature des données, « À quoi sert cette page » (EXT-62), un
- * complément court s'il le faut, et les actions à droite, alignées sur la dernière ligne (sous le texte sur un petit
- * écran). Le titre est équilibré : un « ? » ne reste jamais seul à la ligne.
+ * L'en-tête identique de chaque page, publique ou connectée (EXT-87) : le lien de retour en haut à
+ * gauche, un titre de 2 à 4 mots suivi de la nature des données, une seule ligne « à quoi sert
+ * cette page » (12 mots au plus, EXT-62), et 3 actions au plus, à droite, alignées sur la dernière
+ * ligne (sous le texte sur un petit écran). Aucun paragraphe : le détail va derrière ⓘ ou dans un
+ * volet. Les attributs `data-page-*` sont lus par l'audit de la règle n° 1 (e2e/text-audit.ts).
  */
 export function PageHeader({
   title,
@@ -32,11 +39,15 @@ export function PageHeader({
   description,
   actions,
   children,
+  isEntityTitle = false,
   headingLevel = 1,
 }: PageHeaderProps) {
   const Heading = headingLevel === 1 ? "h1" : "h3";
   return (
-    <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <header
+      data-page-header=""
+      className="page-header flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+    >
       <div className="min-w-0 md:flex-1">
         {backLink !== undefined && (
           <div className="mb-3">
@@ -44,22 +55,30 @@ export function PageHeader({
           </div>
         )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <Heading className="text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.015em] text-balance">
+          <Heading
+            data-entity-title={isEntityTitle ? "" : undefined}
+            className="text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.015em] text-balance"
+          >
             {title}
           </Heading>
+          {description !== undefined && (
+            <PageDetails topic={typeof title === "string" ? title : "cette page"}>
+              {description}
+            </PageDetails>
+          )}
           {badges !== undefined && (
             <div className="flex flex-wrap items-center gap-2">{badges}</div>
           )}
         </div>
         {/* L'objectif de la page (EXT-62) ; pas dans un en-tête montré en exemple (/design) */}
         {headingLevel === 1 && <PagePurpose className="mt-2" />}
-        {description !== undefined && (
-          <p className="mt-1 max-w-3xl text-sm text-text-muted">{description}</p>
-        )}
         {children}
       </div>
       {actions !== undefined && (
-        <div className="flex min-w-0 flex-wrap items-end gap-3 md:max-w-[60%] md:shrink-0 md:justify-end">
+        <div
+          data-page-actions=""
+          className="flex min-w-0 flex-wrap items-end gap-3 md:max-w-[60%] md:shrink-0 md:justify-end"
+        >
           {actions}
         </div>
       )}

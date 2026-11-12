@@ -7,7 +7,8 @@ import { useMediaQuery } from "@/shared/lib/use-media-query";
 
 import { AUTH_VIDEO_URL } from "@/features/sources/utils/credits";
 
-const FRAMING = "absolute inset-0 size-full object-cover";
+/** Noir et blanc, comme les autres images du site : les chiffres filmés restent une texture. */
+const FRAMING = "absolute inset-0 size-full object-cover grayscale contrast-[1.05]";
 /** Le panneau de la vidéo paraît à partir de 768 px (`md`). */
 const PANEL_SHOWN = "(min-width: 768px)";
 
@@ -38,48 +39,47 @@ export function AuthVideo() {
   const isPanelShown = useMediaQuery(PANEL_SHOWN);
   const [isPlaying, setIsPlaying] = useState(false);
   return (
+    // Le registre public (EXT-88) : une petite fenêtre au filet d'un pixel posée sur le papier, comme
+    // la capture de l'accueil ; l'image en noir et blanc, comme les autres images du site
     <div
       aria-hidden="true"
-      className="relative hidden overflow-hidden bg-[var(--night-0)] md:block"
+      className="hidden flex-col items-center justify-center gap-4 bg-surface-1 px-10 md:flex"
     >
-      <picture>
-        <source media="(max-width: 1100px)" srcSet="/media/auth/marche-poster-640.webp" />
-        <img
-          src="/media/auth/marche-poster-960.webp"
-          alt=""
-          width={960}
-          height={506}
-          className={FRAMING}
-        />
-      </picture>
-      {isIdle && !isReduced && isPanelShown && (
-        <video
-          ref={startSilently}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          disablePictureInPicture
-          tabIndex={-1}
-          onPlaying={() => {
-            setIsPlaying(true);
-          }}
-          className={classNames(
-            FRAMING,
-            "transition-opacity duration-[var(--duration-ample)]",
-            isPlaying ? "opacity-100" : "opacity-0",
-          )}
-        >
-          <source src="/media/auth/marche-960.mp4" type="video/mp4" />
-        </video>
-      )}
-      {/* Un voile : la vidéo reste discrète, jamais lue comme des données */}
-      {/* Un voile sur toute l'image : les chiffres de l'écran filmé se lisent comme une texture, jamais
-          comme des cours (critique de design du lot C) ; sans flou, rien à recalculer à chaque image */}
-      <div className="absolute inset-0 bg-[color-mix(in_oklab,var(--night-0)_40%,transparent)]" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[var(--night-0)] via-[color-mix(in_oklab,var(--night-0)_45%,transparent)] to-transparent" />
-      <p className="absolute right-6 bottom-5 left-6 text-xs text-white/70">
+      <div className="relative aspect-[4/5] w-full max-w-[26rem] overflow-hidden border border-border bg-[var(--night-0)]">
+        <picture>
+          <source media="(max-width: 1100px)" srcSet="/media/auth/marche-poster-640.webp" />
+          <img
+            src="/media/auth/marche-poster-960.webp"
+            alt=""
+            width={960}
+            height={506}
+            className={FRAMING}
+          />
+        </picture>
+        {isIdle && !isReduced && isPanelShown && (
+          <video
+            ref={startSilently}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            tabIndex={-1}
+            onPlaying={() => {
+              setIsPlaying(true);
+            }}
+            className={classNames(
+              FRAMING,
+              "transition-opacity duration-[var(--duration-ample)]",
+              isPlaying ? "opacity-100" : "opacity-0",
+            )}
+          >
+            <source src="/media/auth/marche-960.mp4" type="video/mp4" />
+          </video>
+        )}
+      </div>
+      <p className="w-full max-w-[26rem] text-xs text-text-muted">
         Vidéo d'ambiance :{" "}
         <a
           href={AUTH_VIDEO_URL}

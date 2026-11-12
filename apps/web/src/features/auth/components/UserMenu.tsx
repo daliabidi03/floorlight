@@ -5,7 +5,6 @@ import { Link } from "react-router";
 import { TourMenuActions } from "@/features/tour/components/TourMenuActions";
 import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
-import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { useLogout } from "../hooks/useLogout";
@@ -61,10 +60,6 @@ export function UserMenu() {
             </Link>
           </Popover.Close>
           <TourMenuActions />
-          {/* Sous 768 px, la barre du haut n'a plus la place du bouton de thème */}
-          <div className="md:hidden">
-            <ThemeToggle hasLabel />
-          </div>
           <Button
             variant="secondary"
             size="sm"

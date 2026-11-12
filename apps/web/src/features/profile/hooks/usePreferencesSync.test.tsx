@@ -31,9 +31,8 @@ function stubProfile() {
 
 describe("usePreferencesSync", () => {
   beforeEach(() => {
-    savedProfile = { theme: "LIGHT", referenceCurrency: "USD", timezone: "Africa/Tunis" };
+    savedProfile = { referenceCurrency: "EUR", timezone: "Africa/Tunis" };
     usePreferencesStore.setState({
-      theme: null,
       referenceCurrency: "USD",
       timezone: "Africa/Tunis",
     });
@@ -48,7 +47,6 @@ describe("usePreferencesSync", () => {
 
   it("applique le profil enregistré à la connexion", async () => {
     stubProfile();
-    usePreferencesStore.setState({ theme: "dark" });
 
     render(
       <QueryClientProvider client={createAppQueryClient()}>
@@ -57,11 +55,11 @@ describe("usePreferencesSync", () => {
     );
 
     await waitFor(() => {
-      expect(usePreferencesStore.getState().theme).toBe("light");
+      expect(usePreferencesStore.getState().referenceCurrency).toBe("EUR");
     });
   });
 
-  it("garde le thème choisi quand le cadre de l'application est remonté", async () => {
+  it("garde la devise choisie quand le cadre de l'application est remonté", async () => {
     const fetchSpy = stubProfile();
     // Un seul cache pour toute la session, comme dans l'application : changer de cadre (une page
     // ouverte aux visiteurs après une page de l'application) démonte et remonte la synchronisation
@@ -72,14 +70,14 @@ describe("usePreferencesSync", () => {
       </QueryClientProvider>,
     );
     await waitFor(() => {
-      expect(usePreferencesStore.getState().theme).toBe("light");
+      expect(usePreferencesStore.getState().referenceCurrency).toBe("EUR");
     });
 
     act(() => {
-      usePreferencesStore.getState().setTheme("dark");
+      usePreferencesStore.getState().setReferenceCurrency("TND");
     });
     await waitFor(() => {
-      expect(savedProfile.theme).toBe("DARK");
+      expect(savedProfile.referenceCurrency).toBe("TND");
     });
     first.unmount();
 
@@ -92,7 +90,7 @@ describe("usePreferencesSync", () => {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
-    expect(usePreferencesStore.getState().theme).toBe("dark");
+    expect(usePreferencesStore.getState().referenceCurrency).toBe("TND");
     expect(fetchSpy.mock.calls.filter(([, init]) => init?.method === "PUT")).toHaveLength(1);
   });
 });

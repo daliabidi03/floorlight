@@ -13,7 +13,7 @@ describe("connexion en écran partagé (EXT-67)", () => {
     stubPlatform({ "GET /api/v1/auth/oidc/providers": () => jsonResponse(200, []) });
     const { container } = await renderAppAt("/login");
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 1, name: "Se connecter" })).toBeVisible();
     // Fixe et sans pied de page : aucune zone « contentinfo »
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
     // L'image fixe d'abord, la vidéo créditée sur sa page Pexels

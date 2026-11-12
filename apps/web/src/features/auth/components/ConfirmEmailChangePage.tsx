@@ -24,7 +24,7 @@ export function ConfirmEmailChangePage() {
   }, [isSuccess, queryClient]);
 
   return (
-    <AuthPanel title="Confirmation de la nouvelle adresse">
+    <AuthPanel title="Confirmer la nouvelle adresse">
       <div aria-live="polite" className="flex flex-col gap-4">
         {token === null && (
           <Notice tone="error" title="Lien incomplet">

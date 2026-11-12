@@ -47,7 +47,9 @@ describe("Menu du compte (SEC-01)", () => {
     await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
     await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Connexion" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Se connecter" }),
+    ).toBeInTheDocument();
     expect(logout).toHaveBeenCalledTimes(1);
     // La garde de /profile ne doit pas réagir à une déconnexion voulue (/login?redirection=…).
     expect(router.state.location.pathname).toBe("/login");
@@ -65,7 +67,7 @@ describe("Menu du compte (SEC-01)", () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
     await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
-    await screen.findByRole("heading", { level: 1, name: "Connexion" });
+    await screen.findByRole("heading", { level: 1, name: "Se connecter" });
 
     const calls = fetchSpy.mock.calls.map(([input]) => new URL(input, "http://localhost").pathname);
     const afterLogout = calls.slice(calls.lastIndexOf("/api/v1/auth/logout") + 1);
@@ -81,7 +83,7 @@ describe("Menu du compte (SEC-01)", () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
     await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
-    await screen.findByRole("heading", { level: 1, name: "Connexion" });
+    await screen.findByRole("heading", { level: 1, name: "Se connecter" });
 
     await act(() => router.navigate("/profile"));
 

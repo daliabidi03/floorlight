@@ -48,7 +48,7 @@ export function PlacesRegistryPage() {
       <Link to="/markets" className="w-fit text-sm text-text-muted hover:text-text">
         Tous les marchés
       </Link>
-      <PageHeader title="Toutes les places boursières du monde" />
+      <PageHeader title="Places boursières du monde" />
       {error !== null && <ErrorState message={toProblem(error).detail} onRetry={retry} />}
       {registry === null && error === null && <Skeleton className="h-[40rem] w-full" />}
       {registry !== null && (

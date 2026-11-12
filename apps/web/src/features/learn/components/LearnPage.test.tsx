@@ -20,7 +20,9 @@ describe("Apprendre, ouvert à tous (ADR-029 D1, D2)", () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...publicReadHandlers() });
     await renderAppAt("/learn");
 
-    expect(screen.getByRole("heading", { level: 1, name: "Apprendre" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Apprendre la finance" }),
+    ).toBeInTheDocument();
     const beginner = await screen.findByRole("article", { name: "Débutant" });
     expect(normalized(beginner.textContent)).toContain("8 leçons, environ 55 minutes");
     expect(within(beginner).getByText("Ce qui se passe sur un marché")).toBeInTheDocument();

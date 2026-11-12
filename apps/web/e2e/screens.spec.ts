@@ -27,11 +27,9 @@ import { isAgainstRunningStack, signIn, signInAsNewClient } from "./session";
  *   des Core Web Vitals ; zéro sur les pages publiques (polices préchargées, ADR-013 D9).
  * Le relevé de chaque écran est joint au rapport.
  */
-const THEMES = [
-  { name: "sombre", value: "dark" },
-  { name: "clair", value: "light" },
-] as const;
-type Theme = (typeof THEMES)[number];
+/** Un seul thème par espace (EXT-88) : clair pour les pages publiques, sombre pour l'application. */
+const THEME = { name: "thème de l'espace" } as const;
+type Theme = typeof THEME;
 
 /** Seuil « bon » du décalage cumulé de mise en page (Core Web Vitals). */
 const GOOD_LAYOUT_SHIFT = 0.1;
@@ -53,17 +51,6 @@ interface ScreenReport {
   longTasks: number[];
   /** Les mêmes tâches vues par la trace de Chromium : durée réelle et temps de processeur. */
   tracedTasks: MainThreadTask[];
-}
-
-async function setTheme(page: Page, theme: Theme) {
-  const current = await page.evaluate(() => document.documentElement.dataset.theme);
-  if (current !== theme.value) {
-    await page
-      .getByRole("button", { name: /Passer au thème/ })
-      .first()
-      .click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
-  }
 }
 
 /** Le premier lien de cette liste vers une fiche : l'adresse vient des données de la plateforme. */
@@ -199,55 +186,50 @@ async function checkScreens(
   }
 }
 
-test.describe("tous les écrans, dans les deux thèmes", () => {
+test.describe("tous les écrans, dans le thème de leur espace", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
-  for (const theme of THEMES) {
-    test(`écrans publics, thème ${theme.name}`, async ({ page }, testInfo) => {
-      test.setTimeout(PUBLIC_SCREENS_TIMEOUT_MS);
-      await watchLoadShifts(page);
-      await page.goto("/");
-      await setTheme(page, theme);
-      await checkScreens(page, testInfo, PUBLIC_SCREENS, theme);
-    });
+  test(`écrans publics`, async ({ page }, testInfo) => {
+    test.setTimeout(PUBLIC_SCREENS_TIMEOUT_MS);
+    await watchLoadShifts(page);
+    await page.goto("/");
+    await checkScreens(page, testInfo, PUBLIC_SCREENS, THEME);
+  });
 
-    test(`écrans d'un client, thème ${theme.name}`, async ({ page }, testInfo) => {
-      test.setTimeout(SIGNED_IN_SCREENS_TIMEOUT_MS);
-      await signInAsNewClient(page, `ecrans-${theme.value}`);
-      await page.goto("/portfolios");
-      await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
-      const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
-      await opening.getByLabel("Nom").fill("Écrans");
-      await opening.getByLabel("Devise de référence", { exact: true }).selectOption("USD");
-      await opening.getByRole("button", { name: "Ouvrir" }).click();
-      await expect(page.getByRole("heading", { level: 1, name: "Écrans" })).toBeVisible();
-      const portfolioPath = new URL(page.url()).pathname;
-      // Un ordre exécuté ou en attente selon l'heure : les écrans ont des données dans les deux cas
-      await marketOrder(page, "Acheter", "EURUSD", "1000");
-      await marketOrder(page, "Acheter", "KO", "5");
-      // Une vraie partie du premier niveau de la Salle des jeux (EXT-40)
-      await page.goto("/game-room");
-      await page.getByRole("button", { name: "Jouer le niveau 1 : Le marché tranquille" }).click();
-      await page.waitForURL(/\/game-room\/runs\//);
-      const gameRunPath = new URL(page.url()).pathname;
-      await setTheme(page, theme);
-      await watchLoadShifts(page);
-      const screens = clientScreens({
-        portfolioPath,
-        scenarioRunPath: `/academy/scenarios/runs/${INTERFACE_RUN_ID}`,
-        gameRunPath,
-      });
-      await checkScreens(page, testInfo, screens, theme);
+  test(`écrans d'un client`, async ({ page }, testInfo) => {
+    test.setTimeout(SIGNED_IN_SCREENS_TIMEOUT_MS);
+    await signInAsNewClient(page, "ecrans");
+    await page.goto("/portfolios");
+    await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
+    const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await opening.getByLabel("Nom").fill("Écrans");
+    await opening.getByLabel("Devise de référence", { exact: true }).selectOption("USD");
+    await opening.getByRole("button", { name: "Ouvrir" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Écrans" })).toBeVisible();
+    const portfolioPath = new URL(page.url()).pathname;
+    // Un ordre exécuté ou en attente selon l'heure : les écrans ont des données dans les deux cas
+    await marketOrder(page, "Acheter", "EURUSD", "1000");
+    await marketOrder(page, "Acheter", "KO", "5");
+    // Une vraie partie du premier niveau de la Salle des jeux (EXT-40)
+    await page.goto("/game-room");
+    await page.getByRole("button", { name: "Jouer le niveau 1 : Le marché tranquille" }).click();
+    await page.waitForURL(/\/game-room\/runs\//);
+    const gameRunPath = new URL(page.url()).pathname;
+    await watchLoadShifts(page);
+    const screens = clientScreens({
+      portfolioPath,
+      scenarioRunPath: `/academy/scenarios/runs/${INTERFACE_RUN_ID}`,
+      gameRunPath,
     });
+    await checkScreens(page, testInfo, screens, THEME);
+  });
 
-    test(`écrans d'administration, thème ${theme.name} @admin`, async ({ page }, testInfo) => {
-      test.setTimeout(SIGNED_IN_SCREENS_TIMEOUT_MS);
-      await signIn(page, "admin@floorlight.test");
-      await setTheme(page, theme);
-      const learnerPath = await firstLink(page, "/academy/learners", "/academy/learners/");
-      const competitionPath = await firstLink(page, "/arena", "/arena/competitions/");
-      await watchLoadShifts(page);
-      await checkScreens(page, testInfo, adminScreens({ learnerPath, competitionPath }), theme);
-    });
-  }
+  test(`écrans d'administration @admin`, async ({ page }, testInfo) => {
+    test.setTimeout(SIGNED_IN_SCREENS_TIMEOUT_MS);
+    await signIn(page, "admin@floorlight.test");
+    const learnerPath = await firstLink(page, "/academy/learners", "/academy/learners/");
+    const competitionPath = await firstLink(page, "/arena", "/arena/competitions/");
+    await watchLoadShifts(page);
+    await checkScreens(page, testInfo, adminScreens({ learnerPath, competitionPath }), THEME);
+  });
 });

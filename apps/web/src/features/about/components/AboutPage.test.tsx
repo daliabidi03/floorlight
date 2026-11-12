@@ -37,10 +37,10 @@ describe("page À propos (B2)", () => {
         .map((value) => value.querySelector("p")?.textContent),
     ).toEqual(["Apprendre", "Transparence", "Données réelles et sourcées", "Ancrage tunisien"]);
     expect(screen.getByRole("region", { name: "Qui l'a construit ?" })).toHaveTextContent(
-      "Mouhamed Ali ABIDI, élève ingénieur en informatique à ESPRIT, option Fintech, dans le cadre du projet intégré 2026-2027",
+      "Mouhamed Ali ABIDI, élève ingénieur à ESPRIT, option Fintech, projet intégré 2026-2027.",
     );
     // La technique est au chapitre « Sous le capot », plus sur cette page
-    expect(screen.getByRole("link", { name: "le chapitre « Sous le capot »" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Comment c'est construit" })).toHaveAttribute(
       "href",
       "/discover/trading-floor#sous-le-capot",
     );
