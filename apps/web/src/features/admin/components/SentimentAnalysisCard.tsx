@@ -72,7 +72,7 @@ export function SentimentAnalysisCard() {
               start();
             }}
           >
-            {isStarting ? "Envoi…" : "Analyser les nouveaux titres"}
+            {isStarting ? "Envoi…" : "Analyser les titres"}
           </Button>
         </div>
         {problem !== null && (

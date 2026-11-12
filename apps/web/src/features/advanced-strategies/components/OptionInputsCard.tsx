@@ -27,7 +27,7 @@ const CENTRAL_BANKS: Record<string, string> = {
 
 const ASSUMPTIONS = [
   "Option européenne : exercée seulement à l'échéance.",
-  "Aucun dividende versé par l'action pendant la durée de l'option : sinon, un call vaudrait un peu moins et un put un peu plus.",
+  "Aucun dividende pendant la durée de l'option ; sinon, le call vaudrait un peu moins.",
   "Volatilité et taux constants jusqu'à l'échéance ; cours de l'action log-normal.",
   "Ni frais de courtage ni fourchette sur les options : ce sont des prix de modèle.",
 ];

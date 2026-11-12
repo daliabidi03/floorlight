@@ -17,8 +17,8 @@ import { auditText, FIRST_SCREEN_WORD_BUDGET } from "./text-audit";
  * des pages publiques, aucune phrase de plus de 15 mots et aucun libellé de plus de 3 mots dans le
  * contenu. Chaque route, à 1 440, 768 et 390 px.
  *
- * Les routes entrent dans `AUDITED_PATHS` au fil de leur refonte (lot 2) ; à la fin du lot, toutes
- * y sont. `INVENTAIRE=1` audite toutes les routes, pour mesurer ce qui reste.
+ * Toutes les routes de l'inventaire (`audited-screens.ts`) sont auditées : une route ajoutée à
+ * l'application y entre d'office.
  */
 const WIDTHS = [
   { width: 1440, height: 900 },
@@ -26,7 +26,7 @@ const WIDTHS = [
   { width: 390, height: 844 },
 ];
 
-const ALL_SCREENS: AuditedScreen[] = [
+const SCREENS: AuditedScreen[] = [
   ...clientScreens({
     portfolioPath: `/portfolios/${INTERFACE_PORTFOLIO_ID}`,
     scenarioRunPath: `/academy/scenarios/runs/${INTERFACE_RUN_ID}`,
@@ -39,14 +39,6 @@ const ALL_SCREENS: AuditedScreen[] = [
 ].filter(
   (screen, index, screens) => screens.findIndex((other) => other.path === screen.path) === index,
 );
-
-/** Les routes de l'application déjà conformes : la liste grandit, elle ne rétrécit jamais. */
-const AUDITED_PATHS = new Set<string>(["/dashboard"]);
-
-const isInventory = process.env.INVENTAIRE === "1";
-const SCREENS = isInventory
-  ? ALL_SCREENS
-  : ALL_SCREENS.filter((screen) => AUDITED_PATHS.has(screen.path));
 
 for (const viewport of WIDTHS) {
   test.describe(`application, peu de texte — ${String(viewport.width)} px`, () => {
@@ -82,7 +74,10 @@ for (const viewport of WIDTHS) {
         expect.soft(report.longSentences, "phrases de plus de 15 mots").toEqual([]);
         expect.soft(report.longLabels, "libellés de plus de 3 mots").toEqual([]);
         expect
-          .soft(report.firstScreenWords, "mots au premier écran")
+          .soft(
+            report.firstScreenWords,
+            `mots au premier écran : ${report.firstScreenTexts.join(" | ")}`,
+          )
           .toBeLessThanOrEqual(FIRST_SCREEN_WORD_BUDGET);
       });
     }

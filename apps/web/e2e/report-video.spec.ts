@@ -83,7 +83,7 @@ test.describe("vidéo de démonstration", () => {
 
     // 4. Les marchés : filtres, puis la fiche d'un instrument
     await page.goto("/markets");
-    await expect(page.getByRole("heading", { level: 1, name: "Marchés" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Les marchés" })).toBeVisible();
     await pause(page, 1_500);
     await page
       .getByRole("radiogroup", { name: "Classe d'actif" })

@@ -78,7 +78,7 @@ describe("comparaison de backtests enregistrés (UI-09)", () => {
   it("dit quelle courbe finit en tête", () => {
     // Espaces insécables de fr-FR ramenées à des espaces ordinaires pour la lecture du test
     expect(comparisonTakeaway(seriesCandidates([FIRST, SECOND])).replace(/\s/gu, " ")).toBe(
-      "A · Croisement de moyennes mobiles finit en tête : +23,4 % sur sa période, frais compris.",
+      "A · Croisement de moyennes mobiles en tête : +23,4 % sur sa période, frais compris.",
     );
   });
 });

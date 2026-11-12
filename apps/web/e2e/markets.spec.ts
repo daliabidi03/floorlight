@@ -47,7 +47,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
       .getByRole("navigation", { name: "Navigation principale" })
       .getByRole("link", { name: "Marchés" })
       .click();
-    await expect(page.getByRole("heading", { level: 1, name: "Marchés" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Les marchés" })).toBeVisible();
     // Catalogue de plus de 1 000 instruments (étape D, ADR-016), dont les indices des places du
     // monde (ADR-043) : le filtre de classe dit combien chaque classe en compte ; les indices se
     // suivent sans se négocier

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
 import { fakePublicPlaces, fakeQuote, marketHandlers, quoteHandlers } from "@/test/fake-market";
+import { readHint } from "@/test/hints";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 function normalizeSpaces(text: string | null): string {
@@ -43,6 +44,9 @@ describe("La planète des marchés sur la page Découvrir (EXT-11)", () => {
       }),
     ).toBeInTheDocument();
     expect(normalizeSpaces(planet.textContent)).toContain(
+      "À retenir : 2 places sur 3 sont ouvertes en ce moment.",
+    );
+    expect(await readHint(userEvent.setup(), planet, "À retenir")).toContain(
       "2 places sur 3 sont ouvertes en ce moment ; prochaine ouverture : Paris (Euronext Paris)",
     );
     // Le Forex n'a pas de lieu : il est sous la carte

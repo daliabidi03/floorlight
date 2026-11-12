@@ -15,6 +15,7 @@ import {
   FAKE_RUNNING_BOARD,
   FAKE_UPCOMING_BOARD,
 } from "@/test/fake-arena";
+import { readHint } from "@/test/hints";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -50,10 +51,13 @@ describe("Un concours et son classement (FOR-06)", () => {
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(FAKE_RUNNING_BOARD.standings.length + 1);
     expect(within(table).getByText("Trader (démo) (vous)")).toBeVisible();
-    expect(screen.getByText(/^En tête : Admin \(démo\)/)).toBeVisible();
-    expect(plain(screen.getByText(/^En tête/).textContent)).toMatch(
-      /Vous êtes 2e sur 2, score [-+]?0,00 pts\.$/,
+    const summary = screen.getByText(/^Vous êtes 2e sur 2/);
+    expect(plain(summary.textContent)).toMatch(
+      /^À retenir : Vous êtes 2e sur 2, score [-+]?0,00 pts\.$/,
     );
+    expect(
+      await readHint(userEvent.setup(), summary.closest("p") as HTMLElement, "À retenir"),
+    ).toMatch(/En tête : Admin \(démo\), score [-+]?0,00 pts\.$/);
     // Le lien de la page, pas la pilule de la barre du haut (qui mène à l'écran Trader sans
     // portefeuille choisi)
     const order = within(screen.getByRole("main")).getByRole("link", { name: "Passer un ordre" });
@@ -73,7 +77,10 @@ describe("Un concours et son classement (FOR-06)", () => {
     await open(FAKE_FINISHED_BOARD.competition.id);
 
     expect(await screen.findByRole("heading", { name: "Classement final" })).toBeVisible();
-    expect(screen.getByText(/^Vainqueur : Admin \(démo\)/)).toBeVisible();
+    const summary = screen.getByText(/^Vous êtes 2e sur 2/);
+    expect(
+      await readHint(userEvent.setup(), summary.closest("p") as HTMLElement, "À retenir"),
+    ).toMatch(/Vainqueur : Admin \(démo\)/);
     expect(screen.getByText(/^Classé 2e sur 2/)).toBeVisible();
     expect(
       within(screen.getByRole("main")).queryByRole("link", { name: "Passer un ordre" }),

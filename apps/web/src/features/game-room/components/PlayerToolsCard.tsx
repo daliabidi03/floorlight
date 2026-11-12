@@ -53,7 +53,7 @@ function ProjectionsTable({ projections }: { projections: ProjectionResponse[] }
         },
         {
           key: "range",
-          header: "5e à 95e centile",
+          header: "Intervalle 90 %",
           isNumeric: true,
           render: (projection) =>
             projection.low === null || projection.high === null
@@ -156,6 +156,7 @@ export function PlayerToolsCard({
   const { tools, isLoading, isRefreshing, error, retry } = useGameTools(gameRunId, asset, step);
   return (
     <Card
+      isContent
       title="Outils du joueur"
       description="Ce que disent les modèles, les stratégies et l'agent, à partir des seules séances jouées. Vos ordres restent les vôtres."
       actions={<DataBadge kind="synthetic" />}

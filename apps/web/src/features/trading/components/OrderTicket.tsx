@@ -403,7 +403,7 @@ export function OrderTicket({
                 }}
                 className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-field px-3 text-sm font-medium text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden"
               >
-                Protéger la position (facultatif)
+                Protéger (facultatif)
                 <ChevronDown
                   size={16}
                   aria-hidden="true"
@@ -435,7 +435,7 @@ export function OrderTicket({
           )}
           <details className="group rounded-field border border-border">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-field px-3 text-sm font-medium text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
-              Noter la raison (facultatif)
+              Raison (facultatif)
               <ChevronDown
                 size={16}
                 aria-hidden="true"

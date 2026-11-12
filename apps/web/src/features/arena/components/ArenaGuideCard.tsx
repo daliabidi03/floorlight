@@ -11,7 +11,7 @@ import { useArenaGuide } from "../hooks/useArenaGuide";
 export function ArenaGuideCard() {
   const { guide, problem, retry } = useArenaGuide();
   return (
-    <Card title="L'Arène en quatre réponses">
+    <Card isContent title="L'Arène en quatre réponses">
       {problem !== null && (
         <ErrorState
           title="Guide indisponible"

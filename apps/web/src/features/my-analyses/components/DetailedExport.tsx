@@ -28,7 +28,7 @@ export function DetailedExport({ entries }: { entries: AnalysisEntry[] }) {
           }}
         >
           {progress === null
-            ? "Exporter le détail (CSV)"
+            ? "Export détaillé (CSV)"
             : `Lecture ${String(progress.done)} sur ${String(progress.total)}…`}
         </Button>
         <Button

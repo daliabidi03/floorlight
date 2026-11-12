@@ -21,6 +21,7 @@ import {
   fakeRiskLight,
 } from "@/test/fake-portfolios";
 import { fakeExecution } from "@/test/fake-transactions";
+import { readHint } from "@/test/hints";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -437,11 +438,10 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       name: "Que valent mes positions en ce moment ?",
     });
     expect(positions).toContainElement(table);
-    expect(
-      within(positions).getByText(
-        /^KO est votre plus grosse position .* ; 1 position sur 2 en gain latent\.$/,
-      ),
-    ).toBeInTheDocument();
+    expect(within(positions).getByText(/^KO est votre plus grosse position .*\.$/)).toBeVisible();
+    expect(await readHint(userEvent.setup(), positions, "À retenir")).toMatch(
+      /^KO est votre plus grosse position .* ; 1 position sur 2 en gain latent\.$/,
+    );
 
     const article = await screen.findByRole("link", { name: /Coca-Cola CEO/ });
     const news = screen.getByRole("region", { name: "Que dit l'actualité de mes positions ?" });

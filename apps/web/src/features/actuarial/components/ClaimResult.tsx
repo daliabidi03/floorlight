@@ -13,12 +13,17 @@ export function ClaimResult({ result }: { result: ClaimProbabilityResponse }) {
     <div className="flex flex-col gap-6">
       <Card
         title={`Probabilité d'au moins un sinistre en un an : ${formatRate(result.probability, RATE_DIGITS)}`}
-        description={`De ${formatRate(result.low, RATE_DIGITS)} à ${formatRate(result.high, RATE_DIGITS)} selon l'incertitude du modèle. Selon ${result.modelName}, entraîné le ${formatDateTime(result.modelCreatedAt)}.`}
+        description={`De ${formatRate(result.low, RATE_DIGITS)} à ${formatRate(result.high, RATE_DIGITS)} selon l'incertitude du modèle.`}
         actions={<DataBadge kind="computed" />}
       >
-        <p role="note" className="text-sm text-text-muted">
-          {result.disclaimer}
-        </p>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-text-muted">
+            {result.modelName}, entraîné le {formatDateTime(result.modelCreatedAt)}
+          </p>
+          <p role="note" className="text-sm text-text-muted">
+            {result.disclaimer}
+          </p>
+        </div>
       </Card>
       <ExplainCard
         title="Pourquoi cette probabilité ?"

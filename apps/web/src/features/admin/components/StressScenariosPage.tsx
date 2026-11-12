@@ -45,7 +45,7 @@ export function StressScenariosPage() {
     <div className="flex flex-col gap-6">
       <BackLink to="/stress-testing" label="Stress testing" />
       <PageHeader
-        title="Scénarios de stress et seuils"
+        title="Scénarios et seuils"
         actions={
           <Button
             icon={<Plus size={16} aria-hidden="true" />}

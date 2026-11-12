@@ -167,7 +167,7 @@ test.describe("connexion avec un fournisseur (plateforme réelle)", () => {
     await page.goto("/profile");
     const card = page.getByRole("region", { name: "Adresse e-mail" });
     await card.getByLabel("Nouvelle adresse e-mail").fill(newEmail);
-    await card.getByLabel("Mot de passe actuel").fill(E2E_PASSPHRASE);
+    await card.getByLabel("Mot de passe", { exact: true }).fill(E2E_PASSPHRASE);
     await card.getByRole("button", { name: "Changer d'adresse" }).click();
     await expect(
       card.getByText(`Ouvrez le lien reçu à ${newEmail}`, { exact: false }),

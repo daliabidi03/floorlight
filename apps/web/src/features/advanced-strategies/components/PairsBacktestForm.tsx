@@ -179,7 +179,7 @@ export function PairsBacktestForm({ onSubmit, isStarting, problem }: PairsBackte
           type="submit"
           disabled={isStarting || capital === null || thresholdsProblem !== null}
         >
-          {isStarting ? "Lancement…" : "Lancer le backtest de paires"}
+          {isStarting ? "Lancement…" : "Lancer le backtest"}
         </Button>
       </div>
     </form>

@@ -48,7 +48,8 @@ function takeaway(leaderboard: LeaderboardResponse): string | null {
   if (mine === undefined || mine === leader) {
     return mine === leader ? `${lead} C'est vous.` : lead;
   }
-  return `${lead} Vous êtes ${rankText(mine.rank)} sur ${String(leaderboard.standings.length)}, score ${formatPoints(mine.score)}.`;
+  // Mon rang d'abord : c'est ce que le joueur cherche (EXT-87) ; le meneur suit, derrière ⓘ
+  return `Vous êtes ${rankText(mine.rank)} sur ${String(leaderboard.standings.length)}, score ${formatPoints(mine.score)}. ${lead}`;
 }
 
 type Dialog = "edit" | "archive" | null;
@@ -98,10 +99,12 @@ export function CompetitionPage() {
       )}
       {leaderboard !== null && competition !== null && (
         <>
-          <header className="flex flex-wrap items-end justify-between gap-4">
+          <header data-page-header="" className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-2">
               <StatusPill competition={competition} />
-              <h1 className="text-2xl hyphens-auto">{competition.title}</h1>
+              <h1 data-entity-title="" className="text-2xl hyphens-auto">
+                {competition.title}
+              </h1>
               <PagePurpose />
               <p className="text-sm text-text-muted">
                 {periodText(competition)} · {capitalText(competition)} pour chacun ·{" "}

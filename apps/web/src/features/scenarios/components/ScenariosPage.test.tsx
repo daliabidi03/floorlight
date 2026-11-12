@@ -154,7 +154,7 @@ describe("Une partie de scénario (FOR-05)", () => {
     expect(within(phases).getByText("La semaine noire")).toBeVisible();
     expect(screen.getByText(/Un krach arrive sans prévenir/)).toBeVisible();
     expect(screen.getByRole("button", { name: "Rejouer ce scénario" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Jouer la séance suivante" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Séance suivante" })).toBeNull();
   });
 
   it("un coup refusé par le moteur est expliqué", async () => {

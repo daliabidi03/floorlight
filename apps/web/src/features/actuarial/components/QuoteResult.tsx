@@ -25,7 +25,7 @@ export function QuoteResult({ quote }: { quote: QuoteResponse }) {
     <div className="flex flex-col gap-6">
       <Card
         title={`Prime commerciale : ${moneyOf(quote.commercialPremium, currency)} par an`}
-        description={`De ${moneyOf(quote.lowPremium, currency)} à ${moneyOf(quote.highPremium, currency)} selon l'incertitude du modèle. Selon ${quote.modelName}, entraîné le ${formatDateTime(quote.modelCreatedAt)}.`}
+        description={`De ${moneyOf(quote.lowPremium, currency)} à ${moneyOf(quote.highPremium, currency)} selon l'incertitude du modèle.`}
         actions={<DataBadge kind="computed" />}
       >
         <div className="flex flex-col gap-3">
@@ -40,6 +40,9 @@ export function QuoteResult({ quote }: { quote: QuoteResponse }) {
             <Fact label="Prime pure" value={moneyOf(quote.purePremium, currency)} />
             <Fact label="Frais et bénéfice" value={loading} />
           </dl>
+          <p className="text-sm text-text-muted">
+            {quote.modelName}, entraîné le {formatDateTime(quote.modelCreatedAt)}
+          </p>
           <p role="note" className="text-sm text-text-muted">
             {quote.disclaimer}
           </p>

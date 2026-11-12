@@ -21,6 +21,8 @@ interface ChartCardProps {
   /** À droite du titre : l'origine des données (badge). */
   actions?: ReactNode;
   children: ReactNode;
+  /** Un graphique de données nommées (instruments d'une partie) : voir `Card` (ADR-065 D4). */
+  isContent?: boolean;
 }
 
 /**
@@ -35,10 +37,12 @@ export function ChartCard({
   dataTable,
   isDataOpen = false,
   actions,
+  isContent = false,
   children,
 }: ChartCardProps) {
   return (
     <Card
+      isContent={isContent}
       title={title}
       glossaryCode={glossaryCode}
       description={subtitle}

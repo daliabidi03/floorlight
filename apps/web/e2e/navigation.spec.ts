@@ -60,7 +60,7 @@ test("on parcourt l'application au clavier : lien d'évitement puis barre latér
   await marketsLink.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/markets$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Marchés" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Les marchés" })).toBeVisible();
 });
 
 test("la barre latérale se replie et reste repliée après rechargement", async ({ page }) => {

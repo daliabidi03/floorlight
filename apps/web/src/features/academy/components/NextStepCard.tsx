@@ -34,7 +34,7 @@ export function NextStepCard({ recommended }: { recommended: RecommendedStep }) 
               </p>
               <p className="text-sm text-text-muted">
                 {isFirstVisit
-                  ? `Le parcours ${level} compte ${String(course.lessons.length)} leçons courtes, ${remainingTimeText(step.remainingMinutes)} en tout : chacune se termine par un quiz, puis un essai dans le simulateur.`
+                  ? `${String(course.lessons.length)} leçons courtes, ${remainingTimeText(step.remainingMinutes)} en tout, chacune avec son quiz.`
                   : `Il vous reste ${String(step.remainingLessons)} ${step.remainingLessons > 1 ? "leçons" : "leçon"} dans ce parcours, ${remainingTimeText(step.remainingMinutes)} de lecture.`}
               </p>
             </>

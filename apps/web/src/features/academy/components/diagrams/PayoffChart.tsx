@@ -101,7 +101,7 @@ export function PayoffChart({ label, payoffAt, spotMin, spotMax, spot }: PayoffC
         <span>{formatNumber(String(spotMin), 2)}</span>
         <span>{formatNumber(String(spotMax), 2)}</span>
       </div>
-      <p className="text-center text-xs text-text-muted">Prix du sous-jacent à l'échéance</p>
+      <p className="text-center text-xs text-text-muted">Prix à l'échéance</p>
       <figcaption className="sr-only">{label}</figcaption>
     </figure>
   );

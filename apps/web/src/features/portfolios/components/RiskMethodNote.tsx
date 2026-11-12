@@ -44,11 +44,7 @@ export function RiskMethodNote({
         <TermLabel label="Taux sans risque" code="risk-free-rate" /> : {riskFreeText}
       </p>
       {isCashPenalized && (
-        <p>
-          Les liquidités ne rapportent pas d'intérêts dans le simulateur : face au taux sans risque,
-          elles font baisser les ratios de Sharpe et de Sortino, d'autant plus que la volatilité du
-          portefeuille est faible.
-        </p>
+        <p>Les liquidités ne rapportent rien ici : elles font baisser Sharpe et Sortino.</p>
       )}
       {risk.sources.length > 0 && (
         <p>

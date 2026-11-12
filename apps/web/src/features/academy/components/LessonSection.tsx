@@ -21,6 +21,7 @@ export function LessonSection({
   const { first, more } = splitSection(section.blocks);
   return (
     <section
+      data-audit-content=""
       id={anchor}
       aria-labelledby={`${anchor}-titre`}
       className="flex scroll-mt-24 flex-col gap-3"

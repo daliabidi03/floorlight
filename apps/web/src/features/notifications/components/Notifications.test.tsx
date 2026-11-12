@@ -67,7 +67,7 @@ describe("cloche et notifications (EXT-53)", () => {
     await waitFor(() => {
       expect(markRead).toHaveBeenCalledTimes(1);
     });
-    await user.click(within(panel).getByRole("button", { name: "Tout marquer comme lu" }));
+    await user.click(within(panel).getByRole("button", { name: "Marquer tout lu" }));
     await waitFor(() => {
       expect(markAll).toHaveBeenCalledTimes(1);
     });

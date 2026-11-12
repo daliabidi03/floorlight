@@ -5,8 +5,8 @@ import { INTERFACE_GAME_RUN_ID, mockFinishedGameRun } from "./interface-game-roo
 import { collectConsoleProblems, isAgainstRunningStack, openAdminSession } from "./session";
 
 /**
- * Le cadre de l'application, sans gateway : l'état du marché, le bandeau des cotations et la
- * cloche des notifications (EXT-53), qui demande son nombre de non lues sur chaque écran.
+ * Le cadre de l'application, sans gateway : l'état du marché, le bandeau des cotations, la cloche
+ * des notifications (EXT-53), qui demande son nombre de non lues sur chaque écran, et les alertes.
  */
 async function mockFrame(page: Page): Promise<void> {
   await page.route("**/api/v1/me/notifications/unread-count", (route) =>
@@ -27,6 +27,8 @@ async function mockFrame(page: Page): Promise<void> {
     }),
   );
   await page.route(/\/api\/v1\/quotes\?/, (route) => route.fulfill({ json: [] }));
+  // La puce « Alertes » de la barre du haut (EXT-89) lit les alertes de prix sur chaque écran
+  await page.route("**/api/v1/me/price-alerts", (route) => route.fulfill({ json: [] }));
 }
 
 /**

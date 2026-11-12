@@ -20,6 +20,7 @@ import { LessonNavigation } from "./LessonNavigation";
 import { type PlanStep, LessonPlan } from "./LessonPlan";
 import { LessonQuiz } from "./LessonQuiz";
 import { LessonSection } from "./LessonSection";
+import { PageDetails } from "@/shared/ui/PageDetails";
 import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const NOT_FOUND = 404;
@@ -95,7 +96,7 @@ export function LessonPage() {
       )}
       {lesson !== null && (
         <>
-          <header className="flex max-w-prose flex-col gap-3">
+          <header data-page-header="" className="flex max-w-prose flex-col gap-3">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
               <span className="font-medium text-accent-text">{lesson.courseTitle}</span>
               <span aria-hidden="true">·</span>
@@ -112,9 +113,17 @@ export function LessonPage() {
                 </>
               )}
             </p>
-            <h1 className="text-3xl font-semibold text-text">{lesson.title}</h1>
+            <div className="flex items-start gap-1">
+              <h1
+                data-entity-title=""
+                className="text-xl font-semibold text-balance text-text sm:text-3xl"
+              >
+                {lesson.title}
+              </h1>
+              {/* Le résumé de la leçon derrière ⓘ : le premier écran va à l'essentiel (EXT-87) */}
+              <PageDetails topic={lesson.title}>{lesson.summary}</PageDetails>
+            </div>
             <PagePurpose />
-            <p className="text-lg text-text-muted">{lesson.summary}</p>
           </header>
           <section
             id="competences"
@@ -122,7 +131,7 @@ export function LessonPage() {
             className="flex scroll-mt-24 flex-col gap-2"
           >
             <h2 id="competences-titre" className="text-base font-semibold text-text">
-              À la fin de cette leçon, vous saurez
+              Vous saurez
             </h2>
             <ul className="flex flex-col gap-1.5">
               {lesson.skills.map((skill) => (

@@ -56,7 +56,7 @@ export function MarketsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Marchés"
+        title="Les marchés"
         badges={<LastUpdateNote status={status} />}
         actions={
           <ButtonLink to="/markets/places" variant="secondary">

@@ -71,7 +71,7 @@ export function HedgeResult({
   const currency = result.currency as CurrencyCode;
   const money = (value: number) => formatMoney(value, currency);
   return (
-    <div className="flex flex-col gap-6" aria-busy={isEvaluating}>
+    <div data-audit-content="" className="flex flex-col gap-6" aria-busy={isEvaluating}>
       {result.isSynthetic && (
         <Notice tone="warning" title="Historique synthétique : aucune corrélation à apprendre">
           L&apos;historique synthétique est tiré pour chaque instrument indépendamment des autres :

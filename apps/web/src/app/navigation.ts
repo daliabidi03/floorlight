@@ -73,7 +73,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/markets",
         label: "Marchés",
-        title: "Marchés",
+        title: "Les marchés",
         description: "Instruments par classe d'actif, cotations en direct, recherche avec Ctrl+K.",
         requirements: ["UI-06", "OBJ-02"],
         phase: 3,
@@ -159,7 +159,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/academy",
         label: "Académie",
-        title: "Académie",
+        title: "Académie Floorlight",
         description: "Parcours, leçons, exercices, quiz, scénarios de marché, stratégies avancées.",
         requirements: [
           "FOR-00",
@@ -189,7 +189,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/arena",
         label: "Arène",
-        title: "Arène",
+        title: "Arène des traders",
         description: "Concours, défis, classements ajustés au risque et badges.",
         requirements: ["FOR-06"],
         phase: 6,
@@ -199,7 +199,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/academy/learners",
         label: "Suivi des apprenants",
-        title: "Où en sont mes élèves ?",
+        title: "Suivi des élèves",
         description: "Ce que chaque élève a lu et réussi, et sa progression (formateur).",
         requirements: ["ADM-03", "FOR-07"],
         phase: 6,
@@ -214,7 +214,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/stress-testing",
         label: "Stress testing",
-        title: "Cette banque résiste-t-elle au scénario ?",
+        title: "Stress testing bancaire",
         description:
           "Banques conventionnelles et islamiques, scénarios, modèles, résultats, questions XAI.",
         requirements: ["ST-00", "ST-SCN-01", "ST-BNK-01", "ST-MDL-01", "ST-RES-01", "XAI-ST-01"],
@@ -226,7 +226,7 @@ export const NAVIGATION: NavigationGroup[] = [
         // Dans la section Stress testing, à côté des tests qu'il règle (EXT-71)
         path: "/stress-testing/scenarios-and-thresholds",
         label: "Scénarios et seuils",
-        title: "Scénarios de stress et seuils",
+        title: "Scénarios et seuils",
         description: "Scénarios publiés pour tous et seuils des zones verte, orange, rouge.",
         requirements: ["ADM-05", "EXT-71"],
         phase: 8,
@@ -236,7 +236,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/actuarial",
         label: "Actuariat",
-        title: "Ce produit d'assurance est-il bien tarifé ?",
+        title: "Tarifer une assurance",
         description: "Tarification, marges, sinistralité et provisionnement des sinistres.",
         requirements: ["ACT-00", "ACT-01", "ACT-02", "ACT-03", "ACT-04"],
         phase: 9,
@@ -261,7 +261,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/admin/market-data",
         label: "Données de marché",
-        title: "Données de marché et actualités",
+        title: "Données de marché",
         description: "Instruments, sources de données, flux d'actualités.",
         requirements: ["ADM-02"],
         phase: 3,
@@ -311,7 +311,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/admin/simulation-settings",
         label: "Paramètres de simulation",
-        title: "Quelles données font bouger les marchés ?",
+        title: "Paramètres de simulation",
         description: "Mode du moteur de marché, volatilités, dérives, sauts, vitesse du rejeu.",
         requirements: ["ADM-06"],
         phase: 3,
@@ -332,7 +332,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/admin/announcements",
         label: "Annonces",
-        title: "Annonces",
+        title: "Annonces de la plateforme",
         description: "Une annonce à tous les comptes ou à un rôle ; l'historique des envois.",
         requirements: ["EXT-55"],
         phase: 14,
@@ -352,7 +352,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/admin/statistics",
         label: "Statistiques",
-        title: "Comment la plateforme est-elle utilisée ?",
+        title: "Usage de la plateforme",
         description: "Utilisateurs actifs, ordres, concours, usage des modules.",
         requirements: ["ADM-09", "ADM-11"],
         phase: 10,

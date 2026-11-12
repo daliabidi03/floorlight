@@ -144,7 +144,7 @@ test.describe("portefeuilles sur la plateforme démarrée", () => {
     await opening.getByRole("button", { name: "Ouvrir" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Tout neuf" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Télécharger le dernier rapport" }).click();
+    await page.getByRole("button", { name: "Dernier rapport" }).click();
 
     await expect(page.getByText("Pas encore de rapport")).toBeVisible();
     await expect(page.getByText(/son premier rapport arrivera lundi prochain/)).toBeVisible();
@@ -169,7 +169,7 @@ test.describe("portefeuilles sur la plateforme démarrée", () => {
     await expect(page.getByRole("heading", { name: "Rapport de la semaine" })).toBeVisible();
 
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Télécharger le dernier rapport" }).click();
+    await page.getByRole("button", { name: "Dernier rapport" }).click();
     const report = await download;
     expect(report.suggestedFilename()).toMatch(/^rapport-\d{4}-\d{2}-\d{2}\.pdf$/);
     const path = testInfo.outputPath("rapport-hebdomadaire.pdf");

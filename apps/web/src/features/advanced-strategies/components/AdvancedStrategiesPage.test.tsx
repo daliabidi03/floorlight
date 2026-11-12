@@ -251,7 +251,7 @@ describe("Stratégies avancées : laboratoire de la couverture (FOR-04)", () => 
     expect(await screen.findByText("Couverture impossible avec ces réglages")).toBeVisible();
     expect(screen.getByText(/même devise/)).toBeVisible();
 
-    const value = screen.getByRole("textbox", { name: "Valeur de la position" });
+    const value = screen.getByRole("textbox", { name: "Montant à couvrir" });
     await user.clear(value);
     await user.type(value, "50");
     expect(screen.getByText("Un montant de 100 à 100 000 000, au centime près.")).toBeVisible();
@@ -285,7 +285,7 @@ describe("Stratégies avancées : trading de paires (FOR-04)", () => {
     await openPairsLab("/academy/advanced-strategies?onglet=paires", {}, requests);
 
     expect(await screen.findByText("Aucun backtest de paires affiché")).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Lancer le backtest de paires" }));
+    await user.click(screen.getByRole("button", { name: "Lancer le backtest" }));
 
     const takeaway = await screen.findByText(/Le trading de paires n'a pas fait mieux/);
     expect(plain(takeaway.textContent)).toContain(
@@ -335,8 +335,8 @@ describe("Stratégies avancées : trading de paires (FOR-04)", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Le seuil de sortie doit rester sous le seuil d'entrée.",
     );
-    expect(screen.getByRole("button", { name: "Lancer le backtest de paires" })).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: "Lancer le backtest de paires" }));
+    expect(screen.getByRole("button", { name: "Lancer le backtest" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Lancer le backtest" }));
     expect(requests).toEqual([]);
   });
 
@@ -348,6 +348,6 @@ describe("Stratégies avancées : trading de paires (FOR-04)", () => {
     await openPairsLab("/academy/advanced-strategies?onglet=paires", {}, [], instructor);
 
     expect(await screen.findByText("Pas de backtest pour votre rôle")).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Lancer le backtest de paires" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Lancer le backtest" })).toBeNull();
   });
 });

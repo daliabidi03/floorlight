@@ -48,7 +48,7 @@ export function ArenaPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Arène"
+        title="Arène des traders"
         badges={<DataBadge kind="simulated" />}
         description="Des concours entre élèves, au même capital et aux mêmes dates, classés en tenant compte du risque pris ; des défis personnels, chacun avec son badge ; et le classement de la Salle des jeux."
       />

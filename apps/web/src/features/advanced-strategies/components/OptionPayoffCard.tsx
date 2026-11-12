@@ -24,6 +24,7 @@ export function OptionPayoffCard({ result }: { result: OptionStrategyEvaluationR
   const money = (value: number) => formatMoney(value, currency);
   return (
     <ChartCard
+      isContent
       title="Gain ou perte selon le cours de l'action"
       subtitle={`En ${result.currency}, pour ${formatNumber(result.quantity, 0)} actions, primes comprises`}
       takeaway={payoffTakeaway(result, currency)}

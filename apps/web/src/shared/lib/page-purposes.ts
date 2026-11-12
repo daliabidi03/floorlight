@@ -42,7 +42,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/my-analyses": "Retrouver vos calculs : backtests, stress tests, analyses.",
   // Apprendre
   "/academy": "Apprendre la finance de marché, leçon par leçon.",
-  "/academy/lessons/:slug": "Lire une leçon, puis faire son quiz et son exercice.",
+  "/academy/lessons/:slug": "Lire, manipuler, puis répondre au quiz.",
   "/academy/evaluations/:level": "Vérifier vos acquis sur tout un parcours.",
   "/academy/progress": "Voir vos leçons validées, vos scores et vos compétences.",
   "/academy/scenarios": "Jouer une crise de marché et voir comment vous réagissez.",

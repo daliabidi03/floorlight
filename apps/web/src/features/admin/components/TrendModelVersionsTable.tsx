@@ -42,7 +42,7 @@ export function TrendModelVersionsTable({ models }: { models: TrendModelResponse
                 Modèle retenu
               </th>
               <th scope="col" className="py-2 font-medium">
-                Face à la référence
+                Comparaison
               </th>
               <th scope="col" className="py-2 font-medium">
                 Entraînée le

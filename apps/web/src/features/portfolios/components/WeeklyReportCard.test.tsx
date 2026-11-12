@@ -22,7 +22,7 @@ describe("rapport de la semaine (EXT-12)", () => {
     });
     renderWithQueryClient(<WeeklyReportCard portfolioId="p1" />);
 
-    await user.click(screen.getByRole("button", { name: "Télécharger le dernier rapport" }));
+    await user.click(screen.getByRole("button", { name: "Dernier rapport" }));
 
     expect(await screen.findByText("Pas encore de rapport")).toBeVisible();
     expect(screen.getByText("Son premier rapport arrivera lundi prochain.")).toBeVisible();
@@ -35,7 +35,7 @@ describe("rapport de la semaine (EXT-12)", () => {
     });
     renderWithQueryClient(<WeeklyReportCard portfolioId="p1" />);
 
-    await user.click(screen.getByRole("button", { name: "Télécharger le dernier rapport" }));
+    await user.click(screen.getByRole("button", { name: "Dernier rapport" }));
 
     expect(await screen.findByText("Rapport indisponible")).toBeVisible();
   });

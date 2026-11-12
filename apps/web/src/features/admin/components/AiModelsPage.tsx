@@ -43,8 +43,7 @@ export function AiModelsPage() {
             Modèles du stress testing
           </h2>
           <p className="text-sm text-text-muted">
-            Comparés sur la crise de 2008, sans version à activer : la chaîne de calcul garde la
-            régression, seule à se vérifier à la main.
+            Comparés sur la crise de 2008 ; la régression, vérifiable à la main, reste en service.
           </p>
         </div>
         <ModelComparisonPanel />

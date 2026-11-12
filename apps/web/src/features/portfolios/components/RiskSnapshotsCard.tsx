@@ -73,7 +73,7 @@ export function RiskSnapshotsCard({
               },
               {
                 key: "exposure",
-                header: "Part sur les marchés",
+                header: "Part investie",
                 glossaryCode: "market-exposure",
                 isNumeric: true,
                 render: (snapshot) => changeText(snapshot, snapshot.exposure, share),

@@ -18,7 +18,12 @@ import type { Page } from "@playwright/test";
  * - `data-audit-marquee` : un bandeau qui défile (ses textes sortent du cadre par construction) ;
  * - `data-truncatable` : un texte qui peut être raccourci, son texte entier étant donné par `title`
  *   (nom d'un titre d'actualité dans une liste, par exemple) ;
- * - l'accueil n'a pas l'en-tête commun : son ouverture en tient lieu (EXT-86).
+ * - `data-label-hint` : la précision écrite sous le libellé d'un choix, comptée comme phrase, pas
+ *   comme libellé ;
+ * - l'accueil n'a pas l'en-tête commun : son ouverture en tient lieu (EXT-86) ;
+ * - `data-audit-content` : un contenu pédagogique ou une donnée (texte d'une leçon, question de
+ *   quiz, récit d'une crise, nom d'un instrument, citation d'une source) ; les limites de phrases et
+ *   de libellés ne s'y appliquent pas, les autres contrôles si (ADR-065 D4).
  */
 
 export interface TextAuditOptions {
@@ -34,6 +39,8 @@ export interface TextAuditReport {
   smallTexts: string[];
   tightLines: string[];
   firstScreenWords: number;
+  /** Les textes comptés au premier écran, avec leur nombre de mots : pour savoir quoi condenser. */
+  firstScreenTexts: string[];
   headerProblems: string[];
   longSentences: string[];
   longLabels: string[];
@@ -203,6 +210,22 @@ function auditInPage(options: TextAuditOptions): TextAuditReport {
     }
   }
 
+  /**
+   * La couche d'un texte : son premier ancêtre collé ou fixe (barre du haut, barre d'action d'un
+   * formulaire). Une barre collée passe par-dessus le contenu qui défile, par construction : on ne
+   * compare que deux textes d'une même couche.
+   */
+  const layerOf = (element: Element): Element | null => {
+    for (let current: Element | null = element; current !== null; current = current.parentElement) {
+      const position = getComputedStyle(current).position;
+      if (position === "sticky" || position === "fixed") {
+        return current;
+      }
+    }
+    return null;
+  };
+  const layers = new Map(pieces.map((piece) => [piece, layerOf(piece.element)]));
+
   const overlaps: string[] = [];
   for (let first = 0; first < pieces.length; first += 1) {
     const a = pieces[first];
@@ -211,7 +234,7 @@ function auditInPage(options: TextAuditOptions): TextAuditReport {
     }
     for (let second = first + 1; second < pieces.length; second += 1) {
       const b = pieces[second];
-      if (b === undefined || a.element === b.element) {
+      if (b === undefined || a.element === b.element || layers.get(a) !== layers.get(b)) {
         continue;
       }
       const touches = a.lines.some((lineA) =>
@@ -243,6 +266,7 @@ function auditInPage(options: TextAuditOptions): TextAuditReport {
 
   const main = document.querySelector("main");
   let firstScreenWords = 0;
+  const firstScreenTexts: string[] = [];
   for (const piece of pieces) {
     if (!main?.contains(piece.element)) {
       continue;
@@ -254,7 +278,11 @@ function auditInPage(options: TextAuditOptions): TextAuditReport {
       (line) => line.top < window.innerHeight && line.bottom > 0,
     );
     if (isOnFirstScreen) {
-      firstScreenWords += wordsOf(piece.text).length;
+      const count = wordsOf(piece.text).length;
+      firstScreenWords += count;
+      if (count > 0) {
+        firstScreenTexts.push(`${String(count)} ${piece.text.trim().slice(0, 50)}`);
+      }
     }
   }
 
@@ -301,11 +329,27 @@ function auditInPage(options: TextAuditOptions): TextAuditReport {
     return current;
   };
 
+  /** Le texte qu'on voit dans un élément : sans ce qui est caché ni réservé au lecteur d'écran. */
+  const visibleTextOf = (element: Element): string => {
+    const parts: string[] = [];
+    const textWalker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    for (let node = textWalker.nextNode(); node !== null; node = textWalker.nextNode()) {
+      const parent = node.parentElement;
+      if (parent !== null && !isHidden(parent) && parent.closest("[data-label-hint]") === null) {
+        parts.push(node.textContent ?? "");
+      }
+    }
+    return parts.join(" ");
+  };
+
   const longSentences = new Set<string>();
   const longLabels = new Set<string>();
   if (options.isApp && main !== null) {
     for (const piece of pieces) {
-      if (!main.contains(piece.element) || piece.element.closest("td, [role='cell']") !== null) {
+      if (
+        !main.contains(piece.element) ||
+        piece.element.closest("td, [role='cell'], [data-audit-content]") !== null
+      ) {
         continue;
       }
       const text = (blockOf(piece.element) as HTMLElement).innerText;
@@ -317,11 +361,17 @@ function auditInPage(options: TextAuditOptions): TextAuditReport {
     }
     const labels = main.querySelectorAll("button, [role='tab'], th, label, legend, summary");
     for (const label of Array.from(labels)) {
-      if (isHidden(label)) {
+      // Un libellé qui est, ou contient, une donnée (le nom d'un instrument) n'est pas compté
+      if (
+        isHidden(label) ||
+        label.closest("[data-audit-content]") !== null ||
+        label.querySelector("[data-audit-content]") !== null
+      ) {
         continue;
       }
-      // Le texte visible seul : le nom d'un bouton-icône (« C'est quoi : … ») n'est pas un libellé
-      const visible = (label as HTMLElement).innerText;
+      // Le texte visible seul : le nom d'un bouton-icône (« C'est quoi : … ») ou le complément
+      // réservé au lecteur d'écran (« Détails » + « de la version 3 ») n'est pas un libellé
+      const visible = visibleTextOf(label);
       if (wordsOf(visible).length > MAX_LABEL_WORDS) {
         longLabels.add(describe(label));
       }
@@ -334,6 +384,7 @@ function auditInPage(options: TextAuditOptions): TextAuditReport {
     smallTexts: [...smallTexts],
     tightLines: [...tightLines],
     firstScreenWords,
+    firstScreenTexts,
     headerProblems,
     longSentences: [...longSentences],
     longLabels: [...longLabels],

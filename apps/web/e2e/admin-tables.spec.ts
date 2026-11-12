@@ -103,7 +103,7 @@ test.describe("tableaux d'administration sur la plateforme démarrée", ADMIN_AC
     await signIn(page, "admin@floorlight.test");
     await page.goto("/admin/audit-log");
     const table = page.getByRole("table", { name: "Journal d'audit" });
-    const search = page.getByLabel("Rechercher dans le journal");
+    const search = page.getByLabel("Rechercher", { exact: true });
     const exportRows = table.getByRole("row").filter({ hasText: "Liste des comptes exportée" });
     await expect
       .poll(

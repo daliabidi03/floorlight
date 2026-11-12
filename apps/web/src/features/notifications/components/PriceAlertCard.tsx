@@ -69,7 +69,7 @@ export function PriceAlertCard({ symbol, currency }: PriceAlertCardProps) {
       >
         <div className="w-full sm:w-44">
           <SelectField
-            label="Quand le cours passe"
+            label="Seuil de prix"
             options={(["ABOVE", "BELOW"] as const).map((value) => ({
               value,
               label: DIRECTION_LABELS[value],

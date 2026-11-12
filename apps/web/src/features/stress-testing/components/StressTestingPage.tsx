@@ -43,7 +43,7 @@ export function StressTestingPage() {
   const canManageScenarios = useCurrentUser().hasPermission(MANAGE_PERMISSION);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Cette banque résiste-t-elle au scénario ?" />
+      <PageHeader title="Stress testing bancaire" />
       {banks !== null && scenarios !== null && (
         <Tabs<StressTab>
           label="Parties du stress testing"

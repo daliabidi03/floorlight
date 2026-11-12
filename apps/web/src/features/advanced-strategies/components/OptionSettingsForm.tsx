@@ -98,7 +98,11 @@ export function OptionSettingsForm({
               }
             }}
           />
-          {shape !== undefined && <p className="text-sm text-text-muted">{shape.summary}</p>}
+          {shape !== undefined && (
+            <p data-audit-content="" className="text-sm text-text-muted">
+              {shape.summary}
+            </p>
+          )}
         </div>
         <SegmentedControl
           label="Échéance"
@@ -161,7 +165,7 @@ export function OptionSettingsForm({
           }}
         />
         <MarketValueOverride
-          checkboxLabel="Choisir mon taux sans risque"
+          checkboxLabel="Taux personnalisé"
           sliderLabel="Taux sans risque annuel"
           value={settings.annualRate}
           marketValue={market?.publishedRate ?? RATE_START}

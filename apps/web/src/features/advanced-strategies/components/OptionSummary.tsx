@@ -8,7 +8,7 @@ import { breakevensText, limitText, setupCostText } from "../utils/option-text";
 export function OptionSummary({ result }: { result: OptionStrategyEvaluationResponse }) {
   const currency = result.currency as CurrencyCode;
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div data-audit-content="" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <KpiCard
         label="Mise en place"
         glossaryCode="option-premium"

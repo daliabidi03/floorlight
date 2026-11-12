@@ -45,8 +45,8 @@ export function EngineRoomChapter() {
       }
       takeaway={
         deliveryMs === null
-          ? "une salle de marché, c'est d'abord un flux : chaque cotation traverse le moteur, Redis, core-api et le gateway avant d'arriver à l'écran."
-          : `une salle de marché, c'est d'abord un flux : en ce moment, 95 % des cotations arrivent au navigateur en moins de ${formatNumber(deliveryMs, 0)} ms.`
+          ? "chaque cotation traverse le moteur, Redis, core-api et le gateway avant l'écran."
+          : `95 % des cotations arrivent à l'écran en moins de ${formatNumber(deliveryMs, 0)} ms.`
       }
     >
       <div className="flex flex-col gap-5">

@@ -91,7 +91,7 @@ export function summarizeRisk(risk: PortfolioRiskResponse, currency: ReferenceCu
     return "les indicateurs apparaîtront dès que l'historique commun de vos instruments sera assez long.";
   }
   const sessions = Math.round(1 / (1 - risk.confidence));
-  return `avec la composition d'aujourd'hui, ${String(sessions - 1)} séances sur ${String(sessions)} de la période auraient perdu moins de ${formatAmount(loss.valueAtRisk, currency)} (${formatRate(loss.valueAtRiskRatio, 2)} du portefeuille) ; la pire baisse depuis un sommet aurait été de ${formatRate(risk.maxDrawdown, 1)}.`;
+  return `${String(sessions - 1)} séances sur ${String(sessions)} auraient perdu moins de ${formatAmount(loss.valueAtRisk, currency)} (${formatRate(loss.valueAtRiskRatio, 2)}) ; avec la composition d'aujourd'hui, la pire baisse depuis un sommet aurait été de ${formatRate(risk.maxDrawdown, 1)}.`;
 }
 
 /** En dessous, en valeur absolue, deux séries sont dites presque sans lien (corrélation faible). */
@@ -114,7 +114,7 @@ export function summarizeCorrelations(pairs: CorrelationResponse[]): string | nu
   }
   const coefficient = strongest.coefficient;
   if (Math.abs(coefficient) < WEAK_CORRELATION) {
-    return `vos positions sont presque sans lien entre elles (au plus ${signedCoefficient(coefficient)}, entre ${strongest.first} et ${strongest.second}) : leurs risques se compensent en partie, c'est l'effet de la diversification.`;
+    return `vos positions sont presque sans lien (au plus ${signedCoefficient(coefficient)}) ; ${strongest.first} et ${strongest.second} sont les plus liés, leurs risques se compensent en partie : c'est l'effet de la diversification.`;
   }
   const pair = `${strongest.first} et ${strongest.second} (${signedCoefficient(coefficient)})`;
   return coefficient > 0

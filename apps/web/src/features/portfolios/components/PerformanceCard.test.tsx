@@ -66,7 +66,11 @@ describe("Performance du portefeuille (UI-05)", () => {
     // Un gain ou une perte porte son signe, sa flèche et sa couleur (passe de design 3)
     expect(normalizeSpaces(card.textContent)).toContain("P&L réalisé+39,10 USD");
     expect(normalizeSpaces(card.textContent)).toContain("P&L latent-12,40 USD");
-    expect(normalizeSpaces(card.textContent)).toContain("0,9 point de mieux que l'indice");
+    // L'écart à l'indice est derrière ⓘ, la phrase visible garde les deux rendements (EXT-87)
+    expect(normalizeSpaces(card.textContent)).toContain(
+      "votre portefeuille fait +2,9 %, contre +2,0 % pour le S&P 500.",
+    );
+    expect(within(card).getByRole("button", { name: /C'est quoi : À retenir/ })).toBeVisible();
     expect(within(card).getByText("Synthétique")).toBeInTheDocument();
     // Deux lignes : portefeuille pleine, indice en tirets, sur les jours reçus
     const chart = currentChart();

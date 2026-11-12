@@ -69,7 +69,7 @@ export function StrategyPayoffDiagram({ diagram }: { diagram: LessonDiagramRespo
             {number(legs.highStrike)}.
           </p>
           <RangeField
-            label="Prix du sous-jacent à l'échéance"
+            label="Prix à l'échéance"
             value={spot}
             min={spotMin}
             max={spotMax}

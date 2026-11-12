@@ -112,7 +112,7 @@ export function StressTestForm({
               bankCodes.length === 0 || scenarioCodes.length === 0 || stress.isStarting || isRunning
             }
           >
-            {stress.isStarting ? "Envoi…" : "Lancer le stress test"}
+            {stress.isStarting ? "Envoi…" : "Lancer le test"}
           </Button>
         </div>
       </form>

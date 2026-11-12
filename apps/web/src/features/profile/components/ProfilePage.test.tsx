@@ -53,9 +53,7 @@ describe("Mon profil (NFR-04, SEC-01, SEC-05)", () => {
     await renderAppAt("/profile");
     const user = userEvent.setup();
 
-    await user.click(
-      await screen.findByRole("button", { name: "Activer la double authentification" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Activer la 2FA" }));
     expect(await screen.findByRole("img", { name: /QR code/ })).toBeInTheDocument();
     expect(screen.getByText("JBSWY3DPEHPK3PXP")).toBeInTheDocument();
     await user.type(screen.getByLabelText("Code affiché par l'application"), "123456");

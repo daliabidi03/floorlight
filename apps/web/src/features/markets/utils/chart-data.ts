@@ -144,11 +144,12 @@ export function chartTakeaway(
         : "n'a pas varié";
   const highest = Math.max(...bars.map((bar) => bar.high));
   const lowest = Math.min(...bars.map((bar) => bar.low));
+  // Le mouvement d'abord, en une proposition courte ; la période et les extrêmes ensuite (EXT-87)
   return (
-    `Du ${formatBarTime(first.time, timeframe, timezone)} au ` +
-    `${formatBarTime(last.time, timeframe, timezone)}, le cours ${movement}, ` +
-    `de ${price(first.open)} à ${price(last.close)} ${currency} ` +
-    `(plus haut ${price(highest)}, plus bas ${price(lowest)}).`
+    `le cours ${movement}, de ${price(first.open)} à ${price(last.close)} ${currency} ; ` +
+    `du ${formatBarTime(first.time, timeframe, timezone)} au ` +
+    `${formatBarTime(last.time, timeframe, timezone)}, ` +
+    `plus haut ${price(highest)}, plus bas ${price(lowest)}.`
   );
 }
 

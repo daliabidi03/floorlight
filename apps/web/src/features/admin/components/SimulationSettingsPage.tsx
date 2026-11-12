@@ -14,7 +14,7 @@ import { IslamicScreeningSettingsCard } from "./IslamicScreeningSettingsCard";
 import { InstrumentModelsPanel } from "./InstrumentModelsPanel";
 import { SettingsHistory } from "./SettingsHistory";
 import { YieldCurvesPanel } from "./YieldCurvesPanel";
-import { PagePurpose } from "@/shared/ui/PagePurpose";
+import { PageHeader } from "@/shared/ui/PageHeader";
 
 /** Les onglets, par thème ; leur nom vit dans l'adresse (`?onglet=courbes`). */
 const TABS = ["mode", "modeles", "courbes", "execution", "conformite", "historique"] as const;
@@ -39,14 +39,10 @@ export function SimulationSettingsPage() {
   const problem = error === null ? null : toProblem(error);
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-2xl">Quelles données font bouger les marchés ?</h1>
-        <PagePurpose />
-        <p className="mt-2 text-text-muted">
-          Chaque réglage s'applique à toute la plateforme dans la seconde, après confirmation ;
-          chaque changement est inscrit au journal d'audit.
-        </p>
-      </header>
+      <PageHeader
+        title="Paramètres de simulation"
+        description="Chaque réglage s'applique à toute la plateforme dans la seconde, après confirmation ; chaque changement est inscrit au journal d'audit."
+      />
       {isLoading && <Skeleton className="h-64 w-full" />}
       {problem !== null && (
         <ErrorState

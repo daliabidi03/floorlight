@@ -51,7 +51,7 @@ export function EmailChangeCard() {
           {...form.register("newEmail")}
         />
         <PasswordField
-          label="Mot de passe actuel"
+          label="Mot de passe"
           autoComplete="current-password"
           hint="Compte ouvert avec un fournisseur, sans mot de passe ? Créez-en un avec « Mot de passe oublié »."
           error={form.formState.errors.currentPassword?.message}

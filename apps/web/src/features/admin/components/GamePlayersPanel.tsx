@@ -89,7 +89,7 @@ export function GamePlayersPanel() {
           }}
         />
         <SelectField
-          label="Activité dans la Salle des jeux"
+          label="Activité de jeu"
           options={ACTIVITY_OPTIONS}
           value={activity}
           onChange={(event) => {

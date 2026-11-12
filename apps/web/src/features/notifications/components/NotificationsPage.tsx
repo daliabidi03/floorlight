@@ -39,7 +39,7 @@ export function NotificationsPage() {
             disabled={isMarkingAll || page === null || page.unreadCount === 0}
             onClick={markAllRead}
           >
-            Tout marquer comme lu
+            Marquer tout lu
           </Button>
         }
       />

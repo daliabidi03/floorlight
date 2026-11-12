@@ -127,9 +127,7 @@ describe("Statistiques : l'Arène (ADM-11, ADR-026 D8)", () => {
     expect(archivedRow).toHaveTextContent("Archivé");
     expect(archivedRow).not.toHaveTextContent("figé à la fin");
     expect(
-      screen.getByText(
-        "Le défi le plus réussi : « Premier ordre », par 12 comptes. Personne n'a encore réussi « Sur le podium ».",
-      ),
+      screen.getByText("Le défi le plus réussi : « Premier ordre », par 12 comptes."),
     ).toBeInTheDocument();
   });
 

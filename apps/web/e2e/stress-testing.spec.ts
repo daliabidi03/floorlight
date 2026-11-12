@@ -66,7 +66,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
         new URL(response.url()).pathname === "/api/v1/risk-lab/stress-tests",
       { timeout: RUN_TIMEOUT_MS },
     );
-    await page.getByRole("button", { name: "Lancer le stress test" }).click();
+    await page.getByRole("button", { name: "Lancer le test" }).click();
     await listRefreshed;
     await page.waitForLoadState("networkidle");
 

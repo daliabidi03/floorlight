@@ -366,7 +366,7 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     });
     await renderAppAt("/stress-testing");
 
-    await user.click(await screen.findByRole("button", { name: "Lancer le stress test" }));
+    await user.click(await screen.findByRole("button", { name: "Lancer le test" }));
 
     await waitFor(() => {
       const call = fetchSpy.mock.calls.find(

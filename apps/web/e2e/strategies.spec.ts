@@ -166,7 +166,7 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     await expect(
       curves.getByRole("group", { name: "Graphique : valeur de chaque stratégie" }),
     ).toBeVisible();
-    await expect(curves.getByText(/finit en tête/)).toBeVisible();
+    await expect(curves.getByText(/ en tête : /)).toBeVisible();
     const metrics = page.getByRole("table", { name: "Mesures de chaque stratégie" });
     // Une ligne par mesure (9), une colonne par stratégie (4)
     await expect(metrics.getByRole("row")).toHaveCount(10);

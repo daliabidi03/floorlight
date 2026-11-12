@@ -110,7 +110,8 @@ export function InstrumentsPanel() {
       isRequired: true,
       sortKey: InstrumentSort.NAME,
       render: (item) => (
-        <span className="flex flex-col">
+        // Le nom d'un instrument est une donnée, pas un libellé (ADR-065 D4)
+        <span data-audit-content="" className="flex flex-col">
           <span>{item.name}</span>
           <span className="font-numeric text-sm font-normal text-text-muted">
             {item.symbol} · {ASSET_CLASS_LABELS[item.assetClass].singular}
@@ -167,10 +168,7 @@ export function InstrumentsPanel() {
   ];
 
   return (
-    <Card
-      title="Instruments"
-      description="Un instrument n'entre que par l'import du catalogue, avec ses sources. Ici, on le masque, on corrige ses textes, on voit d'où il vient."
-    >
+    <Card title="Instruments" description="Un instrument n'entre que par l'import du catalogue.">
       <div className="flex flex-col gap-4">
         {/* Une barre : la recherche, l'état, les filtres, puis les outils du tableau à droite */}
         <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">

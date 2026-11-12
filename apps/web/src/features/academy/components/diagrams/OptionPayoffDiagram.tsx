@@ -46,7 +46,7 @@ export function OptionPayoffDiagram({ diagram }: { diagram: LessonDiagramRespons
             onChange={setVariant}
           />
           <RangeField
-            label="Prix du sous-jacent à l'échéance"
+            label="Prix à l'échéance"
             value={spot}
             min={strike * SPOT_RANGE.low}
             max={strike * SPOT_RANGE.high}

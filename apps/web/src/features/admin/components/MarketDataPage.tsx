@@ -14,7 +14,7 @@ export function MarketDataPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Données de marché et actualités"
+        title="Données de marché"
         description={
           <>
             D'où viennent les informations affichées sur la plateforme ; chaque changement est

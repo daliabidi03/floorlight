@@ -71,7 +71,7 @@ export function AnnouncementsPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <PageHeader
-        title="Annonces"
+        title="Annonces de la plateforme"
         description="Elle arrive dans la cloche, et par e-mail pour qui l'a choisi."
       />
       <Card title="Nouvelle annonce">

@@ -161,11 +161,11 @@ describe("Suivi des joueurs (EXT-48, EXT-49)", () => {
     expect(alice).toHaveTextContent("1 h 05 min");
     expect(screen.getByRole("button", { name: /CSV/ })).toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText("Activité dans la Salle des jeux"), "never");
+    await user.selectOptions(screen.getByLabelText("Activité de jeu"), "never");
     expect(within(table).queryByRole("row", { name: /Alice B\./ })).not.toBeInTheDocument();
     expect(within(table).getByRole("row", { name: /Carole A\./ })).toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText("Activité dans la Salle des jeux"), "all");
+    await user.selectOptions(screen.getByLabelText("Activité de jeu"), "all");
     await user.type(screen.getByLabelText("Chercher un joueur"), "ali");
     expect(within(table).queryByRole("row", { name: /Carole A\./ })).not.toBeInTheDocument();
   });
