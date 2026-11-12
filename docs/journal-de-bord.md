@@ -23,6 +23,8 @@ Programme de la semaine, lot J (`docs/demandes/2026-11-09-semaine.md`, relu au d
 - Connexion Google et Microsoft avec les vraies clés : absentes de `.env` ; le parcours est prouvé avec le fournisseur de test.
 - CI verte sur GitHub : minutes épuisées (paiement refusé) ; vérification locale complète à la place (ADR-032), à rejouer dès leur retour.
 
+**Vérification (ADR-032) :** sur 08efc4b8, `task check` entièrement vert (web 1 532 tests, market-engine 1 423, ai-service 256, risk-lab 299, dépôt 36, e2e interface 210 réussis, aucune nouvelle tentative) ; parcours réels : 216 réussis, 0 échec, aucune nouvelle tentative, 37,5 min ; plateforme remise en réel différé. Disque à 2,8 Go après la série : cache de construction vidé (10 Go), 13 Go libres.
+
 ---
 
 ## 11/11/2026 — Lot I : Dali, l'assistant du site (EXT-84)
