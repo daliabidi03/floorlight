@@ -12,32 +12,12 @@
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0b0a1e" />
     <!--
-      Les trois polices du premier écran, et elles seules (jeu « latin », qui couvre le français),
-      chargées en même temps que le code : prêtes avant le premier rendu, le texte ne change pas de
-      police sous les yeux (aucun décalage de mise en page, NFR-02, ADR-013 D9, ADR-054). Le latin étendu est en
-      « font-display: optional » (src/styles/fonts.css). Liste relevée par e2e/fonts.spec.ts.
+      Les polices du premier écran de la page demandée, et elles seules, préchargées avant le premier
+      rendu : le texte ne change pas de police sous les yeux (NFR-02, ADR-013 D9, ADR-054). L'accueil a
+      les siennes (ADR-063). Fichier externe : la politique de sécurité interdit les scripts en ligne.
+      Liste relevée par e2e/fonts.spec.ts.
     -->
-    <link
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      crossorigin
-      href="/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2"
-    />
-    <link
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      crossorigin
-      href="/node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2"
-    />
-    <link
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      crossorigin
-      href="/node_modules/@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2"
-    />
+    <script src="/font-preloads.js"></script>
     <script src="/theme-init.js"></script>
     <title>Floorlight — simulateur de salle de marché</title>
   </head>

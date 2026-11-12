@@ -190,6 +190,30 @@ def adjusted_scenario(scenario: Scenario, level: Level) -> Scenario:
     return adjusted
 
 
+@dataclass(frozen=True, slots=True)
+class PublicLevelCounts:
+    """Ce qu'un visiteur sait de la Salle des jeux (ADR-063 D4) : des comptes, rien d'un joueur."""
+
+    levels: int
+    chapters: int
+    by_nature: dict[Nature, int]
+
+
+def public_level_counts(levels: Sequence[Level], playable: set[str]) -> PublicLevelCounts:
+    """Les niveaux qu'un joueur peut rencontrer : activés, et dont le scénario est jouable.
+
+    Un niveau désactivé par l'administrateur (EXT-49) ou au scénario archivé n'est pas compté.
+    """
+    offered = [level for level in levels if level.is_enabled and level.scenario_code in playable]
+    return PublicLevelCounts(
+        levels=len(offered),
+        chapters=len({level.chapter for level in offered}),
+        by_nature={
+            nature: sum(1 for level in offered if level.nature == nature) for nature in Nature
+        },
+    )
+
+
 def total_score(best_scores: Mapping[str, int]) -> int:
     """Le score cumulé : le meilleur score de chaque niveau, additionnés (une partie par niveau)."""
     return sum(best_scores.values())

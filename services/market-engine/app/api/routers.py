@@ -57,6 +57,7 @@ from app.api import (
     price_moves,
     public_catalogue,
     public_demo,
+    public_game_room,
     public_logos,
     public_market,
     public_places,
@@ -75,6 +76,7 @@ public_router.include_router(place_registry.router)
 public_router.include_router(public_demo.router)
 public_router.include_router(market_overview.public_router)
 public_router.include_router(public_market.router)
+public_router.include_router(public_game_room.router)
 public_router.include_router(public_catalogue.router)
 public_router.include_router(public_logos.router)
 

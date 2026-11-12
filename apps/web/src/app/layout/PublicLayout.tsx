@@ -3,6 +3,9 @@ import { useId, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { useSession } from "@/features/auth/hooks/useSession";
+import { DaliButton } from "@/features/dali/components/DaliButton";
+import { revealProps } from "@/features/home/utils/reveal";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { classNames } from "@/shared/lib/class-names";
 import { useGlassGlow } from "@/shared/lib/useGlassGlow";
 import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
@@ -52,18 +55,41 @@ const WIDE_PAGES = ["/", "/discover"];
 // Une description s'ouvre vite au survol : elle aide à choisir, elle ne doit pas se faire attendre
 const DESCRIPTION_DELAY_MS = 300;
 
+/** Rang d'apparition des liens de compte sur l'accueil, après ceux du menu (ADR-063 D2). */
+const ACCOUNT_LINKS_RANK = 6;
+
 /** Le seul bouton coloré de l'en-tête : commencer, ou ouvrir le simulateur si une session existe. */
 function AccountLinks() {
   const status = useSession();
   if (status === "authenticated") {
-    return <ButtonLink to="/dashboard">Ouvrir le simulateur</ButtonLink>;
+    return (
+      <span className="inline-flex" {...revealProps(ACCOUNT_LINKS_RANK)}>
+        <ButtonLink to="/dashboard">Ouvrir le simulateur</ButtonLink>
+      </span>
+    );
   }
   return (
     <>
-      <NavLink to="/login" className={NAV_LINK_CLASSES}>
+      <NavLink to="/login" className={NAV_LINK_CLASSES} {...revealProps(ACCOUNT_LINKS_RANK)}>
         Se connecter
       </NavLink>
-      <ButtonLink to="/register">Commencer gratuitement</ButtonLink>
+      <span className="inline-flex" {...revealProps(ACCOUNT_LINKS_RANK + 1)}>
+        <ButtonLink to="/register">Commencer gratuitement</ButtonLink>
+      </span>
+    </>
+  );
+}
+
+/** Dali et la cloche, pour une session ouverte : les mêmes que dans l'application (EXT-84). */
+function SessionTools() {
+  const status = useSession();
+  if (status !== "authenticated") {
+    return null;
+  }
+  return (
+    <>
+      <DaliButton />
+      <NotificationBell />
     </>
   );
 }
@@ -110,8 +136,8 @@ export function PublicLayout() {
               aria-label="Navigation du site"
               className="ml-auto hidden items-center gap-1 lg:flex"
             >
-              {MENU.map((item) => (
-                <PublicNavLink key={item.to} item={item} />
+              {MENU.map((item, index) => (
+                <PublicNavLink key={item.to} item={item} index={index} />
               ))}
             </nav>
           </Tooltip.Provider>
@@ -119,6 +145,7 @@ export function PublicLayout() {
             <div className="hidden items-center gap-1 sm:flex">
               <AccountLinks />
             </div>
+            <SessionTools />
             <ThemeToggle />
             <button
               type="button"

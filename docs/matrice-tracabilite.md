@@ -1,7 +1,7 @@
 # Matrice de traçabilité — Floorlight
 
 > Exigence → phase → service et module → écran / endpoint → tests → statut.
-> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (229 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026, EXT-11 le 29/10/2026, EXT-10, EXT-12 et EXT-13 le 31/10/2026, EXT-14 à EXT-16 le 31/10/2026, EXT-17 à EXT-44 le 07/11/2026, EXT-45 à EXT-55 le 09/11/2026, EXT-56 à EXT-85 le 10/11/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
+> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (230 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026, EXT-11 le 29/10/2026, EXT-10, EXT-12 et EXT-13 le 31/10/2026, EXT-14 à EXT-16 le 31/10/2026, EXT-17 à EXT-44 le 07/11/2026, EXT-45 à EXT-55 le 09/11/2026, EXT-56 à EXT-85 le 10/11/2026, EXT-86 le 12/11/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
 > Toutes les exigences sont obligatoires, y compris celles que le sujet formule au conditionnel (décision du 26/10/2026).
 > Mise à jour à chaque fin d'étape (CLAUDE.md, règle d'or 9). Une ligne ne passe à ✅ qu'avec une preuve dans la colonne « Tests » (test automatisé, commande ou capture).
 
@@ -17,7 +17,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | Statut | Nombre |
 |---|---|
 | ✅ fait et testé | 226 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 1 |
 | ⬜ à faire | 0 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
@@ -236,7 +236,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-16** | Stratégie en marche réelle sur les cotations en direct, ordres automatiques expliqués, écart au backtest | P11 | core-api `trading` (ADR-040 D6) · market-engine `backtest` · web `strategies` | Stratégies › « Mes stratégies en direct » · `POST /api/v1/live-strategies` · `GET /api/v1/live-strategies/{strategyId}` · `POST .../stop` | `tests/domain/test_live_decision.py` · `test_live_strategies_integration.py` · `LiveLedgerTest` · `LiveStrategyIntegrationTest` · `live-strategies.test.ts` · `e2e/strategies.spec.ts` | ✅ |
 | **EXT-17** | Hypothèses à valider, affichées | P13 lot 0 | market-engine · risk-lab · web | Portefeuille › Conformité islamique · Admin › Paramètres · Stress testing › Modèles · `GET /api/v1/risk-lab/stress-assumptions` | `test_islamic_screening.py`, `test_islamic_screening_integration.py`, `test_stress_assumptions.py`, `IslamicScreeningCard.test.tsx`, `StressAssumptionsCard.test.tsx`, `SimulationSettingsPage.test.tsx`, parcours réels `stress-testing.spec.ts`, `simulation-settings.spec.ts` | ✅ |
 | **EXT-18** | Base sans doublon ni donnée de test | P13 lot 0 | market-engine · ai-service · infra | `task db:clean-test` · migrations market 0044, ai 0012 | `test_news_unique_links.py`, `test_sentiment_unique_titles.py`, `test_clean_test_data.py` · lancé sur la base locale (ADR-041 D1) · lancé à la fin de chaque `task test:e2e:stack` : 208 comptes actifs après le parcours complet | ✅ |
-| **EXT-19** | Page d'accueil continuée | P13 lot 1 | web `home`, `sources` | `/` · `/sources#credits` | `SourcesPage.test.tsx`, `room-status.test.ts` (`heroCountOf`), `e2e/home.spec.ts`, ADR-042 D5 et D6 | ✅ |
+| **EXT-19** | Page d'accueil continuée | P13 lot 1 | web `home`, `sources` | `/` · `/sources#credits` | `SourcesPage.test.tsx`, `HomePage.test.tsx` (accueil refait, EXT-86), `e2e/home.spec.ts`, ADR-042 D5 et D6 | ✅ |
 | **EXT-20** | Chiffres expliqués au clic | P13 lot 1 | web `home`, `shared/ui` | `/` | `FigureQuestion.test.tsx`, `HomePage.test.tsx`, `e2e/home.spec.ts` | ✅ |
 | **EXT-21** | Découvrir, pour tout le monde | P13 lot 1 | web `discover`, `home` | `/discover` · `/discover/trading-floor` | `DiscoverPage.test.tsx`, `TradingFloorPage.test.tsx`, `e2e/discover.spec.ts`, `e2e/trading-floor.spec.ts`, ADR-042 D2 | ✅ |
 | **EXT-22** | Marchés : classes dans les filtres et colonnes triables | P13 lot 2 | market-engine · web `markets` | `/markets` · `GET /api/v1/market/instruments/page?sort=&order=` | `test_catalogue_sort.py`, `test_public_catalogue_integration.py`, `catalogue-query.test.ts`, `MarketsPage.test.tsx`, `e2e/markets.spec.ts` | ✅ |
@@ -303,6 +303,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-83** | Arène expliquée | P15 lot H | core-api `challenges` (`ArenaGuide`, `ArenaGuideController`) · web `arena` (`ArenaGuideCard`, `ArenaTabGuide`, `utils/arena-steps.ts`) · ADR-061 D6 | Arène, page d'un concours ; `GET /api/v1/arena/guide` | `ArenaGuideTest`, `ArenaPage.test.tsx`, `CompetitionPage.test.tsx`, `arena-steps.test.ts`, captures `lot-h/arene-*` | ✅ |
 | **EXT-84** | Dali, l'assistant du site | P15 lot I | core-api `learning` (`DaliEngine`, `DaliService`, `DaliController`, corpus `resources/dali/corpus.json`) · `infra/scripts/build_dali_corpus.py` · web `dali` (`DaliButton`, `DaliAnswer`, `useDali`) · ADR-062 | barre du haut, sur toutes les pages connectées ; `POST /api/v1/dali/questions` | `DaliEngineTest`, `DaliApiIntegrationTest`, `infra/ci/test_dali_corpus.py`, `DaliButton.test.tsx`, captures `lot-i/dali-*` | ✅ |
 | **EXT-85** | Finitions de tout le site | P15 lot J | web `shared/ui/KpiCard` (badge sous le libellé), `app/layout/TopBar` (barre de 320 à 1 280 px) · documents (guide de compréhension, rapport, présentation, soutenance, bilan de la demande) | toutes les routes | `e2e/screens.spec.ts`, `e2e/responsive.spec.ts`, `e2e/site-audit.spec.ts`, `docs/demandes/2026-11-09-semaine-bilan.md` | ✅ |
+| **EXT-86** | Accueil scroll-chorégraphié, registre Didone | demande du 12/11/2026 | web `features/home` (`HeroStage`, `RevealStage`, `MarketsStage`, `StatementBand`, `ModulesTable`, `HomeFaq`, `Words`, `useScrollChoreography`, `useRevealObserver`, `home.css`), `public/fonts`, `public/font-preloads.js`, `public/media/accueil` · market-engine `public_game_room` (comptes publics des niveaux) | `/` · `GET /api/v1/market/public/game-room/figures` (public, sans joueur) | `choreography.test.ts`, `format-count.test.ts`, `HomePage.test.tsx`, `HomePage.reduced-motion.test.tsx`, `test_game_room.py`, `test_game_room_integration.py`, `test_route_protection.py`, `e2e/home.spec.ts` (cinq largeurs, deux thèmes, mouvement réduit, chorégraphie), `e2e/fonts.spec.ts`, `e2e/public-links.spec.ts`, ADR-063 | 🟨 en cours (vérification sur la plateforme réelle, nuit du 12 au 13/11/2026) |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)
 

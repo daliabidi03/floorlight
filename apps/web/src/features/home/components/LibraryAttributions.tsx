@@ -20,6 +20,12 @@ const ATTRIBUTIONS = [
     licence: "SIL Open Font License 1.1",
     notice: "",
   },
+  {
+    name: "Bodoni Moda, Caveat Brush (polices de la page d'accueil)",
+    licence: "SIL Open Font License 1.1",
+    notice:
+      "The Bodoni Moda Project Authors ; Google Inc. Caveat Brush réduite aux minuscules utilisées.",
+  },
 ];
 
 /**

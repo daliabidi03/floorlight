@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { Link } from "react-router";
 
 import { useOfficialSources } from "@/features/home/hooks/useOfficialSources";
+import { revealProps } from "@/features/home/utils/reveal";
 import { useIsNearViewport } from "@/shared/lib/useIsNearViewport";
 
 import { BrandMark } from "./BrandMark";
@@ -114,7 +115,11 @@ export function SiteFooter() {
     <footer className="border-t border-[var(--hairline)] bg-surface-1">
       <div className="mx-auto max-w-[1500px] px-4 pt-14 pb-8 md:px-8">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
-          <div className="col-span-2 flex flex-col gap-4 md:col-span-4 lg:col-span-1">
+          {/* Sur l'accueil, chaque ligne apparaît à son tour (ADR-063 D2) ; ailleurs, l'attribut est inerte */}
+          <div
+            className="col-span-2 flex flex-col gap-4 md:col-span-4 lg:col-span-1"
+            {...revealProps(0)}
+          >
             <Link to="/" className="inline-flex w-fit items-center gap-3">
               <BrandMark size={38} />
               <Logotype height={24} />
@@ -128,8 +133,8 @@ export function SiteFooter() {
               Français · formats fr-FR
             </p>
           </div>
-          {COLUMNS.map((column) => (
-            <nav key={column.title} aria-label={column.title}>
+          {COLUMNS.map((column, columnIndex) => (
+            <nav key={column.title} aria-label={column.title} {...revealProps(columnIndex + 1)}>
               {/* La note tient sur la ligne du titre : les premiers liens des colonnes restent alignés */}
               <h2 className={COLUMN_HEADING}>
                 {column.title}
@@ -140,8 +145,8 @@ export function SiteFooter() {
                 )}
               </h2>
               <ul className="mt-3 flex flex-col gap-1 text-sm">
-                {column.links.map((link) => (
-                  <li key={link.to}>
+                {column.links.map((link, linkIndex) => (
+                  <li key={link.to} {...revealProps(linkIndex)}>
                     <Link
                       to={link.to}
                       className="inline-flex min-h-8 items-center text-text-muted hover:text-text"
@@ -158,11 +163,11 @@ export function SiteFooter() {
           <OfficialSources />
         </div>
         <div className="flex flex-col gap-2 border-t border-[var(--hairline)] pt-6 text-xs text-text-muted">
-          <p>
+          <p {...revealProps(0)}>
             Simulation éducative : {DISCLAIMER_TAIL}. Les prix sont réels quand une source publique
             les donne, calculés ou simulés sinon, et toujours signalés.
           </p>
-          <p>
+          <p {...revealProps(1)}>
             Projet Intégré ESPRIT, option Fintech, 2026-2027.{" "}
             <Link
               to="/sources#credits"
@@ -176,6 +181,7 @@ export function SiteFooter() {
             la largeur (taille liée à la largeur de l'écran, plafonnée à celle du pied de page) */}
         <p
           lang="fr"
+          {...revealProps(2)}
           className="mt-12 font-display text-[clamp(1.25rem,6vw,5.75rem)] leading-none font-light tracking-[0.16em] whitespace-nowrap text-text-muted uppercase [text-align-last:justify] text-justify"
         >
           {CLOSING_PHRASE}

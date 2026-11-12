@@ -1,6 +1,7 @@
 /*
- * Polices de l'interface (docs/02 §3, ADR-054) : les fichiers de Fontsource, déclarés ici pour
- * choisir l'affichage de chacun (Fontsource impose « swap » partout).
+ * Polices de l'interface (docs/02 §3, ADR-054) : les fichiers de Fontsource 5.3.0, copiés dans
+ * public/fonts avec leur licence SIL OFL 1.1 (ADR-063 D3) pour garder une adresse stable : le script
+ * public/font-preloads.js précharge les faces du premier écran de chaque page.
  *
  * - Newsreader (titres) : un caractère à empattements de la presse, pour les titres seulement ;
  * - Atkinson Hyperlegible Next (texte) : dessinée pour la lisibilité, l / I / 1 et 0 / O distincts ;
@@ -12,21 +13,20 @@
  * un fichier que si la page contient un caractère de sa plage (unicode-range).
  *
  * Deux règles, pour qu'aucun texte ne change de police sous les yeux (aucun décalage, NFR-02) :
- * - « swap » pour les trois fichiers « latin », préchargés par index.html : ils arrivent avant le
+ * - « swap » pour les trois fichiers « latin », préchargés par public/font-preloads.js : ils arrivent avant le
  *   premier rendu ;
  * - « optional » pour le latin étendu : chargé à son premier usage, il sert s'il arrive dans les
  *   100 ms ; sinon le texte garde la police de secours jusqu'au prochain chargement de la page.
  */
 
-/* --- Premier écran : préchargées (index.html), affichage « swap » ---------------------------- */
+/* --- Premier écran : préchargées (public/font-preloads.js), affichage « swap » ---------------------------- */
 
 @font-face {
   font-family: "Newsreader Variable";
   font-style: normal;
   font-display: swap;
   font-weight: 200 800;
-  src: url("../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2")
-    format("woff2-variations");
+  src: url("/fonts/newsreader-latin-wght-normal.woff2") format("woff2-variations");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -37,8 +37,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 200 800;
-  src: url("../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2")
-    format("woff2-variations");
+  src: url("/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2-variations");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -49,8 +48,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 200 800;
-  src: url("../../node_modules/@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2")
-    format("woff2-variations");
+  src: url("/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2") format("woff2-variations");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -63,8 +61,7 @@
   font-style: normal;
   font-display: optional;
   font-weight: 200 800;
-  src: url("../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-ext-wght-normal.woff2")
-    format("woff2-variations");
+  src: url("/fonts/newsreader-latin-ext-wght-normal.woff2") format("woff2-variations");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
@@ -76,7 +73,7 @@
   font-style: normal;
   font-display: optional;
   font-weight: 200 800;
-  src: url("../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2")
+  src: url("/fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2")
     format("woff2-variations");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
@@ -89,10 +86,46 @@
   font-style: normal;
   font-display: optional;
   font-weight: 200 800;
-  src: url("../../node_modules/@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-ext-wght-normal.woff2")
+  src: url("/fonts/atkinson-hyperlegible-mono-latin-ext-wght-normal.woff2")
     format("woff2-variations");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
     U+A720-A7FF;
+}
+
+/* --- Page d'accueil seulement (registre « Didone », ADR-063) ------------------------------------
+ * Bodoni Moda (romain et italique, axes de graisse et de taille optique) et Caveat Brush, réduite
+ * aux minuscules françaises de ses trois phrases. Le romain et Caveat sont préchargés sur « / »
+ * seulement ; l'italique n'apparaît que plus bas dans la page.
+ */
+
+@font-face {
+  font-family: "Bodoni Moda Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("/fonts/bodoni-moda-latin-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Bodoni Moda Variable";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("/fonts/bodoni-moda-latin-italic.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Caveat Brush";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/caveat-brush-french.woff2") format("woff2");
 }

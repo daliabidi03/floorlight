@@ -46,6 +46,7 @@ PUBLIC_REGISTRY_PATHS = {
 }
 # Petite image d'un instrument (EXT-65) : un logo ou un drapeau n'est pas un cours
 PUBLIC_LOGO_PATH = f"{API_PREFIX}/public/logos/{{symbol}}"
+PUBLIC_GAME_ROOM_PATH = f"{API_PREFIX}/public/game-room/figures"
 PUBLIC_PATHS = {
     HEALTH_PATH,
     PUBLIC_PLACES_PATH,
@@ -53,6 +54,7 @@ PUBLIC_PATHS = {
     *PUBLIC_OVERVIEW_PATHS,
     *PUBLIC_REGISTRY_PATHS,
     PUBLIC_LOGO_PATH,
+    PUBLIC_GAME_ROOM_PATH,
 }
 # `{symbol}`, `{job_id}`… : remplacés par une valeur quelconque, la requête doit échouer avant.
 PATH_PARAMETER = re.compile(r"\{[^}]+\}")

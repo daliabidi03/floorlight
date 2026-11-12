@@ -83,6 +83,19 @@ def test_a_new_player_sees_five_chapters_and_only_the_first_level_open(
     assert levels[FIRST_LEVEL]["places"] == []
 
 
+def test_a_visitor_reads_the_number_of_levels_without_any_token(api: TestClient) -> None:
+    # ADR-063 D4 : l'accueil dit combien de niveaux attendent, sans rien d'un joueur
+    response = api.get("/api/v1/market/public/game-room/figures")
+
+    assert response.status_code == 200, response.text
+    figures = response.json()
+    assert figures["levels"] == LEVEL_COUNT
+    assert figures["chapters"] == CHAPTER_COUNT
+    assert sum(nature["levels"] for nature in figures["byNature"]) == LEVEL_COUNT
+    assert {nature["label"] for nature in figures["byNature"]} == {"Fictif", "Simulé", "Réel"}
+    assert "public" in response.headers["cache-control"]
+
+
 def test_a_locked_or_unknown_level_is_refused(
     api: TestClient, learner: Callable[[UUID], dict[str, str]]
 ) -> None:

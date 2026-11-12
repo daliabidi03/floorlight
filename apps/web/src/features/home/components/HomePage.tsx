@@ -1,40 +1,39 @@
-import { lazy, Suspense, useRef } from "react";
+import { useReducedMotion } from "motion/react";
+import { useRef } from "react";
 
-import { useIsNearViewport } from "@/shared/lib/useIsNearViewport";
-import { useIsPageIdle } from "@/shared/lib/useIsPageIdle";
-
-import { HomeHero } from "./HomeHero";
-import { SpectrumSection } from "./SpectrumSection";
-
-const HomeMarkets = lazy(async () => ({ default: (await import("./HomeMarkets")).HomeMarkets }));
-
-/** Le portail se prépare un peu avant d'entrer dans l'écran : le visiteur ne le voit pas arriver. */
-const MARKETS_APPROACH_PX = 300;
-const MARKETS_PLACEHOLDER = <div aria-busy="true" className="min-h-screen" />;
+import "../home.css";
+import { useHomeMark } from "../hooks/useHomeMark";
+import { useRevealObserver } from "../hooks/useRevealObserver";
+import { useScrollChoreography } from "../hooks/useScrollChoreography";
+import { HeroStage } from "./HeroStage";
+import { HomeFaq } from "./HomeFaq";
+import { MarketsStage } from "./MarketsStage";
+import { ModulesTable } from "./ModulesTable";
+import { RevealStage } from "./RevealStage";
+import { StatementBand } from "./StatementBand";
 
 /**
- * Page d'accueil publique (ADR-033) : la salle de marché du monde, à cet instant. Le premier écran
- * et les quatre marchés d'abord ; le reste n'est chargé qu'à l'approche de l'écran, page au repos :
- * sur téléphone, il pesait sur l'affichage de l'ouverture sans être vu (ADR-030 D3). Le récit
- * « Comment fonctionne une salle de marché » est sur la page « Découvrir ».
+ * Page d'accueil publique, « scroll-chorégraphiée » (ADR-063) : trois étages épinglés (l'ouverture,
+ * la révélation du port de nuit, les quatre marchés) entre des bandes sur fonds alternés (la
+ * phrase, « Ce que vous trouvez ici », les questions). Un seul gestionnaire de défilement écrit les
+ * valeurs animées, un seul IntersectionObserver fait apparaître les éléments. Avec moins
+ * d'animations : des sections ordinaires, sans épinglage ni mots découpés.
  */
 export function HomePage() {
-  const portal = useRef<HTMLDivElement>(null);
-  const isNear = useIsNearViewport(portal, MARKETS_APPROACH_PX);
-  const isIdle = useIsPageIdle();
+  const root = useRef<HTMLDivElement>(null);
+  const isMoving = useReducedMotion() !== true;
+  useHomeMark();
+  useRevealObserver(isMoving);
+  useScrollChoreography(root, isMoving);
   return (
-    <>
-      <HomeHero />
-      <SpectrumSection />
-      <div ref={portal}>
-        {isNear && isIdle ? (
-          <Suspense fallback={MARKETS_PLACEHOLDER}>
-            <HomeMarkets />
-          </Suspense>
-        ) : (
-          MARKETS_PLACEHOLDER
-        )}
-      </div>
-    </>
+    <div ref={root} className="didone">
+      <div aria-hidden="true" data-page-progress="" className="d-rail" />
+      <HeroStage />
+      <StatementBand />
+      <RevealStage />
+      <MarketsStage />
+      <ModulesTable />
+      <HomeFaq />
+    </div>
   );
 }

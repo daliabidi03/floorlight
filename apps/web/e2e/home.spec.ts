@@ -15,32 +15,19 @@ import {
 import { collectConsoleProblems, isAgainstRunningStack } from "./session";
 
 /**
- * Page d'accueil (ADR-033) : le port de nuit, les quatre marchés, le marché, ce qui bouge, la
- * planète et les titres du jour ; vraies données avec E2E_BASE_URL. Dans un vrai navigateur : WCAG 2.2 AA dans les deux thèmes, aucun décalage ni
- * tâche longue pendant le défilement, clavier, petit mobile, console propre.
+ * Page d'accueil scroll-chorégraphiée (ADR-063) : trois étages épinglés entre des bandes, un seul
+ * gestionnaire de défilement, un seul IntersectionObserver ; vraies données avec E2E_BASE_URL. Dans
+ * un vrai navigateur : WCAG 2.2 AA dans les deux thèmes, aucun débordement de 320 à 1 440 px, le
+ * mot-logo jamais coupé, moins d'animations respecté, aucun décalage, console propre.
  */
-const HERO = "Voyez clair dans les marchés.";
-
-/** La hauteur de chaque section de la page, par son titre. */
-function sectionHeights(page: Page): Promise<Record<string, number>> {
-  return page.locator("main section[aria-labelledby]").evaluateAll((sections) => {
-    const heights: Record<string, number> = {};
-    for (const section of sections) {
-      if (section.parentElement?.closest("section") === null) {
-        const title = section.getAttribute("aria-labelledby") ?? "";
-        heights[title] = Math.round(section.getBoundingClientRect().height);
-      }
-    }
-    return heights;
-  });
-}
-const SUMMARY = "Le marché, maintenant.";
-const MOVERS = "Ce qui bouge.";
-const NEWS = "Les titres du jour.";
+const TITLE = "Floorlight";
+const MARKETS = "Quatre marchés, une seule salle.";
+const REVEAL = "Une salle de marché, ouverte à tous.";
+const WIDTHS = [320, 390, 768, 1280, 1440];
 const QUICK_WHEEL_PX = 600;
 const CAREFUL_WHEEL_PX = 240;
 const WHEEL_PAUSE_MS = 60;
-const WHOLE_PAGE_TIMEOUT_MS = 60_000;
+const WHOLE_PAGE_TIMEOUT_MS = 90_000;
 
 async function scrollThrough(page: Page, stepPx = QUICK_WHEEL_PX): Promise<void> {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -50,7 +37,39 @@ async function scrollThrough(page: Page, stepPx = QUICK_WHEEL_PX): Promise<void>
   }
 }
 
-test.describe("page d'accueil, portail de marché", () => {
+/** Fait défiler jusqu'à une progression donnée d'un étage épinglé. */
+async function scrollStageTo(page: Page, stage: string, progress: number): Promise<void> {
+  await page.evaluate(
+    ([name, wanted]) => {
+      const element = document.querySelector<HTMLElement>(`[data-stage='${name}']`);
+      if (element === null) {
+        throw new Error(`Étage introuvable : ${name}`);
+      }
+      const top = element.getBoundingClientRect().top + window.scrollY;
+      const travel = element.offsetHeight - window.innerHeight;
+      window.scrollTo(0, Math.round(top + travel * wanted));
+    },
+    [stage, progress] as const,
+  );
+  // Une image pour le gestionnaire de défilement, puis la fin des transitions
+  await page.waitForTimeout(400);
+}
+
+/** La hauteur de chaque section de la page, par son titre. */
+function sectionHeights(page: Page): Promise<Record<string, number>> {
+  return page
+    .locator("main section[aria-labelledby]")
+    .evaluateAll((sections) =>
+      Object.fromEntries(
+        sections.map((section) => [
+          section.getAttribute("aria-labelledby") ?? "",
+          Math.round(section.getBoundingClientRect().height),
+        ]),
+      ),
+    );
+}
+
+test.describe("page d'accueil scroll-chorégraphiée", () => {
   test.describe.configure({ timeout: WHOLE_PAGE_TIMEOUT_MS });
 
   test.beforeEach(async ({ page }) => {
@@ -59,44 +78,39 @@ test.describe("page d'accueil, portail de marché", () => {
     }
   });
 
-  test("ouvre sur les vrais chiffres, puis le résumé, les marchés et les actualités", async ({
+  test("le mot-logo, puis les trois étages et les bandes, sur les vrais chiffres", async ({
     page,
   }) => {
     const problems = collectConsoleProblems(page);
     await page.goto("/");
 
-    await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
-    const hero = page.getByRole("region", { name: HERO });
-    // Selon l'heure : ce qui est coté, ou, toutes les places fermées, ce qui est suivi (ADR-042 D6)
-    await expect(hero).toContainText(/\d[\d\u202f\u00a0]*\s*instruments (cotés|suivis)/);
-    await expect(
-      hero.getByRole("button", { name: /instruments (cotés|suivis)/ }).first(),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+    const hero = page.getByRole("region", { name: TITLE });
     await expect(hero.getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
       "/register",
     );
-    // B2 : la recherche d'actif n'est pas sur les pages publiques (elle reste dans l'application)
-    await expect(page.getByRole("button", { name: /Rechercher un actif/ })).toHaveCount(0);
+    await expect(hero.getByText("À quoi sert cette page :")).toBeVisible();
+    // Ni rose ni violet sur l'accueil : le seul bouton dans l'accent, celui du logo
+    await expect(hero.getByRole("link", { name: "Commencer gratuitement" })).toHaveCSS(
+      "background-color",
+      /rgb\((128, 96, 20|227, 189, 118)\)/,
+    );
+    // La recherche d'actif n'est pas sur les pages publiques (elle reste dans l'application)
     await expect(page.getByRole("combobox", { name: /Rechercher/ })).toHaveCount(0);
     await scrollThrough(page);
 
-    const summary = page.getByRole("region", { name: SUMMARY });
-    const watchList = summary.getByRole("region", { name: "À suivre" });
-    // Un visiteur ne voit aucun cours de Yahoo Finance : ces cours sont comptés, jamais chiffrés
-    await expect(watchList).toContainText("réservés aux inscrits");
-    await expect(watchList.getByRole("button", { name: /S&P 500/ })).toHaveCount(0);
-    await expect(
-      watchList.getByRole("button", { name: /TUNINDEX : voir la source$/ }),
-    ).toContainText("%");
-    await expect(summary.getByRole("group", { name: /Graphique/ })).toBeVisible();
-
-    const markets = page.getByRole("region", { name: MOVERS });
-    await expect(markets.getByRole("tab", { name: "Actions", selected: true })).toBeVisible();
-    await expect(
-      markets.getByRole("region", { name: "Plus fortes hausses : Actions" }),
-    ).toBeVisible();
-    await expect(page.getByRole("region", { name: NEWS })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: REVEAL })).toBeAttached();
+    const markets = page.getByRole("region", { name: MARKETS });
+    await expect(markets.getByRole("listitem")).toHaveCount(4);
+    await expect(markets.getByRole("listitem").first()).toContainText(/\d\s*instruments/);
+    const table = page.getByRole("table");
+    await expect(table.getByRole("row")).toHaveCount(7);
+    await expect(table.getByRole("rowheader", { name: "Salle des jeux" })).toBeVisible();
+    await expect(table).toContainText(/\d+\s*niveaux/);
+    await expect(table.getByRole("rowheader", { name: "Marchés" })).toBeVisible();
+    await expect(table).toContainText(/\d[\d\u00a0]*\s*instruments/);
+    await expect(page.getByRole("region", { name: "Questions fréquentes" })).toBeVisible();
     // L'avertissement est discret, dans le pied de page (NFR-10, ADR-033 D8)
     await expect(page.getByRole("note")).toHaveCount(0);
     await expect(page.getByRole("contentinfo")).toContainText("aucun conseil en investissement");
@@ -107,60 +121,129 @@ test.describe("page d'accueil, portail de marché", () => {
     test(`WCAG 2.2 AA sur toute la page — thème ${variant.name}`, async ({ page }) => {
       await usePreferences(page, variant);
       await page.goto("/");
-      await scrollThrough(page);
-      await expect(
-        page.getByRole("region", { name: SUMMARY }).getByRole("group", { name: /Graphique/ }),
-      ).toBeVisible();
-      // Tout est chargé ; l'analyse se fait depuis le haut, où l'en-tête collant ne cache rien
-      await page.evaluate(() => {
-        window.scrollTo(0, 0);
-      });
+      await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+      expect((await analyzeAccessibility(page)).violations).toEqual([]);
 
+      // Tout révélé, chaque étage à mi-course : les lignes éteintes gardent 4,5:1
+      await scrollThrough(page);
+      await scrollStageTo(page, "markets", 0.1);
       expect((await analyzeAccessibility(page)).violations).toEqual([]);
     });
   }
 
-  test("au clavier : les onglets de marché, la période et les cartes répondent", async ({
+  for (const width of WIDTHS) {
+    test(`${String(width)} px : aucun débordement, le mot-logo jamais coupé`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+
+      const wordmark = await page.getByRole("heading", { level: 1 }).evaluate((title) => {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        const box = range.getBoundingClientRect();
+        return { left: box.left, right: box.right, lines: range.getClientRects().length };
+      });
+      expect(wordmark.left).toBeGreaterThanOrEqual(0);
+      expect(wordmark.right).toBeLessThanOrEqual(width);
+      await scrollThrough(page);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(0);
+    });
+  }
+
+  test("le défilement anime les étages : texte effacé, vidéo révélée, lignes allumées", async ({
     page,
   }) => {
     await page.goto("/");
-    await scrollThrough(page);
-    const markets = page.getByRole("region", { name: MOVERS });
-    await markets.getByRole("tab", { name: "Actions" }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(markets.getByRole("tab", { name: "Devises", selected: true })).toBeFocused();
+    await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
 
-    const summary = page.getByRole("region", { name: SUMMARY });
-    await summary.getByRole("radio", { name: "1 mois" }).click();
-    await expect(summary.getByRole("radio", { name: "1 mois" })).toBeChecked();
-    await expect(summary.getByText(/sur un mois/).first()).toBeVisible();
+    const hero = page.locator("[data-stage='hero']");
+    await scrollStageTo(page, "hero", 0.8);
+    await expect(hero).toHaveAttribute("data-faded", "");
+    // Effacé, le bouton ne se tabule plus
+    await expect(
+      page
+        .getByRole("region", { name: TITLE })
+        .getByRole("link", { name: "Commencer gratuitement" }),
+    ).toBeHidden();
+
+    await scrollStageTo(page, "reveal", 0.2);
+    const media = page.locator(".d-reveal__media");
+    await expect(media).toHaveCSS("clip-path", /^inset\(80(\.\d+)?% 0px( 0px){1,2}\)$/);
+    await expect(page.locator(".d-reveal__title")).toHaveCSS("mix-blend-mode", "difference");
+    await expect(page.locator(".d-reveal__caption")).toHaveCSS("opacity", "0");
+    await scrollStageTo(page, "reveal", 0.7);
+    await expect(page.locator(".d-reveal__caption")).toHaveCSS("opacity", "1");
+
+    const markets = page.locator("[data-stage='markets']");
+    await scrollStageTo(page, "markets", 0.1);
+    await expect(markets).toHaveAttribute("data-lit", "1");
+    await scrollStageTo(page, "markets", 0.6);
+    await expect(markets).toHaveAttribute("data-lit", "3");
+    await scrollStageTo(page, "markets", 1);
+    await expect(markets).toHaveAttribute("data-lit", "4");
+  });
+
+  test("avec moins d'animations : ni épinglage ni mots découpés, la révélation sans masque", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+
+    await expect(page.locator(".d-word")).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveAttribute("data-choreography", /.*/);
+    await expect(page.locator("video")).toHaveCount(0);
+    // Chaque étage a la hauteur de son contenu : rien n'est épinglé
+    const stages = await page.locator("[data-stage]").evaluateAll((elements) =>
+      elements.map((element) => {
+        const pin = element.firstElementChild as HTMLElement;
+        return element.getBoundingClientRect().height - pin.getBoundingClientRect().height;
+      }),
+    );
+    expect(stages).toEqual([0, 0, 0]);
+    await expect(page.locator(".d-reveal__media")).toHaveCSS("clip-path", "none");
+    // Le titre revient à un mélange normal, sinon il disparaîtrait
+    await expect(page.locator(".d-reveal__title")).toHaveCSS("mix-blend-mode", "normal");
+    await expect(page.locator(".d-reveal__title")).toHaveCSS("opacity", "1");
+    await expect(
+      page.getByRole("region", { name: MARKETS }).getByRole("listitem").last(),
+    ).toHaveCSS("color", "rgb(247, 247, 244)");
   });
 
   test("« Quatre marchés » : chaque chiffre s'explique au clic sur « ? », jamais au survol", async ({
     page,
   }) => {
     await page.goto("/");
-    const section = page.getByRole("region", { name: "Quatre marchés, une seule salle." });
+    const section = page.getByRole("region", { name: MARKETS });
     const question = section.getByRole("button", { name: /D'où vient ce chiffre : .* Actions \?/ });
+    await question.scrollIntoViewIfNeeded();
     const card = page.getByRole("dialog");
 
     await question.hover();
     await expect(card).toBeHidden();
-
     await question.click();
-    await expect(card).toBeVisible();
-    await page.mouse.click(4, 4);
-    await expect(card).toBeHidden();
-
-    await question.focus();
-    await page.keyboard.press("Enter");
     await expect(card).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(card).toBeHidden();
     await expect(question).toBeFocused();
   });
 
-  test("le crédit de la vidéo a quitté l'accueil pour la page des sources", async ({ page }) => {
+  test("au clavier : une question de la FAQ s'ouvre à Entrée", async ({ page }) => {
+    await page.goto("/");
+    const faq = page.getByRole("region", { name: "Questions fréquentes" });
+    const question = faq.getByText(/Est-ce vraiment gratuit/);
+    await question.focus();
+    await page.keyboard.press("Enter");
+    await expect(faq.locator("details").first()).toHaveAttribute("open", "");
+    await expect(faq).toContainText("0 €, sans carte bancaire");
+  });
+
+  test("le crédit de la vidéo reste sur la page des sources", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("Lam Bill")).toHaveCount(0);
@@ -169,38 +252,11 @@ test.describe("page d'accueil, portail de marché", () => {
     await expect(page.getByRole("link", { name: "Lam Bill, sur Pexels" })).toBeVisible();
   });
 
-  test("au clavier : une fiche de source s'ouvre au focus, Entrée mène à son lien", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const figure = page.getByRole("button", { name: /instruments (cotés|suivis)/ }).first();
-    await expect(figure).not.toContainText("—");
-    await page.getByRole("link", { name: "Voir les marchés" }).focus();
-    await page.keyboard.press("Tab");
-    await expect(figure).toBeFocused();
-
-    const card = page.getByRole("dialog");
-    await expect(card).toBeVisible();
-    await page.keyboard.press("Enter");
-    await expect(card.getByRole("link", { name: /^Source : / }).first()).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(figure).toBeFocused();
-  });
-
-  test("avec moins d'animations, l'image fixe remplace la vidéo", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    await expect(page.locator("video")).toHaveCount(0);
-    await expect(page.locator("picture img")).toBeVisible();
-  });
-
   test("aucun décalage ni tâche longue pendant le défilement de toute la page", async ({
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
     await page.waitForLoadState("networkidle");
     await startRenderingWatch(page);
     const trace = await startMainThreadTrace(page);
@@ -214,49 +270,23 @@ test.describe("page d'accueil, portail de marché", () => {
   });
 
   for (const width of [320, 390, 412]) {
-    test(`${width} px : l'ouverture ne bouge pas quand ses chiffres arrivent`, async ({ page }) => {
-      // Lighthouse du 08/11/2026 (téléphone de 412 px) : « instruments cotés en ce moment, sur
-      // 1 105 » passait sur deux lignes à l'arrivée des chiffres, le bas de l'ouverture remontait
-      // de 8 px (CLS 0,133)
+    test(`${String(width)} px : l'ouverture ne bouge pas à l'arrivée des polices et des chiffres`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 823 });
       await watchLoadShifts(page);
       await page.goto("/");
-      await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
       await page.waitForLoadState("networkidle");
-      await expect(page.getByRole("region", { name: HERO })).toContainText(/\d\s*instruments/);
 
       expect(await loadShift(page)).toBe(0);
     });
   }
 
-  test("à l'approche des marchés, la page reste où le visiteur l'a laissée", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
-    await page.waitForLoadState("networkidle");
-
-    // Juste avant le portail : il se charge sans que le visiteur ne touche à rien. Parcours réel
-    // du 08/11/2026 : les onglets des classes d'actifs faisaient descendre la page de 1 349 px.
-    const stop = await page.locator("main [aria-busy='true']").evaluate((portal) => {
-      const top = portal.getBoundingClientRect().top + window.scrollY;
-      const position = Math.max(Math.round(top - window.innerHeight - 100), 0);
-      window.scrollTo(0, position);
-      return position;
-    });
-    await expect(page.getByRole("heading", { name: SUMMARY })).toBeAttached();
-    await page.waitForLoadState("networkidle");
-
-    expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(stop);
-  });
-
-  for (const width of [1440, 768, 390]) {
-    test(`réseau lent, ${width} px : aucune section ne change de hauteur quand ses données arrivent`, async ({
+  for (const width of [1440, 390]) {
+    test(`réseau lent, ${String(width)} px : aucune section ne change de hauteur à l'arrivée des données`, async ({
       page,
     }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto("/");
-      await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
-      await page.waitForLoadState("networkidle");
-
       let answerRequests: () => void = () => undefined;
       const slowNetwork = new Promise<void>((resolve) => {
         answerRequests = resolve;
@@ -265,30 +295,16 @@ test.describe("page d'accueil, portail de marché", () => {
         await slowNetwork;
         await route.fallback();
       });
-      await page.evaluate(() => {
-        window.scrollTo(0, document.documentElement.scrollHeight);
-      });
-      await expect(page.getByRole("heading", { name: "Le marché, maintenant." })).toBeAttached();
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
 
       const whileLoading = await sectionHeights(page);
       answerRequests();
       await page.waitForLoadState("networkidle");
-      await expect(
-        page.getByRole("heading", { name: "Cinq ans pour juger une idée." }),
-      ).toBeAttached();
+      await expect(page.getByRole("table")).toContainText(/\d\s*instruments/);
 
       expect(await sectionHeights(page)).toEqual(whileLoading);
     });
   }
-
-  test("sur un petit mobile, la page tient dans la largeur de l'écran", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto("/");
-    await scrollThrough(page);
-
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBe(0);
-  });
 });

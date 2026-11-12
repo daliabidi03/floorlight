@@ -16,7 +16,11 @@ const HOME_ARTICLES = 7;
 /** Instruments, places de cotation et sources officielles, comptés par le serveur. */
 export function usePublicFigures() {
   const result = useGetPublicFigures({ query: { staleTime: FIGURES_STALE_MS } });
-  return { figures: result.data?.status === 200 ? result.data.data : null };
+  return {
+    figures: result.data?.status === 200 ? result.data.data : null,
+    hasError: result.isError,
+    retry: () => void result.refetch(),
+  };
 }
 
 /** Derniers titres de la page d'accueil, d'une classe d'actifs ou de toutes. */
