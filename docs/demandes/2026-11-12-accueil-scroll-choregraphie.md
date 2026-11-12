@@ -171,3 +171,34 @@ Le reste de ton plan de nuit est validé : task check, reconstruction, parcours 
 Lighthouse, retour au mode réel différé, fusion de la PR #49 seulement si tout est vert,
 et https://localhost:5443 qui répond avant 7 h. Ensuite, fais le résumé et continue.
 ```
+
+## Changement de plan de l'utilisateur du 12/11/2026 (après-midi), mot pour mot
+
+```text
+Changement de plan : je veux le nouvel accueil en ligne maintenant, avec la coupure la
+plus courte possible pour la professeure.
+
+1. Maintenant : lance le git rm préparé des 34 anciens fichiers et de leurs deux tests,
+   vérifie qu'aucun import ni test ne les cite encore, puis lance task check (plateforme
+   en marche, interface isolée).
+2. Sécurité de retour : avant de construire, étiquette les images actuelles de web et de
+   market-engine (docker tag … :avant-accueil) pour pouvoir revenir en arrière en une
+   commande.
+3. Construis seulement les images web et market-engine pendant que les anciens
+   conteneurs tournent. Vérifie d'abord la charge (sous 10) et le disque.
+4. Bascule rapide : docker compose up -d --no-deps --wait sur web, market-engine et les
+   services qui partagent l'image de market-engine. Rien d'autre ne redémarre, et la
+   coupure doit durer moins d'une minute.
+5. Contrôle immédiat : https://localhost:5443 répond, le nouvel accueil s'affiche,
+   l'endpoint public des niveaux répond, le mode est réel différé et la console est
+   propre.
+6. Parcours réels ciblés seulement : accueil, liens publics, thème et audit du site.
+   Pas la série complète en journée.
+7. Si tout est vert : fusionne la PR #49 tout de suite. La série complète des parcours
+   réels et Lighthouse restent cette nuit (1 h – 7 h). Si un point échoue cette nuit,
+   corrige-le dans une nouvelle PR.
+8. Si la bascule échoue : reviens immédiatement aux images :avant-accueil pour que le
+   site reste accessible, puis cherche la cause.
+
+Fais-moi un résumé court dès que le site répond avec le nouvel accueil.
+```
