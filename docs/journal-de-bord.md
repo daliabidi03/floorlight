@@ -64,7 +64,21 @@ Demande du 12/11/2026, enregistrée mot pour mot : [`docs/demandes/2026-11-12-ac
 - **Polices préchargées sans servir** : connexion et inscription préchargeaient la police mono, qui n'y sert pas. Elle n'est plus préchargée sur ces deux pages.
 - **Parcours du thème qui n'aboutissait plus** (`e2e/theme.spec.ts`, aussi sur `main`). En interface seule, une route non simulée atteignait le vrai gateway de la plateforme démarrée : réponse 401 au jeton factice, session relancée sans fin, réseau jamais au repos. Le serveur des parcours d'interface relaie désormais vers un port fermé, et le parcours passe en 12 s.
 
-**Vérification de nuit :** en cours.
+**Mise en ligne en journée (changement de plan de l'utilisateur, 12/11/2026) :**
+- **Retrait des 34 fichiers de l'ancien accueil et de leurs deux tests** (`git rm`, accord de l'utilisateur). Plus aucun import, test ni ligne de la matrice ne les cite. Typage et lint verts.
+- **Contrôle (ADR-032), plateforme en marche, interface isolée** : lint, types, tests, e2e d'interface, puis build de l'interface et des paquets Java. `build:images`, qui reconstruit toutes les images, est remplacé par la construction des six seules images concernées.
+  - Un test web a échoué une fois sous une charge de 21 (`GameRoomPage.test.tsx`, attente d'une seconde), pendant que Time Machine et le compilateur de l'Apple Neural Engine tournaient. Seul, il passe 3 fois sur 3. Aucune limite n'est relevée.
+  - Relancé sous une charge de 10 : dépôt 36, web 1 527, market-engine 1 426, ai-service 256, risk-lab 299, e2e d'interface 212, aucune nouvelle tentative.
+- **Retour possible en une commande** : les six images en service sont étiquetées `:avant-accueil` (web, market-engine, market-feed, news-feed, market-jobs, official-data). Pour market-engine, l'image en service n'existait plus comme image : son conteneur a été figé par `docker commit --pause=false`.
+- **Construction** des six images (une seule construction de market-engine, partagée) pendant que les anciens conteneurs tournaient : 3 min 50 s, avec une charge de 9 et 12 Go libres.
+- **Bascule** `docker compose up -d --no-deps --wait` sur ces six services seulement : **coupure de 5,5 s** (10 sondes de https://localhost:5443 en échec sur 52, de 15:14:12 à 15:14:18). Tous les conteneurs sont en bonne santé.
+- **Contrôle immédiat** sur 5443 :
+  - le nouvel accueil s'affiche, console propre pour un visiteur comme pour une personne connectée ;
+  - l'endpoint public répond : 20 niveaux, 5 chapitres, 8 « Fictif », 7 « Simulé », 5 « Réel » ;
+  - mode « Réel différé » ; Dali et la cloche présents.
+- **Parcours réels ciblés** (accueil, liens publics, thème, audit du site) : **29 réussis, 0 échec**, aucune nouvelle tentative.
+
+**Vérification de nuit (1 h – 7 h) :** série complète des parcours réels et Lighthouse, à venir.
 
 ---
 
