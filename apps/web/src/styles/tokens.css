@@ -25,6 +25,10 @@
   --text-muted: #a8a69e;
   --accent: #e3bd76;
   --accent-contrast: #0a0a0b;
+  /* La pilule claire de l'entrée active et du bouton principal : un ivoire sourd, qui ne prend pas
+     la première place au contenu (critique du lot 2) */
+  --pill-active: #dedad0;
+  --pill-active-text: #0a0a0b;
   --gain: #34e3a0;
   --loss: #ff6079;
   --warning: #ff9f43;
@@ -204,8 +208,8 @@
 
 :root {
   /* Grille et barre latérale */
-  --sidebar-width: 240px;
-  --sidebar-width-collapsed: 72px;
+  --sidebar-width: 256px;
+  --sidebar-width-collapsed: 76px;
   --grid-gutter: 24px;
 
   /*

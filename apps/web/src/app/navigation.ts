@@ -59,7 +59,7 @@ export interface NavigationGroup {
 
 export const NAVIGATION: NavigationGroup[] = [
   {
-    label: "Marchés",
+    label: "Salle",
     screens: [
       {
         path: "/dashboard",

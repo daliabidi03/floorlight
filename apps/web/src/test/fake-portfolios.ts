@@ -43,6 +43,7 @@ export function fakeJournalLine(
     currency: "USD",
     amount: "100000.00",
     cashAfter: "100000.00",
+    realizedPnl: null,
     symbol: null,
     quantity: null,
     price: null,

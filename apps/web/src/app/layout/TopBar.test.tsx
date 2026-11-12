@@ -20,8 +20,9 @@ async function topBar(permissions: string[]) {
     ...EMPTY_HISTORY,
   });
   await renderAppAt("/transactions");
-  const search = await screen.findByRole("button", { name: /Rechercher un actif/ });
-  const header = search.closest("header");
+  // La recherche est dans la barre latérale (EXT-89) : la cloche est dans la barre du haut
+  const bell = await screen.findByRole("button", { name: /Notifications/ });
+  const header = bell.closest("header");
   if (header === null) throw new Error("barre du haut absente");
   return header;
 }

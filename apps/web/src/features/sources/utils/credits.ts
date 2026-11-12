@@ -7,3 +7,6 @@ export const AUTH_VIDEO_URL = "https://www.pexels.com/video/financial-market-757
 /** La photo de l'ouverture de l'accueil (ADR-063 D5), sur Pexels. */
 export const HOME_PHOTO_URL =
   "https://www.pexels.com/photo/magnifying-glass-on-top-of-document-6801648/";
+
+/** Les images de la barre latérale de l'application (EXT-89, ADR-065 D2), licence MIT. */
+export const FLUENT_EMOJI_URL = "https://github.com/microsoft/fluentui-emoji";

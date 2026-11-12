@@ -6,48 +6,64 @@ import { NavLink } from "react-router";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { classNames } from "@/shared/lib/class-names";
 
+import { InstrumentSearch } from "@/features/markets/components/InstrumentSearch";
+
 import { primaryDestinations, visibleNavigation } from "../navigation";
+import { NAV_ART, navArtUrl } from "./nav-art";
 
 const ITEM_CLASSES =
-  "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-tight";
+  "flex size-12 items-center justify-center rounded-full text-text-muted hover:bg-surface-2";
+
+/** L'image d'une destination du dock : la même que dans la barre latérale. */
+function DockArt({ path }: { path: string }) {
+  const art = NAV_ART[path];
+  return art === undefined ? null : (
+    <img
+      src={navArtUrl(art)}
+      alt=""
+      aria-hidden="true"
+      width={26}
+      height={26}
+      decoding="async"
+      className="size-[26px] object-contain"
+    />
+  );
+}
 
 /**
- * Navigation d'un téléphone (critique de design, décision du 04/11/2026) : la barre latérale
- * prenait 72 px sur 390. Les quatre écrans les plus utilisés sont sous le pouce, en bas ; « Plus »
- * ouvre toutes les rubriques permises à l'utilisateur.
+ * Le dock d'un téléphone (EXT-89, ADR-065 D1) : une pilule flottante en bas de l'écran, sous le
+ * pouce. Les quatre écrans les plus utilisés, en images ; « Plus » ouvre toutes les rubriques
+ * permises ; la recherche d'actif au bout. Chaque bouton est nommé pour le lecteur d'écran.
  */
 export function BottomNavigation() {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const { hasPermission } = useCurrentUser();
   const groups = visibleNavigation(hasPermission);
+  const canReadMarkets = hasPermission("market:read");
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-1 pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full border border-border bg-[color-mix(in_oklab,var(--surface-1)_94%,transparent)] px-2 py-1"
     >
-      <ul className="grid grid-cols-5">
-        {primaryDestinations(groups).map(({ path, shortLabel, label, icon: Icon }) => (
+      <ul className="flex items-center justify-between">
+        {primaryDestinations(groups).map(({ path, label }) => (
           <li key={path}>
             <NavLink
               to={path}
               aria-label={label}
+              title={label}
               className={({ isActive }) =>
-                classNames(
-                  ITEM_CLASSES,
-                  isActive ? "font-medium text-accent-text" : "text-text-muted",
-                )
+                classNames(ITEM_CLASSES, isActive && "bg-pill-active hover:bg-pill-active")
               }
             >
-              <Icon size={20} aria-hidden="true" />
-              <span className="max-w-full truncate">{shortLabel ?? label}</span>
+              <DockArt path={path} />
             </NavLink>
           </li>
         ))}
         <li>
           <Dialog.Root open={isMoreOpen} onOpenChange={setIsMoreOpen}>
-            <Dialog.Trigger className={classNames(ITEM_CLASSES, "text-text-muted")}>
-              <Menu size={20} aria-hidden="true" />
-              Plus
+            <Dialog.Trigger aria-label="Plus de rubriques" title="Plus" className={ITEM_CLASSES}>
+              <Menu size={22} aria-hidden="true" />
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
@@ -93,6 +109,11 @@ export function BottomNavigation() {
             </Dialog.Portal>
           </Dialog.Root>
         </li>
+        {canReadMarkets && (
+          <li>
+            <InstrumentSearch variant="icon" />
+          </li>
+        )}
       </ul>
     </nav>
   );

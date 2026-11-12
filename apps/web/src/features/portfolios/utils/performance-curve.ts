@@ -11,7 +11,9 @@ export const PERIOD_LABELS: Record<PeriodPerformanceResponsePeriod, string> = {
   ONE_WEEK: "1 semaine",
   ONE_MONTH: "1 mois",
   THREE_MONTHS: "3 mois",
+  YEAR_TO_DATE: "Depuis le 1er janvier",
   ONE_YEAR: "1 an",
+  FIVE_YEARS: "5 ans",
   SINCE_START: "Depuis le début",
 };
 

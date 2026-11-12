@@ -73,7 +73,7 @@ export function AppShell() {
             className="terminal-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-72"
           />
           {/* Une seule largeur pour tous les écrans : chaque titre commence au même endroit */}
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-[1360px]">
             <GlassSurface>
               <PageTransition>
                 <Outlet />

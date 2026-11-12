@@ -76,8 +76,8 @@ test("la barre latérale se replie et reste repliée après rechargement", async
 
   await expect(page.getByRole("button", { name: "Déplier la barre latérale" })).toBeVisible();
   const widthAfter = (await sidebar.boundingBox())?.width ?? 0;
-  expect(widthBefore).toBe(240);
-  expect(widthAfter).toBe(72);
+  expect(widthBefore).toBe(256);
+  expect(widthAfter).toBe(76);
 });
 
 test("chaque espace a son thème fixe, sans aucun bouton de thème (NFR-04, EXT-88)", async ({

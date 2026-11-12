@@ -1,0 +1,78 @@
+import { Link } from "react-router";
+
+import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
+import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
+import { useWatchlist } from "@/features/markets/hooks/useWatchlist";
+import { LivePrice } from "@/features/markets/components/LivePrice";
+import { PriceChange } from "@/features/markets/components/PriceChange";
+import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
+
+/** Les premières lignes de la liste, au bas de la barre : le reste est au tableau de bord. */
+const SHOWN_ITEMS = 5;
+/** Le pas de cotation d'un instrument absent du catalogue : deux décimales. */
+const DEFAULT_TICK_SIZE = "0.01";
+
+/**
+ * Ma liste de suivi, compacte, au bas de la barre latérale (EXT-89) : logo, symbole, dernier cours
+ * et variation du jour, en direct, lus dans l'API. Un instrument se suit depuis sa fiche.
+ */
+export function SidebarWatchlist() {
+  const { watchlist, isLoading } = useWatchlist();
+  const items = (watchlist?.items ?? []).slice(0, SHOWN_ITEMS);
+  const { quotes } = useLiveQuotes(items.map((item) => item.symbol));
+  const { instruments } = useInstrumentCatalogue();
+  const tickSizes = new Map(
+    instruments.map((instrument) => [instrument.symbol, instrument.tickSize]),
+  );
+
+  return (
+    <section aria-labelledby="sidebar-watchlist" className="border-t border-border px-3 pt-4 pb-3">
+      <h2 id="sidebar-watchlist" className="px-3 pb-2 font-sans text-xs text-text-muted">
+        Ma liste
+      </h2>
+      {isLoading && <div aria-busy="true" className="h-40" />}
+      {watchlist !== null && items.length === 0 && (
+        <p className="px-3 text-xs leading-relaxed text-text-muted">
+          Suivez un instrument depuis{" "}
+          <Link to="/markets" className="text-text underline underline-offset-2">
+            sa fiche
+          </Link>
+          .
+        </p>
+      )}
+      {items.length > 0 && (
+        <ul className="flex flex-col">
+          {items.map((item) => {
+            const live = quotes[item.symbol];
+            return (
+              <li key={item.symbol}>
+                <Link
+                  to={`/markets/${item.symbol}`}
+                  className="grid min-h-10 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 rounded-xl px-3 py-1 text-xs hover:bg-surface-2"
+                >
+                  <SymbolLogo
+                    symbol={item.symbol}
+                    size="inline"
+                    {...(item.name === null ? {} : { name: item.name })}
+                  />
+                  <span className="font-numeric font-medium text-text">{item.symbol}</span>
+                  {live === undefined ? (
+                    <span className="text-text-muted">—</span>
+                  ) : (
+                    <span className="flex flex-col items-end leading-tight">
+                      <LivePrice
+                        live={live}
+                        tickSize={tickSizes.get(item.symbol) ?? DEFAULT_TICK_SIZE}
+                      />
+                      <PriceChange quote={live.quote} />
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

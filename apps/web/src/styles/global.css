@@ -12,6 +12,8 @@
   --color-accent: var(--accent);
   --color-accent-contrast: var(--accent-contrast);
   --color-accent-text: var(--accent-text);
+  --color-pill-active: var(--pill-active);
+  --color-pill-active-text: var(--pill-active-text);
   --color-gain: var(--gain);
   --color-gain-text: var(--gain-text);
   --color-loss: var(--loss);
@@ -523,4 +525,31 @@
 
 :root[data-rendering="light"] .animate-ticker {
   animation-timing-function: steps(240);
+}
+
+/*
+ * Les puces de la barre du haut de l'application (EXT-89) : des pilules au filet d'un pixel, à
+ * peine plus claires que le fond. Le badge du mode des données y prend la même forme.
+ */
+@layer components {
+  .topbar-chip {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: var(--surface-1);
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .topbar-badge > span,
+  .topbar-badge > span > span:first-child {
+    min-height: 2.25rem;
+    border-radius: 9999px;
+    padding-inline: 0.75rem;
+  }
 }

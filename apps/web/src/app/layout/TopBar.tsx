@@ -3,25 +3,26 @@ import { Link } from "react-router";
 import { UserMenu } from "@/features/auth/components/UserMenu";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { DaliButton } from "@/features/dali/components/DaliButton";
-import { InstrumentSearch } from "@/features/markets/components/InstrumentSearch";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 
+import { AlertsChip } from "./AlertsChip";
 import { BrandMark } from "./BrandMark";
 import { SessionClock } from "./SessionClock";
 
 /**
- * Barre du haut (docs/02 §7) : horloge de séance et état des marchés à gauche ; recherche d'actif
- * en pilule (Ctrl+K), « Passer un ordre » en pilule dès 1 280 px (EXT-68), Dali, cloche
- * des notifications (EXT-53) et compte à droite. Tient sans débordement dès 320 px de large.
+ * Barre du haut de l'application (EXT-89, ADR-065 D1) : à gauche, des puces en pilule — l'heure et
+ * les places ouvertes, le mode des données, les alertes de prix en attente ; à droite, le seul
+ * bouton principal de l'écran, blanc et en pilule (« Passer un ordre »), puis Dali, la cloche et le
+ * compte. La recherche est dans la barre latérale (et dans le dock d'un téléphone). Tient sans
+ * débordement dès 320 px de large.
  */
 export function TopBar() {
   const { hasPermission } = useCurrentUser();
   const canReadMarkets = hasPermission("market:read");
   const canTrade = hasPermission("order:place");
   return (
-    <header className="flex h-14 min-w-0 items-center justify-between gap-2 glass-bar border-b border-border px-2 sm:px-4 lg:px-6">
-      {/* Sur un téléphone, la barre latérale n'est plus là : le logo mène ici à l'accueil. Sous
-          360 px, il laisse sa place à Dali (EXT-84) ; la barre du bas mène au tableau de bord */}
+    <header className="app-topbar flex h-16 min-w-0 items-center justify-between gap-2 border-b border-border bg-bg px-3 sm:px-4 lg:px-6">
+      {/* Sur un téléphone, la barre latérale n'est plus là : le logo mène ici à l'accueil */}
       <Link
         to="/"
         aria-label="Floorlight, page d'accueil"
@@ -29,15 +30,15 @@ export function TopBar() {
       >
         <BrandMark />
       </Link>
-      <SessionClock canReadMarkets={canReadMarkets} />
+      <div className="flex min-w-0 items-center gap-2">
+        <SessionClock canReadMarkets={canReadMarkets} />
+        {canReadMarkets && <AlertsChip />}
+      </div>
       <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-        {canReadMarkets && <InstrumentSearch />}
-        {/* L'action principale du simulateur, en pilule, dès 1 280 px : à 1 024 px, elle chevauchait
-            l'horloge de séance (parcours réel `responsive.spec.ts`, EXT-68) */}
         {canTrade && (
           <Link
             to="/trade"
-            className="mx-1 hidden min-h-10 items-center rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent xl:inline-flex"
+            className="mr-2 hidden min-h-10 items-center rounded-full bg-text px-5 text-sm font-semibold text-bg hover:bg-pill-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:inline-flex"
           >
             Passer un ordre
           </Link>
