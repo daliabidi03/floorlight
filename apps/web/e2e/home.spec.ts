@@ -113,6 +113,19 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     // L'avertissement est discret, dans le pied de page (NFR-10, ADR-033 D8)
     await expect(page.getByRole("note")).toHaveCount(0);
     await expect(page.getByRole("contentinfo")).toContainText("aucun conseil en investissement");
+    // Tout ce qui devait apparaître au-dessus de l'écran est apparu, même arrivé après ses
+    // données : avant le 13/11/2026, la carte d'un indice et les zones de « Économie » restaient
+    // à opacité 0 (EXT-92)
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            [...document.querySelectorAll("[data-rev]:not([data-in])")].filter(
+              (element) => element.getBoundingClientRect().bottom < 0,
+            ).length,
+        ),
+      )
+      .toBe(0);
     expect(problems).toEqual([]);
   });
 

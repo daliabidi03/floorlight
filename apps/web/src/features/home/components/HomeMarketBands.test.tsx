@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
@@ -199,5 +199,33 @@ describe("accueil : résumé des marchés et économie (EXT-90)", () => {
     expect(summary.querySelector("[aria-busy='true'] .d-index--skeleton")).not.toBeNull();
     answer();
     expect(await within(summary).findByRole("list", { name: "Grands indices" })).toBeVisible();
+  });
+
+  it("les cartes arrivées après l'accueil apparaissent aussi, jamais laissées invisibles (EXT-92)", async () => {
+    let answer: () => void = () => undefined;
+    const slow = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const handlers = homePlatform();
+    stubPlatform({
+      ...ANONYMOUS_HANDLERS,
+      ...handlers,
+      "GET /api/v1/market/public/overview/summary": async () => {
+        await slow;
+        return jsonResponse(200, fakeVisitorSummary());
+      },
+    });
+    await renderAppAt("/");
+    const summary = await screen.findByRole("region", { name: "Résumé des marchés" });
+    await within(summary).findByText("Lecture des marchés…");
+
+    answer();
+    const indices = await within(summary).findByRole("list", { name: "Grands indices" });
+    // Chaque carte marquée pour apparaître reçoit `data-in` : sans lui, elle reste à opacité 0
+    await waitFor(() => {
+      const cards = [...indices.querySelectorAll("[data-rev]")];
+      expect(cards.length).toBeGreaterThan(0);
+      expect(cards.filter((card) => !card.hasAttribute("data-in"))).toEqual([]);
+    });
   });
 });
