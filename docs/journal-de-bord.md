@@ -16,8 +16,12 @@ Demande du 13/11/2026 au soir, mot pour mot : [`docs/demandes/2026-11-13-public-
 - **Lot 2.2 (EXT-101)** : notifications en une ligne « module · qui · quoi · quand », lien exact, répétitions regroupées (V85, ADR-072).
 - **Lot 2.3 (EXT-102)** : profil en sections, photo (téléversée, recadrée, ré-encodée sans métadonnées) ou galerie, résultats en un coup d'œil selon le rôle, sessions actives (V86, V87, revendication `sid`, ADR-073). Captures avant / après : `docs/captures/design/profil-2026-11-13/`.
 
+- **Lot 3 (EXT-103, EXT-104)** : Dali comprend le français, l'anglais et la derja en lettres latines, les fautes, la page ouverte, la conversation ; demande une précision ; répond court d'abord, dans la langue ; ne lit que les données du compte qui demande ; refuse conseil, prédiction et instructions cachées. Modèle de rédaction facultatif (Groq retenu, éteint sans clé ; Ollama possible), ADR-074. **Mesure : 25,7 % avant ; 93,3 % sur un jeu inédit mesuré une seule fois** (100 % sur le jeu de réglage, chiffre optimiste) ; trois seuils bloquent la régression. Captures `docs/captures/design/dali-2026-11-13/`.
+
 ### Erreurs trouvées et corrigées
 
+- `TrendPredictionCard.test.tsx` échouait 1 fois sur 3, même seul (signalé le 13/11 comme lié à la charge) : le test lisait le titre du chargement, remplacé avant l'assertion. Corrigé (`1c9cc80f`), vert 8 fois sur 8.
+- Deux remplacements de code par script ne s'étaient pas appliqués (le formateur avait réécrit la ligne) : vus parce que l'évaluation ne bougeait pas. Les retouches suivantes ont été faites par édition exacte, et chacune vérifiée.
 - La route `/learn/lecon-exemple` (lot 1) n'avait ni petite image (EXT-64) ni place dans l'inventaire de l'audit : deux tests rouges, vus seulement à la suite complète. Corrigé (`6bb33197`, `442341dc`). Leçon : la suite complète de l'interface avant chaque commit de tranche, pas seulement les tests ciblés.
 - Une erreur de lint commise avec les notifications (corrigée en `fb32b65f`).
 - Initiales de l'avatar dans le bouton du compte : axe refusait le bouton sur chaque écran (`label-content-name-mismatch`) ; elles sont dessinées par CSS.
@@ -25,11 +29,12 @@ Demande du 13/11/2026 au soir, mot pour mot : [`docs/demandes/2026-11-13-public-
 ### Vérifications (interface seule)
 
 - web : lint, format, types verts ; Vitest 282 fichiers, **1 571 tests verts** ; Playwright interface seule **446 verts**.
-- core-api : tests ciblés verts (`AvatarImagesTest`, `AvatarIntegrationTest`, `MySessionsIntegrationTest`, `NotificationTextsTest`, `AcademyIntegrationTest`) ; suite complète à relancer avant la mise en ligne.
+- core-api : suite complète **975 tests verts** après le profil, puis **1 000 tests verts** après Dali ; ArchUnit et Spring Modulith verts.
+- web après Dali : lint, format, types verts ; Vitest **1 574 tests verts** ; Playwright interface seule **446 verts**.
 
 ### En cours
 
-- Lot 3 : Dali (EXT-103, EXT-104).
+- Attente de la série réelle de la nuit de la PR #55, puis fusion, mise en ligne de cette branche conteneur par conteneur, série réelle complète, fusion.
 
 ### Problèmes ouverts
 
