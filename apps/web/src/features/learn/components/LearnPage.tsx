@@ -37,7 +37,7 @@ export function LearnPage() {
           <h2 id="parcours" className="text-2xl">
             Les parcours de l'Académie
           </h2>
-          <p className="text-text-muted">Dans l'ordre : chacun s'appuie sur le précédent.</p>
+          <p className="text-text-muted">À suivre dans l'ordre.</p>
         </div>
         {courses !== null ? (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -50,7 +50,7 @@ export function LearnPage() {
         ) : (
           <div aria-busy="true" className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {Array.from({ length: SKELETON_COURSES }, (_, index) => (
-              <Skeleton key={index} className="h-[30rem] w-full" />
+              <Skeleton key={index} className="h-[23rem] w-full" />
             ))}
           </div>
         )}

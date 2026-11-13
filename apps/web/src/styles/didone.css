@@ -188,6 +188,19 @@ html[data-space="public"] .page-header h1 {
   letter-spacing: -0.03em;
 }
 
+/* Le nom d'un objet (une place, un instrument) tient sur deux lignes, même sur un téléphone (EXT-87) */
+html[data-space="public"] .page-header h1[data-entity-title] {
+  font-size: clamp(1.75rem, 5vw, 4.5rem);
+}
+
+/* Sur un écran étroit, le nom arrive avec la réponse de l'API : ses deux lignes sont réservées
+   d'avance, la ligne d'objectif ne bouge pas (ADR-013 D9) */
+@media (max-width: 1023px) {
+  html[data-space="public"] .page-header h1[data-entity-title] {
+    min-height: 2lh;
+  }
+}
+
 /* Connexion et inscription : le titre tient sur une ligne dans la colonne du formulaire */
 html[data-space="public"] .auth-panel .page-header h1 {
   font-size: clamp(2.25rem, 3.6vw, 3rem);

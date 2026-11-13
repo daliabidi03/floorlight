@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { classNames } from "@/shared/lib/class-names";
+
 import { BackLink } from "./BackLink";
 import { PageDetails } from "./PageDetails";
 import { PagePurpose } from "./PagePurpose";
@@ -58,19 +60,35 @@ export function PageHeader({
           </div>
         )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <Heading
-            data-entity-title={isEntityTitle ? "" : undefined}
-            className="text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.015em] text-balance"
-          >
-            {title}
-          </Heading>
-          {description !== undefined && (
-            <PageDetails topic={typeof title === "string" ? title : "cette page"}>
-              {description}
-            </PageDetails>
-          )}
-          {badges !== undefined && (
-            <div className="flex flex-wrap items-center gap-2">{badges}</div>
+          {/* La bulle ⓘ reste sur la rangée du titre, jamais seule sur une ligne ; hors du titre,
+              elle ne change pas son nom. Pour le nom d'un objet, sa place est gardée pendant le
+              chargement : le titre ne se recoupe pas à son arrivée */}
+          <div className="flex min-w-0 items-center gap-1">
+            <Heading
+              data-entity-title={isEntityTitle ? "" : undefined}
+              className="min-w-0 text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.015em] text-balance"
+            >
+              {title}
+            </Heading>
+            {description !== undefined ? (
+              <PageDetails topic={typeof title === "string" ? title : "cette page"}>
+                {description}
+              </PageDetails>
+            ) : (
+              isEntityTitle && <span aria-hidden="true" className="size-8 shrink-0" />
+            )}
+          </div>
+          {/* Le nom d'un objet arrive avec ses badges : sur un téléphone, leur rangée est réservée
+              d'avance, la ligne d'objectif ne bouge pas (ADR-013 D9) */}
+          {(badges !== undefined || isEntityTitle) && (
+            <div
+              className={classNames(
+                "flex flex-wrap items-center gap-2",
+                isEntityTitle && "min-h-7 basis-full sm:basis-auto",
+              )}
+            >
+              {badges}
+            </div>
           )}
         </div>
         {/* L'objectif de la page (EXT-62) ; pas dans un en-tête montré en exemple (/design) */}
