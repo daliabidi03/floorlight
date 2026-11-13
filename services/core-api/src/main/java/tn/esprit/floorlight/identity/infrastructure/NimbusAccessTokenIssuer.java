@@ -37,10 +37,11 @@ class NimbusAccessTokenIssuer implements AccessTokenIssuer {
     }
 
     @Override
-    public IssuedAccessToken issue(UUID userId, Set<String> roles, Set<String> permissions, AccountType accountType) {
+    public IssuedAccessToken issue(
+            UUID userId, Set<String> roles, Set<String> permissions, AccountType accountType, UUID sessionId) {
         Instant now = clock.instant();
         Instant expiresAt = now.plus(properties.jwt().accessTokenLifetime());
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder builder = JwtClaimsSet.builder()
                 .issuer(properties.jwt().issuer())
                 .audience(List.of(properties.jwt().audience()))
                 .subject(userId.toString())
@@ -49,8 +50,11 @@ class NimbusAccessTokenIssuer implements AccessTokenIssuer {
                 .id(UUID.randomUUID().toString())
                 .claim("roles", roles.stream().sorted().toList())
                 .claim("permissions", permissions.stream().sorted().toList())
-                .claim("accountType", accountType.name())
-                .build();
+                .claim("accountType", accountType.name());
+        if (sessionId != null) {
+            builder.claim("sid", sessionId.toString());
+        }
+        JwtClaimsSet claims = builder.build();
         JwsHeader header = JwsHeader.with(SignatureAlgorithm.ES256)
                 .keyId(signingKey.getKeyID())
                 .type("JWT")

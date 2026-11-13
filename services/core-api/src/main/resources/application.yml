@@ -2,6 +2,11 @@
 spring:
   application:
     name: core-api
+  # La photo de profil (EXT-102) : 2 Mo au plus ; core-api vérifie aussi le format et les dimensions
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/floorlight}
     username: ${DATABASE_USERNAME:core_app}

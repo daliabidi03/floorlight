@@ -2,8 +2,13 @@ package tn.esprit.floorlight.identity.application;
 
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import tn.esprit.floorlight.identity.domain.AccessTokenIssuer;
 import tn.esprit.floorlight.identity.domain.AccessTokenIssuer.IssuedAccessToken;
@@ -41,9 +46,48 @@ class SessionService {
 
     /** Nouvelle connexion : nouvelle famille de jetons de rafraîchissement. */
     SessionTokens open(UserAccount user, Instant now) {
+        return open(user, now, null);
+    }
+
+    /** Nouvelle connexion depuis cet appareil (« Chrome sur macOS »), gardé pour ses sessions (EXT-102). */
+    SessionTokens open(UserAccount user, Instant now, String deviceLabel) {
         OpaqueToken refresh = OpaqueToken.generate(random);
-        refreshTokens.save(RefreshToken.startFamily(user.id(), refresh.hash(), now, properties.refreshTokenLifetime()));
-        return tokensFor(user, refresh, now);
+        RefreshToken first = refreshTokens.save(RefreshToken.startFamily(
+                user.id(), refresh.hash(), deviceLabel, now, properties.refreshTokenLifetime()));
+        return tokensFor(user, refresh, now, first.familyId());
+    }
+
+    /**
+     * Les sessions encore ouvertes d'un compte (EXT-102) : une par famille dont un jeton n'est ni
+     * révoqué ni expiré ; ouverte au premier jeton, active au dernier ; la plus récente d'abord.
+     */
+    List<ActiveSession> activeSessions(UUID userId, UUID currentSessionId, Instant now) {
+        Map<UUID, List<RefreshToken>> families =
+                refreshTokens.findByUserId(userId).stream().collect(Collectors.groupingBy(RefreshToken::familyId));
+        List<ActiveSession> active = new ArrayList<>();
+        families.forEach((familyId, tokens) -> tokens.stream()
+                .filter(token -> !token.isRevoked() && !token.isExpired(now))
+                .findFirst()
+                .ifPresent(live -> active.add(new ActiveSession(
+                        familyId,
+                        live.deviceLabel().orElse(null),
+                        tokens.stream()
+                                .map(RefreshToken::createdAt)
+                                .min(Comparator.naturalOrder())
+                                .orElseThrow(),
+                        tokens.stream()
+                                .map(RefreshToken::createdAt)
+                                .max(Comparator.naturalOrder())
+                                .orElseThrow(),
+                        familyId.equals(currentSessionId)))));
+        active.sort(Comparator.comparing(ActiveSession::lastActiveAt).reversed());
+        return active;
+    }
+
+    /** Une famille de ce compte, ou rien : on ne ferme jamais la session d'un autre. */
+    boolean belongsTo(UUID familyId, UUID userId) {
+        return refreshTokens.findByFamilyId(familyId).stream()
+                .anyMatch(token -> token.userId().equals(userId));
     }
 
     /**
@@ -52,7 +96,7 @@ class SessionService {
      */
     SessionTokens rotate(RefreshToken presented, UserAccount user, Instant now) {
         OpaqueToken next = OpaqueToken.generate(random);
-        SessionTokens tokens = tokensFor(user, next, now);
+        SessionTokens tokens = tokensFor(user, next, now, presented.familyId());
         IssuedTokenPair issuedPair = new IssuedTokenPair(
                 new SensitiveText(tokens.accessToken()),
                 tokens.accessTokenExpiresAt(),
@@ -88,9 +132,9 @@ class SessionService {
         refreshTokens.findHoldingAnIssuedPairRotatedBefore(limit).forEach(RefreshToken::forgetIssuedPair);
     }
 
-    private SessionTokens tokensFor(UserAccount user, OpaqueToken refresh, Instant now) {
+    private SessionTokens tokensFor(UserAccount user, OpaqueToken refresh, Instant now, UUID sessionId) {
         IssuedAccessToken access = accessTokenIssuer.issue(
-                user.id(), user.roleCodes(), roleCatalog.permissionsOf(user.roles()), user.accountType());
+                user.id(), user.roleCodes(), roleCatalog.permissionsOf(user.roles()), user.accountType(), sessionId);
         return new SessionTokens(
                 access.value(), access.expiresAt(), refresh.value(), now.plus(properties.refreshTokenLifetime()));
     }

@@ -62,6 +62,9 @@ server {
     set $gateway_origin http://gateway:8080;
 
     location /api/ {
+        # La photo de profil (EXT-102) : 2 Mo au plus, vérifiés par core-api ; la marge couvre
+        # l'enveloppe multipart
+        client_max_body_size 3m;
         proxy_pass $gateway_origin;
         proxy_set_header Host $host;
         # Seul proxy de confiance : le gateway lit l'adresse du client ici (rate limiting, ADR-005 §6)
