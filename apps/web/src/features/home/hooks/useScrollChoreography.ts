@@ -38,9 +38,14 @@ function applyStageState(stage: HTMLElement, progress: number) {
  * Le seul gestionnaire de défilement de l'accueil (ADR-063 D2) : à chaque image, au plus une mesure
  * de chaque étage épinglé (`[data-stage]`), puis l'écriture de sa progression `--p` ; la barre de
  * progression (`[data-page-progress]`) reçoit `--page-p`. Tout le reste est calculé par le CSS.
- * Avec moins d'animations, rien n'est écouté : les étages sont des sections ordinaires.
+ * Avec moins d'animations, rien n'est écouté : les étages sont des sections ordinaires. Les étages
+ * arrivés avec la suite de la page (`contentVersion`) sont mesurés à leur tour.
  */
-export function useScrollChoreography(root: RefObject<HTMLElement | null>, isEnabled: boolean) {
+export function useScrollChoreography(
+  root: RefObject<HTMLElement | null>,
+  isEnabled: boolean,
+  contentVersion = 0,
+) {
   useEffect(() => {
     const element = root.current;
     if (element === null || !isEnabled) {
@@ -91,5 +96,5 @@ export function useScrollChoreography(root: RefObject<HTMLElement | null>, isEna
       resizes.disconnect();
       window.cancelAnimationFrame(frame);
     };
-  }, [root, isEnabled]);
+  }, [root, isEnabled, contentVersion]);
 }

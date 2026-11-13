@@ -5,6 +5,29 @@
 
 ---
 
+## 13/11/2026 — Accueil : Lighthouse sur téléphone à 92 (EXT-86)
+
+La série de nuit de l'autre session de travail (lots 2 à 4) a mesuré l'accueil sur téléphone :
+- performance **81** (81, 82, 81), sous la cible de 90 ;
+- accessibilité 100, CLS 0 ;
+- parcours réels complets : 272 sur 272.
+
+EXT-86 était restée 🟨 pour cette raison. Branche `fix/EXT-86-lighthouse-accueil`, ADR-063 D10.
+
+| Point | Ce qui est fait | Preuve |
+|---|---|---|
+| LCP 4,1 s sur le mot-logo, caché jusqu'à la montée de ses mots | le mot-logo et sa phrase s'affichent dès le premier rendu | `HomePage.test.tsx` |
+| Script du premier écran trop lourd (56 % inutilisé) | la suite de la page arrive dans `HomeBelowFold`, chargé ensuite ; la page mesure et observe ce qui arrive | `HomePage.test.tsx` (un seul gestionnaire, apparitions), `e2e/home.spec.ts` |
+| Mise en ligne | image web seule reconstruite, étiquette de retour `floorlight-web:avant-lighthouse` ; coupure de 3 s (6 sondes sur 36) | — |
+| Lighthouse téléphone (`task lighthouse`, médiane de 3) | **92** (92, 92, 92), accessibilité 100, CLS 0 | `docs/captures/design/refonte-2/apres/lighthouse-accueil-mobile.report.*` |
+| Parcours réels | accueil, liens publics, audit du site : 25 réussis, aucune nouvelle tentative ; tests web de l'accueil 48, parcours d'interface 20 | — |
+
+**Matrice :**
+- EXT-86 passe à ✅.
+- Le tableau d'avancement est recompté ligne à ligne : 230 ✅ et 1 🟨 (EXT-89, Lighthouse du tableau de bord non mesuré). Il disait encore 226 ✅.
+
+---
+
 ## 13/11/2026 (nuit, 1 h – 6 h) — Lots 2, 3 et 4 en ligne, parcours réels complets
 
 **Avant la bascule :** `docker builder prune -f` ; `task db:backup REASON=avant-lot2` (152,9 Mo ; la rotation des 7 dernières a retiré celle du 08/11) ; images en service étiquetées `avant-lot2` (core-api et market-engine figés par `docker commit --pause=false`, leurs images n'ayant plus d'étiquette). Retour en une commande par image : `docker tag floorlight-<service>:avant-lot2 floorlight-<service>:latest && docker compose up -d --no-deps --wait <service>`. La base revient par `task db:restore` sur la sauvegarde `20261113T000029Z-avant-lot2`.

@@ -11,6 +11,11 @@ interface WordsProps {
   id?: string;
   className?: string;
   style?: CSSProperties;
+  /**
+   * Affiché tout de suite, sans montée des mots : pour le premier écran, dont le plus grand texte
+   * mesure l'affichage (Lighthouse, LCP) et ne doit pas attendre le script.
+   */
+  isImmediate?: boolean;
 }
 
 function voiced(part: WordsPart, content: ReactNode, key: number): ReactNode {
@@ -33,8 +38,15 @@ function voiced(part: WordsPart, content: ReactNode, key: number): ReactNode {
  * espaces restent du texte : un lecteur d'écran lit la phrase entière. Avec moins d'animations,
  * le texte reste d'un seul tenant.
  */
-export function Words({ as: Tag = "p", parts, id, className, style }: WordsProps) {
-  const isReduced = useReducedMotion() === true;
+export function Words({
+  as: Tag = "p",
+  parts,
+  id,
+  className,
+  style,
+  isImmediate = false,
+}: WordsProps) {
+  const isReduced = useReducedMotion() === true || isImmediate;
   const offsets = wordOffsets(parts.map((part) => part.text));
   const content = parts.map((part, partIndex) => {
     const separator = partIndex === 0 ? "" : " ";

@@ -148,6 +148,16 @@ Les mesures sont faites sur les fichiers d'images, par script (Pillow), et l'ana
 - La barre et le pied de page sont gardés. Une session ouverte retrouve Dali et la cloche dans la barre publique, comme dans l'application.
 - Sur l'accueil, la barre est pleine et sans flou : un flou recalculé sur une photo qui bouge coûterait cher.
 
+## D10 — Lighthouse : le mot-logo tout de suite, la suite de la page à part (13/11/2026)
+
+**Mesure de la nuit, sur téléphone, médiane de 3 passages :** performance **81** (cible 90), accessibilité 100, CLS 0. FCP 2,6 s, LCP 4,1 s. L'élément le plus grand était le mot-logo FLOORLIGHT, caché jusqu'à la montée de ses mots ; le script principal pesait 156 Ko, dont 55 % inutilisés au premier écran.
+
+**Deux corrections :**
+- **Le mot-logo et sa phrase s'affichent dès le premier rendu** (`Words` avec `isImmediate`). Un mot seul n'a pas besoin de monter ; le bloc de texte monte de 46 px et s'efface toujours au défilement.
+- **Tout ce qui suit l'ouverture arrive dans un script à part** (`HomeBelowFold`, 7 Ko compressés), chargé juste après le premier rendu. L'ouverture fait au moins un écran entier : la suite arrive hors de la vue, sans décalage. À son arrivée, la page refait la mesure des étages et l'observation des éléments (`contentVersion`).
+
+**Mesure après correction :** performance **92** (92, 92, 92), accessibilité 100, CLS 0, sur la plateforme réelle (`task lighthouse`). Parcours réels de l'accueil, des liens publics et de l'audit du site : 25 réussis.
+
 ## Conséquences
 
 - Fichiers :

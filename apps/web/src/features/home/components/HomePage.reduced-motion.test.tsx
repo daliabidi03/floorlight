@@ -6,6 +6,11 @@ import { ANONYMOUS_HANDLERS, stubPlatform } from "@/test/fake-api";
 import { homeHandlers, overviewHandlers } from "@/test/fake-home";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
+/** La suite de la page arrive dans un script à part (ADR-063 D10) : on l'attend. */
+async function belowFold() {
+  await screen.findByRole("region", { name: "Questions fréquentes" });
+}
+
 /**
  * « Réduire les animations » (ADR-063 D6), dans un fichier à part : Motion lit la préférence une
  * fois, au premier usage, pour toute l'application.
@@ -33,6 +38,7 @@ describe("page d'accueil, moins d'animations", () => {
       "GET /api/v1/public/academy": () => jsonResponse(200, FAKE_COURSES),
     });
     const { container } = await renderAppAt("/");
+    await belowFold();
 
     expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
     expect(container.querySelectorAll(".d-word")).toHaveLength(0);

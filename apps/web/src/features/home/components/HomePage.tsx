@@ -1,18 +1,16 @@
 import { useReducedMotion } from "motion/react";
-import { useRef } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 
 import "../home.css";
 import { useHomeMark } from "../hooks/useHomeMark";
 import { useRevealObserver } from "../hooks/useRevealObserver";
 import { useScrollChoreography } from "../hooks/useScrollChoreography";
-import { EconomyBand } from "./EconomyBand";
 import { HeroStage } from "./HeroStage";
-import { HomeFaq } from "./HomeFaq";
-import { MarketsStage } from "./MarketsStage";
-import { MarketSummaryBand } from "./MarketSummaryBand";
-import { ModulesTable } from "./ModulesTable";
-import { RevealStage } from "./RevealStage";
-import { StatementBand } from "./StatementBand";
+
+/** La suite de la page, dans un script à part : le premier écran n'en paie pas le poids (ADR-063 D10). */
+const HomeBelowFold = lazy(async () => ({
+  default: (await import("./HomeBelowFold")).HomeBelowFold,
+}));
 
 /**
  * Page d'accueil publique, « scroll-chorégraphiée » (ADR-063) : trois étages épinglés (l'ouverture,
@@ -25,19 +23,20 @@ export function HomePage() {
   const root = useRef<HTMLDivElement>(null);
   const isMoving = useReducedMotion() !== true;
   useHomeMark();
-  useRevealObserver(isMoving);
-  useScrollChoreography(root, isMoving);
+  // Chaque arrivée de la suite de la page relance la mesure des étages et l'observation
+  const [contentVersion, setContentVersion] = useState(0);
+  const onBelowFoldReady = useCallback(() => {
+    setContentVersion((version) => version + 1);
+  }, []);
+  useRevealObserver(isMoving, contentVersion);
+  useScrollChoreography(root, isMoving, contentVersion);
   return (
     <div ref={root} className="didone">
       <div aria-hidden="true" data-page-progress="" className="d-rail" />
       <HeroStage />
-      <StatementBand />
-      <RevealStage />
-      <MarketsStage />
-      <MarketSummaryBand />
-      <EconomyBand />
-      <ModulesTable />
-      <HomeFaq />
+      <Suspense fallback={null}>
+        <HomeBelowFold onReady={onBelowFoldReady} />
+      </Suspense>
     </div>
   );
 }

@@ -51,9 +51,10 @@ export function HeroStage() {
             id="home-title"
             className="d-wordmark"
             style={{ fontSize: wordmarkFontSize(WORDMARK) }}
+            isImmediate
             parts={[{ text: WORDMARK }]}
           />
-          <Words className="d-lede" parts={[{ text: HERO_LEDE }]} />
+          <Words className="d-lede" parts={[{ text: HERO_LEDE }]} isImmediate />
           <div className="d-hero__actions">
             {isSignedIn ? (
               <Link to="/dashboard" className="d-button" {...revealProps(1)}>
