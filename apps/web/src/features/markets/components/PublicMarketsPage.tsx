@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router";
 import { methodHref, methodSourceName } from "@/features/sources/utils/methods";
 import { formatPlainNumber } from "@/shared/i18n/format";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
+import { ActiveFilterChips } from "@/shared/ui/ActiveFilterChips";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -16,7 +17,13 @@ import { TogglePill } from "@/shared/ui/TogglePill";
 import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
 import { PUBLIC_PAGE_SIZE, usePublicCatalogue } from "../hooks/usePublicCatalogue";
 import { usePublicPlaces } from "../hooks/usePublicPlaces";
-import { type CatalogueQuery, catalogueQueryOf, searchParamsOf } from "../utils/catalogue-query";
+import { activeFilters } from "../utils/catalogue-chips";
+import {
+  type CatalogueQuery,
+  catalogueQueryOf,
+  EMPTY_CATALOGUE_QUERY,
+  searchParamsOf,
+} from "../utils/catalogue-query";
 import { ASSET_CLASS_LABELS, ASSET_CLASSES } from "../utils/labels";
 import { PublicInstrumentTable } from "./PublicInstrumentTable";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -53,6 +60,10 @@ export function PublicMarketsPage() {
     }
     setParams(search, { replace: true });
   }
+
+  // Les filtres arrivés avec l'adresse (liens du pied de page, de la planète) restent visibles et
+  // se retirent un à un ; la recherche a déjà son champ (EXT-97)
+  const filters = activeFilters(query, placesByCode).filter((filter) => filter.key !== "text");
 
   const classCounts = new Map(
     (catalogue?.facets.assetClasses ?? []).map((facet) => [facet.value, facet.count]),
@@ -138,6 +149,19 @@ export function PublicMarketsPage() {
           />
         </div>
 
+        <ActiveFilterChips
+          label="Filtres actifs"
+          filters={filters.map((filter) => ({
+            key: filter.key,
+            label: filter.label,
+            onRemove: () => {
+              show(filter.without);
+            },
+          }))}
+          onClearAll={() => {
+            show({ ...EMPTY_CATALOGUE_QUERY, text: query.text });
+          }}
+        />
         {/* Le nom d'une place élargit sa colonne : la liste les attend, sans jamais en dépendre */}
         {catalogue !== null && !isLoadingPlaces ? (
           catalogue.items.length === 0 ? (
