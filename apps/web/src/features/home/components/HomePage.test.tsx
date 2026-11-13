@@ -148,7 +148,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     );
 
     const question = within(markets).getByRole("button", {
-      name: "D'où vient ce chiffre : 956 Actions ?",
+      name: "956 Actions : d'où vient ce chiffre ?",
     });
     await userEvent.hover(question);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -190,10 +190,12 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
         `${String(FAKE_GAME_ROOM_FIGURES.levels)} niveaux`,
       );
     });
-    // Chaque chiffre a son « ? »
+    // Chaque chiffre s'explique quand on le clique, sans bouton « ? » à côté (EXT-92)
+    const table = screen.getByRole("table");
     expect(
-      within(screen.getByRole("table")).getAllByRole("button", { name: /^D'où vient ce chiffre/ }),
+      within(table).getAllByRole("button", { name: /: d'où vient ce chiffre \?$/ }),
     ).toHaveLength(6);
+    expect(within(table).queryByText("?")).not.toBeInTheDocument();
   });
 
   it("une source muette laisse un tiret, jamais un chiffre inventé", async () => {

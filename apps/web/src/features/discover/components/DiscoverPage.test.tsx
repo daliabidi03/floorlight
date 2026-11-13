@@ -77,7 +77,7 @@ describe("page Découvrir, pour tout le monde (EXT-21)", () => {
     await renderDiscover();
 
     const question = await screen.findByRole("button", {
-      name: /D'où vient ce chiffre : .* instruments suivis/,
+      name: /^.* instruments suivis : d'où vient ce chiffre \?$/,
     });
     await user.click(question);
 

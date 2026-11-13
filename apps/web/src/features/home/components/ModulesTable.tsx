@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 import { usePublicAcademy } from "@/features/learn/hooks/usePublicAcademy";
 import type { Provenance } from "@/shared/lib/provenance";
-import { FigureQuestion } from "@/shared/ui/FigureQuestion";
+import { ExplainedFigure } from "@/shared/ui/ExplainedFigure";
 
 import { useOfficialSources } from "../hooks/useOfficialSources";
 import { usePublicFigures } from "../hooks/usePublicFacts";
@@ -17,7 +17,6 @@ import {
   strategiesProvenance,
 } from "../utils/provenance";
 import { revealProps } from "../utils/reveal";
-import { QuestionSlot } from "./QuestionSlot";
 import { Words } from "./Words";
 
 const NOT_KNOWN = "—";
@@ -154,16 +153,19 @@ export function ModulesTable() {
                   </td>
                   <td role="cell" className="d-table__figure" {...revealProps(2, CELL_STEP_MS)}>
                     <span className="d-table__value">
-                      <span className="d-numeral">
-                        {text} <span className="d-table__unit">{line.unit}</span>
-                      </span>
                       {line.provenance === null ? (
-                        <QuestionSlot />
+                        <span className="d-numeral">
+                          {text} <span className="d-table__unit">{line.unit}</span>
+                        </span>
                       ) : (
-                        <FigureQuestion
+                        <ExplainedFigure
                           provenance={line.provenance}
                           label={`${text} ${line.unit}`}
-                        />
+                        >
+                          <span className="d-numeral">
+                            {text} <span className="d-table__unit">{line.unit}</span>
+                          </span>
+                        </ExplainedFigure>
                       )}
                     </span>
                   </td>

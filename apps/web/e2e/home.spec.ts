@@ -236,12 +236,12 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     ).toHaveCSS("color", "rgb(247, 247, 244)");
   });
 
-  test("« Quatre marchés » : chaque chiffre s'explique au clic sur « ? », jamais au survol", async ({
+  test("« Quatre marchés » : chaque chiffre s'explique quand on le clique, jamais au survol", async ({
     page,
   }) => {
     await page.goto("/");
     const section = page.getByRole("region", { name: MARKETS });
-    const question = section.getByRole("button", { name: /D'où vient ce chiffre : .* Actions \?/ });
+    const question = section.getByRole("button", { name: /Actions : d'où vient ce chiffre \?$/ });
     await question.scrollIntoViewIfNeeded();
     const card = page.getByRole("dialog");
 

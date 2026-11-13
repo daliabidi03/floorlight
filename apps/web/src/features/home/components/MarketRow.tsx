@@ -2,12 +2,11 @@ import { Link } from "react-router";
 
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import type { AssetClass, PublicFiguresResponse } from "@/shared/lib/api/generated/market-engine";
-import { FigureQuestion } from "@/shared/ui/FigureQuestion";
+import { ExplainedFigure } from "@/shared/ui/ExplainedFigure";
 
 import { formatCount } from "../utils/format-count";
 import { classProvenance } from "../utils/provenance";
 import { revealProps } from "../utils/reveal";
-import { QuestionSlot } from "./QuestionSlot";
 
 const NOT_KNOWN = "—";
 const ROW_STEP_MS = 60;
@@ -18,10 +17,19 @@ function countOf(figures: PublicFiguresResponse | null, assetClass: AssetClass):
   );
 }
 
+function Count({ text }: { text: string }) {
+  return (
+    <span className="d-numeral">
+      {text}
+      <span className="sr-only"> instruments</span>
+    </span>
+  );
+}
+
 /**
  * Une ligne de l'étage « Quatre marchés » : son numéro dans l'accent, le nom de la classe vers ses
- * instruments, et, à droite, son vrai nombre d'instruments avec le bouton « ? » qui l'explique au
- * clic (EXT-20). Elle s'allume à son tour au défilement (`data-lit` sur l'étage).
+ * instruments, et, à droite, son vrai nombre d'instruments, qui s'explique quand on le clique
+ * (EXT-20, EXT-92). Elle s'allume à son tour au défilement (`data-lit` sur l'étage).
  */
 export function MarketRow({
   assetClass,
@@ -44,17 +52,15 @@ export function MarketRow({
         {label}
       </Link>
       <span className="d-market-row__count">
-        <span className="d-numeral">
-          {text}
-          <span className="sr-only"> instruments</span>
-        </span>
         {figures === null ? (
-          <QuestionSlot />
+          <Count text={text} />
         ) : (
-          <FigureQuestion
+          <ExplainedFigure
             provenance={classProvenance(figures, assetClass)}
             label={`${text} ${label}`}
-          />
+          >
+            <Count text={text} />
+          </ExplainedFigure>
         )}
       </span>
     </li>
