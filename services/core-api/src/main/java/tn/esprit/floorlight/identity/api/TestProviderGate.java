@@ -8,7 +8,8 @@ import org.springframework.stereotype.Component;
 /**
  * Le fournisseur de test n'est jamais montré au public (EXT-94, ADR-070) : seuls les parcours de
  * test, qui connaissent la clé ({@code OIDC_TEST_CLIENT_SECRET}, dans {@code .env}), le voient et
- * peuvent l'utiliser, en envoyant cet en-tête. Sans clé configurée, personne.
+ * peuvent l'utiliser, en envoyant cet en-tête. Sans clé configurée, personne. L'en-tête n'est pas
+ * décrit dans le contrat OpenAPI : il n'appartient pas à l'interface publique.
  */
 @Component
 class TestProviderGate {

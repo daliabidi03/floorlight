@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.identity.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -78,7 +79,7 @@ public class SocialLoginController {
             operationId = "listOidcProviders",
             summary = "Les boutons de connexion : Google, Microsoft, Facebook et X toujours, activés ou non")
     public List<OidcProviderResponse> providers(
-            @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey) {
+            @Parameter(hidden = true) @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey) {
         return socialLogin.providers(testProviderGate.allows(testKey)).stream()
                 .map(OidcProviderResponse::of)
                 .toList();
@@ -90,7 +91,7 @@ public class SocialLoginController {
             summary = "Commencer une connexion chez un fournisseur (code + PKCE) : l'adresse où aller")
     public ResponseEntity<OidcStartResponse> start(
             @PathVariable String provider,
-            @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey) {
+            @Parameter(hidden = true) @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey) {
         SocialLoginService.Started started = socialLogin.start(
                 providerOf(provider), OidcRequest.Intent.LOGIN, null, testProviderGate.allows(testKey));
         return startedResponse(started);

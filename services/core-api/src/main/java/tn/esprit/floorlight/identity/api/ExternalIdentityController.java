@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.identity.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -62,7 +63,7 @@ public class ExternalIdentityController {
     public ResponseEntity<OidcStartResponse> startLink(
             @PathVariable String provider,
             @AuthenticationPrincipal Jwt jwt,
-            @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey) {
+            @Parameter(hidden = true) @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey) {
         return SocialLoginController.startedResponse(socialLogin.start(
                 SocialLoginController.providerOf(provider),
                 OidcRequest.Intent.LINK,
