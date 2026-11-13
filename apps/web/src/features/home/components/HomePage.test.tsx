@@ -13,6 +13,11 @@ import {
 } from "@/test/fake-home";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
+/** La suite de la page arrive dans un script à part (ADR-063 D10) : on l'attend. */
+async function belowFold() {
+  await screen.findByRole("region", { name: "Questions fréquentes" });
+}
+
 const LESSONS = FAKE_COURSES.courses.reduce((total, course) => total + course.lessons.length, 0);
 
 function homePlatform(overrides = {}) {
@@ -51,6 +56,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
   it("ouvre sur le mot-logo, sa phrase, l'inscription gratuite et à quoi sert la page", async () => {
     visitorPlatform();
     await renderAppAt("/");
+    await belowFold();
 
     expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
     const hero = screen.getByRole("region", { name: "Floorlight" });
@@ -84,6 +90,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
   it("trois étages épinglés, entre des bandes ; la police script trois fois, pas une de plus", async () => {
     visitorPlatform();
     const { container } = await renderAppAt("/");
+    await belowFold();
 
     const stages = [...container.querySelectorAll("[data-stage]")].map(
       (stage) => (stage as HTMLElement).dataset.stage,
@@ -107,6 +114,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
   it("la légende de la vidéo cite le vrai nombre de places suivies", async () => {
     visitorPlatform();
     await renderAppAt("/");
+    await belowFold();
 
     const reveal = screen.getByRole("region", { name: "Une salle de marché, ouverte à tous." });
     await waitFor(() => {
@@ -119,6 +127,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
   it("les quatre marchés : leur vrai nombre d'instruments, dans l'ordre, et « ? » au clic seulement (EXT-20)", async () => {
     visitorPlatform();
     await renderAppAt("/");
+    await belowFold();
 
     const markets = screen.getByRole("region", { name: "Quatre marchés, une seule salle." });
     const rows = within(markets).getAllByRole("listitem");
@@ -157,6 +166,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
   it("« Ce que vous trouvez ici » : un vrai chiffre par module, lu dans l'API", async () => {
     visitorPlatform();
     await renderAppAt("/");
+    await belowFold();
 
     await waitFor(() => {
       expect(normalized(tableRow("Marchés").textContent)).toContain("1 082 instruments");
@@ -192,6 +202,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
         jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
     });
     await renderAppAt("/");
+    await belowFold();
 
     await waitFor(() => {
       expect(normalized(tableRow("Académie").textContent)).toContain(`${String(LESSONS)} leçons`);
@@ -207,6 +218,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
   it("les questions s'ouvrent comme des `details` natifs", async () => {
     visitorPlatform();
     const { container } = await renderAppAt("/");
+    await belowFold();
 
     const faq = screen.getByRole("region", { name: "Questions fréquentes" });
     const items = faq.querySelectorAll("details");
@@ -224,12 +236,17 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
   it("chaque titre est découpé en mots, chaque ligne a son délai ; le document est marqué", async () => {
     visitorPlatform();
     const { container } = await renderAppAt("/");
+    await belowFold();
 
     const title = screen.getByRole("heading", {
       level: 2,
       name: "Quatre marchés, une seule salle.",
     });
     expect(title).toHaveAttribute("data-words");
+    // Le mot-logo et sa phrase s'affichent tout de suite : le plus grand texte du premier écran
+    // n'attend pas le script (Lighthouse, LCP, ADR-063 D10)
+    expect(screen.getByRole("heading", { level: 1 })).not.toHaveAttribute("data-words");
+    expect(document.querySelector(".d-lede")).not.toHaveAttribute("data-words");
     expect([...title.querySelectorAll(".d-word")].map((word) => word.textContent)).toEqual([
       "Quatre",
       "marchés,",
@@ -261,6 +278,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
   it("un seul gestionnaire de défilement écrit la progression de chaque étage", async () => {
     visitorPlatform();
     const { container } = await renderAppAt("/");
+    await belowFold();
     const markets = container.querySelector<HTMLElement>("[data-stage='markets']");
     if (markets === null) {
       throw new Error("Étage introuvable");
@@ -284,6 +302,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
         jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
     });
     const { router } = await renderAppAt("/");
+    await belowFold();
     expect(document.documentElement).toHaveAttribute("data-home");
 
     await act(() => router.navigate("/about"));
@@ -298,6 +317,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
       "GET /api/v1/me/notifications/unread-count": () => jsonResponse(200, { unreadCount: 0 }),
     });
     await renderAppAt("/");
+    await belowFold();
 
     const hero = screen.getByRole("region", { name: "Floorlight" });
     expect(await within(hero).findByRole("link", { name: "Ouvrir le simulateur" })).toHaveAttribute(

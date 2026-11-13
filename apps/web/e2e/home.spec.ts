@@ -299,6 +299,8 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
       await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+      // La suite de la page arrive dans son propre script (ADR-063 D10), puis ses données
+      await expect(page.getByRole("region", { name: "Questions fréquentes" })).toBeAttached();
 
       const whileLoading = await sectionHeights(page);
       answerRequests();
