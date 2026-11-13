@@ -339,7 +339,9 @@
   object-fit: cover;
   /* Le bras levé qui tient l'ordre reste dans le cadre, en portrait comme en paysage */
   object-position: 60% 35%;
-  transform: scale(calc(1.08 - var(--p) * 0.08));
+  /* Parallaxe légère (EXT-93) : la photo monte un peu moins vite que son cadre ; la marge du
+     zoom couvre toujours le cadre */
+  transform: translate3d(0, calc(var(--p) * -3%), 0) scale(calc(1.08 - var(--p) * 0.04));
   transform-origin: top center;
   will-change: transform;
 }
@@ -679,6 +681,79 @@ html[data-choreography] [data-rev]:not([data-in]) {
   transform: translateY(14px);
 }
 
+/* --- Effets au défilement du 13/11/2026 (EXT-93) ----------------------------------------------------- */
+
+/* Le filet en tête d'une bande se trace de gauche à droite à son arrivée */
+.d-band__rule {
+  display: block;
+  grid-column: 1 / -1;
+  height: 1px;
+  margin-bottom: clamp(2rem, 6vh, 3.5rem);
+  background: var(--d-rule);
+  transform-origin: left center;
+}
+
+html[data-choreography] .d-band__rule[data-rev] {
+  transition: transform 1.6s var(--d-ease);
+}
+
+html[data-choreography] .d-band__rule[data-rev]:not([data-in]) {
+  opacity: 1;
+  transform: scaleX(0);
+}
+
+/* Le ruban du résumé : il glisse d'une copie (un quart) pendant son passage dans l'écran (--v) */
+.d-band.d-summary {
+  padding-top: 0;
+}
+
+.d-tape {
+  display: flex;
+  align-items: center;
+  height: 3.75rem;
+  margin-bottom: clamp(3rem, 10vh, 6rem);
+  overflow: hidden;
+  border-bottom: 1px solid var(--d-rule);
+  background: var(--d-ground);
+}
+
+.d-tape__track {
+  display: flex;
+  width: max-content;
+  transform: translate3d(calc(var(--v, 0) * -25%), 0, 0);
+  will-change: transform;
+}
+
+.d-tape__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0 2rem;
+  border-right: 1px solid var(--d-rule);
+  white-space: nowrap;
+}
+
+.d-tape__name {
+  font-weight: 600;
+}
+
+.d-tape .d-figure {
+  display: inline-flex;
+  flex-flow: row nowrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.d-tape .d-figure__value {
+  font-size: 1.125rem;
+}
+
+.d-tape__nature {
+  color: var(--d-ink-muted);
+  font-size: 0.8125rem;
+  font-style: italic;
+}
+
 /* --- Moins d'animations : des sections ordinaires ------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -742,6 +817,10 @@ html[data-choreography] [data-rev]:not([data-in]) {
   }
 
   .d-frame__picture img {
+    transform: none;
+  }
+
+  .d-tape__track {
     transform: none;
   }
 

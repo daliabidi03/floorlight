@@ -1,5 +1,6 @@
 import { STATEMENT, STATEMENT_COLUMNS } from "../utils/home-content";
 import { revealProps } from "../utils/reveal";
+import { BandRule } from "./BandRule";
 import { Words } from "./Words";
 
 const COLUMN_STEP_MS = 90;
@@ -12,6 +13,7 @@ export function StatementBand() {
   return (
     <section aria-labelledby="home-statement" className="d-band d-band--tint">
       <div className="d-band__inner">
+        <BandRule />
         <Words as="h2" id="home-statement" className="d-statement" parts={STATEMENT} />
         <div className="d-columns">
           {STATEMENT_COLUMNS.map((column, index) => (

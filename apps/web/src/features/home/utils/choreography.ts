@@ -51,6 +51,25 @@ export function pageProgress(
 }
 
 /**
+ * Passage d'un élément dans l'écran, de 0 à 1 (EXT-93) : 0 quand son haut touche le bas de l'écran,
+ * 1 quand son bas quitte le haut. Sert aux photos en parallaxe et au ruban du résumé, qui glissent
+ * pendant tout leur passage, épinglés ou non.
+ */
+export function viewProgress(top: number, height: number, viewportHeight: number): number {
+  const travel = viewportHeight + height;
+  return travel <= 0 ? 0 : clamp((viewportHeight - top) / travel, 0, 1);
+}
+
+/** Durée d'un chiffre qui compte jusqu'à sa valeur en apparaissant (EXT-93). */
+export const COUNT_DURATION_MS = 1100;
+
+/** Le compte ralentit en approchant de sa valeur (cubique, sans rebond). */
+export function countEasing(progress: number): number {
+  const remaining = 1 - clamp(progress, 0, 1);
+  return 1 - remaining ** 3;
+}
+
+/**
  * Nombre de lignes allumées de l'étage « Quatre marchés » : floor(p × 4) donne la dernière ligne
  * allumée, les précédentes restent allumées. La première l'est dès l'arrivée.
  */

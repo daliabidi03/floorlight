@@ -1,6 +1,15 @@
 import { type RefObject, useEffect } from "react";
 
-import { HERO_FADED_AT, litRowCount, pageProgress, stageProgress } from "../utils/choreography";
+import {
+  HERO_FADED_AT,
+  litRowCount,
+  pageProgress,
+  stageProgress,
+  viewProgress,
+} from "../utils/choreography";
+
+/** Ce qui glisse pendant son passage dans l'écran : photos en parallaxe, ruban du résumé (EXT-93). */
+const VIEW_ELEMENTS = "[data-view]";
 
 /** Quatre décimales suffisent : au-delà, l'écran ne bouge pas d'un pixel. */
 const PROGRESS_DIGITS = 4;
@@ -37,7 +46,10 @@ function applyStageState(stage: HTMLElement, progress: number) {
 /**
  * Le seul gestionnaire de défilement de l'accueil (ADR-063 D2) : à chaque image, au plus une mesure
  * de chaque étage épinglé (`[data-stage]`), puis l'écriture de sa progression `--p` ; la barre de
- * progression (`[data-page-progress]`) reçoit `--page-p`. Tout le reste est calculé par le CSS.
+ * progression (`[data-page-progress]`) reçoit `--page-p` ; chaque élément `[data-view]` (photo en
+ * parallaxe, ruban du résumé, bandeau du pied de page), son passage dans l'écran `--v` (EXT-93).
+ * Ces derniers sont cherchés à chaque image : ils arrivent avec leurs données, ou hors de la page
+ * (pied de page). Tout le reste est calculé par le CSS.
  * Avec moins d'animations, rien n'est écouté : les étages sont des sections ordinaires. Les étages
  * arrivés avec la suite de la page (`contentVersion`) sont mesurés à leur tour.
  */
@@ -63,6 +75,11 @@ export function useScrollChoreography(
         const box = stage.getBoundingClientRect();
         return stageProgress(box.top, box.height, viewportHeight);
       });
+      const views = [...document.querySelectorAll<HTMLElement>(VIEW_ELEMENTS)];
+      const passages = views.map((view) => {
+        const box = view.getBoundingClientRect();
+        return viewProgress(box.top, box.height, viewportHeight);
+      });
       const page = pageProgress(
         window.scrollY,
         document.documentElement.scrollHeight,
@@ -76,6 +93,9 @@ export function useScrollChoreography(
       if (rail !== null) {
         setPropertyOnChange(rail, "--page-p", page.toFixed(PROGRESS_DIGITS));
       }
+      views.forEach((view, index) => {
+        setPropertyOnChange(view, "--v", (passages[index] ?? 0).toFixed(PROGRESS_DIGITS));
+      });
     }
 
     function schedule() {
@@ -95,6 +115,9 @@ export function useScrollChoreography(
       window.removeEventListener("resize", schedule);
       resizes.disconnect();
       window.cancelAnimationFrame(frame);
+      for (const view of document.querySelectorAll<HTMLElement>(VIEW_ELEMENTS)) {
+        view.style.removeProperty("--v");
+      }
     };
   }, [root, isEnabled, contentVersion]);
 }

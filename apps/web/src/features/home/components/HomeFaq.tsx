@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { withFrenchSpacing } from "../utils/choreography";
 import { FAQ, SCRIPT_MOMENTS } from "../utils/home-content";
 import { revealProps } from "../utils/reveal";
+import { BandRule } from "./BandRule";
 import { Words } from "./Words";
 
 const QUESTION_STEP_MS = 60;
@@ -16,6 +17,7 @@ export function HomeFaq() {
   return (
     <section aria-labelledby="home-faq" className="d-band d-band--tint">
       <div className="d-band__inner d-faq">
+        <BandRule />
         <div className="d-faq__head">
           <Words
             as="h2"

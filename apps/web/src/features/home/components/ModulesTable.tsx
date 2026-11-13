@@ -17,11 +17,23 @@ import {
   strategiesProvenance,
 } from "../utils/provenance";
 import { revealProps } from "../utils/reveal";
+import { BandRule } from "./BandRule";
+import { CountUp } from "./CountUp";
 import { Words } from "./Words";
 
 const NOT_KNOWN = "—";
 const ROW_STEP_MS = 70;
 const CELL_STEP_MS = 40;
+
+/** Le chiffre d'une ligne, qui compte jusqu'à sa valeur en apparaissant (EXT-93), et son unité. */
+function Figure({ count, unit }: { count: number | null; unit: string }) {
+  return (
+    <span className="d-numeral">
+      {count === null ? NOT_KNOWN : <CountUp value={count} format={formatCount} />}{" "}
+      <span className="d-table__unit">{unit}</span>
+    </span>
+  );
+}
 
 interface ModuleLine {
   name: string;
@@ -106,6 +118,7 @@ export function ModulesTable() {
   return (
     <section aria-labelledby="home-modules" className="d-band d-band--paper">
       <div className="d-band__inner">
+        <BandRule />
         <Words
           as="h2"
           id="home-modules"
@@ -154,17 +167,13 @@ export function ModulesTable() {
                   <td role="cell" className="d-table__figure" {...revealProps(2, CELL_STEP_MS)}>
                     <span className="d-table__value">
                       {line.provenance === null ? (
-                        <span className="d-numeral">
-                          {text} <span className="d-table__unit">{line.unit}</span>
-                        </span>
+                        <Figure count={line.count} unit={line.unit} />
                       ) : (
                         <ExplainedFigure
                           provenance={line.provenance}
                           label={`${text} ${line.unit}`}
                         >
-                          <span className="d-numeral">
-                            {text} <span className="d-table__unit">{line.unit}</span>
-                          </span>
+                          <Figure count={line.count} unit={line.unit} />
                         </ExplainedFigure>
                       )}
                     </span>

@@ -7,6 +7,7 @@ import { ExplainedFigure } from "@/shared/ui/ExplainedFigure";
 import { formatCount } from "../utils/format-count";
 import { classProvenance } from "../utils/provenance";
 import { revealProps } from "../utils/reveal";
+import { CountUp } from "./CountUp";
 
 const NOT_KNOWN = "—";
 const ROW_STEP_MS = 60;
@@ -17,10 +18,10 @@ function countOf(figures: PublicFiguresResponse | null, assetClass: AssetClass):
   );
 }
 
-function Count({ text }: { text: string }) {
+function Count({ count }: { count: number | null }) {
   return (
     <span className="d-numeral">
-      {text}
+      {count === null ? NOT_KNOWN : <CountUp value={count} format={formatCount} />}
       <span className="sr-only"> instruments</span>
     </span>
   );
@@ -53,13 +54,13 @@ export function MarketRow({
       </Link>
       <span className="d-market-row__count">
         {figures === null ? (
-          <Count text={text} />
+          <Count count={count} />
         ) : (
           <ExplainedFigure
             provenance={classProvenance(figures, assetClass)}
             label={`${text} ${label}`}
           >
-            <Count text={text} />
+            <Count count={count} />
           </ExplainedFigure>
         )}
       </span>

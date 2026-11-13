@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   atomDelay,
   litRowCount,
+  countEasing,
   pageProgress,
   stageProgress,
+  viewProgress,
   wordmarkFontSize,
   wordOffsets,
   withFrenchSpacing,
@@ -31,6 +33,22 @@ describe("chorégraphie de l'accueil (ADR-063)", () => {
     expect(pageProgress(2000, 5000, 1000)).toBe(0.5);
     expect(pageProgress(4000, 5000, 1000)).toBe(1);
     expect(pageProgress(0, 800, 1000)).toBe(1);
+  });
+
+  it("le passage d'un élément dans l'écran va de 0 (il entre en bas) à 1 (il sort en haut)", () => {
+    // Écran de 800 px, élément de 200 px
+    expect(viewProgress(900, 200, 800)).toBe(0);
+    expect(viewProgress(800, 200, 800)).toBe(0);
+    expect(viewProgress(300, 200, 800)).toBe(0.5);
+    expect(viewProgress(-200, 200, 800)).toBe(1);
+    expect(viewProgress(-500, 200, 800)).toBe(1);
+  });
+
+  it("un chiffre compte vite, puis ralentit jusqu'à sa valeur exacte", () => {
+    expect(countEasing(0)).toBe(0);
+    expect(countEasing(0.5)).toBe(0.875);
+    expect(countEasing(1)).toBe(1);
+    expect(countEasing(2)).toBe(1);
   });
 
   it("les quatre lignes s'allument une à une avec floor(p × 4), la première dès l'arrivée", () => {

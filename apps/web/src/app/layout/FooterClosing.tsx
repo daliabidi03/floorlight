@@ -21,7 +21,10 @@ function sourceSet(extension: "avif" | "webp"): string {
  */
 export function FooterClosing() {
   return (
-    <div className="footer-closing relative isolate overflow-hidden bg-[var(--d-night)]">
+    <div
+      className="footer-closing relative isolate overflow-hidden bg-[var(--d-night)]"
+      data-view=""
+    >
       <picture>
         <source type="image/avif" srcSet={sourceSet("avif")} sizes="100vw" />
         <img

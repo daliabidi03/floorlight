@@ -15,6 +15,7 @@ import { dataKindsOf, sharedDataKinds, valueDayOf } from "../utils/overview";
 import { revealProps } from "../utils/reveal";
 import { Sparkline } from "./Sparkline";
 import { SummaryFigure } from "./SummaryFigure";
+import { SummaryTape } from "./SummaryTape";
 import { Words } from "./Words";
 
 const PERIOD = "ONE_DAY";
@@ -255,6 +256,7 @@ export function MarketSummaryBand() {
   const indicators = summary?.indicators ?? [];
   return (
     <section ref={ref} aria-labelledby="resume-marches" className="d-band d-band--paper d-summary">
+      <SummaryTape items={summary === null ? [] : [...summary.indices, ...indicators]} />
       <div className="d-band__inner">
         <Words
           as="h2"

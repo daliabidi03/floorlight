@@ -315,6 +315,63 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     expect(markets).toHaveAttribute("data-lit", "2");
   });
 
+  it("le même gestionnaire fait glisser le ruban du résumé et la photo du pied de page (EXT-93)", async () => {
+    visitorPlatform();
+    const { container, router } = await renderAppAt("/");
+    await belowFold();
+    const tape = await waitFor(() => {
+      const element = container.querySelector<HTMLElement>(".d-tape");
+      if (element === null) {
+        throw new Error("Ruban introuvable");
+      }
+      return element;
+    });
+    const footerBand = container.querySelector<HTMLElement>(".footer-closing");
+    if (footerBand === null) {
+      throw new Error("Bandeau du pied de page introuvable");
+    }
+    // Écran de 768 px, ruban de 60 px dont le haut est à 354 px : passage (768 − 354) / 828 = 0,5
+    vi.spyOn(tape, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 0, y: 354, width: 1024, height: 60 }),
+    );
+    vi.spyOn(footerBand, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 0, y: 768, width: 1024, height: 300 }),
+    );
+    await act(async () => {
+      window.dispatchEvent(new Event("scroll"));
+      await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    });
+
+    expect(tape.style.getPropertyValue("--v")).toBe("0.5000");
+    expect(footerBand.style.getPropertyValue("--v")).toBe("0.0000");
+    // Ailleurs, le pied de page reste immobile
+    await act(() => router.navigate("/about"));
+    expect(footerBand.style.getPropertyValue("--v")).toBe("");
+  });
+
+  it("le ruban du résumé dit la nature de chaque chiffre, sans rien de focalisable (EXT-93)", async () => {
+    visitorPlatform();
+    const { container } = await renderAppAt("/");
+    await belowFold();
+    const tape = await waitFor(() => {
+      const element = container.querySelector<HTMLElement>(".d-tape__track");
+      if (element === null) {
+        throw new Error("Ruban vide");
+      }
+      return element;
+    });
+
+    expect(tape.closest("[aria-hidden='true']")).not.toBeNull();
+    expect(tape.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
+    const items = [...tape.querySelectorAll(".d-tape__item")];
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.querySelector(".d-tape__nature")?.textContent).not.toBe("");
+    }
+    // Un cours réservé aux inscrits n'y est jamais
+    expect(tape.textContent).not.toContain("S&P 500");
+  });
+
   it("en quittant l'accueil, le reste du site reprend ses couleurs", async () => {
     visitorPlatform({
       "GET /api/v1/market/public/instruments/page": () =>

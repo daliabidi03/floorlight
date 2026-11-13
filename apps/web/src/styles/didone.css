@@ -210,3 +210,11 @@ html[data-space="public"] .auth-panel .page-header h1 {
 html[data-space="public"] .rounded-full {
   border-radius: 0;
 }
+
+/* Le bandeau « En pleine lumière » du pied de page (EXT-92) : sur l'accueil, sa photo glisse un peu
+   pendant son passage (--v, écrit par le gestionnaire de défilement de l'accueil, EXT-93) ; ailleurs
+   et avec moins d'animations, --v n'est pas écrit : la photo reste immobile. Le zoom couvre le
+   glissement. */
+.footer-closing__photo {
+  transform: translate3d(0, calc((var(--v, 0.5) - 0.5) * 16%), 0) scale(1.18);
+}

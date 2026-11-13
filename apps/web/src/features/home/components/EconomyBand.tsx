@@ -19,6 +19,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useChapterVisibility } from "../hooks/useChapterVisibility";
 import { revealProps } from "../utils/reveal";
+import { BandRule } from "./BandRule";
 import { Words } from "./Words";
 
 /** Les grandes économies, la Tunisie avec les États-Unis et la zone euro en tête (EXT-90). */
@@ -176,6 +177,7 @@ export function EconomyBand() {
   return (
     <section ref={ref} aria-labelledby="economie" className="d-band d-economy">
       <div className="d-band__inner">
+        <BandRule />
         <Words as="h2" id="economie" className="d-title" parts={[{ text: "Économie" }]} />
         <p className="d-summary__lede">
           Les derniers chiffres officiels des grandes économies, et ce qui arrive.
