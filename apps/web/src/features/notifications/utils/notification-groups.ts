@@ -16,7 +16,7 @@ export function groupNotifications(items: NotificationResponse[]): NotificationG
   const groups: NotificationGroup[] = [];
   for (const item of items) {
     const current = groups.at(-1);
-    if (current !== undefined && current.latest.groupKey === item.groupKey) {
+    if (current?.latest.groupKey === item.groupKey) {
       current.others.push(item);
     } else {
       groups.push({ key: item.id, latest: item, others: [] });
