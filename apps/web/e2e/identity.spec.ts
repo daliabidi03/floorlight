@@ -156,7 +156,7 @@ test.describe("parcours réel sur la plateforme démarrée (task up, task seed)"
       await page.getByRole("button", { name: "Se déconnecter" }).click();
       await signIn(page, "admin@floorlight.test");
       await page.goto("/admin/audit-log");
-      await page.getByLabel("Rechercher").fill("Parcours oubli");
+      await page.getByRole("searchbox", { name: "Rechercher" }).fill("Parcours oubli");
       await expect(
         page.getByRole("cell", { name: "Mot de passe réinitialisé" }).first(),
       ).toBeVisible();
