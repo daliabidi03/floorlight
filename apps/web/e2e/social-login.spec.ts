@@ -23,6 +23,14 @@ interface ProviderIdentity {
 const PROVIDER_PAGE = "Fournisseur OIDC de test";
 
 /**
+ * Le fournisseur de test n'est jamais montré au public (EXT-94) : les parcours le voient avec la clé
+ * des tests, lue dans `.env` (OIDC_TEST_CLIENT_SECRET), envoyée dans cet en-tête.
+ */
+const TEST_PROVIDER_HEADERS = {
+  "X-Floorlight-Test-Provider": process.env.OIDC_TEST_CLIENT_SECRET ?? "",
+};
+
+/**
  * Chez le faux fournisseur (ADR-051 D5) : l'identité que l'on veut, adresse vérifiée ou non. Le
  * retour suit le quota strict des connexions (ADR-051 D8) : refusé, il est recommencé plus tard.
  */
@@ -82,6 +90,26 @@ async function expectSignedInAs(page: Page, displayName: string): Promise<void> 
 test.describe("connexion avec un fournisseur (plateforme réelle)", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
+  test.beforeEach(async ({ context }) => {
+    await context.setExtraHTTPHeaders(TEST_PROVIDER_HEADERS);
+  });
+
+  test("le public voit Google, Microsoft, Facebook et X, jamais le fournisseur de test (EXT-94, EXT-95)", async ({
+    browser,
+  }) => {
+    const publicContext = await browser.newContext();
+    const visitor = await publicContext.newPage();
+    await visitor.goto("/login");
+
+    for (const name of ["Google", "Microsoft", "Facebook", "X"]) {
+      await expect(visitor.getByRole("button", { name: `Continuer avec ${name}` })).toBeVisible();
+    }
+    await expect(visitor.getByRole("button", { name: PROVIDER_BUTTON })).toHaveCount(0);
+    const refused = await visitor.request.post("/api/v1/auth/oidc/test/start");
+    expect(refused.status()).toBe(404);
+    await publicContext.close();
+  });
+
   test("un visiteur ouvre un compte Trader avec le fournisseur, sans mot de passe", async ({
     page,
   }) => {
@@ -109,7 +137,7 @@ test.describe("connexion avec un fournisseur (plateforme réelle)", () => {
   }) => {
     const email = await signInAsNewClient(page, "relie");
 
-    const visitorContext = await browser.newContext();
+    const visitorContext = await browser.newContext({ extraHTTPHeaders: TEST_PROVIDER_HEADERS });
     const visitor = await visitorContext.newPage();
     const problems = collectConsoleProblems(visitor);
     const identity = { email, name: "Joueur de test", isVerified: false };
@@ -182,7 +210,7 @@ test.describe("connexion avec un fournisseur (plateforme réelle)", () => {
     await expect(page.getByText("Adresse modifiée")).toBeVisible();
 
     // Sur un autre navigateur, la nouvelle adresse ouvre le compte
-    const otherContext = await browser.newContext();
+    const otherContext = await browser.newContext({ extraHTTPHeaders: TEST_PROVIDER_HEADERS });
     const other = await otherContext.newPage();
     await signIn(other, newEmail, E2E_PASSPHRASE);
     await expectSignedInAs(other, "Parcours adresse");
