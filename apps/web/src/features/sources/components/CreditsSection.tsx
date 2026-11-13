@@ -3,6 +3,7 @@ import { NAV_ART } from "@/app/layout/nav-art";
 import {
   AUTH_VIDEO_URL,
   FLUENT_EMOJI_URL,
+  FOOTER_PHOTO_URL,
   HERO_VIDEO_URL,
   HOME_PHOTO_URL,
   NYSE_PHOTO_URL,
@@ -94,6 +95,30 @@ export function CreditsSection() {
               Bibliothèque du Congrès, via Wikimedia Commons
             </a>
             . Domaine public. Recadrée au format 4:5.
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1 border-t border-border pt-4">
+          <dt className="font-medium">Photo du bandeau « En pleine lumière »</dt>
+          <dd className="text-text-muted">
+            La façade du New York Stock Exchange éclairée la nuit, 03/12/2008, par{" "}
+            <a
+              href={FOOTER_PHOTO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-4"
+            >
+              Georgio, via Wikimedia Commons
+            </a>
+            . Licence{" "}
+            <a
+              href="https://creativecommons.org/licenses/by/2.0/deed.fr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-4"
+            >
+              CC BY 2.0
+            </a>
+            . Recadrée, passée en noir et blanc et assombrie.
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">
