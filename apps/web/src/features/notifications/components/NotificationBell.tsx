@@ -15,7 +15,8 @@ import {
   useUnreadCount,
 } from "../hooks/useNotifications";
 import { badgeOf, bellLabelOf } from "../utils/notification-types";
-import { NotificationItem } from "./NotificationItem";
+import { groupNotifications } from "../utils/notification-groups";
+import { NotificationGroupItem } from "./NotificationGroupItem";
 import { NotificationTypeFilter } from "./NotificationTypeFilter";
 
 const PANEL_SIZE = 20;
@@ -85,10 +86,10 @@ export function NotificationBell() {
             )}
             {page !== null && page.items.length > 0 && (
               <ul className="flex flex-col gap-1">
-                {page.items.map((notification) => (
-                  <NotificationItem
-                    key={notification.id}
-                    notification={notification}
+                {groupNotifications(page.items).map((group) => (
+                  <NotificationGroupItem
+                    key={group.key}
+                    group={group}
                     onMarkRead={markRead}
                     onFollow={() => {
                       setIsOpen(false);

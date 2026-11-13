@@ -55,6 +55,9 @@ class NotificationCenter {
                 draft.title(),
                 draft.body(),
                 draft.link(),
+                draft.summary(),
+                draft.groupKey(),
+                draft.subjectName(),
                 clock.instant(),
                 null);
         notifications.insert(notification);
@@ -83,6 +86,9 @@ class NotificationCenter {
                         draft.title(),
                         draft.body(),
                         draft.link(),
+                        draft.summary(),
+                        draft.groupKey(),
+                        draft.subjectName(),
                         now,
                         null));
             }

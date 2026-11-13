@@ -11,7 +11,8 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TogglePill } from "@/shared/ui/TogglePill";
 
 import { useNotificationActions, useNotificationList } from "../hooks/useNotifications";
-import { NotificationItem } from "./NotificationItem";
+import { groupNotifications } from "../utils/notification-groups";
+import { NotificationGroupItem } from "./NotificationGroupItem";
 import { NotificationTypeFilter } from "./NotificationTypeFilter";
 
 const PAGE_SIZE = 50;
@@ -81,12 +82,8 @@ export function NotificationsPage() {
         {page !== null && page.items.length > 0 && (
           <>
             <ul className="flex flex-col gap-1">
-              {page.items.map((notification) => (
-                <NotificationItem
-                  key={notification.id}
-                  notification={notification}
-                  onMarkRead={markRead}
-                />
+              {groupNotifications(page.items).map((group) => (
+                <NotificationGroupItem key={group.key} group={group} onMarkRead={markRead} />
               ))}
             </ul>
             <div className="mt-4">

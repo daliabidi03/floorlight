@@ -20,7 +20,15 @@ class StompNotificationPusher implements NotificationPusher {
     }
 
     record NotificationMessage(
-            UUID id, String type, String title, String body, String link, Instant createdAt, long unreadCount) {}
+            UUID id,
+            String type,
+            String title,
+            String body,
+            String link,
+            String summary,
+            String subjectName,
+            Instant createdAt,
+            long unreadCount) {}
 
     @Override
     public void push(Notification notification, long unreadCount) {
@@ -33,6 +41,8 @@ class StompNotificationPusher implements NotificationPusher {
                         notification.title(),
                         notification.body(),
                         notification.link(),
+                        notification.summary(),
+                        notification.subjectName(),
                         notification.createdAt(),
                         unreadCount));
     }

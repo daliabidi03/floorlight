@@ -5,6 +5,8 @@ export interface NotificationMessage {
   title: string;
   body: string;
   link: string | null;
+  /** Ce qui s'est passé, en une ligne (EXT-101) ; absent d'un message d'avant ce champ. */
+  summary?: string;
   unreadCount: number;
 }
 

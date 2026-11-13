@@ -25,7 +25,8 @@ import tn.esprit.floorlight.notifications.domain.Notifications;
 @Repository
 class JdbcNotifications implements Notifications {
 
-    private static final String COLUMNS = "id, user_id, type, title, body, link, created_at, read_at";
+    private static final String COLUMNS =
+            "id, user_id, type, title, body, link, summary, group_key, subject_name, created_at, read_at";
 
     private final JdbcClient jdbc;
     private final NamedParameterJdbcTemplate batch;
@@ -38,13 +39,17 @@ class JdbcNotifications implements Notifications {
     @Override
     public void insert(Notification notification) {
         jdbc.sql("INSERT INTO core.notifications (" + COLUMNS + ")"
-                        + " VALUES (:id, :userId, :type, :title, :body, :link, :createdAt, NULL)")
+                        + " VALUES (:id, :userId, :type, :title, :body, :link, :summary, :groupKey, :subjectName,"
+                        + " :createdAt, NULL)")
                 .param("id", notification.id())
                 .param("userId", notification.userId())
                 .param("type", notification.type().name())
                 .param("title", notification.title())
                 .param("body", notification.body())
                 .param("link", notification.link())
+                .param("summary", notification.summary())
+                .param("groupKey", notification.groupKey())
+                .param("subjectName", notification.subjectName())
                 .param("createdAt", utc(notification.createdAt()))
                 .update();
     }
@@ -59,11 +64,15 @@ class JdbcNotifications implements Notifications {
                         .addValue("title", notification.title())
                         .addValue("body", notification.body())
                         .addValue("link", notification.link())
+                        .addValue("summary", notification.summary())
+                        .addValue("groupKey", notification.groupKey())
+                        .addValue("subjectName", notification.subjectName())
                         .addValue("createdAt", utc(notification.createdAt())))
                 .toArray(SqlParameterSource[]::new);
         batch.batchUpdate(
                 "INSERT INTO core.notifications (" + COLUMNS + ")"
-                        + " VALUES (:id, :userId, :type, :title, :body, :link, :createdAt, NULL)",
+                        + " VALUES (:id, :userId, :type, :title, :body, :link, :summary, :groupKey, :subjectName,"
+                        + " :createdAt, NULL)",
                 rows);
     }
 
@@ -154,6 +163,9 @@ class JdbcNotifications implements Notifications {
                 row.getString("title"),
                 row.getString("body"),
                 row.getString("link"),
+                row.getString("summary"),
+                row.getString("group_key"),
+                row.getString("subject_name"),
                 row.getTimestamp("created_at").toInstant(),
                 readAt == null ? null : readAt.toInstant());
     }
