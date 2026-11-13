@@ -51,6 +51,8 @@ Avant chaque construction : `docker builder prune -f`, puis `df -k /` (27 à 28 
 | web (accueil) | `avant-ext92-accueil` | ~11 s | `docker tag floorlight-web:avant-ext92-accueil floorlight-web:latest && docker compose up -d --no-deps --wait web` |
 | core-api (Facebook, X, fournisseur de test caché ; Flyway V84), deux fois | `avant-ext94` | 16 à 17 s | `docker tag floorlight-core-api:avant-ext94 floorlight-core-api:latest && docker compose up -d --no-deps --wait core-api` (V84 n'ajoute qu'une table et élargit une contrainte : compatible avec l'ancienne image) |
 | web (connexion) | `avant-ext94` | 11 s | `docker tag floorlight-web:avant-ext94 floorlight-web:latest && docker compose up -d --no-deps --wait web` |
+| web (cible de 40 px) | `avant-ext94-cible` | 11 s | `docker tag floorlight-web:avant-ext94-cible floorlight-web:latest && docker compose up -d --no-deps --wait web` |
+| core-api (corpus de Dali) | `avant-ext94-dali` | 17 s | `docker tag floorlight-core-api:avant-ext94-dali floorlight-core-api:latest && docker compose up -d --no-deps --wait core-api` |
 
 ### Vérifications de la journée
 
@@ -60,7 +62,13 @@ Avant chaque construction : `docker builder prune -f`, puis `df -k /` (27 à 28 
 - Parcours réels ciblés : 42 réussis (accueil, page fixe, connexion sociale, liens publics, découvrir) + 2 d'administration (mot de passe oublié, journal).
 - Lighthouse téléphone de l'accueil : 92 / 100 / CLS 0.
 
-**Prochaine étape :** série complète des parcours réels **la nuit (1 h – 7 h)**, puis `task check` sans l'étape de construction de jour, et fusion avec vérification locale (ADR-032).
+**`task check` de jour, sans l'étape de construction (règle du 12/11/2026) :** lint 0, types 0, parcours d'interface 442 réussis, `task test` vert après trois corrections trouvées par lui :
+- `test:ci` : la matrice citait encore `FigureQuestion.test.tsx` (EXT-20), et le corpus de Dali ne contenait pas les ADR-068 à 070 (reconstruit, core-api remis en ligne : étiquette `avant-ext94-dali`, 17 s) ;
+- market-engine : un test d'intégration décrivait l'ancien cache (recalcul bloquant à l'expiration) ; il vérifie maintenant les deux temps d'ADR-068.
+
+Résultat final de `task test` : web 1 556, market-engine 1 435, ai-service 256, risk-lab 299, bibliothèques Python 141, faux fournisseur 6, core-api 961, gateway 95, CI 6 : tout vert.
+
+**Prochaine étape :** série complète des parcours réels **à 1 h** (programmée, attente de charge < 10), puis fusion de la PR #55 sur sortie verte, avec vérification locale (ADR-032).
 
 **Problèmes ouverts :**
 - Facebook et X : premier essai réel à faire dès que leurs clés sont dans `.env` (guide §3, §4).
