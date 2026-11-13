@@ -1,5 +1,6 @@
 import { LibraryAttributions } from "@/features/home/components/LibraryAttributions";
 import { NAV_ART } from "@/app/layout/nav-art";
+import { GALLERY_LABELS } from "@/features/profile/utils/avatar-gallery";
 import {
   AUTH_VIDEO_URL,
   FLUENT_EMOJI_URL,
@@ -8,6 +9,9 @@ import {
   HOME_PHOTO_URL,
   NYSE_PHOTO_URL,
 } from "@/features/sources/utils/credits";
+
+/** Les avatars de la galerie du profil (EXT-102), dans l'ordre de la galerie. */
+const GALLERY_NAMES = Object.values(GALLERY_LABELS).join(", ").toLowerCase();
 
 /** Le nom de chaque image de la barre, dans l'ordre des entrées (EXT-89). */
 const NAV_ART_NAMES = Object.values(NAV_ART)
@@ -133,6 +137,20 @@ export function CreditsSection() {
               Fluent Emoji, de Microsoft
             </a>{" "}
             (en 3D), licence MIT : {NAV_ART_NAMES}.
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1 border-t border-border pt-4">
+          <dt className="font-medium">Avatars du profil</dt>
+          <dd className="text-text-muted">
+            <a
+              href={FLUENT_EMOJI_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-4"
+            >
+              Fluent Emoji, de Microsoft
+            </a>{" "}
+            (en 3D), licence MIT, réduits à 128 px : {GALLERY_NAMES}.
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">

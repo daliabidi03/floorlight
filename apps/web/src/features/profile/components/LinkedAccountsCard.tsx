@@ -26,8 +26,9 @@ function LinkState({ link }: { link: ExternalIdentityResponse }) {
 }
 
 /**
- * Comptes reliés (EXT-50) : se connecter aussi avec Google, Microsoft ou Apple. Une liaison est
- * toujours confirmée par un lien reçu à l'adresse du compte (ADR-051 D2).
+ * Comptes reliés (EXT-50, EXT-102) : se connecter aussi avec Google, Microsoft, Facebook ou X (et
+ * Apple s'il est activé). Une liaison est toujours confirmée par un lien reçu à l'adresse du compte
+ * (ADR-051 D2).
  */
 export function LinkedAccountsCard() {
   const {

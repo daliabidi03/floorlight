@@ -4,6 +4,7 @@ import { classNames } from "@/shared/lib/class-names";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { QuietCardsContext, useSurfaceClasses } from "@/shared/lib/surface";
 
+import { CardHeadingLevelContext } from "./card-heading-level";
 import { CardHint } from "./CardHint";
 import { InfoBubble } from "./InfoBubble";
 
@@ -41,7 +42,7 @@ export function Card({
   glossaryCode,
   description,
   actions,
-  headingLevel = 2,
+  headingLevel,
   isContent = false,
   className,
   children,
@@ -49,7 +50,8 @@ export function Card({
   const titleId = useId();
   const surface = useSurfaceClasses();
   const isQuiet = useContext(QuietCardsContext);
-  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const zoneLevel = useContext(CardHeadingLevelContext);
+  const Heading = (headingLevel ?? zoneLevel) === 2 ? "h2" : "h3";
   // Une description longue passe derrière ⓘ (EXT-87) ; une courte (une date, une source) reste
   // visible. Au tableau de bord, toutes passent derrière ⓘ : le titre y pose déjà la question
   const isHint =

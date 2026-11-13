@@ -36,7 +36,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/portfolios/:portfolioId": "Suivre un portefeuille : valeur, positions et mouvements.",
   "/transactions": "Retrouver chaque exécution, la filtrer et l'exporter.",
   "/notifications": "Relire toutes vos notifications et les filtrer.",
-  "/profile": "Régler votre compte : devise, fuseau, sécurité, notifications.",
+  "/profile": "Votre identité, vos résultats, votre sécurité et vos données.",
   // Laboratoire
   "/strategies": "Tester une stratégie sur le passé et la comparer à d'autres.",
   "/ai-agent": "Entraîner un agent qui trade seul, et lire ses décisions.",

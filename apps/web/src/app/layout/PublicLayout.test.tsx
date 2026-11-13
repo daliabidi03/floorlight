@@ -126,7 +126,8 @@ describe("navigation d'un visiteur (ADR-029 D1)", () => {
     const account = await within(header).findByRole("button", {
       name: "Mon compte : Inès Ben Salem",
     });
-    expect(account).toHaveTextContent("IB");
+    // Les initiales sont dessinées par CSS : le nom du bouton reste son seul texte (axe)
+    expect(account.querySelector("[data-initials]")).toHaveAttribute("data-initials", "IB");
     await userEvent.click(account);
     const menu = await screen.findByRole("dialog");
     expect(within(menu).getByRole("link", { name: "Profil" })).toHaveAttribute("href", "/profile");

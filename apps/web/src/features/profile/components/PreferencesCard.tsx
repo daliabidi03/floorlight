@@ -26,7 +26,7 @@ export function PreferencesCard() {
   const preferences = usePreferencesStore();
   return (
     <Card
-      title="Préférences"
+      title="Devise et fuseau"
       description="Appliquées tout de suite et enregistrées dans votre profil, sur tous vos appareils. Le thème sombre ou clair se change avec le bouton soleil / lune, en haut de la page."
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

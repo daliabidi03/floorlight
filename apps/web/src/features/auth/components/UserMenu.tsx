@@ -8,19 +8,22 @@ import { DataBadge } from "@/shared/ui/DataBadge";
 
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { useLogout } from "../hooks/useLogout";
+import { useMyAvatar } from "../hooks/useMyAvatar";
 import { ROLE_LABELS } from "../utils/roles";
+import { AccountAvatar } from "./AccountAvatar";
 
-/** Menu du compte (barre du haut) : pseudonyme, rôles, accès au profil et déconnexion. */
+/** Menu du compte (barre du haut) : photo, pseudonyme, rôles, accès au profil et déconnexion. */
 export function UserMenu() {
   const { account } = useCurrentUser();
   const { logout, isPending } = useLogout();
+  const { pictureUrl } = useMyAvatar();
   return (
     <Popover.Root>
       <Popover.Trigger
         aria-label={account === null ? "Mon compte" : `Mon compte : ${account.displayName}`}
         className="inline-flex min-h-10 items-center gap-2 rounded-field px-2 text-sm text-text-muted hover:bg-surface-2 hover:text-text"
       >
-        <UserRound size={18} aria-hidden="true" />
+        <AccountAvatar name={account?.displayName ?? null} pictureUrl={pictureUrl} size={28} />
         <span className="hidden max-w-40 truncate xl:inline">{account?.displayName}</span>
         {account?.isExampleAccount === true && <DataBadge kind="example" isCompact />}
       </Popover.Trigger>

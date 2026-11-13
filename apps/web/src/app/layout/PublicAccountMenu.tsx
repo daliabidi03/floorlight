@@ -5,15 +5,17 @@ import { Link } from "react-router";
 import { AccountAvatar } from "@/features/auth/components/AccountAvatar";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { useLogout } from "@/features/auth/hooks/useLogout";
+import { useMyAvatar } from "@/features/auth/hooks/useMyAvatar";
 import { Button } from "@/shared/ui/Button";
 
 /**
- * Le compte connecté, dans la barre publique (EXT-98) : l'avatar ouvre un menu court, le profil et
+ * Le compte connecté, dans la barre publique (EXT-98) : l'avatar (photo ou initiales, EXT-102) ouvre un menu court, le profil et
  * la déconnexion. Radix gère le clavier, Échap et le clic à l'extérieur.
  */
 export function PublicAccountMenu() {
   const { account } = useCurrentUser();
   const { logout, isPending } = useLogout();
+  const { pictureUrl } = useMyAvatar();
   const name = account?.displayName ?? null;
   return (
     <Popover.Root>
@@ -21,7 +23,7 @@ export function PublicAccountMenu() {
         aria-label={name === null ? "Mon compte" : `Mon compte : ${name}`}
         className="inline-flex size-10 shrink-0 items-center justify-center rounded-field hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <AccountAvatar name={name} />
+        <AccountAvatar name={name} pictureUrl={pictureUrl} />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

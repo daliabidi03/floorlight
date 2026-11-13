@@ -118,6 +118,24 @@ async function mockAdminSession(page: Page): Promise<void> {
   await mockScenarios(page);
   await mockArena(page);
   await mockGameRoom(page);
+  // Mon profil (EXT-102) : les initiales (aucune photo), la galerie, la session de ce navigateur
+  await page.route("**/api/v1/me/avatar", (route) => route.fulfill({ status: 204 }));
+  await page.route("**/api/v1/me/avatar/gallery", (route) =>
+    route.fulfill({ json: { keys: ["fox", "owl", "lion", "panda", "turtle", "eagle"] } }),
+  );
+  await page.route("**/api/v1/me/sessions", (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: "aaaaaaaa-1111-1111-1111-000000000001",
+          deviceLabel: "Chrome sur macOS",
+          startedAt: "2026-11-13T08:00:00Z",
+          lastActiveAt: "2026-11-13T09:00:00Z",
+          isCurrent: true,
+        },
+      ],
+    }),
+  );
   // Liste de suivi de l'interface seule (EXT-42) : Coca-Cola suivi ; les changements sont
   // acceptés et renvoient la liste, comme le serveur
   await page.route(/\/api\/v1\/me\/watchlist/, (route) =>
