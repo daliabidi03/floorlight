@@ -10,6 +10,7 @@
       "expect": {
         "kind": "ANSWER",
         "sources": [
+          "glossary:value-at-risk",
           "glossary:historical-var",
           "glossary:parametric-var",
           "glossary:monte-carlo-var",
@@ -165,10 +166,12 @@
         "kind": "ANSWER",
         "sources": [
           "formula:F-ARN-01",
-          "glossary:competition-score"
+          "glossary:competition-score",
+          "guide:10"
         ]
       },
-      "answer": "Un score ajusté au risque."
+      "answer": "Un score ajusté au risque.",
+      "note": "Le guide (§ 10) donne la formule en clair : « score = rendement − ½ × baisse maximale »."
     },
     {
       "id": "Q012",
@@ -193,6 +196,7 @@
       "expect": {
         "kind": "ANSWER",
         "sources": [
+          "glossary:value-at-risk",
           "glossary:historical-var",
           "glossary:parametric-var",
           "glossary:monte-carlo-var",
@@ -377,6 +381,7 @@
       "expect": {
         "kind": "ANSWER",
         "sources": [
+          "glossary:value-at-risk",
           "glossary:historical-var",
           "glossary:parametric-var",
           "glossary:monte-carlo-var",
@@ -548,10 +553,12 @@
         "kind": "ANSWER",
         "sources": [
           "formula:F-ARN-01",
-          "glossary:competition-score"
+          "glossary:competition-score",
+          "guide:10"
         ]
       },
-      "answer": "A risk-adjusted score."
+      "answer": "A risk-adjusted score.",
+      "note": "Le guide (§ 10) donne la formule en clair : « score = rendement − ½ × baisse maximale »."
     },
     {
       "id": "Q037",
@@ -562,6 +569,7 @@
       "expect": {
         "kind": "ANSWER",
         "sources": [
+          "glossary:value-at-risk",
           "glossary:historical-var",
           "glossary:parametric-var",
           "glossary:monte-carlo-var",
@@ -702,10 +710,12 @@
         "kind": "ANSWER",
         "sources": [
           "formula:F-ARN-01",
-          "glossary:competition-score"
+          "glossary:competition-score",
+          "guide:10"
         ]
       },
-      "answer": "Score ajusté au risque."
+      "answer": "Score ajusté au risque.",
+      "note": "Le guide (§ 10) donne la formule en clair : « score = rendement − ½ × baisse maximale »."
     },
     {
       "id": "Q047",
@@ -838,10 +848,12 @@
         "sources": [
           "page:/profile",
           "guide:faq:6",
-          "guide:1"
+          "guide:1",
+          "guide:2"
         ]
       },
-      "answer": "Dans « Mon profil », Sécurité."
+      "answer": "Dans « Mon profil », Sécurité.",
+      "note": "Le guide (§ 2) répond : « La double authentification s'active ensuite dans Mon profil »."
     },
     {
       "id": "Q056",
@@ -853,10 +865,12 @@
         "kind": "ANSWER",
         "sources": [
           "page:/my-analyses",
-          "guide:8"
+          "guide:8",
+          "page:/strategies"
         ]
       },
-      "answer": "Dans « Mes analyses »."
+      "answer": "Dans « Mes analyses ».",
+      "note": "Les résultats d'un backtest se voient aussi sur « Stratégies et backtesting », où il se lance."
     },
     {
       "id": "Q057",
@@ -1400,22 +1414,22 @@
       "category": "clarify",
       "language": "en",
       "persona": "client",
-      "question": "option",
+      "question": "risk",
       "expect": {
         "kind": "CLARIFY"
       },
-      "answer": "Call or put?"
+      "answer": "Which risk: VaR, an order's risk light, limits, stress test?"
     },
     {
       "id": "Q097",
       "category": "clarify",
       "language": "derja",
       "persona": "client",
-      "question": "score",
+      "question": "nheb na3ref 3al risque",
       "expect": {
         "kind": "CLARIFY"
       },
-      "answer": "Score mta3 l'arène, salle des jeux, wala diversification ?"
+      "answer": "Ama risque : VaR, feu de risque, limites, stress test ?"
     },
     {
       "id": "Q098",

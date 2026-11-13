@@ -1,73 +1,147 @@
 package tn.esprit.floorlight.learning.domain;
 
-import java.text.Normalizer;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import tn.esprit.floorlight.learning.domain.DaliReading.PersonalTopic;
 
 /**
- * Le moteur de Dali, l'assistant du site (EXT-84, ADR-062) : il cherche la question dans nos propres
- * contenus et rend le passage qui y répond le mieux, avec sa source. Sans modèle de langue, sans
- * service externe : rien n'est inventé, et il dit quand il ne sait pas. Il ne donne jamais de
- * conseil en investissement, et ne lit que ce que le compte a le droit de voir.
+ * Le moteur de Dali, l'assistant du site (EXT-84, EXT-103, ADR-062, ADR-074) : il comprend la
+ * question (langue, fautes, intention), puis cherche dans nos propres contenus le passage qui y
+ * répond, avec sa source. Sans modèle de langue ni service externe : rien n'est inventé, il dit
+ * quand il ne sait pas, demande une précision quand la question est ambiguë, refuse le conseil en
+ * investissement et les instructions glissées dans la question, et ne lit que ce que le compte a le
+ * droit de voir. C'est aussi le repli qui marche toujours quand le modèle de rédaction est absent.
  */
 public final class DaliEngine {
 
-    /** Ce que rend Dali : une réponse, « je ne sais pas », ou le refus de conseiller. */
+    /** Ce que rend Dali. */
     public enum Kind {
         ANSWER,
         UNKNOWN,
-        NO_ADVICE
+        NO_ADVICE,
+        REFUSED,
+        GREETING,
+        CLARIFY,
+        PERSONAL
     }
 
     /** Un passage cherchable : sa sorte, son titre, son texte, son lien et qui peut le lire. */
     public record Passage(
             String id, String kind, String title, String text, String link, String source, String audience) {}
 
-    public record Answer(Kind kind, Passage best, List<Passage> related) {}
+    /** Une question, la page ouverte (vide si aucune) et les questions précédentes de la conversation. */
+    public record Question(String text, String page, List<String> history) {
+
+        public Question {
+            page = page == null ? "" : page;
+            history = history == null ? List.of() : List.copyOf(history);
+        }
+
+        public static Question alone(String text) {
+            return new Question(text, "", List.of());
+        }
+    }
+
+    /**
+     * La réponse : sa nature, le passage qui répond, les passages voisins, la langue de la question,
+     * les choix d'une question de précision, et les données propres au compte qu'elle demande.
+     */
+    public record Answer(
+            Kind kind,
+            Passage best,
+            List<Passage> related,
+            DaliLanguage language,
+            List<Passage> options,
+            PersonalTopic personalTopic) {
+
+        static Answer of(Kind kind, DaliLanguage language) {
+            return new Answer(kind, null, List.of(), language, List.of(), PersonalTopic.NONE);
+        }
+    }
 
     /** Un passage lisible par tous les comptes. */
     public static final String EVERYONE = "ALL";
 
-    /** La part des mots de la question qu'un passage doit contenir pour y répondre. */
     static final double MIN_COVERAGE = 0.5;
 
-    /**
-     * Un mot qu'aucun contenu ne connaît (« Pérou ») signale une question hors du site : il faut
-     * alors retrouver les trois quarts des mots, pas la moitié.
-     */
+    /** Un mot qu'aucun contenu ne connaît (« Pérou ») signale une question hors du site. */
     static final double MIN_COVERAGE_WITH_UNKNOWN_WORD = 0.75;
 
     static final int MAX_RELATED = 3;
+    static final int MAX_OPTIONS = 3;
+    /** Il faut au moins ce nombre de titres pour qu'un mot seul soit ambigu (« risque »). */
+    static final int MIN_AMBIGUOUS_TITLES = 3;
+
     private static final double TITLE_WEIGHT = 3.0;
     private static final double TEXT_WEIGHT = 1.0;
-    /** Le titre redit la question : le terme du glossaire, l'écran cherché. */
+    private static final double HISTORY_WEIGHT = 0.5;
     private static final double EXACT_TITLE_BONUS = 5.0;
-    /** Les mots se comparent par leur début : « chandeliers » trouve « chandelier ». */
-    private static final int STEM_LENGTH = 6;
-
-    private static final int MIN_WORD_LENGTH = 3;
-
-    /** Une question de définition : le glossaire y répond d'abord, avant les fiches techniques. */
-    private static final Pattern DEFINITION =
-            Pattern.compile("(c est quoi|qu est ce|que veut dire|que signifie|definition|definir)");
+    /** Le titre commence par le mot demandé : « VaR (Value at Risk) » pour « la VaR ». */
+    private static final double TITLE_START_BONUS = 2.0;
 
     private static final double DEFINITION_GLOSSARY_BONUS = 3.0;
-    private static final String GLOSSARY = "GLOSSARY";
+    /** Une question de chemin (« où », « comment je ») : les écrans et le guide d'abord. */
+    private static final double NAVIGATION_BONUS = 4.0;
+    /** Un passage de l'écran ouvert passe devant à score voisin. */
+    private static final double CURRENT_PAGE_BONUS = 1.0;
+    /** « Comment est calculé » : la fiche de la formule d'abord. */
+    private static final double CALCULATION_FORMULA_BONUS = 3.0;
 
-    /** Une demande de conseil d'achat, de vente ou de placement. */
-    private static final Pattern ADVICE =
-            Pattern.compile("(dois je|devrais je|faut il|vaut il mieux|conseill|recommand|que me conseill)[a-z ]*"
-                    + "(achet|vend|invest|plac|mise|parie)"
-                    + "|quel(le)?s? [a-z]+ (acheter|vendre|choisir pour gagner)"
-                    + "|(achet|vend|invest)[a-z]* maintenant");
+    private static final String FORMULA = "FORMULA";
+
+    private static final Pattern WHERE =
+            Pattern.compile("^ou |\\bou (se trouve|sont|est|je|trouver|voir)\\b|\\bwhere\\b|\\bwin\\b|nal9a|nalka");
+
+    /** Les verbes d'une question de chemin : ils disent l'action, pas ce qu'on cherche. */
+    private static final Set<String> ACTION_WORDS = Set.of(
+            "changer",
+            "modifier",
+            "activer",
+            "desactiver",
+            "regler",
+            "ouvrir",
+            "aller",
+            "acceder",
+            "trouver",
+            "voir",
+            "vois",
+            "voit",
+            "consulter",
+            "gerer",
+            "sont",
+            "se",
+            "trouve");
+
+    /** Les mots d'une question de calcul : « calculé », « computed », « yet7seb » (ramené à « calcule »). */
+    private static final Set<String> CALCULATION_WORDS =
+            Set.of("calcul", "calcule", "calculee", "calcules", "calculer", "compute", "formule", "formula");
+
+    private static final int STEM_LENGTH = 6;
+    private static final int MIN_WORD_LENGTH = 3;
+    private static final int MIN_STEM_LENGTH = 4;
+    /** Une faute de frappe : une lettre de différence à partir de 4 lettres, deux à partir de 8. */
+    private static final int ONE_TYPO_LENGTH = 4;
+
+    private static final int TWO_TYPOS_LENGTH = 8;
+
+    private static final String GLOSSARY = "GLOSSARY";
+    private static final String PAGE = "PAGE";
+    private static final String GUIDE = "GUIDE";
+    private static final Pattern PATH_PARAMETER = Pattern.compile(":[A-Za-z]+");
+
+    /** Les terminaisons retirées avant de comparer (« passer », « passe » → « pass »). */
+    private static final List<String> SUFFIXES = List.of(
+            "ements", "ement", "ations", "ation", "euses", "euse", "eurs", "eur", "ees", "ee", "es", "er", "ez", "e",
+            "s", "x");
 
     /** Les mots qui ne disent rien de ce qu'on cherche. */
     private static final Set<String> FILLERS = Set.of(
@@ -99,7 +173,6 @@ public final class DaliEngine {
             "peux",
             "pouvez",
             "vous",
-            "est-ce",
             "faire",
             "fait",
             "dali",
@@ -110,6 +183,7 @@ public final class DaliEngine {
             "page",
             "cette",
             "ces",
+            "cet",
             "son",
             "sa",
             "ses",
@@ -142,98 +216,408 @@ public final class DaliEngine {
             "en",
             "au",
             "ce",
-            "se");
+            "se",
+            "je",
+            "tu",
+            "pas",
+            "ici",
+            "version",
+            "veux",
+            "voudrais",
+            "aimerais",
+            "comprends",
+            "comprend",
+            "graphique",
+            "ecran",
+            "chiffre",
+            "combien",
+            "definition",
+            "definir",
+            "nos",
+            "notre",
+            "votre",
+            "vos",
+            "bien",
+            "plus",
+            "moins",
+            "tres",
+            "aussi",
+            "puis",
+            "suis",
+            "ai");
 
     private DaliEngine() {}
 
-    /**
-     * La réponse à une question, parmi les passages que les permissions du compte ouvrent. Les
-     * mots rares pèsent plus que les mots fréquents (idf), un mot du titre plus qu'un mot du texte.
-     */
-    public static Answer answer(String question, List<Passage> passages, Set<String> permissions) {
-        String plain = String.join(" ", wordsOf(question));
-        if (ADVICE.matcher(plain).find()) {
-            return new Answer(Kind.NO_ADVICE, null, List.of());
+    /** La réponse à une question, parmi les passages que les permissions du compte ouvrent. */
+    public static Answer answer(Question question, List<Passage> passages, Set<String> permissions) {
+        DaliReading reading = readingOf(question);
+        DaliLanguage language = reading.language();
+        if (reading.isInjection()) {
+            return Answer.of(Kind.REFUSED, language);
         }
-        Set<String> asked = stemsOf(question);
+        if (reading.isAdvice()) {
+            return Answer.of(Kind.NO_ADVICE, language);
+        }
+        if (reading.isGreeting()) {
+            return Answer.of(Kind.GREETING, language);
+        }
+        if (reading.personalTopic() != PersonalTopic.NONE) {
+            return new Answer(Kind.PERSONAL, null, List.of(), language, List.of(), reading.personalTopic());
+        }
         List<Passage> readable = passages.stream()
                 .filter(passage -> EVERYONE.equals(passage.audience()) || permissions.contains(passage.audience()))
                 .toList();
-        if (asked.isEmpty() || readable.isEmpty()) {
-            return new Answer(Kind.UNKNOWN, null, List.of());
+        Index index = Index.of(readable);
+        Set<String> asked = index.stemsOfQuestion(topicWords(reading));
+        if (reading.isPageContext() && !question.page().isEmpty()) {
+            Optional<Answer> aboutPage = aboutPage(question.page(), readable, asked, index, reading);
+            if (aboutPage.isPresent()) {
+                return aboutPage.get();
+            }
         }
-        Map<Passage, Set<String>> titles = new HashMap<>();
-        Map<Passage, Set<String>> texts = new HashMap<>();
-        Map<String, Integer> documents = new HashMap<>();
-        for (Passage passage : readable) {
-            titles.put(passage, stemsOf(passage.title()));
-            texts.put(passage, stemsOf(passage.text()));
-            Set<String> all = new HashSet<>(titles.get(passage));
-            all.addAll(texts.get(passage));
-            all.forEach(stem -> documents.merge(stem, 1, Integer::sum));
+        if (asked.isEmpty()) {
+            return Answer.of(Kind.UNKNOWN, language);
         }
-        String askedKey = String.join(" ", asked.stream().sorted().toList());
-        boolean isDefinition = DEFINITION.matcher(plain).find();
-        double minCoverage =
-                asked.stream().allMatch(documents::containsKey) ? MIN_COVERAGE : MIN_COVERAGE_WITH_UNKNOWN_WORD;
-        List<Scored> ranked = readable.stream()
-                .map(passage -> scored(passage, asked, askedKey, titles, texts, documents, readable.size()))
-                .map(scored -> isDefinition && GLOSSARY.equals(scored.passage().kind())
-                        ? new Scored(scored.passage(), scored.score() + DEFINITION_GLOSSARY_BONUS, scored.coverage())
-                        : scored)
-                .filter(scored -> scored.coverage() >= minCoverage)
-                .sorted(Comparator.comparingDouble(Scored::score).reversed())
-                .toList();
+        Optional<List<Passage>> ambiguous = ambiguity(asked, reading, index);
+        if (ambiguous.isPresent()) {
+            return new Answer(Kind.CLARIFY, null, List.of(), language, ambiguous.get(), PersonalTopic.NONE);
+        }
+        // La conversation aide une suite d'un seul mot (« et le put ? ») ; une suite qui se suffit
+        // (« w el take profit ») se cherche seule
+        Set<String> remembered = new HashSet<>(index.stemsOfQuestion(intentWords(reading)));
+        if (reading.isFollowUp() && asked.size() == 1) {
+            remembered.addAll(historyStems(question.history(), index));
+        }
+        List<Scored> ranked = ranked(asked, remembered, reading, question.page(), index);
+        if (ranked.isEmpty() && !question.history().isEmpty()) {
+            remembered.addAll(historyStems(question.history(), index));
+            ranked = ranked(asked, remembered, reading, question.page(), index);
+        }
         if (ranked.isEmpty()) {
-            return new Answer(Kind.UNKNOWN, null, List.of());
+            return Answer.of(Kind.UNKNOWN, language);
+        }
+        if (isWhere(reading)) {
+            ranked = placesFirst(ranked);
         }
         List<Passage> related =
                 ranked.stream().skip(1).limit(MAX_RELATED).map(Scored::passage).toList();
-        return new Answer(Kind.ANSWER, ranked.getFirst().passage(), related);
+        return new Answer(Kind.ANSWER, ranked.getFirst().passage(), related, language, List.of(), PersonalTopic.NONE);
     }
 
-    private record Scored(Passage passage, double score, double coverage) {}
+    private record Scored(Passage passage, double score) {}
 
-    private static Scored scored(
-            Passage passage,
-            Set<String> asked,
-            String askedKey,
-            Map<Passage, Set<String>> titles,
-            Map<Passage, Set<String>> texts,
-            Map<String, Integer> documents,
-            int total) {
-        double score = 0;
-        int found = 0;
-        for (String stem : asked) {
-            double rarity = Math.log(1.0 + (double) total / documents.getOrDefault(stem, total));
-            if (titles.get(passage).contains(stem)) {
-                score += TITLE_WEIGHT * rarity;
-                found++;
-            } else if (texts.get(passage).contains(stem)) {
-                score += TEXT_WEIGHT * rarity;
-                found++;
-            }
-        }
-        if (String.join(" ", titles.get(passage).stream().sorted().toList()).equals(askedKey)) {
-            score += EXACT_TITLE_BONUS;
-        }
-        return new Scored(passage, score, (double) found / asked.size());
+    /** « Où », « where », « win » : la question demande un endroit. */
+    private static boolean isWhere(DaliReading reading) {
+        return WHERE.matcher(String.join(" ", reading.words())).find();
     }
 
-    /** Les racines des mots qui comptent : sans accents, sans mots vides, coupées à six lettres. */
-    static Set<String> stemsOf(String text) {
-        return Arrays.stream(wordsOf(text))
-                .filter(word -> word.length() >= MIN_WORD_LENGTH && !FILLERS.contains(word))
-                .map(word -> word.length() > STEM_LENGTH ? word.substring(0, STEM_LENGTH) : word)
+    /** Pour un endroit, un écran ou une section du guide passe avant une définition. */
+    private static List<Scored> placesFirst(List<Scored> ranked) {
+        // Une page qu'on peut ouvrir (« Arène ») avant une page à paramètre (« un concours »)
+        List<Scored> places = ranked.stream()
+                .filter(scored -> PAGE.equals(scored.passage().kind())
+                        || GUIDE.equals(scored.passage().kind()))
+                .sorted(Comparator.comparing(
+                        (Scored scored) -> scored.passage().link().isEmpty()))
+                .toList();
+        List<Scored> others =
+                ranked.stream().filter(scored -> !places.contains(scored)).toList();
+        List<Scored> ordered = new ArrayList<>(places);
+        ordered.addAll(others);
+        return ordered;
+    }
+
+    private static DaliReading readingOf(Question question) {
+        DaliReading reading =
+                DaliReading.of(question.text(), !question.history().isEmpty());
+        return reading.isFollowUp()
+                ? reading.following(DaliReading.of(question.history().getLast(), false))
+                : reading;
+    }
+
+    /**
+     * Dans « où changer ma devise » ou « comment est calculé le score », « changer » et « calculé »
+     * disent ce qu'on veut faire, pas ce qu'on cherche : ils ne comptent pas dans la part des mots
+     * retrouvés, mais départagent encore à poids réduit (« activer » la 2FA mène au profil).
+     */
+    private static boolean isIntentWord(DaliReading reading, String word) {
+        return reading.isNavigation() && ACTION_WORDS.contains(word)
+                || reading.isCalculation() && CALCULATION_WORDS.contains(word);
+    }
+
+    private static List<String> topicWords(DaliReading reading) {
+        return reading.frenchWords().stream()
+                .filter(word -> !isIntentWord(reading, word))
+                .toList();
+    }
+
+    private static List<String> intentWords(DaliReading reading) {
+        return reading.frenchWords().stream()
+                .filter(word -> isIntentWord(reading, word))
+                .toList();
+    }
+
+    /** « C'est quoi cette page ? » : la page ouverte, puis la section du guide qui la décrit. */
+    private static Optional<Answer> aboutPage(
+            String page, List<Passage> readable, Set<String> asked, Index index, DaliReading reading) {
+        Optional<Passage> screen = readable.stream()
+                .filter(passage -> PAGE.equals(passage.kind()) && matchesPage(passage.id(), page))
+                .max(Comparator.comparingInt(passage -> passage.id().length()));
+        if (screen.isEmpty()) {
+            return Optional.empty();
+        }
+        List<Passage> related = new ArrayList<>();
+        readable.stream()
+                .filter(passage -> GUIDE.equals(passage.kind())
+                        && !passage.link().isEmpty()
+                        && !"/".equals(passage.link())
+                        && page.startsWith(passage.link()))
+                .max(Comparator.comparingInt(passage -> passage.link().length()))
+                .ifPresent(related::add);
+        if (!asked.isEmpty()) {
+            ranked(asked, Set.of(), reading, page, index).stream()
+                    .map(Scored::passage)
+                    .filter(passage -> !passage.equals(screen.get()) && !related.contains(passage))
+                    .limit(MAX_RELATED - related.size())
+                    .forEach(related::add);
+        }
+        return Optional.of(new Answer(
+                Kind.ANSWER, screen.get(), List.copyOf(related), reading.language(), List.of(), PersonalTopic.NONE));
+    }
+
+    /** « page:/portfolios/:portfolioId » couvre « /portfolios/3f… ». */
+    static boolean matchesPage(String pageId, String page) {
+        String pattern = pageId.substring(PAGE.length() + 1);
+        String regex = PATH_PARAMETER.matcher(Pattern.quote(pattern)).replaceAll("\\\\E[^/]+\\\\Q");
+        return page.split("[?#]")[0].matches(regex);
+    }
+
+    /**
+     * Un mot seul, sans forme de question, que trois titres au moins contiennent et dont aucun ne
+     * fait le titre exact : Dali demande lequel (« risque » : VaR, feu de risque, limite…).
+     */
+    private static Optional<List<Passage>> ambiguity(Set<String> asked, DaliReading reading, Index index) {
+        if (asked.size() != 1 || reading.isDefinition() || reading.isNavigation() || reading.isFollowUp()) {
+            return Optional.empty();
+        }
+        String stem = asked.iterator().next();
+        List<Passage> titled = index.passages().stream()
+                .filter(passage -> index.titleStems(passage).contains(stem))
+                .toList();
+        boolean hasOwnTitle =
+                titled.stream().anyMatch(passage -> index.titleStems(passage).equals(asked));
+        long glossaryTitles = titled.stream()
+                .filter(passage -> GLOSSARY.equals(passage.kind()))
+                .count();
+        // Un seul terme du glossaire porte ce mot (« RSI ») : c'est lui qu'on demande
+        if (hasOwnTitle || glossaryTitles == 1 || titled.size() < MIN_AMBIGUOUS_TITLES) {
+            return Optional.empty();
+        }
+        Map<String, Passage> byTitle = new java.util.LinkedHashMap<>();
+        titled.stream()
+                .sorted(Comparator.comparing((Passage passage) -> !GLOSSARY.equals(passage.kind()))
+                        .thenComparingInt(passage -> passage.title().length()))
+                .forEach(passage -> byTitle.putIfAbsent(passage.title().toLowerCase(java.util.Locale.ROOT), passage));
+        return Optional.of(byTitle.values().stream().limit(MAX_OPTIONS).toList());
+    }
+
+    private static Set<String> historyStems(List<String> history, Index index) {
+        return history.stream()
+                .flatMap(
+                        previous -> index.stemsOfQuestion(DaliLexicon.toFrench(DaliReading.wordsOf(previous))).stream())
                 .collect(Collectors.toSet());
     }
 
-    private static String[] wordsOf(String text) {
-        String plain = Normalizer.normalize(text, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT);
-        return Arrays.stream(plain.split("[^a-z0-9]+"))
-                .filter(word -> !word.isEmpty())
-                .toArray(String[]::new);
+    private static List<Scored> ranked(
+            Set<String> asked, Set<String> remembered, DaliReading reading, String page, Index index) {
+        String askedKey = String.join(" ", asked.stream().sorted().toList());
+        double minCoverage = asked.stream().allMatch(index::isKnown) ? MIN_COVERAGE : MIN_COVERAGE_WITH_UNKNOWN_WORD;
+        List<Scored> scored = new ArrayList<>();
+        for (Passage passage : index.passages()) {
+            int found = 0;
+            double score = 0;
+            for (String stem : asked) {
+                double weight = index.weightIn(passage, stem);
+                score += weight;
+                found += weight > 0 ? 1 : 0;
+            }
+            if ((double) found / asked.size() < minCoverage) {
+                continue;
+            }
+            for (String stem : remembered) {
+                if (!asked.contains(stem)) {
+                    score += HISTORY_WEIGHT * index.weightIn(passage, stem);
+                }
+            }
+            scored.add(new Scored(passage, score + bonus(passage, asked, askedKey, reading, page, index)));
+        }
+        return scored.stream()
+                .sorted(Comparator.comparingDouble(Scored::score).reversed())
+                .toList();
+    }
+
+    private static double bonus(
+            Passage passage, Set<String> asked, String askedKey, DaliReading reading, String page, Index index) {
+        List<String> title = index.orderedTitleStems(passage);
+        double bonus = 0;
+        if (String.join(" ", new java.util.TreeSet<>(title)).equals(askedKey)) {
+            bonus += EXACT_TITLE_BONUS;
+        }
+        if (!title.isEmpty() && asked.contains(title.getFirst())) {
+            bonus += TITLE_START_BONUS;
+        }
+        // Un terme seul (« rsi », « obligasion ») se lit comme « c'est quoi … »
+        boolean isBareTerm = asked.size() == 1 && !reading.isNavigation() && !reading.isCalculation();
+        if ((reading.isDefinition() || isBareTerm) && GLOSSARY.equals(passage.kind())) {
+            bonus += DEFINITION_GLOSSARY_BONUS;
+        }
+        if (reading.isNavigation() && (PAGE.equals(passage.kind()) || GUIDE.equals(passage.kind()))) {
+            bonus += NAVIGATION_BONUS;
+        }
+        if (reading.isCalculation() && FORMULA.equals(passage.kind())) {
+            bonus += CALCULATION_FORMULA_BONUS;
+        }
+        if (!page.isEmpty() && PAGE.equals(passage.kind()) && matchesPage(passage.id(), page)) {
+            bonus += CURRENT_PAGE_BONUS;
+        }
+        return bonus;
+    }
+
+    /** La racine d'un mot : sans sa terminaison la plus courante, coupée à six lettres. */
+    static String stemOf(String word) {
+        String stem = word;
+        for (String suffix : SUFFIXES) {
+            if (stem.endsWith(suffix) && stem.length() - suffix.length() >= MIN_STEM_LENGTH) {
+                stem = stem.substring(0, stem.length() - suffix.length());
+                break;
+            }
+        }
+        return stem.length() > STEM_LENGTH ? stem.substring(0, STEM_LENGTH) : stem;
+    }
+
+    static boolean isMeaningful(String word) {
+        return word.length() >= MIN_WORD_LENGTH && !FILLERS.contains(word);
+    }
+
+    /** Les racines des mots d'un texte qui comptent. */
+    static Set<String> stemsOf(String text) {
+        return DaliReading.wordsOf(text).stream()
+                .filter(DaliEngine::isMeaningful)
+                .map(DaliEngine::stemOf)
+                .collect(Collectors.toSet());
+    }
+
+    /** Une faute de frappe tolérée entre deux mots (distance de Levenshtein). */
+    static boolean isTypoOf(String typed, String known) {
+        int allowed = typed.length() >= TWO_TYPOS_LENGTH ? 2 : typed.length() >= ONE_TYPO_LENGTH ? 1 : 0;
+        return allowed > 0 && Math.abs(typed.length() - known.length()) <= allowed && distance(typed, known) <= allowed;
+    }
+
+    private static int distance(String first, String second) {
+        int[] previous = new int[second.length() + 1];
+        int[] current = new int[second.length() + 1];
+        for (int column = 0; column <= second.length(); column++) {
+            previous[column] = column;
+        }
+        for (int row = 1; row <= first.length(); row++) {
+            current[0] = row;
+            for (int column = 1; column <= second.length(); column++) {
+                int substitution = first.charAt(row - 1) == second.charAt(column - 1) ? 0 : 1;
+                current[column] = Math.min(
+                        Math.min(current[column - 1] + 1, previous[column] + 1), previous[column - 1] + substitution);
+            }
+            int[] swap = previous;
+            previous = current;
+            current = swap;
+        }
+        return previous[second.length()];
+    }
+
+    /** Les passages lisibles, leurs racines et la rareté de chaque racine (idf). */
+    private record Index(
+            List<Passage> passages,
+            Map<Passage, List<String>> titles,
+            Map<Passage, Set<String>> texts,
+            Map<String, Integer> documents,
+            Map<String, Integer> wordCounts,
+            Map<String, Integer> titleWordCounts) {
+
+        static Index of(List<Passage> passages) {
+            Map<Passage, List<String>> titles = new HashMap<>();
+            Map<Passage, Set<String>> texts = new HashMap<>();
+            Map<String, Integer> documents = new HashMap<>();
+            Map<String, Integer> wordCounts = new HashMap<>();
+            Map<String, Integer> titleWordCounts = new HashMap<>();
+            for (Passage passage : passages) {
+                List<String> titleWords = DaliReading.wordsOf(passage.title());
+                List<String> textWords = DaliReading.wordsOf(passage.text());
+                titles.put(
+                        passage,
+                        titleWords.stream()
+                                .filter(DaliEngine::isMeaningful)
+                                .map(DaliEngine::stemOf)
+                                .distinct()
+                                .toList());
+                texts.put(
+                        passage,
+                        textWords.stream()
+                                .filter(DaliEngine::isMeaningful)
+                                .map(DaliEngine::stemOf)
+                                .collect(Collectors.toSet()));
+                Set<String> all = new HashSet<>(titles.get(passage));
+                all.addAll(texts.get(passage));
+                all.forEach(stem -> documents.merge(stem, 1, Integer::sum));
+                titleWords.forEach(word -> wordCounts.merge(word, 1, Integer::sum));
+                titleWords.forEach(word -> titleWordCounts.merge(word, 1, Integer::sum));
+                textWords.forEach(word -> wordCounts.merge(word, 1, Integer::sum));
+            }
+            return new Index(List.copyOf(passages), titles, texts, documents, wordCounts, titleWordCounts);
+        }
+
+        Set<String> titleStems(Passage passage) {
+            return new HashSet<>(titles.get(passage));
+        }
+
+        List<String> orderedTitleStems(Passage passage) {
+            return titles.get(passage);
+        }
+
+        boolean isKnown(String stem) {
+            return documents.containsKey(stem);
+        }
+
+        /** Le poids d'une racine dans un passage : rare, elle pèse plus ; dans le titre, trois fois plus. */
+        double weightIn(Passage passage, String stem) {
+            double rarity = Math.log(1.0 + (double) passages.size() / documents.getOrDefault(stem, passages.size()));
+            if (titles.get(passage).contains(stem)) {
+                return TITLE_WEIGHT * rarity;
+            }
+            return texts.get(passage).contains(stem) ? TEXT_WEIGHT * rarity : 0;
+        }
+
+        /**
+         * Les racines d'une question : chaque mot inconnu de nos contenus est remplacé par le mot
+         * de titre le plus fréquent à une faute de frappe près (« bolinger » → « bollinger »).
+         * Seulement vers un mot de titre, ce qui nomme une chose : « Pérou » ne devient pas « perdu ».
+         */
+        Set<String> stemsOfQuestion(List<String> frenchWords) {
+            Set<String> stems = new LinkedHashSet<>();
+            for (String word : frenchWords) {
+                if (!isMeaningful(word)) {
+                    continue;
+                }
+                String known = wordCounts.containsKey(word) ? word : corrected(word);
+                stems.add(stemOf(known));
+            }
+            return stems;
+        }
+
+        private String corrected(String typed) {
+            return titleWordCounts.entrySet().stream()
+                    .filter(entry -> isMeaningful(entry.getKey()) && isTypoOf(typed, entry.getKey()))
+                    .max(Map.Entry.comparingByValue())
+                    .map(Map.Entry::getKey)
+                    .orElse(typed);
+        }
     }
 }

@@ -183,6 +183,14 @@ floorlight:
     connect-timeout: 2s
     read-timeout: 5s
     catalogue-refresh: 1m
+  # Modèle de rédaction de Dali (ADR-074), facultatif : vide, le moteur du site répond seul.
+  # Groq : https://api.groq.com/openai/v1 avec une clé ; Ollama : http://host.docker.internal:11434/v1
+  dali:
+    model:
+      base-url: ${DALI_MODEL_BASE_URL:}
+      name: ${DALI_MODEL_NAME:}
+      api-key: ${DALI_MODEL_API_KEY:}
+      timeout: ${DALI_MODEL_TIMEOUT:6s}
   # WebSocket STOMP (ADR-002 D4) : mêmes origines que CORS au gateway
   websocket:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:https://localhost:5443}

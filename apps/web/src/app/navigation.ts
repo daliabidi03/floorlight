@@ -551,7 +551,8 @@ export const OTHER_SCREENS: Screen[] = [
     path: "/profile",
     label: "Profil",
     title: "Mon profil",
-    description: "Photo, résultats, sécurité, sessions, préférences et données.",
+    description:
+      "Photo, résultats, mot de passe, double authentification, sessions, devise et données.",
     requirements: ["EXT-08", "EXT-102", "NFR-04", "SEC-01", "SEC-05"],
     phase: 2,
     icon: Users,

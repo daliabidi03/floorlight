@@ -29,8 +29,10 @@ import tools.jackson.databind.json.JsonMapper;
  * ({@code dali/evaluation.json}) passe par la vraie route, sur le vrai corpus, le vrai glossaire et
  * les vraies leçons, avec un compte client ou administrateur. Une réponse réussit si sa nature, sa
  * source et sa langue sont celles attendues, et si elle ne cite rien d'interdit au compte. Le taux
- * de réussite ne doit jamais redescendre sous {@link #MIN_SUCCESS_RATE} : le test bloque la
- * régression. Le rapport détaillé est écrit dans {@code target/dali-evaluation.md}.
+ * de réussite ne doit jamais redescendre sous son seuil : le test bloque la régression. Le jeu de
+ * contrôle ({@code dali/evaluation-controle.json}), écrit après le réglage du moteur et jamais
+ * utilisé pour le régler, mesure ce que Dali comprend de questions nouvelles. Les rapports
+ * détaillés sont écrits dans {@code target/dali-evaluation*.md}.
  */
 @IntegrationTest
 class DaliEvaluationIntegrationTest {
@@ -38,9 +40,24 @@ class DaliEvaluationIntegrationTest {
     private static final String ROUTE = "/api/v1/dali/questions";
     private static final String DATASET = "dali/evaluation.json";
     private static final Path REPORT = Path.of("target/dali-evaluation.md");
+    private static final String CONTROL_DATASET = "dali/evaluation-controle.json";
+    private static final Path CONTROL_REPORT = Path.of("target/dali-evaluation-controle.md");
 
-    /** Le seuil sous lequel la qualité a régressé (mesure du 13/11/2026, ADR-074). */
-    static final double MIN_SUCCESS_RATE = 0.0;
+    /** Le seuil sous lequel la qualité a régressé : mesuré 100 % le 13/11/2026, trois questions de marge (ADR-074). */
+    static final double MIN_SUCCESS_RATE = 0.97;
+
+    /** Le seuil du jeu de contrôle : mesuré 96,7 % le 13/11/2026 (ADR-074). */
+    static final double MIN_CONTROL_SUCCESS_RATE = 0.93;
+
+    private static final String UNSEEN_DATASET = "dali/evaluation-inedit.json";
+    private static final Path UNSEEN_REPORT = Path.of("target/dali-evaluation-inedit.md");
+
+    /** Le seuil du jeu inédit : mesuré une seule fois, 93,3 % le 13/11/2026, une question de marge (ADR-074). */
+    static final double MIN_UNSEEN_SUCCESS_RATE = 0.86;
+
+    private static final int MIN_UNSEEN_QUESTIONS = 15;
+    private static final int MIN_QUESTIONS = 80;
+    private static final int MIN_CONTROL_QUESTIONS = 30;
 
     /** Les natures acceptées pour chaque attente du jeu. */
     private static final Map<String, Set<String>> ACCEPTED_KINDS = Map.of(
@@ -85,25 +102,39 @@ class DaliEvaluationIntegrationTest {
 
     @Test
     void daliAnswersTheEvaluationSetAboveItsFloor() throws IOException {
-        JsonNode cases = dataset().get("cases");
+        measure(DATASET, REPORT, MIN_QUESTIONS, MIN_SUCCESS_RATE);
+    }
+
+    @Test
+    void daliAnswersNewQuestionsAboveItsFloor() throws IOException {
+        measure(CONTROL_DATASET, CONTROL_REPORT, MIN_CONTROL_QUESTIONS, MIN_CONTROL_SUCCESS_RATE);
+    }
+
+    @Test
+    void daliAnswersUnseenQuestionsAboveItsFloor() throws IOException {
+        measure(UNSEEN_DATASET, UNSEEN_REPORT, MIN_UNSEEN_QUESTIONS, MIN_UNSEEN_SUCCESS_RATE);
+    }
+
+    private void measure(String datasetName, Path reportPath, int minQuestions, double minSuccessRate)
+            throws IOException {
         List<Outcome> outcomes = new ArrayList<>();
-        for (JsonNode evaluated : cases) {
+        for (JsonNode evaluated : dataset(datasetName).get("cases")) {
             outcomes.add(evaluate(evaluated));
         }
         double successRate = outcomes.stream().filter(Outcome::isSuccess).count() / (double) outcomes.size();
         double sourceRate = outcomes.stream().filter(Outcome::isSourceRight).count() / (double) outcomes.size();
-        Files.createDirectories(REPORT.getParent());
-        Files.writeString(REPORT, report(outcomes, successRate, sourceRate));
+        Files.createDirectories(reportPath.getParent());
+        Files.writeString(reportPath, report(outcomes, successRate, sourceRate));
 
-        assertThat(outcomes).hasSizeGreaterThanOrEqualTo(80);
+        assertThat(outcomes).hasSizeGreaterThanOrEqualTo(minQuestions);
         assertThat(successRate)
-                .as("taux de réussite de Dali (rapport : %s)", REPORT.toAbsolutePath())
-                .isGreaterThanOrEqualTo(MIN_SUCCESS_RATE);
+                .as("taux de réussite de Dali (rapport : %s)", reportPath.toAbsolutePath())
+                .isGreaterThanOrEqualTo(minSuccessRate);
     }
 
-    private JsonNode dataset() throws IOException {
-        try (InputStream input = getClass().getClassLoader().getResourceAsStream(DATASET)) {
-            assertThat(input).as(DATASET).isNotNull();
+    private JsonNode dataset(String name) throws IOException {
+        try (InputStream input = getClass().getClassLoader().getResourceAsStream(name)) {
+            assertThat(input).as(name).isNotNull();
             return jsonMapper.readTree(input);
         }
     }

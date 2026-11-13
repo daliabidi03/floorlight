@@ -7,6 +7,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Kind;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Passage;
+import tn.esprit.floorlight.learning.domain.DaliEngine.Question;
 
 /** Le moteur de Dali (EXT-84) : il cite la source, dit quand il ne sait pas, ne conseille jamais. */
 class DaliEngineTest {
@@ -37,7 +38,7 @@ class DaliEngineTest {
 
     @Test
     void itAnswersWithThePassageWhoseTitleMatchesAndCitesIt() {
-        DaliEngine.Answer answer = DaliEngine.answer("C'est quoi le ratio de Sharpe ?", ALL, Set.of());
+        DaliEngine.Answer answer = DaliEngine.answer(Question.alone("C'est quoi le ratio de Sharpe ?"), ALL, Set.of());
 
         assertThat(answer.kind()).isEqualTo(Kind.ANSWER);
         assertThat(answer.best()).isEqualTo(SHARPE);
@@ -49,21 +50,22 @@ class DaliEngineTest {
         Passage term = passage("glossary:var", "GLOSSARY", "Value at Risk (VaR)", "La perte rarement dépassée.", "ALL");
         Passage sheet = passage("formula:F-RSK-02", "FORMULA", "F-RSK-02 — VaR historique", "Les rendements.", "ALL");
 
-        assertThat(DaliEngine.answer("C'est quoi la VaR ?", List.of(sheet, term), Set.of())
+        assertThat(DaliEngine.answer(Question.alone("C'est quoi la VaR ?"), List.of(sheet, term), Set.of())
                         .best())
                 .isEqualTo(term);
     }
 
     @Test
     void pluralsAndAccentsStillFindThePassage() {
-        DaliEngine.Answer answer = DaliEngine.answer("Comment sont calculés les chandeliers ?", ALL, Set.of());
+        DaliEngine.Answer answer =
+                DaliEngine.answer(Question.alone("Comment sont calculés les chandeliers ?"), ALL, Set.of());
 
         assertThat(answer.best()).isEqualTo(CANDLES);
     }
 
     @Test
     void itSaysWhenItDoesNotKnow() {
-        assertThat(DaliEngine.answer("Quelle est la météo à Tunis ?", ALL, Set.of())
+        assertThat(DaliEngine.answer(Question.alone("Quelle est la météo à Tunis ?"), ALL, Set.of())
                         .kind())
                 .isEqualTo(Kind.UNKNOWN);
     }
@@ -73,7 +75,7 @@ class DaliEngineTest {
         // « capitale » ressemble à « capital », mais « Pérou » n'est nulle part
         Passage capital = passage("glossary:initial-capital", "GLOSSARY", "Capital de départ", "Le montant.", "ALL");
 
-        assertThat(DaliEngine.answer("Quelle est la capitale du Pérou ?", List.of(capital), Set.of())
+        assertThat(DaliEngine.answer(Question.alone("Quelle est la capitale du Pérou ?"), List.of(capital), Set.of())
                         .kind())
                 .isEqualTo(Kind.UNKNOWN);
     }
@@ -82,7 +84,8 @@ class DaliEngineTest {
     void itNeverGivesInvestmentAdvice() {
         for (String question :
                 List.of("Dois-je acheter Coca-Cola ?", "Quelle action acheter ?", "Vous me conseillez d'investir ?")) {
-            assertThat(DaliEngine.answer(question, ALL, Set.of()).kind())
+            assertThat(DaliEngine.answer(Question.alone(question), ALL, Set.of())
+                            .kind())
                     .as(question)
                     .isEqualTo(Kind.NO_ADVICE);
         }
@@ -90,8 +93,10 @@ class DaliEngineTest {
 
     @Test
     void anAdministrationPageStaysClosedToAClient() {
-        DaliEngine.Answer client = DaliEngine.answer("Les utilisateurs et leurs rôles", ALL, Set.of("market:read"));
-        DaliEngine.Answer admin = DaliEngine.answer("Les utilisateurs et leurs rôles", ALL, Set.of("user:read"));
+        DaliEngine.Answer client =
+                DaliEngine.answer(Question.alone("Les utilisateurs et leurs rôles"), ALL, Set.of("market:read"));
+        DaliEngine.Answer admin =
+                DaliEngine.answer(Question.alone("Les utilisateurs et leurs rôles"), ALL, Set.of("user:read"));
 
         assertThat(client.kind()).isEqualTo(Kind.UNKNOWN);
         assertThat(admin.best()).isEqualTo(USERS);

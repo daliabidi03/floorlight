@@ -12,10 +12,10 @@
   {
    "id": "page:/about",
    "kind": "PAGE",
-   "title": "Savoir qui a fait Floorlight, pourquoi et avec quels outils.",
-   "text": "Savoir qui a fait Floorlight, pourquoi et avec quels outils.",
+   "title": "Le projet, son auteur, ses encadrants et ses technologies.",
+   "text": "Le projet, son auteur, ses encadrants et ses technologies.",
    "link": "/about",
-   "source": "La page Savoir qui a fait Floorlight, pourquoi et avec quels outils.",
+   "source": "La page Le projet, son auteur, ses encadrants et ses technologies.",
    "audience": "ALL"
   },
   {
@@ -318,19 +318,19 @@
   {
    "id": "page:/discover",
    "kind": "PAGE",
-   "title": "Comprendre une salle de marché avant de créer un compte.",
-   "text": "Comprendre une salle de marché avant de créer un compte.",
+   "title": "Voir ce qu'est Floorlight et ce qu'on y fait.",
+   "text": "Voir ce qu'est Floorlight et ce qu'on y fait.",
    "link": "/discover",
-   "source": "La page Comprendre une salle de marché avant de créer un compte.",
+   "source": "La page Voir ce qu'est Floorlight et ce qu'on y fait.",
    "audience": "ALL"
   },
   {
    "id": "page:/discover/trading-floor",
    "kind": "PAGE",
-   "title": "Visiter la salle de marché poste par poste.",
-   "text": "Visiter la salle de marché poste par poste.",
+   "title": "Comprendre qui fait quoi dans une vraie salle de marché.",
+   "text": "Comprendre qui fait quoi dans une vraie salle de marché.",
    "link": "/discover/trading-floor",
-   "source": "La page Visiter la salle de marché poste par poste.",
+   "source": "La page Comprendre qui fait quoi dans une vraie salle de marché.",
    "audience": "ALL"
   },
   {
@@ -363,10 +363,19 @@
   {
    "id": "page:/learn",
    "kind": "PAGE",
-   "title": "Voir les parcours de formation et ce qu'ils apprennent.",
-   "text": "Voir les parcours de formation et ce qu'ils apprennent.",
+   "title": "Voir les parcours de l'Académie et lire une première leçon.",
+   "text": "Voir les parcours de l'Académie et lire une première leçon.",
    "link": "/learn",
-   "source": "La page Voir les parcours de formation et ce qu'ils apprennent.",
+   "source": "La page Voir les parcours de l'Académie et lire une première leçon.",
+   "audience": "ALL"
+  },
+  {
+   "id": "page:/learn/lecon-exemple",
+   "kind": "PAGE",
+   "title": "Lire une vraie leçon de l'Académie, sans compte.",
+   "text": "Lire une vraie leçon de l'Académie, sans compte.",
+   "link": "/learn/lecon-exemple",
+   "source": "La page Lire une vraie leçon de l'Académie, sans compte.",
    "audience": "ALL"
   },
   {
@@ -463,7 +472,7 @@
    "id": "page:/profile",
    "kind": "PAGE",
    "title": "Mon profil",
-   "text": "Régler votre compte : devise, fuseau, sécurité, notifications. Devise de référence, fuseau horaire, 2FA, export et suppression.",
+   "text": "Votre identité, vos résultats, votre sécurité et vos données. Photo, résultats, mot de passe, double authentification, sessions, devise et données.",
    "link": "/profile",
    "source": "La page Mon profil",
    "audience": "ALL"
@@ -547,6 +556,240 @@
    "text": "Confirmer son adresse e-mail pour activer le compte.",
    "link": "/verify-email",
    "source": "La page Confirmer son adresse e-mail pour activer le compte.",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:1",
+   "kind": "GUIDE",
+   "title": "Avant de commencer",
+   "text": "Les rôles. Ce que vous voyez dépend de votre rôle. Lire une valeur. Chaque chiffre de marché porte un badge qui dit sa nature : La page Sources détaille chaque fournisseur, sa licence et ce qu'il couvre. À quoi sert cette page. Sous le titre de chaque page, une ligne le dit en une phrase. Reconnaître un instrument. Un petit rond le précède partout : le logo de la société, le drapeau du pays (devise, indice, obligation) ou une photo de la matière première. Sans image libre, ses initiales. La fiche, onglet Données et provenance, donne la licence et l'auteur de l'image. Comprendre un mot. …",
+   "link": "",
+   "source": "Guide de l'utilisateur, § 1 « Avant de commencer »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:2",
+   "kind": "GUIDE",
+   "title": "Découvrir sans compte",
+   "text": "Sans compte, vous pouvez parcourir les marchés, lire les fiches, le glossaire et les sources. Certains cours sont réservés aux inscrits : les conditions de leur fournisseur ne permettent pas de les afficher à un visiteur. La fiche reste lisible, sans le prix. Pour créer un compte, choisissez Commencer gratuitement, puis validez le lien reçu par e-mail. Le mot de passe compte au moins 12 caractères. La double authentification s'active ensuite dans Mon profil.",
+   "link": "/discover",
+   "source": "Guide de l'utilisateur, § 2 « Découvrir sans compte »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:3",
+   "kind": "GUIDE",
+   "title": "Le tableau de bord",
+   "text": "Il répond à une question : comment va mon portefeuille ? Ce qui compte maintenant liste ce qui a changé depuis votre dernière visite, vos alertes, la position qui bouge le plus et la prochaine échéance économique. Chaque ligne mène à l'action à faire. La valeur du portefeuille donne sa variation du jour, puis celle de la semaine à côté de sa mini-courbe. La liste de suivi montre vos instruments en cartes qui défilent, avec leur courbe des 7 derniers jours. Suivez un instrument avec Suivre, sur sa fiche. Personnaliser choisit et ordonne les blocs. Comment lire cet écran déplie une explication …",
+   "link": "/dashboard",
+   "source": "Guide de l'utilisateur, § 3 « Le tableau de bord »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:4",
+   "kind": "GUIDE",
+   "title": "Marchés et fiches",
+   "text": "Marchés a trois onglets : Instruments, Actualités et Économie. Sous le titre, l'heure de la dernière mise à jour des cours (« il y a 2 minutes »). Recherchez par symbole, nom ou ISIN. Les filtres réduisent la liste par classe d'actifs, place ou secteur. Une fiche réunit le cours, le graphique, les indicateurs, la prévision de l'IA et les liens officiels. La section Liens officiels mène à l'émetteur ou à la place de cotation, et Historique dit d'où viennent les données. Le prix d'une obligation est calculé : aucune cotation gratuite n'existe. La fiche indique la courbe de taux utilisée, sa …",
+   "link": "/markets",
+   "source": "Guide de l'utilisateur, § 4 « Marchés et fiches »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:5",
+   "kind": "GUIDE",
+   "title": "Passer un ordre",
+   "text": "1. Choisissez le portefeuille et l'instrument. 2. Choisissez le sens, le type d'ordre et sa validité. 3. Saisissez la quantité. Le coût estimé (fourchette, glissement, frais, conversion) et le feu de risque s'affichent avant l'envoi. 4. Ajoutez au besoin un stop-loss, un take-profit ou un stop suiveur. 5. Envoyez. Si le marché est fermé, l'ordre attend l'ouverture. Si un ordre dépasse une limite de risque, il est refusé et la raison est affichée.",
+   "link": "/trade",
+   "source": "Guide de l'utilisateur, § 5 « Passer un ordre »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:6",
+   "kind": "GUIDE",
+   "title": "Suivre un portefeuille",
+   "text": "Vous pouvez ouvrir plusieurs portefeuilles, un par stratégie. Chacun a son capital virtuel et sa devise de référence. Performance compare le portefeuille au S&P 500. Positions donne, pour chaque ligne, la quantité et son prix moyen, le dernier cours, la courbe des 7 jours, la valeur actuelle et le montant investi, le P&L latent fléché et les protections. Le bouton Protéger ajoute un stop ; Acheter ouvre l'écran Trader sur cet instrument. Fermées montre les positions soldées. Comprendre explique chacune d'elles. Vos habitudes de trading analyse vos positions fermées, par exemple si vous coupez …",
+   "link": "/portfolios",
+   "source": "Guide de l'utilisateur, § 6 « Suivre un portefeuille »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:7",
+   "kind": "GUIDE",
+   "title": "Tester une stratégie",
+   "text": "Stratégies rejoue une règle sur l'historique réel d'un actif, avec les mêmes frais que vos vrais ordres. 1. Choisissez un préréglage, ou composez vos stratégies. 2. Choisissez l'instrument, la période et le capital. 3. Lancez le backtest. Sous le résultat, deux questions testent sa solidité : Chercher le surapprentissage essaie plusieurs réglages et compte les essais. Plus on essaie, moins un bon résultat est surprenant. Voir 200 chemins possibles montre que l'historique n'est qu'un chemin parmi d'autres. Une stratégie peut ensuite passer en direct : elle décide à chaque clôture et passe de …",
+   "link": "/strategies",
+   "source": "Guide de l'utilisateur, § 7 « Tester une stratégie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:8",
+   "kind": "GUIDE",
+   "title": "L'agent de trading et Mes analyses",
+   "text": "Agent IA entraîne un agent sur un instrument, en une minute environ. Son résultat est comparé à l'achat conservé et à une stratégie simple, avec les mêmes coûts. Chaque décision est expliquée, et vous pouvez dire si vous êtes d'accord. Mes analyses garde tout ce que vous avez calculé : backtests, tests de robustesse, prédictions, recommandations, entraînements, rapports hebdomadaires. Vous pouvez les rouvrir, les comparer et les exporter.",
+   "link": "/my-analyses",
+   "source": "Guide de l'utilisateur, § 8 « L'agent de trading et Mes analyses »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:9",
+   "kind": "GUIDE",
+   "title": "Apprendre dans l'Académie",
+   "text": "Trois parcours : Débutant, Intermédiaire et Avancé. Une leçon explique un mécanisme, propose un schéma à manipuler, puis un quiz et un exercice dans le simulateur. Un mot à comprendre ? répond à une question de vocabulaire à partir du glossaire. Ma progression montre vos leçons validées, vos scores et vos compétences. Une leçon est validée à 80 % de bonnes réponses. Un quiz se refait, et le meilleur score est gardé. Scénarios de marché rejoue une crise réelle. Vous tradez pendant le scénario, puis vous lisez un débriefing. Vous pouvez aussi défier l'agent sur la même crise. Stratégies …",
+   "link": "/academy",
+   "source": "Guide de l'utilisateur, § 9 « Apprendre dans l'Académie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:10",
+   "kind": "GUIDE",
+   "title": "Concourir dans l'Arène",
+   "text": "Inscrivez-vous à un concours pour recevoir un portefeuille dédié. Tout le monde part du même capital, sur les mêmes dates. Le score corrige le rendement du risque pris : score = rendement − ½ × baisse maximale. L'onglet Défis et badges propose aussi des objectifs personnels.",
+   "link": "/arena",
+   "source": "Guide de l'utilisateur, § 10 « Concourir dans l'Arène »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:11",
+   "kind": "GUIDE",
+   "title": "Stress testing bancaire",
+   "text": "Pour les analystes. La question : cette banque résiste-t-elle au scénario ? Comprendre répond d'abord à chaque question : pourquoi un stress test, le calcul en quatre étapes, ce que mesure chaque indicateur et d'où viennent ses seuils, ce que touche chaque variable, sur quoi repose chaque scénario, les données et leurs sites officiels, le choix des banques et les modèles. 1. Choisissez un scénario, une crise rejouée, un scénario publié pour tous ou le vôtre. 2. Choisissez les banques à tester. 3. Lancez : le calcul se termine en quelques secondes et se retrouve dans Mes analyses. Les années …",
+   "link": "/stress-testing",
+   "source": "Guide de l'utilisateur, § 11 « Stress testing bancaire »",
+   "audience": "stress_test:run"
+  },
+  {
+   "id": "guide:12",
+   "kind": "GUIDE",
+   "title": "Actuariat",
+   "text": "Pour les analystes. La question : ce produit d'assurance est-il bien tarifé ? Les marges se mesurent sur des contrats que le tarif n'a jamais vus. Et si ? change le tarif ou la franchise, à portefeuille égal. Si les sinistres observés dépassent les primes, l'écran annonce un produit déficitaire.",
+   "link": "/actuarial",
+   "source": "Guide de l'utilisateur, § 12 « Actuariat »",
+   "audience": "actuarial:use"
+  },
+  {
+   "id": "guide:13",
+   "kind": "GUIDE",
+   "title": "Administrer la plateforme",
+   "text": "Pour les administrateurs. Le tableau de bord répond à : comment va la plateforme ? Un administrateur ne peut pas créer un instrument : ce serait inventer un actif réel. Un instrument n'entre que par l'import du catalogue, à partir des listes officielles.",
+   "link": "/admin/users",
+   "source": "Guide de l'utilisateur, § 13 « Administrer la plateforme »",
+   "audience": "user:read"
+  },
+  {
+   "id": "guide:faq:1",
+   "kind": "GUIDE",
+   "title": "Pourquoi mon ordre attend-il ?",
+   "text": "La place est fermée. Un ordre « jour » vaut pour la prochaine séance.",
+   "link": "/trade",
+   "source": "Guide de l'utilisateur, § 14 « Questions fréquentes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:faq:2",
+   "kind": "GUIDE",
+   "title": "Pourquoi mon ordre est-il refusé ?",
+   "text": "Il dépasse une limite de risque, ou vos liquidités ne suffisent pas. Le message donne la raison. Vous réglez vos limites sur la page du portefeuille, dans la carte des limites de risque.",
+   "link": "/portfolios",
+   "source": "Guide de l'utilisateur, § 14 « Questions fréquentes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:faq:3",
+   "kind": "GUIDE",
+   "title": "Pourquoi un cours est-il « Simulé » ?",
+   "text": "Aucune source autorisée n'existe pour cet instrument, ou la source est indisponible. C'est le cas de la Bourse de Tunis.",
+   "link": "",
+   "source": "Guide de l'utilisateur, § 14 « Questions fréquentes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:faq:4",
+   "kind": "GUIDE",
+   "title": "Pourquoi la prévision de l'IA est-elle si prudente ?",
+   "text": "Sur un marché presque efficient, prévoir une variation est très difficile. L'écran le montre au lieu de le cacher.",
+   "link": "",
+   "source": "Guide de l'utilisateur, § 14 « Questions fréquentes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:faq:5",
+   "kind": "GUIDE",
+   "title": "Puis-je remettre mon portefeuille à zéro ?",
+   "text": "Oui, avec Réinitialiser. Un portefeuille de concours ne se réinitialise pas.",
+   "link": "/portfolios",
+   "source": "Guide de l'utilisateur, § 14 « Questions fréquentes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:faq:6",
+   "kind": "GUIDE",
+   "title": "Comment supprimer mon compte ?",
+   "text": "Dans Mon profil. Vous pouvez aussi y exporter vos données.",
+   "link": "/profile",
+   "source": "Guide de l'utilisateur, § 14 « Questions fréquentes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "method:catalogue",
+   "kind": "METHOD",
+   "title": "Instruments, places et sources",
+   "text": "Comptés par le serveur à chaque demande : les instruments actifs du catalogue, les places de cotation où ils se négocient, et les sources officielles citées.",
+   "link": "/sources",
+   "source": "Sources et méthodologie, « Instruments, places et sources »",
+   "audience": "ALL"
+  },
+  {
+   "id": "method:openPlaces",
+   "kind": "METHOD",
+   "title": "Places ouvertes",
+   "text": "L'heure locale de chaque place comparée à ses horaires publiés et à son calendrier de jours fériés. Une place ouvre et ferme à la minute, même pour un instrument simulé.",
+   "link": "/sources",
+   "source": "Sources et méthodologie, « Places ouvertes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "method:variations",
+   "kind": "METHOD",
+   "title": "Variations",
+   "text": "Le dernier cours comparé à la clôture de la séance précédente (1 jour) ou au cours de départ de la période (1 semaine, 1 mois, 1 an, tout l'historique). Les cours de départ sont relevés tous les quarts d'heure ; le dernier cours suit le direct.",
+   "link": "/sources",
+   "source": "Sources et méthodologie, « Variations »",
+   "audience": "ALL"
+  },
+  {
+   "id": "method:rankings",
+   "kind": "METHOD",
+   "title": "Plus fortes hausses et baisses",
+   "text": "Les instruments affichables à un visiteur, classés par variation sur la période choisie. Un instrument coté par un fournisseur réservé n'est pas classé : il est seulement compté.",
+   "link": "/sources",
+   "source": "Sources et méthodologie, « Plus fortes hausses et baisses »",
+   "audience": "ALL"
+  },
+  {
+   "id": "method:bondPrices",
+   "kind": "METHOD",
+   "title": "Prix des obligations",
+   "text": "Le prix d'une émission type est calculé par Floorlight à partir de la courbe des taux officielle de son État (Trésor américain, Bundesbank, Banque centrale européenne), lissée par le modèle de Nelson-Siegel. Ce n'est pas une cotation : il porte le badge « Calculé » et la date de sa courbe.",
+   "link": "/sources",
+   "source": "Sources et méthodologie, « Prix des obligations »",
+   "audience": "ALL"
+  },
+  {
+   "id": "method:inflation",
+   "kind": "METHOD",
+   "title": "Inflation dans le monde",
+   "text": "Le taux d'inflation sur un an publié par la Banque mondiale pour chaque pays, à sa dernière année disponible ; la médiane se calcule sur tous les pays publiés cette année-là.",
+   "link": "/sources",
+   "source": "Sources et méthodologie, « Inflation dans le monde »",
+   "audience": "ALL"
+  },
+  {
+   "id": "method:strategies",
+   "kind": "METHOD",
+   "title": "Stratégies de la bibliothèque",
+   "text": "Chaque stratégie est testée sur l'historique des cinq dernières années d'un même instrument, avec le même capital de départ et le même modèle d'exécution que les ordres : frais, fourchette et glissement compris. Un rendement passé ne promet rien.",
+   "link": "/sources",
+   "source": "Sources et méthodologie, « Stratégies de la bibliothèque »",
    "audience": "ALL"
   },
   {
@@ -2905,6 +3148,33 @@
    "text": "D1 — Une page fixe devant la vidéo La vidéo du carnet d'ordres (Tima Miroshnichenko, licence Pexels) occupe tout l'écran, en noir et blanc, sous un voile noir à 62 % ; le formulaire est posé devant, sur un panneau de papier opaque (le contraste AA ne dépend jamais de l'instant de la vidéo). À partir de 1 024 px, le panneau se range à droite et le logo flotte en haut à gauche ; au-dessous, le panneau est centré sous le logo. Le logo est en ivoire sur le voile (5,9:1 au pire pixel). Aucun défilement, rien de coupé à 1 440 × 900, 1 280 × 720, 768 × 1 024 et 390 × 667 (e2e/auth-page.spec.ts, 8 …",
    "link": "",
    "source": "docs/decisions/ADR-070-connexion-page-fixe-et-fournisseurs.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-071",
+   "kind": "DECISION",
+   "title": "ADR-071 — La partie publique : un rôle par page, la barre selon la connexion",
+   "text": "D1 — L'inventaire des liens D2 — Ce qui a changé de page (aucun doublon) La planète des marchés reste sur Découvrir : aucune autre page publique ne la montre, et EXT-11 l'y exige. D3 — Le récit de la salle de marché Titre « La salle de marché », quatre chapitres : trois bureaux (schéma front, middle, back office, leur rôle et leurs équipes), les métiers (six photographies d'archive : vendeur, trader, analyste, gestionnaire des risques, contrôleur des résultats, opérations), la vie d'un ordre (six étapes, chacune avec son bureau, puis la démonstration réelle de l'ordre), le rôle du risque (la …",
+   "link": "",
+   "source": "docs/decisions/ADR-071-pages-publiques-et-barre.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-072",
+   "kind": "DECISION",
+   "title": "ADR-072 — Notifications claires : une ligne, l'écran exact, les répétitions regroupées",
+   "text": "D1 — Une ligne : module, qui, quoi, quand Chaque notification se lit d'abord en une ligne, dans cet ordre : Le titre et le texte complets restent sous la ligne. Le résumé est écrit côté serveur, pas recomposé dans l'interface : l'e-mail, la cloche, la page et la notification poussée en direct disent la même chose. Les participes s'accordent (« Vente de 5 KO exécutée »). D2 — Toute la ligne mène à l'écran exact D3 — Les répétitions regroupées Chaque notification porte une clé de regroupement (colonne groupkey) : le type et son objet, par exemple PRICEALERT:KO ou JOBFINISHED:BACKTEST:OK. Dans …",
+   "link": "",
+   "source": "docs/decisions/ADR-072-notifications-claires.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-073",
+   "kind": "DECISION",
+   "title": "ADR-073 — Profil : photo, résultats en un coup d'œil, sessions actives",
+   "text": "D1 — La page en sections En-tête (photo, pseudonyme, rôles, type de compte, date d'inscription, « Changer la photo »), puis En un coup d'œil, puis quatre sections, chacune avec son ancre : Les notifications de sécurité mènent à /profile#securite (ADR-072 D2). Les cartes passent au niveau de titre 3 sous le titre de leur section (contexte CardHeadingLevelContext, sans toucher aux autres écrans). D2 — La photo : téléversée ou choisie dans la galerie Option choisie : les deux. La demande offrait l'une ou l'autre ; la galerie sert qui ne veut pas montrer son visage, la photo sert le profil « …",
+   "link": "",
+   "source": "docs/decisions/ADR-073-profil-photo-et-sessions.md",
    "audience": "ALL"
   },
   {
