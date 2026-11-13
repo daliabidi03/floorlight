@@ -3,16 +3,16 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ANONYMOUS_HANDLERS, stubPlatform } from "@/test/fake-api";
-import { bodiesSentTo, fakePulse, fakeRiskPreview, homeHandlers } from "@/test/fake-home";
+import { bodiesSentTo, fakeRiskPreview, homeHandlers } from "@/test/fake-home";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
-// Les chapitres 01 à 07 sont un fichier JavaScript à part (chargé après l'ouverture) : le module
+// Les chapitres 01 à 04 sont un fichier JavaScript à part (chargé après l'ouverture) : le module
 // est chargé d'avance, les tests portent sur leur contenu, pas sur le temps de téléchargement.
 import "./HomeStory";
 
 const STAGES_TIMEOUT = { timeout: 3000 };
 
-/** Les chapitres 01 à 07 arrivent juste après l'ouverture (fichier JavaScript à part). */
+/** Les chapitres 01 à 04 arrivent juste après l'ouverture (fichier JavaScript à part). */
 function chapter(name: string | RegExp) {
   return screen.findByRole("region", { name });
 }
@@ -22,31 +22,25 @@ describe("le récit de la salle de marché (ADR-015)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("raconte la salle de marché en chapitres numérotés, avec un sommaire", async () => {
+  it("raconte une vraie salle de marché en quatre chapitres, avec un sommaire (EXT-97)", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
     await renderAppAt("/discover/trading-floor");
 
-    expect(screen.getByRole("heading", { level: 1, name: "Visiter la salle" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "La salle de marché" }),
+    ).toBeInTheDocument();
     const contents = screen.getByRole("navigation", { name: "Sommaire" });
     expect(
       within(contents)
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual([
-      "01Le prix",
-      "02L'ordre",
-      "03Le risque",
-      "04L'apprentissage",
-      "05L'IA et l'explicabilité",
-      "06Les banques sous stress et l'assurance",
-      "07Sous le capot",
-    ]);
-    expect(within(contents).getByRole("link", { name: /Le risque/ })).toHaveAttribute(
+    ).toEqual(["01Trois bureaux", "02Les métiers", "03La vie d'un ordre", "04Le rôle du risque"]);
+    expect(within(contents).getByRole("link", { name: /Le rôle du risque/ })).toHaveAttribute(
       "href",
       "#le-risque",
     );
     // Une page de contenu : pas d'inscription en tête, elle vient à la fin du récit (B2)
-    const opening = screen.getByRole("region", { name: "Visiter la salle" });
+    const opening = screen.getByRole("region", { name: "La salle de marché" });
     expect(within(opening).queryByRole("link", { name: "S'inscrire" })).not.toBeInTheDocument();
     const closing = screen.getByRole("region", { name: "À vous de passer un ordre" });
     expect(within(closing).getByRole("link", { name: "S'inscrire" })).toHaveAttribute(
@@ -59,16 +53,39 @@ describe("le récit de la salle de marché (ADR-015)", () => {
     );
   });
 
-  it("le prix : la trajectoire du moteur, avec les vrais paramètres du modèle et son badge", async () => {
+  it("les trois bureaux en schéma, les métiers en photographies (EXT-97)", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
     await renderAppAt("/discover/trading-floor");
 
-    const price = await chapter("Le prix");
-    expect(await within(price).findByText("6,00 % par an")).toBeInTheDocument();
-    expect(within(price).getByText("19,00 % par an")).toBeInTheDocument();
-    expect(within(price).getByText("Simulé")).toBeInTheDocument();
-    expect(within(price).getByText(/journées de bourse simulées en base 100/)).toHaveTextContent(
-      "modèle de Coca-Cola dans le moteur",
+    const offices = await chapter("Trois bureaux");
+    expect(
+      within(offices)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent)
+        .filter((text) => text.includes("office")),
+    ).toHaveLength(3);
+    expect(within(offices).getByText("Contenu pédagogique")).toBeInTheDocument();
+    const trades = within(await chapter("Les métiers")).getByRole("list", {
+      name: "Les métiers de la salle",
+    });
+    expect(within(trades).getAllByRole("img")).toHaveLength(6);
+    expect(within(trades).getByText("Gestionnaire des risques")).toBeInTheDocument();
+  });
+
+  it("la vie d'un ordre en six étapes ; le délai de règlement cite ses sources officielles (EXT-97)", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
+    await renderAppAt("/discover/trading-floor");
+
+    const life = within(await chapter("La vie d'un ordre")).getByRole("list", {
+      name: "La vie d'un ordre",
+    });
+    expect(within(life).getAllByRole("listitem")).toHaveLength(6);
+    const sec = within(life).getByRole("link", { name: /SEC/ });
+    expect(sec).toHaveAttribute("href", "https://www.sec.gov/news/press-release/2023-29");
+    expect(sec).toHaveAttribute("target", "_blank");
+    expect(within(life).getByRole("link", { name: /ESMA/ })).toHaveAttribute(
+      "href",
+      "https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/csdr-0",
     );
   });
 
@@ -76,7 +93,7 @@ describe("le récit de la salle de marché (ADR-015)", () => {
     const fetchSpy = stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
     await renderAppAt("/discover/trading-floor");
 
-    const order = await chapter("L'ordre");
+    const order = await chapter("La vie d'un ordre");
     // Les étapes s'allument l'une après l'autre : on attend la dernière, le portefeuille
     const stages = within(order).getByRole("list", { name: "Étapes de l'ordre" });
     expect(
@@ -113,7 +130,7 @@ describe("le récit de la salle de marché (ADR-015)", () => {
     });
     await renderAppAt("/discover/trading-floor");
 
-    const stages = within(await chapter("L'ordre")).getByRole("list", {
+    const stages = within(await chapter("La vie d'un ordre")).getByRole("list", {
       name: "Étapes de l'ordre",
     });
     expect(
@@ -127,7 +144,7 @@ describe("le récit de la salle de marché (ADR-015)", () => {
     const fetchSpy = stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
     await renderAppAt("/discover/trading-floor");
 
-    const risk = await chapter("Le risque");
+    const risk = await chapter("Le rôle du risque");
     expect((await within(risk).findAllByText(/Feu vert/)).length).toBeGreaterThan(0);
     fireEvent.change(within(risk).getByLabelText("Volatilité annuelle"), {
       target: { value: "40" },
@@ -144,58 +161,6 @@ describe("le récit de la salle de marché (ADR-015)", () => {
       "aria-valuetext",
       "40 %",
     );
-  });
-
-  it("l'apprentissage : le glossaire central se cherche en direct ; l'Académie est annoncée", async () => {
-    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/discover/trading-floor");
-
-    const learning = await chapter("L'apprentissage");
-    expect(
-      await within(learning).findByRole("heading", { level: 3, name: "Fourchette (spread)" }),
-    ).toBeInTheDocument();
-    await userEvent.type(within(learning).getByLabelText("Cherchez une notion"), "volatilite");
-
-    const found = within(learning).getByRole("list", { name: "Notions trouvées" });
-    for (const item of within(found).getAllByRole("listitem")) {
-      expect(item.textContent.toLowerCase()).toMatch(/volatilit/);
-    }
-    expect(within(learning).getByRole("link", { name: "Voir les parcours" })).toHaveAttribute(
-      "href",
-      "/learn",
-    );
-  });
-
-  it("l'IA, les banques et l'assurance : ce que chaque module fait, sans rien annoncer", async () => {
-    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/discover/trading-floor");
-
-    expect(
-      within(await chapter("L'IA et l'explicabilité")).getByText(/SHAP, LIME/),
-    ).toBeInTheDocument();
-    expect(
-      within(await chapter("Les banques sous stress et l'assurance")).getByText(/Chain Ladder/),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/À venir/)).not.toBeInTheDocument();
-  });
-
-  it("sous le capot : les mesures de Prometheus, une mesure absente n'est jamais zéro", async () => {
-    stubPlatform({
-      ...ANONYMOUS_HANDLERS,
-      ...homeHandlers({
-        "GET /api/v1/market/public/pulse": () => jsonResponse(200, fakePulse()),
-      }),
-    });
-    await renderAppAt("/discover/trading-floor");
-
-    const engine = await chapter("Sous le capot");
-    expect(await within(engine).findByText("9,5")).toBeInTheDocument();
-    expect(within(engine).getByText("78 ms")).toBeInTheDocument();
-    expect(within(engine).getByText("pas encore mesuré")).toBeInTheDocument();
-    expect(within(engine).getByText("2 sur 3")).toBeInTheDocument();
-    const services = within(engine).getByRole("list", { name: "État des services" });
-    expect(within(services).getByText("risk-lab").parentElement).toHaveTextContent("hors ligne");
-    expect(within(engine).getByText(/moins de 78 ms/)).toBeInTheDocument();
   });
 
   it("pied de page : l'avertissement, les sources officielles et leur page (ADR-033 D7)", async () => {
@@ -216,18 +181,16 @@ describe("le récit de la salle de marché (ADR-015)", () => {
     stubPlatform({
       ...ANONYMOUS_HANDLERS,
       ...homeHandlers({
-        "GET /api/v1/market/public/demo/price-path": () =>
+        "POST /api/v1/public/risk-preview": () =>
           jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
       }),
     });
     await renderAppAt("/discover/trading-floor");
 
-    const price = await chapter("Le prix");
+    const risk = await chapter("Le rôle du risque");
     expect(
-      await within(price).findByText(
-        "La trajectoire n'a pas pu être calculée par le moteur de marché.",
-      ),
+      await within(risk).findByText("Le feu de risque n'a pas pu être calculé."),
     ).toBeInTheDocument();
-    expect(within(price).getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
+    expect(within(risk).getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
   });
 });

@@ -50,10 +50,9 @@ const COLUMNS: FooterColumn[] = [
   },
   {
     title: "Floorlight",
-    links: [
-      { to: "/about", label: "À propos" },
-      { to: "/design", label: "Design system" },
-    ],
+    // Le design system sert aux curieux de l'interface, pas au visiteur : il est lié depuis
+    // « Les technologies » d'À propos (EXT-97)
+    links: [{ to: "/about", label: "À propos" }],
   },
 ];
 /** Titres de colonne en petites capitales grises : ils rangent, les liens se lisent. */

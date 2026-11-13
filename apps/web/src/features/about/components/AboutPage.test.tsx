@@ -2,15 +2,15 @@ import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ANONYMOUS_HANDLERS, stubPlatform } from "@/test/fake-api";
-import { FAKE_OFFICIAL_SOURCES, homeHandlers } from "@/test/fake-home";
+import { fakePulse, homeHandlers } from "@/test/fake-home";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
-describe("page À propos (B2)", () => {
+describe("page À propos (EXT-97)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("dit ce qu'est Floorlight, pour qui, son nom, sa mission, ses valeurs et son auteur", async () => {
+  it("le projet, les personnes, les technologies, la version ; rien de répété ailleurs", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
     await renderAppAt("/about");
 
@@ -21,67 +21,40 @@ describe("page À propos (B2)", () => {
       within(screen.getByRole("main"))
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual([
-      "Pour qui ?",
-      "Pourquoi « Floorlight » ?",
-      "Notre mission",
-      "Nos valeurs",
-      "Qui l'a construit ?",
-      "Les sources officielles des données",
-      "Version",
-    ]);
-    const values = screen.getByRole("region", { name: "Nos valeurs" });
-    expect(
-      within(values)
-        .getAllByRole("listitem")
-        .map((value) => value.querySelector("p")?.textContent),
-    ).toEqual(["Apprendre", "Transparence", "Données réelles et sourcées", "Ancrage tunisien"]);
-    expect(screen.getByRole("region", { name: "Qui l'a construit ?" })).toHaveTextContent(
+    ).toEqual(["Le projet", "Les personnes", "Les technologies", "Version"]);
+    const people = screen.getByRole("region", { name: "Les personnes" });
+    expect(people).toHaveTextContent(
       "Floorlight est construit par Mouhamed Ali ABIDI, avec l'accompagnement de ses deux encadrants, Mme Shema Essaddi et M. Mustapha Trabelsi. C'est le projet intégré d'ESPRIT, option Fintech, 2026-2027.",
     );
-    // La technique est au chapitre « Sous le capot », plus sur cette page
-    expect(screen.getByRole("link", { name: "Comment c'est construit" })).toHaveAttribute(
+    expect(within(people).getAllByRole("listitem")).toHaveLength(3);
+    const project = screen.getByRole("region", { name: "Le projet" });
+    expect(within(project).getByRole("link", { name: /Le site d'ESPRIT/ })).toHaveAttribute(
       "href",
-      "/discover/trading-floor#sous-le-capot",
+      "https://esprit.tn",
     );
+    // Les sources ont leur page, les licences des bibliothèques aussi (Sources, crédits)
+    expect(screen.queryByText("Les sources officielles des données")).not.toBeInTheDocument();
     expect(screen.queryByText(/Licence Apache-2.0/)).not.toBeInTheDocument();
-  });
-
-  it("cite chaque source officielle avec son lien, et la version de la plateforme", async () => {
-    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/about");
-
-    const sources = await screen.findByRole("region", {
-      name: "Les sources officielles des données",
-    });
-    const [first] = FAKE_OFFICIAL_SOURCES;
-    const link = await within(sources).findByRole("link", { name: new RegExp(first?.name ?? "") });
-    expect(link).toHaveAttribute("href", first?.url);
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(within(sources).getAllByRole("link")).toHaveLength(FAKE_OFFICIAL_SOURCES.length);
-    // Plus que le pied de page : les conditions d'utilisation de chaque source
-    expect(within(sources).getByText(first?.licence ?? "")).toBeInTheDocument();
     expect(await screen.findByText("0.1.0")).toBeInTheDocument();
   });
 
-  it("explique une liste de sources illisible et propose de réessayer", async () => {
+  it("les technologies : l'architecture et le pouls réel, une mesure absente n'est jamais zéro", async () => {
     stubPlatform({
       ...ANONYMOUS_HANDLERS,
       ...homeHandlers({
-        "GET /api/v1/market/public/sources": () =>
-          jsonResponse(503, { status: 503, code: "SERVICE_UNAVAILABLE", detail: "indisponible" }),
+        "GET /api/v1/market/public/pulse": () => jsonResponse(200, fakePulse()),
       }),
     });
     await renderAppAt("/about");
 
-    const sources = await screen.findByRole("region", {
-      name: "Les sources officielles des données",
-    });
+    const technologies = await screen.findByRole("region", { name: "Les technologies" });
+    expect(await within(technologies).findByText("9,5")).toBeInTheDocument();
+    expect(within(technologies).getByText("78 ms")).toBeInTheDocument();
+    expect(within(technologies).getByText("pas encore mesuré")).toBeInTheDocument();
+    const services = within(technologies).getByRole("list", { name: "État des services" });
+    expect(within(services).getByText("risk-lab").parentElement).toHaveTextContent("hors ligne");
     expect(
-      await within(sources).findByText(
-        "La liste des sources n'a pas pu être lue ; chaque écran cite toujours les siennes.",
-      ),
-    ).toBeInTheDocument();
-    expect(within(sources).getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
+      within(technologies).getByRole("link", { name: "Le design system de l'interface" }),
+    ).toHaveAttribute("href", "/design");
   });
 });

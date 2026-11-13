@@ -36,7 +36,9 @@ test.describe("système de mouvement", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Floorlight" })).toBeVisible();
 
-    await page.getByRole("link", { name: "Design system", exact: true }).first().click();
+    // Le design system n'est plus dans le pied de page : on y va depuis « À propos » (EXT-97)
+    await page.getByRole("contentinfo").getByRole("link", { name: "À propos" }).click();
+    await page.getByRole("link", { name: "Le design system de l'interface" }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: /Design system/ })).toBeVisible();
     expect(

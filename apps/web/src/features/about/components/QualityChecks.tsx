@@ -7,8 +7,8 @@ const CHECKS = [
     Icon: FlaskConical,
     text: "Tests unitaires et d'intégration sur de vraies bases : JUnit, pytest, Vitest, Testcontainers",
   },
-  { Icon: Route, text: "Parcours réels sur la plateforme démarrée : Playwright, dans la CI" },
-  { Icon: Accessibility, text: "Accessibilité vérifiée par axe, dans les deux thèmes" },
+  { Icon: Route, text: "Parcours réels sur la plateforme démarrée : Playwright" },
+  { Icon: Accessibility, text: "Accessibilité vérifiée par axe, à chaque largeur d'écran" },
 ];
 
 /** Ce qui vérifie chaque commit avant qu'il n'entre (règles d'or 3, 12 et 16). */
