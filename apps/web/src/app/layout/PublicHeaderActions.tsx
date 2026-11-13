@@ -21,7 +21,7 @@ export function PublicHeaderActions() {
   return (
     <div
       data-session-state={status}
-      className="flex min-w-[12.5rem] items-center justify-end gap-1 md:min-w-[18.5rem]"
+      className="flex min-w-[12.5rem] items-center justify-end gap-1 md:min-w-[19.5rem]"
     >
       {status === "authenticated" && (
         <>
