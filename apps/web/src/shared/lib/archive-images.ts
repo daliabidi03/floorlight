@@ -132,6 +132,7 @@ export const PAGE_IMAGES: Record<string, ArchiveSlug> = {
   "/discover": "parquet-new-york-1963",
   "/discover/trading-floor": "parquet-toronto-1937",
   "/learn": "salle-de-lecture",
+  "/learn/lecon-exemple": "salle-de-lecture",
   "/about": "souk-de-tunis",
   "/sources": "telescripteur",
   "/design": "telescripteur",
