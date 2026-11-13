@@ -831,6 +831,12 @@ html[data-choreography] [data-rev]:not([data-in]) {
   border-bottom: 1px solid var(--d-rule);
 }
 
+/* Une carte en lecture : la hauteur d'une carte chiffrée (nom, valeur, courbe, nature) */
+.d-index--skeleton {
+  min-height: 14rem;
+  justify-content: center;
+}
+
 .d-index__name {
   font-size: 1.125rem;
   font-weight: 600;

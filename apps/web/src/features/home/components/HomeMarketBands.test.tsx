@@ -4,7 +4,13 @@ import { describe, expect, it } from "vitest";
 
 import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
 import { FAKE_COURSES } from "@/test/fake-academy";
-import { fakeMovers, fakeOverviewItem, homeHandlers, overviewHandlers } from "@/test/fake-home";
+import {
+  fakeMovers,
+  fakeOverviewItem,
+  fakeVisitorSummary,
+  homeHandlers,
+  overviewHandlers,
+} from "@/test/fake-home";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 function homePlatform(overrides = {}) {
@@ -145,5 +151,53 @@ describe("accueil : résumé des marchés et économie (EXT-90)", () => {
     const before = calls;
     await user.click(within(summary).getByRole("button", { name: "Réessayer" }));
     expect(calls).toBeGreaterThan(before);
+  });
+
+  it("sans réponse de l'API, montre les dernières valeurs connues avec leur date (EXT-92)", async () => {
+    // Une première visite reçoit les chiffres : ce navigateur les garde
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homePlatform() });
+    const first = await renderAppAt("/");
+    const summary = await screen.findByRole("region", { name: "Résumé des marchés" });
+    await within(summary).findByRole("list", { name: "Grands indices" });
+    first.unmount();
+
+    // La visite suivante : le moteur de marché ne répond plus
+    stubPlatform({
+      ...ANONYMOUS_HANDLERS,
+      ...homePlatform({
+        "GET /api/v1/market/public/overview/summary": () =>
+          jsonResponse(503, { title: "Indisponible", status: 503 }),
+        "GET /api/v1/market/public/overview/movers": () =>
+          jsonResponse(503, { title: "Indisponible", status: 503 }),
+      }),
+    });
+    await renderAppAt("/");
+    const again = await screen.findByRole("region", { name: "Résumé des marchés" });
+    expect(await within(again).findByRole("list", { name: "Grands indices" })).toBeVisible();
+    expect(within(again).getByText(/^Dernières valeurs connues, reçues le /)).toBeVisible();
+    expect(within(again).queryByText(/n'ont pas pu être lus/)).not.toBeInTheDocument();
+  });
+
+  it("pendant la lecture, la bande garde la place de ses cartes (EXT-92)", async () => {
+    let answer: () => void = () => undefined;
+    const slow = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    stubPlatform({
+      ...ANONYMOUS_HANDLERS,
+      ...homePlatform({
+        "GET /api/v1/market/public/overview/summary": async () => {
+          await slow;
+          return jsonResponse(200, fakeVisitorSummary());
+        },
+      }),
+    });
+    await renderAppAt("/");
+
+    const summary = await screen.findByRole("region", { name: "Résumé des marchés" });
+    expect(await within(summary).findByText("Lecture des marchés…")).toBeInTheDocument();
+    expect(summary.querySelector("[aria-busy='true'] .d-index--skeleton")).not.toBeNull();
+    answer();
+    expect(await within(summary).findByRole("list", { name: "Grands indices" })).toBeVisible();
   });
 });
