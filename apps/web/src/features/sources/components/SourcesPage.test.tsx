@@ -54,6 +54,10 @@ describe("Sources et méthodologie (ADR-029 D4)", () => {
       "href",
       "https://commons.wikimedia.org/wiki/File:NYSE_lit_up_at_night_(3122761205).jpg",
     );
+    expect(within(credits).getByRole("link", { name: "Simple Icons" })).toHaveAttribute(
+      "href",
+      "https://simpleicons.org/",
+    );
     expect(within(credits).getByRole("link", { name: "CC BY 2.0" })).toHaveAttribute(
       "href",
       "https://creativecommons.org/licenses/by/2.0/deed.fr",

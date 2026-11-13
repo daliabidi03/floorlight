@@ -136,6 +136,22 @@ export function CreditsSection() {
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">
+          <dt className="font-medium">Marques des boutons de connexion</dt>
+          <dd className="text-text-muted">
+            Google, Facebook et X d'après{" "}
+            <a
+              href="https://simpleicons.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-4"
+            >
+              Simple Icons
+            </a>{" "}
+            (licence CC0) ; les quatre carrés de Microsoft, redessinés. Chaque marque appartient à
+            son entreprise et ne sert qu'à nommer son bouton.
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1 border-t border-border pt-4">
           <dt className="font-medium">Logotype</dt>
           <dd className="text-text-muted">Dessiné d'après Sora, licence SIL Open Font 1.1.</dd>
         </div>
