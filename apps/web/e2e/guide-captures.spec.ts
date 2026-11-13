@@ -4,6 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { settleAnimations } from "./accessibility";
 import { isAgainstRunningStack, signIn } from "./session";
+import { openStoryRateRun } from "./story-runs";
 
 /**
  * Captures du guide utilisateur (docs/guide-utilisateur.md), avec l'histoire de `task seed` : chaque
@@ -85,10 +86,7 @@ test.describe("captures du guide utilisateur", () => {
   test("un analyste", async ({ page }) => {
     test.setTimeout(CAPTURE_TIMEOUT_MS);
     await signIn(page, "analyste@floorlight.test");
-    await page.goto("/my-analyses");
-    const saved = page.getByRole("table", { name: "Mes stress tests" });
-    await saved.getByRole("link", { name: "Hausse des taux", exact: true }).first().click();
-    await expect(page.getByRole("region", { name: "Banque conventionnelle C" })).toBeVisible();
+    await expect(await openStoryRateRun(page)).toBeVisible();
     await shoot(page, "30-stress-test");
     await page.goto("/actuarial?onglet=margins");
     await page.getByLabel("Tarif mesuré").selectOption({ label: "Tarif par arbres de décision" });

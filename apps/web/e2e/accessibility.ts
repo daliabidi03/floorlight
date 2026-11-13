@@ -4,20 +4,50 @@ import type { Page } from "@playwright/test";
 /** Règles WCAG 2.2 niveaux A et AA (NFR-02). */
 export const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+/** Un fondu d'apparition dure moins de 5 s ; au-delà, c'est une animation d'ambiance. */
+const SHORT_ANIMATION_MS = 5_000;
+/** L'état stable se constate sur 0,6 s : trois relevés de suite, à 200 ms d'écart. */
+const STABLE_CHECKS = 3;
+const STABLE_CHECK_MS = 200;
+const SETTLE_TIMEOUT_MS = 15_000;
+
+/** Aucune animation courte du navigateur ni aucun fondu de Motion en cours, à cet instant. */
+function isSettled(maxRevealMs: number): boolean {
+  const animations = document.getAnimations().every((animation) => {
+    const timing = animation.effect?.getComputedTiming();
+    const isAmbient = timing?.iterations === Infinity || Number(timing?.endTime ?? 0) > maxRevealMs;
+    const isPriceFlash =
+      animation instanceof CSSAnimation && animation.animationName.startsWith("flash-");
+    return animation.playState !== "running" || isAmbient || isPriceFlash;
+  });
+  // Un fondu de Motion écrit l'opacité dans le style, image par image : getAnimations ne le voit pas
+  const fades = [...document.querySelectorAll<HTMLElement>("[style*='opacity']")].every(
+    (element) => {
+      const opacity = Number(element.style.opacity);
+      return element.style.opacity === "" || opacity === 0 || opacity === 1;
+    },
+  );
+  return animations && fades;
+}
+
 /**
- * Attend la fin des animations finies (docs/02 §8 bis) : le contraste se juge sur l'état stable, pas
- * au milieu d'un fondu (une notification qui arrive, un bloc qui apparaît). Les boucles (bandeau des
- * cotations, reflet des squelettes) et le flash des prix, qui repart à chaque cotation, continuent.
+ * Attend l'état stable (docs/02 §8 bis) : le contraste se juge hors de tout fondu (une notification
+ * qui arrive, un bloc qui apparaît, une démo qui enchaîne ses étapes), constaté sur 0,6 s. Les
+ * boucles (bandeau des cotations, reflet des squelettes), les animations longues et le flash des
+ * prix, qui repart à chaque cotation, continuent.
  */
 export async function settleAnimations(page: Page): Promise<void> {
-  await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => {
-      const isEndless = animation.effect?.getComputedTiming().iterations === Infinity;
-      const isPriceFlash =
-        animation instanceof CSSAnimation && animation.animationName.startsWith("flash-");
-      return animation.playState !== "running" || isEndless || isPriceFlash;
-    }),
-  );
+  let stable = 0;
+  const deadline = Date.now() + SETTLE_TIMEOUT_MS;
+  while (stable < STABLE_CHECKS) {
+    if (Date.now() > deadline) {
+      throw new Error("Les animations courtes ne se sont pas arrêtées en 15 s");
+    }
+    stable = (await page.evaluate(isSettled, SHORT_ANIMATION_MS)) ? stable + 1 : 0;
+    if (stable < STABLE_CHECKS) {
+      await page.waitForTimeout(STABLE_CHECK_MS);
+    }
+  }
 }
 
 /**

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
+import { openStoryRateRun } from "./story-runs";
 
 const ANALYST_EMAIL = "analyste@floorlight.test";
 const BEGINNER_EMAIL = "debutant@floorlight.test";
@@ -43,12 +44,8 @@ test.describe("histoire de démonstration sur la plateforme démarrée", () => {
   test("une banque fragile face à une hausse des taux", async ({ page }) => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, ANALYST_EMAIL);
-    await page.goto("/my-analyses");
     // « Mes analyses » range chaque type dans son onglet (EXT-29, lot 5)
-    await page.getByRole("tab", { name: "Stress tests" }).click();
-    const saved = page.getByRole("table", { name: "Mes stress tests" });
-    await saved.getByRole("link", { name: "Hausse des taux", exact: true }).first().click();
-    const fragileBank = page.getByRole("region", { name: "Banque conventionnelle C" });
+    const fragileBank = await openStoryRateRun(page);
     await expect(fragileBank).toContainText("Besoin en capital");
     await expect(fragileBank).toContainText("Synthétique");
     expect(consoleProblems).toEqual([]);

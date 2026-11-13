@@ -126,51 +126,6 @@ async function checkTabs(page: Page, screen: AuditedScreen, theme: Theme) {
   }
 }
 
-/** Un fondu d'apparition dure moins de 5 s ; au-delà, c'est une animation d'ambiance. */
-const SHORT_ANIMATION_MS = 5_000;
-/** L'état stable se constate sur une seconde : cinq relevés de suite, à 250 ms d'écart. */
-const STABLE_CHECKS = 5;
-const STABLE_CHECK_MS = 250;
-const SETTLE_TIMEOUT_MS = 15_000;
-
-/** Aucune animation courte ni aucun fondu de Motion en cours, à cet instant. */
-function isSettled(maxRevealMs: number): boolean {
-  const animations = document
-    .getAnimations()
-    .every(
-      (animation) =>
-        animation.playState !== "running" ||
-        Number(animation.effect?.getComputedTiming().endTime ?? 0) > maxRevealMs ||
-        (animation instanceof CSSAnimation && animation.animationName.startsWith("flash-")),
-    );
-  // Un fondu de Motion écrit l'opacité dans le style, image par image
-  const fades = [...document.querySelectorAll<HTMLElement>("[style*='opacity']")].every(
-    (element) => {
-      const opacity = Number(element.style.opacity);
-      return element.style.opacity === "" || opacity === 0 || opacity === 1;
-    },
-  );
-  return animations && fades;
-}
-
-/**
- * Attend la fin des animations courtes (un fondu d'apparition, 5 s au plus) : le contraste se
- * mesure sur l'état stable, pas sur une opacité intermédiaire. Les animations d'ambiance (squelettes,
- * bandeaux qui défilent, sans fin ou très longues) et l'éclair d'un cours qui change (`flash-up`,
- * `flash-down`, relancé à chaque cotation en direct) ne comptent pas.
- */
-async function settleAnimations(page: Page) {
-  let stable = 0;
-  const deadline = Date.now() + SETTLE_TIMEOUT_MS;
-  while (stable < STABLE_CHECKS) {
-    if (Date.now() > deadline) {
-      throw new Error("Les animations courtes ne se sont pas arrêtées en 15 s");
-    }
-    stable = (await page.evaluate(isSettled, SHORT_ANIMATION_MS)) ? stable + 1 : 0;
-    await page.waitForTimeout(STABLE_CHECK_MS);
-  }
-}
-
 async function checkScreens(
   page: Page,
   testInfo: TestInfo,
@@ -186,7 +141,6 @@ async function checkScreens(
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.fonts.ready);
     const shiftAtLoad = await loadShift(page);
-    await settleAnimations(page);
 
     const results = await analyzeAccessibility(page);
     expect(results.violations, `${screen.name} (${theme.name})`).toEqual([]);
