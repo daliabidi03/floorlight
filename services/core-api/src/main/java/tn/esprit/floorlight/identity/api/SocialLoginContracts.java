@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.UUID;
+import tn.esprit.floorlight.identity.application.SocialLoginService;
 import tn.esprit.floorlight.identity.domain.ExternalIdentityLink;
 import tn.esprit.floorlight.identity.domain.OidcProvider;
 
@@ -15,12 +16,51 @@ public final class SocialLoginContracts {
 
     private static final int MAX_TOKEN_LENGTH = 128;
 
-    @Schema(description = "Un fournisseur dont les clés sont présentes : il a son bouton")
+    @Schema(description = "Un bouton de connexion ; non activé tant que ses clés manquent dans l'environnement")
     public record OidcProviderResponse(
-            @Schema(examples = "google") String code, String label) {
+            @Schema(examples = "google") String code,
+            String label,
 
-        static OidcProviderResponse of(OidcProvider provider) {
-            return new OidcProviderResponse(provider.code(), provider.label());
+            @Schema(description = "Faux : le bouton dit « Ce fournisseur n'est pas encore activé »")
+            boolean isEnabled) {
+
+        static OidcProviderResponse of(SocialLoginService.ProviderChoice choice) {
+            OidcProvider provider = choice.provider();
+            return new OidcProviderResponse(provider.code(), provider.label(), choice.isEnabled());
+        }
+    }
+
+    public record SocialEmailRequest(
+            @NotBlank @Size(max = MAX_TOKEN_LENGTH) String request,
+
+            @NotBlank @jakarta.validation.constraints.Email @Size(max = 254)
+            String email) {}
+
+    @Schema(description = "Ce qui suit l'adresse saisie : un lien de confirmation est parti")
+    public record SocialEmailResponse(
+            @Schema(examples = "account-pending", description = "account-pending, link-pending, ticket ou failed")
+            String outcome,
+
+            @Schema(
+                    types = {"string", "null"},
+                    description = "« j***@exemple.test » : l'adresse du compte qui reçoit le lien")
+            String emailHint,
+
+            @Schema(
+                    types = {"string", "null"},
+                    description = "Le ticket qui achève la connexion, si l'identité était déjà reliée")
+            String ticket) {
+
+        static SocialEmailResponse of(SocialLoginService.Returned returned) {
+            return switch (returned) {
+                case SocialLoginService.Returned.AccountPending pending ->
+                    new SocialEmailResponse("account-pending", null, null);
+                case SocialLoginService.Returned.LinkPending pending ->
+                    new SocialEmailResponse("link-pending", pending.emailHint(), null);
+                case SocialLoginService.Returned.Ticket ticket ->
+                    new SocialEmailResponse("ticket", null, ticket.value());
+                default -> new SocialEmailResponse("failed", null, null);
+            };
         }
     }
 

@@ -90,17 +90,22 @@ services:
       MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
       MAIL_FROM: ${MAIL_FROM:-Floorlight <no-reply@floorlight.test>}
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-https://localhost:5443}
-      # Connexion sociale (ADR-051) : un fournisseur sans clés dans .env n'a pas de bouton
+      # Connexion sociale (ADR-051, ADR-070) : sans clés dans .env, le bouton dit « pas encore activé »
       OIDC_GOOGLE_CLIENT_ID: ${OIDC_GOOGLE_CLIENT_ID:-}
       OIDC_GOOGLE_CLIENT_SECRET: ${OIDC_GOOGLE_CLIENT_SECRET:-}
       OIDC_MICROSOFT_CLIENT_ID: ${OIDC_MICROSOFT_CLIENT_ID:-}
       OIDC_MICROSOFT_CLIENT_SECRET: ${OIDC_MICROSOFT_CLIENT_SECRET:-}
+      OIDC_FACEBOOK_CLIENT_ID: ${OIDC_FACEBOOK_CLIENT_ID:-}
+      OIDC_FACEBOOK_CLIENT_SECRET: ${OIDC_FACEBOOK_CLIENT_SECRET:-}
+      OIDC_X_CLIENT_ID: ${OIDC_X_CLIENT_ID:-}
+      OIDC_X_CLIENT_SECRET: ${OIDC_X_CLIENT_SECRET:-}
       APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
       APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
       APPLE_KEY_ID: ${APPLE_KEY_ID:-}
       APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
       # Le faux fournisseur local (service oidc-fake) : le navigateur le voit sur localhost:9400,
-      # core-api sur le réseau Docker
+      # core-api sur le réseau Docker. Jamais montré au public : seuls les parcours qui envoient
+      # OIDC_TEST_CLIENT_SECRET dans l'en-tête X-Floorlight-Test-Provider le voient (EXT-94)
       OIDC_TEST_CLIENT_ID: floorlight-local
       OIDC_TEST_CLIENT_SECRET: ${OIDC_TEST_CLIENT_SECRET:-}
       OIDC_TEST_ISSUER: http://localhost:9400

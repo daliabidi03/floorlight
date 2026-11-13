@@ -16,7 +16,17 @@ import tn.esprit.floorlight.TestcontainersConfiguration;
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest(properties = {"floorlight.reports.schedule=-", "floorlight.live-strategies.schedule=-"})
+@SpringBootTest(
+        properties = {
+            "floorlight.reports.schedule=-",
+            "floorlight.live-strategies.schedule=-",
+            // La clé des tests : le fournisseur de test n'est montré qu'avec elle (EXT-94)
+            "floorlight.oidc.test-access-key=" + IntegrationTest.TEST_PROVIDER_KEY
+        })
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
-public @interface IntegrationTest {}
+public @interface IntegrationTest {
+
+    /** La clé qui montre le fournisseur de test (en-tête X-Floorlight-Test-Provider). */
+    String TEST_PROVIDER_KEY = "cle-du-fournisseur-de-test";
+}

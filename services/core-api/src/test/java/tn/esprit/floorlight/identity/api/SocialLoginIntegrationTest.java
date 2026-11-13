@@ -70,7 +70,10 @@ class SocialLoginIntegrationTest {
     }
 
     private Started start(String path, String accessToken) {
-        var request = mockMvc.post().uri(path).contentType(MediaType.APPLICATION_JSON);
+        var request = mockMvc.post()
+                .uri(path)
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(TestProviderGate.HEADER, IntegrationTest.TEST_PROVIDER_KEY);
         if (accessToken != null) {
             request = request.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
         }
@@ -119,6 +122,94 @@ class SocialLoginIntegrationTest {
 
     private static OidcIdentity identity(OidcProvider provider, String email, boolean isVerified) {
         return new OidcIdentity(provider, "sujet-" + UUID.randomUUID(), email, isVerified, "Joueur Social");
+    }
+
+    private String codesOf(JsonNode providers) {
+        StringBuilder codes = new StringBuilder();
+        for (JsonNode provider : providers) {
+            codes.append(provider.get("code").asString())
+                    .append(provider.get("isEnabled").asBoolean() ? "+" : "-")
+                    .append(' ');
+        }
+        return codes.toString().strip();
+    }
+
+    @Test
+    void theFourButtonsAreAlwaysListedAndTheTestProviderOnlyWithTheTestKey() {
+        // Google sans clés : listé, non activé ; le fournisseur de test, caché au public
+        MvcTestResult forPublic =
+                mockMvc.get().uri("/api/v1/auth/oidc/providers").exchange();
+        assertThat(codesOf(api.body(forPublic))).isEqualTo("google- microsoft+ facebook+ x+");
+        MvcTestResult forTests = mockMvc.get()
+                .uri("/api/v1/auth/oidc/providers")
+                .header(TestProviderGate.HEADER, IntegrationTest.TEST_PROVIDER_KEY)
+                .exchange();
+        assertThat(codesOf(api.body(forTests))).isEqualTo("google- microsoft+ facebook+ x+ test+");
+
+        MvcTestResult hidden = mockMvc.post()
+                .uri("/api/v1/auth/oidc/test/start")
+                .header(TestProviderGate.HEADER, "mauvaise-cle")
+                .exchange();
+        assertThat(hidden).hasStatus(404);
+        MvcTestResult notActivated =
+                mockMvc.post().uri("/api/v1/auth/oidc/google/start").exchange();
+        assertThat(notActivated).hasStatus(404);
+        assertThat(api.body(notActivated).get("detail").asString())
+                .isEqualTo("Ce fournisseur n'est pas encore activé.");
+    }
+
+    @Test
+    void withoutAnAddressFromXThePersonTypesOneAndConfirmsItByEmailOnce() {
+        String email = ApiClient.uniqueEmail("social-x");
+        Started started = start("/api/v1/auth/oidc/x/start");
+
+        Map<String, String> returned = callback(
+                "x",
+                provider.approve(started.url(), identity(OidcProvider.X, null, false)),
+                started.url(),
+                started.binding());
+
+        assertThat(returned).containsEntry("outcome", "email-needed").doesNotContainKey("ticket");
+        Map<String, String> body = Map.of("request", returned.get("request"), "email", email);
+        MvcTestResult answered = api.post("/api/v1/auth/oidc/email", body);
+        assertThat(answered).hasStatusOk();
+        assertThat(api.body(answered).get("outcome").asString()).isEqualTo("account-pending");
+        // L'adresse saisie n'est jamais tenue pour vérifiée : le lien part à cette adresse
+        assertThat(mailer.last("EMAIL_VERIFICATION", email)).isPresent();
+        // Une seule utilisation
+        assertThat(api.post("/api/v1/auth/oidc/email", body)).hasStatus(400);
+    }
+
+    @Test
+    void anAddressTypedAfterXForAnExistingAccountIsLinkedOnlyAfterTheHoldersConfirmation() {
+        String email = api.registerVerifiedClient("social-x-existant", "Compte existant");
+        Started started = start("/api/v1/auth/oidc/x/start");
+        Map<String, String> returned = callback(
+                "x",
+                provider.approve(started.url(), identity(OidcProvider.X, null, false)),
+                started.url(),
+                started.binding());
+
+        MvcTestResult answered =
+                api.post("/api/v1/auth/oidc/email", Map.of("request", returned.get("request"), "email", email));
+
+        assertThat(api.body(answered).get("outcome").asString()).isEqualTo("link-pending");
+        assertThat(mailer.last("ACCOUNT_LINK_CONFIRMATION", email)).isPresent();
+    }
+
+    @Test
+    void anAddressFromFacebookIsConfirmedByEmailBeforeTheAccountOpens() {
+        String email = ApiClient.uniqueEmail("social-facebook");
+        Started started = start("/api/v1/auth/oidc/facebook/start");
+
+        Map<String, String> returned = callback(
+                "facebook",
+                provider.approve(started.url(), identity(OidcProvider.FACEBOOK, email, false)),
+                started.url(),
+                started.binding());
+
+        assertThat(returned).containsEntry("outcome", "account-pending").doesNotContainKey("ticket");
+        assertThat(mailer.last("EMAIL_VERIFICATION", email)).isPresent();
     }
 
     @Test

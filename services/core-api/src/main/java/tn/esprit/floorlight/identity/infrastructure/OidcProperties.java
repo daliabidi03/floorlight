@@ -2,13 +2,16 @@ package tn.esprit.floorlight.identity.infrastructure;
 
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import tn.esprit.floorlight.identity.domain.OidcProvider;
 
 /**
- * Les fournisseurs OpenID Connect (ADR-051), lus dans l'environnement ({@code .env}). Un fournisseur
- * sans identifiant ni secret est absent ; Apple demande aussi son équipe, sa clé et sa clé privée.
+ * Les fournisseurs d'identité (ADR-051, ADR-070), lus dans l'environnement ({@code .env}). Un
+ * fournisseur sans identifiant ni secret n'est pas activé ; Apple demande aussi son équipe, sa clé et
+ * sa clé privée ; Facebook et X, l'adresse de leur profil.
  *
  * @param redirectBaseUrl l'adresse publique de Floorlight, devant {@code /api/v1/auth/oidc/…/callback}
- * @param providers par code de fournisseur ({@code google}, {@code microsoft}, {@code apple}, {@code test})
+ * @param providers par code de fournisseur ({@code google}, {@code microsoft}, {@code apple},
+ *     {@code facebook}, {@code x}, {@code test})
  */
 @ConfigurationProperties(prefix = "floorlight.oidc")
 public record OidcProperties(String redirectBaseUrl, Map<String, Provider> providers) {
@@ -19,8 +22,10 @@ public record OidcProperties(String redirectBaseUrl, Map<String, Provider> provi
 
     /**
      * @param issuer l'émetteur attendu dans le jeton ; {@code {tenantid}} y remplace le locataire
-     *     Microsoft, lu dans la revendication {@code tid}
+     *     Microsoft, lu dans la revendication {@code tid} (OpenID Connect seulement)
      * @param appleTeamId, appleKeyId, applePrivateKey pour le secret client JWT d'Apple seulement
+     * @param userInfoUri l'adresse du profil, lue avec le jeton d'accès (OAuth 2.0 seulement)
+     * @param scopes les autorisations demandées ; sinon {@code openid email profile}
      */
     public record Provider(
             String clientId,
@@ -31,17 +36,21 @@ public record OidcProperties(String redirectBaseUrl, Map<String, Provider> provi
             String jwksUri,
             String appleTeamId,
             String appleKeyId,
-            String applePrivateKey) {
+            String applePrivateKey,
+            String userInfoUri,
+            String scopes) {
 
-        boolean isConfigured(boolean isApple) {
-            if (isBlank(clientId)
-                    || isBlank(issuer)
-                    || isBlank(authorizationUri)
-                    || isBlank(tokenUri)
-                    || isBlank(jwksUri)) {
+        boolean isConfigured(OidcProvider provider) {
+            if (isBlank(clientId) || isBlank(authorizationUri) || isBlank(tokenUri)) {
                 return false;
             }
-            return isApple
+            if (provider.protocol() == OidcProvider.Protocol.OAUTH2_PROFILE) {
+                return !isBlank(clientSecret) && !isBlank(userInfoUri);
+            }
+            if (isBlank(issuer) || isBlank(jwksUri)) {
+                return false;
+            }
+            return provider == OidcProvider.APPLE
                     ? !isBlank(appleTeamId) && !isBlank(appleKeyId) && !isBlank(applePrivateKey)
                     : !isBlank(clientSecret);
         }
@@ -52,7 +61,7 @@ public record OidcProperties(String redirectBaseUrl, Map<String, Provider> provi
 
         @Override
         public String toString() {
-            return "Provider[" + issuer + ", secrets masqués]";
+            return "Provider[" + (issuer == null ? authorizationUri : issuer) + ", secrets masqués]";
         }
     }
 }
