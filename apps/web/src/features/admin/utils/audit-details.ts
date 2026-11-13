@@ -1,6 +1,7 @@
 import { ORDER_TYPE_LABELS, SIDE_LABELS } from "@/features/trading/utils/labels";
 import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
 
+import { audienceLabelOf } from "./announcement-audience";
 import { CHANGE_SEPARATOR, settingLabel, settingValue } from "./settings-history";
 
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
@@ -8,6 +9,7 @@ const AMOUNT = /^-?\d+(\.\d+)?$/;
 
 const DETAIL_LABELS: Record<string, string> = {
   active: "Version active",
+  audience: "Public",
   cashAfter: "Liquidités après",
   cashBefore: "Liquidités avant",
   checkedCount: "Lignes vérifiées",
@@ -43,6 +45,7 @@ const DETAIL_LABELS: Record<string, string> = {
   quantity: "Quantité",
   realizedPnl: "P&L réalisé",
   reason: "Motif",
+  recipients: "Destinataires",
   rows: "Lignes",
   service: "Service",
   sessions: "Séances",
@@ -91,6 +94,9 @@ function readableValue(name: string, value: string): string {
   }
   if (name === "side" && isKnownCode(SIDE_LABELS, value)) {
     return SIDE_LABELS[value];
+  }
+  if (name === "audience") {
+    return audienceLabelOf(value);
   }
   if (name === "type" && isKnownCode(ORDER_TYPE_LABELS, value)) {
     return ORDER_TYPE_LABELS[value];

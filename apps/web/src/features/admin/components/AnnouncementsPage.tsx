@@ -18,14 +18,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TextAreaField } from "@/shared/ui/TextAreaField";
 import { TextField } from "@/shared/ui/TextField";
 
-const AUDIENCE_LABELS = {
-  ALL: "Tous les comptes actifs",
-  TRADER: "Les traders",
-  ANALYST: "Les analystes",
-  INSTRUCTOR: "Les formateurs",
-  ADMIN: "Les administrateurs",
-} as const;
-type Audience = keyof typeof AUDIENCE_LABELS;
+import { type Audience, AUDIENCE_LABELS, audienceLabelOf } from "../utils/announcement-audience";
 
 const MAX_TITLE_LENGTH = 120;
 const MAX_BODY_LENGTH = 2_000;
@@ -44,10 +37,6 @@ const announcementSchema = z.object({
     .max(MAX_BODY_LENGTH, { error: `${String(MAX_BODY_LENGTH)} caractères au plus.` }),
 });
 type AnnouncementValues = z.infer<typeof announcementSchema>;
-
-function audienceLabelOf(audience: string): string {
-  return audience in AUDIENCE_LABELS ? AUDIENCE_LABELS[audience as Audience] : audience;
-}
 
 /**
  * Les annonces de l'administration (EXT-55) : à tous les comptes actifs ou à ceux d'un rôle ; chacun

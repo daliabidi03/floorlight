@@ -111,7 +111,7 @@ export function Sidebar() {
                     title={isCollapsed ? label : undefined}
                     className={({ isActive }) =>
                       classNames(
-                        "group flex min-h-10 items-center gap-3 rounded-full px-3 text-[12.5px] font-medium tracking-[0.08em] uppercase",
+                        "group flex min-h-10 items-center gap-3 rounded-full px-3 text-[15px] font-medium tracking-[0.06em] [font-variant-caps:all-small-caps]",
                         isCollapsed && "justify-center",
                         isActive
                           ? "bg-pill-active text-pill-active-text"

@@ -14,17 +14,18 @@ export function AlertsChip() {
   if (waiting === 0) {
     return null;
   }
-  const label = `${formatPlainNumber(waiting)} alerte${waiting > 1 ? "s" : ""} de prix en attente`;
+  const noun = waiting > 1 ? "alertes" : "alerte";
+  // Le nom accessible est le texte de la puce : il commence par ce qui est visible (WCAG 2.5.3)
   return (
     <Link
       to="/notifications"
-      aria-label={label}
-      title={label}
+      title={`${formatPlainNumber(waiting)} ${noun} de prix en attente`}
       className="topbar-chip max-sm:hidden"
     >
       <BellRing size={14} aria-hidden="true" className="text-accent" />
-      <span className="font-numeric">{formatPlainNumber(waiting)}</span>
-      <span className="max-lg:sr-only">alertes</span>
+      <span className="font-numeric">{formatPlainNumber(waiting)}</span>{" "}
+      <span className="max-lg:sr-only">{noun}</span>{" "}
+      <span className="sr-only">de prix en attente</span>
     </Link>
   );
 }

@@ -45,13 +45,13 @@ export function PortfolioValueCard({ portfolio }: { portfolio: PortfolioResponse
       aria-labelledby="valeur-portefeuille"
       className="flex min-w-0 flex-col gap-5 rounded-card border border-border bg-surface-1 p-6"
     >
-      <h2
-        id="valeur-portefeuille"
-        className="flex items-center gap-1 font-sans text-sm font-normal text-text-muted"
-      >
-        Valeur du portefeuille
+      {/* La bulle à côté du titre, hors du titre : le nom de la section reste le titre seul */}
+      <div className="flex items-center gap-1">
+        <h2 id="valeur-portefeuille" className="font-sans text-sm font-normal text-text-muted">
+          Valeur du portefeuille
+        </h2>
         <InfoBubble code="total-value" label="Valeur du portefeuille" />
-      </h2>
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-col gap-2">
           <MutedDecimals

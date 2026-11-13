@@ -71,13 +71,12 @@ export function ProfitLossCard({ portfolio }: { portfolio: PortfolioResponse }) 
       className="flex min-w-0 flex-col gap-5 rounded-card border border-border bg-surface-1 p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2
-          id="gain-perte"
-          className="flex items-center gap-1 font-sans text-sm font-normal text-text-muted"
-        >
-          Gain / perte
+        <div className="flex items-center gap-1">
+          <h2 id="gain-perte" className="font-sans text-sm font-normal text-text-muted">
+            Gain / perte
+          </h2>
           <InfoBubble code="profit-since-start" label="Gain / perte" />
-        </h2>
+        </div>
         {riskLight !== null && light !== null && (
           <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border bg-bg px-3 text-xs text-text">
             <span
