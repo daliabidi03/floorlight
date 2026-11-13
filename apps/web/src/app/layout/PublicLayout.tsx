@@ -3,7 +3,6 @@ import { useId, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { useSession } from "@/features/auth/hooks/useSession";
-import { revealProps } from "@/features/home/utils/reveal";
 import { classNames } from "@/shared/lib/class-names";
 import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
 import { useSpace } from "@/shared/lib/space";
@@ -51,28 +50,41 @@ const MENU: PublicNavItem[] = [
 // Une description s'ouvre vite au survol : elle aide à choisir, elle ne doit pas se faire attendre
 const DESCRIPTION_DELAY_MS = 300;
 
-/** Rang d'apparition des liens de compte sur l'accueil, après ceux du menu (ADR-063 D2). */
-const ACCOUNT_LINKS_RANK = 6;
-
-/** Le seul bouton coloré de l'en-tête : commencer, ou ouvrir le simulateur si une session existe. */
-function AccountLinks() {
+/**
+ * Les liens de compte d'un visiteur : se connecter, créer un compte. Hors de la chorégraphie
+ * d'apparition de l'accueil : ils changent quand la session est connue, après le premier affichage,
+ * et un élément né après l'observateur ne serait jamais révélé (EXT-92).
+ */
+function VisitorLinks({ isInMenu = false }: { isInMenu?: boolean }) {
   const status = useSession();
   if (status === "authenticated") {
-    return (
-      <span className="inline-flex" {...revealProps(ACCOUNT_LINKS_RANK)}>
-        <ButtonLink to="/dashboard">Ouvrir le simulateur</ButtonLink>
-      </span>
-    );
+    return null;
   }
   return (
     <>
-      <NavLink to="/login" className={NAV_LINK_CLASSES} {...revealProps(ACCOUNT_LINKS_RANK)}>
+      <NavLink to="/login" className={NAV_LINK_CLASSES}>
         Se connecter
       </NavLink>
-      <span className="inline-flex" {...revealProps(ACCOUNT_LINKS_RANK + 1)}>
-        <ButtonLink to="/register">Commencer gratuitement</ButtonLink>
-      </span>
+      {/* Dans la barre à partir de 1 280 px ; plus étroit, dans le menu et dans l'ouverture */}
+      <NavLink
+        to="/register"
+        className={classNames(NAV_LINK_CLASSES, !isInMenu && "max-xl:hidden")}
+      >
+        Commencer gratuitement
+      </NavLink>
     </>
+  );
+}
+
+/**
+ * Le seul bouton coloré de l'en-tête, toujours là, à toutes les largeurs, connecté ou non (EXT-92) :
+ * un visiteur qui l'ouvre passe par la connexion, qui le ramène au simulateur.
+ */
+function OpenSimulator() {
+  return (
+    <ButtonLink to="/dashboard" size="sm" className="shrink-0 whitespace-nowrap">
+      Ouvrir le simulateur
+    </ButtonLink>
   );
 }
 
@@ -106,22 +118,27 @@ export function PublicLayout() {
         <div className="public-frame flex min-h-16 items-center gap-3 py-2">
           <Link to="/" className="mr-2 flex shrink-0 items-center gap-2.5">
             <BrandMark size={30} />
-            <Logotype height={21} />
+            {/* Sous 400 px, la marque seule : le bouton et le menu tiennent sur la ligne (EXT-92) */}
+            <span className="max-[399px]:hidden">
+              <Logotype height={21} />
+            </span>
+            <span className="sr-only min-[400px]:hidden">Floorlight</span>
           </Link>
           <Tooltip.Provider delayDuration={DESCRIPTION_DELAY_MS}>
             <nav
               aria-label="Navigation du site"
-              className="ml-auto hidden items-center gap-1 lg:flex"
+              className="ml-auto hidden items-center gap-1 xl:flex"
             >
               {MENU.map((item, index) => (
                 <PublicNavLink key={item.to} item={item} index={index} />
               ))}
             </nav>
           </Tooltip.Provider>
-          <div className="ml-auto flex items-center gap-1 lg:ml-0">
-            <div className="hidden items-center gap-1 sm:flex">
-              <AccountLinks />
+          <div className="ml-auto flex items-center gap-1 xl:ml-0">
+            <div className="hidden items-center gap-1 md:flex">
+              <VisitorLinks />
             </div>
+            <OpenSimulator />
             <button
               type="button"
               aria-expanded={isMenuOpen}
@@ -129,7 +146,7 @@ export function PublicLayout() {
               onClick={() => {
                 setMenuOpenOn(isMenuOpen ? null : location.pathname);
               }}
-              className="inline-flex size-10 items-center justify-center rounded-field text-text hover:bg-surface-2 lg:hidden"
+              className="inline-flex size-10 items-center justify-center rounded-field text-text hover:bg-surface-2 xl:hidden"
             >
               {isMenuOpen ? (
                 <X aria-hidden="true" className="size-5" />
@@ -144,7 +161,7 @@ export function PublicLayout() {
           id={menuId}
           aria-label="Navigation du site (petit écran)"
           hidden={!isMenuOpen}
-          className="border-t border-border px-4 py-3 lg:hidden"
+          className="border-t border-border px-4 py-3 xl:hidden"
         >
           {/* Sur un écran tactile, pas de survol : la description s'écrit sous le libellé */}
           <ul className="flex flex-col gap-1">
@@ -165,8 +182,8 @@ export function PublicLayout() {
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex items-center gap-2 sm:hidden">
-            <AccountLinks />
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <VisitorLinks isInMenu />
           </div>
         </nav>
       </header>

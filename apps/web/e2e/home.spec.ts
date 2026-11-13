@@ -11,7 +11,7 @@ import {
   stopMainThreadTrace,
   watchLoadShifts,
 } from "./rendering";
-import { collectConsoleProblems, isAgainstRunningStack } from "./session";
+import { collectConsoleProblems, isAgainstRunningStack, openAdminSession } from "./session";
 
 /**
  * Page d'accueil scroll-chorégraphiée (ADR-063) : trois étages épinglés entre des bandes, un seul
@@ -126,6 +126,26 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     await scrollStageTo(page, "markets", 0.1);
     expect((await analyzeAccessibility(page)).violations).toEqual([]);
   });
+
+  for (const isSignedIn of [false, true]) {
+    test(`« Ouvrir le simulateur » toujours dans la barre, ${isSignedIn ? "connecté" : "visiteur"} (EXT-92)`, async ({
+      page,
+    }) => {
+      if (isSignedIn) {
+        await openAdminSession(page);
+      }
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto("/");
+        const open = page.getByRole("banner").getByRole("link", { name: "Ouvrir le simulateur" });
+        await expect(open, `${String(width)} px`).toBeInViewport({ ratio: 1 });
+        await expect(open).toHaveAttribute("href", "/dashboard");
+        // Toujours là après le défilement : la barre reste en haut de l'écran
+        await page.mouse.wheel(0, 2400);
+        await expect(open, `${String(width)} px, après défilement`).toBeInViewport({ ratio: 1 });
+      }
+    });
+  }
 
   for (const width of WIDTHS) {
     test(`${String(width)} px : aucun débordement, le mot-logo jamais coupé`, async ({ page }) => {

@@ -310,6 +310,42 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     expect(document.documentElement).not.toHaveAttribute("data-choreography");
   });
 
+  it("« Ouvrir le simulateur » reste visible dans la barre quand la session arrive après l'accueil (EXT-92)", async () => {
+    // La session se résout après le premier affichage : le bouton naît après l'observateur
+    let resolveSession: () => void = () => undefined;
+    const sessionReady = new Promise<void>((resolve) => {
+      resolveSession = resolve;
+    });
+    const session = sessionHandlers(fakeAccount());
+    stubPlatform({
+      ...homePlatform(),
+      ...session,
+      "POST /api/v1/auth/refresh": async (init, url) => {
+        await sessionReady;
+        return session["POST /api/v1/auth/refresh"](init, url);
+      },
+    });
+    await renderAppAt("/");
+    await belowFold();
+    resolveSession();
+
+    const header = screen.getByRole("banner");
+    const open = await within(header).findByRole("link", { name: "Ouvrir le simulateur" });
+    // Jamais en attente d'une apparition qui ne viendrait pas : visible tel quel
+    const reveal = open.closest("[data-rev]");
+    expect(reveal === null || reveal.hasAttribute("data-in")).toBe(true);
+  });
+
+  it("un visiteur voit aussi « Ouvrir le simulateur » dans la barre (EXT-92)", async () => {
+    visitorPlatform();
+    await renderAppAt("/");
+
+    const header = screen.getByRole("banner");
+    expect(
+      await within(header).findByRole("link", { name: "Ouvrir le simulateur" }),
+    ).toHaveAttribute("href", "/dashboard");
+  });
+
   it("une personne connectée ouvre le simulateur ; ni Dali ni la cloche hors de l'application (EXT-88)", async () => {
     stubPlatform({
       ...sessionHandlers(fakeAccount({ displayName: "Inès" })),

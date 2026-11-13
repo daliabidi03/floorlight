@@ -594,7 +594,7 @@ Demande enregistrée mot pour mot dans `docs/demandes/2026-11-09-semaine.md`. Le
   - la critique indépendante répond « oui » à « Après 10 secondes, peux-tu dire ce que fait cette page ? ».
 - **EXT-92 — Accueil fiable et lisible** (demande du 13/11/2026) : Renforce UI-01, EXT-20, EXT-86, EXT-90, NFR-01.
   *Acceptation :*
-  - « Ouvrir le simulateur » (ou l'inscription pour un visiteur) toujours visible dans la barre de navigation, à toutes les largeurs, connecté ou non, pendant le chargement de la session comme après ; un test reproduit d'abord la disparition, le parcours e2e le vérifie ;
+  - « Ouvrir le simulateur » toujours visible dans la barre de navigation, à toutes les largeurs, connecté ou non, pendant le chargement de la session comme après ; un test reproduit d'abord la disparition, le parcours e2e le vérifie ;
   - « Résumé des marchés » et « Économie » affichés en moins d'une seconde : cache côté serveur et instantané préparé à l'avance, jamais un calcul à chaque visite ; jamais de section vide : sans réponse fraîche, les dernières valeurs connues avec leur date ; pendant le chargement, des squelettes à la bonne taille ; temps de réponse mesuré avant et après, avec une capture ;
   - plus aucun bouton « ? » sur le site : le chiffre ou le mot lui-même ouvre la petite fenêtre d'explication ; il se signale par un soulignement pointillé discret et un curseur main ; c'est un vrai bouton (Entrée, Échap) et il marche au toucher ;
   - FAQ « Qui a construit Floorlight ? » : « Floorlight est construit par Mouhamed Ali ABIDI, avec l'accompagnement de ses deux encadrants, Mme Shema Essaddi et M. Mustapha Trabelsi. C'est le projet intégré d'ESPRIT, option Fintech, 2026-2027. », suivie du lien « À propos » ; la page À propos dit la même chose ;
