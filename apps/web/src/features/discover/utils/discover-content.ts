@@ -1,5 +1,4 @@
 import type { ArchiveSlug } from "@/shared/lib/archive-images";
-import { BUILT_BY } from "@/shared/lib/authorship";
 
 /**
  * Les textes de la page « Découvrir » (EXT-21). Aucun chiffre ici : ceux de la page viennent de
@@ -20,8 +19,7 @@ export const AUDIENCES: Audience[] = [
     id: "debutant",
     name: "Débutant",
     situation: "Vous n'avez jamais acheté une action.",
-    whatYouDo:
-      "L'Académie part de zéro, avec des leçons courtes et des quiz. Chaque terme technique s'explique là où il apparaît, et votre premier ordre affiche son coût avant l'envoi.",
+    whatYouDo: "L'Académie part de zéro : leçons courtes, quiz, chaque terme expliqué à l'écran.",
     link: { to: "/learn", label: "Voir l'Académie" },
   },
   {
@@ -29,7 +27,7 @@ export const AUDIENCES: Audience[] = [
     name: "Étudiant",
     situation: "Vous voulez relier le cours à la pratique.",
     whatYouDo:
-      "Vous construisez un portefeuille, testez une stratégie sur l'historique, rejouez les crises de 2008, 2020 et 2022, puis vous vous mesurez aux autres dans l'Arène.",
+      "Un portefeuille, une stratégie testée sur l'historique, les crises de 2008 à 2022 rejouées.",
     link: { to: "/markets", label: "Parcourir les marchés" },
   },
   {
@@ -37,7 +35,7 @@ export const AUDIENCES: Audience[] = [
     name: "Analyste",
     situation: "Vous voulez mesurer, pas deviner.",
     whatYouDo:
-      "Backtests avec le même modèle d'exécution que les ordres, valeur à risque, prédictions comparées à une référence simple, stress tests de banques et tarification d'assurance.",
+      "Backtests, valeur à risque, prédictions comparées à une référence, stress tests de banques.",
     link: { to: "/sources", label: "Lire les sources et les méthodes" },
   },
   {
@@ -45,7 +43,7 @@ export const AUDIENCES: Audience[] = [
     name: "Enseignant",
     situation: "Vous préparez un cours ou un concours.",
     whatYouDo:
-      "Vous publiez des leçons et des quiz, suivez la progression de chaque élève et ouvrez un concours avec son capital et ses règles. Ces comptes sont créés sur invitation.",
+      "Leçons et quiz publiés, progression de chaque élève, concours ouverts (sur invitation).",
     link: { to: "/about", label: "Découvrir le projet" },
   },
 ];
@@ -161,14 +159,12 @@ export const STEPS: Step[] = [
   },
 ];
 
+/** La sécurité (EXT-21), en quatre faits courts : le détail technique est sur « À propos ». */
 export const SECURITY_FACTS: string[] = [
-  "Aucune carte bancaire, aucun argent réel : il n'y a rien à prélever et rien à retirer.",
-  "Votre mot de passe est haché avec Argon2id : personne ne peut le relire.",
-  "Votre adresse e-mail et votre secret de double authentification sont chiffrés en base.",
-  "La double authentification par code se règle dans votre profil.",
-  "Le serveur vérifie vos droits à chaque action, pas seulement l'écran.",
-  "Connexions, ordres et changements de rôle entrent dans un journal d'audit chaîné : une ligne modifiée se voit.",
-  "Vous pouvez exporter vos données ou supprimer votre compte depuis votre profil.",
+  "Aucune carte bancaire, aucun argent réel.",
+  "Mot de passe haché, adresse e-mail chiffrée.",
+  "Double authentification par code, dans votre profil.",
+  "Vos données exportables ou supprimées sur demande.",
 ];
 
 export interface Question {
@@ -178,6 +174,10 @@ export interface Question {
   link?: { to: string; label: string };
 }
 
+/**
+ * Les questions propres à « Découvrir » (EXT-21) : celles de l'accueil (gratuité, prix réels,
+ * niveau, conseil, auteur) n'y sont pas répétées (EXT-97, une réponse à un seul endroit).
+ */
 export const QUESTIONS: Question[] = [
   {
     id: "perdre-argent",
@@ -191,38 +191,9 @@ export const QUESTIONS: Question[] = [
     answer: "Non, pour la même raison. Floorlight n'est relié à aucun courtier ni à aucune banque.",
   },
   {
-    id: "prix-reels",
-    question: "Les prix sont-ils réels ?",
-    answer:
-      "Cela dépend de l'instrument. Beaucoup viennent de Yahoo Finance, avec le retard de la place. Les obligations sont calculées sur des courbes officielles. La Bourse de Tunis est simulée, faute de source autorisée. L'écran dit toujours de quoi il s'agit.",
-  },
-  {
     id: "prix-masques",
     question: "Pourquoi certains prix sont-ils masqués sans compte ?",
     answer:
       "Yahoo Finance et la Banque centrale de Tunisie ne permettent pas d'afficher leurs cours à un visiteur. Sans compte, l'instrument est nommé et sa fiche se lit, sans aucun prix.",
-  },
-  {
-    id: "niveau",
-    question: "Faut-il déjà s'y connaître ?",
-    answer:
-      "Non. L'Académie commence par les bases, et les termes techniques sont expliqués à l'écran, avec un exemple chiffré.",
-  },
-  {
-    id: "conseil",
-    question: "Floorlight me dit-il quoi acheter ?",
-    answer:
-      "Non. C'est une simulation éducative, pas un conseil en investissement. Une prédiction du modèle affiche son incertitude, sa date et sa version, pour être discutée, pas suivie.",
-  },
-  {
-    id: "gratuit",
-    question: "Combien ça coûte ?",
-    answer: "Rien. L'inscription est gratuite et aucune carte bancaire n'est demandée.",
-  },
-  {
-    id: "origine",
-    question: "Qui a construit Floorlight ?",
-    answer: BUILT_BY,
-    link: { to: "/about", label: "À propos" },
   },
 ];

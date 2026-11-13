@@ -8,10 +8,10 @@ import { matchedPattern } from "./route-patterns";
 export const PAGE_PURPOSES: Record<string, string> = {
   // Pages publiques
   "/": "Découvrir Floorlight et entrer dans la salle de marché.",
-  "/discover": "Comprendre une salle de marché avant de créer un compte.",
-  "/discover/trading-floor": "Visiter la salle de marché poste par poste.",
-  "/learn": "Voir les parcours de formation et ce qu'ils apprennent.",
-  "/about": "Savoir qui a fait Floorlight, pourquoi et avec quels outils.",
+  "/discover": "Voir ce qu'est Floorlight et ce qu'on y fait.",
+  "/discover/trading-floor": "Comprendre qui fait quoi dans une vraie salle de marché.",
+  "/learn": "Voir les parcours de l'Académie et lire une première leçon.",
+  "/about": "Le projet, son auteur, ses encadrants et ses technologies.",
   "/sources": "Savoir d'où vient chaque chiffre, et s'il est réel, calculé ou simulé.",
   "/design": "Voir les couleurs, les textes et les composants de l'interface.",
   "/login": "Retrouver votre portefeuille virtuel et vos ordres.",

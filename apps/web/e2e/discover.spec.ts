@@ -9,11 +9,11 @@ import { collectConsoleProblems, isAgainstRunningStack } from "./session";
  * E2E_BASE_URL. Le contenu demandé, le clavier, le « ? » des chiffres, le petit mobile, WCAG.
  */
 const SECTIONS = [
-  "Quatre façons d'entrer en salle",
   "Ce que l'on fait dans la salle",
+  "Quatre façons d'entrer en salle",
   "Trois étapes pour commencer",
-  "D'où viennent les chiffres",
-  "Votre compte est protégé",
+  "Des chiffres sourcés",
+  "Un compte protégé",
   "Questions fréquentes",
   "Votre premier ordre vous attend",
 ];
@@ -35,7 +35,7 @@ test.describe("page Découvrir, pour tout le monde", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Apprendre sans risque",
+        name: "Découvrir Floorlight",
       }),
     ).toBeVisible();
     for (const name of SECTIONS) {
