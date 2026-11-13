@@ -111,7 +111,7 @@ Le bouton Apple apparaît dès que les quatre valeurs sont présentes.
 
 | Écran | Ce qu'on y voit |
 |---|---|
-| ![Page de connexion avec le bouton du fournisseur](captures/01-connexion.jpg) | **Connexion** : un bouton par fournisseur configuré, sous le formulaire. Avec les clés de Google, le bouton dit « Continuer avec Google ». |
+| ![Page de connexion avec le bouton du fournisseur](captures/01-connexion.jpg) | **Connexion** (capture du 09/11, avant la page fixe du 13/11 : l'écran actuel est dans `docs/captures/design/lot-5/avant-apres/login-*`) : les boutons Google, Microsoft, Facebook et X au-dessus du formulaire ; un bouton activé part chez son fournisseur, les autres disent « Ce fournisseur n'est pas encore activé ». Le fournisseur de test n'apparaît qu'aux parcours de test. |
 | ![Page du fournisseur de test](captures/02-fournisseur-de-test.jpg) | **Le fournisseur de test** (`http://localhost:9400`) : on choisit l'adresse, le nom, et si l'adresse est « vérifiée ». Chez Google ou Microsoft, c'est leur propre page de connexion. |
 | ![Retour : liaison à confirmer par e-mail](captures/03-liaison-a-confirmer.jpg) | **Retour sur Floorlight**, adresse non vérifiée et compte existant : aucune liaison, un lien part à l'adresse du compte (ADR-051 D2). |
 | ![Carte Comptes reliés du profil](captures/04-comptes-relies.jpg) | **Profil › Comptes reliés** : relier un fournisseur (confirmé par e-mail), ou le délier s'il n'est pas le seul moyen d'entrer. |
