@@ -51,6 +51,6 @@
 | `papiers-de-cotation-1600.avif` / `.webp` | 19 / 18 Ko |
 | `papiers-de-cotation-960.avif` / `.webp` | 10 / 9 Ko |
 
-## Capture du tableau de bord
+## Capture du tableau de bord (retirée)
 
-Faite le 12/11/2026 sur Floorlight, compte de démonstration « Trader », à 440 px de large (densité 2), dans les deux thèmes. Elle est recadrée en 4/5 (880 × 1 100) sous le bandeau de cours, en 880 et 560 px, AVIF (33 et 21 Ko) et WebP (44 et 27 Ko). Elle ne montre aucun cours d'un fournisseur tiers (ADR-029 D3) : le titre de la page, la valeur d'un portefeuille de concours en argent virtuel et sa répartition.
+Remplacée le 12/11/2026 par la photo du parquet du New York Stock Exchange (ADR-066 D5) ; les fichiers ont été supprimés le 13/11/2026 avec l'accord de l'utilisateur.

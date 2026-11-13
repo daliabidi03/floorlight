@@ -40,7 +40,7 @@ Trois candidates, montrées en place à 1 440 et 390 px (`docs/captures/design/l
 
 L'étiquette dit ce qu'est l'image (« New York, 1963 · T. J. O'Halloran ») ; le crédit complet est dans Sources. Sur téléphone, l'image passe en pleine largeur, recadrée en paysage, pour que l'étage tienne dans un écran. Le profil couleur en niveaux de gris du JPEG d'origine est retiré avant l'encodage AVIF (Chromium refusait de le décoder) ; le parcours de l'accueil vérifie que la photo est décodée.
 
-Les anciennes captures du tableau de bord (`public/media/accueil/tableau-de-bord-*`) ne sont plus affichées ; elles restent dans le dépôt jusqu'à l'accord de l'utilisateur pour les supprimer (règle d'or 10).
+Les anciennes captures du tableau de bord (`public/media/accueil/tableau-de-bord-*`), plus affichées, ont été supprimées le 13/11/2026 avec l'accord de l'utilisateur.
 
 ## D6 — Corrections de l'ensemble public (critique indépendante)
 
