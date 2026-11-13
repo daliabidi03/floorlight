@@ -51,6 +51,9 @@ public class DaliController {
             @NotBlank @Size(max = MAX_QUESTION_LENGTH) String question) {}
 
     public record DaliCitationResponse(
+            @Schema(description = "L'identifiant du passage (« glossary:limit-order », « page:/trade »)")
+            String id,
+
             @Schema(description = "PAGE, GLOSSARY, LESSON, FORMULA, DECISION ou DATASET")
             String kind,
 
@@ -67,7 +70,7 @@ public class DaliController {
 
         static DaliCitationResponse of(Passage passage) {
             return new DaliCitationResponse(
-                    passage.kind(), passage.title(), passage.text(), passage.link(), passage.source());
+                    passage.id(), passage.kind(), passage.title(), passage.text(), passage.link(), passage.source());
         }
     }
 
