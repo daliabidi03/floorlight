@@ -18,7 +18,7 @@ describe("navigation d'un téléphone (décision du 04/11/2026)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("met quatre écrans sous le pouce, et toutes les rubriques derrière « Plus »", async () => {
+  it("met quatre écrans sous le pouce dans le dock, « Plus » et la recherche (EXT-89)", async () => {
     stubPlatform({
       ...sessionHandlers(fakeAccount({ permissions: TRADER_PERMISSIONS })),
       ...marketHandlers(),
@@ -37,7 +37,8 @@ describe("navigation d'un téléphone (décision du 04/11/2026)", () => {
       "page",
     );
 
-    await user.click(within(nav).getByRole("button", { name: "Plus" }));
+    expect(within(nav).getByRole("button", { name: "Rechercher un actif" })).toBeInTheDocument();
+    await user.click(within(nav).getByRole("button", { name: "Plus de rubriques" }));
     const sheet = await screen.findByRole("dialog", { name: "Toutes les rubriques" });
     const academy = within(sheet).getByRole("link", { name: "Académie" });
     expect(academy).toHaveAttribute("href", "/academy");

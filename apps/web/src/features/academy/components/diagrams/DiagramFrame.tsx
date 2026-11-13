@@ -35,6 +35,7 @@ export function DiagramFrame({
 }: DiagramFrameProps) {
   return (
     <section
+      data-audit-content=""
       aria-label="Schéma interactif"
       className="flex flex-col gap-5 rounded-card surface-glass border p-5"
     >

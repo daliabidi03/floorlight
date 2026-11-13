@@ -95,8 +95,8 @@ export function RiskLimitsCard({ portfolioId }: { portfolioId: string }) {
             ]}
           />
           <TakeawayLine>
-            au-delà d'un seuil d'avertissement, le feu de risque passe à l'orange et l'ordre reste
-            possible ; au-delà d'un seuil de blocage, un ordre qui alourdirait la part est refusé.
+            à l'avertissement, le feu passe à l'orange ; au blocage, un ordre qui alourdirait la
+            part est refusé.
           </TakeawayLine>
         </>
       )}

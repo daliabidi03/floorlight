@@ -56,20 +56,20 @@ export function ChangePasswordCard() {
     >
       <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
         <PasswordField
-          label="Mot de passe actuel"
+          label="Actuel"
           autoComplete="current-password"
           error={form.formState.errors.currentPassword?.message}
           {...form.register("currentPassword")}
         />
         <PasswordField
-          label="Nouveau mot de passe"
+          label="Nouveau"
           autoComplete="new-password"
           hint={PASSWORD_HINT}
           error={form.formState.errors.newPassword?.message}
           {...form.register("newPassword")}
         />
         <PasswordField
-          label="Confirmation du nouveau mot de passe"
+          label="Confirmation"
           autoComplete="new-password"
           error={form.formState.errors.confirmation?.message}
           {...form.register("confirmation")}
@@ -86,7 +86,7 @@ export function ChangePasswordCard() {
           disabled={change.isPending}
           className="self-start"
         >
-          Changer le mot de passe
+          Changer
         </Button>
       </form>
     </Card>

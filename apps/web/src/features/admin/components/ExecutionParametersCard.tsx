@@ -73,8 +73,8 @@ export function ExecutionParametersCard() {
             }
           />
           <TakeawayLine>
-            un ordre paie la moitié de la fourchette, des frais proportionnels et un glissement qui
-            croît comme la racine carrée de sa part du volume quotidien.
+            un ordre paie la demi-fourchette, des frais et un glissement ; le glissement croît comme
+            la racine carrée de sa part du volume quotidien.
           </TakeawayLine>
         </>
       )}

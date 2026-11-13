@@ -67,7 +67,7 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
     const user = userEvent.setup();
     const table = await screen.findByRole("table", { name: "Journal d'audit" });
 
-    await user.type(screen.getByLabelText("Rechercher dans le journal"), "rôles");
+    await user.type(screen.getByLabelText("Rechercher"), "rôles");
     await user.click(within(table).getByRole("button", { name: "Date" }));
 
     await waitFor(() => {

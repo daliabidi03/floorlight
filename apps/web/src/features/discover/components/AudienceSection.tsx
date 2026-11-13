@@ -10,7 +10,7 @@ export function AudienceSection() {
   return (
     <section
       aria-labelledby="pour-qui"
-      className="mx-auto flex max-w-[1500px] flex-col gap-10 px-4 py-16 md:px-8 md:py-24"
+      className="public-frame flex flex-col gap-10 py-16 md:py-24"
     >
       <HomeSectionTitle id="pour-qui" title="Quatre façons d'entrer en salle" />
       <ul className="flex flex-col">

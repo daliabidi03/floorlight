@@ -209,8 +209,7 @@ export function MyAnalysesPage() {
           {hasUnavailableSource && (
             <Notice tone="warning" title="Une partie de vos analyses est indisponible">
               <span className="flex flex-col items-start gap-2">
-                La liste montre ce qui a pu être lu ; les onglets de chaque type disent ce qui
-                manque.
+                Liste partielle : chaque onglet dit ce qui manque.
                 <Button
                   variant="secondary"
                   size="sm"

@@ -34,9 +34,7 @@ export function ChallengesSection() {
           value={badgeCountText(challenges.badgeCount, challenges.challenges.length)}
         />
         <Notice tone="info" title="Vérifiés sur ce que vous avez vraiment fait">
-          Ordres, protections, leçons, quiz et concours : chaque défi se vérifie sur
-          l&apos;historique de votre compte, à chaque visite. Un badge gagné le reste, même si vous
-          vendez ensuite.
+          Chaque défi se vérifie sur votre historique, à chaque visite. Un badge gagné le reste.
         </Notice>
       </div>
       <ul aria-label="Défis" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

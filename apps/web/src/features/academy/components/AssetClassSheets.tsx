@@ -1,6 +1,8 @@
 import { Banknote, BarChart3, Landmark, Wheat } from "lucide-react";
 import { Link } from "react-router";
 
+import { CardHint } from "@/shared/ui/CardHint";
+
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import type {
   LessonOutlineResponse,
@@ -25,7 +27,7 @@ const ICONS: Record<SheetClass, typeof BarChart3> = {
  */
 export function AssetClassSheets({ sheets }: { sheets: LessonOutlineResponse[] }) {
   return (
-    <section aria-labelledby="fiches-classes" className="flex flex-col gap-3">
+    <section data-audit-content="" aria-labelledby="fiches-classes" className="flex flex-col gap-3">
       <h2 id="fiches-classes" className="text-lg font-semibold text-text">
         Fiches des classes d'actifs
       </h2>
@@ -47,9 +49,14 @@ export function AssetClassSheets({ sheets }: { sheets: LessonOutlineResponse[] }
               >
                 {ASSET_CLASS_LABELS[sheet.assetClass].plural}
               </Link>
-              <span className="text-sm text-text-muted">{sheet.summary}</span>
+              {/* Le résumé derrière ⓘ, au-dessus du lien qui couvre la carte (EXT-87) */}
+              <span className="relative z-10 w-fit">
+                <CardHint
+                  title={ASSET_CLASS_LABELS[sheet.assetClass].plural}
+                  text={sheet.summary}
+                />
+              </span>
               <span className="mt-auto text-xs text-text-muted">
-                Définition, fonctionnement, risques, exemple chiffré ·{" "}
                 {durationText(sheet.durationMinutes)}
               </span>
             </li>

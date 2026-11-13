@@ -11,11 +11,14 @@ const LEARNING_STEPS = [
 /** Le chemin d'une leçon, montré une fois sur l'accueil de l'Académie. */
 export function HowToLearn() {
   return (
-    <section aria-labelledby="comment-apprendre" className="flex flex-col gap-3">
-      <h2 id="comment-apprendre" className="text-lg text-text">
+    // Un volet replié : le premier écran garde la prochaine leçon (EXT-87)
+    <details className="group rounded-card border border-border bg-surface-1 px-5 py-3">
+      <summary className="flex min-h-10 cursor-pointer items-center text-text">
         Comment apprendre ici
-      </h2>
-      <StepChain steps={LEARNING_STEPS} label="Les quatre gestes de chaque leçon" />
-    </section>
+      </summary>
+      <div className="pt-3 pb-2">
+        <StepChain steps={LEARNING_STEPS} label="Les quatre gestes de chaque leçon" />
+      </div>
+    </details>
   );
 }

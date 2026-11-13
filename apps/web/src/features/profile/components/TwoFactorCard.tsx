@@ -107,7 +107,7 @@ export function TwoFactorCard({ account }: { account: AccountResponse }) {
             }}
             className="self-start"
           >
-            Activer la double authentification
+            Activer la 2FA
           </Button>
         </div>
       ) : (

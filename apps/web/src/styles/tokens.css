@@ -25,6 +25,13 @@
   --text-muted: #a8a69e;
   --accent: #e3bd76;
   --accent-contrast: #0a0a0b;
+  /* La pilule claire de l'entrée active et du bouton principal : un ivoire sourd, qui ne prend pas
+     la première place au contenu (critique du lot 2) */
+  --pill-active: #dedad0;
+  --pill-active-text: #0a0a0b;
+  /* Le bouton principal de l'application : ivoire, en pilule (EXT-89) */
+  --button-primary: #f4f2ec;
+  --button-primary-text: #0a0a0b;
   --gain: #34e3a0;
   --loss: #ff6079;
   --warning: #ff9f43;
@@ -114,6 +121,8 @@
   --text-muted: #5c5c56;
   --accent: #070707;
   --accent-contrast: #f7f7f4;
+  --button-primary: #070707;
+  --button-primary-text: #f7f7f4;
   --gain: #0f8a6a;
   --loss: #d64545;
   --warning: #c76a12;
@@ -204,8 +213,8 @@
 
 :root {
   /* Grille et barre latérale */
-  --sidebar-width: 240px;
-  --sidebar-width-collapsed: 72px;
+  --sidebar-width: 256px;
+  --sidebar-width-collapsed: 76px;
   --grid-gutter: 24px;
 
   /*

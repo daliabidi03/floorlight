@@ -9,6 +9,7 @@ export function PositionsCard({ run }: { run: ScenarioRunResponse }) {
     run.scenario.assets.find((item) => item.code === code)?.name ?? code;
   return (
     <Card
+      isContent
       title="Votre portefeuille"
       description="À la dernière clôture ; cours de départ : 100."
       headingLevel={2}

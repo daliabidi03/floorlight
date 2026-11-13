@@ -132,7 +132,9 @@ const InstrumentRow = memo(function InstrumentRow({
         {live === undefined ? NO_QUOTE : <PriceChange quote={live.quote} />}
       </span>
       <span role="cell" className="hidden min-w-0 flex-col items-start gap-1 md:flex">
-        <span className="max-w-full truncate text-sm">{market?.name ?? instrument.marketCode}</span>
+        <span className="max-w-full text-sm break-words">
+          {market?.name ?? instrument.marketCode}
+        </span>
         {market !== undefined && <SessionStateBadge state={market.sessionState} />}
       </span>
       <span role="cell" className="hidden text-sm leading-tight text-text-muted lg:block">

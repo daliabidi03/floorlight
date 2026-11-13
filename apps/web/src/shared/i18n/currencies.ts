@@ -36,6 +36,12 @@ export function formatAmount(value: number | string, currency: ReferenceCurrency
   return formatMoney(value, currency, MINOR_UNITS[currency]);
 }
 
+/** Un gain ou une perte, toujours signé (NFR-02) : « +42,17 USD », « -8,30 USD », « 0,00 USD ». */
+export function formatSignedAmount(value: number | string, currency: ReferenceCurrency): string {
+  const amount = formatAmount(value, currency);
+  return Number(value) > 0 ? `+${amount}` : amount;
+}
+
 /** « Dinar tunisien (TND) » : libellé d'une liste de devises. */
 export function currencyOptionLabel(currency: ReferenceCurrency): string {
   return `${CURRENCY_NAMES[currency]} (${currency})`;

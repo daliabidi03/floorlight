@@ -47,8 +47,7 @@ export function RiskLight({
   if (check === null) {
     return (
       <p className="text-sm text-text-muted">
-        Choisissez l'instrument et la quantité : le feu de risque dira comment l'ordre change votre
-        portefeuille, et s'il dépasse une de vos limites.
+        Choisissez l'instrument et la quantité. Le feu de risque dira l'effet de l'ordre.
       </p>
     );
   }

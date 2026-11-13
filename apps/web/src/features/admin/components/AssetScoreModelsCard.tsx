@@ -111,7 +111,7 @@ export function AssetScoreModelsCard() {
               start();
             }}
           >
-            {isStarting ? "Envoi…" : "Entraîner une nouvelle version"}
+            {isStarting ? "Envoi…" : "Nouvelle version"}
           </Button>
         </div>
         {problem !== null && (

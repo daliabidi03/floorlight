@@ -2,23 +2,19 @@
 const ANSWERS = [
   {
     question: "Pourquoi cet écran\u00a0?",
-    answer:
-      "Pour comparer des banques, tous les analystes doivent utiliser les mêmes scénarios et les mêmes lignes rouges.",
+    answer: "Tous les analystes comparent les banques avec les mêmes scénarios et seuils.",
   },
   {
     question: "Comment\u00a0?",
-    answer:
-      "Un scénario fixe, année par année, l'écart de chaque variable : taux, croissance, chômage, marchés. Un seuil fixe où commencent l'orange et le rouge d'un indicateur.",
+    answer: "Un scénario fixe l'écart de chaque variable ; un seuil, l'orange et le rouge.",
   },
   {
     question: "Ce qu'il change",
-    answer:
-      "Un scénario publié entre dans la liste de chaque analyste. Un seuil colore tous les résultats ; le rouge de la solvabilité fixe aussi le capital à lever.",
+    answer: "Un scénario publié sert à tous ; un seuil colore tous les résultats.",
   },
   {
     question: "D'où vient chaque valeur\u00a0?",
-    answer:
-      "Chaque seuil dit s'il vient d'une règle de la BCT ou d'un repère de lecture ; chaque scénario dit d'où viennent ses chiffres.",
+    answer: "Chaque seuil cite sa règle BCT ou son repère ; chaque scénario, ses sources.",
   },
 ] as const;
 

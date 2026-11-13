@@ -59,7 +59,7 @@ export function PublicMarketsPage() {
   );
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 md:px-6 md:py-16">
+    <div className="public-frame flex flex-col gap-8 py-12 md:py-16">
       <PageHeader
         title="Les marchés"
         description={
@@ -74,9 +74,7 @@ export function PublicMarketsPage() {
             <ButtonLink to="/markets/places" variant="ghost">
               Places du monde
             </ButtonLink>
-            <ButtonLink to="/register" variant="secondary">
-              Commencer gratuitement
-            </ButtonLink>
+            <ButtonLink to="/register">Commencer gratuitement</ButtonLink>
           </>
         }
       />

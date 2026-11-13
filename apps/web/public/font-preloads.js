@@ -1,11 +1,13 @@
 // Polices du premier écran, préchargées avant le premier rendu (ADR-054, ADR-063 D3, ADR-064) :
-// - la partie publique est tout en Bodoni Moda (EXT-88) ; l'accueil y ajoute Caveat Brush pour sa
+// - la partie publique est tout en Bodoni Moda (EXT-88), son italique en plus sur À propos ;
+//   l'accueil y ajoute Caveat Brush pour sa
 //   première phrase, les marchés et le design system la police mono de leurs chiffres ;
 // - l'application titre en Bodoni Moda et écrit en Atkinson Hyperlegible Next et Mono.
 // Mêmes adresses que public/space-init.js. Une police préchargée sans servir ferait perdre de la
 // bande passante au premier écran, et la console du navigateur le signalerait.
 (function preloadFirstScreenFonts() {
   var BODONI = "bodoni-moda-latin-normal.woff2";
+  var BODONI_ITALIC = "bodoni-moda-latin-italic.woff2";
   var CAVEAT = "caveat-brush-french.woff2";
   var TEXT = "atkinson-hyperlegible-next-latin-wght-normal.woff2";
   var MONO = "atkinson-hyperlegible-mono-latin-wght-normal.woff2";
@@ -44,6 +46,11 @@
     files = [BODONI, CAVEAT];
   } else if (PUBLIC_FIGURE_PREFIXES.some(startsWith)) {
     files = [BODONI, MONO];
+  }
+  // À propos montre de l'italique dès le premier écran (« Trading floor », « light ») : sans
+  // préchargement, le texte se recomposerait à son arrivée
+  if (path === "/about") {
+    files.push(BODONI_ITALIC);
   }
   files.forEach(function addPreload(file) {
     var link = document.createElement("link");

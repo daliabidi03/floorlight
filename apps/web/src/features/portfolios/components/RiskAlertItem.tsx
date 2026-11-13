@@ -39,7 +39,12 @@ export function RiskAlertItem({
       <p id={messageId} className="text-sm text-text">
         {alert.message}
       </p>
-      {alert.advice !== null && <p className="text-sm text-text-muted">{alert.advice}</p>}
+      {alert.advice !== null && (
+        // Le conseil est écrit par le serveur (core-api RiskAlertText) : un contenu (ADR-065 D4)
+        <p data-audit-content="" className="text-sm text-text-muted">
+          {alert.advice}
+        </p>
+      )}
       <p className="text-xs text-text-muted">{alertTimeline(alert)}</p>
       {alert.isOpen &&
         (alert.acknowledgedAt === null ? (

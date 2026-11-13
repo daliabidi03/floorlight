@@ -23,12 +23,11 @@ import { EffectPreview } from "./EffectPreview";
 const MODES: MarketMode[] = ["SIMULATED", "HISTORICAL_REPLAY", "REAL_DELAYED"];
 
 const MODE_DESCRIPTIONS: Record<MarketMode, string> = {
-  SIMULATED:
-    "Prix produits par les modèles mathématiques (GBM, Merton, Vasicek), au rythme des séances.",
+  SIMULATED: "Prix produits par les modèles (GBM, Merton, Vasicek), au rythme des séances.",
   HISTORICAL_REPLAY:
-    "L'historique journalier rejoué en accéléré, à partir d'une date : les prix suivent l'ouverture, le plus haut, le plus bas et la clôture réels de chaque journée.",
+    "Les journées réelles rejouées en accéléré depuis une date. Ouverture, extrêmes et clôture réels.",
   REAL_DELAYED:
-    "Cotations réelles de Yahoo Finance, différées selon la place, et cours officiels du dinar publiés par la Banque centrale de Tunisie ; les obligations et le TUNINDEX restent simulés. Si une source ne répond plus, ses instruments repassent au mode Simulé.",
+    "Cours réels différés (Yahoo Finance, BCT) ; obligations et TUNINDEX simulés. Une source muette repasse au Simulé.",
 };
 
 /** Les bornes de la vitesse viennent du serveur : le formulaire refuse ce qu'il refuserait. */
@@ -174,10 +173,16 @@ export function DataModeForm({ settings }: { settings: EngineSettingsResponse })
                 <span className="font-medium text-text">
                   {MODE_LABELS[option]}
                   {option === settings.defaultMode && (
-                    <span className="text-sm font-normal text-text-muted"> · par défaut</span>
+                    <span data-label-hint="" className="text-sm font-normal text-text-muted">
+                      {" "}
+                      · par défaut
+                    </span>
                   )}
                 </span>
-                <span className="text-sm text-text-muted">{MODE_DESCRIPTIONS[option]}</span>
+                {/* La précision du choix, pas son libellé (règle n° 1, ADR-065 D4) */}
+                <span data-label-hint="" className="text-sm text-text-muted">
+                  {MODE_DESCRIPTIONS[option]}
+                </span>
               </span>
             </label>
           );

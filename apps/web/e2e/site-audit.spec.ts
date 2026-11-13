@@ -254,6 +254,7 @@ test.describe("mêmes chiffres partout", () => {
     await opening.getByLabel("Devise de référence", { exact: true }).selectOption("USD");
     await opening.getByRole("button", { name: "Ouvrir" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Cohérence" })).toBeVisible();
+    const portfolioUrl = page.url();
     await marketOrder(page, "Acheter", "KO", "5");
     await marketOrder(page, "Acheter", "EURUSD", "1000");
 
@@ -268,13 +269,14 @@ test.describe("mêmes chiffres partout", () => {
     expect(Math.abs(cash + invested - total)).toBeLessThanOrEqual(CENT);
 
     // D'un écran à l'autre, seul le cours a pu bouger
+    // Le tableau de bord (EXT-89) : « Valeur du portefeuille », en très grand
     await page.goto("/dashboard");
-    await expect(page.getByText(/^Valeur totale/).first()).toBeVisible();
+    await expect(page.getByText(/^Valeur du portefeuille/).first()).toBeVisible();
     await page.waitForLoadState("networkidle");
-    const dashboard = amountAfter(await mainText(page), "Valeur totale");
+    const dashboard = amountAfter(await mainText(page), "Valeur du portefeuille");
     expect(Math.abs(dashboard - total) / total).toBeLessThan(TICK_TOLERANCE);
 
-    await page.getByRole("link", { name: "Voir le portefeuille" }).click();
+    await page.goto(portfolioUrl);
     await expect(page.getByRole("heading", { level: 1, name: "Cohérence" })).toBeVisible();
     await page.waitForLoadState("networkidle");
     const detail = amountAfter(await mainText(page), "Valeur totale");

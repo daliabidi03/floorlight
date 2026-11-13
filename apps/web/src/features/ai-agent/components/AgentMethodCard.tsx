@@ -7,6 +7,7 @@ export function AgentMethodCard({ algorithm }: { algorithm: AgentAlgorithm }) {
   const method = AGENT_METHODS[algorithm];
   return (
     <section
+      data-audit-content=""
       aria-label={`La méthode ${algorithm} en bref`}
       aria-live="polite"
       className="rounded-card border border-border p-4 text-sm"

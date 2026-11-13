@@ -28,7 +28,7 @@ export function NewsFeed({ run }: { run: ScenarioRunResponse }) {
   const stories = phaseStories(run);
   const image = scenarioImage(run.scenario.code);
   return (
-    <Card title="Ce qui s'est passé et pourquoi" headingLevel={2}>
+    <Card isContent title="Ce qui s'est passé et pourquoi" headingLevel={2}>
       <figure className="mb-4 flex items-center gap-3">
         <ArchivePicture slug={image} size={IMAGE_SIZE} />
         <figcaption className="text-xs text-text-muted">

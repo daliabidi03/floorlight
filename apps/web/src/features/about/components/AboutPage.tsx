@@ -139,7 +139,7 @@ function AboutSection({ id, title, children }: { id: string; title: string; chil
  */
 export function AboutPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-10 md:px-6">
+    <div className="public-frame flex flex-col gap-10 py-10 [&>*]:max-w-3xl">
       <PageHeader
         title="À propos de Floorlight"
         description="Une salle de marché simulée, sur le web : on y apprend sans risquer d'argent réel. Les cours sont réels quand une source publique le permet ; avant chaque ordre, son coût et son risque s'affichent."

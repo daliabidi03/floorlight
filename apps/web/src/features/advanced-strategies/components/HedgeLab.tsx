@@ -63,7 +63,7 @@ export function HedgeLab() {
             searchTitle="Choisir l'instrument de couverture"
           />
           <TextField
-            label="Valeur de la position"
+            label="Montant à couvrir"
             inputMode="decimal"
             value={valueText}
             hint="Dans la devise des deux instruments."

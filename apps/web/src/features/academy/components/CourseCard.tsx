@@ -61,6 +61,7 @@ export function CourseCard({ course, progress }: CourseCardProps) {
   const next = nextStepOf(course, progress);
   return (
     <Card
+      isContent
       title={course.title}
       description={`${course.summary} ${String(course.lessons.length)} leçons, ${durationText(totalMinutes)} en tout.`}
       actions={

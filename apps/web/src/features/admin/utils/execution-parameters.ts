@@ -48,7 +48,7 @@ export const EXECUTION_FIELDS: Record<
     glossaryCode: "slippage",
   },
   maxParticipation: {
-    label: "Part du volume par passage",
+    label: "Part du volume",
     explanation:
       "Part du volume quotidien qu'un ordre peut prendre en un passage ; le reste attend.",
     unit: "part, 0,05 = 5 %",
@@ -65,7 +65,7 @@ export const EXECUTION_FIELDS: Record<
     glossaryCode: "volatility",
   },
   defaultDailyVolume: {
-    label: "Volume quotidien par défaut",
+    label: "Volume quotidien",
     explanation: "Volume quotidien pris quand l'instrument n'en publie pas, comme une devise.",
     unit: "unités par jour",
     min: 0,

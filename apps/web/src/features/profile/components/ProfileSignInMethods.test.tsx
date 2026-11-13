@@ -116,10 +116,7 @@ describe("changement d'adresse e-mail (EXT-52)", () => {
       "nouvelle@floorlight.test",
     );
     const card = screen.getByRole("region", { name: "Adresse e-mail" });
-    await user.type(
-      within(card).getByLabelText("Mot de passe actuel"),
-      "les cours montent au printemps",
-    );
+    await user.type(within(card).getByLabelText("Mot de passe"), "les cours montent au printemps");
     await user.click(screen.getByRole("button", { name: "Changer d'adresse" }));
 
     expect(
@@ -148,7 +145,7 @@ describe("changement d'adresse e-mail (EXT-52)", () => {
       "admin@floorlight.test",
     );
     const card = screen.getByRole("region", { name: "Adresse e-mail" });
-    const password = within(card).getByLabelText("Mot de passe actuel");
+    const password = within(card).getByLabelText("Mot de passe");
     await user.type(password, "les cours montent au printemps");
     await user.click(screen.getByRole("button", { name: "Changer d'adresse" }));
 

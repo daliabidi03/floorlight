@@ -94,7 +94,7 @@ export function PairsLab() {
           <EmptyState
             image="joueurs-d-echecs"
             title="Aucun backtest de paires affiché"
-            description="Choisissez deux instruments proches et des seuils, puis lancez le backtest : la paire, sa référence et l'écart réduit s'afficheront ici."
+            description="Choisissez deux instruments proches et des seuils, puis lancez le backtest."
           />
         </Card>
       )}

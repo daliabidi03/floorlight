@@ -22,7 +22,7 @@ export function MarketsStatusMenu() {
       <Popover.Trigger asChild>
         <button
           type="button"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-field px-2 text-sm text-text-muted hover:text-text"
+          className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-2 text-sm text-text-muted hover:bg-surface-2 hover:text-text"
         >
           {error === null ? (
             <Landmark size={16} aria-hidden="true" />

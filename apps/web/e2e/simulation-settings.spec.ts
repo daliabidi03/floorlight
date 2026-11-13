@@ -63,7 +63,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
 
     await page.goto("/admin/simulation-settings");
     await expect(
-      page.getByRole("heading", { level: 1, name: "Quelles données font bouger les marchés ?" }),
+      page.getByRole("heading", { level: 1, name: "Paramètres de simulation" }),
     ).toBeVisible();
     // Chaque onglet, avec son contenu chargé (refonte 2, ADR-022 D11)
     const tabs: [string, RegExp][] = [
@@ -206,7 +206,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
           await expect(auditHeading).toBeVisible();
           // Cherché : les parcours en parallèle écrivent d'autres lignes, qui repoussaient celles-ci
           // hors de la première page
-          await page.getByLabel("Rechercher dans le journal").fill("Paramètres de simulation");
+          await page.getByLabel("Rechercher", { exact: true }).fill("Paramètres de simulation");
           await auditTable.getByText("Paramètres de simulation modifiés").first().waitFor();
           const count = await auditTable.getByText("Paramètres de simulation modifiés").count();
           if (count < 4) {

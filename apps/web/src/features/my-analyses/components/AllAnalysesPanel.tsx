@@ -198,7 +198,7 @@ export function AllAnalysesPanel({
           ) : (
             <EmptyState
               title="Aucune analyse pour l'instant"
-              description="Lancez un backtest, gardez une prédiction ou un stress test : tout ce que vous calculez se retrouve ici."
+              description="Vos backtests, prédictions et stress tests arrivent ici."
               action={
                 <Link to="/strategies" className="font-medium text-accent-text underline">
                   Tester une stratégie

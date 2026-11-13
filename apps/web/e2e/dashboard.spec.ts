@@ -154,6 +154,8 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       .getByRole("navigation", { name: "Navigation principale" })
       .getByRole("link", { name: "Tableau de bord" })
       .click();
+    // La grille personnalisable est l'onglet « Mes widgets » (EXT-89, ADR-065 D3)
+    await page.getByRole("tab", { name: "Mes widgets" }).click();
     await expect.poll(() => widgetTitles(page)).toEqual(TRADER_DEFAULT);
 
     // Au clavier : retirer les actualités des positions, monter les alertes au-dessus de la
@@ -218,7 +220,7 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     // Le glisser émulé par Playwright ne fait pas défiler la page pendant le geste : écran assez
     // haut pour les deux premiers widgets
     await page.setViewportSize({ width: 1280, height: 2400 });
-    await page.goto("/dashboard");
+    await page.goto("/dashboard?onglet=widgets");
     await expect
       .poll(async () => (await widgetTitles(page)).slice(0, 2))
       .toEqual([PLANET, WATCHLIST]);
@@ -258,17 +260,22 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await openPortfolio(page, "Vitrine");
     await page.goto("/dashboard");
 
-    // Valeur totale, telle que l'API la donne : tout en liquidités, 100 000 USD
-    const hero = page.getByRole("region", { name: "Portefeuille Vitrine" });
+    // Vue d'ensemble (EXT-89) : la valeur totale, telle que l'API la donne, 100 000 USD
+    const hero = page.getByRole("region", { name: /Valeur du portefeuille/ });
     await expect(hero).toContainText(/100\s000,00\sUSD/);
     // Un portefeuille ouvert aujourd'hui : la variation part de son ouverture
     await expect(hero).toContainText("depuis l'ouverture, le");
+    await expect(page.getByRole("region", { name: /Gain \/ perte/ })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Indicateurs de risque" })).toBeVisible();
     // La séance est dans la barre du haut, sur chaque écran : l'en-tête ne la répète plus (passe de
     // design 3). Le bouton des marchés y dit combien de places sont ouvertes
     await expect(hero).not.toContainText(/bourses? ouvertes?/);
     await expect(
       page.getByRole("button", { name: /Marchés : \d+\s*\/\s*\d+ ouverts/ }),
     ).toBeVisible();
+    // La vue d'ensemble, accessible ; puis les widgets dans leur onglet
+    await expectNoAccessibilityViolation(page);
+    await page.getByRole("tab", { name: "Mes widgets" }).click();
     // Tout en liquidités : rien à mesurer, feu vert ; aucune position, ni actualité de position
     const risk = page.getByRole("region", { name: RISK });
     await expect(risk).toContainText("Feu vert · score 0 sur 100");
@@ -301,22 +308,27 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       "Place fermée à cette heure : les ordres attendent l'ouverture (vérifié par trading.spec.ts).",
     );
 
-    await page.goto("/dashboard");
+    await page.goto("/dashboard?onglet=widgets");
     const table = page.getByRole("table", { name: "Positions ouvertes en direct" });
     await expect(table).toContainText("EURUSD");
     await expect(table).toContainText("KO");
     // Le plus gros des deux, nommé par la ligne « À retenir »
-    await expect(page.getByRole("region", { name: POSITIONS })).toContainText(
-      /est votre plus grosse position .* sur 2 en gain latent\./,
-    );
+    // La première proposition visible, la phrase entière derrière ⓘ (EXT-87)
+    const positions = page.getByRole("region", { name: POSITIONS });
+    await expect(positions).toContainText(/est votre plus grosse position \(/);
+    await positions.getByRole("button", { name: "C'est quoi : À retenir" }).click();
+    await expect(page.getByRole("dialog")).toContainText(/sur 2 en gain latent\./);
+    await page.keyboard.press("Escape");
     // Le feu mesure maintenant deux instruments, une classe par instrument et l'euro
     const risk = page.getByRole("region", { name: RISK });
     await expect(risk).toContainText(/Feu (vert|orange|rouge) · score \d+ sur 100/);
     await expect(risk.getByRole("list", { name: "Raisons du feu de risque" })).toBeVisible();
-    // La valeur suit les cours : liquidités et positions, frais déduits, sous les 100 000 USD
-    const hero = page.getByRole("region", { name: "Portefeuille Vivant" });
-    await expect(hero).toContainText(/\d[\d\s]*,\d{2}\sUSD/);
-    await expect(hero).not.toContainText(/^100\s000,00\sUSD/);
+    // La valeur suit les cours : liquidités et positions, frais déduits, sous les 100 000 USD ;
+    // elle est en très grand dans la vue d'ensemble (EXT-89)
+    await page.getByRole("tab", { name: "Vue d'ensemble" }).click();
+    const value = page.getByRole("region", { name: "Valeur du portefeuille" });
+    await expect(value).toContainText(/\d[\d\s]*,\d{2}\sUSD/);
+    await expect(value).not.toContainText(/100\s000,00\sUSD/);
     await expectNoAccessibilityViolation(page);
     await page.screenshot({
       path: testInfo.outputPath("tableau-positions-vivantes.png"),
@@ -332,7 +344,8 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       const consoleProblems = collectConsoleProblems(page);
       await signIn(page, "admin@floorlight.test");
 
-      await page.goto("/dashboard");
+      // Les widgets de l'administrateur, sous « Pilotage de la plateforme » (EXT-89)
+      await page.goto("/dashboard?onglet=widgets");
 
       await expect
         .poll(async () => (await widgetTitles(page)).slice(0, 2))

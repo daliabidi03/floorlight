@@ -11,6 +11,7 @@ import {
   KO_EQUITY_FUNDAMENTALS,
   marketHandlers,
 } from "@/test/fake-market";
+import { readHint } from "@/test/hints";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -62,6 +63,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
   });
 
   it("présente les comptes des deux exercices, la croissance et la nature du dividende", async () => {
+    const user = userEvent.setup();
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([COCA_COLA]) });
     await renderAppAt("/markets/KO?onglet=fondamentaux");
 
@@ -82,7 +84,10 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
     expect(cash).toHaveTextContent("—");
     const card = await findCard();
     expect(normalizeSpaces(card.textContent)).toContain(
-      "À retenir : Au cours actuel, Coca-Cola vaut 23,0 fois son bénéfice par action de 2025 ; son dividende rapporte 2,91 % par an à ce cours.",
+      "À retenir : Au cours actuel, Coca-Cola vaut 23,0 fois son bénéfice par action de 2025.",
+    );
+    expect(await readHint(user, card, "À retenir")).toBe(
+      "Au cours actuel, Coca-Cola vaut 23,0 fois son bénéfice par action de 2025 ; son dividende rapporte 2,91 % par an à ce cours.",
     );
     expect(
       within(card).getByRole("link", { name: /U.S. Securities and Exchange Commission/ }),
@@ -119,6 +124,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
   });
 
   it("compare les deux zones d'une paire de devises", async () => {
+    const user = userEvent.setup();
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([fakeInstrumentDetail()]) });
     await renderAppAt("/markets/EURUSD?onglet=fondamentaux");
 
@@ -137,7 +143,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
     expect(normalizeSpaces(policyRate?.textContent ?? null)).toContain("-1,38 pt");
     const card = await findCard();
     expect(within(card).getByText("Statistique officielle")).toBeInTheDocument();
-    expect(normalizeSpaces(card.textContent)).toContain("attire les capitaux vers le dollar");
+    expect(await readHint(user, card, "À retenir")).toContain("attire les capitaux vers le dollar");
   });
 
   it("dit quand la zone d'une devise n'est pas suivie, sans inventer d'écart", async () => {

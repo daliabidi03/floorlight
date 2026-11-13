@@ -22,7 +22,7 @@ const PANEL_SIZE = 20;
 
 /**
  * La cloche de la barre du haut (EXT-53) : le nombre de non lues, et le panneau des 20 dernières
- * (filtre par type, « Marquer comme lu », « Tout marquer comme lu », lien vers l'écran concerné).
+ * (filtre par type, « Marquer comme lu », « Marquer tout lu », lien vers l'écran concerné).
  */
 export function NotificationBell() {
   useNotificationStream();
@@ -65,7 +65,7 @@ export function NotificationBell() {
               disabled={unreadCount === 0 || isMarkingAll}
               onClick={markAllRead}
             >
-              Tout marquer comme lu
+              Marquer tout lu
             </Button>
           </header>
           <div className="border-b border-border px-4 py-2">

@@ -175,6 +175,7 @@ export function RunCandlesChart({ run }: { run: ScenarioRunResponse }) {
   }
   return (
     <ChartCard
+      isContent
       title={`Les chandeliers de « ${assetName} »`}
       glossaryCode="candlestick"
       subtitle={

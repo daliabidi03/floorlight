@@ -32,7 +32,10 @@ export function LevelCard({
 }) {
   const isLocked = !level.isOpen;
   return (
-    <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-[2rem_minmax(0,1fr)_auto]">
+    <li
+      data-audit-content=""
+      className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-[2rem_minmax(0,1fr)_auto]"
+    >
       <span
         aria-hidden="true"
         className={classNames(

@@ -63,15 +63,19 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
     ).toBeVisible();
     await expectNoAccessibilityViolation(page);
 
-    // Tableau de bord (UI-02) : en-tête, widgets du portefeuille, puis le mode « Personnaliser »
+    // Tableau de bord (UI-02, EXT-89) : la vue d'ensemble, puis les widgets du portefeuille dans
+    // leur onglet et le mode « Personnaliser »
     await page.goto("/dashboard");
+    await expect(page.getByRole("region", { name: /Valeur du portefeuille/ })).toBeVisible();
+    await expect(page.getByRole("region", { name: /Gain \/ perte/ })).toContainText(
+      /Feu rouge · 100\/100/,
+    );
+    await expectNoAccessibilityViolation(page);
+    await page.getByRole("tab", { name: "Mes widgets" }).click();
     const widgets = page.getByRole("list", { name: "Widgets du tableau de bord" });
     await expect(widgets).toContainText("Qu'ai-je fait dernièrement ?");
     await expect(widgets).toContainText("Feu rouge · score 100 sur 100");
     await expect(page.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Portefeuille Croissance" })).toContainText(
-      "depuis la clôture du 27/10/2026",
-    );
     await page.getByRole("button", { name: "Personnaliser" }).click();
     await expect(page.getByRole("button", { name: "Monter « Performance »" })).toBeVisible();
     await expectNoAccessibilityViolation(page);
@@ -140,7 +144,7 @@ test.describe("portefeuilles sur la plateforme démarrée", () => {
     await opening.getByRole("button", { name: "Ouvrir" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Tout neuf" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Télécharger le dernier rapport" }).click();
+    await page.getByRole("button", { name: "Dernier rapport" }).click();
 
     await expect(page.getByText("Pas encore de rapport")).toBeVisible();
     await expect(page.getByText(/son premier rapport arrivera lundi prochain/)).toBeVisible();
@@ -165,7 +169,7 @@ test.describe("portefeuilles sur la plateforme démarrée", () => {
     await expect(page.getByRole("heading", { name: "Rapport de la semaine" })).toBeVisible();
 
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Télécharger le dernier rapport" }).click();
+    await page.getByRole("button", { name: "Dernier rapport" }).click();
     const report = await download;
     expect(report.suggestedFilename()).toMatch(/^rapport-\d{4}-\d{2}-\d{2}\.pdf$/);
     const path = testInfo.outputPath("rapport-hebdomadaire.pdf");

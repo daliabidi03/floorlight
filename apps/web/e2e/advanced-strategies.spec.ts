@@ -130,7 +130,7 @@ test.describe("trading de paires sur la plateforme démarrée", () => {
         new URL(response.url()).pathname === "/api/v1/market/pairs-backtests" &&
         response.request().method() === "POST",
     );
-    await page.getByRole("button", { name: "Lancer le backtest de paires" }).click();
+    await page.getByRole("button", { name: "Lancer le backtest" }).click();
     expect((await started).status()).toBe(202);
 
     // Historiques réels : l'or et l'argent forment une paire. Historiques synthétiques (CI), tirés

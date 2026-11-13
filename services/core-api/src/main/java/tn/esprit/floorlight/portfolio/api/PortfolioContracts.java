@@ -201,7 +201,14 @@ final class PortfolioContracts {
             Instant exchangeRateAt,
 
             String description,
-            Instant occurredAt) {
+            Instant occurredAt,
+
+            @Schema(
+                    description = "Résultat réalisé d'une vente, en devise de référence (F-TRD-09) ; vide"
+                            + " pour les autres mouvements et les ventes inscrites avant le 13/11/2026",
+                    types = {"string", "null"},
+                    example = "42.17")
+            String realizedPnl) {
 
         static PortfolioTransactionResponse from(PortfolioTransaction transaction) {
             return new PortfolioTransactionResponse(
@@ -220,7 +227,11 @@ final class PortfolioContracts {
                     transaction.exchangeRateSource(),
                     transaction.exchangeRateAt(),
                     transaction.description(),
-                    transaction.occurredAt());
+                    transaction.occurredAt(),
+                    transaction
+                            .realizedPnl()
+                            .map(pnl -> transaction.currency().round(pnl).toPlainString())
+                            .orElse(null));
         }
 
         /** Quantités, prix, taux et montants en devise de cotation : sans les zéros de la base (« 1000 »). */

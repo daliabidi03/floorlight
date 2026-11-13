@@ -15,6 +15,7 @@ export function TourInvitation() {
     <Card title="Première visite ?" description="Faites le tour de Floorlight en deux minutes.">
       <div className="flex flex-wrap gap-2">
         <Button
+          variant="secondary"
           icon={<Compass size={16} aria-hidden="true" />}
           onClick={() => {
             start(false);

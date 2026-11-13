@@ -105,12 +105,13 @@ class PortfolioLedgerService implements PortfolioLedger {
         BigDecimal cashBefore = portfolio.cash();
         // Lue avant l'exécution : la position ouverte est modifiée sur place
         BigDecimal quantityBefore = open.map(Position::quantity).orElse(BigDecimal.ZERO);
-        moveCash(portfolio, trade, conversion, settlement, fee);
         BigDecimal signedQuantity = trade.side() == TradeSide.BUY
                 ? trade.quantity()
                 : trade.quantity().negate();
         Trade domainTrade = new Trade(signedQuantity, trade.price(), settlement, fee, trade.executedAt());
+        // La position d'abord : le résultat réalisé d'une vente est gardé avec son mouvement (V83)
         BigDecimal realized = updatePosition(portfolio, trade, open, domainTrade);
+        moveCash(portfolio, trade, conversion, settlement, fee, realized);
         events.publishEvent(new TradeRecorded(
                 portfolio.id(),
                 portfolio.ownerId(),
@@ -157,7 +158,8 @@ class PortfolioLedgerService implements PortfolioLedger {
             ExecutedTrade trade,
             ConversionTrace conversion,
             BigDecimal settlement,
-            BigDecimal fee) {
+            BigDecimal fee,
+            BigDecimal realized) {
         String quantity = trade.quantity().stripTrailingZeros().toPlainString();
         boolean isBuy = trade.side() == TradeSide.BUY;
         String what = quantity + " " + trade.symbol();
@@ -174,7 +176,8 @@ class PortfolioLedgerService implements PortfolioLedger {
                 isBuy ? TransactionKind.BUY : TransactionKind.SELL,
                 isBuy ? settlement.negate() : settlement,
                 lineOf(trade, trade.notional(), conversion),
-                movement));
+                movement,
+                isBuy ? null : realized));
         if (fee.signum() > 0) {
             portfolio.debit(fee);
             transactions.append(PortfolioTransaction.ofExecution(
@@ -183,7 +186,8 @@ class PortfolioLedgerService implements PortfolioLedger {
                     TransactionKind.FEE,
                     fee.negate(),
                     lineOf(trade, trade.commission(), conversion),
-                    feeDescription));
+                    feeDescription,
+                    null));
         }
     }
 

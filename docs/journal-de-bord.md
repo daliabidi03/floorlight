@@ -5,6 +5,111 @@
 
 ---
 
+## 13/11/2026 (nuit, 1 h – 6 h) — Lots 2, 3 et 4 en ligne, parcours réels complets
+
+**Avant la bascule :** `docker builder prune -f` ; `task db:backup REASON=avant-lot2` (152,9 Mo ; la rotation des 7 dernières a retiré celle du 08/11) ; images en service étiquetées `avant-lot2` (core-api et market-engine figés par `docker commit --pause=false`, leurs images n'ayant plus d'étiquette). Retour en une commande par image : `docker tag floorlight-<service>:avant-lot2 floorlight-<service>:latest && docker compose up -d --no-deps --wait <service>`. La base revient par `task db:restore` sur la sauvegarde `20261113T000029Z-avant-lot2`.
+
+**`task check` complet (commit `9f567afe`) :** lint, types, tests (dépôt 36, web 1 535, Python 1 428 + 256 + 299 + bibliothèques, Java core-api et gateway), parcours d'interface, construction de l'interface et des paquets Java : verts. `build:images` a échoué sur « no space left on device » **dans le disque de Docker (40 Go, à ne jamais réduire)** : 22,9 Go de cache de construction. Après `docker builder prune -f` (12,6 Go), images construites famille par famille, cache vidé entre chaque, puis `task build:images` relancé : sortie 0. Aucune image ni aucun volume supprimé.
+
+**Bascule :** `MARKET_SESSION_HOURS=ignored docker compose up -d --wait` à 1 h 44 : toutes les images reconstruites recréées (gateway compris), **coupure de 53 s**, 20 conteneurs « healthy ». Migrations appliquées : Flyway V82 (préférences sans thème), V83 (résultat des ventes), Alembic 0053 (noms des coupons entiers). Puis quatre bascules du seul web (3 à 4 s chacune) pour les corrections ci-dessous.
+
+**Parcours réels :** première série 256 réussis, 16 échecs ; tous traités, puis série complète **272 réussis, sortie 0, aucune reprise** (04 h 26 – 04 h 59).
+
+| Échec | Cause | Correction |
+|---|---|---|
+| Régions introuvables (« Performance », « Le krach »…) | la bulle ⓘ d'une carte était **dans** son titre : le nom de la région devenait « Performance C'est quoi : Performance » | bulle à côté du titre (`Card`, cartes du tableau de bord, parcours d'Apprendre) |
+| Audit du site : « TRADER » | entrées de la barre latérale en capitales par CSS, lues comme un code interne | vraies petites capitales (`font-variant-caps`) |
+| Audit d'administration : « audience : TRADER » | détail du journal d'audit d'une annonce non traduit | « Public : Les traders », « Destinataires » ; test |
+| Alerte de prix : axe `label-content-name-mismatch` | nom de la puce « Alertes » sans son texte visible, « 1 alertes » | nom = texte visible, accord ; test |
+| Décalage au chargement du tableau de bord 0,16 | espace réservé à la forme de l'ancien en-tête | forme de la vue d'ensemble ; `DashboardHero` (mort) retiré |
+| Décalages des pages publiques | squelettes d'Apprendre de 480 px pour des cartes de 322 px (lot 1) ; nom et badges d'une fiche sur téléphone ; italique d'À propos non préchargé ; chiffre en mono non préchargé | hauteurs alignées, deux lignes et rangée de badges réservées, bulle ⓘ sur la rangée du titre, italique préchargé sur À propos, chiffres d'Apprendre en Bodoni : **décalage nul sur les 15 pages publiques** |
+| Contraste pendant une démo (salle de marché) | axe mesurait au milieu d'un fondu de Motion | `settleAnimations` partagé : 0,6 s sans fondu court ni fondu de Motion |
+| Apprendre : 125 mots, nom de place sur 3 lignes | données réelles plus longues que les réponses simulées | textes raccourcis, nom d'objet plus petit sur téléphone |
+| Histoire de démonstration | ma démo guidée enregistrait une « Hausse des taux » chez l'analyste, ouverte à la place du récit | démo jouée par l'administrateur ; le récit est retrouvé parmi les « Hausse des taux » |
+| Autres (onglet « Mes widgets », « Valeur du portefeuille », phrases derrière ⓘ, champ « Seuil (USD) ») | parcours réels écrits avant les lots 2 à 4 | parcours mis à jour |
+
+**Vérification du commit final (`958ce789`, ADR-032) :** `task check` complet sur `9f567afe` (ci-dessus) ; depuis, seul le web a changé : lint, types, tests du dépôt (36), web (1 537), parcours d'interface avec le gateway fermé comme en CI (432), construction de l'interface : verts ; série complète des parcours réels (272) verte sur le code déployé, hors les deux phrases d'erreur raccourcies ensuite (supervision, Mes analyses), vérifiées par l'audit d'interface.
+
+**Lighthouse de l'accueil (téléphone, médiane de 3) :** performance **81** (81, 82, 81), accessibilité 100, décalage 0. **Sous la cible de 90.** L'accueil scroll-chorégraphié (EXT-86) n'avait jamais été mesuré sur la plateforme réelle (les accueils précédents : 90 à 92) ; premier affichage 2,6 s, LCP 4,1 s, script principal 153 Ko. Les deux bandes du lot 3 sont lues à l'approche et ne pèsent pas sur le premier écran, mais la comparaison avec l'image `avant-lot2` reste à faire. **Problème ouvert.** Le script `lighthouse.mjs` ne trouvait plus Chromium avec Lighthouse 13 : `CHROME_PATH` le lui donne.
+
+**Lighthouse du tableau de bord : non mesuré.** La session vit dans le navigateur (aucun cookie à transmettre) et Lighthouse n'a pas pu piloter un Chromium connecté (« Target closed »). Problème ouvert.
+
+**Données de la plateforme laissées en place (règle d'or 10) :** deux stress tests « Hausse des taux » (démo guidée) dans les analyses du compte analyste, et plusieurs dans celles de l'administrateur (démo et captures) ; un scénario « test » publié pour tous.
+
+## 12/11/2026 — Lot 4 : le stress testing compris en 5 secondes (EXT-91)
+
+Branche `feature/EXT-91-stress-testing-5-secondes` (partie du lot 3). Décisions : [ADR-067](decisions/ADR-067-stress-testing-en-5-secondes.md). Captures : [`docs/captures/design/lot-4/`](captures/design/lot-4/).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| En entrant : « On simule une crise sur une banque pour voir si elle reste solide » ; schéma Banque → Crise (choc) → Effets sur ses indicateurs → Verdict | carte `StressIntro` sous l'en-tête, phrase mot pour mot, `StepChain` (deux colonnes sur téléphone) | `StressTestingPage.test.tsx`, captures `lot-4/apres/stress-testing-*` |
+| Verdict d'abord : « Résiste » ou « Fragile » en grand, chiffre clé avant et après (solvabilité, liquidité), seuil réglementaire bien visible | `StressVerdict` en tête de chaque résultat ; « au départ → au plus bas » ; « Minimum réglementaire : 10,0 % » ; règle unique (ADR-067 D2) | `verdict.test.ts`, `StressTestingPage.test.tsx` |
+| « Démo guidée » : un scénario prêt sur une banque du panel, les 4 étapes une par une, une phrase courte chacune | hausse des taux sur les banques conventionnelles tunisiennes, vrai calcul de risk-lab (1 s sur la plateforme), étapes calculées sur le résultat | `StressTestingPage.test.tsx`, `e2e/stress-testing.spec.ts`, captures `lot-4/apres/demo-etape-*` |
+| Détail derrière ⓘ et volets, jamais au premier écran | onglets et ⓘ inchangés ; seuils et définitions derrière ⓘ | critique, critère 5 « oui » |
+| Critique : « Après 10 secondes, peux-tu dire ce que fait cette page ? » | **oui** à 1 440 et à 390 px ; neuf remarques corrigées | ADR-067 « Critique indépendante » |
+
+**Décisions prises à ta place :**
+- « Fragile » ne dépend que de la solvabilité et de la liquidité, les chiffres affichés ; un autre indicateur rouge est « À surveiller » (ADR-067 D2). La première version suivait la zone rouge de tous les indicateurs : la démo disait « Fragile » à cause du ROA alors que les deux chiffres affichés tenaient.
+- La démo porte sur le profil réel (calculé d'après la BCT) des 19 banques conventionnelles, dit « vues comme une seule », plutôt que sur une banque fictive.
+- Le groupe « Modèles » du formulaire devient « Scénarios types ».
+- **À valider :** un scénario nommé « test », publié pour tous, apparaît dans le formulaire de la plateforme (une donnée, non supprimée sans ton accord).
+
+**Problèmes trouvés et corrigés :** `text-4xl` n'existe pas dans l'échelle de l'application (le mot « Fragile » restait petit) ; chiffres du verdict qui se chevauchaient dans une carte étroite ; barre rouge pleine pour un écart affiché « 0,0 pt » (les barres prennent la valeur arrondie affichée, test ajouté) ; étapes de largeurs différentes qui sautaient pendant la démo ; entrée active de la barre latérale hors de vue sur les pages du bas de la liste.
+
+**Vérification de jour :** lint, types, web 1 535 tests ; parcours d'interface 310 (audit de la règle n° 1, écrans, navigation, responsive, Académie, stress testing) ; démo jouée sur la plateforme réelle à 1 440 et 390 px, console propre. **La nuit :** parcours réel de la démo (`e2e/stress-testing.spec.ts`).
+
+## 12/11/2026 — Lot 3 : l'accueil, résumé des marchés, économie, nouvelle image (EXT-90)
+
+Branche `feature/EXT-90-accueil-marches-economie` (partie du lot 2). Décisions : [ADR-066](decisions/ADR-066-accueil-marches-economie-image.md). Captures avant, après et candidates : [`docs/captures/design/lot-3/`](captures/design/lot-3/).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| « Résumé des marchés » : indices en cartes (nom, valeur, variation, mini-courbe), hausses et baisses, matières premières, devises, taux à 10 ans ; nature et heure ou date de chaque valeur ; « visible après connexion » pour ce qu'un visiteur ne peut pas voir | `MarketSummaryBand` : cartes des indices chiffrés, indices réservés nommés ensemble, quatre listes, relevé daté ; aucune route nouvelle (routes publiques existantes) | `HomeMarketBands.test.tsx` (visiteur, inscrit, échec), captures `lot-3/apres/resume-marches-*` |
+| « Économie » : inflation, taux directeur, chômage, croissance (dont États-Unis, zone euro, Tunisie) ; calendrier ; sources officielles avec date et lien | `EconomyBand` : six zones, chaque chiffre avec période et source liée ; taux de la BCT « visible après connexion » ; publications à venir ; sources avec date de relevé | `HomeMarketBands.test.tsx`, captures `lot-3/apres/economie-*` |
+| Remplacer l'image de « Quatre marchés », trois candidates, critique indépendante, avant et après | capture du tableau de bord, photo O'Halloran 1963, photo Highsmith ; la critique choisit O'Halloran (registre noir et blanc, lisible à 390 px) ; crédit dans Sources | `lot-3/candidates/`, `lot-3/avant/`, `lot-3/apres/quatre-marches-*`, `e2e/home.spec.ts` (photo décodée) |
+| Critique indépendante de l'ensemble public | 12 remarques, note 6/10 ; corrigées : un seul bord sur toutes les pages publiques, bouton principal unique, « visible après connexion » partout, libellés « annuelle », sources du calendrier, classement « des obligations », police des variations, lien qui débordait à 390 px | logo et titre à 86 px (1 440) et 23 px (390) sur huit pages, parcours publics 233 verts |
+
+**Décisions prises à ta place :**
+- Les indices réservés sont nommés ensemble dans une seule case, au lieu d'une carte vide chacun.
+- Les deux bandes lisent leurs données à l'approche de l'écran : leur hauteur dépend des données, elles grandissent hors de la vue (ADR-066 D4).
+- Le taux directeur de la BCT affiche « visible après connexion » à un visiteur (réservé par sa source, ADR-022 D1) ; un chiffre vraiment absent affiche « non publié ».
+- Non retenus ce soir (ADR-066 D6) : le bouton doré de l'ouverture (voulu par ADR-063), les ⓘ seuls sur leur ligne, l'alignement des « ? », le bandeau en capitales du bas de l'accueil. **À valider :** le bouton « Continuer avec Fournisseur de test » des pages de connexion (fournisseur de démonstration, à renommer ou masquer) ; la suppression des anciennes captures `public/media/accueil/tableau-de-bord-*`, plus affichées.
+
+**Problèmes trouvés et corrigés :** un nom de catalogue « Bund 3, % 2056 » (coupon entier : virgule orpheline dans le constructeur ; corrigé avec un test, migration 0053 pour les quatre obligations en base) ; un débordement de 20 px à 320 px (« Taux directeur » et « visible après connexion » sur une ligne) ; la hauteur des bandes qui changeait à l'arrivée des données ; la photo en AVIF que Chromium ne décodait pas (profil couleur en niveaux de gris recopié par Pillow ; contrôle ajouté au parcours, qui échouait avant la correction) ; à 1 024–1 279 px, les barres de la carte gain / perte du tableau de bord devenaient de grosses pilules.
+
+**Vérification de jour :** lint, types, web 1 532 tests ; parcours d'interface de l'accueil et des pages publiques 233 ; market-engine : tests du catalogue et intégration du catalogue (migrations jusqu'à 0053) verts. **La nuit :** image market-engine (0053), Lighthouse de l'accueil, parcours réels.
+
+## 12/11/2026 — Lot 2 : le tableau de bord professionnel et le cadre de toute l'application (EXT-89, EXT-87)
+
+Branche `feature/EXT-89-tableau-de-bord`. Décisions : [ADR-065](decisions/ADR-065-tableau-de-bord-et-cadre-de-l-application.md). Captures avant et après : [`docs/captures/design/lot-2/`](captures/design/lot-2/) (aux vraies données de la plateforme en ligne).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Fond presque noir, cartes un peu plus claires, filets d'un pixel, rayons de 16 à 20 px, pas d'ombre lourde, un seul accent or, vert et rouge pour les gains et pertes, grands chiffres aux décimales atténuées | jetons de l'application (`tokens.css`), `MutedDecimals`, rayons 18 et 20 px | `tokens.test.ts`, `MutedDecimals.test.tsx`, captures `lot-2/apres` |
+| Barre latérale : logo et devise, recherche en pilule, petites capitales, entrée active en pilule claire, groupes titrés, liste de suivi aux vraies données, repliable, petites images en couleur d'un seul jeu libre, crédit | `Sidebar`, `SidebarWatchlist`, `nav-art.ts` : Fluent Emoji 3D (MIT), choisies avec la critique indépendante, créditées dans Sources | `nav-art.test.ts`, `e2e/navigation.spec.ts` (256 / 76 px, WCAG 2.2 AA) |
+| Barre du haut : puces d'état en pilule, un bouton blanc, puis Dali, cloche, compte | `TopBar`, `AlertsChip`, `SessionClock` ; sans chevauchement de 320 à 1 440 px | `e2e/responsive.spec.ts`, audit de la règle n° 1 |
+| Ligne de contexte, onglets soulignés | portefeuille, badges, Vue d'ensemble · Positions · Marchés · Mes widgets (la grille d'avant, entière) | `DashboardPage.test.tsx`, `e2e/dashboard.spec.ts` |
+| Carte gain / perte : barres verticales or et gris, feu de risque en pilule, quatre valeurs | `ProfitLossCard` : 30 séances, séances à venir en pointillé, liquidités, investi, réalisé, latent | `DashboardPage.test.tsx`, `value-periods.test.ts` |
+| Valeur très grande, variation, courbe fine sur grille pointillée, réticule, périodes 1J à Tout | `PortfolioValueCard`, `ValueCurve` (souris et clavier) ; YTD et 5 ans ajoutés au moteur de marché, un bouton sans valeur serveur est désactivé | `test_portfolio_performance.py`, F-PRF-02 |
+| Bande de 6 à 8 indicateurs | `IndicatorStrip` : 7 indicateurs serveur, ⓘ, effet du dernier ordre et mini-barres | `DashboardPage.test.tsx` |
+| Historique : recherche, mono à droite, pilules Achat / Vente, résultat coloré | `TradeHistoryTable` ; le résultat réalisé de chaque vente vient de core-api (V83) | `OrderApiIntegrationTest`, `JournalReplayTest` |
+| Dock flottant sur téléphone | `BottomNavigation` : cinq entrées à images et la recherche | `e2e/responsive.spec.ts`, capture `dashboard-390` |
+| Même cadre pour l'administration et chaque page ; inventaire avant, vérification après ; rien ne disparaît | cadre commun à toutes les routes ; tableau de bord admin « Pilotage de la plateforme » avec son propre objectif ; inventaire de 55 écrans à 3 largeurs : 1 conforme au départ, 165 sur 165 à la fin | `e2e/text-density-app.spec.ts` (toutes les routes, sans exception) |
+| Règle n° 1 dans toute l'application | descriptions longues derrière ⓘ, « À retenir » découpées à une frontière d'idée (réponse en tête), libellés de 3 mots, contenu de cours marqué comme contenu | `takeaway.test.ts`, `test/hints.ts`, 1 516 tests web |
+
+**Décisions prises à ta place :**
+- La capture de référence n'était pas jointe : seuls les principes écrits dans la demande ont servi.
+- Le groupe « Marchés » de la barre latérale devient « Salle » (il contient aussi le tableau de bord et Trader).
+- Achat et Vente en pilules verte et rouge, comme demandé, bien que `docs/02` §11 réserve ces couleurs aux gains et pertes.
+- Les ventes d'avant V83 gardent un tiret dans « Résultat » : aucun chiffre reconstruit après coup.
+- Une phrase « À retenir » trop longue n'est jamais tronquée : sa première proposition reste visible, la phrase entière derrière ⓘ ; quand la réponse venait après la coupure, la phrase est réécrite (rang avant meneur d'un concours, verdict de la ruine avant sa probabilité, rendement de la meilleure stratégie).
+- L'intervalle d'une prime ou d'une probabilité actuarielle reste visible, le modèle et sa date aussi (CLAUDE.md §10), même si la description de la carte passe derrière ⓘ.
+- Les onglets du tableau de bord défilent horizontalement sur téléphone (« Mes widgets » se découvre en glissant), plutôt que de passer sur deux lignes.
+
+**Problèmes trouvés et corrigés :** sur les vraies données (que l'audit sur réponses simulées ne voyait pas) : la pilule de recherche sur deux lignes, l'objectif du tableau de bord admin qui parlait de « votre argent », une liste de 45 mots de sources à revoir ; à 768 et 390 px : le pied collant du ticket de Trader recouvrait une phrase (l'audit compare désormais couche par couche), un nom de marché coupé, des titres de leçon sur trois lignes, 123 mots au premier écran d'une leçon ; dix tests web cherchaient une phrase passée derrière ⓘ ; le parcours de la Salle des jeux ne simulait pas les alertes de la nouvelle barre du haut.
+
+**Vérification de jour (règle de journée, sans l'étape `build`) :** lint, types, Prettier ; web 1 516 tests ; parcours d'interface 432 réussis (audit de la règle n° 1 : 22 routes publiques et toutes les routes de l'application, à trois largeurs) ; tests du dépôt 36 (corpus de Dali régénéré). **À faire la nuit du 12 au 13/11/2026 (1 h à 7 h) :** `task db:backup`, images core-api (V82, V83), market-engine et web, parcours réels complets, Lighthouse du tableau de bord, puis fusion et mise en ligne.
+
 ## 12/11/2026 — Lot 2 : plan (tableau de bord professionnel, cadre de toute l'application ; EXT-89, EXT-87)
 
 Branche `feature/EXT-89-tableau-de-bord`, une PR en fin de lot. La capture de référence n'est pas arrivée avec le message : le lot suit les principes écrits de la demande.

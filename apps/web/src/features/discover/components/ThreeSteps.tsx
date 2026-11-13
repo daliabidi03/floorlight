@@ -8,7 +8,7 @@ export function ThreeSteps() {
   return (
     <section
       aria-labelledby="trois-etapes"
-      className="mx-auto flex max-w-[1500px] flex-col gap-10 px-4 py-16 md:px-8 md:py-24"
+      className="public-frame flex flex-col gap-10 py-16 md:py-24"
     >
       <HomeSectionTitle id="trois-etapes" title="Trois étapes pour commencer" />
       <ol className="grid grid-cols-1 gap-10 md:grid-cols-3">

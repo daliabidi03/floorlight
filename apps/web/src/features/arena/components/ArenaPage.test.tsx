@@ -74,7 +74,9 @@ describe("L'Arène : concours (FOR-06)", () => {
   it("montre les concours en cours, puis à venir, puis terminés, avec ma participation", async () => {
     await open();
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Arène" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Arène des traders" }),
+    ).toBeVisible();
     const list = screen.getByRole("region", { name: "Concours" });
     const titles = (await within(list).findAllByRole("heading", { level: 2 })).map(
       (heading) => heading.textContent,

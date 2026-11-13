@@ -212,7 +212,7 @@ Pages publiques (ADR-029 D1), sans compte : accueil, Marchés (`/markets` : mêm
 9. **Filtres globaux** en haut à droite (période, portefeuille, devise), mémorisés.
 10. **Zéro jargon non expliqué** : chaque terme financier affiché a sa bulle « C'est quoi ? », alimentée par le glossaire central.
 11. **Interdits** : 3D, axes tronqués trompeurs (les barres partent de 0), plus de 6 séries sur un graphique.
-12. **Tableau de bord vitrine** (UI-02, ajouté le 29/10/2026, ADR-013 D6) :
+12. **Tableau de bord vitrine** (UI-02, ajouté le 29/10/2026, ADR-013 D6 ; depuis le 12/11/2026, sa grille de widgets est l'onglet « Mes widgets », la première vue suit le §17) :
     - **en-tête** sur la grille de terminal : la valeur totale en grand, qui défile jusqu'au chiffre exact de l'API (compteur animé) ; la variation du jour en montant et en pourcentage, avec ▲ ou ▼ et la couleur sémantique, depuis la clôture de la veille ; la mini-courbe des 30 derniers jours ouvrés, qui se dessine ; l'heure, les places ouvertes et le mode des données ;
     - **widgets sur deux colonnes** : toute la ligne pour la planète, la performance, les positions, les transactions ; une demi-ligne pour la répartition, le risque, les alertes, les actualités. L'ordre est celui de l'utilisateur, sans réorganisation automatique. **Grille régulière** (refonte 2, ADR-022 D9) : deux demi-widgets consécutifs partagent une rangée et la même hauteur ; un demi-widget seul sur sa rangée prend toute la largeur (aucune carte écrasée, aucune case vide) ;
     - **effet verre** sur ce seul écran, avec les règles du §10 ;
@@ -342,7 +342,7 @@ Un seul système de mouvement, réutilisé partout. **En cas de conflit, la lisi
 
 ## 9. Textes de l'interface
 
-**Règle n° 1 (EXT-87, 12/11/2026) : peu de texte, jamais serré.** En-tête identique sur chaque page : un titre de 2 à 4 mots, une ligne « à quoi sert cette page » de 12 mots au plus, 3 actions au plus. Dans l'application, aucun paragraphe visible : libellés de 3 mots au plus, phrases de 15 mots au plus, 120 mots au plus au premier écran (hors tableaux) ; le reste derrière ⓘ, « Comment c'est calculé » ou un volet. Le chiffre ou le graphique qui répond à la question de la page vient en premier. 16 px au moins entre deux blocs de texte, interligne de 1,4 au moins, aucun texte sous 12 px. Vérifié sur chaque route, à 1 440, 768 et 390 px (`e2e/text-density.spec.ts`, ADR-064 D5).
+**Règle n° 1 (EXT-87, 12/11/2026) : peu de texte, jamais serré.** En-tête identique sur chaque page : un titre de 2 à 4 mots, une ligne « à quoi sert cette page » de 12 mots au plus, 3 actions au plus. Dans l'application, aucun paragraphe visible : libellés de 3 mots au plus, phrases de 15 mots au plus, 120 mots au plus au premier écran (hors tableaux) ; le reste derrière ⓘ, « Comment c'est calculé » ou un volet. Le chiffre ou le graphique qui répond à la question de la page vient en premier. 16 px au moins entre deux blocs de texte, interligne de 1,4 au moins, aucun texte sous 12 px. Vérifié sur chaque route, à 1 440, 768 et 390 px (`e2e/text-density.spec.ts` pour les pages publiques, `e2e/text-density-app.spec.ts` pour toutes celles de l'application ; ADR-064 D5, ADR-065 D5). Une description de carte de plus de 12 mots passe derrière ⓘ ; une ligne « À retenir » trop longue garde visible sa première proposition, la réponse en tête.
 
 - Vouvoiement, phrases courtes, vocabulaire simple.
 - Boutons = verbe d'action : « Passer l'ordre », « Lancer le stress test », « Comparer les modèles ».
@@ -521,3 +521,31 @@ Les références données le 10/11/2026 servent de **principes**, jamais de mod�
 **Exception à §11 (capitales espacées), limitée au pied de page :** la référence demande des titres de colonnes en petites capitales grises et une bannière finale en grandes capitales espacées. Ce sont des repères de navigation et une phrase signature, pas des étiquettes au-dessus d'un titre : ils restent, et nulle part ailleurs (ADR-056 D6).
 
 **Chiffres et couleurs (critique du lot C) :** un flux de trésorerie (achat, frais, dépôt) s'écrit avec son signe, sans vert ni rouge ; une variation arrondie à 0,00 % n'a ni flèche ni couleur ; un gain ou une perte en tête de ligne a sa flèche, et le symbole qui le précède garde la couleur du texte.
+
+## 17. Le cadre et le tableau de bord professionnel (12/11/2026, lot 2, EXT-89, ADR-065)
+
+D'après les principes d'une capture de référence décrite dans la demande (non jointe ; rien de son nom, de ses textes, de ses données ni de son avatar n'est repris).
+
+| Pièce | Règle |
+|---|---|
+| Surfaces | fond `--bg` presque noir, cartes `--surface-1` à peine plus claires, bordure d'un pixel, rayon de carte 18 px, de boîte de dialogue 20 px, aucune ombre lourde ; un seul accent or ; vert et rouge seulement pour un gain, une perte ou le sens d'un ordre |
+| Barre latérale | logo et devise courte, recherche en pilule, groupes titrés, entrées en petites capitales avec une image Fluent Emoji 3D de 22 px (décorative, créditée dans Sources), entrée active en pilule claire (`--pill-active`), liste de suivi compacte aux vraies cotations, repliable |
+| Barre du haut | puces en pilule (état du marché, mode des données, alertes), un seul bouton principal blanc (`--button-primary`), puis Dali, la cloche et le compte |
+| Téléphone | dock flottant opaque : cinq entrées à images et la recherche |
+| Grands chiffres | décimales atténuées (`MutedDecimals`) ; chiffres de tableau en police mono, alignés à droite |
+| Tableau de bord | ligne de contexte (portefeuille, badges, onglets soulignés Vue d'ensemble · Positions · Marchés · Mes widgets) ; rangée principale « Gain / perte » (barres verticales or et gris, feu de risque en pilule, quatre valeurs clés) et valeur du portefeuille (très grande, courbe fine sur grille pointillée, réticule, périodes 1J à Tout) ; bande de sept indicateurs avec ⓘ et mini-barres ; derniers ordres avec recherche |
+| Administrateur | même cadre ; « Pilotage de la plateforme » à la place de la vue du portefeuille |
+
+## 18. L'accueil : résumé des marchés et économie (12/11/2026, lot 3, EXT-90, ADR-066)
+
+- Deux bandes après « Quatre marchés », sur papier puis plâtre : « Résumé des marchés » (cartes d'indices à filet, sans arrondi ; quatre listes) et « Économie » (une carte par zone, quatre chiffres ; publications à venir ; sources datées).
+- Chaque chiffre porte sa nature (badge) et sa date ; un cours réservé aux inscrits dit « visible après connexion », jamais un chiffre.
+- **Un seul bord pour toute la partie publique** : `public-frame` (`--d-edge`, 1 500 px au plus) pour la barre, les pages et le pied de page.
+- L'image de « Quatre marchés » est une photo d'archive en noir et blanc (parquet du NYSE, 1963), dite comme telle dans son étiquette.
+
+## 19. Le stress testing compris en 5 secondes (12/11/2026, lot 4, EXT-91, ADR-067)
+
+- En entrant : une phrase (« On simule une crise sur une banque pour voir si elle reste solide. »), le schéma en quatre étapes et « Démo guidée ».
+- Le verdict d'abord : « Résiste » ou « Fragile » en grand, solvabilité et liquidité « au départ → au plus bas », le seuil écrit en clair ; un autre indicateur rouge est « À surveiller ».
+- Un schéma en étapes (`StepChain`) donne la même largeur à chaque étape ; sur téléphone, il peut passer en deux colonnes sans flèches.
+

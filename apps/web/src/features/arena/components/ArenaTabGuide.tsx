@@ -14,7 +14,11 @@ export function ArenaTabGuide({ code, currentIndex }: { code: string; currentInd
     return null;
   }
   return (
-    <section aria-label={`Où vous êtes : ${tab.title}`} className="flex flex-col gap-3">
+    <section
+      data-audit-content=""
+      aria-label={`Où vous êtes : ${tab.title}`}
+      className="flex flex-col gap-3"
+    >
       <p className="text-sm font-medium text-text">{tab.purpose}</p>
       {/* Sur téléphone, les étapes tiennent en une ligne de pastilles ; le schéma au-delà */}
       <ol

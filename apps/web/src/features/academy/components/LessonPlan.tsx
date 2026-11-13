@@ -11,7 +11,7 @@ export interface PlanStep {
 export function LessonPlan({ steps }: { steps: PlanStep[] }) {
   return (
     <nav aria-label="Le plan de la leçon" className="flex flex-col gap-2">
-      <h2 className="text-base font-semibold text-text">Votre parcours dans cette leçon</h2>
+      <h2 className="text-base font-semibold text-text">Votre parcours</h2>
       <ol className="flex flex-wrap items-center gap-2 text-sm">
         {steps.map((step, index) => (
           <li key={step.anchor}>

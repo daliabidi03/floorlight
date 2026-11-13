@@ -50,7 +50,10 @@ for (const viewport of WIDTHS) {
         expect.soft(report.tightLines, "interlignes sous 1,4").toEqual([]);
         expect.soft(report.headerProblems, "en-tête commun").toEqual([]);
         expect
-          .soft(report.firstScreenWords, "mots au premier écran")
+          .soft(
+            report.firstScreenWords,
+            `mots au premier écran : ${report.firstScreenTexts.join(" | ")}`,
+          )
           .toBeLessThanOrEqual(FIRST_SCREEN_WORD_BUDGET);
       });
     }

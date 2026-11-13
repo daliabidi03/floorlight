@@ -42,7 +42,13 @@ class JournalReplayTest {
                 new ConversionTrace(BigDecimal.ONE, "USD", "aucune", Instant.parse(at)),
                 Instant.parse(at));
         journal.add(PortfolioTransaction.ofExecution(
-                UUID.randomUUID(), portfolio, kind, kind == TransactionKind.SELL ? value : value.negate(), line, ""));
+                UUID.randomUUID(),
+                portfolio,
+                kind,
+                kind == TransactionKind.SELL ? value : value.negate(),
+                line,
+                "",
+                null));
     }
 
     private void fee(String amount, String at) {

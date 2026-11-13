@@ -37,7 +37,8 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "Salle des jeux" })).toBeVisible();
     await screen.findByRole("region", { name: "Chapitre 1 : Premiers réflexes" });
-    const chapters = screen.getAllByRole("heading", { level: 2 });
+    // Les titres de la page seulement : ceux des groupes de la barre latérale sont hors de <main>
+    const chapters = within(screen.getByRole("main")).getAllByRole("heading", { level: 2 });
     expect(chapters.map((heading) => heading.textContent)).toEqual(
       FAKE_ROOM.chapters.map((chapter) => `Chapitre ${String(chapter.number)} : ${chapter.title}`),
     );

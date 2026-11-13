@@ -193,6 +193,19 @@ class OrderApiIntegrationTest {
                         BigDecimal.class,
                         portfolioId))
                 .isEqualByComparingTo("188.90");
+        // Le résultat de la vente est gardé avec son mouvement (V83, EXT-89) ; vide pour l'achat
+        JsonNode journal = api.body(api.get(PORTFOLIOS + "/" + portfolioId + "/transactions", trader));
+        JsonNode sale = null;
+        for (JsonNode line : journal) {
+            if (line.get("kind").asString().equals("SELL")) {
+                sale = line;
+            }
+            if (line.get("kind").asString().equals("BUY")) {
+                assertThat(line.get("realizedPnl").isNull()).isTrue();
+            }
+        }
+        assertThat(sale).isNotNull();
+        assertThat(sale.get("realizedPnl").asString()).isEqualTo("188.90");
     }
 
     @Test

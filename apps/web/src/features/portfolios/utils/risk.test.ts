@@ -46,7 +46,7 @@ describe("indicateurs de risque à l'écran (RSK-02, UI-08)", () => {
 
   it("dit la VaR historique en séances et la pire baisse", () => {
     expect(normalizeSpaces(summarizeRisk(fakeRisk(), "USD"))).toBe(
-      "avec la composition d'aujourd'hui, 19 séances sur 20 de la période auraient perdu moins de 152,34 USD (1,52 % du portefeuille) ; la pire baisse depuis un sommet aurait été de 11,2 %.",
+      "19 séances sur 20 auraient perdu moins de 152,34 USD (1,52 %) ; avec la composition d'aujourd'hui, la pire baisse depuis un sommet aurait été de 11,2 %.",
     );
   });
 
@@ -56,7 +56,7 @@ describe("indicateurs de risque à l'écran (RSK-02, UI-08)", () => {
         summarizeCorrelations([{ first: "EURUSD", second: "KO", coefficient: -0.04 }]) ?? "",
       ),
     ).toBe(
-      "vos positions sont presque sans lien entre elles (au plus −0,04, entre EURUSD et KO) : leurs risques se compensent en partie, c'est l'effet de la diversification.",
+      "vos positions sont presque sans lien (au plus −0,04) ; EURUSD et KO sont les plus liés, leurs risques se compensent en partie : c'est l'effet de la diversification.",
     );
     expect(normalizeSpaces(summarizeCorrelations(PAIRS) ?? "")).toBe(
       "les plus liés : KO et UST-2031 (−0,62) ; ils bougent souvent en sens contraire, leurs risques se compensent.",

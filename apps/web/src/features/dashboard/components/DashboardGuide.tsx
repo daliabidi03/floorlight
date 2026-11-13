@@ -20,7 +20,7 @@ export function DashboardGuide({ isAdmin }: { isAdmin: boolean }) {
   return (
     <Collapsible.Root>
       <Collapsible.Trigger className="group inline-flex min-h-10 items-center gap-1 rounded-field text-sm text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-        Comment lire cet écran
+        Lire cet écran
         <ChevronDown
           size={16}
           aria-hidden="true"

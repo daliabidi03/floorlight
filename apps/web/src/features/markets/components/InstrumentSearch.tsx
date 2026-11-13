@@ -22,12 +22,22 @@ const MATCHED_BY: Record<string, string> = {
   SECTOR: "trouvé par son secteur",
 };
 
+/** Où le bouton est posé : la pilule de la barre latérale, ou l'icône seule (barre repliée, dock). */
+export type InstrumentSearchVariant = "sidebar" | "icon";
+
+const TRIGGER_CLASSES: Record<InstrumentSearchVariant, string> = {
+  sidebar:
+    "flex min-h-10 w-full items-center gap-2 rounded-full border border-[color-mix(in_oklab,var(--text)_22%,transparent)] bg-bg pr-20 pl-3 text-sm text-text-muted hover:text-text",
+  icon: "inline-flex size-10 items-center justify-center rounded-full text-text-muted hover:bg-surface-2 hover:text-text",
+};
+
 /**
- * Recherche d'actif de la barre du haut du simulateur (docs/02 §7) : bouton et raccourci Ctrl+K ;
- * symbole, nom, ISIN ou secteur, fautes tolérées. Les places du monde répondent aussi, par nom,
- * ville, pays ou code MIC (EXT-26).
+ * Recherche d'actif (docs/02 §7) : la pilule de la barre latérale (EXT-89), l'icône seule quand la
+ * barre est repliée ou dans le dock d'un téléphone ; raccourci Ctrl+K partout. Symbole, nom, ISIN
+ * ou secteur, fautes tolérées. Les places du monde répondent aussi, par nom, ville, pays ou code MIC
+ * (EXT-26). Un seul bouton à la fois dans la page : le raccourci n'est écouté qu'une fois.
  */
-export function InstrumentSearch() {
+export function InstrumentSearch({ variant }: { variant: InstrumentSearchVariant }) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
@@ -82,20 +92,32 @@ export function InstrumentSearch() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          setIsOpen(true);
-        }}
-        aria-keyshortcuts="Control+K Meta+K"
-        className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-surface-1 px-2.5 text-sm text-text-muted hover:text-text sm:px-3 2xl:min-w-64"
-      >
-        <Search size={16} aria-hidden="true" />
-        <span className="sr-only xl:not-sr-only">Rechercher un actif</span>{" "}
-        <kbd className="ml-auto hidden rounded-full border border-border px-2 font-numeric text-xs 2xl:inline">
-          Ctrl K
-        </kbd>
-      </button>
+      {/* Le raccourci est posé sur la pilule, hors du bouton : le nom accessible contient alors
+          tout le texte visible du bouton (WCAG 2.5.3) */}
+      <div className={variant === "sidebar" ? "relative" : "contents"}>
+        <button
+          type="button"
+          onClick={() => {
+            setIsOpen(true);
+          }}
+          aria-keyshortcuts="Control+K Meta+K"
+          aria-label="Rechercher un actif"
+          title={variant === "icon" ? "Rechercher un actif (Ctrl K)" : undefined}
+          className={TRIGGER_CLASSES[variant]}
+        >
+          <Search size={16} aria-hidden="true" />
+          {/* Un mot visible : la pilule tient sur une ligne dans la barre de 256 px */}
+          {variant === "sidebar" && <span>Rechercher</span>}
+        </button>
+        {variant === "sidebar" && (
+          <kbd
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-full border border-border px-2 font-numeric text-xs whitespace-nowrap text-text-muted"
+          >
+            Ctrl K
+          </kbd>
+        )}
+      </div>
       <CommandPalette
         open={isOpen}
         onOpenChange={(open) => {

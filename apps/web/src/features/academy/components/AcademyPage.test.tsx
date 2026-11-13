@@ -21,7 +21,9 @@ describe("Académie (FOR-01, FOR-02)", () => {
   it("présente les trois parcours, leurs leçons dans l'ordre, chacune un lien", async () => {
     openAcademy();
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Académie" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Académie Floorlight" }),
+    ).toBeVisible();
     const beginner = await screen.findByRole("list", { name: "Leçons du parcours Débutant" });
     expect(within(beginner).getAllByRole("listitem")).toHaveLength(8);
     expect(

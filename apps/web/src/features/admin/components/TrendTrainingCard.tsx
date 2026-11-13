@@ -13,7 +13,7 @@ import { TermLabel } from "@/shared/ui/TermLabel";
 const ALL_CLASSES = ["EQUITY", "BOND", "COMMODITY", "FOREX", "INDEX"] as const;
 
 /**
- * Entraîner une nouvelle version pour un instrument (ADM-07) : quatre modèles comparés en
+ * Nouvelle version pour un instrument (ADM-07) : quatre modèles comparés en
  * validation walk-forward, suivis en direct. La première version d'un instrument devient active ;
  * les suivantes attendent qu'un administrateur les active.
  */
@@ -25,7 +25,7 @@ export function TrendTrainingCard() {
 
   return (
     <Card
-      title="Entraîner une nouvelle version"
+      title="Nouvelle version"
       description="Référence naïve, ARIMA, XGBoost et LSTM sont comparés sur cinq ans de séances au plus ; le meilleur modèle appris est retenu."
     >
       <form
@@ -45,9 +45,8 @@ export function TrendTrainingCard() {
           emptyMessage="Aucun instrument ne correspond. Essayez un symbole (KO) ou un nom."
         />
         <p className="text-sm text-text-muted">
-          Chaque modèle apprend sur le passé puis prédit les séances suivantes, sans jamais les voir
-          avant : <TermLabel label="validation walk-forward" code="walk-forward" />. Comptez une à
-          trois minutes.
+          <TermLabel label="Validation walk-forward" code="walk-forward" /> : le modèle ne voit
+          jamais les séances qu&apos;il prédit. Une à trois minutes.
         </p>
         <div>
           <Button type="submit" disabled={symbol === "" || isStarting || isRunning}>

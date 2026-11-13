@@ -20,6 +20,7 @@ import {
 import { fakePortfolio } from "@/test/fake-portfolios";
 import { emitRealtime } from "@/test/fake-realtime";
 import { fakeOrder, fakePreTradeCheck, fakePreview } from "@/test/fake-trading";
+import { readHint } from "@/test/hints";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -119,7 +120,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     // En-tête, quatre prix vendeurs puis deux prix acheteurs
     expect(rows).toHaveLength(7);
     expect(rows[1]).toHaveTextContent("100,093 490");
-    expect(normalizeSpaces(book.textContent)).toContain(
+    expect(await readHint(userEvent.setup(), book, "À retenir")).toContain(
       "acheter 6 702 titres ferait monter le prix",
     );
     expect(
@@ -302,7 +303,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     await renderAppAt("/trade?symbol=KO");
     const user = userEvent.setup();
 
-    const summary = await screen.findByText("Protéger la position (facultatif)");
+    const summary = await screen.findByText("Protéger (facultatif)");
     await user.click(summary);
     await user.type(screen.getByLabelText("Stop-loss (USD)"), "40");
     await user.click(summary);

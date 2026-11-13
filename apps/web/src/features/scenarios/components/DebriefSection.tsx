@@ -25,7 +25,7 @@ export function DebriefSection({ run, debrief, onReplay, isReplaying }: DebriefS
   const currency = run.scenario.currency as CurrencyCode;
   const assets = run.scenario.assets;
   return (
-    <section aria-labelledby="debriefing" className="flex flex-col gap-4">
+    <section data-audit-content="" aria-labelledby="debriefing" className="flex flex-col gap-4">
       <h2 id="debriefing" className="text-xl font-semibold">
         Débriefing
       </h2>

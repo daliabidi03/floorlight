@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useCurrentUser } from "../hooks/useCurrentUser";
@@ -27,7 +28,7 @@ export function RequirePermission({ permission, title, children }: RequirePermis
   if (loadingProblem !== null) {
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <h1 className="text-2xl">{title}</h1>
+        <PageHeader title={title} />
         <ErrorState
           title="Impossible de vérifier vos accès"
           message={loadingProblem.detail}
@@ -48,7 +49,7 @@ export function RequirePermission({ permission, title, children }: RequirePermis
   if (!hasPermission(permission)) {
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <h1 className="text-2xl">{title}</h1>
+        <PageHeader title={title} />
         <EmptyState
           image="chambre-forte-1967"
           title="Accès réservé"

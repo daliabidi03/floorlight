@@ -143,16 +143,16 @@ export function PositionRiskCard({
         />
         {riskiest?.valueAtRisk != null && (
           <TakeawayLine>
-            {`la position qui peut perdre le plus en une séance : ${riskiest.symbol} (${title} : ${formatAmount(riskiest.valueAtRisk, currency)}).`}
+            {`${riskiest.symbol} peut perdre le plus en une séance ; ${title} : ${formatAmount(riskiest.valueAtRisk, currency)}.`}
           </TakeawayLine>
         )}
         {risk.bondValue !== null &&
           risk.bondModifiedDuration !== null &&
           risk.bondRateShockLoss !== null && (
             <p className="text-sm text-text">
-              Obligations : {formatAmount(risk.bondValue, currency)}, duration modifiée moyenne de{" "}
-              {formatNumber(risk.bondModifiedDuration, 2)} ; si les taux montent d'un point, elles
-              perdraient environ {formatAmount(risk.bondRateShockLoss, currency)}
+              Obligations : {formatAmount(risk.bondValue, currency)}, duration{" "}
+              {formatNumber(risk.bondModifiedDuration, 2)}. Un point de taux en plus : perte
+              d&apos;environ {formatAmount(risk.bondRateShockLoss, currency)}
               {risk.bondDv01 === null
                 ? "."
                 : ` (${formatAmount(risk.bondDv01, currency)} par point de base).`}

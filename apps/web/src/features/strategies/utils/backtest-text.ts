@@ -21,12 +21,12 @@ export function comparisonTakeaway(strategies: StrategyResultResponse[]): string
     return "";
   }
   const reference = strategies.find((strategy) => strategy.templateId === BUY_AND_HOLD);
-  const bestText = `${best.name} finit en tête : ${formatPercent(best.metrics.totalReturn)}`;
+  const bestText = `${best.name} en tête : ${formatPercent(best.metrics.totalReturn)}`;
   if (reference === undefined) {
     return `${bestText}, frais compris.`;
   }
   if (reference === best) {
     return `${bestText}. Aucune stratégie active n'a fait mieux que l'achat-conservation, frais compris.`;
   }
-  return `${bestText}, contre ${formatPercent(reference.metrics.totalReturn)} pour l'achat-conservation, frais compris.`;
+  return `${bestText}, contre ${formatPercent(reference.metrics.totalReturn)} en achat-conservation, frais compris.`;
 }

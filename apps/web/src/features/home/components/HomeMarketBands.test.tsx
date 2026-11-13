@@ -1,0 +1,149 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+
+import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
+import { FAKE_COURSES } from "@/test/fake-academy";
+import { fakeMovers, fakeOverviewItem, homeHandlers, overviewHandlers } from "@/test/fake-home";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+function homePlatform(overrides = {}) {
+  return {
+    ...homeHandlers(),
+    ...overviewHandlers(),
+    "GET /api/v1/public/academy": () => jsonResponse(200, FAKE_COURSES),
+    ...overrides,
+  };
+}
+
+function spaces(text: string | null): string {
+  return (text ?? "").replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ");
+}
+
+describe("accueil : résumé des marchés et économie (EXT-90)", () => {
+  it("un visiteur voit les indices chiffrés en cartes, les autres « visibles après connexion »", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homePlatform() });
+    await renderAppAt("/");
+
+    const summary = await screen.findByRole("region", { name: "Résumé des marchés" });
+    const indices = await within(summary).findByRole("list", { name: "Grands indices" });
+    // Le TUNINDEX simulé : valeur, variation, nature et jour du chiffre
+    expect(spaces(indices.textContent)).toContain("TUNINDEX9 090,00 TND");
+    expect(within(indices).getByText("Simulé")).toBeInTheDocument();
+    expect(within(indices).getByText("au 30/10/2026")).toBeInTheDocument();
+    // Le S&P 500 réservé par son fournisseur : nommé, sans aucun chiffre
+    expect(within(indices).getByText("S&P 500")).toBeInTheDocument();
+    expect(within(indices).getByRole("link", { name: "visible après connexion" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
+    expect(spaces(indices.textContent)).not.toMatch(/5 100/);
+  });
+
+  it("classe les hausses et les baisses, date et source chaque taux à 10 ans", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homePlatform() });
+    await renderAppAt("/");
+
+    const gainers = await screen.findByRole("region", { name: "Plus fortes hausses" });
+    expect(await within(gainers).findByRole("link", { name: "Amen Bank" })).toHaveAttribute(
+      "href",
+      "/markets/AB",
+    );
+    expect(spaces(gainers.textContent)).toContain("+5,00 %");
+    const losers = screen.getByRole("region", { name: "Plus fortes baisses" });
+    expect(within(losers).getByText("Air Liquide Tunisie")).toBeInTheDocument();
+    const rates = screen.getByRole("region", { name: "Taux à 10 ans" });
+    expect(spaces(rates.textContent)).toContain("4,52 %");
+    expect(spaces(rates.textContent)).toContain("+0,05 pt");
+    expect(within(rates).getByText("Statistique officielle")).toBeInTheDocument();
+    const summary = screen.getByRole("region", { name: "Résumé des marchés" });
+    expect(spaces(summary.textContent)).toContain("885 autres sont visibles après connexion");
+  });
+
+  it("un classement fait d'obligations seulement le dit dans son titre", async () => {
+    const bond = fakeOverviewItem({
+      symbol: "BUND-2056",
+      name: "Bund 3 % 2056",
+      assetClass: "BOND",
+      provider: "OFFICIAL_CURVE",
+      unit: "EUR",
+      hasSyntheticHistory: false,
+    });
+    stubPlatform({
+      ...ANONYMOUS_HANDLERS,
+      ...homePlatform({
+        "GET /api/v1/market/public/overview/movers": () =>
+          jsonResponse(200, fakeMovers({ gainers: [bond], losers: [bond] })),
+      }),
+    });
+    await renderAppAt("/");
+
+    expect(
+      await screen.findByRole("region", { name: "Plus fortes hausses des obligations" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Plus fortes baisses des obligations" }),
+    ).toBeInTheDocument();
+  });
+
+  it("donne les chiffres officiels de chaque zone, avec période et source liée", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homePlatform() });
+    await renderAppAt("/");
+
+    const economy = await screen.findByRole("region", { name: "Économie" });
+    const zones = await within(economy).findByRole("list", { name: "Chiffres par zone" });
+    const unitedStates = within(zones).getByRole("heading", { name: "États-Unis" }).closest("li");
+    expect(unitedStates).not.toBeNull();
+    const row = within(unitedStates as HTMLElement)
+      .getByText("Chômage")
+      .closest("div") as HTMLElement;
+    expect(spaces(row.textContent)).toBe("Chômage4,2 %sept. 2026, OCDE");
+    expect(within(row).getByRole("link", { name: "OCDE" })).toHaveAttribute(
+      "href",
+      "https://data-explorer.oecd.org",
+    );
+    // Le taux de la BCT est réservé aux inscrits ; un chiffre absent n'est jamais inventé
+    const tunisia = within(zones).getByRole("heading", { name: "Tunisie" }).closest("li");
+    expect(
+      within(tunisia as HTMLElement).getByRole("link", { name: "visible après connexion" }),
+    ).toBeInTheDocument();
+    const sources = within(economy).getByRole("region", { name: "Sources" });
+    expect(spaces(sources.textContent)).toContain("relevé le 28/10/2026");
+    // Les calendriers cités dans « À venir » sont aussi des sources de la bande
+    expect(within(sources).getByRole("link", { name: "BEA" })).toBeInTheDocument();
+    const coming = within(economy).getByRole("region", { name: "À venir" });
+    expect(within(coming).getByText("PIB des États-Unis")).toBeInTheDocument();
+    expect(spaces(coming.textContent)).toContain("date provisoire");
+  });
+
+  it("une personne connectée voit le taux de chaque indice, sans mention réservée", async () => {
+    stubPlatform({ ...sessionHandlers(fakeAccount()), ...homePlatform() });
+    await renderAppAt("/");
+
+    const summary = await screen.findByRole("region", { name: "Résumé des marchés" });
+    const indices = await within(summary).findByRole("list", { name: "Grands indices" });
+    expect(spaces(indices.textContent)).toContain("S&P 5005 100,00 USD");
+    expect(within(indices).queryByText("visible après connexion")).not.toBeInTheDocument();
+  });
+
+  it("une lecture en échec le dit et propose de réessayer", async () => {
+    const user = userEvent.setup();
+    let calls = 0;
+    stubPlatform({
+      ...ANONYMOUS_HANDLERS,
+      ...homePlatform({
+        "GET /api/v1/market/public/overview/summary": () => {
+          calls += 1;
+          return jsonResponse(503, { title: "Indisponible", status: 503 });
+        },
+      }),
+    });
+    await renderAppAt("/");
+
+    const summary = await screen.findByRole("region", { name: "Résumé des marchés" });
+    expect(await within(summary).findByText(/Les marchés n'ont pas pu être lus/)).toBeVisible();
+    const before = calls;
+    await user.click(within(summary).getByRole("button", { name: "Réessayer" }));
+    expect(calls).toBeGreaterThan(before);
+  });
+});

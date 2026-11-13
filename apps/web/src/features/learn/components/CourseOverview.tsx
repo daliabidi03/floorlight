@@ -13,17 +13,21 @@ export function CourseOverview({ course, rank }: { course: CourseResponse; rank:
   return (
     <article
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-card surface-glass border p-6"
+      // La même hauteur que son squelette (LearnPage) : rien ne bouge quand les parcours arrivent
+      className="flex min-h-[23rem] flex-col gap-4 rounded-card surface-glass border p-6"
     >
-      <p className="font-numeric text-sm text-accent-text">Parcours {rank}</p>
-      <h3 id={headingId} className="flex items-center gap-1 text-xl">
-        {course.title}
+      <p className="text-sm text-accent-text">Parcours {rank}</p>
+      {/* La bulle à côté du titre, hors du titre : le nom de la section reste le titre seul */}
+      <div className="flex items-center gap-1">
+        <h3 id={headingId} className="text-xl">
+          {course.title}
+        </h3>
         <CardHint title={course.title} text={course.summary} />
-      </h3>
+      </div>
       <p className="text-sm text-text-muted">
-        <span className="font-numeric text-text">{formatPlainNumber(course.lessons.length)}</span>{" "}
-        leçons, environ <span className="font-numeric text-text">{formatPlainNumber(minutes)}</span>{" "}
-        minutes
+        {/* Les chiffres dans la police de la phrase : la chasse fixe reste aux colonnes de chiffres */}
+        <span className="text-text">{formatPlainNumber(course.lessons.length)}</span> leçons ·{" "}
+        <span className="text-text">{formatPlainNumber(minutes)}</span> min
       </p>
       <ol className="flex flex-col gap-2 border-t border-border pt-4 text-sm">
         {course.lessons.slice(0, SHOWN_LESSONS).map((lesson) => (

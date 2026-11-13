@@ -644,10 +644,18 @@ class RepresentativeBond:
     credit_spread_country: str | None
 
 
+def coupon_text(coupon: str) -> str:
+    """Le coupon écrit à la française, sans zéro inutile : « 4.250 » → « 4,25 » ; « 3.00 » → « 3 ».
+
+    Un coupon entier ne garde pas sa virgule (« Bund 3, % 2056 » avant la correction du 12/11/2026).
+    """
+    return coupon.rstrip("0").rstrip(".").replace(".", ",")
+
+
 def _ust(year: int, maturity: str, coupon: str) -> RepresentativeBond:
     return RepresentativeBond(
         f"UST-{year}",
-        f"Trésor US {coupon.rstrip('0').replace('.', ',')} % {year}",
+        f"Trésor US {coupon_text(coupon)} % {year}",
         "Trésor des États-Unis",
         "US",
         "USD",
@@ -663,7 +671,7 @@ def _ust(year: int, maturity: str, coupon: str) -> RepresentativeBond:
 def _bund(year: int, maturity: str, coupon: str) -> RepresentativeBond:
     return RepresentativeBond(
         f"BUND-{year}",
-        f"Bund {coupon.rstrip('0').replace('.', ',')} % {year}",
+        f"Bund {coupon_text(coupon)} % {year}",
         "Finanzagentur (Allemagne)",
         "DE",
         "EUR",
@@ -688,7 +696,7 @@ def _euro(
     year = maturity[:4]
     return RepresentativeBond(
         symbol,
-        f"{label} {coupon.rstrip('0').replace('.', ',')} % {year}",
+        f"{label} {coupon_text(coupon)} % {year}",
         issuer,
         country,
         "EUR",

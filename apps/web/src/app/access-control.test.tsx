@@ -129,6 +129,8 @@ describe("accès aux écrans selon la session et les permissions", () => {
     expect(within(alert).getByText(/Trop de requêtes/)).toBeInTheDocument();
     isRateLimited = false;
     await userEvent.click(within(alert).getByRole("button", { name: "Réessayer" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Marchés" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Les marchés" }),
+    ).toBeInTheDocument();
   });
 });

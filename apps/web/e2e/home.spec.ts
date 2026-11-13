@@ -181,6 +181,11 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     await expect(markets).toHaveAttribute("data-lit", "3");
     await scrollStageTo(page, "markets", 1);
     await expect(markets).toHaveAttribute("data-lit", "4");
+    // La photo de l'étage est vraiment décodée et affichée (EXT-90), pas seulement déclarée
+    const photo = markets.getByRole("img", { name: /parquet du New York Stock Exchange/ });
+    await expect
+      .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0);
   });
 
   test("avec moins d'animations : ni épinglage ni mots découpés, la révélation sans masque", async ({

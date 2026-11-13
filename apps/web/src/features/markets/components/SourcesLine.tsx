@@ -14,6 +14,7 @@ export function SourcesLine({
   }
   return (
     <ul
+      data-audit-content=""
       aria-label="Sources des données"
       className="mt-3 flex flex-col gap-1 text-xs text-text-muted"
     >

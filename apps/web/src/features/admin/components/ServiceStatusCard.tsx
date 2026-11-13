@@ -80,9 +80,7 @@ export function ServiceStatusCard({ service }: { service: ServiceHealthView }) {
             </ul>
           )}
           {service.state === "unreachable" && (
-            <p className="text-sm text-text">
-              Aucune réponse à travers le gateway. Vérifiez que le conteneur tourne : « task ps ».
-            </p>
+            <p className="text-sm text-text">Aucune réponse ; vérifier avec « task ps ».</p>
           )}
           <dl className="mt-auto flex flex-wrap gap-x-6 gap-y-1 text-xs text-text-muted">
             {service.version !== null && (

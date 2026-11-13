@@ -37,7 +37,7 @@ describe("Marchés pour un visiteur (ADR-029 D1, D2, D3)", () => {
       within(bond).getByRole("link", { name: "Bon du Trésor américain 2031" }),
     ).toHaveAttribute("href", "/markets/UST-2031");
     const coke = within(table).getByRole("row", { name: /Coca-Cola/ });
-    expect(within(coke).getByText("Réservé aux inscrits")).toBeInTheDocument();
+    expect(within(coke).getByText("Visible après connexion")).toBeInTheDocument();
     // Aucun cours de Coca-Cola, aucun nombre à décimales sur sa ligne
     expect(normalized(coke.textContent)).not.toMatch(/\d,\d/);
     // La raison est dite une fois, en tête, avec son explication sur la page Sources

@@ -131,7 +131,7 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
     await renderAppAt("/admin/stress-scenarios");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Scénarios de stress et seuils" }),
+      await screen.findByRole("heading", { level: 1, name: "Scénarios et seuils" }),
     ).toBeVisible();
     expect(screen.getByRole("link", { name: /Stress testing/ })).toHaveAttribute(
       "href",

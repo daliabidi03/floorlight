@@ -53,7 +53,7 @@ export function TimeControls({ run, isMoving, hasProblem, onAdvance }: TimeContr
           disabled={isMoving || time.isRunning}
           icon={<StepForward size={16} aria-hidden="true" />}
         >
-          Jouer la séance suivante
+          Séance suivante
         </Button>
         <Button
           variant="secondary"

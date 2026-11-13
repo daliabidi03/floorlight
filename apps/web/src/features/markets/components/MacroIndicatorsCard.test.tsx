@@ -9,6 +9,7 @@ import {
   marketHandlers,
   TUNISIA_SOURCES,
 } from "@/test/fake-market";
+import { readHint } from "@/test/hints";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -54,20 +55,22 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
   });
 
   it("résume les décisions de taux et cite les sources avec leur date", async () => {
+    const user = userEvent.setup();
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     await renderAppAt("/markets#economie");
 
     await screen.findByRole("table", { name: TABLE_NAME });
 
-    expect(
-      normalizeSpaces(
-        screen.getByText(/banques centrales sur 5/).closest("p")?.textContent ?? null,
-      ),
-    ).toBe(
-      "À retenir : En septembre 2026, 3 banques centrales sur 5 ont relevé leur taux directeur : " +
-        "la Fed (+0,25 pt), la BCE (+0,25 pt) et la Banque du Japon (+0,25 pt).",
+    // La première proposition reste visible, la phrase entière est derrière ⓘ (EXT-87)
+    const takeaway = screen.getByText(/banques centrales sur 5/).closest("p");
+    expect(normalizeSpaces(takeaway?.textContent ?? null)).toBe(
+      "À retenir : En septembre 2026, 3 banques centrales sur 5 ont relevé leur taux directeur.",
     );
     const card = screen.getByRole("region", { name: "Indicateurs macroéconomiques" });
+    expect(await readHint(user, card, "À retenir")).toBe(
+      "En septembre 2026, 3 banques centrales sur 5 ont relevé leur taux directeur : " +
+        "la Fed (+0,25 pt), la BCE (+0,25 pt) et la Banque du Japon (+0,25 pt).",
+    );
     const sources = within(card).getByRole("list", { name: "Sources des données" });
     expect(within(sources).getAllByRole("listitem")).toHaveLength(3);
     expect(within(sources).getByRole("link", { name: /OCDE, Data Explorer/ })).toHaveAttribute(

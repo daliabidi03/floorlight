@@ -36,4 +36,10 @@ describe("détails du journal d'audit", () => {
     expect(auditDetailText("symbol", "KO")).toBe("Symbole : KO");
     expect(auditDetailText("champInconnu", "valeur")).toBe("champInconnu : valeur");
   });
+
+  it("écrit en français le public et les destinataires d'une annonce, jamais un code de rôle", () => {
+    expect(auditDetailText("audience", "TRADER")).toBe("Public : Les traders");
+    expect(auditDetailText("audience", "ALL")).toBe("Public : Tous les comptes actifs");
+    expect(auditDetailText("recipients", "212")).toBe("Destinataires : 212");
+  });
 });

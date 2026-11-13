@@ -110,7 +110,7 @@ function OfficialSources() {
 export function SiteFooter() {
   return (
     <footer className="site-footer border-t border-[var(--hairline)] bg-surface-1">
-      <div className="mx-auto max-w-[1500px] px-4 pt-14 pb-8 md:px-8">
+      <div className="public-frame pt-14 pb-8">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
           {/* Sur l'accueil, chaque ligne apparaît à son tour (ADR-063 D2) ; ailleurs, l'attribut est inerte */}
           <div

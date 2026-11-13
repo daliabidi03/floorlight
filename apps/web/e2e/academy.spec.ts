@@ -124,7 +124,9 @@ test.describe("Académie", () => {
 
     await expect(page.getByText("Leçon introuvable")).toBeVisible();
     await page.getByRole("link", { name: "Voir les parcours" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Académie" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Académie Floorlight" }),
+    ).toBeVisible();
   });
 });
 

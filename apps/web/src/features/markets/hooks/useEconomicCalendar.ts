@@ -9,10 +9,13 @@ const CALENDAR_REFRESH_MS = 3_600_000;
 /** Un visiteur voit les deux semaines à venir (route publique, ADR-022 D7). */
 const PUBLIC_DAYS = 14;
 
-/** Publications officielles et décisions des banques centrales à venir (UI-06, étape 3d). */
-export function useEconomicCalendar() {
+/**
+ * Publications officielles et décisions des banques centrales à venir (UI-06, étape 3d).
+ * `isEnabled` à faux retarde la lecture (une bande de l'accueil encore loin de l'écran).
+ */
+export function useEconomicCalendar(isEnabled = true) {
   const status = useSession();
-  const isKnown = status !== "checking";
+  const isKnown = status !== "checking" && isEnabled;
   const isSignedIn = status === "authenticated";
   const options = { refetchInterval: CALENDAR_REFRESH_MS };
   const signedIn = useGetEconomicCalendar(undefined, {

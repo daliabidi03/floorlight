@@ -51,7 +51,7 @@ test.describe("notifications (plateforme réelle)", () => {
     const panel = await openBell(page);
     await expect(panel.getByRole("link", { name: "Ordre exécuté : achat de 2 KO" })).toBeVisible();
     expect((await analyzeAccessibility(page)).violations).toEqual([]);
-    await panel.getByRole("button", { name: "Tout marquer comme lu" }).click();
+    await panel.getByRole("button", { name: "Marquer tout lu" }).click();
     await expect(page.getByRole("button", { name: NOTHING_UNREAD })).toBeVisible();
 
     await page.keyboard.press("Escape");
@@ -93,7 +93,9 @@ test.describe("notifications (plateforme réelle)", () => {
     const adminProblems = collectConsoleProblems(admin);
     await signIn(admin, "admin@floorlight.test");
     await admin.goto("/admin/announcements");
-    await expect(admin.getByRole("heading", { level: 1, name: "Annonces" })).toBeVisible();
+    await expect(
+      admin.getByRole("heading", { level: 1, name: "Annonces de la plateforme" }),
+    ).toBeVisible();
     await admin.getByLabel("Destinataires").selectOption("TRADER");
     await admin.getByLabel("Titre").fill(title);
     await admin.getByLabel(/^Texte/).fill("Une annonce de parcours réel.");
@@ -113,9 +115,9 @@ test.describe("notifications (plateforme réelle)", () => {
     await signInAsNewClient(page, "alerte");
     await page.goto("/markets/KO");
     const card = page.getByRole("region", { name: "Alerte de prix" });
-    await card.getByLabel("Quand le cours passe").selectOption("ABOVE");
+    await card.getByLabel("Seuil de prix").selectOption("ABOVE");
     // Un seuil très haut : l'alerte attend (un seuil déjà franchi est refusé)
-    await card.getByLabel(/^Seuil/).fill("99999");
+    await card.getByRole("textbox", { name: /^Seuil \(/ }).fill("99999");
     await card.getByRole("button", { name: "Créer l'alerte" }).click();
     const alerts = card.getByRole("list", { name: "Alertes de prix sur KO" });
     await expect(alerts).toContainText("Au-dessus de");

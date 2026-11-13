@@ -111,11 +111,11 @@ describe("Graphique de la fiche actif (UI-07)", () => {
       header.getByText(/En EUR, une bougie par 1 jour, du 22\/10\/2026 au 27\/10\/2026/),
     ).toBeInTheDocument();
     // 190,50 / 170,20 - 1 = +11,93 %
+    // Le mouvement d'abord ; la période et les extrêmes derrière ⓘ (EXT-87)
     expect(normalizeSpaces(header.getByText(/le cours a progressé/).textContent)).toBe(
-      "À retenir : Du 22/10/2026 au 27/10/2026, le cours a progressé de +11,93 %, " +
-        "de 170,20 à 190,50 EUR " +
-        "(plus haut 193,60, plus bas 168,40).",
+      "À retenir : le cours a progressé de +11,93 %, de 170,20 à 190,50 EUR.",
     );
+    expect(header.getByRole("button", { name: /C'est quoi : À retenir/ })).toBeInTheDocument();
   });
 
   it("change d'unité de temps et prolonge la bougie en cours à chaque cotation reçue", async () => {

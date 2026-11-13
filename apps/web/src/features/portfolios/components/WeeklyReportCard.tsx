@@ -15,7 +15,7 @@ export function WeeklyReportCard({ portfolioId }: { portfolioId: string }) {
       <div className="flex flex-col gap-3">
         <div>
           <Button variant="secondary" onClick={report.download} disabled={report.isPreparing}>
-            {report.isPreparing ? "Préparation du PDF…" : "Télécharger le dernier rapport"}
+            {report.isPreparing ? "Préparation du PDF…" : "Dernier rapport"}
           </Button>
         </div>
         {report.problem !== null && (

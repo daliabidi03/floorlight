@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+
+import { fakeOverviewItem } from "@/test/fake-home";
+
+import {
+  dataKindsOf,
+  formatOverviewValue,
+  rateChangeText,
+  sharedDataKinds,
+  unitOf,
+  valueDayOf,
+} from "./overview";
+
+function spaces(text: string): string {
+  return text.replace(/[\u00a0\u202f]/g, " ");
+}
+
+describe("résumé des marchés : textes calculés sur les données (ADR-022, EXT-90)", () => {
+  it("écrit un cours avec 2 décimales, une devise sous 10 avec 4, un taux en %", () => {
+    expect(spaces(formatOverviewValue(fakeOverviewItem({ lastValue: 9090.5 })))).toBe("9 090,50");
+    expect(formatOverviewValue(fakeOverviewItem({ lastValue: 1.08421 }))).toBe("1,0842");
+    expect(spaces(formatOverviewValue(fakeOverviewItem({ kind: "RATE", lastValue: 4.5 })))).toBe(
+      "4,50 %",
+    );
+    expect(formatOverviewValue(fakeOverviewItem({ lastValue: null }))).toBe("—");
+  });
+
+  it("une même colonne garde deux décimales, sans perdre la précision d'un cours sous 10", () => {
+    // 9,7800 TND et 10,53 TND côte à côte : les zéros de fin ne sont plus écrits
+    expect(formatOverviewValue(fakeOverviewItem({ lastValue: 9.78 }))).toBe("9,78");
+    expect(formatOverviewValue(fakeOverviewItem({ lastValue: 10.53 }))).toBe("10,53");
+    expect(formatOverviewValue(fakeOverviewItem({ lastValue: 9.7825 }))).toBe("9,7825");
+    expect(formatOverviewValue(fakeOverviewItem({ lastValue: 9.5 }))).toBe("9,50");
+  });
+
+  it("une liste dont tous les chiffres ont la même nature la dit une fois", () => {
+    const simulated = fakeOverviewItem({ hasSyntheticHistory: true });
+    const computed = fakeOverviewItem({ provider: "OFFICIAL_CURVE", hasSyntheticHistory: false });
+
+    expect(dataKindsOf(simulated)).toEqual(["simulated", "synthetic"]);
+    expect(dataKindsOf(computed)).toEqual(["computed"]);
+    expect(dataKindsOf(fakeOverviewItem({ provider: "BCT", hasSyntheticHistory: false }))).toEqual([
+      "official",
+    ]);
+    expect(sharedDataKinds([simulated, { ...simulated, symbol: "AB" }])).toEqual([
+      "simulated",
+      "synthetic",
+    ]);
+    expect(sharedDataKinds([simulated, computed])).toBeNull();
+    expect(sharedDataKinds([])).toBeNull();
+  });
+
+  it("l'unité est la devise, et rien pour un taux", () => {
+    expect(unitOf(fakeOverviewItem())).toBe("TND");
+    expect(unitOf(fakeOverviewItem({ kind: "RATE", unit: "%" }))).toBe("");
+  });
+
+  it("l'écart d'un taux est écrit en points, signé", () => {
+    expect(rateChangeText(fakeOverviewItem({ kind: "RATE", change: 0.05 }))).toBe("+0,05 pt");
+    expect(rateChangeText(fakeOverviewItem({ kind: "RATE", change: -0.1 }))).toBe("-0,10 pt");
+    expect(rateChangeText(fakeOverviewItem())).toBeUndefined();
+  });
+
+  it("date chaque chiffre de son jour, et rien pour un chiffre réservé (ADR-034)", () => {
+    expect(valueDayOf(fakeOverviewItem({ lastDay: "2026-11-12" }))).toBe("au 12/11/2026");
+    expect(valueDayOf(fakeOverviewItem({ lastDay: null }))).toBeNull();
+  });
+});

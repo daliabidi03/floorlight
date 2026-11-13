@@ -11,7 +11,7 @@ const SCORE_TEXT = "score = R − ½ × DDmax";
  */
 export function ScoreExplanation() {
   return (
-    <Card title="Comment se joue le classement" headingLevel={2}>
+    <Card isContent title="Comment se joue le classement" headingLevel={2}>
       <div className="flex flex-col gap-3 text-sm">
         <p>
           Chacun part du même capital, sur les mêmes dates. Le classement ne retient pas seulement

@@ -40,7 +40,7 @@ export function PreferencesCard() {
           options={CURRENCIES}
         />
         <SelectField
-          label="Fuseau horaire des dates affichées"
+          label="Fuseau horaire"
           value={preferences.timezone}
           onChange={(event) => {
             preferences.setTimezone(event.target.value);

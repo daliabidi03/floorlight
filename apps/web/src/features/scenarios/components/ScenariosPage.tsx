@@ -40,8 +40,10 @@ function ScenarioCard({
   const history = scenario.history ?? null;
   return (
     <Card
+      isContent
       title={scenario.title}
-      description={scenario.summary}
+      // Le résumé et l'inspiration derrière ⓘ : la carte garde l'objectif, la durée et le capital
+      description={`${scenario.summary} ${scenario.inspiration}`}
       headingLevel={3}
       actions={<DataBadge kind={history === null ? "simulated" : "replay"} />}
     >
@@ -61,7 +63,6 @@ function ScenarioCard({
         <dt className="font-medium">Capital de départ</dt>
         <dd>{formatMoney(scenario.capital, scenario.currency as CurrencyCode, 0)}, déjà investi</dd>
       </dl>
-      <p className="mt-3 text-sm text-text-muted">{scenario.inspiration}</p>
       <div className="mt-4">
         <Button
           onClick={onStart}
@@ -150,11 +151,10 @@ export function ScenariosPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Scénarios de marché"
-        description="Vous gérez un portefeuille déjà investi, séance par séance."
+        description="Vous gérez un portefeuille déjà investi, séance par séance. Une crise réelle rejoue les cours qui ont eu lieu, ramenés à 100 ; un scénario inventé génère ses cours pour la partie."
       />
       <Notice tone="info" title="Argent du scénario">
-        Le capital ne touche pas vos portefeuilles. Une crise réelle rejoue les cours qui ont eu
-        lieu, ramenés à 100 ; un scénario inventé génère ses cours pour la partie.
+        Le capital ne touche pas vos portefeuilles.
       </Notice>
       {start.problem !== null && (
         <Notice tone="warning" title="Partie impossible à commencer">

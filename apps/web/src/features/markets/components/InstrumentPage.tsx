@@ -42,6 +42,7 @@ import { InstrumentTermsCard } from "./InstrumentTermsCard";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { TechnicalReadingsCard } from "./TechnicalReadingsCard";
 import { TradingHoursCard } from "./TradingHoursCard";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { PagePurpose } from "@/shared/ui/PagePurpose";
 import { InstrumentLogo } from "./InstrumentLogo";
 import { LogoCreditCard } from "./LogoCreditCard";
@@ -168,6 +169,8 @@ export function InstrumentPage() {
   return (
     <div className="flex flex-col gap-6">
       <BackLink to="/markets" label="Tous les marchés" />
+      {/* Sans fiche (chargement, erreur), la page garde un en-tête : le symbole demandé (EXT-87) */}
+      {sheet.instrument === null && <PageHeader title={symbol} isEntityTitle />}
       {sheet.isLoading && (
         <div aria-busy="true" className="flex flex-col gap-4">
           <Skeleton className="h-10 w-64" />
@@ -194,7 +197,7 @@ export function InstrumentPage() {
       )}
       {sheet.instrument !== null && (
         <>
-          <header className="flex flex-wrap items-end justify-between gap-4">
+          <header data-page-header="" className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-2">
               <p className="flex flex-wrap items-center gap-x-1 text-sm text-text-muted">
                 <TermLabel
@@ -204,7 +207,7 @@ export function InstrumentPage() {
                 ·
                 <TermLabel label={sheet.instrument.market.name} code="exchange" />
               </p>
-              <h1 className="flex flex-wrap items-center gap-3 text-2xl">
+              <h1 data-entity-title="" className="flex flex-wrap items-center gap-3 text-2xl">
                 <InstrumentLogo
                   logoUrl={sheet.instrument.logoUrl}
                   name={sheet.instrument.name}

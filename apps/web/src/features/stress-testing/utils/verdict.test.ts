@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+
+import type {
+  BankResultResponse,
+  IndicatorGuideResponse,
+  StressRunResponse,
+} from "@/shared/lib/api/generated/risk-lab";
+import { FAKE_STRESS_GUIDE } from "@/test/fake-stress-guide";
+
+import { demoSteps, keyFigures, verdictOf, verdictReason, watchNote } from "./verdict";
+
+const GUIDE: IndicatorGuideResponse[] = FAKE_STRESS_GUIDE.indicators;
+
+function bank(overrides: Partial<BankResultResponse> = {}): BankResultResponse {
+  return {
+    bankCode: "CONVENTIONAL-SECTOR",
+    bankName: "Banques conventionnelles tunisiennes",
+    bankType: "CONVENTIONAL",
+    origin: "COMPUTED",
+    indicators: [
+      {
+        code: "SOLVENCY_RATIO",
+        label: "Ratio de solvabilité",
+        start: 0.134,
+        values: [0.126, 0.118, 0.095],
+        zones: ["GREEN", "ORANGE", "RED"],
+      },
+    ],
+    creditLosses: 120,
+    marketLosses: 30,
+    revenueLosses: 10,
+    absorbedByDepositors: 0,
+    equityImpact: -160,
+    capitalNeed: 42,
+    resilienceScore: 0,
+    yearsBeforeBreach: 3,
+    breachYear: 2027,
+    worstZone: "RED",
+    ...overrides,
+  };
+}
+
+function spaces(text: string): string {
+  return text.replace(/[\u00a0\u202f]/g, " ");
+}
+
+describe("verdict d'un stress test (EXT-91)", () => {
+  it("fragile si la solvabilité franchit son minimum ; un autre indicateur rouge reste à surveiller", () => {
+    expect(verdictOf(bank(), keyFigures(bank(), GUIDE))).toBe("FRAGILE");
+    const roaOnly = bank({
+      breachYear: null,
+      worstZone: "RED",
+      indicators: [
+        {
+          code: "SOLVENCY_RATIO",
+          label: "Ratio de solvabilité",
+          start: 0.145,
+          values: [0.13, 0.115, 0.107],
+          zones: ["GREEN", "ORANGE", "ORANGE"],
+        },
+        {
+          code: "ROA",
+          label: "ROA",
+          start: 0.009,
+          values: [-0.012, -0.004, 0.002],
+          zones: ["RED", "RED", "ORANGE"],
+        },
+      ],
+    });
+    const figures = keyFigures(roaOnly, GUIDE);
+    expect(verdictOf(roaOnly, figures)).toBe("RESISTS");
+    expect(verdictReason(roaOnly, figures, [2025, 2026, 2027])).toBe(
+      "Solvabilité et liquidité restent au-dessus de leurs seuils.",
+    );
+    expect(spaces(watchNote(roaOnly, GUIDE, [2025, 2026, 2027]) ?? "")).toBe(
+      "À surveiller : la rentabilité des actifs (ROA) en zone rouge en 2025 (-1,2 %).",
+    );
+  });
+
+  it("donne la solvabilité avant et au plus bas, face au minimum réglementaire de 10 %", () => {
+    const [solvency] = keyFigures(bank(), GUIDE);
+    expect(solvency).toMatchObject({
+      code: "SOLVENCY_RATIO",
+      before: 0.134,
+      worst: 0.095,
+      threshold: 0.1,
+      isRegulatory: true,
+      isBreached: true,
+    });
+    expect(solvency?.explanation).toContain("minimum réglementaire de 10 %");
+  });
+
+  it("dit en mots simples le seuil franchi et l'année", () => {
+    const fragile = bank();
+    expect(spaces(verdictReason(fragile, keyFigures(fragile, GUIDE), [2025, 2026, 2027]))).toBe(
+      "La solvabilité passe sous 10,0 % en 2027.",
+    );
+  });
+
+  it("raconte la démo en quatre phrases courtes : banque, crise, effets, verdict", () => {
+    const run = {
+      scenarioName: "Hausse des taux",
+      baseYear: 2024,
+      years: [2025, 2026, 2027],
+      banks: [bank({ bankName: "Banques conventionnelles tunisiennes (19)" })],
+    } as unknown as StressRunResponse;
+    expect(demoSteps(run, GUIDE).map(spaces)).toEqual([
+      "Les 19 banques conventionnelles tunisiennes, vues comme une seule : solvabilité de 13,4 %.",
+      "Crise : hausse des taux, de 2025 à 2027.",
+      "Sa solvabilité tombe à 9,5 % au plus bas (minimum 10,0 %).",
+      "Fragile : la solvabilité passe sous 10,0 % en 2027.",
+    ]);
+  });
+});

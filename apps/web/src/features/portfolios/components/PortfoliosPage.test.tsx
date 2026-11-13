@@ -174,9 +174,7 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
     );
     expect(yen).toContain("10 000 000 JPY");
     expect(yen).not.toContain("10 000 000,00");
-    expect(
-      screen.getByText(/« Croissance » fait le meilleur parcours : \+1,50 %/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/« Croissance » fait le meilleur parcours/)).toBeInTheDocument();
   });
 
   it("explique une panne et propose de réessayer", async () => {

@@ -21,10 +21,10 @@
   {
    "id": "page:/academy",
    "kind": "PAGE",
-   "title": "Académie",
+   "title": "Académie Floorlight",
    "text": "Apprendre la finance de marché, leçon par leçon. Parcours, leçons, exercices, quiz, scénarios de marché, stratégies avancées.",
    "link": "/academy",
-   "source": "La page Académie",
+   "source": "La page Académie Floorlight",
    "audience": "academy:learn"
   },
   {
@@ -48,10 +48,10 @@
   {
    "id": "page:/academy/learners",
    "kind": "PAGE",
-   "title": "Où en sont mes élèves ?",
+   "title": "Suivi des élèves",
    "text": "Suivre la progression de vos élèves. Ce que chaque élève a lu et réussi, et sa progression (formateur).",
    "link": "/academy/learners",
-   "source": "La page Où en sont mes élèves ?",
+   "source": "La page Suivi des élèves",
    "audience": "learner_progress:read"
   },
   {
@@ -67,7 +67,7 @@
    "id": "page:/academy/lessons/:slug",
    "kind": "PAGE",
    "title": "Leçon",
-   "text": "Lire une leçon, puis faire son quiz et son exercice. Une leçon courte, son schéma interactif et le lien pour essayer dans le simulateur.",
+   "text": "Lire, manipuler, puis répondre au quiz. Une leçon courte, son schéma interactif et le lien pour essayer dans le simulateur.",
    "link": "",
    "source": "La page Leçon",
    "audience": "academy:learn"
@@ -111,10 +111,10 @@
   {
    "id": "page:/actuarial",
    "kind": "PAGE",
-   "title": "Ce produit d'assurance est-il bien tarifé ?",
+   "title": "Tarifer une assurance",
    "text": "Tarifer une assurance et provisionner ses sinistres. Tarification, marges, sinistralité et provisionnement des sinistres.",
    "link": "/actuarial",
-   "source": "La page Ce produit d'assurance est-il bien tarifé ?",
+   "source": "La page Tarifer une assurance",
    "audience": "actuarial:use"
   },
   {
@@ -138,10 +138,10 @@
   {
    "id": "page:/admin/announcements",
    "kind": "PAGE",
-   "title": "Annonces",
+   "title": "Annonces de la plateforme",
    "text": "Envoyer une annonce à tous ou à un rôle. Une annonce à tous les comptes ou à un rôle ; l'historique des envois.",
    "link": "/admin/announcements",
-   "source": "La page Annonces",
+   "source": "La page Annonces de la plateforme",
    "audience": "announcements:send"
   },
   {
@@ -183,10 +183,10 @@
   {
    "id": "page:/admin/market-data",
    "kind": "PAGE",
-   "title": "Données de marché et actualités",
+   "title": "Données de marché",
    "text": "Gérer les instruments, les sources et les flux d'actualités. Instruments, sources de données, flux d'actualités.",
    "link": "/admin/market-data",
-   "source": "La page Données de marché et actualités",
+   "source": "La page Données de marché",
    "audience": "market_data:manage"
   },
   {
@@ -219,19 +219,19 @@
   {
    "id": "page:/admin/simulation-settings",
    "kind": "PAGE",
-   "title": "Quelles données font bouger les marchés ?",
+   "title": "Paramètres de simulation",
    "text": "Choisir le mode des prix et régler la simulation. Mode du moteur de marché, volatilités, dérives, sauts, vitesse du rejeu.",
    "link": "/admin/simulation-settings",
-   "source": "La page Quelles données font bouger les marchés ?",
+   "source": "La page Paramètres de simulation",
    "audience": "simulation_settings:manage"
   },
   {
    "id": "page:/admin/statistics",
    "kind": "PAGE",
-   "title": "Comment la plateforme est-elle utilisée ?",
+   "title": "Usage de la plateforme",
    "text": "Voir l'usage de la plateforme : comptes, ordres, modules. Utilisateurs actifs, ordres, concours, usage des modules.",
    "link": "/admin/statistics",
-   "source": "La page Comment la plateforme est-elle utilisée ?",
+   "source": "La page Usage de la plateforme",
    "audience": "statistics:read"
   },
   {
@@ -264,10 +264,10 @@
   {
    "id": "page:/arena",
    "kind": "PAGE",
-   "title": "Arène",
+   "title": "Arène des traders",
    "text": "Participer à des concours et comparer vos résultats. Concours, défis, classements ajustés au risque et badges.",
    "link": "/arena",
-   "source": "La page Arène",
+   "source": "La page Arène des traders",
    "audience": "arena:compete"
   },
   {
@@ -300,10 +300,10 @@
   {
    "id": "page:/dashboard",
    "kind": "PAGE",
-   "title": "Comment va mon portefeuille ?",
+   "title": "Tableau de bord",
    "text": "Voir d'un coup d'œil votre argent, vos risques et les marchés. Vue d'ensemble personnalisable : valeur, performance et risque, en widgets.",
    "link": "/dashboard",
-   "source": "La page Comment va mon portefeuille ?",
+   "source": "La page Tableau de bord",
    "audience": "ALL"
   },
   {
@@ -390,10 +390,10 @@
   {
    "id": "page:/markets",
    "kind": "PAGE",
-   "title": "Marchés",
+   "title": "Les marchés",
    "text": "Trouver un instrument, suivre son cours et ouvrir sa fiche. Instruments par classe d'actif, cotations en direct, recherche avec Ctrl+K.",
    "link": "/markets",
-   "source": "La page Marchés",
+   "source": "La page Les marchés",
    "audience": "market:read"
   },
   {
@@ -507,26 +507,26 @@
   {
    "id": "page:/stress-testing",
    "kind": "PAGE",
-   "title": "Cette banque résiste-t-elle au scénario ?",
-   "text": "Mesurer comment une banque résiste à une crise. Banques conventionnelles et islamiques, scénarios, modèles, résultats, questions XAI.",
+   "title": "Stress testing bancaire",
+   "text": "Choisir une banque et une crise, puis lire le verdict. Banques conventionnelles et islamiques, scénarios, modèles, résultats, questions XAI.",
    "link": "/stress-testing",
-   "source": "La page Cette banque résiste-t-elle au scénario ?",
+   "source": "La page Stress testing bancaire",
    "audience": "stress_test:run"
   },
   {
    "id": "page:/stress-testing/scenarios-and-thresholds",
    "kind": "PAGE",
-   "title": "Scénarios de stress et seuils",
+   "title": "Scénarios et seuils",
    "text": "Publier les scénarios de stress et régler les seuils des zones. Scénarios publiés pour tous et seuils des zones verte, orange, rouge.",
    "link": "/stress-testing/scenarios-and-thresholds",
-   "source": "La page Scénarios de stress et seuils",
+   "source": "La page Scénarios et seuils",
    "audience": "stress_scenario:manage"
   },
   {
    "id": "page:/trade",
    "kind": "PAGE",
    "title": "Passer un ordre",
-   "text": "Passer un ordre, après un contrôle du risque. Ticket d'ordre et feu de risque avant chaque transaction.",
+   "text": "Acheter ou vendre, après un contrôle du risque. Ticket d'ordre et feu de risque avant chaque transaction.",
    "link": "/trade",
    "source": "La page Passer un ordre",
    "audience": "order:place"
@@ -1129,7 +1129,7 @@
    "id": "formula:F-PRF-02",
    "kind": "FORMULA",
    "title": "F-PRF-02 — Rendement sur une période",
-   "text": "Définition : rendement simple , où est la dernière valeur et la dernière valeur connue au premier jour de la période : la veille (1 jour), 7 jours avant (1 semaine), le même jour 1, 3 ou 12 mois plus tôt (le dernier jour du mois s'il n'existe pas : 31/03 → 28/02). Pour une période plus longue que le portefeuille (et « depuis le début »), est sa valeur à l'ouverture : le capital initial, avant tout ordre (aussi après une réinitialisation). Le premier point de la courbe est déjà une fin de journée : pris comme départ, il effaçait les frais et l'écart des ordres du premier jour (erreur trouvée …",
+   "text": "Définition : rendement simple , où est la dernière valeur et la dernière valeur connue au premier jour de la période : la veille (1 jour), 7 jours avant (1 semaine), le même jour 1, 3, 12 ou 60 mois plus tôt (le dernier jour du mois s'il n'existe pas : 31/03 → 28/02) ; depuis le début de l'année (YTD), le 31 décembre de l'année précédente. Pour une période plus longue que le portefeuille (et « depuis le début »), est sa valeur à l'ouverture : le capital initial, avant tout ordre (aussi après une réinitialisation). Le premier point de la courbe est déjà une fin de journée : pris comme départ, …",
    "link": "",
    "source": "docs/formules.md, fiche F-PRF-02",
    "audience": "ALL"
@@ -2851,6 +2851,33 @@
    "text": "Le site avait deux identités : l'accueil en Didone (plâtre, encre, or, filets), le reste en « verre et lumière » violet, chacun en sombre et en clair au choix. L'utilisateur demande une seule famille, un thème fixe par espace et beaucoup moins de texte. Le sujet officiel (PDF, relu le 12/11/2026) n'exige aucun choix de thème : ce choix disparaît partout, profil compris.",
    "link": "",
    "source": "docs/decisions/ADR-064-identite-unique-et-peu-de-texte.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-065",
+   "kind": "DECISION",
+   "title": "ADR-065 — Le tableau de bord professionnel et le cadre de toute l'application",
+   "text": "La demande décrit un tableau de bord d'après les principes d'une capture de référence. La capture n'était pas jointe : seuls ses principes, écrits dans la demande, ont servi ; son nom, ses textes, ses données, son avatar et ses éléments crypto ne sont repris nulle part. Le même cadre (barre latérale, barre du haut, dock du téléphone) s'applique ensuite à toutes les pages de l'application, et la règle n° 1 (EXT-87) doit y être vérifiée sur chaque route.",
+   "link": "",
+   "source": "docs/decisions/ADR-065-tableau-de-bord-et-cadre-de-l-application.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-066",
+   "kind": "DECISION",
+   "title": "ADR-066 — L'accueil : résumé des marchés, économie, nouvelle image",
+   "text": "L'accueil scroll-chorégraphié (EXT-86) avait retiré l'ancien résumé des marchés. La demande le rétablit dans le registre Didone, ajoute l'économie, et remplace l'image de « Quatre marchés, une seule salle », une capture du tableau de bord en thème clair qui n'existe plus depuis le lot 1.",
+   "link": "",
+   "source": "docs/decisions/ADR-066-accueil-marches-economie-image.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-067",
+   "kind": "DECISION",
+   "title": "ADR-067 — Le stress testing compris en 5 secondes",
+   "text": "L'écran ouvrait sur un titre-question et un formulaire : il fallait lire plusieurs cartes pour savoir ce qu'il faisait et si une banque tenait. La demande fixe un critère simple : une critique indépendante doit répondre « oui » à « Après 10 secondes, peux-tu dire ce que fait cette page ? ».",
+   "link": "",
+   "source": "docs/decisions/ADR-067-stress-testing-en-5-secondes.md",
    "audience": "ALL"
   },
   {

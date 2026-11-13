@@ -58,9 +58,6 @@ export const MARKETS_TITLE: WordsPart[] = [
 /** L'ordre des lignes de l'étage « Quatre marchés ». */
 export const MARKET_CLASSES: AssetClass[] = ["EQUITY", "BOND", "COMMODITY", "FOREX"];
 
-/** La date de la capture du tableau de bord (public/media/accueil, ADR-063 D5). */
-export const DASHBOARD_CAPTURED_ON = "12/11/2026";
-
 export interface FaqEntry {
   question: string;
   answer: string;

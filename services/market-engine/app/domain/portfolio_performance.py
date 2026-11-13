@@ -15,6 +15,7 @@ from enum import StrEnum
 SATURDAY = 5
 DAYS_PER_WEEK = 7
 MONTHS_PER_YEAR = 12
+FIVE_YEARS_IN_MONTHS = 5 * MONTHS_PER_YEAR
 
 # Prix d'une unité dans la devise du portefeuille, un jour donné ; None si aucun cours n'est connu
 PriceInReference = Callable[[str, date], float | None]
@@ -25,7 +26,9 @@ class Period(StrEnum):
     ONE_WEEK = "ONE_WEEK"
     ONE_MONTH = "ONE_MONTH"
     THREE_MONTHS = "THREE_MONTHS"
+    YEAR_TO_DATE = "YEAR_TO_DATE"
     ONE_YEAR = "ONE_YEAR"
+    FIVE_YEARS = "FIVE_YEARS"
     SINCE_START = "SINCE_START"
 
 
@@ -110,8 +113,13 @@ def period_start_day(period: Period, end: date) -> date | None:
         return _months_before(end, 1)
     if period is Period.THREE_MONTHS:
         return _months_before(end, 3)
+    if period is Period.YEAR_TO_DATE:
+        # Depuis le début de l'année : la dernière valeur de l'année précédente sert de départ
+        return date(end.year - 1, 12, 31)
     if period is Period.ONE_YEAR:
         return _months_before(end, MONTHS_PER_YEAR)
+    if period is Period.FIVE_YEARS:
+        return _months_before(end, FIVE_YEARS_IN_MONTHS)
     return None
 
 

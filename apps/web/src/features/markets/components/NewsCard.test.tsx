@@ -11,6 +11,7 @@ import {
   fakeNewsArticle,
   marketHandlers,
 } from "@/test/fake-market";
+import { readHint } from "@/test/hints";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -162,7 +163,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
 
     const card = await screen.findByRole("region", { name: "Actualités : Coca-Cola" });
     expect(await headlines(card, "Actualités : Coca-Cola")).toHaveLength(1);
-    expect(screen.getByRole("region", { name: "Actualités : Coca-Cola" })).toHaveTextContent(
+    expect(await readHint(userEvent.setup(), card, "Actualités : Coca-Cola")).toBe(
       "Titres de Yahoo Finance sur la société, et ceux des autres éditeurs qui la citent.",
     );
   });

@@ -9,11 +9,12 @@ const MACRO_REFRESH_MS = 3_600_000;
 
 /**
  * Derniers chiffres macroéconomiques des zones des devises, et leurs sources (UI-06). Un visiteur
- * lit la route publique, sans les chiffres de la BCT (ADR-022 D1).
+ * lit la route publique, sans les chiffres de la BCT (ADR-022 D1). `isEnabled` à faux retarde la
+ * lecture (une bande de l'accueil encore loin de l'écran, ADR-015 D8).
  */
-export function useMacroIndicators() {
+export function useMacroIndicators(isEnabled = true) {
   const status = useSession();
-  const isKnown = status !== "checking";
+  const isKnown = status !== "checking" && isEnabled;
   const isSignedIn = status === "authenticated";
   const options = { refetchInterval: MACRO_REFRESH_MS };
   const signedIn = useGetMacroIndicators({ query: { ...options, enabled: isKnown && isSignedIn } });

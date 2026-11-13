@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.annotations.Immutable;
 
@@ -74,6 +75,10 @@ public class PortfolioTransaction {
     @Column(name = "exchange_rate_at")
     private Instant exchangeRateAt;
 
+    /** Résultat réalisé d'une vente (F-TRD-09) ; vide sinon, et pour les ventes d'avant V83. */
+    @Column(name = "realized_pnl")
+    private BigDecimal realizedPnl;
+
     /** Réservé à JPA. */
     protected PortfolioTransaction() {}
 
@@ -109,8 +114,10 @@ public class PortfolioTransaction {
             TransactionKind kind,
             BigDecimal amount,
             ExecutionLine line,
-            String description) {
+            String description,
+            BigDecimal realizedPnl) {
         PortfolioTransaction transaction = cashOnly(id, portfolio, kind, amount, description, line.executedAt());
+        transaction.realizedPnl = realizedPnl;
         transaction.executionId = line.executionId();
         transaction.symbol = line.symbol();
         transaction.quantity = line.quantity();
@@ -204,6 +211,11 @@ public class PortfolioTransaction {
 
     public String description() {
         return description;
+    }
+
+    /** Résultat réalisé, pour une vente inscrite depuis V83 ; vide sinon. */
+    public Optional<BigDecimal> realizedPnl() {
+        return Optional.ofNullable(realizedPnl);
     }
 
     public Instant occurredAt() {

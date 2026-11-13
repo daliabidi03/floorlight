@@ -33,6 +33,7 @@ export function OptionLegsCard({ result }: { result: OptionStrategyEvaluationRes
   const currency = result.currency as CurrencyCode;
   return (
     <Card
+      isContent
       title="Jambes et sensibilités"
       description="Prime de Black-Scholes par action ; sensibilités par action, puis pour toute la position. Vega et rho : pour +1 point ; theta : par jour."
       headingLevel={3}

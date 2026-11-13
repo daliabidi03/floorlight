@@ -32,7 +32,7 @@ export function DataOriginSection() {
   return (
     <section
       aria-labelledby="origine-des-donnees"
-      className="mx-auto grid max-w-[1500px] grid-cols-1 gap-10 px-4 py-16 md:px-8 md:py-24 lg:grid-cols-12"
+      className="public-frame grid grid-cols-1 gap-10 py-16 md:py-24 lg:grid-cols-12"
     >
       <div className="flex flex-col gap-6 lg:col-span-5">
         <HomeSectionTitle

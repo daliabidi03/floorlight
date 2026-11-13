@@ -46,7 +46,7 @@ export function PublicInstrumentPage() {
   const loginPath = `/login?redirection=${encodeURIComponent(`/markets/${symbol}`)}`;
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 px-4 py-10 md:px-6">
+    <div className="public-frame flex min-h-dvh flex-col gap-6 py-10">
       <BackLink to="/markets" label="Tous les marchés" />
       {/* L'en-tête reste là pendant le chargement et en cas d'erreur : la page a toujours son titre */}
       <PageHeader

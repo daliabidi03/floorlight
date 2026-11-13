@@ -86,7 +86,7 @@ export function LearnersPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Où en sont mes élèves ?"
+        title="Suivi des élèves"
         description="Seul le pseudonyme de chaque élève est montré."
       />
       {error !== null && (

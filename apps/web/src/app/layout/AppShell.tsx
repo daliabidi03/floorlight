@@ -68,12 +68,8 @@ export function AppShell() {
           // Sur un téléphone, de la place pour la barre du bas : rien ne reste caché dessous
           className="relative isolate flex-1 p-4 pb-24 outline-none md:p-6 lg:p-8"
         >
-          <div
-            aria-hidden="true"
-            className="terminal-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-72"
-          />
           {/* Une seule largeur pour tous les écrans : chaque titre commence au même endroit */}
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-[1360px]">
             <GlassSurface>
               <PageTransition>
                 <Outlet />

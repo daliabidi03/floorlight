@@ -100,7 +100,7 @@ describe("Modèles d'IA (ADM-07)", () => {
     await renderAppAt("/admin/ai-models");
 
     const section = await screen.findByRole("region", { name: "Modèles du stress testing" });
-    expect(section).toHaveTextContent("la chaîne de calcul garde la régression");
+    expect(section).toHaveTextContent("la régression, vérifiable à la main, reste en service");
     expect(
       await within(section).findByRole("button", { name: /Comparer les modèles/ }),
     ).toBeEnabled();
@@ -199,7 +199,7 @@ describe("Modèles d'IA (ADM-07)", () => {
     const user = userEvent.setup();
 
     const card = await screen.findByRole("region", { name: "Score des actifs" });
-    await user.click(within(card).getByRole("button", { name: "Entraîner une nouvelle version" }));
+    await user.click(within(card).getByRole("button", { name: "Nouvelle version" }));
 
     await waitFor(() => {
       expect(start).toHaveBeenCalledOnce();

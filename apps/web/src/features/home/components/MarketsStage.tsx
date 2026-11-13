@@ -1,43 +1,25 @@
 import { formatCount } from "../utils/format-count";
 
 import { usePublicFigures } from "../hooks/usePublicFacts";
-import { DASHBOARD_CAPTURED_ON, MARKET_CLASSES, MARKETS_TITLE } from "../utils/home-content";
+import { MARKET_CLASSES, MARKETS_TITLE } from "../utils/home-content";
 import { MarketRow } from "./MarketRow";
 import { Words } from "./Words";
 
-const CAPTURE = "/media/accueil/tableau-de-bord";
-const CAPTURE_SIZES = "(min-width: 1024px) 34vw, 60vw";
-const CAPTURE_ALT =
-  "Capture du tableau de bord de Floorlight : la valeur d'un portefeuille de concours, en argent virtuel, et sa répartition.";
+const PHOTO = "/media/accueil/parquet-nyse-1963";
+const PHOTO_SIZES = "(min-width: 1024px) 34vw, 100vw";
+const PHOTO_ALT =
+  "Photo d'archive en noir et blanc : des agents de change sur le parquet du New York Stock Exchange en 1963, l'un lève un ordre de la main.";
 
-function captureSet(theme: "clair" | "sombre", format: "avif" | "webp"): string {
+function photoSet(format: "avif" | "webp"): string {
   return [560, 880]
-    .map((width) => `${CAPTURE}-${theme}-${String(width)}.${format} ${String(width)}w`)
+    .map((width) => `${PHOTO}-${String(width)}.${format} ${String(width)}w`)
     .join(", ");
-}
-
-/** La capture d'un thème : chargée seulement si elle est affichée et proche de l'écran. */
-function Capture({ theme }: { theme: "clair" | "sombre" }) {
-  return (
-    <picture className={`d-frame__picture d-frame__picture--${theme}`}>
-      <source type="image/avif" srcSet={captureSet(theme, "avif")} sizes={CAPTURE_SIZES} />
-      <source type="image/webp" srcSet={captureSet(theme, "webp")} sizes={CAPTURE_SIZES} />
-      <img
-        src={`${CAPTURE}-${theme}-560.webp`}
-        alt={CAPTURE_ALT}
-        width={880}
-        height={1100}
-        loading="lazy"
-        decoding="async"
-      />
-    </picture>
-  );
 }
 
 /**
  * Le troisième étage (ADR-063 D1), sur presque noir : les quatre classes d'actifs et leur vrai
- * nombre d'instruments, allumées une à une au défilement, à côté d'une vraie capture du tableau de
- * bord qui passe de 1,08 à 1,00. La capture ne montre aucun cours d'un fournisseur tiers.
+ * nombre d'instruments, allumées une à une au défilement, à côté d'une photo d'archive du parquet du
+ * New York Stock Exchange (1963, domaine public), qui passe de 1,08 à 1,00 (EXT-90).
  */
 export function MarketsStage() {
   const { figures } = usePublicFigures();
@@ -69,12 +51,21 @@ export function MarketsStage() {
         </div>
         <figure className="d-frame">
           <div className="d-frame__window">
-            <Capture theme="clair" />
-            <Capture theme="sombre" />
+            <picture className="d-frame__picture">
+              <source type="image/avif" srcSet={photoSet("avif")} sizes={PHOTO_SIZES} />
+              <source type="image/webp" srcSet={photoSet("webp")} sizes={PHOTO_SIZES} />
+              <img
+                src={`${PHOTO}-560.webp`}
+                alt={PHOTO_ALT}
+                width={880}
+                height={1100}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           </div>
-          <figcaption className="d-frame__label">
-            Tableau de bord, capture du {DASHBOARD_CAPTURED_ON}
-          </figcaption>
+          {/* Une photo d'archive, dite comme telle : l'auteur et l'année, le reste dans Sources */}
+          <figcaption className="d-frame__label">New York, 1963 · T. J. O'Halloran</figcaption>
         </figure>
       </div>
     </section>

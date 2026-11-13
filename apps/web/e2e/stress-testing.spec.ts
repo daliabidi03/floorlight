@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
-import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
+import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
 const ANALYST_EMAIL = "analyste@floorlight.test";
 const RUN_TIMEOUT_MS = 30_000;
@@ -27,6 +27,38 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await expect(table.getByRole("row", { name: /alpha/ })).toContainText("IFSB GN-4");
     await expect(page.getByText("Hypothèse à valider par l'encadrant")).toBeVisible();
   });
+
+  // Par l'administrateur : la démo enregistre un vrai stress test, qui ne doit pas se mêler aux
+  // analyses de l'histoire de démonstration de l'analyste (demo-story.spec.ts)
+  test(
+    "compris en 5 secondes : la phrase, les quatre étapes, la démo guidée et son verdict (EXT-91)",
+    ADMIN_ACCOUNT,
+    async ({ page }) => {
+      const consoleProblems = collectConsoleProblems(page);
+      await signIn(page, "admin@floorlight.test");
+      await page.goto("/stress-testing");
+
+      const intro = page.locator("section[aria-labelledby='stress-en-bref']");
+      await expect(
+        intro.getByText("On simule une crise sur une banque pour voir si elle reste solide."),
+      ).toBeVisible();
+      const chain = intro.getByRole("list", { name: "Les quatre étapes d'un stress test" });
+      await expect(chain.getByRole("listitem").filter({ hasText: "Étape" })).toHaveCount(4);
+
+      await intro.getByRole("button", { name: "Démo guidée" }).click();
+      await expect(chain).toContainText("vues comme une seule", { timeout: RUN_TIMEOUT_MS });
+      for (let step = 1; step < 4; step += 1) {
+        await intro.getByRole("button", { name: "Étape suivante" }).click();
+      }
+      await expect(chain).toContainText(/(Résiste|Fragile) : /);
+      const verdict = intro.getByRole("article", { name: /Banques conventionnelles tunisiennes/ });
+      await expect(verdict).toContainText(/Résiste|Fragile/);
+      await expect(verdict).toContainText("Minimum réglementaire");
+      const axe = await analyzeAccessibility(page);
+      expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+      expect(consoleProblems).toEqual([]);
+    },
+  );
 
   test("du panel à la page du rapport de la BCT", async ({ page }) => {
     const consoleProblems = collectConsoleProblems(page);
@@ -66,7 +98,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
         new URL(response.url()).pathname === "/api/v1/risk-lab/stress-tests",
       { timeout: RUN_TIMEOUT_MS },
     );
-    await page.getByRole("button", { name: "Lancer le stress test" }).click();
+    await page.getByRole("button", { name: "Lancer le test" }).click();
     await listRefreshed;
     await page.waitForLoadState("networkidle");
 
@@ -99,7 +131,10 @@ test.describe("stress testing sur la plateforme démarrée", () => {
       }),
     ).toBeVisible();
     await questions.getByLabel("Seconde banque").selectOption("ISLAMIC-C");
-    await expect(questions.getByText(/Banque islamique C/).first()).toBeVisible();
+    // Les facteurs de l'écart, relus pour la banque choisie (la phrase de la carte est derrière ⓘ)
+    await expect(
+      questions.getByRole("list", { name: /^Banque islamique C par rapport à / }),
+    ).toBeVisible();
 
     const report = page.waitForEvent("download");
     await page.getByRole("button", { name: /^Rapport PDF/ }).click();

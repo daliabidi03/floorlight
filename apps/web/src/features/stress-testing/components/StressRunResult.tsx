@@ -11,6 +11,7 @@ import { BankTypeComparison } from "./BankTypeComparison";
 import { IndicatorTrajectories } from "./IndicatorTrajectories";
 import { StressQuestions } from "./StressQuestions";
 import { StressReportButton } from "./StressReportButton";
+import { StressVerdict } from "./StressVerdict";
 
 /** Un stress test, tel qu'il a été calculé : chaque banque, et d'où viennent les chiffres. */
 export function StressRunResult({
@@ -24,6 +25,8 @@ export function StressRunResult({
   const alert = vulnerabilityAlert(run.banks);
   return (
     <div className="flex flex-col gap-6">
+      {/* Le verdict d'abord : on sait en un coup d'œil si chaque banque tient (EXT-91) */}
+      <StressVerdict run={run} />
       <section aria-labelledby="scenario-joue" className="glass-pane flex flex-col gap-1 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="scenario-joue" className="text-lg">

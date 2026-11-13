@@ -47,7 +47,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
       .getByRole("navigation", { name: "Navigation principale" })
       .getByRole("link", { name: "Marchés" })
       .click();
-    await expect(page.getByRole("heading", { level: 1, name: "Marchés" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Les marchés" })).toBeVisible();
     // Catalogue de plus de 1 000 instruments (étape D, ADR-016), dont les indices des places du
     // monde (ADR-043) : le filtre de classe dit combien chaque classe en compte ; les indices se
     // suivent sans se négocier
@@ -578,7 +578,12 @@ test.describe("marchés sur la plateforme démarrée", () => {
     const pairNews = page.getByRole("region", {
       name: "Actualités : Dollar américain / Dinar tunisien",
     });
-    await expect(pairNews).toContainText("pour le dinar, l'actualité tunisienne");
+    // La provenance du fil est derrière ⓘ, à côté du titre de la carte (EXT-87)
+    await pairNews
+      .getByRole("button", { name: "C'est quoi : Actualités : Dollar américain / Dinar tunisien" })
+      .click();
+    await expect(page.getByRole("dialog")).toContainText("pour le dinar, l'actualité tunisienne");
+    await page.keyboard.press("Escape");
     await expect(
       pairNews
         .getByRole("list", { name: /^Actualités : Dollar américain \/ Dinar tunisien, / })

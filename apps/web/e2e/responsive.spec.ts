@@ -141,7 +141,7 @@ for (const viewport of VIEWPORTS) {
         }
         if (path === "/dashboard") {
           // L'en-tête arrive après le titre ; sa valeur défile depuis zéro : on mesure à la fin
-          await expect(page.getByRole("region", { name: "Portefeuille Croissance" })).toBeVisible();
+          await expect(page.getByRole("region", { name: /Valeur du portefeuille/ })).toBeVisible();
           await settleCounters(page);
         }
 
@@ -182,7 +182,7 @@ test("sur tablette, la barre latérale est repliée en icônes et reste utilisab
   await page.goto("/dashboard");
 
   const sidebar = page.getByRole("navigation", { name: "Navigation principale" });
-  expect((await sidebar.boundingBox())?.width).toBe(72);
+  expect((await sidebar.boundingBox())?.width).toBe(76);
   await sidebar.getByRole("link", { name: "Portefeuilles" }).click();
   await expect(page).toHaveURL(/\/portfolios$/);
 });

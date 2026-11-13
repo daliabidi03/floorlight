@@ -152,8 +152,8 @@ describe("chartTakeaway", () => {
 
     // 191,30 / 170,20 - 1 = +12,397 % → « +12,40 % »
     expect(normalizeSpaces(chartTakeaway(daily, "D1", "Africa/Tunis", "0.01", "EUR"))).toBe(
-      "Du 23/10/2026 au 27/10/2026, le cours a progressé de +12,40 %, de 170,20 à 191,30 EUR " +
-        "(plus haut 191,30, plus bas 168,40).",
+      "le cours a progressé de +12,40 %, de 170,20 à 191,30 EUR ; du 23/10/2026 au 27/10/2026, " +
+        "plus haut 191,30, plus bas 168,40.",
     );
   });
 
@@ -162,8 +162,8 @@ describe("chartTakeaway", () => {
 
     // 1,11274 / 1,113 - 1 = -0,0234 % → « -0,02 % » ; 14:00 UTC = 15:00 à Tunis
     expect(normalizeSpaces(chartTakeaway(minutes, "M1", "Africa/Tunis", "0.00001", "USD"))).toBe(
-      "Du 27/10/2026 15:00 au 27/10/2026 15:01, le cours a reculé de -0,02 %, " +
-        "de 1,11300 à 1,11274 USD (plus haut 1,11300, plus bas 1,11250).",
+      "le cours a reculé de -0,02 %, de 1,11300 à 1,11274 USD ; " +
+        "du 27/10/2026 15:00 au 27/10/2026 15:01, plus haut 1,11300, plus bas 1,11250.",
     );
   });
 

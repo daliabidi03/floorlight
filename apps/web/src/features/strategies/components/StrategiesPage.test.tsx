@@ -227,7 +227,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     expect(await screen.findByText("KO du 26/10/2021 au 26/10/2026")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Croisement de moyennes mobiles finit en tête : +23,4 %, contre +12,1 % pour l'achat-conservation, frais compris.",
+        "Croisement de moyennes mobiles en tête : +23,4 %, contre +12,1 % en achat-conservation, frais compris.",
       ),
     ).toBeInTheDocument();
     const metrics = screen.getByRole("table", { name: "Mesures de chaque stratégie" });

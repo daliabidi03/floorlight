@@ -21,7 +21,7 @@ test.describe("sentiment sur la plateforme démarrée", () => {
 
     await page.goto("/admin/ai-models");
     const panel = page.getByRole("region", { name: "Sentiment des actualités" });
-    await panel.getByRole("button", { name: "Analyser les nouveaux titres" }).click();
+    await panel.getByRole("button", { name: "Analyser les titres" }).click();
     await expect(panel.getByText("Terminé").first()).toBeVisible({ timeout: ANALYSIS_TIMEOUT_MS });
     const scores = panel.getByRole("table", { name: "Mesures du sentiment par langue" });
     await expect(scores).toContainText("Français");

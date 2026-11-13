@@ -62,6 +62,15 @@ html[data-space="public"] {
   --d-edge: clamp(1rem, 6vw, 5.5rem);
 }
 
+/* Le cadre unique de la partie publique (critique de design, EXT-90) : barre, pages et pied de
+   page partent du même bord, sur 1 500 px au plus */
+.public-frame {
+  width: 100%;
+  max-width: 1500px;
+  margin-inline: auto;
+  padding-inline: var(--d-edge, 1rem);
+}
+
 /* Sur l'accueil, un seul bord pour toute la page : la barre et le pied de page s'alignent sur ses
    étages, qui vont d'un bord à l'autre ; les autres pages gardent la largeur de leur contenu */
 html[data-home] .site-header > div,
@@ -177,6 +186,19 @@ html[data-space="public"] .page-header h1 {
   font-weight: 500;
   line-height: 1.04;
   letter-spacing: -0.03em;
+}
+
+/* Le nom d'un objet (une place, un instrument) tient sur deux lignes, même sur un téléphone (EXT-87) */
+html[data-space="public"] .page-header h1[data-entity-title] {
+  font-size: clamp(1.75rem, 5vw, 4.5rem);
+}
+
+/* Sur un écran étroit, le nom arrive avec la réponse de l'API : ses deux lignes sont réservées
+   d'avance, la ligne d'objectif ne bouge pas (ADR-013 D9) */
+@media (max-width: 1023px) {
+  html[data-space="public"] .page-header h1[data-entity-title] {
+    min-height: 2lh;
+  }
 }
 
 /* Connexion et inscription : le titre tient sur une ligne dans la colonne du formulaire */

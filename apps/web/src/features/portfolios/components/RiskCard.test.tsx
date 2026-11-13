@@ -64,7 +64,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
     const text = normalizeSpaces(card.textContent);
     expect(text).toContain("Rendement sur la période+8,1 %");
     expect(text).toContain("Ratio de Sharpe0,31taux sans risque 3,75 %");
-    expect(text).toContain("Les liquidités ne rapportent pas d'intérêts dans le simulateur");
+    expect(text).toContain("Les liquidités ne rapportent rien ici");
     expect(text).toContain("Bêta0,64face au S&P 500");
     expect(text).toContain("≈ 1,9 positions de même taille");
     expect(within(card).getByText("Synthétique")).toBeInTheDocument();
@@ -84,9 +84,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
     expect(normalizeSpaces(rows[3]?.textContent ?? null)).toContain("Monte Carlo");
     expect(normalizeSpaces(rows[3]?.textContent ?? null)).toContain("150,10 USD");
     const text = normalizeSpaces(card.textContent);
-    expect(text).toContain(
-      "19 séances sur 20 de la période auraient perdu moins de 152,34 USD (1,52 % du portefeuille)",
-    );
+    expect(text).toContain("19 séances sur 20 auraient perdu moins de 152,34 USD (1,52 %).");
     expect(text).toContain("252 séances communes, du 24/10/2025 au 26/10/2026");
     expect(text).toContain("S&P 500 (SPX)");
     expect(text).toContain(
@@ -128,11 +126,9 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
     expect(bond).toContain("-138,56 USD");
     const card = screen.getByRole("region", { name: "Risque de chaque position" });
     const text = normalizeSpaces(card.textContent);
-    expect(text).toContain("la position qui peut perdre le plus en une séance : KO");
-    expect(text).toContain("si les taux montent d'un point, elles perdraient environ 138,56 USD");
-    expect(text).toContain(
-      "vos positions sont presque sans lien entre elles (au plus -0,12, entre KO et UST-2031)",
-    );
+    expect(text).toContain("KO peut perdre le plus en une séance.");
+    expect(text).toContain("Un point de taux en plus : perte d'environ 138,56 USD");
+    expect(text).toContain("À retenir : vos positions sont presque sans lien (au plus -0,12).");
   });
 
   it("note la diversification sur 100, avec ses trois parts et des suggestions (RSK-03)", async () => {

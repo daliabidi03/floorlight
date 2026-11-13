@@ -84,7 +84,7 @@ export function PortfolioPage() {
       )}
       {portfolio !== null && (
         <>
-          <header className="flex flex-wrap items-end justify-between gap-4">
+          <header data-page-header="" className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-2">
               <p className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
                 <TermLabel
@@ -94,7 +94,9 @@ export function PortfolioPage() {
               </p>
               {/* La nature des données suit toujours le titre (ADR-049 D2) */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h1 className="text-2xl hyphens-auto">{portfolio.name}</h1>
+                <h1 data-entity-title="" className="text-2xl hyphens-auto">
+                  {portfolio.name}
+                </h1>
                 <DataBadge kind="simulated" />
                 {portfolio.kind === "EXAMPLE" && <DataBadge kind="example" />}
               </div>

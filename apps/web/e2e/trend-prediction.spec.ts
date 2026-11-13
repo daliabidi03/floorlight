@@ -73,7 +73,7 @@ test.describe("prédiction de tendance sur la plateforme démarrée", () => {
     // L'entraînement est dans le journal d'audit, livré par le worker d'ai-service
     await page.goto("/admin/audit-log");
     const journal = page.getByRole("table", { name: "Journal d'audit" });
-    const search = page.getByLabel("Rechercher dans le journal");
+    const search = page.getByLabel("Rechercher", { exact: true });
     await expect
       .poll(
         async () => {

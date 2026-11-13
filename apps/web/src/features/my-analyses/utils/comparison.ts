@@ -107,5 +107,5 @@ export function comparisonTakeaway(series: ComparedSeries[]): string {
   if (best === undefined) {
     return "";
   }
-  return `${best.label} finit en tête : ${formatPercent(best.strategy.metrics.totalReturn)} sur sa période, frais compris.`;
+  return `${best.label} en tête : ${formatPercent(best.strategy.metrics.totalReturn)} sur sa période, frais compris.`;
 }

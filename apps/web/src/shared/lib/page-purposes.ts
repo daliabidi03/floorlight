@@ -30,7 +30,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
     "Tout savoir d'un instrument avant de le trader : cours, graphique, chiffres.",
   "/markets/places": "Voir les places de cotation, leurs horaires et leurs indices.",
   "/markets/places/:mic": "Voir les horaires, les jours fermés et l'indice d'une place.",
-  "/trade": "Passer un ordre, après un contrôle du risque.",
+  "/trade": "Acheter ou vendre, après un contrôle du risque.",
   "/portfolios": "Suivre vos portefeuilles : positions, gains et risques.",
   "/portfolios/:portfolioId": "Suivre un portefeuille : valeur, positions et mouvements.",
   "/transactions": "Retrouver chaque exécution, la filtrer et l'exporter.",
@@ -42,7 +42,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/my-analyses": "Retrouver vos calculs : backtests, stress tests, analyses.",
   // Apprendre
   "/academy": "Apprendre la finance de marché, leçon par leçon.",
-  "/academy/lessons/:slug": "Lire une leçon, puis faire son quiz et son exercice.",
+  "/academy/lessons/:slug": "Lire, manipuler, puis répondre au quiz.",
   "/academy/evaluations/:level": "Vérifier vos acquis sur tout un parcours.",
   "/academy/progress": "Voir vos leçons validées, vos scores et vos compétences.",
   "/academy/scenarios": "Jouer une crise de marché et voir comment vous réagissez.",
@@ -55,7 +55,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/arena": "Participer à des concours et comparer vos résultats.",
   "/arena/competitions/:competitionId": "Lire les règles d'un concours et suivre le classement.",
   // Risk Lab
-  "/stress-testing": "Mesurer comment une banque résiste à une crise.",
+  "/stress-testing": "Choisir une banque et une crise, puis lire le verdict.",
   "/actuarial": "Tarifer une assurance et provisionner ses sinistres.",
   // Administration
   "/admin/users": "Gérer les comptes, les rôles et les permissions.",

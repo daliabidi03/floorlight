@@ -322,9 +322,7 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
     expect(normalizeSpaces(byClass.textContent)).toContain("Actions2 100,00 USD · 21,0 %");
     const byCurrency = screen.getByRole("list", { name: "Par devise" });
     expect(normalizeSpaces(byCurrency.textContent)).toContain("Euro (EUR)1 100,00 USD · 11,0 %");
-    expect(
-      screen.getByText(/68,0 % en liquidités ; la plus grosse part investie : actions \(21,0 %\)/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/68,0 % en liquidités\./)).toBeInTheDocument();
   });
 
   it("relit la valeur quand un nouveau cours arrive pour un instrument détenu", async () => {

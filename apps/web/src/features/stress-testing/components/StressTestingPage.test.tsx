@@ -245,6 +245,89 @@ function stubBanks(handlers: Record<string, FakeHandler> = {}) {
   });
 }
 
+describe("Stress testing compris en 5 secondes (EXT-91)", () => {
+  it("dit en une phrase ce que fait la page, puis le schéma en quatre étapes", async () => {
+    stubBanks();
+    await renderAppAt("/stress-testing");
+
+    expect(
+      await screen.findByText("On simule une crise sur une banque pour voir si elle reste solide."),
+    ).toBeVisible();
+    const chain = screen.getByRole("list", { name: "Les quatre étapes d'un stress test" });
+    const titles = ["Banque", "Crise (choc)", "Effets sur ses indicateurs", "Verdict"];
+    for (const title of titles) {
+      expect(within(chain).getByText(title)).toBeVisible();
+    }
+    expect(screen.getByRole("button", { name: "Démo guidée" })).toBeEnabled();
+  });
+
+  it("donne le verdict d'abord : « Fragile », la solvabilité avant et au pire, le minimum de la BCT", async () => {
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
+    });
+    await renderAppAt("/stress-testing");
+
+    const verdict = await screen.findByRole("article", {
+      name: "Banques islamiques tunisiennes (3) : Fragile",
+    });
+    expect(within(verdict).getByText("Fragile")).toBeVisible();
+    expect(verdict).toHaveTextContent(/13,4\s%.*9,5\s%/);
+    expect(verdict).toHaveTextContent(/Minimum réglementaire : 10,0\s%/);
+    expect(verdict).toHaveTextContent(/La solvabilité passe sous 10,0\s% en 2027\./);
+  });
+
+  it("la démo guidée lance la hausse des taux, puis montre les quatre étapes une par une", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = stubBanks({
+      "POST /api/v1/risk-lab/stress-tests": () =>
+        jsonResponse(202, { jobId: "job-demo", status: "QUEUED", progress: 0 }),
+      "GET /api/v1/risk-lab/jobs/job-demo": () =>
+        jsonResponse(200, {
+          jobId: "job-demo",
+          kind: "STRESS_TEST",
+          status: "SUCCEEDED",
+          progress: 100,
+          message: "Terminé",
+          resultId: "run-1",
+          error: null,
+          createdAt: "2026-11-12T20:00:00Z",
+          startedAt: "2026-11-12T20:00:00Z",
+          finishedAt: "2026-11-12T20:00:05Z",
+        }),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () =>
+        jsonResponse(200, { ...RUN, scenarioName: "Hausse des taux" }),
+    });
+    await renderAppAt("/stress-testing");
+
+    await user.click(await screen.findByRole("button", { name: "Démo guidée" }));
+    await waitFor(() => {
+      const call = fetchSpy.mock.calls.find(
+        ([url, init]) => url.endsWith("/stress-tests") && init?.method === "POST",
+      );
+      expect(sentJson(call?.[1])).toEqual({
+        bankCodes: ["CONVENTIONAL-SECTOR"],
+        scenarioCodes: ["RATE_SHOCK"],
+      });
+    });
+    const chain = screen.getByRole("list", { name: "Les quatre étapes d'un stress test" });
+    // Première étape : la banque ; les suivantes attendent leur tour
+    expect(
+      await within(chain).findByText(/vues comme une seule : solvabilité de 13,4\s%/),
+    ).toBeVisible();
+    expect(within(chain).queryByText(/hausse des taux/)).not.toBeInTheDocument();
+    for (let step = 0; step < 3; step += 1) {
+      await user.click(screen.getByRole("button", { name: "Étape suivante" }));
+    }
+    expect(within(chain).getByText(/Crise : hausse des taux, de 2025 à 2027\./)).toBeVisible();
+    expect(within(chain).getByText(/tombe à 9,5\s% au plus bas/)).toBeVisible();
+    expect(within(chain).getByText(/^Fragile : la solvabilité passe sous 10,0/)).toBeVisible();
+    // La dernière étape n'a plus de bouton « suivante » ; le verdict complet suit
+    expect(screen.queryByRole("button", { name: "Étape suivante" })).not.toBeInTheDocument();
+    expect(screen.getByText("Étape 4 sur 4", { selector: "[aria-live]" })).toBeInTheDocument();
+  });
+});
+
 describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
   it("« Comprendre » répond à chaque question, avec un schéma et ses sources (EXT-69)", async () => {
     const user = userEvent.setup();
@@ -313,7 +396,7 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
 
     const published = await screen.findByRole("group", { name: "Publiés pour tous" });
     expect(within(published).getByRole("button", { name: "Choc publié" })).toBeInTheDocument();
-    const models = screen.getByRole("group", { name: "Modèles" });
+    const models = screen.getByRole("group", { name: "Scénarios types" });
     expect(within(models).queryByRole("button", { name: "Choc publié" })).not.toBeInTheDocument();
   });
 
@@ -366,7 +449,7 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     });
     await renderAppAt("/stress-testing");
 
-    await user.click(await screen.findByRole("button", { name: "Lancer le stress test" }));
+    await user.click(await screen.findByRole("button", { name: "Lancer le test" }));
 
     await waitFor(() => {
       const call = fetchSpy.mock.calls.find(

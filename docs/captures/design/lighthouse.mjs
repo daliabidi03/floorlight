@@ -48,7 +48,11 @@ function measure(path) {
       `--output-path=${path}`,
       "--quiet",
     ],
-    { stdio: ["ignore", "inherit", "inherit"] },
+    // Lighthouse 13 cherche le navigateur par CHROME_PATH, l'option seule ne suffit plus
+    {
+      stdio: ["ignore", "inherit", "inherit"],
+      env: { ...process.env, CHROME_PATH: chromium.executablePath() },
+    },
   );
   const result = JSON.parse(readFileSync(`${path}.report.json`, "utf8"));
   return {

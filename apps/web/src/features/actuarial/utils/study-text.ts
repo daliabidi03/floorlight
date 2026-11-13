@@ -47,9 +47,10 @@ export function reservingTakeaway(study: ReservingStudyResponse): string {
 export function ruinTakeaway(study: RuinStudyResponse): string {
   const { result, assumptions, currency } = study;
   const margin = result.netPremium - result.expectedClaims;
+  // Le verdict d'abord : le titre de la carte donne déjà la probabilité (EXT-87)
   const verdict =
     margin >= 0
-      ? `Les primes nettes dépassent les sinistres attendus de ${moneyOf(margin, currency)} par an.`
-      : `Les primes nettes manquent ${moneyOf(-margin, currency)} par an pour couvrir les sinistres attendus : le capital s'use.`;
-  return `Probabilité de ruine de ${formatRate(result.ruinProbability, RATE_DIGITS)} sur ${String(assumptions.years)} ${assumptions.years === 1 ? "an" : "ans"}. ${verdict}`;
+      ? `Les primes dépassent les sinistres attendus de ${moneyOf(margin, currency)} par an.`
+      : `Les primes manquent ${moneyOf(-margin, currency)} par an : le capital s'use.`;
+  return `${verdict} Probabilité de ruine de ${formatRate(result.ruinProbability, RATE_DIGITS)} sur ${String(assumptions.years)} ${assumptions.years === 1 ? "an" : "ans"}.`;
 }

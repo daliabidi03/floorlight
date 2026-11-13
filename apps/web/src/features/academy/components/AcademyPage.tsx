@@ -36,7 +36,7 @@ export function AcademyPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title="Académie"
+        title="Académie Floorlight"
         actions={
           <div className="flex flex-wrap gap-2">
             <ButtonLink

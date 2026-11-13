@@ -33,7 +33,17 @@ final class PerformanceContracts {
             boolean isClosestAvailable) {}
 
     record PeriodPerformanceResponse(
-            @Schema(allowableValues = {"ONE_DAY", "ONE_WEEK", "ONE_MONTH", "THREE_MONTHS", "ONE_YEAR", "SINCE_START"})
+            @Schema(
+                    allowableValues = {
+                        "ONE_DAY",
+                        "ONE_WEEK",
+                        "ONE_MONTH",
+                        "THREE_MONTHS",
+                        "YEAR_TO_DATE",
+                        "ONE_YEAR",
+                        "FIVE_YEARS",
+                        "SINCE_START"
+                    })
             String period,
 
             @Schema(description = "Jour de la valeur de départ")

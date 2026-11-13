@@ -15,8 +15,20 @@ interface CardProps {
   /** Actions placées à droite du titre (boutons, filtres). */
   actions?: ReactNode;
   headingLevel?: 2 | 3;
+  /**
+   * Un contenu pédagogique ou une donnée (récit, guide écrit par le serveur) : les limites de
+   * phrases et de libellés de la règle n° 1 ne s'y appliquent pas (ADR-065 D4).
+   */
+  isContent?: boolean;
   className?: string;
   children: ReactNode;
+}
+
+/** Au-delà de ce nombre de mots, la description d'une carte s'ouvre derrière ⓘ (EXT-87). */
+const MAX_VISIBLE_DESCRIPTION_WORDS = 12;
+
+function wordCount(text: string): number {
+  return text.split(/\s+/).filter((word) => /\p{L}/u.test(word)).length;
 }
 
 /**
@@ -30,6 +42,7 @@ export function Card({
   description,
   actions,
   headingLevel = 2,
+  isContent = false,
   className,
   children,
 }: CardProps) {
@@ -37,16 +50,23 @@ export function Card({
   const surface = useSurfaceClasses();
   const isQuiet = useContext(QuietCardsContext);
   const Heading = headingLevel === 2 ? "h2" : "h3";
-  const isHint = isQuiet && title !== undefined && description !== undefined;
+  // Une description longue passe derrière ⓘ (EXT-87) ; une courte (une date, une source) reste
+  // visible. Au tableau de bord, toutes passent derrière ⓘ : le titre y pose déjà la question
+  const isHint =
+    title !== undefined &&
+    description !== undefined &&
+    (isQuiet || wordCount(description) > MAX_VISIBLE_DESCRIPTION_WORDS);
   const heading = title !== undefined && (
     <Heading id={titleId} className="text-lg text-text text-balance [overflow-wrap:anywhere]">
       {title}
-      {isHint && <CardHint title={title} text={description} />}
     </Heading>
   );
+  // Les bulles à côté du titre, hors du titre : le nom de la section reste le titre seul
+  const hasBubbles = glossaryCode !== undefined || isHint;
   return (
     <section
       aria-labelledby={title === undefined ? undefined : titleId}
+      data-audit-content={isContent ? "" : undefined}
       className={classNames("rounded-card p-6", surface, className)}
     >
       {(title !== undefined || actions !== undefined) && (
@@ -55,14 +75,14 @@ export function Card({
         // s'empile
         <header className="mb-4 grid grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4">
           {title !== undefined &&
-            (glossaryCode === undefined ? (
-              heading
-            ) : (
-              // La bulle à côté du titre, hors du titre : le nom de la section reste le titre seul
+            (hasBubbles ? (
               <div className="flex items-center gap-1">
                 {heading}
-                <InfoBubble code={glossaryCode} label={title} />
+                {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={title} />}
+                {isHint && <CardHint title={title} text={description} />}
               </div>
+            ) : (
+              heading
             ))}
           {actions !== undefined && (
             <div className="order-last flex flex-wrap items-center gap-2 pt-2 sm:order-none sm:col-start-2 sm:row-start-1 sm:justify-end sm:pt-0">

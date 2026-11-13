@@ -58,7 +58,7 @@ export function TradesCard({ run }: { run: ScenarioRunResponse }) {
           },
           {
             key: "costs",
-            header: "Frais, fourchette et impact",
+            header: "Coûts de l'ordre",
             isNumeric: true,
             render: (trade) => formatMoney(trade.totalCost, currency),
             sortValue: (trade) => Number(trade.totalCost),

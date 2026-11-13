@@ -6,7 +6,7 @@ import { SECURITY_FACTS } from "../utils/discover-content";
 export function SecuritySection() {
   return (
     <section aria-labelledby="securite" className="home-band-indigo">
-      <div className="mx-auto flex max-w-[1500px] flex-col gap-10 px-4 py-16 md:px-8 md:py-24">
+      <div className="public-frame flex flex-col gap-10 py-16 md:py-24">
         <HomeSectionTitle id="securite" size="quiet" title="Votre compte est protégé" />
         <ul className="grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
           {SECURITY_FACTS.map((fact) => (

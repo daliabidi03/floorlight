@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
@@ -53,7 +53,7 @@ describe("navigation de l'application", () => {
 
     // Certains écrans sont chargés à la demande : on attend leur titre. Ce compte supervise la
     // plateforme : son tableau de bord pose une autre question que celui d'un client
-    const title = path === "/dashboard" ? "Comment va la plateforme ?" : expected.title;
+    const title = path === "/dashboard" ? "Pilotage de la plateforme" : expected.title;
     expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Navigation principale" })).toBeInTheDocument();
     expect(screen.getByRole("note")).toHaveTextContent(
@@ -87,12 +87,10 @@ describe("navigation de l'application", () => {
     // La barre latérale attend le profil (permissions) pour proposer les écrans réservés
     await screen.findByRole("link", { name: "Utilisateurs & rôles" });
 
-    // Un groupe (ex. « Marchés ») peut porter le même nom qu'un de ses écrans : on cherche le titre de groupe.
+    // Chaque groupe a son titre (EXT-89 : un titre de niveau 2 dans la barre latérale)
+    const sidebar = screen.getByRole("navigation", { name: "Navigation principale" });
     for (const group of NAVIGATION) {
-      const groupTitles = screen
-        .getAllByText(group.label)
-        .filter((element) => element.tagName === "P");
-      expect(groupTitles).toHaveLength(1);
+      expect(within(sidebar).getByRole("heading", { level: 2, name: group.label })).toBeVisible();
     }
     expect(screen.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute(
       "aria-current",
@@ -126,7 +124,7 @@ describe("navigation de l'application", () => {
     await renderAppAt("/login");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Comment va la plateforme ?" }),
+      await screen.findByRole("heading", { level: 1, name: "Pilotage de la plateforme" }),
     ).toBeInTheDocument();
   });
 });

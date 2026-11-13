@@ -1,33 +1,28 @@
-import { classNames } from "@/shared/lib/class-names";
-import { useSurfaceClasses } from "@/shared/lib/surface";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
+/** La hauteur d'une carte de la vue d'ensemble (gain / perte, valeur du portefeuille). */
+const OVERVIEW_CARD_HEIGHT = "h-[31rem]";
+
 /**
- * Place de l'en-tête pendant le chargement des portefeuilles : même cadre et même hauteur que
- * DashboardHero, rien ne bouge quand la valeur arrive.
+ * La place de la vue d'ensemble pendant le chargement des portefeuilles (EXT-89, ADR-013 D9) : la
+ * ligne de contexte, les onglets et les deux cartes principales, à leur taille. Ce qui suit (la
+ * visite, le guide) reste où il sera quand les chiffres arrivent : rien ne bouge.
  */
 export function DashboardHeroPlaceholder() {
-  const surface = useSurfaceClasses();
   return (
     <section
       aria-busy="true"
       aria-label="Portefeuille en cours de chargement"
-      className={classNames("rounded-card p-6", surface)}
+      className="flex flex-col gap-6"
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] lg:items-center">
-        <div className="flex min-h-28 flex-col justify-center gap-2">
-          <Skeleton className="h-5 w-full max-w-40" />
-          <Skeleton className="h-11 w-full max-w-64" />
-          <div className="flex flex-col gap-1">
-            <Skeleton className="h-6 w-full max-w-56" />
-            <Skeleton className="h-6 w-full max-w-72" />
-          </div>
-        </div>
-        <div className="flex min-h-28 flex-col justify-center gap-2">
-          <Skeleton className="h-14 w-full max-w-60" />
-          <Skeleton className="h-6 w-full max-w-40" />
-        </div>
-        <Skeleton className="h-24 w-full max-w-56" />
+      <div className="flex flex-wrap items-center gap-3">
+        <Skeleton className="h-11 w-72 max-w-full rounded-full" />
+        <Skeleton className="h-7 w-16 rounded-full" />
+      </div>
+      <Skeleton className="h-12 w-full max-w-md" />
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+        <Skeleton className={`${OVERVIEW_CARD_HEIGHT} w-full rounded-card`} />
+        <Skeleton className={`${OVERVIEW_CARD_HEIGHT} w-full rounded-card`} />
       </div>
     </section>
   );

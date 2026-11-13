@@ -23,6 +23,7 @@ import {
   sessionHandlers,
   stubPlatform,
 } from "@/test/fake-api";
+import { readHint } from "@/test/hints";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const ANALYST = fakeAccount({ roles: ["ANALYST"], permissions: ["actuarial:use"] });
@@ -685,7 +686,11 @@ describe("Actuariat : le provisionnement (ACT-04)", () => {
     const [, closest] = within(table).getAllByRole("row");
     expect(closest).toHaveTextContent("Bornhuetter-Ferguson");
     expect(closest).toHaveTextContent(/\+38,8\s%/);
-    expect(screen.getByText(/Bornhuetter-Ferguson tombe le plus près/)).toBeVisible();
+    const takeaway = screen.getByText(/Chain-Ladder provisionne/).closest("p");
+    expect(takeaway).not.toBeNull();
+    expect(await readHint(user, takeaway as HTMLElement, "À retenir")).toContain(
+      "Bornhuetter-Ferguson tombe le plus près",
+    );
   });
 
   it("étiquette un triangle synthétique", async () => {

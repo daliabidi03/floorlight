@@ -8,7 +8,7 @@ export function DiscoverClosing() {
       data-theme="dark"
       className="home-closing relative isolate overflow-hidden text-text"
     >
-      <div className="mx-auto flex max-w-[1500px] flex-col items-start gap-6 px-4 py-20 md:px-8 md:py-28">
+      <div className="public-frame flex flex-col items-start gap-6 py-20 md:py-28">
         <h2
           id="commencer"
           className="max-w-[18ch] font-display text-[clamp(2.4rem,5.4vw,4.75rem)] leading-[1.03] font-light tracking-[-0.02em] text-balance"

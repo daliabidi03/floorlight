@@ -21,6 +21,7 @@ export function LessonQuiz({ slug }: { slug: string }) {
   const submitProblem = submit.error === null ? null : toProblem(submit.error);
   return (
     <section
+      data-audit-content=""
       aria-labelledby="quiz-de-la-lecon"
       className="flex flex-col gap-4 rounded-card surface-glass border p-5"
     >

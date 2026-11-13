@@ -176,7 +176,7 @@ export function AuditLogPage() {
       />
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <TextField
-          label="Rechercher dans le journal"
+          label="Rechercher"
           type="search"
           value={filters.query}
           maxLength={100}

@@ -74,13 +74,13 @@ describe("Paramètres de simulation : mode et rejeu (ADM-06)", () => {
     await openSettings();
 
     expect(
-      await screen.findByRole("heading", { name: "Quelles données font bouger les marchés ?" }),
+      await screen.findByRole("heading", { name: "Paramètres de simulation" }),
     ).toBeInTheDocument();
     expect(await screen.findByRole("radio", { name: /^Simulé/ })).toBeChecked();
     expect(screen.getByRole("radio", { name: /Rejeu historique/ })).toBeEnabled();
     const realDelayed = screen.getByRole("radio", { name: /Réel différé/ });
     expect(realDelayed.closest("label")).toHaveTextContent(
-      /Réel différé · par défaut.*Banque centrale de Tunisie.*ses instruments repassent au mode Simulé/,
+      /Réel différé · par défaut.*Yahoo Finance, BCT.*Une source muette repasse au Simulé/,
     );
     expect(screen.queryByLabelText("Vitesse du rejeu")).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Mode et rejeu" })).toHaveAttribute(

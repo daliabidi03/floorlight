@@ -50,7 +50,7 @@ export function ModelComparisonTable({ model }: { model: TrendModelResponse }) {
                 />
               </th>
               <th scope="col" className="py-2 pl-4 text-right font-medium">
-                <TermLabel label="Face à la référence" code="naive-baseline" />
+                <TermLabel label="Comparaison" code="naive-baseline" />
               </th>
             </tr>
           </thead>

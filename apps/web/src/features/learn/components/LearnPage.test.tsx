@@ -24,7 +24,7 @@ describe("Apprendre, ouvert à tous (ADR-029 D1, D2)", () => {
       screen.getByRole("heading", { level: 1, name: "Apprendre la finance" }),
     ).toBeInTheDocument();
     const beginner = await screen.findByRole("article", { name: "Débutant" });
-    expect(normalized(beginner.textContent)).toContain("8 leçons, environ 55 minutes");
+    expect(normalized(beginner.textContent)).toContain("8 leçons · 55 min");
     expect(within(beginner).getByText("Ce qui se passe sur un marché")).toBeInTheDocument();
     expect(within(beginner).getByText("et 5 autres")).toBeInTheDocument();
     expect(screen.getAllByRole("article")).toHaveLength(3);

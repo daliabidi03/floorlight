@@ -20,7 +20,7 @@ test.describe("score des actifs sur la plateforme démarrée", () => {
 
     await page.goto("/admin/ai-models");
     const models = page.getByRole("region", { name: "Score des actifs" });
-    await models.getByRole("button", { name: "Entraîner une nouvelle version" }).click();
+    await models.getByRole("button", { name: "Nouvelle version" }).click();
     await expect(models.getByText("Terminé").first()).toBeVisible({ timeout: TRAINING_TIMEOUT_MS });
     await expect(models.getByRole("table", { name: "Versions du score des actifs" })).toContainText(
       "instruments",

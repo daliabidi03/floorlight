@@ -14,7 +14,7 @@ describe("phrase « À retenir » d'un backtest", () => {
 
   it("compare la meilleure stratégie à l'achat-conservation, frais compris", () => {
     expect(plain(comparisonTakeaway(fakeBacktest().strategies))).toBe(
-      "Croisement de moyennes mobiles finit en tête : +23,4 %, contre +12,1 % pour l'achat-conservation, frais compris.",
+      "Croisement de moyennes mobiles en tête : +23,4 %, contre +12,1 % en achat-conservation, frais compris.",
     );
   });
 
@@ -27,10 +27,10 @@ describe("phrase « À retenir » d'un backtest", () => {
     const losing = { ...crossover, metrics: { ...crossover.metrics, totalReturn: 0.05 } };
 
     expect(plain(comparisonTakeaway([hold, losing]))).toBe(
-      "Achat-conservation finit en tête : +12,1 %. Aucune stratégie active n'a fait mieux que l'achat-conservation, frais compris.",
+      "Achat-conservation en tête : +12,1 %. Aucune stratégie active n'a fait mieux que l'achat-conservation, frais compris.",
     );
     expect(plain(comparisonTakeaway([losing]))).toBe(
-      "Croisement de moyennes mobiles finit en tête : +5,0 %, frais compris.",
+      "Croisement de moyennes mobiles en tête : +5,0 %, frais compris.",
     );
     expect(comparisonTakeaway([])).toBe("");
   });
