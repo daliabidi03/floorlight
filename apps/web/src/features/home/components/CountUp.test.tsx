@@ -39,11 +39,14 @@ describe("un chiffre qui compte jusqu'à sa valeur (EXT-93)", () => {
   it("sous l'écran, part de 0 quand son bloc apparaît, puis s'arrête sur la valeur exacte", async () => {
     const block = renderCount(2000);
     await advance(FRAME_MS);
-    expect(block).toHaveTextContent(/^0$/);
+    const live = () => block.querySelector(".d-count__live")?.textContent ?? "";
+    expect(live()).toBe("0");
+    // La valeur exacte, invisible, garde la largeur pendant le compte : aucun décalage
+    expect(block.querySelector(".d-count__room")?.textContent).toBe(formatCount(1082));
 
     block.setAttribute("data-in", "");
     await advance(500);
-    const midway = Number(block.textContent.replace(/\s/g, ""));
+    const midway = Number(live().replace(/\s/g, ""));
     expect(midway).toBeGreaterThan(0);
     expect(midway).toBeLessThan(1082);
 

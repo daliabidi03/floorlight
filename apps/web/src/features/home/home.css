@@ -702,6 +702,25 @@ html[data-choreography] .d-band__rule[data-rev]:not([data-in]) {
   transform: scaleX(0);
 }
 
+/* Un chiffre qui compte : la valeur exacte, invisible, garde la place ; le compte s'y superpose */
+.d-count {
+  display: inline-grid;
+}
+
+.d-count > * {
+  grid-area: 1 / 1;
+}
+
+.d-count__room {
+  visibility: hidden;
+}
+
+/* La boîte du compte a la largeur de la valeur exacte ; le texte part de son bord gauche, qui ne
+   bouge pas (un texte aligné à droite qui grandit déplace son début : décalage mesuré) */
+.d-count__live {
+  text-align: start;
+}
+
 /* Le ruban du résumé : il glisse d'une copie (un quart) pendant son passage dans l'écran (--v) */
 .d-band.d-summary {
   padding-top: 0;

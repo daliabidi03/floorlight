@@ -17,7 +17,8 @@ function isOnScreen(element: Element): boolean {
  * compte pas s'il est déjà à l'écran quand sa valeur arrive (ADR-013 D9 : rien ne bouge sous les
  * yeux), ni avec moins d'animations, ni hors de l'accueil : il s'affiche alors directement. Le
  * compte part du signal de l'observateur d'apparition (`data-in` sur le bloc) : aucun observateur
- * ni gestionnaire de défilement de plus. La valeur exacte est toujours la dernière affichée.
+ * ni gestionnaire de défilement de plus. La valeur exacte est toujours la dernière affichée, et sa
+ * largeur est gardée pendant le compte : aucun décalage.
  */
 export function CountUp({ value, format }: { value: number; format: (value: number) => string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -77,5 +78,17 @@ export function CountUp({ value, format }: { value: number; format: (value: numb
     };
   }, [value]);
 
-  return <span ref={ref}>{format(fraction === null ? value : Math.round(value * fraction))}</span>;
+  const exact = format(value);
+  if (fraction === null) {
+    return <span ref={ref}>{exact}</span>;
+  }
+  // Pendant le compte, la valeur exacte, invisible, garde la largeur : rien ne bouge autour (CLS 0)
+  return (
+    <span ref={ref} className="d-count">
+      <span className="d-count__room" aria-hidden="true">
+        {exact}
+      </span>
+      <span className="d-count__live">{format(Math.round(value * fraction))}</span>
+    </span>
+  );
 }
