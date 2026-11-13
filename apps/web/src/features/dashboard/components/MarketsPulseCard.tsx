@@ -75,7 +75,7 @@ export function MarketsPulseCard({ title }: { title: string }) {
             // Le fondu du bas dit que la liste continue : la dernière ligne coupée n'est pas un défaut
             className={classNames(
               !isFullscreen &&
-                "max-h-80 overflow-y-auto pr-1 [mask-image:linear-gradient(to_bottom,black_85%,transparent)]",
+                "max-h-80 overflow-y-auto overscroll-contain pr-1 [mask-image:linear-gradient(to_bottom,black_85%,transparent)]",
             )}
           >
             <PlacesNow />
