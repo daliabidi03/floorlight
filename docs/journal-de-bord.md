@@ -5,6 +5,37 @@
 
 ---
 
+## 13/11/2026 (nuit, 1 h – 6 h) — Lots 2, 3 et 4 en ligne, parcours réels complets
+
+**Avant la bascule :** `docker builder prune -f` ; `task db:backup REASON=avant-lot2` (152,9 Mo ; la rotation des 7 dernières a retiré celle du 08/11) ; images en service étiquetées `avant-lot2` (core-api et market-engine figés par `docker commit --pause=false`, leurs images n'ayant plus d'étiquette). Retour en une commande par image : `docker tag floorlight-<service>:avant-lot2 floorlight-<service>:latest && docker compose up -d --no-deps --wait <service>`. La base revient par `task db:restore` sur la sauvegarde `20261113T000029Z-avant-lot2`.
+
+**`task check` complet (commit `9f567afe`) :** lint, types, tests (dépôt 36, web 1 535, Python 1 428 + 256 + 299 + bibliothèques, Java core-api et gateway), parcours d'interface, construction de l'interface et des paquets Java : verts. `build:images` a échoué sur « no space left on device » **dans le disque de Docker (40 Go, à ne jamais réduire)** : 22,9 Go de cache de construction. Après `docker builder prune -f` (12,6 Go), images construites famille par famille, cache vidé entre chaque, puis `task build:images` relancé : sortie 0. Aucune image ni aucun volume supprimé.
+
+**Bascule :** `MARKET_SESSION_HOURS=ignored docker compose up -d --wait` à 1 h 44 : toutes les images reconstruites recréées (gateway compris), **coupure de 53 s**, 20 conteneurs « healthy ». Migrations appliquées : Flyway V82 (préférences sans thème), V83 (résultat des ventes), Alembic 0053 (noms des coupons entiers). Puis quatre bascules du seul web (3 à 4 s chacune) pour les corrections ci-dessous.
+
+**Parcours réels :** première série 256 réussis, 16 échecs ; tous traités, puis série complète **272 réussis, sortie 0, aucune reprise** (04 h 26 – 04 h 59).
+
+| Échec | Cause | Correction |
+|---|---|---|
+| Régions introuvables (« Performance », « Le krach »…) | la bulle ⓘ d'une carte était **dans** son titre : le nom de la région devenait « Performance C'est quoi : Performance » | bulle à côté du titre (`Card`, cartes du tableau de bord, parcours d'Apprendre) |
+| Audit du site : « TRADER » | entrées de la barre latérale en capitales par CSS, lues comme un code interne | vraies petites capitales (`font-variant-caps`) |
+| Audit d'administration : « audience : TRADER » | détail du journal d'audit d'une annonce non traduit | « Public : Les traders », « Destinataires » ; test |
+| Alerte de prix : axe `label-content-name-mismatch` | nom de la puce « Alertes » sans son texte visible, « 1 alertes » | nom = texte visible, accord ; test |
+| Décalage au chargement du tableau de bord 0,16 | espace réservé à la forme de l'ancien en-tête | forme de la vue d'ensemble ; `DashboardHero` (mort) retiré |
+| Décalages des pages publiques | squelettes d'Apprendre de 480 px pour des cartes de 322 px (lot 1) ; nom et badges d'une fiche sur téléphone ; italique d'À propos non préchargé ; chiffre en mono non préchargé | hauteurs alignées, deux lignes et rangée de badges réservées, bulle ⓘ sur la rangée du titre, italique préchargé sur À propos, chiffres d'Apprendre en Bodoni : **décalage nul sur les 15 pages publiques** |
+| Contraste pendant une démo (salle de marché) | axe mesurait au milieu d'un fondu de Motion | `settleAnimations` partagé : 0,6 s sans fondu court ni fondu de Motion |
+| Apprendre : 125 mots, nom de place sur 3 lignes | données réelles plus longues que les réponses simulées | textes raccourcis, nom d'objet plus petit sur téléphone |
+| Histoire de démonstration | ma démo guidée enregistrait une « Hausse des taux » chez l'analyste, ouverte à la place du récit | démo jouée par l'administrateur ; le récit est retrouvé parmi les « Hausse des taux » |
+| Autres (onglet « Mes widgets », « Valeur du portefeuille », phrases derrière ⓘ, champ « Seuil (USD) ») | parcours réels écrits avant les lots 2 à 4 | parcours mis à jour |
+
+**Vérification du commit final (`958ce789`, ADR-032) :** `task check` complet sur `9f567afe` (ci-dessus) ; depuis, seul le web a changé : lint, types, tests du dépôt (36), web (1 537), parcours d'interface avec le gateway fermé comme en CI (432), construction de l'interface : verts ; série complète des parcours réels (272) verte sur le code déployé, hors les deux phrases d'erreur raccourcies ensuite (supervision, Mes analyses), vérifiées par l'audit d'interface.
+
+**Lighthouse de l'accueil (téléphone, médiane de 3) :** performance **81** (81, 82, 81), accessibilité 100, décalage 0. **Sous la cible de 90.** L'accueil scroll-chorégraphié (EXT-86) n'avait jamais été mesuré sur la plateforme réelle (les accueils précédents : 90 à 92) ; premier affichage 2,6 s, LCP 4,1 s, script principal 153 Ko. Les deux bandes du lot 3 sont lues à l'approche et ne pèsent pas sur le premier écran, mais la comparaison avec l'image `avant-lot2` reste à faire. **Problème ouvert.** Le script `lighthouse.mjs` ne trouvait plus Chromium avec Lighthouse 13 : `CHROME_PATH` le lui donne.
+
+**Lighthouse du tableau de bord : non mesuré.** La session vit dans le navigateur (aucun cookie à transmettre) et Lighthouse n'a pas pu piloter un Chromium connecté (« Target closed »). Problème ouvert.
+
+**Données de la plateforme laissées en place (règle d'or 10) :** deux stress tests « Hausse des taux » (démo guidée) dans les analyses du compte analyste, et plusieurs dans celles de l'administrateur (démo et captures) ; un scénario « test » publié pour tous.
+
 ## 12/11/2026 — Lot 4 : le stress testing compris en 5 secondes (EXT-91)
 
 Branche `feature/EXT-91-stress-testing-5-secondes` (partie du lot 3). Décisions : [ADR-067](decisions/ADR-067-stress-testing-en-5-secondes.md). Captures : [`docs/captures/design/lot-4/`](captures/design/lot-4/).
