@@ -592,6 +592,35 @@ Demande enregistrée mot pour mot dans `docs/demandes/2026-11-09-semaine.md`. Le
   - un mode « Démo guidée » : un bouton lance un scénario prêt sur une banque du panel et montre les 4 étapes une par une, une phrase courte chacune ;
   - le détail (variables, formules, sources, modèles) derrière ⓘ et les volets, jamais au premier écran ;
   - la critique indépendante répond « oui » à « Après 10 secondes, peux-tu dire ce que fait cette page ? ».
+- **EXT-92 — Accueil fiable et lisible** (demande du 13/11/2026) : Renforce UI-01, EXT-20, EXT-86, EXT-90, NFR-01.
+  *Acceptation :*
+  - « Ouvrir le simulateur » (ou l'inscription pour un visiteur) toujours visible dans la barre de navigation, à toutes les largeurs, connecté ou non, pendant le chargement de la session comme après ; un test reproduit d'abord la disparition, le parcours e2e le vérifie ;
+  - « Résumé des marchés » et « Économie » affichés en moins d'une seconde : cache côté serveur et instantané préparé à l'avance, jamais un calcul à chaque visite ; jamais de section vide : sans réponse fraîche, les dernières valeurs connues avec leur date ; pendant le chargement, des squelettes à la bonne taille ; temps de réponse mesuré avant et après, avec une capture ;
+  - plus aucun bouton « ? » sur le site : le chiffre ou le mot lui-même ouvre la petite fenêtre d'explication ; il se signale par un soulignement pointillé discret et un curseur main ; c'est un vrai bouton (Entrée, Échap) et il marche au toucher ;
+  - FAQ « Qui a construit Floorlight ? » : « Floorlight est construit par Mouhamed Ali ABIDI, avec l'accompagnement de ses deux encadrants, Mme Shema Essaddi et M. Mustapha Trabelsi. C'est le projet intégré d'ESPRIT, option Fintech, 2026-2027. », suivie du lien « À propos » ; la page À propos dit la même chose ;
+  - la bande « En pleine lumière » du pied de page a une vidéo ou une image d'arrière-plan sous licence libre, assombrie (contraste AA), créditée dans la page des sources.
+- **EXT-93 — Accueil : effets au défilement** (demande du 13/11/2026) : Renforce EXT-86, NFR-02, NFR-03.
+  *Acceptation :*
+  - tous les effets existants gardés, d'autres ajoutés, élégants et fluides (par exemple apparition section par section, chiffres qui comptent jusqu'à leur valeur, léger parallaxe des images, bande du résumé des marchés qui défile, barre de progression de lecture) ;
+  - un seul gestionnaire de défilement limité par `requestAnimationFrame` ; `prefers-reduced-motion` respecté ;
+  - Lighthouse téléphone de l'accueil à 90 au moins.
+- **EXT-94 — Connexion et inscription : page fixe devant la vidéo** (demande du 13/11/2026) : Renforce EXT-88, EXT-67.
+  *Acceptation :*
+  - la page ne défile jamais, à aucune taille d'écran : aucune barre de défilement et rien de coupé à 1 440 × 900, 1 280 × 720, 768 × 1 024 et 390 × 667 ;
+  - la vidéo en plein écran en arrière-plan ; le formulaire posé devant elle, dans un panneau lisible (contraste AA) ;
+  - les phrases « Prix réels de sources publiques ou simulés, toujours signalés · argent virtuel · aucun conseil en investissement » et « Vidéo d'ambiance : Tima Miroshnichenko, Pexels » retirées de ces pages ; le crédit de la vidéo reste dans la page des sources ;
+  - « Continuer avec Fournisseur de test » n'apparaît jamais au public : il n'existe que dans l'environnement de test.
+- **EXT-95 — Connexion avec Google, Microsoft, Facebook et X** (demande du 13/11/2026) : Renforce SEC-01, EXT-50.
+  *Acceptation :*
+  - les quatre boutons toujours visibles sur la connexion et l'inscription ;
+  - Facebook et X ajoutés au même mécanisme que Google et Microsoft (code d'autorisation + PKCE), testés avec le faux fournisseur ; si un fournisseur ne donne pas d'adresse e-mail vérifiée, l'utilisateur confirme son adresse par un lien envoyé par e-mail ;
+  - tant que les clés d'un fournisseur ne sont pas dans `.env`, son bouton reste visible mais affiche « Ce fournisseur n'est pas encore activé » au lieu d'une erreur ;
+  - `docs/guides/connexion-sociale.md` décrit les étapes gratuites pour Facebook et X ; ce qui marche de bout en bout et ce qui attend les clés est dit clairement.
+- **EXT-96 — Mot de passe oublié, de bout en bout** (demande du 13/11/2026) : Renforce SEC-01, SEC-07.
+  *Acceptation :*
+  - « Mot de passe oublié » visible sur la page de connexion ;
+  - e-mail avec lien (Mailpit en local) ; lien à usage unique qui expire ; nouveau mot de passe avec les mêmes règles qu'à l'inscription ; déconnexion des autres sessions ; action inscrite au journal d'audit ;
+  - parcours e2e complet.
 
 ---
 
