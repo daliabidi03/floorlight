@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 import httpx2
 from fastapi import FastAPI
 
+from app.api.home_snapshots import home_snapshots
 from app.api.openapi_contract import install_exact_openapi
 from app.api.problems import register_service_problem_handlers
 from app.api.routers import internal_router, protected_router, public_router
@@ -17,6 +18,7 @@ from app.core.security import build_access_token_verifier
 from app.services.catalogue_cache import CatalogueCache
 from app.services.platform_pulse import PlatformPulseReader
 from app.services.public_response_cache import PublicResponseCache
+from app.services.snapshot_warmer import SnapshotWarmer
 from floorlight_auth import install_authentication
 from floorlight_observability import instrument_app
 
@@ -36,7 +38,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Un seul lecteur du pouls de la plateforme : sa réponse est gardée quelques secondes
     pulse_client = httpx2.Client()
     app.state.platform_pulse = PlatformPulseReader(pulse_client, settings.prometheus_url)
+    # Les réponses de l'accueil, préparées d'avance : un visiteur ne paie jamais un calcul (EXT-92)
+    warmer = SnapshotWarmer(app.state.public_responses, home_snapshots(engine, app.state.clock))
+    if settings.is_snapshot_warmer_enabled:
+        warmer.start()
     yield
+    warmer.stop()
+    app.state.public_responses.close()
     pulse_client.close()
     app.state.redis.close()
     engine.dispose()

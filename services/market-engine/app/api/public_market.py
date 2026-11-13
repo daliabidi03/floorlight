@@ -18,6 +18,7 @@ from app.api.dependencies import (
     News,
     PublicResponses,
 )
+from app.api.home_snapshots import MACRO_KEY, calendar_key
 from app.api.problems import VALIDATION_RESPONSES
 from app.api.public_cache import PRICES_MAX_AGE_SECONDS, REFERENCE_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
@@ -186,7 +187,7 @@ def get_public_economic_calendar(
     days: Annotated[int, Query(ge=1, le=MAX_PUBLIC_CALENDAR_DAYS)] = 7,
 ) -> EconomicCalendarResponse:
     return responses.get_or_compute(
-        ("economic-calendar", days),
+        calendar_key(days),
         REFERENCE_MAX_AGE_SECONDS,
         lambda: to_economic_calendar_response(calendar.upcoming(days)),
     )
@@ -203,7 +204,7 @@ def get_public_macro_indicators(
     macro: Macro, responses: PublicResponses
 ) -> MacroIndicatorsResponse:
     return responses.get_or_compute(
-        "macro-indicators",
+        MACRO_KEY,
         REFERENCE_MAX_AGE_SECONDS,
         lambda: to_macro_indicators_response(macro.public_overview()),
     )

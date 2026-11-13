@@ -83,6 +83,8 @@ def service_settings(database_url: str, redis_address: tuple[str, int]) -> Setti
         REDIS_HOST=host,
         REDIS_PORT=port,
         REDIS_PASSWORD=REDIS_PASSWORD,
+        # Chaque test écrit ses données puis lit : le préparateur de l'accueil ne la devance pas
+        SNAPSHOT_WARMER_ENABLED=False,
     )
 
 

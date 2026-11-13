@@ -24,7 +24,13 @@ class FakeDatabaseProbe:
 
 
 def build_test_app(token_factory: TokenFactory, database_reachable: bool = True) -> FastAPI:
-    app = create_app(Settings(DATABASE_URL=UNUSED_DATABASE_URL, APP_VERSION=TEST_VERSION))
+    app = create_app(
+        Settings(
+            DATABASE_URL=UNUSED_DATABASE_URL,
+            APP_VERSION=TEST_VERSION,
+            SNAPSHOT_WARMER_ENABLED=False,
+        )
+    )
     app.dependency_overrides[get_database_probe] = lambda: FakeDatabaseProbe(database_reachable)
     # Les jetons des tests sont signés par une clé jetable : on lui fait confiance au lieu du
     # JWKS de core-api. Le reste de la vérification (algorithme, iss, aud, dates) est inchangé.
