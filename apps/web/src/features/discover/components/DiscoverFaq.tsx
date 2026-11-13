@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { Collapsible } from "radix-ui";
+import { Link } from "react-router";
 
 import { HomeSectionTitle } from "@/features/home/components/HomeSectionTitle";
 
@@ -16,7 +17,7 @@ export function DiscoverFaq() {
         <HomeSectionTitle id="questions" size="quiet" title="Questions fréquentes" />
       </div>
       <ul className="flex flex-col lg:col-span-8">
-        {QUESTIONS.map(({ id, question, answer }) => (
+        {QUESTIONS.map(({ id, question, answer, link }) => (
           <li key={id} className="border-t border-[var(--hairline)]">
             <Collapsible.Root>
               <h3>
@@ -30,7 +31,17 @@ export function DiscoverFaq() {
                 </Collapsible.Trigger>
               </h3>
               <Collapsible.Content>
-                <p className="max-w-[68ch] pb-5 text-text-muted">{answer}</p>
+                <p className="max-w-[68ch] pb-5 text-text-muted">
+                  {answer}
+                  {link !== undefined && (
+                    <>
+                      {" "}
+                      <Link to={link.to} className="text-info-text underline underline-offset-4">
+                        {link.label}
+                      </Link>
+                    </>
+                  )}
+                </p>
               </Collapsible.Content>
             </Collapsible.Root>
           </li>

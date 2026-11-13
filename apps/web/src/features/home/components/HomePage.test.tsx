@@ -235,6 +235,23 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     expect(container.querySelectorAll("summary")).toHaveLength(5);
   });
 
+  it("« Qui a construit Floorlight ? » nomme l'auteur et ses encadrants, puis « À propos » (EXT-92)", async () => {
+    visitorPlatform();
+    await renderAppAt("/");
+    await belowFold();
+
+    const faq = screen.getByRole("region", { name: "Questions fréquentes" });
+    await userEvent.click(within(faq).getByText(/Qui a construit Floorlight/));
+    const answer = within(faq).getByText(/Floorlight est construit par/);
+    expect(normalized(answer.textContent)).toBe(
+      "Floorlight est construit par Mouhamed Ali ABIDI, avec l'accompagnement de ses deux encadrants, Mme Shema Essaddi et M. Mustapha Trabelsi. C'est le projet intégré d'ESPRIT, option Fintech, 2026-2027. À propos",
+    );
+    expect(within(answer).getByRole("link", { name: "À propos" })).toHaveAttribute(
+      "href",
+      "/about",
+    );
+  });
+
   it("chaque titre est découpé en mots, chaque ligne a son délai ; le document est marqué", async () => {
     visitorPlatform();
     const { container } = await renderAppAt("/");

@@ -37,7 +37,7 @@ describe("page À propos (B2)", () => {
         .map((value) => value.querySelector("p")?.textContent),
     ).toEqual(["Apprendre", "Transparence", "Données réelles et sourcées", "Ancrage tunisien"]);
     expect(screen.getByRole("region", { name: "Qui l'a construit ?" })).toHaveTextContent(
-      "Mouhamed Ali ABIDI, élève ingénieur à ESPRIT, option Fintech, projet intégré 2026-2027.",
+      "Floorlight est construit par Mouhamed Ali ABIDI, avec l'accompagnement de ses deux encadrants, Mme Shema Essaddi et M. Mustapha Trabelsi. C'est le projet intégré d'ESPRIT, option Fintech, 2026-2027.",
     );
     // La technique est au chapitre « Sous le capot », plus sur cette page
     expect(screen.getByRole("link", { name: "Comment c'est construit" })).toHaveAttribute(
