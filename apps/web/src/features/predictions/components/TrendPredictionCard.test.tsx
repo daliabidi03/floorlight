@@ -168,7 +168,11 @@ describe("Tendance prévue sur la fiche actif (IA-PRD-01, XAI-INT)", () => {
     stubInstrument({}, viewer);
     await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
 
-    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
+    // Le titre de l'instrument, pas celui du chargement : celui-là est remplacé en cours de route
+    // (cause d'un échec intermittent, 1 fois sur 3)
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Euro \/ Dollar américain/ }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Tendance prévue par l'IA" })).toBeNull();
   });
 });
