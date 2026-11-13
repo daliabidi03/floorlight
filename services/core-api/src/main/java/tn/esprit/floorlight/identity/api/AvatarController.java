@@ -1,7 +1,9 @@
 package tn.esprit.floorlight.identity.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -71,7 +73,13 @@ public class AvatarController {
     public record GalleryResponse(List<String> keys) {}
 
     @GetMapping
-    @Operation(operationId = "getMyAvatar", summary = "Ma photo de profil (204 : les initiales)")
+    @Operation(
+            operationId = "getMyAvatar",
+            summary = "Ma photo de profil (204 : les initiales)",
+            responses = {
+                @ApiResponse(responseCode = "200", description = "La photo ou l'avatar choisi"),
+                @ApiResponse(responseCode = "204", description = "Aucune photo : les initiales", content = @Content)
+            })
     public ResponseEntity<AvatarResponse> get(@AuthenticationPrincipal Jwt jwt) {
         return avatars.of(CurrentUser.idOf(jwt))
                 .map(avatar -> ResponseEntity.ok(AvatarResponse.of(avatar)))
