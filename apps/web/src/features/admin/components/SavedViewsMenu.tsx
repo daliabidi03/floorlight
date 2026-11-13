@@ -32,7 +32,7 @@ export function SavedViewsMenu({ screen, current, onApply }: SavedViewsMenuProps
   const [isOpen, setOpen] = useState(false);
   const saveProblem = savedViews.saveError === null ? null : toProblem(savedViews.saveError).detail;
   return (
-    <Popover.Root open={isOpen} onOpenChange={setOpen}>
+    <Popover.Root modal open={isOpen} onOpenChange={setOpen}>
       <Popover.Trigger className={buttonClassNames("secondary", "sm")}>
         <Bookmark size={16} aria-hidden="true" />
         Vues ({savedViews.views.length})
@@ -41,7 +41,7 @@ export function SavedViewsMenu({ screen, current, onApply }: SavedViewsMenuProps
         <Popover.Content
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 flex w-80 flex-col gap-3 rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
+          className="z-50 flex w-80 max-h-[min(32rem,var(--radix-popover-content-available-height))] overflow-y-auto flex-col gap-3 rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
         >
           <p className="font-medium">Vues enregistrées</p>
           {savedViews.views.length === 0 ? (

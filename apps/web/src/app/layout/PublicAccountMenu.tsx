@@ -28,7 +28,7 @@ export function PublicAccountMenu() {
           align="end"
           sideOffset={8}
           collisionPadding={16}
-          className="z-50 flex w-64 flex-col gap-3 border border-border bg-surface-1 p-4 text-text"
+          className="z-50 flex w-64 max-h-[min(32rem,var(--radix-popover-content-available-height))] overflow-y-auto flex-col gap-3 border border-border bg-surface-1 p-4 text-text"
         >
           {account !== null && (
             <div className="flex flex-col gap-0.5">

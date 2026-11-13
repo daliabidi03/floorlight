@@ -28,7 +28,7 @@ export function UserMenu() {
         <Popover.Content
           align="end"
           sideOffset={8}
-          className="z-50 flex w-72 flex-col gap-3 rounded-card border border-border bg-surface-1 p-4 text-text"
+          className="z-50 flex w-72 max-h-[min(32rem,var(--radix-popover-content-available-height))] overflow-y-auto flex-col gap-3 rounded-card border border-border bg-surface-1 p-4 text-text"
         >
           {account !== null && (
             <div>

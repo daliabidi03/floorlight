@@ -23,7 +23,7 @@ export function ColumnPicker({ columns, visibleColumns, onChange }: ColumnPicker
   const optional = columns.filter((column) => column.isRequired !== true);
   const shownCount = optional.filter((column) => visibleColumns.includes(column.key)).length;
   return (
-    <Popover.Root>
+    <Popover.Root modal>
       <Popover.Trigger className={buttonClassNames("secondary", "sm")}>
         <Columns3 size={16} aria-hidden="true" />
         Colonnes ({shownCount}/{optional.length})
@@ -32,7 +32,7 @@ export function ColumnPicker({ columns, visibleColumns, onChange }: ColumnPicker
         <Popover.Content
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-64 rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
+          className="z-50 w-64 max-h-[min(32rem,var(--radix-popover-content-available-height))] overflow-y-auto rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
         >
           <fieldset className="flex flex-col gap-1">
             <legend className="mb-2 font-medium">Colonnes affichées</legend>

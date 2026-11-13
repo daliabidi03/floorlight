@@ -17,7 +17,7 @@ export function CardHint({ title, text }: { title: string; text: string }) {
           align="start"
           sideOffset={6}
           collisionPadding={16}
-          className="z-50 max-w-xs rounded-card border border-border bg-surface-1 p-3 text-sm text-text shadow-lg"
+          className="z-50 max-h-[min(32rem,var(--radix-popover-content-available-height))] overflow-y-auto max-w-xs rounded-card border border-border bg-surface-1 p-3 text-sm text-text shadow-lg"
         >
           {text}
         </Popover.Content>
