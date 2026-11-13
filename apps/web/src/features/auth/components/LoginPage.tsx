@@ -116,7 +116,7 @@ export function LoginPage() {
               {/* Là où on le cherche : sous le mot de passe, toujours visible (EXT-96) */}
               <Link
                 to="/forgot-password"
-                className="inline-flex min-h-8 items-center self-end text-sm underline underline-offset-4 hover:text-accent-text"
+                className="inline-flex min-h-10 items-center self-end text-sm underline underline-offset-4 hover:text-accent-text"
               >
                 Mot de passe oublié ?
               </Link>

@@ -549,3 +549,13 @@ D'après les principes d'une capture de référence décrite dans la demande (no
 - Le verdict d'abord : « Résiste » ou « Fragile » en grand, solvabilité et liquidité « au départ → au plus bas », le seuil écrit en clair ; un autre indicateur rouge est « À surveiller ».
 - Un schéma en étapes (`StepChain`) donne la même largeur à chaque étape ; sur téléphone, il peut passer en deux colonnes sans flèches.
 
+
+## 20. Accueil fiable, effets au défilement, connexion devant la vidéo (13/11/2026, EXT-92 à EXT-96, ADR-068 à ADR-070)
+
+- **Un chiffre qui s'explique est lui-même le bouton** (`ExplainedFigure`) : soulignement pointillé discret, curseur main, soulignement plein au survol et quand sa fiche est ouverte ; Entrée, Espace, Échap, toucher ; nom accessible qui commence par le texte visible (« 956 Actions : d'où vient ce chiffre ? »). Plus aucun bouton « ? » sur le site. Les bulles ⓘ de l'application, qui expliquent un terme, restent.
+- **Une bande de données n'est jamais vide** : squelette à la taille des cartes pendant la lecture, puis, sans réponse fraîche, les dernières valeurs connues avec « Dernières valeurs connues, reçues le … ».
+- **Tout élément marqué pour apparaître apparaît**, même ajouté après l'installation de l'observateur (données, session tardive).
+- **Effets au défilement** (accueil seulement, tous pilotés par le gestionnaire unique ou l'observateur unique) : filet tracé en tête de chaque bande, chiffres qui comptent (largeur finale réservée, jamais sous les yeux), ruban du résumé qui glisse avec la page (jamais tout seul), parallaxe légère des photos ; barre de lecture dorée. Rien de tout cela avec « réduire les animations ».
+- **Pied de page** : « En pleine lumière » en ivoire devant la façade du NYSE la nuit, assombrie dans le fichier (gris 96 au plus, 5,9:1).
+- **Connexion et écrans d'identité** : page fixe, jamais de défilement ; vidéo en plein écran sous un voile noir à 62 % ; formulaire sur un panneau de papier opaque, à droite dès 1 024 px ; logo en ivoire. Quatre boutons de fournisseurs toujours visibles (deux par ligne avec leur nom ; une ligne de marques sur un écran de 760 px de haut au plus) ; « Mot de passe oublié ? » sous le mot de passe. Captures : `docs/captures/design/lot-5/avant-apres/`.
+- **Champ mot de passe** : le bouton « afficher » est posé dans le champ, centré sur lui, quel que soit le libellé au-dessus.
