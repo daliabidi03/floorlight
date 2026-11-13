@@ -578,7 +578,12 @@ test.describe("marchés sur la plateforme démarrée", () => {
     const pairNews = page.getByRole("region", {
       name: "Actualités : Dollar américain / Dinar tunisien",
     });
-    await expect(pairNews).toContainText("pour le dinar, l'actualité tunisienne");
+    // La provenance du fil est derrière ⓘ, à côté du titre de la carte (EXT-87)
+    await pairNews
+      .getByRole("button", { name: "C'est quoi : Actualités : Dollar américain / Dinar tunisien" })
+      .click();
+    await expect(page.getByRole("dialog")).toContainText("pour le dinar, l'actualité tunisienne");
+    await page.keyboard.press("Escape");
     await expect(
       pairNews
         .getByRole("list", { name: /^Actualités : Dollar américain \/ Dinar tunisien, / })

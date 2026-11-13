@@ -106,7 +106,7 @@ test.describe("Supervision sur la plateforme démarrée (task up)", ADMIN_ACCOUN
   test("la page À propos lit la version dans core-api", async ({ page }) => {
     await page.goto("/about");
 
-    const versionDetails = page.locator("#main-content dl");
+    const versionDetails = page.locator("#main-content dl").filter({ hasText: "Version" });
     await expect(versionDetails).toContainText("Floorlight");
     await expect(versionDetails).toContainText("0.1.0");
     await expect(versionDetails).toContainText("développement");

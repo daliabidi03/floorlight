@@ -154,6 +154,8 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       .getByRole("navigation", { name: "Navigation principale" })
       .getByRole("link", { name: "Tableau de bord" })
       .click();
+    // La grille personnalisable est l'onglet « Mes widgets » (EXT-89, ADR-065 D3)
+    await page.getByRole("tab", { name: "Mes widgets" }).click();
     await expect.poll(() => widgetTitles(page)).toEqual(TRADER_DEFAULT);
 
     // Au clavier : retirer les actualités des positions, monter les alertes au-dessus de la
@@ -311,17 +313,22 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await expect(table).toContainText("EURUSD");
     await expect(table).toContainText("KO");
     // Le plus gros des deux, nommé par la ligne « À retenir »
-    await expect(page.getByRole("region", { name: POSITIONS })).toContainText(
-      /est votre plus grosse position .* sur 2 en gain latent\./,
-    );
+    // La première proposition visible, la phrase entière derrière ⓘ (EXT-87)
+    const positions = page.getByRole("region", { name: POSITIONS });
+    await expect(positions).toContainText(/est votre plus grosse position \(/);
+    await positions.getByRole("button", { name: "C'est quoi : À retenir" }).click();
+    await expect(page.getByRole("dialog")).toContainText(/sur 2 en gain latent\./);
+    await page.keyboard.press("Escape");
     // Le feu mesure maintenant deux instruments, une classe par instrument et l'euro
     const risk = page.getByRole("region", { name: RISK });
     await expect(risk).toContainText(/Feu (vert|orange|rouge) · score \d+ sur 100/);
     await expect(risk.getByRole("list", { name: "Raisons du feu de risque" })).toBeVisible();
-    // La valeur suit les cours : liquidités et positions, frais déduits, sous les 100 000 USD
-    const hero = page.getByRole("region", { name: "Portefeuille Vivant" });
-    await expect(hero).toContainText(/\d[\d\s]*,\d{2}\sUSD/);
-    await expect(hero).not.toContainText(/^100\s000,00\sUSD/);
+    // La valeur suit les cours : liquidités et positions, frais déduits, sous les 100 000 USD ;
+    // elle est en très grand dans la vue d'ensemble (EXT-89)
+    await page.getByRole("tab", { name: "Vue d'ensemble" }).click();
+    const value = page.getByRole("region", { name: "Valeur du portefeuille" });
+    await expect(value).toContainText(/\d[\d\s]*,\d{2}\sUSD/);
+    await expect(value).not.toContainText(/100\s000,00\sUSD/);
     await expectNoAccessibilityViolation(page);
     await page.screenshot({
       path: testInfo.outputPath("tableau-positions-vivantes.png"),
@@ -337,7 +344,8 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       const consoleProblems = collectConsoleProblems(page);
       await signIn(page, "admin@floorlight.test");
 
-      await page.goto("/dashboard");
+      // Les widgets de l'administrateur, sous « Pilotage de la plateforme » (EXT-89)
+      await page.goto("/dashboard?onglet=widgets");
 
       await expect
         .poll(async () => (await widgetTitles(page)).slice(0, 2))

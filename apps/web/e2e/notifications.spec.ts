@@ -117,7 +117,7 @@ test.describe("notifications (plateforme réelle)", () => {
     const card = page.getByRole("region", { name: "Alerte de prix" });
     await card.getByLabel("Seuil de prix").selectOption("ABOVE");
     // Un seuil très haut : l'alerte attend (un seuil déjà franchi est refusé)
-    await card.getByLabel(/^Seuil/).fill("99999");
+    await card.getByRole("textbox", { name: /^Seuil \(/ }).fill("99999");
     await card.getByRole("button", { name: "Créer l'alerte" }).click();
     const alerts = card.getByRole("list", { name: "Alertes de prix sur KO" });
     await expect(alerts).toContainText("Au-dessus de");

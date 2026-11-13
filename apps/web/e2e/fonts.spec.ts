@@ -14,17 +14,18 @@ import { isAgainstRunningStack } from "./session";
  *   code a besoin (Lighthouse mobile, ADR-015 D8).
  */
 /** Les pages d'entrée, par groupe de préchargement : l'accueil, puis le reste du site. */
-const ENTRY_GROUPS = [["/"], ["/login", "/register"]];
+const ENTRY_GROUPS = [["/"], ["/login", "/register"], ["/about"]];
 const VIEWPORTS = [
   { width: 412, height: 823 },
   { width: 1440, height: 900 },
 ];
 
-/** Le fichier latin du romain de chaque famille (public/fonts) : un fichier par police variable. */
+/** Le fichier latin de chaque face (public/fonts) : un fichier par police variable et par style. */
 const FONT_FILES: Record<string, string> = {
   "Atkinson Hyperlegible Next Variable": "atkinson-hyperlegible-next-latin-wght-normal",
   "Atkinson Hyperlegible Mono Variable": "atkinson-hyperlegible-mono-latin-wght-normal",
   "Bodoni Moda Variable": "bodoni-moda-latin-normal",
+  "Bodoni Moda Variable italic": "bodoni-moda-latin-italic",
   "Caveat Brush": "caveat-brush-french",
 };
 
@@ -37,7 +38,7 @@ function fontFile(family: string): string {
   return file;
 }
 
-/** La famille de chaque texte visible dans le premier écran, sans défilement. */
+/** La face (famille, et « italic » pour un italique) de chaque texte visible au premier écran. */
 async function firstScreenFamilies(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const families: string[] = [];
@@ -50,7 +51,8 @@ async function firstScreenFamilies(page: Page): Promise<string[]> {
       if (hasText && isInFirstScreen) {
         const style = getComputedStyle(element);
         const [family = ""] = style.fontFamily.split(",");
-        families.push(family.replaceAll('"', "").trim());
+        const face = family.replaceAll('"', "").trim();
+        families.push(style.fontStyle === "italic" ? `${face} italic` : face);
       }
     }
     return families;

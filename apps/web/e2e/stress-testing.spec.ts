@@ -127,7 +127,10 @@ test.describe("stress testing sur la plateforme démarrée", () => {
       }),
     ).toBeVisible();
     await questions.getByLabel("Seconde banque").selectOption("ISLAMIC-C");
-    await expect(questions.getByText(/Banque islamique C/).first()).toBeVisible();
+    // Les facteurs de l'écart, relus pour la banque choisie (la phrase de la carte est derrière ⓘ)
+    await expect(
+      questions.getByRole("list", { name: /^Banque islamique C par rapport à / }),
+    ).toBeVisible();
 
     const report = page.waitForEvent("download");
     await page.getByRole("button", { name: /^Rapport PDF/ }).click();
