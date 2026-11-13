@@ -6,7 +6,6 @@ import { useSession } from "@/features/auth/hooks/useSession";
 import { classNames } from "@/shared/lib/class-names";
 import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
 import { useSpace } from "@/shared/lib/space";
-import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
 import { Tooltip } from "radix-ui";
 
@@ -16,6 +15,7 @@ import { Logotype } from "./Logotype";
 import { PageTransition } from "./PageTransition";
 import { NAV_LINK_CLASSES } from "./nav-link-classes";
 import { type PublicNavItem, PublicNavLink } from "./PublicNavLink";
+import { PublicHeaderActions } from "./PublicHeaderActions";
 import { SiteFooter } from "./SiteFooter";
 import { useAcknowledgeSignOut } from "./useAcknowledgeSignOut";
 
@@ -50,47 +50,22 @@ const MENU: PublicNavItem[] = [
 // Une description s'ouvre vite au survol : elle aide à choisir, elle ne doit pas se faire attendre
 const DESCRIPTION_DELAY_MS = 300;
 
-/**
- * Les liens de compte d'un visiteur : se connecter, créer un compte. Hors de la chorégraphie
- * d'apparition de l'accueil : ils changent quand la session est connue, après le premier affichage,
- * et un élément né après l'observateur ne serait jamais révélé (EXT-92).
- */
-function VisitorLinks({ isInMenu = false }: { isInMenu?: boolean }) {
+/** Dans le menu d'un petit écran, un visiteur trouve aussi « Se connecter » (EXT-98). */
+function MenuVisitorLink() {
   const status = useSession();
-  if (status === "authenticated") {
+  if (status !== "anonymous" && status !== "signed-out") {
     return null;
   }
   return (
-    <>
-      <NavLink to="/login" className={NAV_LINK_CLASSES}>
-        Se connecter
-      </NavLink>
-      {/* Dans la barre à partir de 1 280 px ; plus étroit, dans le menu et dans l'ouverture */}
-      <NavLink
-        to="/register"
-        className={classNames(NAV_LINK_CLASSES, !isInMenu && "max-xl:hidden")}
-      >
-        Commencer gratuitement
-      </NavLink>
-    </>
+    <NavLink to="/login" className={NAV_LINK_CLASSES}>
+      Se connecter
+    </NavLink>
   );
 }
 
 /**
- * Le seul bouton coloré de l'en-tête, toujours là, à toutes les largeurs, connecté ou non (EXT-92) :
- * un visiteur qui l'ouvre passe par la connexion, qui le ramène au simulateur.
- */
-function OpenSimulator() {
-  return (
-    <ButtonLink to="/dashboard" size="sm" className="shrink-0 whitespace-nowrap">
-      Ouvrir le simulateur
-    </ButtonLink>
-  );
-}
-
-/**
- * Cadre des pages publiques (refonte 2, ADR-029 D1) : en-tête avec le logo, la navigation d'un
- * visiteur (chaque lien décrit au survol et au focus), « Se connecter » et un seul bouton coloré ;
+ * Cadre des pages publiques (refonte 2, ADR-029 D1) : en-tête avec le logo, la navigation (chaque
+ * lien décrit au survol et au focus), puis les boutons de l'état de connexion (EXT-98) ;
  * pied de page en colonnes. Ni Dali ni la cloche : ils n'existent que dans l'application (EXT-88).
  */
 export function PublicLayout() {
@@ -135,10 +110,7 @@ export function PublicLayout() {
             </nav>
           </Tooltip.Provider>
           <div className="ml-auto flex items-center gap-1 xl:ml-0">
-            <div className="hidden items-center gap-1 md:flex">
-              <VisitorLinks />
-            </div>
-            <OpenSimulator />
+            <PublicHeaderActions />
             <button
               type="button"
               aria-expanded={isMenuOpen}
@@ -183,7 +155,7 @@ export function PublicLayout() {
             ))}
           </ul>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <VisitorLinks isInMenu />
+            <MenuVisitorLink />
           </div>
         </nav>
       </header>

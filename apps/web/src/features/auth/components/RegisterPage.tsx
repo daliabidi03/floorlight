@@ -34,7 +34,7 @@ type RegisterValues = z.infer<typeof registerSchema>;
  * Page fixe (EXT-94) : sur un écran bas, l'inscription tient sans défilement en gardant pour les
  * lecteurs d'écran seuls les deux aides secondaires ; celle du mot de passe, qui dit la règle, reste.
  */
-const SHORT_SCREEN_HINT = "[@media(max-height:760px)]:sr-only";
+const SHORT_SCREEN_HINT = "[@media(max-height:900px)]:sr-only";
 
 /**
  * Inscription d'un client (SEC-01, CTX-01) : il reçoit le rôle Trader et doit confirmer son e-mail.

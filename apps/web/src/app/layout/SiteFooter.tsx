@@ -2,6 +2,7 @@ import { ArrowUpRight, Languages } from "lucide-react";
 import { useRef } from "react";
 import { Link } from "react-router";
 
+import { useSession } from "@/features/auth/hooks/useSession";
 import { useOfficialSources } from "@/features/home/hooks/useOfficialSources";
 import { revealProps } from "@/features/home/utils/reveal";
 import { useIsNearViewport } from "@/shared/lib/useIsNearViewport";
@@ -14,6 +15,8 @@ import { Logotype } from "./Logotype";
 interface FooterColumn {
   title: string;
   links: { to: string; label: string }[];
+  /** Les écrans du simulateur : un visiteur passe d'abord par la connexion (EXT-98). */
+  isForSignedIn?: boolean;
 }
 
 const COLUMNS: FooterColumn[] = [
@@ -40,6 +43,7 @@ const COLUMNS: FooterColumn[] = [
   },
   {
     title: "Simulateur",
+    isForSignedIn: true,
     links: [
       { to: "/dashboard", label: "Tableau de bord" },
       { to: "/trade", label: "Trader" },
@@ -105,7 +109,13 @@ function OfficialSources() {
  * officielles, puis le projet, l'avertissement et les crédits des médias, discrets mais toujours là
  * (NFR-10).
  */
+/** Pour un visiteur, la connexion qui ramène ensuite à l'écran demandé (EXT-98). */
+function signInFirst(to: string): string {
+  return `/login?redirection=${encodeURIComponent(to)}`;
+}
+
 export function SiteFooter() {
+  const isSignedIn = useSession() === "authenticated";
   return (
     <footer className="site-footer border-t border-[var(--hairline)] bg-surface-1">
       <div className="public-frame pt-14 pb-8">
@@ -131,11 +141,18 @@ export function SiteFooter() {
           {COLUMNS.map((column, columnIndex) => (
             <nav key={column.title} aria-label={column.title} {...revealProps(columnIndex + 1)}>
               <h2 className={COLUMN_HEADING}>{column.title}</h2>
+              {column.isForSignedIn === true && !isSignedIn && (
+                <p className="mt-1 text-xs text-text-muted">Après connexion</p>
+              )}
               <ul className="mt-3 flex flex-col gap-1 text-sm">
                 {column.links.map((link, linkIndex) => (
                   <li key={link.to} {...revealProps(linkIndex)}>
                     <Link
-                      to={link.to}
+                      to={
+                        column.isForSignedIn === true && !isSignedIn
+                          ? signInFirst(link.to)
+                          : link.to
+                      }
                       className="inline-flex min-h-8 items-center text-text-muted hover:text-text"
                     >
                       {link.label}
