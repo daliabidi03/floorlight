@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 
+import academyFixture from "../src/test/fixtures/academy.json" with { type: "json" };
+
 import { INTERFACE_PLACES, mockGlossary } from "./session";
 
 /**
@@ -152,6 +154,9 @@ const INTERFACE_MOVERS = {
   mostActive: [interfaceItem("AB", "Amen Bank", false, 0.05)],
   mostVolatile: [interfaceItem("AL", "Air Liquide Tunisie", false, -0.03)],
 };
+
+/** La leçon d'exemple d'un visiteur, relevée sur la plateforme (EXT-97). */
+const INTERFACE_SAMPLE_LESSON = academyFixture.lessons["la-salle-de-marche"];
 
 /** L'aperçu public de l'Académie : deux parcours, trois leçons publiées (ADR-063, tableau). */
 const INTERFACE_ACADEMY = {
@@ -329,6 +334,9 @@ export async function mockHome(page: Page): Promise<void> {
   );
   await page.route("**/api/v1/public/academy", (route) =>
     route.fulfill({ json: INTERFACE_ACADEMY }),
+  );
+  await page.route("**/api/v1/public/academy/sample-lesson", (route) =>
+    route.fulfill({ json: INTERFACE_SAMPLE_LESSON }),
   );
   await page.route("**/api/v1/platform/info", (route) =>
     route.fulfill({ json: { name: "Floorlight", version: "0.1.0", environment: "test" } }),

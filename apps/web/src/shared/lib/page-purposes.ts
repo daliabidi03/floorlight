@@ -11,6 +11,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/discover": "Voir ce qu'est Floorlight et ce qu'on y fait.",
   "/discover/trading-floor": "Comprendre qui fait quoi dans une vraie salle de marché.",
   "/learn": "Voir les parcours de l'Académie et lire une première leçon.",
+  "/learn/lecon-exemple": "Lire une vraie leçon de l'Académie, sans compte.",
   "/about": "Le projet, son auteur, ses encadrants et ses technologies.",
   "/sources": "Savoir d'où vient chaque chiffre, et s'il est réel, calculé ou simulé.",
   "/design": "Voir les couleurs, les textes et les composants de l'interface.",

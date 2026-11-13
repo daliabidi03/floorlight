@@ -96,6 +96,25 @@ class AcademyIntegrationTest {
     }
 
     @Test
+    void aVisitorReadsOneSampleLessonTheFirstOfTheFirstCourseAndNoOther() {
+        MvcTestResult result =
+                mockMvc.get().uri("/api/v1/public/academy/sample-lesson").exchange();
+
+        // Une leçon d'exemple (EXT-97) : complète, sans jeton, mise en cache ; ni quiz ni progression
+        assertThat(result).hasStatusOk();
+        assertThat(result.getResponse().getHeader("Cache-Control")).isEqualTo("max-age=300, public");
+        JsonNode lesson = api.body(result);
+        String firstSlug = courses().get(0).get("lessons").get(0).get("slug").asString();
+        assertThat(lesson.get("slug").asString()).isEqualTo(firstSlug);
+        assertThat(lesson.get("position").asInt()).isEqualTo(1);
+        assertThat(lesson.get("sections")).isNotEmpty();
+        assertThat(lesson.toString()).doesNotContain("bestScore", "progress");
+        // Les autres leçons restent réservées aux connectés
+        assertThat(mockMvc.get().uri("/api/v1/lessons/{slug}", firstSlug).exchange())
+                .hasStatus(401);
+    }
+
+    @Test
     void theAcademyNeedsASession() {
         assertThat(mockMvc.get().uri("/api/v1/courses").exchange()).hasStatus(401);
         assertThat(mockMvc.get().uri("/api/v1/lessons/la-salle-de-marche").exchange())

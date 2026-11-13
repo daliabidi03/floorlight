@@ -6,13 +6,14 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { usePublicAcademy } from "../hooks/usePublicAcademy";
 import { CourseOverview } from "./CourseOverview";
 import { GlossaryBrowser } from "./GlossaryBrowser";
+import { SampleLessonCard } from "./SampleLessonCard";
 import { PageHeader } from "@/shared/ui/PageHeader";
 
 const SKELETON_COURSES = 3;
 
 /**
- * Apprendre (ADR-029 D1, D2) : les parcours de l'Académie, du premier ordre aux stratégies
- * d'options, et le glossaire central, ouverts à tous. Suivre une leçon et passer ses quiz demande
+ * Apprendre (ADR-029 D1, D2, EXT-97) : l'entrée publique de l'Académie. Les parcours, une leçon
+ * d'exemple lisible sans compte, le glossaire central, puis l'inscription. Suivre une leçon et passer ses quiz demande
  * un compte : la progression est personnelle.
  */
 export function LearnPage() {
@@ -23,13 +24,8 @@ export function LearnPage() {
       <PageHeader
         title="Apprendre la finance"
         description="Trois parcours de leçons courtes, chacune avec son quiz et un exercice dans le simulateur ; et le glossaire de tous les termes de la plateforme."
-        actions={
-          isSignedIn ? (
-            <ButtonLink to="/academy">Ouvrir l'Académie</ButtonLink>
-          ) : (
-            <ButtonLink to="/register">Commencer gratuitement</ButtonLink>
-          )
-        }
+        // Un visiteur trouve l'inscription dans la barre et en bas de page (EXT-98)
+        actions={isSignedIn ? <ButtonLink to="/academy">Ouvrir l'Académie</ButtonLink> : undefined}
       />
 
       <section aria-labelledby="parcours" className="flex flex-col gap-6">
@@ -56,6 +52,13 @@ export function LearnPage() {
         )}
       </section>
 
+      <section aria-labelledby="lecon-exemple" className="flex flex-col gap-6">
+        <h2 id="lecon-exemple" className="text-2xl">
+          Une leçon, sans compte
+        </h2>
+        <SampleLessonCard />
+      </section>
+
       <section aria-labelledby="glossaire" className="flex flex-col gap-6">
         <div className="flex max-w-3xl flex-col gap-2">
           <h2 id="glossaire" className="text-2xl">
@@ -67,6 +70,19 @@ export function LearnPage() {
         </div>
         <GlossaryBrowser />
       </section>
+
+      {!isSignedIn && (
+        <section
+          aria-labelledby="inscription"
+          className="flex flex-col items-start gap-4 border-t border-border pt-10"
+        >
+          <h2 id="inscription" className="font-display text-3xl font-normal">
+            Votre progression, leçon par leçon
+          </h2>
+          <p className="text-text-muted">Quiz, exercices et suivi : un compte gratuit suffit.</p>
+          <ButtonLink to="/register">Commencer gratuitement</ButtonLink>
+        </section>
+      )}
     </div>
   );
 }
