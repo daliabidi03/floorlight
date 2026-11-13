@@ -5,6 +5,42 @@
 
 ---
 
+## 13/11/2026 (soir) — Pages publiques, barre selon la connexion, panneaux, notifications, profil, Dali (EXT-97 à EXT-104)
+
+Demande du 13/11/2026 au soir, mot pour mot : [`docs/demandes/2026-11-13-public-profil-dali.md`](demandes/2026-11-13-public-profil-dali.md). Branche `feature/EXT-97-public-profil-dali`, partie de `feature/EXT-92-accueil-connexion` (la PR #55 n'est pas encore fusionnée : rien n'est mis en ligne avant sa fusion). ADR-071, ADR-072, ADR-073.
+
+### Fait
+
+- **Lot 1 (EXT-97 à EXT-99)** : un rôle par page (inventaire des liens, ADR-071 D1-D2) ; pastilles des filtres de Marchés ; Découvrir resserré ; récit « La salle de marché » (trois bureaux en schéma, métiers, vie d'un ordre, rôle du risque, deux faits réglementaires cités) ; leçon d'exemple publique (`/learn/lecon-exemple`) ; À propos (projet, personnes, ESPRIT, technologies) ; design system retiré du pied de page ; barre selon la connexion avec place réservée ; liens « Simulateur » du pied de page via la connexion ; un logo et « Continuer avec … » par fournisseur.
+- **Lot 2.1 (EXT-100)** : `overscroll-behavior: contain` dans tout panneau, menu, liste et fenêtre ; menus modaux à hauteur bornée ; parcours `e2e/overlays.spec.ts` qui échoue sur l'ancien menu des places.
+- **Lot 2.2 (EXT-101)** : notifications en une ligne « module · qui · quoi · quand », lien exact, répétitions regroupées (V85, ADR-072).
+- **Lot 2.3 (EXT-102)** : profil en sections, photo (téléversée, recadrée, ré-encodée sans métadonnées) ou galerie, résultats en un coup d'œil selon le rôle, sessions actives (V86, V87, revendication `sid`, ADR-073). Captures avant / après : `docs/captures/design/profil-2026-11-13/`.
+
+### Erreurs trouvées et corrigées
+
+- La route `/learn/lecon-exemple` (lot 1) n'avait ni petite image (EXT-64) ni place dans l'inventaire de l'audit : deux tests rouges, vus seulement à la suite complète. Corrigé (`6bb33197`, `442341dc`). Leçon : la suite complète de l'interface avant chaque commit de tranche, pas seulement les tests ciblés.
+- Une erreur de lint commise avec les notifications (corrigée en `fb32b65f`).
+- Initiales de l'avatar dans le bouton du compte : axe refusait le bouton sur chaque écran (`label-content-name-mismatch`) ; elles sont dessinées par CSS.
+
+### Vérifications (interface seule)
+
+- web : lint, format, types verts ; Vitest 282 fichiers, **1 571 tests verts** ; Playwright interface seule **446 verts**.
+- core-api : tests ciblés verts (`AvatarImagesTest`, `AvatarIntegrationTest`, `MySessionsIntegrationTest`, `NotificationTextsTest`, `AcademyIntegrationTest`) ; suite complète à relancer avant la mise en ligne.
+
+### En cours
+
+- Lot 3 : Dali (EXT-103, EXT-104).
+
+### Problèmes ouverts
+
+| # | Problème | Action |
+|---|---|---|
+| 1 | La PR #55 attend la série réelle de la nuit (1 h) | fusion sur sortie verte, puis mise en ligne de cette branche, conteneur par conteneur |
+| 2 | La série de nuit attend « aucune autre série Playwright » avec `pgrep -f "playwright test"`, qui se trouve lui-même : elle partira au bout de 15 minutes d'attente (1 h 15), sans autre effet | rien à faire cette nuit ; à corriger dans le prochain script d'attente |
+| 3 | Critique indépendante : les trois sous-agents de la session sont déjà utilisés (règle 8) | relecture par moi selon la grille §11 ; critique indépendante à faire dans une nouvelle session |
+
+---
+
 ## 13/11/2026 (journée) — Accueil fiable, effets au défilement, connexion devant la vidéo (EXT-92 à EXT-96)
 
 Demande du 13/11/2026, mot pour mot : [`docs/demandes/2026-11-13-accueil-connexion.md`](demandes/2026-11-13-accueil-connexion.md). Branche `feature/EXT-92-accueil-connexion`. ADR-068, ADR-069, ADR-070 ; `docs/02` §20.
