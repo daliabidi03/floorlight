@@ -156,7 +156,25 @@ export function CreditsSection() {
         <div className="flex flex-col gap-1 border-t border-border pt-4">
           <dt className="font-medium">Marques des boutons de connexion</dt>
           <dd className="text-text-muted">
-            Google, Facebook et X d'après{" "}
+            Logos officiels, en couleur : Google, image du bouton « G » de son{" "}
+            <a
+              href="https://developers.google.com/identity/branding-guidelines"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-4"
+            >
+              kit de marque
+            </a>
+            , telle quelle ; Microsoft, logo de son{" "}
+            <a
+              href="https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-branding-in-apps"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-4"
+            >
+              guide « Sign in with Microsoft »
+            </a>
+            ; Facebook et X, tracés de{" "}
             <a
               href="https://simpleicons.org/"
               target="_blank"
@@ -165,8 +183,8 @@ export function CreditsSection() {
             >
               Simple Icons
             </a>{" "}
-            (licence CC0) ; les quatre carrés de Microsoft, redessinés. Chaque marque appartient à
-            son entreprise et ne sert qu'à nommer son bouton.
+            (licence CC0) aux couleurs de leur charte. Chaque marque appartient à son entreprise et
+            ne sert qu'à nommer son bouton.
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">

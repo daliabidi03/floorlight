@@ -123,10 +123,19 @@ describe("connexion avec un fournisseur (EXT-50)", () => {
     for (const name of FOUR_BUTTONS) {
       const button = screen.getByRole("button", { name });
       expect(button).toBeVisible();
-      // Un seul logo et « Continuer avec … » : le nom n'est écrit qu'une fois (EXT-99)
-      expect(button.querySelectorAll("svg")).toHaveLength(1);
-      expect(button).toHaveTextContent(new RegExp(`^${name}$`));
+      // Le logo seul, en couleur (ADR-077) : un logo, aucun texte écrit, 44 px ; le nom est son nom accessible
+      expect(button.querySelectorAll("svg, img")).toHaveLength(1);
+      expect(button).toHaveTextContent(/^$/);
+      expect(button).toHaveClass("size-11");
     }
+    // L'infobulle donne le nom au clavier aussi
+    await user.tab();
+    while (
+      document.activeElement?.getAttribute("aria-label")?.startsWith("Continuer avec") !== true
+    ) {
+      await user.tab();
+    }
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(/^Continuer avec /);
     await user.click(screen.getByRole("button", { name: "Continuer avec Facebook" }));
 
     expect(region.querySelector("[role='status']")).toHaveTextContent(
