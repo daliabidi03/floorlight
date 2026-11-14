@@ -84,16 +84,18 @@ Aucune coupe de plus avant la mesure de lundi : la version mesurée est celle en
 
 Objectifs : première phrase en moins de 2 s, réponse complète en moins de 6 s, au 95e centile.
 
-1. **Lundi soir, une seule fois, quota plein** : les 45 conversations et les cas du matin, sur la plateforme réelle. Chaque appel au modèle est enregistré : requête, réponse, durée.
-2. **Après**, ces réponses sont rejouées par un modèle joué, à leurs durées enregistrées, sans fournisseur. On mesure ainsi :
-   - « avant » : la route classique, sans cache ;
-   - « après » : le flux, le cache et le parallèle ;
-   - les temps : premier événement utile (READING), réponse complète.
+1. **Lundi soir, une seule fois, quota plein** : les 45 conversations et les cas du matin, sur la plateforme réelle, par le flux (`DALI_STREAM=1`).
+   - **Les réponses du modèle** sont enregistrées par core-api (`DALI_MODEL_RECORD_FILE`) : étape, question, modèle, durée, empreinte du prompt, réponse. Jamais la clé, jamais le prompt entier.
+   - **Le résultat de chaque tour** est écrit par le script (`DALI_RECORD_TURNS`) : nature, source, langue, juste ou non.
+   - **Les temps de chaque tour** sont relevés : premiers passages lus, réponse vérifiée. Leur 95e centile est le chiffre « après ».
+2. **La qualité, rejouée à chaque changement, sans fournisseur** (`DaliReplayIntegrationTest`, prêt et ignoré tant que l'enregistrement manque).
+   - Le modèle joué rend chaque réponse par **étape et question, dans l'ordre enregistré**. Le prompt peut contenir une donnée vivante, comme le prix de l'écran ouvert : une empreinte seule ne retrouverait pas ces tours.
+   - Chaque tour juste lundi doit le rester : toute baisse fait échouer.
+   - Une demande jamais enregistrée (prompt changé) fait échouer aussi, avec la consigne d'enregistrer de nouveau.
+3. **Le chiffre « avant »** (la route classique, sans cache ni parallèle) se mesure sur les mêmes réponses, rejouées à leurs durées par un modèle joué (petit serveur à l'API compatible) : sans quota. Ce serveur reste à écrire lundi. Les tours dont le prompt contient une donnée vivante peuvent manquer : le rapport dira combien de tours sont comptés.
+4. Le résultat va dans `docs/evaluations/`, avec le 95e centile de chaque temps et le nombre de tours mesurés.
 
-   Ni l'une ni l'autre mesure ne consomme de quota.
-3. Le résultat va dans `docs/evaluations/`, avec le 95e centile de chaque temps.
-
-Tant que la mesure n'est pas faite, EXT-117 reste « fait, à mesurer » dans la matrice.
+Tant que la mesure n'est pas faite, EXT-117 reste « fait, à mesurer » dans la matrice, et EXT-120 « préparé ».
 
 ## Conséquences
 
