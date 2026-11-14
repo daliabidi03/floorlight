@@ -341,3 +341,87 @@ describe("Mes conversations avec Dali (EXT-116)", () => {
     expect(await within(panel).findByText(/^Aucune conversation pour l'instant/)).toBeVisible();
   });
 });
+
+describe("Dali mis en valeur (EXT-119)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const QUESTIONS = [
+    "À quoi sert cette page ?",
+    "C'est quoi la VaR ?",
+    "Comment passer un ordre ?",
+  ];
+
+  function stubSuggestions() {
+    const asked = vi.fn<FakeHandler>((init) =>
+      jsonResponse(200, reply(sentJson(init) as SentQuestion)),
+    );
+    const suggested = vi.fn<FakeHandler>((_init, url) =>
+      jsonResponse(200, {
+        questions: url.searchParams.get("page") === "/portfolios" ? QUESTIONS : [],
+      }),
+    );
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "POST /api/v1/dali/questions": asked,
+      "GET /api/v1/dali/suggestions": suggested,
+    });
+    return { asked, suggested };
+  }
+
+  it("le panneau vide propose trois questions sur la page ouverte, posées d'un clic", async () => {
+    const { asked } = stubSuggestions();
+    const { user, panel } = await openDali("/portfolios");
+
+    const proposed = await within(panel).findByRole("list", { name: "Questions proposées" });
+    expect(
+      within(proposed)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(QUESTIONS);
+    await user.click(within(proposed).getByRole("button", { name: "C'est quoi la VaR ?" }));
+
+    await waitFor(() => {
+      expect(asked).toHaveBeenCalledOnce();
+    });
+    expect((sentJson(asked.mock.calls[0]?.[0]) as SentQuestion).question).toBe(
+      "C'est quoi la VaR ?",
+    );
+    expect(
+      await within(panel).findByText("La perte qu'on ne dépasse qu'une fois sur vingt."),
+    ).toBeVisible();
+  });
+
+  it("l'en-tête de la page ouvre Dali sur cette page", async () => {
+    stubSuggestions();
+    await renderAppAt("/portfolios");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Interroger Dali sur cette page" }));
+
+    const panel = await screen.findByRole("dialog", { name: "Dali, l'assistant du site" });
+    expect(await within(panel).findByRole("list", { name: "Questions proposées" })).toBeVisible();
+  });
+});
+
+describe("Dali sans suggestions (EXT-119)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reste utilisable : ni squelette sans fin, ni question proposée", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "GET /api/v1/dali/suggestions": () =>
+        jsonResponse(503, { status: 503, detail: "Indisponible." }),
+    });
+    const { panel } = await openDali();
+
+    expect(await within(panel).findByText(/^En français, en anglais ou en derja/)).toBeVisible();
+    await waitFor(() => {
+      expect(within(panel).queryByText("Sur cette page")).toBeNull();
+    });
+    expect(within(panel).getByLabelText("Votre question à Dali")).toBeEnabled();
+  });
+});

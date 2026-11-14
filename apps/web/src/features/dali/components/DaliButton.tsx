@@ -4,9 +4,11 @@ import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/shared/ui/Button";
 
+import { useDaliPanelStore } from "../hooks/dali-panel-store";
 import { useDali } from "../hooks/useDali";
 import { DaliAnswer } from "./DaliAnswer";
 import { DaliConversations } from "./DaliConversations";
+import { DaliWelcome } from "./DaliWelcome";
 
 const MAX_QUESTION_LENGTH = 300;
 
@@ -24,6 +26,15 @@ export function DaliButton() {
   const { conversationId, exchanges, ask, startNew, resume, isAsking, isResuming, problem } =
     useDali();
   const [isListing, setIsListing] = useState(false);
+  const isOpen = useDaliPanelStore((state) => state.isOpen);
+  const setOpen = useDaliPanelStore((state) => state.setOpen);
+  // Le panneau ne reste pas ouvert d'une session à l'autre : il se ferme avec la barre du haut
+  useEffect(
+    () => () => {
+      setOpen(false);
+    },
+    [setOpen],
+  );
   const [question, setQuestion] = useState("");
   const conversation = useRef<HTMLOListElement>(null);
   // La dernière réponse reste en vue : la conversation descend jusqu'à elle
@@ -43,7 +54,7 @@ export function DaliButton() {
     setQuestion("");
   }
   return (
-    <Popover.Root>
+    <Popover.Root open={isOpen} onOpenChange={setOpen}>
       <Popover.Trigger className="inline-flex size-9 items-center sm:size-10 justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text">
         <span className="sr-only">Demander à Dali</span>
         <MessageCircleQuestion size={18} aria-hidden="true" />
@@ -108,12 +119,7 @@ export function DaliButton() {
                 aria-live="polite"
                 className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
               >
-                {exchanges.length === 0 && (
-                  <li className="text-sm text-text-muted">
-                    En français, en anglais ou en derja : « C&apos;est quoi la VaR ? », « How do I
-                    place an order? », « kifech n3adi ordre ».
-                  </li>
-                )}
+                {exchanges.length === 0 && !isResuming && <DaliWelcome onAsk={ask} />}
                 {exchanges.map((exchange) => (
                   <li key={exchange.id} className="flex flex-col gap-2">
                     <p className="self-end rounded-card bg-surface-2 px-3 py-2 text-sm text-text">

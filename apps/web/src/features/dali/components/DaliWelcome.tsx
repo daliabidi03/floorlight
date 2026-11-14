@@ -1,0 +1,46 @@
+import { Skeleton } from "@/shared/ui/Skeleton";
+
+import { useDaliSuggestions } from "../hooks/useDaliSuggestions";
+
+/**
+ * L'accueil du panneau vide (EXT-119) : trois questions sur cette page, puis les langues que Dali
+ * comprend. Une question choisie part tout de suite.
+ */
+export function DaliWelcome({ onAsk }: { onAsk: (question: string) => void }) {
+  const { questions, isUnavailable } = useDaliSuggestions({ isEnabled: true });
+  return (
+    <li className="flex flex-col gap-3 rounded-card border border-border bg-surface-2/40 p-4">
+      {!isUnavailable && (
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium text-text">Sur cette page</h3>
+          {questions === null ? (
+            <div aria-busy="true" className="flex flex-col gap-2">
+              <Skeleton className="h-9 w-full" />
+              <Skeleton className="h-9 w-full" />
+              <Skeleton className="h-9 w-full" />
+            </div>
+          ) : (
+            <ul aria-label="Questions proposées" className="flex flex-col gap-2">
+              {questions.map((question) => (
+                <li key={question}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onAsk(question);
+                    }}
+                    className="min-h-9 w-full rounded-field border border-border px-3 py-1.5 text-left text-sm text-text hover:border-accent hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    {question}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      <p className="text-xs text-text-muted">
+        En français, en anglais ou en derja : « kifech n3adi ordre ».
+      </p>
+    </li>
+  );
+}

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 import { useElementWidth } from "@/shared/lib/use-element-width";
@@ -7,6 +7,7 @@ import { BackLink } from "./BackLink";
 import { PageDetails } from "./PageDetails";
 import { BANNER_MIN_HEADER_WIDTH, PageBanner } from "./PageBanner";
 import { PagePurpose } from "./PagePurpose";
+import { PageAssistantContext } from "./page-assistant";
 
 interface PageHeaderProps {
   title: ReactNode;
@@ -54,6 +55,7 @@ export function PageHeader({
   // L'image a sa place à côté du titre seulement si l'en-tête est large (EXT-108) : dans la colonne
   // étroite de Trader, le titre tombait sur deux lignes à côté d'elle (vu le 14/11/2026)
   const hasRoomForBanner = headerWidth >= BANNER_MIN_HEADER_WIDTH;
+  const assistant = useContext(PageAssistantContext);
   return (
     <header
       ref={element}
@@ -101,7 +103,16 @@ export function PageHeader({
           )}
         </div>
         {/* L'objectif de la page (EXT-62) ; pas dans un en-tête montré en exemple (/design) */}
-        {headingLevel === 1 && <PagePurpose className="mt-2" purpose={purpose} />}
+        {/* L'objectif, puis, dans l'application, le bouton qui ouvre Dali sur cette page (EXT-119) */}
+        {headingLevel === 1 &&
+          (assistant === null ? (
+            <PagePurpose className="mt-2" purpose={purpose} />
+          ) : (
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <PagePurpose purpose={purpose} />
+              {assistant}
+            </div>
+          ))}
         {children}
       </div>
       {actions !== undefined && (

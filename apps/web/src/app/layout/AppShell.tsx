@@ -1,6 +1,7 @@
 import { Outlet } from "react-router";
 
 import { SessionPending } from "@/features/auth/components/SessionPending";
+import { DaliPageButton } from "@/features/dali/components/DaliPageButton";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { TickerBand } from "@/features/markets/components/TickerBand";
 import { GuidedTour } from "@/features/tour/components/GuidedTour";
@@ -10,6 +11,7 @@ import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
 import { useSpace } from "@/shared/lib/space";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
+import { PageAssistantContext } from "@/shared/ui/page-assistant";
 import { ReadingProgress } from "@/shared/ui/motion/ReadingProgress";
 
 import { BottomNavigation } from "./BottomNavigation";
@@ -75,7 +77,10 @@ export function AppShell() {
           <div className="mx-auto w-full max-w-[1360px]">
             <GlassSurface>
               <PageTransition>
-                <Outlet />
+                {/* Chaque en-tête de page ouvre Dali sur cette page (EXT-119) */}
+                <PageAssistantContext.Provider value={<DaliPageButton />}>
+                  <Outlet />
+                </PageAssistantContext.Provider>
               </PageTransition>
             </GlassSurface>
           </div>
