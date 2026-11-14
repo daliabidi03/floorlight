@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
+import { useElementWidth } from "@/shared/lib/use-element-width";
 
 import { BackLink } from "./BackLink";
 import { PageDetails } from "./PageDetails";
-import { PageBanner } from "./PageBanner";
+import { BANNER_MIN_HEADER_WIDTH, PageBanner } from "./PageBanner";
 import { PagePurpose } from "./PagePurpose";
 
 interface PageHeaderProps {
@@ -49,10 +50,15 @@ export function PageHeader({
   headingLevel = 1,
 }: PageHeaderProps) {
   const Heading = headingLevel === 1 ? "h1" : "h3";
+  const [element, headerWidth] = useElementWidth<HTMLElement>(0);
+  // L'image a sa place à côté du titre seulement si l'en-tête est large (EXT-108) : dans la colonne
+  // étroite de Trader, le titre tombait sur deux lignes à côté d'elle (vu le 14/11/2026)
+  const hasRoomForBanner = headerWidth >= BANNER_MIN_HEADER_WIDTH;
   return (
     <header
+      ref={element}
       data-page-header=""
-      // Avec un bandeau (application, 1 280 px et plus, EXT-108) : deux colonnes, le titre puis les
+      // Avec un bandeau (application, en-tête de 880 px et plus, EXT-108) : deux colonnes, le titre puis les
       // actions à gauche, l'image à droite ; sans bandeau, la mise en page ne change pas
       className="group/header page-header flex flex-col gap-4 md:flex-row md:items-end md:justify-between has-[[data-page-banner]]:grid has-[[data-page-banner]]:grid-cols-[minmax(0,1fr)_auto] has-[[data-page-banner]]:items-start has-[[data-page-banner]]:gap-x-10"
     >
@@ -106,7 +112,7 @@ export function PageHeader({
           {actions}
         </div>
       )}
-      {headingLevel === 1 && <PageBanner />}
+      {headingLevel === 1 && hasRoomForBanner && <PageBanner />}
     </header>
   );
 }

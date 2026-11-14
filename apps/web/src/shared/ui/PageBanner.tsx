@@ -8,7 +8,6 @@ import {
   pageImageOf,
 } from "@/shared/lib/archive-images";
 import { useSpaceTheme } from "@/shared/lib/space";
-import { useMediaQuery } from "@/shared/lib/use-media-query";
 
 /** L'image du bandeau : la largeur de 720 px, montrée à 320 (assez pour un écran de densité 2). */
 const BANNER_WIDTH = 720;
@@ -21,13 +20,14 @@ const PARALLAX_SCROLL_PX = 320;
 const PARALLAX_DISTANCE_PX = 24;
 
 /**
- * À partir de cette largeur, l'en-tête a la place du bandeau à côté du titre : à 1 024 px, la
- * colonne du titre tombait à 340 px et ses actions s'empilaient (vu le 14/11/2026).
+ * La largeur d'en-tête à partir de laquelle l'image a sa place à côté du titre : 880 px laissent
+ * au titre et à ses actions 520 px. Plus étroit (Trader à côté de son panneau, une tablette, un
+ * téléphone), la vignette de la ligne d'objectif suffit et l'image large n'est pas téléchargée.
  */
-export const BANNER_QUERY = "(min-width: 1280px)";
+export const BANNER_MIN_HEADER_WIDTH = 880;
 
 /**
- * L'image réelle de la page, en bandeau à droite de l'en-tête (EXT-108), à partir de 1 280 px :
+ * L'image réelle de la page, en bandeau à droite d'un en-tête assez large (EXT-108) :
  * une photographie d'archive libre de droits (domaine public ou CC0), créditée dans les sources.
  * En dessous, la vignette de la ligne « À quoi sert cette page » suffit, et le téléphone ne
  * télécharge pas l'image large.
@@ -36,14 +36,13 @@ export function PageBanner() {
   return useInRouterContext() ? <RouteBanner /> : null;
 }
 
-/** Le bandeau de l'adresse ouverte : seulement dans l'application, à partir de 1 280 px. */
+/** Le bandeau de l'adresse ouverte : seulement dans l'application (l'en-tête juge de la place). */
 function RouteBanner() {
   const { pathname } = useLocation();
-  const isWide = useMediaQuery(BANNER_QUERY);
   // La partie publique (thème clair) a sa propre mise en page : pas de bandeau
   const isApp = useSpaceTheme() === "dark";
   const image = pageImageOf(pathname);
-  return isWide && isApp && image !== null ? <BannerImage image={image} /> : null;
+  return isApp && image !== null ? <BannerImage image={image} /> : null;
 }
 
 function BannerImage({ image }: { image: ArchiveSlug }) {
