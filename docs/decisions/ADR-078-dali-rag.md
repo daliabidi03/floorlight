@@ -44,6 +44,8 @@ Il rend :
 - les sens possibles, seulement si c'est vraiment ambigu ;
 - pour une salutation, sa réponse naturelle.
 
+Il rend aussi la **portée** de la question. Les questions sur « le site », « ce site », « site hedha », « el projet », « Floorlight » et « chnowa najem na3mel houni » visent le site entier, jamais la page ouverte (règle de l'utilisateur du 14/11/2026, après qu'un « site hedha mta3 chnowa » sur le stress testing a été lu comme une question sur cette page). Le serveur donne alors au modèle les pages Découvrir et À propos. Leur passage contient désormais leur vrai texte, lu dans le dépôt par `build_dali_corpus.py` : les activités de Découvrir, la description et le projet d'À propos.
+
 Une réponse illisible ou une valeur hors liste fait passer au repli (D6).
 
 ### D2 — Chercher large : par les mots et par le sens
@@ -72,6 +74,8 @@ Le modèle rédige à partir des passages numérotés, dans la langue du message
 - **« je ne sais pas »** si rien ne justifie une réponse.
 
 Salutations, remerciements et petites questions reçoivent la réponse naturelle de D1.
+
+**La derja (règle de l'utilisateur, 14/11/2026).** Dali comprend la derja. Il y répond en derja tunisienne simple, en lettres latines, avec les mots techniques en français, sur le modèle de trois exemples donnés par l'utilisateur, et seulement si la réponse reste naturelle ; sinon en français simple. La mesure compte les deux comme justes et dit combien de réponses sont en derja. L'utilisateur relit lui-même les réponses en derja.
 
 ### D4 — Vérifier avant de montrer (serveur)
 

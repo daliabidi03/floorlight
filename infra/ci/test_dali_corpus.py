@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from build_dali_corpus import CORPUS, EVERYONE, MAX_TEXT, build
+from build_dali_corpus import CORPUS, EVERYONE, MAX_SITE_TEXT, MAX_TEXT, PAGE_CONTENTS, build
 
 
 class DaliCorpusTest(unittest.TestCase):
@@ -28,7 +28,18 @@ class DaliCorpusTest(unittest.TestCase):
         for entry in self.entries:
             self.assertTrue(entry["source"], entry["id"])
             self.assertTrue(entry["text"], entry["id"])
-            self.assertLessEqual(len(entry["text"]), MAX_TEXT + 2, entry["id"])
+            is_site_page = entry["id"].removeprefix("page:") in PAGE_CONTENTS
+            limit = MAX_SITE_TEXT if is_site_page else MAX_TEXT
+            self.assertLessEqual(len(entry["text"]), limit + 2, entry["id"])
+
+    def test_the_pages_that_present_the_whole_site_say_what_one_does_there(self) -> None:
+        """« c'est quoi ce site ? » trouve sa réponse dans Découvrir et À propos (14/11/2026)."""
+        pages = {entry["id"]: entry["text"] for entry in self.entries}
+        self.assertIn("Passer des ordres : Au marché", pages["page:/discover"])
+        self.assertIn("Éprouver une banque : Stress tests de banques", pages["page:/discover"])
+        self.assertIn("Tarifer une assurance", pages["page:/discover"])
+        self.assertIn("Une salle de marché simulée", pages["page:/about"])
+        self.assertIn("option Fintech d'ESPRIT", pages["page:/about"])
 
     def test_no_administration_page_is_open_to_everyone(self) -> None:
         admin = [entry for entry in self.entries if entry["id"].startswith("page:/admin")]

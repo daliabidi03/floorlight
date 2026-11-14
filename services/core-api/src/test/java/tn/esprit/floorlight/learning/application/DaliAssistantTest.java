@@ -274,4 +274,21 @@ class DaliAssistantTest {
         assertThat(reply.answer().best()).isEqualTo(gold);
         assertThat(writer.received.get(1).user()).contains("[1] GC — Or — ");
     }
+
+    @Test
+    void aQuestionAboutTheWholeSiteIsAnsweredFromDiscoverAndAboutNotFromTheOpenPage() {
+        ScriptedWriter writer = new ScriptedWriter(
+                true,
+                understanding(
+                        "derja", "SITE", "Qu'est-ce que Floorlight, le site entier ?", ",\"scope\":\"WHOLE_SITE\""),
+                "{\"status\":\"ANSWER\",\"answer\":\"El site hedha simulateur mta3 salle de marché.\",\"cited\":[1]}");
+
+        Reply reply = assistantWith(writer)
+                .ask("bh tnajem tfaserli site hedha mta3 chnowa", "/stress-testing", List.of(), CLIENT, USER, "admin");
+
+        assertThat(reply.answer().best().id()).isEqualTo("page:/discover");
+        String answerRequest = writer.received.get(1).user();
+        assertThat(answerRequest).contains("[1] Voir ce qu'est Floorlight", "[2] Le projet, son auteur");
+        assertThat(answerRequest).doesNotContain("Stress testing bancaire —");
+    }
 }

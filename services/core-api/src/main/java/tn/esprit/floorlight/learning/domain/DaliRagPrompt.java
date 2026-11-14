@@ -61,8 +61,12 @@ public final class DaliRagPrompt {
             DaliLanguage.EN,
             "in English",
             DaliLanguage.DERJA,
-            "en derja tunisienne écrite en lettres latines avec les chiffres 3, 7, 9, comme le message, jamais en "
-                    + "français (exemple de ton : « El VaR hiya el khsara elli ma tet3addech fi 95 % mel ayyem. »)");
+            "en derja tunisienne simple, en lettres latines, avec les mots techniques en français, comme ces "
+                    + "exemples : « El site hedha simulateur mta3 salle de marché : tnajjem tachri w tbi3 b flous "
+                    + "virtuels, tchouf el risque mte3ek, tjarreb stratégies, tet3allem, w ta3mel stress test lel "
+                    + "banques. » ; « L'agent IA yet3allem wa7dou wa9tech yachri walla ybi3, b récompense : yerba7 ki "
+                    + "yerba7 flous w yakhsar ki yakhsar. » ; « El VaR hiya el khsara elli ma tfoutouhech ken 5 ayyem "
+                    + "men 100. ». Seulement si la phrase reste naturelle ; sinon, en français simple");
 
     private static final Map<Detail, String> LENGTHS = Map.of(
             Detail.SHORT, "une à trois phrases courtes",
@@ -83,6 +87,7 @@ public final class DaliRagPrompt {
              "queries": ["une à trois requêtes de recherche courtes, en français, avec les termes exacts de la finance"],
              "personal": "PORTFOLIOS" | "LEARNING" | "ORDERS" | "NONE",
              "detail": "SHORT" | "DETAILED" | "SIMPLER",
+             "scope": "WHOLE_SITE" | "PAGE" | "NONE",
              "options": ["seulement si AMBIGUOUS : deux ou trois questions possibles, dans la langue du message"],
              "reply": "seulement si SMALL_TALK : une réponse naturelle et brève, dans la langue du message"}
             Règles :
@@ -91,8 +96,8 @@ public final class DaliRagPrompt {
             - Une suite (« et le put ? », « w kifech tet7seb ? », « explique plus simplement », « et pour \
             celui-là ? ») reprend le sujet de la conversation ou de la page : la question reformulée le nomme.
             - SMALL_TALK : salutation, remerciement, au revoir, « tu sers à quoi ? », « aide ». La réponse "reply" \
-            est dans la langue du message : en derja pour un message en derja (« Bla jmil ! », « Aslema, chnowa \
-            n3awnek ? »), jamais en français.
+            est dans la langue du message : en derja tunisienne simple pour un message en derja (« Ahla bik ! \
+            Chnowa n3awnek ? », « Bla jmil ! »).
             - SITE : un mot de la finance, une mesure, une méthode, un écran, une page, une leçon ou le \
             fonctionnement du simulateur. Dans le doute entre SITE et GENERAL, choisis SITE.
             - PERSONAL : les données de la personne elle-même ; personal dit lesquelles (PORTFOLIOS : valeur, \
@@ -108,6 +113,11 @@ public final class DaliRagPrompt {
             l'instrument SYMBOLE et sa fiche).
             - detail : DETAILED si la personne demande des détails ou un exemple ; SIMPLER si elle demande plus \
             simple ; sinon SHORT.
+            - scope : WHOLE_SITE si la question porte sur le site entier : « le site », « ce site », « site hedha », \
+            « el projet », « Floorlight », « qu'est-ce que je peux faire ici », « chnowa najem na3mel houni » ; \
+            alors la question reformulée parle de Floorlight tout entier, jamais de la page ouverte. PAGE si elle \
+            porte sur la page ouverte : « cette page », « cet écran », « ce graphique », « ce bouton », « this », \
+            « hedhi ». Sinon NONE.
             """;
 
     private static final String ANSWER = """

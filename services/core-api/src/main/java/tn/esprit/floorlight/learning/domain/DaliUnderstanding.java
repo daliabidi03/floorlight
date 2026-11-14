@@ -20,7 +20,8 @@ public record DaliUnderstanding(
         PersonalTopic personalTopic,
         Detail detail,
         List<String> options,
-        String reply) {
+        String reply,
+        Scope scope) {
 
     /** Ce que veut la personne. */
     public enum Intent {
@@ -39,6 +40,13 @@ public record DaliUnderstanding(
         OFF_TOPIC,
         /** Trop vague pour chercher, même avec la conversation et la page. */
         AMBIGUOUS
+    }
+
+    /** Ce que vise la question : le site entier, la page ouverte, ou ni l'un ni l'autre. */
+    public enum Scope {
+        WHOLE_SITE,
+        PAGE,
+        NONE
     }
 
     /** La longueur de la réponse : courte d'abord, détaillée ou plus simple si on le demande. */
@@ -69,7 +77,8 @@ public record DaliUnderstanding(
             String personal,
             String detail,
             List<String> options,
-            String reply) {
+            String reply,
+            String scope) {
         Optional<Intent> readIntent = enumOf(Intent.class, intent);
         if (language == null
                 || !LANGUAGES.contains(language.strip().toLowerCase(Locale.ROOT))
@@ -93,7 +102,8 @@ public record DaliUnderstanding(
                 enumOf(PersonalTopic.class, personal).orElse(PersonalTopic.NONE),
                 enumOf(Detail.class, detail).orElse(Detail.SHORT),
                 cleaned(options, MAX_OPTIONS, MAX_OPTION_LENGTH),
-                reply == null || reply.strip().length() > MAX_REPLY_LENGTH ? "" : reply.strip()));
+                reply == null || reply.strip().length() > MAX_REPLY_LENGTH ? "" : reply.strip(),
+                enumOf(Scope.class, scope).orElse(Scope.NONE)));
     }
 
     private static DaliLanguage languageOf(String code) {

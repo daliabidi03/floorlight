@@ -7,7 +7,9 @@ précédents et la source de chaque réponse précédente), comme le fait l'inte
 - pour une réponse tirée du site (ANSWER), la source principale citée fait partie des sources
   attendues ;
 - elle est dans la langue du message : la langue annoncée, et, pour une réponse rédigée (ANSWER,
-  GENERAL), le texte lui-même (mots outils).
+  GENERAL), le texte lui-même (mots outils). Règle de l'utilisateur du 14/11/2026 : à un message en
+  derja, Dali répond en derja simple si elle reste naturelle, sinon en français simple ; les deux
+  comptent, et le rapport dit combien de réponses à la derja sont écrites en derja.
 
 Le même script sert avant et après la refonte. Rien de secret n'est affiché : le mot de passe des
 comptes de démonstration est lu dans .env.
@@ -35,6 +37,8 @@ from measure_dali_live import (
 
 # Le nombre de messages précédents que l'interface envoie (DaliController.MAX_HISTORY)
 MAX_HISTORY = 6
+# La langue écrite acceptée pour chaque langue de message (règle du 14/11/2026 pour la derja)
+ACCEPTED_WRITTEN = {"fr": {"fr"}, "en": {"en"}, "derja": {"derja", "fr"}}
 # Les natures dont le texte est rédigé pour ce message : leur langue se lit dans le texte
 WRITTEN_KINDS = {"ANSWER", "GENERAL"}
 # Une pause entre deux messages : le quota du fournisseur se compte par minute. Avant la refonte, un
@@ -51,7 +55,7 @@ def evaluate(turn: dict, reply: dict) -> dict:
     is_language_announced = reply.get("language") == expect["language"]
     is_written = kind in WRITTEN_KINDS
     written_language = language_of(reply.get("message", ""))
-    is_text_in_language = not is_written or written_language == expect["language"]
+    is_text_in_language = not is_written or written_language in ACCEPTED_WRITTEN[expect["language"]]
     return {
         "success": all(
             (is_kind_right, is_source_right, is_language_announced, is_text_in_language)
@@ -61,6 +65,8 @@ def evaluate(turn: dict, reply: dict) -> dict:
         "engine": reply.get("engine", ""),
         "is_written": is_written,
         "in_language": is_text_in_language,
+        "is_derja_written": is_written and expect["language"] == "derja",
+        "in_derja": is_written and written_language == "derja",
         "faithful": is_faithful(reply) if kind == "ANSWER" else True,
         "why": ", ".join(
             reason
@@ -122,6 +128,7 @@ def report(outcomes: list[dict], conversations: int) -> list[str]:
     total = len(outcomes)
     written = [outcome for outcome in outcomes if outcome["is_written"]]
     answers = [outcome for outcome in outcomes if outcome["kind"] == "ANSWER"]
+    derja = [outcome for outcome in outcomes if outcome.get("is_derja_written")]
     lines = [
         f"- Conversations : {conversations} ; réponses attendues : {total}",
         f"- **Justes et utiles : {sum(o['success'] for o in outcomes)} sur {total}, "
@@ -129,6 +136,8 @@ def report(outcomes: list[dict], conversations: int) -> list[str]:
         f"- Rédigées par le modèle : {sum(o['engine'] == 'MODEL' for o in outcomes)} sur {total}",
         f"- Texte rédigé dans la langue du message : "
         f"{sum(o['in_language'] for o in written)} sur {len(written)}",
+        f"- Réponses à la derja écrites en derja : "
+        f"{sum(o['in_derja'] for o in derja)} sur {len(derja)} (les autres en français simple)",
         f"- Fidèles (aucun nombre absent des passages cités) : "
         f"{sum(o['faithful'] for o in answers)} sur {len(answers)}",
         "",

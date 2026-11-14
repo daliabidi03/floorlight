@@ -23,10 +23,13 @@ DECISIONS = ROOT / "docs/decisions"
 DATA = ROOT / "data"
 GUIDE = ROOT / "docs/guide-utilisateur.md"
 METHODS = ROOT / "apps/web/src/features/sources/utils/methods.ts"
+DISCOVER = ROOT / "apps/web/src/features/discover/utils/discover-content.ts"
+ABOUT = ROOT / "apps/web/src/features/about/components/AboutPage.tsx"
 CORPUS = ROOT / "services/core-api/src/main/resources/dali/corpus.json"
 
 # Un passage cité reste court : Dali en montre l'essentiel et renvoie au document
 MAX_TEXT = 600
+MAX_SITE_TEXT = 1_200
 EVERYONE = "ALL"
 
 # Les métadonnées d'un ADR, pas son propos : « - **Statut :** … », « - **Liens :** … »
@@ -39,11 +42,11 @@ def _strings(text: str) -> str:
     return "".join(match.group(1).replace('\\"', '"') for match in STRING.finditer(text))
 
 
-def _short(text: str) -> str:
+def _short(text: str, limit: int = MAX_TEXT) -> str:
     text = re.sub(r"\s+", " ", text).strip()
-    if len(text) <= MAX_TEXT:
+    if len(text) <= limit:
         return text
-    cut = text[:MAX_TEXT]
+    cut = text[:limit]
     return cut[: cut.rfind(" ")] + " …"
 
 
@@ -203,6 +206,38 @@ def purpose_entries() -> dict[str, str]:
     return purposes
 
 
+def discover_activities() -> str:
+    """Ce qu'on fait dans Floorlight, tel que le dit la page Découvrir : ses activités, une ligne."""
+    content = DISCOVER.read_text(encoding="utf-8")
+    start = content.index("export const ACTIVITIES")
+    block = content[start : content.index("\n];", start)]
+    names = re.findall(r'name: "([^"]+)"', block)
+    descriptions = re.findall(r'description:\s*"([^"]+)"', block)
+    pairs = "; ".join(
+        f"{name} : {description.rstrip('.')}"
+        for name, description in zip(names, descriptions, strict=False)
+    )
+    return f"Ce qu'on fait dans Floorlight : {pairs}."
+
+
+def about_project() -> str:
+    """Le projet, tel que le dit la page À propos : sa description, puis « Le projet »."""
+    content = ABOUT.read_text(encoding="utf-8")
+    description = re.search(r'title="À propos de Floorlight"\s*description="([^"]+)"', content)
+    section = content[content.index('id="le-projet"') : content.index("</AboutSection>")]
+    paragraphs = [
+        re.sub(r"<[^>]+>", "", paragraph)
+        for paragraph in re.findall(r"<p[^>]*>(.*?)</p>", section, re.S)
+    ]
+    parts = [description.group(1) if description else "", *paragraphs]
+    return " ".join(re.sub(r"\s+", " ", part).strip() for part in parts if part.strip())
+
+
+# Le contenu réel de deux pages qui présentent le site entier : « c'est quoi ce site ? » y trouve sa
+# réponse (demande du 14/11/2026, après-midi), au lieu de la seule ligne d'objectif
+PAGE_CONTENTS = {"/discover": discover_activities, "/about": about_project}
+
+
 def page_entries() -> list[dict[str, str]]:
     screens = navigation_entries()
     purposes = purpose_entries()
@@ -211,17 +246,22 @@ def page_entries() -> list[dict[str, str]]:
         screen = screens.get(path, {})
         # Une page sans écran déclaré (publique) prend pour titre son objectif
         title = screen.get("title") or screen.get("label") or purposes.get(path, path)
+        content = PAGE_CONTENTS[path]() if path in PAGE_CONTENTS else ""
         text = " ".join(
-            part for part in (purposes.get(path, ""), screen.get("description", "")) if part
+            part
+            for part in (purposes.get(path, ""), screen.get("description", ""), content)
+            if part
         )
         if not text:
             continue
+        # Les deux pages qui présentent le site entier gardent toutes leurs activités
+        limit = MAX_SITE_TEXT if path in PAGE_CONTENTS else MAX_TEXT
         entries.append(
             {
                 "id": f"page:{path}",
                 "kind": "PAGE",
                 "title": title,
-                "text": _short(text),
+                "text": _short(text, limit),
                 # Une adresse à paramètre (fiche d'un instrument) n'a pas de lien direct
                 "link": "" if ":" in path else path,
                 "source": f"La page {title}",

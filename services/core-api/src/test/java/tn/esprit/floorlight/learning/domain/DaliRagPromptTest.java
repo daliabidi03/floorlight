@@ -33,7 +33,7 @@ class DaliRagPromptTest {
 
     private static DaliUnderstanding understood(String intent, String detail) {
         return DaliUnderstanding.validated(
-                        "derja", intent, "Comment se calcule la VaR ?", List.of(), null, detail, null, null)
+                        "derja", intent, "Comment se calcule la VaR ?", List.of(), null, detail, null, null, null)
                 .orElseThrow();
     }
 
@@ -148,7 +148,15 @@ class DaliRagPromptTest {
     @Test
     void aGeneralAnswerIsRefusedWhenThePersonAskedForTheirOwnData() {
         DaliUnderstanding personal = DaliUnderstanding.validated(
-                        "fr", "PERSONAL", "Combien vaut mon portefeuille ?", List.of(), "PORTFOLIOS", null, null, null)
+                        "fr",
+                        "PERSONAL",
+                        "Combien vaut mon portefeuille ?",
+                        List.of(),
+                        "PORTFOLIOS",
+                        null,
+                        null,
+                        null,
+                        null)
                 .orElseThrow();
 
         assertThat(DaliRagPrompt.checked(

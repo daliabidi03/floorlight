@@ -29,6 +29,7 @@ import tn.esprit.floorlight.learning.domain.DaliReading.PersonalTopic;
 import tn.esprit.floorlight.learning.domain.DaliRetrieval;
 import tn.esprit.floorlight.learning.domain.DaliUnderstanding;
 import tn.esprit.floorlight.learning.domain.DaliUnderstanding.Intent;
+import tn.esprit.floorlight.learning.domain.DaliUnderstanding.Scope;
 import tn.esprit.floorlight.learning.domain.DaliWriter;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
@@ -48,6 +49,9 @@ public class DaliAssistant {
     static final int PER_RANKING = 10;
     /** Les écrans d'un autre rôle proposés au modèle, par leur titre seul (D2). */
     static final int CLOSED_SCREENS = 3;
+    /** Les deux pages qui présentent le site entier (« c'est quoi ce site ? », demande du 14/11/2026). */
+    static final List<String> WHOLE_SITE_PAGES = List.of("page:/discover", "page:/about");
+
     /** Ce que la conversation transmet de la source d'une réponse sur les données du compte. */
     static final String PRIVATE_ANSWER = "vos données (non transmises)";
 
@@ -95,7 +99,8 @@ public class DaliAssistant {
             String personal,
             String detail,
             List<String> options,
-            String reply) {}
+            String reply,
+            String scope) {}
 
     /** Ce que rend la réponse, avant sa vérification ({@link DaliRagPrompt#checked}). */
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -160,15 +165,17 @@ public class DaliAssistant {
             String role) {
         List<String> queries = queriesOf(understanding);
         Optional<float[]> meaning = embedder.query(understanding.question());
-        // L'instrument de la fiche ouverte d'abord (« what is this » sur /markets/GC), puis les passages
-        List<Passage> candidates = Stream.concat(
-                        screenFacts.of(asked.page(), permissions).stream(),
-                        DaliRetrieval.withOpenPage(
-                                DaliRetrieval.fused(rankings(queries, meaning, readable), CANDIDATES),
-                                readable,
-                                asked.page())
-                                .stream())
-                .toList();
+        List<Passage> found = DaliRetrieval.fused(rankings(queries, meaning, readable), CANDIDATES);
+        List<Passage> candidates = understanding.scope() == Scope.WHOLE_SITE
+                // Le site entier : Découvrir et À propos d'abord, jamais la page ouverte
+                ? Stream.concat(sitePagesOf(readable).stream(), found.stream())
+                        .distinct()
+                        .toList()
+                // L'instrument de la fiche ouverte d'abord (« what is this » sur /markets/GC)
+                : Stream.concat(
+                                screenFacts.of(asked.page(), permissions).stream(),
+                                DaliRetrieval.withOpenPage(found, readable, asked.page()).stream())
+                        .toList();
         List<Passage> closed = understanding.intent() == Intent.SITE
                 ? DaliRetrieval.fused(rankings(queries, meaning, closedScreensOf(all, readable)), CLOSED_SCREENS)
                 : List.of();
@@ -216,6 +223,12 @@ public class DaliAssistant {
                         Written.none());
             case UNKNOWN -> fixed(Kind.UNKNOWN, language);
         };
+    }
+
+    private static List<Passage> sitePagesOf(List<Passage> readable) {
+        return WHOLE_SITE_PAGES.stream()
+                .flatMap(id -> readable.stream().filter(passage -> passage.id().equals(id)))
+                .toList();
     }
 
     /** Les classements à fusionner : par les mots pour chaque requête, par le sens pour la question. */
@@ -313,7 +326,8 @@ public class DaliAssistant {
                         reply.personal(),
                         reply.detail(),
                         reply.options(),
-                        reply.reply()));
+                        reply.reply(),
+                        reply.scope()));
     }
 
     /** L'objet JSON de la réponse du modèle, sans ce qui l'entoure parfois (bloc de code, raisonnement). */

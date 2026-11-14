@@ -13,7 +13,7 @@
    "id": "page:/about",
    "kind": "PAGE",
    "title": "Le projet, son auteur, ses encadrants et ses technologies.",
-   "text": "Le projet, son auteur, ses encadrants et ses technologies.",
+   "text": "Le projet, son auteur, ses encadrants et ses technologies. Une salle de marché simulée, sur le web, pour apprendre sans risquer d'argent réel. Trading floor, la salle de marché ; light, la lumière. Rendre la finance de marché compréhensible. Le projet intégré de l'option Fintech d'ESPRIT, école d'ingénieurs à El Ghazala (Tunisie), année 2026-2027.",
    "link": "/about",
    "source": "La page Le projet, son auteur, ses encadrants et ses technologies.",
    "audience": "ALL"
@@ -319,7 +319,7 @@
    "id": "page:/discover",
    "kind": "PAGE",
    "title": "Voir ce qu'est Floorlight et ce qu'on y fait.",
-   "text": "Voir ce qu'est Floorlight et ce qu'on y fait.",
+   "text": "Voir ce qu'est Floorlight et ce qu'on y fait. Ce qu'on fait dans Floorlight : Passer des ordres : Au marché, à cours limité ou stop, avec écart, frais et glissement; Suivre un portefeuille : Valeur, gains réalisés et latents, recalculés à chaque cours; Mesurer le risque : Valeur à risque, exposition et limites ; un feu avant chaque ordre; Tester une stratégie : Rejouez une idée sur l'historique ; un détecteur signale le surapprentissage; Comprendre avec l'IA : Prédictions, sentiment des actualités et agent de trading, expliqués; Éprouver une banque : Stress tests de banques conventionnelles et islamiques; Tarifer une assurance : Tarification, marges, sinistralité et provisionnement; Apprendre et se mesurer : Leçons de l'Académie, scénarios de marché, défis et concours.",
    "link": "/discover",
    "source": "La page Voir ce qu'est Floorlight et ce qu'on y fait.",
    "audience": "ALL"
@@ -3184,6 +3184,42 @@
    "text": "Le moteur d'ADR-062 cherchait des mots exacts, en français. Mesuré sur un jeu de 101 questions écrit pour cette demande, il réussissait 25,7 % : 0 en anglais, 0 en derja, 0 sur « cette page », la suite d'une conversation, ses propres données, une question ambiguë. La demande : comprendre une question mal écrite, en français, en anglais ou en derja en lettres latines ; tenir compte de la page et de la conversation ; répondre dans la langue de la question, court d'abord ; citer ; dire « je ne sais pas » ; refuser le conseil et les instructions cachées ; comparer un modèle local et un service …",
    "link": "",
    "source": "docs/decisions/ADR-074-dali-comprendre-et-mesurer.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-075",
+   "kind": "DECISION",
+   "title": "ADR-075 — Connexion Google depuis le site local ou son tunnel",
+   "text": "Les clés Google sont dans .env depuis le 14/11/2026. Depuis https://localhost:5443, Google accepte la demande et montre sa page de connexion (vérifié). Mais l'adresse de retour était fixe (APPPUBLICURL) : depuis le tunnel https://3c3cp945-5443.eun1.devtunnels.ms, par lequel la professeure consulte le site, Google aurait renvoyé le navigateur vers localhost, inaccessible pour elle, et le cookie qui lie la demande au navigateur (posé sur le domaine du tunnel) aurait manqué.",
+   "link": "",
+   "source": "docs/decisions/ADR-075-connexion-depuis-un-tunnel.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-076",
+   "kind": "DECISION",
+   "title": "ADR-076 — Dali avec son modèle de rédaction actif : choix du modèle, fidélité, rôle, mesures",
+   "text": "Prolonge : ADR-074 ; guide docs/guides/dali-modele.md. D1 — Le modèle : une liste, essayée dans l'ordre Avec la clé Groq posée, Dali répondait encore avec son seul moteur : llama-3.3-70b-versatile, conseillé par ADR-074, n'est pas ouvert à ce compte (404, « does not exist or you do not have access to it »). Les modèles ouverts, lus avec la clé : openai/gpt-oss-120b, openai/gpt-oss-20b, qwen/qwen3.8-27b, allam-2-7b et des modèles audio. Choix : DALIMODELNAME=qwen/qwen3.8-27b,openai/gpt-oss-120b. Le premier modèle qui répond l'emporte ; un modèle retiré, au bout de son quota (chaque modèle a le …",
+   "link": "",
+   "source": "docs/decisions/ADR-076-dali-modele-actif.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-077",
+   "kind": "DECISION",
+   "title": "ADR-077 — Boutons de connexion en logos seuls ; « Ma liste » vide sans phrase",
+   "text": "Remplace : ADR-071 D7 (« un logo et « Continuer avec … », un par ligne ») et la marque d'un seul trait d'ADR-070 D2. D1 — Quatre logos officiels, en couleur, côte à côte Les trois autres logos sont posés dans la même tuile que celle de Google (40 px, fond blanc, même filet, coins de 4 px) : quatre boutons identiques. Chaque bouton fait 44 px (zone de clic), porte le nom « Continuer avec Google… » pour les lecteurs d'écran, et le montre en infobulle au survol et au focus clavier (Radix Tooltip). Aucun texte écrit. Un fournisseur sans clés garde son bouton, qui dit « Ce fournisseur n'est pas …",
+   "link": "",
+   "source": "docs/decisions/ADR-077-boutons-logos-et-liste-vide.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-078",
+   "kind": "DECISION",
+   "title": "ADR-078 — Dali refondu en assistant à génération augmentée par recherche (RAG)",
+   "text": "Mesuré le 14/11/2026 sur 45 conversations à plusieurs tours, écrites avant ce changement (dali-2026-11-14-conversations-avant.md) : 46,9 % de réponses justes et utiles. La cause est l'architecture. Le moteur choisit seul un passage avec un lexique écrit à la main ; le modèle ne fait que le réécrire. Une question qu'il comprend mal donne : soit « je ne sais pas » (suites comme « w kifech tet7seb? », fautes comme « wat is the spred ») ; soit un mauvais passage, fidèlement reformulé. Rien ne répond aux salutations en derja, aux questions générales de finance, ni aux suites « explique plus …",
+   "link": "",
+   "source": "docs/decisions/ADR-078-dali-rag.md",
    "audience": "ALL"
   },
   {
