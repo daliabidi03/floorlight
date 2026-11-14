@@ -32,7 +32,7 @@ Chaque adresse de l'application avait déjà son image d'archive (`PAGE_IMAGES`,
 - **Apparition section par section :** une carte qui commence **sous** le premier écran monte de 16 px en apparaissant quand elle entre en vue. Ce qui est à l'écran à l'ouverture ne bouge jamais : la décision est prise avant le premier affichage.
 - **Chiffres qui comptent :** les indicateurs du tableau de bord comptent jusqu'à leur valeur à l'entrée en vue, seulement s'ils commencent sous le premier écran. Les lecteurs d'écran ne lisent que la valeur finale.
 - **Parallaxe légère :** l'image du bandeau descend de 24 px pendant les 320 premiers pixels de défilement. Elle part de 0 : rien ne bouge à l'ouverture.
-- **Navigation de section collée** (`SectionNav`) : en haut pendant le défilement, section en cours marquée (`aria-current`). Appliquée d'abord au profil, puis aux pages longues des lots suivants.
+- **Navigation de section collée** (`SectionNav`) : en haut pendant le défilement, section en cours marquée (`aria-current`). La section en cours est la dernière dont le début a passé 30 % de la hauteur de l'écran, d'après le défilement de Motion. Un observateur d'intersection perdait la section en cours au milieu d'un long quiz, dont l'ancre n'est que le titre. Sur un téléphone, l'étape en cours reste visible dans la liste. Appliquée au profil et au plan des leçons (numéroté).
 - **`prefers-reduced-motion`** et l'impression : tout reste visible et immobile.
 
 Mesuré sur la plateforme réelle : décalage de mise en page à l'ouverture entre 0,001 et 0,005, contre 0,1 pour le seuil de Google.
