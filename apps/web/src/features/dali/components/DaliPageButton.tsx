@@ -15,7 +15,8 @@ export function DaliPageButton() {
       onClick={() => {
         setOpen(true);
       }}
-      className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-border px-3 text-sm text-text-muted hover:border-accent hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      // Sur un téléphone, l'icône de Dali est déjà dans la barre du haut : pas une ligne de plus ici
+      className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-border px-3 text-sm text-text-muted hover:border-accent hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-sm:hidden"
     >
       <MessageCircleQuestion size={16} aria-hidden="true" />
       <span aria-hidden="true">Dali</span>
