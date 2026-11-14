@@ -5320,6 +5320,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-084",
+   "kind": "DECISION",
+   "title": "ADR-084 — Dali rapide : réponses gardées, quota ménagé, recherches en parallèle, réponse au fur et à mesure",
+   "text": "Exigence : EXT-117. Prolonge : ADR-078 (RAG, quota de Groq), ADR-082. Où part le temps Une question passe par cinq étapes : 1. comprendre : un appel au modèle ; 2. chercher : par les mots, par le sens (ai-service), les faits de l'écran ouvert ; 3. rédiger : un second appel au modèle ; 4. vérifier : citations et nombres ; 5. garder : historique, EXT-116. Les deux appels au modèle font l'essentiel du temps. Chez Groq, une réponse de 400 signes s'écrit en 0,2 s une fois commencée. Le reste vient de l'attente avant le premier mot, des quotas et des replis. D1 — Les réponses fréquentes, gardées …",
+   "link": "",
+   "source": "docs/decisions/ADR-084-dali-rapide.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",
