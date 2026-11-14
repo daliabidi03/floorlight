@@ -9,7 +9,22 @@ public interface OidcClient {
     Set<OidcProvider> configured();
 
     /** L'adresse où envoyer le navigateur : flux code, PKCE (S256), {@code state} et {@code nonce}. */
-    String authorizationUrl(OidcProvider provider, String state, String nonce, String codeChallenge);
+    default String authorizationUrl(OidcProvider provider, String state, String nonce, String codeChallenge) {
+        return authorizationUrl(provider, state, nonce, codeChallenge, null);
+    }
+
+    /**
+     * Même chose, avec l'adresse publique d'où la connexion est partie ({@code redirectBaseFor}) :
+     * le fournisseur y renverra le navigateur. Nulle : l'adresse par défaut.
+     */
+    String authorizationUrl(
+            OidcProvider provider, String state, String nonce, String codeChallenge, String redirectBase);
+
+    /**
+     * L'adresse publique de Floorlight qu'un navigateur venu de {@code origin} doit retrouver au
+     * retour (le site local ou son tunnel, ADR-075) ; une origine inconnue donne l'adresse par défaut.
+     */
+    String redirectBaseFor(String origin);
 
     /**
      * Échange le code contre les jetons, puis vérifie le jeton d'identité : signature, émetteur,
@@ -17,7 +32,12 @@ public interface OidcClient {
      *
      * @throws OidcFailure si l'échange ou une vérification échoue
      */
-    OidcIdentity identify(OidcProvider provider, String code, String codeVerifier, String nonce);
+    default OidcIdentity identify(OidcProvider provider, String code, String codeVerifier, String nonce) {
+        return identify(provider, code, codeVerifier, nonce, null);
+    }
+
+    /** Même chose, avec l'adresse de retour utilisée au départ : le fournisseur exige la même. */
+    OidcIdentity identify(OidcProvider provider, String code, String codeVerifier, String nonce, String redirectBase);
 
     class OidcFailure extends RuntimeException {
 

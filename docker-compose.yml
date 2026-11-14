@@ -104,6 +104,9 @@ services:
       APPLE_KEY_ID: ${APPLE_KEY_ID:-}
       APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
       # Modèle de rédaction de Dali (ADR-074), facultatif : vide, le moteur du site répond seul
+      # Autres adresses publiques du site (un tunnel, ADR-075) : une connexion partie de l'une d'elles
+      # y revient ; chacune doit aussi être déclarée chez le fournisseur (console Google…)
+      APP_ADDITIONAL_PUBLIC_URLS: ${APP_ADDITIONAL_PUBLIC_URLS:-}
       DALI_MODEL_BASE_URL: ${DALI_MODEL_BASE_URL:-}
       DALI_MODEL_NAME: ${DALI_MODEL_NAME:-}
       DALI_MODEL_API_KEY: ${DALI_MODEL_API_KEY:-}

@@ -103,6 +103,9 @@ floorlight:
   # Microsoft, lu dans le jeton. « test » : le faux fournisseur local (infra/oidc-fake)
   oidc:
     redirect-base-url: ${APP_PUBLIC_URL:https://localhost:5443}
+    # Autres adresses publiques permises, séparées par des virgules (un tunnel, ADR-075) : une
+    # connexion partie de l'une d'elles y revient. Chacune doit aussi être déclarée chez le fournisseur
+    additional-redirect-base-urls: ${APP_ADDITIONAL_PUBLIC_URLS:}
     providers:
       google:
         client-id: ${OIDC_GOOGLE_CLIENT_ID:}

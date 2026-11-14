@@ -20,7 +20,8 @@ public record OidcRequest(
         UUID userId,
         String nonce,
         String bindingHash,
-        Instant expiresAt) {
+        Instant expiresAt,
+        String redirectBase) {
 
     public static final Duration LIFETIME = Duration.ofMinutes(10);
 
