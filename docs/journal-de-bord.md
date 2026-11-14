@@ -5,6 +5,27 @@
 
 ---
 
+## 14/11/2026 (soir) — Nouvelle série : tableau de bord, Académie, Dali mis en valeur (EXT-107 à EXT-120)
+
+Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-14-design-academie-dali.md). Exigences EXT-107 à EXT-120 ajoutées à `docs/01`, avec l'autorisation de l'utilisateur. EXT-105 et EXT-106 servaient déjà d'étiquettes de série : la numérotation commence à EXT-107.
+
+### Où travailler (reprise après une coupure)
+
+- **Worktree séparé :** `../floorlight-serie-107`, branche `feature/EXT-107-design-academie-dali`, partie de la tête d'EXT-106.
+  - `apps/web/node_modules` est un lien vers celui de la copie principale.
+  - **Jamais de `docker compose` depuis ce dossier :** le nom de projet de compose suit le dossier, on créerait une seconde plateforme.
+  - Interface : `npm run dev -- --port 5176` (5174 peut être le serveur de l'utilisateur).
+- **Copie principale :** reste sur `feature/EXT-106-dali-rag` pour la série de nuit (1 h), `task check`, puis la fusion d'EXT-106. Après la fusion, la nouvelle branche est rebasée sur `main`.
+- **Aucune mise en ligne de la nouvelle série avant la fusion d'EXT-106.**
+- **Aucun appel à Groq avant lundi soir.** La mesure finale et l'enregistrement des réponses du modèle (EXT-120) se font lundi soir, après la professeure.
+- **Sous-agents :** les trois de la session sont déjà utilisés. Les critiques indépendantes (tableau de bord, Académie, Dali) sont à refaire dans une nouvelle session ; ma propre relecture selon docs/02 §11 en attendant.
+
+### En cours
+
+Lot 1 (fondations) : inventaire fait. On garde Bodoni Moda pour les titres, Atkinson Hyperlegible pour le texte et les chiffres, l'échelle de 12 à 44 px. Composants de mouvement existants (`Reveal`, `Parallax`, `AnimatedNumber`) ; images par page existantes (`PAGE_IMAGES`, vignette seule aujourd'hui).
+
+---
+
 ## 14/11/2026 (après-midi et soir) — Dali refondu en RAG, liens des e-mails (série EXT-106)
 
 Demande enregistrée mot pour mot : [`docs/demandes/2026-11-14-dali-rag.md`](demandes/2026-11-14-dali-rag.md), avec la réponse au point 6 et les réponses de l'utilisateur. Branche `feature/EXT-106-dali-rag`, partie de la tête de `feature/EXT-105-cles-dali-analyse` : une seule fusion fermera les deux séries. Décision : [ADR-078](decisions/ADR-078-dali-rag.md).
