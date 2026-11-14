@@ -14,7 +14,7 @@ import { isAgainstRunningStack } from "./session";
  *   code a besoin (Lighthouse mobile, ADR-015 D8).
  */
 /** Les pages d'entrée, par groupe de préchargement : l'accueil, puis le reste du site. */
-const ENTRY_GROUPS = [["/"], ["/login", "/register"], ["/about"]];
+const ENTRY_GROUPS = [["/"], ["/login", "/register"], ["/about"], ["/discover"]];
 const VIEWPORTS = [
   { width: 412, height: 823 },
   { width: 1440, height: 900 },

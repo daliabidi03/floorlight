@@ -10,9 +10,10 @@ async function ask(page: Page, panel: Locator, question: string): Promise<Locato
   await panel.getByLabel("Votre question à Dali").fill(question);
   await panel.getByRole("button", { name: "Demander" }).click();
   await answered;
+  // Un échange est un élément direct de la conversation ; « Voir aussi » est une liste dans la réponse
   return panel
     .getByRole("list", { name: "La conversation avec Dali" })
-    .getByRole("listitem")
+    .locator(":scope > li")
     .last();
 }
 

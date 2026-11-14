@@ -55,9 +55,10 @@ test.describe("notifications (plateforme réelle)", () => {
     ).toBeVisible();
     expect((await analyzeAccessibility(page)).violations).toEqual([]);
     await panel.getByRole("button", { name: "Marquer tout lu" }).click();
+    // Le panneau est modal (EXT-100) : la cloche se relit une fois le panneau fermé
+    await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: NOTHING_UNREAD })).toBeVisible();
 
-    await page.keyboard.press("Escape");
     await page.goto("/notifications");
     await expect(
       page.getByRole("heading", { level: 1, name: "Toutes les notifications" }),
