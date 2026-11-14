@@ -50,7 +50,8 @@ export function PortfolioCard({ portfolio }: { portfolio: PortfolioResponse }) {
               <p className="text-sm text-text-muted">
                 <TermLabel label="Valeur totale" code="total-value" />
               </p>
-              <p className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-tight font-normal tracking-tight text-text lining-nums tabular-nums">
+              {/* Chiffres en Atkinson Hyperlegible Mono (docs/02 §3, EXT-107), comme au tableau de bord */}
+              <p className="font-numeric text-[clamp(1.5rem,2.6vw,2.25rem)] leading-tight font-normal tracking-[-0.02em] text-text">
                 {formatAmount(portfolio.totalValue, currency).replaceAll("\u202f", " ")}
               </p>
               <ProfitLine portfolio={portfolio} />
