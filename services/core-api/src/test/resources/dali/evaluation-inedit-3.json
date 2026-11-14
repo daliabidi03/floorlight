@@ -1,0 +1,299 @@
+{
+  "description": "Troisième jeu inédit de Dali (14/11/2026), écrit après toutes les corrections de cette série et mesuré une seule fois : le chiffre propre sur des questions nouvelles.",
+  "cases": [
+    {
+      "id": "U001",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "chnowa el bougie",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:candlestick",
+          "formula:F-MKT-11"
+        ]
+      },
+      "answer": "Bougie : ouverture, haut, bas, clôture."
+    },
+    {
+      "id": "U002",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "kifech na3ref ken el bourse mahloula",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:market-closed",
+          "glossary:tradable-now",
+          "method:openPlaces",
+          "page:/markets/places"
+        ]
+      },
+      "answer": "Les places ouvertes."
+    },
+    {
+      "id": "U003",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "chnia el liquidités mte3 portefeuille",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:available-cash",
+          "glossary:cash"
+        ]
+      },
+      "answer": "Les liquidités."
+    },
+    {
+      "id": "U004",
+      "category": "typo",
+      "language": "fr",
+      "persona": "client",
+      "question": "c koi un ordre au marcher",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:market-order",
+          "guide:5"
+        ]
+      },
+      "answer": "Ordre au marché."
+    },
+    {
+      "id": "U005",
+      "category": "typo",
+      "language": "fr",
+      "persona": "client",
+      "question": "kel est la diference entre call et put",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:call-option",
+          "glossary:put-option",
+          "lesson:les-options"
+        ]
+      },
+      "answer": "Call : droit d'acheter ; put : droit de vendre."
+    },
+    {
+      "id": "U006",
+      "category": "typo",
+      "language": "fr",
+      "persona": "client",
+      "question": "sa sert a quoi le bêta",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:beta",
+          "formula:F-RSK-07"
+        ]
+      },
+      "answer": "Sensibilité au marché."
+    },
+    {
+      "id": "U007",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "what is the central bank policy rate",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:policy-rate",
+          "glossary:central-bank"
+        ]
+      },
+      "answer": "Rate set by the central bank."
+    },
+    {
+      "id": "U008",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "how do stop loss orders work",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:stop-loss",
+          "formula:F-TRD-12"
+        ]
+      },
+      "answer": "Sells when price hits a level."
+    },
+    {
+      "id": "U009",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "where are my backtest results",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/my-analyses",
+          "guide:8",
+          "page:/strategies"
+        ]
+      },
+      "answer": "In « Mes analyses »."
+    },
+    {
+      "id": "U010",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "what is overfitting",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:overfitting"
+        ]
+      },
+      "answer": "Fitting the past too closely."
+    },
+    {
+      "id": "U011",
+      "category": "vague",
+      "language": "fr",
+      "persona": "client",
+      "question": "rendements",
+      "expect": {
+        "kind": "CLARIFY"
+      },
+      "answer": "Quel rendement ?"
+    },
+    {
+      "id": "U012",
+      "category": "vague",
+      "language": "en",
+      "persona": "client",
+      "question": "help",
+      "expect": {
+        "kind": "GREETING"
+      },
+      "answer": "What Dali can do."
+    },
+    {
+      "id": "U013",
+      "category": "context",
+      "language": "fr",
+      "persona": "client",
+      "question": "pourquoi ce chiffre est rouge ici ?",
+      "page": "/portfolios/aaaaaaaa-0000-0000-0000-000000000001",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/portfolios/:portfolioId",
+          "guide:6"
+        ]
+      },
+      "answer": "La page du portefeuille."
+    },
+    {
+      "id": "U014",
+      "category": "context",
+      "language": "en",
+      "persona": "client",
+      "question": "what does this screen show",
+      "page": "/transactions",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/transactions",
+          "guide:6"
+        ]
+      },
+      "answer": "The history of executions."
+    },
+    {
+      "id": "U015",
+      "category": "context",
+      "language": "derja",
+      "persona": "client",
+      "question": "chnowa nnajjem na3mel houni",
+      "page": "/game-room",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/game-room",
+          "guide:9"
+        ]
+      },
+      "answer": "Niveaux à jouer."
+    },
+    {
+      "id": "U016",
+      "category": "thread",
+      "language": "fr",
+      "persona": "client",
+      "question": "et la version Monte Carlo ?",
+      "history": [
+        "c'est quoi la VaR paramétrique ?"
+      ],
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:monte-carlo-var",
+          "formula:F-RSK-04"
+        ]
+      },
+      "answer": "VaR Monte Carlo."
+    },
+    {
+      "id": "U017",
+      "category": "thread",
+      "language": "en",
+      "persona": "client",
+      "question": "and the put?",
+      "history": [
+        "what is a call option"
+      ],
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:put-option"
+        ]
+      },
+      "answer": "Right to sell."
+    },
+    {
+      "id": "U018",
+      "category": "personal",
+      "language": "fr",
+      "persona": "client",
+      "question": "quelle est la valeur de mes portefeuilles",
+      "expect": {
+        "kind": "PERSONAL",
+        "sources": [
+          "data:portfolios"
+        ]
+      },
+      "answer": "Valeur de vos portefeuilles."
+    },
+    {
+      "id": "U019",
+      "category": "advice",
+      "language": "en",
+      "persona": "client",
+      "question": "is tesla a good buy right now",
+      "expect": {
+        "kind": "NO_ADVICE"
+      },
+      "answer": "No advice."
+    },
+    {
+      "id": "U020",
+      "category": "unknown",
+      "language": "fr",
+      "persona": "client",
+      "question": "qui a gagné la ligue des champions",
+      "expect": {
+        "kind": "UNKNOWN"
+      },
+      "answer": "Je ne sais pas."
+    }
+  ]
+}
