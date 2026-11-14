@@ -36,4 +36,8 @@ La connexion jusqu'au bout (choix du compte Google, retour, compte créé ou rel
 
 - Une colonne de plus dans `core.oidc_requests` (V88, contrainte `https://…` sans chemin).
 - Un en-tête de plus au début d'une connexion ou d'une liaison (contrat OpenAPI à jour).
-- Les liens envoyés par e-mail (confirmation d'adresse, liaison) restent construits sur `APP_PUBLIC_URL` : ils mènent au site local. Pour la professeure, cela ne concerne que l'inscription par e-mail ; à revoir si le tunnel devient l'adresse principale.
+- ~~Les liens envoyés par e-mail restent construits sur `APP_PUBLIC_URL`.~~ **Revu le 14/11/2026** (demande du 14/11/2026 après-midi) :
+  - l'interface envoie `X-Floorlight-Page-Origin` avec chaque requête ;
+  - les liens d'un e-mail de compte (confirmation d'adresse, mot de passe oublié, invitation, liaison, changement d'adresse) partent de cette adresse si elle est permise, sinon d'`APP_PUBLIC_URL` (`MailLinkBase`) ;
+  - les e-mails de notification, envoyés hors d'une requête, gardent `APP_PUBLIC_URL`.
+  - **Limite :** en développement, les e-mails sont capturés par Mailpit (`MAIL_HOST=mailpit`) et n'arrivent dans aucune vraie boîte. Pour que la professeure les reçoive, il faut un serveur SMTP réel (`MAIL_HOST`, `MAIL_PORT`, identifiants dans `.env`), avec un compte du propriétaire du projet.

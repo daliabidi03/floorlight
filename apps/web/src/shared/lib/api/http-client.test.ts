@@ -39,6 +39,15 @@ describe("client HTTP du code généré", () => {
     expect(init?.credentials).toBe("include");
   });
 
+  it("envoie l'adresse de la page : les liens d'un e-mail y mènent si le serveur la permet", async () => {
+    const fetchMock = respondWith(jsonResponse(200, {}));
+
+    await httpClient("/api/v1/auth/password-reset-requests", { method: "POST" });
+
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(new Headers(init?.headers).get("X-Floorlight-Page-Origin")).toBe(window.location.origin);
+  });
+
   it("lève une ApiError avec le corps et la référence pour un statut d'erreur", async () => {
     respondWith(jsonResponse(503, { status: "DOWN" }));
 

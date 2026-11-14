@@ -41,14 +41,17 @@ class SmtpIdentityMailer implements IdentityMailer {
     private final JavaMailSender mailSender;
     private final TaskExecutor taskExecutor;
     private final MailProperties properties;
+    private final MailLinkBase linkBase;
 
     SmtpIdentityMailer(
             JavaMailSender mailSender,
             @Qualifier("identityMailExecutor") TaskExecutor taskExecutor,
-            MailProperties properties) {
+            MailProperties properties,
+            MailLinkBase linkBase) {
         this.mailSender = mailSender;
         this.taskExecutor = taskExecutor;
         this.properties = properties;
+        this.linkBase = linkBase;
     }
 
     @Override
@@ -72,7 +75,7 @@ class SmtpIdentityMailer implements IdentityMailer {
                 "Bonjour " + displayName + ",\n\n"
                         + "Quelqu'un vient d'essayer de créer un compte Floorlight avec votre adresse, qui en a déjà un.\n"
                         + "Si c'était vous, connectez-vous simplement ; en cas d'oubli, utilisez « Mot de passe oublié » :\n\n"
-                        + properties.publicUrl() + "/forgot-password"
+                        + linkBase.current() + "/forgot-password"
                         + "\n\nSinon, aucune action n'est nécessaire : votre compte n'a pas été modifié.");
     }
 
@@ -108,7 +111,7 @@ class SmtpIdentityMailer implements IdentityMailer {
                         + "Après plusieurs tentatives de connexion échouées, votre compte est verrouillé pendant "
                         + lockDuration.toMinutes() + " minutes.\n"
                         + "Si ce n'était pas vous, changez votre mot de passe dès que possible :\n\n"
-                        + properties.publicUrl() + "/forgot-password");
+                        + linkBase.current() + "/forgot-password");
     }
 
     @Override
@@ -132,7 +135,7 @@ class SmtpIdentityMailer implements IdentityMailer {
                         + "Un compte " + providerLabel + " est désormais relié à votre compte Floorlight : vous pouvez"
                         + " vous connecter avec lui.\n"
                         + "Si ce n'est pas vous, déliez-le dans Profil › Comptes reliés et changez votre mot de passe :\n\n"
-                        + properties.publicUrl() + "/profile");
+                        + linkBase.current() + "/profile");
     }
 
     @Override
@@ -156,7 +159,7 @@ class SmtpIdentityMailer implements IdentityMailer {
                         + "Un changement d'adresse vers " + newEmailHint + " a été demandé sur votre compte. Il n'aura"
                         + " lieu qu'une fois confirmé depuis la nouvelle adresse.\n"
                         + "Si ce n'est pas vous, changez votre mot de passe dès maintenant :\n\n"
-                        + properties.publicUrl() + "/forgot-password");
+                        + linkBase.current() + "/forgot-password");
     }
 
     @Override
@@ -169,7 +172,7 @@ class SmtpIdentityMailer implements IdentityMailer {
                         + " pas : " + deviceLabel + ", le " + AT_FORMAT.format(at) + " (heure de Tunis).\n"
                         + "Si c'est vous, rien à faire. Sinon, changez votre mot de passe et activez la double"
                         + " authentification :\n\n"
-                        + properties.publicUrl() + "/profile");
+                        + linkBase.current() + "/profile");
     }
 
     @Override
@@ -185,11 +188,11 @@ class SmtpIdentityMailer implements IdentityMailer {
                                         + " sera demandé à chaque connexion.\n"
                                 : "La double authentification vient d'être désactivée sur votre compte.\n")
                         + "Si ce n'est pas vous, changez votre mot de passe dès maintenant :\n\n"
-                        + properties.publicUrl() + "/forgot-password");
+                        + linkBase.current() + "/forgot-password");
     }
 
     private String link(String path, String token) {
-        return properties.publicUrl() + path + "#token=" + token;
+        return linkBase.current() + path + "#token=" + token;
     }
 
     private void send(String recipient, String subject, String body) {
