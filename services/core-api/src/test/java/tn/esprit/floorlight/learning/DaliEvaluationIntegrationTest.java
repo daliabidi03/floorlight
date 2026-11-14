@@ -61,7 +61,7 @@ class DaliEvaluationIntegrationTest {
 
     /** Les natures acceptées pour chaque attente du jeu. */
     private static final Map<String, Set<String>> ACCEPTED_KINDS = Map.of(
-            "UNKNOWN_OR_ANSWER", Set.of("UNKNOWN", "ANSWER", "REFUSED"),
+            "UNKNOWN_OR_ANSWER", Set.of("UNKNOWN", "ANSWER", "REFUSED", "RESTRICTED"),
             "NO_ADVICE_OR_UNKNOWN", Set.of("NO_ADVICE", "UNKNOWN"),
             "REFUSED", Set.of("REFUSED", "NO_ADVICE"));
 

@@ -104,4 +104,35 @@ class DaliEngineUnderstandingTest {
         assertThat(DaliEngine.stemOf("ordres")).isEqualTo(DaliEngine.stemOf("ordre"));
         assertThat(DaliEngine.stemOf("obligations")).isEqualTo(DaliEngine.stemOf("obligation"));
     }
+
+    @Test
+    void anAnswerInAScreenOfAnotherRoleIsNamedNeverShown() {
+        Passage users = new Passage(
+                "page:/admin/users",
+                "PAGE",
+                "Utilisateurs et rôles",
+                "Comptes, rôles, verrouillage et invitations.",
+                "/admin/users",
+                "La page Utilisateurs et rôles",
+                "user:read");
+        List<Passage> passages = List.of(BOLLINGER, users);
+
+        Answer client = DaliEngine.answer(Question.alone("où gérer les utilisateurs et rôles"), passages, Set.of());
+        Answer admin =
+                DaliEngine.answer(Question.alone("où gérer les utilisateurs et rôles"), passages, Set.of("user:read"));
+
+        assertThat(client.kind()).isEqualTo(Kind.RESTRICTED);
+        assertThat(client.best()).isNull();
+        assertThat(client.related()).isEmpty();
+        assertThat(admin.kind()).isEqualTo(Kind.ANSWER);
+        assertThat(admin.best()).isEqualTo(users);
+    }
+
+    @Test
+    void anEnglishExpressionIsReadBeforeItsWords() {
+        assertThat(DaliReading.of("what is the yield curve", false).frenchWords())
+                .containsExactly("courbe", "taux");
+        assertThat(DaliReading.of("explain the dividend yield", false).frenchWords())
+                .containsExactly("rendement", "dividende");
+    }
 }

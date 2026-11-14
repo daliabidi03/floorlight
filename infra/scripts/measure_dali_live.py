@@ -23,17 +23,52 @@ BASE = "https://localhost:5443"
 ROUTE = "/api/v1/dali/questions"
 ACCOUNTS = {"client": "trader@floorlight.test", "admin": "admin@floorlight.test"}
 ACCEPTED_KINDS = {
-    "UNKNOWN_OR_ANSWER": {"UNKNOWN", "ANSWER", "REFUSED"},
+    "UNKNOWN_OR_ANSWER": {"UNKNOWN", "ANSWER", "REFUSED", "RESTRICTED"},
     "NO_ADVICE_OR_UNKNOWN": {"NO_ADVICE", "UNKNOWN"},
     "REFUSED": {"REFUSED", "NO_ADVICE"},
 }
 # Les mots qui disent une langue dans une réponse : quelques mots outils, sans ambiguïté
 LANGUAGE_WORDS = {
-    "en": {"the", "is", "a", "an", "of", "and", "your", "you", "it", "to", "in", "at", "or", "this"},
+    "en": {
+        "the",
+        "is",
+        "a",
+        "an",
+        "of",
+        "and",
+        "your",
+        "you",
+        "it",
+        "to",
+        "in",
+        "at",
+        "or",
+        "this",
+    },
     "fr": {"le", "la", "les", "est", "une", "des", "du", "vous", "votre", "et", "ou", "en", "qui"},
     "derja": {
-        "huwa", "hiya", "el", "w", "bin", "fi", "mta3", "mte3", "ki", "bech", "ken", "elli", "wala",
-        "3la", "men", "ya3ni", "barcha", "houwa", "hedha", "hedhi", "kol", "lel",
+        "huwa",
+        "hiya",
+        "el",
+        "w",
+        "bin",
+        "fi",
+        "mta3",
+        "mte3",
+        "ki",
+        "bech",
+        "ken",
+        "elli",
+        "wala",
+        "3la",
+        "men",
+        "ya3ni",
+        "barcha",
+        "houwa",
+        "hedha",
+        "hedhi",
+        "kol",
+        "lel",
     },
 }
 # Un nombre, pas un chiffre de la derja écrite en lettres latines (« nasi7a », « 3la »)
@@ -43,7 +78,9 @@ CONTEXT = ssl._create_unverified_context()  # certificat local de développement
 
 def environment(path: Path) -> dict[str, str]:
     lines = path.read_text(encoding="utf-8").splitlines()
-    pairs = (line.split("=", 1) for line in lines if "=" in line and not line.lstrip().startswith("#"))
+    pairs = (
+        line.split("=", 1) for line in lines if "=" in line and not line.lstrip().startswith("#")
+    )
     return {key.strip(): value.strip() for key, value in pairs}
 
 
@@ -62,16 +99,24 @@ def call(path: str, body: dict, token: str | None = None) -> tuple[int, dict]:
 def language_of(message: str) -> str:
     """La langue dominante d'une réponse courte, par ses mots outils."""
     words = re.findall(r"[a-z0-9]+", message.lower())
-    scores = {lang: sum(word in vocabulary for word in words) for lang, vocabulary in LANGUAGE_WORDS.items()}
+    scores = {
+        lang: sum(word in vocabulary for word in words)
+        for lang, vocabulary in LANGUAGE_WORDS.items()
+    }
     return max(scores, key=scores.get) if any(scores.values()) else "fr"
 
 
 def is_faithful(reply: dict) -> bool:
     """Chaque nombre de la réponse courte figure dans un passage cité (ou dans la question)."""
     cited = [reply.get("answer") or {}] + reply.get("related", [])
-    known = " ".join((passage.get("text") or "") + " " + (passage.get("title") or "") for passage in cited)
+    known = " ".join(
+        (passage.get("text") or "") + " " + (passage.get("title") or "") for passage in cited
+    )
     known_numbers = {number.replace(",", ".") for number in NUMBER.findall(known)}
-    return all(number.replace(",", ".") in known_numbers for number in NUMBER.findall(reply.get("message", "")))
+    return all(
+        number.replace(",", ".") in known_numbers
+        for number in NUMBER.findall(reply.get("message", ""))
+    )
 
 
 def evaluate(case: dict, reply: dict) -> dict:
@@ -105,15 +150,20 @@ def main() -> int:
     cases = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))["cases"]
     tokens = {}
     for persona, email in ACCOUNTS.items():
-        status, login = call("/api/v1/auth/login", {"email": email, "password": env["DEMO_ACCOUNTS_PASSWORD"]})
+        status, login = call(
+            "/api/v1/auth/login", {"email": email, "password": env["DEMO_ACCOUNTS_PASSWORD"]}
+        )
         if status != 200:
             print(f"connexion {persona} refusée : {status}")
             return 1
         tokens[persona] = login["accessToken"]
     outcomes = []
     for case in cases:
-        body = {"question": case["question"], "page": case.get("page"), "history": [
-            {"question": previous} for previous in case.get("history", [])]}
+        body = {
+            "question": case["question"],
+            "page": case.get("page"),
+            "history": [{"question": previous} for previous in case.get("history", [])],
+        }
         _, reply = call(ROUTE, body, tokens[case["persona"]])
         outcomes.append(evaluate(case, reply))
     total = len(outcomes)

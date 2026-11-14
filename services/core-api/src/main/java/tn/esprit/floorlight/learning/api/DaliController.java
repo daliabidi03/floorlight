@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -99,7 +100,7 @@ public class DaliController {
     public record DaliActionResponse(String label, String link) {}
 
     public record DaliAnswerResponse(
-            @Schema(description = "ANSWER, PERSONAL, CLARIFY, UNKNOWN, NO_ADVICE, REFUSED ou GREETING")
+            @Schema(description = "ANSWER, PERSONAL, CLARIFY, RESTRICTED, UNKNOWN, NO_ADVICE, REFUSED ou GREETING")
             String kind,
 
             @Schema(description = "La langue de la question, et de la réponse : fr, en ou derja")
@@ -141,18 +142,40 @@ public class DaliController {
         Question question = new Question(request.question(), request.page(), history);
         Answer answer = dali.answer(
                 question, permissions == null ? Set.of() : Set.copyOf(permissions), UUID.fromString(jwt.getSubject()));
-        Written written = dali.written(question, answer);
+        Written written = dali.written(question, answer, roleOf(jwt));
         return responseOf(answer, written);
+    }
+
+    /** Les rôles du jeton, en mots (« trader ») : le modèle adapte la formulation, rien de plus. */
+    private static final Map<String, String> ROLE_WORDS = Map.of(
+            "ADMIN", "administrateur",
+            "INSTRUCTOR", "formateur",
+            "ANALYST", "analyste",
+            "TRADER", "trader");
+
+    private static String roleOf(Jwt jwt) {
+        List<String> roles = jwt.getClaimAsStringList("roles");
+        return roles == null
+                ? ""
+                : roles.stream()
+                        .map(role -> ROLE_WORDS.getOrDefault(role, ""))
+                        .filter(word -> !word.isEmpty())
+                        .collect(java.util.stream.Collectors.joining(", "));
     }
 
     private static DaliAnswerResponse responseOf(Answer answer, Written written) {
         Passage best = answer.best();
-        String message =
-                written.isModel() ? written.text() : DaliReplies.shortMessage(answer.kind(), answer.language(), best);
-        List<DaliOptionResponse> options = answer.options().stream()
-                .map(option ->
-                        new DaliOptionResponse(option.title(), DaliReplies.askAbout(answer.language(), option.title())))
-                .toList();
+        // Un écran réservé : son titre seulement, jamais son contenu
+        Passage subject = answer.kind() == Kind.RESTRICTED ? answer.options().getFirst() : best;
+        String message = written.isModel()
+                ? written.text()
+                : DaliReplies.shortMessage(answer.kind(), answer.language(), subject);
+        List<DaliOptionResponse> options = answer.kind() != Kind.CLARIFY
+                ? List.of()
+                : answer.options().stream()
+                        .map(option -> new DaliOptionResponse(
+                                option.title(), DaliReplies.askAbout(answer.language(), option.title())))
+                        .toList();
         DaliActionResponse action = best == null || best.link().isEmpty() || answer.kind() == Kind.CLARIFY
                 ? null
                 : new DaliActionResponse(DaliReplies.openLabel(answer.language()), best.link());

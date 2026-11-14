@@ -93,13 +93,18 @@ public class DaliService {
      * Éteint, lent, en panne ou hors des règles : rien.
      */
     public Written written(Question question, Answer answer) {
+        return written(question, answer, "");
+    }
+
+    /** Même chose, avec le rôle de la personne pour adapter la formulation (jamais ses données). */
+    public Written written(Question question, Answer answer, String role) {
         if (answer.kind() != Kind.ANSWER || !writer.isEnabled()) {
             return Written.none();
         }
         List<Passage> cited = new ArrayList<>();
         cited.add(answer.best());
         cited.addAll(answer.related());
-        return writer.write(DaliPrompt.of(question.text(), answer.language(), cited))
+        return writer.write(DaliPrompt.of(question.text(), answer.language(), cited, role, question.page()))
                 .flatMap(DaliPrompt::checked)
                 .map(text -> new Written(true, text))
                 .orElseGet(Written::none);

@@ -1,5 +1,6 @@
 package tn.esprit.floorlight.learning.domain;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -81,7 +82,7 @@ public final class DaliLexicon {
             "vendre",
             "risk risks",
             "risque",
-            "return returns yield",
+            "return returns",
             "rendement",
             "volatility",
             "volatilite",
@@ -103,6 +104,84 @@ public final class DaliLexicon {
             "demain",
             "trailing",
             "suiveur",
+            "rate rates",
+            "taux",
+            "curve curves",
+            "courbe",
+            "fee fees commission commissions",
+            "frais",
+            "interest",
+            "taux interet",
+            "inflation",
+            "inflation",
+            "bank banks banking",
+            "banque",
+            "central",
+            "centrale",
+            "currency currencies",
+            "devise",
+            "pair pairs",
+            "paire",
+            "exchange",
+            "change",
+            "debt",
+            "dette",
+            "dividend dividends",
+            "dividende",
+            "earnings",
+            "benefice",
+            "maturity",
+            "echeance",
+            "coupon coupons",
+            "coupon",
+            "loss losses",
+            "perte",
+            "gain gains",
+            "gain",
+            "cash liquidity",
+            "liquidites",
+            "position positions",
+            "position",
+            "trade trades trading",
+            "ordre",
+            "chart",
+            "graphique",
+            "indicator indicators",
+            "indicateur",
+            "average",
+            "moyenne",
+            "moving",
+            "mobile",
+            "strike",
+            "exercice",
+            "premium",
+            "prime",
+            "hedge hedging",
+            "couverture",
+            "leverage",
+            "levier",
+            "insurance",
+            "assurance",
+            "claim claims",
+            "sinistre",
+            "reserve reserves reserving",
+            "provision",
+            "competition score",
+            "score",
+            "badge badges",
+            "badge",
+            "challenge challenges",
+            "defi",
+            "news headline headlines",
+            "actualites",
+            "sentiment",
+            "sentiment",
+            "prediction predictions forecast",
+            "prediction",
+            "agent",
+            "agent",
+            "report reports",
+            "rapport",
             "unrealized unrealised",
             "latent",
             "pnl",
@@ -245,13 +324,74 @@ public final class DaliLexicon {
             "do",
             "reset",
             "trailing",
-            "unrealized");
+            "unrealized",
+            "yield",
+            "curve",
+            "rates",
+            "fees",
+            "earnings",
+            "maturity",
+            "hedge",
+            "leverage",
+            "forecast",
+            "headlines",
+            "here");
 
     private DaliLexicon() {}
 
     /** Les mots d'une question ramenés au français de nos contenus, dans l'ordre. */
+    /**
+     * Les expressions de plusieurs mots, lues avant les mots seuls : « yield curve » est la courbe
+     * des taux, pas un rendement (seul échec du jeu inédit du 13/11/2026, ADR-076).
+     */
+    private static final Map<List<String>, List<String>> PHRASES = Map.ofEntries(
+            Map.entry(List.of("yield", "curve"), List.of("courbe", "taux")),
+            Map.entry(List.of("yield", "to", "maturity"), List.of("rendement", "actuariel")),
+            Map.entry(List.of("dividend", "yield"), List.of("rendement", "dividende")),
+            Map.entry(List.of("market", "order"), List.of("ordre", "marche")),
+            Map.entry(List.of("limit", "order"), List.of("ordre", "limite")),
+            Map.entry(List.of("stop", "order"), List.of("ordre", "stop")),
+            Map.entry(List.of("stop", "limit"), List.of("stop", "limite")),
+            Map.entry(List.of("pending", "order"), List.of("ordre", "attente")),
+            Map.entry(List.of("exchange", "rate"), List.of("taux", "change")),
+            Map.entry(List.of("stock", "exchange"), List.of("place", "cotation")),
+            Map.entry(List.of("short", "selling"), List.of("vente", "decouvert")),
+            Map.entry(List.of("risk", "free"), List.of("sans", "risque")),
+            Map.entry(List.of("value", "at", "risk"), List.of("var")),
+            Map.entry(List.of("call", "option"), List.of("option", "achat")),
+            Map.entry(List.of("put", "option"), List.of("option", "vente")),
+            Map.entry(List.of("stress", "test"), List.of("stress", "testing")),
+            Map.entry(List.of("game", "room"), List.of("salle", "jeux")),
+            Map.entry(List.of("policy", "rate"), List.of("taux", "directeur")),
+            Map.entry(List.of("bid", "ask"), List.of("fourchette", "spread")),
+            Map.entry(List.of("two", "factor"), List.of("double", "authentification")));
+
+    private static final int LONGEST_PHRASE = 3;
+
     public static List<String> toFrench(List<String> words) {
-        return words.stream().flatMap(word -> meaningOf(word).stream()).toList();
+        List<String> french = new ArrayList<>();
+        int index = 0;
+        while (index < words.size()) {
+            int length = phraseLengthAt(words, index);
+            if (length > 0) {
+                french.addAll(PHRASES.get(words.subList(index, index + length)));
+                index += length;
+            } else {
+                french.addAll(meaningOf(words.get(index)));
+                index++;
+            }
+        }
+        return List.copyOf(french);
+    }
+
+    /** La longueur de la plus longue expression connue qui commence à ce mot ; 0 s'il n'y en a pas. */
+    private static int phraseLengthAt(List<String> words, int index) {
+        for (int length = Math.min(LONGEST_PHRASE, words.size() - index); length >= 2; length--) {
+            if (PHRASES.containsKey(words.subList(index, index + length))) {
+                return length;
+            }
+        }
+        return 0;
     }
 
     private static List<String> meaningOf(String word) {

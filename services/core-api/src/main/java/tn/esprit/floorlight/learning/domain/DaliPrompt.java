@@ -43,6 +43,17 @@ public final class DaliPrompt {
     private DaliPrompt() {}
 
     public static Request of(String question, DaliLanguage language, List<Passage> passages) {
+        return of(question, language, passages, "", "");
+    }
+
+    /**
+     * Avec ce qui distingue la personne sans rien dire d'elle : son rôle et la page qu'elle regarde
+     * (ADR-076). Jamais son nom, son adresse ni ses chiffres.
+     *
+     * @param role le rôle (« trader », « administrateur ») ; vide si inconnu
+     * @param page l'adresse de la page ouverte ; vide si aucune
+     */
+    public static Request of(String question, DaliLanguage language, List<Passage> passages, String role, String page) {
         String numbered = IntStream.range(0, passages.size())
                 .mapToObj(
                         index -> "[" + (index + 1) + "] " + passages.get(index).title() + " — "
@@ -50,7 +61,19 @@ public final class DaliPrompt {
                 .collect(Collectors.joining("\n"));
         return new Request(
                 String.format(RULES, DONT_KNOW, LANGUAGE_NAMES.get(language)),
-                "QUESTION :\n<<<" + question.replace("<<<", "").replace(">>>", "") + ">>>\n\nPASSAGES :\n" + numbered);
+                contextOf(role, page) + "QUESTION :\n<<<"
+                        + question.replace("<<<", "").replace(">>>", "") + ">>>\n\nPASSAGES :\n" + numbered);
+    }
+
+    /** Une ligne de contexte, pour adapter le ton et l'exemple ; rien de ce qui identifie la personne. */
+    private static String contextOf(String role, String page) {
+        if (role.isBlank() && page.isBlank()) {
+            return "";
+        }
+        String who = role.isBlank() ? "" : "rôle de la personne : " + role;
+        String where = page.isBlank() ? "" : "page ouverte : " + page;
+        String both = who.isEmpty() || where.isEmpty() ? who + where : who + " ; " + where;
+        return "CONTEXTE (pour adapter la formulation, sans rien ajouter aux passages) : " + both + "\n\n";
     }
 
     /**

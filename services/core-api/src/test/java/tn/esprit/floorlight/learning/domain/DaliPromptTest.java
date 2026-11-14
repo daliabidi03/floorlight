@@ -51,4 +51,15 @@ class DaliPromptTest {
         assertThat(DaliPrompt.checked("   ")).isEmpty();
         assertThat(DaliPrompt.checked(null)).isEmpty();
     }
+
+    @Test
+    void theRoleAndThePageAdaptTheWordingButNothingIdentifiesThePerson() {
+        DaliPrompt.Request request =
+                DaliPrompt.of("what does limit order mean", DaliLanguage.EN, List.of(LIMIT), "trader", "/trade");
+
+        assertThat(request.user())
+                .startsWith("CONTEXTE (pour adapter la formulation, sans rien ajouter aux passages) :")
+                .contains("rôle de la personne : trader ; page ouverte : /trade");
+        assertThat(DaliPrompt.of("q", DaliLanguage.FR, List.of(LIMIT)).user()).startsWith("QUESTION");
+    }
 }

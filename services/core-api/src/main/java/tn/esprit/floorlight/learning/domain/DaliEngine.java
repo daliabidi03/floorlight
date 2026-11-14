@@ -31,7 +31,9 @@ public final class DaliEngine {
         REFUSED,
         GREETING,
         CLARIFY,
-        PERSONAL
+        PERSONAL,
+        /** La réponse est dans un écran que ce rôle n'ouvre pas : Dali le dit, sans rien en montrer. */
+        RESTRICTED
     }
 
     /** Un passage cherchable : sa sorte, son titre, son texte, son lien et qui peut le lire. */
@@ -294,7 +296,7 @@ public final class DaliEngine {
             ranked = ranked(asked, remembered, reading, question.page(), index);
         }
         if (ranked.isEmpty()) {
-            return Answer.of(Kind.UNKNOWN, language);
+            return restrictedOrUnknown(reading, question.page(), passages, readable, language);
         }
         if (isWhere(reading)) {
             ranked = placesFirst(ranked);
@@ -305,6 +307,37 @@ public final class DaliEngine {
     }
 
     private record Scored(Passage passage, double score) {}
+
+    /**
+     * Rien dans ce que le compte peut lire : si la réponse est dans un écran réservé à un autre rôle,
+     * Dali le dit (son titre seulement, jamais son contenu) plutôt qu'un « je ne sais pas » ; sinon,
+     * il ne sait pas. Le droit reste vérifié ici, côté serveur.
+     */
+    private static Answer restrictedOrUnknown(
+            DaliReading reading, String page, List<Passage> passages, List<Passage> readable, DaliLanguage language) {
+        List<Passage> closed = passages.stream()
+                .filter(passage -> PAGE.equals(passage.kind()) || GUIDE.equals(passage.kind()))
+                .filter(passage -> !readable.contains(passage))
+                .toList();
+        if (closed.isEmpty()) {
+            return Answer.of(Kind.UNKNOWN, language);
+        }
+        Index closedIndex = Index.of(closed);
+        Set<String> closedAsked = closedIndex.stemsOfQuestion(topicWords(reading));
+        if (closedAsked.isEmpty()) {
+            return Answer.of(Kind.UNKNOWN, language);
+        }
+        List<Scored> ranked = ranked(closedAsked, Set.of(), reading, page, closedIndex);
+        return ranked.isEmpty()
+                ? Answer.of(Kind.UNKNOWN, language)
+                : new Answer(
+                        Kind.RESTRICTED,
+                        null,
+                        List.of(),
+                        language,
+                        List.of(ranked.getFirst().passage()),
+                        PersonalTopic.NONE);
+    }
 
     /** « Où », « where », « win » : la question demande un endroit. */
     private static boolean isWhere(DaliReading reading) {

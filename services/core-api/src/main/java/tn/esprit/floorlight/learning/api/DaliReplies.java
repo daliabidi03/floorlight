@@ -63,6 +63,14 @@ final class DaliReplies {
             DaliLanguage.EN, "Your data (in French): ",
             DaliLanguage.DERJA, "Les données mte3ek (bel français) : ");
 
+    private static final Map<DaliLanguage, String> RESTRICTED = Map.of(
+            DaliLanguage.FR,
+            "« %s » est réservé à un autre rôle que le vôtre : je ne peux pas en montrer le contenu.",
+            DaliLanguage.EN,
+            "« %s » is reserved for another role: I can't show its content.",
+            DaliLanguage.DERJA,
+            "« %s » mahouch lel rôle mte3ek : ma najjemch nwarrik chnowa fih.");
+
     private static final Map<DaliLanguage, String> ASK_ABOUT = Map.of(
             DaliLanguage.FR, "C'est quoi « %s » ?",
             DaliLanguage.EN, "What is « %s »?",
@@ -85,6 +93,7 @@ final class DaliReplies {
             case REFUSED -> REFUSED.get(language);
             case GREETING -> GREETING.get(language);
             case CLARIFY -> CLARIFY.get(language);
+            case RESTRICTED -> String.format(RESTRICTED.get(language), best.title());
         };
     }
 
