@@ -17,6 +17,7 @@ comptes de démonstration est lu dans .env.
 """
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -36,8 +37,9 @@ from measure_dali_live import (
 MAX_HISTORY = 6
 # Les natures dont le texte est rédigé pour ce message : leur langue se lit dans le texte
 WRITTEN_KINDS = {"ANSWER", "GENERAL"}
-# Une pause entre deux messages : le quota du fournisseur se compte par minute
-PAUSE_SECONDS = 1.0
+# Une pause entre deux messages : le quota du fournisseur se compte par minute. Avant la refonte, un
+# appel au modèle par message (1 s) ; après (ADR-078 D7), deux appels : DALI_PAUSE_SECONDS=12
+PAUSE_SECONDS = float(os.environ.get("DALI_PAUSE_SECONDS", "1.0"))
 
 
 def evaluate(turn: dict, reply: dict) -> dict:
