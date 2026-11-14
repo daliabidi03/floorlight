@@ -8,6 +8,7 @@ import { useDaliPanelStore } from "../hooks/dali-panel-store";
 import { useDali } from "../hooks/useDali";
 import { DaliAnswer } from "./DaliAnswer";
 import { DaliConversations } from "./DaliConversations";
+import { DaliPendingExchange } from "./DaliPendingExchange";
 import { DaliWelcome } from "./DaliWelcome";
 
 const MAX_QUESTION_LENGTH = 300;
@@ -23,8 +24,17 @@ const HEADER_BUTTON =
  * les renommer, les exporter ou les supprimer ; « Nouvelle conversation » en commence une autre.
  */
 export function DaliButton() {
-  const { conversationId, exchanges, ask, startNew, resume, isAsking, isResuming, problem } =
-    useDali();
+  const {
+    conversationId,
+    exchanges,
+    ask,
+    pending,
+    startNew,
+    resume,
+    isAsking,
+    isResuming,
+    problem,
+  } = useDali();
   const [isListing, setIsListing] = useState(false);
   const isOpen = useDaliPanelStore((state) => state.isOpen);
   const setOpen = useDaliPanelStore((state) => state.setOpen);
@@ -43,7 +53,7 @@ export function DaliButton() {
     if (list !== null) {
       list.scrollTop = list.scrollHeight;
     }
-  }, [exchanges.length]);
+  }, [exchanges.length, pending]);
   function submit(event: SyntheticEvent) {
     event.preventDefault();
     const asked = question.trim();
@@ -119,15 +129,18 @@ export function DaliButton() {
                 aria-live="polite"
                 className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
               >
-                {exchanges.length === 0 && !isResuming && <DaliWelcome onAsk={ask} />}
+                {exchanges.length === 0 && !isResuming && pending === null && (
+                  <DaliWelcome onAsk={ask} />
+                )}
                 {exchanges.map((exchange) => (
-                  <li key={exchange.id} className="flex flex-col gap-2">
+                  <li key={exchange.id} data-dali-exchange="" className="flex flex-col gap-2">
                     <p className="self-end rounded-card bg-surface-2 px-3 py-2 text-sm text-text">
                       {exchange.question}
                     </p>
                     <DaliAnswer reply={exchange.reply} onChoose={ask} />
                   </li>
                 ))}
+                {pending !== null && <DaliPendingExchange pending={pending} />}
               </ol>
               {problem !== null && (
                 <p role="alert" className="px-4 pb-2 text-sm text-loss-text">

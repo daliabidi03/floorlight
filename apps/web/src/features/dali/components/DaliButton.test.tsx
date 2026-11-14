@@ -23,6 +23,14 @@ interface SentQuestion {
   history?: { question: string; answerSource?: string | null }[];
 }
 
+/** La réponse telle que le flux la rend (EXT-117) : « il cherche », puis la réponse vérifiée. */
+function streamResponse(answer: DaliAnswerResponse): Response {
+  const events =
+    `event:progress\ndata:${JSON.stringify({ stage: "SEARCHING", readings: [] })}\n\n` +
+    `event:answer\ndata:${JSON.stringify(answer)}\n\n`;
+  return new Response(events, { status: 200, headers: { "Content-Type": "text/event-stream" } });
+}
+
 function replyOf(overrides: Partial<DaliAnswerResponse>): DaliAnswerResponse {
   return {
     kind: "UNKNOWN",
@@ -136,9 +144,9 @@ describe("Dali, l'assistant du site (EXT-84, EXT-103)", () => {
 
   function stubDali() {
     const asked = vi.fn<FakeHandler>((init) =>
-      jsonResponse(200, reply(sentJson(init) as SentQuestion)),
+      streamResponse(reply(sentJson(init) as SentQuestion)),
     );
-    stubPlatform({ ...sessionHandlers(TRADER), "POST /api/v1/dali/questions": asked });
+    stubPlatform({ ...sessionHandlers(TRADER), "POST /api/v1/dali/questions/stream": asked });
     return asked;
   }
 
@@ -244,7 +252,7 @@ describe("Mes conversations avec Dali (EXT-116)", () => {
 
   function stubHistory(conversations = [SUMMARY]) {
     const asked = vi.fn<FakeHandler>((init) =>
-      jsonResponse(200, reply(sentJson(init) as SentQuestion)),
+      streamResponse(reply(sentJson(init) as SentQuestion)),
     );
     const renamed = vi.fn<FakeHandler>((init) =>
       jsonResponse(200, { ...SUMMARY, title: (sentJson(init) as { title: string }).title }),
@@ -252,7 +260,7 @@ describe("Mes conversations avec Dali (EXT-116)", () => {
     const deleted = vi.fn<FakeHandler>(() => new Response(null, { status: 204 }));
     stubPlatform({
       ...sessionHandlers(TRADER),
-      "POST /api/v1/dali/questions": asked,
+      "POST /api/v1/dali/questions/stream": asked,
       "GET /api/v1/dali/conversations": () => jsonResponse(200, conversations),
       [`GET /api/v1/dali/conversations/${CONVERSATION_ID}`]: () =>
         jsonResponse(200, {
@@ -355,7 +363,7 @@ describe("Dali mis en valeur (EXT-119)", () => {
 
   function stubSuggestions() {
     const asked = vi.fn<FakeHandler>((init) =>
-      jsonResponse(200, reply(sentJson(init) as SentQuestion)),
+      streamResponse(reply(sentJson(init) as SentQuestion)),
     );
     const suggested = vi.fn<FakeHandler>((_init, url) =>
       jsonResponse(200, {
@@ -364,7 +372,7 @@ describe("Dali mis en valeur (EXT-119)", () => {
     );
     stubPlatform({
       ...sessionHandlers(TRADER),
-      "POST /api/v1/dali/questions": asked,
+      "POST /api/v1/dali/questions/stream": asked,
       "GET /api/v1/dali/suggestions": suggested,
     });
     return { asked, suggested };
@@ -423,5 +431,70 @@ describe("Dali sans suggestions (EXT-119)", () => {
       expect(within(panel).queryByText("Sur cette page")).toBeNull();
     });
     expect(within(panel).getByLabelText("Votre question à Dali")).toBeEnabled();
+  });
+});
+
+describe("Dali au fur et à mesure (EXT-117)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("dit ce qu'il lit avant la réponse, puis rend la réponse vérifiée", async () => {
+    const encoder = new TextEncoder();
+    let send: (text: string) => void = () => undefined;
+    let close: () => void = () => undefined;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        send = (text) => {
+          controller.enqueue(encoder.encode(text));
+        };
+        close = () => {
+          controller.close();
+        };
+      },
+    });
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "POST /api/v1/dali/questions/stream": () =>
+        new Response(body, { status: 200, headers: { "Content-Type": "text/event-stream" } }),
+    });
+    const { panel, ask } = await openDali();
+
+    await ask("C'est quoi la VaR ?");
+    send(`event:progress\ndata:${JSON.stringify({ stage: "SEARCHING", readings: [] })}\n\n`);
+    expect(await within(panel).findByText("Je cherche dans les contenus du site…")).toBeVisible();
+    send(
+      `event:progress\ndata:${JSON.stringify({
+        stage: "READING",
+        readings: [{ title: "VaR (Value at Risk)", source: "Le glossaire" }],
+      })}\n\n`,
+    );
+    const reading = await within(panel).findByRole("list", { name: "Ce que lit Dali" });
+    expect(reading).toHaveTextContent("VaR (Value at Risk) (Le glossaire)");
+
+    send(`event:answer\ndata:${JSON.stringify(VAR_REPLY)}\n\n`);
+    close();
+    expect(
+      await within(panel).findByText("La perte qu'on ne dépasse qu'une fois sur vingt."),
+    ).toBeVisible();
+    expect(within(panel).queryByRole("list", { name: "Ce que lit Dali" })).toBeNull();
+  });
+
+  it("une question refusée en route le dit, sans réponse inventée", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "POST /api/v1/dali/questions/stream": () =>
+        new Response(
+          `event:problem\ndata:${JSON.stringify({ code: "CONVERSATION_NOT_FOUND", detail: "Cette conversation n'existe pas ou plus." })}\n\n`,
+          { status: 200, headers: { "Content-Type": "text/event-stream" } },
+        ),
+    });
+    const { panel, ask } = await openDali();
+
+    await ask("et ensuite ?");
+
+    expect(await within(panel).findByRole("alert")).toHaveTextContent(
+      "Cette conversation n'existe pas ou plus.",
+    );
   });
 });
