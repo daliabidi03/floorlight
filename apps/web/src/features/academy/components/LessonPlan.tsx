@@ -13,10 +13,14 @@ export interface PlanStep {
  */
 export function LessonPlan({ steps }: { steps: PlanStep[] }) {
   return (
-    <SectionNav
-      label="Le plan de la leçon"
-      sections={steps.map((step) => ({ id: step.anchor, title: step.title }))}
-      isNumbered
-    />
+    <>
+      {/* Le titre reste dans la page, hors de la bande collée : seule la liste suit la lecture */}
+      <h2 className="-mb-4 text-base font-semibold text-text">Votre parcours</h2>
+      <SectionNav
+        label="Le plan de la leçon"
+        sections={steps.map((step) => ({ id: step.anchor, title: step.title }))}
+        isNumbered
+      />
+    </>
   );
 }
