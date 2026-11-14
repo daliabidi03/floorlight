@@ -13,7 +13,7 @@ const SCENARIO_IMAGES: Record<string, ArchiveSlug> = {
   "panique-bancaire": "chambre-forte-1967",
   contagion: "carte-du-monde-1689",
   "choc-de-taux-valmont": "monnaies-romaines",
-  "dette-2011": "monnaies-romaines",
+  "dette-2011": "registre",
   "krach-eclair-2010": "ordinateur-ibm-704",
   "bulle-internet-2000": "ordinateur-ibm-704",
   "ltcm-1998": "machine-a-calculer",

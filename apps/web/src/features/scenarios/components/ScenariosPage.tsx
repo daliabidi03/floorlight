@@ -12,6 +12,7 @@ import type {
   ScenarioRunSummaryResponse,
 } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
+import { ArchivePicture } from "@/shared/ui/ArchivePicture";
 import { Button } from "@/shared/ui/Button";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
@@ -25,8 +26,12 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useScenarios } from "../hooks/useScenarios";
 import { useStartScenarioRun } from "../hooks/useStartScenarioRun";
+import { scenarioImage } from "../utils/scenario-images";
 import { scenarioRunPath } from "../utils/scenario-paths";
 import { progressText, runOutcomeText } from "../utils/scenario-text";
+
+/** La vignette d'un scénario, carrée, à côté de ses chiffres. */
+const SCENARIO_IMAGE_SIZE = 72;
 
 function ScenarioCard({
   scenario,
@@ -47,22 +52,28 @@ function ScenarioCard({
       headingLevel={3}
       actions={<DataBadge kind={history === null ? "simulated" : "replay"} />}
     >
-      <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-[10rem_1fr]">
-        {history !== null && (
-          <>
-            <dt className="font-medium">Période réelle</dt>
-            <dd>
-              du {formatDate(history.firstDay)} au {formatDate(history.lastDay)}
-            </dd>
-          </>
-        )}
-        <dt className="font-medium">Objectif</dt>
-        <dd>{scenario.objective.text}</dd>
-        <dt className="font-medium">Durée</dt>
-        <dd>{formatNumber(scenario.sessionCount, 0)} séances</dd>
-        <dt className="font-medium">Capital de départ</dt>
-        <dd>{formatMoney(scenario.capital, scenario.currency as CurrencyCode, 0)}, déjà investi</dd>
-      </dl>
+      {/* L'image du scénario (EXT-82, EXT-113) : la même que dans sa partie et ses actualités */}
+      <div className="flex items-start gap-4">
+        <ArchivePicture slug={scenarioImage(scenario.code)} size={SCENARIO_IMAGE_SIZE} />
+        <dl className="grid min-w-0 flex-1 grid-cols-1 gap-2 text-sm sm:grid-cols-[9rem_1fr]">
+          {history !== null && (
+            <>
+              <dt className="font-medium">Période réelle</dt>
+              <dd>
+                du {formatDate(history.firstDay)} au {formatDate(history.lastDay)}
+              </dd>
+            </>
+          )}
+          <dt className="font-medium">Objectif</dt>
+          <dd>{scenario.objective.text}</dd>
+          <dt className="font-medium">Durée</dt>
+          <dd>{formatNumber(scenario.sessionCount, 0)} séances</dd>
+          <dt className="font-medium">Capital de départ</dt>
+          <dd>
+            {formatMoney(scenario.capital, scenario.currency as CurrencyCode, 0)}, déjà investi
+          </dd>
+        </dl>
+      </div>
       <div className="mt-4">
         <Button
           onClick={onStart}
