@@ -89,8 +89,12 @@ class AiServiceDaliEmbedder implements DaliEmbedder {
     }
 
     private static RestClient clientOf(String baseUrl, Duration readTimeout) {
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
-                HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build());
+        // HTTP/1.1 : en clair, le client Java tente sinon de passer en HTTP/2 (« Upgrade: h2c »), ce que
+        // le serveur d'ai-service (uvicorn) refuse par un 400 (vu le 14/11/2026, comme pour market-engine)
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(CONNECT_TIMEOUT)
+                .build());
         factory.setReadTimeout(readTimeout);
         return RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
     }
