@@ -10,6 +10,7 @@ import type { GlossaryCode } from "@/shared/lib/glossary";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { MutedDecimals } from "@/shared/ui/MutedDecimals";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { CountOnView } from "@/shared/ui/motion/CountOnView";
 
 /** Les dernières exécutions mesurées, en mini-barres. */
 const SHOWN_SNAPSHOTS = 12;
@@ -22,6 +23,21 @@ interface Indicator {
   change: string | null;
   /** Les valeurs après chaque exécution, de la plus ancienne à la plus récente. */
   history: number[];
+  /** Le nombre exact et son écriture, pour compter jusqu'à lui à l'entrée en vue (EXT-109). */
+  count: Count | null;
+}
+
+interface Count {
+  target: number;
+  format: (value: number) => string;
+}
+
+/** Un nombre et son écriture ; rien pour une valeur absente (« — » ne compte pas). */
+function countOf(
+  value: number | null | undefined,
+  format: (value: number) => string,
+): Count | null {
+  return value === null || value === undefined ? null : { target: value, format };
 }
 
 /** Une suite de valeurs « après » d'un indicateur, dans l'ordre des exécutions. */
@@ -67,6 +83,9 @@ function indicatorsOf(
       value: historical === undefined ? "—" : formatAmount(historical.valueAtRisk, currency),
       change: varChange,
       history: historyOf(ordered, (snapshot) => snapshot.varAmount.after),
+      count: countOf(historical === undefined ? null : Number(historical.valueAtRisk), (value) =>
+        formatAmount(value.toFixed(2), currency),
+      ),
     },
     {
       label: "Volatilité",
@@ -74,6 +93,7 @@ function indicatorsOf(
       value: optional(risk.annualizedVolatility, (value) => formatRate(value)),
       change: volatilityChange,
       history: historyOf(ordered, (snapshot) => snapshot.volatility.after),
+      count: countOf(risk.annualizedVolatility, formatRate),
     },
     {
       label: "Sharpe",
@@ -81,6 +101,7 @@ function indicatorsOf(
       value: optional(risk.sharpeRatio, (value) => formatNumber(value, 2)),
       change: null,
       history: [],
+      count: countOf(risk.sharpeRatio, (value) => formatNumber(value, 2)),
     },
     {
       label: "Sortino",
@@ -88,6 +109,7 @@ function indicatorsOf(
       value: optional(risk.sortinoRatio, (value) => formatNumber(value, 2)),
       change: null,
       history: [],
+      count: countOf(risk.sortinoRatio, (value) => formatNumber(value, 2)),
     },
     {
       label: "Baisse maximale",
@@ -95,6 +117,7 @@ function indicatorsOf(
       value: optional(risk.maxDrawdown, (value) => formatRate(value)),
       change: null,
       history: [],
+      count: countOf(risk.maxDrawdown, formatRate),
     },
     {
       label: "Bêta",
@@ -102,6 +125,7 @@ function indicatorsOf(
       value: optional(risk.beta, (value) => formatNumber(value, 2)),
       change: null,
       history: [],
+      count: countOf(risk.beta, (value) => formatNumber(value, 2)),
     },
     {
       label: "Diversification",
@@ -109,6 +133,10 @@ function indicatorsOf(
       value: optional(risk.diversificationScore, (value) => `${formatPlainNumber(value)}/100`),
       change: diversificationChange,
       history: historyOf(ordered, (snapshot) => snapshot.diversification.after),
+      count: countOf(
+        risk.diversificationScore,
+        (value) => `${formatPlainNumber(Math.round(value))}/100`,
+      ),
     },
   ];
 }
@@ -164,7 +192,13 @@ export function IndicatorStrip({
             <InfoBubble code={indicator.code} label={indicator.label} />
           </dt>
           <dd className="font-numeric text-lg whitespace-nowrap text-text">
-            <MutedDecimals text={indicator.value} />
+            {indicator.count === null ? (
+              <MutedDecimals text={indicator.value} />
+            ) : (
+              <CountOnView target={indicator.count.target} format={indicator.count.format}>
+                <MutedDecimals text={indicator.value} />
+              </CountOnView>
+            )}
           </dd>
           {(indicator.change !== null || indicator.history.length > 1) && (
             <dd className="flex items-end justify-between gap-2">
