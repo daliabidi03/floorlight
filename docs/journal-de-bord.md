@@ -108,7 +108,7 @@ Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-
 
 ### En cours
 
-- Suite Java complète de core-api sur la série (en arrière-plan, avant la série de nuit).
+- 23 h 25 : suite complète de l'interface verte sur la série (446 parcours) ; suite Java complète de core-api verte (1 073 tests). Les captures temporaires `zz-*` sont sorties du worktree : le script de capture les remet le temps d'une prise.
 - Les captures du serveur de développement demandent `DEMO_ACCOUNTS_PASSWORD` (lu dans `.env`, jamais affiché) et `--project=chromium --no-deps` ; sans eux, la connexion attend sans fin.
 - Captures « avant » : 90 images, hors du dépôt, dans le dossier de travail.
 - Serveur de développement du worktree sur le port 5174 (le seul permis par CORS) ; il est arrêté avant les parcours de l'interface.
