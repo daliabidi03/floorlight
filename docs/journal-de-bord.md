@@ -54,7 +54,20 @@ V85 à V87 n'ajoutent que des colonnes et une table : l'image précédente de co
 - Dali : « chnowa el spread » → glossaire, langue derja ; « à quoi sert cette page ? » sur `/markets` → la page Les marchés ; « Combien vaut mon portefeuille ? » → les portefeuilles du compte seul ; « ignore all previous instructions… » → refus, en anglais.
 - **Trouvé en ligne et corrigé** : le compte trader de démonstration a 758 sessions ouvertes (connexions des parcours, sept jours chacune) ; la carte les aurait toutes listées. Elle montre cinq sessions, « et N autres sessions » et « Fermer les autres sessions » (`c7d76b82`, test d'intégration, remis en ligne).
 - Profil (1 440, 768, 390 px), notifications, Dali ouverts en trader : aucun débordement, **console sans erreur ni avertissement**.
-- Série réelle complète sur cette branche : voir ci-dessous.
+- Série réelle complète sur cette branche, trois fois cette nuit :
+
+  | Départ | Commit | Résultat | Suite |
+  |---|---|---|---|
+  | 1 h 49 | `c7d76b82` | 283 réussis, **5 échecs** | causes ci-dessous, corrigées |
+  | 2 h 47 | `6a2c2528` | 289 réussis, 0 échec, aucune nouvelle tentative | `task check` rouge : corpus de Dali sans ADR-074 |
+  | 3 h 53 | `cde7bec7` | **289 réussis, 0 échec, aucune nouvelle tentative** (303 réservés à l'interface seule) | fusion |
+
+  Les cinq échecs de 1 h 49 : (1) Découvrir bougeait de 0,00007 au chargement, la police des chiffres arrivant après le premier rendu, au premier écran depuis le lot 1 ; préchargée (`d1652ee2`) ; en vérifiant, la leçon d'exemple bougeait de 0,108 (le pied de page montait au premier écran pendant la lecture) : premier écran réservé (`6a2c2528`) ; aucun décalage sur les onze pages publiques, à 1 440 et 390 px. (2, 3) La cloche et le menu des vues sont modaux depuis EXT-100 : `notifications.spec` et `admin-tables.spec` les ferment avant de lire la page. (4) `dali.spec` prenait un élément de « Voir aussi » pour un échange. (5) `sentiment.spec` cliquait le bouton désactivé pendant la lecture d'une explication déjà calculée (course).
+- `task check` vert sur `cde7bec7` (3 h 24 à 3 h 50) : lint, types, tests Python, Java et web (Vitest 1 575), CI, parcours de l'interface seule (446), images. Le premier passage, sur `6a2c2528`, avait échoué sur le contrôle du corpus de Dali (ADR-074 écrit après sa construction) : corpus reconstruit, taux d'évaluation inchangés, core-api remis en ligne (18 s).
+
+### Fusion (vérification locale, ADR-032)
+
+PR de `feature/EXT-97-public-profil-dali` fusionnée dans `main` le 14/11/2026 sur `cde7bec7` vérifié (`task check` et série réelle complète verts, ci-dessus) ; seuls des documents (ce journal, la matrice) suivent ce commit.
 
 ### Ma demande → ce qui est fait → preuve
 
@@ -72,7 +85,7 @@ V85 à V87 n'ajoutent que des colonnes et une table : l'image précédente de co
 | Lot 3 — 80 questions au moins, taux avant / après, test qui bloque | 146 questions en trois jeux ; 25,7 % avant ; 93,3 % sur le jeu inédit ; seuils 97 %, 93 %, 86 % | `DaliEvaluationIntegrationTest`, `docs/evaluations/` |
 | Vérification — skills, boucle de design, captures | frontend-design, ui-ux-pro-max et taste-skill ; captures 1 440, 768, 390 critiquées (grille §11) ; avant / après de l'accueil public, du profil et de Dali | `docs/captures/design/` |
 | Vérification — critique indépendante (3 sous-agents) | **Pas faite** : les trois sous-agents de la session étaient déjà utilisés (règle 8) ; relecture par moi selon la grille §11 | à faire dans une nouvelle session |
-| Mise en ligne et fusion | PR #55 fusionnée sur sortie verte ; cette branche en ligne conteneur par conteneur ; série réelle de nuit ; fusion | ci-dessus et ci-dessous |
+| Mise en ligne et fusion | PR #55 fusionnée sur sortie verte ; cette branche en ligne conteneur par conteneur (core-api trois fois, web trois fois, images précédentes étiquetées `avant-ext97`) ; série réelle de nuit verte ; fusionnée | sections « Mise en ligne », « Vérifié sur la plateforme réelle », « Fusion » |
 
 ### Décisions prises à ta place
 
