@@ -44,11 +44,8 @@ Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-
 
 1. **Nuit du 14 au 15/11** (copie principale, branche EXT-106) : série réelle complète à 1 h (script en arrière-plan), `task check` (`docker builder prune -f` et `df -k /` avant, 15 Go au moins), fusion d'EXT-106 sur une sortie verte.
 2. Rebaser `feature/EXT-107-design-academie-dali` sur `main`, mettre web en ligne (étiquette `avant-ext107`), Lighthouse téléphone du tableau de bord (90 au moins), captures « après », tableau du lot 1.
-3. **Lot 3, suite :**
-   - image par leçon (thème de la leçon) ;
-   - évaluations, scénarios, Arène, Salle des jeux guidés et illustrés ;
-   - progression et badges visibles.
-4. **Lot 4 :** relecture des pages du laboratoire, du Risk Lab et de l'administration avec les fondations (captures, corrections).
+3. ~~Lot 3~~ fait dans la branche (ADR-080) : image par leçon, évaluation présentée avant de commencer, Arène ouverte sur les concours, image par scénario, progression en grands chiffres. Lighthouse d'une leçon après la mise en ligne.
+4. **Lot 4 (en cours) :** relecture des pages du laboratoire, du Risk Lab et de l'administration avec les fondations (captures, corrections).
 5. **Lot 5, historique de Dali (EXT-116) :**
    - tables `core.dali_conversations` et `core.dali_messages`, texte chiffré (convertisseur AES-GCM existant) ;
    - routes `GET`/`PATCH`/`DELETE /api/v1/dali/conversations…` et export ; `conversationId` dans `POST /questions` ;
@@ -58,6 +55,8 @@ Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-
 
 ### En cours
 
+- Lot 3 vérifié : Vitest de l'Académie, de l'Arène et des scénarios vert ; 306 parcours de l'interface verts (densité, audit, réactif, états, Académie, Arène, scénarios, Salle des jeux). Le volet replié de l'Arène faisait monter les défis au premier écran (147 mots, puis 121) : texte des défis réduit à la cause, 118.
+- Les captures du serveur de développement demandent `DEMO_ACCOUNTS_PASSWORD` (lu dans `.env`, jamais affiché) et `--project=chromium --no-deps` ; sans eux, la connexion attend sans fin.
 - Lot 2 page par page :
   - fiche, Marchés, Trader, Portefeuilles, Tableau de bord ;
   - Lighthouse téléphone 90 au moins sur le tableau de bord, mesuré après la mise en ligne.

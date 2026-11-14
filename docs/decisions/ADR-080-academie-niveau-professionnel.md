@@ -42,7 +42,22 @@ Ce bouton est secondaire : le seul bouton principal de la page reste « Votre pr
 
 Puis vient le détail par parcours. Les chiffres viennent tous de l'API ; ils sont les mêmes que sur le profil.
 
+## D4 — Évaluations, Arène, scénarios : l'essentiel d'abord (EXT-113)
+
+- **Avant une évaluation**, la page montre :
+  - trois chiffres : mon meilleur score, les leçons validées, les exercices réussis ;
+  - puis **chaque leçon évaluée**, avec son état et son lien pour la revoir ;
+  - puis le bouton.
+
+  Avant, il n'y avait qu'une phrase et un bouton.
+- **L'Arène s'ouvre sur les concours.** Ses quatre réponses passent dans un volet replié, « Comprendre l'Arène », fléché comme « Comment apprendre ici » (`FoldedPanel`, commun aux deux). Chaque onglet garde son « vous êtes ici » (EXT-83).
+  - Les défis perdent un encadré de 23 mots et le « Badge à gagner » répété sur chaque carte : l'icône éteinte et « 0 sur 1 » le disent déjà.
+  - Le premier écran reste sous 120 mots (test bloquant, 118).
+- **Chaque scénario montre son image** sur sa carte, la même que dans sa partie.
+  - La Salle des jeux prend le parquet de Toronto : elle partageait la foule de 1929 avec les scénarios.
+  - La crise de la dette de 2011 prend le registre : elle partageait les monnaies romaines avec 2022, juste à côté.
+
 ## Conséquences
 
-- Nouveaux composants : `ProgressHighlights`, `useMyBadges` ; `BannerImage` exporté.
-- Tests : `ProgressHighlights.test.tsx` (calcul à la main), `LessonPage.test.tsx` (plan), budgets de mots des leçons verts à toutes les largeurs.
+- Nouveaux composants : `ProgressHighlights`, `useMyBadges`, `EvaluationBriefing`, `KeyFigures` (les grands chiffres, communs à la progression et à l'évaluation), `FoldedPanel` ; `BannerImage` exporté.
+- Tests : `ProgressHighlights.test.tsx` (calcul à la main), `EvaluationPage.test.tsx` (chiffres et leçons évaluées), `ArenaPage.test.tsx` (volet replié), `ChallengesSection.test.tsx`, `LessonPage.test.tsx` (plan). Les budgets de mots, de chevauchement et de texte coupé sont verts à toutes les largeurs (306 parcours de l'interface).
