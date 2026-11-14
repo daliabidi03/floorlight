@@ -177,7 +177,14 @@ describe("Modèles d'IA (ADM-07)", () => {
 
     const table = await screen.findByRole("table", { name: "Versions du score des actifs" });
     expect(table).toHaveTextContent("3 instruments");
-    expect(table).toHaveTextContent("pas meilleur que sa référence");
+    // Calculé à la main sur le relevé : risque 6,2 % contre 7,1 % (meilleur), rendement 5,5 % contre
+    // 5,4 % (pas meilleur)
+    expect(table).toHaveTextContent("Risque 6,2 % d'erreur, contre 7,1 %");
+    expect(table).toHaveTextContent("Rendement 5,5 % d'erreur, contre 5,4 %");
+    expect(within(table).getAllByLabelText("meilleur que sa référence").length).toBeGreaterThan(0);
+    expect(within(table).getAllByLabelText("pas meilleur que sa référence").length).toBeGreaterThan(
+      0,
+    );
     await user.click(within(table).getByRole("button", { name: /^Activer/ }));
     const dialog = await screen.findByRole("dialog", { name: "Activer la version 2 ?" });
     await user.click(within(dialog).getByRole("button", { name: "Activer" }));

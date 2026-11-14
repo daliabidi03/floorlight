@@ -1,6 +1,5 @@
 import { useState } from "react";
 
-import { baselineSentence } from "@/features/predictions/utils/asset-score-text";
 import { formatDateTime } from "@/shared/i18n/format";
 import type { AssetScoreModelResponse } from "@/shared/lib/api/generated/ai-service";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
@@ -21,6 +20,7 @@ import {
   useAssetScoreModels,
   useStartAssetScoreVersion,
 } from "../hooks/useAssetScoreModels";
+import { BaselineVerdict } from "./BaselineVerdict";
 
 function VersionsTable({
   models,
@@ -57,7 +57,7 @@ function VersionsTable({
         {
           key: "verdict",
           header: "Face aux références",
-          render: (model) => baselineSentence(model.scores).text,
+          render: (model) => <BaselineVerdict scores={model.scores} />,
         },
         {
           key: "trainedAt",
