@@ -102,7 +102,9 @@ class DaliHistoryIntegrationTest {
             assertThat(api.get(path, stranger)).hasStatus(404);
             assertThat(api.patch(path, Map.of("title", "Volé"), stranger)).hasStatus(404);
             assertThat(api.delete(path, stranger)).hasStatus(404);
-            assertThat(api.body(api.get(CONVERSATIONS, stranger))).isEmpty();
+            // Le compte administrateur de démonstration est partagé entre les tests : on vérifie que
+            // cette conversation n'est pas dans sa liste, pas que sa liste est vide
+            assertThat(api.body(api.get(CONVERSATIONS, stranger)).toString()).doesNotContain(conversationId);
         }
         // Poursuivre la conversation d'un autre : introuvable aussi
         assertThat(api.post(ASK, Map.of("question", "et ensuite ?", "conversationId", conversationId), other))
