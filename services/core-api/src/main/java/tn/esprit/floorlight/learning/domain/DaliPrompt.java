@@ -53,8 +53,19 @@ public final class DaliPrompt {
         return numbers;
     }
 
-    /** Une demande au modèle : les règles, puis la question et les passages. */
-    public record Request(String system, String user) {}
+    /** La place de la réponse par défaut, en jetons (ADR-076 D1). */
+    public static final int DEFAULT_MAX_TOKENS = 600;
+
+    /**
+     * Une demande au modèle : les règles, puis la question et les passages ; une réponse en JSON si
+     * {@code isJson} (mode JSON du fournisseur, ADR-078 D7), et sa place en jetons.
+     */
+    public record Request(String system, String user, boolean isJson, int maxTokens) {
+
+        public Request(String system, String user) {
+            this(system, user, false, DEFAULT_MAX_TOKENS);
+        }
+    }
 
     private DaliPrompt() {}
 

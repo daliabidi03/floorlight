@@ -67,7 +67,18 @@ class OpenAiCompatibleDaliWriterTest {
         assertThat(sentBody.get())
                 .contains("\"model\":\"llama-3.3-70b-versatile\"")
                 .contains("\"max_tokens\":600")
-                .contains("\"role\":\"system\"");
+                .contains("\"role\":\"system\"")
+                // Une simple reformulation ne demande pas le mode JSON
+                .doesNotContain("response_format");
+    }
+
+    @Test
+    void aJsonRequestAsksForTheJsonModeAndItsOwnRoomForTheAnswer() {
+        writer("cle-de-test").write(new DaliPrompt.Request("Règles", "Question", true, 900));
+
+        assertThat(sentBody.get())
+                .contains("\"response_format\":{\"type\":\"json_object\"}")
+                .contains("\"max_tokens\":900");
     }
 
     @Test

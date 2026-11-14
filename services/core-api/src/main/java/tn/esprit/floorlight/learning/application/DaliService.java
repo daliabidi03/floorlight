@@ -64,10 +64,7 @@ public class DaliService {
      * seulement si sa permission l'ouvre (vérifié ici, côté serveur).
      */
     public Answer answer(Question question, Set<String> permissions, UUID userId) {
-        List<Passage> passages = new ArrayList<>(corpus);
-        passages.addAll(glossaryPassages());
-        passages.addAll(lessonPassages());
-        Answer answer = DaliEngine.answer(question, passages, permissions);
+        Answer answer = DaliEngine.answer(question, passages(), permissions);
         if (answer.kind() != Kind.PERSONAL) {
             return answer;
         }
@@ -77,6 +74,14 @@ public class DaliService {
                         Kind.PERSONAL, facts, List.of(), answer.language(), List.of(), answer.personalTopic()))
                 .orElseGet(() ->
                         new Answer(Kind.UNKNOWN, null, List.of(), answer.language(), List.of(), PersonalTopic.NONE));
+    }
+
+    /** Tous les passages cherchables : le corpus du dépôt, le glossaire et les leçons publiées. */
+    public List<Passage> passages() {
+        List<Passage> passages = new ArrayList<>(corpus);
+        passages.addAll(glossaryPassages());
+        passages.addAll(lessonPassages());
+        return passages;
     }
 
     /** La réponse courte rédigée par le modèle, ou rien : le moteur du site répond alors seul. */

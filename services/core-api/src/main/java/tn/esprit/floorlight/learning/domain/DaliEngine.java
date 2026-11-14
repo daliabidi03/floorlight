@@ -33,7 +33,9 @@ public final class DaliEngine {
         CLARIFY,
         PERSONAL,
         /** La réponse est dans un écran que ce rôle n'ouvre pas : Dali le dit, sans rien en montrer. */
-        RESTRICTED
+        RESTRICTED,
+        /** Une question de finance générale que le site ne couvre pas : réponse sans source du site (ADR-078). */
+        GENERAL
     }
 
     /** Un passage cherchable : sa sorte, son titre, son texte, son lien et qui peut le lire. */
@@ -316,6 +318,24 @@ public final class DaliEngine {
     }
 
     private record Scored(Passage passage, double score) {}
+
+    /**
+     * La recherche par les mots seule (ADR-078 D2) : les passages qui répondent le mieux à une
+     * requête déjà comprise (reformulée par le modèle), du meilleur au moins bon. Les passages
+     * donnés sont déjà ceux que le compte peut lire.
+     */
+    public static List<Passage> search(String query, List<Passage> readable, int limit) {
+        DaliReading reading = DaliReading.of(query, false);
+        Index index = Index.of(readable);
+        Set<String> asked = index.stemsOfQuestion(topicWords(reading));
+        if (asked.isEmpty()) {
+            return List.of();
+        }
+        return ranked(asked, Set.of(), reading, "", index).stream()
+                .limit(limit)
+                .map(Scored::passage)
+                .toList();
+    }
 
     /**
      * Rien dans ce que le compte peut lire : si la réponse est dans un écran réservé à un autre rôle,

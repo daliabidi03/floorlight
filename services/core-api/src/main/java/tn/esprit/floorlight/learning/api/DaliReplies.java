@@ -94,6 +94,8 @@ final class DaliReplies {
             case GREETING -> GREETING.get(language);
             case CLARIFY -> CLARIFY.get(language);
             case RESTRICTED -> String.format(RESTRICTED.get(language), best.title());
+            // Toujours rédigée par le modèle ; sans elle, Dali ne sait pas (ADR-078 D3)
+            case GENERAL -> UNKNOWN.get(language);
         };
     }
 

@@ -32,7 +32,9 @@ public record DaliReading(
     public enum PersonalTopic {
         NONE,
         PORTFOLIOS,
-        LEARNING
+        LEARNING,
+        /** Ses ordres en attente (ADR-078) ; le moteur seul ne les reconnaît pas, le modèle si. */
+        ORDERS
     }
 
     private static final Set<String> GREETINGS = Set.of(

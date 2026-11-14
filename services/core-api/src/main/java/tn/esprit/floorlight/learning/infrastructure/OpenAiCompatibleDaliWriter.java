@@ -1,5 +1,6 @@
 package tn.esprit.floorlight.learning.infrastructure;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
@@ -32,13 +33,6 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OpenAiCompatibleDaliWriter.class);
     private static final double TEMPERATURE = 0.2;
-    /**
-     * La place de la réponse : un modèle qui raisonne (gpt-oss) y écrit d'abord son raisonnement ;
-     * à 300, il ne restait rien pour la derja (mesuré le 14/11/2026). Le texte montré reste vérifié
-     * (600 caractères au plus, {@code DaliPrompt.checked}).
-     */
-    private static final int MAX_TOKENS = 600;
-
     private static final Duration OPEN_STATE = Duration.ofMinutes(1);
 
     private final List<String> models;
@@ -73,11 +67,21 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
 
     record Message(String role, String content) {}
 
+    /** Le mode JSON du fournisseur : la réponse est un objet JSON valide (ADR-078 D7). */
+    record ResponseFormat(String type) {
+
+        static final ResponseFormat JSON = new ResponseFormat("json_object");
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     record ChatRequest(
             String model,
             List<Message> messages,
             double temperature,
-            @JsonProperty("max_tokens") int maxTokens) {}
+            // La place de la réponse : un modèle qui raisonne (gpt-oss) y écrit d'abord son
+            // raisonnement ; à 300, il ne restait rien pour la derja (mesuré le 14/11/2026)
+            @JsonProperty("max_tokens") int maxTokens,
+            @JsonProperty("response_format") ResponseFormat responseFormat) {}
 
     record Choice(Message message) {}
 
@@ -137,7 +141,8 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
                 model,
                 List.of(new Message("system", request.system()), new Message("user", request.user())),
                 TEMPERATURE,
-                MAX_TOKENS);
+                request.maxTokens(),
+                request.isJson() ? ResponseFormat.JSON : null);
         ChatResponse response = client.post()
                 .uri("/chat/completions")
                 .headers(headers -> {
