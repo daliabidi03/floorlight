@@ -19,7 +19,7 @@ const DISCLAIMER = "Dali explique le site ; il ne donne jamais de conseil en inv
 interface SentQuestion {
   question: string;
   page?: string;
-  history?: { question: string }[];
+  history?: { question: string; answerSource?: string | null }[];
 }
 
 function replyOf(overrides: Partial<DaliAnswerResponse>): DaliAnswerResponse {
@@ -86,6 +86,29 @@ function reply(sent: SentQuestion): DaliAnswerResponse {
       kind: "ANSWER",
       language: "derja",
       message: "Men Floorlight (bel français) : 1. Choisissez le portefeuille et l'instrument.",
+      answer: {
+        id: "guide:5",
+        kind: "GUIDE",
+        title: "Passer un ordre",
+        text: "1. Choisissez le portefeuille et l'instrument.",
+        link: "/trade",
+        source: "Guide de l'utilisateur, § 5",
+      },
+      engine: "MODEL",
+    });
+  }
+  if (sent.question === "what is an ETF") {
+    return replyOf({
+      kind: "GENERAL",
+      language: "en",
+      message: "An ETF is a fund whose shares trade on an exchange like a stock.",
+      engine: "MODEL",
+    });
+  }
+  if (sent.question === "merci") {
+    return replyOf({
+      kind: "GREETING",
+      message: "Avec plaisir ! Posez-moi une autre question quand vous voulez.",
       engine: "MODEL",
     });
   }
@@ -156,7 +179,10 @@ describe("Dali, l'assistant du site (EXT-84, EXT-103)", () => {
     });
     const second = sentJson(asked.mock.calls[1]?.[0]) as SentQuestion;
     expect(second.page).toBe("/portfolios");
-    expect(second.history).toEqual([{ question: "C'est quoi la VaR ?" }]);
+    // La source de la réponse précédente part par son identifiant, jamais par son texte (ADR-078)
+    expect(second.history).toEqual([
+      { question: "C'est quoi la VaR ?", answerSource: "glossary:value-at-risk" },
+    ]);
   });
 
   it("propose les sens d'une question ambiguë, et pose celui qu'on choisit", async () => {
@@ -184,5 +210,19 @@ describe("Dali, l'assistant du site (EXT-84, EXT-103)", () => {
     const message = await within(panel).findByText(/^Men Floorlight/);
     expect(message).toHaveAttribute("lang", "aeb-Latn");
     expect(within(panel).getByText(/Reformulé par un modèle de langue/)).toBeVisible();
+  });
+
+  it("marque une réponse générale, sans source du site, et dit ce qu'a écrit le modèle", async () => {
+    stubDali();
+    const { panel, ask } = await openDali();
+
+    await ask("what is an ETF");
+    expect(await within(panel).findByText("Réponse générale, sans source du site")).toBeVisible();
+    expect(within(panel).queryByText(/Source :/)).toBeNull();
+    expect(within(panel).queryByText(/à partir de la source citée/)).toBeNull();
+
+    await ask("merci");
+    expect(await within(panel).findByText(/^Avec plaisir/)).toBeVisible();
+    expect(within(panel).getByText("Écrit par un modèle de langue.")).toBeVisible();
   });
 });

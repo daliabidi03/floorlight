@@ -50,22 +50,34 @@ interface DaliAnswerProps {
   onChoose: (question: string) => void;
 }
 
+/** Une question de finance générale que le site ne couvre pas : réponse sans source (ADR-078 D3). */
+const GENERAL = "GENERAL";
+
 /**
- * Une réponse de Dali (EXT-84, EXT-103) : la réponse courte d'abord, dans la langue de la question ;
- * puis le passage cité et sa source, l'écran à ouvrir, les choix d'une question ambiguë.
+ * Une réponse de Dali (EXT-84, EXT-103, ADR-078) : la réponse courte d'abord, dans la langue du
+ * message ; puis le passage cité et sa source, l'écran à ouvrir, les choix d'une question ambiguë.
+ * Ce qu'a écrit le modèle de langue le dit toujours, et une réponse générale est marquée comme telle.
  */
 export function DaliAnswer({ reply, onChoose }: DaliAnswerProps) {
   const answer = reply.answer;
   const lang = LANGUAGE_TAGS[reply.language] ?? "fr";
   return (
     <div className="flex flex-col gap-2 text-sm">
+      {reply.kind === GENERAL && (
+        <p className="self-start rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text-muted">
+          Réponse générale, sans source du site
+        </p>
+      )}
       <p lang={lang} className="whitespace-pre-line text-text">
         {reply.message}
       </p>
-      {reply.engine === "MODEL" && (
+      {reply.engine === "MODEL" && answer !== null && (
         <p className="text-xs text-text-muted">
           Reformulé par un modèle de langue, à partir de la source citée.
         </p>
+      )}
+      {reply.engine === "MODEL" && answer === null && reply.kind !== GENERAL && (
+        <p className="text-xs text-text-muted">Écrit par un modèle de langue.</p>
       )}
       {reply.options.length > 0 && (
         <ul aria-label="Préciser la question" className="flex flex-wrap gap-2">

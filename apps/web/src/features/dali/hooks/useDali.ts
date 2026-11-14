@@ -11,7 +11,7 @@ export interface DaliExchange {
   reply: DaliAnswerResponse;
 }
 
-/** Les questions précédentes envoyées avec la nouvelle, pour comprendre « et le put ? » (EXT-103). */
+/** Les messages précédents envoyés avec le nouveau, pour comprendre « et le put ? » (EXT-103). */
 export const MAX_HISTORY = 6;
 
 /**
@@ -37,7 +37,12 @@ export function useDali() {
     ask: (question: string) => {
       const history = exchanges
         .slice(-MAX_HISTORY)
-        .map((exchange) => ({ question: exchange.question }));
+        // La source de chaque réponse, par son identifiant : le serveur en retrouve le titre
+        // pour comprendre « et le put ? », jamais un texte renvoyé par le navigateur (ADR-078)
+        .map((exchange) => ({
+          question: exchange.question,
+          answerSource: exchange.reply.answer?.id ?? null,
+        }));
       mutation.mutate({ data: { question, page: pathname, history } });
     },
     isAsking: mutation.isPending,
