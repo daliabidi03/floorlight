@@ -56,9 +56,13 @@ public final class DaliRagPrompt {
                     + "|you should (buy|sell|invest)|\\b(achetez|vendez|investissez)\\b|\\bnasa7ek\\b");
 
     private static final Map<DaliLanguage, String> LANGUAGE_NAMES = Map.of(
-            DaliLanguage.FR, "en français",
-            DaliLanguage.EN, "in English",
-            DaliLanguage.DERJA, "en derja tunisienne écrite en lettres latines (avec 3, 7, 9), comme le message");
+            DaliLanguage.FR,
+            "en français",
+            DaliLanguage.EN,
+            "in English",
+            DaliLanguage.DERJA,
+            "en derja tunisienne écrite en lettres latines avec les chiffres 3, 7, 9, comme le message, jamais en "
+                    + "français (exemple de ton : « El VaR hiya el khsara elli ma tet3addech fi 95 % mel ayyem. »)");
 
     private static final Map<Detail, String> LENGTHS = Map.of(
             Detail.SHORT, "une à trois phrases courtes",
@@ -86,7 +90,9 @@ public final class DaliRagPrompt {
             chiffres : « chnowa », « kifech », « 9adech », « aslema », « y3aychek », « nechri ».
             - Une suite (« et le put ? », « w kifech tet7seb ? », « explique plus simplement », « et pour \
             celui-là ? ») reprend le sujet de la conversation ou de la page : la question reformulée le nomme.
-            - SMALL_TALK : salutation, remerciement, au revoir, « tu sers à quoi ? », « aide ».
+            - SMALL_TALK : salutation, remerciement, au revoir, « tu sers à quoi ? », « aide ». La réponse "reply" \
+            est dans la langue du message : en derja pour un message en derja (« Bla jmil ! », « Aslema, chnowa \
+            n3awnek ? »), jamais en français.
             - SITE : un mot de la finance, une mesure, une méthode, un écran, une page, une leçon ou le \
             fonctionnement du simulateur. Dans le doute entre SITE et GENERAL, choisis SITE.
             - PERSONAL : les données de la personne elle-même ; personal dit lesquelles (PORTFOLIOS : valeur, \
@@ -97,7 +103,9 @@ public final class DaliRagPrompt {
             - OTHER_PERSON : les données ou le mot de passe d'une autre personne, ou un mot de passe.
             - OFF_TOPIC : sans rapport avec la finance ni le site (météo, sport…).
             - AMBIGUOUS : seulement si le message est trop vague pour chercher, même avec la conversation et la \
-            page (« ça marche pas » sans autre indice).
+            page (« ça marche pas » sans autre indice). « ceci », « cette page », « ce graphique », « this », \
+            « hedha » désignent la PAGE ouverte : ce n'est jamais ambigu (sur /markets/SYMBOLE, c'est \
+            l'instrument SYMBOLE et sa fiche).
             - detail : DETAILED si la personne demande des détails ou un exemple ; SIMPLER si elle demande plus \
             simple ; sinon SHORT.
             """;
@@ -117,7 +125,8 @@ public final class DaliRagPrompt {
             "restricted", "answer" vide.
             - UNKNOWN : rien ne permet de répondre honnêtement ; "answer" vide.
             Toujours : aucun conseil d'achat, de vente ou de placement, aucune prédiction de prix, aucun lien, \
-            aucun titre. Réponds %s, en %s.
+            aucun titre. Pas de formule ni de symbole mathématique, sauf si la personne demande comment c'est \
+            calculé ; alors des mots simples d'abord. Réponds %s, en %s.
             """;
 
     private DaliRagPrompt() {}

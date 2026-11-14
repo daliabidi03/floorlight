@@ -1,5 +1,7 @@
 package tn.esprit.floorlight.learning.application;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,6 +35,10 @@ class DaliPassageVectors {
     private final DaliEmbedder embedder;
     private final Map<String, Stored> vectors = new ConcurrentHashMap<>();
     private final AtomicBoolean isRefreshing = new AtomicBoolean(false);
+    /** Après un échec, ai-service n'est rappelé qu'au bout de cinq minutes : pas un appel par question. */
+    static final Duration RETRY_AFTER = Duration.ofMinutes(5);
+
+    private volatile Instant failedAt = Instant.MIN;
 
     DaliPassageVectors(DaliEmbedder embedder) {
         this.embedder = embedder;
@@ -52,7 +58,10 @@ class DaliPassageVectors {
 
     /** Lance le calcul des vecteurs manquants à côté, s'il ne tourne pas déjà ; ne bloque jamais. */
     void refreshInBackground(List<Passage> passages) {
-        if (of(passages).size() == passages.size() || !isRefreshing.compareAndSet(false, true)) {
+        boolean isWaitingAfterFailure = Instant.now().isBefore(failedAt.plus(RETRY_AFTER));
+        if (of(passages).size() == passages.size()
+                || isWaitingAfterFailure
+                || !isRefreshing.compareAndSet(false, true)) {
             return;
         }
         Thread.ofVirtual().name("dali-vectors").start(() -> {
@@ -76,6 +85,7 @@ class DaliPassageVectors {
                     batch.stream().map(DaliPassageVectors::textOf).toList());
             Optional<List<float[]>> result = embedder.passages(texts);
             if (result.isEmpty()) {
+                failedAt = Instant.now();
                 LOGGER.warn("vecteurs de sens de Dali : {} passages restent sans vecteur", missing.size() - computed);
                 return computed;
             }

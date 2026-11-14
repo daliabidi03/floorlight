@@ -79,12 +79,14 @@ class DaliAssistantTest {
     };
 
     private final DaliPersonalFacts personalFacts = mock(DaliPersonalFacts.class);
+    private final DaliScreenFacts screenFacts = mock(DaliScreenFacts.class);
 
     private DaliAssistant assistantWith(DaliWriter writer) {
         JsonMapper json = JsonMapper.builder().build();
         DaliService dali =
                 new DaliService(mock(GlossaryQueries.class), mock(AcademyQueries.class), personalFacts, writer, json);
-        return new DaliAssistant(dali, writer, NO_MEANING, new DaliPassageVectors(NO_MEANING), personalFacts, json);
+        return new DaliAssistant(
+                dali, writer, NO_MEANING, new DaliPassageVectors(NO_MEANING), personalFacts, screenFacts, json);
     }
 
     private static String understanding(String language, String intent, String question, String extra) {
@@ -249,5 +251,27 @@ class DaliAssistantTest {
                         "trader");
 
         assertThat(writer.received.getFirst().user()).contains("« vos données (non transmises) »");
+    }
+
+    @Test
+    void theSheetOfTheOpenInstrumentIsTheFirstPassageGivenToTheModel() {
+        Passage gold = new Passage(
+                "screen:/markets/GC",
+                "DATA",
+                "GC — Or",
+                "L'instrument affiché sur cette fiche : GC, « Or », matière première.",
+                "/markets/GC",
+                "La fiche de l'instrument, lue à l'instant",
+                "market:read");
+        when(screenFacts.of(eq("/markets/GC"), any())).thenReturn(Optional.of(gold));
+        ScriptedWriter writer = new ScriptedWriter(
+                true,
+                understanding("en", "SITE", "Qu'est-ce que l'instrument GC ?", ""),
+                "{\"status\":\"ANSWER\",\"answer\":\"GC is gold, a commodity.\",\"cited\":[1]}");
+
+        Reply reply = assistantWith(writer).ask("what is this", "/markets/GC", List.of(), CLIENT, USER, "trader");
+
+        assertThat(reply.answer().best()).isEqualTo(gold);
+        assertThat(writer.received.get(1).user()).contains("[1] GC — Or — ");
     }
 }

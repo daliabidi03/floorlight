@@ -61,6 +61,7 @@ Une réponse illisible ou une valeur hors liste fait passer au repli (D6).
   Les vecteurs des passages sont calculés au démarrage de core-api, puis à chaque changement d'un passage (glossaire, leçons). Ils sont gardés en mémoire et comparés par cosinus. ai-service ne garde rien. ai-service absent : la recherche par les mots seule.
 - **Classement :** fusion des rangs (*reciprocal rank fusion*, k = 60) des listes par les mots et par le sens ; six passages candidats, plus celui de l'écran ouvert. Le modèle classe ensuite à son tour : il cite ceux qui répondent vraiment.
 - **Droits, côté serveur :** seuls les passages que les permissions du compte ouvrent entrent dans la recherche. Les écrans d'un autre rôle qui ressemblent à la question sont donnés au modèle **par leur titre seul**, pour qu'il puisse répondre « réservé à un autre rôle » (ADR-076 D3).
+- **Données de l'écran ouvert :** sur la fiche d'un instrument (`/markets/GC`), ce qu'il est et son dernier prix, avec la catégorie de ce prix (simulé, cotation différée, calculé, rejeu ; ADR-034). Ces données sont lues côté serveur si le compte lit les marchés. Ce ne sont pas des données personnelles : elles vont au modèle comme le premier passage (`DaliScreenFacts`).
 - **Données du compte :** lues pour ce compte seul, s'il en a la permission : portefeuilles, progression et, nouveau, ordres en attente. Elles **ne partent jamais** vers le modèle ; la réponse les montre telles quelles.
 
 ### D3 — Répondre (second appel au modèle)
@@ -104,6 +105,14 @@ Les passages envoyés sont coupés à 600 caractères. Le mode JSON du fournisse
 Les 45 conversations (96 réponses) ont été écrites avant tout changement, commitées, mesurées avant (46,9 %), puis **une seule fois** à la fin (`infra/scripts/measure_dali_conversations.py`). Objectif : 85 %. Deux tests bloquent toute baisse :
 - sans fournisseur, en CI : la recherche hybride retrouve une source attendue parmi les candidats pour chaque question tirée du site. Les reformulations du modèle sont figées dans le jeu d'essai, comme il les a écrites lors de la mesure ;
 - sur la plateforme réelle, dans la série de nuit : les 45 conversations, de bout en bout, au moins au taux mesuré.
+
+## Réglage, avant la mesure finale
+
+Le réglage s'est fait sur une vingtaine de questions **à moi**, jamais sur les 45 conversations mesurées. Le modèle Groq réel a été appelé par une sonde locale non commitée, avec la recherche par les mots seule. Il a montré :
+- la derja comprise mais rédigée en français : consigne et exemple de ton ajoutés ;
+- « what is this » sur une fiche jugé ambigu : « ceci », « this » et « hedha » désignent la page ouverte ;
+- des formules dans une réponse courte : seulement si la personne demande le calcul ;
+- au-delà de 8 000 jetons par minute, tout repasse au moteur : la mesure espace les messages de 12 s.
 
 ## Conséquences
 

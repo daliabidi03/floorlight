@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -58,6 +59,7 @@ public class DaliAssistant {
     private final DaliEmbedder embedder;
     private final DaliPassageVectors vectors;
     private final DaliPersonalFacts personalFacts;
+    private final DaliScreenFacts screenFacts;
     private final JsonMapper json;
 
     DaliAssistant(
@@ -66,12 +68,14 @@ public class DaliAssistant {
             DaliEmbedder embedder,
             DaliPassageVectors vectors,
             DaliPersonalFacts personalFacts,
+            DaliScreenFacts screenFacts,
             JsonMapper json) {
         this.dali = dali;
         this.writer = writer;
         this.embedder = embedder;
         this.vectors = vectors;
         this.personalFacts = personalFacts;
+        this.screenFacts = screenFacts;
         this.json = json;
     }
 
@@ -156,8 +160,15 @@ public class DaliAssistant {
             String role) {
         List<String> queries = queriesOf(understanding);
         Optional<float[]> meaning = embedder.query(understanding.question());
-        List<Passage> candidates = DaliRetrieval.withOpenPage(
-                DaliRetrieval.fused(rankings(queries, meaning, readable), CANDIDATES), readable, asked.page());
+        // L'instrument de la fiche ouverte d'abord (« what is this » sur /markets/GC), puis les passages
+        List<Passage> candidates = Stream.concat(
+                        screenFacts.of(asked.page(), permissions).stream(),
+                        DaliRetrieval.withOpenPage(
+                                DaliRetrieval.fused(rankings(queries, meaning, readable), CANDIDATES),
+                                readable,
+                                asked.page())
+                                .stream())
+                .toList();
         List<Passage> closed = understanding.intent() == Intent.SITE
                 ? DaliRetrieval.fused(rankings(queries, meaning, closedScreensOf(all, readable)), CLOSED_SCREENS)
                 : List.of();
