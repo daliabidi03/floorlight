@@ -5,14 +5,17 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useLearningProgress } from "../hooks/useLearningProgress";
+import { useMyBadges } from "../hooks/useMyBadges";
 import { LearningProgressView } from "./LearningProgressView";
+import { ProgressHighlights } from "./ProgressHighlights";
 
 /**
- * Ma progression (FOR-07) : par parcours (leçons validées, exercices réussis, évaluation finale),
+ * Ma progression (FOR-07, EXT-114) : en chiffres d'abord (leçons, compétences, badges), puis par parcours (leçons validées, exercices réussis, évaluation finale),
  * mes scores aux quiz, les compétences acquises et mon historique d'activité.
  */
 export function ProgressPage() {
   const { progress, isLoading, error, retry } = useLearningProgress();
+  const badges = useMyBadges();
   return (
     <div className="flex flex-col gap-6">
       <BackLink to="/academy" label="Académie" />
@@ -28,6 +31,7 @@ export function ProgressPage() {
           onRetry={retry}
         />
       )}
+      {progress !== null && <ProgressHighlights progress={progress} badges={badges} />}
       {progress !== null && <LearningProgressView progress={progress} isOwn />}
     </div>
   );
