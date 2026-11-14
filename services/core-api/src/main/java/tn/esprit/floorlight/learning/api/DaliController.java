@@ -22,16 +22,19 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.floorlight.learning.application.DaliAssistant;
 import tn.esprit.floorlight.learning.application.DaliAssistant.Previous;
 import tn.esprit.floorlight.learning.application.DaliAssistant.Reply;
+import tn.esprit.floorlight.learning.application.DaliHistory;
 import tn.esprit.floorlight.learning.application.DaliService.Written;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Answer;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Kind;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Passage;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Dali, l'assistant du site (EXT-84, EXT-103, ADR-062, ADR-074, ADR-078) : un message, avec la page
  * ouverte et la conversation ; la réponse courte d'abord, dans la langue du message, puis les
  * passages cités et leur source. Ouvert à tout compte connecté ; il ne lit que ce que ses permissions
- * ouvrent (rien de l'administration pour un client), et seulement les données de ce compte.
+ * ouvrent (rien de l'administration pour un client), et seulement les données de ce compte. Chaque
+ * échange est gardé dans la conversation de son titulaire (EXT-116, ADR-082).
  */
 @RestController
 @RequestMapping("/api/v1/dali")
@@ -52,9 +55,13 @@ public class DaliController {
     private static final String QUESTION_KIND = "QUESTION";
 
     private final DaliAssistant dali;
+    private final DaliHistory history;
+    private final JsonMapper jsonMapper;
 
-    public DaliController(DaliAssistant dali) {
+    public DaliController(DaliAssistant dali, DaliHistory history, JsonMapper jsonMapper) {
         this.dali = dali;
+        this.history = history;
+        this.jsonMapper = jsonMapper;
     }
 
     public record DaliPreviousQuestion(
@@ -78,7 +85,13 @@ public class DaliController {
 
             @Schema(description = "Les questions précédentes de la conversation, la plus ancienne d'abord")
             @Size(max = MAX_HISTORY)
-            List<@Valid DaliPreviousQuestion> history) {}
+            List<@Valid DaliPreviousQuestion> history,
+
+            @Schema(
+                    types = {"string", "null"},
+                    format = "uuid",
+                    description = "La conversation à poursuivre (EXT-116) ; vide : une nouvelle conversation")
+            UUID conversationId) {}
 
     public record DaliCitationResponse(
             @Schema(description = "L'identifiant du passage (« glossary:limit-order », « page:/trade »)")
@@ -143,7 +156,19 @@ public class DaliController {
             @Schema(description = "SEARCH (le moteur du site) ou MODEL (rédigé par le modèle, à partir des passages)")
             String engine,
 
-            String disclaimer) {}
+            String disclaimer,
+
+            @Schema(
+                    types = {"string", "null"},
+                    format = "uuid",
+                    description = "La conversation où l'échange est gardé (EXT-116) ; vide dans une conversation relue")
+            UUID conversationId) {
+
+        DaliAnswerResponse inConversation(UUID id) {
+            return new DaliAnswerResponse(
+                    kind, language, message, answer, related, options, action, engine, disclaimer, id);
+        }
+    }
 
     @PostMapping("/questions")
     @Operation(
@@ -152,19 +177,26 @@ public class DaliController {
     public DaliAnswerResponse askDali(
             @Valid @RequestBody DaliQuestionRequest request, @AuthenticationPrincipal Jwt jwt) {
         List<String> permissions = jwt.getClaimAsStringList("permissions");
-        List<Previous> history = request.history() == null
+        List<Previous> previous = request.history() == null
                 ? List.of()
                 : request.history().stream()
-                        .map(previous -> new Previous(previous.question(), previous.answerSource()))
+                        .map(question -> new Previous(question.question(), question.answerSource()))
                         .toList();
         Reply reply = dali.ask(
                 request.question(),
                 request.page() == null ? "" : request.page(),
-                history,
+                previous,
                 permissions == null ? Set.of() : Set.copyOf(permissions),
                 UUID.fromString(jwt.getSubject()),
                 roleOf(jwt));
-        return responseOf(reply.answer(), reply.written());
+        DaliAnswerResponse response = responseOf(reply.answer(), reply.written());
+        // Gardée telle qu'elle est rendue, pour la réafficher à l'identique (EXT-116)
+        UUID conversationId = history.record(
+                UUID.fromString(jwt.getSubject()),
+                request.conversationId(),
+                request.question(),
+                jsonMapper.writeValueAsString(response));
+        return response.inConversation(conversationId);
     }
 
     /** Les rôles du jeton, en mots (« trader ») : le modèle adapte la formulation, rien de plus. */
@@ -213,6 +245,7 @@ public class DaliController {
                 options,
                 action,
                 written.isModel() ? "MODEL" : "SEARCH",
-                DISCLAIMER);
+                DISCLAIMER,
+                null);
     }
 }
