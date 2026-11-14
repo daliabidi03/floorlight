@@ -14,7 +14,7 @@ Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-
 - **Worktree séparé :** `../floorlight-serie-107`, branche `feature/EXT-107-design-academie-dali`, partie de la tête d'EXT-106.
   - `apps/web/node_modules` est un lien vers celui de la copie principale.
   - **Jamais de `docker compose` depuis ce dossier :** le nom de projet de compose suit le dossier, on créerait une seconde plateforme.
-  - Interface : `npm run dev -- --port 5176` (5174 peut être le serveur de l'utilisateur).
+  - Interface : `npx vite --port 5174` (le seul port permis par CORS), arrêté avant les parcours de l'interface.
 - **Copie principale :** reste sur `feature/EXT-106-dali-rag` pour la série de nuit (1 h), `task check`, puis la fusion d'EXT-106. Après la fusion, la nouvelle branche est rebasée sur `main`.
 - **Aucune mise en ligne de la nouvelle série avant la fusion d'EXT-106.**
 - **Aucun appel à Groq avant lundi soir.** La mesure finale et l'enregistrement des réponses du modèle (EXT-120) se font lundi soir, après la professeure.
@@ -36,30 +36,55 @@ Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-
   - les montants clés (`KpiCard`, carte de portefeuille) sont en police mono, comme le dit docs/02 ;
   - la fiche d'un instrument montre son cours en grand sous le nom ;
   - le bandeau de page n'apparaît que si l'en-tête mesure au moins 880 px (Trader en était exclu).
-- **Lot 3, commencé :**
-  - couverture illustrée de chaque parcours de l'Académie (EXT-111) ;
-  - plan des leçons numéroté, collé en haut, étape en cours marquée (EXT-112).
+- **Lot 3** (ADR-080) :
+  - couverture de chaque parcours ;
+  - image par leçon et plan collé ;
+  - évaluation présentée avant de commencer (trois chiffres, leçons évaluées) ;
+  - Arène ouverte sur les concours (guide replié) ;
+  - image par scénario ;
+  - progression en grands chiffres.
+- **Lot 4** (ADR-081) :
+  - un seul volet fléché pour les explications (agent, stratégies, prédictions, modèles d'IA, Arène, Académie) ;
+  - Modèles d'IA ouvert sur les modèles ;
+  - verdict des versions en deux lignes courtes.
+- **Lot 5 :**
+  - **EXT-116 historique** (ADR-082) : tables V89 chiffrées, routes, export et effacement du compte, compteurs pour l'administration, « Mes conversations » dans le panneau.
+  - **EXT-118 corpus** (ADR-083 D1) : onglets lus dans le code, guide de compréhension ligne par ligne ; 605 passages ; régénéré par `task build`.
+  - **EXT-119 mise en valeur** (ADR-083 D2) : bouton « Dali » dans chaque en-tête, 3 questions par page vérifiées par un test (54 répondues), accueil du panneau.
+  - **EXT-117 rapidité** (ADR-084) : réponses gardées, modèle épuisé mis au repos, recherches en parallèle, réponse au fur et à mesure (il cherche, ce qu'il lit, la réponse vérifiée).
+  - **EXT-120 préparé :** enregistrement des réponses du modèle (`DALI_MODEL_RECORD_FILE`, éteint par défaut) ; le script de mesure prend les temps du flux (`DALI_STREAM=1`).
+- **Vérifié dans le worktree :**
+  - Vitest complet vert (1 600) ;
+  - 445 parcours de l'interface verts ; les deux échecs restants sont mes captures temporaires `zz-*`, exclues de git ;
+  - l'essai de défilement de l'accueil, rejoué seul, est vert (il avait échoué sous la charge) ;
+  - tests Java de Dali verts (Modulith, ArchUnit, qualité mesurée sans modèle, 54 suggestions).
+  - **Pas encore en ligne :** aucune mise en ligne de la série avant la fusion d'EXT-106.
+- **Contrat OpenAPI de core-api :** produit par springdoc depuis le code de la branche, dans un test temporaire, sans mettre core-api en ligne. Le différentiel avec l'ancien contrat ne touche que Dali.
 
 ### Prochaines actions (dans l'ordre)
 
-1. **Nuit du 14 au 15/11** (copie principale, branche EXT-106) : série réelle complète à 1 h (script en arrière-plan), `task check` (`docker builder prune -f` et `df -k /` avant, 15 Go au moins), fusion d'EXT-106 sur une sortie verte.
-2. Rebaser `feature/EXT-107-design-academie-dali` sur `main`, mettre web en ligne (étiquette `avant-ext107`), Lighthouse téléphone du tableau de bord (90 au moins), captures « après », tableau du lot 1.
-3. ~~Lot 3~~ fait dans la branche (ADR-080) : image par leçon, évaluation présentée avant de commencer, Arène ouverte sur les concours, image par scénario, progression en grands chiffres. Lighthouse d'une leçon après la mise en ligne.
-4. **Lot 4 (en cours) :** relecture des pages du laboratoire, du Risk Lab et de l'administration avec les fondations (captures, corrections).
-5. **Lot 5, historique de Dali (EXT-116) :**
-   - tables `core.dali_conversations` et `core.dali_messages`, texte chiffré (convertisseur AES-GCM existant) ;
-   - routes `GET`/`PATCH`/`DELETE /api/v1/dali/conversations…` et export ; `conversationId` dans `POST /questions` ;
-   - export et suppression du compte ; compteurs seuls pour l'administration ; page de confidentialité.
-   - Puis performance (EXT-117 ; mesure sans quota avec un modèle joué), corpus complet (EXT-118), mise en valeur (EXT-119).
-6. **Lundi soir :** mesure finale de Dali, une fois, quota plein, en enregistrant les réponses du modèle ; test qui les rejoue (EXT-120).
+1. **Nuit du 14 au 15/11** (copie principale, branche EXT-106) :
+   - série réelle complète à 1 h (script en arrière-plan) ;
+   - puis `task check`, après `docker builder prune -f` et `df -k /`.
+   - **Disque :** 13,7 Go libres à 23 h après la purge permise. Sous 15 Go, la construction ne part pas (règle de la demande) : `task check` sans son étape `build`, et **pas de fusion** tant que tout n'est pas vert ; l'utilisateur est prévenu.
+   - Sinon, fusion d'EXT-106 sur une sortie verte.
+2. Après la fusion :
+   - rebaser `feature/EXT-107-design-academie-dali` sur `main` ;
+   - mettre en ligne conteneur par conteneur (étiquettes `avant-ext107`) : web, puis core-api (migration V89) ;
+   - Lighthouse téléphone (tableau de bord et une leçon, 90 au moins) ;
+   - captures « après » ;
+   - tableaux des lots ;
+   - série de nuit, puis fusion.
+3. **Lundi soir, après la professeure, une seule fois, quota plein :**
+   - mesure finale avec `DALI_MODEL_RECORD_FILE` et `DALI_STREAM=1` ;
+   - test de rejeu sans fournisseur, qui bloque toute baisse, écrit sur les réponses enregistrées. Le prompt contient des données vivantes (prix de l'écran ouvert) : le rejeu se fait par étape et par question, pas par empreinte seule.
+   - 95e centile des temps (EXT-117).
+4. Critiques indépendantes (tableau de bord, Académie, Dali) dans une nouvelle session.
 
 ### En cours
 
-- Lot 3 vérifié : Vitest de l'Académie, de l'Arène et des scénarios vert ; 306 parcours de l'interface verts (densité, audit, réactif, états, Académie, Arène, scénarios, Salle des jeux). Le volet replié de l'Arène faisait monter les défis au premier écran (147 mots, puis 121) : texte des défis réduit à la cause, 118.
+- Suite Java complète de core-api sur la série (en arrière-plan, avant la série de nuit).
 - Les captures du serveur de développement demandent `DEMO_ACCOUNTS_PASSWORD` (lu dans `.env`, jamais affiché) et `--project=chromium --no-deps` ; sans eux, la connexion attend sans fin.
-- Lot 2 page par page :
-  - fiche, Marchés, Trader, Portefeuilles, Tableau de bord ;
-  - Lighthouse téléphone 90 au moins sur le tableau de bord, mesuré après la mise en ligne.
 - Captures « avant » : 90 images, hors du dépôt, dans le dossier de travail.
 - Serveur de développement du worktree sur le port 5174 (le seul permis par CORS) ; il est arrêté avant les parcours de l'interface.
 
