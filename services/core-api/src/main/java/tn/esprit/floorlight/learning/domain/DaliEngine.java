@@ -102,6 +102,8 @@ public final class DaliEngine {
     private static final double CALCULATION_FORMULA_BONUS = 3.0;
 
     private static final String FORMULA = "FORMULA";
+    private static final String DECISION = "DECISION";
+    private static final double DEFINITION_DECISION_PENALTY = 3.0;
 
     private static final Pattern WHERE =
             Pattern.compile("^ou |\\bou (se trouve|sont|est|je|trouver|voir)\\b|\\bwhere\\b|\\bwin\\b|nal9a|nalka");
@@ -527,6 +529,10 @@ public final class DaliEngine {
         boolean isBareTerm = asked.size() == 1 && !reading.isNavigation() && !reading.isCalculation();
         if ((reading.isDefinition() || isBareTerm) && GLOSSARY.equals(passage.kind())) {
             bonus += DEFINITION_GLOSSARY_BONUS;
+        }
+        // Une décision (ADR) explique un choix du projet, pas un mot : elle ne répond pas à « c'est quoi »
+        if (reading.isDefinition() && DECISION.equals(passage.kind())) {
+            bonus -= DEFINITION_DECISION_PENALTY;
         }
         if (reading.isNavigation() && (PAGE.equals(passage.kind()) || GUIDE.equals(passage.kind()))) {
             bonus += NAVIGATION_BONUS;

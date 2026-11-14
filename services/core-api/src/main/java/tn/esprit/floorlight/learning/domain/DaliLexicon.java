@@ -359,7 +359,8 @@ public final class DaliLexicon {
             "leverage",
             "forecast",
             "headlines",
-            "here");
+            "here",
+            "help");
 
     private DaliLexicon() {}
 

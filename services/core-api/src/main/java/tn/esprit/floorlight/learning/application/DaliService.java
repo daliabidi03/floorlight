@@ -105,9 +105,17 @@ public class DaliService {
         cited.add(answer.best());
         cited.addAll(answer.related());
         return writer.write(DaliPrompt.of(question.text(), answer.language(), cited, role, question.page()))
-                .flatMap(DaliPrompt::checked)
+                .flatMap(text -> DaliPrompt.checked(text, evidenceOf(question, cited)))
                 .map(text -> new Written(true, text))
                 .orElseGet(Written::none);
+    }
+
+    /** Ce que la réponse du modèle a le droit de dire : la question et les passages cités. */
+    private static String evidenceOf(Question question, List<Passage> cited) {
+        return question.text() + " "
+                + cited.stream()
+                        .map(passage -> passage.title() + " " + passage.text())
+                        .collect(Collectors.joining(" "));
     }
 
     private List<Passage> glossaryPassages() {
@@ -116,7 +124,9 @@ public class DaliService {
                         "glossary:" + entry.term().code(),
                         "GLOSSARY",
                         entry.term().term(),
-                        entry.term().definition() + " Exemple : " + entry.term().example(),
+                        // Le code du terme est son nom anglais (« overfitting ») : Dali le comprend aussi
+                        entry.term().definition() + " Exemple : " + entry.term().example() + " En anglais : "
+                                + entry.term().code().replace('-', ' ') + ".",
                         entry.lessonSlug() == null ? "" : "/academy/lessons/" + entry.lessonSlug(),
                         GLOSSARY_SOURCE,
                         DaliEngine.EVERYONE))

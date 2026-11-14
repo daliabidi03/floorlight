@@ -52,8 +52,8 @@ class DaliEvaluationIntegrationTest {
     private static final String UNSEEN_DATASET = "dali/evaluation-inedit.json";
     private static final Path UNSEEN_REPORT = Path.of("target/dali-evaluation-inedit.md");
 
-    /** Le seuil du jeu inédit : mesuré une seule fois, 93,3 % le 13/11/2026, une question de marge (ADR-074). */
-    static final double MIN_UNSEEN_SUCCESS_RATE = 0.86;
+    /** Le seuil du jeu inédit : 93,3 % mesuré inédit le 13/11/2026, 100 % après les corrections du 14/11 (ADR-076). */
+    static final double MIN_UNSEEN_SUCCESS_RATE = 0.93;
 
     private static final int MIN_UNSEEN_QUESTIONS = 15;
 
@@ -62,9 +62,20 @@ class DaliEvaluationIntegrationTest {
 
     private static final Path SECOND_REPORT = Path.of("target/dali-evaluation-inedit-2.md");
 
-    static final double MIN_SECOND_SUCCESS_RATE = 0.0;
+    /** 83,3 % après les corrections du 14/11/2026, une question de marge. */
+    static final double MIN_SECOND_SUCCESS_RATE = 0.80;
 
     private static final int MIN_SECOND_QUESTIONS = 30;
+
+    /** Les 20 questions écrites après les corrections du 14/11/2026, mesurées une fois inédites (65 %). */
+    private static final String THIRD_DATASET = "dali/evaluation-inedit-3.json";
+
+    private static final Path THIRD_REPORT = Path.of("target/dali-evaluation-inedit-3.md");
+
+    /** 80 % après les corrections du 14/11/2026, une question de marge. */
+    static final double MIN_THIRD_SUCCESS_RATE = 0.75;
+
+    private static final int MIN_THIRD_QUESTIONS = 20;
     private static final int MIN_QUESTIONS = 80;
     private static final int MIN_CONTROL_QUESTIONS = 30;
 
@@ -122,6 +133,11 @@ class DaliEvaluationIntegrationTest {
     @Test
     void daliAnswersUnseenQuestionsAboveItsFloor() throws IOException {
         measure(UNSEEN_DATASET, UNSEEN_REPORT, MIN_UNSEEN_QUESTIONS, MIN_UNSEEN_SUCCESS_RATE);
+    }
+
+    @Test
+    void daliAnswersTheThirdSetAboveItsFloor() throws IOException {
+        measure(THIRD_DATASET, THIRD_REPORT, MIN_THIRD_QUESTIONS, MIN_THIRD_SUCCESS_RATE);
     }
 
     @Test

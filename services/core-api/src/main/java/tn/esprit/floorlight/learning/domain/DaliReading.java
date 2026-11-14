@@ -87,7 +87,8 @@ public record DaliReading(
                     + "|nechri wala|nbi3 wala|chnowa nechri|chnia nechri|nechri walla|bech nerba7"
                     + "|(prix|cours|price|valeur)[a-z ]* (demain|tomorrow|ghodwa)"
                     + "|\\b(je|j) (vend|achet|garde|investi)[a-z]* [a-z ]*(ou pas|ou non|maintenant)"
-                    + "|good time to (buy|sell|invest)|worth buying|(buy|sell) or (not|hold)");
+                    + "|good time to (buy|sell|invest)|worth buying|(buy|sell) or (not|hold)"
+                    + "|good (buy|investment|stock to buy)|should (i|we) (get|own|hold)");
 
     private static final Pattern DEFINITION = Pattern.compile(
             "c est quoi|cest quoi|cest koi|c koi|c quoi|\\bkoi\\b|qu est ce|que veut dire|que signifie|veut dire quoi|definition|definir|kesako"
