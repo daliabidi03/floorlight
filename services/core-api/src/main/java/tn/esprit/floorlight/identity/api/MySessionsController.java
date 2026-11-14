@@ -72,6 +72,15 @@ public class MySessionsController {
         sessions.close(CurrentUser.idOf(jwt), sessionId, sessionOf(jwt));
     }
 
+    @Schema(description = "Le nombre de sessions fermées")
+    public record ClosedSessionsResponse(int closed) {}
+
+    @DeleteMapping
+    @Operation(operationId = "closeMyOtherSessions", summary = "Fermer toutes mes sessions sauf celle de ce navigateur")
+    public ClosedSessionsResponse closeOthers(@AuthenticationPrincipal Jwt jwt) {
+        return new ClosedSessionsResponse(sessions.closeOthers(CurrentUser.idOf(jwt), sessionOf(jwt)));
+    }
+
     /** La session de ce navigateur, écrite dans le jeton d'accès ; nulle pour un jeton d'avant ce champ. */
     private static UUID sessionOf(Jwt jwt) {
         String sid = jwt.getClaimAsString("sid");

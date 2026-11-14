@@ -42,6 +42,7 @@ public enum PlatformModule {
                     PASSWORD_RESET_COMPLETED,
                     PASSWORD_CHANGED,
                     SESSION_CLOSED,
+                    OTHER_SESSIONS_CLOSED,
                     TOTP_ENABLED,
                     TOTP_DISABLED,
                     EXTERNAL_IDENTITY_LINKED,

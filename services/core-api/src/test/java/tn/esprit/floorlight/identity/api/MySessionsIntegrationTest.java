@@ -115,4 +115,31 @@ class MySessionsIntegrationTest {
         assertThat(api.body(api.get("/api/v1/me/sessions", ownerToken))).hasSize(1);
         assertThat(mockMvc.get().uri("/api/v1/me/sessions").exchange()).hasStatus(401);
     }
+
+    @Test
+    void allOtherSessionsCloseAtOnceAndOnlyThoseOfTheHolder() {
+        String email = api.registerVerifiedClient("sessions-toutes", "Trois appareils");
+        String neighbour = api.registerVerifiedClient("sessions-voisin", "Voisin");
+        String onChrome = loginFrom(email, CHROME);
+        String onFirefox = loginFrom(email, FIREFOX);
+        loginFrom(email, FIREFOX);
+        String neighbourToken = loginFrom(neighbour, CHROME);
+
+        MvcTestResult closed = api.delete("/api/v1/me/sessions", onChrome);
+
+        assertThat(closed).hasStatusOk();
+        assertThat(api.body(closed).get("closed").asInt()).isEqualTo(2);
+        JsonNode left = api.body(api.get("/api/v1/me/sessions", onChrome));
+        assertThat(left).hasSize(1);
+        assertThat(left.get(0).get("isCurrent").asBoolean()).isTrue();
+        // Le navigateur Firefox ne voit plus de session à lui ; celle d'un autre compte ne bouge pas
+        assertThat(api.body(api.get("/api/v1/me/sessions", onFirefox)))
+                .noneMatch(session -> session.get("isCurrent").asBoolean());
+        assertThat(api.body(api.get("/api/v1/me/sessions", neighbourToken))).hasSize(1);
+        Integer audited = jdbc.queryForObject(
+                "SELECT count(*) FROM core.audit_logs WHERE action = 'OTHER_SESSIONS_CLOSED'"
+                        + " AND actor_id = (SELECT id FROM core.users WHERE display_name = 'Trois appareils')",
+                Integer.class);
+        assertThat(audited).isEqualTo(1);
+    }
 }

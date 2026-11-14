@@ -231,6 +231,39 @@ describe("Mon profil, une page professionnelle (EXT-102)", () => {
     });
   });
 
+  it("montre cet appareil et les quatre autres sessions récentes, puis ferme toutes les autres", async () => {
+    const many = Array.from({ length: 8 }, (_, index) => ({
+      id: `bbbbbbbb-1111-1111-1111-00000000000${String(index)}`,
+      deviceLabel: index === 0 ? "Chrome sur macOS" : `Firefox sur Linux ${String(index)}`,
+      startedAt: "2026-11-13T08:00:00Z",
+      lastActiveAt: "2026-11-13T09:00:00Z",
+      isCurrent: index === 0,
+    }));
+    const closeOthers = vi.fn<FakeHandler>(() => jsonResponse(200, { closed: 7 }));
+    stubPlatform(
+      traderHandlers({
+        "GET /api/v1/me/sessions": () => jsonResponse(200, many),
+        "DELETE /api/v1/me/sessions": closeOthers,
+      }),
+    );
+    await renderAppAt("/profile");
+    const user = userEvent.setup();
+
+    const card = sectionOf(
+      await screen.findByRole("heading", { level: 3, name: "Sessions actives" }),
+    );
+    expect(await within(card).findByText("Chrome sur macOS")).toBeInTheDocument();
+    expect(within(card).getAllByRole("listitem")).toHaveLength(5);
+    expect(within(card).getByText("et 3 autres sessions")).toBeInTheDocument();
+
+    await user.click(within(card).getByRole("button", { name: "Fermer les autres sessions" }));
+
+    await waitFor(() => {
+      expect(closeOthers).toHaveBeenCalledTimes(1);
+    });
+    expect(await within(card).findByText("7 sessions fermées.")).toBeInTheDocument();
+  });
+
   it("enregistre un avatar de la galerie au clic", async () => {
     const choose = vi.fn<FakeHandler>(() =>
       jsonResponse(200, { kind: "GALLERY", galleryKey: "owl", updatedAt: "2026-11-13T10:00:00Z" }),

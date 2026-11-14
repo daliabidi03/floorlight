@@ -13,7 +13,8 @@ import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
 
 /**
- * Mes sessions ouvertes, depuis le profil (EXT-102) : les voir, et fermer celle d'un autre appareil.
+ * Mes sessions ouvertes, depuis le profil (EXT-102) : les voir, fermer celle d'un autre appareil, ou
+ * toutes les autres d'un coup.
  * Le serveur vérifie que la session est bien la vôtre ; la session de ce navigateur se ferme par
  * « Se déconnecter ». Chaque fermeture entre au journal d'audit.
  */
@@ -53,5 +54,32 @@ public class MySessionsService {
         sessions.revokeFamily(sessionId, now);
         UserAccount user = accounts.findById(userId).orElseThrow(IdentityErrors::userNotFound);
         audit.ownAction(user, AuditAction.SESSION_CLOSED);
+    }
+
+    /**
+     * Ferme toutes les sessions sauf celle de ce navigateur (téléphone perdu, ordinateur partagé),
+     * en une seule action au journal d'audit. Sans session courante connue (jeton d'avant ce champ),
+     * refus : elle serait fermée avec les autres.
+     *
+     * @return le nombre de sessions fermées
+     */
+    @Transactional
+    public int closeOthers(UUID userId, UUID currentSessionId) {
+        if (currentSessionId == null) {
+            throw new BusinessException(
+                    Kind.INVALID_REQUEST,
+                    "CURRENT_SESSION_UNKNOWN",
+                    "Reconnectez-vous d'abord : la session de ce navigateur n'est pas reconnue.");
+        }
+        Instant now = clock.instant();
+        List<ActiveSession> others = sessions.activeSessions(userId, currentSessionId, now).stream()
+                .filter(session -> !session.isCurrent())
+                .toList();
+        others.forEach(session -> sessions.revokeFamily(session.id(), now));
+        if (!others.isEmpty()) {
+            UserAccount user = accounts.findById(userId).orElseThrow(IdentityErrors::userNotFound);
+            audit.ownAction(user, AuditAction.OTHER_SESSIONS_CLOSED);
+        }
+        return others.size();
     }
 }
