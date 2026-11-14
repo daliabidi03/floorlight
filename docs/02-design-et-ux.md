@@ -112,7 +112,7 @@ Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes
 - titres équilibrés (`text-wrap: balance`) ;
 - pas d'orphelin en fin de paragraphe (`text-wrap: pretty`) ;
 - dans l'application, 75 signes au plus par ligne de texte courant ;
-- une image réelle par page : en bandeau à droite de l'en-tête à partir de 1 280 px, en vignette en dessous ;
+- une image réelle par page : en bandeau à droite d'un en-tête d'au moins 880 px, en vignette sinon ;
 - les états vides prennent l'image de leur page.
 | Texte de l'application | **Atkinson Hyperlegible Next** | 400, 500, 600 |
 | Chiffres, prix, code | **Atkinson Hyperlegible Mono** avec `font-variant-numeric: tabular-nums` | 400, 500 |

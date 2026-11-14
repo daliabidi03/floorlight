@@ -20,9 +20,26 @@ Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-
 - **Aucun appel à Groq avant lundi soir.** La mesure finale et l'enregistrement des réponses du modèle (EXT-120) se font lundi soir, après la professeure.
 - **Sous-agents :** les trois de la session sont déjà utilisés. Les critiques indépendantes (tableau de bord, Académie, Dali) sont à refaire dans une nouvelle session ; ma propre relecture selon docs/02 §11 en attendant.
 
+### Fait (worktree, pas encore en ligne)
+
+- **Lot 1** (ADR-079) :
+  - bandeau de page (image réelle, si l'en-tête mesure au moins 880 px) ;
+  - barre de progression ;
+  - apparition section par section sous le premier écran ;
+  - indicateurs qui comptent ;
+  - navigation de section collée (profil) ;
+  - états vides à l'image de la page ;
+  - composition du texte (titres équilibrés, pas d'orphelin, 75 signes).
+  - Vérifié : Vitest vert ; 369 parcours de l'interface verts (budgets de mots, chevauchement, texte coupé) ; captures sur le serveur de développement.
+- **Lot 2, commencé :** l'historique écrit ses montants avec au moins deux décimales.
+
 ### En cours
 
-Lot 1 (fondations) : inventaire fait. On garde Bodoni Moda pour les titres, Atkinson Hyperlegible pour le texte et les chiffres, l'échelle de 12 à 44 px. Composants de mouvement existants (`Reveal`, `Parallax`, `AnimatedNumber`) ; images par page existantes (`PAGE_IMAGES`, vignette seule aujourd'hui).
+- Lot 2 page par page :
+  - fiche, Marchés, Trader, Portefeuilles, Tableau de bord ;
+  - Lighthouse téléphone 90 au moins sur le tableau de bord, mesuré après la mise en ligne.
+- Captures « avant » : 90 images, hors du dépôt, dans le dossier de travail.
+- Serveur de développement du worktree sur le port 5174 (le seul permis par CORS) ; il est arrêté avant les parcours de l'interface.
 
 ---
 

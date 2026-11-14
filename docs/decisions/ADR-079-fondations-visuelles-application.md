@@ -16,9 +16,11 @@ Les polices restent : Bodoni Moda pour les titres, Atkinson Hyperlegible Next po
 ## D2 — Une image réelle par page, en bandeau (EXT-108)
 
 Chaque adresse de l'application avait déjà son image d'archive (`PAGE_IMAGES`, domaine public ou CC0, créditée dans Sources), mais en vignette de 48 px seulement.
-- **Montrée en bandeau** à droite de l'en-tête, à 320 px de large, dans l'application et à partir de 1 280 px. À 1 024 px, la colonne du titre tombait à 340 px et ses actions s'empilaient.
+- **Montrée en bandeau** à droite de l'en-tête, à 320 px de large, dans l'application, quand **l'en-tête mesure au moins 880 px**. La mesure se fait avant le premier affichage.
+  - Une règle sur la largeur de l'écran ne suffisait pas : à 1 280 px, dans la colonne de Trader, à côté du panneau d'ordre, le titre tombait sur deux lignes à côté de l'image.
+  - À 1 024 px, la colonne du titre tombait à 340 px et ses actions s'empilaient.
 - **Hauteur réglée sur celle du titre**, entre 128 et 240 px, l'image étant recadrée : elle ne repousse pas les chiffres de la page.
-- En dessous de 1 280 px, la vignette reste et **le téléphone ne télécharge pas l'image large** : elle n'est même pas rendue.
+- Dans un en-tête plus étroit, la vignette reste et **le téléphone ne télécharge pas l'image large** : elle n'est même pas rendue.
 - Poids : 137 Ko au plus en WebP, sous le budget de 150 Ko.
 - **Les états vides** prennent par défaut l'image de la page ouverte au lieu d'un registre partout.
 - **Pas de vidéo pour l'instant :** aucune courte séquence libre de droits et pertinente n'a été trouvée sans risque de licence. Les vidéos se feront page par page dans les lots suivants, quand un clip honnête existe.
