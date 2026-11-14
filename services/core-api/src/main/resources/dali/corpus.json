@@ -3178,6 +3178,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-074",
+   "kind": "DECISION",
+   "title": "ADR-074 — Dali : comprendre n'importe quelle question, et le mesurer",
+   "text": "Le moteur d'ADR-062 cherchait des mots exacts, en français. Mesuré sur un jeu de 101 questions écrit pour cette demande, il réussissait 25,7 % : 0 en anglais, 0 en derja, 0 sur « cette page », la suite d'une conversation, ses propres données, une question ambiguë. La demande : comprendre une question mal écrite, en français, en anglais ou en derja en lettres latines ; tenir compte de la page et de la conversation ; répondre dans la langue de la question, court d'abord ; citer ; dire « je ne sais pas » ; refuser le conseil et les instructions cachées ; comparer un modèle local et un service …",
+   "link": "",
+   "source": "docs/decisions/ADR-074-dali-comprendre-et-mesurer.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",
