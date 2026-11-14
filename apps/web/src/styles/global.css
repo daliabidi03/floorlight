@@ -575,3 +575,25 @@ html[data-space="app"] .page-header :not([data-page-banner]) > img {
   :is(.overflow-auto, .overflow-y-auto, .overflow-x-auto) {
   overscroll-behavior: contain;
 }
+
+/* Apparition section par section (EXT-109, use-reveal-below-fold.ts) : seulement pour ce qui
+   commence sous le premier écran ; une opacité et une translation, aucun décalage de mise en page */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-ample) var(--ease-enter),
+    transform var(--duration-ample) var(--ease-enter);
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

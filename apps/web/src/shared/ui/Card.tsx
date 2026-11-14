@@ -1,4 +1,4 @@
-import { type ReactNode, useContext, useId } from "react";
+import { type ReactNode, useContext, useId, useRef } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 import type { GlossaryCode } from "@/shared/lib/glossary";
@@ -7,6 +7,7 @@ import { QuietCardsContext, useSurfaceClasses } from "@/shared/lib/surface";
 import { CardHeadingLevelContext } from "./card-heading-level";
 import { CardHint } from "./CardHint";
 import { InfoBubble } from "./InfoBubble";
+import { useRevealBelowFold } from "./motion/use-reveal-below-fold";
 
 interface CardProps {
   title?: string;
@@ -48,6 +49,8 @@ export function Card({
   children,
 }: CardProps) {
   const titleId = useId();
+  const element = useRef<HTMLElement>(null);
+  useRevealBelowFold(element);
   const surface = useSurfaceClasses();
   const isQuiet = useContext(QuietCardsContext);
   const zoneLevel = useContext(CardHeadingLevelContext);
@@ -67,6 +70,7 @@ export function Card({
   const hasBubbles = glossaryCode !== undefined || isHint;
   return (
     <section
+      ref={element}
       aria-labelledby={title === undefined ? undefined : titleId}
       data-audit-content={isContent ? "" : undefined}
       className={classNames("rounded-card p-6", surface, className)}

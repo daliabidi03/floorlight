@@ -10,6 +10,7 @@ import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
 import { useSpace } from "@/shared/lib/space";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
+import { ReadingProgress } from "@/shared/ui/motion/ReadingProgress";
 
 import { BottomNavigation } from "./BottomNavigation";
 import { DisclaimerBanner } from "./DisclaimerBanner";
@@ -46,6 +47,8 @@ export function AppShell() {
   return (
     <div className="relative isolate flex min-h-screen bg-bg text-text">
       <GuidedTour />
+      {/* La barre de progression des pages longues (EXT-109), au-dessus de tout */}
+      <ReadingProgress />
       <a
         href="#main-content"
         className="sr-only z-50 rounded-field bg-accent px-4 py-2 text-accent-contrast focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
