@@ -100,6 +100,21 @@
     font-weight: 500;
     /* Une police à empattements se serre moins qu'une linéale (ADR-054) */
     letter-spacing: -0.01em;
+    /* Lignes équilibrées : jamais un mot seul sur la dernière ligne d'un titre (EXT-107) */
+    text-wrap: balance;
+  }
+
+  /* Pas de mot orphelin en fin de paragraphe (EXT-107) */
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  /* Une ligne de texte courant tient en 75 signes au plus dans l'application (EXT-107) : au-delà,
+     l'œil perd la ligne suivante ; certaines descriptions couraient sur 840 px */
+  html[data-space="app"] main p {
+    max-width: 75ch;
   }
 
   /* Focus toujours visible : anneau ambre (docs/02 §8) */
