@@ -36,7 +36,25 @@ Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-
   - les montants clés (`KpiCard`, carte de portefeuille) sont en police mono, comme le dit docs/02 ;
   - la fiche d'un instrument montre son cours en grand sous le nom ;
   - le bandeau de page n'apparaît que si l'en-tête mesure au moins 880 px (Trader en était exclu).
-- **Lot 3, commencé :** couverture illustrée de chaque parcours de l'Académie (EXT-111).
+- **Lot 3, commencé :**
+  - couverture illustrée de chaque parcours de l'Académie (EXT-111) ;
+  - plan des leçons numéroté, collé en haut, étape en cours marquée (EXT-112).
+
+### Prochaines actions (dans l'ordre)
+
+1. **Nuit du 14 au 15/11** (copie principale, branche EXT-106) : série réelle complète à 1 h (script en arrière-plan), `task check` (`docker builder prune -f` et `df -k /` avant, 15 Go au moins), fusion d'EXT-106 sur une sortie verte.
+2. Rebaser `feature/EXT-107-design-academie-dali` sur `main`, mettre web en ligne (étiquette `avant-ext107`), Lighthouse téléphone du tableau de bord (90 au moins), captures « après », tableau du lot 1.
+3. **Lot 3, suite :**
+   - image par leçon (thème de la leçon) ;
+   - évaluations, scénarios, Arène, Salle des jeux guidés et illustrés ;
+   - progression et badges visibles.
+4. **Lot 4 :** relecture des pages du laboratoire, du Risk Lab et de l'administration avec les fondations (captures, corrections).
+5. **Lot 5, historique de Dali (EXT-116) :**
+   - tables `core.dali_conversations` et `core.dali_messages`, texte chiffré (convertisseur AES-GCM existant) ;
+   - routes `GET`/`PATCH`/`DELETE /api/v1/dali/conversations…` et export ; `conversationId` dans `POST /questions` ;
+   - export et suppression du compte ; compteurs seuls pour l'administration ; page de confidentialité.
+   - Puis performance (EXT-117 ; mesure sans quota avec un modèle joué), corpus complet (EXT-118), mise en valeur (EXT-119).
+6. **Lundi soir :** mesure finale de Dali, une fois, quota plein, en enregistrant les réponses du modèle ; test qui les rejoue (EXT-120).
 
 ### En cours
 
