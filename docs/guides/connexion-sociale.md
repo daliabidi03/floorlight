@@ -29,6 +29,8 @@ Chaque fournisseur demande l'adresse où il renvoie l'utilisateur après la conn
 | X | `https://localhost:5443/api/v1/auth/oidc/x/callback` (si X refuse `localhost`, voir §4) |
 | Apple | `https://<votre-domaine>/api/v1/auth/oidc/apple/callback` (Apple refuse `localhost`) |
 
+**Depuis un tunnel** (ADR-075) : une connexion commencée sur l'adresse du tunnel y revient, si cette adresse est dans `APP_ADDITIONAL_PUBLIC_URLS` (`.env`, séparées par des virgules) et déclarée chez le fournisseur. Pour Google, dans l'ID client OAuth : « Origines JavaScript autorisées » `https://<tunnel>` et « URI de redirection autorisés » `https://<tunnel>/api/v1/auth/oidc/google/callback` (le 14/11/2026 : `https://3c3cp945-5443.eun1.devtunnels.ms`). Puis recréer core-api seul : `docker compose up -d --no-deps --wait core-api`. Tant que l'adresse n'est pas déclarée, Google répond « redirect_uri_mismatch ».
+
 ## 1. Google (gratuit)
 
 1. Ouvrir la [console Google Cloud](https://console.cloud.google.com/), créer un projet « Floorlight ».
