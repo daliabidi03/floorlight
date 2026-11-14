@@ -82,6 +82,9 @@ describe("connexion avec un fournisseur (EXT-50)", () => {
       expect(leaveForProvider).toHaveBeenCalledWith("http://localhost:9400/authorize?state=abc");
     });
     expect(window.sessionStorage.getItem("floorlight.social-redirection")).toBe("/profile");
+    // L'adresse de la page part avec la demande : le retour se fait sur le site ou son tunnel (ADR-075)
+    const sent = new Headers(start.mock.calls[0]?.[0]?.headers);
+    expect(sent.get("X-Floorlight-Page-Origin")).toBe(window.location.origin);
   });
 
   it("montre les boutons dès le premier affichage : la page ne se décale pas ensuite", async () => {

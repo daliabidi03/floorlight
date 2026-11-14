@@ -13,6 +13,7 @@ import {
 import { type ProblemDetails, toProblem } from "@/shared/lib/api/problem";
 import { successOf } from "@/shared/lib/api/success";
 import { leaveForProvider } from "@/shared/lib/leave-for-provider";
+import { pageOriginHeaders } from "@/shared/lib/page-origin";
 
 /** Un fournisseur configuré, avec la liaison du compte s'il y en a une. */
 export interface LinkableProvider {
@@ -60,7 +61,7 @@ export function useLinkedAccounts(): LinkedAccounts {
     setProblem(null);
     setBusyProvider(provider);
     try {
-      const response = successOf(await startAccountLink(provider));
+      const response = successOf(await startAccountLink(provider, pageOriginHeaders()));
       leaveForProvider(response.data.authorizationUrl);
     } catch (error) {
       setProblem(toProblem(error));

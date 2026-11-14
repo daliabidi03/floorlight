@@ -65,13 +65,16 @@ public class ExternalIdentityController {
             @PathVariable String provider,
             @AuthenticationPrincipal Jwt jwt,
             @Parameter(hidden = true) @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey,
+            @Parameter(description = SocialLoginController.PAGE_ORIGIN_DESCRIPTION)
+                    @RequestHeader(name = SocialLoginController.PAGE_ORIGIN, required = false)
+                    String pageOrigin,
             @Parameter(hidden = true) @RequestHeader(name = HttpHeaders.ORIGIN, required = false) String origin) {
         return SocialLoginController.startedResponse(socialLogin.start(
                 SocialLoginController.providerOf(provider),
                 OidcRequest.Intent.LINK,
                 userOf(jwt),
                 testProviderGate.allows(testKey),
-                origin));
+                SocialLoginController.pageOriginOf(pageOrigin, origin)));
     }
 
     @DeleteMapping("/external-identities/{linkId}")

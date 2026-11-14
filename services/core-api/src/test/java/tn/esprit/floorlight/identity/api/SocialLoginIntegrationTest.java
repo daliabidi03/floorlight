@@ -79,7 +79,8 @@ class SocialLoginIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .header(TestProviderGate.HEADER, IntegrationTest.TEST_PROVIDER_KEY);
         if (origin != null) {
-            request = request.header(HttpHeaders.ORIGIN, origin);
+            // Comme l'interface : l'adresse de la page ; l'en-tête Origin, lui, est réécrit par un tunnel
+            request = request.header("X-Floorlight-Page-Origin", origin);
         }
         if (accessToken != null) {
             request = request.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
