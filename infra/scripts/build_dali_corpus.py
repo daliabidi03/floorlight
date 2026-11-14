@@ -47,15 +47,120 @@ def _short(text: str) -> str:
     return cut[: cut.rfind(" ")] + " …"
 
 
+# Les commandes LaTeX des fiches (docs/formules.md), écrites comme on les lit (ADR-076) : sans
+# elles, « score $= R - \\tfrac{1}{2}\\,DD_{\\max}$ » devenait « score . »
+LATEX_SYMBOLS = {
+    "times": "×",
+    "cdot": "·",
+    "le": "≤",
+    "leq": "≤",
+    "ge": "≥",
+    "geq": "≥",
+    "neq": "≠",
+    "approx": "≈",
+    "pm": "±",
+    "to": "→",
+    "leftarrow": "←",
+    "rightarrow": "→",
+    "sim": "~",
+    "dots": "…",
+    "ldots": "…",
+    "cdots": "…",
+    "infty": "∞",
+    "top": "ᵀ",
+    "in": "∈",
+    "sum": "Σ",
+    "prod": "Π",
+    "partial": "∂",
+    "lfloor": "⌊",
+    "rfloor": "⌋",
+    "lceil": "⌈",
+    "rceil": "⌉",
+    "alpha": "α",
+    "beta": "β",
+    "gamma": "γ",
+    "delta": "δ",
+    "Delta": "Δ",
+    "epsilon": "ε",
+    "varepsilon": "ε",
+    "theta": "θ",
+    "kappa": "κ",
+    "lambda": "λ",
+    "mu": "μ",
+    "pi": "π",
+    "rho": "ρ",
+    "sigma": "σ",
+    "Sigma": "Σ",
+    "tau": "τ",
+    "phi": "φ",
+    "varphi": "φ",
+    "omega": "ω",
+    "Omega": "Ω",
+    "chi": "χ",
+    "nu": "ν",
+    "xi": "ξ",
+    "eta": "η",
+    "zeta": "ζ",
+    "max": "max",
+    "min": "min",
+    "ln": "ln",
+    "log": "log",
+    "exp": "exp",
+    "arg": "arg",
+}
+LATEX_SPACES = re.compile(r"\\(qquad|quad|,|;|:|!|\s)")
+LATEX_GROUP = r"\{([^{}]*)\}"
+
+
+# Les fonctions et les grands opérateurs : un espace les sépare de leur indice (« max t », « Σ i=1 »)
+LATEX_FUNCTIONS = {"max", "min", "ln", "log", "exp", "arg", "sum", "prod"}
+
+
+def _symbol(command: str) -> str:
+    symbol = LATEX_SYMBOLS.get(command, command)
+    return f" {symbol} " if command in LATEX_FUNCTIONS else symbol
+
+
+def _latex(expression: str) -> str:
+    """Une formule LaTeX en texte lisible : « \\tfrac{1}{2}\\,DD_{\\max} » → « 1/2 DD max »."""
+    text = expression.replace("{,}", ",").replace("\\%", "%")
+    text = LATEX_SPACES.sub(" ", text)
+    text = re.sub(r"\\(left|right|big|Big|bigg|Bigg)(?![a-zA-Z])", "", text)
+    for _ in range(4):  # les accolades imbriquées se défont de l'intérieur
+        text = re.sub(r"_" + LATEX_GROUP, r" \1", text)
+        text = re.sub(r"\^" + LATEX_GROUP, r"^(\1)", text)
+        text = re.sub(
+            r"\\(text|mathrm|operatorname|mathcal|mathbf|mathit|boldsymbol)" + LATEX_GROUP,
+            r"\2",
+            text,
+        )
+        text = re.sub(r"\\[dt]?frac" + LATEX_GROUP + LATEX_GROUP, r"(\1)/(\2)", text)
+        text = re.sub(r"\\sqrt" + LATEX_GROUP, r"√(\1)", text)
+        text = re.sub(r"\\bar" + LATEX_GROUP, lambda match: match.group(1) + "\u0304", text)
+        text = re.sub(r"\\hat" + LATEX_GROUP, lambda match: match.group(1) + "\u0302", text)
+        text = re.sub(
+            r"\\(bar|hat)\s*([A-Za-z])",
+            lambda m: m.group(2) + ("\u0304" if m.group(1) == "bar" else "\u0302"),
+            text,
+        )
+    text = re.sub(r"\\([A-Za-z]+)", lambda match: _symbol(match.group(1)), text)
+    # Indices et exposants : « P_t » → « Pt », « DD_{max} » → « DD max », « x^{2} » → « x^2 »
+    text = re.sub(r"_(\S)", r"\1", text)
+    text = re.sub(r"\^\(([A-Za-z0-9])\)", r"^\1", text)
+    text = re.sub(r"\(([A-Za-z0-9.,]+)\)/\(([A-Za-z0-9.,]+)\)", r"\1/\2", text)
+    text = text.replace("{", "").replace("}", "").replace("-", "−")
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def _plain(markdown: str) -> str:
-    """Du Markdown en texte : sans formules LaTeX, liens réduits à leur texte, sans gras."""
+    """Du Markdown en texte : formules LaTeX écrites en clair, liens réduits à leur texte, sans gras."""
     # Ni tableaux ni métadonnées d'en-tête (« - **Statut :** … »)
     kept = [
         line
         for line in markdown.splitlines()
         if not line.lstrip().startswith("|") and not METADATA.match(line) and line.strip() != "---"
     ]
-    text = re.sub(r"\$\$?[^$]*\$\$?", "", "\n".join(kept))
+    text = re.sub(r"\$\$?([^$]*)\$\$?", lambda match: _latex(match.group(1)), "\n".join(kept))
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"[*`_]{1,2}", "", text)
     return re.sub(r"^[-|#>].*?(?=\w)", "", text, flags=re.MULTILINE)
