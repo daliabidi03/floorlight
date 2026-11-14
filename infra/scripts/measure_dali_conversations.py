@@ -54,6 +54,9 @@ PAUSE_SECONDS = float(os.environ.get("DALI_PAUSE_SECONDS", "1.0"))
 # La réponse au fur et à mesure (EXT-117, ADR-084) : DALI_STREAM=1 mesure aussi, pour chaque tour,
 # le temps jusqu'à ce que Dali dise ce qu'il lit, et jusqu'à la réponse vérifiée
 IS_STREAM = os.environ.get("DALI_STREAM", "") == "1"
+# La mesure finale (EXT-120) : chaque tour, son résultat et ce que Dali a rendu, pour le test qui la
+# rejoue sans fournisseur (DaliReplayIntegrationTest) ; vide : rien n'est écrit
+TURNS_FILE = os.environ.get("DALI_RECORD_TURNS", "")
 STREAM_ROUTE = ROUTE + "/stream"
 PERCENTILE = 95
 STREAM_TIMEOUT_SECONDS = 60
@@ -190,7 +193,14 @@ def replay(conversation: dict, env: dict[str, str], tokens: dict[str, str]) -> l
                 "why": f"HTTP {status}",
             }
         )
-        outcome |= {"id": f"{conversation['id']}.{index}", "message": turn["message"]} | timing
+        outcome |= {
+            "id": f"{conversation['id']}.{index}",
+            "conversation": conversation["id"],
+            "persona": persona,
+            "page": conversation["page"],
+            "message": turn["message"],
+            "language": reply.get("language", "") if status == 200 else "",
+        } | timing
         outcomes.append(outcome)
         history.append({"question": turn["message"], "answerSource": outcome["cited"] or None})
         time.sleep(PAUSE_SECONDS)
@@ -253,6 +263,15 @@ def main() -> int:
         outcome for conversation in conversations for outcome in replay(conversation, env, tokens)
     ]
     lines = report(outcomes, len(conversations))
+    if TURNS_FILE:
+        kept = ("id", "conversation", "persona", "page", "message", "success", "kind", "cited")
+        turns = [
+            {key: outcome[key] for key in kept} | {"language": outcome["language"]}
+            for outcome in outcomes
+        ]
+        Path(TURNS_FILE).write_text(
+            json.dumps(turns, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+        )
     Path(sys.argv[3]).write_text("\n".join(lines) + "\n", encoding="utf-8")
     sys.stdout.write("\n".join(lines[:5]) + "\n")
     return 0
