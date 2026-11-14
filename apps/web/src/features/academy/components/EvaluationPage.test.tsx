@@ -3,7 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { EvaluationResponse, LessonQuizResponse } from "@/shared/lib/api/generated/core-api";
-import { academyHandlers, FAKE_COURSES, FAKE_QUIZZES, fakeGradedResult } from "@/test/fake-academy";
+import {
+  academyHandlers,
+  FAKE_COURSES,
+  FAKE_QUIZZES,
+  fakeGradedResult,
+  fakeProgress,
+} from "@/test/fake-academy";
 import {
   fakeAccount,
   sentJson,
@@ -74,7 +80,7 @@ describe("Évaluation finale d'un parcours (FOR-08)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Évaluation finale : Débutant" }),
     ).toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "Commencer l'évaluation" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Commencer l'évaluation" }));
     const form = await screen.findByRole("region", { name: "Questions de l'évaluation" });
     expect(within(form).getAllByRole("group")).toHaveLength(10);
     await answerFirstChoices(form);
@@ -85,6 +91,41 @@ describe("Évaluation finale d'un parcours (FOR-08)", () => {
       "10 bonnes réponses sur 10 : réussi, le parcours Débutant est validé.",
     );
     expect(within(correction).getByRole("button", { name: "Nouvelle évaluation" })).toBeVisible();
+  });
+
+  it("avant de commencer, montre où j'en suis et chaque leçon évaluée, avec son état (EXT-113)", async () => {
+    const lessons = FAKE_COURSES.courses[0]?.lessons ?? [];
+    const progress = fakeProgress();
+    const beginner = progress.courses[0];
+    const firstLesson = beginner?.lessons[0];
+    if (beginner === undefined || firstLesson === undefined) {
+      throw new Error("parcours Débutant absent du relevé");
+    }
+    beginner.passedCount = 1;
+    beginner.exerciseCount = 4;
+    beginner.exercisesPassed = 3;
+    beginner.evaluation = { bestScore: 6, questionCount: 10, isPassed: false };
+    firstLesson.isPassed = true;
+    openEvaluation("debutant", {
+      "GET /api/v1/me/learning-progress": () => jsonResponse(200, progress),
+    });
+
+    const figures = await screen.findByRole("region", { name: "Où j'en suis" });
+    // Calculé à la main : meilleur score 6 sur 10, 1 leçon validée sur toutes, 3 exercices sur 4
+    expect(figures).toHaveTextContent("Mon meilleur score6sur 10");
+    expect(figures).toHaveTextContent(`Leçons validées1sur ${String(lessons.length)}`);
+    expect(figures).toHaveTextContent("Exercices réussis3sur 4");
+    const evaluated = screen.getByRole("heading", { level: 2, name: "Ce qui est évalué" });
+    const list = evaluated.parentElement?.querySelector("ol");
+    if (list === null || list === undefined) {
+      throw new Error("liste des leçons évaluées absente");
+    }
+    expect(within(list).getAllByRole("listitem")).toHaveLength(lessons.length);
+    expect(within(list).getAllByLabelText("Validée")).toHaveLength(1);
+    expect(within(list).getByRole("link", { name: lessons[0]?.title ?? "" })).toHaveAttribute(
+      "href",
+      `/academy/lessons/${lessons[0]?.slug ?? ""}`,
+    );
   });
 
   it("une copie déjà corrigée le dit", async () => {
