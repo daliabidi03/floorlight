@@ -7,7 +7,9 @@ import {
   isAgainstRunningStack,
   linkFromMailpit,
   openAdminSession,
+  patientStep,
   signIn,
+  signInAsNewClient,
 } from "./session";
 
 async function expectNoAccessibilityViolation(page: Page) {
@@ -87,6 +89,79 @@ test.describe("parcours réel sur la plateforme démarrée (task up, task seed)"
     await page.goto("/profile");
     await expect(page.getByRole("heading", { level: 1, name: "Se connecter" })).toBeVisible();
   });
+
+  test(
+    "mot de passe oublié de bout en bout : lien unique, mêmes règles, autres sessions fermées, audité (EXT-96)",
+    ADMIN_ACCOUNT,
+    async ({ browser, page }) => {
+      // Une session ouverte dans un premier navigateur
+      const email = await signInAsNewClient(page, "oubli");
+
+      // Dans un autre navigateur, la personne a oublié son mot de passe
+      const otherContext = await browser.newContext();
+      const other = await otherContext.newPage();
+      await other.goto("/login");
+      await other.getByRole("link", { name: "Mot de passe oublié ?" }).click();
+      await expect(other).toHaveURL(/\/forgot-password$/);
+      await other.getByLabel("Adresse e-mail").fill(email);
+      await patientStep(
+        other,
+        "/api/v1/auth/password-reset/request",
+        () => other.getByRole("button", { name: "Recevoir le lien" }).click(),
+        other.getByText("Vérifiez votre boîte aux lettres"),
+      );
+      const link = await linkFromMailpit(other, email);
+      expect(link).toContain("/reset-password#token=");
+      await other.goto(link);
+
+      // Les règles de l'inscription : un mot de passe trop court est refusé
+      await other.getByLabel("Nouveau mot de passe", { exact: true }).fill("court");
+      await other.getByLabel("Confirmation du mot de passe").fill("court");
+      await other.getByRole("button", { name: "Enregistrer le nouveau mot de passe" }).click();
+      await expect(other.getByText(/12 caractères au moins/).first()).toBeVisible();
+      await expect(other.getByText("Mot de passe modifié")).toHaveCount(0);
+
+      const newPassphrase = "les taux baissent en automne";
+      await other.getByLabel("Nouveau mot de passe", { exact: true }).fill(newPassphrase);
+      await other.getByLabel("Confirmation du mot de passe").fill(newPassphrase);
+      await patientStep(
+        other,
+        "/api/v1/auth/password-reset/confirm",
+        () => other.getByRole("button", { name: "Enregistrer le nouveau mot de passe" }).click(),
+        other.getByText("Mot de passe modifié"),
+      );
+
+      // Le lien ne sert qu'une fois
+      await other.goto("about:blank");
+      await other.goto(link);
+      await other.getByLabel("Nouveau mot de passe", { exact: true }).fill(newPassphrase);
+      await other.getByLabel("Confirmation du mot de passe").fill(newPassphrase);
+      await other.getByRole("button", { name: "Enregistrer le nouveau mot de passe" }).click();
+      await expect(other.getByText("Ce lien n'est plus valide")).toBeVisible();
+      await otherContext.close();
+
+      // La session du premier navigateur est fermée
+      await page.reload();
+      await expect(page.getByRole("heading", { level: 1, name: "Se connecter" })).toBeVisible();
+
+      // L'ancien mot de passe ne marche plus, le nouveau oui
+      await page.getByLabel("Adresse e-mail").fill(email);
+      await page.getByLabel("Mot de passe", { exact: true }).fill(E2E_PASSPHRASE);
+      await page.getByRole("button", { name: "Se connecter" }).click();
+      await expect(page.getByRole("alert")).toBeVisible();
+      await signIn(page, email, newPassphrase);
+
+      // L'action est au journal d'audit
+      await page.getByRole("button", { name: /Mon compte/ }).click();
+      await page.getByRole("button", { name: "Se déconnecter" }).click();
+      await signIn(page, "admin@floorlight.test");
+      await page.goto("/admin/audit-log");
+      await page.getByRole("searchbox", { name: "Rechercher" }).fill("Parcours oubli");
+      await expect(
+        page.getByRole("cell", { name: "Mot de passe réinitialisé" }).first(),
+      ).toBeVisible();
+    },
+  );
 
   test(
     "l'administrateur gère les comptes et vérifie le journal d'audit",

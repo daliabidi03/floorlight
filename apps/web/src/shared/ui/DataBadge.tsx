@@ -1,21 +1,9 @@
-import {
-  Calculator,
-  Clock,
-  Database,
-  BookOpen,
-  Drama,
-  FileText,
-  FlaskConical,
-  History,
-  Landmark,
-  Lightbulb,
-  Presentation,
-  Sparkles,
-} from "lucide-react";
+import { useGlossaryTerm } from "@/shared/lib/glossary";
 
-import { type GlossaryCode, useGlossaryTerm } from "@/shared/lib/glossary";
-
+import { type DataKind, DATA_KIND_LABELS } from "./data-kinds";
 import { InfoBubble } from "./InfoBubble";
+
+export type { DataKind } from "./data-kinds";
 
 /**
  * Les étiquettes expliquées partout par une bulle ⓘ utilisable au clavier (EXT-36) : « Simulé »,
@@ -23,92 +11,6 @@ import { InfoBubble } from "./InfoBubble";
  * d'une crise ; la phrase du glossaire dit ce que chacune veut dire.
  */
 const EXPLAINED_KINDS: ReadonlySet<DataKind> = new Set(["simulated", "fictional", "historical"]);
-
-export type DataKind =
-  | "demo"
-  | "example"
-  | "fictional"
-  | "simulated"
-  | "simulated-execution"
-  | "synthetic"
-  | "replay"
-  | "real-delayed"
-  | "historical"
-  | "computed"
-  | "official"
-  | "reported"
-  | "editorial";
-
-/** Libellé court, terme du glossaire central qui l'explique (EXT-08), icône. */
-const LABELS: Record<DataKind, { label: string; glossaryCode: GlossaryCode; Icon: typeof Clock }> =
-  {
-    demo: {
-      label: "Démonstration",
-      glossaryCode: "demo-data",
-      Icon: Presentation,
-    },
-    example: {
-      label: "Exemple",
-      glossaryCode: "example-data",
-      Icon: Lightbulb,
-    },
-    fictional: {
-      label: "Fictif",
-      glossaryCode: "fictional-world",
-      Icon: Drama,
-    },
-    simulated: {
-      label: "Simulé",
-      glossaryCode: "simulated-price",
-      Icon: FlaskConical,
-    },
-    // Trader : les prix peuvent être réels, l'exécution et l'argent ne le sont jamais (lot C)
-    "simulated-execution": {
-      label: "Exécution simulée",
-      glossaryCode: "simulated-execution",
-      Icon: FlaskConical,
-    },
-    synthetic: {
-      label: "Synthétique",
-      glossaryCode: "synthetic-history",
-      Icon: Sparkles,
-    },
-    replay: {
-      label: "Rejeu",
-      glossaryCode: "historical-replay",
-      Icon: History,
-    },
-    "real-delayed": {
-      label: "Réel différé",
-      glossaryCode: "real-delayed",
-      Icon: Clock,
-    },
-    historical: {
-      label: "Historique réel",
-      glossaryCode: "historical-data",
-      Icon: Database,
-    },
-    computed: {
-      label: "Calculé",
-      glossaryCode: "computed-price",
-      Icon: Calculator,
-    },
-    official: {
-      label: "Statistique officielle",
-      glossaryCode: "official-statistic",
-      Icon: Landmark,
-    },
-    reported: {
-      label: "Comptes publiés",
-      glossaryCode: "published-accounts",
-      Icon: FileText,
-    },
-    editorial: {
-      label: "Contenu pédagogique",
-      glossaryCode: "educational-content",
-      Icon: BookOpen,
-    },
-  };
 
 /**
  * Badge de données (règle d'or 6) : toute donnée simulée ou synthétique est signalée. Au survol,
@@ -124,7 +26,7 @@ export function DataBadge({
   /** Classes du libellé : « max-[419px]:sr-only » le réserve aux lecteurs d'écran sur un petit écran. */
   labelClassName?: string;
 }) {
-  const { label, glossaryCode, Icon } = LABELS[kind];
+  const { label, glossaryCode, Icon } = DATA_KIND_LABELS[kind];
   const { term } = useGlossaryTerm(glossaryCode);
   if (isCompact) {
     // Variante compacte (bandeau des cotations) : l'icône seule, dans un carré de taille fixe ;

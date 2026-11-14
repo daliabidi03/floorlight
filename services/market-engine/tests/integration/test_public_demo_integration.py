@@ -166,9 +166,13 @@ class SteppedClock:
 def test_a_public_read_is_shared_by_every_visitor_for_its_duration(
     api: TestClient, integration_app: FastAPI, database_engine: Engine
 ) -> None:
-    # ADR-029 D2 : la même réponse pour tous pendant sa durée, sans relire la base
+    # ADR-029 D2 : la même réponse pour tous pendant sa durée, sans relire la base. ADR-068 : à
+    # l'expiration, la dernière valeur est encore servie, et recalculée en arrière-plan (ici tout de
+    # suite, pour que le test soit déterministe) ; la lecture suivante a la nouvelle
     clock = SteppedClock()
-    integration_app.state.public_responses = PublicResponseCache(clock)
+    integration_app.state.public_responses = PublicResponseCache(
+        clock, run_in_background=lambda refresh: refresh()
+    )
     first = api.get(SOURCES).json()
     renamed = "U.S. Department of the Treasury (renommée par le test)"
     with database_engine.begin() as connection:
@@ -182,6 +186,7 @@ def test_a_public_read_is_shared_by_every_visitor_for_its_duration(
     try:
         assert api.get(SOURCES).json() == first
         clock.now += REFERENCE_MAX_AGE_SECONDS
+        assert api.get(SOURCES).json() == first
         names = {source["code"]: source["name"] for source in api.get(SOURCES).json()}
         assert names["US_TREASURY"] == renamed
     finally:

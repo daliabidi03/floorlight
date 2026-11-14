@@ -148,7 +148,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     );
 
     const question = within(markets).getByRole("button", {
-      name: "D'où vient ce chiffre : 956 Actions ?",
+      name: "956 Actions : d'où vient ce chiffre ?",
     });
     await userEvent.hover(question);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -190,10 +190,12 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
         `${String(FAKE_GAME_ROOM_FIGURES.levels)} niveaux`,
       );
     });
-    // Chaque chiffre a son « ? »
+    // Chaque chiffre s'explique quand on le clique, sans bouton « ? » à côté (EXT-92)
+    const table = screen.getByRole("table");
     expect(
-      within(screen.getByRole("table")).getAllByRole("button", { name: /^D'où vient ce chiffre/ }),
+      within(table).getAllByRole("button", { name: /: d'où vient ce chiffre \?$/ }),
     ).toHaveLength(6);
+    expect(within(table).queryByText("?")).not.toBeInTheDocument();
   });
 
   it("une source muette laisse un tiret, jamais un chiffre inventé", async () => {
@@ -231,6 +233,23 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
       "/sources",
     );
     expect(container.querySelectorAll("summary")).toHaveLength(5);
+  });
+
+  it("« Qui a construit Floorlight ? » nomme l'auteur et ses encadrants, puis « À propos » (EXT-92)", async () => {
+    visitorPlatform();
+    await renderAppAt("/");
+    await belowFold();
+
+    const faq = screen.getByRole("region", { name: "Questions fréquentes" });
+    await userEvent.click(within(faq).getByText(/Qui a construit Floorlight/));
+    const answer = within(faq).getByText(/Floorlight est construit par/);
+    expect(normalized(answer.textContent)).toBe(
+      "Floorlight est construit par Mouhamed Ali ABIDI, avec l'accompagnement de ses deux encadrants, Mme Shema Essaddi et M. Mustapha Trabelsi. C'est le projet intégré d'ESPRIT, option Fintech, 2026-2027. À propos",
+    );
+    expect(within(answer).getByRole("link", { name: "À propos" })).toHaveAttribute(
+      "href",
+      "/about",
+    );
   });
 
   it("chaque titre est découpé en mots, chaque ligne a son délai ; le document est marqué", async () => {
@@ -296,6 +315,63 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     expect(markets).toHaveAttribute("data-lit", "2");
   });
 
+  it("le même gestionnaire fait glisser le ruban du résumé et la photo du pied de page (EXT-93)", async () => {
+    visitorPlatform();
+    const { container, router } = await renderAppAt("/");
+    await belowFold();
+    const tape = await waitFor(() => {
+      const element = container.querySelector<HTMLElement>(".d-tape");
+      if (element === null) {
+        throw new Error("Ruban introuvable");
+      }
+      return element;
+    });
+    const footerBand = container.querySelector<HTMLElement>(".footer-closing");
+    if (footerBand === null) {
+      throw new Error("Bandeau du pied de page introuvable");
+    }
+    // Écran de 768 px, ruban de 60 px dont le haut est à 354 px : passage (768 − 354) / 828 = 0,5
+    vi.spyOn(tape, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 0, y: 354, width: 1024, height: 60 }),
+    );
+    vi.spyOn(footerBand, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 0, y: 768, width: 1024, height: 300 }),
+    );
+    await act(async () => {
+      window.dispatchEvent(new Event("scroll"));
+      await new Promise((resolve) => window.requestAnimationFrame(resolve));
+    });
+
+    expect(tape.style.getPropertyValue("--v")).toBe("0.5000");
+    expect(footerBand.style.getPropertyValue("--v")).toBe("0.0000");
+    // Ailleurs, le pied de page reste immobile
+    await act(() => router.navigate("/about"));
+    expect(footerBand.style.getPropertyValue("--v")).toBe("");
+  });
+
+  it("le ruban du résumé dit la nature de chaque chiffre, sans rien de focalisable (EXT-93)", async () => {
+    visitorPlatform();
+    const { container } = await renderAppAt("/");
+    await belowFold();
+    const tape = await waitFor(() => {
+      const element = container.querySelector<HTMLElement>(".d-tape__track");
+      if (element === null) {
+        throw new Error("Ruban vide");
+      }
+      return element;
+    });
+
+    expect(tape.closest("[aria-hidden='true']")).not.toBeNull();
+    expect(tape.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
+    const items = [...tape.querySelectorAll(".d-tape__item")];
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.querySelector(".d-tape__nature")?.textContent).not.toBe("");
+    }
+    // Un cours réservé aux inscrits n'y est jamais
+    expect(tape.textContent).not.toContain("S&P 500");
+  });
+
   it("en quittant l'accueil, le reste du site reprend ses couleurs", async () => {
     visitorPlatform({
       "GET /api/v1/market/public/instruments/page": () =>
@@ -308,6 +384,42 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     await act(() => router.navigate("/about"));
     expect(document.documentElement).not.toHaveAttribute("data-home");
     expect(document.documentElement).not.toHaveAttribute("data-choreography");
+  });
+
+  it("« Ouvrir le simulateur » reste visible dans la barre quand la session arrive après l'accueil (EXT-92)", async () => {
+    // La session se résout après le premier affichage : le bouton naît après l'observateur
+    let resolveSession: () => void = () => undefined;
+    const sessionReady = new Promise<void>((resolve) => {
+      resolveSession = resolve;
+    });
+    const session = sessionHandlers(fakeAccount());
+    stubPlatform({
+      ...homePlatform(),
+      ...session,
+      "POST /api/v1/auth/refresh": async (init, url) => {
+        await sessionReady;
+        return session["POST /api/v1/auth/refresh"](init, url);
+      },
+    });
+    await renderAppAt("/");
+    await belowFold();
+    resolveSession();
+
+    const header = screen.getByRole("banner");
+    const open = await within(header).findByRole("link", { name: "Ouvrir le simulateur" });
+    // Jamais en attente d'une apparition qui ne viendrait pas : visible tel quel
+    const reveal = open.closest("[data-rev]");
+    expect(reveal === null || reveal.hasAttribute("data-in")).toBe(true);
+  });
+
+  it("un visiteur voit aussi « Ouvrir le simulateur » dans la barre (EXT-92)", async () => {
+    visitorPlatform();
+    await renderAppAt("/");
+
+    const header = screen.getByRole("banner");
+    expect(
+      await within(header).findByRole("link", { name: "Ouvrir le simulateur" }),
+    ).toHaveAttribute("href", "/dashboard");
   });
 
   it("une personne connectée ouvre le simulateur ; ni Dali ni la cloche hors de l'application (EXT-88)", async () => {

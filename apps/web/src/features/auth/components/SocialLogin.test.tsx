@@ -16,7 +16,19 @@ import { jsonResponse, renderAppAt } from "@/test/render";
 
 vi.mock("@/shared/lib/leave-for-provider", () => ({ leaveForProvider: vi.fn() }));
 
-const PROVIDERS = [{ code: "test", label: "Fournisseur de test" }];
+const PROVIDERS = [
+  { code: "google", label: "Google", isEnabled: false },
+  { code: "microsoft", label: "Microsoft", isEnabled: false },
+  { code: "facebook", label: "Facebook", isEnabled: false },
+  { code: "x", label: "X", isEnabled: false },
+  { code: "test", label: "Fournisseur de test", isEnabled: true },
+];
+const FOUR_BUTTONS = [
+  "Continuer avec Google",
+  "Continuer avec Microsoft",
+  "Continuer avec Facebook",
+  "Continuer avec X",
+];
 const AUTHENTICATED = {
   status: "AUTHENTICATED",
   accessToken: "jeton-social",
@@ -94,15 +106,61 @@ describe("connexion avec un fournisseur (EXT-50)", () => {
     ).toBeInTheDocument();
   });
 
-  it("n'affiche aucun bouton sans fournisseur configuré", async () => {
+  it("Google, Microsoft, Facebook et X restent visibles ; sans clés, le bouton le dit au lieu de partir (EXT-95)", async () => {
+    const start = vi.fn<FakeHandler>(() => jsonResponse(200, { authorizationUrl: "x" }));
     stubPlatform({
       ...ANONYMOUS_HANDLERS,
-      "GET /api/v1/auth/oidc/providers": () => jsonResponse(200, []),
+      "GET /api/v1/auth/oidc/providers": () => jsonResponse(200, PROVIDERS.slice(0, 4)),
+      "POST /api/v1/auth/oidc/facebook/start": start,
     });
     await renderAppAt("/register");
+    const user = userEvent.setup();
 
-    expect(await screen.findByRole("button", { name: "Créer mon compte" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Se connecter avec un fournisseur" })).toBeNull();
+    const region = await screen.findByRole("region", { name: "Se connecter avec un fournisseur" });
+    for (const name of FOUR_BUTTONS) {
+      expect(screen.getByRole("button", { name })).toBeVisible();
+    }
+    await user.click(screen.getByRole("button", { name: "Continuer avec Facebook" }));
+
+    expect(region.querySelector("[role='status']")).toHaveTextContent(
+      "Facebook : Ce fournisseur n'est pas encore activé.",
+    );
+    expect(start).not.toHaveBeenCalled();
+    expect(leaveForProvider).not.toHaveBeenCalled();
+  });
+
+  it("sans réponse de la liste, les quatre boutons restent là (EXT-95)", async () => {
+    stubPlatform({
+      ...ANONYMOUS_HANDLERS,
+      "GET /api/v1/auth/oidc/providers": () =>
+        jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Indisponible" }),
+    });
+    await renderAppAt("/login");
+
+    await screen.findByRole("heading", { level: 1, name: "Se connecter" });
+    for (const name of FOUR_BUTTONS) {
+      expect(screen.getByRole("button", { name })).toBeVisible();
+    }
+  });
+
+  it("sans adresse du fournisseur, la personne saisit la sienne, confirmée par un lien (EXT-95)", async () => {
+    const provide = vi.fn<FakeHandler>(() =>
+      jsonResponse(200, { outcome: "account-pending", emailHint: null, ticket: null }),
+    );
+    stubPlatform({ ...ANONYMOUS_HANDLERS, "POST /api/v1/auth/oidc/email": provide });
+    returnFromProvider("outcome=email-needed&request=demande-123");
+    await renderAppAt("/auth/social");
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText("Adresse e-mail"), "joueur@exemple.test");
+    await user.click(screen.getByRole("button", { name: "Recevoir le lien" }));
+
+    expect(await screen.findByText("Compte créé : confirmez votre adresse")).toBeVisible();
+    expect(sentJson(provide.mock.calls[0]?.[0])).toEqual({
+      request: "demande-123",
+      email: "joueur@exemple.test",
+    });
+    expect(screen.queryByText("Retour incomplet")).toBeNull();
   });
 
   it("échange le ticket du retour, ouvre la session puis l'écran demandé", async () => {

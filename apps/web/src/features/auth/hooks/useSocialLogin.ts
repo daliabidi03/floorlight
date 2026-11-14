@@ -16,6 +16,18 @@ import { rememberSocialRedirection } from "../utils/social-redirection";
 /** La liste des fournisseurs change seulement quand l'administrateur relance la plateforme. */
 const PROVIDERS_STALE_TIME_MS = 5 * 60_000;
 
+/**
+ * Les quatre boutons toujours visibles (EXT-95), tant que la liste du serveur n'est pas lue (ou ne
+ * répond pas) : la page ne se décale pas à son arrivée. Le serveur décide au clic : un fournisseur
+ * sans clés répond « Ce fournisseur n'est pas encore activé ».
+ */
+const ALWAYS_SHOWN: OidcProviderResponse[] = [
+  { code: "google", label: "Google", isEnabled: true },
+  { code: "microsoft", label: "Microsoft", isEnabled: true },
+  { code: "facebook", label: "Facebook", isEnabled: true },
+  { code: "x", label: "X", isEnabled: true },
+];
+
 interface SocialLogin {
   providers: OidcProviderResponse[];
   /** Le fournisseur dont la connexion démarre, le temps de quitter la page. */
@@ -25,9 +37,9 @@ interface SocialLogin {
 }
 
 /**
- * La connexion avec un fournisseur (EXT-50, ADR-051 D1) : la liste des fournisseurs configurés, et
- * le départ vers le fournisseur choisi. Une liste illisible n'en montre aucun : la connexion par
- * mot de passe reste là.
+ * La connexion avec un fournisseur (EXT-50, EXT-95, ADR-051 D1, ADR-070) : la liste des boutons,
+ * chacun activé ou non, et le départ vers le fournisseur choisi. Une liste illisible laisse les
+ * quatre boutons habituels ; la connexion par mot de passe reste là.
  */
 export function useSocialLogin(redirection: string): SocialLogin {
   // Lue par le chargeur de la page avant son affichage ; sinon (trop lente), par la requête
@@ -51,6 +63,7 @@ export function useSocialLogin(redirection: string): SocialLogin {
     }
   }
 
-  const providers = preloaded ?? (query.data?.status === 200 ? query.data.data : []);
+  const loaded = preloaded ?? (query.data?.status === 200 ? query.data.data : null);
+  const providers = loaded === null || loaded.length === 0 ? ALWAYS_SHOWN : loaded;
   return { providers, startingProvider, problem, start };
 }

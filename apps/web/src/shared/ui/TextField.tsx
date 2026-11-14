@@ -1,4 +1,4 @@
-import { type InputHTMLAttributes, type Ref, useId } from "react";
+import { type InputHTMLAttributes, type ReactNode, type Ref, useId } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 import type { GlossaryCode } from "@/shared/lib/glossary";
@@ -11,10 +11,14 @@ export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   glossaryCode?: GlossaryCode;
   /** Aide affichée sous le champ (ex. « 12 caractères au moins »). */
   hint?: string;
+  /** Classes de l'aide : « [@media(max-height:760px)]:sr-only » la garde pour les lecteurs d'écran seuls. */
+  hintClassName?: string;
   /** Message d'erreur : le champ est alors marqué invalide et l'erreur annoncée. */
   error?: string | undefined;
   /** Libellé lu par les lecteurs d'écran seulement : pour un champ de recherche que tout désigne. */
   isLabelHidden?: boolean;
+  /** Un bouton posé dans le champ, à droite, centré sur lui quel que soit le libellé au-dessus. */
+  trailing?: ReactNode;
   ref?: Ref<HTMLInputElement>;
 }
 
@@ -27,16 +31,24 @@ export function TextField({
   label,
   glossaryCode,
   hint,
+  hintClassName,
   error,
   isLabelHidden = false,
+  trailing,
   className,
   ref,
+  "aria-describedby": describedElsewhere,
   ...inputProps
 }: TextFieldProps) {
   const id = useId();
   const hintId = `${id}-aide`;
   const errorId = `${id}-erreur`;
-  const describedBy = [hint === undefined ? null : hintId, error === undefined ? null : errorId]
+  // Une aide posée hors du champ (règle commune à deux champs) s'ajoute à la sienne et à l'erreur
+  const describedBy = [
+    describedElsewhere ?? null,
+    hint === undefined ? null : hintId,
+    error === undefined ? null : errorId,
+  ]
     .filter((value) => value !== null)
     .join(" ");
   return (
@@ -47,16 +59,25 @@ export function TextField({
         </label>
         {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={label} />}
       </span>
-      <input
-        id={id}
-        ref={ref}
-        aria-invalid={error === undefined ? undefined : true}
-        aria-describedby={describedBy === "" ? undefined : describedBy}
-        className={classNames(FIELD_CLASSES, error === undefined ? "border-border" : "border-loss")}
-        {...inputProps}
-      />
+      <div className="relative">
+        <input
+          id={id}
+          ref={ref}
+          aria-invalid={error === undefined ? undefined : true}
+          aria-describedby={describedBy === "" ? undefined : describedBy}
+          className={classNames(
+            FIELD_CLASSES,
+            error === undefined ? "border-border" : "border-loss",
+            trailing !== undefined && "pr-12",
+          )}
+          {...inputProps}
+        />
+        {trailing !== undefined && (
+          <div className="absolute inset-y-0 right-1 flex items-center">{trailing}</div>
+        )}
+      </div>
       {hint !== undefined && (
-        <p id={hintId} className="text-xs text-text-muted">
+        <p id={hintId} className={classNames("text-xs text-text-muted", hintClassName)}>
           {hint}
         </p>
       )}

@@ -51,6 +51,31 @@
 | `papiers-de-cotation-1600.avif` / `.webp` | 19 / 18 Ko |
 | `papiers-de-cotation-960.avif` / `.webp` | 10 / 9 Ko |
 
-## Capture du tableau de bord
+## Capture du tableau de bord (retirée)
 
-Faite le 12/11/2026 sur Floorlight, compte de démonstration « Trader », à 440 px de large (densité 2), dans les deux thèmes. Elle est recadrée en 4/5 (880 × 1 100) sous le bandeau de cours, en 880 et 560 px, AVIF (33 et 21 Ko) et WebP (44 et 27 Ko). Elle ne montre aucun cours d'un fournisseur tiers (ADR-029 D3) : le titre de la page, la valeur d'un portefeuille de concours en argent virtuel et sa répartition.
+Remplacée le 12/11/2026 par la photo du parquet du New York Stock Exchange (ADR-066 D5) ; les fichiers ont été supprimés le 13/11/2026 avec l'accord de l'utilisateur.
+
+# Photo du bandeau « En pleine lumière » (pied de page, EXT-92)
+
+| | |
+|---|---|
+| Sujet | La façade du New York Stock Exchange éclairée la nuit (fronton et chapiteaux), 03/12/2008 |
+| Auteur | Georgio (Flickr, San Francisco) |
+| Source | https://commons.wikimedia.org/wiki/File:NYSE_lit_up_at_night_(3122761205).jpg (original 3 872 × 2 592, téléchargé le 13/11/2026) |
+| Licence | CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/) : usage et modification permis, attribution requise ; crédit, licence liée et retouches dites sur la page des sources |
+| Contrôle | Le recadrage écarte les drapeaux, les couronnes de Noël et les chandeliers du bas de la façade ; l'inscription du fronton, assombrie, n'est plus lisible |
+
+## Transformations
+
+Avec Pillow (environnement uv de market-engine) :
+
+1. recadrage sur toute la largeur, au format 4:1, à partir de 2 % du haut (le fronton et les chapiteaux) ;
+2. noir et blanc, contraste × 1,1 ;
+3. assombrie dans le fichier même : le pixel le plus clair vaut 96 sur 255. Le texte ivoire (`#f7f7f4`) y garde au moins 5,9:1, au-dessus de l'AA pour un petit texte (4,5:1) ;
+4. AVIF (qualité 50) et WebP (qualité 70) en 960, 1 600 et 2 400 px de large ; chargée à l'approche (`loading="lazy"`).
+
+| Fichier | Taille |
+|---|---|
+| `fronton-nyse-nuit-2400.avif` / `.webp` | 33 / 37 Ko |
+| `fronton-nyse-nuit-1600.avif` / `.webp` | 20 / 21 Ko |
+| `fronton-nyse-nuit-960.avif` / `.webp` | 10 / 11 Ko |

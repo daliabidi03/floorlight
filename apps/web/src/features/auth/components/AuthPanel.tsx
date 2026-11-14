@@ -14,19 +14,21 @@ interface AuthPanelProps {
 }
 
 /**
- * Cadre commun des écrans d'authentification : l'en-tête commun (EXT-87), puis le formulaire sur
- * un papier, au filet d'un pixel, dans le registre de la partie publique (EXT-88).
+ * Cadre commun des écrans d'authentification : un panneau de papier opaque posé devant la vidéo
+ * (EXT-94), au filet d'un pixel, dans le registre de la partie publique (EXT-88) ; l'en-tête commun
+ * (EXT-87), le formulaire, puis les liens. Il tient dans l'écran sans défilement de la page ; si des
+ * messages d'erreur l'allongent sur un très petit écran, seul le panneau défile, rien n'est coupé.
  */
 export function AuthPanel({ title, description, reason, children, footer }: AuthPanelProps) {
   return (
-    <div className="auth-panel mx-auto flex w-full max-w-md flex-col gap-6 px-6 py-8">
+    <div className="auth-panel flex max-h-full w-full max-w-[26rem] flex-col gap-4 overflow-y-auto border border-border bg-[var(--d-paper)] px-5 py-5 sm:gap-5 sm:px-8 sm:py-6">
       <PageHeader title={title} description={description} />
       {reason !== undefined && reason !== null && (
         <p className="border-l-2 border-accent-text pl-3 text-sm">{reason}</p>
       )}
-      <div className="rounded-card border border-border bg-surface-1 p-6">{children}</div>
+      <div>{children}</div>
       {footer !== undefined && (
-        <div className="flex flex-col gap-3 text-sm text-text-muted">{footer}</div>
+        <div className="flex flex-col gap-2 text-sm text-text-muted">{footer}</div>
       )}
     </div>
   );

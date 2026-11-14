@@ -31,6 +31,12 @@ const registerSchema = z
 type RegisterValues = z.infer<typeof registerSchema>;
 
 /**
+ * Page fixe (EXT-94) : sur un écran bas, l'inscription tient sans défilement en gardant pour les
+ * lecteurs d'écran seuls les deux aides secondaires ; celle du mot de passe, qui dit la règle, reste.
+ */
+const SHORT_SCREEN_HINT = "[@media(max-height:760px)]:sr-only";
+
+/**
  * Inscription d'un client (SEC-01, CTX-01) : il reçoit le rôle Trader et doit confirmer son e-mail.
  * Les collaborateurs, eux, sont invités par un administrateur.
  */
@@ -68,16 +74,17 @@ export function RegisterPage() {
       }
     >
       {sentTo === null ? (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4 sm:gap-5">
           <SocialLoginButtons redirection="/dashboard" />
           <form
             noValidate
             onSubmit={(event) => void onSubmit(event)}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-3 sm:gap-4"
           >
             <TextField
               label="Pseudonyme"
               hint="Affiché dans les classements à la place de votre nom."
+              hintClassName={SHORT_SCREEN_HINT}
               autoComplete="nickname"
               error={form.formState.errors.displayName?.message}
               {...form.register("displayName")}
@@ -87,22 +94,30 @@ export function RegisterPage() {
               type="email"
               autoComplete="email"
               hint="Chiffrée dans notre base ; elle sert à confirmer votre compte et à le récupérer."
+              hintClassName={SHORT_SCREEN_HINT}
               error={form.formState.errors.email?.message}
               {...form.register("email")}
             />
-            <PasswordField
-              label="Mot de passe"
-              autoComplete="new-password"
-              hint={PASSWORD_HINT}
-              error={form.formState.errors.password?.message}
-              {...form.register("password")}
-            />
-            <PasswordField
-              label="Confirmation du mot de passe"
-              autoComplete="new-password"
-              error={form.formState.errors.confirmation?.message}
-              {...form.register("confirmation")}
-            />
+            {/* Côte à côte dès 360 px, alignés sur leur champ : l'inscription tient dans un écran
+                bas sans défilement (EXT-94) */}
+            <div className="grid grid-cols-1 items-end gap-3 min-[360px]:grid-cols-2">
+              <PasswordField
+                label="Mot de passe"
+                autoComplete="new-password"
+                aria-describedby="regle-mot-de-passe"
+                error={form.formState.errors.password?.message}
+                {...form.register("password")}
+              />
+              <PasswordField
+                label="Confirmation du mot de passe"
+                autoComplete="new-password"
+                error={form.formState.errors.confirmation?.message}
+                {...form.register("confirmation")}
+              />
+              <p id="regle-mot-de-passe" className="text-xs text-text-muted min-[360px]:col-span-2">
+                {PASSWORD_HINT}
+              </p>
+            </div>
             {problem !== null && <ProblemNotice problem={problem} />}
             <Button type="submit" disabled={register.isPending}>
               {register.isPending ? "Création…" : "Créer mon compte"}

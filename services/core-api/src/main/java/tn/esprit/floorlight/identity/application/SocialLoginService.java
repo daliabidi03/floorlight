@@ -4,6 +4,7 @@ import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,6 +20,8 @@ import tn.esprit.floorlight.identity.domain.ExternalIdentityLink;
 import tn.esprit.floorlight.identity.domain.IdentityMailer;
 import tn.esprit.floorlight.identity.domain.OidcClient;
 import tn.esprit.floorlight.identity.domain.OidcClient.OidcFailure;
+import tn.esprit.floorlight.identity.domain.OidcEmailRequest;
+import tn.esprit.floorlight.identity.domain.OidcEmailRequests;
 import tn.esprit.floorlight.identity.domain.OidcIdentity;
 import tn.esprit.floorlight.identity.domain.OidcProvider;
 import tn.esprit.floorlight.identity.domain.OidcRequest;
@@ -33,11 +36,14 @@ import tn.esprit.floorlight.identity.domain.UserPreferencesStore;
 import tn.esprit.floorlight.shared.AuditAction;
 
 /**
- * La connexion avec Google, Microsoft, Apple ou le fournisseur de test (EXT-50, EXT-51, ADR-051).
+ * La connexion avec Google, Microsoft, Facebook, X, Apple ou le fournisseur de test (EXT-50, EXT-51,
+ * EXT-95, ADR-051, ADR-070).
  *
  * <p>Jamais de liaison sur une adresse que le fournisseur ne dit pas vérifiée : le titulaire du
- * compte confirme alors par le lien reçu à son adresse (D2). Le retour du fournisseur ne pose aucune
- * session : il rend un ticket d'une minute, échangé par la page de Floorlight (D1).
+ * compte confirme alors par le lien reçu à son adresse (D2). Un fournisseur qui ne donne aucune
+ * adresse fait saisir la sienne à la personne, qui la confirme par le lien reçu (ADR-070). Le retour
+ * du fournisseur ne pose aucune session : il rend un ticket d'une minute, échangé par la page de
+ * Floorlight (D1). Le fournisseur de test n'est montré et accepté qu'avec la clé des tests.
  */
 @Service
 public class SocialLoginService {
@@ -50,6 +56,7 @@ public class SocialLoginService {
 
     private final OidcClient client;
     private final OidcRequests requests;
+    private final OidcEmailRequests emailRequests;
     private final ExternalIdentities links;
     private final UserAccounts accounts;
     private final UserPreferencesStore preferences;
@@ -64,6 +71,7 @@ public class SocialLoginService {
     SocialLoginService(
             OidcClient client,
             OidcRequests requests,
+            OidcEmailRequests emailRequests,
             ExternalIdentities links,
             UserAccounts accounts,
             UserPreferencesStore preferences,
@@ -75,6 +83,7 @@ public class SocialLoginService {
             Clock clock) {
         this.client = client;
         this.requests = requests;
+        this.emailRequests = emailRequests;
         this.links = links;
         this.accounts = accounts;
         this.preferences = preferences;
@@ -104,16 +113,38 @@ public class SocialLoginService {
         /** La liaison demandée depuis le profil existait déjà. */
         record AlreadyLinked() implements Returned {}
 
+        /** Le fournisseur n'a donné aucune adresse : la personne en saisit une (jeton de 30 minutes). */
+        record EmailNeeded(String request) implements Returned {}
+
         record Failed(String code) implements Returned {}
     }
 
-    public Set<OidcProvider> providers() {
-        return client.configured();
+    /** Un bouton de l'écran : activé si les clés du fournisseur sont dans l'environnement. */
+    public record ProviderChoice(OidcProvider provider, boolean isEnabled) {}
+
+    /**
+     * Google, Microsoft, Facebook et X toujours, activés ou non (EXT-95) ; Apple s'il est activé ; le
+     * fournisseur de test seulement pour les tests, avec leur clé (EXT-94).
+     */
+    public List<ProviderChoice> providers(boolean hasTestAccess) {
+        Set<OidcProvider> configured = client.configured();
+        List<ProviderChoice> choices = new ArrayList<>();
+        for (OidcProvider provider : OidcProvider.ALWAYS_SHOWN) {
+            choices.add(new ProviderChoice(provider, configured.contains(provider)));
+        }
+        if (configured.contains(OidcProvider.APPLE)) {
+            choices.add(new ProviderChoice(OidcProvider.APPLE, true));
+        }
+        if (hasTestAccess && configured.contains(OidcProvider.TEST)) {
+            choices.add(new ProviderChoice(OidcProvider.TEST, true));
+        }
+        return choices;
     }
 
     @Transactional
-    public Started start(OidcProvider provider, OidcRequest.Intent intent, UUID userId) {
-        if (!client.configured().contains(provider)) {
+    public Started start(OidcProvider provider, OidcRequest.Intent intent, UUID userId, boolean hasTestAccess) {
+        boolean isHidden = provider == OidcProvider.TEST && !hasTestAccess;
+        if (isHidden || !client.configured().contains(provider)) {
             throw IdentityErrors.providerUnavailable();
         }
         Instant now = clock.instant();
@@ -196,6 +227,21 @@ public class SocialLoginService {
                         email, user.displayName(), link.provider().label()));
     }
 
+    /**
+     * L'adresse saisie après un fournisseur qui n'en donnait pas : jamais tenue pour vérifiée. Un
+     * compte existant n'est relié qu'après le lien reçu à son adresse ; un compte nouveau attend la
+     * confirmation de l'adresse saisie.
+     */
+    @Transactional
+    public Returned provideEmail(String rawRequest, String email) {
+        Instant now = clock.instant();
+        OidcEmailRequest request =
+                emailRequests.consume(OpaqueToken.hashOf(rawRequest), now).orElseThrow(IdentityErrors::invalidToken);
+        OidcIdentity identity =
+                new OidcIdentity(request.provider(), request.subject(), email.strip(), false, request.displayName());
+        return login(identity, now);
+    }
+
     @Transactional(readOnly = true)
     public List<ExternalIdentityLink> linksOf(UUID userId) {
         return links.findAllOf(userId);
@@ -232,7 +278,7 @@ public class SocialLoginService {
             return ticketFor(linked.get().userId(), now);
         }
         if (identity.email() == null || identity.email().isBlank()) {
-            return new Returned.Failed("EMAIL_MISSING");
+            return requestEmail(identity, now);
         }
         EmailIdentity email = EmailIdentity.of(identity.email(), emailFingerprint);
         Optional<UserAccount> existing = accounts.findByEmailLookup(email.lookup());
@@ -242,6 +288,20 @@ public class SocialLoginService {
                     : requestConfirmation(existing.get(), identity, now);
         }
         return createAccount(email, identity, now);
+    }
+
+    /** Aucune adresse du fournisseur : l'identité attend celle que la personne va saisir. */
+    private Returned requestEmail(OidcIdentity identity, Instant now) {
+        OpaqueToken token = OpaqueToken.generate(random);
+        emailRequests.save(
+                new OidcEmailRequest(
+                        token.hash(),
+                        identity.provider(),
+                        identity.subject(),
+                        displayNameOf(identity),
+                        now.plus(OidcEmailRequest.LIFETIME)),
+                now);
+        return new Returned.EmailNeeded(token.value());
     }
 
     /** L'adresse est vérifiée par le fournisseur : liaison faite, le titulaire est prévenu. */

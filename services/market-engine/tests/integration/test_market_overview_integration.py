@@ -12,12 +12,14 @@ Taux à 10 ans des États-Unis : courbes plates à 4 % le 23/10, puis 4,5 % le 2
 from collections.abc import Callable, Iterator
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, cast
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
+from app.api.home_snapshots import HOME_PERIOD, home_snapshots, summary_key
 from app.domain.candles import Candle, CandleSeries, Timeframe
 from app.domain.instrument_logo import LogoKind
 from app.domain.official_curve import OfficialCurve
@@ -34,6 +36,7 @@ from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.period_statistics_repository import PeriodStatisticsRepository
 from app.services.period_statistics_service import PeriodStatisticsRefresh
 from app.services.simulation_repository import SimulationRepository
+from app.services.snapshot_warmer import SnapshotWarmer
 from tests.integration.conftest import FIXED_NOW
 
 AuthorizationHeader = Callable[..., dict[str, str]]
@@ -401,3 +404,24 @@ class TestPublicFacts:
     def test_public_news_are_limited_to_twelve_titles(self, api: TestClient) -> None:
         assert api.get("/api/v1/market/public/news", params={"limit": 13}).status_code == 400
         assert get(api, "/api/v1/market/public/news", limit=12)["articles"] is not None
+
+
+class TestHomeSnapshots:
+    """L'accueil lit des réponses préparées d'avance, sur la vraie base (EXT-92, ADR-068)."""
+
+    def test_the_prepared_summary_is_what_a_visitor_reads(
+        self, api: TestClient, database_engine: Engine, measured: None
+    ) -> None:
+        app = cast("FastAPI", api.app)
+        cache = app.state.public_responses
+        warmer = SnapshotWarmer(cache, home_snapshots(database_engine, app.state.clock))
+
+        # Six instantanés : résumé et classements (visiteur, connecté), économie, calendrier
+        assert warmer.warm_once() == len(home_snapshots(database_engine, app.state.clock))
+        prepared = cache.get_or_compute(
+            summary_key(HOME_PERIOD, is_public=True), 15.0, lambda: "non préparé"
+        )
+        body = get(api, "/api/v1/market/public/overview/summary", period="ONE_DAY")
+
+        assert prepared != "non préparé"
+        assert body == prepared.model_dump(mode="json", by_alias=True)

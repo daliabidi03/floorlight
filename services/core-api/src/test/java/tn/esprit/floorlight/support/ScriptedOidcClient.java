@@ -21,7 +21,7 @@ public class ScriptedOidcClient implements OidcClient {
 
     @Override
     public Set<OidcProvider> configured() {
-        return Set.of(OidcProvider.TEST, OidcProvider.MICROSOFT);
+        return Set.of(OidcProvider.TEST, OidcProvider.MICROSOFT, OidcProvider.FACEBOOK, OidcProvider.X);
     }
 
     @Override

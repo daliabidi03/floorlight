@@ -4,45 +4,46 @@ import { useSpace } from "@/shared/lib/space";
 
 import { AuthVideo } from "./AuthVideo";
 import { BrandMark } from "./BrandMark";
-import { DisclaimerBanner } from "./DisclaimerBanner";
 import { Logotype } from "./Logotype";
 import { useAcknowledgeSignOut } from "./useAcknowledgeSignOut";
 
 /**
- * Connexion, inscription et liens reçus par e-mail (EXT-67) : un écran partagé, fixe, sans pied de
- * page. Sur un ordinateur, la vidéo d'un côté, le formulaire de l'autre, à la hauteur de la
- * fenêtre ; sur un téléphone, le formulaire seul. L'avertissement reste en haut (NFR-10).
+ * Connexion, inscription et liens reçus par e-mail (EXT-67, EXT-94) : une page fixe, qui ne défile
+ * jamais, à aucune taille. La vidéo occupe tout l'écran, assombrie ; le formulaire est posé devant,
+ * sur un panneau de papier opaque (contraste AA quel que soit l'instant de la vidéo). À partir de
+ * 1 024 px, le panneau se range à droite et laisse voir la vidéo. Ni pied de page ni bandeau : la
+ * mention « argent virtuel, aucun conseil » est sur toutes les autres pages, et le crédit de la
+ * vidéo dans Sources (demande du 13/11/2026).
  */
 export function AuthLayout() {
   useSpace("public");
   useAcknowledgeSignOut();
   return (
-    <div className="flex min-h-svh flex-col bg-bg text-text md:h-svh md:overflow-hidden">
+    <div className="auth-stage fixed inset-0 isolate flex flex-col overflow-hidden bg-[var(--d-night)] text-text">
       <a
         href="#main-content"
         className="sr-only z-50 rounded-field bg-accent px-4 py-2 text-accent-contrast focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Aller au contenu
       </a>
-      <DisclaimerBanner status={null} />
-      <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <AuthVideo />
-        <div className="flex min-h-0 flex-col md:overflow-y-auto">
-          <div className="flex items-center justify-between px-6 pt-5">
-            <Link
-              to="/"
-              aria-label="Floorlight, page d'accueil"
-              className="flex items-center gap-2.5"
-            >
-              <BrandMark size={28} />
-              <Logotype height={19} />
-            </Link>
-          </div>
-          <main id="main-content" className="flex flex-1 items-center justify-center">
-            <Outlet />
-          </main>
-        </div>
+      <AuthVideo />
+      {/* À partir de 1 024 px, le logo flotte en haut à gauche : le panneau, à droite, a toute la hauteur */}
+      <div className="flex shrink-0 items-center px-5 pt-3 sm:px-8 sm:pt-6 lg:absolute lg:top-0 lg:left-0">
+        <Link
+          to="/"
+          aria-label="Floorlight, page d'accueil"
+          className="auth-stage__brand flex min-h-11 items-center gap-2.5"
+        >
+          <BrandMark size={28} />
+          <Logotype height={19} />
+        </Link>
       </div>
+      <main
+        id="main-content"
+        className="flex min-h-0 flex-1 items-center justify-center px-4 pt-1 pb-3 sm:px-8 sm:pb-8 lg:justify-end lg:py-4 lg:pr-[max(2rem,6vw)]"
+      >
+        <Outlet />
+      </main>
     </div>
   );
 }

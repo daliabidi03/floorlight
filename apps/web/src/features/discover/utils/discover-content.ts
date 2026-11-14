@@ -1,4 +1,5 @@
 import type { ArchiveSlug } from "@/shared/lib/archive-images";
+import { BUILT_BY } from "@/shared/lib/authorship";
 
 /**
  * Les textes de la page « Découvrir » (EXT-21). Aucun chiffre ici : ceux de la page viennent de
@@ -174,6 +175,7 @@ export interface Question {
   id: string;
   question: string;
   answer: string;
+  link?: { to: string; label: string };
 }
 
 export const QUESTIONS: Question[] = [
@@ -220,7 +222,7 @@ export const QUESTIONS: Question[] = [
   {
     id: "origine",
     question: "Qui a construit Floorlight ?",
-    answer:
-      "C'est un Projet Intégré de l'option Fintech d'ESPRIT, année 2026-2027, mené par un développeur.",
+    answer: BUILT_BY,
+    link: { to: "/about", label: "À propos" },
   },
 ];

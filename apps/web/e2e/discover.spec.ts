@@ -43,7 +43,7 @@ test.describe("page Découvrir, pour tout le monde", () => {
     }
 
     const question = page.getByRole("button", {
-      name: /D'où vient ce chiffre : .* instruments suivis/,
+      name: /^.* instruments suivis : d'où vient ce chiffre \?$/,
     });
     await question.click();
     await expect(page.getByRole("dialog")).toBeVisible();

@@ -11,7 +11,7 @@ import {
   stopMainThreadTrace,
   watchLoadShifts,
 } from "./rendering";
-import { collectConsoleProblems, isAgainstRunningStack } from "./session";
+import { collectConsoleProblems, isAgainstRunningStack, openAdminSession } from "./session";
 
 /**
  * Page d'accueil scroll-chorégraphiée (ADR-063) : trois étages épinglés entre des bandes, un seul
@@ -113,6 +113,19 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     // L'avertissement est discret, dans le pied de page (NFR-10, ADR-033 D8)
     await expect(page.getByRole("note")).toHaveCount(0);
     await expect(page.getByRole("contentinfo")).toContainText("aucun conseil en investissement");
+    // Tout ce qui devait apparaître au-dessus de l'écran est apparu, même arrivé après ses
+    // données : avant le 13/11/2026, la carte d'un indice et les zones de « Économie » restaient
+    // à opacité 0 (EXT-92)
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            [...document.querySelectorAll("[data-rev]:not([data-in])")].filter(
+              (element) => element.getBoundingClientRect().bottom < 0,
+            ).length,
+        ),
+      )
+      .toBe(0);
     expect(problems).toEqual([]);
   });
 
@@ -126,6 +139,26 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     await scrollStageTo(page, "markets", 0.1);
     expect((await analyzeAccessibility(page)).violations).toEqual([]);
   });
+
+  for (const isSignedIn of [false, true]) {
+    test(`« Ouvrir le simulateur » toujours dans la barre, ${isSignedIn ? "connecté" : "visiteur"} (EXT-92)`, async ({
+      page,
+    }) => {
+      if (isSignedIn) {
+        await openAdminSession(page);
+      }
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto("/");
+        const open = page.getByRole("banner").getByRole("link", { name: "Ouvrir le simulateur" });
+        await expect(open, `${String(width)} px`).toBeInViewport({ ratio: 1 });
+        await expect(open).toHaveAttribute("href", "/dashboard");
+        // Toujours là après le défilement : la barre reste en haut de l'écran
+        await page.mouse.wheel(0, 2400);
+        await expect(open, `${String(width)} px, après défilement`).toBeInViewport({ ratio: 1 });
+      }
+    });
+  }
 
   for (const width of WIDTHS) {
     test(`${String(width)} px : aucun débordement, le mot-logo jamais coupé`, async ({ page }) => {
@@ -216,12 +249,12 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     ).toHaveCSS("color", "rgb(247, 247, 244)");
   });
 
-  test("« Quatre marchés » : chaque chiffre s'explique au clic sur « ? », jamais au survol", async ({
+  test("« Quatre marchés » : chaque chiffre s'explique quand on le clique, jamais au survol", async ({
     page,
   }) => {
     await page.goto("/");
     const section = page.getByRole("region", { name: MARKETS });
-    const question = section.getByRole("button", { name: /D'où vient ce chiffre : .* Actions \?/ });
+    const question = section.getByRole("button", { name: /Actions : d'où vient ce chiffre \?$/ });
     await question.scrollIntoViewIfNeeded();
     const card = page.getByRole("dialog");
 

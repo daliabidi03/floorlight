@@ -38,9 +38,7 @@ final class IdentityErrors {
 
     static BusinessException providerUnavailable() {
         return new BusinessException(
-                Kind.NOT_FOUND,
-                "OIDC_PROVIDER_UNAVAILABLE",
-                "Ce fournisseur n'est pas configuré sur cette plateforme.");
+                Kind.NOT_FOUND, "OIDC_PROVIDER_UNAVAILABLE", "Ce fournisseur n'est pas encore activé.");
     }
 
     static BusinessException linkNotFound() {

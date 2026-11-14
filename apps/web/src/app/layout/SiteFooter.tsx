@@ -8,6 +8,7 @@ import { useIsNearViewport } from "@/shared/lib/useIsNearViewport";
 
 import { BrandMark } from "./BrandMark";
 import { DISCLAIMER_TAIL } from "./disclaimer";
+import { FooterClosing } from "./FooterClosing";
 import { Logotype } from "./Logotype";
 
 interface FooterColumn {
@@ -57,8 +58,6 @@ const COLUMNS: FooterColumn[] = [
 ];
 /** Titres de colonne en petites capitales grises : ils rangent, les liens se lisent. */
 const COLUMN_HEADING = "text-xs font-semibold tracking-[0.12em] text-text-muted uppercase";
-/** La phrase de la bannière finale : le nom du projet dit en français (« floor light »). */
-const CLOSING_PHRASE = "En pleine lumière";
 /** Assez pour montrer d'où viennent les données ; la liste complète est sur « Sources ». */
 const SOURCES_SHOWN = 8;
 /** La liste n'est demandée qu'à l'approche du pied de page. */
@@ -166,16 +165,8 @@ export function SiteFooter() {
             </Link>
           </p>
         </div>
-        {/* Bannière finale : une phrase en grandes capitales espacées, sur une ligne, justifiée sur toute
-            la largeur (taille liée à la largeur de l'écran, plafonnée à celle du pied de page) */}
-        <p
-          lang="fr"
-          {...revealProps(2)}
-          className="mt-12 font-display text-[clamp(1.25rem,6vw,5.75rem)] leading-none font-light tracking-[0.16em] whitespace-nowrap text-text-muted uppercase [text-align-last:justify] text-justify"
-        >
-          {CLOSING_PHRASE}
-        </p>
       </div>
+      <FooterClosing />
     </footer>
   );
 }

@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 import { usePublicAcademy } from "@/features/learn/hooks/usePublicAcademy";
 import type { Provenance } from "@/shared/lib/provenance";
-import { FigureQuestion } from "@/shared/ui/FigureQuestion";
+import { ExplainedFigure } from "@/shared/ui/ExplainedFigure";
 
 import { useOfficialSources } from "../hooks/useOfficialSources";
 import { usePublicFigures } from "../hooks/usePublicFacts";
@@ -17,12 +17,23 @@ import {
   strategiesProvenance,
 } from "../utils/provenance";
 import { revealProps } from "../utils/reveal";
-import { QuestionSlot } from "./QuestionSlot";
+import { BandRule } from "./BandRule";
+import { CountUp } from "./CountUp";
 import { Words } from "./Words";
 
 const NOT_KNOWN = "—";
 const ROW_STEP_MS = 70;
 const CELL_STEP_MS = 40;
+
+/** Le chiffre d'une ligne, qui compte jusqu'à sa valeur en apparaissant (EXT-93), et son unité. */
+function Figure({ count, unit }: { count: number | null; unit: string }) {
+  return (
+    <span className="d-numeral">
+      {count === null ? NOT_KNOWN : <CountUp value={count} format={formatCount} />}{" "}
+      <span className="d-table__unit">{unit}</span>
+    </span>
+  );
+}
 
 interface ModuleLine {
   name: string;
@@ -107,6 +118,7 @@ export function ModulesTable() {
   return (
     <section aria-labelledby="home-modules" className="d-band d-band--paper">
       <div className="d-band__inner">
+        <BandRule />
         <Words
           as="h2"
           id="home-modules"
@@ -154,16 +166,15 @@ export function ModulesTable() {
                   </td>
                   <td role="cell" className="d-table__figure" {...revealProps(2, CELL_STEP_MS)}>
                     <span className="d-table__value">
-                      <span className="d-numeral">
-                        {text} <span className="d-table__unit">{line.unit}</span>
-                      </span>
                       {line.provenance === null ? (
-                        <QuestionSlot />
+                        <Figure count={line.count} unit={line.unit} />
                       ) : (
-                        <FigureQuestion
+                        <ExplainedFigure
                           provenance={line.provenance}
                           label={`${text} ${line.unit}`}
-                        />
+                        >
+                          <Figure count={line.count} unit={line.unit} />
+                        </ExplainedFigure>
                       )}
                     </span>
                   </td>

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { useOfficialSources } from "@/features/home/hooks/useOfficialSources";
+import { BUILT_BY } from "@/shared/lib/authorship";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -181,9 +182,7 @@ export function AboutPage() {
       </AboutSection>
 
       <AboutSection id="auteur" title="Qui l'a construit ?">
-        <p>
-          Mouhamed Ali ABIDI, élève ingénieur à ESPRIT, option Fintech, projet intégré 2026-2027.
-        </p>
+        <p>{BUILT_BY}</p>
         <Link
           to="/discover/trading-floor#sous-le-capot"
           className="text-sm text-info-text underline underline-offset-4"

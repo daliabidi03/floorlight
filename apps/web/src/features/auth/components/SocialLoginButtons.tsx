@@ -1,47 +1,63 @@
-import { KeyRound } from "lucide-react";
+import { useState } from "react";
 
 import { Button } from "@/shared/ui/Button";
 
 import { useSocialLogin } from "../hooks/useSocialLogin";
 import { ProblemNotice } from "./ProblemNotice";
+import { ProviderMark } from "./ProviderMark";
 
 interface SocialLoginButtonsProps {
   /** L'écran à ouvrir après la connexion. */
   redirection: string;
 }
 
+/** Ce que dit un bouton dont le fournisseur n'a pas encore ses clés (EXT-95). */
+export const NOT_ACTIVATED = "Ce fournisseur n'est pas encore activé.";
+
 /**
- * Un bouton par fournisseur configuré (EXT-50) : Google, Microsoft, Apple ou le fournisseur de test
- * local. Sans clés, un fournisseur n'a pas de bouton (ADR-051 D4) ; sans aucun, rien ne s'affiche.
+ * Les boutons des fournisseurs (EXT-50, EXT-95) : Google, Microsoft, Facebook et X toujours ; Apple
+ * s'il est activé. Un fournisseur sans clés garde son bouton, qui dit « Ce fournisseur n'est pas
+ * encore activé » au lieu de partir. Deux par ligne avec leur nom ; sur un écran bas (760 px au
+ * plus), les quatre marques sur une ligne, pour que la page tienne sans défilement : le nom reste
+ * dans le nom du bouton.
  */
 export function SocialLoginButtons({ redirection }: SocialLoginButtonsProps) {
   const { providers, startingProvider, problem, start } = useSocialLogin(redirection);
-  if (providers.length === 0) {
-    return null;
-  }
+  const [inactive, setInactive] = useState<string | null>(null);
   return (
     <section aria-label="Se connecter avec un fournisseur" className="flex flex-col gap-3">
-      {providers.map((provider) => (
-        <Button
-          key={provider.code}
-          variant="secondary"
-          icon={<KeyRound size={16} aria-hidden="true" />}
-          disabled={startingProvider !== null}
-          onClick={() => {
-            void start(provider.code);
-          }}
-        >
-          {startingProvider === provider.code
-            ? `Ouverture de ${provider.label}…`
-            : `Continuer avec ${provider.label}`}
-        </Button>
-      ))}
-      {problem !== null && <ProblemNotice problem={problem} />}
-      <p className="text-xs text-text-muted">
-        Un compte existant n'est relié que si le fournisseur garantit l'adresse e-mail.
+      <div className="grid grid-cols-2 gap-2 [@media(max-height:760px)]:grid-cols-4">
+        {providers.map((provider) => (
+          <Button
+            key={provider.code}
+            variant="secondary"
+            aria-label={`Continuer avec ${provider.label}`}
+            disabled={startingProvider !== null}
+            className="min-w-0 px-2"
+            onClick={() => {
+              if (provider.isEnabled) {
+                setInactive(null);
+                void start(provider.code);
+              } else {
+                setInactive(provider.label);
+              }
+            }}
+          >
+            <ProviderMark code={provider.code} />
+            <span className="truncate [@media(max-height:760px)]:sr-only">
+              {startingProvider === provider.code ? "…" : provider.label}
+            </span>
+          </Button>
+        ))}
+      </div>
+      <p role="status" className="text-sm empty:hidden">
+        {inactive === null ? "" : `${inactive} : ${NOT_ACTIVATED}`}
       </p>
-      {/* Écran partagé (EXT-67) : le fournisseur d'abord, puis l'adresse e-mail */}
-      <p className="flex items-center gap-3 text-sm text-text-muted" aria-hidden="true">
+      {problem !== null && <ProblemNotice problem={problem} />}
+      <p
+        className="auth-separator flex items-center gap-3 text-sm text-text-muted"
+        aria-hidden="true"
+      >
         <span className="h-px flex-1 bg-border" />
         ou avec votre adresse e-mail
         <span className="h-px flex-1 bg-border" />

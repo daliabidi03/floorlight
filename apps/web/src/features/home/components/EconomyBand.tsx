@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Link } from "react-router";
 
 import { useSession } from "@/features/auth/hooks/useSession";
@@ -12,10 +13,13 @@ import type {
   MacroIndicatorResponse,
   Zone,
 } from "@/shared/lib/api/generated/market-engine";
+import { useLastKnown } from "@/shared/lib/last-known";
 import { DataBadge } from "@/shared/ui/DataBadge";
+import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useChapterVisibility } from "../hooks/useChapterVisibility";
 import { revealProps } from "../utils/reveal";
+import { BandRule } from "./BandRule";
 import { Words } from "./Words";
 
 /** Les grandes économies, la Tunisie avec les États-Unis et la zone euro en tête (EXT-90). */
@@ -35,6 +39,8 @@ const RESERVED_FOR_MEMBERS: { zone: Zone; kind: MacroIndicatorKind }[] = [
   { zone: "TN", kind: "POLICY_RATE" },
 ];
 const SHOWN_EVENTS = 6;
+/** Les chiffres partent trois écrans avant la bande : ils sont là quand elle apparaît. */
+const EARLY_MARGIN = "300% 0px 300% 0px";
 const ZONE_STEP_MS = 60;
 
 /** Le sigle des sources, à côté de chaque chiffre ; leur nom entier est dans « Sources ». */
@@ -48,6 +54,32 @@ const SOURCE_ACRONYMS: Record<string, string> = {
   INS_CALENDAR: "INS",
   BEA_CALENDAR: "BEA",
 };
+
+/** La bande pendant sa lecture : la place des six zones et de leurs quatre chiffres. */
+function EconomySkeleton() {
+  return (
+    <div aria-busy="true">
+      <span className="sr-only" role="status">
+        Lecture des statistiques…
+      </span>
+      <ul className="d-zones" aria-hidden="true">
+        {ZONES.map((zone) => (
+          <li key={zone} className="d-zone">
+            <Skeleton className="h-6 w-28" />
+            <dl>
+              {KINDS.map(({ kind }) => (
+                <div key={kind} className="d-zone__row">
+                  <Skeleton className="h-5 w-28" />
+                  <Skeleton className="h-9 w-20" />
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** Le nom court d'une source : son sigle, sinon ce qui précède la première virgule. */
 function shortName(source: DataSourceResponse): string {
@@ -105,39 +137,65 @@ function MacroValue({
  */
 export function EconomyBand() {
   const isSignedIn = useSession() === "authenticated";
-  // Lu un écran avant d'apparaître : la bande grandit hors de la vue (ADR-015 D8, ADR-013 D9)
-  const { ref, isNear } = useChapterVisibility();
+  // Lu trois écrans avant d'apparaître : les chiffres sont là à son arrivée, et la bande grandit
+  // hors de la vue (ADR-015 D8, ADR-013 D9, EXT-92)
+  const { ref, isNear } = useChapterVisibility(EARLY_MARGIN);
   const macro = useMacroIndicators(isNear);
   const calendar = useEconomicCalendar(isNear);
-  const sourceOf = (code: string) => macro.sources.find((source) => source.code === code);
-  const calendarSourceOf = (code: string) =>
-    calendar.sources.find((source) => source.code === code);
-  const events = calendar.events.slice(0, SHOWN_EVENTS);
+  const audience = isSignedIn ? "connecte" : "visiteur";
+  const freshMacro = useMemo(
+    () =>
+      macro.isLoading || macro.error !== null
+        ? null
+        : { indicators: macro.indicators, sources: macro.sources },
+    [macro.isLoading, macro.error, macro.indicators, macro.sources],
+  );
+  const freshCalendar = useMemo(
+    () =>
+      calendar.isLoading || calendar.error !== null
+        ? null
+        : { events: calendar.events, sources: calendar.sources },
+    [calendar.isLoading, calendar.error, calendar.events, calendar.sources],
+  );
+  // Sans réponse fraîche, les dernières valeurs connues : jamais une section vide (EXT-92)
+  const knownMacro = useLastKnown(`accueil.economie.${audience}`, freshMacro);
+  const knownCalendar = useLastKnown(`accueil.calendrier.${audience}`, freshCalendar);
+  const indicators = knownMacro.value?.indicators ?? [];
+  const macroSources = knownMacro.value?.sources ?? [];
+  const calendarSources = knownCalendar.value?.sources ?? [];
+  const lastKnownAt = knownMacro.receivedAt ?? knownCalendar.receivedAt;
+  const sourceOf = (code: string) => macroSources.find((source) => source.code === code);
+  const calendarSourceOf = (code: string) => calendarSources.find((source) => source.code === code);
+  const events = (knownCalendar.value?.events ?? []).slice(0, SHOWN_EVENTS);
   // Toutes les sources de la bande, chiffres et calendrier, chacune une fois
-  const sources = [...macro.sources, ...calendar.sources].filter(
+  const sources = [...macroSources, ...calendarSources].filter(
     (source, index, all) => all.findIndex((other) => other.code === source.code) === index,
   );
-  const hasError = macro.error !== null || calendar.error !== null;
+  const hasError =
+    (macro.error !== null && knownMacro.value === null) ||
+    (calendar.error !== null && knownCalendar.value === null);
   return (
     <section ref={ref} aria-labelledby="economie" className="d-band d-economy">
       <div className="d-band__inner">
+        <BandRule />
         <Words as="h2" id="economie" className="d-title" parts={[{ text: "Économie" }]} />
         <p className="d-summary__lede">
           Les derniers chiffres officiels des grandes économies, et ce qui arrive.
         </p>
-        {macro.isLoading && (
-          <p className="d-summary__empty" role="status">
-            Lecture des statistiques…
+        {lastKnownAt !== null && (
+          <p className="d-summary__note" role="status">
+            Dernières valeurs connues, reçues le {formatDate(lastKnownAt)}.
           </p>
         )}
-        {!macro.isLoading && macro.error === null && (
+        {knownMacro.value === null && macro.error === null && <EconomySkeleton />}
+        {knownMacro.value !== null && (
           <ul className="d-zones" aria-label="Chiffres par zone">
             {ZONES.map((zone, index) => (
               <li key={zone} className="d-zone" {...revealProps(index, ZONE_STEP_MS)}>
                 <h3 className="d-zone__name">{ZONE_LABELS[zone]}</h3>
                 <dl>
                   {KINDS.map(({ kind, label }) => {
-                    const indicator = macro.indicators.find(
+                    const indicator = indicators.find(
                       (item) => item.zone === zone && item.kind === kind,
                     );
                     const isReserved =
@@ -171,7 +229,7 @@ export function EconomyBand() {
               <h3 id="economie-calendrier">À venir</h3>
               <DataBadge kind="official" />
             </div>
-            {!calendar.isLoading && events.length === 0 && calendar.error === null && (
+            {knownCalendar.value !== null && events.length === 0 && (
               <p className="d-summary__empty">Aucune publication dans les deux semaines.</p>
             )}
             {events.length > 0 && (

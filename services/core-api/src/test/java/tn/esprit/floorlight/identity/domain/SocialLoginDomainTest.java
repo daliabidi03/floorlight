@@ -51,11 +51,23 @@ class SocialLoginDomainTest {
     }
 
     @Test
-    void microsoftNeverVouchesForAnAddressGoogleAndAppleDo() {
+    void microsoftFacebookAndXNeverVouchForAnAddressGoogleAndAppleDo() {
         assertThat(OidcProvider.MICROSOFT.trustsEmailVerification()).isFalse();
+        assertThat(OidcProvider.FACEBOOK.trustsEmailVerification()).isFalse();
+        assertThat(OidcProvider.X.trustsEmailVerification()).isFalse();
         assertThat(OidcProvider.GOOGLE.trustsEmailVerification()).isTrue();
         assertThat(OidcProvider.APPLE.trustsEmailVerification()).isTrue();
         assertThat(OidcProvider.fromCode("google")).contains(OidcProvider.GOOGLE);
-        assertThat(OidcProvider.fromCode("facebook")).isEmpty();
+        assertThat(OidcProvider.fromCode("facebook")).contains(OidcProvider.FACEBOOK);
+        assertThat(OidcProvider.fromCode("myspace")).isEmpty();
+    }
+
+    @Test
+    void googleMicrosoftFacebookAndXAreAlwaysShownTheTestProviderNever() {
+        assertThat(OidcProvider.ALWAYS_SHOWN)
+                .containsExactly(OidcProvider.GOOGLE, OidcProvider.MICROSOFT, OidcProvider.FACEBOOK, OidcProvider.X);
+        assertThat(OidcProvider.FACEBOOK.protocol()).isEqualTo(OidcProvider.Protocol.OAUTH2_PROFILE);
+        assertThat(OidcProvider.X.protocol()).isEqualTo(OidcProvider.Protocol.OAUTH2_PROFILE);
+        assertThat(OidcProvider.GOOGLE.protocol()).isEqualTo(OidcProvider.Protocol.OPENID_CONNECT);
     }
 }

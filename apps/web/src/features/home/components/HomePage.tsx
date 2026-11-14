@@ -23,12 +23,12 @@ export function HomePage() {
   const root = useRef<HTMLDivElement>(null);
   const isMoving = useReducedMotion() !== true;
   useHomeMark();
-  // Chaque arrivée de la suite de la page relance la mesure des étages et l'observation
+  // Chaque arrivée de la suite de la page relance la mesure des étages
   const [contentVersion, setContentVersion] = useState(0);
   const onBelowFoldReady = useCallback(() => {
     setContentVersion((version) => version + 1);
   }, []);
-  useRevealObserver(isMoving, contentVersion);
+  useRevealObserver(isMoving);
   useScrollChoreography(root, isMoving, contentVersion);
   return (
     <div ref={root} className="didone">

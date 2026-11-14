@@ -11,6 +11,10 @@ export const HOME_PHOTO_URL =
 /** Les images de la barre latérale de l'application (EXT-89, ADR-065 D2), licence MIT. */
 export const FLUENT_EMOJI_URL = "https://github.com/microsoft/fluentui-emoji";
 
+/** La photo du bandeau « En pleine lumière » du pied de page (EXT-92), CC BY 2.0. */
+export const FOOTER_PHOTO_URL =
+  "https://commons.wikimedia.org/wiki/File:NYSE_lit_up_at_night_(3122761205).jpg";
+
 /** La photo de l'étage « Quatre marchés » de l'accueil (EXT-90, ADR-066), domaine public. */
 export const NYSE_PHOTO_URL =
   "https://commons.wikimedia.org/wiki/File:NY_stock_exchange_traders_floor_LC-U9-10548-6.jpg";

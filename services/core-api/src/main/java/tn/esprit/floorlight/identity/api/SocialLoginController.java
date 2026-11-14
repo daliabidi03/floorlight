@@ -1,13 +1,13 @@
 package tn.esprit.floorlight.identity.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Comparator;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,6 +29,8 @@ import tn.esprit.floorlight.identity.api.AuthContracts.LoginResponse;
 import tn.esprit.floorlight.identity.api.SocialLoginContracts.LinkConfirmationRequest;
 import tn.esprit.floorlight.identity.api.SocialLoginContracts.OidcProviderResponse;
 import tn.esprit.floorlight.identity.api.SocialLoginContracts.OidcStartResponse;
+import tn.esprit.floorlight.identity.api.SocialLoginContracts.SocialEmailRequest;
+import tn.esprit.floorlight.identity.api.SocialLoginContracts.SocialEmailResponse;
 import tn.esprit.floorlight.identity.api.SocialLoginContracts.TicketRequest;
 import tn.esprit.floorlight.identity.application.EmailChangeService;
 import tn.esprit.floorlight.identity.application.SocialLoginService;
@@ -55,24 +58,29 @@ public class SocialLoginController {
     private final SocialLoginService socialLogin;
     private final EmailChangeService emailChange;
     private final LoginResponder responder;
+    private final TestProviderGate testProviderGate;
     private final String publicUrl;
 
-    public SocialLoginController(
+    SocialLoginController(
             SocialLoginService socialLogin,
             EmailChangeService emailChange,
             LoginResponder responder,
+            TestProviderGate testProviderGate,
             @Value("${floorlight.mail.public-url}") String publicUrl) {
         this.socialLogin = socialLogin;
         this.emailChange = emailChange;
         this.responder = responder;
+        this.testProviderGate = testProviderGate;
         this.publicUrl = publicUrl;
     }
 
     @GetMapping("/oidc/providers")
-    @Operation(operationId = "listOidcProviders", summary = "Les fournisseurs configurés : un bouton chacun")
-    public List<OidcProviderResponse> providers() {
-        return socialLogin.providers().stream()
-                .sorted(Comparator.naturalOrder())
+    @Operation(
+            operationId = "listOidcProviders",
+            summary = "Les boutons de connexion : Google, Microsoft, Facebook et X toujours, activés ou non")
+    public List<OidcProviderResponse> providers(
+            @Parameter(hidden = true) @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey) {
+        return socialLogin.providers(testProviderGate.allows(testKey)).stream()
                 .map(OidcProviderResponse::of)
                 .toList();
     }
@@ -81,9 +89,20 @@ public class SocialLoginController {
     @Operation(
             operationId = "startOidcLogin",
             summary = "Commencer une connexion chez un fournisseur (code + PKCE) : l'adresse où aller")
-    public ResponseEntity<OidcStartResponse> start(@PathVariable String provider) {
-        SocialLoginService.Started started = socialLogin.start(providerOf(provider), OidcRequest.Intent.LOGIN, null);
+    public ResponseEntity<OidcStartResponse> start(
+            @PathVariable String provider,
+            @Parameter(hidden = true) @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey) {
+        SocialLoginService.Started started = socialLogin.start(
+                providerOf(provider), OidcRequest.Intent.LOGIN, null, testProviderGate.allows(testKey));
         return startedResponse(started);
+    }
+
+    @PostMapping("/oidc/email")
+    @Operation(
+            operationId = "provideOidcEmail",
+            summary = "L'adresse saisie quand le fournisseur n'en donne pas : elle sera confirmée par un lien")
+    public SocialEmailResponse provideEmail(@Valid @RequestBody SocialEmailRequest request) {
+        return SocialEmailResponse.of(socialLogin.provideEmail(request.request(), request.email()));
     }
 
     @RequestMapping(
@@ -168,6 +187,7 @@ public class SocialLoginController {
             case Returned.LinkPending pending -> "outcome=link-pending&email=" + encode(pending.emailHint());
             case Returned.AccountPending pending -> "outcome=account-pending";
             case Returned.AlreadyLinked linked -> "outcome=already-linked";
+            case Returned.EmailNeeded needed -> "outcome=email-needed&request=" + needed.request();
             case Returned.Failed failed -> "outcome=failed&code=" + failed.code();
         };
     }

@@ -14,6 +14,7 @@ import com.nimbusds.jwt.proc.DefaultJWTProcessor;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.time.Clock;
 import java.time.Duration;
@@ -24,6 +25,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -37,9 +40,11 @@ import tn.esprit.floorlight.identity.domain.OidcIdentity;
 import tn.esprit.floorlight.identity.domain.OidcProvider;
 
 /**
- * Le flux code + PKCE chez un fournisseur OpenID Connect (ADR-051 D1) : adresse d'autorisation,
- * échange du code, puis vérification du jeton d'identité par Nimbus (signature par les clés publiées
- * du fournisseur, émetteur, audience, expiration, {@code nonce}).
+ * Le flux code + PKCE chez un fournisseur (ADR-051 D1, ADR-070) : adresse d'autorisation, échange du
+ * code, puis l'identité. OpenID Connect : vérification du jeton d'identité par Nimbus (signature par
+ * les clés publiées du fournisseur, émetteur, audience, expiration, {@code nonce}). OAuth 2.0
+ * (Facebook, X) : lecture du profil avec le jeton d'accès, à l'adresse configurée, en HTTPS ; le
+ * jeton d'accès n'est jamais gardé.
  */
 @Component
 class NimbusOidcClient implements OidcClient {
@@ -48,6 +53,9 @@ class NimbusOidcClient implements OidcClient {
     private static final String TENANT_PLACEHOLDER = "{tenantid}";
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
     private static final Set<String> REQUIRED_CLAIMS = Set.of("sub", "iat", "exp");
+    /** Le profil OAuth 2.0, lu tel quel : chaque fournisseur range ses champs à sa façon. */
+    private static final ParameterizedTypeReference<Map<String, Object>> PROFILE =
+            new ParameterizedTypeReference<>() {};
 
     private final OidcProperties properties;
     private final Clock clock;
@@ -60,7 +68,7 @@ class NimbusOidcClient implements OidcClient {
         this.clock = clock;
         for (OidcProvider provider : OidcProvider.values()) {
             OidcProperties.Provider settings = properties.providers().get(provider.code());
-            if (settings != null && settings.isConfigured(provider == OidcProvider.APPLE)) {
+            if (settings != null && settings.isConfigured(provider)) {
                 configured.put(provider, settings);
             }
         }
@@ -86,11 +94,13 @@ class NimbusOidcClient implements OidcClient {
                 .queryParam("response_type", "code")
                 .queryParam("client_id", settings.clientId())
                 .queryParam("redirect_uri", redirectUri(provider))
-                .queryParam("scope", SCOPES)
+                .queryParam("scope", scopesOf(provider, settings))
                 .queryParam("state", state)
-                .queryParam("nonce", nonce)
                 .queryParam("code_challenge", codeChallenge)
                 .queryParam("code_challenge_method", "S256");
+        if (provider.protocol() == OidcProvider.Protocol.OPENID_CONNECT) {
+            url.queryParam("nonce", nonce);
+        }
         if (provider == OidcProvider.APPLE) {
             // Apple ne rend l'adresse et le nom qu'en réponse POST (form_post)
             url.queryParam("response_mode", "form_post");
@@ -101,7 +111,14 @@ class NimbusOidcClient implements OidcClient {
     @Override
     public OidcIdentity identify(OidcProvider provider, String code, String codeVerifier, String nonce) {
         OidcProperties.Provider settings = settingsOf(provider);
-        String idToken = exchange(provider, settings, code, codeVerifier);
+        TokenResponse tokens = exchange(provider, settings, code, codeVerifier);
+        if (provider.protocol() == OidcProvider.Protocol.OAUTH2_PROFILE) {
+            return profileIdentity(provider, readProfile(settings, tokens));
+        }
+        String idToken = tokens.idToken();
+        if (idToken == null) {
+            throw new OidcFailure("aucun jeton d'identité", null);
+        }
         try {
             JWTClaimsSet claims = processorOf(provider, settings).process(idToken, null);
             checkIssuer(settings.issuer(), claims);
@@ -117,7 +134,62 @@ class NimbusOidcClient implements OidcClient {
         }
     }
 
-    private String exchange(OidcProvider provider, OidcProperties.Provider settings, String code, String codeVerifier) {
+    /**
+     * L'identité lue dans un profil OAuth 2.0 : {@code id} et {@code name}, à la racine (Facebook) ou
+     * sous {@code data} (X) ; l'adresse dans {@code email} ou {@code confirmed_email}, jamais tenue pour
+     * vérifiée par ces fournisseurs.
+     */
+    static OidcIdentity profileIdentity(OidcProvider provider, Map<String, Object> body) {
+        Map<?, ?> profile = body.get("data") instanceof Map<?, ?> nested ? nested : body;
+        String subject = textOf(profile.get("id"));
+        if (subject == null) {
+            throw new OidcFailure("profil sans identifiant", null);
+        }
+        String email = textOf(profile.get("email"));
+        if (email == null) {
+            email = textOf(profile.get("confirmed_email"));
+        }
+        boolean isVerified = provider.trustsEmailVerification() && isTrue(profile.get("email_verified"));
+        String name = textOf(profile.get("name"));
+        return new OidcIdentity(provider, subject, email, isVerified, name == null ? "" : name);
+    }
+
+    private Map<String, Object> readProfile(OidcProperties.Provider settings, TokenResponse tokens) {
+        if (tokens.accessToken() == null) {
+            throw new OidcFailure("aucun jeton d'accès", null);
+        }
+        try {
+            Map<String, Object> body = http.get()
+                    .uri(settings.userInfoUri())
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.accessToken())
+                    .retrieve()
+                    .body(PROFILE);
+            if (body == null) {
+                throw new OidcFailure("profil vide", null);
+            }
+            return body;
+        } catch (RestClientException failure) {
+            throw new OidcFailure("lecture du profil refusée", failure);
+        }
+    }
+
+    private static String textOf(Object value) {
+        if (value == null) {
+            return null;
+        }
+        String text = value.toString().strip();
+        return text.isEmpty() ? null : text;
+    }
+
+    private static String scopesOf(OidcProvider provider, OidcProperties.Provider settings) {
+        if (settings.scopes() != null && !settings.scopes().isBlank()) {
+            return settings.scopes();
+        }
+        return provider.protocol() == OidcProvider.Protocol.OPENID_CONNECT ? SCOPES : "";
+    }
+
+    private TokenResponse exchange(
+            OidcProvider provider, OidcProperties.Provider settings, String code, String codeVerifier) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("grant_type", "authorization_code");
         form.add("code", code);
@@ -135,23 +207,30 @@ class NimbusOidcClient implements OidcClient {
                                 clock.instant())
                         : settings.clientSecret());
         try {
-            TokenResponse response = http.post()
-                    .uri(settings.tokenUri())
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(form)
-                    .retrieve()
-                    .body(TokenResponse.class);
-            if (response == null || response.idToken() == null) {
-                throw new OidcFailure("aucun jeton d'identité", null);
+            RestClient.RequestBodySpec request =
+                    http.post().uri(settings.tokenUri()).contentType(MediaType.APPLICATION_FORM_URLENCODED);
+            if (provider.protocol() == OidcProvider.Protocol.OAUTH2_PROFILE) {
+                // X exige l'authentification HTTP Basic du client ; Facebook lit le secret du formulaire
+                request.headers(headers ->
+                        headers.setBasicAuth(settings.clientId(), settings.clientSecret(), StandardCharsets.UTF_8));
             }
-            return response.idToken();
+            TokenResponse response = request.body(form).retrieve().body(TokenResponse.class);
+            if (response == null) {
+                throw new OidcFailure("aucune réponse du fournisseur", null);
+            }
+            return response;
         } catch (RestClientException failure) {
             throw new OidcFailure("échange du code refusé", failure);
         }
     }
 
-    /** La réponse du fournisseur : seul le jeton d'identité sert (le jeton d'accès n'est pas gardé). */
-    record TokenResponse(@JsonProperty("id_token") String idToken) {}
+    /**
+     * La réponse du fournisseur : le jeton d'identité (OpenID Connect), ou le jeton d'accès qui lit le
+     * profil une fois (OAuth 2.0) ; aucun n'est gardé.
+     */
+    record TokenResponse(
+            @JsonProperty("id_token") String idToken,
+            @JsonProperty("access_token") String accessToken) {}
 
     private DefaultJWTProcessor<SecurityContext> processorOf(OidcProvider provider, OidcProperties.Provider settings) {
         return processors.computeIfAbsent(provider, ignored -> {

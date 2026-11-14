@@ -50,6 +50,8 @@ class NimbusOidcClientTest {
     private RSAKey signingKey;
     private final AtomicReference<String> idToken = new AtomicReference<>();
     private final AtomicReference<String> lastTokenRequest = new AtomicReference<>();
+    private final AtomicReference<String> lastTokenAuthorization = new AtomicReference<>();
+    private final AtomicReference<String> lastProfileAuthorization = new AtomicReference<>();
     private String issuer;
     private NimbusOidcClient client;
 
@@ -62,11 +64,37 @@ class NimbusOidcClientTest {
             lastTokenRequest.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             answer(exchange, "{\"id_token\":\"" + idToken.get() + "\",\"token_type\":\"Bearer\"}");
         });
+        // Un fournisseur OAuth 2.0 (Facebook, X) : un jeton d'accès, puis le profil lu avec lui
+        server.createContext("/oauth2/token", exchange -> {
+            lastTokenRequest.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            lastTokenAuthorization.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            answer(exchange, "{\"access_token\":\"jeton-d-acces\",\"token_type\":\"bearer\"}");
+        });
+        server.createContext("/facebook/me", exchange -> {
+            lastProfileAuthorization.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            answer(exchange, "{\"id\":\"fb-1\",\"name\":\"Joueur Facebook\",\"email\":\"fb@exemple.test\"}");
+        });
+        server.createContext(
+                "/x/me",
+                exchange ->
+                        answer(exchange, "{\"data\":{\"id\":\"x-1\",\"name\":\"Joueur X\",\"username\":\"joueurx\"}}"));
         server.start();
         String base = "http://127.0.0.1:" + server.getAddress().getPort();
         issuer = base;
         OidcProperties.Provider test = new OidcProperties.Provider(
-                CLIENT, "secret", issuer, base + "/authorize", base + "/token", base + "/jwks", null, null, null);
+                CLIENT,
+                "secret",
+                issuer,
+                base + "/authorize",
+                base + "/token",
+                base + "/jwks",
+                null,
+                null,
+                null,
+                null,
+                null);
+        OidcProperties.Provider facebook = profileProvider(base, "/facebook/me", "public_profile,email");
+        OidcProperties.Provider x = profileProvider(base, "/x/me", "users.read tweet.read");
         OidcProperties.Provider microsoft = new OidcProperties.Provider(
                 CLIENT,
                 "secret",
@@ -76,10 +104,29 @@ class NimbusOidcClientTest {
                 base + "/jwks",
                 null,
                 null,
+                null,
+                null,
                 null);
         client = new NimbusOidcClient(
-                new OidcProperties("https://localhost:5443", Map.of("test", test, "microsoft", microsoft)),
+                new OidcProperties(
+                        "https://localhost:5443",
+                        Map.of("test", test, "microsoft", microsoft, "facebook", facebook, "x", x)),
                 Clock.fixed(Instant.parse("2026-11-09T10:00:00Z"), ZoneOffset.UTC));
+    }
+
+    private static OidcProperties.Provider profileProvider(String base, String profilePath, String scopes) {
+        return new OidcProperties.Provider(
+                CLIENT,
+                "secret",
+                null,
+                base + "/oauth2/authorize",
+                base + "/oauth2/token",
+                null,
+                null,
+                null,
+                null,
+                base + profilePath,
+                scopes);
     }
 
     @AfterEach
@@ -185,8 +232,55 @@ class NimbusOidcClientTest {
                 .contains("state=etat")
                 .contains("nonce=" + NONCE)
                 .doesNotContain("response_mode");
-        assertThat(client.configured()).containsExactlyInAnyOrder(OidcProvider.TEST, OidcProvider.MICROSOFT);
+        assertThat(client.configured())
+                .containsExactlyInAnyOrder(
+                        OidcProvider.TEST, OidcProvider.MICROSOFT, OidcProvider.FACEBOOK, OidcProvider.X);
         assertThatThrownBy(() -> client.authorizationUrl(OidcProvider.GOOGLE, "etat", NONCE, "defi"))
+                .isInstanceOf(OidcFailure.class);
+    }
+
+    @Test
+    void facebookGivesItsProfileWithTheAccessTokenAndItsAddressIsNeverTakenAsVerified() {
+        OidcIdentity identity = client.identify(OidcProvider.FACEBOOK, "le-code", "le-verificateur", null);
+
+        assertThat(identity.subject()).isEqualTo("fb-1");
+        assertThat(identity.name()).isEqualTo("Joueur Facebook");
+        assertThat(identity.email()).isEqualTo("fb@exemple.test");
+        assertThat(identity.isEmailVerified()).isFalse();
+        assertThat(lastProfileAuthorization.get()).isEqualTo("Bearer jeton-d-acces");
+        // Code + PKCE, et le client authentifié en HTTP Basic (exigé par X)
+        assertThat(lastTokenRequest.get())
+                .contains("code_verifier=le-verificateur")
+                .contains("redirect_uri=https%3A%2F%2Flocalhost%3A5443%2Fapi%2Fv1%2Fauth%2Foidc%2Ffacebook%2Fcallback");
+        assertThat(lastTokenAuthorization.get())
+                .isEqualTo("Basic "
+                        + Base64.getEncoder().encodeToString((CLIENT + ":secret").getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void xGivesNoAddressItsIdentityIsReadUnderData() {
+        OidcIdentity identity = client.identify(OidcProvider.X, "le-code", "le-verificateur", null);
+
+        assertThat(identity.subject()).isEqualTo("x-1");
+        assertThat(identity.name()).isEqualTo("Joueur X");
+        assertThat(identity.email()).isNull();
+        assertThat(identity.isEmailVerified()).isFalse();
+    }
+
+    @Test
+    void anOauthAddressAsksForPkceAndItsOwnScopesWithoutNonce() {
+        String url = client.authorizationUrl(OidcProvider.X, "etat", NONCE, "defi");
+
+        assertThat(url)
+                .contains("code_challenge=defi")
+                .contains("code_challenge_method=S256")
+                .contains("scope=users.read%20tweet.read")
+                .doesNotContain("nonce=");
+    }
+
+    @Test
+    void aProfileWithoutIdentifierIsRefused() {
+        assertThatThrownBy(() -> NimbusOidcClient.profileIdentity(OidcProvider.FACEBOOK, Map.of("name", "Sans id")))
                 .isInstanceOf(OidcFailure.class);
     }
 

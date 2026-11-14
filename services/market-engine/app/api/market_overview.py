@@ -18,6 +18,7 @@ from app.api.dependencies import (
     PublicResponses,
     StrategyShowcases,
 )
+from app.api.home_snapshots import movers_key, summary_key
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.api.public_cache import PRICES_MAX_AGE_SECONDS, REFERENCE_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
@@ -57,9 +58,6 @@ router = APIRouter(
 )
 public_router = APIRouter(prefix=f"{API_PREFIX}/public/overview", tags=["Public"])
 
-# Sépare les réponses des connectés de celles des visiteurs, qui ne voient pas les mêmes cours
-SIGNED_IN = "signed-in"
-
 
 @router.get(
     "/summary",
@@ -75,7 +73,7 @@ def get_summary(
 ) -> MarketSummaryResponse:
     # La même réponse pour tous les connectés, sans donnée personnelle : gardée comme une publique
     return responses.get_or_compute(
-        ("summary", period, SIGNED_IN),
+        summary_key(period, is_public=False),
         PRICES_MAX_AGE_SECONDS,
         lambda: to_summary_response(overview.summary(period, is_public=False)),
     )
@@ -98,7 +96,7 @@ def list_movers(
 ) -> MoversResponse:
     # Calcul sur tout le catalogue : deux appels en parallèle bloquaient tout le service 45 s
     return responses.get_or_compute(
-        ("movers", period, asset_class, market_code, limit, SIGNED_IN),
+        movers_key(period, asset_class, market_code, limit, is_public=False),
         PRICES_MAX_AGE_SECONDS,
         lambda: to_movers_response(
             overview.movers(period, asset_class, market_code, limit, is_public=False)
@@ -133,7 +131,7 @@ def get_public_summary(
     period: PeriodQuery = OverviewPeriod.ONE_DAY,
 ) -> MarketSummaryResponse:
     return responses.get_or_compute(
-        ("summary", period),
+        summary_key(period, is_public=True),
         PRICES_MAX_AGE_SECONDS,
         lambda: to_summary_response(overview.summary(period, is_public=True)),
     )
@@ -156,7 +154,7 @@ def list_public_movers(
     limit: LimitQuery = DEFAULT_MOVERS,
 ) -> MoversResponse:
     return responses.get_or_compute(
-        ("movers", period, asset_class, market_code, limit),
+        movers_key(period, asset_class, market_code, limit, is_public=True),
         PRICES_MAX_AGE_SECONDS,
         lambda: to_movers_response(
             overview.movers(period, asset_class, market_code, limit, is_public=True)

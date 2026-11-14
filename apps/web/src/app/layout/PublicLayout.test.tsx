@@ -57,6 +57,22 @@ describe("navigation d'un visiteur (ADR-029 D1)", () => {
     );
   });
 
+  it("le pied de page finit sur « En pleine lumière », devant une photo décorative chargée à l'approche (EXT-92)", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...publicReadHandlers() });
+    await renderAppAt("/sources");
+
+    const footer = screen.getByRole("contentinfo");
+    const phrase = within(footer).getByText("En pleine lumière");
+    const band = phrase.closest(".footer-closing");
+    const photo = band?.querySelector("img");
+    expect(photo).toHaveAttribute("alt", "");
+    expect(photo).toHaveAttribute("loading", "lazy");
+    expect(photo?.getAttribute("srcset")).toContain(
+      "/media/pied-de-page/fronton-nyse-nuit-2400.webp 2400w",
+    );
+    expect(band?.querySelector("source")).toHaveAttribute("type", "image/avif");
+  });
+
   it("la description s'ouvre aussi au clavier", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...publicReadHandlers() });
     await renderAppAt("/sources");

@@ -122,6 +122,22 @@ floorlight:
         apple-team-id: ${APPLE_TEAM_ID:}
         apple-key-id: ${APPLE_KEY_ID:}
         apple-private-key: ${APPLE_PRIVATE_KEY:}
+      # OAuth 2.0 avec lecture du profil (ADR-070) : Facebook peut donner une adresse, jamais tenue
+      # pour vérifiée ; X n'en donne pas, la personne saisit la sienne et la confirme par le lien reçu
+      facebook:
+        client-id: ${OIDC_FACEBOOK_CLIENT_ID:}
+        client-secret: ${OIDC_FACEBOOK_CLIENT_SECRET:}
+        authorization-uri: https://www.facebook.com/v23.0/dialog/oauth
+        token-uri: https://graph.facebook.com/v23.0/oauth/access_token
+        user-info-uri: https://graph.facebook.com/v23.0/me?fields=id,name,email
+        scopes: public_profile,email
+      x:
+        client-id: ${OIDC_X_CLIENT_ID:}
+        client-secret: ${OIDC_X_CLIENT_SECRET:}
+        authorization-uri: https://x.com/i/oauth2/authorize
+        token-uri: https://api.x.com/2/oauth2/token
+        user-info-uri: https://api.x.com/2/users/me
+        scopes: users.read tweet.read
       test:
         client-id: ${OIDC_TEST_CLIENT_ID:}
         client-secret: ${OIDC_TEST_CLIENT_SECRET:}
@@ -129,6 +145,9 @@ floorlight:
         authorization-uri: ${OIDC_TEST_AUTHORIZATION_URI:}
         token-uri: ${OIDC_TEST_TOKEN_URI:}
         jwks-uri: ${OIDC_TEST_JWKS_URI:}
+    # Le fournisseur de test n'est montré et accepté qu'avec cette clé, envoyée par les parcours de
+    # test dans l'en-tête X-Floorlight-Test-Provider (EXT-94, ADR-070)
+    test-access-key: ${OIDC_TEST_CLIENT_SECRET:}
   # Clés générées par « task env » (ADR-005 §3) : core-api refuse de démarrer si l'une manque
   security:
     field-encryption-key: ${FIELD_ENCRYPTION_KEY:}

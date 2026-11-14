@@ -86,10 +86,9 @@ async function scrollToTheEnd(page: Page): Promise<void> {
   }
 }
 
-/** Ouvre la fiche d'un chiffre au survol et lit ses liens. */
-/** Les liens de la fiche d'un chiffre de l'accueil, ouverte au clic sur son « ? » (EXT-20). */
+/** Les liens de la fiche d'un chiffre de l'accueil, ouverte au clic sur le chiffre (EXT-20, EXT-92). */
 async function addressesOfQuestion(page: Page, index: number): Promise<SourceAddress[]> {
-  const question = page.getByRole("button", { name: /^D'où vient ce chiffre/ }).nth(index);
+  const question = page.getByRole("button", { name: /: d'où vient ce chiffre \?$/ }).nth(index);
   await question.scrollIntoViewIfNeeded();
   await question.click();
   const card = page.getByRole("dialog");
@@ -196,7 +195,7 @@ test.describe("liens des pages publiques", () => {
     await scrollToTheEnd(page);
     await expect(page.getByRole("table")).toContainText(/\d\s*instruments/);
 
-    const questions = page.getByRole("button", { name: /^D'où vient ce chiffre/ });
+    const questions = page.getByRole("button", { name: /: d'où vient ce chiffre \?$/ });
     const questionCount = await questions.count();
     expect(questionCount, "les chiffres de la page").toBeGreaterThanOrEqual(MIN_SOURCE_QUESTIONS);
     const links: SourceAddress[] = [];

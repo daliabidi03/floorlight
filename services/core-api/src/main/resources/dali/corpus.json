@@ -2881,6 +2881,33 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-068",
+   "kind": "DECISION",
+   "title": "ADR-068 — Un accueil fiable : bouton toujours là, bandes jamais vides, chiffres qui s'expliquent",
+   "text": "D1 — « Ouvrir le simulateur » toujours dans la barre Cause trouvée. Deux causes cumulées : le bouton portait l'attribut d'apparition (data-rev) alors qu'il naît après l'observateur quand la session arrive en retard ; il n'était donc jamais révélé (opacité 0). Et il était masqué sous 640 px. Choix. Le bouton n'a plus d'animation d'apparition et reste visible à toutes les largeurs, connecté ou non (un visiteur y trouve la connexion, puis le simulateur). Pour qu'il tienne à 320 px : le logotype se replie sur le symbole sous 400 px (le nom reste lu par un lecteur d'écran), les cinq liens passent …",
+   "link": "",
+   "source": "docs/decisions/ADR-068-accueil-fiable.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-069",
+   "kind": "DECISION",
+   "title": "ADR-069 — L'accueil : effets au défilement plus fluides",
+   "text": "Tout l'existant reste : mot-logo, trois étages épinglés (ouverture, port de nuit, quatre marchés), mots qui montent, lignes qui s'allument, apparitions atome par atome, barre de lecture dorée en haut de l'écran. La demande en veut davantage, plus élégants, sans perdre la fluidité ni la note Lighthouse sur téléphone (≥ 90).",
+   "link": "",
+   "source": "docs/decisions/ADR-069-accueil-effets-au-defilement.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-070",
+   "kind": "DECISION",
+   "title": "ADR-070 — Connexion : page fixe devant la vidéo, quatre fournisseurs, mot de passe oublié",
+   "text": "D1 — Une page fixe devant la vidéo La vidéo du carnet d'ordres (Tima Miroshnichenko, licence Pexels) occupe tout l'écran, en noir et blanc, sous un voile noir à 62 % ; le formulaire est posé devant, sur un panneau de papier opaque (le contraste AA ne dépend jamais de l'instant de la vidéo). À partir de 1 024 px, le panneau se range à droite et le logo flotte en haut à gauche ; au-dessous, le panneau est centré sous le logo. Le logo est en ivoire sur le voile (5,9:1 au pire pixel). Aucun défilement, rien de coupé à 1 440 × 900, 1 280 × 720, 768 × 1 024 et 390 × 667 (e2e/auth-page.spec.ts, 8 …",
+   "link": "",
+   "source": "docs/decisions/ADR-070-connexion-page-fixe-et-fournisseurs.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",

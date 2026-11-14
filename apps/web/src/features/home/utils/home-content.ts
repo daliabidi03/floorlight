@@ -1,4 +1,5 @@
 import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
+import { BUILT_BY } from "@/shared/lib/authorship";
 
 import type { WordsPart } from "../types/words";
 
@@ -89,8 +90,7 @@ export const FAQ: FaqEntry[] = [
   },
   {
     question: "Qui a construit Floorlight ?",
-    answer:
-      "C'est le projet intégré d'ESPRIT, option Fintech, 2026-2027, construit par une seule personne.",
+    answer: BUILT_BY,
     link: { to: "/about", label: "À propos" },
   },
 ];

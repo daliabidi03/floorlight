@@ -3,14 +3,9 @@ import { useState } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 import { useIsPageIdle } from "@/shared/lib/useIsPageIdle";
-import { useMediaQuery } from "@/shared/lib/use-media-query";
-
-import { AUTH_VIDEO_URL } from "@/features/sources/utils/credits";
 
 /** Noir et blanc, comme les autres images du site : les chiffres filmés restent une texture. */
 const FRAMING = "absolute inset-0 size-full object-cover grayscale contrast-[1.05]";
-/** Le panneau de la vidéo paraît à partir de 768 px (`md`). */
-const PANEL_SHOWN = "(min-width: 768px)";
 
 function keepPoster() {
   return undefined;
@@ -27,71 +22,52 @@ function startSilently(video: HTMLVideoElement | null) {
 }
 
 /**
- * Le visuel de la connexion et de l'inscription (EXT-67) : un carnet d'ordres qui défile sur un
- * écran de marché, vidéo de Tima Miroshnichenko (licence Pexels), en boucle, muette, décorative.
- * L'image fixe d'abord ; la vidéo une fois la page au repos ; avec « réduire les animations »,
- * l'image reste et rien ne bouge.
+ * Le fond de la connexion et de l'inscription (EXT-67, EXT-94) : un carnet d'ordres qui défile sur
+ * un écran de marché, vidéo de Tima Miroshnichenko (licence Pexels, créditée dans Sources), en
+ * plein écran, en boucle, muette, décorative. Un voile sombre la tient en retrait du panneau. L'image
+ * fixe d'abord ; la vidéo une fois la page au repos ; avec « réduire les animations », l'image reste
+ * et rien ne bouge.
  */
 export function AuthVideo() {
   const isReduced = useReducedMotion() === true;
   const isIdle = useIsPageIdle();
-  // Sur un téléphone, le panneau est caché : la vidéo n'est ni chargée ni jouée
-  const isPanelShown = useMediaQuery(PANEL_SHOWN);
   const [isPlaying, setIsPlaying] = useState(false);
   return (
-    // Le registre public (EXT-88) : une petite fenêtre au filet d'un pixel posée sur le papier, comme
-    // la capture de l'accueil ; l'image en noir et blanc, comme les autres images du site
-    <div
-      aria-hidden="true"
-      className="hidden flex-col items-center justify-center gap-4 bg-surface-1 px-10 md:flex"
-    >
-      <div className="relative aspect-[4/5] w-full max-w-[26rem] overflow-hidden border border-border bg-[var(--night-0)]">
-        <picture>
-          <source media="(max-width: 1100px)" srcSet="/media/auth/marche-poster-640.webp" />
-          <img
-            src="/media/auth/marche-poster-960.webp"
-            alt=""
-            width={960}
-            height={506}
-            className={FRAMING}
-          />
-        </picture>
-        {isIdle && !isReduced && isPanelShown && (
-          <video
-            ref={startSilently}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            disablePictureInPicture
-            tabIndex={-1}
-            onPlaying={() => {
-              setIsPlaying(true);
-            }}
-            className={classNames(
-              FRAMING,
-              "transition-opacity duration-[var(--duration-ample)]",
-              isPlaying ? "opacity-100" : "opacity-0",
-            )}
-          >
-            <source src="/media/auth/marche-960.mp4" type="video/mp4" />
-          </video>
-        )}
-      </div>
-      <p className="w-full max-w-[26rem] text-xs text-text-muted">
-        Vidéo d'ambiance :{" "}
-        <a
-          href={AUTH_VIDEO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+    <div aria-hidden="true" className="auth-video absolute inset-0 -z-10">
+      <picture>
+        <source media="(max-width: 700px)" srcSet="/media/auth/marche-poster-640.webp" />
+        <img
+          src="/media/auth/marche-poster-960.webp"
+          alt=""
+          width={960}
+          height={506}
+          className={FRAMING}
+        />
+      </picture>
+      {isIdle && !isReduced && (
+        <video
+          ref={startSilently}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
           tabIndex={-1}
-          className="underline underline-offset-2"
+          onPlaying={() => {
+            setIsPlaying(true);
+          }}
+          className={classNames(
+            FRAMING,
+            "transition-opacity duration-[var(--duration-ample)]",
+            isPlaying ? "opacity-100" : "opacity-0",
+          )}
         >
-          Tima Miroshnichenko, Pexels
-        </a>
-        .
-      </p>
+          <source src="/media/auth/marche-960.mp4" type="video/mp4" />
+        </video>
+      )}
+      {/* Le voile : la vidéo reste une ambiance, le logo ivoire reste lisible en haut à gauche */}
+      <div className="absolute inset-0 bg-[color-mix(in_oklab,var(--d-night)_62%,transparent)]" />
     </div>
   );
 }

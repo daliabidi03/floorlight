@@ -83,17 +83,12 @@ export function LoginPage() {
       title="Se connecter"
       reason={reason}
       footer={
-        <>
-          <Link to="/forgot-password" className="underline hover:text-text">
-            Mot de passe oublié ?
+        <p>
+          Pas encore de compte ?{" "}
+          <Link to="/register" className="underline hover:text-text">
+            Créer un compte
           </Link>
-          <p>
-            Pas encore de compte ?{" "}
-            <Link to="/register" className="underline hover:text-text">
-              Créer un compte
-            </Link>
-          </p>
-        </>
+        </p>
       }
     >
       {challengeToken === null ? (
@@ -111,12 +106,21 @@ export function LoginPage() {
               error={form.formState.errors.email?.message}
               {...form.register("email")}
             />
-            <PasswordField
-              label="Mot de passe"
-              autoComplete="current-password"
-              error={form.formState.errors.password?.message}
-              {...form.register("password")}
-            />
+            <div className="flex flex-col gap-1.5">
+              <PasswordField
+                label="Mot de passe"
+                autoComplete="current-password"
+                error={form.formState.errors.password?.message}
+                {...form.register("password")}
+              />
+              {/* Là où on le cherche : sous le mot de passe, toujours visible (EXT-96) */}
+              <Link
+                to="/forgot-password"
+                className="inline-flex min-h-10 items-center self-end text-sm underline underline-offset-4 hover:text-accent-text"
+              >
+                Mot de passe oublié ?
+              </Link>
+            </div>
             {problem !== null && <ProblemNotice problem={problem} />}
             {problem?.code === "EMAIL_NOT_VERIFIED" &&
               (resend.isSuccess ? (

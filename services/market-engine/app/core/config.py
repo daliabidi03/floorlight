@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     # Processus de fond (market-feed, news-feed) : fichier touché à chaque battement de cœur, dont
     # la vérification de santé de Docker lit la date sans lancer Python (ADR-004 §4 ter).
     heartbeat_file: Path | None = Field(default=None, alias="HEARTBEAT_FILE")
+    # Préparateur des réponses de l'accueil (EXT-92, ADR-068) : actif dans le service ; les tests
+    # le coupent pour garder la base de données à eux
+    is_snapshot_warmer_enabled: bool = Field(default=True, alias="SNAPSHOT_WARMER_ENABLED")
     # Mesures du chapitre « Sous le capot » de la page d'accueil, lues dans Prometheus (ADR-015 D6)
     prometheus_url: str = Field(default="http://prometheus:9090", alias="PROMETHEUS_URL")
     # `task data:download` : la SEC exige une adresse de contact dans l'en-tête de chaque requête

@@ -5,6 +5,79 @@
 
 ---
 
+## 13/11/2026 (journée) — Accueil fiable, effets au défilement, connexion devant la vidéo (EXT-92 à EXT-96)
+
+Demande du 13/11/2026, mot pour mot : [`docs/demandes/2026-11-13-accueil-connexion.md`](demandes/2026-11-13-accueil-connexion.md). Branche `feature/EXT-92-accueil-connexion`. ADR-068, ADR-069, ADR-070 ; `docs/02` §20.
+
+### Ma demande → ce qui est fait → preuve
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Accueil 1 — « Ouvrir le simulateur » disparaît parfois | **Cause :** le bouton portait l'animation d'apparition et naissait après l'observateur quand la session arrivait tard (opacité 0 pour toujours) ; il était aussi caché sous 640 px. Toujours dans la barre, connecté ou non, de 320 à 1 440 px. | `HomePage.test.tsx` (test qui reproduisait), `e2e/home.spec.ts` (5 largeurs × visiteur et connecté, avant et après défilement) |
+| Accueil 2 — « Résumé des marchés » et « Économie » lents, parfois vides | **Trois causes :** cache de 15 s sans valeur de repli (calcul jusqu'à 1 s à l'expiration, rien en cas d'échec) ; lecture un écran avant seulement, simple ligne de texte en attente ; **cartes affichées après leurs données jamais révélées** (opacité 0). Instantanés préparés toutes les 10 s, réponse périmée servie et recalculée en arrière-plan ; lecture trois écrans avant ; squelettes à la taille ; dernières valeurs connues avec leur date ; observateur qui suit les éléments ajoutés. | classements d'un connecté 667 → 12 ms (médiane), `docs/captures/design/lot-5/latence-avant-apres.webp` ; planche `lot-5/avant-apres/accueil-3-resume-390.webp` (avant : carte TUNINDEX invisible) ; `HomeMarketBands.test.tsx`, `test_public_response_cache.py`, `test_snapshot_warmer.py` |
+| Accueil 3 — plus de boutons « ? » | Le chiffre est le bouton : soulignement pointillé, curseur main, Entrée/Échap, toucher, nom qui commence par le texte visible. « Quatre marchés », « Ce que vous trouvez ici », « Découvrir » ; icône « ? » de « Horaires non connus » retirée. | `ExplainedFigure.test.tsx`, `HomePage.test.tsx`, `DiscoverPage.test.tsx`, `e2e/home.spec.ts`, `e2e/public-links.spec.ts`, `e2e/discover.spec.ts` |
+| Accueil 4 — FAQ « Qui a construit Floorlight ? » | La phrase demandée, mot pour mot, suivie de « À propos » ; la même dans la FAQ de « Découvrir » et sur À propos. | `HomePage.test.tsx`, `AboutPage.test.tsx` |
+| Accueil 5 — bandeau « En pleine lumière » | Façade du NYSE la nuit (Georgio, CC BY 2.0), recadrée, noir et blanc, assombrie dans le fichier (5,9:1 au pire pixel), chargée à l'approche ; crédit, licence et retouches dans Sources. | `PublicLayout.test.tsx`, `SourcesPage.test.tsx`, `docs/medias-accueil.md`, planche `accueil-5-pied-*` |
+| Accueil 6 — effets au défilement | Tout l'existant gardé ; ajoutés : filet tracé en tête de chaque bande, chiffres qui comptent, ruban du résumé qui glisse avec la page, parallaxe légère des deux photos ; barre de lecture (existante). Un seul gestionnaire `requestAnimationFrame`, un seul observateur ; rien avec « réduire les animations ». | `choreography.test.ts`, `CountUp.test.tsx`, `HomePage.test.tsx` ; `e2e/home.spec.ts` « aucun décalage ni tâche longue » (a trouvé un décalage de 0,0001 du compte, corrigé) ; **Lighthouse téléphone 92** (91, 92, 92), accessibilité 100, CLS 0 |
+| Connexion 1 — page fixe | Aucun défilement, rien de coupé à 1 440 × 900, 1 280 × 720, 768 × 1 024, 390 × 667, connexion et inscription. | `e2e/auth-page.spec.ts` (8 cas, interface et plateforme réelle) |
+| Connexion 2 — vidéo plein écran, panneau lisible | Vidéo plein écran sous un voile à 62 %, panneau de papier opaque (AA), logo ivoire. | `AuthLayout.test.tsx`, planches `lot-5/avant-apres/login-*`, `register-*` |
+| Connexion 3 — retirer deux phrases | Retirées ; crédit de la vidéo gardé dans Sources. | `AuthLayout.test.tsx`, `e2e/auth-page.spec.ts` |
+| Connexion 4 — Google, Microsoft, Facebook, X | Quatre boutons toujours visibles ; sans clés : « Ce fournisseur n'est pas encore activé ». Facebook et X ajoutés au même mécanisme (code + PKCE), profil lu avec le jeton d'accès ; sans adresse vérifiée, confirmation par lien ; sans adresse du tout (X), la personne la saisit. Guide complété (étapes gratuites). | `NimbusOidcClientTest` (faux fournisseur : Facebook, X), `SocialLoginIntegrationTest` (12), `SocialLogin.test.tsx`, `e2e/social-login.spec.ts` ; **ce qui marche de bout en bout :** Google et Microsoft (même code que le fournisseur de test, vérifié) ; **ce qui attend des clés :** Facebook et X (code et tests verts, premier essai réel à faire avec leurs clés) |
+| Connexion 5 — mot de passe oublié | Lien sous le mot de passe, toujours visible ; le serveur faisait déjà le lien unique de 30 min, les règles, la fermeture des sessions et l'audit. Parcours réel complet ajouté. | `e2e/identity.spec.ts` (Mailpit, règle refusée, lien rejoué refusé, autre session fermée, ancien mot de passe refusé, audit « Mot de passe réinitialisé ») vert sur la plateforme |
+| Réponses 1 à 4 | Fournisseur de test : jamais montré au public (clé des tests) ; scénario « test » supprimé (sauvegarde d'abord) ; démos « Hausse des taux » supprimées, exemples de `task seed` gardés ; anciennes captures du tableau de bord supprimées. | ADR-070 D4 ; commits `4828a92a` et précédents ; `SocialLoginIntegrationTest` |
+
+### Décisions prises à ta place
+
+1. « Ouvrir le simulateur » aussi pour un visiteur (il mène à la connexion, puis au simulateur) ; sous 1 280 px, les cinq liens passent dans le menu pour que le bouton tienne ; sous 400 px, le logo seul (le nom reste lu).
+2. Les bulles ⓘ de l'application ne sont pas des « ? » : gardées (elles expliquent un terme, EXT-87). EXT-20 disait « bouton « ? » » : EXT-92, plus récente, en remplace la forme ; je n'ai pas modifié `docs/01` au-delà des exigences ajoutées.
+3. Une photo plutôt qu'une vidéo pour « En pleine lumière » : le pied de page est sur toutes les pages publiques.
+4. Le ruban du résumé est décoratif pour un lecteur d'écran (mêmes chiffres juste en dessous) ; il n'avance qu'avec la page.
+5. L'avertissement « argent virtuel, aucun conseil » retiré de la connexion à ta demande ; il reste sur toutes les autres pages (NFR-10).
+6. Sur un écran bas, les marques seules des fournisseurs et les deux aides secondaires de l'inscription réservées aux lecteurs d'écran ; les deux mots de passe côte à côte dès 360 px.
+7. Apple n'a de bouton qu'activé (programme payant) ; il n'est pas parmi les quatre toujours visibles.
+8. Fournisseur de test : caché par une clé (déjà dans `.env`) plutôt que retiré de la plateforme, pour que les parcours réels de la nuit continuent de l'utiliser. Il ouvrait jusqu'ici n'importe quel compte à qui le connaissait : faille fermée.
+9. L'en-tête de la clé des tests n'est pas décrit dans le contrat OpenAPI public.
+10. Facebook : API Graph v23.0 ; X : profil sans adresse (`/2/users/me`), pour ne pas dépendre d'un champ dont l'accès varie selon l'offre.
+11. Le champ mot de passe a été corrigé pour tous les écrans (bouton « afficher » décalé quand le libellé passait sur deux lignes).
+12. Critique indépendante : les trois sous-agents de la session étaient déjà utilisés (règle 8) ; relecture faite par moi selon la grille §11 (un défaut corrigé : « Mot de passe oublié ? » à 32 px de haut, porté à 40). Une critique indépendante de l'accueil et de la connexion est à faire dans une nouvelle session.
+
+### Mise en ligne (journée, un conteneur à la fois)
+
+Avant chaque construction : `docker builder prune -f`, puis `df -k /` (27 à 28 Go libres).
+
+| Conteneur | Étiquette de retour | Coupure | Retour en une commande |
+|---|---|---|---|
+| market-engine (instantanés) | `avant-ext92` | 5,4 s | `docker tag floorlight-market-engine:avant-ext92 floorlight-market-engine:latest && docker compose up -d --no-deps --wait market-engine` |
+| web (accueil) | `avant-ext92-accueil` | ~11 s | `docker tag floorlight-web:avant-ext92-accueil floorlight-web:latest && docker compose up -d --no-deps --wait web` |
+| core-api (Facebook, X, fournisseur de test caché ; Flyway V84), deux fois | `avant-ext94` | 16 à 17 s | `docker tag floorlight-core-api:avant-ext94 floorlight-core-api:latest && docker compose up -d --no-deps --wait core-api` (V84 n'ajoute qu'une table et élargit une contrainte : compatible avec l'ancienne image) |
+| web (connexion) | `avant-ext94` | 11 s | `docker tag floorlight-web:avant-ext94 floorlight-web:latest && docker compose up -d --no-deps --wait web` |
+| web (cible de 40 px) | `avant-ext94-cible` | 11 s | `docker tag floorlight-web:avant-ext94-cible floorlight-web:latest && docker compose up -d --no-deps --wait web` |
+| core-api (corpus de Dali) | `avant-ext94-dali` | 17 s | `docker tag floorlight-core-api:avant-ext94-dali floorlight-core-api:latest && docker compose up -d --no-deps --wait core-api` |
+
+### Vérifications de la journée
+
+- core-api : suite complète **961 tests verts** ; client TypeScript régénéré depuis le contrat exporté.
+- web : lint, format, types verts ; Vitest **1 555 / 1 556** : un échec hors périmètre (`TrendPredictionCard.test.tsx`, attente d'une seconde dépassée pendant la suite complète), vert 3 fois sur 3 seul.
+- Parcours d'interface ciblés : accueil 20, identité, connexion sociale, densité de texte, états, responsive, polices : 207 réussis ; page fixe 8.
+- Parcours réels ciblés : 42 réussis (accueil, page fixe, connexion sociale, liens publics, découvrir) + 2 d'administration (mot de passe oublié, journal).
+- Lighthouse téléphone de l'accueil : 92 / 100 / CLS 0.
+
+**`task check` de jour, sans l'étape de construction (règle du 12/11/2026) :** lint 0, types 0, parcours d'interface 442 réussis, `task test` vert après trois corrections trouvées par lui :
+- `test:ci` : la matrice citait encore `FigureQuestion.test.tsx` (EXT-20), et le corpus de Dali ne contenait pas les ADR-068 à 070 (reconstruit, core-api remis en ligne : étiquette `avant-ext94-dali`, 17 s) ;
+- market-engine : un test d'intégration décrivait l'ancien cache (recalcul bloquant à l'expiration) ; il vérifie maintenant les deux temps d'ADR-068.
+
+Résultat final de `task test` : web 1 556, market-engine 1 435, ai-service 256, risk-lab 299, bibliothèques Python 141, faux fournisseur 6, core-api 961, gateway 95, CI 6 : tout vert.
+
+**Prochaine étape :** série complète des parcours réels **à 1 h** (programmée, attente de charge < 10), puis fusion de la PR #55 sur sortie verte, avec vérification locale (ADR-032).
+
+**Problèmes ouverts :**
+- Facebook et X : premier essai réel à faire dès que leurs clés sont dans `.env` (guide §3, §4).
+- Critique indépendante de l'accueil et de la connexion (nouvelle session).
+- Le guide de connexion sociale montre encore des captures prises avec le fournisseur de test (09/11) : à reprendre quand une vraie clé sera là.
+- En-tête de la matrice : « 230 identifiants » alors que le tableau en compte 235 (signalé par l'autre session ; non modifié).
+
+---
+
 ## 13/11/2026 — Accueil : Lighthouse sur téléphone à 92 (EXT-86)
 
 La série de nuit de l'autre session de travail (lots 2 à 4) a mesuré l'accueil sur téléphone :

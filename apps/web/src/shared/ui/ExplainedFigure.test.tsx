@@ -6,26 +6,28 @@ import type { Provenance } from "@/shared/lib/provenance";
 import { stubPlatform } from "@/test/fake-api";
 import { renderWithQueryClient } from "@/test/render";
 
-import { FigureQuestion } from "./FigureQuestion";
+import { ExplainedFigure } from "./ExplainedFigure";
 
 const PROVENANCE: Provenance = {
   kind: "computed",
   method: "Compté par Floorlight dans son catalogue.",
   sources: [],
 };
-const BUTTON_NAME = "D'où vient ce chiffre : 956 actions ?";
+const BUTTON_NAME = "956 actions : d'où vient ce chiffre ?";
 
 function renderQuestion() {
   renderWithQueryClient(
     <>
       <p>Autour du chiffre</p>
-      <FigureQuestion provenance={PROVENANCE} label="956 actions" />
+      <ExplainedFigure provenance={PROVENANCE} label="956 actions">
+        956
+      </ExplainedFigure>
     </>,
   );
   return screen.getByRole("button", { name: BUTTON_NAME });
 }
 
-describe("le bouton « ? » d'un chiffre (EXT-20)", () => {
+describe("un chiffre qui s'explique au clic (EXT-20, EXT-92)", () => {
   beforeEach(() => {
     stubPlatform({});
   });

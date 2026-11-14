@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.identity.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,14 +37,19 @@ public class ExternalIdentityController {
 
     private final SocialLoginService socialLogin;
     private final EmailChangeService emailChange;
+    private final TestProviderGate testProviderGate;
 
-    public ExternalIdentityController(SocialLoginService socialLogin, EmailChangeService emailChange) {
+    ExternalIdentityController(
+            SocialLoginService socialLogin, EmailChangeService emailChange, TestProviderGate testProviderGate) {
         this.socialLogin = socialLogin;
         this.emailChange = emailChange;
+        this.testProviderGate = testProviderGate;
     }
 
     @GetMapping("/external-identities")
-    @Operation(operationId = "listMyExternalIdentities", summary = "Mes comptes reliés (Google, Microsoft, Apple)")
+    @Operation(
+            operationId = "listMyExternalIdentities",
+            summary = "Mes comptes reliés (Google, Microsoft, Facebook, X, Apple)")
     public List<ExternalIdentityResponse> links(@AuthenticationPrincipal Jwt jwt) {
         return socialLogin.linksOf(userOf(jwt)).stream()
                 .map(ExternalIdentityResponse::of)
@@ -54,9 +61,14 @@ public class ExternalIdentityController {
             operationId = "startAccountLink",
             summary = "Relier un fournisseur : l'adresse où aller ; la liaison sera confirmée par e-mail")
     public ResponseEntity<OidcStartResponse> startLink(
-            @PathVariable String provider, @AuthenticationPrincipal Jwt jwt) {
-        return SocialLoginController.startedResponse(
-                socialLogin.start(SocialLoginController.providerOf(provider), OidcRequest.Intent.LINK, userOf(jwt)));
+            @PathVariable String provider,
+            @AuthenticationPrincipal Jwt jwt,
+            @Parameter(hidden = true) @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey) {
+        return SocialLoginController.startedResponse(socialLogin.start(
+                SocialLoginController.providerOf(provider),
+                OidcRequest.Intent.LINK,
+                userOf(jwt),
+                testProviderGate.allows(testKey)));
     }
 
     @DeleteMapping("/external-identities/{linkId}")
