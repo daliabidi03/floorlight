@@ -106,7 +106,7 @@
    "text": "Activer le compte créé pour vous par un administrateur.",
    "link": "/accept-invitation",
    "source": "La page Activer le compte créé pour vous par un administrateur.",
-   "audience": "ALL"
+   "audience": "VISITOR"
   },
   {
    "id": "page:/actuarial",
@@ -286,7 +286,7 @@
    "text": "Terminer la connexion commencée chez un fournisseur.",
    "link": "/auth/social",
    "source": "La page Terminer la connexion commencée chez un fournisseur.",
-   "audience": "ALL"
+   "audience": "VISITOR"
   },
   {
    "id": "page:/confirm-email-change",
@@ -295,7 +295,7 @@
    "text": "Confirmer votre nouvelle adresse e-mail.",
    "link": "/confirm-email-change",
    "source": "La page Confirmer votre nouvelle adresse e-mail.",
-   "audience": "ALL"
+   "audience": "VISITOR"
   },
   {
    "id": "page:/dashboard",
@@ -340,7 +340,7 @@
    "text": "Recevoir un lien pour choisir un nouveau mot de passe.",
    "link": "/forgot-password",
    "source": "La page Recevoir un lien pour choisir un nouveau mot de passe.",
-   "audience": "ALL"
+   "audience": "VISITOR"
   },
   {
    "id": "page:/game-room",
@@ -385,7 +385,7 @@
    "text": "Confirmer le lien entre votre compte et un fournisseur.",
    "link": "/link-account",
    "source": "La page Confirmer le lien entre votre compte et un fournisseur.",
-   "audience": "ALL"
+   "audience": "VISITOR"
   },
   {
    "id": "page:/login",
@@ -394,7 +394,7 @@
    "text": "Retrouver votre portefeuille virtuel et vos ordres. Connexion sécurisée, avec double authentification (2FA) optionnelle.",
    "link": "/login",
    "source": "La page Se connecter",
-   "audience": "ALL"
+   "audience": "VISITOR"
   },
   {
    "id": "page:/markets",
@@ -484,7 +484,7 @@
    "text": "Accéder gratuitement à la salle, avec de l'argent virtuel. Inscription avec vérification de l'adresse e-mail.",
    "link": "/register",
    "source": "La page Créer un compte",
-   "audience": "ALL"
+   "audience": "VISITOR"
   },
   {
    "id": "page:/reset-password",
@@ -493,7 +493,7 @@
    "text": "Choisir un nouveau mot de passe.",
    "link": "/reset-password",
    "source": "La page Choisir un nouveau mot de passe.",
-   "audience": "ALL"
+   "audience": "VISITOR"
   },
   {
    "id": "page:/sources",
@@ -556,7 +556,7 @@
    "text": "Confirmer son adresse e-mail pour activer le compte.",
    "link": "/verify-email",
    "source": "La page Confirmer son adresse e-mail pour activer le compte.",
-   "audience": "ALL"
+   "audience": "VISITOR"
   },
   {
    "id": "guide:1",

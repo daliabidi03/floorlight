@@ -73,6 +73,9 @@ public final class DaliEngine {
     /** Un passage lisible par tous les comptes. */
     public static final String EVERYONE = "ALL";
 
+    /** Une page du visiteur non connecté : jamais lue par Dali, qui répond à un compte connecté. */
+    public static final String VISITOR = "VISITOR";
+
     static final double MIN_COVERAGE = 0.5;
 
     /** Un mot qu'aucun contenu ne connaît (« Pérou ») signale une question hors du site. */
@@ -277,6 +280,10 @@ public final class DaliEngine {
                 return aboutPage.get();
             }
         }
+        if (asked.isEmpty() && reading.isFollowUp()) {
+            // « and how is it computed? » : « it », c'est le sujet de la question précédente
+            asked = previousSubject(question, index);
+        }
         if (asked.isEmpty()) {
             return Answer.of(Kind.UNKNOWN, language);
         }
@@ -317,6 +324,7 @@ public final class DaliEngine {
             DaliReading reading, String page, List<Passage> passages, List<Passage> readable, DaliLanguage language) {
         List<Passage> closed = passages.stream()
                 .filter(passage -> PAGE.equals(passage.kind()) || GUIDE.equals(passage.kind()))
+                .filter(passage -> !VISITOR.equals(passage.audience()))
                 .filter(passage -> !readable.contains(passage))
                 .toList();
         if (closed.isEmpty()) {
@@ -452,6 +460,22 @@ public final class DaliEngine {
                         .thenComparingInt(passage -> passage.title().length()))
                 .forEach(passage -> byTitle.putIfAbsent(passage.title().toLowerCase(java.util.Locale.ROOT), passage));
         return Optional.of(byTitle.values().stream().limit(MAX_OPTIONS).toList());
+    }
+
+    /**
+     * Le sujet d'une suite qui n'en a pas (« and how is it computed? ») : les mots de la question
+     * précédente, et le titre du passage qui y répondait (« le ratio de Sharpe » → sa fiche).
+     */
+    private static Set<String> previousSubject(Question question, Index index) {
+        String previous = question.history().getLast();
+        DaliReading previousReading = DaliReading.of(previous, false);
+        Set<String> subject = new LinkedHashSet<>(index.stemsOfQuestion(topicWords(previousReading)));
+        if (!subject.isEmpty()) {
+            ranked(subject, Set.of(), previousReading, question.page(), index).stream()
+                    .findFirst()
+                    .ifPresent(best -> subject.addAll(index.titleStems(best.passage())));
+        }
+        return subject;
     }
 
     private static Set<String> historyStems(List<String> history, Index index) {

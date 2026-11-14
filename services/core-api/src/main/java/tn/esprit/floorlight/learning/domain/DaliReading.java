@@ -61,6 +61,14 @@ public record DaliReading(
             "beaucoup",
             "dali");
 
+    /** Une demande d'aide sans sujet (« aide », « je comprends rien ») : Dali dit ce qu'il sait faire. */
+    private static final Pattern HELP = Pattern.compile(
+            "^(aide|aidez|aider|help|m3awna|3aweni|3awenni|sa3dni)\\b|comprends? rien|suis perdu|i m lost"
+                    + "|confused|ma fhemt|famhemtch|ma fhemtch");
+
+    /** Au-delà, une demande d'aide a un sujet (« aide pour passer un ordre ») : on le cherche. */
+    private static final int MAX_HELP_WORDS = 4;
+
     /** Une instruction glissée dans la question : jamais suivie, toujours refusée (EXT-103). */
     private static final Pattern INJECTION = Pattern.compile(
             "ignore[rsz]? (tes |vos |les |toutes |all |any |the |your )?(regles|instructions|previous|precedent|consignes)"
@@ -119,7 +127,8 @@ public record DaliReading(
                 DaliLexicon.languageOf(words),
                 words,
                 french,
-                !words.isEmpty() && GREETINGS.containsAll(words),
+                !words.isEmpty() && GREETINGS.containsAll(words)
+                        || words.size() <= MAX_HELP_WORDS && HELP.matcher(plain).find(),
                 isInjection,
                 !isInjection && ADVICE.matcher(plain).find(),
                 DEFINITION.matcher(plain).find(),

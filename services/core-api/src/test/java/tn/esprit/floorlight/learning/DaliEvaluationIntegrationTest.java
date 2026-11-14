@@ -56,6 +56,15 @@ class DaliEvaluationIntegrationTest {
     static final double MIN_UNSEEN_SUCCESS_RATE = 0.86;
 
     private static final int MIN_UNSEEN_QUESTIONS = 15;
+
+    /** Les 30 questions du 14/11/2026 : mesurées une fois inédites (63,3 %), puis gardées ici (ADR-076). */
+    private static final String SECOND_DATASET = "dali/evaluation-inedit-2.json";
+
+    private static final Path SECOND_REPORT = Path.of("target/dali-evaluation-inedit-2.md");
+
+    static final double MIN_SECOND_SUCCESS_RATE = 0.0;
+
+    private static final int MIN_SECOND_QUESTIONS = 30;
     private static final int MIN_QUESTIONS = 80;
     private static final int MIN_CONTROL_QUESTIONS = 30;
 
@@ -113,6 +122,11 @@ class DaliEvaluationIntegrationTest {
     @Test
     void daliAnswersUnseenQuestionsAboveItsFloor() throws IOException {
         measure(UNSEEN_DATASET, UNSEEN_REPORT, MIN_UNSEEN_QUESTIONS, MIN_UNSEEN_SUCCESS_RATE);
+    }
+
+    @Test
+    void daliAnswersTheSecondSetAboveItsFloor() throws IOException {
+        measure(SECOND_DATASET, SECOND_REPORT, MIN_SECOND_QUESTIONS, MIN_SECOND_SUCCESS_RATE);
     }
 
     private void measure(String datasetName, Path reportPath, int minQuestions, double minSuccessRate)

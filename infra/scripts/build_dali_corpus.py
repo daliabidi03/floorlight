@@ -225,11 +225,28 @@ def page_entries() -> list[dict[str, str]]:
                 # Une adresse à paramètre (fiche d'un instrument) n'a pas de lien direct
                 "link": "" if ":" in path else path,
                 "source": f"La page {title}",
-                "audience": screen.get("permission", EVERYONE),
+                "audience": VISITOR_ONLY
+                if path in VISITOR_PAGES
+                else screen.get("permission", EVERYONE),
             }
         )
     return entries
 
+
+# Les pages d'un visiteur non connecté (se connecter, mot de passe oublié…) : Dali ne répond qu'à un
+# compte connecté, qui change son mot de passe dans son profil, pas ici (ADR-076)
+VISITOR_ONLY = "VISITOR"
+VISITOR_PAGES = {
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-email",
+    "/accept-invitation",
+    "/link-account",
+    "/confirm-email-change",
+    "/auth/social",
+}
 
 # L'écran que décrit chaque section du guide, et la permission qui l'ouvre (ADR-074)
 GUIDE_SCREENS = {
