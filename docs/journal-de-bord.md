@@ -5,6 +5,93 @@
 
 ---
 
+## 14/11/2026 — Clés Google et Groq, Dali avec son modèle, logos, analyse complète du site (série EXT-105)
+
+Demande enregistrée mot pour mot : [`docs/demandes/2026-11-14-cles-dali-analyse.md`](demandes/2026-11-14-cles-dali-analyse.md). Branche `feature/EXT-105-cles-dali-analyse`. « EXT-105 » est l'étiquette de la série dans les commits ; elle n'est pas ajoutée à `docs/01` (règle d'or 10, la demande ne le demandait pas) : la matrice met à jour les exigences existantes (EXT-50, EXT-89, EXT-95, EXT-103, EXT-104).
+
+### Fait
+
+- **Clés (partie 1).**
+  - Google : la connexion part de la page de Google depuis `https://localhost:5443` (vérifié).
+  - Depuis le tunnel, la connexion revient désormais au tunnel : l'adresse de la page part dans `X-Floorlight-Page-Origin`, car le tunnel réécrit `Origin`. Elle n'est retenue que si elle est permise (`APP_ADDITIONAL_PUBLIC_URLS`) et elle est gardée avec la demande (V88).
+  - Google répond `redirect_uri_mismatch` tant que les deux adresses d'ADR-075 D2 ne sont pas déclarées dans sa console.
+  - Groq : `llama-3.3-70b-versatile` n'est pas ouvert à ce compte (404). Une liste de modèles est essayée dans l'ordre (`qwen/qwen3.8-27b`, puis `openai/gpt-oss-120b`), avec 600 jetons de place. Réponses en anglais, en derja et en français reformulées dans leur langue, avec leur source et la mention « Reformulé par un modèle de langue… ». Repli sur le moteur seul vérifié en ligne pendant que le modèle répondait 404. ADR-075, ADR-076.
+- **Dali (partie 2).**
+  - Équations des fiches de formules écrites en clair dans le corpus.
+  - Expressions anglaises lues avant les mots (« yield curve »…) ; vocabulaire anglais et derja ; français écrit vite.
+  - Réponse selon le rôle (`RESTRICTED`, le titre de l'écran seulement) ; ligne de contexte « rôle, page » pour le modèle, sans aucune donnée personnelle.
+  - Une suite sans sujet reprend celui de la question précédente.
+  - Un nombre absent des passages cités fait écarter le texte du modèle.
+  - Mesures : jeu inédit du 13/11, 93,3 % sans et avec le modèle (100 % après correction). Deuxième jeu inédit (30 questions, écrit avant les corrections) : 63,3 %, puis 83,3 % après. Troisième jeu (20 questions, écrit après) : **65,0 %**, le chiffre propre. Avec le modèle, sur les trois jeux, la réponse est dans la langue de la question 39 fois sur 42 (20 sans lui) et fidèle aux passages 41 fois sur 42. `DaliEvaluationIntegrationTest` bloque toute baisse sur les cinq jeux.
+- **Corrections (partie 3).** Quatre logos officiels en couleur, seuls, côte à côte, 44 px, nom accessible, infobulle au survol et au clavier. « Ma liste » vide : le bloc disparaît. ADR-077.
+- **Analyse complète (partie 4)** : [`docs/analyse-du-site-2026-11-14.md`](analyse-du-site-2026-11-14.md).
+  - 65 couples rôle et écran, trois largeurs, sur la plateforme réelle.
+  - Ni erreur de console, ni requête en échec, ni violation axe, ni lien mort, ni débordement.
+  - Erreurs corrigées : texte à 11 px du trader ; bandeau qui faisait descendre les 56 écrans connectés de 18 px à 768 px ; pages qui sautaient au chargement (Arène jusqu'à 0,89, contenus, éditeur de leçon, modèles d'IA, options) ; lecture sans fin du guide de l'Arène après une panne.
+  - Décalages au-dessus de 0,1 : 12 avant, **0 après**.
+  - Dix améliorations proposées, non faites.
+- **Critique de design (partie 5)** : faite par moi selon la grille §11 (limite de trois sous-agents atteinte).
+  - Logo Google 3 px trop haut : corrigé, testé.
+  - « Aucun portefeuille ouvert » faux sur le profil : corrigé, testé.
+  - Avant et après dans [`captures/design/cles-dali-2026-11-14/`](captures/design/cles-dali-2026-11-14/).
+
+### Erreurs trouvées et corrigées
+
+1. Clé Groq copiée dans `.env.example` (fichier suivi) pendant la mise en place : jamais commitée (vérifié dans l'historique), fichier rétabli (`git restore`). Pas de rotation nécessaire.
+2. Tunnel : l'en-tête `Origin` réécrit vers `localhost` ; d'où l'en-tête propre à l'application (ADR-075 D1).
+3. `gpt-oss` muet en derja à 300 jetons : place portée à 600.
+4. Le guide de l'Arène relu sans fin après une panne : trouvé par le test écrit pour la correction des décalages (`ArenaPage.test.tsx`).
+5. Logos : boutons `inline-flex` alignés sur la ligne de base de leur contenu, l'image de Google remontait de 3 px (`e2e/auth-page.spec.ts`, rouge avant, vert après).
+
+### Mise en ligne (journée, un conteneur à la fois)
+
+Avant chaque construction : `docker builder prune -f`, puis `df -k /` (17,0 Go libres au moins).
+
+| Conteneur | Étiquette de retour | Coupure | Retour en une commande |
+|---|---|---|---|
+| core-api (V88, Dali avec modèle ; plusieurs fois) | `avant-ext105` | 17 à 23 s | `docker tag floorlight-core-api:avant-ext105 floorlight-core-api:latest && docker compose up -d --no-deps --wait core-api` |
+| web (logos, « Ma liste », 12 px) | `avant-ext105` | 14 s | `docker tag floorlight-web:avant-ext105 floorlight-web:latest && docker compose up -d --no-deps --wait web` |
+| web (bandeau, décalages au chargement) | `avant-ext105-decalages` | quelques secondes | même commande, avec cette étiquette |
+| web (logos alignés, tuile du profil) | `avant-ext105-critique` | quelques secondes | même commande, avec cette étiquette |
+
+V88 n'ajoute qu'une colonne : l'image précédente de core-api tourne encore sur ce schéma.
+
+### Vérifications de la journée (règle de la journée : tests ciblés)
+
+- Vitest des modules touchés : 273, puis 25 (profil), tous verts ; types et lint verts ; parcours de l'interface seule des écrans touchés : 143 réussis ; `auth-page.spec.ts` 8 sur 8.
+- Seconde analyse des décalages sur la plateforme réelle, après mise en ligne : 82 écrans avec un décalage → 22, aucun au-dessus de 0,1.
+- Captures après mise en ligne : logos alignés, « Aucun portefeuille personnel ».
+
+### En cours
+
+Série réelle complète de nuit (1 h – 7 h), puis `task check`, puis fusion sur sortie verte (ADR-032).
+
+### Décisions prises à ta place
+
+1. Modèles Groq essayés dans l'ordre `qwen/qwen3.8-27b`, `openai/gpt-oss-120b` (le modèle conseillé n'est pas ouvert au compte).
+2. Un nombre du modèle absent des passages fait écarter tout son texte, même « vingt » écrit « 20 » (prudence plutôt que finesse).
+3. Écran d'un autre rôle : Dali en donne le titre, jamais le contenu.
+4. Pages du visiteur retirées des réponses de Dali (il ne parle qu'à un compte connecté).
+5. En-tête `X-Floorlight-Page-Origin` plutôt qu'`Origin` (réécrit par le tunnel).
+6. Logo Google : l'image officielle telle quelle ; les trois autres dans la même tuile, pour quatre boutons identiques.
+7. « Ma liste » vide : bloc masqué plutôt qu'une action discrète (ADR-077 D2).
+8. Bandeau : texte court jusqu'à 1 280 px plutôt qu'une hauteur réservée de deux lignes.
+9. Pages qui sautaient : un squelette unique jusqu'à l'arrivée du bloc du haut, plutôt que des squelettes « à la taille du contenu », dont la taille dépend du texte et de la largeur.
+10. Tuile Portefeuille du profil : la règle (portefeuille personnel seul) est gardée, son libellé dit la vérité.
+11. `EXT-105` non ajouté à `docs/01`.
+
+### Problèmes ouverts
+
+| # | Problème | Action |
+|---|---|---|
+| 1 | Connexion Google depuis le tunnel | déclarer dans la console Google l'origine et l'adresse de retour du tunnel (ADR-075 D2), puis un essai jusqu'au bout par une personne |
+| 2 | Liens des e-mails construits sur `localhost` | amélioration n° 3 de l'analyse, à ton accord |
+| 3 | Critique indépendante non faite (limite de trois sous-agents) | une nouvelle session |
+| 4 | Derja de Dali relue par personne | un locuteur |
+| 5 | Dali : environ deux questions nouvelles sur trois | améliorations n° 1 et n° 2 de l'analyse |
+
+---
+
 ## 13/11/2026 (soir) — Pages publiques, barre selon la connexion, panneaux, notifications, profil, Dali (EXT-97 à EXT-104)
 
 Demande du 13/11/2026 au soir, mot pour mot : [`docs/demandes/2026-11-13-public-profil-dali.md`](demandes/2026-11-13-public-profil-dali.md). Branche `feature/EXT-97-public-profil-dali`, partie de `feature/EXT-92-accueil-connexion` ; mise en ligne après la fusion de la PR #55. ADR-071 à ADR-074.
