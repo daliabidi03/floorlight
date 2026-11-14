@@ -550,10 +550,17 @@ tasks:
     desc: Construire l'interface, les paquets Java et toutes les images Docker
     deps: [env]
     cmds:
+      # Le corpus de Dali, relu dans le code et les documents à chaque construction (EXT-118)
+      - task: dali:corpus
       - cd {{.WEB_DIR}} && npm run build
       - for: { var: JAVA_SERVICES }
         cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q package -DskipTests
       - task: build:images
+
+  dali:corpus:
+    desc: Régénérer le corpus de Dali (routes, onglets, guides, formules, ADR, sources)
+    cmds:
+      - uv run -q --no-project --python 3.14 python infra/scripts/build_dali_corpus.py
 
   build:images:
     desc: Construire les images Docker sans extraire deux fois la même couche
