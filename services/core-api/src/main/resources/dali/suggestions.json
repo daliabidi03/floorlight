@@ -1,0 +1,22 @@
+{
+  "default": ["À quoi sert cette page ?", "Comment passer un ordre ?", "C'est quoi la VaR ?"],
+  "pages": {
+    "/dashboard": ["À quoi sert cette page ?", "C'est quoi le P&L latent ?", "Comment personnaliser le tableau de bord ?"],
+    "/markets": ["À quoi sert cette page ?", "C'est quoi le spread ?", "D'où viennent les prix ?"],
+    "/markets/:symbol": ["À quoi sert cette page ?", "C'est quoi le RSI ?", "Comment lire un graphique en chandeliers ?"],
+    "/trade": ["Comment passer un ordre ?", "C'est quoi un ordre à cours limité ?", "C'est quoi un stop-loss ?"],
+    "/portfolios": ["À quoi sert cette page ?", "C'est quoi la VaR ?", "C'est quoi l'Expected Shortfall ?"],
+    "/transactions": ["À quoi sert cette page ?", "C'est quoi le P&L réalisé ?", "Comment sont calculés les frais ?"],
+    "/strategies": ["C'est quoi un backtest ?", "C'est quoi le ratio de Sharpe ?", "C'est quoi le drawdown maximal ?"],
+    "/ai-agent": ["À quoi sert cette page ?", "C'est quoi l'apprentissage par renforcement ?", "C'est quoi PPO ?"],
+    "/my-analyses": ["À quoi sert cette page ?", "Comment exporter une analyse ?", "C'est quoi un backtest ?"],
+    "/academy": ["À quoi sert cette page ?", "Comment valider un parcours ?", "C'est quoi la VaR ?"],
+    "/academy/lessons/:slug": ["À quoi sert cette page ?", "Comment valider une leçon ?", "C'est quoi un stop-loss ?"],
+    "/academy/scenarios": ["À quoi sert cette page ?", "C'est quoi un krach ?", "Comment se joue un scénario ?"],
+    "/game-room": ["À quoi sert cette page ?", "Comment réussir un niveau ?", "C'est quoi le drawdown maximal ?"],
+    "/arena": ["À quoi sert cette page ?", "Comment est calculé le score d'un concours ?", "Comment gagner un badge ?"],
+    "/stress-testing": ["À quoi sert cette page ?", "C'est quoi un stress test ?", "C'est quoi le ratio de solvabilité ?"],
+    "/actuarial": ["À quoi sert cette page ?", "C'est quoi la prime pure ?", "C'est quoi le chain ladder ?"],
+    "/profile": ["À quoi sert cette page ?", "Comment activer la double authentification ?", "Comment exporter mes données ?"]
+  }
+}

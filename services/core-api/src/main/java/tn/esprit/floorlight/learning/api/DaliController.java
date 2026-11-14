@@ -15,15 +15,18 @@ import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.floorlight.learning.application.DaliAssistant;
 import tn.esprit.floorlight.learning.application.DaliAssistant.Previous;
 import tn.esprit.floorlight.learning.application.DaliAssistant.Reply;
 import tn.esprit.floorlight.learning.application.DaliHistory;
 import tn.esprit.floorlight.learning.application.DaliService.Written;
+import tn.esprit.floorlight.learning.application.DaliSuggestionsService;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Answer;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Kind;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Passage;
@@ -56,11 +59,14 @@ public class DaliController {
 
     private final DaliAssistant dali;
     private final DaliHistory history;
+    private final DaliSuggestionsService suggestions;
     private final JsonMapper jsonMapper;
 
-    public DaliController(DaliAssistant dali, DaliHistory history, JsonMapper jsonMapper) {
+    public DaliController(
+            DaliAssistant dali, DaliHistory history, DaliSuggestionsService suggestions, JsonMapper jsonMapper) {
         this.dali = dali;
         this.history = history;
+        this.suggestions = suggestions;
         this.jsonMapper = jsonMapper;
     }
 
@@ -168,6 +174,20 @@ public class DaliController {
             return new DaliAnswerResponse(
                     kind, language, message, answer, related, options, action, engine, disclaimer, id);
         }
+    }
+
+    public record DaliSuggestionsResponse(
+            @Schema(description = "Trois questions qui ont leur réponse dans les contenus du site")
+            List<String> questions) {}
+
+    @GetMapping("/suggestions")
+    @Operation(
+            operationId = "getDaliSuggestions",
+            summary = "Les trois questions que Dali propose sur une page (EXT-119)")
+    public DaliSuggestionsResponse getDaliSuggestions(
+            @RequestParam(defaultValue = "") @Size(max = MAX_PAGE_LENGTH) @Pattern(regexp = "^(/[^\\s]*)?$")
+                    String page) {
+        return new DaliSuggestionsResponse(suggestions.forPage(page));
     }
 
     @PostMapping("/questions")
