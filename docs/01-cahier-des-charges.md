@@ -654,6 +654,34 @@ Demande enregistrée mot pour mot dans `docs/demandes/2026-11-09-semaine.md`. Le
   - moteur à 0 € : ADR comparant un modèle local gratuit (Ollama, petit modèle, mémoire et disque du Mac) et un service gratuit avec clé dans `.env` (limites, ce qui sort de la machine) ; le moteur actuel gardé comme repli qui marche toujours ; guide si une clé est à créer.
 - **EXT-104 — Dali : qualité mesurée** (demande du 13/11/2026, soir) : Renforce EXT-103, NFR-06.
   *Acceptation :* un jeu d'au moins 80 questions variées (fautes, derja, anglais, questions vagues, questions sur la page ouverte, pièges), chacune avec la réponse attendue et sa source ; taux de bonnes réponses mesuré avant et après ; un test bloque toute régression.
+- **EXT-107 — Fondations visuelles : typographie et organisation** (demande du 14/11/2026, soir) : Renforce UI-01, EXT-89, NFR-02.
+  *Acceptation :* titres, texte et chiffres plus lisibles (échelle et interlignes revus, hiérarchie nette) ; grille, espacements, cartes, tableaux et graphiques harmonisés dans toute l'application ; états de chargement, vide et erreur soignés ; peu de texte, une idée par phrase, l'essentiel d'abord ; les tests de budget de mots, de chevauchement et de texte coupé restent bloquants.
+- **EXT-108 — Une image ou une courte vidéo par page** (demande du 14/11/2026, soir) : Renforce EXT-107.
+  *Acceptation :* une image ou une courte vidéo par page, ou par section quand elle aide à comprendre (bandeau de page, illustration de section, état vide) ; licence libre seulement, crédit dans les sources ; image AVIF ou WebP de 150 Ko au plus ; vidéo de 3 Mo au plus, sans son, avec image d'attente, en pause hors de l'écran, remplacée par l'image sur téléphone et si l'on réduit les animations.
+- **EXT-109 — Effets au défilement dans l'application** (demande du 14/11/2026, soir) : Renforce EXT-107.
+  *Acceptation :* apparition section par section, chiffres qui comptent jusqu'à leur valeur, en-têtes avec léger parallaxe, navigation de section collante, barre de progression sur les pages longues ; un seul gestionnaire de défilement ; `prefers-reduced-motion` respecté ; rien qui bouge au chargement.
+- **EXT-110 — Pages principales au niveau des meilleures plateformes** (demande du 14/11/2026, soir) : Renforce EXT-89, EXT-107 à EXT-109.
+  *Acceptation :* Tableau de bord, Marchés, fiche d'instrument, Trader, Portefeuilles et Historique reprennent les fondations, chacune avec son image, sa hiérarchie, ses chiffres clés en premier et ses explications derrière ⓘ ; Lighthouse téléphone 90 au moins sur le tableau de bord.
+- **EXT-111 — Catalogue des parcours de l'Académie** (demande du 14/11/2026, soir) : Renforce FOR-01.
+  *Acceptation :* cartes illustrées des parcours (niveau, durée, progression) ; prochaine leçon conseillée.
+- **EXT-112 — Leçon de niveau professionnel** (demande du 14/11/2026, soir) : Renforce FOR-02, FOR-03.
+  *Acceptation :* chapitres ; étapes illustrées (image, schéma animé ou courte vidéo) ; points à retenir ; quiz intégrés avec l'explication de chaque réponse ; exercice guidé dans le simulateur avec retour immédiat ; Lighthouse téléphone 90 au moins sur une leçon.
+- **EXT-113 — Exercices, évaluations, scénarios, Arène et Salle des jeux guidés** (demande du 14/11/2026, soir) : Renforce FOR-03 à FOR-06, EXT-40.
+  *Acceptation :* même niveau de soin que la leçon, guidés pas à pas, avec images.
+- **EXT-114 — Progression et badges motivants** (demande du 14/11/2026, soir) : Renforce FOR-07, FOR-06.
+  *Acceptation :* progression, badges et suivi visibles et motivants.
+- **EXT-115 — Laboratoire, Risk Lab et administration au même niveau** (demande du 14/11/2026, soir) : Renforce EXT-107 à EXT-109.
+  *Acceptation :* Stratégies, Agent IA, Mes analyses, Stress testing, Actuariat et les pages d'administration reprennent les fondations, au même niveau de finition.
+- **EXT-116 — Historique des conversations avec Dali** (demande du 14/11/2026, soir) : Renforce EXT-84, SEC-00.
+  *Acceptation :* chaque conversation de chaque utilisateur est enregistrée ; liste de ses conversations, reprise, renommage, suppression, export ; incluses dans l'export et la suppression du compte ; aucun administrateur n'en lit le contenu (seulement des compteurs) ; page de confidentialité mise à jour.
+- **EXT-117 — Dali rapide** (demande du 14/11/2026, soir) : Renforce EXT-103, NFR-01.
+  *Acceptation :* réponse affichée au fur et à mesure ; cache des réponses fréquentes par langue et version du contenu ; prompts plus courts ; recherches en parallèle ; gestion du quota avec priorité aux vraies conversations ; première phrase en moins de 2 s et réponse complète en moins de 6 s au 95e centile, mesurées avant et après sans consommer de quota inutilement.
+- **EXT-118 — Dali connaît tout le site** (demande du 14/11/2026, soir) : Renforce EXT-84, EXT-103.
+  *Acceptation :* corpus généré à partir du code et des documents (chaque route, chaque section, chaque bouton important, chaque formule, chaque source, chaque ADR, le guide de compréhension et le guide utilisateur), régénéré à chaque construction ; un test vérifie que chaque route et chaque section a ses passages.
+- **EXT-119 — Dali mis en valeur** (demande du 14/11/2026, soir) : Renforce EXT-84.
+  *Acceptation :* bouton « Demander à Dali sur cette page » dans chaque en-tête ; trois questions suggérées propres à chaque page ; carte d'accueil soignée ; panneau plus beau et plus lisible.
+- **EXT-120 — Dali : réponses du modèle enregistrées, rejouées sans fournisseur ; mesure finale** (demande du 14/11/2026, soir) : Renforce EXT-104.
+  *Acceptation :* les réponses du modèle sont enregistrées une fois, lors de la mesure finale des conversations (lundi soir, après la professeure, quota plein, une seule fois) ; un test les rejoue sans fournisseur à chaque changement et bloque toute baisse.
 
 ---
 
