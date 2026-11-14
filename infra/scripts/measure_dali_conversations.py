@@ -39,10 +39,12 @@ from measure_dali_live import (
 MAX_HISTORY = 6
 # La langue écrite acceptée pour chaque langue de message (règle du 14/11/2026 pour la derja)
 ACCEPTED_WRITTEN = {"fr": {"fr"}, "en": {"en"}, "derja": {"derja", "fr"}}
+UNAUTHORIZED = 401
 # Les natures dont le texte est rédigé pour ce message : leur langue se lit dans le texte
 WRITTEN_KINDS = {"ANSWER", "GENERAL"}
 # Une pause entre deux messages : le quota du fournisseur se compte par minute. Avant la refonte, un
-# appel au modèle par message (1 s) ; après (ADR-078 D7), deux appels : DALI_PAUSE_SECONDS=12
+# appel au modèle par message (1 s) ; après (ADR-078 D7), deux appels, 4 000 jetons environ en tout,
+# 8 000 jetons par minute et par modèle : DALI_PAUSE_SECONDS=35 (12 s saturaient le quota, essai 1)
 PAUSE_SECONDS = float(os.environ.get("DALI_PAUSE_SECONDS", "1.0"))
 
 
@@ -93,16 +95,21 @@ def login(env: dict[str, str]) -> dict[str, str]:
     return tokens
 
 
-def replay(conversation: dict, token: str) -> list[dict]:
+def replay(conversation: dict, env: dict[str, str], tokens: dict[str, str]) -> list[dict]:
     history: list[dict] = []
     outcomes = []
+    persona = conversation["persona"]
     for index, turn in enumerate(conversation["turns"], start=1):
         body = {
             "question": turn["message"],
             "page": conversation["page"],
             "history": history[-MAX_HISTORY:],
         }
-        status, reply = call(ROUTE, body, token)
+        status, reply = call(ROUTE, body, tokens[persona])
+        if status == UNAUTHORIZED:
+            # Le jeton d'accès dure 15 minutes ; une mesure espacée dure plus (essai 1, 14/11/2026)
+            tokens.update(login(env))
+            status, reply = call(ROUTE, body, tokens[persona])
         outcome = (
             evaluate(turn, reply)
             if status == 200
@@ -158,9 +165,7 @@ def main() -> int:
     conversations = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))["conversations"]
     tokens = login(env)
     outcomes = [
-        outcome
-        for conversation in conversations
-        for outcome in replay(conversation, tokens[conversation["persona"]])
+        outcome for conversation in conversations for outcome in replay(conversation, env, tokens)
     ]
     lines = report(outcomes, len(conversations))
     Path(sys.argv[3]).write_text("\n".join(lines) + "\n", encoding="utf-8")
