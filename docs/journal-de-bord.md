@@ -5,6 +5,76 @@
 
 ---
 
+## 14/11/2026 (après-midi et soir) — Dali refondu en RAG, liens des e-mails (série EXT-106)
+
+Demande enregistrée mot pour mot : [`docs/demandes/2026-11-14-dali-rag.md`](demandes/2026-11-14-dali-rag.md), avec la réponse au point 6 et les réponses de l'utilisateur. Branche `feature/EXT-106-dali-rag`, partie de la tête de `feature/EXT-105-cles-dali-analyse` : une seule fusion fermera les deux séries. Décision : [ADR-078](decisions/ADR-078-dali-rag.md).
+
+### Fait
+
+- **Mesure avant, écrite avant tout changement.** 45 conversations à plusieurs tours (96 réponses), commitées avant la refonte : **46,9 %** de réponses justes et utiles sur l'ancien Dali en ligne. Les conversations réelles du matin, données par l'utilisateur (6 réponses), ont été écrites avant la mesure finale : **16,7 %**.
+- **Dali en RAG (ADR-078).**
+  1. Comprendre : le modèle reçoit le message, les six messages précédents (titre de leur source, retrouvé par le serveur), la page et le rôle. Il rend l'intention, la question reformulée, des requêtes, la langue, le niveau de détail et la portée (site entier ou page).
+  2. Chercher par les mots (moteur actuel) et par le sens (`intfloat/multilingual-e5-small` dans ai-service), fusion des rangs, parmi ce que le rôle peut lire. Les données de la fiche ouverte sont ajoutées, ainsi que Découvrir et À propos pour une question sur le site entier.
+  3. Le modèle répond à partir des passages, en citant ses sources. Une question générale reçoit une réponse marquée « Réponse générale, sans source du site ».
+  4. Le serveur vérifie : citations réelles, nombres fidèles, pas de lien, pas de conseil.
+  5. Repli sur le moteur actuel.
+- **Garde-fous** : motifs fixes avant tout appel au modèle ; écrans d'un autre rôle par leur titre seul ; e-mails, téléphones, IBAN et cartes masqués avant l'envoi ; ordres en attente lus côté serveur.
+- **Règles de l'utilisateur :** « le site », « el projet », « houni » visent le site entier. La derja simple suit ses trois exemples, sinon le français simple ; la mesure compte les deux comme justes.
+- **Liens des e-mails** construits sur l'adresse de la page, si elle est permise (`MailLinkBase`) ; ADR-075 revu.
+- **SMTP réel : pas maintenant** (décision de l'utilisateur, 14/11/2026). La professeure utilise le compte administrateur ; Mailpit suffit jusqu'à lundi.
+
+### Mesure finale : trois essais, gardés tels quels
+
+| Essai | Condition | 45 conversations | Cas du matin | Rédigées par le modèle | Justes parmi celles-ci |
+|---|---|---|---|---|---|
+| 1 | 12 s d'écart ; jeton expiré au bout de 15 min (26 réponses en HTTP 401) | 56,2 % | 83,3 % | 55 sur 102 | 46 sur 55 |
+| 2 | jeton renouvelé, 35 s ; aucun changement de Dali depuis l'essai 1 | 67,7 % | 16,7 % | 52 sur 102 | 45 sur 52 |
+| 3 | empreinte réduite d'un tiers, 60 s ; quota **par jour** épuisé par les essais 1 et 2 | 45,8 % | 16,7 % | 9 sur 102 | 7 sur 9 |
+
+- **Ce que disent ces chiffres :** quand le modèle rédige, 98 réponses sur 116 sont justes (84,5 %). Le taux global n'a pas pu être mesuré dans des conditions valides : le quota gratuit de Groq est de **200 000 jetons par jour et par modèle**, lu dans le message d'un refus le 14/11 à 18 h. Les essais l'ont épuisé.
+- **Conséquences :**
+  - un troisième modèle (`openai/gpt-oss-20b`) a été ajouté à la liste ;
+  - la capacité réelle est d'environ 170 messages RAG par jour ;
+  - Dali répond avec son moteur de repli quand le quota est épuisé, ce qui a été le cas pour tous dans la soirée du 14/11.
+
+### Mise en ligne (un conteneur à la fois)
+
+| Conteneur | Étiquette de retour | Coupure |
+|---|---|---|
+| ai-service (vecteurs de sens) | `avant-ext106` | quelques secondes |
+| core-api (RAG ; HTTP/1.1 vers ai-service ; empreinte réduite) | `avant-ext106`, puis `avant-ext106-empreinte` | 17 s par mise en ligne |
+| web (conversation avec sources, réponse générale marquée) | `avant-ext106` | 15 s |
+
+Retour en une commande : `docker tag floorlight-<service>:avant-ext106 floorlight-<service>:latest && docker compose up -d --no-deps --wait <service>`.
+
+**Disque.** Sous 15 Go après la construction d'ai-service : construction arrêtée, utilisateur prévenu. Avec son accord, les images de retour des jours précédents ont été retirées, sans toucher aux volumes ni lancer `docker system prune`. Le disque est ensuite repassé au-dessus de 15 Go.
+
+### Erreurs trouvées et corrigées
+
+1. ai-service répondait 400 à core-api : le client Java tentait une montée en HTTP/2 que uvicorn refuse. Il est en HTTP/1.1, comme market-engine (`AiServiceDaliEmbedderTest`, rouge sans la correction).
+2. Le script de mesure n'avait pas de jeton renouvelé (essai 1) ; il le renouvelle désormais.
+3. Mon estimation du quota était fausse (ADR-078 D7 corrigé).
+
+### Décisions prises à ta place
+
+1. e5-small multilingue, dans ai-service (PyTorch y est déjà), vecteurs gardés en mémoire dans core-api ; ni pgvector, ni service d'embeddings en ligne.
+2. Les données d'une réponse personnelle ne partent jamais vers le modèle, même par la conversation (« vos données (non transmises) »).
+3. Mise en ligne de la série dans la journée : la série de nuit vérifie les deux branches ensemble.
+4. Essais 2 et 3 : seules les conditions de mesure ont changé (jeton, écart, empreinte), jamais la logique de Dali sur des échecs vus.
+5. Troisième modèle ajouté à la liste pour le quota.
+6. Pas de test de nuit qui rejoue les 102 réponses avec le vrai modèle : il consommerait plus d'un jour de quota (à décider avec l'utilisateur, ADR-078 D8).
+
+### Problèmes ouverts
+
+| # | Problème | Action |
+|---|---|---|
+| 1 | Taux global du RAG non mesuré dans des conditions valides | une mesure, quota plein, quand personne n'utilise Dali (lundi soir conseillé, après la professeure) |
+| 2 | Test qui bloque une baisse du RAG | à choisir : réponses enregistrées rejouées en CI, ou petit échantillon hebdomadaire (ADR-078 D8) |
+| 3 | Quota gratuit : environ 170 messages RAG par jour | assez pour la professeure ; pas pour une classe |
+| 4 | Derja de Dali | relue par l'utilisateur |
+
+---
+
 ## 14/11/2026 — Clés Google et Groq, Dali avec son modèle, logos, analyse complète du site (série EXT-105)
 
 Demande enregistrée mot pour mot : [`docs/demandes/2026-11-14-cles-dali-analyse.md`](demandes/2026-11-14-cles-dali-analyse.md). Branche `feature/EXT-105-cles-dali-analyse`. « EXT-105 » est l'étiquette de la série dans les commits ; elle n'est pas ajoutée à `docs/01` (règle d'or 10, la demande ne le demandait pas) : la matrice met à jour les exigences existantes (EXT-50, EXT-89, EXT-95, EXT-103, EXT-104).
