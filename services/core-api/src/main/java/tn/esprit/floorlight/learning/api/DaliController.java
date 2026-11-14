@@ -1,7 +1,9 @@
 package tn.esprit.floorlight.learning.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.PreDestroy;
@@ -236,6 +238,19 @@ public class DaliController {
     public record DaliProblemResponse(String code, String detail) {}
 
     @PostMapping(value = "/questions/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @ApiResponse(
+            responseCode = "200",
+            description = "Les événements, dans l'ordre : progress (SEARCHING, puis READING), puis answer ou problem",
+            content =
+                    @Content(
+                            mediaType = MediaType.TEXT_EVENT_STREAM_VALUE,
+                            schema =
+                                    @Schema(
+                                            oneOf = {
+                                                DaliProgressResponse.class,
+                                                DaliAnswerResponse.class,
+                                                DaliProblemResponse.class
+                                            })))
     @Operation(
             operationId = "askDaliStream",
             summary = "La même question, au fur et à mesure (EXT-117) : des événements « progress » (il "
