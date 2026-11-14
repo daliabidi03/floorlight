@@ -24,6 +24,12 @@ export function OptionLab() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const evaluation = useOptionEvaluation(toOptionRequest(settings));
   const result = evaluation.result;
+  // Le formulaire et la place du résultat arrivent ensemble, avec la liste des stratégies : le
+  // formulaire ne grandit plus en poussant le résultat vers le bas (analyse du 14/11/2026). Le
+  // résultat n'est pas attendu : un recalcul ne doit jamais retirer le formulaire en pleine saisie.
+  if (strategies.strategies === null && strategies.error === null) {
+    return <Skeleton className="h-[48rem] w-full" />;
+  }
   return (
     <div className="flex flex-col gap-6">
       <Card title="Stratégie à étudier" headingLevel={2}>
@@ -41,13 +47,11 @@ export function OptionLab() {
             }
             onChange={setSettings}
           />
-        ) : strategies.error !== null ? (
+        ) : (
           <ErrorState
             message="Les stratégies d'options sont indisponibles pour le moment."
             onRetry={strategies.retry}
           />
-        ) : (
-          <Skeleton className="h-64 w-full" />
         )}
       </Card>
       {/* Le résultat précédent reste lisible pendant le calcul suivant : aucune atténuation, qui ferait

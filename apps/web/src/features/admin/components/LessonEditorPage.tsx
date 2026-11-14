@@ -38,12 +38,24 @@ export function LessonEditorPage() {
   const isNew = slug === undefined;
   const { catalogue, error: catalogueError, retry: retryCatalogue } = useLearningContents();
   const glossaryOptions = useGlossaryOptions();
-  const { lesson, isLoading, error, retry } = useLessonContent(slug ?? null);
+  const { lesson, error, retry } = useLessonContent(slug ?? null);
   const changes = useLessonChanges((created) => {
     void navigate(lessonEditorPath(created.slug), { replace: true });
   });
   const failure = error ?? catalogueError;
   const isReady = catalogue !== null && (isNew || lesson !== null);
+  // Le titre d'une leçon et sa rangée de badges arrivent avec elle, l'éditeur aussi : jusque-là,
+  // des formes grises seulement. L'en-tête « Leçon » ne grandit plus en poussant tout vers le bas
+  // (analyse du 14/11/2026).
+  if (!isReady && failure === null) {
+    return (
+      <div className="flex flex-col gap-6" aria-busy="true">
+        <BackLink to="/admin/learning-content" label="Contenus pédagogiques" />
+        <Skeleton className="h-12 w-80" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-6">
       <BackLink to="/admin/learning-content" label="Contenus pédagogiques" />
@@ -110,9 +122,6 @@ export function LessonEditorPage() {
             retryCatalogue();
           }}
         />
-      )}
-      {(isLoading || (catalogue === null && failure === null)) && (
-        <Skeleton className="h-96 w-full" />
       )}
       {!isNew && changes.problem !== null && (
         <Notice tone="error" title="Changement refusé">
