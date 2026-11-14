@@ -4,6 +4,7 @@ import { classNames } from "@/shared/lib/class-names";
 
 import { BackLink } from "./BackLink";
 import { PageDetails } from "./PageDetails";
+import { PageBanner } from "./PageBanner";
 import { PagePurpose } from "./PagePurpose";
 
 interface PageHeaderProps {
@@ -51,9 +52,11 @@ export function PageHeader({
   return (
     <header
       data-page-header=""
-      className="page-header flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+      // Avec un bandeau (application, 1 280 px et plus, EXT-108) : deux colonnes, le titre puis les
+      // actions à gauche, l'image à droite ; sans bandeau, la mise en page ne change pas
+      className="group/header page-header flex flex-col gap-4 md:flex-row md:items-end md:justify-between has-[[data-page-banner]]:grid has-[[data-page-banner]]:grid-cols-[minmax(0,1fr)_auto] has-[[data-page-banner]]:items-start has-[[data-page-banner]]:gap-x-10"
     >
-      <div className="min-w-0 md:flex-1">
+      <div className="min-w-0 md:flex-1 group-has-[[data-page-banner]]/header:col-start-1 group-has-[[data-page-banner]]/header:row-start-1">
         {backLink !== undefined && (
           <div className="mb-3">
             <BackLink to={backLink.to} label={backLink.label} />
@@ -98,11 +101,12 @@ export function PageHeader({
       {actions !== undefined && (
         <div
           data-page-actions=""
-          className="flex min-w-0 flex-wrap items-end gap-3 md:max-w-[60%] md:shrink-0 md:justify-end"
+          className="flex min-w-0 flex-wrap items-end gap-3 md:max-w-[60%] md:shrink-0 md:justify-end group-has-[[data-page-banner]]/header:col-start-1 group-has-[[data-page-banner]]/header:row-start-2 group-has-[[data-page-banner]]/header:max-w-none group-has-[[data-page-banner]]/header:justify-start"
         >
           {actions}
         </div>
       )}
+      {headingLevel === 1 && <PageBanner />}
     </header>
   );
 }

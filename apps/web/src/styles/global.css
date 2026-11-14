@@ -562,7 +562,8 @@ html[data-space="app"] .page-header h1 {
   font-size: clamp(1.75rem, 3vw, 2.25rem);
 }
 
-html[data-space="app"] .page-header img {
+/* La vignette et les logos ; pas l'image du bandeau de page (EXT-108), qui garde sa taille */
+html[data-space="app"] .page-header :not([data-page-banner]) > img {
   width: 2rem;
   height: 2rem;
 }
