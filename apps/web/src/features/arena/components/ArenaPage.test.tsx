@@ -56,7 +56,10 @@ describe("L'Arène : concours (FOR-06)", () => {
     const user = userEvent.setup();
     await open();
 
-    expect(await screen.findByText("Qu'est-ce que l'Arène ?")).toBeVisible();
+    // Fermé à l'ouverture : la page commence par les concours (EXT-113)
+    expect(await screen.findByText("Qu'est-ce que l'Arène ?")).not.toBeVisible();
+    await user.click(screen.getByText("L'Arène en quatre réponses"));
+    expect(screen.getByText("Qu'est-ce que l'Arène ?")).toBeVisible();
     await user.click(screen.getByText("Pourquoi chaque choix"));
     expect(screen.getByText("Une grosse chute coûte des places.")).toBeVisible();
     const here = screen.getByRole("region", { name: "Où vous êtes : Concours" });
@@ -88,7 +91,7 @@ describe("L'Arène : concours (FOR-06)", () => {
 
     answerGuide(jsonResponse(200, FAKE_ARENA_GUIDE));
     expect(await screen.findByRole("tab", { name: "Concours" })).toBeVisible();
-    expect(screen.getByText("Qu'est-ce que l'Arène ?")).toBeVisible();
+    expect(screen.getByText("L'Arène en quatre réponses")).toBeVisible();
     expect(screen.getByRole("region", { name: "Où vous êtes : Concours" })).toBeVisible();
   });
 

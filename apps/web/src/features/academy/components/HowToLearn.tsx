@@ -1,3 +1,4 @@
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { StepChain } from "@/shared/ui/StepChain";
 
 /** Comment on apprend ici, en quatre gestes, toujours les mêmes (EXT-81). */
@@ -12,13 +13,8 @@ const LEARNING_STEPS = [
 export function HowToLearn() {
   return (
     // Un volet replié : le premier écran garde la prochaine leçon (EXT-87)
-    <details className="group rounded-card border border-border bg-surface-1 px-5 py-3">
-      <summary className="flex min-h-10 cursor-pointer items-center text-text">
-        Comment apprendre ici
-      </summary>
-      <div className="pt-3 pb-2">
-        <StepChain steps={LEARNING_STEPS} label="Les quatre gestes de chaque leçon" />
-      </div>
-    </details>
+    <FoldedPanel title="Comment apprendre ici">
+      <StepChain steps={LEARNING_STEPS} label="Les quatre gestes de chaque leçon" />
+    </FoldedPanel>
   );
 }
