@@ -13,14 +13,14 @@ Ce qui part chez le fournisseur : la question et les passages cités, qui sont d
 
    ```
    DALI_MODEL_BASE_URL=https://api.groq.com/openai/v1
-   DALI_MODEL_NAME=llama-3.3-70b-versatile
+   DALI_MODEL_NAME=qwen/qwen3.8-27b,openai/gpt-oss-120b
    DALI_MODEL_API_KEY=la-clé-copiée
    ```
 
 5. Redémarrez core-api seul : `docker compose up -d --no-deps --wait core-api`.
 6. Vérifiez : posez « what does limit order mean » à Dali. La réponse est en anglais et porte « Reformulé par un modèle de langue, à partir de la source citée ».
 
-Le modèle est indiqué dans la [liste des modèles de Groq](https://console.groq.com/docs/models). S'il disparaît, choisissez-en un autre de la liste « Production » et changez `DALI_MODEL_NAME`.
+Les modèles sont essayés dans l'ordre : un modèle retiré, au bout de son quota (chaque modèle a le sien) ou muet laisse la place au suivant. Ceux qu'ouvre votre compte se lisent dans la console Groq (ou `GET /openai/v1/models`) ; le 14/11/2026, `llama-3.3-70b-versatile` n'y était pas (« does not exist or you do not have access to it ») : `qwen/qwen3.8-27b` répond en derja naturelle en 0,5 s, `openai/gpt-oss-120b` sert de relais (ADR-076).
 
 **Limites.** Groq fixe un quota par minute et par jour pour chaque modèle (voir [Rate Limits](https://console.groq.com/docs/rate-limits) dans votre console). Au-delà, Groq refuse sans rien facturer, et Dali répond avec son seul moteur. Après plusieurs échecs, Dali n'appelle plus Groq pendant une minute.
 

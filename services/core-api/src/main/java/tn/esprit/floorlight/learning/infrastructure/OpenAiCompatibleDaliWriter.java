@@ -6,9 +6,9 @@ import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,10 +32,16 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OpenAiCompatibleDaliWriter.class);
     private static final double TEMPERATURE = 0.2;
-    private static final int MAX_TOKENS = 300;
+    /**
+     * La place de la réponse : un modèle qui raisonne (gpt-oss) y écrit d'abord son raisonnement ;
+     * à 300, il ne restait rien pour la derja (mesuré le 14/11/2026). Le texte montré reste vérifié
+     * (600 caractères au plus, {@code DaliPrompt.checked}).
+     */
+    private static final int MAX_TOKENS = 600;
+
     private static final Duration OPEN_STATE = Duration.ofMinutes(1);
 
-    private final String model;
+    private final List<String> models;
     private final String apiKey;
     private final RestClient client;
     private final CircuitBreaker circuitBreaker = CircuitBreaker.of(
@@ -52,7 +58,10 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
             @Value("${floorlight.dali.model.name:}") String model,
             @Value("${floorlight.dali.model.api-key:}") String apiKey,
             @Value("${floorlight.dali.model.timeout:6s}") Duration timeout) {
-        this.model = model;
+        this.models = Arrays.stream(model.split(","))
+                .map(String::strip)
+                .filter(name -> !name.isEmpty())
+                .toList();
         this.apiKey = apiKey;
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
                 HttpClient.newBuilder().connectTimeout(timeout).build());
@@ -76,20 +85,60 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
 
     @Override
     public boolean isEnabled() {
-        return client != null && !model.isBlank();
+        return client != null && !models.isEmpty();
     }
 
+    /**
+     * La réponse du premier modèle de la liste qui en donne une : un modèle retiré, au bout de son
+     * quota (chaque modèle a le sien) ou muet laisse la place au suivant. Tous en échec : rien, et
+     * le moteur du site répond seul ; après plusieurs échecs, le disjoncteur coupe une minute.
+     */
     @Override
     public Optional<String> write(DaliPrompt.Request request) {
         if (!isEnabled()) {
             return Optional.empty();
         }
+        try {
+            return CircuitBreaker.decorateSupplier(circuitBreaker, () -> firstAnswer(request))
+                    .get();
+        } catch (RestClientException | CallNotPermittedException failure) {
+            // Le moteur du site répond seul : la panne du modèle n'est pas celle de Dali
+            LOGGER.warn(
+                    "modèle de rédaction de Dali indisponible : {}",
+                    failure.getClass().getSimpleName());
+            return Optional.empty();
+        }
+    }
+
+    private Optional<String> firstAnswer(DaliPrompt.Request request) {
+        RestClientException lastFailure = null;
+        for (String model : models) {
+            try {
+                Optional<String> answer = ask(model, request);
+                if (answer.isPresent()) {
+                    return answer;
+                }
+            } catch (RestClientException failure) {
+                lastFailure = failure;
+                LOGGER.info(
+                        "modèle {} sans réponse, essai du suivant : {}",
+                        model,
+                        failure.getClass().getSimpleName());
+            }
+        }
+        if (lastFailure != null) {
+            throw lastFailure;
+        }
+        return Optional.empty();
+    }
+
+    private Optional<String> ask(String model, DaliPrompt.Request request) {
         ChatRequest body = new ChatRequest(
                 model,
                 List.of(new Message("system", request.system()), new Message("user", request.user())),
                 TEMPERATURE,
                 MAX_TOKENS);
-        Supplier<ChatResponse> call = () -> client.post()
+        ChatResponse response = client.post()
                 .uri("/chat/completions")
                 .headers(headers -> {
                     if (!apiKey.isBlank()) {
@@ -99,19 +148,10 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
                 .body(body)
                 .retrieve()
                 .body(ChatResponse.class);
-        try {
-            ChatResponse response =
-                    CircuitBreaker.decorateSupplier(circuitBreaker, call).get();
-            return Optional.ofNullable(response)
-                    .map(ChatResponse::choices)
-                    .filter(choices -> !choices.isEmpty())
-                    .map(choices -> choices.getFirst().message().content());
-        } catch (RestClientException | CallNotPermittedException failure) {
-            // Le moteur du site répond seul : la panne du modèle n'est pas celle de Dali
-            LOGGER.warn(
-                    "modèle de rédaction de Dali indisponible : {}",
-                    failure.getClass().getSimpleName());
-            return Optional.empty();
-        }
+        return Optional.ofNullable(response)
+                .map(ChatResponse::choices)
+                .filter(choices -> !choices.isEmpty())
+                .map(choices -> choices.getFirst().message().content())
+                .filter(content -> !content.isBlank());
     }
 }
