@@ -3,6 +3,8 @@
 - `public_router` : chaque route publique y est déclarée une à une (aujourd'hui : la santé).
 - `protected_router` : tout le reste. Sa dépendance commune exige un jeton d'accès valide ;
   une route ajoutée ici est protégée sans rien écrire de plus.
+- `internal_router` : les appels entre services (`/internal/v1/**`), avec le jeton de service ;
+  jamais routés par le gateway (ADR-002 D2), absents du contrat public.
 
 Le test `test_route_protection.py` parcourt toutes les routes : une route oubliée le fait échouer.
 """
@@ -17,6 +19,7 @@ from app.api import (
     asset_analyses,
     asset_scores,
     health,
+    internal_embeddings,
     jobs,
     market_signals,
     models_guide,
@@ -27,6 +30,7 @@ from app.api import (
     trading_agent,
     trend_models,
 )
+from app.api.internal_access import INTERNAL_PREFIX, require_service_token
 from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
 
 public_router = APIRouter()
@@ -53,3 +57,10 @@ protected_router.include_router(trend_models.router)
 protected_router.include_router(ai_datasets.router)
 protected_router.include_router(jobs.router)
 protected_router.include_router(admin_results.router)
+
+internal_router = APIRouter(
+    prefix=INTERNAL_PREFIX,
+    dependencies=[Depends(require_service_token)],
+    include_in_schema=False,
+)
+internal_router.include_router(internal_embeddings.router)
