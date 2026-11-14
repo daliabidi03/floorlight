@@ -23,7 +23,9 @@ const SIGN_UP_STEPS = 1;
 export function SampleLessonPage() {
   const { lesson, hasError, retry } = useSampleLesson();
   return (
-    <div className="public-frame flex flex-col gap-10 py-10 md:py-14">
+    // Le premier écran est réservé : pendant la lecture de la leçon, le pied de page n'y monte pas
+    // pour en être chassé à son arrivée (décalage relevé par la série réelle du 14/11/2026)
+    <div className="public-frame flex min-h-[100svh] flex-col gap-10 py-10 md:py-14">
       <BackLink to="/learn" label="Apprendre" />
       {lesson === null && hasError && (
         <ErrorState message="La leçon d'exemple n'a pas pu être lue." onRetry={retry} />
