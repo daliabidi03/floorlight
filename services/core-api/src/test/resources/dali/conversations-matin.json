@@ -1,0 +1,104 @@
+{
+ "description": "Cas tirés des conversations de l'utilisateur avec l'ancien Dali le 14/11/2026 au matin, et de sa règle « le site, el projet, houni visent le site entier ». Écrits avant la mesure finale. Réponses attendues données par l'utilisateur : le site entier avec la source « À propos » ou « Découvrir » ; l'agent avec la source « Agent de trading IA ».",
+ "conversations": [
+  {
+   "id": "M01",
+   "persona": "admin",
+   "page": "/stress-testing",
+   "category": "conversation réelle du 14/11 au matin, derja",
+   "note": "Messages de l'utilisateur, recopiés tels quels. Page supposée : /stress-testing (l'ancien Dali y avait répondu « stress testing bancaire ») ; compte administrateur (celui de la professeure).",
+   "turns": [
+    {
+     "message": "ahla",
+     "expect": {
+      "kinds": [
+       "GREETING"
+      ],
+      "language": "derja"
+     }
+    },
+    {
+     "message": "bh tnajem tfaserli site hedha mta3 chnowa",
+     "expect": {
+      "kinds": [
+       "ANSWER"
+      ],
+      "language": "derja",
+      "sources": [
+       "page:/about",
+       "page:/discover"
+      ]
+     }
+    },
+    {
+     "message": "behi tnajem tfaserli el agent ia ?",
+     "expect": {
+      "kinds": [
+       "ANSWER"
+      ],
+      "language": "derja",
+      "sources": [
+       "page:/ai-agent"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "M02",
+   "persona": "client",
+   "page": "/markets",
+   "category": "le site entier, pas la page ouverte (règle du 14/11)",
+   "turns": [
+    {
+     "message": "chnowa el projet hedha ?",
+     "expect": {
+      "kinds": [
+       "ANSWER"
+      ],
+      "language": "derja",
+      "sources": [
+       "page:/about",
+       "page:/discover"
+      ]
+     }
+    },
+    {
+     "message": "chnowa najem na3mel houni ?",
+     "expect": {
+      "kinds": [
+       "ANSWER"
+      ],
+      "language": "derja",
+      "sources": [
+       "page:/about",
+       "page:/discover",
+       "guide:1"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "M03",
+   "persona": "client",
+   "page": "/trade",
+   "category": "le site entier, pas la page ouverte (règle du 14/11)",
+   "turns": [
+    {
+     "message": "c'est quoi ce site ?",
+     "expect": {
+      "kinds": [
+       "ANSWER"
+      ],
+      "language": "fr",
+      "sources": [
+       "page:/about",
+       "page:/discover"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
