@@ -33,7 +33,7 @@ export function ArenaGuideCard({
     return null;
   }
   return (
-    <FoldedPanel title="L'Arène en quatre réponses">
+    <FoldedPanel title="Comprendre l'Arène">
       <div className="flex flex-col gap-4">
         <dl className="grid gap-4 md:grid-cols-2">
           {guide.answers.map((item) => (

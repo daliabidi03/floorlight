@@ -1,7 +1,6 @@
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { KpiCard } from "@/shared/ui/KpiCard";
-import { Notice } from "@/shared/ui/Notice";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useChallenges } from "../hooks/useChallenges";
@@ -33,9 +32,10 @@ export function ChallengesSection() {
           label="Badges gagnés"
           value={badgeCountText(challenges.badgeCount, challenges.challenges.length)}
         />
-        <Notice tone="info" title="Vérifiés sur ce que vous avez vraiment fait">
-          Chaque défi se vérifie sur votre historique, à chaque visite. Un badge gagné le reste.
-        </Notice>
+        {/* Une ligne, pas un encadré : les défis eux-mêmes passent avant (EXT-113, 120 mots) */}
+        <p className="self-center text-sm text-text-muted">
+          Vérifiés sur votre historique ; jamais repris.
+        </p>
       </div>
       <ul aria-label="Défis" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {challenges.challenges.map((challenge) => (

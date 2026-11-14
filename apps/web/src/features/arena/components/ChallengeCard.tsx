@@ -2,10 +2,14 @@ import { CircleCheck } from "lucide-react";
 
 import type { ChallengeResponse } from "@/shared/lib/api/generated/core-api";
 
-import { badgeStatusText, progressText } from "../utils/challenge-text";
+import { earnedText, progressText } from "../utils/challenge-text";
 import { BadgeIcon } from "./BadgeIcon";
 
-/** Un défi et son badge (ADR-026 D6) : ce qu'il faut faire, où j'en suis, et quand il a été réussi. */
+/**
+ * Un défi et son badge (ADR-026 D6) : ce qu'il faut faire, où j'en suis, et quand il a été réussi.
+ * Un badge pas encore gagné se lit à son icône éteinte et à sa progression (« 0 sur 1 ») : aucun
+ * « à gagner » en plus (EXT-113).
+ */
 export function ChallengeCard({ challenge }: { challenge: ChallengeResponse }) {
   return (
     <li className="flex flex-col gap-3 rounded-card surface-glass border p-5">
@@ -13,7 +17,9 @@ export function ChallengeCard({ challenge }: { challenge: ChallengeResponse }) {
         <BadgeIcon icon={challenge.badge.icon} isEarned={challenge.isCompleted} />
         <div className="min-w-0">
           <h3 className="text-base text-text">{challenge.title}</h3>
-          <p className="text-sm text-text-muted">Badge « {challenge.badge.name} »</p>
+          <p className="text-sm text-text-muted">
+            <span className="sr-only">Badge </span>« {challenge.badge.name} »
+          </p>
         </div>
       </div>
       <p className="text-sm">{challenge.description}</p>
@@ -42,7 +48,7 @@ export function ChallengeCard({ challenge }: { challenge: ChallengeResponse }) {
             }
           >
             {challenge.isCompleted && <CircleCheck size={16} aria-hidden="true" />}
-            {badgeStatusText(challenge)}
+            {earnedText(challenge)}
           </span>
         </p>
       </div>
