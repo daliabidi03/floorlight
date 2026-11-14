@@ -130,6 +130,16 @@ describe("Sources et méthodologie (ADR-029 D4)", () => {
     }
   });
 
+  it("une méthode se déplie ; celle qu'un lien vise arrive ouverte (EXT-97)", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
+    const [first, second] = Object.values(METHOD_ANCHORS);
+    await renderAppAt(`/sources#${String(first)}`);
+
+    await screen.findByRole("heading", { level: 3, name: /Cours en séance/ });
+    expect(document.getElementById(String(first))).toHaveAttribute("open");
+    expect(document.getElementById(String(second))).not.toHaveAttribute("open");
+  });
+
   it("un lien vers une famille l'ouvre", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
     await renderAppAt("/sources#groupe-model");

@@ -118,7 +118,11 @@ describe("connexion avec un fournisseur (EXT-50)", () => {
 
     const region = await screen.findByRole("region", { name: "Se connecter avec un fournisseur" });
     for (const name of FOUR_BUTTONS) {
-      expect(screen.getByRole("button", { name })).toBeVisible();
+      const button = screen.getByRole("button", { name });
+      expect(button).toBeVisible();
+      // Un seul logo et « Continuer avec … » : le nom n'est écrit qu'une fois (EXT-99)
+      expect(button.querySelectorAll("svg")).toHaveLength(1);
+      expect(button).toHaveTextContent(new RegExp(`^${name}$`));
     }
     await user.click(screen.getByRole("button", { name: "Continuer avec Facebook" }));
 

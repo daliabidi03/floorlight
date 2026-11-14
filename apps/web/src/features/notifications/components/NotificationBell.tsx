@@ -15,7 +15,8 @@ import {
   useUnreadCount,
 } from "../hooks/useNotifications";
 import { badgeOf, bellLabelOf } from "../utils/notification-types";
-import { NotificationItem } from "./NotificationItem";
+import { groupNotifications } from "../utils/notification-groups";
+import { NotificationGroupItem } from "./NotificationGroupItem";
 import { NotificationTypeFilter } from "./NotificationTypeFilter";
 
 const PANEL_SIZE = 20;
@@ -35,7 +36,7 @@ export function NotificationBell() {
     isOpen,
   );
   return (
-    <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
+    <Popover.Root modal open={isOpen} onOpenChange={setIsOpen}>
       {/* Le nom vient d'un texte lu par les lecteurs d'écran, pas d'un aria-label : la pastille
           « 9+ » serait sinon un texte visible absent du nom (WCAG 2.5.3, axe) */}
       <Popover.Trigger className="relative inline-flex size-9 items-center sm:size-10 justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text">
@@ -85,10 +86,10 @@ export function NotificationBell() {
             )}
             {page !== null && page.items.length > 0 && (
               <ul className="flex flex-col gap-1">
-                {page.items.map((notification) => (
-                  <NotificationItem
-                    key={notification.id}
-                    notification={notification}
+                {groupNotifications(page.items).map((group) => (
+                  <NotificationGroupItem
+                    key={group.key}
+                    group={group}
                     onMarkRead={markRead}
                     onFollow={() => {
                       setIsOpen(false);

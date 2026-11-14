@@ -14,6 +14,10 @@ public final class NotificationTexts {
     private static final int MAX_PRICE_DECIMALS = 4;
     private static final int MAX_QUANTITY_DECIMALS = 6;
     private static final String MY_ANALYSES = "/my-analyses";
+    /** La section « Sécurité » du profil (EXT-102) : l'écran exact d'une notification de sécurité. */
+    private static final String PROFILE_SECURITY = "/profile#securite";
+
+    static final String ANNOUNCEMENT_AUTHOR = "Administration";
 
     private NotificationTexts() {}
 
@@ -29,12 +33,17 @@ public final class NotificationTexts {
                 ? quantityOf(quantity, symbol) + (isBuy ? " achetés." : " vendus.")
                 : quantityOf(quantity, symbol) + (isBuy ? " achetés" : " vendus") + " au prix moyen de "
                         + amount(price, currency) + ".";
+        String summary = capitalized(side(isBuy)) + " de " + quantityOf(quantity, symbol) + agreed(" exécuté", isBuy)
+                + (price == null ? "" : " à " + amount(price, currency));
         return new NotificationDraft(
                 userId,
                 NotificationType.ORDER_EXECUTED,
                 "Ordre exécuté : " + side(isBuy) + " de " + quantityOf(quantity, symbol),
                 body,
-                portfolioLink(portfolioId));
+                portfolioLink(portfolioId),
+                summary,
+                "ORDER_EXECUTED:" + symbol,
+                null);
     }
 
     public static NotificationDraft orderRejected(
@@ -44,7 +53,10 @@ public final class NotificationTexts {
                 NotificationType.ORDER_REJECTED,
                 "Ordre rejeté : " + side(isBuy) + " de " + quantityOf(quantity, symbol),
                 reason == null || reason.isBlank() ? "L'ordre n'a pas pu être exécuté." : reason,
-                portfolioLink(portfolioId));
+                portfolioLink(portfolioId),
+                capitalized(side(isBuy)) + " de " + quantityOf(quantity, symbol) + agreed(" rejeté", isBuy),
+                "ORDER_REJECTED:" + symbol,
+                null);
     }
 
     /**
@@ -76,7 +88,10 @@ public final class NotificationTexts {
                 NotificationType.STOP_TRIGGERED,
                 name + " déclenché sur " + symbol,
                 body,
-                portfolioLink(portfolioId));
+                portfolioLink(portfolioId),
+                name + " déclenché sur " + symbol + (price == null ? "" : " à " + amount(price, currency)),
+                "STOP_TRIGGERED:" + symbol,
+                null);
     }
 
     public static NotificationDraft priceAlert(
@@ -87,7 +102,11 @@ public final class NotificationTexts {
                 "Alerte de prix : " + symbol + (isAbove ? " au-dessus de " : " au-dessous de ")
                         + amount(threshold, currency),
                 "Le cours de " + symbol + " est à " + amount(price, currency) + ". L'alerte est maintenant éteinte.",
-                "/markets/" + symbol);
+                "/markets/" + symbol,
+                symbol + (isAbove ? " au-dessus de " : " au-dessous de ") + amount(threshold, currency) + " : "
+                        + amount(price, currency),
+                "PRICE_ALERT:" + symbol,
+                null);
     }
 
     public static NotificationDraft jobFinished(UUID userId, JobFamily family, boolean isSucceeded, String message) {
@@ -99,7 +118,10 @@ public final class NotificationTexts {
                 NotificationType.JOB_FINISHED,
                 family.label() + (isSucceeded ? " terminé" : " échoué"),
                 message == null || message.isBlank() ? fallback : message,
-                MY_ANALYSES);
+                analysesLink(family),
+                family.label() + (isSucceeded ? " terminé" : " échoué"),
+                "JOB_FINISHED:" + family.name() + (isSucceeded ? ":OK" : ":KO"),
+                null);
     }
 
     /**
@@ -116,7 +138,10 @@ public final class NotificationTexts {
                 NotificationType.GAME_LEVEL,
                 "Niveau " + position + " réussi : " + title,
                 scored + opened,
-                "/game-room");
+                "/game-room",
+                "Niveau " + position + " réussi" + (score == null || score.isBlank() ? "" : ", score " + score),
+                "GAME_LEVEL:" + position,
+                null);
     }
 
     public static NotificationDraft competitionResult(
@@ -126,7 +151,10 @@ public final class NotificationTexts {
                 NotificationType.COMPETITION_RESULT,
                 "Concours terminé : « " + title + " »",
                 "Vous finissez " + ordinal(rank) + " sur " + participants + ". Le classement final est figé.",
-                "/arena/competitions/" + competitionId);
+                "/arena/competitions/" + competitionId,
+                "« " + title + " » : " + ordinal(rank) + " sur " + participants,
+                "COMPETITION_RESULT:" + competitionId,
+                null);
     }
 
     public static NotificationDraft newLogin(UUID userId, String device) {
@@ -136,7 +164,10 @@ public final class NotificationTexts {
                 "Nouvelle connexion à votre compte",
                 "Depuis " + (device == null || device.isBlank() ? "un appareil inconnu" : device)
                         + ". Si ce n'est pas vous, changez votre mot de passe.",
-                "/profile");
+                PROFILE_SECURITY,
+                "Nouvelle connexion depuis " + (device == null || device.isBlank() ? "un appareil inconnu" : device),
+                "SECURITY:LOGIN",
+                null);
     }
 
     public static NotificationDraft totpChanged(UUID userId, boolean isEnabled) {
@@ -147,11 +178,23 @@ public final class NotificationTexts {
                 isEnabled
                         ? "Un code à 6 chiffres est maintenant demandé à chaque connexion."
                         : "Si ce n'est pas vous, changez votre mot de passe et réactivez-la.",
-                "/profile");
+                PROFILE_SECURITY,
+                isEnabled ? "Double authentification activée" : "Double authentification désactivée",
+                "SECURITY:TOTP",
+                null);
     }
 
     public static NotificationDraft announcement(UUID userId, String title, String body) {
-        return new NotificationDraft(userId, NotificationType.ANNOUNCEMENT, title, body, "/notifications");
+        // Écrite par l'administration : c'est elle, « qui » ; chaque annonce forme son propre groupe
+        return new NotificationDraft(
+                userId,
+                NotificationType.ANNOUNCEMENT,
+                title,
+                body,
+                "/notifications",
+                title,
+                "ANNOUNCEMENT:" + title,
+                ANNOUNCEMENT_AUTHOR);
     }
 
     /** « 1er », « 2e », « 3e »… */
@@ -167,6 +210,25 @@ public final class NotificationTexts {
 
     private static String quantityOf(BigDecimal quantity, String symbol) {
         return french(quantity, MAX_QUANTITY_DECIMALS, 0) + " " + symbol;
+    }
+
+    /** « Mes analyses », filtrée sur le type de calcul quand la liste le connaît (EXT-101). */
+    private static String analysesLink(JobFamily family) {
+        return switch (family) {
+            case BACKTEST -> MY_ANALYSES + "?type=BACKTEST";
+            case STRESS_TEST -> MY_ANALYSES + "?type=STRESS_TEST";
+            case ACTUARIAL -> MY_ANALYSES + "?type=ACTUARIAL";
+            case TRAINING -> MY_ANALYSES;
+        };
+    }
+
+    /** Le participe s'accorde : « achat … exécuté », « vente … exécutée ». */
+    private static String agreed(String participle, boolean isBuy) {
+        return isBuy ? participle : participle + "e";
+    }
+
+    private static String capitalized(String text) {
+        return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
     private static String side(boolean isBuy) {

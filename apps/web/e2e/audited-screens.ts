@@ -40,6 +40,7 @@ export const PUBLIC_SCREENS: AuditedScreen[] = [
   { name: "design", path: "/design", isPublic: true },
   { name: "à propos", path: "/about", isPublic: true },
   { name: "apprendre", path: "/learn", isPublic: true },
+  { name: "leçon d'exemple", path: "/learn/lecon-exemple", isPublic: true },
   { name: "sources", path: "/sources", isPublic: true },
   { name: "page introuvable", path: "/page-inconnue", isPublic: true },
   { name: "marchés (visiteur)", path: "/markets", isPublic: true },

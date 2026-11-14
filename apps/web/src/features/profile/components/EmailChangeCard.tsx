@@ -22,7 +22,7 @@ type EmailChangeValues = z.infer<typeof emailChangeSchema>;
  * Changement d'adresse e-mail (EXT-52) : l'adresse ne change qu'après l'ouverture du lien envoyé à
  * la nouvelle ; l'ancienne est prévenue.
  */
-export function EmailChangeCard() {
+export function EmailChangeCard({ currentEmail }: { currentEmail: string | null }) {
   const { request, isPending, sentTo, problem } = useEmailChange();
   const form = useForm<EmailChangeValues>({
     resolver: zodResolver(emailChangeSchema),
@@ -42,6 +42,10 @@ export function EmailChangeCard() {
       title="Adresse e-mail"
       description="Votre adresse ne change qu'après l'ouverture du lien envoyé à la nouvelle ; l'ancienne est prévenue."
     >
+      <p className="mb-4 text-sm">
+        <span className="text-text-muted">Adresse actuelle : </span>
+        <span className="break-all">{currentEmail ?? "aucune"}</span>
+      </p>
       <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
         <TextField
           label="Nouvelle adresse e-mail"

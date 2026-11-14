@@ -10,9 +10,9 @@ import { DaliAnswer } from "./DaliAnswer";
 const MAX_QUESTION_LENGTH = 300;
 
 /**
- * Dali, l'assistant du site (EXT-84) : son icône dans la barre du haut ouvre la conversation. Il
- * répond avec nos contenus, cite toujours sa source, dit quand il ne sait pas, et ne donne jamais
- * de conseil en investissement.
+ * Dali, l'assistant du site (EXT-84, EXT-103) : son icône dans la barre du haut ouvre la
+ * conversation. Il comprend le français, l'anglais et la derja, répond avec nos contenus, cite
+ * toujours sa source, dit quand il ne sait pas, et ne donne jamais de conseil en investissement.
  */
 export function DaliButton() {
   const { exchanges, ask, isAsking, problem } = useDali();
@@ -62,8 +62,8 @@ export function DaliButton() {
           >
             {exchanges.length === 0 && (
               <li className="text-sm text-text-muted">
-                Demandez un mot, un écran, une mesure ou une méthode : « C&apos;est quoi la VaR ? »,
-                « Comment est calculé le score de l&apos;Arène ? »
+                En français, en anglais ou en derja : « C&apos;est quoi la VaR ? », « How do I place
+                an order? », « kifech n3adi ordre ».
               </li>
             )}
             {exchanges.map((exchange) => (
@@ -71,7 +71,7 @@ export function DaliButton() {
                 <p className="self-end rounded-card bg-surface-2 px-3 py-2 text-sm text-text">
                   {exchange.question}
                 </p>
-                <DaliAnswer reply={exchange.reply} />
+                <DaliAnswer reply={exchange.reply} onChoose={ask} />
               </li>
             ))}
           </ol>

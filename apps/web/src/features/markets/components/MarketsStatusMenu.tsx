@@ -18,7 +18,9 @@ export function MarketsStatusMenu() {
   const openCount = markets.filter((market) => market.sessionState === "OPEN").length;
   const isReady = error === null && markets.length > 0;
   return (
-    <Popover.Root>
+    // Une liste de toutes les places : la page est bloquée pendant l'ouverture, la liste défile
+    // seule (EXT-100) ; Échap et un clic à l'extérieur ferment
+    <Popover.Root modal>
       <Popover.Trigger asChild>
         <button
           type="button"
@@ -48,7 +50,7 @@ export function MarketsStatusMenu() {
         <Popover.Content
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-80 max-w-[calc(100vw-2rem)] rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
+          className="z-50 w-80 max-w-[calc(100vw-2rem)] max-h-[min(32rem,var(--radix-popover-content-available-height))] overflow-y-auto rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
         >
           <p className="font-semibold">Places de cotation</p>
           {error !== null && (

@@ -1,7 +1,10 @@
 // Polices du premier écran, préchargées avant le premier rendu (ADR-054, ADR-063 D3, ADR-064) :
 // - la partie publique est tout en Bodoni Moda (EXT-88), son italique en plus sur À propos ;
 //   l'accueil y ajoute Caveat Brush pour sa
-//   première phrase, les marchés et le design system la police mono de leurs chiffres ;
+//   première phrase, les marchés, le design system, Découvrir et la leçon d'exemple la police mono
+//   de leurs chiffres
+//   (sur Découvrir, les nombres des filtres d'activités sont au premier écran : sans elle, leur
+//   largeur réservée en « ch » changeait à l'arrivée de la police, 14/11/2026) ;
 // - l'application titre en Bodoni Moda et écrit en Atkinson Hyperlegible Next et Mono.
 // Mêmes adresses que public/space-init.js. Une police préchargée sans servir ferait perdre de la
 // bande passante au premier écran, et la console du navigateur le signalerait.
@@ -29,6 +32,7 @@
     "/admin",
   ];
   var PUBLIC_FIGURE_PREFIXES = ["/markets", "/design"];
+  var PUBLIC_FIGURE_PATHS = ["/discover", "/learn/lecon-exemple"];
   var path = window.location.pathname;
   function startsWith(prefix) {
     return path === prefix || path.indexOf(prefix + "/") === 0;
@@ -44,7 +48,7 @@
     files = [BODONI, TEXT, MONO];
   } else if (path === "/") {
     files = [BODONI, CAVEAT];
-  } else if (PUBLIC_FIGURE_PREFIXES.some(startsWith)) {
+  } else if (PUBLIC_FIGURE_PREFIXES.some(startsWith) || PUBLIC_FIGURE_PATHS.indexOf(path) >= 0) {
     files = [BODONI, MONO];
   }
   // À propos montre de l'italique dès le premier écran (« Trading floor », « light ») : sans

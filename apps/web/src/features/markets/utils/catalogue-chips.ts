@@ -1,5 +1,3 @@
-import type { MarketResponse } from "@/shared/lib/api/generated/market-engine";
-
 import type { CatalogueQuery } from "./catalogue-query";
 import { PRICE_NATURE_LABELS } from "./catalogue-filter-options";
 import { ASSET_CLASS_LABELS, SECTOR_LABELS } from "./labels";
@@ -17,7 +15,7 @@ export interface ActiveFilter {
  */
 export function activeFilters(
   query: CatalogueQuery,
-  marketsByCode: Map<string, MarketResponse>,
+  marketsByCode: Map<string, { name: string }>,
 ): ActiveFilter[] {
   const filters: ActiveFilter[] = [];
   if (query.text.trim() !== "") {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router";
 
 import { type DaliAnswerResponse, useAskDali } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -10,11 +11,16 @@ export interface DaliExchange {
   reply: DaliAnswerResponse;
 }
 
+/** Les questions précédentes envoyées avec la nouvelle, pour comprendre « et le put ? » (EXT-103). */
+export const MAX_HISTORY = 6;
+
 /**
- * La conversation avec Dali (EXT-84) : chaque question part au serveur, qui répond avec nos
+ * La conversation avec Dali (EXT-84, EXT-103) : chaque question part au serveur avec la page
+ * ouverte (« cette page », « ce graphique ») et les questions précédentes ; il répond avec nos
  * contenus et leur source. La conversation vit le temps de la session de l'écran.
  */
 export function useDali() {
+  const { pathname } = useLocation();
   const [exchanges, setExchanges] = useState<DaliExchange[]>([]);
   const mutation = useAskDali({
     mutation: {
@@ -29,7 +35,10 @@ export function useDali() {
   return {
     exchanges,
     ask: (question: string) => {
-      mutation.mutate({ data: { question } });
+      const history = exchanges
+        .slice(-MAX_HISTORY)
+        .map((exchange) => ({ question: exchange.question }));
+      mutation.mutate({ data: { question, page: pathname, history } });
     },
     isAsking: mutation.isPending,
     problem: mutation.error === null ? null : toProblem(mutation.error).detail,

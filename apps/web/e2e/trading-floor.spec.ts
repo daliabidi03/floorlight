@@ -19,15 +19,7 @@ const TRADING_FLOOR_PATH = "/discover/trading-floor";
  * vrai navigateur : aucun décalage ni tâche longue de plus de 50 ms de processeur pendant le
  * défilement de toute la page, aucun débordement sur mobile, console propre.
  */
-const CHAPTER_TITLES = [
-  "Le prix",
-  "L'ordre",
-  "Le risque",
-  "L'apprentissage",
-  "L'IA et l'explicabilité",
-  "Les banques sous stress et l'assurance",
-  "Sous le capot",
-];
+const CHAPTER_TITLES = ["Trois bureaux", "Les métiers", "La vie d'un ordre", "Le rôle du risque"];
 /** Pas de la molette : un visiteur pressé (chaque chapitre approche et charge), ou attentif. */
 const QUICK_WHEEL_PX = 600;
 const CAREFUL_WHEEL_PX = 240;
@@ -41,12 +33,12 @@ async function pageHeight(page: Page): Promise<number> {
 }
 
 /**
- * Fait défiler toute la page à la molette, comme un visiteur. Les chapitres 01 à 07 arrivent après
+ * Fait défiler toute la page à la molette, comme un visiteur. Les chapitres 01 à 04 arrivent après
  * l'ouverture, dans un fichier à part : on les attend avant de partir, et la hauteur se relit à
  * chaque pas (mesurée une seule fois au départ, elle laissait des chapitres jamais approchés).
  */
 async function scrollThrough(page: Page, stepPx = QUICK_WHEEL_PX): Promise<void> {
-  await page.getByRole("region", { name: "Sous le capot" }).waitFor({ state: "attached" });
+  await page.getByRole("region", { name: "Le rôle du risque" }).waitFor({ state: "attached" });
   for (let position = 0; position < (await pageHeight(page)); position += stepPx) {
     await page.mouse.wheel(0, stepPx);
     await page.waitForTimeout(WHEEL_PAUSE_MS);
@@ -62,27 +54,29 @@ test.describe("le récit de la salle de marché", () => {
     }
   });
 
-  test("raconte la salle de marché en sept chapitres, chacun avec sa démonstration réelle", async ({
+  test("raconte une vraie salle de marché en quatre chapitres, ordre et risque joués pour de vrai (EXT-97)", async ({
     page,
   }) => {
     const problems = collectConsoleProblems(page);
     await page.goto(TRADING_FLOOR_PATH);
 
-    await expect(page.getByRole("heading", { level: 1, name: "Visiter la salle" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "La salle de marché" })).toBeVisible();
     for (const title of CHAPTER_TITLES) {
       await expect(page.getByRole("heading", { level: 2, name: title })).toBeAttached();
     }
     await scrollThrough(page);
 
-    const price = page.getByRole("region", { name: "Le prix" });
-    await expect(price.getByText(/% par an/).first()).toBeVisible();
+    await expect(
+      page.getByRole("list", { name: "Les métiers de la salle" }).getByRole("img"),
+    ).toHaveCount(6);
+    await expect(
+      page.getByRole("list", { name: "La vie d'un ordre" }).getByRole("listitem"),
+    ).toHaveCount(6);
     const stages = page.getByRole("list", { name: "Étapes de l'ordre" });
     await expect(stages.getByText(/exécuté à \d/)).toBeVisible({ timeout: 10_000 });
     await expect(stages.getByText(/P&L latent/)).toBeVisible();
-    const risk = page.getByRole("region", { name: "Le risque" });
+    const risk = page.getByRole("region", { name: "Le rôle du risque" });
     await expect(risk.getByText(/Feu (vert|orange|rouge) · score \d+ sur 100/)).toBeVisible();
-    const engine = page.getByRole("region", { name: "Sous le capot" });
-    await expect(engine.getByRole("list", { name: "État des services" })).toBeVisible();
     // Le pied de page renvoie aux sources, qui ont leur page (ADR-029 D4). Les chapitres font
     // grandir la page pendant le défilement doux, qui peut finir avant le bas réel sur une machine
     // chargée : on y retourne jusqu'à ce que le défilement soit posé
@@ -123,10 +117,12 @@ test.describe("le récit de la salle de marché", () => {
     await page.goto(TRADING_FLOOR_PATH);
     await page
       .getByRole("navigation", { name: "Sommaire" })
-      .getByRole("link", { name: /Le risque/ })
+      .getByRole("link", { name: /Le rôle du risque/ })
       .press("Enter");
     await expect(page).toHaveURL(/#le-risque$/);
-    await expect(page.getByRole("heading", { level: 2, name: "Le risque" })).toBeInViewport();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Le rôle du risque" }),
+    ).toBeInViewport();
 
     const volatility = page.getByRole("slider", { name: "Volatilité annuelle" });
     await volatility.focus();
@@ -147,14 +143,16 @@ test.describe("le récit de la salle de marché", () => {
   test("une adresse partagée vers un chapitre y mène, même si les chapitres arrivent après", async ({
     page,
   }) => {
-    // Les chapitres 01 à 07 sont un fichier à part : on le retarde pour arriver avant eux
+    // Les chapitres 01 à 04 sont un fichier à part : on le retarde pour arriver avant eux
     await page.route(/HomeStory-.*\.js$/, async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
       await route.continue();
     });
     await page.goto(`${TRADING_FLOOR_PATH}#le-risque`);
 
-    await expect(page.getByRole("heading", { level: 2, name: "Le risque" })).toBeInViewport();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Le rôle du risque" }),
+    ).toBeInViewport();
     await expect(page.locator("#le-risque")).toBeFocused();
   });
 
@@ -162,7 +160,7 @@ test.describe("le récit de la salle de marché", () => {
     page,
   }) => {
     await page.goto(TRADING_FLOOR_PATH);
-    await expect(page.getByRole("heading", { level: 1, name: "Visiter la salle" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "La salle de marché" })).toBeVisible();
     await page.waitForLoadState("networkidle");
     await startRenderingWatch(page);
     const trace = await startMainThreadTrace(page);
@@ -186,20 +184,20 @@ test.describe("le récit de la salle de marché", () => {
       await fontsReleased;
       await route.continue();
     });
-    await page.goto(`${TRADING_FLOOR_PATH}#le-prix`);
+    await page.goto(`${TRADING_FLOOR_PATH}#le-risque`);
     // Le texte simple, ou la formule dessinée : ce qui est montré à cet endroit
-    const formula = page.locator("#le-prix").getByText(/exp\(/).filter({ visible: true }).first();
+    const formula = page.locator("#le-risque").getByText(/1,645/).filter({ visible: true }).first();
     await formula.scrollIntoViewIfNeeded();
     await startRenderingWatch(page);
 
     releaseFonts();
-    await expect(page.locator("#le-prix .katex-html")).toBeVisible();
+    await expect(page.locator("#le-risque .katex-html")).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
 
     const report = await renderingReport(page);
     expect(report.layoutShift, report.shiftedElements.join(" | ")).toBe(0);
     // La place réservée suffit : la formule tient dans son cadre, sans défilement vertical
-    const fitsItsFrame = await page.locator("#le-prix .katex-display").evaluate((display) => {
+    const fitsItsFrame = await page.locator("#le-risque .katex-display").evaluate((display) => {
       const frame = display.parentElement?.parentElement;
       return frame !== null && frame !== undefined && frame.scrollHeight <= frame.clientHeight;
     });
@@ -214,15 +212,12 @@ test.describe("le récit de la salle de marché", () => {
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
-    await expect(page.getByRole("heading", { level: 1, name: "Visiter la salle" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "La salle de marché" })).toBeVisible();
     await expect(page.locator("html")).not.toHaveClass(/lenis/);
-    await page.getByRole("heading", { level: 2, name: "Le prix" }).scrollIntoViewIfNeeded();
-    // Les grands numéros ne glissent plus ; la trajectoire est entière dès son arrivée
-    const number = page.locator("#le-prix .chapter-number").locator("..");
+    await page.getByRole("heading", { level: 2, name: "Trois bureaux" }).scrollIntoViewIfNeeded();
+    // Les grands numéros ne glissent plus
+    const number = page.locator("#trois-bureaux .chapter-number").locator("..");
     await expect(number).toHaveCSS("transform", "none");
-    await expect(
-      page.getByRole("region", { name: "Le prix" }).getByText("Jour 120 sur 120", { exact: false }),
-    ).toBeVisible();
   });
 
   test("sur un petit mobile, la page tient dans la largeur de l'écran", async ({ page }) => {

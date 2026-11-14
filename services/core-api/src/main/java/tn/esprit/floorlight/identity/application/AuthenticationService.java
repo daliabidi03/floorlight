@@ -186,7 +186,7 @@ public class AuthenticationService {
         user.registerSuccessfulLogin(now);
         audit.ownAction(user, AuditAction.LOGIN_SUCCEEDED);
         alertIfNewDevice(user, device, now);
-        return sessions.open(user, now);
+        return sessions.open(user, now, device.isUnknown() ? null : device.label());
     }
 
     /** Un appareil inconnu, sur un compte qui en connaissait d'autres : le titulaire est prévenu. */

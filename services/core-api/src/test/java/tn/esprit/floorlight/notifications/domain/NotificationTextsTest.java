@@ -96,11 +96,77 @@ class NotificationTextsTest {
     }
 
     @Test
+    void eachNoticeSaysWhatHappenedInOneLineWithItsObjectAndKeyFigure() {
+        // Exemples écrits à la main (EXT-101) : l'objet et le chiffre clé, sans phrase autour
+        assertThat(NotificationTexts.orderExecuted(
+                                USER, PORTFOLIO, true, new BigDecimal("10"), "KO", new BigDecimal("61.2"), "USD")
+                        .summary())
+                .isEqualTo("Achat de 10 KO exécuté à 61,20 USD");
+        assertThat(NotificationTexts.orderExecuted(USER, PORTFOLIO, false, new BigDecimal("3"), "KO", null, "USD")
+                        .summary())
+                .isEqualTo("Vente de 3 KO exécutée");
+        assertThat(NotificationTexts.orderRejected(USER, PORTFOLIO, true, new BigDecimal("10"), "KO", null)
+                        .summary())
+                .isEqualTo("Achat de 10 KO rejeté");
+        assertThat(NotificationTexts.stopTriggered(
+                                USER,
+                                PORTFOLIO,
+                                "STOP_LOSS",
+                                false,
+                                new BigDecimal("10"),
+                                "KO",
+                                new BigDecimal("58"),
+                                "USD")
+                        .summary())
+                .isEqualTo("Stop-loss déclenché sur KO à 58,00 USD");
+        assertThat(NotificationTexts.priceAlert(USER, "KO", true, new BigDecimal("60"), new BigDecimal("61.2"), "USD")
+                        .summary())
+                .isEqualTo("KO au-dessus de 60,00 USD : 61,20 USD");
+        assertThat(NotificationTexts.jobFinished(USER, JobFamily.STRESS_TEST, true, null)
+                        .summary())
+                .isEqualTo("Stress test terminé");
+        assertThat(NotificationTexts.gameLevelPassed(USER, 3, "Le krach", "85", null)
+                        .summary())
+                .isEqualTo("Niveau 3 réussi, score 85");
+        assertThat(NotificationTexts.competitionResult(USER, PORTFOLIO, "Coupe d'automne", 2, 12)
+                        .summary())
+                .isEqualTo("« Coupe d'automne » : 2e sur 12");
+        assertThat(NotificationTexts.newLogin(USER, "Firefox sur Windows").summary())
+                .isEqualTo("Nouvelle connexion depuis Firefox sur Windows");
+    }
+
+    @Test
+    void whoIsYouExceptAnAnnouncementWrittenByTheAdministration() {
+        assertThat(NotificationTexts.orderRejected(USER, PORTFOLIO, true, BigDecimal.ONE, "KO", null)
+                        .subjectName())
+                .isNull();
+        assertThat(NotificationTexts.announcement(USER, "Maintenance", "Ce soir.")
+                        .subjectName())
+                .isEqualTo("Administration");
+    }
+
+    @Test
+    void repetitiveNoticesShareAGroupKeyAndEachLinksToItsExactScreen() {
+        NotificationDraft first =
+                NotificationTexts.priceAlert(USER, "KO", true, new BigDecimal("60"), new BigDecimal("61"), "USD");
+        NotificationDraft second =
+                NotificationTexts.priceAlert(USER, "KO", false, new BigDecimal("55"), new BigDecimal("54"), "USD");
+        assertThat(first.groupKey()).isEqualTo(second.groupKey()).isEqualTo("PRICE_ALERT:KO");
+        assertThat(NotificationTexts.priceAlert(USER, "AAPL", true, BigDecimal.ONE, BigDecimal.TWO, "USD")
+                        .groupKey())
+                .isNotEqualTo(first.groupKey());
+        assertThat(NotificationTexts.jobFinished(USER, JobFamily.STRESS_TEST, true, null)
+                        .link())
+                .isEqualTo("/my-analyses?type=STRESS_TEST");
+        assertThat(NotificationTexts.newLogin(USER, null).link()).isEqualTo("/profile#securite");
+    }
+
+    @Test
     void securityNoticesLinkToTheProfile() {
         assertThat(NotificationTexts.newLogin(USER, "Firefox sur Windows").body())
                 .isEqualTo("Depuis Firefox sur Windows. Si ce n'est pas vous, changez votre mot de passe.");
         assertThat(NotificationTexts.totpChanged(USER, false).title()).isEqualTo("Double authentification désactivée");
-        assertThat(NotificationTexts.totpChanged(USER, true).link()).isEqualTo("/profile");
+        assertThat(NotificationTexts.totpChanged(USER, true).link()).isEqualTo("/profile#securite");
     }
 
     @Test

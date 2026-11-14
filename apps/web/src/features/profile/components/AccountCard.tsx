@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
-import { ROLE_LABELS } from "@/features/auth/utils/roles";
 import { displayNameSchema } from "@/features/auth/utils/schemas";
 import {
   type AccountResponse,
@@ -12,19 +11,18 @@ import {
   useRenameMe,
 } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
-import { formatDateTime } from "@/shared/i18n/format";
-import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
-import { DataBadge } from "@/shared/ui/DataBadge";
 import { TextField } from "@/shared/ui/TextField";
 
 const renameSchema = z.object({ displayName: displayNameSchema });
 type RenameValues = z.infer<typeof renameSchema>;
 
-/** Identité du compte : pseudonyme modifiable, e-mail, type de compte, rôles (CTX-01). */
+/**
+ * Le pseudonyme (CTX-01), affiché à la place du nom. Les rôles, le type de compte et la date
+ * d'inscription sont dans l'en-tête du profil (EXT-102).
+ */
 export function AccountCard({ account }: { account: AccountResponse }) {
-  const timezone = usePreferencesStore((state) => state.timezone);
   const queryClient = useQueryClient();
   const rename = useRenameMe({
     mutation: {
@@ -37,28 +35,7 @@ export function AccountCard({ account }: { account: AccountResponse }) {
   });
 
   return (
-    <Card title="Mon compte" description="Votre pseudonyme est affiché à la place de votre nom.">
-      <dl className="mb-6 grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-text-muted">Adresse e-mail</dt>
-          <dd className="break-all">{account.email}</dd>
-        </div>
-        <div>
-          <dt className="text-text-muted">Type de compte</dt>
-          <dd className="flex flex-wrap items-center gap-2">
-            {account.accountType === "COLLABORATOR" ? "Collaborateur" : "Client"}
-            {account.isDemo && <DataBadge kind="demo" />}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-text-muted">Rôles</dt>
-          <dd>{account.roles.map((role) => ROLE_LABELS[role] ?? role).join(", ")}</dd>
-        </div>
-        <div>
-          <dt className="text-text-muted">Inscrit le</dt>
-          <dd className="font-numeric">{formatDateTime(account.createdAt, timezone)}</dd>
-        </div>
-      </dl>
+    <Card title="Nom affiché" description="Votre pseudonyme remplace votre nom partout.">
       <form
         noValidate
         onSubmit={(event) =>

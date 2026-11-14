@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ANONYMOUS_HANDLERS, stubPlatform } from "@/test/fake-api";
+import { fakeLesson } from "@/test/fake-academy";
 import { homeHandlers } from "@/test/fake-home";
 import { publicReadHandlers } from "@/test/fake-public";
 import { jsonResponse, renderAppAt } from "@/test/render";
@@ -74,5 +75,32 @@ describe("Apprendre, ouvert à tous (ADR-029 D1, D2)", () => {
         "Achat-conservation",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("propose une vraie leçon à lire sans compte, puis l'inscription (EXT-97)", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...publicReadHandlers() });
+    await renderAppAt("/learn");
+
+    const sample = await screen.findByRole("region", { name: "Une leçon, sans compte" });
+    const link = await within(sample).findByRole("link", { name: /Lire la leçon/ });
+    expect(link).toHaveAttribute("href", "/learn/lecon-exemple");
+    const signUp = screen.getByRole("region", { name: "Votre progression, leçon par leçon" });
+    expect(within(signUp).getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
+
+    await userEvent.click(link);
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: fakeLesson("la-salle-de-marche").title,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("main")).getByRole("link", { name: "Commencer gratuitement" }),
+    ).toHaveAttribute("href", "/register");
+    // Ni quiz ni progression sans compte
+    expect(screen.queryByRole("region", { name: /Quiz/ })).not.toBeInTheDocument();
   });
 });

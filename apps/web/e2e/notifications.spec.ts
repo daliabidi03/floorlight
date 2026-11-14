@@ -49,17 +49,21 @@ test.describe("notifications (plateforme réelle)", () => {
       timeout: 15_000,
     });
     const panel = await openBell(page);
-    await expect(panel.getByRole("link", { name: "Ordre exécuté : achat de 2 KO" })).toBeVisible();
+    // Une ligne : module, qui, quoi avec l'objet et le chiffre clé, quand (EXT-101)
+    await expect(
+      panel.getByRole("link", { name: /^Trader · Vous · Achat de 2 KO exécuté à [\d\s,]+ USD · / }),
+    ).toBeVisible();
     expect((await analyzeAccessibility(page)).violations).toEqual([]);
     await panel.getByRole("button", { name: "Marquer tout lu" }).click();
+    // Le panneau est modal (EXT-100) : la cloche se relit une fois le panneau fermé
+    await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: NOTHING_UNREAD })).toBeVisible();
 
-    await page.keyboard.press("Escape");
     await page.goto("/notifications");
     await expect(
       page.getByRole("heading", { level: 1, name: "Toutes les notifications" }),
     ).toBeVisible();
-    await expect(page.getByText("Ordre exécuté : achat de 2 KO")).toBeVisible();
+    await expect(page.getByText(/^Achat de 2 KO exécuté à [\d\s,]+ USD$/)).toBeVisible();
     expect((await analyzeAccessibility(page)).violations).toEqual([]);
     expect(problems).toEqual([]);
   });

@@ -57,21 +57,33 @@ public class RefreshToken {
     @Column(name = "issued_refresh_token")
     private SensitiveText issuedRefreshToken;
 
+    /** L'appareil de la connexion (« Chrome sur macOS ») ; nul s'il n'est pas connu (EXT-102). */
+    @Column(name = "device_label")
+    private String deviceLabel;
+
     /** Réservé à JPA. */
     protected RefreshToken() {}
 
-    private RefreshToken(UUID userId, String tokenHash, UUID familyId, Instant now, Duration lifetime) {
+    private RefreshToken(
+            UUID userId, String tokenHash, UUID familyId, String deviceLabel, Instant now, Duration lifetime) {
         this.id = UUID.randomUUID();
         this.userId = userId;
         this.tokenHash = tokenHash;
         this.familyId = familyId;
+        this.deviceLabel = deviceLabel == null || deviceLabel.isBlank() ? null : deviceLabel.strip();
         this.createdAt = now;
         this.expiresAt = now.plus(lifetime);
     }
 
     /** Premier jeton d'une nouvelle connexion : nouvelle famille. */
     public static RefreshToken startFamily(UUID userId, String tokenHash, Instant now, Duration lifetime) {
-        return new RefreshToken(userId, tokenHash, UUID.randomUUID(), now, lifetime);
+        return startFamily(userId, tokenHash, null, now, lifetime);
+    }
+
+    /** Premier jeton d'une nouvelle connexion, depuis cet appareil (EXT-102). */
+    public static RefreshToken startFamily(
+            UUID userId, String tokenHash, String deviceLabel, Instant now, Duration lifetime) {
+        return new RefreshToken(userId, tokenHash, UUID.randomUUID(), deviceLabel, now, lifetime);
     }
 
     /**
@@ -80,7 +92,7 @@ public class RefreshToken {
      */
     public RefreshToken rotate(String nextTokenHash, IssuedTokenPair issuedPair, Instant now, Duration lifetime) {
         revoke(now);
-        RefreshToken successor = new RefreshToken(userId, nextTokenHash, familyId, now, lifetime);
+        RefreshToken successor = new RefreshToken(userId, nextTokenHash, familyId, deviceLabel, now, lifetime);
         successorId = successor.id;
         issuedAccessToken = issuedPair.accessToken();
         issuedAccessTokenExpiresAt = issuedPair.accessTokenExpiresAt();
@@ -130,6 +142,14 @@ public class RefreshToken {
 
     public UUID familyId() {
         return familyId;
+    }
+
+    public Optional<String> deviceLabel() {
+        return Optional.ofNullable(deviceLabel);
+    }
+
+    public String tokenHash() {
+        return tokenHash;
     }
 
     /** Jeton émis à la rotation de celui-ci ; vide s'il n'a pas été remplacé. */

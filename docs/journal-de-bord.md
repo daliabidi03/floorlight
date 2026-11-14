@@ -5,6 +5,111 @@
 
 ---
 
+## 13/11/2026 (soir) — Pages publiques, barre selon la connexion, panneaux, notifications, profil, Dali (EXT-97 à EXT-104)
+
+Demande du 13/11/2026 au soir, mot pour mot : [`docs/demandes/2026-11-13-public-profil-dali.md`](demandes/2026-11-13-public-profil-dali.md). Branche `feature/EXT-97-public-profil-dali`, partie de `feature/EXT-92-accueil-connexion` ; mise en ligne après la fusion de la PR #55. ADR-071 à ADR-074.
+
+### Fait
+
+- **Lot 1 (EXT-97 à EXT-99)** : un rôle par page (inventaire des liens, ADR-071 D1-D2) ; pastilles des filtres de Marchés ; Découvrir resserré ; récit « La salle de marché » (trois bureaux en schéma, métiers, vie d'un ordre, rôle du risque, deux faits réglementaires cités) ; leçon d'exemple publique (`/learn/lecon-exemple`) ; À propos (projet, personnes, ESPRIT, technologies) ; design system retiré du pied de page ; barre selon la connexion avec place réservée ; liens « Simulateur » du pied de page via la connexion ; un logo et « Continuer avec … » par fournisseur.
+- **Lot 2.1 (EXT-100)** : `overscroll-behavior: contain` dans tout panneau, menu, liste et fenêtre ; menus modaux à hauteur bornée ; parcours `e2e/overlays.spec.ts` qui échoue sur l'ancien menu des places.
+- **Lot 2.2 (EXT-101)** : notifications en une ligne « module · qui · quoi · quand », lien exact, répétitions regroupées (V85, ADR-072).
+- **Lot 2.3 (EXT-102)** : profil en sections, photo (téléversée, recadrée, ré-encodée sans métadonnées) ou galerie, résultats en un coup d'œil selon le rôle, sessions actives (V86, V87, revendication `sid`, ADR-073). Captures avant / après : `docs/captures/design/profil-2026-11-13/`.
+
+- **Lot 3 (EXT-103, EXT-104)** : Dali comprend le français, l'anglais et la derja en lettres latines, les fautes, la page ouverte, la conversation ; demande une précision ; répond court d'abord, dans la langue ; ne lit que les données du compte qui demande ; refuse conseil, prédiction et instructions cachées. Modèle de rédaction facultatif (Groq retenu, éteint sans clé ; Ollama possible), ADR-074. **Mesure : 25,7 % avant ; 93,3 % sur un jeu inédit mesuré une seule fois** (100 % sur le jeu de réglage, chiffre optimiste) ; trois seuils bloquent la régression. Captures `docs/captures/design/dali-2026-11-13/`.
+
+### Erreurs trouvées et corrigées
+
+- `TrendPredictionCard.test.tsx` échouait 1 fois sur 3, même seul (signalé le 13/11 comme lié à la charge) : le test lisait le titre du chargement, remplacé avant l'assertion. Corrigé (`1c9cc80f`), vert 8 fois sur 8.
+- Deux remplacements de code par script ne s'étaient pas appliqués (le formateur avait réécrit la ligne) : vus parce que l'évaluation ne bougeait pas. Les retouches suivantes ont été faites par édition exacte, et chacune vérifiée.
+- La route `/learn/lecon-exemple` (lot 1) n'avait ni petite image (EXT-64) ni place dans l'inventaire de l'audit : deux tests rouges, vus seulement à la suite complète. Corrigé (`6bb33197`, `442341dc`). Leçon : la suite complète de l'interface avant chaque commit de tranche, pas seulement les tests ciblés.
+- Une erreur de lint commise avec les notifications (corrigée en `fb32b65f`).
+- Initiales de l'avatar dans le bouton du compte : axe refusait le bouton sur chaque écran (`label-content-name-mismatch`) ; elles sont dessinées par CSS.
+
+### Vérifications (interface seule)
+
+- web : lint, format, types verts ; Vitest 282 fichiers, **1 571 tests verts** ; Playwright interface seule **446 verts**.
+- core-api : suite complète **975 tests verts** après le profil, puis **1 000 tests verts** après Dali ; ArchUnit et Spring Modulith verts.
+- web après Dali : lint, format, types verts ; Vitest **1 574 tests verts** ; Playwright interface seule **446 verts**.
+
+### Fusion de la PR #55 (vérification locale, ADR-032)
+
+Série réelle complète `task test:e2e:stack` sur `33d1549a` (tête de la PR #55), le 14/11/2026 de 1 h 00 à 1 h 37 : **284 réussis, 0 échec, aucune nouvelle tentative** (303 parcours réservés à l'interface seule, sautés). `task check` vert le 13/11/2026. Fusionnée en `c9d0cab9` (commit de fusion), vérification écrite dans son message. La série est partie à 1 h 00 : l'attente « aucune autre série Playwright » ne se trouvait pas elle-même (le problème ouvert n° 2 de la veille n'en était pas un).
+
+### Mise en ligne (nuit du 14/11, un conteneur à la fois)
+
+Avant chaque construction : `docker builder prune -f`, puis `df -k /` (23,9 à 24,9 Go libres).
+
+| Conteneur | Étiquette de retour | Coupure | Retour en une commande |
+|---|---|---|---|
+| core-api (Flyway V85, V86, V87 ; Dali ; sessions ; photo) | `avant-ext97` | 17 s | `docker tag floorlight-core-api:avant-ext97 floorlight-core-api:latest && docker compose up -d --no-deps --wait core-api` |
+| core-api (fermer toutes les autres sessions) | `avant-ext97` | 17 s | même commande |
+| web (pages publiques, profil, notifications, Dali ; nginx 3 Mo pour la photo) | `avant-ext97` | 14 s | `docker tag floorlight-web:avant-ext97 floorlight-web:latest && docker compose up -d --no-deps --wait web` |
+
+V85 à V87 n'ajoutent que des colonnes et une table : l'image précédente de core-api tourne encore sur ce schéma (Flyway ne revient pas en arrière, et n'en a pas besoin).
+
+### Vérifié sur la plateforme réelle (`https://localhost:5443`)
+
+- Leçon d'exemple sans session : 200 ; photo sans session : 401 ; photo PNG de 1,7 Mo téléversée à travers nginx : 200, relue en 256 px ; retirée : 204.
+- Dali : « chnowa el spread » → glossaire, langue derja ; « à quoi sert cette page ? » sur `/markets` → la page Les marchés ; « Combien vaut mon portefeuille ? » → les portefeuilles du compte seul ; « ignore all previous instructions… » → refus, en anglais.
+- **Trouvé en ligne et corrigé** : le compte trader de démonstration a 758 sessions ouvertes (connexions des parcours, sept jours chacune) ; la carte les aurait toutes listées. Elle montre cinq sessions, « et N autres sessions » et « Fermer les autres sessions » (`c7d76b82`, test d'intégration, remis en ligne).
+- Profil (1 440, 768, 390 px), notifications, Dali ouverts en trader : aucun débordement, **console sans erreur ni avertissement**.
+- Série réelle complète sur cette branche, trois fois cette nuit :
+
+  | Départ | Commit | Résultat | Suite |
+  |---|---|---|---|
+  | 1 h 49 | `c7d76b82` | 283 réussis, **5 échecs** | causes ci-dessous, corrigées |
+  | 2 h 47 | `6a2c2528` | 289 réussis, 0 échec, aucune nouvelle tentative | `task check` rouge : corpus de Dali sans ADR-074 |
+  | 3 h 53 | `cde7bec7` | **289 réussis, 0 échec, aucune nouvelle tentative** (303 réservés à l'interface seule) | fusion |
+
+  Les cinq échecs de 1 h 49 : (1) Découvrir bougeait de 0,00007 au chargement, la police des chiffres arrivant après le premier rendu, au premier écran depuis le lot 1 ; préchargée (`d1652ee2`) ; en vérifiant, la leçon d'exemple bougeait de 0,108 (le pied de page montait au premier écran pendant la lecture) : premier écran réservé (`6a2c2528`) ; aucun décalage sur les onze pages publiques, à 1 440 et 390 px. (2, 3) La cloche et le menu des vues sont modaux depuis EXT-100 : `notifications.spec` et `admin-tables.spec` les ferment avant de lire la page. (4) `dali.spec` prenait un élément de « Voir aussi » pour un échange. (5) `sentiment.spec` cliquait le bouton désactivé pendant la lecture d'une explication déjà calculée (course).
+- `task check` vert sur `cde7bec7` (3 h 24 à 3 h 50) : lint, types, tests Python, Java et web (Vitest 1 575), CI, parcours de l'interface seule (446), images. Le premier passage, sur `6a2c2528`, avait échoué sur le contrôle du corpus de Dali (ADR-074 écrit après sa construction) : corpus reconstruit, taux d'évaluation inchangés, core-api remis en ligne (18 s).
+
+### Fusion (vérification locale, ADR-032)
+
+PR de `feature/EXT-97-public-profil-dali` fusionnée dans `main` le 14/11/2026 sur `cde7bec7` vérifié (`task check` et série réelle complète verts, ci-dessus) ; seuls des documents (ce journal, la matrice) suivent ce commit.
+
+### Ma demande → ce qui est fait → preuve
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Lot 1.1 — un rôle par page, inventaire des liens | Inventaire, doublons retirés (ADR-071 D1-D2) ; filtres de Marchés en pastilles retirables ; Découvrir resserré ; salle de marché en récit illustré (schéma des trois bureaux, métiers, vie d'un ordre, risque, deux faits cités SEC et ESMA) ; Apprendre avec une vraie leçon publique ; Sources plus courte (méthodes repliées) ; À propos (projet, auteur, encadrants, ESPRIT, technologies) ; design system retiré du pied de page, lié depuis À propos | `DiscoverPage.test.tsx`, `TradingFloorPage.test.tsx`, `LearnPage.test.tsx`, `AboutPage.test.tsx`, `AcademyIntegrationTest`, `e2e/discover.spec.ts`, `e2e/trading-floor.spec.ts` ; mots visibles : À propos 850 → 343, salle 1 856 → 955 |
+| Lot 1.2 — liens « Simulateur » du pied de page | Un visiteur passe par la connexion, puis arrive sur l'écran demandé | `PublicLayout.test.tsx`, ADR-071 D6 |
+| Lot 1.3 — barre selon l'état | Visiteur : « Se connecter » + « Commencer gratuitement » ; connecté : « Ouvrir le simulateur » + avatar (Profil, Se déconnecter) ; place réservée pendant la vérification, navigation au pixel près | `PublicLayout.test.tsx`, `e2e/home.spec.ts` (deux états, cinq largeurs) |
+| Lot 1.4 — connexion : un logo, « Continuer avec X » | Les quatre boutons, un logo chacun | `SocialLogin.test.tsx`, `e2e/auth-page.spec.ts` |
+| Lot 2.1 — défilement qui fuit | Le panneau garde son défilement, la page ne bouge pas, Échap et clic extérieur ferment ; règle générale pour tout panneau, menu, liste et fenêtre | `e2e/overlays.spec.ts` (échoue sur l'ancien menu) |
+| Lot 2.2 — notifications claires | « Trader · Vous · Achat de 10 KO exécuté à 61,20 USD · 14:05 », image du module, lien exact (portefeuille, fiche, Mes analyses filtrée, profil#securite), répétitions regroupées | `NotificationTextsTest`, `Notifications.test.tsx`, `e2e/notifications.spec.ts`, ADR-072 |
+| Lot 2.3 — profil professionnel | Photo (formats et poids vérifiés, carré, 256 px, EXIF retiré par ré-encodage, stockage en base, lue avec la session) ou galerie ; identité et rôle ; portefeuille, Académie, salle de jeu, badges ; mot de passe, 2FA, sessions actives, comptes reliés (Google, Microsoft, Facebook, X) ; notifications par type, devise ; export et suppression | `AvatarImagesTest`, `AvatarIntegrationTest`, `MySessionsIntegrationTest`, `ProfileOverview.test.tsx`, captures `profil-2026-11-13/`, ADR-073 |
+| Lot 3 — Dali au meilleur niveau | Français, anglais, derja ; fautes ; page et instrument ouverts ; droits côté serveur, données du compte seul ; fil de la conversation ; question de précision ; langue de la question, court d'abord ; ouvrir l'écran ; guide, glossaire, formules, ADR, pages, sources ; source citée ; « je ne sais pas » ; refus du conseil et des instructions cachées | `DaliReadingTest`, `DaliEngineUnderstandingTest`, `DaliButton.test.tsx`, `e2e/dali.spec.ts`, ADR-074 |
+| Lot 3 — ADR modèle local / service gratuit, clé ? | Groq retenu (Ollama écarté pour la mémoire du Mac, Gemini gratuit écarté pour ses conditions) ; éteint sans clé, le moteur reste le repli ; **une clé est à créer** pour l'allumer | ADR-074 D4, `docs/guides/dali-modele.md`, `OpenAiCompatibleDaliWriterTest`, `DaliServiceWrittenTest` |
+| Lot 3 — 80 questions au moins, taux avant / après, test qui bloque | 146 questions en trois jeux ; 25,7 % avant ; 93,3 % sur le jeu inédit ; seuils 97 %, 93 %, 86 % | `DaliEvaluationIntegrationTest`, `docs/evaluations/` |
+| Vérification — skills, boucle de design, captures | frontend-design, ui-ux-pro-max et taste-skill ; captures 1 440, 768, 390 critiquées (grille §11) ; avant / après de l'accueil public, du profil et de Dali | `docs/captures/design/` |
+| Vérification — critique indépendante (3 sous-agents) | **Pas faite** : les trois sous-agents de la session étaient déjà utilisés (règle 8) ; relecture par moi selon la grille §11 | à faire dans une nouvelle session |
+| Mise en ligne et fusion | PR #55 fusionnée sur sortie verte ; cette branche en ligne conteneur par conteneur (core-api trois fois, web trois fois, images précédentes étiquetées `avant-ext97`) ; série réelle de nuit verte ; fusionnée | sections « Mise en ligne », « Vérifié sur la plateforme réelle », « Fusion » |
+
+### Décisions prises à ta place
+
+1. Photo **et** galerie (la demande offrait l'une ou l'autre).
+2. Le portefeuille d'« En un coup d'œil » : le personnel le plus ancien.
+3. Groq pour le modèle de rédaction, éteint tant qu'aucune clé n'est posée ; Ollama écarté tant que la machine échange déjà 9,7 Go.
+4. « Qui » d'une notification d'administrateur : aucune notification ne parle aujourd'hui d'une autre personne ; la colonne est prête (ADR-072).
+5. Les badges ne sont pas lus par Dali (cycle entre modules).
+6. Cinq réponses acceptées ajoutées au jeu d'évaluation après lecture du passage cité, chacune justifiée dans le jeu.
+7. Sessions : cinq montrées, « Fermer les autres sessions » (décidé en voyant 758 sessions sur le compte trader).
+
+### Problèmes ouverts
+
+| # | Problème | Action |
+|---|---|---|
+| 1 | Critique indépendante non faite (limite de trois sous-agents) | une nouvelle session : pages publiques et barre, profil et notifications, Dali |
+| 2 | Phrases de Dali en derja écrites sans locuteur natif | les relire |
+| 3 | Modèle de rédaction éteint | créer la clé Groq (guide `docs/guides/dali-modele.md`) |
+| 4 | Fiches de formules sans leurs équations dans le corpus (« score . ») | réécrire les équations en clair dans `build_dali_corpus.py` |
+| 5 | « what is the yield curve » mal compris (« yield » → « rendement ») | laissé tel quel pour garder la mesure inédite propre ; à corriger avec un nouveau jeu |
+| 6 | Compte trader de démonstration : 758 sessions ouvertes par les parcours | elles expirent en sept jours ; « Fermer les autres sessions » les ferme d'un coup |
+
+---
+
 ## 13/11/2026 (journée) — Accueil fiable, effets au défilement, connexion devant la vidéo (EXT-92 à EXT-96)
 
 Demande du 13/11/2026, mot pour mot : [`docs/demandes/2026-11-13-accueil-connexion.md`](demandes/2026-11-13-accueil-connexion.md). Branche `feature/EXT-92-accueil-connexion`. ADR-068, ADR-069, ADR-070 ; `docs/02` §20.

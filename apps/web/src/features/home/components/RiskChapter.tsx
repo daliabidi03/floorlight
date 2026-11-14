@@ -48,12 +48,12 @@ export function RiskChapter() {
       lead={
         <>
           <p>
-            Combien peut-on perdre en un jour ? La VaR répond avec un niveau de confiance : « 95 %
-            des jours, la perte reste sous ce montant ».
+            Le middle office pose une question chaque jour : combien peut-on perdre ? La VaR répond
+            avec un niveau de confiance : « 95 % des jours, la perte reste sous ce montant ».
           </p>
           <p>
-            Elle grandit avec la taille de la position et avec la volatilité. Le feu de risque
-            compare ensuite la position aux limites du portefeuille.
+            Elle grandit avec la taille de la position et la volatilité ; au-delà d'une limite,
+            l'ordre est bloqué avant de partir.
           </p>
         </>
       }

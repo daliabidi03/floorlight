@@ -19,6 +19,7 @@ import { useOrderStages } from "../hooks/useOrderStages";
 import { DEFAULT_ANNUAL_VOLATILITY, DEMO_CURRENCY, DEMO_PRICE } from "../utils/demo-order";
 import { DemoFrame } from "./DemoFrame";
 import { HomeChapter } from "./HomeChapter";
+import { OrderLifeDiagram } from "./OrderLifeDiagram";
 import { OrderStation, type StationState } from "./OrderStation";
 
 const STAGE_COUNT = 4;
@@ -50,9 +51,10 @@ function orderInWords(outcome: DemoOrderOutcome | null): string {
 }
 
 /**
- * Chapitre 02, l'ordre (ADR-015 D3, D4) : le chemin d'un vrai ordre, étape par étape, avec les
- * chiffres de l'API : le ticket, le contrôle du risque de core-api, l'exécution par le modèle
- * unique (fourchette, glissement, frais), puis le portefeuille de démonstration.
+ * Chapitre 03, la vie d'un ordre (EXT-97) : ses six étapes dans les trois bureaux, puis le chemin
+ * d'un vrai ordre dans Floorlight (ADR-015 D3, D4), avec les chiffres de l'API : le ticket, le
+ * contrôle du risque de core-api, l'exécution par le modèle unique (fourchette, glissement, frais),
+ * puis le portefeuille de démonstration.
  */
 export function OrderChapter() {
   const { ref, isNear } = useChapterVisibility();
@@ -81,18 +83,20 @@ export function OrderChapter() {
       lead={
         <>
           <p>
-            Un ordre au marché ne s'exécute jamais exactement au dernier prix. On achète au prix
-            vendeur, un peu plus haut ; un gros ordre fait encore monter le prix (le glissement) ;
-            le courtier prend ses frais.
+            Un ordre traverse les trois bureaux : demandé, contrôlé, exécuté, confirmé, réglé, puis
+            suivi.
           </p>
           <p>
-            Avant tout cela, le contrôle du risque vérifie que l'ordre ne dépasse aucune limite du
-            portefeuille.
+            Il ne s'exécute jamais exactement au dernier prix : la fourchette, le glissement et les
+            frais s'ajoutent. Essayez ci-dessous, avec le modèle d'exécution de Floorlight.
           </p>
         </>
       }
       takeaway="dès l'achat, une position perd un peu : c'est le coût de passage de l'ordre, la fourchette, le glissement et les frais."
     >
+      <div className="mb-8">
+        <OrderLifeDiagram />
+      </div>
       <DemoFrame
         label="Chemin d'un ordre au marché"
         badge={<DataBadge kind="simulated" />}

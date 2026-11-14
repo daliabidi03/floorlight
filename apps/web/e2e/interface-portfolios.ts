@@ -16,6 +16,10 @@ const INTERFACE_PORTFOLIO = {
   openPositionCount: 0,
   createdAt: "2026-10-28T09:00:00Z",
   resetAt: null,
+  // Comme le serveur : un portefeuille personnel (le profil cherche celui-là, EXT-102)
+  kind: "PERSONAL",
+  tradingOpensAt: null,
+  tradingClosesAt: null,
 };
 
 const INTERFACE_JOURNAL = [

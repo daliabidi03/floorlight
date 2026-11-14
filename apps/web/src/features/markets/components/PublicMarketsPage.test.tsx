@@ -75,6 +75,29 @@ describe("Marchés pour un visiteur (ADR-029 D1, D2, D3)", () => {
     });
   });
 
+  it("un lien filtré (pied de page, planète) arrive avec ses filtres visibles et retirables (EXT-97)", async () => {
+    const fetchSpy = visitorPlatform();
+    const { router } = await renderAppAt("/markets?classe=EQUITY&place=NYSE");
+    await screen.findByRole("table", { name: "Instruments du catalogue" });
+
+    expect(screen.getByRole("radio", { name: /Actions/ })).toBeChecked();
+    const chips = await screen.findByRole("list", { name: "Filtres actifs" });
+    await waitFor(() => {
+      expect(within(chips).getByText("New York Stock Exchange")).toBeInTheDocument();
+    });
+    expect(within(chips).getByText("Actions")).toBeInTheDocument();
+    expect(
+      fetchSpy.mock.calls.some(
+        ([input]) => input.includes("assetClass=EQUITY") && input.includes("marketCode=NYSE"),
+      ),
+    ).toBe(true);
+
+    await userEvent.click(within(chips).getByRole("button", { name: /New York Stock Exchange/ }));
+    await waitFor(() => {
+      expect(router.state.location.search).toBe("?classe=EQUITY");
+    });
+  });
+
   it("un catalogue illisible le dit et propose de réessayer", async () => {
     visitorPlatform({
       "GET /api/v1/market/public/instruments/page": () =>

@@ -8,7 +8,18 @@ import java.util.UUID;
 /** Émission des jetons d'accès JWT ES256 et publication de la clé publique (ADR-005 §1). */
 public interface AccessTokenIssuer {
 
-    IssuedAccessToken issue(UUID userId, Set<String> roles, Set<String> permissions, AccountType accountType);
+    /**
+     * @param sessionId la session (famille de jetons de rafraîchissement) qui reçoit ce jeton,
+     *     écrite dans la revendication {@code sid} : le profil reconnaît la session de ce navigateur
+     *     (EXT-102)
+     */
+    IssuedAccessToken issue(
+            UUID userId, Set<String> roles, Set<String> permissions, AccountType accountType, UUID sessionId);
+
+    /** Un jeton hors de toute session (clients de démonstration qui jouent seuls) : sans {@code sid}. */
+    default IssuedAccessToken issue(UUID userId, Set<String> roles, Set<String> permissions, AccountType accountType) {
+        return issue(userId, roles, permissions, accountType, null);
+    }
 
     /** Clé publique au format JWKS, lue par le gateway et les services Python. */
     Map<String, Object> publicJwks();

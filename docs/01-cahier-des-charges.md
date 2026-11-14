@@ -621,6 +621,39 @@ Demande enregistrée mot pour mot dans `docs/demandes/2026-11-09-semaine.md`. Le
   - « Mot de passe oublié » visible sur la page de connexion ;
   - e-mail avec lien (Mailpit en local) ; lien à usage unique qui expire ; nouveau mot de passe avec les mêmes règles qu'à l'inscription ; déconnexion des autres sessions ; action inscrite au journal d'audit ;
   - parcours e2e complet.
+- **EXT-97 — Partie publique : un rôle par page** (demande du 13/11/2026, soir) : Renforce UI-01, EXT-21, EXT-29, EXT-87.
+  *Acceptation :*
+  - inventaire de tous les liens de la barre publique et du pied de page ; chaque page a un rôle unique, sans doublon : Marchés (catalogue public), Découvrir Floorlight (ce qu'est le site et ce qu'on y fait, en visuels), Comment fonctionne une salle de marché (récit illustré : front, middle et back office, les métiers, la vie d'un ordre, le rôle du risque, avec un schéma), Apprendre (entrée publique de l'Académie : parcours, leçon d'exemple, inscription), Sources et méthodologie (sources officielles et nature des valeurs, en court), À propos (projet, auteur, encadrants, ESPRIT, technologies) ;
+  - les liens filtrés du pied de page (`?classe=EQUITY`, `FOREX`, `COMMODITY`, `BOND`, `INDEX`, `?place=BVMT`) arrivent sur Marchés avec le filtre actif et visible ; l'URL reste partageable ;
+  - le Design system est présentable au visiteur ou retiré du pied de page public, décision expliquée ;
+  - chaque page : contenu clair et intéressant, images, peu de texte, registre de l'accueil, objectif en une ligne (règle n° 1).
+- **EXT-98 — Barre et liens selon la connexion** (demande du 13/11/2026, soir) : Renforce EXT-92, SEC-01. *(Remplace, pour un visiteur, le premier point d'EXT-92 : « Ouvrir le simulateur » n'est plus montré aux visiteurs.)*
+  *Acceptation :*
+  - visiteur : « Se connecter » (lien discret) et « Commencer gratuitement » (bouton principal), sans « Ouvrir le simulateur » ;
+  - connecté : « Ouvrir le simulateur » (bouton principal) et l'avatar avec son menu (Profil, Se déconnecter), sans « Se connecter » ni « Commencer gratuitement » ;
+  - pendant le chargement de l'état de connexion : place réservée, aucun clignotement, aucun bouton qui disparaît ; les deux états testés à toutes les largeurs ;
+  - les liens « Simulateur » du pied de page (Tableau de bord, Trader, Portefeuilles, Stratégies, Mes analyses) mènent un visiteur à la connexion, puis à la page demandée une fois connecté.
+- **EXT-99 — Boutons de connexion : un logo, un libellé** (demande du 13/11/2026, soir) : Renforce EXT-95.
+  *Acceptation :* chaque bouton de fournisseur a un seul logo et le libellé « Continuer avec <fournisseur> » (le « X » n'apparaît plus deux fois) ; les quatre boutons vérifiés de la même façon.
+- **EXT-100 — Panneaux, menus et fenêtres : le défilement reste à l'intérieur** (demande du 13/11/2026, soir) : Renforce NFR-02, NFR-03.
+  *Acceptation :* le panneau des places de cotation (tableau de bord) a une liste à hauteur maximale avec son propre défilement, `overscroll-behavior: contain`, la page bloquée pendant l'ouverture, fermeture par Échap et clic extérieur ; le même contrôle sur tous les panneaux, menus et fenêtres de l'application.
+- **EXT-101 — Notifications claires** (demande du 13/11/2026, soir) : Renforce EXT-53, EXT-54, UI-01.
+  *Acceptation :* chaque notification commence par le module ou la page (avec son icône), qui (« Vous », ou l'utilisateur concerné pour un administrateur), ce qui s'est passé exactement avec l'objet et le chiffre clé, puis l'heure (ex. « Trader · Vous · Achat de 10 KO exécuté à 61,20 USD · 14:05 ») ; un clic mène à l'écran exact concerné ; les notifications répétitives sont regroupées.
+- **EXT-102 — Profil professionnel** (demande du 13/11/2026, soir) : Renforce SEC-01, SEC-03, SEC-08.
+  *Acceptation :*
+  - photo : téléversement (formats et taille vérifiés, recadrage carré, redimensionnement, métadonnées EXIF retirées, stockage sûr) ou avatar choisi dans une galerie d'illustrations sous licence libre, dans le style des icônes de l'application ;
+  - identité et rôle ; en un coup d'œil : performance du portefeuille, progression dans l'Académie, score de la Salle des jeux, badges ;
+  - sécurité : mot de passe, 2FA, sessions actives, comptes reliés (Google, Microsoft, Facebook, X) ;
+  - préférences : notifications par type, devise de référence ; données : export et suppression du compte.
+- **EXT-103 — Dali comprend n'importe quelle question** (demande du 13/11/2026, soir) : Renforce EXT-84, EXT-08.
+  *Acceptation :*
+  - questions même mal écrites, en français, en anglais ou en derja tunisienne en lettres latines ; réponse dans la langue de la question, courte d'abord, détail sur demande ;
+  - contexte : page actuelle, instrument ou écran ouvert ; rôle et données propres de la personne seulement (portefeuille, ordres, progression, analyses), droits vérifiés côté serveur ; rien de l'administration montré à un client ;
+  - fil de la conversation gardé ; question de précision quand c'est ambigu ; proposition d'ouvrir le bon écran ; explication du graphique affiché ou d'un chiffre précis ;
+  - réponses fondées sur les contenus du site (guide, glossaire, formules, ADR, objectifs des pages, sources) et ses données, source toujours citée ; « je ne sais pas » quand rien ne justifie une réponse ; aucun conseil en investissement ; instructions cachées dans les questions ignorées ;
+  - moteur à 0 € : ADR comparant un modèle local gratuit (Ollama, petit modèle, mémoire et disque du Mac) et un service gratuit avec clé dans `.env` (limites, ce qui sort de la machine) ; le moteur actuel gardé comme repli qui marche toujours ; guide si une clé est à créer.
+- **EXT-104 — Dali : qualité mesurée** (demande du 13/11/2026, soir) : Renforce EXT-103, NFR-06.
+  *Acceptation :* un jeu d'au moins 80 questions variées (fautes, derja, anglais, questions vagues, questions sur la page ouverte, pièges), chacune avec la réponse attendue et sa source ; taux de bonnes réponses mesuré avant et après ; un test bloque toute régression.
 
 ---
 

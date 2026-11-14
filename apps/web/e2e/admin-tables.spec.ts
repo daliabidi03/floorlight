@@ -78,7 +78,11 @@ test.describe("tableaux d'administration sur la plateforme démarrée", ADMIN_AC
     await page.getByLabel("Enregistrer la vue actuelle sous le nom").fill(viewName);
     await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
     await expect(views.getByRole("button", { name: viewName, exact: true })).toBeVisible();
-    await page.keyboard.press("Escape");
+    // Échap ferme d'abord la notification « vue enregistrée », puis le menu des vues, modal (EXT-100)
+    await expect(async () => {
+      await page.keyboard.press("Escape");
+      await expect(views).toBeHidden({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
     await page.getByRole("button", { name: "Tout effacer" }).click();
     await expect(page.getByLabel("Rechercher un compte")).toHaveValue("");
     await page.getByRole("button", { name: /^Vues \(/ }).click();

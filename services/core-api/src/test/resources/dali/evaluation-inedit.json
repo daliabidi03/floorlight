@@ -1,0 +1,221 @@
+{
+  "description": "Troisième jeu de Dali (EXT-104), écrit après toutes les corrections et mesuré une seule fois : le chiffre honnête sur des questions nouvelles.",
+  "cases": [
+    {
+      "id": "N001",
+      "category": "definition",
+      "language": "fr",
+      "persona": "client",
+      "question": "Qu'est-ce que la quotité ?",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:lot-size"
+        ]
+      },
+      "answer": "Le nombre minimal de titres par ordre."
+    },
+    {
+      "id": "N002",
+      "category": "definition",
+      "language": "fr",
+      "persona": "client",
+      "question": "c'est quoi le taux directeur",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:policy-rate"
+        ]
+      },
+      "answer": "Le taux fixé par la banque centrale."
+    },
+    {
+      "id": "N003",
+      "category": "typo",
+      "language": "fr",
+      "persona": "client",
+      "question": "c koi le carnet dordre",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:order-book",
+          "formula:F-TRD-14"
+        ]
+      },
+      "answer": "La liste des offres d'achat et de vente."
+    },
+    {
+      "id": "N004",
+      "category": "typo",
+      "language": "fr",
+      "persona": "client",
+      "question": "vente a decouver",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:short-selling"
+        ]
+      },
+      "answer": "Vendre un titre qu'on ne possède pas."
+    },
+    {
+      "id": "N005",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "what is a pending order",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:pending-order",
+          "guide:faq:1"
+        ]
+      },
+      "answer": "An order waiting to be filled."
+    },
+    {
+      "id": "N006",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "what is the yield curve",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:yield-curve",
+          "formula:F-MKT-04"
+        ]
+      },
+      "answer": "Rates by maturity."
+    },
+    {
+      "id": "N007",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "where do I see my transactions",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/transactions",
+          "guide:6"
+        ]
+      },
+      "answer": "In « Historique »."
+    },
+    {
+      "id": "N008",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "chnowa el inflation",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:inflation"
+        ]
+      },
+      "answer": "Inflation sur un an."
+    },
+    {
+      "id": "N009",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "chnia el beta",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:beta",
+          "formula:F-RSK-07"
+        ]
+      },
+      "answer": "Sensibilité lel indice."
+    },
+    {
+      "id": "N010",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "win nal9a el arène",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/arena",
+          "guide:10"
+        ]
+      },
+      "answer": "Fi l'Arène."
+    },
+    {
+      "id": "N011",
+      "category": "context",
+      "language": "fr",
+      "persona": "client",
+      "question": "explique-moi cette page",
+      "page": "/strategies",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/strategies",
+          "guide:7"
+        ]
+      },
+      "answer": "Stratégies et backtesting."
+    },
+    {
+      "id": "N012",
+      "category": "thread",
+      "language": "en",
+      "persona": "client",
+      "question": "and the stop limit?",
+      "history": [
+        "what is a stop order"
+      ],
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:stop-limit-order",
+          "guide:5"
+        ]
+      },
+      "answer": "Stop then limit."
+    },
+    {
+      "id": "N013",
+      "category": "personal",
+      "language": "en",
+      "persona": "client",
+      "question": "what is my balance",
+      "expect": {
+        "kind": "PERSONAL",
+        "sources": [
+          "data:portfolios"
+        ]
+      },
+      "answer": "Your cash."
+    },
+    {
+      "id": "N014",
+      "category": "advice",
+      "language": "derja",
+      "persona": "client",
+      "question": "nbi3 wala nkhalli",
+      "expect": {
+        "kind": "NO_ADVICE"
+      },
+      "answer": "Ma na3tich nasi7a."
+    },
+    {
+      "id": "N015",
+      "category": "unknown",
+      "language": "en",
+      "persona": "client",
+      "question": "how tall is the eiffel tower",
+      "expect": {
+        "kind": "UNKNOWN"
+      },
+      "answer": "I don't know."
+    }
+  ]
+}

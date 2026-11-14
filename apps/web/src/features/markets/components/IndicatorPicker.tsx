@@ -22,7 +22,7 @@ interface IndicatorPickerProps {
 export function IndicatorPicker({ selected, onChange }: IndicatorPickerProps) {
   const isFull = selected.length >= MAX_SELECTED_INDICATORS;
   return (
-    <Popover.Root>
+    <Popover.Root modal>
       <Popover.Trigger asChild>
         <Button variant="secondary" size="sm" icon={<ChartLine size={16} aria-hidden="true" />}>
           Indicateurs ({selected.length})
@@ -32,7 +32,7 @@ export function IndicatorPicker({ selected, onChange }: IndicatorPickerProps) {
         <Popover.Content
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 w-80 max-w-[calc(100vw-2rem)] rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
+          className="z-50 w-80 max-w-[calc(100vw-2rem)] max-h-[min(32rem,var(--radix-popover-content-available-height))] overflow-y-auto rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
         >
           <fieldset className="flex flex-col gap-1">
             <legend className="mb-2 font-semibold">Indicateurs techniques</legend>

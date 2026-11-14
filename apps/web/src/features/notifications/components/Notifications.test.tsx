@@ -23,6 +23,9 @@ function notification(overrides: Record<string, unknown> = {}) {
     title: "Ordre exécuté : achat de 5 AAPL",
     body: "5 AAPL achetés au prix moyen de 187,25 USD.",
     link: "/portfolios/p-1",
+    summary: "Achat de 5 AAPL exécuté à 187,25 USD",
+    groupKey: "ORDER_EXECUTED:AAPL",
+    subjectName: null,
     createdAt: "2026-11-09T10:00:00Z",
     readAt: null,
     ...overrides,
@@ -47,7 +50,20 @@ describe("cloche et notifications (EXT-53)", () => {
       "GET /api/v1/me/notifications": () =>
         jsonResponse(
           200,
-          page([notification(), notification({ id: "n-2", title: "Annonce : maintenance" })], 2),
+          page(
+            [
+              notification(),
+              notification({
+                id: "n-2",
+                type: "ANNOUNCEMENT",
+                title: "Annonce : maintenance",
+                summary: "Maintenance ce soir",
+                groupKey: "ANNOUNCEMENT:maintenance",
+                subjectName: "Administration",
+              }),
+            ],
+            2,
+          ),
         ),
       "POST /api/v1/me/notifications/n-1/read": markRead,
       "POST /api/v1/me/notifications/read-all": markAll,
@@ -57,11 +73,13 @@ describe("cloche et notifications (EXT-53)", () => {
 
     await user.click(await screen.findByRole("button", { name: "Notifications : 2 non lues" }));
     const panel = await screen.findByRole("dialog", { name: "Notifications" });
-    expect(await within(panel).findByText("Ordre exécuté : achat de 5 AAPL")).toBeInTheDocument();
+    expect(
+      await within(panel).findByText("Achat de 5 AAPL exécuté à 187,25 USD"),
+    ).toBeInTheDocument();
 
     await user.click(
       within(panel).getByRole("button", {
-        name: "Marquer comme lue : Ordre exécuté : achat de 5 AAPL",
+        name: "Marquer comme lue : Achat de 5 AAPL exécuté à 187,25 USD",
       }),
     );
     await waitFor(() => {
@@ -187,7 +205,7 @@ describe("cloche et notifications (EXT-53)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Toutes les notifications" }),
     ).toBeInTheDocument();
-    expect(await screen.findByText("Ordre exécuté : achat de 5 AAPL")).toBeInTheDocument();
+    expect(await screen.findByText("Achat de 5 AAPL exécuté à 187,25 USD")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Non lues seulement/ }));
 
     expect(await screen.findByText("Rien avec ces filtres")).toBeInTheDocument();
@@ -293,5 +311,67 @@ describe("alerte de prix (EXT-53)", () => {
     await waitFor(() => {
       expect(remove).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("le minimum utile d'abord : module · qui · quoi · heure, et un lien vers l'écran exact (EXT-101)", async () => {
+    stubPlatform({
+      ...sessionHandlers(fakeAccount()),
+      "GET /api/v1/me/notifications/unread-count": () => jsonResponse(200, { unreadCount: 1 }),
+      "GET /api/v1/me/notifications": () =>
+        jsonResponse(200, page([notification({ createdAt: new Date().toISOString() })], 1)),
+    });
+    await renderAppAt("/notifications");
+
+    const link = await screen.findByRole("link", { name: /^Trader · Vous · Achat de 5 AAPL/ });
+    expect(link.getAttribute("aria-label")).toMatch(
+      /^Trader · Vous · Achat de 5 AAPL exécuté à 187,25 USD · \d{2}:\d{2}$/,
+    );
+    expect(link).toHaveAttribute("href", "/portfolios/p-1");
+  });
+
+  it("une annonce dit son auteur ; trois alertes de suite sur KO n'en font qu'une ligne (EXT-101)", async () => {
+    const alert = (id: string, summary: string) =>
+      notification({
+        id,
+        type: "PRICE_ALERT",
+        summary,
+        groupKey: "PRICE_ALERT:KO",
+        link: "/markets/KO",
+      });
+    stubPlatform({
+      ...sessionHandlers(fakeAccount()),
+      "GET /api/v1/me/notifications/unread-count": () => jsonResponse(200, { unreadCount: 4 }),
+      "GET /api/v1/me/notifications": () =>
+        jsonResponse(
+          200,
+          page(
+            [
+              alert("a-3", "KO au-dessus de 62,00 USD : 62,10 USD"),
+              alert("a-2", "KO au-dessus de 61,00 USD : 61,05 USD"),
+              alert("a-1", "KO au-dessus de 60,00 USD : 60,20 USD"),
+              notification({
+                id: "n-9",
+                type: "ANNOUNCEMENT",
+                summary: "Maintenance ce soir",
+                groupKey: "ANNOUNCEMENT:maintenance",
+                subjectName: "Administration",
+                link: "/notifications",
+              }),
+            ],
+            4,
+          ),
+        ),
+    });
+    await renderAppAt("/notifications");
+    const user = userEvent.setup();
+
+    expect(await screen.findByText("KO au-dessus de 62,00 USD : 62,10 USD")).toBeInTheDocument();
+    expect(screen.getByText("et 2 autres")).toBeInTheDocument();
+    expect(screen.queryByText("KO au-dessus de 61,00 USD : 61,05 USD")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Voir les 3" }));
+    expect(screen.getByText("KO au-dessus de 61,00 USD : 61,05 USD")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /^Annonces · Administration · Maintenance ce soir/ }),
+    ).toBeInTheDocument();
   });
 });

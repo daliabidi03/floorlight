@@ -2,6 +2,7 @@ package tn.esprit.floorlight.identity.application;
 
 import java.time.Instant;
 import org.springframework.stereotype.Component;
+import tn.esprit.floorlight.identity.domain.Avatars;
 import tn.esprit.floorlight.identity.domain.ExternalIdentities;
 import tn.esprit.floorlight.identity.domain.KnownDevices;
 import tn.esprit.floorlight.identity.domain.SavedViews;
@@ -24,6 +25,7 @@ class AccountErasure {
     private final UserPreferencesStore preferencesStore;
     private final SavedViews savedViews;
     private final Watchlists watchlists;
+    private final Avatars avatars;
     private final ExternalIdentities externalIdentities;
     private final KnownDevices knownDevices;
     private final IdentityNotices notices;
@@ -34,6 +36,7 @@ class AccountErasure {
             UserPreferencesStore preferencesStore,
             SavedViews savedViews,
             Watchlists watchlists,
+            Avatars avatars,
             ExternalIdentities externalIdentities,
             KnownDevices knownDevices,
             IdentityNotices notices) {
@@ -42,6 +45,7 @@ class AccountErasure {
         this.preferencesStore = preferencesStore;
         this.savedViews = savedViews;
         this.watchlists = watchlists;
+        this.avatars = avatars;
         this.externalIdentities = externalIdentities;
         this.knownDevices = knownDevices;
         this.notices = notices;
@@ -53,6 +57,8 @@ class AccountErasure {
         preferencesStore.deleteById(user.id());
         savedViews.deleteAllOf(user.id());
         watchlists.deleteAllOf(user.id());
+        // La photo de profil (EXT-102)
+        avatars.deleteOf(user.id());
         // Comptes reliés et appareils connus (EXT-50, EXT-52) : plus rien ne mène à la personne
         externalIdentities.deleteAllOf(user.id());
         knownDevices.forgetAllOf(user.id());

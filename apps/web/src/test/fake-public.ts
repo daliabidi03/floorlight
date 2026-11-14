@@ -7,7 +7,7 @@ import type {
   PublicInstrumentRow,
 } from "@/shared/lib/api/generated/market-engine";
 
-import { FAKE_COURSES } from "./fake-academy";
+import { FAKE_COURSES, fakeLesson } from "./fake-academy";
 import type { FakeHandler } from "./fake-api";
 import { FAKE_PUBLIC_NEWS } from "./fake-home";
 import {
@@ -145,6 +145,9 @@ export function publicReadHandlers(
       }),
     "GET /api/v1/market/public/news": () => jsonResponse(200, FAKE_PUBLIC_NEWS),
     "GET /api/v1/public/academy": () => jsonResponse(200, FAKE_COURSES satisfies CoursesResponse),
+    // La leçon d'exemple d'un visiteur : la première du premier parcours (EXT-97)
+    "GET /api/v1/public/academy/sample-lesson": () =>
+      jsonResponse(200, fakeLesson("la-salle-de-marche")),
     ...overrides,
   };
 }

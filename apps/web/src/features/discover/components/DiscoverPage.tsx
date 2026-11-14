@@ -1,28 +1,27 @@
 import { ActivitiesSection } from "./ActivitiesSection";
 import { AudienceSection } from "./AudienceSection";
-import { DataOriginSection } from "./DataOriginSection";
 import { DiscoverClosing } from "./DiscoverClosing";
 import { DiscoverFaq } from "./DiscoverFaq";
 import { DiscoverHero } from "./DiscoverHero";
 import { DiscoverPlanet } from "./DiscoverPlanet";
-import { SecuritySection } from "./SecuritySection";
 import { ThreeSteps } from "./ThreeSteps";
+import { TrustSection } from "./TrustSection";
 
 /**
- * « Découvrir » (EXT-21) : ce qu'est Floorlight, pour tout le monde. Ce qu'on y fait, pour qui,
- * comment commencer, d'où viennent les données, la sécurité, les questions fréquentes. Le récit
- * « Comment fonctionne une salle de marché » garde sa propre adresse.
+ * « Découvrir Floorlight » (EXT-21, EXT-97) : ce qu'est le site et ce qu'on y fait, en visuels. Les
+ * activités en photographies d'abord, pour qui, trois étapes, la planète des marchés (EXT-11), des
+ * chiffres sourcés et un compte protégé en une bande, les questions propres à la page, l'appel à
+ * l'action. Chaque autre sujet a sa page : le récit de la salle de marché, les sources, l'auteur.
  */
 export function DiscoverPage() {
   return (
     <>
       <DiscoverHero />
-      <AudienceSection />
       <ActivitiesSection />
+      <AudienceSection />
       <ThreeSteps />
-      <DataOriginSection />
       <DiscoverPlanet />
-      <SecuritySection />
+      <TrustSection />
       <DiscoverFaq />
       <DiscoverClosing />
     </>

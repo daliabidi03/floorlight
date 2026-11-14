@@ -1,8 +1,10 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { DaliAnswerResponse } from "@/shared/lib/api/generated/core-api";
 import {
+  type FakeHandler,
   fakeAccount,
   sentJson,
   sessionHandlers,
@@ -14,83 +16,173 @@ import { jsonResponse, renderAppAt } from "@/test/render";
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 const DISCLAIMER = "Dali explique le site ; il ne donne jamais de conseil en investissement.";
 
-function reply(question: string) {
-  if (question.includes("acheter")) {
-    return {
-      kind: "NO_ADVICE",
-      message: "Je ne donne pas de conseil d'achat, de vente ou de placement.",
-      answer: null,
-      related: [],
-      disclaimer: DISCLAIMER,
-    };
-  }
-  if (question.includes("VaR")) {
-    return {
-      kind: "ANSWER",
-      message: "",
-      answer: {
-        kind: "GLOSSARY",
-        title: "Value at Risk (VaR)",
-        text: "La perte qu'on ne dépasse qu'une fois sur vingt.",
-        link: "/academy/lessons/la-var",
-        source: "Le glossaire",
-      },
-      related: [
-        {
-          kind: "FORMULA",
-          title: "F-RSK-02 — VaR historique",
-          text: "…",
-          link: "",
-          source: "docs/formules.md, fiche F-RSK-02",
-        },
-      ],
-      disclaimer: DISCLAIMER,
-    };
-  }
+interface SentQuestion {
+  question: string;
+  page?: string;
+  history?: { question: string }[];
+}
+
+function replyOf(overrides: Partial<DaliAnswerResponse>): DaliAnswerResponse {
   return {
     kind: "UNKNOWN",
-    message: "Je ne sais pas répondre à cette question avec les contenus du site.",
+    language: "fr",
+    message: "Je ne sais pas répondre avec les contenus du site.",
     answer: null,
     related: [],
+    options: [],
+    action: null,
+    engine: "SEARCH",
     disclaimer: DISCLAIMER,
+    ...overrides,
   };
 }
 
-describe("Dali, l'assistant du site (EXT-84)", () => {
+const VAR_REPLY = replyOf({
+  kind: "ANSWER",
+  message: "La perte qu'on ne dépasse qu'une fois sur vingt.",
+  answer: {
+    id: "glossary:value-at-risk",
+    kind: "GLOSSARY",
+    title: "VaR (Value at Risk)",
+    text: "La perte qu'on ne dépasse qu'une fois sur vingt. Exemple : …",
+    link: "/academy/lessons/la-var",
+    source: "Le glossaire",
+  },
+  related: [
+    {
+      id: "formula:F-RSK-02",
+      kind: "FORMULA",
+      title: "F-RSK-02 — VaR historique",
+      text: "…",
+      link: "",
+      source: "docs/formules.md, fiche F-RSK-02",
+    },
+  ],
+  action: { label: "Ouvrir la page", link: "/academy/lessons/la-var" },
+});
+
+function reply(sent: SentQuestion): DaliAnswerResponse {
+  if (sent.question.includes("acheter")) {
+    return replyOf({
+      kind: "NO_ADVICE",
+      message: "Je ne donne pas de conseil d'achat, de vente ou de placement.",
+    });
+  }
+  if (sent.question.includes("VaR")) {
+    return VAR_REPLY;
+  }
+  if (sent.question === "risque") {
+    return replyOf({
+      kind: "CLARIFY",
+      message: "Votre question peut viser plusieurs choses. Laquelle ?",
+      options: [
+        { label: "Feu de risque", question: "C'est quoi « Feu de risque » ?" },
+        { label: "Coût du risque", question: "C'est quoi « Coût du risque » ?" },
+      ],
+    });
+  }
+  if (sent.question.startsWith("kifech")) {
+    return replyOf({
+      kind: "ANSWER",
+      language: "derja",
+      message: "Men Floorlight (bel français) : 1. Choisissez le portefeuille et l'instrument.",
+      engine: "MODEL",
+    });
+  }
+  return replyOf({});
+}
+
+async function openDali(path = "/dashboard") {
+  await renderAppAt(path);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Demander à Dali" }));
+  const panel = await screen.findByRole("dialog", { name: "Dali, l'assistant du site" });
+  const ask = async (question: string) => {
+    await user.type(within(panel).getByLabelText("Votre question à Dali"), question);
+    await user.click(within(panel).getByRole("button", { name: "Demander" }));
+  };
+  return { user, panel, ask };
+}
+
+describe("Dali, l'assistant du site (EXT-84, EXT-103)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("répond avec la source, dit quand il ne sait pas, et ne conseille jamais", async () => {
-    stubPlatform({
-      ...sessionHandlers(TRADER),
-      "POST /api/v1/dali/questions": (init) => {
-        const { question } = sentJson(init) as { question: string };
-        return jsonResponse(200, reply(question));
-      },
-    });
-    await renderAppAt("/dashboard");
-    const user = userEvent.setup();
+  function stubDali() {
+    const asked = vi.fn<FakeHandler>((init) =>
+      jsonResponse(200, reply(sentJson(init) as SentQuestion)),
+    );
+    stubPlatform({ ...sessionHandlers(TRADER), "POST /api/v1/dali/questions": asked });
+    return asked;
+  }
 
-    await user.click(await screen.findByRole("button", { name: "Demander à Dali" }));
-    const panel = await screen.findByRole("dialog", { name: "Dali, l'assistant du site" });
-    const input = within(panel).getByLabelText("Votre question à Dali");
+  it("répond court d'abord, puis le passage, la source et l'écran à ouvrir ; dit quand il ne sait pas ; ne conseille jamais", async () => {
+    stubDali();
+    const { panel, ask } = await openDali();
 
-    await user.type(input, "C'est quoi la VaR ?");
-    await user.click(within(panel).getByRole("button", { name: "Demander" }));
-    expect(await within(panel).findByText("Value at Risk (VaR)")).toBeVisible();
+    await ask("C'est quoi la VaR ?");
+    expect(
+      await within(panel).findByText("La perte qu'on ne dépasse qu'une fois sur vingt."),
+    ).toBeVisible();
+    expect(within(panel).getByText("Lire le passage : VaR (Value at Risk)")).toBeVisible();
     expect(within(panel).getByRole("link", { name: "Source : Le glossaire" })).toHaveAttribute(
+      "href",
+      "/academy/lessons/la-var",
+    );
+    expect(within(panel).getByRole("link", { name: "Ouvrir la page" })).toHaveAttribute(
       "href",
       "/academy/lessons/la-var",
     );
     expect(within(panel).getByText(/docs\/formules\.md, fiche F-RSK-02/)).toBeVisible();
 
-    await user.type(input, "Dois-je acheter Coca-Cola ?");
-    await user.click(within(panel).getByRole("button", { name: "Demander" }));
+    await ask("Dois-je acheter Coca-Cola ?");
     expect(await within(panel).findByText(/Je ne donne pas de conseil/)).toBeVisible();
 
-    await user.type(input, "La capitale du Pérou ?");
-    await user.click(within(panel).getByRole("button", { name: "Demander" }));
+    await ask("La capitale du Pérou ?");
     expect(await within(panel).findByText(/^Je ne sais pas/)).toBeVisible();
+  });
+
+  it("envoie la page ouverte et les questions précédentes", async () => {
+    const asked = stubDali();
+    const { panel, ask } = await openDali("/portfolios");
+
+    await ask("C'est quoi la VaR ?");
+    await within(panel).findByText("Lire le passage : VaR (Value at Risk)");
+    await ask("et le put ?");
+
+    await waitFor(() => {
+      expect(asked).toHaveBeenCalledTimes(2);
+    });
+    const second = sentJson(asked.mock.calls[1]?.[0]) as SentQuestion;
+    expect(second.page).toBe("/portfolios");
+    expect(second.history).toEqual([{ question: "C'est quoi la VaR ?" }]);
+  });
+
+  it("propose les sens d'une question ambiguë, et pose celui qu'on choisit", async () => {
+    const asked = stubDali();
+    const { user, panel, ask } = await openDali();
+
+    await ask("risque");
+    const choices = await within(panel).findByRole("list", { name: "Préciser la question" });
+    await user.click(within(choices).getByRole("button", { name: "Coût du risque" }));
+
+    await waitFor(() => {
+      expect(asked).toHaveBeenCalledTimes(2);
+    });
+    expect((sentJson(asked.mock.calls[1]?.[0]) as SentQuestion).question).toBe(
+      "C'est quoi « Coût du risque » ?",
+    );
+  });
+
+  it("dit la langue de la réponse et quand un modèle l'a reformulée", async () => {
+    stubDali();
+    const { panel, ask } = await openDali();
+
+    await ask("kifech n3adi ordre");
+
+    const message = await within(panel).findByText(/^Men Floorlight/);
+    expect(message).toHaveAttribute("lang", "aeb-Latn");
+    expect(within(panel).getByText(/Reformulé par un modèle de langue/)).toBeVisible();
   });
 });

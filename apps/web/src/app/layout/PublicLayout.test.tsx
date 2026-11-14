@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -104,5 +104,47 @@ describe("navigation d'un visiteur (ADR-029 D1)", () => {
       screen.queryByRole("navigation", { name: "Navigation du site" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Pourquoi ?" })).not.toBeInTheDocument();
+  });
+
+  it("connecté : « Ouvrir le simulateur » et l'avatar (Profil, Se déconnecter), sans boutons de visiteur (EXT-98)", async () => {
+    stubPlatform({
+      ...sessionHandlers(fakeAccount({ displayName: "Inès Ben Salem" })),
+      ...homeHandlers(),
+      ...publicReadHandlers(),
+    });
+    await renderAppAt("/about");
+
+    const header = document.querySelector<HTMLElement>("header.site-header");
+    if (header === null) {
+      throw new Error("Barre du site introuvable");
+    }
+    expect(
+      await within(header).findByRole("link", { name: "Ouvrir le simulateur" }),
+    ).toHaveAttribute("href", "/dashboard");
+    expect(within(header).queryByRole("link", { name: "Se connecter" })).toBeNull();
+    expect(within(header).queryByRole("link", { name: "Commencer gratuitement" })).toBeNull();
+    const account = await within(header).findByRole("button", {
+      name: "Mon compte : Inès Ben Salem",
+    });
+    // Les initiales sont dessinées par CSS : le nom du bouton reste son seul texte (axe)
+    expect(account.querySelector("[data-initials]")).toHaveAttribute("data-initials", "IB");
+    await userEvent.click(account);
+    const menu = await screen.findByRole("dialog");
+    expect(within(menu).getByRole("link", { name: "Profil" })).toHaveAttribute("href", "/profile");
+    expect(within(menu).getByRole("button", { name: "Se déconnecter" })).toBeInTheDocument();
+  });
+
+  it("visiteur : les liens « Simulateur » du pied de page passent par la connexion (EXT-98)", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...publicReadHandlers() });
+    await renderAppAt("/sources");
+
+    const simulator = await screen.findByRole("navigation", { name: "Simulateur" });
+    await waitFor(() => {
+      expect(within(simulator).getByRole("link", { name: "Trader" })).toHaveAttribute(
+        "href",
+        "/login?redirection=%2Ftrade",
+      );
+    });
+    expect(within(simulator).getByText("Après connexion")).toBeInTheDocument();
   });
 });

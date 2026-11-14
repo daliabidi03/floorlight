@@ -386,7 +386,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     expect(document.documentElement).not.toHaveAttribute("data-choreography");
   });
 
-  it("« Ouvrir le simulateur » reste visible dans la barre quand la session arrive après l'accueil (EXT-92)", async () => {
+  it("une session qui arrive après l'accueil : place réservée, puis « Ouvrir le simulateur » visible (EXT-92, EXT-98)", async () => {
     // La session se résout après le premier affichage : le bouton naît après l'observateur
     let resolveSession: () => void = () => undefined;
     const sessionReady = new Promise<void>((resolve) => {
@@ -403,23 +403,28 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     });
     await renderAppAt("/");
     await belowFold();
+    // Pendant la vérification : la place est réservée, vide ; aucun bouton qui disparaîtrait (EXT-98)
+    const header = screen.getByRole("banner");
+    expect(header.querySelector("[data-session-state='checking']")).not.toBeNull();
+    expect(within(header).queryByRole("link", { name: "Commencer gratuitement" })).toBeNull();
+    expect(within(header).queryByRole("link", { name: "Ouvrir le simulateur" })).toBeNull();
     resolveSession();
 
-    const header = screen.getByRole("banner");
     const open = await within(header).findByRole("link", { name: "Ouvrir le simulateur" });
     // Jamais en attente d'une apparition qui ne viendrait pas : visible tel quel
     const reveal = open.closest("[data-rev]");
     expect(reveal === null || reveal.hasAttribute("data-in")).toBe(true);
   });
 
-  it("un visiteur voit aussi « Ouvrir le simulateur » dans la barre (EXT-92)", async () => {
+  it("un visiteur voit « Commencer gratuitement », jamais « Ouvrir le simulateur » (EXT-98)", async () => {
     visitorPlatform();
     await renderAppAt("/");
 
     const header = screen.getByRole("banner");
     expect(
-      await within(header).findByRole("link", { name: "Ouvrir le simulateur" }),
-    ).toHaveAttribute("href", "/dashboard");
+      await within(header).findByRole("link", { name: "Commencer gratuitement" }),
+    ).toHaveAttribute("href", "/register");
+    expect(within(header).queryByRole("link", { name: "Ouvrir le simulateur" })).toBeNull();
   });
 
   it("une personne connectée ouvre le simulateur ; ni Dali ni la cloche hors de l'application (EXT-88)", async () => {

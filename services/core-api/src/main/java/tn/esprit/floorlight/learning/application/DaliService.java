@@ -6,12 +6,19 @@ import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import tn.esprit.floorlight.learning.domain.BlockKind;
 import tn.esprit.floorlight.learning.domain.CourseOutline;
 import tn.esprit.floorlight.learning.domain.DaliEngine;
+import tn.esprit.floorlight.learning.domain.DaliEngine.Answer;
+import tn.esprit.floorlight.learning.domain.DaliEngine.Kind;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Passage;
+import tn.esprit.floorlight.learning.domain.DaliEngine.Question;
+import tn.esprit.floorlight.learning.domain.DaliPrompt;
+import tn.esprit.floorlight.learning.domain.DaliReading.PersonalTopic;
+import tn.esprit.floorlight.learning.domain.DaliWriter;
 import tn.esprit.floorlight.learning.domain.Lesson;
 import tn.esprit.floorlight.learning.domain.LessonBlock;
 import tn.esprit.floorlight.learning.domain.LessonOutline;
@@ -31,23 +38,71 @@ public class DaliService {
 
     private final GlossaryQueries glossary;
     private final AcademyQueries academy;
+    private final DaliPersonalFacts personalFacts;
+    private final DaliWriter writer;
     private final List<Passage> corpus;
 
     record CorpusFile(List<Passage> entries) {}
 
-    DaliService(GlossaryQueries glossary, AcademyQueries academy, JsonMapper jsonMapper) {
+    DaliService(
+            GlossaryQueries glossary,
+            AcademyQueries academy,
+            DaliPersonalFacts personalFacts,
+            DaliWriter writer,
+            JsonMapper jsonMapper) {
         this.glossary = glossary;
         this.academy = academy;
+        this.personalFacts = personalFacts;
+        this.writer = writer;
         this.corpus =
                 List.copyOf(jsonMapper.readValue(bytes(), CorpusFile.class).entries());
     }
 
-    /** La réponse à une question, parmi ce que les permissions du compte ouvrent. */
-    public DaliEngine.Answer answer(String question, Set<String> permissions) {
+    /**
+     * La réponse à une question, parmi ce que les permissions du compte ouvrent. Une question sur
+     * ses propres données (« combien vaut mon portefeuille ») est lue pour ce compte seul, et
+     * seulement si sa permission l'ouvre (vérifié ici, côté serveur).
+     */
+    public Answer answer(Question question, Set<String> permissions, UUID userId) {
         List<Passage> passages = new ArrayList<>(corpus);
         passages.addAll(glossaryPassages());
         passages.addAll(lessonPassages());
-        return DaliEngine.answer(question, passages, permissions);
+        Answer answer = DaliEngine.answer(question, passages, permissions);
+        if (answer.kind() != Kind.PERSONAL) {
+            return answer;
+        }
+        return personalFacts
+                .about(answer.personalTopic(), userId, permissions)
+                .map(facts -> new Answer(
+                        Kind.PERSONAL, facts, List.of(), answer.language(), List.of(), answer.personalTopic()))
+                .orElseGet(() ->
+                        new Answer(Kind.UNKNOWN, null, List.of(), answer.language(), List.of(), PersonalTopic.NONE));
+    }
+
+    /** La réponse courte rédigée par le modèle, ou rien : le moteur du site répond alors seul. */
+    public record Written(boolean isModel, String text) {
+
+        static Written none() {
+            return new Written(false, "");
+        }
+    }
+
+    /**
+     * La réponse reformulée par le modèle de rédaction (ADR-074), seulement pour une réponse tirée
+     * de nos contenus : il reçoit la question et les passages cités, jamais les données du compte.
+     * Éteint, lent, en panne ou hors des règles : rien.
+     */
+    public Written written(Question question, Answer answer) {
+        if (answer.kind() != Kind.ANSWER || !writer.isEnabled()) {
+            return Written.none();
+        }
+        List<Passage> cited = new ArrayList<>();
+        cited.add(answer.best());
+        cited.addAll(answer.related());
+        return writer.write(DaliPrompt.of(question.text(), answer.language(), cited))
+                .flatMap(DaliPrompt::checked)
+                .map(text -> new Written(true, text))
+                .orElseGet(Written::none);
     }
 
     private List<Passage> glossaryPassages() {

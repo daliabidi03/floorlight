@@ -32,6 +32,8 @@ function stubProfile(handlers: Record<string, FakeHandler>) {
     "GET /api/v1/me/external-identities": () => jsonResponse(200, []),
     // Le profil lit aussi les préférences de notification (EXT-54)
     "GET /api/v1/me/notification-preferences": () => jsonResponse(200, []),
+    // … et les sessions ouvertes (EXT-102)
+    "GET /api/v1/me/sessions": () => jsonResponse(200, []),
     ...handlers,
   });
 }

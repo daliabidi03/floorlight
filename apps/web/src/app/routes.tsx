@@ -134,6 +134,8 @@ const PUBLIC_PAGES: Record<string, ScreenLoader> = {
   "/about": async () => (await import("@/features/about/components/AboutPage")).AboutPage,
   "/sources": async () => (await import("@/features/sources/components/SourcesPage")).SourcesPage,
   "/learn": async () => (await import("@/features/learn/components/LearnPage")).LearnPage,
+  "/learn/lecon-exemple": async () =>
+    (await import("@/features/learn/components/SampleLessonPage")).SampleLessonPage,
 };
 
 /** Les pages qui proposent la connexion avec un fournisseur (EXT-50). */

@@ -32,6 +32,21 @@ public class AcademyQueries {
         return academy.outlines();
     }
 
+    /**
+     * La leçon d'exemple d'un visiteur (EXT-97) : la première leçon publiée du premier parcours, en
+     * lecture seule ; ni quiz ni progression sans compte.
+     */
+    @Transactional(readOnly = true)
+    public LessonView sampleLesson() {
+        String slug = academy.outlines().stream()
+                .flatMap(course -> course.lessons().stream())
+                .map(LessonOutline::slug)
+                .findFirst()
+                .orElseThrow(() -> new BusinessException(
+                        Kind.NOT_FOUND, "LESSON_NOT_FOUND", "Aucune leçon n'est publiée pour le moment."));
+        return lesson(slug);
+    }
+
     @Transactional(readOnly = true)
     public LessonView lesson(String slug) {
         PlacedLesson placed = academy.findLesson(slug)

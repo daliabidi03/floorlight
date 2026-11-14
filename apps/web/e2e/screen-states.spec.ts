@@ -171,8 +171,7 @@ test.describe("états de chaque écran, sur la vraie plateforme", () => {
 
   test("données indisponibles : chaque écran le dit", async ({ page }) => {
     await signInAsNewClient(page, "panne");
-    // Le profil ne lit que la session, gardée ouverte ici : il n'a aucune panne à expliquer
-    const screens = CLIENT_SCREENS.filter((path) => path !== "/profile");
-    expect(await visitWithoutData(page, screens)).toEqual([]);
+    // Le profil lit aussi ses sessions et ses résultats (EXT-102) : il dit la panne comme les autres
+    expect(await visitWithoutData(page, CLIENT_SCREENS)).toEqual([]);
   });
 });

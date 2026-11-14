@@ -141,7 +141,7 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
   });
 
   for (const isSignedIn of [false, true]) {
-    test(`« Ouvrir le simulateur » toujours dans la barre, ${isSignedIn ? "connecté" : "visiteur"} (EXT-92)`, async ({
+    test(`la barre selon la connexion, ${isSignedIn ? "connecté" : "visiteur"}, à toutes les largeurs (EXT-98)`, async ({
       page,
     }) => {
       if (isSignedIn) {
@@ -150,12 +150,28 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
       for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto("/");
-        const open = page.getByRole("banner").getByRole("link", { name: "Ouvrir le simulateur" });
-        await expect(open, `${String(width)} px`).toBeInViewport({ ratio: 1 });
-        await expect(open).toHaveAttribute("href", "/dashboard");
+        const bar = page.getByRole("banner");
+        const main = isSignedIn
+          ? bar.getByRole("link", { name: "Ouvrir le simulateur" })
+          : bar.getByRole("link", { name: "Commencer gratuitement" });
+        await expect(main, `${String(width)} px`).toBeInViewport({ ratio: 1 });
+        await expect(main).toHaveAttribute("href", isSignedIn ? "/dashboard" : "/register");
+        if (isSignedIn) {
+          await expect(bar.getByRole("button", { name: /^Mon compte/ })).toBeInViewport({
+            ratio: 1,
+          });
+          await expect(bar.getByRole("link", { name: "Commencer gratuitement" })).toHaveCount(0);
+          await expect(bar.getByRole("link", { name: "Se connecter" })).toHaveCount(0);
+        } else {
+          await expect(bar.getByRole("link", { name: "Ouvrir le simulateur" })).toHaveCount(0);
+        }
         // Toujours là après le défilement : la barre reste en haut de l'écran
         await page.mouse.wheel(0, 2400);
-        await expect(open, `${String(width)} px, après défilement`).toBeInViewport({ ratio: 1 });
+        await expect(main, `${String(width)} px, après défilement`).toBeInViewport({ ratio: 1 });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${String(width)} px : aucun débordement`).toBe(0);
       }
     });
   }

@@ -38,6 +38,17 @@ public final class NotificationContracts {
                     description = "Adresse de Floorlight à ouvrir")
             String link,
 
+            @Schema(description = "Ce qui s'est passé, en une ligne, avec l'objet et le chiffre clé (EXT-101)")
+            String summary,
+
+            @Schema(description = "Les notifications répétitives, de même clé et à la suite, sont regroupées")
+            String groupKey,
+
+            @Schema(
+                    types = {"string", "null"},
+                    description = "Qui : nul pour « Vous » ; l'auteur ou l'utilisateur concerné sinon")
+            String subjectName,
+
             Instant createdAt,
 
             @Schema(
@@ -53,6 +64,9 @@ public final class NotificationContracts {
                     notification.title(),
                     notification.body(),
                     notification.link(),
+                    notification.summary(),
+                    notification.groupKey(),
+                    notification.subjectName(),
                     notification.createdAt(),
                     notification.readAt());
         }

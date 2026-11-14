@@ -21,7 +21,7 @@ export function PageDetails({ topic, children }: { topic: string; children: Reac
           align="start"
           sideOffset={8}
           collisionPadding={16}
-          className="z-50 max-w-sm rounded-card border border-border bg-surface-1 p-4 text-sm leading-relaxed text-text"
+          className="z-50 max-h-[min(32rem,var(--radix-popover-content-available-height))] overflow-y-auto max-w-sm rounded-card border border-border bg-surface-1 p-4 text-sm leading-relaxed text-text"
         >
           {children}
         </Popover.Content>

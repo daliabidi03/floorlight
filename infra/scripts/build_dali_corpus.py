@@ -2,7 +2,8 @@
 
 Dali répond avec nos propres contenus, et cite toujours d'où vient la réponse. Ce script réunit
 ce qui vit dans les fichiers : les pages (leur objectif, leur titre, la permission qui les ouvre),
-les fiches des formules, les décisions (ADR) et les fiches des jeux de données. Le glossaire et
+le guide de l'utilisateur et ses questions fréquentes, les méthodes de la page Sources, les fiches
+des formules, les décisions (ADR) et les fiches des jeux de données. Le glossaire et
 les leçons, eux, sont lus en base par core-api. Bibliothèque standard seulement.
 
     python infra/scripts/build_dali_corpus.py          # écrit le corpus
@@ -20,6 +21,8 @@ PURPOSES = ROOT / "apps/web/src/shared/lib/page-purposes.ts"
 FORMULAS = ROOT / "docs/formules.md"
 DECISIONS = ROOT / "docs/decisions"
 DATA = ROOT / "data"
+GUIDE = ROOT / "docs/guide-utilisateur.md"
+METHODS = ROOT / "apps/web/src/features/sources/utils/methods.ts"
 CORPUS = ROOT / "services/core-api/src/main/resources/dali/corpus.json"
 
 # Un passage cité reste court : Dali en montre l'essentiel et renvoie au document
@@ -50,9 +53,7 @@ def _plain(markdown: str) -> str:
     kept = [
         line
         for line in markdown.splitlines()
-        if not line.lstrip().startswith("|")
-        and not METADATA.match(line)
-        and line.strip() != "---"
+        if not line.lstrip().startswith("|") and not METADATA.match(line) and line.strip() != "---"
     ]
     text = re.sub(r"\$\$?[^$]*\$\$?", "", "\n".join(kept))
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
@@ -125,6 +126,101 @@ def page_entries() -> list[dict[str, str]]:
     return entries
 
 
+# L'écran que décrit chaque section du guide, et la permission qui l'ouvre (ADR-074)
+GUIDE_SCREENS = {
+    "2": ("/discover", EVERYONE),
+    "3": ("/dashboard", EVERYONE),
+    "4": ("/markets", EVERYONE),
+    "5": ("/trade", EVERYONE),
+    "6": ("/portfolios", EVERYONE),
+    "7": ("/strategies", EVERYONE),
+    "8": ("/my-analyses", EVERYONE),
+    "9": ("/academy", EVERYONE),
+    "10": ("/arena", EVERYONE),
+    "11": ("/stress-testing", "stress_test:run"),
+    "12": ("/actuarial", "actuarial:use"),
+    "13": ("/admin/users", "user:read"),
+}
+GUIDE_SOURCE = "Guide de l'utilisateur"
+FAQ_SECTION = "Questions fréquentes"
+IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+FAQ_ITEM = re.compile(r"^\*\*(.+?)\*\*\s*(.+)$")
+METHOD = re.compile(r'key: "(\w+)",\s*title: "([^"]+)",\s*text:\s*"((?:[^"\\]|\\.)*)"', re.S)
+
+
+def _faq_link(answer: str) -> str:
+    """L'écran dont parle une réponse de la FAQ, s'il est nommé."""
+    named = (("profil", "/profile"), ("portefeuille", "/portfolios"), ("ordre", "/trade"))
+    for word, path in named:
+        if word in answer.lower():
+            return path
+    return ""
+
+
+def guide_entries() -> list[dict[str, str]]:
+    """Chaque section du guide de l'utilisateur, puis chaque question fréquente."""
+    entries = []
+    sections = re.split(r"^## ", GUIDE.read_text(encoding="utf-8"), flags=re.MULTILINE)
+    for block in sections[1:]:
+        heading, _, body = block.partition("\n")
+        match = re.match(r"(\d+)\.\s*(.+)", heading.strip())
+        if not match:
+            continue
+        number, title = match.group(1), match.group(2).strip()
+        body = IMAGE.sub("", body)
+        if title == FAQ_SECTION:
+            entries.extend(faq_entries(number, body))
+            continue
+        link, audience = GUIDE_SCREENS.get(number, ("", EVERYONE))
+        entries.append(
+            {
+                "id": f"guide:{number}",
+                "kind": "GUIDE",
+                "title": title,
+                "text": _short(_plain(body)),
+                "link": link,
+                "source": f"{GUIDE_SOURCE}, § {number} « {title} »",
+                "audience": audience,
+            }
+        )
+    return entries
+
+
+def faq_entries(number: str, body: str) -> list[dict[str, str]]:
+    entries = []
+    questions = [FAQ_ITEM.match(line.strip()) for line in body.splitlines()]
+    for index, item in enumerate([found for found in questions if found], start=1):
+        question, answer = item.group(1).strip(), item.group(2).strip()
+        entries.append(
+            {
+                "id": f"guide:faq:{index}",
+                "kind": "GUIDE",
+                "title": question,
+                "text": _short(_plain(answer)),
+                "link": _faq_link(answer),
+                "source": f"{GUIDE_SOURCE}, § {number} « {FAQ_SECTION} »",
+                "audience": EVERYONE,
+            }
+        )
+    return entries
+
+
+def method_entries() -> list[dict[str, str]]:
+    """Les méthodes de calcul expliquées sur la page Sources."""
+    return [
+        {
+            "id": f"method:{key}",
+            "kind": "METHOD",
+            "title": title,
+            "text": _short(text.replace('\\"', '"')),
+            "link": "/sources",
+            "source": f"Sources et méthodologie, « {title} »",
+            "audience": EVERYONE,
+        }
+        for key, title, text in METHOD.findall(METHODS.read_text(encoding="utf-8"))
+    ]
+
+
 def formula_entries() -> list[dict[str, str]]:
     """Chaque fiche de docs/formules.md : sa définition, en clair."""
     entries = []
@@ -194,7 +290,14 @@ def dataset_entries() -> list[dict[str, str]]:
 
 
 def build() -> str:
-    entries = page_entries() + formula_entries() + decision_entries() + dataset_entries()
+    entries = (
+        page_entries()
+        + guide_entries()
+        + method_entries()
+        + formula_entries()
+        + decision_entries()
+        + dataset_entries()
+    )
     return json.dumps({"entries": entries}, ensure_ascii=False, indent=1) + "\n"
 
 

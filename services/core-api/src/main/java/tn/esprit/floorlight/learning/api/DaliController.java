@@ -6,9 +6,11 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -17,13 +19,17 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.floorlight.learning.application.DaliService;
-import tn.esprit.floorlight.learning.domain.DaliEngine;
+import tn.esprit.floorlight.learning.application.DaliService.Written;
+import tn.esprit.floorlight.learning.domain.DaliEngine.Answer;
+import tn.esprit.floorlight.learning.domain.DaliEngine.Kind;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Passage;
+import tn.esprit.floorlight.learning.domain.DaliEngine.Question;
 
 /**
- * Dali, l'assistant du site (EXT-84, ADR-062) : une question, la réponse tirée de nos contenus,
- * toujours avec sa source. Ouvert à tout compte connecté ; il ne lit que ce que ses permissions
- * ouvrent (rien de l'administration pour un client).
+ * Dali, l'assistant du site (EXT-84, EXT-103, ADR-062, ADR-074) : une question, avec la page ouverte
+ * et les questions précédentes ; la réponse courte d'abord, dans la langue de la question, puis le
+ * passage cité et sa source. Ouvert à tout compte connecté ; il ne lit que ce que ses permissions
+ * ouvrent (rien de l'administration pour un client), et seulement les données de ce compte.
  */
 @RestController
 @RequestMapping("/api/v1/dali")
@@ -33,13 +39,11 @@ import tn.esprit.floorlight.learning.domain.DaliEngine.Passage;
 public class DaliController {
 
     private static final int MAX_QUESTION_LENGTH = 300;
+    private static final int MAX_PAGE_LENGTH = 200;
+    /** Les questions précédentes gardées pour comprendre une suite (« et le put ? »). */
+    private static final int MAX_HISTORY = 6;
+
     static final String DISCLAIMER = "Dali explique le site ; il ne donne jamais de conseil en investissement.";
-    static final String NO_ADVICE =
-            "Je ne donne pas de conseil d'achat, de vente ou de placement : ce simulateur sert à apprendre. "
-                    + "Je peux vous expliquer une mesure, une méthode ou un écran.";
-    static final String UNKNOWN =
-            "Je ne sais pas répondre à cette question avec les contenus du site. Essayez avec un mot du "
-                    + "glossaire, le nom d'un écran ou d'une mesure.";
 
     private final DaliService dali;
 
@@ -47,11 +51,26 @@ public class DaliController {
         this.dali = dali;
     }
 
-    public record DaliQuestionRequest(
+    public record DaliPreviousQuestion(
             @NotBlank @Size(max = MAX_QUESTION_LENGTH) String question) {}
 
+    public record DaliQuestionRequest(
+            @NotBlank @Size(max = MAX_QUESTION_LENGTH) String question,
+
+            @Schema(description = "L'adresse de la page ouverte (« /portfolios/… ») : « cette page », « ce graphique »")
+            @Size(max = MAX_PAGE_LENGTH)
+            @Pattern(regexp = "^(/[^\\s]*)?$")
+            String page,
+
+            @Schema(description = "Les questions précédentes de la conversation, la plus ancienne d'abord")
+            @Size(max = MAX_HISTORY)
+            List<@Valid DaliPreviousQuestion> history) {}
+
     public record DaliCitationResponse(
-            @Schema(description = "PAGE, GLOSSARY, LESSON, FORMULA, DECISION ou DATASET")
+            @Schema(description = "L'identifiant du passage (« glossary:limit-order », « page:/trade »)")
+            String id,
+
+            @Schema(description = "PAGE, GUIDE, GLOSSARY, LESSON, FORMULA, DECISION, DATASET, METHOD ou DATA")
             String kind,
 
             String title,
@@ -62,20 +81,31 @@ public class DaliController {
             @Schema(description = "L'adresse de la page dans l'application ; vide pour un document")
             String link,
 
-            @Schema(description = "D'où vient le passage : une page, le glossaire, une leçon, un document")
+            @Schema(description = "D'où vient le passage : une page, le guide, le glossaire, une leçon, un document")
             String source) {
 
         static DaliCitationResponse of(Passage passage) {
             return new DaliCitationResponse(
-                    passage.kind(), passage.title(), passage.text(), passage.link(), passage.source());
+                    passage.id(), passage.kind(), passage.title(), passage.text(), passage.link(), passage.source());
         }
     }
 
+    public record DaliOptionResponse(
+            String label,
+
+            @Schema(description = "La question à poser si l'on choisit ce sens")
+            String question) {}
+
+    public record DaliActionResponse(String label, String link) {}
+
     public record DaliAnswerResponse(
-            @Schema(description = "ANSWER, UNKNOWN ou NO_ADVICE")
+            @Schema(description = "ANSWER, PERSONAL, CLARIFY, UNKNOWN, NO_ADVICE, REFUSED ou GREETING")
             String kind,
 
-            @Schema(description = "Ce que dit Dali quand il ne cite pas de passage")
+            @Schema(description = "La langue de la question, et de la réponse : fr, en ou derja")
+            String language,
+
+            @Schema(description = "La réponse courte, à lire d'abord")
             String message,
 
             @Schema(
@@ -84,6 +114,18 @@ public class DaliController {
             DaliCitationResponse answer,
 
             List<DaliCitationResponse> related,
+
+            @Schema(description = "Les sens possibles d'une question ambiguë (CLARIFY)")
+            List<DaliOptionResponse> options,
+
+            @Schema(
+                    types = {"object", "null"},
+                    description = "Ouvrir l'écran dont parle la réponse")
+            DaliActionResponse action,
+
+            @Schema(description = "SEARCH (le moteur du site) ou MODEL (rédigé par le modèle, à partir des passages)")
+            String engine,
+
             String disclaimer) {}
 
     @PostMapping("/questions")
@@ -93,18 +135,36 @@ public class DaliController {
     public DaliAnswerResponse askDali(
             @Valid @RequestBody DaliQuestionRequest request, @AuthenticationPrincipal Jwt jwt) {
         List<String> permissions = jwt.getClaimAsStringList("permissions");
-        DaliEngine.Answer answer =
-                dali.answer(request.question(), permissions == null ? Set.of() : Set.copyOf(permissions));
-        String message = switch (answer.kind()) {
-            case ANSWER -> "";
-            case UNKNOWN -> UNKNOWN;
-            case NO_ADVICE -> NO_ADVICE;
-        };
+        List<String> history = request.history() == null
+                ? List.of()
+                : request.history().stream().map(DaliPreviousQuestion::question).toList();
+        Question question = new Question(request.question(), request.page(), history);
+        Answer answer = dali.answer(
+                question, permissions == null ? Set.of() : Set.copyOf(permissions), UUID.fromString(jwt.getSubject()));
+        Written written = dali.written(question, answer);
+        return responseOf(answer, written);
+    }
+
+    private static DaliAnswerResponse responseOf(Answer answer, Written written) {
+        Passage best = answer.best();
+        String message =
+                written.isModel() ? written.text() : DaliReplies.shortMessage(answer.kind(), answer.language(), best);
+        List<DaliOptionResponse> options = answer.options().stream()
+                .map(option ->
+                        new DaliOptionResponse(option.title(), DaliReplies.askAbout(answer.language(), option.title())))
+                .toList();
+        DaliActionResponse action = best == null || best.link().isEmpty() || answer.kind() == Kind.CLARIFY
+                ? null
+                : new DaliActionResponse(DaliReplies.openLabel(answer.language()), best.link());
         return new DaliAnswerResponse(
                 answer.kind().name(),
+                answer.language().code(),
                 message,
-                answer.best() == null ? null : DaliCitationResponse.of(answer.best()),
+                best == null ? null : DaliCitationResponse.of(best),
                 answer.related().stream().map(DaliCitationResponse::of).toList(),
+                options,
+                action,
+                written.isModel() ? "MODEL" : "SEARCH",
                 DISCLAIMER);
     }
 }

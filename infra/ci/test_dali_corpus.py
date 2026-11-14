@@ -23,7 +23,7 @@ class DaliCorpusTest(unittest.TestCase):
 
     def test_every_passage_says_where_it_comes_from(self) -> None:
         kinds = {entry["kind"] for entry in self.entries}
-        self.assertEqual(kinds, {"PAGE", "FORMULA", "DECISION", "DATASET"})
+        self.assertEqual(kinds, {"PAGE", "GUIDE", "METHOD", "FORMULA", "DECISION", "DATASET"})
         for entry in self.entries:
             self.assertTrue(entry["source"], entry["id"])
             self.assertTrue(entry["text"], entry["id"])

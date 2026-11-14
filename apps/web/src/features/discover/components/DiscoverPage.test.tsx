@@ -6,15 +6,17 @@ import { ANONYMOUS_HANDLERS, stubPlatform } from "@/test/fake-api";
 import { homeHandlers, overviewHandlers } from "@/test/fake-home";
 import { renderAppAt } from "@/test/render";
 
+import { FAQ } from "@/features/home/utils/home-content";
+
 import { ACTIVITIES, AUDIENCES, QUESTIONS, STEPS } from "../utils/discover-content";
 
 const REQUIRED_SECTIONS = [
-  "Apprendre sans risque",
-  "Quatre façons d'entrer en salle",
+  "Découvrir Floorlight",
   "Ce que l'on fait dans la salle",
+  "Quatre façons d'entrer en salle",
   "Trois étapes pour commencer",
-  "D'où viennent les chiffres",
-  "Votre compte est protégé",
+  "Des chiffres sourcés",
+  "Un compte protégé",
   "Questions fréquentes",
   "Votre premier ordre vous attend",
 ];
@@ -43,6 +45,25 @@ describe("page Découvrir, pour tout le monde (EXT-21)", () => {
     expect(STEPS).toHaveLength(3);
     const steps = screen.getByRole("region", { name: "Trois étapes pour commencer" });
     expect(within(steps).getAllByRole("listitem")).toHaveLength(STEPS.length);
+    // L'origine des données en badges et un lien : le détail est sur Sources (EXT-97)
+    const trust = screen.getByRole("region", { name: "Des chiffres sourcés" });
+    expect(within(trust).getByRole("link", { name: /Voir les sources/ })).toHaveAttribute(
+      "href",
+      "/sources",
+    );
+  });
+
+  it("ne répète aucune question de la FAQ de l'accueil (EXT-97)", async () => {
+    await renderDiscover();
+
+    const faq = await screen.findByRole("region", { name: "Questions fréquentes" });
+    const asked = within(faq)
+      .getAllByRole("button")
+      .map((button) => button.textContent.trim());
+    for (const entry of FAQ) {
+      expect(asked).not.toContain(entry.question);
+    }
+    expect(asked).toEqual(QUESTIONS.map((question) => question.question));
   });
 
   it("range les activités en cartes, filtrées par thème en pilules, chacune vers son écran (EXT-68)", async () => {

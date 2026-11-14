@@ -566,3 +566,11 @@ html[data-space="app"] .page-header img {
   width: 2rem;
   height: 2rem;
 }
+
+/* Panneaux, menus et fenêtres (EXT-100) : ce qui y défile garde son défilement, jusqu'au bout ;
+   la page derrière ne part jamais avec. Sans effet sur un élément qui ne défile pas. */
+:is([role="dialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > *),
+:is([role="dialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper])
+  :is(.overflow-auto, .overflow-y-auto, .overflow-x-auto) {
+  overscroll-behavior: contain;
+}

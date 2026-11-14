@@ -14,7 +14,7 @@ export function DiscoverHero() {
       className="public-frame flex flex-col gap-10 pt-12 pb-16 md:pt-20 md:pb-24"
     >
       <PageHeader
-        title={<span id="discover-title">Apprendre sans risque</span>}
+        title={<span id="discover-title">Découvrir Floorlight</span>}
         description="Floorlight reproduit le poste d'un opérateur de marché : actions, obligations, matières premières, devises. Les cours sont réels quand une source les publie ; votre argent, lui, reste virtuel."
         actions={<DiscoverActions />}
       />

@@ -61,7 +61,11 @@ test.describe("sentiment sur la plateforme démarrée", () => {
         .first()
         .click();
       const dialog = page.getByRole("dialog");
-      const start = dialog.getByRole("button", { name: "Expliquer ce titre" });
+      // Pendant que l'explication déjà calculée se lit, le bouton est là mais désactivé : on attend
+      // le bouton actif (rien de calculé) ou le résultat, jamais le bouton désactivé (course du 14/11)
+      const start = dialog
+        .getByRole("button", { name: "Expliquer ce titre" })
+        .and(dialog.locator("button:enabled"));
       const result = dialog.getByRole("heading", { name: "Le poids de chaque mot" });
       await expect(start.or(result)).toBeVisible({ timeout: 20_000 });
       if (await start.isVisible()) {

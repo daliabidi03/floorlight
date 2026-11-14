@@ -50,7 +50,11 @@ export function useNotificationStream() {
             .getState()
             .toasts.some((toast) => message.title.startsWith(toast.title));
           if (!isAlreadyShown) {
-            notify({ tone: "info", title: message.title, description: message.body });
+            notify({
+              tone: "info",
+              title: message.summary ?? message.title,
+              description: message.body,
+            });
           }
         }
       }),
