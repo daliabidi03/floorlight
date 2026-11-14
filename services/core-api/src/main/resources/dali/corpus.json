@@ -5311,6 +5311,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-083",
+   "kind": "DECISION",
+   "title": "ADR-083 — Dali connaît tout le site et se montre sur chaque page",
+   "text": "Prolonge : ADR-062, ADR-074, ADR-076, ADR-078, ADR-082. D1 — Le corpus lu dans le code et les documents (EXT-118) infra/scripts/builddalicorpus.py réunissait déjà les pages, le guide de l'utilisateur, les méthodes, les formules, les ADR et les jeux de données. Il ajoute deux sources. Les onglets de chaque écran. Le script suit chaque route jusqu'au composant de son écran (routes.tsx), puis lit les onglets de son Tabs : - écrits sur place, dans une constante, ou rendus par une fonction ; - libellé conditionnel (« Actualités et sentiment ») ; - onglet inséré à part (« Prédiction IA ») ; - …",
+   "link": "",
+   "source": "docs/decisions/ADR-083-dali-connait-et-se-montre.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",
