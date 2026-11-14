@@ -45,7 +45,7 @@ function RouteBanner() {
   return isApp && image !== null ? <BannerImage image={image} /> : null;
 }
 
-function BannerImage({ image }: { image: ArchiveSlug }) {
+export function BannerImage({ image }: { image: ArchiveSlug }) {
   const isReduced = useReducedMotion() === true;
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, PARALLAX_SCROLL_PX], [0, PARALLAX_DISTANCE_PX], {
