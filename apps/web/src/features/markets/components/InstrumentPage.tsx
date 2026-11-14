@@ -221,6 +221,7 @@ export function InstrumentPage() {
                   {sheet.instrument.symbol}
                 </span>
               </h1>
+              <InstrumentBarQuote instrument={sheet.instrument} isLarge />
               <PagePurpose />
               <span className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1">
