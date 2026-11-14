@@ -98,20 +98,23 @@ Modèle éteint, lent (6 s par appel), au bout de son quota sur tous les modèle
 
 ### D7 — Quotas et coût : 0 €
 
-Groq, offre gratuite, relevée le 14/11/2026 : 1 000 requêtes par jour et 8 000 jetons par minute **pour chaque modèle**.
+Groq, offre gratuite. Deux limites **par modèle** :
+- **8 000 jetons par minute ;**
+- **200 000 jetons par jour**, sur une fenêtre glissante de 24 h. Cette limite-ci n'apparaît pas dans les en-têtes de réponse, seulement dans le message d'un refus. Elle a été lue le 14/11/2026 à 18 h, quand les deux modèles l'ont atteinte.
 
-- **Estimation de départ, fausse :** environ 2 500 jetons par message.
-- **Constaté le 14/11/2026 (essai 1 de la mesure) :** plutôt 4 000 jetons par message, en comptant les deux appels.
-  - Un message toutes les 12 s a saturé le quota : 46 refus (429) sur qwen, puis sur gpt-oss, puis le disjoncteur s'est ouvert ; une vingtaine de réponses sont alors venues du moteur seul.
-- **Capacité réelle :** environ deux messages par minute et par modèle, quatre avec les deux modèles de la liste ; 500 messages par jour.
-  - C'est assez pour une personne qui écrit ; pas pour une classe entière en même temps.
-  - Au-delà, Dali reste juste mais repasse au moteur (D6).
-
-**Empreinte réduite après l'essai 2 de la mesure.** Même à 35 s d'écart, qwen a reçu 167 refus de quota : un message en consommait environ 5 000 jetons. Les mêmes règles sont gardées, avec moins de mots :
+**Ce que coûte un message.** Environ 3 500 jetons pour les deux appels, une fois l'empreinte réduite :
 - consigne de compréhension : 4 104 → 2 707 caractères ;
-- passages : cinq au lieu de six, coupés à 450 caractères au lieu de 600.
+- passages : cinq de 450 caractères au lieu de six de 600.
 
-Le changement porte sur la quantité de texte, pas sur les échecs vus dans les essais. Le mode JSON du fournisseur (`response_format`) est demandé aux deux appels.
+L'estimation de départ (2 500 jetons, 500 messages par jour) était fausse.
+
+**Capacité réelle :**
+- environ deux messages par minute et par modèle ;
+- **environ 55 messages par jour et par modèle**, soit environ 170 par jour avec les trois modèles de la liste. `openai/gpt-oss-20b`, ouvert à ce compte avec le mode JSON, a été ajouté le 14/11/2026 au soir.
+
+C'est assez pour la professeure et quelques personnes ; pas pour une classe entière. Au-delà, Dali reste juste et cité, mais avec son moteur de repli (D6). Une offre payante de Groq lèverait la limite, ce que la contrainte des 0 € exclut.
+
+**Leçon du 14/11/2026.** Les trois essais de mesure du jour (environ 200 appels chacun) ont épuisé le quota de la journée. Pendant ce temps, Dali répondait aux autres avec son moteur de repli. Une mesure complète coûte plus d'une journée de quota d'un modèle : elle se fait quand personne n'utilise Dali.
 
 ### D8 — Mesure
 
@@ -124,9 +127,19 @@ Les 45 conversations (96 réponses) ont été écrites avant tout changement, co
 - **Essai 2 :** script corrigé (jeton renouvelé, 35 s entre deux messages), **sans aucun changement de Dali entre les deux essais**.
   - Le quota par minute est encore dépassé : seules 52 réponses sur 102 ont été rédigées par le modèle.
   - Parmi elles, 45 sur 52 sont justes. Les autres viennent du moteur de repli ou des réponses fixes.
-- **Essai 3 :** après la seule réduction d'empreinte (D7), avec 60 s entre deux messages. Les trois rapports sont dans `docs/evaluations/`.
+- **Essai 3 :** après la seule réduction d'empreinte (D7), avec 60 s entre deux messages.
+  - Inutilisable : le quota **par jour** des deux modèles était épuisé par les essais 1 et 2. Seules 9 réponses sur 102 ont été rédigées par le modèle, et 7 étaient justes.
+  - Gardé tel quel, comme les deux autres, dans `docs/evaluations/`.
 
-**Le test qui bloque toute baisse.** Sur la plateforme réelle, dans la série de nuit (`e2e/dali-conversations.spec.ts`) : les mêmes conversations, mêmes règles, au moins au taux de l'essai 2, moins la variation d'un passage à l'autre du modèle. En CI, sans fournisseur, `DaliEvaluationIntegrationTest` garde le moteur de repli, et les tests de `DaliAssistantTest` gardent les règles du RAG avec un modèle joué.
+**Ce qu'on peut dire honnêtement le 14/11/2026 :**
+- quand le modèle rédige, la réponse est juste et utile **98 fois sur 116 (84,5 %)** sur les trois essais, cas du matin compris : 46 sur 55, puis 45 sur 52, puis 7 sur 9. Ce n'est pas un échantillon tiré au hasard : ce sont les réponses pour lesquelles le quota restait ;
+- le taux global n'est pas encore mesuré dans des conditions valides. Il le sera une fois, quota plein, quand personne n'utilise Dali.
+
+**Le test qui bloque toute baisse : à décider.** Rejouer chaque nuit les 102 réponses avec le vrai modèle coûterait environ 350 000 jetons, plus qu'un jour de quota d'un modèle, pris sur les utilisateurs du lendemain. Deux pistes, à choisir avec l'utilisateur :
+- **enregistrer une fois les réponses du modèle**, puis les rejouer en CI sans fournisseur : compréhension, recherche, vérifications et orchestration sont alors gardées à chaque changement ;
+- **un petit échantillon** rejoué avec le vrai modèle, une fois par semaine.
+
+En attendant, en CI, `DaliEvaluationIntegrationTest` garde le moteur de repli, et `DaliAssistantTest` garde les règles du RAG avec un modèle joué.
 
 ## Réglage, avant la mesure finale
 
