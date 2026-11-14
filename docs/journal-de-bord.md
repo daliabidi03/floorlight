@@ -61,6 +61,31 @@ Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-
   - **Pas encore en ligne :** aucune mise en ligne de la série avant la fusion d'EXT-106.
 - **Contrat OpenAPI de core-api :** produit par springdoc depuis le code de la branche, dans un test temporaire, sans mettre core-api en ligne. Le différentiel avec l'ancien contrat ne touche que Dali.
 
+### Ma demande → ce qui est fait → preuve (dans la branche, avant mise en ligne)
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Lot 1 — typographie, organisation, images, défilement | Titres équilibrés, 75 signes, bandeau d'image par page (dès 880 px), états vides illustrés, apparitions, chiffres qui comptent, parallaxe légère, navigation collée, barre de progression ; un seul gestionnaire (Motion) | ADR-079 ; `PageBanner.test.tsx`, `use-reveal-below-fold.test.tsx` ; décalage à l'ouverture 0,001 à 0,005 |
+| Lot 1 — vidéo courte | Pas de vidéo : aucune séquence libre et pertinente trouvée sans risque de licence | ADR-079 D2 (reporté, dit tel quel) |
+| Lot 2 — six pages principales | Montants en police mono, cours en grand sur la fiche, deux décimales au moins dans l'historique, filtres de l'historique repliés sur un téléphone | `TransactionsPage.test.tsx`, `DashboardPage.test.tsx`, `PhoneFolded.test.tsx` ; Lighthouse **après mise en ligne** |
+| Lot 3 — Académie | Couverture de chaque parcours, image par leçon, plan collé, évaluation présentée avant de commencer, Arène ouverte sur les concours, image par scénario, progression en grands chiffres | ADR-080 ; `EvaluationPage.test.tsx`, `ProgressHighlights.test.tsx`, `ArenaPage.test.tsx` ; 306 parcours de l'interface |
+| Lot 3 — une image par **étape** de leçon | Non fait : il faudrait un contenu illustré écrit étape par étape, avec une image libre pour chacune | ADR-080 D2 (limite dite) |
+| Lot 4 — laboratoire, Risk Lab, administration | Un seul volet fléché pour les explications ; Modèles d'IA ouvert sur les modèles ; verdict en deux lignes | ADR-081 ; `AiModelsPage.test.tsx` (calcul à la main) |
+| Lot 5 — historique de Dali | Conversations chiffrées, reprise, renommage, suppression, export, dans l'export et l'effacement du compte ; compteurs seuls pour l'administration | ADR-082 ; `DaliHistoryIntegrationTest` (octets en base sans texte lisible, 404 pour un autre compte), `DaliButton.test.tsx` |
+| Lot 5 — rapidité | Réponses gardées (langue, page, droits, version des contenus), modèle épuisé au repos, recherches en parallèle, réponse au fur et à mesure | ADR-084 ; `DaliAssistantTest`, `OpenAiCompatibleDaliWriterTest`, `DaliStreamIntegrationTest` ; **95e centile lundi soir** |
+| Lot 5 — tout le site | 605 passages : onglets lus dans le code, guide de compréhension ligne par ligne ; régénéré par `task build` | ADR-083 D1 ; `test_dali_corpus.py` (chaque route, chaque onglet) |
+| Lot 5 — mis en valeur | Bouton « Dali » dans chaque en-tête (pas sur téléphone), 3 questions par page, accueil du panneau | ADR-083 D2 ; `DaliSuggestionsIntegrationTest` (54 questions répondues) |
+| Mesure lundi, rejeu qui bloque toute baisse | Enregistrement prêt (`DALI_MODEL_RECORD_FILE`), script prêt (`DALI_STREAM`, `DALI_RECORD_TURNS`), test de rejeu prêt et ignoré tant que l'enregistrement manque | ADR-084 D6 ; `RecordedDaliWriterTest` |
+
+**Décisions prises à ta place** (chacune dans son ADR) :
+- la réponse au fur et à mesure montre les étapes et les sources lues, pas des mots non vérifiés : les garde-fous restent ceux d'ADR-078 (ADR-084 D4) ;
+- le cache est en mémoire, pas dans Redis : les questions ne sortent pas de core-api (ADR-084 D1) ;
+- les conversations n'ont pas de limite en nombre ; une conversation, 100 échanges (ADR-082 D2) ;
+- une conversation d'un autre compte répond 404, pas 403 (ADR-082 D2) ;
+- la « page de confidentialité » est la carte « Mes données » du profil ; une page complète est notée pour la suite (ADR-082 D5) ;
+- le contrat OpenAPI est produit par springdoc dans un test temporaire, sans mettre core-api en ligne avant la fusion d'EXT-106 ;
+- pas de coupe de prompt avant la mesure de lundi (ADR-084 D5).
+
 ### Prochaines actions (dans l'ordre)
 
 1. **Nuit du 14 au 15/11** (copie principale, branche EXT-106) :
