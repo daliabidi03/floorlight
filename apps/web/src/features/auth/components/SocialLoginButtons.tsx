@@ -53,7 +53,7 @@ export function SocialLoginButtons({ redirection }: SocialLoginButtonsProps) {
                         }
                       }}
                       className={classNames(
-                        "inline-flex size-11 items-center justify-center rounded-field transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent enabled:hover:-translate-y-px disabled:opacity-60",
+                        "flex size-11 items-center justify-center rounded-field transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent enabled:hover:-translate-y-px disabled:opacity-60",
                         isStarting && "animate-pulse",
                       )}
                     >
