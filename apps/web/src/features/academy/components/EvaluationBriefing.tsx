@@ -5,8 +5,7 @@ import { formatPlainNumber } from "@/shared/i18n/format";
 import type { CourseProgressResponse, CourseResponse } from "@/shared/lib/api/generated/core-api";
 import { lessonPath } from "@/shared/lib/academy-links";
 import { Button } from "@/shared/ui/Button";
-
-import { type KeyFigure, KeyFigures } from "./KeyFigures";
+import { type KeyFigure, KeyFigures } from "@/shared/ui/KeyFigures";
 
 /** Les trois chiffres d'avant l'évaluation, tous venus de l'API (ma progression dans le parcours). */
 function figuresOf(progress: CourseProgressResponse | null): KeyFigure[] {

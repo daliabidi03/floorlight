@@ -3,8 +3,7 @@ import type {
   ChallengesResponse,
   LearningProgressResponse,
 } from "@/shared/lib/api/generated/core-api";
-
-import { type KeyFigure, KeyFigures } from "./KeyFigures";
+import { type KeyFigure, KeyFigures } from "@/shared/ui/KeyFigures";
 
 /**
  * Ma progression d'un coup d'œil (EXT-114) : leçons validées, compétences acquises, badges gagnés,
