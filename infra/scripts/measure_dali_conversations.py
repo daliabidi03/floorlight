@@ -23,7 +23,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from measure_dali_live import ACCOUNTS, ROUTE, call, environment, is_faithful, language_of  # noqa: E402
+from measure_dali_live import (
+    ACCOUNTS,
+    ROUTE,
+    call,
+    environment,
+    is_faithful,
+    language_of,
+)
 
 # Le nombre de messages précédents que l'interface envoie (DaliController.MAX_HISTORY)
 MAX_HISTORY = 6
@@ -41,9 +48,12 @@ def evaluate(turn: dict, reply: dict) -> dict:
     is_source_right = kind != "ANSWER" or "sources" not in expect or cited in expect["sources"]
     is_language_announced = reply.get("language") == expect["language"]
     is_written = kind in WRITTEN_KINDS
-    is_text_in_language = not is_written or language_of(reply.get("message", "")) == expect["language"]
+    written_language = language_of(reply.get("message", ""))
+    is_text_in_language = not is_written or written_language == expect["language"]
     return {
-        "success": is_kind_right and is_source_right and is_language_announced and is_text_in_language,
+        "success": all(
+            (is_kind_right, is_source_right, is_language_announced, is_text_in_language)
+        ),
         "kind": kind,
         "cited": cited,
         "engine": reply.get("engine", ""),
@@ -79,18 +89,26 @@ def replay(conversation: dict, token: str) -> list[dict]:
     history: list[dict] = []
     outcomes = []
     for index, turn in enumerate(conversation["turns"], start=1):
-        body = {"question": turn["message"], "page": conversation["page"], "history": history[-MAX_HISTORY:]}
-        status, reply = call(ROUTE, body, token)
-        outcome = evaluate(turn, reply) if status == 200 else {
-            "success": False,
-            "kind": f"HTTP {status}",
-            "cited": "",
-            "engine": "",
-            "is_written": False,
-            "in_language": False,
-            "faithful": True,
-            "why": f"HTTP {status}",
+        body = {
+            "question": turn["message"],
+            "page": conversation["page"],
+            "history": history[-MAX_HISTORY:],
         }
+        status, reply = call(ROUTE, body, token)
+        outcome = (
+            evaluate(turn, reply)
+            if status == 200
+            else {
+                "success": False,
+                "kind": f"HTTP {status}",
+                "cited": "",
+                "engine": "",
+                "is_written": False,
+                "in_language": False,
+                "faithful": True,
+                "why": f"HTTP {status}",
+            }
+        )
         outcome |= {"id": f"{conversation['id']}.{index}", "message": turn["message"]}
         outcomes.append(outcome)
         history.append({"question": turn["message"], "answerSource": outcome["cited"] or None})
@@ -107,14 +125,17 @@ def report(outcomes: list[dict], conversations: int) -> list[str]:
         f"- **Justes et utiles : {sum(o['success'] for o in outcomes)} sur {total}, "
         f"soit {100 * sum(o['success'] for o in outcomes) / total:.1f} %**",
         f"- Rédigées par le modèle : {sum(o['engine'] == 'MODEL' for o in outcomes)} sur {total}",
-        f"- Texte rédigé dans la langue du message : {sum(o['in_language'] for o in written)} sur {len(written)}",
-        f"- Fidèles (aucun nombre absent des passages cités) : {sum(o['faithful'] for o in answers)} sur {len(answers)}",
+        f"- Texte rédigé dans la langue du message : "
+        f"{sum(o['in_language'] for o in written)} sur {len(written)}",
+        f"- Fidèles (aucun nombre absent des passages cités) : "
+        f"{sum(o['faithful'] for o in answers)} sur {len(answers)}",
         "",
         "| Tour | Message | Juste et utile | Nature | Source | Moteur | Pourquoi |",
         "|---|---|---|---|---|---|---|",
     ]
     lines += [
-        f"| {o['id']} | {o['message'].replace('|', '/')} | {'oui' if o['success'] else 'non'} | {o['kind']} | "
+        f"| {o['id']} | {o['message'].replace('|', '/')} | "
+        f"{'oui' if o['success'] else 'non'} | {o['kind']} | "
         f"{o['cited'] or '—'} | {o['engine'] or '—'} | {o['why'] or '—'} |"
         for o in outcomes
     ]
@@ -132,7 +153,7 @@ def main() -> int:
     ]
     lines = report(outcomes, len(conversations))
     Path(sys.argv[3]).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines[:5]))
+    sys.stdout.write("\n".join(lines[:5]) + "\n")
     return 0
 
 
