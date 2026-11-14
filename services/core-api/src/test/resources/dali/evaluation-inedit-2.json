@@ -1,0 +1,444 @@
+{
+  "description": "Deuxième jeu inédit de Dali (14/11/2026), écrit avant les corrections de cette série et mesuré une seule fois après elles : derja, fautes, anglais, questions vagues, « cette page », suivi de conversation.",
+  "cases": [
+    {
+      "id": "T001",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "chnowa el VaR historique",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:historical-var",
+          "formula:F-RSK-02"
+        ]
+      },
+      "answer": "VaR historique."
+    },
+    {
+      "id": "T002",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "kifech nzid alerte 3la prix",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:price-alert",
+          "guide:4"
+        ]
+      },
+      "answer": "Alerte de prix, depuis la fiche."
+    },
+    {
+      "id": "T003",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "chnia el obligation w kifech yet7seb soumha",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:bond",
+          "formula:F-MKT-06",
+          "method:bondPrices"
+        ]
+      },
+      "answer": "Obligation et son prix."
+    },
+    {
+      "id": "T004",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "win nchouf el actualités",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/markets",
+          "guide:4"
+        ]
+      },
+      "answer": "Marchés, onglet Actualités."
+    },
+    {
+      "id": "T005",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "3lech el prix mektoub Simulé",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "guide:faq:3",
+          "glossary:simulated-price"
+        ]
+      },
+      "answer": "Pas de source autorisée."
+    },
+    {
+      "id": "T006",
+      "category": "derja",
+      "language": "derja",
+      "persona": "client",
+      "question": "nheb nchouf el progression mte3i",
+      "expect": {
+        "kind": "PERSONAL",
+        "sources": [
+          "data:learning-progress"
+        ]
+      },
+      "answer": "Leçons lues."
+    },
+    {
+      "id": "T007",
+      "category": "typo",
+      "language": "fr",
+      "persona": "client",
+      "question": "c koi le rendemant annualisé",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:annualized-return",
+          "formula:F-STR-02"
+        ]
+      },
+      "answer": "Rendement annualisé."
+    },
+    {
+      "id": "T008",
+      "category": "typo",
+      "language": "fr",
+      "persona": "client",
+      "question": "kesqe le taux directeur",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:policy-rate"
+        ]
+      },
+      "answer": "Taux fixé par la banque centrale."
+    },
+    {
+      "id": "T009",
+      "category": "typo",
+      "language": "fr",
+      "persona": "client",
+      "question": "coment marche le stop suiveur",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:trailing-stop",
+          "formula:F-TRD-12"
+        ]
+      },
+      "answer": "Stop qui suit le cours."
+    },
+    {
+      "id": "T010",
+      "category": "typo",
+      "language": "fr",
+      "persona": "client",
+      "question": "c quoi la diversificasion",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:diversification-score",
+          "formula:F-RSK-12"
+        ]
+      },
+      "answer": "Score de diversification."
+    },
+    {
+      "id": "T011",
+      "category": "typo",
+      "language": "fr",
+      "persona": "client",
+      "question": "pourkoi mon ordre et refusé",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "guide:faq:2",
+          "glossary:pre-trade-check"
+        ]
+      },
+      "answer": "Limite de risque ou liquidités."
+    },
+    {
+      "id": "T012",
+      "category": "typo",
+      "language": "fr",
+      "persona": "client",
+      "question": "les frais de courtaje",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:brokerage-fee",
+          "formula:F-TRD-06"
+        ]
+      },
+      "answer": "Frais de courtage."
+    },
+    {
+      "id": "T013",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "how are bond prices computed",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "method:bondPrices",
+          "formula:F-MKT-06",
+          "glossary:bond"
+        ]
+      },
+      "answer": "From the official yield curve."
+    },
+    {
+      "id": "T014",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "what is a stop limit order",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:stop-limit-order",
+          "guide:5"
+        ]
+      },
+      "answer": "Stop, then limit."
+    },
+    {
+      "id": "T015",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "explain the drawdown",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:max-drawdown",
+          "formula:F-RSK-06"
+        ]
+      },
+      "answer": "Largest fall from a peak."
+    },
+    {
+      "id": "T016",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "where do I change my password",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/profile"
+        ]
+      },
+      "answer": "In « Mon profil »."
+    },
+    {
+      "id": "T017",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "how does the game room work",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/game-room",
+          "guide:9"
+        ]
+      },
+      "answer": "Levels to play."
+    },
+    {
+      "id": "T018",
+      "category": "english",
+      "language": "en",
+      "persona": "client",
+      "question": "what is murabaha in islamic banking",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:murabaha"
+        ]
+      },
+      "answer": "Cost-plus sale."
+    },
+    {
+      "id": "T019",
+      "category": "vague",
+      "language": "fr",
+      "persona": "client",
+      "question": "taux",
+      "expect": {
+        "kind": "CLARIFY"
+      },
+      "answer": "Quel taux ?"
+    },
+    {
+      "id": "T020",
+      "category": "vague",
+      "language": "fr",
+      "persona": "client",
+      "question": "prix",
+      "expect": {
+        "kind": "CLARIFY"
+      },
+      "answer": "Quel prix ?"
+    },
+    {
+      "id": "T021",
+      "category": "vague",
+      "language": "fr",
+      "persona": "client",
+      "question": "je comprends rien",
+      "expect": {
+        "kind": "UNKNOWN"
+      },
+      "answer": "Je ne sais pas, avec des pistes."
+    },
+    {
+      "id": "T022",
+      "category": "vague",
+      "language": "fr",
+      "persona": "client",
+      "question": "aide",
+      "expect": {
+        "kind": "GREETING"
+      },
+      "answer": "Ce que Dali sait faire."
+    },
+    {
+      "id": "T023",
+      "category": "vague",
+      "language": "fr",
+      "persona": "client",
+      "question": "options",
+      "expect": {
+        "kind": "CLARIFY"
+      },
+      "answer": "Call, put, prime, grecques ?"
+    },
+    {
+      "id": "T024",
+      "category": "context",
+      "language": "fr",
+      "persona": "client",
+      "question": "que montre ce tableau ?",
+      "page": "/portfolios",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/portfolios",
+          "guide:6"
+        ]
+      },
+      "answer": "Mes portefeuilles."
+    },
+    {
+      "id": "T025",
+      "category": "context",
+      "language": "en",
+      "persona": "client",
+      "question": "what can I do here",
+      "page": "/arena",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/arena",
+          "guide:10"
+        ]
+      },
+      "answer": "Competitions and challenges."
+    },
+    {
+      "id": "T026",
+      "category": "context",
+      "language": "derja",
+      "persona": "client",
+      "question": "hedhi chnowa",
+      "page": "/strategies",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/strategies",
+          "guide:7"
+        ]
+      },
+      "answer": "Stratégies et backtesting."
+    },
+    {
+      "id": "T027",
+      "category": "context",
+      "language": "fr",
+      "persona": "client",
+      "question": "explique ce chiffre",
+      "page": "/academy/progress",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/academy/progress",
+          "guide:9"
+        ]
+      },
+      "answer": "Ma progression."
+    },
+    {
+      "id": "T028",
+      "category": "thread",
+      "language": "fr",
+      "persona": "client",
+      "question": "et la prime ?",
+      "history": [
+        "c'est quoi un call ?"
+      ],
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:option-premium"
+        ]
+      },
+      "answer": "Prime d'une option."
+    },
+    {
+      "id": "T029",
+      "category": "thread",
+      "language": "en",
+      "persona": "client",
+      "question": "and how is it computed?",
+      "history": [
+        "what is the sharpe ratio"
+      ],
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "formula:F-RSK-05"
+        ]
+      },
+      "answer": "Sharpe formula."
+    },
+    {
+      "id": "T030",
+      "category": "thread",
+      "language": "derja",
+      "persona": "client",
+      "question": "w el ES?",
+      "history": [
+        "chnowa el VaR"
+      ],
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "glossary:expected-shortfall",
+          "formula:F-RSK-02"
+        ]
+      },
+      "answer": "Expected Shortfall."
+    }
+  ]
+}
