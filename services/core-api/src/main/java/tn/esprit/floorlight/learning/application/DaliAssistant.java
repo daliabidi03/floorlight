@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
@@ -126,8 +127,29 @@ public class DaliAssistant {
         vectors.refreshInBackground(searchable(dali.passages()));
     }
 
+    /** Un passage que Dali est en train de lire : son titre et sa source, jamais son texte (EXT-117). */
+    public record Reading(String title, String source) {}
+
+    /** Les passages lus, montrés pendant que la réponse s'écrit ; le nombre montré au plus. */
+    static final int READINGS_SHOWN = 3;
+
     public Reply ask(
             String message, String page, List<Previous> history, Set<String> permissions, UUID userId, String role) {
+        return ask(message, page, history, permissions, userId, role, readings -> {});
+    }
+
+    /**
+     * Même chose, en disant au fur et à mesure ce que Dali lit (EXT-117) : les passages trouvés,
+     * dès la recherche finie, avant que la réponse soit rédigée et vérifiée.
+     */
+    public Reply ask(
+            String message,
+            String page,
+            List<Previous> history,
+            Set<String> permissions,
+            UUID userId,
+            String role,
+            Consumer<List<Reading>> onReading) {
         Question asked = new Question(
                 message, page, history.stream().map(Previous::message).toList());
         DaliReading reading = DaliReading.of(message, !history.isEmpty());
@@ -151,7 +173,8 @@ public class DaliAssistant {
         if (kept.isPresent()) {
             return kept.get();
         }
-        Reply reply = understoodAndAnswered(message, page, history, permissions, userId, role, asked, reading, all);
+        Reply reply = understoodAndAnswered(
+                message, page, history, permissions, userId, role, asked, reading, all, onReading);
         key.ifPresent(found -> cache.keep(found, reply));
         return reply;
     }
@@ -165,7 +188,8 @@ public class DaliAssistant {
             String role,
             Question asked,
             DaliReading reading,
-            List<Passage> all) {
+            List<Passage> all,
+            Consumer<List<Reading>> onReading) {
         List<Passage> readable = readableOf(all, permissions);
         vectors.refreshInBackground(searchable(all));
         List<Turn> turns = history.stream()
@@ -187,8 +211,9 @@ public class DaliAssistant {
             case AMBIGUOUS ->
                 understanding.options().size() >= 2
                         ? clarify(understanding)
-                        : searched(message, understanding, asked, all, readable, permissions, userId, role);
-            case SITE, GENERAL -> searched(message, understanding, asked, all, readable, permissions, userId, role);
+                        : searched(message, understanding, asked, all, readable, permissions, userId, role, onReading);
+            case SITE, GENERAL ->
+                searched(message, understanding, asked, all, readable, permissions, userId, role, onReading);
         };
     }
 
@@ -200,7 +225,8 @@ public class DaliAssistant {
             List<Passage> readable,
             Set<String> permissions,
             UUID userId,
-            String role) {
+            String role,
+            Consumer<List<Reading>> onReading) {
         List<String> queries = queriesOf(understanding);
         boolean isWholeSite = understanding.scope() == Scope.WHOLE_SITE;
         // En parallèle (EXT-117) : le sens de la question (ai-service) et les faits de l'écran ouvert
@@ -230,6 +256,11 @@ public class DaliAssistant {
         List<Passage> closed = understanding.intent() == Intent.SITE
                 ? DaliRetrieval.fused(withMeaning(closedByWords, meaning, closedScreens), CLOSED_SCREENS)
                 : List.of();
+        // Ce que Dali lit, dit tout de suite : la réponse vérifiée suivra (EXT-117)
+        onReading.accept(candidates.stream()
+                .limit(READINGS_SHOWN)
+                .map(passage -> new Reading(passage.title(), passage.source()))
+                .toList());
         Optional<Checked> checked = writer.write(
                         DaliRagPrompt.answer(message, understanding, candidates, closed, asked.page(), role))
                 .flatMap(text -> parsed(text, AnswerJson.class))
