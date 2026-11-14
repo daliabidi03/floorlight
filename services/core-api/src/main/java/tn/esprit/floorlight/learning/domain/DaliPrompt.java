@@ -60,12 +60,24 @@ public final class DaliPrompt {
      * Une demande au modèle : les règles, puis la question et les passages ; une réponse en JSON si
      * {@code isJson} (mode JSON du fournisseur, ADR-078 D7), et sa place en jetons.
      */
-    public record Request(String system, String user, boolean isJson, int maxTokens) {
+    /**
+     * Une demande au modèle. L'étape (« understanding », « answer », « rewrite ») et la question de la
+     * personne ne partent pas au modèle : elles nomment la demande dans l'enregistrement de la mesure
+     * (EXT-120), pour la rejouer même quand un passage du prompt a changé (le prix de l'écran ouvert).
+     */
+    public record Request(String system, String user, boolean isJson, int maxTokens, String stage, String question) {
 
         public Request(String system, String user) {
             this(system, user, false, DEFAULT_MAX_TOKENS);
         }
+
+        public Request(String system, String user, boolean isJson, int maxTokens) {
+            this(system, user, isJson, maxTokens, REWRITE_STAGE, "");
+        }
     }
+
+    /** L'étape d'une simple reformulation (ADR-074) ; celles du RAG sont dans DaliRagPrompt. */
+    public static final String REWRITE_STAGE = "rewrite";
 
     private DaliPrompt() {}
 

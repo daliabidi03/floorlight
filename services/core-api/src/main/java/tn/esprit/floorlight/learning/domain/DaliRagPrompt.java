@@ -20,6 +20,11 @@ import tn.esprit.floorlight.learning.domain.DaliUnderstanding.Intent;
  */
 public final class DaliRagPrompt {
 
+    /** Les deux étapes du RAG, nommées dans l'enregistrement de la mesure (EXT-120). */
+    public static final String UNDERSTANDING_STAGE = "understanding";
+
+    public static final String ANSWER_STAGE = "answer";
+
     /** Un message précédent de la conversation, et le titre du passage qui lui avait répondu. */
     public record Turn(String message, String answerTitle) {}
 
@@ -138,7 +143,7 @@ public final class DaliRagPrompt {
         String user = contextOf(role, page)
                 + "CONVERSATION :\n" + (turns.isEmpty() ? "(aucune)" : turns)
                 + "\n\nDERNIER MESSAGE :\n<<<" + data(message) + ">>>";
-        return new DaliPrompt.Request(UNDERSTAND, user, true, UNDERSTANDING_MAX_TOKENS);
+        return new DaliPrompt.Request(UNDERSTAND, user, true, UNDERSTANDING_MAX_TOKENS, UNDERSTANDING_STAGE, message);
     }
 
     /** Le second appel : répondre à partir des passages candidats (ADR-078 D3). */
@@ -166,7 +171,7 @@ public final class DaliRagPrompt {
                 + (closed.isEmpty() ? "" : "\n\nÉCRANS RÉSERVÉS À D'AUTRES RÔLES :\n" + closed);
         String system = String.format(
                 ANSWER, LANGUAGE_NAMES.get(understanding.language()), LENGTHS.get(understanding.detail()));
-        return new DaliPrompt.Request(system, user, true, ANSWER_MAX_TOKENS);
+        return new DaliPrompt.Request(system, user, true, ANSWER_MAX_TOKENS, ANSWER_STAGE, message);
     }
 
     /**

@@ -110,6 +110,7 @@ services:
       DALI_MODEL_BASE_URL: ${DALI_MODEL_BASE_URL:-}
       DALI_MODEL_NAME: ${DALI_MODEL_NAME:-}
       DALI_MODEL_API_KEY: ${DALI_MODEL_API_KEY:-}
+      DALI_MODEL_RECORD_FILE: ${DALI_MODEL_RECORD_FILE:-}
       # Le faux fournisseur local (service oidc-fake) : le navigateur le voit sur localhost:9400,
       # core-api sur le réseau Docker. Jamais montré au public : seuls les parcours qui envoient
       # OIDC_TEST_CLIENT_SECRET dans l'en-tête X-Floorlight-Test-Provider le voient (EXT-94)

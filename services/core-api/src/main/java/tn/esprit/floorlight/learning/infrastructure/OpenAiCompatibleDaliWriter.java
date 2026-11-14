@@ -49,6 +49,8 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
     private final Clock clock;
     /** Le modèle au bout de son quota, jusqu'à quand : on ne le rappelle pas avant (EXT-117). */
     private final Map<String, Instant> restingUntil = new ConcurrentHashMap<>();
+    /** La mesure finale (EXT-120) : chaque réponse enregistrée, si un fichier est donné. */
+    private final DaliModelRecording recording;
 
     private final RestClient client;
     private final CircuitBreaker circuitBreaker = CircuitBreaker.of(
@@ -65,8 +67,10 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
             @Value("${floorlight.dali.model.name:}") String model,
             @Value("${floorlight.dali.model.api-key:}") String apiKey,
             @Value("${floorlight.dali.model.timeout:6s}") Duration timeout,
+            @Value("${floorlight.dali.model.record-file:}") String recordFile,
             Clock clock) {
         this.clock = clock;
+        this.recording = DaliModelRecording.to(recordFile);
         this.models = Arrays.stream(model.split(","))
                 .map(String::strip)
                 .filter(name -> !name.isEmpty())
@@ -138,8 +142,10 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
                 continue;
             }
             try {
+                Instant asked = clock.instant();
                 Optional<String> answer = ask(model, request);
                 if (answer.isPresent()) {
+                    recording.keep(request, model, Duration.between(asked, clock.instant()), answer.get());
                     return answer;
                 }
             } catch (HttpClientErrorException.TooManyRequests quotaReached) {
