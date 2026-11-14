@@ -43,8 +43,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public class DaliAssistant {
 
-    /** Les passages donnés au modèle pour répondre : six tiennent dans le quota par minute (D7). */
-    static final int CANDIDATES = 6;
+    /** Les passages donnés au modèle pour répondre : cinq, pour tenir dans le quota par minute (D7). */
+    static final int CANDIDATES = 5;
     /** La longueur de chaque classement avant leur fusion. */
     static final int PER_RANKING = 10;
     /** Les écrans d'un autre rôle proposés au modèle, par leur titre seul (D2). */

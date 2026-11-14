@@ -98,17 +98,35 @@ Modèle éteint, lent (6 s par appel), au bout de son quota sur tous les modèle
 
 ### D7 — Quotas et coût : 0 €
 
-Groq, offre gratuite, relevée le 14/11/2026 : 1 000 requêtes par jour et 8 000 jetons par minute **pour chaque modèle**. Deux appels par message, environ 2 500 jetons en tout :
-- environ trois messages par minute et par modèle, six avec les deux modèles de la liste ;
-- 500 messages par jour.
+Groq, offre gratuite, relevée le 14/11/2026 : 1 000 requêtes par jour et 8 000 jetons par minute **pour chaque modèle**.
 
-Les passages envoyés sont coupés à 600 caractères. Le mode JSON du fournisseur (`response_format`) est demandé aux deux appels.
+- **Estimation de départ, fausse :** environ 2 500 jetons par message.
+- **Constaté le 14/11/2026 (essai 1 de la mesure) :** plutôt 4 000 jetons par message, en comptant les deux appels.
+  - Un message toutes les 12 s a saturé le quota : 46 refus (429) sur qwen, puis sur gpt-oss, puis le disjoncteur s'est ouvert ; une vingtaine de réponses sont alors venues du moteur seul.
+- **Capacité réelle :** environ deux messages par minute et par modèle, quatre avec les deux modèles de la liste ; 500 messages par jour.
+  - C'est assez pour une personne qui écrit ; pas pour une classe entière en même temps.
+  - Au-delà, Dali reste juste mais repasse au moteur (D6).
+
+**Empreinte réduite après l'essai 2 de la mesure.** Même à 35 s d'écart, qwen a reçu 167 refus de quota : un message en consommait environ 5 000 jetons. Les mêmes règles sont gardées, avec moins de mots :
+- consigne de compréhension : 4 104 → 2 707 caractères ;
+- passages : cinq au lieu de six, coupés à 450 caractères au lieu de 600.
+
+Le changement porte sur la quantité de texte, pas sur les échecs vus dans les essais. Le mode JSON du fournisseur (`response_format`) est demandé aux deux appels.
 
 ### D8 — Mesure
 
-Les 45 conversations (96 réponses) ont été écrites avant tout changement, commitées, mesurées avant (46,9 %), puis **une seule fois** à la fin (`infra/scripts/measure_dali_conversations.py`). Objectif : 85 %. Deux tests bloquent toute baisse :
-- sans fournisseur, en CI : la recherche hybride retrouve une source attendue parmi les candidats pour chaque question tirée du site. Les reformulations du modèle sont figées dans le jeu d'essai, comme il les a écrites lors de la mesure ;
-- sur la plateforme réelle, dans la série de nuit : les 45 conversations, de bout en bout, au moins au taux mesuré.
+Les 45 conversations (96 réponses) ont été écrites avant tout changement, commitées et mesurées avant (46,9 %). Les cas des conversations réelles du matin (6 réponses) ont été écrits avant la mesure finale. Le tout a été mesuré à la fin (`infra/scripts/measure_dali_conversations.py`), avec un objectif de 85 %.
+
+**Deux essais de la mesure finale.**
+- **Essai 1 :** gardé tel quel, mais faussé par deux défauts du script de mesure, pas de Dali :
+  - le jeton d'accès expirait au bout de 15 minutes, et 26 réponses ne sont jamais parvenues à Dali (HTTP 401) ;
+  - un message toutes les 12 s dépassait le quota de Groq (D7).
+- **Essai 2 :** script corrigé (jeton renouvelé, 35 s entre deux messages), **sans aucun changement de Dali entre les deux essais**.
+  - Le quota par minute est encore dépassé : seules 52 réponses sur 102 ont été rédigées par le modèle.
+  - Parmi elles, 45 sur 52 sont justes. Les autres viennent du moteur de repli ou des réponses fixes.
+- **Essai 3 :** après la seule réduction d'empreinte (D7), avec 60 s entre deux messages. Les trois rapports sont dans `docs/evaluations/`.
+
+**Le test qui bloque toute baisse.** Sur la plateforme réelle, dans la série de nuit (`e2e/dali-conversations.spec.ts`) : les mêmes conversations, mêmes règles, au moins au taux de l'essai 2, moins la variation d'un passage à l'autre du modèle. En CI, sans fournisseur, `DaliEvaluationIntegrationTest` garde le moteur de repli, et les tests de `DaliAssistantTest` gardent les règles du RAG avec un modèle joué.
 
 ## Réglage, avant la mesure finale
 
