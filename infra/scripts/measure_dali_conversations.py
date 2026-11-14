@@ -1,0 +1,140 @@
+"""Mesure Dali sur de vraies conversations à plusieurs tours (ADR-078), sur la plateforme démarrée.
+
+Chaque conversation est rejouée tour après tour, avec la page ouverte et l'historique (les messages
+précédents et la source de chaque réponse précédente), comme le fait l'interface. Une réponse est
+« juste et utile » si :
+- sa nature fait partie des natures attendues (réponse, données du compte, salutation, refus…) ;
+- pour une réponse tirée du site (ANSWER), la source principale citée fait partie des sources
+  attendues ;
+- elle est dans la langue du message : la langue annoncée, et, pour une réponse rédigée (ANSWER,
+  GENERAL), le texte lui-même (mots outils).
+
+Le même script sert avant et après la refonte. Rien de secret n'est affiché : le mot de passe des
+comptes de démonstration est lu dans .env.
+
+    uv run --no-project --python 3.14 python -I infra/scripts/measure_dali_conversations.py \
+        .env services/core-api/src/test/resources/dali/conversations.json rapport.md
+"""
+
+import json
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from measure_dali_live import ACCOUNTS, ROUTE, call, environment, is_faithful, language_of  # noqa: E402
+
+# Le nombre de messages précédents que l'interface envoie (DaliController.MAX_HISTORY)
+MAX_HISTORY = 6
+# Les natures dont le texte est rédigé pour ce message : leur langue se lit dans le texte
+WRITTEN_KINDS = {"ANSWER", "GENERAL"}
+# Une pause entre deux messages : le quota du fournisseur se compte par minute
+PAUSE_SECONDS = 1.0
+
+
+def evaluate(turn: dict, reply: dict) -> dict:
+    expect = turn["expect"]
+    kind = reply.get("kind", "")
+    cited = (reply.get("answer") or {}).get("id", "")
+    is_kind_right = kind in expect["kinds"]
+    is_source_right = kind != "ANSWER" or "sources" not in expect or cited in expect["sources"]
+    is_language_announced = reply.get("language") == expect["language"]
+    is_written = kind in WRITTEN_KINDS
+    is_text_in_language = not is_written or language_of(reply.get("message", "")) == expect["language"]
+    return {
+        "success": is_kind_right and is_source_right and is_language_announced and is_text_in_language,
+        "kind": kind,
+        "cited": cited,
+        "engine": reply.get("engine", ""),
+        "is_written": is_written,
+        "in_language": is_text_in_language,
+        "faithful": is_faithful(reply) if kind == "ANSWER" else True,
+        "why": ", ".join(
+            reason
+            for reason, is_wrong in (
+                (f"nature {kind}, attendue {'/'.join(expect['kinds'])}", not is_kind_right),
+                (f"source {cited or 'aucune'}", not is_source_right),
+                (f"langue annoncée {reply.get('language')}", not is_language_announced),
+                ("texte dans une autre langue", not is_text_in_language),
+            )
+            if is_wrong
+        ),
+    }
+
+
+def login(env: dict[str, str]) -> dict[str, str]:
+    tokens = {}
+    for persona, email in ACCOUNTS.items():
+        status, answer = call(
+            "/api/v1/auth/login", {"email": email, "password": env["DEMO_ACCOUNTS_PASSWORD"]}
+        )
+        if status != 200:
+            raise SystemExit(f"connexion {persona} refusée : {status}")
+        tokens[persona] = answer["accessToken"]
+    return tokens
+
+
+def replay(conversation: dict, token: str) -> list[dict]:
+    history: list[dict] = []
+    outcomes = []
+    for index, turn in enumerate(conversation["turns"], start=1):
+        body = {"question": turn["message"], "page": conversation["page"], "history": history[-MAX_HISTORY:]}
+        status, reply = call(ROUTE, body, token)
+        outcome = evaluate(turn, reply) if status == 200 else {
+            "success": False,
+            "kind": f"HTTP {status}",
+            "cited": "",
+            "engine": "",
+            "is_written": False,
+            "in_language": False,
+            "faithful": True,
+            "why": f"HTTP {status}",
+        }
+        outcome |= {"id": f"{conversation['id']}.{index}", "message": turn["message"]}
+        outcomes.append(outcome)
+        history.append({"question": turn["message"], "answerSource": outcome["cited"] or None})
+        time.sleep(PAUSE_SECONDS)
+    return outcomes
+
+
+def report(outcomes: list[dict], conversations: int) -> list[str]:
+    total = len(outcomes)
+    written = [outcome for outcome in outcomes if outcome["is_written"]]
+    answers = [outcome for outcome in outcomes if outcome["kind"] == "ANSWER"]
+    lines = [
+        f"- Conversations : {conversations} ; réponses attendues : {total}",
+        f"- **Justes et utiles : {sum(o['success'] for o in outcomes)} sur {total}, "
+        f"soit {100 * sum(o['success'] for o in outcomes) / total:.1f} %**",
+        f"- Rédigées par le modèle : {sum(o['engine'] == 'MODEL' for o in outcomes)} sur {total}",
+        f"- Texte rédigé dans la langue du message : {sum(o['in_language'] for o in written)} sur {len(written)}",
+        f"- Fidèles (aucun nombre absent des passages cités) : {sum(o['faithful'] for o in answers)} sur {len(answers)}",
+        "",
+        "| Tour | Message | Juste et utile | Nature | Source | Moteur | Pourquoi |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    lines += [
+        f"| {o['id']} | {o['message'].replace('|', '/')} | {'oui' if o['success'] else 'non'} | {o['kind']} | "
+        f"{o['cited'] or '—'} | {o['engine'] or '—'} | {o['why'] or '—'} |"
+        for o in outcomes
+    ]
+    return lines
+
+
+def main() -> int:
+    env = environment(Path(sys.argv[1]))
+    conversations = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))["conversations"]
+    tokens = login(env)
+    outcomes = [
+        outcome
+        for conversation in conversations
+        for outcome in replay(conversation, tokens[conversation["persona"]])
+    ]
+    lines = report(outcomes, len(conversations))
+    Path(sys.argv[3]).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines[:5]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
