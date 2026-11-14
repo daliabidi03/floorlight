@@ -96,14 +96,14 @@ export function OrderTradesChart({
               </g>
             );
           })}
-          <text x={MARGIN.left} y={HEIGHT - 4} className="fill-text-muted font-numeric text-[11px]">
+          <text x={MARGIN.left} y={HEIGHT - 4} className="fill-text-muted font-numeric text-xs">
             {formatDate(new Date(start))}
           </text>
           <text
             x={width - MARGIN.right}
             y={HEIGHT - 4}
             textAnchor="end"
-            className="fill-text-muted font-numeric text-[11px]"
+            className="fill-text-muted font-numeric text-xs"
           >
             {formatPrice(String(low), tickSize)} – {formatPrice(String(high), tickSize)}
           </text>

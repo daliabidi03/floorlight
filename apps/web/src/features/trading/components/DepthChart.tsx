@@ -79,17 +79,17 @@ export function DepthChart({ book }: { book: OrderBookResponse }) {
             stroke="var(--text-muted)"
             strokeDasharray="3 3"
           />
-          <text x={MARGIN.left} y={12} className="fill-text-muted font-numeric text-[11px]">
+          <text x={MARGIN.left} y={12} className="fill-text-muted font-numeric text-xs">
             {formatPlainNumber(deepest, 0)}
           </text>
-          <text x={MARGIN.left} y={HEIGHT - 4} className="fill-text-muted font-numeric text-[11px]">
+          <text x={MARGIN.left} y={HEIGHT - 4} className="fill-text-muted font-numeric text-xs">
             {formatPrice(String(low), book.tickSize)}
           </text>
           <text
             x={xOf(last)}
             y={HEIGHT - 4}
             textAnchor="middle"
-            className="fill-text font-numeric text-[11px]"
+            className="fill-text font-numeric text-xs"
           >
             {formatPrice(book.lastPrice, book.tickSize)}
           </text>
@@ -97,7 +97,7 @@ export function DepthChart({ book }: { book: OrderBookResponse }) {
             x={width - MARGIN.right}
             y={HEIGHT - 4}
             textAnchor="end"
-            className="fill-text-muted font-numeric text-[11px]"
+            className="fill-text-muted font-numeric text-xs"
           >
             {formatPrice(String(high), book.tickSize)}
           </text>
