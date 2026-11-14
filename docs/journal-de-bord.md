@@ -31,7 +31,12 @@ Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-
   - états vides à l'image de la page ;
   - composition du texte (titres équilibrés, pas d'orphelin, 75 signes).
   - Vérifié : Vitest vert ; 369 parcours de l'interface verts (budgets de mots, chevauchement, texte coupé) ; captures sur le serveur de développement.
-- **Lot 2, commencé :** l'historique écrit ses montants avec au moins deux décimales.
+- **Lot 2, en cours :**
+  - l'historique écrit ses montants avec au moins deux décimales ;
+  - les montants clés (`KpiCard`, carte de portefeuille) sont en police mono, comme le dit docs/02 ;
+  - la fiche d'un instrument montre son cours en grand sous le nom ;
+  - le bandeau de page n'apparaît que si l'en-tête mesure au moins 880 px (Trader en était exclu).
+- **Lot 3, commencé :** couverture illustrée de chaque parcours de l'Académie (EXT-111).
 
 ### En cours
 
