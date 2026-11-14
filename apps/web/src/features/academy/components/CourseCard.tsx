@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, Clock, Eye } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Circle, Clock, Eye } from "lucide-react";
 import { Link } from "react-router";
 
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
@@ -7,8 +7,8 @@ import type {
   CourseResponse,
   LessonProgressResponse,
 } from "@/shared/lib/api/generated/core-api";
-import { ArchivePicture } from "@/shared/ui/ArchivePicture";
 import { lessonPath } from "@/shared/lib/academy-links";
+import { ARCHIVE_IMAGES, archiveImageUrl } from "@/shared/lib/archive-images";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 
@@ -17,7 +17,9 @@ import { COURSE_IMAGES } from "../utils/lesson-reading";
 import { LEVEL_LABELS, nextStepOf, remainingTimeText } from "../utils/next-step";
 import { CourseProgressBar } from "./CourseProgressBar";
 
-const COURSE_IMAGE_SIZE = 48;
+/** L'image de couverture : la largeur de 720 px, montrée jusqu'à 320 (16:9). */
+const COVER_WIDTH = 720;
+const COVER_HEIGHT = 405;
 
 function LessonStatus({ state }: { state: LessonProgressResponse | undefined }) {
   if (state?.isPassed === true) {
@@ -50,8 +52,8 @@ interface CourseCardProps {
 }
 
 /**
- * Un parcours (FOR-01, EXT-31) : son niveau, son résumé, sa durée, ma progression et la prochaine
- * leçon conseillée, ses leçons dans l'ordre (chacune un lien, avec son état : à lire, lue,
+ * Un parcours (FOR-01, EXT-31, EXT-111) : sa couverture illustrée (niveau, nombre de leçons,
+ * durée, ma progression et la prochaine leçon conseillée, en un bouton), puis ses leçons dans l'ordre (chacune un lien, avec son état : à lire, lue,
  * validée) et son évaluation finale (FOR-08).
  */
 export function CourseCard({ course, progress }: CourseCardProps) {
@@ -70,50 +72,77 @@ export function CourseCard({ course, progress }: CourseCardProps) {
         </ButtonLink>
       }
     >
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <ArchivePicture slug={COURSE_IMAGES[course.level]} size={COURSE_IMAGE_SIZE} />
-        <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text">
-          Niveau {LEVEL_LABELS[course.level]}
-        </span>
-        {next.kind === "LESSON" ? (
-          <span className="text-text-muted">
-            Prochaine leçon conseillée :{" "}
-            <Link
-              to={lessonPath(next.lesson.slug)}
-              className="relative z-10 font-medium text-accent-text underline-offset-4 hover:underline"
-            >
-              {next.lesson.title}
-            </Link>{" "}
-            · reste {remainingTimeText(next.remainingMinutes)}
-          </span>
-        ) : (
-          <span className="text-text-muted">
-            {next.kind === "EVALUATION"
-              ? "Toutes les leçons sont validées : reste l'évaluation finale."
-              : "Parcours validé."}
-          </span>
-        )}
-      </div>
-      {progress !== null && (
-        <div className="mb-4 flex flex-col gap-1">
-          <CourseProgressBar
-            passed={progress.passedCount}
-            total={progress.lessonCount}
-            label={`Progression du parcours ${course.title}`}
-          />
-          {progress.exerciseCount > 0 && (
-            <p className="text-sm text-text-muted">
-              {exercisesText(progress.exercisesPassed, progress.exerciseCount)}
-            </p>
+      {/* La couverture du parcours (EXT-111) : son image, ses chiffres, sa progression et une seule
+          action, la suite conseillée ; ses leçons dessous */}
+      <div className="mb-6 grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,20rem)_1fr] md:items-center">
+        <img
+          src={archiveImageUrl(COURSE_IMAGES[course.level], COVER_WIDTH)}
+          alt={ARCHIVE_IMAGES[COURSE_IMAGES[course.level]].alt}
+          width={COVER_WIDTH}
+          height={COVER_HEIGHT}
+          loading="lazy"
+          decoding="async"
+          className="archive-image aspect-[16/9] w-full rounded-field object-cover"
+        />
+        <div className="flex flex-col gap-3">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
+            <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text">
+              Niveau {LEVEL_LABELS[course.level]}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <BookOpen size={14} aria-hidden="true" />
+              {String(course.lessons.length)} leçons
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock size={14} aria-hidden="true" />
+              {durationText(totalMinutes)}
+            </span>
+          </p>
+          {progress !== null && (
+            <div className="flex flex-col gap-1">
+              <CourseProgressBar
+                passed={progress.passedCount}
+                total={progress.lessonCount}
+                label={`Progression du parcours ${course.title}`}
+              />
+              {progress.exerciseCount > 0 && (
+                <p className="text-sm text-text-muted">
+                  {exercisesText(progress.exercisesPassed, progress.exerciseCount)}
+                </p>
+              )}
+              {evaluation !== null && (
+                <p className="text-sm text-text-muted">
+                  Meilleure évaluation : {evaluation.bestScore} sur {evaluation.questionCount}
+                  {evaluation.isPassed ? ", parcours validé" : ""}
+                </p>
+              )}
+            </div>
           )}
-          {evaluation !== null && (
+          {next.kind === "LESSON" ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {/* Secondaire : le seul bouton principal de la page est « Votre prochaine étape »
+                  (docs/02 §11) */}
+              <ButtonLink
+                to={lessonPath(next.lesson.slug)}
+                variant="secondary"
+                icon={<ArrowRight size={16} aria-hidden="true" />}
+                className="relative z-10"
+              >
+                Continuer : {next.lesson.title}
+              </ButtonLink>
+              <span className="text-sm text-text-muted">
+                reste {remainingTimeText(next.remainingMinutes)}
+              </span>
+            </div>
+          ) : (
             <p className="text-sm text-text-muted">
-              Meilleure évaluation : {evaluation.bestScore} sur {evaluation.questionCount}
-              {evaluation.isPassed ? ", parcours validé" : ""}
+              {next.kind === "EVALUATION"
+                ? "Toutes les leçons sont validées : reste l'évaluation finale."
+                : "Parcours validé."}
             </p>
           )}
         </div>
-      )}
+      </div>
       <ol
         aria-label={`Leçons du parcours ${course.title}`}
         className="grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2"
