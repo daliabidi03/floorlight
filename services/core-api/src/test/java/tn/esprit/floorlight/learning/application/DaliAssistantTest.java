@@ -6,6 +6,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -86,7 +91,98 @@ class DaliAssistantTest {
         DaliService dali =
                 new DaliService(mock(GlossaryQueries.class), mock(AcademyQueries.class), personalFacts, writer, json);
         return new DaliAssistant(
-                dali, writer, NO_MEANING, new DaliPassageVectors(NO_MEANING), personalFacts, screenFacts, json);
+                dali, writer, NO_MEANING, new DaliPassageVectors(NO_MEANING), personalFacts, screenFacts, json, clock);
+    }
+
+    private final MutableClock clock = new MutableClock(Instant.parse("2026-11-14T21:00:00Z"));
+
+    /** Une horloge qu'on avance à la main : la durée de vie des réponses gardées (EXT-117). */
+    private static final class MutableClock extends Clock {
+        private Instant now;
+
+        MutableClock(Instant now) {
+            this.now = now;
+        }
+
+        void advance(Duration duration) {
+            now = now.plus(duration);
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return now;
+        }
+    }
+
+    private static final String ETF_UNDERSTOOD = understandingOf("en", "GENERAL", "Qu'est-ce qu'un ETF ?");
+    private static final String ETF_ANSWER =
+            "{\"status\":\"GENERAL\",\"answer\":\"An ETF is a fund traded on an exchange like a share.\",\"cited\":[]}";
+
+    private static String understandingOf(String language, String intent, String question) {
+        return understanding(language, intent, question, "");
+    }
+
+    @Test
+    void theSameFirstQuestionIsAnsweredAgainWithoutCallingTheModel() {
+        ScriptedWriter writer = new ScriptedWriter(true, ETF_UNDERSTOOD, ETF_ANSWER);
+        DaliAssistant assistant = assistantWith(writer);
+
+        Reply first = assistant.ask("what is an ETF", "", List.of(), CLIENT, USER, "trader");
+        // Même question, écrite autrement (majuscules, espaces, point d'interrogation)
+        Reply again = assistant.ask("  What is an  ETF ? ", "", List.of(), CLIENT, USER, "trader");
+
+        assertThat(again).isEqualTo(first);
+        assertThat(writer.received).hasSize(2);
+    }
+
+    @Test
+    void aFollowUpAnotherPageOrAnExpiredAnswerCallsTheModelAgain() {
+        ScriptedWriter writer = new ScriptedWriter(
+                true,
+                ETF_UNDERSTOOD,
+                ETF_ANSWER,
+                ETF_UNDERSTOOD,
+                ETF_ANSWER,
+                ETF_UNDERSTOOD,
+                ETF_ANSWER,
+                ETF_UNDERSTOOD,
+                ETF_ANSWER);
+        DaliAssistant assistant = assistantWith(writer);
+        assistant.ask("what is an ETF", "", List.of(), CLIENT, USER, "trader");
+
+        // Une suite de conversation : elle dépend de ce qui précède
+        assistant.ask("what is an ETF", "", List.of(new DaliAssistant.Previous("hi", "")), CLIENT, USER, "trader");
+        assertThat(writer.received).hasSize(4);
+        // Une autre page
+        assistant.ask("what is an ETF", "/markets", List.of(), CLIENT, USER, "trader");
+        assertThat(writer.received).hasSize(6);
+        // Plus d'un jour après
+        clock.advance(Duration.ofHours(25));
+        assistant.ask("what is an ETF", "", List.of(), CLIENT, USER, "trader");
+        assertThat(writer.received).hasSize(8);
+    }
+
+    @Test
+    void aPersonalAnswerIsNeverKept() {
+        when(personalFacts.about(eq(PersonalTopic.PORTFOLIOS), eq(USER), any())).thenReturn(Optional.of(PORTFOLIOS));
+        String personal = understanding("fr", "PERSONAL", "Mes portefeuilles", ",\"personal\":\"PORTFOLIOS\"");
+        ScriptedWriter writer = new ScriptedWriter(true, personal, personal);
+        DaliAssistant assistant = assistantWith(writer);
+
+        assistant.ask("mes portefeuilles", "", List.of(), CLIENT, USER, "trader");
+        assistant.ask("mes portefeuilles", "", List.of(), CLIENT, USER, "trader");
+
+        assertThat(writer.received).hasSize(2);
     }
 
     private static String understanding(String language, String intent, String question, String extra) {

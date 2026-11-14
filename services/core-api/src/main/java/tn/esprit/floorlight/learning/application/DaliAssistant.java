@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.learning.application;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -65,6 +66,7 @@ public class DaliAssistant {
     private final DaliPersonalFacts personalFacts;
     private final DaliScreenFacts screenFacts;
     private final JsonMapper json;
+    private final DaliAnswerCache cache;
 
     DaliAssistant(
             DaliService dali,
@@ -73,7 +75,8 @@ public class DaliAssistant {
             DaliPassageVectors vectors,
             DaliPersonalFacts personalFacts,
             DaliScreenFacts screenFacts,
-            JsonMapper json) {
+            JsonMapper json,
+            Clock clock) {
         this.dali = dali;
         this.writer = writer;
         this.embedder = embedder;
@@ -81,6 +84,7 @@ public class DaliAssistant {
         this.personalFacts = personalFacts;
         this.screenFacts = screenFacts;
         this.json = json;
+        this.cache = new DaliAnswerCache(clock);
     }
 
     /** Un message précédent, et l'identifiant du passage qui lui avait répondu (vide sinon). */
@@ -128,6 +132,30 @@ public class DaliAssistant {
             return engineAlone(asked, permissions, userId, role, Optional.empty());
         }
         List<Passage> all = dali.passages();
+        // La première question d'une conversation, déjà répondue : tout de suite, sans le modèle (EXT-117)
+        Optional<DaliAnswerCache.Key> key = history.isEmpty()
+                ? Optional.of(
+                        DaliAnswerCache.Key.of(message, page, reading.language().code(), permissions, role, all))
+                : Optional.empty();
+        Optional<Reply> kept = key.flatMap(cache::find);
+        if (kept.isPresent()) {
+            return kept.get();
+        }
+        Reply reply = understoodAndAnswered(message, page, history, permissions, userId, role, asked, reading, all);
+        key.ifPresent(found -> cache.keep(found, reply));
+        return reply;
+    }
+
+    private Reply understoodAndAnswered(
+            String message,
+            String page,
+            List<Previous> history,
+            Set<String> permissions,
+            UUID userId,
+            String role,
+            Question asked,
+            DaliReading reading,
+            List<Passage> all) {
         List<Passage> readable = readableOf(all, permissions);
         vectors.refreshInBackground(searchable(all));
         List<Turn> turns = history.stream()
