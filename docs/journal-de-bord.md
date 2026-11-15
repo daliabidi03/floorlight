@@ -64,6 +64,17 @@ Retour en une commande : `docker tag floorlight-<service>:avant-ext106 floorligh
 5. Troisième modèle ajouté à la liste pour le quota.
 6. Pas de test de nuit qui rejoue les 102 réponses avec le vrai modèle : il consommerait plus d'un jour de quota (à décider avec l'utilisateur, ADR-078 D8).
 
+### Nuit du 14 au 15/11 : vérification locale (ADR-032), fusion suspendue par le disque
+
+- **Série réelle complète** sur `2432ca12`, de 1 h 00 à 1 h 37 : **289 parcours passés, 0 échec, aucune reprise**. Plateforme saine ensuite.
+- **`task check` sans son étape `build`**, plateforme arrêtée, de 1 h 38 à 1 h 57, sur le même commit :
+  - `lint` exit=0 ; `typecheck` exit=0 ;
+  - `test` exit=0 : Vitest 1 582, Python 1 435, 262 et 299, Java vert ;
+  - `test:e2e` exit=0 : 446 parcours de l'interface.
+  - Plateforme redémarrée sans construction (`docker compose up -d --wait`), saine, site à 200.
+- **Étape `build` non lancée :** 13,7 Go libres après `docker builder prune -f` et `docker image prune -f`, sous les 15 Go de la règle de la demande (« ne construis pas et préviens-moi »). L'utilisateur est prévenu.
+- **Fusion d'EXT-106 suspendue.** Sans l'étape `build`, `task check` n'est pas vert au sens d'ADR-032. Elle reprend dès que le disque le permet : `build` famille par famille, puis PR et fusion.
+
 ### Problèmes ouverts
 
 | # | Problème | Action |
