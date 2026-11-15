@@ -91,6 +91,8 @@ Demande : [`docs/demandes/2026-11-15-disque-et-fin-de-serie.md`](demandes/2026-1
   - Web remis en ligne (`avant-ext107-typo` étiquetée avant).
 - **Lighthouse sur téléphone, page connectée** (`task lighthouse:session`, nouveau) : **tableau de bord 96, leçon 91** (médianes de trois passages), accessibilité 100, décalage 0,009 et 0.
 - **Captures avant et après :** 90 écrans en WebP dans `docs/captures/design/serie-107/`.
+- **Trader :** choisir d'un clic un instrument de sa liste de suivi ; le ticket repart dessus (`TradePage.test.tsx`). Web remis en ligne (`avant-ext107-trader`). Le trader de démonstration a une liste vide : rien n'est proposé, comme prévu.
+- **Mesure de lundi, le modèle joué est écrit** (`infra/scripts/dali_played_model.py`) : il rend les réponses enregistrées à leurs durées, sans fournisseur. L'empreinte du prompt est la même qu'en Java, vérifiée des deux côtés sur une valeur fixe (`test_dali_played_model.py`, `OpenAiCompatibleDaliWriterTest`). ADR-084 D6 dit encore « reste à écrire » : il sera mis à jour après la série de nuit, pour ne pas changer le corpus de core-api en ligne.
 - **Cette nuit (1 h – 7 h) :** série réelle complète sur la série, `task check` (construction famille par famille), puis fusion sur une sortie verte. À 7 h, une version entièrement verte en ligne, sinon retour aux images `avant-ext107`.
 
 ### Ma demande → ce qui est fait → preuve (dans la branche, avant mise en ligne)
