@@ -7,6 +7,7 @@ import { BackLink } from "@/shared/ui/BackLink";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { FrenchText } from "@/shared/ui/FrenchText";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -137,7 +138,7 @@ export function LessonPage() {
                   data-entity-title=""
                   className="text-xl font-semibold text-balance text-text sm:text-3xl"
                 >
-                  {lesson.title}
+                  <FrenchText>{lesson.title}</FrenchText>
                 </h1>
                 {/* Le résumé de la leçon derrière ⓘ : le premier écran va à l'essentiel (EXT-87) */}
                 <PageDetails topic={lesson.title}>{lesson.summary}</PageDetails>

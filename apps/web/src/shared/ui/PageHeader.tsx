@@ -6,6 +6,7 @@ import { useElementWidth } from "@/shared/lib/use-element-width";
 import { BackLink } from "./BackLink";
 import { PageDetails } from "./PageDetails";
 import { BANNER_MIN_HEADER_WIDTH, PageBanner } from "./PageBanner";
+import { FrenchText } from "./FrenchText";
 import { PagePurpose } from "./PagePurpose";
 import { PageAssistantContext } from "./page-assistant";
 
@@ -79,7 +80,7 @@ export function PageHeader({
               data-entity-title={isEntityTitle ? "" : undefined}
               className="min-w-0 text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.015em] text-balance"
             >
-              {title}
+              {typeof title === "string" ? <FrenchText>{title}</FrenchText> : title}
             </Heading>
             {description !== undefined ? (
               <PageDetails topic={typeof title === "string" ? title : "cette page"}>

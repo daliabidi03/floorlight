@@ -5,6 +5,7 @@ import type { GlossaryCode } from "@/shared/lib/glossary";
 import { QuietCardsContext, useSurfaceClasses } from "@/shared/lib/surface";
 
 import { CardHeadingLevelContext } from "./card-heading-level";
+import { FrenchText } from "./FrenchText";
 import { CardHint } from "./CardHint";
 import { InfoBubble } from "./InfoBubble";
 import { useRevealBelowFold } from "./motion/use-reveal-below-fold";
@@ -63,7 +64,7 @@ export function Card({
     (isQuiet || wordCount(description) > MAX_VISIBLE_DESCRIPTION_WORDS);
   const heading = title !== undefined && (
     <Heading id={titleId} className="text-lg text-text text-balance [overflow-wrap:anywhere]">
-      {title}
+      {typeof title === "string" ? <FrenchText>{title}</FrenchText> : title}
     </Heading>
   );
   // Les bulles à côté du titre, hors du titre : le nom de la section reste le titre seul
