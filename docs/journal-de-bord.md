@@ -61,6 +61,38 @@ Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-
   - **Pas encore en ligne :** aucune mise en ligne de la série avant la fusion d'EXT-106.
 - **Contrat OpenAPI de core-api :** produit par springdoc depuis le code de la branche, dans un test temporaire, sans mettre core-api en ligne. Le différentiel avec l'ancien contrat ne touche que Dali.
 
+### 15/11/2026 (après-midi) — disque, fusion d'EXT-106, mise en ligne de la série
+
+Demande : [`docs/demandes/2026-11-15-disque-et-fin-de-serie.md`](demandes/2026-11-15-disque-et-fin-de-serie.md). Décisions : [ADR-085](decisions/ADR-085-disque-et-construction-des-images.md).
+
+- **Disque :**
+  - une étiquette de retour pour l'image en service de chaque service (`:en-ligne-ext106`) ;
+  - les quatre étiquettes `avant-ext105*` supprimées, aucune en service ;
+  - `docker builder prune --all -f`, puis **22,7 Go libres**.
+  - Règle de construction ajoutée à CLAUDE.md §14 (protection levée puis remise, `-r--r--r--`).
+- **Étape `build` d'EXT-106**, famille par famille (script `construire-familles`, surveillant de disque) : gateway, web, backup et oidc-fake, famille market, risk-jobs, ai-jobs, toutes `exit=0`. Jamais sous 13 Go. Plateforme intacte.
+- **Fusion d'EXT-106 :** PR #57 fusionnée (`1b7dd9c5`). `main` est identique à la pointe vérifiée (`git diff` vide). Après `2432ca12`, seulement des documents.
+- **Série rebasée sur `main`**, sans conflit ; branche passée dans la copie principale (worktree détaché, rien perdu) et poussée.
+- **Mise en ligne, conteneur par conteneur :**
+  - étiquettes `avant-ext107` (core-api, web) ;
+  - sauvegarde de la base avant V89 (`20261115T160408Z-manual`, 155,5 Mo ; le script de sauvegarde a retiré sa plus ancienne sauvegarde quotidienne, selon sa propre règle) ;
+  - core-api : **V89 appliquée**, sain ;
+  - web : sain.
+  - Retour en une commande : `retour-avant-ext107.sh` (dans le dossier de travail) remet `avant-ext107` en `latest` et relance core-api et web. V89 n'ajoute que deux tables, que l'ancien code ignore.
+- **Vérifié sur la plateforme réelle, sans appel au modèle :**
+  - suggestions de Dali ;
+  - flux (`progress` puis `answer`, par Nginx et le gateway), avec une question de conseil, refusée avant tout appel ;
+  - historique.
+  - La question posée reste dans l'historique du trader de démonstration, sans suppression (aucune donnée supprimée hors autorisation).
+  - Console du navigateur sans erreur ni avertissement sur 21 pages, à 1 440 et 390 px. Le seul écart venait d'une leçon inexistante que j'avais demandée par erreur.
+- **Corrections après la mise en ligne :**
+  - jamais une ligne de titre qui commence par « : » (`FrenchText`, texte lu inchangé) ;
+  - le bouton « Dali » aussi dans l'en-tête d'une leçon.
+  - Web remis en ligne (`avant-ext107-typo` étiquetée avant).
+- **Lighthouse sur téléphone, page connectée** (`task lighthouse:session`, nouveau) : **tableau de bord 96, leçon 91** (médianes de trois passages), accessibilité 100, décalage 0,009 et 0.
+- **Captures avant et après :** 90 écrans en WebP dans `docs/captures/design/serie-107/`.
+- **Cette nuit (1 h – 7 h) :** série réelle complète sur la série, `task check` (construction famille par famille), puis fusion sur une sortie verte. À 7 h, une version entièrement verte en ligne, sinon retour aux images `avant-ext107`.
+
 ### Ma demande → ce qui est fait → preuve (dans la branche, avant mise en ligne)
 
 | Ma demande | Ce qui est fait | Preuve |
