@@ -5329,6 +5329,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-085",
+   "kind": "DECISION",
+   "title": "ADR-085 — Disque et construction des images : une famille à la fois, retour toujours possible",
+   "text": "Dans la nuit du 14 au 15/11, l'étape build de task check (série EXT-106) a échoué sur l'image du gateway : « no space left on device » dans le disque de 40 Go de Docker. Il contenait 14,7 Go d'images, 4,7 Go de volumes et 11,4 Go de cache de construction, avec le Mac à 5 Go libres. La reconstruction d'ai-service avait pris 7 Go à elle seule : ses couches (PyTorch) n'étaient pas reprises du cache. La plateforme n'a pas bougé.",
+   "link": "",
+   "source": "docs/decisions/ADR-085-disque-et-construction-des-images.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",
