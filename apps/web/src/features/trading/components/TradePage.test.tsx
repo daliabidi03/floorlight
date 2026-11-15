@@ -98,6 +98,36 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(screen.queryByText("Choisissez un instrument")).not.toBeInTheDocument();
   });
 
+  it("propose d'un clic les instruments négociables de ma liste de suivi, et le ticket repart dessus", async () => {
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/me/watchlist": () =>
+          jsonResponse(200, {
+            items: [
+              {
+                symbol: "KO",
+                name: "Coca-Cola",
+                assetClass: "EQUITY",
+                addedAt: "2026-11-10T10:00:00Z",
+              },
+              // Absent du catalogue négociable : pas proposé
+              { symbol: "INCONNU", name: null, assetClass: null, addedAt: "2026-11-11T10:00:00Z" },
+            ],
+            limit: 50,
+          }),
+      }),
+    );
+    await renderAppAt("/trade");
+    const user = userEvent.setup();
+
+    const picks = await screen.findByRole("list", { name: "Ma liste de suivi" });
+    expect(within(picks).getAllByRole("button")).toHaveLength(1);
+    await user.click(within(picks).getByRole("button", { name: "Choisir KO (Coca-Cola)" }));
+
+    expect(await screen.findByRole("region", { name: /^Cours de / })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Instrument" })).toHaveValue("KO · Coca-Cola");
+  });
+
   it("ignore un symbole inconnu ou non négociable reçu dans l'adresse", async () => {
     stubPlatform(tradingHandlers());
     await renderAppAt("/trade?symbol=INCONNU");
