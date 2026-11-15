@@ -74,6 +74,13 @@ Retour en une commande : `docker tag floorlight-<service>:avant-ext106 floorligh
   - Plateforme redémarrée sans construction (`docker compose up -d --wait`), saine, site à 200.
 - **Étape `build` non lancée :** 13,7 Go libres après `docker builder prune -f` et `docker image prune -f`, sous les 15 Go de la règle de la demande (« ne construis pas et préviens-moi »). L'utilisateur est prévenu.
 - **Fusion d'EXT-106 suspendue.** Sans l'étape `build`, `task check` n'est pas vert au sens d'ADR-032. Elle reprend dès que le disque le permet : `build` famille par famille, puis PR et fusion.
+- **1 h 58 : 18,2 Go libres**, l'espace étant revenu peu à peu, donc l'étape `build` est lancée famille par famille, disque mesuré entre chaque.
+  - Réussis : interface (`npm run build`) ; paquets core-api et gateway ; images ai-service (−7 Go sur le Mac : couches reconstruites), risk-lab, market-engine, core-api.
+  - **Échec sur l'image gateway** à 2 h 05 : « no space left on device » **dans le disque de 40 Go de Docker** (images 14,7 Go, volumes 4,7 Go, cache 11,4 Go). Une cause de place, pas de code. La plateforme n'a pas bougé : 20 conteneurs sains, site à 200.
+  - `docker builder prune -f` a rendu 9,5 Go dans Docker ; le Mac est revenu à 13,7 Go, sous les 15 Go : **arrêt des constructions**.
+  - Restent à construire : gateway, web et les images des mêmes familles.
+  - Les nouvelles images `:latest` (même code que les conteneurs en marche) ne sont pas mises en ligne. Les conteneurs tournent sur les images d'avant.
+- **À décider par l'utilisateur :** libérer de la place sur le Mac ou dans Docker. Ce que je ne touche pas seul : images en service, étiquettes de retour, volumes, `docker builder prune --all`. Ensuite : finir l'étape `build`, puis la PR et la fusion d'EXT-106.
 
 ### Problèmes ouverts
 
