@@ -366,6 +366,13 @@ tasks:
       # Outil gratuit lancé par npx, version figée dans le script (ADR-001) ; code 1 sous les cibles
       - node docs/captures/design/lighthouse.mjs
 
+  lighthouse:session:
+    desc: Mesure Lighthouse d'une page de l'application connectée, sur téléphone (task lighthouse:session -- /dashboard)
+    # Mot de passe des comptes de démonstration (DEMO_ACCOUNTS_PASSWORD), lu dans .env
+    dotenv: [".env"]
+    cmds:
+      - node docs/captures/design/lighthouse-session.mjs {{.CLI_ARGS}}
+
   rapport:
     desc: Exporter le rapport technique et le guide de compréhension (PDF) et la présentation (PDF, PPTX) de docs/rapport (environ 10 min)
     cmds:
