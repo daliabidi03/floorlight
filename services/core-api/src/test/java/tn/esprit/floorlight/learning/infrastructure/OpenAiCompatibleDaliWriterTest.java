@@ -228,6 +228,13 @@ class OpenAiCompatibleDaliWriterTest {
     }
 
     @Test
+    void theFingerprintIsTheOneThePlayedModelComputes() {
+        // Même valeur dans infra/ci/test_dali_played_model.py : le modèle joué retrouve chaque réponse
+        assertThat(DaliModelRecording.fingerprintOf(new DaliPrompt.Request("Règles", "Question", true, 900)))
+                .isEqualTo("edba15e8745c1b11b566b1aa7e09819e4e6cd882ac1cb886f95414742ee71553");
+    }
+
+    @Test
     void outsideTheMeasurementNothingIsRecorded(@TempDir Path folder) {
         writer("cle").write(REQUEST);
 
