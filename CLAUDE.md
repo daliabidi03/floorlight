@@ -328,6 +328,13 @@ Couverture visée : ≥ 80 % sur `domain/` et sur les formules. Tests Playwright
   - la CI exécute aussi les parcours sur la vraie plateforme : une fois par jour sur `main` si `main` a changé, et à la demande (workflow « Plateforme réelle », ADR-032). Les jobs rapides dépendent des dossiers modifiés.
 - **Boucle de design** (règle d'or 18) : chaque écran construit ou modifié passe par les skills `frontend-design`, `ui-ux-pro-max` et `taste-skill`, le serveur `21st` pour les pièces les plus visibles, `context7` pour les API des bibliothèques, les captures Playwright (dans le thème de l'espace ; 1 440, 768, 390 px) critiquées selon la grille de `docs/02` §11, la trace de performance `chrome-devtools` de ses animations, et, pour un écran majeur, le sous-agent « critique de design ». Captures avant / après d'une passe de design dans `docs/captures/design/` (WebP versionnés ; captures brutes hors du dépôt).
 - **Journée** (règle du 12/11/2026) : jamais l'étape `build` complète de `task check` en journée. Seulement `lint`, `typecheck`, `test` et `test:e2e`, puis la construction des seules images à mettre en ligne, toujours après `df -k /` et `docker builder prune -f`.
+- **Construction des images** (règle du 15/11/2026) :
+  - une famille d'images à la fois ;
+  - `docker builder prune -f` entre deux familles ;
+  - 15 Go libres avant chaque famille ;
+  - arrêt propre sous 6 Go pendant une construction.
+  - Autorisé à tout moment : `docker builder prune --all -f` (cache de construction seulement). Jamais les volumes, jamais `docker system prune`.
+  - S'il manque de la place : purger, attendre que l'espace revienne, réessayer, et avancer le code, les tests et les documents en attendant.
 - **Charge de la machine** (règle du 11/11/2026) :
   - avant une série lourde (`task check`, parcours réels, builds), attendre seulement que la charge sur 1 minute passe sous 10, pendant 15 minutes au plus, puis lancer la série ;
   - une seule série lourde à la fois sur la machine. Si un autre projet consomme beaucoup, le noter dans le résumé, avancer sur ce qui est léger, et ne pas relancer en boucle.
