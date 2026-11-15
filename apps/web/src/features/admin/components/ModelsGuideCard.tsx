@@ -1,9 +1,10 @@
-import type { ModelFamilyGuideResponse } from "@/shared/lib/api/generated/ai-service";
+import type {
+  ModelFamilyGuideResponse,
+  ModelsGuideResponse,
+} from "@/shared/lib/api/generated/ai-service";
+import type { ProblemDetails } from "@/shared/lib/api/problem";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
-import { Skeleton } from "@/shared/ui/Skeleton";
-
-import { useModelsGuide } from "../hooks/useModelsGuide";
 
 const FAMILY_ROWS: { key: keyof ModelFamilyGuideResponse; label: string }[] = [
   { key: "candidates", label: "En concurrence" },
@@ -16,10 +17,18 @@ const FAMILY_ROWS: { key: keyof ModelFamilyGuideResponse; label: string }[] = [
 /**
  * « À quoi sert cette page » (EXT-80) : pourquoi elle existe, quand s'en servir, à quoi elle sert,
  * comment les modèles sont choisis ; puis les critères de chaque famille, dans un volet. Lu dans
- * ai-service, réglages compris.
+ * ai-service, réglages compris. La page attend le guide avant de montrer cette carte et ce qui suit
+ * (AiModelsPage) : elle n'a pas d'état de chargement propre.
  */
-export function ModelsGuideCard() {
-  const { guide, problem, retry } = useModelsGuide();
+export function ModelsGuideCard({
+  guide,
+  problem,
+  retry,
+}: {
+  guide: ModelsGuideResponse | null;
+  problem: ProblemDetails | null;
+  retry: () => void;
+}) {
   return (
     <Card title="À quoi sert cette page">
       {problem !== null && (
@@ -30,7 +39,6 @@ export function ModelsGuideCard() {
           onRetry={retry}
         />
       )}
-      {guide === null && problem === null && <Skeleton className="h-40 w-full" />}
       {guide !== null && (
         <div className="flex flex-col gap-5">
           <dl className="grid gap-4 md:grid-cols-2">

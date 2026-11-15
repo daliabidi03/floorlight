@@ -9,7 +9,6 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -59,19 +58,16 @@ public class SocialLoginController {
     private final EmailChangeService emailChange;
     private final LoginResponder responder;
     private final TestProviderGate testProviderGate;
-    private final String publicUrl;
 
     SocialLoginController(
             SocialLoginService socialLogin,
             EmailChangeService emailChange,
             LoginResponder responder,
-            TestProviderGate testProviderGate,
-            @Value("${floorlight.mail.public-url}") String publicUrl) {
+            TestProviderGate testProviderGate) {
         this.socialLogin = socialLogin;
         this.emailChange = emailChange;
         this.responder = responder;
         this.testProviderGate = testProviderGate;
-        this.publicUrl = publicUrl;
     }
 
     @GetMapping("/oidc/providers")
@@ -91,9 +87,17 @@ public class SocialLoginController {
             summary = "Commencer une connexion chez un fournisseur (code + PKCE) : l'adresse où aller")
     public ResponseEntity<OidcStartResponse> start(
             @PathVariable String provider,
-            @Parameter(hidden = true) @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey) {
+            @Parameter(hidden = true) @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey,
+            @Parameter(description = PAGE_ORIGIN_DESCRIPTION) @RequestHeader(name = PAGE_ORIGIN, required = false)
+                    String pageOrigin,
+            @Parameter(hidden = true) @RequestHeader(name = HttpHeaders.ORIGIN, required = false) String origin) {
+        // L'adresse de la page choisit l'adresse de retour parmi celles permises (site local, tunnel)
         SocialLoginService.Started started = socialLogin.start(
-                providerOf(provider), OidcRequest.Intent.LOGIN, null, testProviderGate.allows(testKey));
+                providerOf(provider),
+                OidcRequest.Intent.LOGIN,
+                null,
+                testProviderGate.allows(testKey),
+                pageOriginOf(pageOrigin, origin));
         return startedResponse(started);
     }
 
@@ -119,7 +123,9 @@ public class SocialLoginController {
             @CookieValue(name = BINDING_COOKIE, required = false) String binding) {
         Returned returned = socialLogin.returned(providerOf(provider), code, state, error, binding);
         return ResponseEntity.status(HttpStatus.FOUND)
-                .header(HttpHeaders.LOCATION, publicUrl + "/auth/social#" + fragmentOf(returned))
+                // Adresse relative : le navigateur reste sur l'adresse où le fournisseur l'a renvoyé
+                // (le site local ou son tunnel, ADR-075)
+                .header(HttpHeaders.LOCATION, "/auth/social#" + fragmentOf(returned))
                 .header(HttpHeaders.SET_COOKIE, clearedBinding())
                 .build();
     }
@@ -146,6 +152,20 @@ public class SocialLoginController {
             summary = "Confirmer une nouvelle adresse depuis le lien reçu à cette adresse")
     public void confirmEmailChange(@Valid @RequestBody LinkConfirmationRequest request) {
         emailChange.confirm(request.token());
+    }
+
+    /**
+     * L'adresse de la page qui commence la connexion, envoyée par l'interface : un tunnel de
+     * développement réécrit l'en-tête {@code Origin} vers l'adresse locale (vu le 14/11/2026), pas
+     * celui-ci. Le serveur ne la garde que si elle est permise (ADR-075).
+     */
+    static final String PAGE_ORIGIN = "X-Floorlight-Page-Origin";
+
+    static final String PAGE_ORIGIN_DESCRIPTION =
+            "L'adresse de la page (window.location.origin) : le retour s'y fait si elle est permise";
+
+    static String pageOriginOf(String pageOrigin, String origin) {
+        return pageOrigin == null || pageOrigin.isBlank() ? origin : pageOrigin;
     }
 
     static ResponseEntity<OidcStartResponse> startedResponse(SocialLoginService.Started started) {

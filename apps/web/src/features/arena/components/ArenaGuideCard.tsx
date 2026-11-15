@@ -1,15 +1,22 @@
+import type { ArenaGuideResponse } from "@/shared/lib/api/generated/core-api";
+import type { ProblemDetails } from "@/shared/lib/api/problem";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
-import { Skeleton } from "@/shared/ui/Skeleton";
-
-import { useArenaGuide } from "../hooks/useArenaGuide";
 
 /**
  * Ce qu'est l'Arène (EXT-83) : quatre réponses courtes, puis, dans un volet, chaque choix et sa
- * raison. Écrit dans core-api ; les règles citées sont celles qu'il applique.
+ * raison. Écrit dans core-api ; les règles citées sont celles qu'il applique. L'Arène attend le
+ * guide avant de montrer cette carte (ArenaPage) : elle n'a pas d'état de chargement propre.
  */
-export function ArenaGuideCard() {
-  const { guide, problem, retry } = useArenaGuide();
+export function ArenaGuideCard({
+  guide,
+  problem,
+  retry,
+}: {
+  guide: ArenaGuideResponse | null;
+  problem: ProblemDetails | null;
+  retry: () => void;
+}) {
   return (
     <Card isContent title="L'Arène en quatre réponses">
       {problem !== null && (
@@ -20,7 +27,6 @@ export function ArenaGuideCard() {
           onRetry={retry}
         />
       )}
-      {guide === null && problem === null && <Skeleton className="h-32 w-full" />}
       {guide !== null && (
         <div className="flex flex-col gap-4">
           <dl className="grid gap-4 md:grid-cols-2">

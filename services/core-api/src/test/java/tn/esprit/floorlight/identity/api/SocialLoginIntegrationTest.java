@@ -70,10 +70,18 @@ class SocialLoginIntegrationTest {
     }
 
     private Started start(String path, String accessToken) {
+        return start(path, accessToken, null);
+    }
+
+    private Started start(String path, String accessToken, String origin) {
         var request = mockMvc.post()
                 .uri(path)
                 .contentType(MediaType.APPLICATION_JSON)
                 .header(TestProviderGate.HEADER, IntegrationTest.TEST_PROVIDER_KEY);
+        if (origin != null) {
+            // Comme l'interface : l'adresse de la page ; l'en-tête Origin, lui, est réécrit par un tunnel
+            request = request.header("X-Floorlight-Page-Origin", origin);
+        }
         if (accessToken != null) {
             request = request.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
         }
@@ -97,7 +105,8 @@ class SocialLoginIntegrationTest {
         MvcTestResult result = request.exchange();
         assertThat(result).hasStatus(302);
         String location = result.getResponse().getHeader(HttpHeaders.LOCATION);
-        assertThat(location).startsWith("https://localhost:5443/auth/social#");
+        // Relative : le navigateur reste sur l'adresse (site local ou tunnel) où il est revenu
+        assertThat(location).startsWith("/auth/social#");
         return pairsOf(location.substring(location.indexOf('#') + 1));
     }
 
@@ -178,6 +187,26 @@ class SocialLoginIntegrationTest {
         assertThat(mailer.last("EMAIL_VERIFICATION", email)).isPresent();
         // Une seule utilisation
         assertThat(api.post("/api/v1/auth/oidc/email", body)).hasStatus(400);
+    }
+
+    @Test
+    void aLoginStartedFromAPermittedTunnelReturnsToTheTunnelAndAnUnknownOriginToTheDefaultAddress() {
+        String email = ApiClient.uniqueEmail("social-tunnel");
+        Started fromTunnel = start("/api/v1/auth/oidc/test/start", null, ScriptedOidcClient.TUNNEL_BASE);
+        Started fromElsewhere = start("/api/v1/auth/oidc/test/start", null, "https://intrus.example");
+
+        assertThat(queryOf(fromTunnel.url()).get("redirect_uri"))
+                .isEqualTo(ScriptedOidcClient.TUNNEL_BASE + "/api/v1/auth/oidc/test/callback");
+        assertThat(queryOf(fromElsewhere.url()).get("redirect_uri"))
+                .isEqualTo(ScriptedOidcClient.DEFAULT_BASE + "/api/v1/auth/oidc/test/callback");
+        // L'échange du code reprend l'adresse du départ : le fournisseur joué refuse toute autre
+        Map<String, String> returned = callback(
+                "test",
+                provider.approve(fromTunnel.url(), identity(OidcProvider.TEST, email, true)),
+                fromTunnel.url(),
+                fromTunnel.binding());
+        assertThat(returned).containsKey("ticket");
+        assertThat(complete(returned.get("ticket"), "Mozilla/5.0 Chrome/131.0")).hasStatusOk();
     }
 
     @Test

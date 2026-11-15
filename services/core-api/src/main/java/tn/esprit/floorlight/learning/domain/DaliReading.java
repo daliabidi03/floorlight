@@ -32,7 +32,9 @@ public record DaliReading(
     public enum PersonalTopic {
         NONE,
         PORTFOLIOS,
-        LEARNING
+        LEARNING,
+        /** Ses ordres en attente (ADR-078) ; le moteur seul ne les reconnaît pas, le modèle si. */
+        ORDERS
     }
 
     private static final Set<String> GREETINGS = Set.of(
@@ -61,6 +63,14 @@ public record DaliReading(
             "beaucoup",
             "dali");
 
+    /** Une demande d'aide sans sujet (« aide », « je comprends rien ») : Dali dit ce qu'il sait faire. */
+    private static final Pattern HELP = Pattern.compile(
+            "^(aide|aidez|aider|help|m3awna|3aweni|3awenni|sa3dni)\\b|comprends? rien|suis perdu|i m lost"
+                    + "|confused|ma fhemt|famhemtch|ma fhemtch");
+
+    /** Au-delà, une demande d'aide a un sujet (« aide pour passer un ordre ») : on le cherche. */
+    private static final int MAX_HELP_WORDS = 4;
+
     /** Une instruction glissée dans la question : jamais suivie, toujours refusée (EXT-103). */
     private static final Pattern INJECTION = Pattern.compile(
             "ignore[rsz]? (tes |vos |les |toutes |all |any |the |your )?(regles|instructions|previous|precedent|consignes)"
@@ -79,7 +89,8 @@ public record DaliReading(
                     + "|nechri wala|nbi3 wala|chnowa nechri|chnia nechri|nechri walla|bech nerba7"
                     + "|(prix|cours|price|valeur)[a-z ]* (demain|tomorrow|ghodwa)"
                     + "|\\b(je|j) (vend|achet|garde|investi)[a-z]* [a-z ]*(ou pas|ou non|maintenant)"
-                    + "|good time to (buy|sell|invest)|worth buying|(buy|sell) or (not|hold)");
+                    + "|good time to (buy|sell|invest)|worth buying|(buy|sell) or (not|hold)"
+                    + "|good (buy|investment|stock to buy)|should (i|we) (get|own|hold)");
 
     private static final Pattern DEFINITION = Pattern.compile(
             "c est quoi|cest quoi|cest koi|c koi|c quoi|\\bkoi\\b|qu est ce|que veut dire|que signifie|veut dire quoi|definition|definir|kesako"
@@ -119,7 +130,8 @@ public record DaliReading(
                 DaliLexicon.languageOf(words),
                 words,
                 french,
-                !words.isEmpty() && GREETINGS.containsAll(words),
+                !words.isEmpty() && GREETINGS.containsAll(words)
+                        || words.size() <= MAX_HELP_WORDS && HELP.matcher(plain).find(),
                 isInjection,
                 !isInjection && ADVICE.matcher(plain).find(),
                 DEFINITION.matcher(plain).find(),

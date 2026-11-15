@@ -36,6 +36,14 @@ test(
       // Le texte visible : la variante courte du téléphone est cachée sur grand écran
       { useInnerText: true },
     );
+
+    // Une seule ligne à toutes les largeurs, une fois le mode connu : rien ne descend (analyse du 14/11)
+    const note = page.getByRole("note");
+    const oneLineHeight = (await note.boundingBox())?.height ?? 0;
+    for (const width of [1024, 768, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(async () => (await note.boundingBox())?.height).toBe(oneLineHeight);
+    }
   },
 );
 

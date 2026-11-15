@@ -51,4 +51,33 @@ class DaliPromptTest {
         assertThat(DaliPrompt.checked("   ")).isEmpty();
         assertThat(DaliPrompt.checked(null)).isEmpty();
     }
+
+    @Test
+    void theRoleAndThePageAdaptTheWordingButNothingIdentifiesThePerson() {
+        DaliPrompt.Request request =
+                DaliPrompt.of("what does limit order mean", DaliLanguage.EN, List.of(LIMIT), "trader", "/trade");
+
+        assertThat(request.user())
+                .startsWith("CONTEXTE (pour adapter la formulation, sans rien ajouter aux passages) :")
+                .contains("rôle de la personne : trader ; page ouverte : /trade");
+        assertThat(DaliPrompt.of("q", DaliLanguage.FR, List.of(LIMIT)).user()).startsWith("QUESTION");
+    }
+
+    @Test
+    void anAnswerWithANumberAbsentFromThePassagesIsRefused() {
+        String evidence =
+                "VaR (Value at Risk) — perte dépassée une fois sur vingt, au niveau de 95 %, 1,645 écart-type.";
+
+        assertThat(DaliPrompt.checked("The VaR is exceeded once at the 95% level.", evidence))
+                .isPresent();
+        // « vingt » écrit en chiffres par le modèle : refusé aussi, par prudence
+        assertThat(DaliPrompt.checked("The VaR is exceeded once in 20 days.", evidence))
+                .isEmpty();
+        assertThat(DaliPrompt.checked("Multiply by 1.645 at 95%.", evidence)).isPresent();
+        assertThat(DaliPrompt.checked("The VaR is exceeded once in 100 days.", evidence))
+                .isEmpty();
+        // Les chiffres de la derja écrite en lettres latines ne sont pas des nombres
+        assertThat(DaliPrompt.checked("Ma na3tich nasi7a, el VaR 95 %.", evidence))
+                .isPresent();
+    }
 }

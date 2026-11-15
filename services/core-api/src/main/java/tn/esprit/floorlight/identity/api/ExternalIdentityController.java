@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -63,12 +64,17 @@ public class ExternalIdentityController {
     public ResponseEntity<OidcStartResponse> startLink(
             @PathVariable String provider,
             @AuthenticationPrincipal Jwt jwt,
-            @Parameter(hidden = true) @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey) {
+            @Parameter(hidden = true) @RequestHeader(name = TestProviderGate.HEADER, required = false) String testKey,
+            @Parameter(description = SocialLoginController.PAGE_ORIGIN_DESCRIPTION)
+                    @RequestHeader(name = SocialLoginController.PAGE_ORIGIN, required = false)
+                    String pageOrigin,
+            @Parameter(hidden = true) @RequestHeader(name = HttpHeaders.ORIGIN, required = false) String origin) {
         return SocialLoginController.startedResponse(socialLogin.start(
                 SocialLoginController.providerOf(provider),
                 OidcRequest.Intent.LINK,
                 userOf(jwt),
-                testProviderGate.allows(testKey)));
+                testProviderGate.allows(testKey),
+                SocialLoginController.pageOriginOf(pageOrigin, origin)));
     }
 
     @DeleteMapping("/external-identities/{linkId}")

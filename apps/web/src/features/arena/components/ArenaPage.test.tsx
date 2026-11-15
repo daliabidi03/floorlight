@@ -14,6 +14,7 @@ import {
 import {
   arenaHandlers,
   FAKE_ALREADY_JOINED,
+  FAKE_ARENA_GUIDE,
   FAKE_INSTRUCTOR_COMPETITIONS,
   FAKE_INVALID_COMPETITION,
   FAKE_RUNNING_BOARD,
@@ -71,13 +72,46 @@ describe("L'Arène : concours (FOR-06)", () => {
     ).toBeVisible();
   });
 
+  it("attend le guide avant les onglets : rien de déjà affiché ne descend à son arrivée", async () => {
+    let answerGuide: (response: Response) => void = () => undefined;
+    await open(TRADER, {
+      "GET /api/v1/arena/guide": () =>
+        new Promise<Response>((resolve) => {
+          answerGuide = resolve;
+        }),
+    });
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Arène des traders" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("tab", { name: "Concours" })).toBeNull();
+
+    answerGuide(jsonResponse(200, FAKE_ARENA_GUIDE));
+    expect(await screen.findByRole("tab", { name: "Concours" })).toBeVisible();
+    expect(screen.getByText("Qu'est-ce que l'Arène ?")).toBeVisible();
+    expect(screen.getByRole("region", { name: "Où vous êtes : Concours" })).toBeVisible();
+  });
+
+  it("ouvre les onglets même si le guide ne répond pas", async () => {
+    await open(TRADER, {
+      "GET /api/v1/arena/guide": () =>
+        jsonResponse(503, { title: "Indisponible", status: 503, detail: "Service arrêté." }),
+    });
+
+    // Une panne est réessayée une fois, après une seconde (retry-policy.ts)
+    expect(
+      await screen.findByText("Guide indisponible", undefined, { timeout: 5_000 }),
+    ).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Concours" })).toBeVisible();
+  });
+
   it("montre les concours en cours, puis à venir, puis terminés, avec ma participation", async () => {
     await open();
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Arène des traders" }),
     ).toBeVisible();
-    const list = screen.getByRole("region", { name: "Concours" });
+    const list = await screen.findByRole("region", { name: "Concours" });
     const titles = (await within(list).findAllByRole("heading", { level: 2 })).map(
       (heading) => heading.textContent,
     );

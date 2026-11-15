@@ -15,6 +15,7 @@ import { Notice } from "@/shared/ui/Notice";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
+import { useArenaGuide } from "../hooks/useArenaGuide";
 import {
   useCompetitionChanges,
   useJoinCompetitionAction,
@@ -63,6 +64,10 @@ export function CompetitionPage() {
   const { hasPermission } = useCurrentUser();
   const canManage = hasPermission("competition:manage");
   const { leaderboard, error, retry } = useLeaderboard(competitionId);
+  // Lu en même temps que le classement et montré avec lui : le « vous êtes ici » n'arrive plus
+  // après coup en poussant la page vers le bas (analyse du 14/11/2026). En panne, il manque, seul.
+  const arenaGuide = useArenaGuide();
+  const isGuidePending = arenaGuide.guide === null && arenaGuide.problem === null;
   const join = useJoinCompetitionAction();
   const [dialog, setDialog] = useState<Dialog>(null);
   const changes = useCompetitionChanges(() => {
@@ -91,13 +96,13 @@ export function CompetitionPage() {
           onRetry={retry}
         />
       )}
-      {problem === null && leaderboard === null && (
+      {problem === null && (leaderboard === null || isGuidePending) && (
         <div aria-busy="true" className="flex flex-col gap-4">
           <Skeleton className="h-10 w-72" />
           <Skeleton className="h-64 w-full" />
         </div>
       )}
-      {leaderboard !== null && competition !== null && (
+      {leaderboard !== null && competition !== null && !isGuidePending && (
         <>
           <header data-page-header="" className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-2">
@@ -139,7 +144,11 @@ export function CompetitionPage() {
               </div>
             )}
           </header>
-          <ArenaTabGuide code="concours" currentIndex={competitionStep(competition)} />
+          <ArenaTabGuide
+            guide={arenaGuide.guide}
+            code="concours"
+            currentIndex={competitionStep(competition)}
+          />
           {join.problem !== null && (
             <Notice tone="warning" title="Inscription impossible">
               {join.problem}

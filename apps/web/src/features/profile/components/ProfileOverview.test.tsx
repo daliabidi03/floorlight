@@ -117,6 +117,26 @@ describe("Mon profil, une page professionnelle (EXT-102)", () => {
     expect(badges).toHaveTextContent(`sur ${FAKE_TRADER_CHALLENGES.challenges.length} défis`);
   });
 
+  it("sans portefeuille personnel, le dit : l'exemple et les concours ne comptent pas ici", async () => {
+    stubPlatform(
+      traderHandlers({
+        "GET /api/v1/portfolios": () =>
+          jsonResponse(200, [
+            fakePortfolio({ kind: "EXAMPLE", name: "Exemple" }),
+            fakePortfolio({ kind: "COMPETITION", name: "Concours" }),
+          ]),
+      }),
+    );
+    await renderAppAt("/profile");
+
+    const glance = await screen.findByRole("region", { name: "En un coup d'œil" });
+    const portfolio = await within(glance).findByRole("link", { name: /Portefeuille/ });
+    await waitFor(() => {
+      expect(portfolio).toHaveTextContent("Aucun portefeuille personnel");
+    });
+    expect(portfolio).toHaveAttribute("href", "/portfolios");
+  });
+
   it("lit la photo téléversée avec le jeton, puis la montre dans la barre et sur le profil", async () => {
     const image = vi.fn<FakeHandler>(
       () =>

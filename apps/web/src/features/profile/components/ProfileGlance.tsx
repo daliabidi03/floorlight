@@ -40,7 +40,9 @@ export function ProfileGlance() {
       ? null
       : textOf(portfolio, ({ main }) => {
           if (main === null) {
-            return { value: "—", detail: "Aucun portefeuille ouvert" };
+            // Les portefeuilles d'exemple et de concours ne comptent pas ici : le dire, sans laisser croire
+            // qu'il n'y en a aucun (critique de design du 14/11/2026)
+            return { value: "—", detail: "Aucun portefeuille personnel" };
           }
           // Gain depuis le début en part du capital initial (docs/formules.md, F-TRD-02)
           const ratio = profitRatio(main);

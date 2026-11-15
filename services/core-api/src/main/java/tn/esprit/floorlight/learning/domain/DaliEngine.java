@@ -31,7 +31,11 @@ public final class DaliEngine {
         REFUSED,
         GREETING,
         CLARIFY,
-        PERSONAL
+        PERSONAL,
+        /** La réponse est dans un écran que ce rôle n'ouvre pas : Dali le dit, sans rien en montrer. */
+        RESTRICTED,
+        /** Une question de finance générale que le site ne couvre pas : réponse sans source du site (ADR-078). */
+        GENERAL
     }
 
     /** Un passage cherchable : sa sorte, son titre, son texte, son lien et qui peut le lire. */
@@ -71,6 +75,9 @@ public final class DaliEngine {
     /** Un passage lisible par tous les comptes. */
     public static final String EVERYONE = "ALL";
 
+    /** Une page du visiteur non connecté : jamais lue par Dali, qui répond à un compte connecté. */
+    public static final String VISITOR = "VISITOR";
+
     static final double MIN_COVERAGE = 0.5;
 
     /** Un mot qu'aucun contenu ne connaît (« Pérou ») signale une question hors du site. */
@@ -97,6 +104,8 @@ public final class DaliEngine {
     private static final double CALCULATION_FORMULA_BONUS = 3.0;
 
     private static final String FORMULA = "FORMULA";
+    private static final String DECISION = "DECISION";
+    private static final double DEFINITION_DECISION_PENALTY = 3.0;
 
     private static final Pattern WHERE =
             Pattern.compile("^ou |\\bou (se trouve|sont|est|je|trouver|voir)\\b|\\bwhere\\b|\\bwin\\b|nal9a|nalka");
@@ -275,6 +284,10 @@ public final class DaliEngine {
                 return aboutPage.get();
             }
         }
+        if (asked.isEmpty() && reading.isFollowUp()) {
+            // « and how is it computed? » : « it », c'est le sujet de la question précédente
+            asked = previousSubject(question, index);
+        }
         if (asked.isEmpty()) {
             return Answer.of(Kind.UNKNOWN, language);
         }
@@ -294,7 +307,7 @@ public final class DaliEngine {
             ranked = ranked(asked, remembered, reading, question.page(), index);
         }
         if (ranked.isEmpty()) {
-            return Answer.of(Kind.UNKNOWN, language);
+            return restrictedOrUnknown(reading, question.page(), passages, readable, language);
         }
         if (isWhere(reading)) {
             ranked = placesFirst(ranked);
@@ -305,6 +318,56 @@ public final class DaliEngine {
     }
 
     private record Scored(Passage passage, double score) {}
+
+    /**
+     * La recherche par les mots seule (ADR-078 D2) : les passages qui répondent le mieux à une
+     * requête déjà comprise (reformulée par le modèle), du meilleur au moins bon. Les passages
+     * donnés sont déjà ceux que le compte peut lire.
+     */
+    public static List<Passage> search(String query, List<Passage> readable, int limit) {
+        DaliReading reading = DaliReading.of(query, false);
+        Index index = Index.of(readable);
+        Set<String> asked = index.stemsOfQuestion(topicWords(reading));
+        if (asked.isEmpty()) {
+            return List.of();
+        }
+        return ranked(asked, Set.of(), reading, "", index).stream()
+                .limit(limit)
+                .map(Scored::passage)
+                .toList();
+    }
+
+    /**
+     * Rien dans ce que le compte peut lire : si la réponse est dans un écran réservé à un autre rôle,
+     * Dali le dit (son titre seulement, jamais son contenu) plutôt qu'un « je ne sais pas » ; sinon,
+     * il ne sait pas. Le droit reste vérifié ici, côté serveur.
+     */
+    private static Answer restrictedOrUnknown(
+            DaliReading reading, String page, List<Passage> passages, List<Passage> readable, DaliLanguage language) {
+        List<Passage> closed = passages.stream()
+                .filter(passage -> PAGE.equals(passage.kind()) || GUIDE.equals(passage.kind()))
+                .filter(passage -> !VISITOR.equals(passage.audience()))
+                .filter(passage -> !readable.contains(passage))
+                .toList();
+        if (closed.isEmpty()) {
+            return Answer.of(Kind.UNKNOWN, language);
+        }
+        Index closedIndex = Index.of(closed);
+        Set<String> closedAsked = closedIndex.stemsOfQuestion(topicWords(reading));
+        if (closedAsked.isEmpty()) {
+            return Answer.of(Kind.UNKNOWN, language);
+        }
+        List<Scored> ranked = ranked(closedAsked, Set.of(), reading, page, closedIndex);
+        return ranked.isEmpty()
+                ? Answer.of(Kind.UNKNOWN, language)
+                : new Answer(
+                        Kind.RESTRICTED,
+                        null,
+                        List.of(),
+                        language,
+                        List.of(ranked.getFirst().passage()),
+                        PersonalTopic.NONE);
+    }
 
     /** « Où », « where », « win » : la question demande un endroit. */
     private static boolean isWhere(DaliReading reading) {
@@ -421,6 +484,22 @@ public final class DaliEngine {
         return Optional.of(byTitle.values().stream().limit(MAX_OPTIONS).toList());
     }
 
+    /**
+     * Le sujet d'une suite qui n'en a pas (« and how is it computed? ») : les mots de la question
+     * précédente, et le titre du passage qui y répondait (« le ratio de Sharpe » → sa fiche).
+     */
+    private static Set<String> previousSubject(Question question, Index index) {
+        String previous = question.history().getLast();
+        DaliReading previousReading = DaliReading.of(previous, false);
+        Set<String> subject = new LinkedHashSet<>(index.stemsOfQuestion(topicWords(previousReading)));
+        if (!subject.isEmpty()) {
+            ranked(subject, Set.of(), previousReading, question.page(), index).stream()
+                    .findFirst()
+                    .ifPresent(best -> subject.addAll(index.titleStems(best.passage())));
+        }
+        return subject;
+    }
+
     private static Set<String> historyStems(List<String> history, Index index) {
         return history.stream()
                 .flatMap(
@@ -470,6 +549,10 @@ public final class DaliEngine {
         boolean isBareTerm = asked.size() == 1 && !reading.isNavigation() && !reading.isCalculation();
         if ((reading.isDefinition() || isBareTerm) && GLOSSARY.equals(passage.kind())) {
             bonus += DEFINITION_GLOSSARY_BONUS;
+        }
+        // Une décision (ADR) explique un choix du projet, pas un mot : elle ne répond pas à « c'est quoi »
+        if (reading.isDefinition() && DECISION.equals(passage.kind())) {
+            bonus -= DEFINITION_DECISION_PENALTY;
         }
         if (reading.isNavigation() && (PAGE.equals(passage.kind()) || GUIDE.equals(passage.kind()))) {
             bonus += NAVIGATION_BONUS;

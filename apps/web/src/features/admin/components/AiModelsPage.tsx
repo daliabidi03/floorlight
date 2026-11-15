@@ -5,6 +5,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import type { TrendModelResponse } from "@/shared/lib/api/generated/ai-service";
 
+import { useModelsGuide } from "../hooks/useModelsGuide";
 import { useTrendModels } from "../hooks/useTrendModels";
 import { ModelComparisonPanel } from "@/features/stress-testing/components/ModelComparisonPanel";
 
@@ -30,10 +31,25 @@ function bySymbol(models: TrendModelResponse[]): [string, TrendModelResponse[]][
  */
 export function AiModelsPage() {
   const { models, error, retry } = useTrendModels();
+  const modelsGuide = useModelsGuide();
+  // Le guide en tête, puis le reste, arrivent ensemble : la carte du guide ne pousse plus les
+  // cartes suivantes vers le bas (analyse du 14/11/2026). Un guide en panne ne bloque rien.
+  if (modelsGuide.guide === null && modelsGuide.problem === null) {
+    return (
+      <div className="flex flex-col gap-6" aria-busy="true">
+        <PageHeader title="Modèles d'IA" />
+        <Skeleton className="h-[40rem] w-full" />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Modèles d'IA" />
-      <ModelsGuideCard />
+      <ModelsGuideCard
+        guide={modelsGuide.guide}
+        problem={modelsGuide.problem}
+        retry={modelsGuide.retry}
+      />
       <AssetScoreModelsCard />
       <SentimentAnalysisCard />
       <AgentRunsCard />

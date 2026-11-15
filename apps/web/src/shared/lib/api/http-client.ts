@@ -1,6 +1,7 @@
 import { useSessionStore } from "../session-store";
 import { readCorrelationId } from "./correlation-id";
 import { refreshAccessToken } from "./session-refresh";
+import { pageOriginHeaders } from "../page-origin";
 
 /**
  * Client HTTP utilisé par le code généré par orval (jamais appelé directement par les écrans).
@@ -54,6 +55,13 @@ function send(url: string, options: RequestInit, accessToken: string | null): Pr
   }
   if (accessToken !== null) {
     headers.set("Authorization", `Bearer ${accessToken}`);
+  }
+  // L'adresse de la page (site local ou tunnel) : les liens d'un e-mail demandé ici y mènent,
+  // si le serveur la permet (ADR-075)
+  for (const [name, value] of Object.entries(pageOriginHeaders())) {
+    if (!headers.has(name)) {
+      headers.set(name, value);
+    }
   }
   return fetch(url, { ...options, headers, credentials: "include" });
 }

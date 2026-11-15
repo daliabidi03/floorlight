@@ -64,10 +64,7 @@ public class DaliService {
      * seulement si sa permission l'ouvre (vérifié ici, côté serveur).
      */
     public Answer answer(Question question, Set<String> permissions, UUID userId) {
-        List<Passage> passages = new ArrayList<>(corpus);
-        passages.addAll(glossaryPassages());
-        passages.addAll(lessonPassages());
-        Answer answer = DaliEngine.answer(question, passages, permissions);
+        Answer answer = DaliEngine.answer(question, passages(), permissions);
         if (answer.kind() != Kind.PERSONAL) {
             return answer;
         }
@@ -77,6 +74,14 @@ public class DaliService {
                         Kind.PERSONAL, facts, List.of(), answer.language(), List.of(), answer.personalTopic()))
                 .orElseGet(() ->
                         new Answer(Kind.UNKNOWN, null, List.of(), answer.language(), List.of(), PersonalTopic.NONE));
+    }
+
+    /** Tous les passages cherchables : le corpus du dépôt, le glossaire et les leçons publiées. */
+    public List<Passage> passages() {
+        List<Passage> passages = new ArrayList<>(corpus);
+        passages.addAll(glossaryPassages());
+        passages.addAll(lessonPassages());
+        return passages;
     }
 
     /** La réponse courte rédigée par le modèle, ou rien : le moteur du site répond alors seul. */
@@ -93,16 +98,29 @@ public class DaliService {
      * Éteint, lent, en panne ou hors des règles : rien.
      */
     public Written written(Question question, Answer answer) {
+        return written(question, answer, "");
+    }
+
+    /** Même chose, avec le rôle de la personne pour adapter la formulation (jamais ses données). */
+    public Written written(Question question, Answer answer, String role) {
         if (answer.kind() != Kind.ANSWER || !writer.isEnabled()) {
             return Written.none();
         }
         List<Passage> cited = new ArrayList<>();
         cited.add(answer.best());
         cited.addAll(answer.related());
-        return writer.write(DaliPrompt.of(question.text(), answer.language(), cited))
-                .flatMap(DaliPrompt::checked)
+        return writer.write(DaliPrompt.of(question.text(), answer.language(), cited, role, question.page()))
+                .flatMap(text -> DaliPrompt.checked(text, evidenceOf(question, cited)))
                 .map(text -> new Written(true, text))
                 .orElseGet(Written::none);
+    }
+
+    /** Ce que la réponse du modèle a le droit de dire : la question et les passages cités. */
+    private static String evidenceOf(Question question, List<Passage> cited) {
+        return question.text() + " "
+                + cited.stream()
+                        .map(passage -> passage.title() + " " + passage.text())
+                        .collect(Collectors.joining(" "));
     }
 
     private List<Passage> glossaryPassages() {
@@ -111,7 +129,9 @@ public class DaliService {
                         "glossary:" + entry.term().code(),
                         "GLOSSARY",
                         entry.term().term(),
-                        entry.term().definition() + " Exemple : " + entry.term().example(),
+                        // Le code du terme est son nom anglais (« overfitting ») : Dali le comprend aussi
+                        entry.term().definition() + " Exemple : " + entry.term().example() + " En anglais : "
+                                + entry.term().code().replace('-', ' ') + ".",
                         entry.lessonSlug() == null ? "" : "/academy/lessons/" + entry.lessonSlug(),
                         GLOSSARY_SOURCE,
                         DaliEngine.EVERYONE))

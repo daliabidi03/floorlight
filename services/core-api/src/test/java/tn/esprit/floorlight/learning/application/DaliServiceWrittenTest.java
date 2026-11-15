@@ -104,4 +104,14 @@ class DaliServiceWrittenTest {
 
         assertThat(written.isModel()).isFalse();
     }
+
+    @Test
+    void aModelAnswerThatInventsANumberIsDroppedForTheSiteEngine() {
+        ScriptedWriter writer = new ScriptedWriter("A limit order fills within 15 minutes.");
+
+        DaliService.Written written =
+                serviceWith(writer).written(Question.alone("what does limit order mean"), answer(Kind.ANSWER, LIMIT));
+
+        assertThat(written.isModel()).isFalse();
+    }
 }

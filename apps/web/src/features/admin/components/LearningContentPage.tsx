@@ -34,6 +34,7 @@ export function LearningContentPage() {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState(ALL);
   const [status, setStatus] = useState(ALL);
+  const isPending = (lessons === null || catalogue === null) && error === null;
   const minQuestions = catalogue?.minQuizQuestions ?? 0;
   const shown = (lessons ?? []).filter(
     (lesson) =>
@@ -150,8 +151,10 @@ export function LearningContentPage() {
           {order.problem}
         </Notice>
       )}
-      {catalogue === null && error === null && <Skeleton className="h-32 w-full" />}
-      {catalogue !== null && (
+      {/* Parcours et leçons, lus en même temps, s'affichent ensemble : les cartes des parcours
+          ne poussent plus la liste vers le bas à leur arrivée (analyse du 14/11/2026) */}
+      {isPending && <Skeleton className="h-[36rem] w-full" />}
+      {!isPending && catalogue !== null && (
         <section aria-label="Parcours" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {catalogue.courses.map((course) => (
             <Card
@@ -173,48 +176,46 @@ export function LearningContentPage() {
           ))}
         </section>
       )}
-      <Card title="Leçons">
-        <div className="mb-4 flex flex-wrap items-end gap-4">
-          <div className="w-full max-w-72">
-            <TextField
-              label="Rechercher une leçon"
-              type="search"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-              }}
-            />
+      {!isPending && (
+        <Card title="Leçons">
+          <div className="mb-4 flex flex-wrap items-end gap-4">
+            <div className="w-full max-w-72">
+              <TextField
+                label="Rechercher une leçon"
+                type="search"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                }}
+              />
+            </div>
+            <div className="w-48">
+              <SelectField
+                label="Parcours"
+                value={level}
+                onChange={(event) => {
+                  setLevel(event.target.value);
+                }}
+                options={[
+                  { value: ALL, label: "Tous les parcours" },
+                  ...Object.entries(LEVEL_LABELS).map(([value, label]) => ({ value, label })),
+                ]}
+              />
+            </div>
+            <div className="w-48">
+              <SelectField
+                label="État"
+                value={status}
+                onChange={(event) => {
+                  setStatus(event.target.value);
+                }}
+                options={[
+                  { value: ALL, label: "Tous les états" },
+                  ...Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label })),
+                ]}
+              />
+            </div>
           </div>
-          <div className="w-48">
-            <SelectField
-              label="Parcours"
-              value={level}
-              onChange={(event) => {
-                setLevel(event.target.value);
-              }}
-              options={[
-                { value: ALL, label: "Tous les parcours" },
-                ...Object.entries(LEVEL_LABELS).map(([value, label]) => ({ value, label })),
-              ]}
-            />
-          </div>
-          <div className="w-48">
-            <SelectField
-              label="État"
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value);
-              }}
-              options={[
-                { value: ALL, label: "Tous les états" },
-                ...Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label })),
-              ]}
-            />
-          </div>
-        </div>
-        {lessons === null && error === null ? (
-          <Skeleton className="h-72 w-full" />
-        ) : (
           <DataTable
             caption="Leçons de l'Académie"
             columns={columns}
@@ -229,8 +230,8 @@ export function LearningContentPage() {
               />
             }
           />
-        )}
-      </Card>
+        </Card>
+      )}
     </div>
   );
 }

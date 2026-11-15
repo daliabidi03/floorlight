@@ -1,14 +1,22 @@
+import type { ArenaGuideResponse } from "@/shared/lib/api/generated/core-api";
 import { classNames } from "@/shared/lib/class-names";
 import { StepChain } from "@/shared/ui/StepChain";
 
-import { useArenaGuide } from "../hooks/useArenaGuide";
-
 /**
  * « Vous êtes ici » (EXT-83) : ce qu'est l'onglet, et ce qu'on y fait, dans l'ordre ; l'étape en
- * cours est marquée. Rien ne s'affiche tant que le guide n'est pas lu : la page reste utilisable.
+ * cours est marquée. Sans guide (en panne), rien ne s'affiche : la page reste utilisable. La page
+ * lit le guide une fois et le passe ici (useArenaGuide) : un abonnement par bloc relancerait la
+ * lecture à chaque montage, sans fin après une panne.
  */
-export function ArenaTabGuide({ code, currentIndex }: { code: string; currentIndex?: number }) {
-  const { guide } = useArenaGuide();
+export function ArenaTabGuide({
+  guide,
+  code,
+  currentIndex,
+}: {
+  guide: ArenaGuideResponse | null;
+  code: string;
+  currentIndex?: number;
+}) {
   const tab = guide?.tabs.find((item) => item.code === code) ?? null;
   if (tab === null) {
     return null;

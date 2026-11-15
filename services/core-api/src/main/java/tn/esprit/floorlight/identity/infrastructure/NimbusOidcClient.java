@@ -88,12 +88,13 @@ class NimbusOidcClient implements OidcClient {
     }
 
     @Override
-    public String authorizationUrl(OidcProvider provider, String state, String nonce, String codeChallenge) {
+    public String authorizationUrl(
+            OidcProvider provider, String state, String nonce, String codeChallenge, String redirectBase) {
         OidcProperties.Provider settings = settingsOf(provider);
         UriComponentsBuilder url = UriComponentsBuilder.fromUriString(settings.authorizationUri())
                 .queryParam("response_type", "code")
                 .queryParam("client_id", settings.clientId())
-                .queryParam("redirect_uri", redirectUri(provider))
+                .queryParam("redirect_uri", redirectUri(provider, redirectBase))
                 .queryParam("scope", scopesOf(provider, settings))
                 .queryParam("state", state)
                 .queryParam("code_challenge", codeChallenge)
@@ -109,9 +110,10 @@ class NimbusOidcClient implements OidcClient {
     }
 
     @Override
-    public OidcIdentity identify(OidcProvider provider, String code, String codeVerifier, String nonce) {
+    public OidcIdentity identify(
+            OidcProvider provider, String code, String codeVerifier, String nonce, String redirectBase) {
         OidcProperties.Provider settings = settingsOf(provider);
-        TokenResponse tokens = exchange(provider, settings, code, codeVerifier);
+        TokenResponse tokens = exchange(provider, settings, code, codeVerifier, redirectBase);
         if (provider.protocol() == OidcProvider.Protocol.OAUTH2_PROFILE) {
             return profileIdentity(provider, readProfile(settings, tokens));
         }
@@ -189,11 +191,15 @@ class NimbusOidcClient implements OidcClient {
     }
 
     private TokenResponse exchange(
-            OidcProvider provider, OidcProperties.Provider settings, String code, String codeVerifier) {
+            OidcProvider provider,
+            OidcProperties.Provider settings,
+            String code,
+            String codeVerifier,
+            String redirectBase) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("grant_type", "authorization_code");
         form.add("code", code);
-        form.add("redirect_uri", redirectUri(provider));
+        form.add("redirect_uri", redirectUri(provider, redirectBase));
         form.add("client_id", settings.clientId());
         form.add("code_verifier", codeVerifier);
         form.add(
@@ -270,8 +276,16 @@ class NimbusOidcClient implements OidcClient {
         return Boolean.TRUE.equals(claim) || "true".equals(claim);
     }
 
-    private String redirectUri(OidcProvider provider) {
-        return properties.redirectBaseUrl() + "/api/v1/auth/oidc/" + provider.code() + "/callback";
+    @Override
+    public String redirectBaseFor(String origin) {
+        return origin != null && properties.additionalRedirectBaseUrls().contains(origin)
+                ? origin
+                : properties.redirectBaseUrl();
+    }
+
+    /** L'adresse de retour : l'adresse de départ si elle est permise, sinon l'adresse par défaut. */
+    private String redirectUri(OidcProvider provider, String redirectBase) {
+        return redirectBaseFor(redirectBase) + "/api/v1/auth/oidc/" + provider.code() + "/callback";
     }
 
     private OidcProperties.Provider settingsOf(OidcProvider provider) {

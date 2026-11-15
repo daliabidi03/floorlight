@@ -20,6 +20,7 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
@@ -110,6 +111,7 @@ class NimbusOidcClientTest {
         client = new NimbusOidcClient(
                 new OidcProperties(
                         "https://localhost:5443",
+                        List.of(" https://tunnel.floorlight.test/ "),
                         Map.of("test", test, "microsoft", microsoft, "facebook", facebook, "x", x)),
                 Clock.fixed(Instant.parse("2026-11-09T10:00:00Z"), ZoneOffset.UTC));
     }
@@ -300,5 +302,23 @@ class NimbusOidcClientTest {
         assertThat(secret.getJWTClaimsSet().getSubject()).isEqualTo("tn.floorlight");
         assertThat(secret.getJWTClaimsSet().getAudience()).containsExactly(AppleClientSecret.AUDIENCE);
         assertThat(secret.getJWTClaimsSet().getExpirationTime().toInstant()).isEqualTo(now.plusSeconds(300));
+    }
+
+    @Test
+    void aPermittedTunnelGetsItsOwnReturnAddressAndAnyOtherOriginTheDefaultOne() {
+        assertThat(client.redirectBaseFor("https://tunnel.floorlight.test"))
+                .isEqualTo("https://tunnel.floorlight.test");
+        assertThat(client.redirectBaseFor("https://intrus.example")).isEqualTo("https://localhost:5443");
+        assertThat(client.redirectBaseFor(null)).isEqualTo("https://localhost:5443");
+
+        String fromTunnel =
+                client.authorizationUrl(OidcProvider.TEST, "etat", NONCE, "defi", "https://tunnel.floorlight.test");
+        String fromElsewhere =
+                client.authorizationUrl(OidcProvider.TEST, "etat", NONCE, "defi", "https://intrus.example");
+
+        assertThat(URLDecoder.decode(fromTunnel, StandardCharsets.UTF_8))
+                .contains("redirect_uri=https://tunnel.floorlight.test/api/v1/auth/oidc/test/callback");
+        assertThat(URLDecoder.decode(fromElsewhere, StandardCharsets.UTF_8))
+                .contains("redirect_uri=https://localhost:5443/api/v1/auth/oidc/test/callback");
     }
 }

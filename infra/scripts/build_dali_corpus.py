@@ -23,10 +23,13 @@ DECISIONS = ROOT / "docs/decisions"
 DATA = ROOT / "data"
 GUIDE = ROOT / "docs/guide-utilisateur.md"
 METHODS = ROOT / "apps/web/src/features/sources/utils/methods.ts"
+DISCOVER = ROOT / "apps/web/src/features/discover/utils/discover-content.ts"
+ABOUT = ROOT / "apps/web/src/features/about/components/AboutPage.tsx"
 CORPUS = ROOT / "services/core-api/src/main/resources/dali/corpus.json"
 
 # Un passage cité reste court : Dali en montre l'essentiel et renvoie au document
 MAX_TEXT = 600
+MAX_SITE_TEXT = 1_200
 EVERYONE = "ALL"
 
 # Les métadonnées d'un ADR, pas son propos : « - **Statut :** … », « - **Liens :** … »
@@ -39,23 +42,128 @@ def _strings(text: str) -> str:
     return "".join(match.group(1).replace('\\"', '"') for match in STRING.finditer(text))
 
 
-def _short(text: str) -> str:
+def _short(text: str, limit: int = MAX_TEXT) -> str:
     text = re.sub(r"\s+", " ", text).strip()
-    if len(text) <= MAX_TEXT:
+    if len(text) <= limit:
         return text
-    cut = text[:MAX_TEXT]
+    cut = text[:limit]
     return cut[: cut.rfind(" ")] + " …"
 
 
+# Les commandes LaTeX des fiches (docs/formules.md), écrites comme on les lit (ADR-076) : sans
+# elles, « score $= R - \\tfrac{1}{2}\\,DD_{\\max}$ » devenait « score . »
+LATEX_SYMBOLS = {
+    "times": "×",
+    "cdot": "·",
+    "le": "≤",
+    "leq": "≤",
+    "ge": "≥",
+    "geq": "≥",
+    "neq": "≠",
+    "approx": "≈",
+    "pm": "±",
+    "to": "→",
+    "leftarrow": "←",
+    "rightarrow": "→",
+    "sim": "~",
+    "dots": "…",
+    "ldots": "…",
+    "cdots": "…",
+    "infty": "∞",
+    "top": "ᵀ",
+    "in": "∈",
+    "sum": "Σ",
+    "prod": "Π",
+    "partial": "∂",
+    "lfloor": "⌊",
+    "rfloor": "⌋",
+    "lceil": "⌈",
+    "rceil": "⌉",
+    "alpha": "α",
+    "beta": "β",
+    "gamma": "γ",
+    "delta": "δ",
+    "Delta": "Δ",
+    "epsilon": "ε",
+    "varepsilon": "ε",
+    "theta": "θ",
+    "kappa": "κ",
+    "lambda": "λ",
+    "mu": "μ",
+    "pi": "π",
+    "rho": "ρ",
+    "sigma": "σ",
+    "Sigma": "Σ",
+    "tau": "τ",
+    "phi": "φ",
+    "varphi": "φ",
+    "omega": "ω",
+    "Omega": "Ω",
+    "chi": "χ",
+    "nu": "ν",
+    "xi": "ξ",
+    "eta": "η",
+    "zeta": "ζ",
+    "max": "max",
+    "min": "min",
+    "ln": "ln",
+    "log": "log",
+    "exp": "exp",
+    "arg": "arg",
+}
+LATEX_SPACES = re.compile(r"\\(qquad|quad|,|;|:|!|\s)")
+LATEX_GROUP = r"\{([^{}]*)\}"
+
+
+# Les fonctions et les grands opérateurs : un espace les sépare de leur indice (« max t », « Σ i=1 »)
+LATEX_FUNCTIONS = {"max", "min", "ln", "log", "exp", "arg", "sum", "prod"}
+
+
+def _symbol(command: str) -> str:
+    symbol = LATEX_SYMBOLS.get(command, command)
+    return f" {symbol} " if command in LATEX_FUNCTIONS else symbol
+
+
+def _latex(expression: str) -> str:
+    """Une formule LaTeX en texte lisible : « \\tfrac{1}{2}\\,DD_{\\max} » → « 1/2 DD max »."""
+    text = expression.replace("{,}", ",").replace("\\%", "%")
+    text = LATEX_SPACES.sub(" ", text)
+    text = re.sub(r"\\(left|right|big|Big|bigg|Bigg)(?![a-zA-Z])", "", text)
+    for _ in range(4):  # les accolades imbriquées se défont de l'intérieur
+        text = re.sub(r"_" + LATEX_GROUP, r" \1", text)
+        text = re.sub(r"\^" + LATEX_GROUP, r"^(\1)", text)
+        text = re.sub(
+            r"\\(text|mathrm|operatorname|mathcal|mathbf|mathit|boldsymbol)" + LATEX_GROUP,
+            r"\2",
+            text,
+        )
+        text = re.sub(r"\\[dt]?frac" + LATEX_GROUP + LATEX_GROUP, r"(\1)/(\2)", text)
+        text = re.sub(r"\\sqrt" + LATEX_GROUP, r"√(\1)", text)
+        text = re.sub(r"\\bar" + LATEX_GROUP, lambda match: match.group(1) + "\u0304", text)
+        text = re.sub(r"\\hat" + LATEX_GROUP, lambda match: match.group(1) + "\u0302", text)
+        text = re.sub(
+            r"\\(bar|hat)\s*([A-Za-z])",
+            lambda m: m.group(2) + ("\u0304" if m.group(1) == "bar" else "\u0302"),
+            text,
+        )
+    text = re.sub(r"\\([A-Za-z]+)", lambda match: _symbol(match.group(1)), text)
+    # Indices et exposants : « P_t » → « Pt », « DD_{max} » → « DD max », « x^{2} » → « x^2 »
+    text = re.sub(r"_(\S)", r"\1", text)
+    text = re.sub(r"\^\(([A-Za-z0-9])\)", r"^\1", text)
+    text = re.sub(r"\(([A-Za-z0-9.,]+)\)/\(([A-Za-z0-9.,]+)\)", r"\1/\2", text)
+    text = text.replace("{", "").replace("}", "").replace("-", "−")
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def _plain(markdown: str) -> str:
-    """Du Markdown en texte : sans formules LaTeX, liens réduits à leur texte, sans gras."""
+    """Du Markdown en texte : formules LaTeX écrites en clair, liens réduits à leur texte, sans gras."""
     # Ni tableaux ni métadonnées d'en-tête (« - **Statut :** … »)
     kept = [
         line
         for line in markdown.splitlines()
         if not line.lstrip().startswith("|") and not METADATA.match(line) and line.strip() != "---"
     ]
-    text = re.sub(r"\$\$?[^$]*\$\$?", "", "\n".join(kept))
+    text = re.sub(r"\$\$?([^$]*)\$\$?", lambda match: _latex(match.group(1)), "\n".join(kept))
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"[*`_]{1,2}", "", text)
     return re.sub(r"^[-|#>].*?(?=\w)", "", text, flags=re.MULTILINE)
@@ -98,6 +206,38 @@ def purpose_entries() -> dict[str, str]:
     return purposes
 
 
+def discover_activities() -> str:
+    """Ce qu'on fait dans Floorlight, tel que le dit la page Découvrir : ses activités, une ligne."""
+    content = DISCOVER.read_text(encoding="utf-8")
+    start = content.index("export const ACTIVITIES")
+    block = content[start : content.index("\n];", start)]
+    names = re.findall(r'name: "([^"]+)"', block)
+    descriptions = re.findall(r'description:\s*"([^"]+)"', block)
+    pairs = "; ".join(
+        f"{name} : {description.rstrip('.')}"
+        for name, description in zip(names, descriptions, strict=False)
+    )
+    return f"Ce qu'on fait dans Floorlight : {pairs}."
+
+
+def about_project() -> str:
+    """Le projet, tel que le dit la page À propos : sa description, puis « Le projet »."""
+    content = ABOUT.read_text(encoding="utf-8")
+    description = re.search(r'title="À propos de Floorlight"\s*description="([^"]+)"', content)
+    section = content[content.index('id="le-projet"') : content.index("</AboutSection>")]
+    paragraphs = [
+        re.sub(r"<[^>]+>", "", paragraph)
+        for paragraph in re.findall(r"<p[^>]*>(.*?)</p>", section, re.S)
+    ]
+    parts = [description.group(1) if description else "", *paragraphs]
+    return " ".join(re.sub(r"\s+", " ", part).strip() for part in parts if part.strip())
+
+
+# Le contenu réel de deux pages qui présentent le site entier : « c'est quoi ce site ? » y trouve sa
+# réponse (demande du 14/11/2026, après-midi), au lieu de la seule ligne d'objectif
+PAGE_CONTENTS = {"/discover": discover_activities, "/about": about_project}
+
+
 def page_entries() -> list[dict[str, str]]:
     screens = navigation_entries()
     purposes = purpose_entries()
@@ -106,25 +246,47 @@ def page_entries() -> list[dict[str, str]]:
         screen = screens.get(path, {})
         # Une page sans écran déclaré (publique) prend pour titre son objectif
         title = screen.get("title") or screen.get("label") or purposes.get(path, path)
+        content = PAGE_CONTENTS[path]() if path in PAGE_CONTENTS else ""
         text = " ".join(
-            part for part in (purposes.get(path, ""), screen.get("description", "")) if part
+            part
+            for part in (purposes.get(path, ""), screen.get("description", ""), content)
+            if part
         )
         if not text:
             continue
+        # Les deux pages qui présentent le site entier gardent toutes leurs activités
+        limit = MAX_SITE_TEXT if path in PAGE_CONTENTS else MAX_TEXT
         entries.append(
             {
                 "id": f"page:{path}",
                 "kind": "PAGE",
                 "title": title,
-                "text": _short(text),
+                "text": _short(text, limit),
                 # Une adresse à paramètre (fiche d'un instrument) n'a pas de lien direct
                 "link": "" if ":" in path else path,
                 "source": f"La page {title}",
-                "audience": screen.get("permission", EVERYONE),
+                "audience": VISITOR_ONLY
+                if path in VISITOR_PAGES
+                else screen.get("permission", EVERYONE),
             }
         )
     return entries
 
+
+# Les pages d'un visiteur non connecté (se connecter, mot de passe oublié…) : Dali ne répond qu'à un
+# compte connecté, qui change son mot de passe dans son profil, pas ici (ADR-076)
+VISITOR_ONLY = "VISITOR"
+VISITOR_PAGES = {
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-email",
+    "/accept-invitation",
+    "/link-account",
+    "/confirm-email-change",
+    "/auth/social",
+}
 
 # L'écran que décrit chaque section du guide, et la permission qui l'ouvre (ADR-074)
 GUIDE_SCREENS = {

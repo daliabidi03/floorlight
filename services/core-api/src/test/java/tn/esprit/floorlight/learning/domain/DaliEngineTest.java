@@ -98,7 +98,10 @@ class DaliEngineTest {
         DaliEngine.Answer admin =
                 DaliEngine.answer(Question.alone("Les utilisateurs et leurs rôles"), ALL, Set.of("user:read"));
 
-        assertThat(client.kind()).isEqualTo(Kind.UNKNOWN);
+        // Le client apprend que l'écran est réservé (ADR-076), jamais ce qu'il contient
+        assertThat(client.kind()).isEqualTo(Kind.RESTRICTED);
+        assertThat(client.best()).isNull();
+        assertThat(client.related()).isEmpty();
         assertThat(admin.best()).isEqualTo(USERS);
     }
 }

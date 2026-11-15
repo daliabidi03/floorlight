@@ -76,6 +76,14 @@ test.describe("connexion et inscription : page fixe devant la vidéo", () => {
             },
           );
         }
+        // Les quatre tuiles sur une même ligne : l'image de Google ne remonte plus de 3 px (14/11)
+        const tops = await Promise.all(
+          ["Google", "Microsoft", "Facebook", "X"].map(
+            async (name) =>
+              (await page.getByRole("button", { name: `Continuer avec ${name}` }).boundingBox())?.y,
+          ),
+        );
+        expect(new Set(tops).size).toBe(1);
         await expect(page.getByRole("button", { name: submit })).toBeInViewport({ ratio: 1 });
         if (path === "/login") {
           await expect(page.getByRole("link", { name: "Mot de passe oublié ?" })).toBeInViewport({

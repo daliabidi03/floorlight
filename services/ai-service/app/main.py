@@ -8,11 +8,12 @@ from fastapi import FastAPI
 
 from app.api.openapi_contract import install_exact_openapi
 from app.api.problems import register_service_problem_handlers
-from app.api.routers import protected_router, public_router
+from app.api.routers import internal_router, protected_router, public_router
 from app.core.config import Settings, get_settings
 from app.core.database import SqlAlchemyDatabaseProbe, create_database_engine
 from app.core.security import build_access_token_verifier
 from app.ml.model_store import MlflowModelStore
+from app.ml.text_embeddings import E5Embedder
 from app.services.asset_score_repository import AssetScoreRepository
 from app.services.asset_score_service import AssetScoreService
 from app.services.market_history_client import create_market_history, create_news_titles
@@ -78,10 +79,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.clock = _utc_now
+    # Vecteurs de sens de Dali (ADR-078) : le modèle ne se charge qu'au premier appel
+    app.state.text_embedder = E5Embedder()
     install_authentication(app, build_access_token_verifier(settings))
     register_service_problem_handlers(app)
     app.include_router(public_router)
     app.include_router(protected_router)
+    app.include_router(internal_router)
     instrument_app(app)
     install_exact_openapi(app)
     return app

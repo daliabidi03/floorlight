@@ -134,7 +134,7 @@ Ajoutées le 06/11/2026 (Phase 8, tranche 8b, ADR-037), dans `risk-lab` : NumPy 
 
 Ajoutées le 06/11/2026 (Phase 8, tranche 8d, ADR-037 D7), dans `risk-lab` : scikit-learn, shap et `mlflow-skinny` aux versions du tableau ci-dessus.
 
-Ajoutées le 05/11/2026 (Phase 7, tranche 7c, ADR-028 D10), dans `ai-service` : **transformers 5.22.1** (Apache-2.0 ; FinBERT et la traduction du jeu de sentiment), **sentencepiece 0.2.2** (Apache-2.0) et **sacremoses 0.2.0** (MIT), nécessaires au modèle de traduction. Le modèle FinBERT n'est pas dans l'image : il est téléchargé dans le volume `ai-models`.
+Ajoutées le 05/11/2026 (Phase 7, tranche 7c, ADR-028 D10), dans `ai-service` : **transformers 5.22.1** (Apache-2.0 ; FinBERT et la traduction du jeu de sentiment), **sentencepiece 0.2.2** (Apache-2.0) et **sacremoses 0.2.0** (MIT), nécessaires au modèle de traduction. Le modèle FinBERT n'est pas dans l'image : il est téléchargé dans le volume `ai-models`. Ajouté le 14/11/2026 (ADR-078 D2), sans nouvelle dépendance : le modèle **intfloat/multilingual-e5-small** (MIT, révision `614241f622f53c4eeff9890bdc4f31cfecc418b3`, 470 Mo), lu par transformers dans ai-service pour la recherche par le sens de Dali, téléchargé lui aussi dans le volume `ai-models`.
 
 Ajoutée le 31/10/2026 (refonte visuelle 2, ADR-022 D7), dans `market-engine` : **pycountry 26.2.16** (LGPL-2.1, version du 17/02/2026, utilisée comme bibliothèque, sans modification) : la table officielle ISO 3166-1, pour relier le code alpha-3 de la Banque mondiale au code numérique des contours de la carte de l'inflation.
 

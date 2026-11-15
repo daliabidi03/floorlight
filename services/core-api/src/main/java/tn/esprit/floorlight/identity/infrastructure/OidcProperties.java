@@ -1,5 +1,6 @@
 package tn.esprit.floorlight.identity.infrastructure;
 
+import java.util.List;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import tn.esprit.floorlight.identity.domain.OidcProvider;
@@ -10,14 +11,24 @@ import tn.esprit.floorlight.identity.domain.OidcProvider;
  * sa clé privée ; Facebook et X, l'adresse de leur profil.
  *
  * @param redirectBaseUrl l'adresse publique de Floorlight, devant {@code /api/v1/auth/oidc/…/callback}
+ * @param additionalRedirectBaseUrls les autres adresses publiques permises (un tunnel, ADR-075) :
+ *     une connexion partie de l'une d'elles y revient
  * @param providers par code de fournisseur ({@code google}, {@code microsoft}, {@code apple},
  *     {@code facebook}, {@code x}, {@code test})
  */
 @ConfigurationProperties(prefix = "floorlight.oidc")
-public record OidcProperties(String redirectBaseUrl, Map<String, Provider> providers) {
+public record OidcProperties(
+        String redirectBaseUrl, List<String> additionalRedirectBaseUrls, Map<String, Provider> providers) {
 
     public OidcProperties {
         providers = providers == null ? Map.of() : Map.copyOf(providers);
+        additionalRedirectBaseUrls = additionalRedirectBaseUrls == null
+                ? List.of()
+                : additionalRedirectBaseUrls.stream()
+                        .map(String::strip)
+                        .filter(url -> !url.isEmpty())
+                        .map(url -> url.endsWith("/") ? url.substring(0, url.length() - 1) : url)
+                        .toList();
     }
 
     /**

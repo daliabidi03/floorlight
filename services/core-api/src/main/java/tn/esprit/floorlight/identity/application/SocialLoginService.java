@@ -143,6 +143,16 @@ public class SocialLoginService {
 
     @Transactional
     public Started start(OidcProvider provider, OidcRequest.Intent intent, UUID userId, boolean hasTestAccess) {
+        return start(provider, intent, userId, hasTestAccess, null);
+    }
+
+    /**
+     * @param origin l'origine de la page qui demande la connexion (en-tête {@code Origin}) : un tunnel
+     *     permis y fait revenir le navigateur (ADR-075) ; sinon, l'adresse par défaut
+     */
+    @Transactional
+    public Started start(
+            OidcProvider provider, OidcRequest.Intent intent, UUID userId, boolean hasTestAccess, String origin) {
         boolean isHidden = provider == OidcProvider.TEST && !hasTestAccess;
         if (isHidden || !client.configured().contains(provider)) {
             throw IdentityErrors.providerUnavailable();
@@ -151,6 +161,7 @@ public class SocialLoginService {
         OpaqueToken state = OpaqueToken.generate(random);
         OpaqueToken nonce = OpaqueToken.generate(random);
         OpaqueToken binding = OpaqueToken.generate(random);
+        String redirectBase = client.redirectBaseFor(origin);
         requests.save(
                 new OidcRequest(
                         state.hash(),
@@ -159,10 +170,11 @@ public class SocialLoginService {
                         userId,
                         nonce.value(),
                         binding.hash(),
-                        now.plus(OidcRequest.LIFETIME)),
+                        now.plus(OidcRequest.LIFETIME),
+                        redirectBase),
                 now);
         String url = client.authorizationUrl(
-                provider, state.value(), nonce.value(), Pkce.challengeOf(verifierOf(state.value())));
+                provider, state.value(), nonce.value(), Pkce.challengeOf(verifierOf(state.value())), redirectBase);
         return new Started(url, binding.value());
     }
 
@@ -189,7 +201,7 @@ public class SocialLoginService {
         }
         OidcIdentity identity;
         try {
-            identity = client.identify(provider, code, verifierOf(state), request.nonce());
+            identity = client.identify(provider, code, verifierOf(state), request.nonce(), request.redirectBase());
         } catch (OidcFailure failure) {
             return new Returned.Failed("PROVIDER_ERROR");
         }

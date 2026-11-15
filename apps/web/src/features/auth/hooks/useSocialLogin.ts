@@ -9,6 +9,7 @@ import {
 import { type ProblemDetails, toProblem } from "@/shared/lib/api/problem";
 import { successOf } from "@/shared/lib/api/success";
 import { leaveForProvider } from "@/shared/lib/leave-for-provider";
+import { pageOriginHeaders } from "@/shared/lib/page-origin";
 
 import type { loadSocialProviders } from "../api/load-social-providers";
 import { rememberSocialRedirection } from "../utils/social-redirection";
@@ -54,7 +55,7 @@ export function useSocialLogin(redirection: string): SocialLogin {
     setProblem(null);
     setStartingProvider(provider);
     try {
-      const response = successOf(await startOidcLogin(provider));
+      const response = successOf(await startOidcLogin(provider, pageOriginHeaders()));
       rememberSocialRedirection(redirection);
       leaveForProvider(response.data.authorizationUrl);
     } catch (error) {
