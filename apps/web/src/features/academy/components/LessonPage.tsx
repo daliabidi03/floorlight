@@ -1,5 +1,5 @@
 import { CheckCircle2, Clock, Play } from "lucide-react";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactNode, useContext } from "react";
 import { Link, useParams } from "react-router";
 
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
@@ -25,6 +25,7 @@ import { LessonSection } from "./LessonSection";
 import { useElementWidth } from "@/shared/lib/use-element-width";
 import { BANNER_MIN_HEADER_WIDTH, BannerImage } from "@/shared/ui/PageBanner";
 import { PageDetails } from "@/shared/ui/PageDetails";
+import { PageAssistantContext } from "@/shared/ui/page-assistant";
 import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const NOT_FOUND = 404;
@@ -85,6 +86,7 @@ export function LessonPage() {
   const { lesson, isLoading, error, retry } = useLesson(slug);
   const problem = error === null ? null : toProblem(error);
   useMarkLessonRead(slug, lesson !== null);
+  const assistant = useContext(PageAssistantContext);
   return (
     <div className="flex flex-col gap-8">
       <BackLink to="/academy" label="Académie" />
@@ -143,7 +145,11 @@ export function LessonPage() {
                 {/* Le résumé de la leçon derrière ⓘ : le premier écran va à l'essentiel (EXT-87) */}
                 <PageDetails topic={lesson.title}>{lesson.summary}</PageDetails>
               </div>
-              <PagePurpose />
+              {/* L'objectif, puis le bouton qui ouvre Dali sur cette leçon (EXT-119), comme PageHeader */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <PagePurpose />
+                {assistant}
+              </div>
             </header>
           </LessonHeaderRow>
           <section
