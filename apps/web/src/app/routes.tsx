@@ -78,6 +78,8 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
     (await import("@/features/admin/components/LessonEditorPage")).LessonEditorPage,
   "/admin/learning-content/lessons/:slug": async () =>
     (await import("@/features/admin/components/LessonEditorPage")).LessonEditorPage,
+  "/admin/role-preview": async () =>
+    (await import("@/features/admin/components/RolePreviewPage")).RolePreviewPage,
   "/academy/learners": async () =>
     (await import("@/features/academy/components/LearnersPage")).LearnersPage,
   "/academy/learners/:userId": async () =>

@@ -1,0 +1,91 @@
+import {
+  ArrowLeftRight,
+  BookOpen,
+  Eye,
+  FileText,
+  FlaskConical,
+  type LucideIcon,
+  Shield,
+  Trophy,
+  Users,
+} from "lucide-react";
+
+import type { DashboardRole } from "./dashboard-role";
+
+/**
+ * Ce que montre le tableau de bord de chaque rôle (EXT-125 à EXT-127), en un seul endroit : la
+ * page elle-même et l'aperçu par rôle de l'administration le lisent tous deux.
+ */
+
+/** L'objectif de chaque tableau de bord (12 mots au plus, EXT-62). */
+export const ROLE_PURPOSES: Record<DashboardRole, string> = {
+  ADMIN: "Vérifier la santé de la plateforme, puis le portefeuille d'exemple.",
+  INSTRUCTOR: "Suivre la classe, ses concours et ses derniers contenus.",
+  ANALYST: "Lire le dernier stress test et le dernier calcul actuariel.",
+  TRADER: "Suivre son portefeuille, sa progression et ses concours.",
+};
+
+export interface QuickActionSpec {
+  label: string;
+  to: string;
+  icon: LucideIcon;
+}
+
+/** Les actions rapides ; celles de l'apprenant suivent sa prochaine leçon et son concours. */
+export function quickActionsOf(
+  role: DashboardRole,
+  nextLessonTo = "/academy",
+  arenaTo = "/arena",
+): QuickActionSpec[] {
+  switch (role) {
+    case "TRADER":
+      return [
+        { label: "Passer un ordre", to: "/trade", icon: ArrowLeftRight },
+        { label: "Continuer la leçon", to: nextLessonTo, icon: BookOpen },
+        { label: "Rejoindre le concours", to: arenaTo, icon: Trophy },
+      ];
+    case "INSTRUCTOR":
+      return [
+        { label: "Créer un concours", to: "/arena?nouveau=concours", icon: Trophy },
+        { label: "Écrire une leçon", to: "/admin/learning-content/new-lesson", icon: FileText },
+        { label: "Voir les apprenants", to: "/academy/learners", icon: Users },
+      ];
+    case "ANALYST":
+      return [
+        { label: "Lancer un stress test", to: "/stress-testing", icon: FlaskConical },
+        { label: "Ouvrir l'actuariat", to: "/actuarial", icon: Shield },
+      ];
+    case "ADMIN":
+      return [
+        { label: "Utilisateurs et rôles", to: "/admin/users", icon: Users },
+        { label: "Aperçu par rôle", to: "/admin/role-preview", icon: Eye },
+      ];
+  }
+}
+
+/** Les questions auxquelles répond chaque tableau de bord, dans l'ordre de la page. */
+export const ROLE_BLOCKS: Record<DashboardRole, string[]> = {
+  TRADER: [
+    "Où en suis-je ? Académie, Salle des jeux, Arène",
+    "Gain ou perte, et valeur du portefeuille",
+    "Indicateurs du portefeuille et derniers ordres",
+    "Positions, marchés et widgets personnalisables",
+  ],
+  INSTRUCTOR: [
+    "Apprenants actifs, en difficulté, concours en cours",
+    "Où en est la classe ? Progression moyenne par parcours",
+    "Qui a besoin d'aide ?",
+    "Quels concours sont ouverts ?",
+    "Qu'ai-je publié dernièrement ?",
+  ],
+  ANALYST: [
+    "Dernier stress test, banques fragiles, banques sous le seuil de solvabilité",
+    "Dernier calcul actuariel",
+    "Les banques résistent-elles au dernier scénario ?",
+  ],
+  ADMIN: [
+    "En un coup d'œil : services, sources, clients, ordres, erreurs",
+    "Qui utilise la plateforme ? Que vient-il de se passer ? Dali répond-il ?",
+    "Aperçu des tableaux de bord des autres rôles",
+  ],
+};

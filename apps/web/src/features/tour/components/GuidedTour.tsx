@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 
+import { dashboardRoleOf } from "@/features/dashboard/utils/dashboard-role";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { Button } from "@/shared/ui/Button";
 
 import { useTourStore } from "../hooks/useTourStore";
-import { stepsFor } from "../utils/tour-steps";
+import { roleStepsFor, stepsFor } from "../utils/tour-steps";
 import { TourSpotlight } from "./TourSpotlight";
 
 /** Assez pour lire une étape à voix haute pendant la soutenance. */
@@ -18,11 +19,14 @@ const DEMO_STEP_MS = 8_000;
  */
 export function GuidedTour() {
   const { status, stepIndex, isDemo, goTo, pause, finish } = useTourStore();
-  const { hasPermission } = useCurrentUser();
+  const { account, hasPermission } = useCurrentUser();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const title = useRef<HTMLHeadingElement>(null);
-  const steps = stepsFor(hasPermission);
+  // Le parcours du rôle (EXT-125) ; le mode démonstration de la soutenance montre tout
+  const steps = isDemo
+    ? stepsFor(hasPermission)
+    : roleStepsFor(dashboardRoleOf(account?.roles ?? []), hasPermission);
   const step = steps[Math.min(stepIndex, steps.length - 1)];
   const isRunning = status === "running" && step !== undefined;
   const isLast = stepIndex >= steps.length - 1;

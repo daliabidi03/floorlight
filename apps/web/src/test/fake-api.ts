@@ -74,7 +74,11 @@ export function fakeAccount(overrides: Partial<AccountResponse> = {}): AccountRe
   };
 }
 
-type SessionRoute = "POST /api/v1/auth/refresh" | "GET /api/v1/me" | "GET /api/v1/me/preferences";
+type SessionRoute =
+  | "POST /api/v1/auth/refresh"
+  | "GET /api/v1/me"
+  | "GET /api/v1/me/preferences"
+  | "GET /api/v1/me/permissions";
 
 /**
  * Réponses d'une session ouverte pour ce compte : renouvellement du jeton, profil, préférences.
@@ -89,6 +93,12 @@ export function sessionHandlers(account: AccountResponse): Record<SessionRoute, 
         accessTokenExpiresAt: "2026-10-27T10:00:00Z",
       }),
     "GET /api/v1/me": () => jsonResponse(200, account),
+    // « Mes droits » (EXT-125) : la description vient du catalogue du serveur
+    "GET /api/v1/me/permissions": () =>
+      jsonResponse(
+        200,
+        [...account.permissions].sort().map((code) => ({ code, description: `Droit ${code}` })),
+      ),
     "GET /api/v1/me/preferences": () =>
       jsonResponse(200, {
         theme: null,

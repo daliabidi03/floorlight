@@ -524,6 +524,17 @@ export const OTHER_SCREENS: Screen[] = [
     permission: "learner_progress:read",
   },
   {
+    path: "/admin/role-preview",
+    label: "Aperçu par rôle",
+    title: "Aperçu par rôle",
+    description:
+      "Le menu et le tableau de bord de chaque rôle, en lecture seule ; chaque ouverture est inscrite au journal d'audit.",
+    requirements: ["EXT-127"],
+    phase: 6,
+    icon: Users,
+    permission: "user:read",
+  },
+  {
     path: "/admin/learning-content/new-lesson",
     label: "Nouvelle leçon",
     title: "Nouvelle leçon",

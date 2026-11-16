@@ -52,8 +52,8 @@ describe("navigation de l'application", () => {
     await renderAppAt(path);
 
     // Certains écrans sont chargés à la demande : on attend leur titre. Ce compte supervise la
-    // plateforme : son tableau de bord pose une autre question que celui d'un client
-    const title = path === "/dashboard" ? "Pilotage de la plateforme" : expected.title;
+    // plateforme : son tableau de bord le salue par son prénom (EXT-125)
+    const title = path === "/dashboard" ? "Bonjour, Admin" : expected.title;
     expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Navigation principale" })).toBeInTheDocument();
     expect(screen.getByRole("note")).toHaveTextContent(
@@ -124,7 +124,7 @@ describe("navigation de l'application", () => {
     await renderAppAt("/login");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Pilotage de la plateforme" }),
+      await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
   });
 });

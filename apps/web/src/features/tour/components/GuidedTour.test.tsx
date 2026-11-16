@@ -14,7 +14,7 @@ function resetTour() {
     status: "idle",
     stepIndex: 0,
     isDemo: false,
-    hasSeenInvitation: false,
+    invitedAccounts: [],
   });
 }
 

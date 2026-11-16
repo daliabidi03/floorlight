@@ -60,6 +60,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/actuarial": "Tarifer une assurance et provisionner ses sinistres.",
   // Administration
   "/admin/users": "Gérer les comptes, les rôles et les permissions.",
+  "/admin/role-preview": "Voir ce que chaque rôle voit, sans agir à sa place.",
   "/admin/market-data": "Gérer les instruments, les sources et les flux d'actualités.",
   "/admin/learning-content": "Gérer les parcours, les leçons et les quiz.",
   "/admin/learning-content/new-lesson": "Écrire une nouvelle leçon, en brouillon.",

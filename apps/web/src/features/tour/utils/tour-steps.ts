@@ -1,4 +1,5 @@
 import { canOpen } from "@/app/navigation";
+import type { DashboardRole } from "@/features/dashboard/utils/dashboard-role";
 
 /**
  * La visite guidée (EXT-13) : une étape par écran principal. Chacune désigne un élément de l'écran,
@@ -87,6 +88,41 @@ export const TOUR_STEPS: TourStep[] = [
     text: "Tarifer un contrat, calculer des marges, provisionner des sinistres et mesurer le risque de ruine.",
   },
   {
+    id: "learners",
+    path: "/academy/learners",
+    target: PAGE_TITLE,
+    title: "Le suivi des apprenants",
+    text: "Ce que chaque apprenant a lu et réussi, sous son pseudonyme, et sa progression.",
+  },
+  {
+    id: "learning-content",
+    path: "/admin/learning-content",
+    target: PAGE_TITLE,
+    title: "Les contenus pédagogiques",
+    text: "Écrivez une leçon, son quiz et ses exercices ; publiez-la quand elle est prête.",
+  },
+  {
+    id: "admin-users",
+    path: "/admin/users",
+    target: PAGE_TITLE,
+    title: "Les comptes et les rôles",
+    text: "Invitez un collaborateur, changez un rôle, désactivez un compte : chaque geste est audité.",
+  },
+  {
+    id: "supervision",
+    path: "/admin/supervision",
+    target: PAGE_TITLE,
+    title: "La supervision",
+    text: "L'état de chaque service et de chaque source de données, en direct.",
+  },
+  {
+    id: "audit-log",
+    path: "/admin/audit-log",
+    target: PAGE_TITLE,
+    title: "Le journal d'audit",
+    text: "Chaque action sensible, dans une chaîne dont on vérifie qu'elle n'a pas été modifiée.",
+  },
+  {
     id: "my-analyses",
     path: "/my-analyses",
     target: PAGE_TITLE,
@@ -97,8 +133,27 @@ export const TOUR_STEPS: TourStep[] = [
 
 /**
  * Les étapes que cette personne peut voir : celles des écrans que son rôle ouvre, selon la même
- * source que le menu et le routeur (`navigation.ts`, EXT-121). Un écran fermé est sauté.
+ * source que le menu et le routeur (`navigation.ts`, EXT-121). Un écran fermé est sauté. C'est la
+ * visite complète du mode démonstration (soutenance).
  */
 export function stepsFor(hasPermission: (permission: string) => boolean): TourStep[] {
   return TOUR_STEPS.filter((step) => canOpen(step.path, hasPermission));
+}
+
+/** Le parcours de découverte de chaque rôle (EXT-125) : 4 à 5 étapes, l'essentiel de son métier. */
+const ROLE_TOURS: Record<DashboardRole, string[]> = {
+  TRADER: ["dashboard", "markets", "trade", "portfolios", "academy"],
+  INSTRUCTOR: ["dashboard", "academy", "learners", "learning-content", "arena"],
+  ANALYST: ["dashboard", "markets", "stress-testing", "actuarial", "my-analyses"],
+  ADMIN: ["dashboard", "admin-users", "supervision", "audit-log"],
+};
+
+/** Le parcours de découverte du rôle, sans les écrans qu'il n'ouvre pas. */
+export function roleStepsFor(
+  role: DashboardRole,
+  hasPermission: (permission: string) => boolean,
+): TourStep[] {
+  return ROLE_TOURS[role]
+    .map((id) => TOUR_STEPS.find((step) => step.id === id))
+    .filter((step): step is TourStep => step !== undefined && canOpen(step.path, hasPermission));
 }

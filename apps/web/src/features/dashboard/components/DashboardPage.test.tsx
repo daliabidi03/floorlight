@@ -370,7 +370,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     );
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Tableau de bord" }),
+      await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
     expect(
       await screen.findByRole("tab", { name: "Vue d'ensemble", selected: true }),
@@ -528,7 +528,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     await renderAppAt("/dashboard");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Tableau de bord" }),
+      await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Séance" })).toBeInTheDocument();
     expect(
@@ -577,7 +577,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     });
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Tableau de bord" }),
+      await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Ouvrir un portefeuille" })).toBeVisible();
     await screen.findByRole("list", { name: "Widgets du tableau de bord" });
@@ -634,7 +634,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     await renderAppAt("/dashboard");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Pilotage de la plateforme" }),
+      await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
     // L'objectif dit ce que fait un superviseur ici, pas « votre argent »
     expect(

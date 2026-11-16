@@ -175,6 +175,7 @@ export const PAGE_IMAGES: Record<string, ArchiveSlug> = {
   "/stress-testing": "chambre-forte-1967",
   "/actuarial": "machine-a-calculer",
   "/admin/users": "registre",
+  "/admin/role-preview": "registre",
   "/admin/market-data": "telescripteur",
   "/admin/learning-content": "salle-de-lecture",
   "/admin/learning-content/new-lesson": "salle-de-lecture",

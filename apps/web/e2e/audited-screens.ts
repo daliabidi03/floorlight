@@ -107,6 +107,7 @@ export function adminScreens(paths: AdminPaths): AuditedScreen[] {
     { name: "modèles d'IA", path: "/admin/ai-models" },
     { name: "données des modèles d'IA", path: "/admin/ai-data" },
     { name: "suivi des apprenants", path: "/academy/learners" },
+    { name: "aperçu par rôle", path: "/admin/role-preview" },
     { name: "suivi d'un élève", path: paths.learnerPath },
     { name: "classement d'un concours", path: paths.competitionPath },
     { name: "stress testing", path: "/stress-testing" },
