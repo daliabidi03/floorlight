@@ -7,6 +7,8 @@ import { EmptyState } from "./EmptyState";
 
 describe("état vide (EXT-64)", () => {
   it("montre une petite image réelle plutôt qu'une icône décorative", () => {
+    // Une adresse sans image de page : un registre ouvert
+    window.history.pushState({}, "", "/adresse-sans-image");
     const { container } = render(
       <EmptyState title="Aucun ordre" description="Passez votre premier ordre depuis Trader." />,
     );
@@ -15,6 +17,18 @@ describe("état vide (EXT-64)", () => {
     expect(image).toHaveAttribute("src", "/images/archives/registre-192.webp");
     expect(image).toHaveAttribute("loading", "lazy");
     expect(container.querySelector("svg")).toBeNull();
+    window.history.pushState({}, "", "/");
+  });
+
+  it("prend par défaut l'image de la page ouverte (EXT-108)", () => {
+    window.history.pushState({}, "", "/notifications");
+    render(<EmptyState title="Aucune notification" description="Elles arriveront ici." />);
+
+    expect(screen.getByRole("img", { name: ARCHIVE_IMAGES.telescripteur.alt })).toHaveAttribute(
+      "src",
+      "/images/archives/telescripteur-192.webp",
+    );
+    window.history.pushState({}, "", "/");
   });
 
   it("prend l'image choisie pour son sujet, même en version compacte", () => {

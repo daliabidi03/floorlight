@@ -107,3 +107,66 @@ export async function fetchFile(url: string, mediaType: string): Promise<Blob> {
   }
   return response.blob();
 }
+
+/** Un événement d'un flux (« event: progress », « data: {…} »), son contenu lu en JSON. */
+export interface StreamEvent {
+  name: string;
+  data: unknown;
+}
+
+/** Les événements complets d'un morceau de flux ; le reste attend le morceau suivant. */
+export function splitEvents(buffer: string): { events: StreamEvent[]; rest: string } {
+  const blocks = buffer.replace(/\r\n/g, "\n").split("\n\n");
+  const rest = blocks.pop() ?? "";
+  const events = blocks
+    .map((block) => {
+      let name = "message";
+      const data: string[] = [];
+      for (const line of block.split("\n")) {
+        if (line.startsWith("event:")) {
+          name = line.slice("event:".length).trim();
+        } else if (line.startsWith("data:")) {
+          data.push(line.slice("data:".length).replace(/^ /, ""));
+        }
+      }
+      return data.length === 0 ? null : { name, data: JSON.parse(data.join("\n")) as unknown };
+    })
+    .filter((event): event is StreamEvent => event !== null);
+  return { events, rest };
+}
+
+/**
+ * Une réponse au fur et à mesure (« text/event-stream », EXT-117) : même session et même
+ * renouvellement du jeton que le code généré, comme fetchFile pour un fichier. Chaque événement
+ * part à `onEvent` dès qu'il arrive ; lève ApiError si le flux ne s'ouvre pas (question refusée).
+ */
+export async function postEventStream(
+  url: string,
+  body: unknown,
+  onEvent: (event: StreamEvent) => void,
+): Promise<void> {
+  const response = await sendWithSession(url, {
+    method: "POST",
+    headers: { Accept: "text/event-stream", "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok || response.body === null) {
+    throw new ApiError(
+      response.status,
+      await readBody(response),
+      readCorrelationId(response.headers),
+    );
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    const { events, rest } = splitEvents(buffer + value);
+    buffer = rest;
+    events.forEach(onEvent);
+  }
+  splitEvents(`${buffer}\n\n`).events.forEach(onEvent);
+}

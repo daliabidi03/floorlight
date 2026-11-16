@@ -1,5 +1,5 @@
 import { CheckCircle2, Clock, Play } from "lucide-react";
-import { Fragment } from "react";
+import { Fragment, type ReactNode, useContext } from "react";
 import { Link, useParams } from "react-router";
 
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
@@ -7,6 +7,7 @@ import { BackLink } from "@/shared/ui/BackLink";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { FrenchText } from "@/shared/ui/FrenchText";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -16,11 +17,15 @@ import { durationText, positionText } from "../utils/academy-text";
 import { LessonDiagram } from "./diagrams/LessonDiagram";
 import { LessonExercises } from "./LessonExercises";
 import { LessonKeyword } from "./LessonKeyword";
+import { lessonImageOf } from "../utils/lesson-reading";
 import { LessonNavigation } from "./LessonNavigation";
 import { type PlanStep, LessonPlan } from "./LessonPlan";
 import { LessonQuiz } from "./LessonQuiz";
 import { LessonSection } from "./LessonSection";
+import { useElementWidth } from "@/shared/lib/use-element-width";
+import { BANNER_MIN_HEADER_WIDTH, BannerImage } from "@/shared/ui/PageBanner";
 import { PageDetails } from "@/shared/ui/PageDetails";
+import { PageAssistantContext } from "@/shared/ui/page-assistant";
 import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const NOT_FOUND = 404;
@@ -61,11 +66,27 @@ function planOf(headings: string[]): PlanStep[] {
  * simulateur », les mots du glossaire, puis la leçon suivante. L'ouvrir compte comme une lecture
  * (FOR-07).
  */
+/**
+ * L'en-tête d'une leçon et son image à côté du titre, si la rangée a la place (EXT-112) : monté
+ * avec l'en-tête, pour mesurer la rangée une fois la leçon lue.
+ */
+function LessonHeaderRow({ slug, children }: { slug: string; children: ReactNode }) {
+  const [row, width] = useElementWidth<HTMLDivElement>(0);
+  return (
+    // group/header : avec l'image, la vignette de la ligne d'objectif se cache (PurposeLine)
+    <div ref={row} className="group/header flex items-start justify-between gap-10">
+      {children}
+      {width >= BANNER_MIN_HEADER_WIDTH && <BannerImage image={lessonImageOf(slug)} />}
+    </div>
+  );
+}
+
 export function LessonPage() {
   const { slug = "" } = useParams();
   const { lesson, isLoading, error, retry } = useLesson(slug);
   const problem = error === null ? null : toProblem(error);
   useMarkLessonRead(slug, lesson !== null);
+  const assistant = useContext(PageAssistantContext);
   return (
     <div className="flex flex-col gap-8">
       <BackLink to="/academy" label="Académie" />
@@ -96,35 +117,41 @@ export function LessonPage() {
       )}
       {lesson !== null && (
         <>
-          <header data-page-header="" className="flex max-w-prose flex-col gap-3">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
-              <span className="font-medium text-accent-text">{lesson.courseTitle}</span>
-              <span aria-hidden="true">·</span>
-              <span>{positionText(lesson.position, lesson.lessonCount)}</span>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1">
-                <Clock size={14} aria-hidden="true" />
-                {durationText(lesson.durationMinutes)}
-              </span>
-              {lesson.assetClass !== null && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>Fiche · {ASSET_CLASS_LABELS[lesson.assetClass].plural}</span>
-                </>
-              )}
-            </p>
-            <div className="flex items-start gap-1">
-              <h1
-                data-entity-title=""
-                className="text-xl font-semibold text-balance text-text sm:text-3xl"
-              >
-                {lesson.title}
-              </h1>
-              {/* Le résumé de la leçon derrière ⓘ : le premier écran va à l'essentiel (EXT-87) */}
-              <PageDetails topic={lesson.title}>{lesson.summary}</PageDetails>
-            </div>
-            <PagePurpose />
-          </header>
+          <LessonHeaderRow slug={lesson.slug}>
+            <header data-page-header="" className="flex max-w-prose flex-col gap-3">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
+                <span className="font-medium text-accent-text">{lesson.courseTitle}</span>
+                <span aria-hidden="true">·</span>
+                <span>{positionText(lesson.position, lesson.lessonCount)}</span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock size={14} aria-hidden="true" />
+                  {durationText(lesson.durationMinutes)}
+                </span>
+                {lesson.assetClass !== null && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>Fiche · {ASSET_CLASS_LABELS[lesson.assetClass].plural}</span>
+                  </>
+                )}
+              </p>
+              <div className="flex items-start gap-1">
+                <h1
+                  data-entity-title=""
+                  className="text-xl font-semibold text-balance text-text sm:text-3xl"
+                >
+                  <FrenchText>{lesson.title}</FrenchText>
+                </h1>
+                {/* Le résumé de la leçon derrière ⓘ : le premier écran va à l'essentiel (EXT-87) */}
+                <PageDetails topic={lesson.title}>{lesson.summary}</PageDetails>
+              </div>
+              {/* L'objectif, puis le bouton qui ouvre Dali sur cette leçon (EXT-119), comme PageHeader */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <PagePurpose />
+                {assistant}
+              </div>
+            </header>
+          </LessonHeaderRow>
           <section
             id="competences"
             aria-labelledby="competences-titre"

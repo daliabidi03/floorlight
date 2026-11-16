@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { isGlossaryCode } from "@/shared/lib/glossary";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { StepChain } from "@/shared/ui/StepChain";
 import { TermLabel } from "@/shared/ui/TermLabel";
@@ -16,16 +17,13 @@ export function BacktestGuide() {
   const [isOpened, setIsOpened] = useState(false);
   const { guide, isLoading, problem, retry } = useBacktestGuide({ isEnabled: isOpened });
   return (
-    <details
-      className="rounded-card surface-glass border p-4"
-      onToggle={(event) => {
-        if (event.currentTarget.open) setIsOpened(true);
+    <FoldedPanel
+      title="Comment ce résultat est obtenu"
+      onOpen={() => {
+        setIsOpened(true);
       }}
     >
-      <summary className="cursor-pointer font-medium text-text">
-        Comment ce résultat est obtenu
-      </summary>
-      <div className="mt-4 flex flex-col gap-5">
+      <div className="flex flex-col gap-5">
         {isLoading && <Skeleton className="h-48 w-full" />}
         {problem !== null && (
           <ErrorState
@@ -89,6 +87,6 @@ export function BacktestGuide() {
           </>
         )}
       </div>
-    </details>
+    </FoldedPanel>
   );
 }

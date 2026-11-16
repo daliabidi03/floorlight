@@ -8,7 +8,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from build_dali_corpus import CORPUS, EVERYONE, MAX_SITE_TEXT, MAX_TEXT, PAGE_CONTENTS, build
+from build_dali_corpus import (
+    CORPUS,
+    EVERYONE,
+    MAX_SITE_TEXT,
+    MAX_TEXT,
+    PAGE_CONTENTS,
+    build,
+    purpose_entries,
+    screen_tabs,
+)
 
 
 class DaliCorpusTest(unittest.TestCase):
@@ -62,6 +71,53 @@ class DaliCorpusTest(unittest.TestCase):
         self.assertIn("formula:F-SCN-05", ids)
         self.assertIn("decision:ADR-061", ids)
         self.assertNotIn("formula:F-XXX-00", ids)
+
+
+    def test_every_route_has_its_page_passage(self) -> None:
+        """Chaque route a son objectif (page-purposes.test.ts), donc son passage (EXT-118)."""
+        ids = {entry["id"] for entry in self.entries}
+        missing = [path for path in purpose_entries() if f"page:{path}" not in ids]
+        self.assertEqual(missing, [])
+
+    def test_every_tab_of_every_screen_has_its_passage(self) -> None:
+        """Les onglets sont lus dans le code de chaque écran : un onglet ajouté entre au corpus."""
+        texts = {entry["id"]: entry["text"] for entry in self.entries}
+        tabs = screen_tabs()
+        self.assertGreaterEqual(len(tabs), 15)
+        for path, labels in tabs.items():
+            passage = texts.get(f"section:{path}", "")
+            for label in labels:
+                self.assertIn(f"« {label} »", passage, path)
+        # Relevé à la main sur l'écran : les cinq onglets du stress testing, dans l'ordre
+        self.assertIn(
+            "« Comprendre », « Lancer un test », « Scénarios », « Modèles », « Banques ».",
+            texts["section:/stress-testing"],
+        )
+        # Un onglet à libellé conditionnel ou inséré à part : la fiche d'un instrument
+        self.assertIn(
+            "« Actualités et sentiment », « Prédiction IA »", texts["section:/markets/:symbol"]
+        )
+
+    def test_each_screen_of_the_comprehension_guide_says_what_one_can_do_there(self) -> None:
+        guide = {
+            entry["title"]: entry
+            for entry in self.entries
+            if entry["id"].startswith("comprehension:")
+        }
+        trader = guide["Trader, TRADER (client)"]
+        self.assertIn("Ce qu'on peut y faire : Ordre au marché, limite, stop", trader["text"])
+        self.assertEqual(
+            trader["source"], "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »"
+        )
+        for entry in self.entries:
+            if entry["id"].startswith("comprehension:4.5"):
+                self.assertEqual(entry["audience"], "user:read", entry["id"])
+
+    def test_administration_tabs_stay_closed_to_everyone_else(self) -> None:
+        sections = [entry for entry in self.entries if entry["id"].startswith("section:/admin")]
+        self.assertGreater(len(sections), 3)
+        for entry in sections:
+            self.assertNotEqual(entry["audience"], EVERYONE, entry["id"])
 
 
 if __name__ == "__main__":

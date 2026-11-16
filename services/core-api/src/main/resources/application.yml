@@ -194,6 +194,8 @@ floorlight:
       name: ${DALI_MODEL_NAME:}
       api-key: ${DALI_MODEL_API_KEY:}
       timeout: ${DALI_MODEL_TIMEOUT:6s}
+      # La mesure finale (EXT-120) : un fichier où chaque réponse du modèle est enregistrée ; vide, éteint
+      record-file: ${DALI_MODEL_RECORD_FILE:}
   # WebSocket STOMP (ADR-002 D4) : mêmes origines que CORS au gateway
   websocket:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:https://localhost:5443}

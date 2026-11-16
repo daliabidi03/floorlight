@@ -80,7 +80,7 @@ describe("Historique des transactions (TRD-05)", () => {
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(3);
     expect(rows[1]).toHaveTextContent("Croissance");
-    expect(rows[1]).toHaveTextContent(/1\s823,5 USD/);
+    expect(rows[1]).toHaveTextContent(/1\s823,50 USD/);
     expect(rows[2]).toHaveTextContent("Déclenché par le stop-loss");
     expect(screen.getByText("2 transactions")).toBeInTheDocument();
   });

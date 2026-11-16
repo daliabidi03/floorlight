@@ -7,11 +7,20 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import tn.esprit.floorlight.learning.domain.DaliPrompt;
 
 /**
@@ -26,7 +35,14 @@ class OpenAiCompatibleDaliWriterTest {
     private static final String MISSING_ANSWER =
             "{\"error\":{\"message\":\"The model does not exist or you do not have access to it.\"}}";
 
+    /** Un modèle au bout de son quota quotidien, comme Groq : 429 et « Retry-After » en secondes. */
+    private static final String EXHAUSTED_MODEL = "llama-epuise";
+
+    private static final String REST_SECONDS = "120";
+
     private HttpServer server;
+    private final List<String> askedModels = new CopyOnWriteArrayList<>();
+    private final MutableClock clock = new MutableClock(Instant.parse("2026-11-14T21:00:00Z"));
     private final AtomicReference<String> authorization = new AtomicReference<>();
     private final AtomicReference<String> sentBody = new AtomicReference<>();
     private int status = 200;
@@ -40,6 +56,14 @@ class OpenAiCompatibleDaliWriterTest {
             sentBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             // Comme Groq : un modèle absent du compte répond 404
             boolean isMissingModel = sentBody.get().contains("\"model\":\"" + MISSING_MODEL + "\"");
+            boolean isExhausted = sentBody.get().contains("\"model\":\"" + EXHAUSTED_MODEL + "\"");
+            askedModels.add(isExhausted ? EXHAUSTED_MODEL : "autre");
+            if (isExhausted) {
+                exchange.getResponseHeaders().add("Retry-After", REST_SECONDS);
+                exchange.sendResponseHeaders(429, -1);
+                exchange.close();
+                return;
+            }
             byte[] body = (isMissingModel ? MISSING_ANSWER : answer).getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(isMissingModel ? 404 : status, body.length);
@@ -57,7 +81,7 @@ class OpenAiCompatibleDaliWriterTest {
 
     private OpenAiCompatibleDaliWriter writer(String key) {
         String baseUrl = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1";
-        return new OpenAiCompatibleDaliWriter(baseUrl, "llama-3.3-70b-versatile", key, TIMEOUT);
+        return new OpenAiCompatibleDaliWriter(baseUrl, "llama-3.3-70b-versatile", key, TIMEOUT, "", clock);
     }
 
     @Test
@@ -97,7 +121,7 @@ class OpenAiCompatibleDaliWriterTest {
 
     @Test
     void withoutAddressTheWriterIsOff() {
-        OpenAiCompatibleDaliWriter off = new OpenAiCompatibleDaliWriter("", "", "", TIMEOUT);
+        OpenAiCompatibleDaliWriter off = new OpenAiCompatibleDaliWriter("", "", "", TIMEOUT, "", clock);
 
         assertThat(off.isEnabled()).isFalse();
         assertThat(off.write(REQUEST)).isEmpty();
@@ -106,8 +130,8 @@ class OpenAiCompatibleDaliWriterTest {
     @Test
     void aModelMissingFromTheAccountGivesWayToTheNextOneInTheList() {
         String baseUrl = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1";
-        OpenAiCompatibleDaliWriter writer =
-                new OpenAiCompatibleDaliWriter(baseUrl, MISSING_MODEL + ", qwen/qwen3.8-27b", "cle-de-test", TIMEOUT);
+        OpenAiCompatibleDaliWriter writer = new OpenAiCompatibleDaliWriter(
+                baseUrl, MISSING_MODEL + ", qwen/qwen3.8-27b", "cle-de-test", TIMEOUT, "", clock);
 
         assertThat(writer.write(REQUEST)).contains("Short answer.");
         assertThat(sentBody.get()).contains("\"model\":\"qwen/qwen3.8-27b\"");
@@ -117,9 +141,105 @@ class OpenAiCompatibleDaliWriterTest {
     void whenEveryModelIsMissingTheSiteEngineAnswersAlone() {
         String baseUrl = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1";
         OpenAiCompatibleDaliWriter writer =
-                new OpenAiCompatibleDaliWriter(baseUrl, MISSING_MODEL, "cle-de-test", TIMEOUT);
+                new OpenAiCompatibleDaliWriter(baseUrl, MISSING_MODEL, "cle-de-test", TIMEOUT, "", clock);
 
         assertThat(writer.write(REQUEST)).isEmpty();
+    }
+
+    @Test
+    void aModelAtTheEndOfItsQuotaIsNotCalledAgainBeforeTheAnnouncedTime() {
+        String baseUrl = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1";
+        OpenAiCompatibleDaliWriter writer = new OpenAiCompatibleDaliWriter(
+                baseUrl, EXHAUSTED_MODEL + ", qwen/qwen3.8-27b", "cle", TIMEOUT, "", clock);
+
+        assertThat(writer.write(REQUEST)).contains("Short answer.");
+        assertThat(writer.write(REQUEST)).contains("Short answer.");
+        // Le modèle épuisé n'a été appelé qu'une fois : la seconde question va droit au suivant
+        assertThat(askedModels).containsExactly(EXHAUSTED_MODEL, "autre", "autre");
+
+        // 120 secondes plus tard, il est rappelé
+        clock.advance(Duration.ofSeconds(121));
+        writer.write(REQUEST);
+        assertThat(askedModels).containsSubsequence(EXHAUSTED_MODEL, "autre", "autre", EXHAUSTED_MODEL);
+    }
+
+    @Test
+    void everyModelAtRestLeavesTheEngineWithoutAnyCall() {
+        String baseUrl = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1";
+        OpenAiCompatibleDaliWriter writer =
+                new OpenAiCompatibleDaliWriter(baseUrl, EXHAUSTED_MODEL, "cle", TIMEOUT, "", clock);
+
+        assertThat(writer.write(REQUEST)).isEmpty();
+        assertThat(writer.write(REQUEST)).isEmpty();
+
+        assertThat(askedModels).containsExactly(EXHAUSTED_MODEL);
+    }
+
+    /** Une horloge qu'on avance à la main. */
+    private static final class MutableClock extends Clock {
+        private Instant now;
+
+        MutableClock(Instant now) {
+            this.now = now;
+        }
+
+        void advance(Duration duration) {
+            now = now.plus(duration);
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return now;
+        }
+    }
+
+    @Test
+    void duringTheFinalMeasurementEachAnswerIsRecordedWithoutTheKeyNorThePrompt(@TempDir Path folder)
+            throws IOException {
+        Path file = folder.resolve("reponses.jsonl");
+        String baseUrl = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1";
+        OpenAiCompatibleDaliWriter writer = new OpenAiCompatibleDaliWriter(
+                baseUrl, "qwen/qwen3.8-27b", "cle-secrete", TIMEOUT, file.toString(), clock);
+        DaliPrompt.Request request = new DaliPrompt.Request(
+                "Règles", "Question : c quoi un ordre limite", true, 900, "answer", "c quoi un ordre limite");
+
+        writer.write(request);
+
+        List<String> lines = Files.readAllLines(file);
+        assertThat(lines).hasSize(1);
+        assertThat(lines.getFirst())
+                .contains("\"stage\":\"answer\"")
+                .contains("\"question\":\"c quoi un ordre limite\"")
+                .contains("\"model\":\"qwen/qwen3.8-27b\"")
+                .contains("\"answer\":\"Short answer.\"")
+                .contains("\"promptSha256\":\"" + DaliModelRecording.fingerprintOf(request) + "\"")
+                .doesNotContain("cle-secrete")
+                .doesNotContain("Règles");
+    }
+
+    @Test
+    void theFingerprintIsTheOneThePlayedModelComputes() {
+        // Même valeur dans infra/ci/test_dali_played_model.py : le modèle joué retrouve chaque réponse
+        assertThat(DaliModelRecording.fingerprintOf(new DaliPrompt.Request("Règles", "Question", true, 900)))
+                .isEqualTo("edba15e8745c1b11b566b1aa7e09819e4e6cd882ac1cb886f95414742ee71553");
+    }
+
+    @Test
+    void outsideTheMeasurementNothingIsRecorded(@TempDir Path folder) {
+        writer("cle").write(REQUEST);
+
+        assertThat(folder.toFile().list()).isEmpty();
+        assertThat(DaliModelRecording.to("").isOn()).isFalse();
     }
 
     @Test

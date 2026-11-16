@@ -366,6 +366,13 @@ tasks:
       # Outil gratuit lancé par npx, version figée dans le script (ADR-001) ; code 1 sous les cibles
       - node docs/captures/design/lighthouse.mjs
 
+  lighthouse:session:
+    desc: Mesure Lighthouse d'une page de l'application connectée, sur téléphone (task lighthouse:session -- /dashboard)
+    # Mot de passe des comptes de démonstration (DEMO_ACCOUNTS_PASSWORD), lu dans .env
+    dotenv: [".env"]
+    cmds:
+      - node docs/captures/design/lighthouse-session.mjs {{.CLI_ARGS}}
+
   rapport:
     desc: Exporter le rapport technique et le guide de compréhension (PDF) et la présentation (PDF, PPTX) de docs/rapport (environ 10 min)
     cmds:
@@ -472,7 +479,7 @@ tasks:
     desc: Le choix des jobs de la CI (ADR-032) et les actions d'audit acceptées par core-api
     dir: infra/ci
     cmds:
-      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions test_traceability test_seed_story test_clean_test_data test_dali_corpus
+      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions test_traceability test_seed_story test_clean_test_data test_dali_corpus test_dali_played_model
 
   test:web:
     dir: "{{.WEB_DIR}}"
@@ -511,6 +518,13 @@ tasks:
     cmds:
       # Comptes et analyses des parcours retirés même après un échec (EXT-18)
       - defer: { task: db:clean-test:run }
+      # Les parcours achètent et lisent des prix générés à toute heure : market-feed, seul à lire
+      # MARKET_SESSION_HOURS, est recréé en heures ignorées, puis remis en mode normal, même après
+      # un échec. Oublié deux fois à la main (09/11 et 16/11/2026 : ordres « en attente de
+      # l'ouverture », aucun prix en direct) : la tâche le fait elle-même.
+      - defer: cd ../.. && docker compose up -d --no-build --wait market-feed
+      - cd ../.. && MARKET_SESSION_HOURS=ignored docker compose up -d --no-build --wait market-feed
+      - cd ../.. && test "$(docker compose exec -T market-feed printenv MARKET_SESSION_HOURS)" = ignored
       # Un fichier précis : task test:e2e:stack -- e2e/risk-limits.spec.ts. La mesure des temps de
       # réponse, lancée seule avant les autres (playwright.config.ts), n'est alors pas rejouée.
       - npx playwright test {{if .CLI_ARGS}}--no-deps {{.CLI_ARGS}}{{end}}
@@ -550,10 +564,17 @@ tasks:
     desc: Construire l'interface, les paquets Java et toutes les images Docker
     deps: [env]
     cmds:
+      # Le corpus de Dali, relu dans le code et les documents à chaque construction (EXT-118)
+      - task: dali:corpus
       - cd {{.WEB_DIR}} && npm run build
       - for: { var: JAVA_SERVICES }
         cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q package -DskipTests
       - task: build:images
+
+  dali:corpus:
+    desc: Régénérer le corpus de Dali (routes, onglets, guides, formules, ADR, sources)
+    cmds:
+      - uv run -q --no-project --python 3.14 python infra/scripts/build_dali_corpus.py
 
   build:images:
     desc: Construire les images Docker sans extraire deux fois la même couche

@@ -1,10 +1,14 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
+import { useElementWidth } from "@/shared/lib/use-element-width";
 
 import { BackLink } from "./BackLink";
 import { PageDetails } from "./PageDetails";
+import { BANNER_MIN_HEADER_WIDTH, PageBanner } from "./PageBanner";
+import { FrenchText } from "./FrenchText";
 import { PagePurpose } from "./PagePurpose";
+import { PageAssistantContext } from "./page-assistant";
 
 interface PageHeaderProps {
   title: ReactNode;
@@ -48,12 +52,20 @@ export function PageHeader({
   headingLevel = 1,
 }: PageHeaderProps) {
   const Heading = headingLevel === 1 ? "h1" : "h3";
+  const [element, headerWidth] = useElementWidth<HTMLElement>(0);
+  // L'image a sa place à côté du titre seulement si l'en-tête est large (EXT-108) : dans la colonne
+  // étroite de Trader, le titre tombait sur deux lignes à côté d'elle (vu le 14/11/2026)
+  const hasRoomForBanner = headerWidth >= BANNER_MIN_HEADER_WIDTH;
+  const assistant = useContext(PageAssistantContext);
   return (
     <header
+      ref={element}
       data-page-header=""
-      className="page-header flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+      // Avec un bandeau (application, en-tête de 880 px et plus, EXT-108) : deux colonnes, le titre puis les
+      // actions à gauche, l'image à droite ; sans bandeau, la mise en page ne change pas
+      className="group/header page-header flex flex-col gap-4 md:flex-row md:items-end md:justify-between has-[[data-page-banner]]:grid has-[[data-page-banner]]:grid-cols-[minmax(0,1fr)_auto] has-[[data-page-banner]]:items-start has-[[data-page-banner]]:gap-x-10"
     >
-      <div className="min-w-0 md:flex-1">
+      <div className="min-w-0 md:flex-1 group-has-[[data-page-banner]]/header:col-start-1 group-has-[[data-page-banner]]/header:row-start-1">
         {backLink !== undefined && (
           <div className="mb-3">
             <BackLink to={backLink.to} label={backLink.label} />
@@ -68,7 +80,7 @@ export function PageHeader({
               data-entity-title={isEntityTitle ? "" : undefined}
               className="min-w-0 text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.015em] text-balance"
             >
-              {title}
+              {typeof title === "string" ? <FrenchText>{title}</FrenchText> : title}
             </Heading>
             {description !== undefined ? (
               <PageDetails topic={typeof title === "string" ? title : "cette page"}>
@@ -92,17 +104,27 @@ export function PageHeader({
           )}
         </div>
         {/* L'objectif de la page (EXT-62) ; pas dans un en-tête montré en exemple (/design) */}
-        {headingLevel === 1 && <PagePurpose className="mt-2" purpose={purpose} />}
+        {/* L'objectif, puis, dans l'application, le bouton qui ouvre Dali sur cette page (EXT-119) */}
+        {headingLevel === 1 &&
+          (assistant === null ? (
+            <PagePurpose className="mt-2" purpose={purpose} />
+          ) : (
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <PagePurpose purpose={purpose} />
+              {assistant}
+            </div>
+          ))}
         {children}
       </div>
       {actions !== undefined && (
         <div
           data-page-actions=""
-          className="flex min-w-0 flex-wrap items-end gap-3 md:max-w-[60%] md:shrink-0 md:justify-end"
+          className="flex min-w-0 flex-wrap items-end gap-3 md:max-w-[60%] md:shrink-0 md:justify-end group-has-[[data-page-banner]]/header:col-start-1 group-has-[[data-page-banner]]/header:row-start-2 group-has-[[data-page-banner]]/header:max-w-none group-has-[[data-page-banner]]/header:justify-start"
         >
           {actions}
         </div>
       )}
+      {headingLevel === 1 && hasRoomForBanner && <PageBanner />}
     </header>
   );
 }

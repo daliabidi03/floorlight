@@ -7,6 +7,7 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { PhoneFolded } from "@/shared/ui/PhoneFolded";
 import { Pagination } from "@/shared/ui/Pagination";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -35,12 +36,17 @@ export function TransactionsPage() {
         }
         badges={<DataBadge kind="simulated" />}
       />
-      <HistoryFiltersBar
-        key={JSON.stringify(history.view.filters)}
-        filters={history.view.filters}
-        portfolios={history.portfolios}
-        onApply={history.applyFilters}
-      />
+      {/* Sur un téléphone, les transactions d'abord : les filtres derrière un bouton */}
+      <PhoneFolded
+        activeCount={Object.values(history.view.filters).filter((value) => value !== "").length}
+      >
+        <HistoryFiltersBar
+          key={JSON.stringify(history.view.filters)}
+          filters={history.view.filters}
+          portfolios={history.portfolios}
+          onApply={history.applyFilters}
+        />
+      </PhoneFolded>
       {history.isLoading && (
         <div aria-busy="true">
           <Skeleton className="h-64 w-full" />

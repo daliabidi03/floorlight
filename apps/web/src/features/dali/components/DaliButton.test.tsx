@@ -15,11 +15,20 @@ import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 const DISCLAIMER = "Dali explique le site ; il ne donne jamais de conseil en investissement.";
+const CONVERSATION_ID = "11111111-2222-3333-4444-555555555555";
 
 interface SentQuestion {
   question: string;
   page?: string;
   history?: { question: string; answerSource?: string | null }[];
+}
+
+/** La réponse telle que le flux la rend (EXT-117) : « il cherche », puis la réponse vérifiée. */
+function streamResponse(answer: DaliAnswerResponse): Response {
+  const events =
+    `event:progress\ndata:${JSON.stringify({ stage: "SEARCHING", readings: [] })}\n\n` +
+    `event:answer\ndata:${JSON.stringify(answer)}\n\n`;
+  return new Response(events, { status: 200, headers: { "Content-Type": "text/event-stream" } });
 }
 
 function replyOf(overrides: Partial<DaliAnswerResponse>): DaliAnswerResponse {
@@ -33,6 +42,7 @@ function replyOf(overrides: Partial<DaliAnswerResponse>): DaliAnswerResponse {
     action: null,
     engine: "SEARCH",
     disclaimer: DISCLAIMER,
+    conversationId: CONVERSATION_ID,
     ...overrides,
   };
 }
@@ -134,9 +144,9 @@ describe("Dali, l'assistant du site (EXT-84, EXT-103)", () => {
 
   function stubDali() {
     const asked = vi.fn<FakeHandler>((init) =>
-      jsonResponse(200, reply(sentJson(init) as SentQuestion)),
+      streamResponse(reply(sentJson(init) as SentQuestion)),
     );
-    stubPlatform({ ...sessionHandlers(TRADER), "POST /api/v1/dali/questions": asked });
+    stubPlatform({ ...sessionHandlers(TRADER), "POST /api/v1/dali/questions/stream": asked });
     return asked;
   }
 
@@ -224,5 +234,267 @@ describe("Dali, l'assistant du site (EXT-84, EXT-103)", () => {
     await ask("merci");
     expect(await within(panel).findByText(/^Avec plaisir/)).toBeVisible();
     expect(within(panel).getByText("Écrit par un modèle de langue.")).toBeVisible();
+  });
+});
+
+describe("Mes conversations avec Dali (EXT-116)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const SUMMARY = {
+    id: CONVERSATION_ID,
+    title: "C'est quoi la VaR ?",
+    createdAt: "2026-11-14T20:00:00Z",
+    updatedAt: "2026-11-14T20:05:00Z",
+    exchangeCount: 1,
+  };
+
+  function stubHistory(conversations = [SUMMARY]) {
+    const asked = vi.fn<FakeHandler>((init) =>
+      streamResponse(reply(sentJson(init) as SentQuestion)),
+    );
+    const renamed = vi.fn<FakeHandler>((init) =>
+      jsonResponse(200, { ...SUMMARY, title: (sentJson(init) as { title: string }).title }),
+    );
+    const deleted = vi.fn<FakeHandler>(() => new Response(null, { status: 204 }));
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "POST /api/v1/dali/questions/stream": asked,
+      "GET /api/v1/dali/conversations": () => jsonResponse(200, conversations),
+      [`GET /api/v1/dali/conversations/${CONVERSATION_ID}`]: () =>
+        jsonResponse(200, {
+          conversation: SUMMARY,
+          exchanges: [
+            {
+              position: 1,
+              question: "C'est quoi la VaR ?",
+              answer: VAR_REPLY,
+              askedAt: "2026-11-14T20:00:00Z",
+            },
+          ],
+        }),
+      [`PATCH /api/v1/dali/conversations/${CONVERSATION_ID}`]: renamed,
+      [`DELETE /api/v1/dali/conversations/${CONVERSATION_ID}`]: deleted,
+    });
+    return { asked, renamed, deleted };
+  }
+
+  it("poursuit la même conversation : la question suivante part avec son identifiant", async () => {
+    const { asked } = stubHistory();
+    const { panel, ask } = await openDali();
+
+    await ask("C'est quoi la VaR ?");
+    await within(panel).findByText("Lire le passage : VaR (Value at Risk)");
+    await ask("et le put ?");
+
+    await waitFor(() => {
+      expect(asked).toHaveBeenCalledTimes(2);
+    });
+    const first = sentJson(asked.mock.calls[0]?.[0]) as { conversationId: string | null };
+    const second = sentJson(asked.mock.calls[1]?.[0]) as { conversationId: string | null };
+    expect(first.conversationId).toBeNull();
+    expect(second.conversationId).toBe(CONVERSATION_ID);
+  });
+
+  it("liste les conversations, en reprend une telle qu'elle a été répondue", async () => {
+    stubHistory();
+    const { user, panel } = await openDali();
+
+    await user.click(within(panel).getByRole("button", { name: "Mes conversations" }));
+    const list = await within(panel).findByRole("list", { name: "Mes conversations avec Dali" });
+    await user.click(within(list).getByRole("button", { name: /^C'est quoi la VaR \?/ }));
+
+    expect(
+      await within(panel).findByText("La perte qu'on ne dépasse qu'une fois sur vingt."),
+    ).toBeVisible();
+    expect(within(panel).getByText("C'est quoi la VaR ?")).toBeVisible();
+  });
+
+  it("renomme sur place, et ne supprime qu'après confirmation", async () => {
+    const { renamed, deleted } = stubHistory();
+    const { user, panel } = await openDali();
+    await user.click(within(panel).getByRole("button", { name: "Mes conversations" }));
+    const list = await within(panel).findByRole("list", { name: "Mes conversations avec Dali" });
+
+    await user.click(
+      within(list).getByRole("button", { name: "Renommer « C'est quoi la VaR ? »" }),
+    );
+    const field = within(list).getByLabelText("Nouveau titre");
+    await user.clear(field);
+    await user.type(field, "Ma VaR");
+    await user.click(within(list).getByRole("button", { name: "Enregistrer" }));
+    await waitFor(() => {
+      expect(renamed).toHaveBeenCalledOnce();
+    });
+    expect(sentJson(renamed.mock.calls[0]?.[0])).toEqual({ title: "Ma VaR" });
+
+    await user.click(
+      within(list).getByRole("button", { name: "Supprimer « C'est quoi la VaR ? »" }),
+    );
+    expect(deleted).not.toHaveBeenCalled();
+    expect(within(list).getByText("Supprimer « C'est quoi la VaR ? » ?")).toBeVisible();
+    await user.click(within(list).getByRole("button", { name: "Supprimer" }));
+    await waitFor(() => {
+      expect(deleted).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("sans conversation, le dit simplement", async () => {
+    stubHistory([]);
+    const { user, panel } = await openDali();
+
+    await user.click(within(panel).getByRole("button", { name: "Mes conversations" }));
+
+    expect(await within(panel).findByText(/^Aucune conversation pour l'instant/)).toBeVisible();
+  });
+});
+
+describe("Dali mis en valeur (EXT-119)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const QUESTIONS = [
+    "À quoi sert cette page ?",
+    "C'est quoi la VaR ?",
+    "Comment passer un ordre ?",
+  ];
+
+  function stubSuggestions() {
+    const asked = vi.fn<FakeHandler>((init) =>
+      streamResponse(reply(sentJson(init) as SentQuestion)),
+    );
+    const suggested = vi.fn<FakeHandler>((_init, url) =>
+      jsonResponse(200, {
+        questions: url.searchParams.get("page") === "/portfolios" ? QUESTIONS : [],
+      }),
+    );
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "POST /api/v1/dali/questions/stream": asked,
+      "GET /api/v1/dali/suggestions": suggested,
+    });
+    return { asked, suggested };
+  }
+
+  it("le panneau vide propose trois questions sur la page ouverte, posées d'un clic", async () => {
+    const { asked } = stubSuggestions();
+    const { user, panel } = await openDali("/portfolios");
+
+    const proposed = await within(panel).findByRole("list", { name: "Questions proposées" });
+    expect(
+      within(proposed)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(QUESTIONS);
+    await user.click(within(proposed).getByRole("button", { name: "C'est quoi la VaR ?" }));
+
+    await waitFor(() => {
+      expect(asked).toHaveBeenCalledOnce();
+    });
+    expect((sentJson(asked.mock.calls[0]?.[0]) as SentQuestion).question).toBe(
+      "C'est quoi la VaR ?",
+    );
+    expect(
+      await within(panel).findByText("La perte qu'on ne dépasse qu'une fois sur vingt."),
+    ).toBeVisible();
+  });
+
+  it("l'en-tête de la page ouvre Dali sur cette page", async () => {
+    stubSuggestions();
+    await renderAppAt("/portfolios");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Interroger Dali sur cette page" }));
+
+    const panel = await screen.findByRole("dialog", { name: "Dali, l'assistant du site" });
+    expect(await within(panel).findByRole("list", { name: "Questions proposées" })).toBeVisible();
+  });
+});
+
+describe("Dali sans suggestions (EXT-119)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reste utilisable : ni squelette sans fin, ni question proposée", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "GET /api/v1/dali/suggestions": () =>
+        jsonResponse(503, { status: 503, detail: "Indisponible." }),
+    });
+    const { panel } = await openDali();
+
+    expect(await within(panel).findByText(/^En français, en anglais ou en derja/)).toBeVisible();
+    await waitFor(() => {
+      expect(within(panel).queryByText("Sur cette page")).toBeNull();
+    });
+    expect(within(panel).getByLabelText("Votre question à Dali")).toBeEnabled();
+  });
+});
+
+describe("Dali au fur et à mesure (EXT-117)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("dit ce qu'il lit avant la réponse, puis rend la réponse vérifiée", async () => {
+    const encoder = new TextEncoder();
+    let send: (text: string) => void = () => undefined;
+    let close: () => void = () => undefined;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        send = (text) => {
+          controller.enqueue(encoder.encode(text));
+        };
+        close = () => {
+          controller.close();
+        };
+      },
+    });
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "POST /api/v1/dali/questions/stream": () =>
+        new Response(body, { status: 200, headers: { "Content-Type": "text/event-stream" } }),
+    });
+    const { panel, ask } = await openDali();
+
+    await ask("C'est quoi la VaR ?");
+    send(`event:progress\ndata:${JSON.stringify({ stage: "SEARCHING", readings: [] })}\n\n`);
+    expect(await within(panel).findByText("Je cherche dans les contenus du site…")).toBeVisible();
+    send(
+      `event:progress\ndata:${JSON.stringify({
+        stage: "READING",
+        readings: [{ title: "VaR (Value at Risk)", source: "Le glossaire" }],
+      })}\n\n`,
+    );
+    const reading = await within(panel).findByRole("list", { name: "Ce que lit Dali" });
+    expect(reading).toHaveTextContent("VaR (Value at Risk) (Le glossaire)");
+
+    send(`event:answer\ndata:${JSON.stringify(VAR_REPLY)}\n\n`);
+    close();
+    expect(
+      await within(panel).findByText("La perte qu'on ne dépasse qu'une fois sur vingt."),
+    ).toBeVisible();
+    expect(within(panel).queryByRole("list", { name: "Ce que lit Dali" })).toBeNull();
+  });
+
+  it("une question refusée en route le dit, sans réponse inventée", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "POST /api/v1/dali/questions/stream": () =>
+        new Response(
+          `event:problem\ndata:${JSON.stringify({ code: "CONVERSATION_NOT_FOUND", detail: "Cette conversation n'existe pas ou plus." })}\n\n`,
+          { status: 200, headers: { "Content-Type": "text/event-stream" } },
+        ),
+    });
+    const { panel, ask } = await openDali();
+
+    await ask("et ensuite ?");
+
+    expect(await within(panel).findByRole("alert")).toHaveTextContent(
+      "Cette conversation n'existe pas ou plus.",
+    );
   });
 });

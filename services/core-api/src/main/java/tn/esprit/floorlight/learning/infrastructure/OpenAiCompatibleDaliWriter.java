@@ -6,16 +6,21 @@ import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import java.net.http.HttpClient;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import tn.esprit.floorlight.learning.domain.DaliPrompt;
@@ -34,9 +39,19 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
     private static final Logger LOGGER = LoggerFactory.getLogger(OpenAiCompatibleDaliWriter.class);
     private static final double TEMPERATURE = 0.2;
     private static final Duration OPEN_STATE = Duration.ofMinutes(1);
+    /** Un quota atteint sans durée annoncée : le modèle se repose une minute (EXT-117). */
+    private static final Duration DEFAULT_REST = Duration.ofMinutes(1);
+    /** Au plus une journée : le quota quotidien de Groq se renouvelle sur 24 heures. */
+    private static final Duration LONGEST_REST = Duration.ofDays(1);
 
     private final List<String> models;
     private final String apiKey;
+    private final Clock clock;
+    /** Le modèle au bout de son quota, jusqu'à quand : on ne le rappelle pas avant (EXT-117). */
+    private final Map<String, Instant> restingUntil = new ConcurrentHashMap<>();
+    /** La mesure finale (EXT-120) : chaque réponse enregistrée, si un fichier est donné. */
+    private final DaliModelRecording recording;
+
     private final RestClient client;
     private final CircuitBreaker circuitBreaker = CircuitBreaker.of(
             "dali-writer",
@@ -51,7 +66,11 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
             @Value("${floorlight.dali.model.base-url:}") String baseUrl,
             @Value("${floorlight.dali.model.name:}") String model,
             @Value("${floorlight.dali.model.api-key:}") String apiKey,
-            @Value("${floorlight.dali.model.timeout:6s}") Duration timeout) {
+            @Value("${floorlight.dali.model.timeout:6s}") Duration timeout,
+            @Value("${floorlight.dali.model.record-file:}") String recordFile,
+            Clock clock) {
+        this.clock = clock;
+        this.recording = DaliModelRecording.to(recordFile);
         this.models = Arrays.stream(model.split(","))
                 .map(String::strip)
                 .filter(name -> !name.isEmpty())
@@ -117,11 +136,21 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
     private Optional<String> firstAnswer(DaliPrompt.Request request) {
         RestClientException lastFailure = null;
         for (String model : models) {
+            // Un modèle au bout de son quota n'est pas rappelé avant l'heure qu'il a annoncée : la
+            // question n'attend pas sa réponse d'erreur, et le quota du suivant sert (EXT-117)
+            if (isResting(model)) {
+                continue;
+            }
             try {
+                Instant asked = clock.instant();
                 Optional<String> answer = ask(model, request);
                 if (answer.isPresent()) {
+                    recording.keep(request, model, Duration.between(asked, clock.instant()), answer.get());
                     return answer;
                 }
+            } catch (HttpClientErrorException.TooManyRequests quotaReached) {
+                restingUntil.put(model, clock.instant().plus(restOf(quotaReached)));
+                LOGGER.info("modèle {} au bout de son quota, au repos jusqu'à {}", model, restingUntil.get(model));
             } catch (RestClientException failure) {
                 lastFailure = failure;
                 LOGGER.info(
@@ -134,6 +163,30 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
             throw lastFailure;
         }
         return Optional.empty();
+    }
+
+    private boolean isResting(String model) {
+        Instant until = restingUntil.get(model);
+        if (until == null) {
+            return false;
+        }
+        if (!clock.instant().isBefore(until)) {
+            restingUntil.remove(model, until);
+            return false;
+        }
+        return true;
+    }
+
+    /** La durée annoncée par le fournisseur (en-tête « Retry-After », en secondes), bornée. */
+    static Duration restOf(HttpClientErrorException.TooManyRequests quotaReached) {
+        String announced = quotaReached.getResponseHeaders() == null
+                ? null
+                : quotaReached.getResponseHeaders().getFirst(HttpHeaders.RETRY_AFTER);
+        if (announced == null || !announced.strip().matches("\\d+")) {
+            return DEFAULT_REST;
+        }
+        Duration rest = Duration.ofSeconds(Long.parseLong(announced.strip()));
+        return rest.compareTo(LONGEST_REST) > 0 ? LONGEST_REST : rest;
     }
 
     private Optional<String> ask(String model, DaliPrompt.Request request) {

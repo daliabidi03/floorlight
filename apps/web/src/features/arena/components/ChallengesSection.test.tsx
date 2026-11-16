@@ -44,8 +44,14 @@ describe("L'Arène : défis et badges (FOR-06)", () => {
     expect(
       screen.getByRole("progressbar", { name: "Progression : Dix ordres exécutés" }),
     ).toHaveAttribute("aria-valuetext", "3 sur 10");
+    // Pas encore gagné : aucune date, la progression le dit (EXT-113)
     const podium = within(list).getByRole("heading", { name: "Sur le podium" }).closest("li");
-    expect(within(podium as HTMLElement).getByText("Badge à gagner")).toBeVisible();
+    expect(within(podium as HTMLElement).queryByText(/^Gagné le/)).toBeNull();
+    expect(
+      within(podium as HTMLElement).getByRole("progressbar", {
+        name: "Progression : Sur le podium",
+      }),
+    ).toHaveAttribute("aria-valuetext", "0 sur 1");
   });
 
   it("on passe des concours aux défis par l'onglet, et l'adresse le garde", async () => {

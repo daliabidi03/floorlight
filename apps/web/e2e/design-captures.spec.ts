@@ -156,10 +156,8 @@ test.describe("captures du design", () => {
     await capture(page, "fiche-actif", "/markets/KO", () => heading(page));
     await capture(page, "trader", "/trade?symbol=KO", () => heading(page));
     await capture(page, "portefeuilles", "/portfolios", () => heading(page));
-    await capture(page, "portefeuille", portfolioPath, async () => {
-      await heading(page);
-      await expect(page.getByRole("table", { name: "Positions ouvertes" })).toBeVisible();
-    });
+    // Marché fermé (week-end, nuit) : les achats attendent, le portefeuille montre son état vide
+    await capture(page, "portefeuille", portfolioPath, () => heading(page));
     await capture(page, "historique", "/transactions", () => heading(page));
     await capture(page, "profil", "/profile", () => heading(page));
     await capture(page, "mes-analyses", "/my-analyses", () => heading(page));

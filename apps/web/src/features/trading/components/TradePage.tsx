@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
@@ -41,6 +42,16 @@ export function TradePage() {
     ? requestedSymbol
     : "";
 
+  const tradableSymbols = useMemo(
+    () =>
+      new Set(catalogue.instruments.filter((item) => item.isTradable).map((item) => item.symbol)),
+    [catalogue.instruments],
+  );
+  // Un instrument choisi d'un clic dans la liste de suivi : le ticket repart dessus, avec ce
+  // symbole tout de suite (l'adresse suit un instant après). Un instrument tapé dans le ticket ne
+  // change rien ici : rien de ce qui est saisi ne se perd
+  const [picked, setPicked] = useState<{ symbol: string; count: number } | null>(null);
+
   const isReady = portfolios !== null && portfolio !== null && !catalogue.isLoading;
   const header = (
     <PageHeader
@@ -80,11 +91,11 @@ export function TradePage() {
               la page. Sur grand écran, il monte à côté du titre : son bouton reste à l'écran */}
           <div className="lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <OrderTicket
-              key={portfolio.id}
+              key={`${portfolio.id}-${String(picked?.count ?? 0)}`}
               portfolios={portfolios}
               instruments={catalogue.instruments}
               positions={positions ?? []}
-              defaults={{ portfolioId: portfolio.id, symbol, side }}
+              defaults={{ portfolioId: portfolio.id, symbol: picked?.symbol ?? symbol, side }}
               onPortfolioChange={(next) => {
                 setSearchParams((current) => {
                   current.set("portfolioId", next);
@@ -103,7 +114,20 @@ export function TradePage() {
             />
           </div>
           <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2">
-            <TradeChartPanel symbol={symbol} />
+            <TradeChartPanel
+              symbol={symbol}
+              tradableSymbols={tradableSymbols}
+              onPick={(next) => {
+                setSearchParams(
+                  (current) => {
+                    current.set("symbol", next);
+                    return current;
+                  },
+                  { replace: true },
+                );
+                setPicked((current) => ({ symbol: next, count: (current?.count ?? 0) + 1 }));
+              }}
+            />
             {symbol !== "" && <OrderBookCard symbol={symbol} />}
           </div>
         </div>

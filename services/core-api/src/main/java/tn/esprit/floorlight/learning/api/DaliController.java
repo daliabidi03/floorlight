@@ -1,37 +1,58 @@
 package tn.esprit.floorlight.learning.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.PreDestroy;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import tn.esprit.floorlight.learning.application.DaliAssistant;
 import tn.esprit.floorlight.learning.application.DaliAssistant.Previous;
+import tn.esprit.floorlight.learning.application.DaliAssistant.Reading;
 import tn.esprit.floorlight.learning.application.DaliAssistant.Reply;
+import tn.esprit.floorlight.learning.application.DaliHistory;
 import tn.esprit.floorlight.learning.application.DaliService.Written;
+import tn.esprit.floorlight.learning.application.DaliSuggestionsService;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Answer;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Kind;
 import tn.esprit.floorlight.learning.domain.DaliEngine.Passage;
+import tn.esprit.floorlight.shared.BusinessException;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Dali, l'assistant du site (EXT-84, EXT-103, ADR-062, ADR-074, ADR-078) : un message, avec la page
  * ouverte et la conversation ; la réponse courte d'abord, dans la langue du message, puis les
  * passages cités et leur source. Ouvert à tout compte connecté ; il ne lit que ce que ses permissions
- * ouvrent (rien de l'administration pour un client), et seulement les données de ce compte.
+ * ouvrent (rien de l'administration pour un client), et seulement les données de ce compte. Chaque
+ * échange est gardé dans la conversation de son titulaire (EXT-116, ADR-082).
  */
 @RestController
 @RequestMapping("/api/v1/dali")
@@ -51,10 +72,31 @@ public class DaliController {
 
     private static final String QUESTION_KIND = "QUESTION";
 
-    private final DaliAssistant dali;
+    private static final Logger LOGGER = LoggerFactory.getLogger(DaliController.class);
+    /** Au-delà, la réponse attendue n'arrivera plus : le flux se ferme. */
+    private static final Duration STREAM_TIMEOUT = Duration.ofSeconds(30);
 
-    public DaliController(DaliAssistant dali) {
+    private static final String PROGRESS = "progress";
+    private static final String ANSWER = "answer";
+    private static final String PROBLEM = "problem";
+    private static final String SEARCHING = "SEARCHING";
+    private static final String READING = "READING";
+    private static final String UNAVAILABLE = "Dali ne peut pas répondre pour le moment. Réessayez dans un instant.";
+
+    /** Chaque réponse au fur et à mesure sur son fil virtuel (EXT-117). */
+    private final ExecutorService streams = Executors.newVirtualThreadPerTaskExecutor();
+
+    private final DaliAssistant dali;
+    private final DaliHistory history;
+    private final DaliSuggestionsService suggestions;
+    private final JsonMapper jsonMapper;
+
+    public DaliController(
+            DaliAssistant dali, DaliHistory history, DaliSuggestionsService suggestions, JsonMapper jsonMapper) {
         this.dali = dali;
+        this.history = history;
+        this.suggestions = suggestions;
+        this.jsonMapper = jsonMapper;
     }
 
     public record DaliPreviousQuestion(
@@ -78,7 +120,13 @@ public class DaliController {
 
             @Schema(description = "Les questions précédentes de la conversation, la plus ancienne d'abord")
             @Size(max = MAX_HISTORY)
-            List<@Valid DaliPreviousQuestion> history) {}
+            List<@Valid DaliPreviousQuestion> history,
+
+            @Schema(
+                    types = {"string", "null"},
+                    format = "uuid",
+                    description = "La conversation à poursuivre (EXT-116) ; vide : une nouvelle conversation")
+            UUID conversationId) {}
 
     public record DaliCitationResponse(
             @Schema(description = "L'identifiant du passage (« glossary:limit-order », « page:/trade »)")
@@ -143,7 +191,33 @@ public class DaliController {
             @Schema(description = "SEARCH (le moteur du site) ou MODEL (rédigé par le modèle, à partir des passages)")
             String engine,
 
-            String disclaimer) {}
+            String disclaimer,
+
+            @Schema(
+                    types = {"string", "null"},
+                    format = "uuid",
+                    description = "La conversation où l'échange est gardé (EXT-116) ; vide dans une conversation relue")
+            UUID conversationId) {
+
+        DaliAnswerResponse inConversation(UUID id) {
+            return new DaliAnswerResponse(
+                    kind, language, message, answer, related, options, action, engine, disclaimer, id);
+        }
+    }
+
+    public record DaliSuggestionsResponse(
+            @Schema(description = "Trois questions qui ont leur réponse dans les contenus du site")
+            List<String> questions) {}
+
+    @GetMapping("/suggestions")
+    @Operation(
+            operationId = "getDaliSuggestions",
+            summary = "Les trois questions que Dali propose sur une page (EXT-119)")
+    public DaliSuggestionsResponse getDaliSuggestions(
+            @RequestParam(defaultValue = "") @Size(max = MAX_PAGE_LENGTH) @Pattern(regexp = "^(/[^\\s]*)?$")
+                    String page) {
+        return new DaliSuggestionsResponse(suggestions.forPage(page));
+    }
 
     @PostMapping("/questions")
     @Operation(
@@ -151,20 +225,117 @@ public class DaliController {
             summary = "Poser une question à Dali : la réponse vient des contenus du site, avec sa source")
     public DaliAnswerResponse askDali(
             @Valid @RequestBody DaliQuestionRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return answered(request, jwt, readings -> {});
+    }
+
+    /** Ce que Dali lit pendant qu'il rédige (EXT-117) : un titre et une source, jamais un texte. */
+    public record DaliReadingResponse(String title, String source) {}
+
+    /** Une étape de la réponse : SEARCHING (il cherche), puis READING (ce qu'il lit). */
+    public record DaliProgressResponse(String stage, List<DaliReadingResponse> readings) {}
+
+    /** Une question qui n'a pas pu être répondue : son code et ce qu'il faut savoir. */
+    public record DaliProblemResponse(String code, String detail) {}
+
+    @PostMapping(value = "/questions/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @ApiResponse(
+            responseCode = "200",
+            description = "Les événements, dans l'ordre : progress (SEARCHING, puis READING), puis answer ou problem",
+            content =
+                    @Content(
+                            mediaType = MediaType.TEXT_EVENT_STREAM_VALUE,
+                            schema =
+                                    @Schema(
+                                            oneOf = {
+                                                DaliProgressResponse.class,
+                                                DaliAnswerResponse.class,
+                                                DaliProblemResponse.class
+                                            })))
+    @Operation(
+            operationId = "askDaliStream",
+            summary = "La même question, au fur et à mesure (EXT-117) : des événements « progress » (il "
+                    + "cherche, puis ce qu'il lit), puis « answer » (la réponse vérifiée) ou « problem »")
+    public SseEmitter askDaliStream(
+            @Valid @RequestBody DaliQuestionRequest request,
+            @AuthenticationPrincipal Jwt jwt,
+            HttpServletResponse response) {
+        // Nginx relaie chaque événement dès qu'il part, sans le garder en mémoire tampon
+        response.setHeader("X-Accel-Buffering", "no");
+        SseEmitter emitter = new SseEmitter(STREAM_TIMEOUT.toMillis());
+        streams.execute(() -> stream(emitter, request, jwt));
+        return emitter;
+    }
+
+    private void stream(SseEmitter emitter, DaliQuestionRequest request, Jwt jwt) {
+        try {
+            emitter.send(SseEmitter.event().name(PROGRESS).data(new DaliProgressResponse(SEARCHING, List.of())));
+            DaliAnswerResponse answer = answered(request, jwt, readings -> sendReadings(emitter, readings));
+            emitter.send(SseEmitter.event().name(ANSWER).data(answer));
+            emitter.complete();
+        } catch (BusinessException refused) {
+            sendProblem(emitter, new DaliProblemResponse(refused.code(), refused.getMessage()));
+        } catch (IOException gone) {
+            // La personne a fermé le panneau : rien à lui envoyer
+            emitter.completeWithError(gone);
+        } catch (RuntimeException failure) {
+            LOGGER.error("réponse de Dali interrompue", failure);
+            sendProblem(emitter, new DaliProblemResponse("DALI_UNAVAILABLE", UNAVAILABLE));
+        }
+    }
+
+    private static void sendReadings(SseEmitter emitter, List<Reading> readings) {
+        try {
+            emitter.send(SseEmitter.event()
+                    .name(PROGRESS)
+                    .data(new DaliProgressResponse(
+                            READING,
+                            readings.stream()
+                                    .map(reading -> new DaliReadingResponse(reading.title(), reading.source()))
+                                    .toList())));
+        } catch (IOException gone) {
+            // Le panneau est fermé : la réponse se rédige quand même et sera gardée dans l'historique
+            LOGGER.debug("étape de Dali non envoyée : {}", gone.getMessage());
+        }
+    }
+
+    private static void sendProblem(SseEmitter emitter, DaliProblemResponse problem) {
+        try {
+            emitter.send(SseEmitter.event().name(PROBLEM).data(problem));
+            emitter.complete();
+        } catch (IOException gone) {
+            emitter.completeWithError(gone);
+        }
+    }
+
+    /** La question répondue, et l'échange gardé dans la conversation de son titulaire (EXT-116). */
+    private DaliAnswerResponse answered(DaliQuestionRequest request, Jwt jwt, Consumer<List<Reading>> onReading) {
         List<String> permissions = jwt.getClaimAsStringList("permissions");
-        List<Previous> history = request.history() == null
+        List<Previous> previous = request.history() == null
                 ? List.of()
                 : request.history().stream()
-                        .map(previous -> new Previous(previous.question(), previous.answerSource()))
+                        .map(question -> new Previous(question.question(), question.answerSource()))
                         .toList();
         Reply reply = dali.ask(
                 request.question(),
                 request.page() == null ? "" : request.page(),
-                history,
+                previous,
                 permissions == null ? Set.of() : Set.copyOf(permissions),
                 UUID.fromString(jwt.getSubject()),
-                roleOf(jwt));
-        return responseOf(reply.answer(), reply.written());
+                roleOf(jwt),
+                onReading);
+        DaliAnswerResponse response = responseOf(reply.answer(), reply.written());
+        // Gardée telle qu'elle est rendue, pour la réafficher à l'identique (EXT-116)
+        UUID conversationId = history.record(
+                UUID.fromString(jwt.getSubject()),
+                request.conversationId(),
+                request.question(),
+                jsonMapper.writeValueAsString(response));
+        return response.inConversation(conversationId);
+    }
+
+    @PreDestroy
+    void stopStreams() {
+        streams.close();
     }
 
     /** Les rôles du jeton, en mots (« trader ») : le modèle adapte la formulation, rien de plus. */
@@ -213,6 +384,7 @@ public class DaliController {
                 options,
                 action,
                 written.isModel() ? "MODEL" : "SEARCH",
-                DISCLAIMER);
+                DISCLAIMER,
+                null);
     }
 }

@@ -107,6 +107,13 @@ Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes
 |---|---|---|
 | Titres, partout | **Bodoni Moda** (Didone, axe de taille optique) | 400 à 600 |
 | Texte de la partie publique | **Bodoni Moda** | 400, 500 |
+
+**Composition** (ADR-079, 14/11/2026) :
+- titres équilibrés (`text-wrap: balance`) ;
+- pas d'orphelin en fin de paragraphe (`text-wrap: pretty`) ;
+- dans l'application, 75 signes au plus par ligne de texte courant ;
+- une image réelle par page : en bandeau à droite d'un en-tête d'au moins 880 px, en vignette sinon ;
+- les états vides prennent l'image de leur page.
 | Texte de l'application | **Atkinson Hyperlegible Next** | 400, 500, 600 |
 | Chiffres, prix, code | **Atkinson Hyperlegible Mono** avec `font-variant-numeric: tabular-nums` | 400, 500 |
 | Trois moments de l'accueil | **Caveat Brush** | 400 |
@@ -337,6 +344,12 @@ Un seul système de mouvement, réutilisé partout. **En cas de conflit, la lisi
 - **Une valeur qui change ne déplace rien** : largeur fixe et texte calé à gauche (un texte aligné à droite qui change de longueur compte comme un décalage).
 - **Moins d'animations** (`prefers-reduced-motion`) : plus aucun déplacement, reflet ni défilement, ni défilement doux, parallaxe, zoom ou morphing ; les apparitions et les transitions deviennent un fondu de 120 ms.
 - **Vérifié par des tests** : tokens CSS et TypeScript identiques ; composants (valeur finale exacte, lecteurs d'écran, préférence réduite) ; dans un vrai navigateur, préférence réduite, transitions de vue, aucune tâche longue de plus de 50 ms ni aucun décalage de mise en page pendant les animations.
+- **Défilement dans l'application** (ADR-079, 14/11/2026) :
+  - un seul gestionnaire de défilement, Motion (`useScroll`), et des observateurs d'intersection pour ce qui apparaît ;
+  - **rien de ce qui est à l'écran à l'ouverture ne bouge**. Seules les sections qui commencent sous le premier écran montent de 16 px en apparaissant, et les indicateurs sous le premier écran comptent jusqu'à leur valeur ;
+  - barre de progression en or sur les pages de plus de deux écrans ;
+  - navigation de section collée (`SectionNav`) sur les pages longues ;
+  - parallaxe de 24 px au plus sur l'image du bandeau de page.
 
 ---
 

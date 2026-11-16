@@ -6,8 +6,18 @@ import { LivePrice } from "./LivePrice";
 import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
 
-/** Le dernier cours et sa variation, gardés à portée de vue dans la barre d'onglets (EXT-23). */
-export function InstrumentBarQuote({ instrument }: { instrument: InstrumentDetail }) {
+/**
+ * Le dernier cours et sa variation, gardés à portée de vue dans la barre d'onglets (EXT-23), et
+ * en grand sous le nom dans l'en-tête de la fiche (`isLarge`, EXT-110) : le chiffre clé d'abord,
+ * dès le premier écran, téléphone compris.
+ */
+export function InstrumentBarQuote({
+  instrument,
+  isLarge = false,
+}: {
+  instrument: InstrumentDetail;
+  isLarge?: boolean;
+}) {
   const { quotes } = useLiveQuotes([instrument.symbol]);
   const platformSource = useMarketFeedStatus().status?.source;
   const live = quotes[instrument.symbol];
@@ -15,7 +25,14 @@ export function InstrumentBarQuote({ instrument }: { instrument: InstrumentDetai
     return null;
   }
   return (
-    <p className="flex items-baseline gap-2 text-sm">
+    <p
+      data-instrument-quote={isLarge ? "header" : "bar"}
+      className={
+        isLarge
+          ? "flex flex-wrap items-baseline gap-x-3 gap-y-1 text-base [&_[data-generated-at]]:text-3xl"
+          : "flex items-baseline gap-2 text-sm"
+      }
+    >
       <span className="sr-only">Dernier cours</span>
       <LivePrice live={live} tickSize={instrument.tickSize} />
       <span className="text-xs text-text-muted">{instrument.currency}</span>

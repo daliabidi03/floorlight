@@ -6,11 +6,9 @@ export function progressText(challenge: ChallengeResponse): string {
   return `${formatNumber(challenge.progress, 0)} sur ${formatNumber(challenge.target, 0)}`;
 }
 
-/** « Gagné le 03/11/2026 », ou « Badge à gagner ». */
-export function badgeStatusText(challenge: ChallengeResponse): string {
-  return challenge.achievedAt === null
-    ? "Badge à gagner"
-    : `Gagné le ${formatDate(challenge.achievedAt)}`;
+/** « Gagné le 03/11/2026 » ; rien pour un badge pas encore gagné. */
+export function earnedText(challenge: ChallengeResponse): string | null {
+  return challenge.achievedAt === null ? null : `Gagné le ${formatDate(challenge.achievedAt)}`;
 }
 
 /** « 4 badges sur 9 », « 1 badge sur 9 » */

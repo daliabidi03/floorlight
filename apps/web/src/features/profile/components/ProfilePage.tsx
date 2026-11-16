@@ -3,6 +3,7 @@ import { NotificationPreferencesCard } from "@/features/notifications/components
 import { useScrollToHash } from "@/shared/lib/use-scroll-to-hash";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { SectionNav } from "@/shared/ui/SectionNav";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { AccountCard } from "./AccountCard";
@@ -49,24 +50,12 @@ export function ProfilePage() {
         {account !== null && (
           <>
             <ProfileIdentity account={account} />
-            <nav aria-label="Sections du profil">
-              <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                {SECTIONS.map((section) => (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      className="inline-flex min-h-10 items-center text-text-muted underline-offset-4 hover:text-text hover:underline"
-                    >
-                      {section.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
             <ProfileGlance />
           </>
         )}
       </div>
+      {/* Collée en haut sur toute la page (EXT-109) : enfant direct de la colonne des sections */}
+      {account !== null && <SectionNav label="Sections du profil" sections={SECTIONS} />}
       {account !== null && (
         <>
           <ProfileSection id="identite" title="Identité">

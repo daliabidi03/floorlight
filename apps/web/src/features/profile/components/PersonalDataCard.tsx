@@ -59,7 +59,8 @@ export function PersonalDataCard({ account }: { account: AccountResponse }) {
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <p className="text-sm text-text-muted">
-            Téléchargez toutes les données que Floorlight détient sur vous, au format JSON.
+            Téléchargez toutes les données que Floorlight détient sur vous, au format JSON :
+            conversations avec Dali comprises.
           </p>
           <Button
             variant="secondary"
@@ -74,7 +75,7 @@ export function PersonalDataCard({ account }: { account: AccountResponse }) {
         </div>
         <Modal
           title="Supprimer mon compte"
-          description="Votre e-mail, votre pseudonyme, votre mot de passe et votre double authentification seront effacés. Le journal d'audit ne garde qu'un identifiant anonyme. Cette action est définitive."
+          description="Votre e-mail, votre pseudonyme, votre mot de passe et votre double authentification seront effacés. Vos conversations avec Dali aussi. Le journal d'audit ne garde qu'un identifiant anonyme. Cette action est définitive."
           trigger={
             <Button
               variant="danger"

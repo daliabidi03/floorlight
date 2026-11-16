@@ -9,6 +9,7 @@ import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { ExplainCard } from "@/shared/ui/ExplainCard";
 import { Notice } from "@/shared/ui/Notice";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import {
@@ -120,12 +121,9 @@ export function TrendPredictionView({ prediction }: { prediction: TrendPredictio
           </p>
         }
       />
-      <details className="rounded-card surface-glass border p-4">
-        {/* Le résumé est déjà un bouton : la bulle « C'est quoi ? » va dans le contenu */}
-        <summary className="cursor-pointer font-medium text-text">
-          Comparaison des modèles ({model.scores.length})
-        </summary>
-        <div className="mt-3 flex flex-col gap-3">
+      {/* Le titre du volet est déjà un bouton : la bulle « C'est quoi ? » va dans le contenu */}
+      <FoldedPanel title={`Comparaison des modèles (${String(model.scores.length)})`}>
+        <div className="flex flex-col gap-3">
           <p className="text-sm text-text-muted">
             <TermLabel label="Validation walk-forward" code="walk-forward" /> : séances de test du{" "}
             {formatDate(model.firstTestDay)} au {formatDate(model.lastTestDay)}, jamais vues par le
@@ -133,7 +131,7 @@ export function TrendPredictionView({ prediction }: { prediction: TrendPredictio
           </p>
           <ModelComparisonTable model={model} />
         </div>
-      </details>
+      </FoldedPanel>
       <TrendGuide />
       <p className="text-sm text-text-muted">
         <ModelName algorithm={model.chosenAlgorithm} label={model.chosenLabel} />, version{" "}

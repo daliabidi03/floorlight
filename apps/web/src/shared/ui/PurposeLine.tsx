@@ -27,7 +27,8 @@ export function PurposeLine({
           height={THUMBNAIL_SIZE}
           loading="lazy"
           decoding="async"
-          className="archive-image size-12 shrink-0 rounded-field object-cover"
+          // Avec le bandeau de l'en-tête (EXT-108), la même image ne se montre pas deux fois
+          className="archive-image size-12 shrink-0 rounded-field object-cover group-has-[[data-page-banner]]/header:hidden"
         />
       )}
       {/* Une seule ligne, sans étiquette visible (EXT-87) : le lecteur d'écran l'annonce */}

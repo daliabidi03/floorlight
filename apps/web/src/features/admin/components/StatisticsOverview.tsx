@@ -8,6 +8,7 @@ import { usePlatformStatistics } from "../hooks/usePlatformStatistics";
 import { STATISTICS_REFRESH_INTERVAL_MS } from "../hooks/useClientPerformances";
 import { count } from "../utils/statistics-text";
 import { ActiveClientsCard } from "./ActiveClientsCard";
+import { DaliUsageCard } from "./DaliUsageCard";
 import { ModuleUsageCard } from "./ModuleUsageCard";
 import { OrdersPerDayCard } from "./OrdersPerDayCard";
 import { PerformanceDistributionCard } from "./PerformanceDistributionCard";
@@ -80,6 +81,7 @@ export function StatisticsOverview() {
             <ModuleUsageCard modules={data.moduleUsage} />
             <RiskAlertsCard alerts={data.riskAlerts} />
             <TradedAmountsCard totals={data.tradedByCurrency} days={data.volumes} />
+            <DaliUsageCard />
           </div>
           <p className="text-xs text-text-muted">
             Jours en UTC. Les jours jusqu'au {lastClosedDay(data.closedUntil)} inclus sont rangés

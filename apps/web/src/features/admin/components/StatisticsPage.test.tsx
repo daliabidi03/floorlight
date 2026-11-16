@@ -149,6 +149,8 @@ function platform(handlers: Record<string, FakeHandler> = {}) {
         page(url.searchParams.get("population") === "DEMO" ? [DEMO] : [AMIRA, DEMO, NEWCOMER]),
       ),
     "GET /api/v1/admin/client-performances/c2": () => jsonResponse(200, DETAIL),
+    "GET /api/v1/admin/statistics/dali": () =>
+      jsonResponse(200, { conversationCount: 1234, exchangeCount: 5678, userCount: 42 }),
     ...handlers,
   });
 }
@@ -325,5 +327,21 @@ describe("Statistiques : la vue d'ensemble de la plateforme (ADM-11)", () => {
 
     expect(await screen.findByText("Les statistiques sont indisponibles.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
+  });
+});
+
+describe("Statistiques : l'usage de Dali (EXT-116)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("montre des compteurs seulement : conversations, échanges et comptes", async () => {
+    platform();
+    await renderAppAt("/admin/statistics");
+
+    const usage = await screen.findByRole("region", { name: "Usage de Dali" });
+    expect(usage).toHaveTextContent("Conversations1 234");
+    expect(usage).toHaveTextContent("Échanges5 678");
+    expect(usage).toHaveTextContent("Comptes42");
   });
 });

@@ -95,7 +95,9 @@ export function KpiCard({
       </div>
       <p
         className={classNames(
-          "mt-2 flex items-center gap-1.5 font-display text-[1.85rem] leading-tight font-normal tracking-[-0.01em]",
+          // Chiffres en Atkinson Hyperlegible Mono à chasse fixe (docs/02 §3, EXT-107) : un montant se
+          // lit mieux que dans la Didone des titres, et il ne tremble pas quand il change
+          "mt-2 flex items-center gap-1.5 font-numeric text-[1.75rem] leading-tight font-normal tracking-[-0.02em]",
           valueTrend === undefined && "text-text",
           valueTrend === "up" && "text-gain-text",
           valueTrend === "down" && "text-loss-text",

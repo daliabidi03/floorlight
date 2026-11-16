@@ -100,6 +100,21 @@
     font-weight: 500;
     /* Une police à empattements se serre moins qu'une linéale (ADR-054) */
     letter-spacing: -0.01em;
+    /* Lignes équilibrées : jamais un mot seul sur la dernière ligne d'un titre (EXT-107) */
+    text-wrap: balance;
+  }
+
+  /* Pas de mot orphelin en fin de paragraphe (EXT-107) */
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  /* Une ligne de texte courant tient en 75 signes au plus dans l'application (EXT-107) : au-delà,
+     l'œil perd la ligne suivante ; certaines descriptions couraient sur 840 px */
+  html[data-space="app"] main p {
+    max-width: 75ch;
   }
 
   /* Focus toujours visible : anneau ambre (docs/02 §8) */
@@ -562,7 +577,8 @@ html[data-space="app"] .page-header h1 {
   font-size: clamp(1.75rem, 3vw, 2.25rem);
 }
 
-html[data-space="app"] .page-header img {
+/* La vignette et les logos ; pas l'image du bandeau de page (EXT-108), qui garde sa taille */
+html[data-space="app"] .page-header :not([data-page-banner]) > img {
   width: 2rem;
   height: 2rem;
 }
@@ -573,4 +589,26 @@ html[data-space="app"] .page-header img {
 :is([role="dialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper])
   :is(.overflow-auto, .overflow-y-auto, .overflow-x-auto) {
   overscroll-behavior: contain;
+}
+
+/* Apparition section par section (EXT-109, use-reveal-below-fold.ts) : seulement pour ce qui
+   commence sous le premier écran ; une opacité et une translation, aucun décalage de mise en page */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-ample) var(--ease-enter),
+    transform var(--duration-ample) var(--ease-enter);
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

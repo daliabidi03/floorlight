@@ -1,18 +1,19 @@
-import { ClipboardCheck } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { BackLink } from "@/shared/ui/BackLink";
 import type { EvaluationResponse, QuizResultResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
-import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useCourses } from "../hooks/useCourses";
+import { useLearningProgress } from "../hooks/useLearningProgress";
 import { useStartEvaluationAction, useSubmitEvaluationAction } from "../hooks/useEvaluation";
 import { levelOfSlug } from "../utils/academy-text";
+import { EvaluationBriefing } from "./EvaluationBriefing";
 import { QuizForm } from "./quiz/QuizForm";
 import { QuizResults } from "./quiz/QuizResults";
 
@@ -24,8 +25,10 @@ import { QuizResults } from "./quiz/QuizResults";
 export function EvaluationPage() {
   const { level: levelSlug = "" } = useParams();
   const level = levelOfSlug(levelSlug);
-  const { courses } = useCourses();
+  const { courses, error: coursesError, retry: retryCourses } = useCourses();
   const course = courses?.find((item) => item.level === level) ?? null;
+  const { progress } = useLearningProgress();
+  const courseProgress = progress?.courses.find((item) => item.level === level) ?? null;
   const start = useStartEvaluationAction();
   const submit = useSubmitEvaluationAction();
   const [evaluation, setEvaluation] = useState<EvaluationResponse | null>(null);
@@ -74,22 +77,19 @@ export function EvaluationPage() {
               correlationId={toProblem(problem).correlationId}
             />
           )}
-          {evaluation === null && (
-            <section className="flex flex-col items-start gap-4 rounded-card surface-glass border p-5">
-              <p className="flex items-start gap-2 text-text">
-                <ClipboardCheck
-                  size={20}
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0 text-accent-text"
-                />
-                Chaque réponse est expliquée après la correction. Vous pouvez recommencer autant de
-                fois que vous voulez : chaque évaluation est un nouveau tirage.
-              </p>
-              <Button onClick={begin} disabled={start.isPending}>
-                {start.isPending ? "Tirage des questions…" : "Commencer l'évaluation"}
-              </Button>
-            </section>
-          )}
+          {evaluation === null &&
+            (course !== null ? (
+              <EvaluationBriefing
+                course={course}
+                progress={courseProgress}
+                onStart={begin}
+                isStarting={start.isPending}
+              />
+            ) : coursesError !== null ? (
+              <ErrorState message={toProblem(coursesError).detail} onRetry={retryCourses} />
+            ) : (
+              <Skeleton className="h-80 w-full" />
+            ))}
           {evaluation !== null && result === null && (
             <section
               aria-label="Questions de l'évaluation"

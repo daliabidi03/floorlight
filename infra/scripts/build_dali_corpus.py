@@ -22,10 +22,13 @@ FORMULAS = ROOT / "docs/formules.md"
 DECISIONS = ROOT / "docs/decisions"
 DATA = ROOT / "data"
 GUIDE = ROOT / "docs/guide-utilisateur.md"
+COMPREHENSION = ROOT / "docs/rapport/guide-comprehension.md"
 METHODS = ROOT / "apps/web/src/features/sources/utils/methods.ts"
 DISCOVER = ROOT / "apps/web/src/features/discover/utils/discover-content.ts"
 ABOUT = ROOT / "apps/web/src/features/about/components/AboutPage.tsx"
 CORPUS = ROOT / "services/core-api/src/main/resources/dali/corpus.json"
+ROUTES = ROOT / "apps/web/src/app/routes.tsx"
+WEB_SOURCE = ROOT / "apps/web/src"
 
 # Un passage cité reste court : Dali en montre l'essentiel et renvoie au document
 MAX_TEXT = 600
@@ -348,6 +351,92 @@ def guide_entries() -> list[dict[str, str]]:
     return entries
 
 
+# Le guide de compréhension (EXT-118) : ses sections, sauf celles déjà dans le corpus (formules,
+# glossaire) ou écrites pour la soutenance (sommaire, questions du jury)
+COMPREHENSION_SOURCE = "Guide de compréhension"
+COMPREHENSION_SKIPPED = {"6", "10", "11"}
+# Les écrans de l'administrateur : lus seulement par qui administre les comptes (ADR-074)
+COMPREHENSION_AUDIENCES = {"ADMIN (administrateur)": "user:read"}
+LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+
+
+HTML = re.compile(r"<[^>]+>")
+
+
+def _cell(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[*`]", "", HTML.sub(" ", LINK.sub(r"\1", text)))).strip()
+
+
+def _table_rows(markdown: str) -> list[list[str]]:
+    """Les lignes d'un tableau Markdown, en-tête d'abord, cellules nettoyées."""
+    rows = []
+    for line in markdown.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|") or re.fullmatch(r"\|[\s:|-]+\|?", stripped):
+            continue
+        rows.append([_cell(cell) for cell in stripped.strip("|").split("|")])
+    return rows
+
+
+def _row_text(header: list[str], row: list[str]) -> str:
+    """Une ligne de tableau dite en phrases : « Ce qu'on y voit : … Ce qu'on peut y faire : … »."""
+    return " ".join(
+        f"{name} : {value.rstrip('.')}."
+        for name, value in zip(header[1:], row[1:], strict=False)
+        if value
+    )
+
+
+def comprehension_entries() -> list[dict[str, str]]:
+    """Le guide de compréhension : chaque section, et chaque ligne de ses tableaux (un écran, un
+    modèle, une règle) en un passage. « Ce qu'on peut y faire » dit les boutons de chaque écran."""
+    entries = []
+    sections = re.split(r"^## ", COMPREHENSION.read_text(encoding="utf-8"), flags=re.MULTILINE)
+    for block in sections[1:]:
+        heading, _, body = block.partition("\n")
+        match = re.match(r"(\d+)\.\s*(.+)", heading.strip())
+        if not match or match.group(1) in COMPREHENSION_SKIPPED:
+            continue
+        number, title = match.group(1), match.group(2).strip()
+        source = f"{COMPREHENSION_SOURCE}, § {number} « {title} »"
+        parts = re.split(r"^### ", IMAGE.sub("", body), flags=re.MULTILINE)
+        subsections = [part.partition("\n") for part in parts[1:]] or [(title, "", parts[0])]
+        for index, (subtitle, _, text) in enumerate(subsections, start=1):
+            name = _cell(subtitle)
+            key = f"comprehension:{number}" + ("" if len(subsections) == 1 else f".{index}")
+            audience = COMPREHENSION_AUDIENCES.get(name, EVERYONE)
+            plain = _plain(HTML.sub(" ", LINK.sub(r"\1", text))).strip()
+            if plain:
+                entries.append(
+                    {
+                        "id": key,
+                        "kind": "GUIDE",
+                        "title": name,
+                        "text": _short(plain),
+                        "link": "",
+                        "source": source,
+                        "audience": audience,
+                    }
+                )
+            rows = _table_rows(text)
+            for row_index, row in enumerate(rows[1:], start=1):
+                described = _row_text(rows[0], row)
+                if not row[0] or not described:
+                    continue
+                entries.append(
+                    {
+                        "id": f"{key}:{row_index}",
+                        "kind": "GUIDE",
+                        "title": f"{row[0]}, {name}" if name != title else row[0],
+                        "text": _short(described),
+                        "link": "",
+                        "source": source,
+                        "audience": audience,
+                    }
+                )
+    return entries
+
+
 def faq_entries(number: str, body: str) -> list[dict[str, str]]:
     entries = []
     questions = [FAQ_ITEM.match(line.strip()) for line in body.splitlines()]
@@ -451,10 +540,131 @@ def dataset_entries() -> list[dict[str, str]]:
     return entries
 
 
+# Les onglets d'une page (EXT-118) : l'écran de chaque route, puis les onglets de son composant
+SCREEN_IMPORT = re.compile(
+    r'"(/[^"]*)":\s*async\s*\(\)\s*=>\s*\(await import\("@/([^"]+)"\)\)', re.S
+)
+TABS = re.compile(r"<Tabs\b")
+TAB_ITEMS = re.compile(r"items=\{\s*([A-Za-z_][\w]*)?\s*(\(|\[)?", re.S)
+# Un onglet : son libellé écrit (« label: "Graphique" »), ou le plus complet d'un libellé
+# conditionnel (« label: canUseAi ? "Actualités et sentiment" : "Actualités" »), ou un onglet
+# déclaré à part et inséré par « ...(condition ? [onglet] : []) » ; d'un libellé à compteur
+# (« `Quiz (${n})` »), la partie fixe
+TAB_ENTRY = re.compile(
+    r'value:\s*[^,{}]+,\s*label:\s*(?:(?:[\w.]+\s*\?\s*)?"([^"]+)"|`([^`$(]+))'
+    r"|\.\.\.\(\s*[\w.]+\s*\?\s*\[(\w+)\]"
+)
+
+
+def _balanced(text: str, start: int) -> str:
+    """Le bloc qui commence à l'ouvrante `start` (« [ » ou « { »), jusqu'à sa fermante."""
+    pairs = {"[": "]", "{": "}", "(": ")"}
+    opening = text[start]
+    depth = 0
+    for index in range(start, len(text)):
+        if text[index] == opening:
+            depth += 1
+        elif text[index] == pairs[opening]:
+            depth -= 1
+            if depth == 0:
+                return text[start : index + 1]
+    return text[start:]
+
+
+def _tab_block(component: str, start: int) -> str:
+    """Le tableau des onglets : écrit sur place, dans une constante, ou rendu par une fonction."""
+    items = TAB_ITEMS.search(component, start)
+    if items is None:
+        return ""
+    name, opening = items.group(1), items.group(2)
+    if name is None and opening == "[":
+        return _balanced(component, items.end() - 1)
+    if name is None:
+        return ""
+    function = re.search(rf"function\s+{name}\s*\([^)]*\)[^{{]*\{{", component)
+    if function is not None:
+        # Une fonction : les onglets sont ceux du tableau qu'elle rend, dans cet ordre
+        body = _balanced(component, function.end() - 1)
+        returned = body.find("return [")
+        return body if returned < 0 else _balanced(body, returned + len("return "))
+    declaration = re.search(
+        rf"(?:const|let)\s+{name}\b[^=]*=\s*\[|function\s+{name}\s*\([^)]*\)[^{{]*\{{",
+        component,
+    )
+    if declaration is None:
+        return ""
+    return _balanced(component, declaration.end() - 1)
+
+
+def _tab_labels(component: str, block: str) -> list[str]:
+    """Les libellés des onglets du tableau, dans l'ordre, onglets insérés à part compris."""
+    labels = []
+    for written, template, inserted in TAB_ENTRY.findall(block):
+        if written or template:
+            labels.append((written or template).strip())
+            continue
+        declared = re.search(rf"const\s+{inserted}\s*=\s*\{{", component)
+        if declared is not None:
+            labels += [
+                (written or template).strip()
+                for written, template, _ in TAB_ENTRY.findall(
+                    _balanced(component, declared.end() - 1)
+                )
+                if written or template
+            ]
+    return labels
+
+
+def screen_tabs() -> dict[str, list[str]]:
+    """Chaque route dont l'écran a des onglets, et leurs noms dans l'ordre affiché."""
+    routes = ROUTES.read_text(encoding="utf-8")
+    tabs_of: dict[str, list[str]] = {}
+    for path, module in SCREEN_IMPORT.findall(routes):
+        source = WEB_SOURCE / f"{module}.tsx"
+        # Une adresse à deux écrans (la fiche publique et celle de l'application) : Dali répond à un
+        # compte connecté, donc à l'écran de l'application, déclaré le premier
+        if path in tabs_of or not source.exists():
+            continue
+        component = source.read_text(encoding="utf-8")
+        labels: list[str] = []
+        for tabs in TABS.finditer(component):
+            for label in _tab_labels(component, _tab_block(component, tabs.start())):
+                if label not in labels:
+                    labels.append(label)
+        if labels:
+            tabs_of[path] = labels
+    return tabs_of
+
+
+def section_entries() -> list[dict[str, str]]:
+    """Les onglets de chaque page, en un passage : « où trouver les provisions ? » y répond."""
+    screens = navigation_entries()
+    purposes = purpose_entries()
+    entries = []
+    for path, labels in sorted(screen_tabs().items()):
+        screen = screens.get(path, {})
+        title = screen.get("title") or screen.get("label") or purposes.get(path, path)
+        listed = ", ".join(f"« {label} »" for label in labels)
+        entries.append(
+            {
+                "id": f"section:{path}",
+                "kind": "PAGE",
+                "title": f"Les onglets de la page {title}",
+                "text": _short(f"La page {title} se lit en onglets : {listed}."),
+                "link": "" if ":" in path else path,
+                "source": f"La page {title}",
+                "audience": screen.get("permission", EVERYONE),
+            }
+        )
+    return entries
+
+
 def build() -> str:
     entries = (
         page_entries()
+        + section_entries()
         + guide_entries()
+        + comprehension_entries()
         + method_entries()
         + formula_entries()
         + decision_entries()

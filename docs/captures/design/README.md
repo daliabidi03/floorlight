@@ -54,3 +54,8 @@ Preuves de la vérification demandée avant la suite de la Phase 6, prises sur l
 | `b3-actualites-recherche-instrument.jpg` | actualités : fenêtre « Filtrer les actualités », instruments cherchés en tapant | `markets.spec.ts` |
 | `b3-backtest-compact.jpg` | formulaire de backtest compact : préréglages, sections numérotées, « Lancer » toujours visible | `strategies.spec.ts` |
 | `b3-donnees-de-marche-instruments.jpg`, `b3-donnees-de-marche-flux.jpg` | Données de marché et actualités : recherche, état et « Filtres » sur une barre | `market-data.spec.ts` |
+
+## Série du 14/11/2026 (EXT-107 à EXT-120) : `serie-107/`
+
+- `avant/` et `apres/` : les 30 mêmes écrans à 1 440, 768 et 390 px, en WebP (qualité 80). `avant/` sur la plateforme réelle avant la série (14/11) ; `apres/` après sa mise en ligne (15/11). Pris par `design-captures.spec.ts` (`DESIGN_CAPTURES`, `DESIGN_WIDTHS=1440,768,390`). Les fichiers bruts restent hors du dépôt.
+- `lighthouse/` : mesures sur téléphone d'une page connectée (`task lighthouse:session -- <page>`). Tableau de bord 96, leçon 91 (médianes de trois passages). Rapports JSON seulement ; la page HTML se reconstruit à partir d'eux.

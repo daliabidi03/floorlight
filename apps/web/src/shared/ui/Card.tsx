@@ -1,12 +1,14 @@
-import { type ReactNode, useContext, useId } from "react";
+import { type ReactNode, useContext, useId, useRef } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { QuietCardsContext, useSurfaceClasses } from "@/shared/lib/surface";
 
 import { CardHeadingLevelContext } from "./card-heading-level";
+import { FrenchText } from "./FrenchText";
 import { CardHint } from "./CardHint";
 import { InfoBubble } from "./InfoBubble";
+import { useRevealBelowFold } from "./motion/use-reveal-below-fold";
 
 interface CardProps {
   title?: string;
@@ -48,6 +50,8 @@ export function Card({
   children,
 }: CardProps) {
   const titleId = useId();
+  const element = useRef<HTMLElement>(null);
+  useRevealBelowFold(element);
   const surface = useSurfaceClasses();
   const isQuiet = useContext(QuietCardsContext);
   const zoneLevel = useContext(CardHeadingLevelContext);
@@ -60,13 +64,14 @@ export function Card({
     (isQuiet || wordCount(description) > MAX_VISIBLE_DESCRIPTION_WORDS);
   const heading = title !== undefined && (
     <Heading id={titleId} className="text-lg text-text text-balance [overflow-wrap:anywhere]">
-      {title}
+      {typeof title === "string" ? <FrenchText>{title}</FrenchText> : title}
     </Heading>
   );
   // Les bulles à côté du titre, hors du titre : le nom de la section reste le titre seul
   const hasBubbles = glossaryCode !== undefined || isHint;
   return (
     <section
+      ref={element}
       aria-labelledby={title === undefined ? undefined : titleId}
       data-audit-content={isContent ? "" : undefined}
       className={classNames("rounded-card p-6", surface, className)}

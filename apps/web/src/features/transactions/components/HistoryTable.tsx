@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ORDER_TYPE_LABELS, SIDE_LABELS, SOURCE_LABELS } from "@/features/trading/utils/labels";
-import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
+import { formatDateTime, formatNumber, formatPlainNumber } from "@/shared/i18n/format";
 import type {
   ExecutionHistoryItemResponse,
   ListExecutionsSort,
@@ -28,9 +28,16 @@ interface Column {
   render: (item: ExecutionHistoryItemResponse) => ReactNode;
 }
 
-/** Un montant dans la devise de cotation : « 1 823,5 USD ». */
+/** Au plus de décimales d'un prix ou de frais (une paire de devises en a cinq, des frais quatre). */
+const MAX_DECIMALS = 6;
+
+/**
+ * Un montant dans la devise de cotation : « 1 823,50 USD ». Au moins deux décimales, pour qu'une
+ * colonne se lise d'un coup d'œil (docs/02 §11), et jamais moins que la valeur exacte n'en a
+ * (« 1,08345 » reste entier, règle d'or 19).
+ */
 function money(value: string, currency: string): string {
-  return `${formatPlainNumber(value)} ${currency}`;
+  return `${formatNumber(value, 2, MAX_DECIMALS)} ${currency}`;
 }
 
 /** Transactions d'une page, triées par le serveur (TRD-05) ; chiffres à droite, en police mono. */

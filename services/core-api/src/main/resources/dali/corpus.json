@@ -559,6 +559,141 @@
    "audience": "VISITOR"
   },
   {
+   "id": "section:/academy/advanced-strategies",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Stratégies avancées",
+   "text": "La page Stratégies avancées se lit en onglets : « Options », « Couverture », « Trading de paires ».",
+   "link": "/academy/advanced-strategies",
+   "source": "La page Stratégies avancées",
+   "audience": "academy:learn"
+  },
+  {
+   "id": "section:/actuarial",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Tarifer une assurance",
+   "text": "La page Tarifer une assurance se lit en onglets : « Produits », « Tarification », « Marges », « Sinistralité », « Provisions », « Risques ».",
+   "link": "/actuarial",
+   "source": "La page Tarifer une assurance",
+   "audience": "actuarial:use"
+  },
+  {
+   "id": "section:/admin/learning-content/lessons/:slug",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Leçon",
+   "text": "La page Leçon se lit en onglets : « Contenu », « Quiz », « Exercices ».",
+   "link": "",
+   "source": "La page Leçon",
+   "audience": "learning_content:manage"
+  },
+  {
+   "id": "section:/admin/learning-content/new-lesson",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Nouvelle leçon",
+   "text": "La page Nouvelle leçon se lit en onglets : « Contenu », « Quiz », « Exercices ».",
+   "link": "/admin/learning-content/new-lesson",
+   "source": "La page Nouvelle leçon",
+   "audience": "learning_content:manage"
+  },
+  {
+   "id": "section:/admin/market-data",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Données de marché",
+   "text": "La page Données de marché se lit en onglets : « Instruments », « Flux d'actualités », « Sources de données », « Registre des places ».",
+   "link": "/admin/market-data",
+   "source": "La page Données de marché",
+   "audience": "market_data:manage"
+  },
+  {
+   "id": "section:/admin/players",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Suivi des joueurs",
+   "text": "La page Suivi des joueurs se lit en onglets : « Joueurs », « Niveaux ».",
+   "link": "/admin/players",
+   "source": "La page Suivi des joueurs",
+   "audience": "game_room:manage"
+  },
+  {
+   "id": "section:/admin/simulation-settings",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Paramètres de simulation",
+   "text": "La page Paramètres de simulation se lit en onglets : « Mode et rejeu », « Modèles de prix », « Courbes des taux », « Exécution », « Conformité islamique », « Historique ».",
+   "link": "/admin/simulation-settings",
+   "source": "La page Paramètres de simulation",
+   "audience": "simulation_settings:manage"
+  },
+  {
+   "id": "section:/admin/statistics",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Usage de la plateforme",
+   "text": "La page Usage de la plateforme se lit en onglets : « Vue d'ensemble », « Clients et performances », « Arène ».",
+   "link": "/admin/statistics",
+   "source": "La page Usage de la plateforme",
+   "audience": "statistics:read"
+  },
+  {
+   "id": "section:/admin/users",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Utilisateurs et rôles",
+   "text": "La page Utilisateurs et rôles se lit en onglets : « Comptes », « Rôles et permissions ».",
+   "link": "/admin/users",
+   "source": "La page Utilisateurs et rôles",
+   "audience": "user:read"
+  },
+  {
+   "id": "section:/arena",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Arène des traders",
+   "text": "La page Arène des traders se lit en onglets : « Concours », « Défis et badges », « Salle des jeux ».",
+   "link": "/arena",
+   "source": "La page Arène des traders",
+   "audience": "arena:compete"
+  },
+  {
+   "id": "section:/dashboard",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Tableau de bord",
+   "text": "La page Tableau de bord se lit en onglets : « Vue d'ensemble », « Positions », « Marchés », « Mes widgets ».",
+   "link": "/dashboard",
+   "source": "La page Tableau de bord",
+   "audience": "ALL"
+  },
+  {
+   "id": "section:/markets",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Les marchés",
+   "text": "La page Les marchés se lit en onglets : « Instruments », « Actualités », « Économie ».",
+   "link": "/markets",
+   "source": "La page Les marchés",
+   "audience": "market:read"
+  },
+  {
+   "id": "section:/markets/:symbol",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Fiche actif",
+   "text": "La page Fiche actif se lit en onglets : « Aperçu », « Graphique », « Technique », « Fondamentaux », « Actualités et sentiment », « Prédiction IA », « Données et provenance », « Liens officiels ».",
+   "link": "",
+   "source": "La page Fiche actif",
+   "audience": "market:read"
+  },
+  {
+   "id": "section:/my-analyses",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Mes analyses",
+   "text": "La page Mes analyses se lit en onglets : « Toutes », « Backtests », « Robustesse », « Paires », « Prédictions », « Signaux et notes », « Rapports », « Recommandations », « Agent », « Stress tests », « Actuariat ».",
+   "link": "/my-analyses",
+   "source": "La page Mes analyses",
+   "audience": "ALL"
+  },
+  {
+   "id": "section:/stress-testing",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Stress testing bancaire",
+   "text": "La page Stress testing bancaire se lit en onglets : « Comprendre », « Lancer un test », « Scénarios », « Modèles », « Banques ».",
+   "link": "/stress-testing",
+   "source": "La page Stress testing bancaire",
+   "audience": "stress_test:run"
+  },
+  {
    "id": "guide:1",
    "kind": "GUIDE",
    "title": "Avant de commencer",
@@ -727,6 +862,1923 @@
    "text": "Dans Mon profil. Vous pouvez aussi y exporter vos données.",
    "link": "/profile",
    "source": "Guide de l'utilisateur, § 14 « Questions fréquentes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1",
+   "kind": "GUIDE",
+   "title": "Le projet en une page",
+   "text": "Chiffres clés (relevés dans la base et le dépôt le 09/11/2026) :",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:1",
+   "kind": "GUIDE",
+   "title": "C'est quoi ?",
+   "text": "Réponse : Une plateforme web qui reproduit une salle de marché pour apprendre : trading virtuel, risque, formation, IA, stress testing bancaire, actuariat. D'où ça vient : sujet officiel.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:2",
+   "kind": "GUIDE",
+   "title": "Pourquoi « Floorlight » ?",
+   "text": "Réponse : « La lumière du trading floor » : rendre visible ce qui se passe dans une salle de marché. D'où ça vient : CLAUDE.md §1.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:3",
+   "kind": "GUIDE",
+   "title": "Pour qui ?",
+   "text": "Réponse : Étudiants et débutants (rôle TRADER), formateurs (INSTRUCTOR), analystes (ANALYST), administrateurs (ADMIN). D'où ça vient : Role.java.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:4",
+   "kind": "GUIDE",
+   "title": "Ce qu'on y fait",
+   "text": "Réponse : Suivre 1 105 instruments, passer des ordres avec de l'argent virtuel, voir son risque, tester des stratégies, apprendre, jouer, stresser des banques, tarifer une assurance. D'où ça vient : §4.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:5",
+   "kind": "GUIDE",
+   "title": "Le cadre",
+   "text": "Réponse : Projet intégré ESPRIT, option Fintech, 2026-2027, projet individuel, coût 0 €. D'où ça vient : docs/planning.md.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:6",
+   "kind": "GUIDE",
+   "title": "Trois principes",
+   "text": "Réponse : Données honnêtes (chaque chiffre dit sa nature) · exactitude financière (décimaux exacts, formules testées) · rien sans preuve (tests et parcours réels). D'où ça vient : CLAUDE.md §2.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:7",
+   "kind": "GUIDE",
+   "title": "Mesure",
+   "text": "Réponse : Valeur. D'où ça vient : D'où ça vient.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:8",
+   "kind": "GUIDE",
+   "title": "Instruments au catalogue",
+   "text": "Réponse : 1 105 (actions, obligations, matières premières, devises, indices). D'où ça vient : table market.instruments.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:9",
+   "kind": "GUIDE",
+   "title": "Places boursières au registre",
+   "text": "Réponse : 164. D'où ça vient : table market.place_registry, ADR-043.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:10",
+   "kind": "GUIDE",
+   "title": "Sources de données citées",
+   "text": "Réponse : 44, dont 22 officielles. D'où ça vient : table market.data_sources.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:11",
+   "kind": "GUIDE",
+   "title": "Exigences numérotées",
+   "text": "Réponse : 199 (dont 11 nouvelles le 09/11/2026). D'où ça vient : docs/01, matrice.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:12",
+   "kind": "GUIDE",
+   "title": "Formules documentées et testées",
+   "text": "Réponse : 190 fiches. D'où ça vient : docs/formules.md.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:13",
+   "kind": "GUIDE",
+   "title": "Décisions écrites (ADR)",
+   "text": "Réponse : 49 au 08/11/2026. D'où ça vient : docs/decisions/.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:14",
+   "kind": "GUIDE",
+   "title": "Tests automatisés",
+   "text": "Réponse : 4 778 (dont 343 parcours de bout en bout). D'où ça vient : rapport §13.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:15",
+   "kind": "GUIDE",
+   "title": "Services Docker",
+   "text": "Réponse : 19. D'où ça vient : docker-compose.yml.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:16",
+   "kind": "GUIDE",
+   "title": "Tables en base",
+   "text": "Réponse : 111 : core 42, market 42, ai 15, risklab 12. D'où ça vient : catalogue PostgreSQL.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:1:17",
+   "kind": "GUIDE",
+   "title": "Historique",
+   "text": "Réponse : 452 commits depuis le 26/10/2026. D'où ça vient : git log.",
+   "link": "",
+   "source": "Guide de compréhension, § 1 « Le projet en une page »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2",
+   "kind": "GUIDE",
+   "title": "Comment c'est construit",
+   "text": "Chaque service en une ligne (ADR-002) : Chaque technologie et pourquoi (ADR-001) : Les règles qui tiennent l'ensemble :",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:1",
+   "kind": "GUIDE",
+   "title": "web",
+   "text": "Ce qu'il fait : Nginx : sert l'interface React en HTTPS, ajoute les en-têtes de sécurité.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:2",
+   "kind": "GUIDE",
+   "title": "gateway",
+   "text": "Ce qu'il fait : Seule porte d'entrée : vérifie le jeton, limite le débit, route vers le bon service.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:3",
+   "kind": "GUIDE",
+   "title": "core-api (Java)",
+   "text": "Ce qu'il fait : Comptes, rôles, ordres, portefeuilles, risque, formation, Arène, administration, audit, temps réel.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:4",
+   "kind": "GUIDE",
+   "title": "market-engine (Python)",
+   "text": "Ce qu'il fait : Catalogue, prix, bougies, indicateurs, modèle d'exécution, backtests, actualités, Salle des jeux.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:5",
+   "kind": "GUIDE",
+   "title": "market-feed, news-feed, official-data, market-jobs",
+   "text": "Ce qu'il fait : Processus de fond de market-engine : fil des prix, flux RSS, données officielles, calculs longs.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:6",
+   "kind": "GUIDE",
+   "title": "ai-service + ai-jobs (Python)",
+   "text": "Ce qu'il fait : Prédiction, sentiment, score des actifs, agent de trading, explications ; ai-jobs entraîne.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:7",
+   "kind": "GUIDE",
+   "title": "risk-lab + risk-jobs (Python)",
+   "text": "Ce qu'il fait : Stress testing bancaire et actuariat ; risk-jobs fait les calculs longs.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:8",
+   "kind": "GUIDE",
+   "title": "postgres, redis",
+   "text": "Ce qu'il fait : Base de données (un schéma par service) ; prix en direct, débit, événements des jobs.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:9",
+   "kind": "GUIDE",
+   "title": "mlflow, prometheus, grafana",
+   "text": "Ce qu'il fait : Suivi des modèles d'IA ; métriques ; tableaux de supervision.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:10",
+   "kind": "GUIDE",
+   "title": "mailpit, backup",
+   "text": "Ce qu'il fait : Boîte e-mail de test en local ; sauvegarde quotidienne de la base.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:11",
+   "kind": "GUIDE",
+   "title": "Technologie",
+   "text": "Ce qu'il fait : Pourquoi ce choix.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:12",
+   "kind": "GUIDE",
+   "title": "React + TypeScript strict + Vite",
+   "text": "Ce qu'il fait : Interface typée : une erreur de type casse la construction, pas l'écran de l'utilisateur.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:13",
+   "kind": "GUIDE",
+   "title": "TanStack Query · Zustand · zod",
+   "text": "Ce qu'il fait : Cache et rechargement des données automatiques ; petit état global ; validation des formulaires.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:14",
+   "kind": "GUIDE",
+   "title": "Tailwind CSS · Radix UI · Lucide",
+   "text": "Ce qu'il fait : Couleurs en variables (thèmes sombre et clair) ; composants accessibles au clavier ; icônes.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:15",
+   "kind": "GUIDE",
+   "title": "Lightweight Charts · ECharts",
+   "text": "Ce qu'il fait : Le standard des bougies de trading ; graphiques d'analyse (XAI, stress tests).",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:16",
+   "kind": "GUIDE",
+   "title": "orval",
+   "text": "Ce qu'il fait : Client de l'API généré depuis OpenAPI : l'interface et l'API ne peuvent pas diverger.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:17",
+   "kind": "GUIDE",
+   "title": "Java 21 · Spring Boot 4.1 · Spring Modulith",
+   "text": "Ce qu'il fait : Transactions fortes pour l'argent, sécurité mûre, modules aux frontières vérifiées par des tests.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:18",
+   "kind": "GUIDE",
+   "title": "Spring Cloud Gateway",
+   "text": "Ce qu'il fait : Routage, vérification du jeton et limitation du débit à un seul endroit.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:19",
+   "kind": "GUIDE",
+   "title": "Python 3.14 · FastAPI · uv",
+   "text": "Ce qu'il fait : L'écosystème du calcul et de l'IA ; API rapide à écrire ; dépendances figées.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:20",
+   "kind": "GUIDE",
+   "title": "NumPy · pandas · statsmodels · scikit-learn · XGBoost · PyTorch",
+   "text": "Ce qu'il fait : Les bibliothèques de référence pour la finance quantitative et l'apprentissage.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:21",
+   "kind": "GUIDE",
+   "title": "SHAP · LIME",
+   "text": "Ce qu'il fait : Les deux méthodes d'explication demandées par le sujet (XAI).",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:22",
+   "kind": "GUIDE",
+   "title": "Gymnasium · Stable-Baselines3",
+   "text": "Ce qu'il fait : Environnement et algorithmes (PPO, DQN) standards de l'apprentissage par renforcement.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:23",
+   "kind": "GUIDE",
+   "title": "Transformers (FinBERT) · chainladder",
+   "text": "Ce qu'il fait : Sentiment financier en anglais ; triangles de provisionnement publiés.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:24",
+   "kind": "GUIDE",
+   "title": "PostgreSQL 18 · Redis 8",
+   "text": "Ce qu'il fait : Base robuste, partitionnement natif ; diffusion des prix très rapide.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:25",
+   "kind": "GUIDE",
+   "title": "MLflow",
+   "text": "Ce qu'il fait : Garde chaque entraînement, ses paramètres, sa graine et ses mesures : « gérer et comparer les modèles ».",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:26",
+   "kind": "GUIDE",
+   "title": "Docker Compose · Taskfile",
+   "text": "Ce qu'il fait : Toute la plateforme démarre en une commande (task up), sur n'importe quel poste.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:27",
+   "kind": "GUIDE",
+   "title": "JUnit · Testcontainers · pytest · Vitest · Playwright · axe-core",
+   "text": "Ce qu'il fait : Tests sur de vraies bases et dans un vrai navigateur, accessibilité comprise.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:28",
+   "kind": "GUIDE",
+   "title": "Règle",
+   "text": "Ce qu'il fait : Pourquoi.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:29",
+   "kind": "GUIDE",
+   "title": "Le navigateur ne parle qu'au gateway",
+   "text": "Ce qu'il fait : Une seule porte à protéger ; /internal/ n'est jamais exposé.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:30",
+   "kind": "GUIDE",
+   "title": "Un schéma par service, aucune jointure entre schémas",
+   "text": "Ce qu'il fait : Chaque service possède ses données.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:31",
+   "kind": "GUIDE",
+   "title": "Argent : liquidités, exécution et position dans la même transaction",
+   "text": "Ce qu'il fait : Jamais d'argent perdu ou créé par une panne.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:32",
+   "kind": "GUIDE",
+   "title": "Un seul modèle d'exécution (fourchette, glissement, frais)",
+   "text": "Ce qu'il fait : Le backtest et l'agent IA paient les mêmes coûts que le trading manuel.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:33",
+   "kind": "GUIDE",
+   "title": "Calculs longs en jobs (202 + numéro de job)",
+   "text": "Ce qu'il fait : Une requête ne bloque jamais ; un worker prend le job avec FOR UPDATE SKIP LOCKED.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:2:34",
+   "kind": "GUIDE",
+   "title": "Prix en temps réel : Redis puis WebSocket",
+   "text": "Ce qu'il fait : market-feed publie, core-api déclenche les ordres en attente et pousse au navigateur.",
+   "link": "",
+   "source": "Guide de compréhension, § 2 « Comment c'est construit »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3",
+   "kind": "GUIDE",
+   "title": "D'où viennent les données",
+   "text": "Les natures, toujours affichées par un badge (ADR-034, DataBadge.tsx) : Les sources : Les trois modes du moteur, choisis par l'administrateur et toujours affichés : Simulé · Rejeu historique (×1 à ×1 000) · Réel différé (enginesettings.py). En Réel différé, un instrument qui a une source n'a jamais de prix simulé : si la source se tait, son dernier vrai cours reste, avec son heure et la mention « fil interrompu » (ADR-053). Combien de valeurs sont réelles ? Le 10/11/2026 : 93,3 % des 1 105 instruments (12 officielles, 990 différées, 29 calculées) ; les 74 simulés (71 actions et l'indice de la …",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:1",
+   "kind": "GUIDE",
+   "title": "Statistique officielle",
+   "text": "Ce qu'il veut dire : Publiée par l'institution elle-même (BCT, Trésor américain, BCE…), avec lien et date.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:2",
+   "kind": "GUIDE",
+   "title": "Réel différé",
+   "text": "Ce qu'il veut dire : Cotation d'un fournisseur public nommé (Yahoo Finance), avec son retard.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:3",
+   "kind": "GUIDE",
+   "title": "Calculé",
+   "text": "Ce qu'il veut dire : Calculé à partir d'une donnée officielle (prix d'une obligation sur la courbe officielle).",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:4",
+   "kind": "GUIDE",
+   "title": "Historique réel",
+   "text": "Ce qu'il veut dire : Vrais cours passés, lus dans l'historique.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:5",
+   "kind": "GUIDE",
+   "title": "Rejeu",
+   "text": "Ce qu'il veut dire : Historique réel rejoué à vitesse choisie.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:6",
+   "kind": "GUIDE",
+   "title": "Simulé",
+   "text": "Ce qu'il veut dire : Produit par un modèle mathématique, jamais présenté comme réel.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:7",
+   "kind": "GUIDE",
+   "title": "Synthétique",
+   "text": "Ce qu'il veut dire : Données fabriquées pour un test ou un modèle (banques A, B, C).",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:8",
+   "kind": "GUIDE",
+   "title": "Fictif",
+   "text": "Ce qu'il veut dire : Monde inventé (Valmont, Nuvola) : seul le mécanisme est vrai.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:9",
+   "kind": "GUIDE",
+   "title": "Exemple · Démonstration",
+   "text": "Ce qu'il veut dire : Portefeuille ou compte créé par task seed, pour montrer l'écran.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:10",
+   "kind": "GUIDE",
+   "title": "Source",
+   "text": "Ce qu'il veut dire : Ce qu'elle donne.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:11",
+   "kind": "GUIDE",
+   "title": "Yahoo Finance",
+   "text": "Ce qu'il veut dire : Cotations des actions, indices, matières premières, devises ; historique journalier depuis 2007.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:12",
+   "kind": "GUIDE",
+   "title": "Banque centrale de Tunisie",
+   "text": "Ce qu'il veut dire : Cours du dinar, taux directeur ; bilans des banques (rapport de supervision 2024).",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:13",
+   "kind": "GUIDE",
+   "title": "U.S. Treasury · BCE · Bundesbank",
+   "text": "Ce qu'il veut dire : Courbes des taux.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:14",
+   "kind": "GUIDE",
+   "title": "Fed de New York · Banque mondiale · INS · EIA",
+   "text": "Ce qu'il veut dire : Taux des fonds fédéraux, PIB, chômage, inflation, stocks de pétrole.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:15",
+   "kind": "GUIDE",
+   "title": "SEC EDGAR · filings.xbrl.org",
+   "text": "Ce qu'il veut dire : Comptes publiés des sociétés.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:16",
+   "kind": "GUIDE",
+   "title": "Flux RSS (BCE, Fed, BBC, FT…)",
+   "text": "Ce qu'il veut dire : Titres, dates, liens ; jamais le texte.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:17",
+   "kind": "GUIDE",
+   "title": "ISO 10383 · WFE · exchange_calendars",
+   "text": "Ce qu'il veut dire : Places boursières, MIC, horaires, jours fériés.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:18",
+   "kind": "GUIDE",
+   "title": "FDIC",
+   "text": "Ce qu'il veut dire : 400 banques américaines, 2001 à 2025 (sensibilités du stress test).",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:19",
+   "kind": "GUIDE",
+   "title": "freMTPL2",
+   "text": "Ce qu'il veut dire : 100 000 contrats d'assurance auto français (échantillon).",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:20",
+   "kind": "GUIDE",
+   "title": "Financial PhraseBank · FinBERT",
+   "text": "Ce qu'il veut dire : Phrases annotées ; modèle de sentiment.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:3:21",
+   "kind": "GUIDE",
+   "title": "Modèles GBM, Merton, Ornstein-Uhlenbeck",
+   "text": "Ce qu'il veut dire : Prix de la Bourse de Tunis (71 valeurs) et de tout instrument sans source.",
+   "link": "",
+   "source": "Guide de compréhension, § 3 « D'où viennent les données »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.1:1",
+   "kind": "GUIDE",
+   "title": "Accueil /, Visiteur (sans compte)",
+   "text": "Ce qu'on y voit : La salle de marché du monde : places ouvertes, instruments cotés, marchés, actualités. Ce que ça veut dire : La plateforme est vivante, chaque chiffre a sa source. Ce qu'on peut y faire : Commencer, voir les marchés.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.1:2",
+   "kind": "GUIDE",
+   "title": "Découvrir /discover, Visiteur (sans compte)",
+   "text": "Ce qu'on y voit : Le fonctionnement d'une salle de marché, en récit. Ce que ça veut dire : Ce qu'on apprendra. Ce qu'on peut y faire : Lire, s'inscrire.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.1:3",
+   "kind": "GUIDE",
+   "title": "Places du monde /markets/places, Visiteur (sans compte)",
+   "text": "Ce qu'on y voit : les 62 places qui ont des données (les 164 du registre restent dans l'administration, EXT-66). Ce que ça veut dire : Où et quand on cote. Ce qu'on peut y faire : Filtrer, ouvrir une place.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.1:4",
+   "kind": "GUIDE",
+   "title": "Apprendre · Sources · À propos, Visiteur (sans compte)",
+   "text": "Ce qu'on y voit : Aperçu de l'Académie ; chaque source et sa licence ; le projet. Ce que ça veut dire : Honnêteté des données. Ce qu'on peut y faire : Lire.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.1:5",
+   "kind": "GUIDE",
+   "title": "Inscription · Connexion, Visiteur (sans compte)",
+   "text": "Ce qu'on y voit : Écran partagé : le formulaire, une courte vidéo libre (en pause si l'on réduit les animations). Ce que ça veut dire : Compte TRADER, e-mail confirmé. Ce qu'on peut y faire : Créer un compte, se connecter (aussi avec Google ou Microsoft).",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.2:1",
+   "kind": "GUIDE",
+   "title": "Tableau de bord, TRADER (client)",
+   "text": "Ce qu'on y voit : Valeur du portefeuille, ce qui compte maintenant, liste de suivi, carte de chaleur, calendrier. Ce que ça veut dire : Où j'en suis en un coup d'œil. Ce qu'on peut y faire : Personnaliser la disposition.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.2:2",
+   "kind": "GUIDE",
+   "title": "Marchés · Fiche actif, TRADER (client)",
+   "text": "Ce qu'on y voit : Catalogue filtrable ; onglets Aperçu, Graphique, Technique, Fondamentaux, Actualités et sentiment, Prédiction IA, Données et provenance. Ce que ça veut dire : Tout sur un actif, avec sa source. Ce qu'on peut y faire : Suivre, ouvrir le ticket.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.2:3",
+   "kind": "GUIDE",
+   "title": "Trader, TRADER (client)",
+   "text": "Ce qu'on y voit : Ticket d'ordre : coût estimé et feu de risque avant l'envoi. Ce que ça veut dire : Je sais ce que je paie et ce que je risque. Ce qu'on peut y faire : Ordre au marché, limite, stop, stop-limite, protections.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.2:4",
+   "kind": "GUIDE",
+   "title": "Portefeuilles · Historique, TRADER (client)",
+   "text": "Ce qu'on y voit : Positions, P&L réalisé et latent, VaR, ES, limites, alertes, performance contre un indice, recommandations. Ce que ça veut dire : Mon argent virtuel et son risque. Ce qu'on peut y faire : Ouvrir, renommer, réinitialiser, exporter.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.2:5",
+   "kind": "GUIDE",
+   "title": "Stratégies · Mes analyses, TRADER (client)",
+   "text": "Ce qu'on y voit : Backtests de 4 stratégies, constructeur, test face à l'incertitude, stratégie en marche réelle. Ce que ça veut dire : Une idée se juge sur le passé, sans tricher. Ce qu'on peut y faire : Lancer, comparer, garder, exporter en PDF.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.2:6",
+   "kind": "GUIDE",
+   "title": "Agent IA, TRADER (client)",
+   "text": "Ce qu'on y voit : Entraînement PPO ou DQN, décisions expliquées, comparaison aux références. Ce que ça veut dire : Ce qu'un agent apprend, et ses limites. Ce qu'on peut y faire : Entraîner, juger une décision.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.2:7",
+   "kind": "GUIDE",
+   "title": "Académie, TRADER (client)",
+   "text": "Ce qu'on y voit : Parcours, leçons, quiz, évaluations, stratégies avancées, scénarios et crises rejouées. Ce que ça veut dire : Apprendre en pratiquant. Ce qu'on peut y faire : Suivre un parcours, passer un quiz.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.2:8",
+   "kind": "GUIDE",
+   "title": "Salle des jeux, TRADER (client)",
+   "text": "Ce qu'on y voit : 20 niveaux en 5 chapitres, outils du joueur, rapport de fin de niveau. Ce que ça veut dire : Jouer une crise sans dépasser la perte annoncée. Ce qu'on peut y faire : Jouer, consulter les outils.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.2:9",
+   "kind": "GUIDE",
+   "title": "Arène, TRADER (client)",
+   "text": "Ce qu'on y voit : Concours, défis, badges, classements. Ce que ça veut dire : Le score récompense le rendement et la prudence. Ce qu'on peut y faire : Participer.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.2:10",
+   "kind": "GUIDE",
+   "title": "Profil, TRADER (client)",
+   "text": "Ce qu'on y voit : Thème, adresse e-mail, 2FA, comptes reliés (Google, Microsoft), préférences de notification, export et suppression. Ce que ça veut dire : Mes données m'appartiennent. Ce qu'on peut y faire : Régler, relier, exporter, supprimer.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.2:11",
+   "kind": "GUIDE",
+   "title": "Cloche · Notifications, TRADER (client)",
+   "text": "Ce qu'on y voit : Le nombre de non lues ; ordres, stops, alertes de prix, calculs, concours, sécurité, annonces, en temps réel. Ce que ça veut dire : Ce qui vient de se passer, sans chercher. Ce qu'on peut y faire : Marquer comme lu, filtrer, ouvrir l'écran concerné.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.3:1",
+   "kind": "GUIDE",
+   "title": "Suivi des apprenants, INSTRUCTOR (formateur)",
+   "text": "Ce qu'on y voit : Progression de chaque élève. Ce que ça veut dire : Qui avance, qui bloque. Ce qu'on peut y faire : Filtrer, ouvrir un élève.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.3:2",
+   "kind": "GUIDE",
+   "title": "Contenus pédagogiques, INSTRUCTOR (formateur)",
+   "text": "Ce qu'on y voit : Leçons en brouillon, publiées, archivées. Ce que ça veut dire : Le formateur écrit l'Académie. Ce qu'on peut y faire : Écrire, publier, archiver.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.3:3",
+   "kind": "GUIDE",
+   "title": "Scénarios de marché · concours, INSTRUCTOR (formateur)",
+   "text": "Ce qu'on y voit : Scénarios jouables ; concours de l'Arène. Ce que ça veut dire : Les exercices de la classe. Ce qu'on peut y faire : Créer, régler, archiver.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.4:1",
+   "kind": "GUIDE",
+   "title": "Stress testing, ANALYST (analyste)",
+   "text": "Ce qu'on y voit : Banques à tester, scénarios, trajectoires, zones, carte de chaleur, explications. Ce que ça veut dire : Une banque résiste-t-elle au scénario ?. Ce qu'on peut y faire : Lancer, combiner, comparer, exporter en PDF.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.4:2",
+   "kind": "GUIDE",
+   "title": "Actuariat, ANALYST (analyste)",
+   "text": "Ce qu'on y voit : Produits, tarification, marges, sinistralité, provisions, ruine. Ce que ça veut dire : Un produit d'assurance est-il bien tarifé ?. Ce qu'on peut y faire : Tarifer, provisionner, simuler.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.4:3",
+   "kind": "GUIDE",
+   "title": "Marchés, Stratégies, Agent IA, Académie, ANALYST (analyste)",
+   "text": "Ce qu'on y voit : Comme le TRADER, sans ordres ni portefeuilles. Ce que ça veut dire : Analyser sans trader. Ce qu'on peut y faire : Lancer des analyses.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:4.5",
+   "kind": "GUIDE",
+   "title": "ADMIN (administrateur)",
+   "text": "Les écrans principaux (09/11/2026, plateforme réelle) : 1. Accueil (visiteur) 2. Tableau de bord (TRADER) 3. Marchés 4. Ticket d'ordre : coût avant l'envoi 5. Portefeuille d'exemple 6. Prédiction IA face à la référence 7. Salle des jeux 8. Stress testing (ANALYST) 9. Actuariat : triangle de provisions 10. Journal d'audit (ADMIN)",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "user:read"
+  },
+  {
+   "id": "comprehension:4.5:1",
+   "kind": "GUIDE",
+   "title": "Utilisateurs et rôles, ADMIN (administrateur)",
+   "text": "Ce qu'on y voit : Comptes clients et collaborateurs. Ce que ça veut dire : Qui a accès à quoi. Ce qu'on peut y faire : Inviter, changer un rôle, suspendre, actions groupées.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "user:read"
+  },
+  {
+   "id": "comprehension:4.5:2",
+   "kind": "GUIDE",
+   "title": "Données de marché · Paramètres de simulation, ADMIN (administrateur)",
+   "text": "Ce qu'on y voit : Sources, flux RSS, mode du moteur, paramètres des modèles. Ce que ça veut dire : Ce qui fait bouger les prix. Ce qu'on peut y faire : Changer de mode, régler, ajouter un flux.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "user:read"
+  },
+  {
+   "id": "comprehension:4.5:3",
+   "kind": "GUIDE",
+   "title": "Données IA · Modèles IA, ADMIN (administrateur)",
+   "text": "Ce qu'on y voit : Jeux de données, versions des modèles et leurs mesures. Ce que ça veut dire : Gérer et comparer les modèles. Ce qu'on peut y faire : Activer une version, écarter le sentiment.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "user:read"
+  },
+  {
+   "id": "comprehension:4.5:4",
+   "kind": "GUIDE",
+   "title": "Scénarios de stress · Résultats, ADMIN (administrateur)",
+   "text": "Ce qu'on y voit : Scénarios publiés, seuils, résultats de tous. Ce que ça veut dire : Ce que les analystes ont produit. Ce qu'on peut y faire : Publier, archiver, régler les seuils.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "user:read"
+  },
+  {
+   "id": "comprehension:4.5:5",
+   "kind": "GUIDE",
+   "title": "Statistiques · Supervision, ADMIN (administrateur)",
+   "text": "Ce qu'on y voit : Usage de la plateforme ; santé des services. Ce que ça veut dire : La plateforme est-elle utilisée, répond-elle ?. Ce qu'on peut y faire : Lire, exporter.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "user:read"
+  },
+  {
+   "id": "comprehension:4.5:6",
+   "kind": "GUIDE",
+   "title": "Journal d'audit, ADMIN (administrateur)",
+   "text": "Ce qu'on y voit : Chaque action importante, chaînée par empreinte. Ce que ça veut dire : Preuve qu'aucune trace n'a été modifiée. Ce qu'on peut y faire : Filtrer, vérifier la chaîne.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "user:read"
+  },
+  {
+   "id": "comprehension:4.5:7",
+   "kind": "GUIDE",
+   "title": "Suivi des joueurs · Annonces, ADMIN (administrateur)",
+   "text": "Ce qu'on y voit : Leçons, niveaux, score et temps de chaque joueur ; réglages des niveaux ; annonces à tous ou à un rôle. Ce que ça veut dire : Piloter la Salle des jeux et prévenir les utilisateurs. Ce qu'on peut y faire : Ouvrir ou fermer un niveau, remettre à zéro, régler, annoncer.",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "user:read"
+  },
+  {
+   "id": "comprehension:4.6",
+   "kind": "GUIDE",
+   "title": "Dali, l'assistant du site (tous les rôles connectés)",
+   "text": "L'icône « Demander à Dali », dans la barre du haut, ouvre une conversation. Dali cherche la question dans nos contenus : les pages et leur objectif, le glossaire, les leçons, les fiches des formules, les décisions et les fiches des jeux de données. Il rend le passage qui répond, toujours avec sa source (le lien de la page ou le nom du document), dit quand il ne sait pas, refuse tout conseil en investissement et ne lit que ce que les droits du compte ouvrent. Il ne génère aucun texte : il ne peut rien inventer, et il ne coûte rien (ADR-062).",
+   "link": "",
+   "source": "Guide de compréhension, § 4 « Chaque écran, rôle par rôle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.1:1",
+   "kind": "GUIDE",
+   "title": "À quoi il sert, 5.1 Prédiction de tendance",
+   "text": "Ce qu'il faut savoir : Prévoir le rendement des 5 prochaines séances d'un actif, avec un intervalle.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.1:2",
+   "kind": "GUIDE",
+   "title": "Données, 5.1 Prédiction de tendance",
+   "text": "Ce qu'il faut savoir : Clôtures quotidiennes réelles (Yahoo Finance) d'environ 5 ans, par exemple AAPL du 28/10/2021 au 04/11/2026 ; 6 actifs ont un modèle actif (AAPL, NVDA, KO, TTE, EURUSD, or).",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.1:3",
+   "kind": "GUIDE",
+   "title": "Préparation, 5.1 Prédiction de tendance",
+   "text": "Ce qu'il faut savoir : Rendements passés (1, 5, 20 séances), volatilité, RSI, écarts aux moyennes mobiles, volume relatif ; s'arrête à la dernière journée finie.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.1:4",
+   "kind": "GUIDE",
+   "title": "Méthode, 5.1 Prédiction de tendance",
+   "text": "Ce qu'il faut savoir : Quatre candidats : référence naïve, ARIMA, XGBoost, LSTM (petit réseau). Le modèle appris à la plus petite erreur est affiché.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.1:5",
+   "kind": "GUIDE",
+   "title": "Contre la triche, 5.1 Prédiction de tendance",
+   "text": "Ce qu'il faut savoir : Walk-forward : 252 séances au moins pour apprendre, réapprentissage toutes les 63 séances, 5 séances de purge entre apprentissage et test ; un test vérifie qu'aucune variable ne lit l'avenir.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.1:6",
+   "kind": "GUIDE",
+   "title": "Référence, 5.1 Prédiction de tendance",
+   "text": "Ce qu'il faut savoir : Naïve : la dérive moyenne récente.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.1:7",
+   "kind": "GUIDE",
+   "title": "Résultat honnête, 5.1 Prédiction de tendance",
+   "text": "Ce qu'il faut savoir : AAPL, 885 prévisions hors échantillon : erreur moyenne 2,833 % (naïf), 2,831 % (ARIMA), 2,999 % (XGBoost), 3,699 % (LSTM) ; bonne direction environ 50 %. Personne ne bat vraiment le hasard : attendu sur un marché presque efficient.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.1:8",
+   "kind": "GUIDE",
+   "title": "XAI, 5.1 Prédiction de tendance",
+   "text": "Ce qu'il faut savoir : SHAP pour chaque prévision, LIME en contrôle ; importance globale.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.1:9",
+   "kind": "GUIDE",
+   "title": "Où le voir, 5.1 Prédiction de tendance",
+   "text": "Ce qu'il faut savoir : Fiche actif › Prédiction IA ; « Modèles IA » (admin) ; MLflow. Source : table ai.trend_models.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.2:1",
+   "kind": "GUIDE",
+   "title": "À quoi il sert, 5.2 Sentiment des actualités",
+   "text": "Ce qu'il faut savoir : Dire si un titre d'actualité est positif, neutre ou négatif, puis l'humeur d'un actif et du marché.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.2:2",
+   "kind": "GUIDE",
+   "title": "Données, 5.2 Sentiment des actualités",
+   "text": "Ce qu'il faut savoir : 4 512 titres notés (3 670 en anglais, 842 en français), titres seulement ; Financial PhraseBank (4 836 phrases, traduites en français).",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.2:3",
+   "kind": "GUIDE",
+   "title": "Méthode, 5.2 Sentiment des actualités",
+   "text": "Ce qu'il faut savoir : Anglais : FinBERT (réseau pré-entraîné). Français : TF-IDF puis régression logistique. Score = probabilité positive − probabilité négative, de −1 à +1.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.2:4",
+   "kind": "GUIDE",
+   "title": "Contre la triche, 5.2 Sentiment des actualités",
+   "text": "Ce qu'il faut savoir : Comme variable de prédiction, une séance ne lit que les titres des 7 jours d'avant, jour même exclu.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.2:5",
+   "kind": "GUIDE",
+   "title": "Référence, 5.2 Sentiment des actualités",
+   "text": "Ce qu'il faut savoir : La classe majoritaire.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.2:6",
+   "kind": "GUIDE",
+   "title": "Résultat honnête, 5.2 Sentiment des actualités",
+   "text": "Ce qu'il faut savoir : FinBERT 87,4 % de justesse contre 60,4 % (mesure optimiste : il a appris sur ce jeu, l'écran le dit) ; français 75,3 % contre 59,4 % en validation croisée à 5 plis. Ajouté à la prédiction, le sentiment n'apporte encore rien de mesurable (deux mois de titres contre cinq ans de prix).",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.2:7",
+   "kind": "GUIDE",
+   "title": "XAI, 5.2 Sentiment des actualités",
+   "text": "Ce qu'il faut savoir : SHAP sur les mots, LIME sur le texte.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.2:8",
+   "kind": "GUIDE",
+   "title": "Où le voir, 5.2 Sentiment des actualités",
+   "text": "Ce qu'il faut savoir : Fiche actif › Actualités et sentiment ; table ai.sentiment_runs.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.3:1",
+   "kind": "GUIDE",
+   "title": "À quoi il sert, 5.3 Score des actifs",
+   "text": "Ce qu'il faut savoir : Noter de 0 à 100 le risque et la performance attendue d'un actif sur 20 séances.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.3:2",
+   "kind": "GUIDE",
+   "title": "Données, 5.3 Score des actifs",
+   "text": "Ce qu'il faut savoir : Panier de 23 instruments (actions, devises, matières premières), du 28/10/2021 au 05/11/2026.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.3:3",
+   "kind": "GUIDE",
+   "title": "Méthode, 5.3 Score des actifs",
+   "text": "Ce qu'il faut savoir : Deux XGBoost communs (risque, rendement) ; la note est le rang dans le panier.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.3:4",
+   "kind": "GUIDE",
+   "title": "Contre la triche, 5.3 Score des actifs",
+   "text": "Ce qu'il faut savoir : Purge de 30 jours entre apprentissage et test ; test sur 15 718 prévisions.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.3:5",
+   "kind": "GUIDE",
+   "title": "Résultat honnête, 5.3 Score des actifs",
+   "text": "Ce qu'il faut savoir : Le risque bat sa référence (erreur 0,076 contre 0,085). Le rendement ne la bat pas (0,0556 contre 0,0550) : l'écran le dit.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.3:6",
+   "kind": "GUIDE",
+   "title": "XAI · Où le voir, 5.3 Score des actifs",
+   "text": "Ce qu'il faut savoir : SHAP exact, LIME · fiche actif ; table ai.asset_score_models.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.4:1",
+   "kind": "GUIDE",
+   "title": "À quoi il sert, 5.4 Régimes et anomalies",
+   "text": "Ce qu'il faut savoir : Dire si le marché monte, baisse, est calme ou agité, et repérer les séances inhabituelles.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.4:2",
+   "kind": "GUIDE",
+   "title": "Méthode, 5.4 Régimes et anomalies",
+   "text": "Ce qu'il faut savoir : Régime par règles (moyenne de 50 séances, volatilité de 20). Anomalies : z-score sur 60 séances (référence) et Isolation Forest (252 séances, refait toutes les 63).",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.4:3",
+   "kind": "GUIDE",
+   "title": "Contre la triche, 5.4 Régimes et anomalies",
+   "text": "Ce qu'il faut savoir : Pas de modèle à états cachés : il réécrirait le passé. Une règle ne change jamais un jour passé.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.4:4",
+   "kind": "GUIDE",
+   "title": "Résultat · XAI · Où, 5.4 Régimes et anomalies",
+   "text": "Ce qu'il faut savoir : L'écran compte les séances signalées par chacun et celles en commun · SHAP exact, LIME · repères orange sur le graphique.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.5:1",
+   "kind": "GUIDE",
+   "title": "Méthode, 5.5 Recommandations de portefeuille",
+   "text": "Ce qu'il faut savoir : Parité de risque (chaque ligne apporte le même risque) et Markowitz (rendement attendu du score des actifs), covariance Ledoit-Wolf sur un an, 40 % au plus par ligne, aversion au risque de 4.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.5:2",
+   "kind": "GUIDE",
+   "title": "Référence, 5.5 Recommandations de portefeuille",
+   "text": "Ce qu'il faut savoir : La répartition actuelle et des parts égales.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.5:3",
+   "kind": "GUIDE",
+   "title": "Contre la triche, 5.5 Recommandations de portefeuille",
+   "text": "Ce qu'il faut savoir : Test sur le passé mois par mois ; Markowitz en est exclu, car son modèle a déjà vu ces séances.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.5:4",
+   "kind": "GUIDE",
+   "title": "XAI · Où, 5.5 Recommandations de portefeuille",
+   "text": "Ce qu'il faut savoir : Décomposition d'Euler (part de risque de chaque ligne) · page du portefeuille ; application en deux temps, après confirmation.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.6:1",
+   "kind": "GUIDE",
+   "title": "À quoi il sert, 5.6 Agent de trading (renforcement)",
+   "text": "Ce qu'il faut savoir : Un agent apprend seul quand acheter, garder ou vendre.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.6:2",
+   "kind": "GUIDE",
+   "title": "Données, 5.6 Agent de trading (renforcement)",
+   "text": "Ce qu'il faut savoir : Exemple KO : apprentissage du 12/01/2022 au 05/11/2025, test du 06/11/2025 au 06/11/2026.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.6:3",
+   "kind": "GUIDE",
+   "title": "Méthode, 5.6 Agent de trading (renforcement)",
+   "text": "Ce qu'il faut savoir : Environnement Gymnasium ; PPO ou DQN (Stable-Baselines3), 40 000 pas, réseau 32 × 32 ; récompense = rendement − baisse maximale ; coûts du modèle d'exécution unique.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.6:4",
+   "kind": "GUIDE",
+   "title": "Contre la triche, 5.6 Agent de trading (renforcement)",
+   "text": "Ce qu'il faut savoir : Une seule année de test, strictement après l'apprentissage ; un test vérifie qu'une séance future ne change aucune décision passée.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.6:5",
+   "kind": "GUIDE",
+   "title": "Références, 5.6 Agent de trading (renforcement)",
+   "text": "Ce qu'il faut savoir : Achat conservé ; croisement de moyennes (20, 50).",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.6:6",
+   "kind": "GUIDE",
+   "title": "Résultat honnête, 5.6 Agent de trading (renforcement)",
+   "text": "Ce qu'il faut savoir : KO, PPO : +22,90 % contre +38,35 % (achat conservé) et +16,51 % (croisement). L'agent fait moins bien que garder l'action : l'écran le dit.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.6:7",
+   "kind": "GUIDE",
+   "title": "XAI · Où, 5.6 Agent de trading (renforcement)",
+   "text": "Ce qu'il faut savoir : SHAP et LIME sur la confiance de chaque décision · écran Agent IA ; table ai.agent_runs.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.7:1",
+   "kind": "GUIDE",
+   "title": "À quoi il sert, 5.7 Stress testing bancaire (risk-lab)",
+   "text": "Ce qu'il faut savoir : Projeter la solvabilité d'une banque sous un scénario (récession, hausse des taux, crise rejouée).",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.7:2",
+   "kind": "GUIDE",
+   "title": "Données, 5.7 Stress testing bancaire (risk-lab)",
+   "text": "Ce qu'il faut savoir : Panel BCT 2024 : 3 banques islamiques, 19 conventionnelles en agrégat, 6 banques fictives (A, B, C) ; sensibilités apprises sur 400 banques américaines de la FDIC, 2001 à 2025.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.7:3",
+   "kind": "GUIDE",
+   "title": "Méthode, 5.7 Stress testing bancaire (risk-lab)",
+   "text": "Ce qu'il faut savoir : Chaîne de calcul : créances classées, pertes de crédit et de marché, marge, liquidité, solvabilité. Monte Carlo (2 000 années, Cholesky), test inversé.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.7:4",
+   "kind": "GUIDE",
+   "title": "Comparaison, 5.7 Stress testing bancaire (risk-lab)",
+   "text": "Ce qu'il faut savoir : Régression, forêt aléatoire, réseau de neurones, face à « rien ne change » ; appris jusqu'en 2006, testés sur 2007-2010.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.7:5",
+   "kind": "GUIDE",
+   "title": "Résultat honnête, 5.7 Stress testing bancaire (risk-lab)",
+   "text": "Ce qu'il faut savoir : Créances classées : RMSE 2,29 (référence), 2,31 (régression), 2,36 (forêt), 2,68 (réseau) : aucun ne bat la référence. La chaîne garde la régression : un choc plus fort ne peut jamais améliorer une banque.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.7:6",
+   "kind": "GUIDE",
+   "title": "XAI · Où, 5.7 Stress testing bancaire (risk-lab)",
+   "text": "Ce qu'il faut savoir : Valeur de Shapley exacte (chocs, postes du bilan) · Stress testing ; ADR-037.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.8:1",
+   "kind": "GUIDE",
+   "title": "Tarification, 5.8 Actuariat (risk-lab)",
+   "text": "Ce qu'il faut savoir : freMTPL2, 100 000 contrats, 20 000 mis de côté. GLM, GLM Tweedie, gradient boosting contre la prime unique. Gini : 0,313, 0,324, 0,374. Tous battent la prime unique ; sur le coût moyen seul, le GLM fait moins bien (l'écran le dit).",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.8:2",
+   "kind": "GUIDE",
+   "title": "Provisionnement, 5.8 Actuariat (risk-lab)",
+   "text": "Ce qu'il faut savoir : Chain-Ladder, Bornhuetter-Ferguson et une approche par apprentissage sur des triangles publiés (RAA, GenIns, UK Motor). Rétro-test sur la dernière diagonale : aucune méthode ne gagne partout. Redonne les valeurs publiées par Mack (52 135 sur RAA).",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.8:3",
+   "kind": "GUIDE",
+   "title": "Ruine, 5.8 Actuariat (risk-lab)",
+   "text": "Ce qu'il faut savoir : Poisson × lognormale, 5 000 simulations, vérifiée par la formule fermée à 1 % près, intervalle de Wilson.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.8:4",
+   "kind": "GUIDE",
+   "title": "XAI · Où, 5.8 Actuariat (risk-lab)",
+   "text": "Ce qu'il faut savoir : SHAP exact en euros de prime, LIME en contrôle · Actuariat ; ADR-038.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.9:1",
+   "kind": "GUIDE",
+   "title": "Méthode, 5.9 Outils de la Salle des jeux",
+   "text": "Ce qu'il faut savoir : Modèles GBM, Merton, Ornstein-Uhlenbeck calibrés sur les séances jouées (500 chemins de 5 séances) ; agent Q-learning entraîné à l'instant sur 400 histoires synthétiques, comparé à « rester investi » sur 200 autres.",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.9:2",
+   "kind": "GUIDE",
+   "title": "Contre la triche, 5.9 Outils de la Salle des jeux",
+   "text": "Ce qu'il faut savoir : Les outils ne lisent que les séances déjà jouées (test dédié).",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:5.9:3",
+   "kind": "GUIDE",
+   "title": "Pourquoi pas PPO, 5.9 Outils de la Salle des jeux",
+   "text": "Ce qu'il faut savoir : L'agent PPO demande 554 séances réelles ; une partie en compte 20 à 60 (ADR-047 D4).",
+   "link": "",
+   "source": "Guide de compréhension, § 5 « L'IA, modèle par modèle »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.1:1",
+   "kind": "GUIDE",
+   "title": "Mots de passe, 7.1 Sécurité (ADR-005)",
+   "text": "Comment : Hachés en Argon2id ; 12 caractères au moins. D'où ça vient : Argon2PasswordHasher.java.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.1:2",
+   "kind": "GUIDE",
+   "title": "Jetons, 7.1 Sécurité (ADR-005)",
+   "text": "Comment : Jeton d'accès de 15 min, en mémoire ; jeton de rafraîchissement en cookie HttpOnly, remplacé à chaque usage ; rejeu détecté. D'où ça vient : rapport §6.2.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.1:3",
+   "kind": "GUIDE",
+   "title": "Verrouillage · 2FA, 7.1 Sécurité (ADR-005)",
+   "text": "Comment : 5 échecs → 15 min de blocage ; code TOTP à 6 chiffres. D'où ça vient : application.yml, Totp.java.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.1:4",
+   "kind": "GUIDE",
+   "title": "Rôles, 7.1 Sécurité (ADR-005)",
+   "text": "Comment : 4 rôles, 27 permissions, vérifiés par chaque service. D'où ça vient : @PreAuthorize, require_permission.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.1:5",
+   "kind": "GUIDE",
+   "title": "Chiffrement, 7.1 Sécurité (ADR-005)",
+   "text": "Comment : AES-256-GCM des e-mails et secrets 2FA ; clés dans l'environnement. D'où ça vient : AesGcmFieldCipher.java.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.1:6",
+   "kind": "GUIDE",
+   "title": "Journal d'audit, 7.1 Sécurité (ADR-005)",
+   "text": "Comment : Ajout seul garanti par la base ; chaque ligne contient l'empreinte de la précédente. D'où ça vient : AuditChain.java.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.1:7",
+   "kind": "GUIDE",
+   "title": "Réseau, 7.1 Sécurité (ADR-005)",
+   "text": "Comment : HTTPS, en-têtes (CSP, HSTS), CORS strict, débit limité au gateway. D'où ça vient : nginx.conf.template.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.1:8",
+   "kind": "GUIDE",
+   "title": "Ordres, 7.1 Sécurité (ADR-005)",
+   "text": "Comment : Clé d'idempotence : un double clic ne passe jamais deux ordres. D'où ça vient : OrderController.java.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.1:9",
+   "kind": "GUIDE",
+   "title": "Secrets, 7.1 Sécurité (ADR-005)",
+   "text": "Comment : Aucun secret dans le dépôt : .env hors de git, .env.example documenté. D'où ça vient : .env.example.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.1:10",
+   "kind": "GUIDE",
+   "title": "Connexion sociale, 7.1 Sécurité (ADR-005)",
+   "text": "Comment : OpenID Connect, code + PKCE, state et nonce vérifiés ; jamais de liaison sur une adresse non vérifiée sans lien reçu par e-mail ; alerte de nouvelle connexion. D'où ça vient : ADR-051.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:1",
+   "kind": "GUIDE",
+   "title": "core-api · gateway, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : 887 · 93. Outils : JUnit 5, Testcontainers (vraie PostgreSQL et Redis), ArchUnit, Spring Modulith.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:2",
+   "kind": "GUIDE",
+   "title": "market-engine · ai-service · risk-lab, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : 1 365 · 248 · 281. Outils : pytest, hypothesis.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:3",
+   "kind": "GUIDE",
+   "title": "Bibliothèques Python partagées, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : 136. Outils : pytest.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:4",
+   "kind": "GUIDE",
+   "title": "Interface, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : 1 395. Outils : Vitest, Testing Library.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:5",
+   "kind": "GUIDE",
+   "title": "Contrôles du dépôt, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : 30. Outils : unittest (traçabilité, nettoyage).",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:6",
+   "kind": "GUIDE",
+   "title": "Parcours de bout en bout, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : 343. Outils : Playwright, axe-core (accessibilité), sur l'interface seule et sur la plateforme réelle.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:7",
+   "kind": "GUIDE",
+   "title": "Total, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : 4 778.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:8",
+   "kind": "GUIDE",
+   "title": "Contrôle, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : Ce qu'il garantit.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:9",
+   "kind": "GUIDE",
+   "title": "task check, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : Lint, formatage, types, tous les tests et la construction, avant chaque commit.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:10",
+   "kind": "GUIDE",
+   "title": "task test:e2e:stack, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : Les parcours sur la plateforme réelle démarrée.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:11",
+   "kind": "GUIDE",
+   "title": "Couverture ≥ 80 % sur le domaine, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : Les règles métier sont testées (JaCoCo, pytest-cov).",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:12",
+   "kind": "GUIDE",
+   "title": "Lighthouse de l'accueil sur téléphone, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : Performance 92, accessibilité 100, décalage de mise en page 0.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:7.2:13",
+   "kind": "GUIDE",
+   "title": "Matrice de traçabilité, 7.2 Tests et qualité (passage final du 08/11/2026)",
+   "text": "Tests : Chaque exigence → module → écran → test → statut ; un contrôle vérifie que chaque test cité existe.",
+   "link": "",
+   "source": "Guide de compréhension, § 7 « Sécurité, tests et qualité »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:1",
+   "kind": "GUIDE",
+   "title": "26/10",
+   "text": "Étape : Phase 0. Ce qui a été fait : Sujet relu, 160 exigences numérotées, stack et architecture décidées.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:2",
+   "kind": "GUIDE",
+   "title": "26-27/10",
+   "text": "Étape : Phase 1. Ce qui a été fait : Socle Docker, design system, CI, Taskfile.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:3",
+   "kind": "GUIDE",
+   "title": "27/10",
+   "text": "Étape : Phase 2. Ce qui a été fait : Comptes, rôles, JWT, 2FA, chiffrement, journal d'audit chaîné.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:4",
+   "kind": "GUIDE",
+   "title": "27/10",
+   "text": "Étape : Phase 2B. Ce qui a été fait : Mise en ligne mise en attente (0 €).",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:5",
+   "kind": "GUIDE",
+   "title": "27-28/10",
+   "text": "Étape : Phase 3. Ce qui a été fait : Marchés : catalogue, 3 modes de prix, bougies, données officielles.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:6",
+   "kind": "GUIDE",
+   "title": "28-29/10",
+   "text": "Étape : Phase 4. Ce qui a été fait : Ordres, portefeuilles, risque avant et après l'ordre.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:7",
+   "kind": "GUIDE",
+   "title": "31/10",
+   "text": "Étape : Phase 5. Ce qui a été fait : Backtests sans biais, constructeur de stratégies, Mes analyses.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:8",
+   "kind": "GUIDE",
+   "title": "02-03/11",
+   "text": "Étape : Phase 6. Ce qui a été fait : Académie (leçons, quiz, scénarios) et Arène (concours, défis, badges).",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:9",
+   "kind": "GUIDE",
+   "title": "03-06/11",
+   "text": "Étape : Phase 7. Ce qui a été fait : IA des marchés : tendance, régimes, score, sentiment, recommandations, agent, XAI.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:10",
+   "kind": "GUIDE",
+   "title": "06/11",
+   "text": "Étape : Phase 8. Ce qui a été fait : Stress testing bancaire, banques islamiques et conventionnelles, XAI.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:11",
+   "kind": "GUIDE",
+   "title": "06/11",
+   "text": "Étape : Phase 9. Ce qui a été fait : Actuariat : tarification, marges, sinistralité, provisions, ruine.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:12",
+   "kind": "GUIDE",
+   "title": "06/11",
+   "text": "Étape : Phase 10. Ce qui a été fait : Administration et supervision.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:13",
+   "kind": "GUIDE",
+   "title": "07/11",
+   "text": "Étape : Phase 11. Ce qui a été fait : Fonctionnalités originales (crises rejouées, duel contre l'agent…).",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:14",
+   "kind": "GUIDE",
+   "title": "07/11",
+   "text": "Étape : Phase 12. Ce qui a été fait : Qualité finale, rapport, présentation, guide de soutenance.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:15",
+   "kind": "GUIDE",
+   "title": "07/11",
+   "text": "Étape : Lots 0 à 2. Ce qui a été fait : Décisions appliquées ; accueil et Découvrir ; marchés et fiche instrument.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:16",
+   "kind": "GUIDE",
+   "title": "08/11",
+   "text": "Étape : Lots 3 à 6. Ce qui a été fait : Places du monde ; gestion des utilisateurs ; portefeuilles d'exemple ; stratégies et agent expliqués.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:17",
+   "kind": "GUIDE",
+   "title": "08/11",
+   "text": "Étape : Lots 7 et 8. Ce qui a été fait : Salle des jeux (20 niveaux) ; finitions du tableau de bord, relecture à 768 px.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:18",
+   "kind": "GUIDE",
+   "title": "08/11",
+   "text": "Étape : Lot 9. Ce qui a été fait : Un seul composant d'onglets, en-têtes harmonisés, 164 places, rapport final.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:19",
+   "kind": "GUIDE",
+   "title": "09-10/11",
+   "text": "Étape : Série « guide et corrections ». Ce qui a été fait : Ce guide ; thème mémorisé partout ; Salle des jeux administrée et suivi des joueurs ; connexion Google et Microsoft, e-mails de sécurité ; notifications, alertes de prix et annonces.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:20",
+   "kind": "GUIDE",
+   "title": "10/11",
+   "text": "Étape : Programme de la semaine. Ce qui a été fait : Lot B : prix réels au maximum. Lot C : chaque page dit à quoi elle sert, nouvelle typographie, images d'archives, un logo par instrument, seulement les places qui ont des données, connexion en écran partagé, références de design en principes. Lot D : le stress testing répond lui-même à chaque question (onglet « Comprendre »), vraies années, scénarios et seuils sourcés, rapport PDF détaillé. Lots E à J en cours : marchés et ticket expliqués, Dali.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:8:21",
+   "kind": "GUIDE",
+   "title": "11-12/11",
+   "text": "Étape : Programme de la semaine (suite). Ce qui a été fait : Lot D : le stress testing répond à ses propres questions. Lots E à G : Marchés, Trader, Stratégies, Agent IA, Mes analyses et Modèles d'IA expliqués, chaque valeur en un clic. Lot H : Académie guidée, Salle des jeux en chandeliers et en temps compressé, Arène expliquée. Lot I : Dali, l'assistant du site. Lot J : finitions et bilan.",
+   "link": "",
+   "source": "Guide de compréhension, § 8 « La chronologie »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:1",
+   "kind": "GUIDE",
+   "title": "Pas en ligne",
+   "text": "Pourquoi : Aucun hébergement gratuit retenu ; mise en ligne reportée (3 exigences). D'où ça vient : ADR-006.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:2",
+   "kind": "GUIDE",
+   "title": "Yahoo et BCT en usage local seulement",
+   "text": "Pourquoi : Leurs conditions interdisent la rediffusion ; masqués aux visiteurs. D'où ça vient : ADR-010.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:3",
+   "kind": "GUIDE",
+   "title": "Bourse de Tunis simulée",
+   "text": "Pourquoi : Aucune source gratuite et autorisée des cours. D'où ça vient : ADR-016.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:4",
+   "kind": "GUIDE",
+   "title": "Les modèles de prédiction ne battent pas la référence",
+   "text": "Pourquoi : Marchés presque efficients ; c'est dit à l'écran. D'où ça vient : §5.1.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:5",
+   "kind": "GUIDE",
+   "title": "Agent : une graine, une année de test",
+   "text": "Pourquoi : Un résultat isolé ne prouve rien de général. D'où ça vient : ADR-028 D13.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:6",
+   "kind": "GUIDE",
+   "title": "Sentiment : peu d'historique",
+   "text": "Pourquoi : Deux mois de titres ; GDELT a refusé l'accès (429). D'où ça vient : ADR-028 D11.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:7",
+   "kind": "GUIDE",
+   "title": "Traduction française non relue",
+   "text": "Pourquoi : 60 phrases attendent une relecture humaine. D'où ça vient : ADR-028 D10.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:8",
+   "kind": "GUIDE",
+   "title": "Stress test : sensibilités américaines",
+   "text": "Pourquoi : Pas d'historique tunisien assez long. D'où ça vient : ADR-037 D2.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:9",
+   "kind": "GUIDE",
+   "title": "Risque de change hors de la covariance",
+   "text": "Pourquoi : Rendements pris dans la devise de chaque ligne. D'où ça vient : ADR-028 D12.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:10",
+   "kind": "GUIDE",
+   "title": "Crises d'avant 2007 simulées",
+   "text": "Pourquoi : L'historique commence en 2007. D'où ça vient : ADR-047.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:11",
+   "kind": "GUIDE",
+   "title": "Seuils pédagogiques à valider",
+   "text": "Pourquoi : Filtre islamique, verdict du stress test. D'où ça vient : rapport §18.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:9:12",
+   "kind": "GUIDE",
+   "title": "CI GitHub bloquée depuis le 05/11",
+   "text": "Pourquoi : Minutes gratuites épuisées ; vérification locale complète à la place. D'où ça vient : ADR-032.",
+   "link": "",
+   "source": "Guide de compréhension, § 9 « Les limites honnêtes »",
    "audience": "ALL"
   },
   {
@@ -3220,6 +5272,69 @@
    "text": "Mesuré le 14/11/2026 sur 45 conversations à plusieurs tours, écrites avant ce changement (dali-2026-11-14-conversations-avant.md) : 46,9 % de réponses justes et utiles. La cause est l'architecture. Le moteur choisit seul un passage avec un lexique écrit à la main ; le modèle ne fait que le réécrire. Une question qu'il comprend mal donne : soit « je ne sais pas » (suites comme « w kifech tet7seb? », fautes comme « wat is the spred ») ; soit un mauvais passage, fidèlement reformulé. Rien ne répond aux salutations en derja, aux questions générales de finance, ni aux suites « explique plus …",
    "link": "",
    "source": "docs/decisions/ADR-078-dali-rag.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-079",
+   "kind": "DECISION",
+   "title": "ADR-079 — Fondations visuelles de l'application : image de page, défilement, typographie, états",
+   "text": "Prolonge : ADR-064 (une identité, un thème par espace), ADR-065 ; docs/02 §3, §6, §8 bis. Les skills frontend-design, ui-ux-pro-max et taste-skill ont été consultés ; docs/02 prime sur eux (CLAUDE.md, règle 18). D1 — Garder l'identité, la rendre plus lisible Les polices restent : Bodoni Moda pour les titres, Atkinson Hyperlegible Next pour le texte, Atkinson Hyperlegible Mono à chiffres tabulaires pour les nombres. L'échelle reste celle de 12 à 44 px. Trois règles de composition s'y ajoutent : titres équilibrés (text-wrap: balance) : jamais un mot seul sur la dernière ligne d'un titre ; pas …",
+   "link": "",
+   "source": "docs/decisions/ADR-079-fondations-visuelles-application.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-080",
+   "kind": "DECISION",
+   "title": "ADR-080 — Académie de niveau professionnel : couvertures, leçons illustrées et guidées, progression",
+   "text": "Prolonge : ADR-079, ADR-023, ADR-027, ADR-061. Ce qui existait déjà, et reste Une leçon avait déjà : un plan en étapes ; des sections avec « À retenir » ; un schéma à manipuler ; un exemple chiffré ; un quiz dont chaque réponse est expliquée après la correction ; des exercices vérifiés dans le simulateur (EXT-31) ; Essayer dans le simulateur ». L'Arène, la Salle des jeux et les scénarios avaient leur guide pas à pas (EXT-83). Ce lot les met en valeur au lieu de les refaire. D1 — Chaque parcours a sa couverture (EXT-111) La couverture d'un parcours montre : l'image du parcours en grand (720 …",
+   "link": "",
+   "source": "docs/decisions/ADR-080-academie-niveau-professionnel.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-081",
+   "kind": "DECISION",
+   "title": "ADR-081 — Laboratoire, Risk Lab et administration : l'essentiel d'abord, les explications repliées",
+   "text": "Exigence : EXT-115. Prolonge : ADR-079 (fondations), ADR-080 D4 (le volet replié de l'Arène). Constat Captures à 1 440 et 390 px, compte administrateur, de : Stratégies, Agent IA, Mes analyses ; Stress testing, Actuariat ; Supervision, Utilisateurs, Statistiques, Modèles d'IA, Paramètres de simulation. Les fondations du lot 1 s'y appliquent déjà, sans rien à reprendre : image en bandeau ; ligne d'objectif ; titres équilibrés ; 75 signes par ligne ; états vides illustrés ; barre de progression. Restaient deux défauts communs. 1. Quatre façons de replier une explication. Le triangle du …",
+   "link": "",
+   "source": "docs/decisions/ADR-081-laboratoire-risk-lab-administration.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-082",
+   "kind": "DECISION",
+   "title": "ADR-082 — Historique des conversations avec Dali",
+   "text": "Jusqu'ici, une conversation avec Dali vivait le temps de l'écran : fermer l'onglet la perdait. La demande veut un historique par utilisateur, avec : la liste, la reprise, le renommage, la suppression et l'export ; l'inclusion dans l'export et la suppression du compte ; des compteurs seuls pour l'administration ; la page de confidentialité à jour.",
+   "link": "",
+   "source": "docs/decisions/ADR-082-historique-des-conversations-dali.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-083",
+   "kind": "DECISION",
+   "title": "ADR-083 — Dali connaît tout le site et se montre sur chaque page",
+   "text": "Prolonge : ADR-062, ADR-074, ADR-076, ADR-078, ADR-082. D1 — Le corpus lu dans le code et les documents (EXT-118) infra/scripts/builddalicorpus.py réunissait déjà les pages, le guide de l'utilisateur, les méthodes, les formules, les ADR et les jeux de données. Il ajoute deux sources. Les onglets de chaque écran. Le script suit chaque route jusqu'au composant de son écran (routes.tsx), puis lit les onglets de son Tabs : - écrits sur place, dans une constante, ou rendus par une fonction ; - libellé conditionnel (« Actualités et sentiment ») ; - onglet inséré à part (« Prédiction IA ») ; - …",
+   "link": "",
+   "source": "docs/decisions/ADR-083-dali-connait-et-se-montre.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-084",
+   "kind": "DECISION",
+   "title": "ADR-084 — Dali rapide : réponses gardées, quota ménagé, recherches en parallèle, réponse au fur et à mesure",
+   "text": "Exigence : EXT-117. Prolonge : ADR-078 (RAG, quota de Groq), ADR-082. Où part le temps Une question passe par cinq étapes : 1. comprendre : un appel au modèle ; 2. chercher : par les mots, par le sens (ai-service), les faits de l'écran ouvert ; 3. rédiger : un second appel au modèle ; 4. vérifier : citations et nombres ; 5. garder : historique, EXT-116. Les deux appels au modèle font l'essentiel du temps. Chez Groq, une réponse de 400 signes s'écrit en 0,2 s une fois commencée. Le reste vient de l'attente avant le premier mot, des quotas et des replis. D1 — Les réponses fréquentes, gardées …",
+   "link": "",
+   "source": "docs/decisions/ADR-084-dali-rapide.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-085",
+   "kind": "DECISION",
+   "title": "ADR-085 — Disque et construction des images : une famille à la fois, retour toujours possible",
+   "text": "Dans la nuit du 14 au 15/11, l'étape build de task check (série EXT-106) a échoué sur l'image du gateway : « no space left on device » dans le disque de 40 Go de Docker. Il contenait 14,7 Go d'images, 4,7 Go de volumes et 11,4 Go de cache de construction, avec le Mac à 5 Go libres. La reconstruction d'ai-service avait pris 7 Go à elle seule : ses couches (PyTorch) n'étaient pas reprises du cache. La plateforme n'a pas bougé.",
+   "link": "",
+   "source": "docs/decisions/ADR-085-disque-et-construction-des-images.md",
    "audience": "ALL"
   },
   {

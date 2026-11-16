@@ -1,0 +1,127 @@
+package tn.esprit.floorlight.learning.replay;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import tn.esprit.floorlight.TestcontainersConfiguration.TestKeys;
+import tn.esprit.floorlight.identity.application.DemoAccountsService;
+import tn.esprit.floorlight.learning.domain.DaliWriter;
+import tn.esprit.floorlight.support.ApiClient;
+import tn.esprit.floorlight.support.IntegrationTest;
+import tn.esprit.floorlight.support.RecordingIdentityMailer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * La mesure finale de Dali, rejouée sans fournisseur à chaque changement (EXT-120, ADR-084 D6) :
+ * les réponses du modèle enregistrées lundi soir sont rendues par un modèle joué, et chaque tour
+ * jugé juste et utile ce soir-là doit le rester — même nature, même source, même langue. Toute
+ * baisse fait échouer le test ; un prompt changé sans nouvel enregistrement aussi. Sans
+ * enregistrement (avant la mesure), le test est ignoré.
+ */
+@IntegrationTest
+@Import(DaliReplayIntegrationTest.RecordedModel.class)
+class DaliReplayIntegrationTest {
+
+    static final Path ANSWERS = Path.of("src/test/resources/dali/recording/answers.jsonl");
+    static final Path TURNS = Path.of("src/test/resources/dali/recording/turns.json");
+    private static final int MAX_HISTORY = 6;
+    private static final Map<String, String> ACCOUNTS =
+            Map.of("client", "trader@floorlight.test", "admin", "admin@floorlight.test");
+
+    @TestConfiguration
+    static class RecordedModel {
+
+        @Bean
+        @Primary
+        RecordedDaliWriter recordedDaliWriter() {
+            return RecordedDaliWriter.from(ANSWERS);
+        }
+    }
+
+    @Autowired
+    private MockMvcTester mockMvc;
+
+    @Autowired
+    private JsonMapper jsonMapper;
+
+    @Autowired
+    private RecordingIdentityMailer mailer;
+
+    @Autowired
+    private DemoAccountsService demoAccountsService;
+
+    @Autowired
+    private DaliWriter writer;
+
+    @BeforeAll
+    static void recordingExists() {
+        assumeTrue(
+                Files.exists(ANSWERS) && Files.exists(TURNS),
+                "mesure finale pas encore enregistrée (lundi soir, EXT-120)");
+    }
+
+    @Test
+    void everyTurnRightOnTheMeasurementEveningStaysRight() throws IOException {
+        ApiClient api = new ApiClient(mockMvc, jsonMapper, mailer);
+        demoAccountsService.createMissingDemoAccounts(TestKeys.DEMO_ACCOUNTS_PASSWORD);
+        Map<String, String> tokens = new HashMap<>();
+        ACCOUNTS.forEach((persona, email) -> tokens.put(
+                persona, api.login(email, TestKeys.DEMO_ACCOUNTS_PASSWORD).accessToken()));
+        Map<String, List<Map<String, Object>>> histories = new LinkedHashMap<>();
+        List<String> drops = new ArrayList<>();
+
+        for (JsonNode turn : jsonMapper.readTree(Files.readString(TURNS))) {
+            String conversation = turn.get("conversation").asString();
+            List<Map<String, Object>> history = histories.computeIfAbsent(conversation, id -> new ArrayList<>());
+            Map<String, Object> body = new HashMap<>();
+            body.put("question", turn.get("message").asString());
+            body.put("page", turn.get("page").asString());
+            body.put("history", history.subList(Math.max(0, history.size() - MAX_HISTORY), history.size()));
+            JsonNode reply = api.body(api.post(
+                    "/api/v1/dali/questions",
+                    body,
+                    tokens.get(turn.get("persona").asString())));
+            String cited = reply.path("answer").path("id").asString("");
+            if (turn.get("success").asBoolean() && !sameAsRecorded(turn, reply, cited)) {
+                drops.add(
+                        turn.get("id").asString() + " « " + turn.get("message").asString() + " » : "
+                                + reply.get("kind").asString() + " " + cited + " "
+                                + reply.get("language").asString());
+            }
+            Map<String, Object> previous = new HashMap<>();
+            previous.put("question", turn.get("message").asString());
+            previous.put("answerSource", cited.isEmpty() ? null : cited);
+            history.add(previous);
+        }
+
+        assertThat(((RecordedDaliWriter) writer).missing())
+                .as("prompt changé sans nouvel enregistrement : refaire la mesure (quota)")
+                .isEmpty();
+        assertThat(drops).as("tours justes lundi soir, devenus faux").isEmpty();
+    }
+
+    private static boolean sameAsRecorded(JsonNode turn, JsonNode reply, String cited) {
+        return Objects.equals(turn.get("kind").asString(), reply.get("kind").asString())
+                && Objects.equals(turn.get("cited").asString(""), cited)
+                && Objects.equals(
+                        turn.get("language").asString(), reply.get("language").asString());
+    }
+}
