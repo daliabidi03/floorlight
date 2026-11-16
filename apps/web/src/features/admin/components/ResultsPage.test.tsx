@@ -131,6 +131,8 @@ describe("Résultats des simulations (ADM-08)", () => {
     stubResults({}, TRADER);
     await renderAppAt("/admin/results");
 
-    expect(await screen.findByText("Accès réservé")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Accès non autorisé" }),
+    ).toBeInTheDocument();
   });
 });

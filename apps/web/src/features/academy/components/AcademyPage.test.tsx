@@ -3,13 +3,19 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { academyHandlers, FAKE_COURSES, fakeProgress } from "@/test/fake-academy";
-import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
+import {
+  fakeAccount,
+  INSTRUCTOR_PERMISSIONS,
+  sessionHandlers,
+  stubPlatform,
+  TRADER_PERMISSIONS,
+} from "@/test/fake-api";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 
-function openAcademy(handlers = academyHandlers()) {
-  const fetchSpy = stubPlatform({ ...sessionHandlers(TRADER), ...handlers });
+function openAcademy(handlers = academyHandlers(), account = TRADER) {
+  const fetchSpy = stubPlatform({ ...sessionHandlers(account), ...handlers });
   return { fetchSpy, rendered: renderAppAt("/academy") };
 }
 
@@ -143,5 +149,34 @@ describe("Académie (FOR-01, FOR-02)", () => {
     expect(next).toHaveTextContent("leçon 2 sur 8");
     expect(next).toHaveTextContent("Il vous reste 7 leçons dans ce parcours");
     expect(within(next).getByRole("link", { name: "Reprendre" })).toBeVisible();
+  });
+});
+
+describe("Académie selon le rôle (EXT-121)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("envoie l'apprenant à la Salle des jeux, pas le formateur, qui ne joue pas", async () => {
+    openAcademy();
+    const page = await screen.findByRole("main");
+    expect(await within(page).findByRole("link", { name: "Salle des jeux" })).toHaveAttribute(
+      "href",
+      "/game-room",
+    );
+  });
+
+  it("ne montre pas la Salle des jeux au formateur", async () => {
+    openAcademy(
+      academyHandlers(),
+      fakeAccount({ roles: ["INSTRUCTOR"], permissions: INSTRUCTOR_PERMISSIONS }),
+    );
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Académie Floorlight" }),
+    ).toBeVisible();
+    const page = screen.getByRole("main");
+    expect(within(page).getByRole("link", { name: "Scénarios de marché" })).toBeVisible();
+    // Ni dans la page ni dans le menu
+    expect(screen.queryByRole("link", { name: "Salle des jeux" })).not.toBeInTheDocument();
   });
 });

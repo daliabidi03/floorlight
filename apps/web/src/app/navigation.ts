@@ -1,3 +1,6 @@
+import { matchPath } from "react-router";
+
+import { type Access, canAccess } from "./access";
 import {
   Activity,
   Bell,
@@ -46,16 +49,27 @@ export interface Screen {
   phase: number;
   icon: LucideIcon;
   /**
-   * Permission fine qui donne accès à l'écran (ADR-005 §4) ; absente : tout utilisateur connecté.
-   * L'interface masque l'écran sans elle, le serveur refuse ses appels (SEC-02).
+   * Ce qui ouvre l'écran (ADR-005 §4, ADR-086) : une permission, ou l'une de plusieurs ; absent :
+   * tout utilisateur connecté. L'interface masque l'écran sans elle, le serveur refuse ses appels
+   * (SEC-02). C'est la seule liste des accès : barre latérale, barre du bas, routeur et tableau de
+   * bord la lisent (EXT-121).
    */
-  permission?: string;
+  permission?: Access;
 }
 
 export interface NavigationGroup {
   label: string;
   screens: Screen[];
 }
+
+/** « Mes analyses » : qui lance au moins une sorte d'analyse (EXT-122, ADR-086). */
+const ANALYSIS_ACCESS: Access = ["strategy:run", "ai:use", "stress_test:run", "actuarial:use"];
+
+/** L'Arène : qui concourt, et le formateur qui gère les concours sans concourir (ADR-086). */
+const ARENA_ACCESS: Access = ["arena:compete", "competition:manage"];
+
+/** Scénarios et seuils : l'analyste les lit, l'administration les écrit (ADR-086). */
+const STRESS_SCENARIOS_ACCESS: Access = ["stress_test:run", "stress_scenario:manage"];
 
 export const NAVIGATION: NavigationGroup[] = [
   {
@@ -150,6 +164,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["UI-09"],
         phase: 5,
         icon: FolderSearch,
+        permission: ANALYSIS_ACCESS,
       },
     ],
   },
@@ -184,7 +199,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["EXT-37", "EXT-38", "EXT-39", "EXT-40", "EXT-41"],
         phase: 13,
         icon: Gamepad2,
-        permission: "academy:learn",
+        permission: "game_room:play",
       },
       {
         path: "/arena",
@@ -194,13 +209,13 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["FOR-06"],
         phase: 6,
         icon: Trophy,
-        permission: "arena:compete",
+        permission: ARENA_ACCESS,
       },
       {
         path: "/academy/learners",
         label: "Suivi des apprenants",
-        title: "Suivi des élèves",
-        description: "Ce que chaque élève a lu et réussi, et sa progression (formateur).",
+        title: "Suivi des apprenants",
+        description: "Ce que chaque apprenant a lu et réussi, et sa progression (formateur).",
         requirements: ["ADM-03", "FOR-07"],
         phase: 6,
         icon: Users,
@@ -231,7 +246,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-05", "EXT-71"],
         phase: 8,
         icon: ShieldCheck,
-        permission: "stress_scenario:manage",
+        permission: STRESS_SCENARIOS_ACCESS,
       },
       {
         path: "/actuarial",
@@ -466,7 +481,7 @@ export const OTHER_SCREENS: Screen[] = [
     requirements: ["EXT-39", "EXT-40", "EXT-41"],
     phase: 13,
     icon: Gamepad2,
-    permission: "academy:learn",
+    permission: "game_room:play",
   },
   {
     path: "/academy/scenarios",
@@ -536,7 +551,7 @@ export const OTHER_SCREENS: Screen[] = [
     requirements: ["FOR-06"],
     phase: 6,
     icon: Trophy,
-    permission: "arena:compete",
+    permission: ARENA_ACCESS,
   },
   {
     path: "/notifications",
@@ -620,8 +635,17 @@ export function visibleNavigation(
 ): NavigationGroup[] {
   return NAVIGATION.map((group) => ({
     ...group,
-    screens: group.screens.filter(
-      (screen) => screen.permission === undefined || hasPermission(screen.permission),
-    ),
+    screens: group.screens.filter((screen) => canAccess(screen.permission, hasPermission)),
   })).filter((group) => group.screens.length > 0);
+}
+
+/**
+ * Vrai si l'écran de cette adresse est ouvert à la personne (EXT-121) : les liens d'un écran vers
+ * un autre (actions rapides du tableau de bord, boutons de l'Académie) suivent la même règle que
+ * le menu et le routeur. Une adresse qui n'est pas un écran (page publique) est ouverte.
+ */
+export function canOpen(path: string, hasPermission: (permission: string) => boolean): boolean {
+  const pathname = path.split(/[?#]/)[0] ?? path;
+  const screen = ALL_SCREENS.find((candidate) => matchPath(candidate.path, pathname) !== null);
+  return screen === undefined || canAccess(screen.permission, hasPermission);
 }

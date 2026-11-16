@@ -67,6 +67,7 @@ const ADMIN_PERMISSIONS = [
   "statistics:read",
   "supervision:read",
   "game_room:manage",
+  "game_room:play",
 ];
 
 /**

@@ -86,8 +86,8 @@ export function LearnersPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Suivi des élèves"
-        description="Seul le pseudonyme de chaque élève est montré."
+        title="Suivi des apprenants"
+        description="Seul le pseudonyme de chaque apprenant est montré."
       />
       {error !== null && (
         <ErrorState
@@ -96,7 +96,7 @@ export function LearnersPage() {
           onRetry={retry}
         />
       )}
-      <Card title="Élèves">
+      <Card title="Apprenants">
         <div className="mb-4 w-full max-w-72">
           <TextField
             label="Rechercher un élève"

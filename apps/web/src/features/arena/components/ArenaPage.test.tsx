@@ -6,6 +6,7 @@ import type { CompetitionRequest, CompetitionResponse } from "@/shared/lib/api/g
 import {
   fakeAccount,
   type FakeHandler,
+  INSTRUCTOR_PERMISSIONS,
   sentJson,
   sessionHandlers,
   stubPlatform,
@@ -23,18 +24,7 @@ import {
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
-const INSTRUCTOR = fakeAccount({
-  roles: ["INSTRUCTOR"],
-  permissions: [
-    "market:read",
-    "academy:learn",
-    "arena:compete",
-    "learning_content:manage",
-    "competition:manage",
-    "market_scenario:manage",
-    "learner_progress:read",
-  ],
-});
+const INSTRUCTOR = fakeAccount({ roles: ["INSTRUCTOR"], permissions: INSTRUCTOR_PERMISSIONS });
 const RUNNING_ID = FAKE_RUNNING_BOARD.competition.id;
 
 /** Espaces insécables de fr-FR remplacées, pour chercher un texte écrit. */
@@ -248,5 +238,44 @@ describe("L'Arène : concours (FOR-06)", () => {
         normalizer: (text) => plain(text),
       }),
     ).toBeVisible();
+  });
+});
+
+describe("L'Arène, onglet par onglet selon le rôle (EXT-121)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("l'apprenant a les trois onglets", async () => {
+    await open();
+
+    const tabs = await screen.findByRole("tablist", { name: "Arène" });
+    expect(
+      within(tabs)
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Concours", "Défis et badges", "Salle des jeux"]);
+  });
+
+  it("le formateur suit les concours et la Salle des jeux, sans défi personnel", async () => {
+    await open(INSTRUCTOR);
+
+    const tabs = await screen.findByRole("tablist", { name: "Arène" });
+    expect(
+      within(tabs)
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Concours", "Salle des jeux"]);
+  });
+
+  it("un lien vers l'onglet des défis ouvre les concours pour le formateur", async () => {
+    stubPlatform({ ...sessionHandlers(INSTRUCTOR), ...arenaHandlers() });
+    await renderAppAt("/arena?onglet=defis");
+
+    const tabs = await screen.findByRole("tablist", { name: "Arène" });
+    expect(within(tabs).getByRole("tab", { name: "Concours" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 });

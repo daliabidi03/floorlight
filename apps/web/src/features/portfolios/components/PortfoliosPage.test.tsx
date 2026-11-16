@@ -198,6 +198,6 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
     stubPlatform({ ...sessionHandlers(ANALYST) });
     await renderAppAt("/portfolios");
 
-    expect(await screen.findByText(/Accès réservé|n'avez pas accès/)).toBeInTheDocument();
+    expect(await screen.findByText(/Accès non autorisé|n'avez pas accès/)).toBeInTheDocument();
   });
 });

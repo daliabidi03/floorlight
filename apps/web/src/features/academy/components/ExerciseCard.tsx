@@ -1,5 +1,6 @@
 import { CheckCircle2, Circle, ExternalLink } from "lucide-react";
 
+import { useCanOpen } from "@/features/auth/hooks/useCanOpen";
 import type { ExerciseResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
@@ -18,6 +19,8 @@ interface ExerciseCardProps {
  */
 export function ExerciseCard({ exercise, lessonSlug }: ExerciseCardProps) {
   const check = useCheckExerciseAction(lessonSlug);
+  // Un exercice se fait dans un écran de l'apprenant : rien à ouvrir ni à vérifier pour un autre rôle
+  const isOpen = useCanOpen()(exercise.simulatorLink.path);
   const result = check.data?.data ?? exercise.lastCheck;
   const problem = check.error === null ? null : toProblem(check.error);
   return (
@@ -36,23 +39,29 @@ export function ExerciseCard({ exercise, lessonSlug }: ExerciseCardProps) {
         )}
       </div>
       <p className="text-text">{exercise.instructions}</p>
-      <div className="flex flex-wrap gap-2">
-        <ButtonLink
-          to={exercise.simulatorLink.path}
-          variant="secondary"
-          icon={<ExternalLink size={16} aria-hidden="true" />}
-        >
-          {exercise.simulatorLink.label}
-        </ButtonLink>
-        <Button
-          onClick={() => {
-            check.mutate({ code: exercise.code });
-          }}
-          disabled={check.isPending}
-        >
-          {check.isPending ? "Vérification…" : "Vérifier mon exercice"}
-        </Button>
-      </div>
+      {isOpen ? (
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink
+            to={exercise.simulatorLink.path}
+            variant="secondary"
+            icon={<ExternalLink size={16} aria-hidden="true" />}
+          >
+            {exercise.simulatorLink.label}
+          </ButtonLink>
+          <Button
+            onClick={() => {
+              check.mutate({ code: exercise.code });
+            }}
+            disabled={check.isPending}
+          >
+            {check.isPending ? "Vérification…" : "Vérifier mon exercice"}
+          </Button>
+        </div>
+      ) : (
+        <p className="text-sm text-text-muted">
+          Cet exercice se fait dans le simulateur de l'apprenant : votre rôle le lit sans le faire.
+        </p>
+      )}
       {result !== null && (
         <p
           role="status"

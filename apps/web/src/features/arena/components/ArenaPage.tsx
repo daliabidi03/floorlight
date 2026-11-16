@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
+import { canAccess } from "@/app/access";
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import type { ArenaGuideResponse } from "@/shared/lib/api/generated/core-api";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -21,7 +23,10 @@ const TAB_PARAMETER = "onglet";
 const COMPETITIONS_TAB = "concours";
 const CHALLENGES_TAB = "defis";
 const GAME_ROOM_TAB = "salle-des-jeux";
-const TABS = [COMPETITIONS_TAB, CHALLENGES_TAB, GAME_ROOM_TAB];
+/** Concourir (défis, badges) : l'apprenant ; le formateur gère les concours sans concourir (EXT-123). */
+const COMPETE = "arena:compete";
+/** Lire le classement de la Salle des jeux : qui joue, ou qui suit les joueurs (même règle que l'API). */
+const GAME_ROOM_BOARD_READERS = ["game_room:play", "competition:manage", "game_room:manage"];
 
 /** Un onglet, précédé de « vous êtes ici » et de ce qu'on y fait (EXT-83). */
 function TabWithGuide({
@@ -48,9 +53,16 @@ function TabWithGuide({
  * défis individuels qui donnent chacun un badge, et le classement de la Salle des jeux (EXT-40).
  */
 export function ArenaPage() {
+  const { hasPermission } = useCurrentUser();
   const [params, setParams] = useSearchParams();
+  // Un onglet n'existe que pour le rôle qui peut le lire : ni plus, ni moins (EXT-121)
+  const tabs = [
+    COMPETITIONS_TAB,
+    ...(hasPermission(COMPETE) ? [CHALLENGES_TAB] : []),
+    ...(canAccess(GAME_ROOM_BOARD_READERS, hasPermission) ? [GAME_ROOM_TAB] : []),
+  ];
   const asked = params.get(TAB_PARAMETER) ?? COMPETITIONS_TAB;
-  const tab = TABS.includes(asked) ? asked : COMPETITIONS_TAB;
+  const tab = tabs.includes(asked) ? asked : COMPETITIONS_TAB;
   // Le guide, puis les onglets, arrivent ensemble : la carte du guide et le « vous êtes ici » de
   // chaque onglet ne poussent plus vers le bas un contenu déjà affiché (analyse du 14/11/2026 :
   // jusqu'à 150 px de décalage). Un guide en erreur n'empêche pas d'ouvrir les onglets.
@@ -102,7 +114,7 @@ export function ArenaPage() {
                   </TabWithGuide>
                 ),
               },
-            ]}
+            ].filter((item) => tabs.includes(item.value))}
           />
         </>
       )}

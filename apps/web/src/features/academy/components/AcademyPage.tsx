@@ -1,5 +1,6 @@
 import { FlaskConical, Gamepad2, LineChart, Zap } from "lucide-react";
 
+import { useCanOpen } from "@/features/auth/hooks/useCanOpen";
 import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -25,6 +26,8 @@ const SKELETON_COURSES = 3;
  * d'actifs en accès direct.
  */
 export function AcademyPage() {
+  // La Salle des jeux est pour qui joue (EXT-123) : le formateur et l'analyste n'y sont pas envoyés
+  const canOpen = useCanOpen();
   const { courses, isLoading, error, retry } = useCourses();
   // La progression enrichit les parcours ; sans elle, ils restent lisibles
   const { progress } = useLearningProgress();
@@ -39,13 +42,15 @@ export function AcademyPage() {
         title="Académie Floorlight"
         actions={
           <div className="flex flex-wrap gap-2">
-            <ButtonLink
-              to="/game-room"
-              variant="secondary"
-              icon={<Gamepad2 size={16} aria-hidden="true" />}
-            >
-              Salle des jeux
-            </ButtonLink>
+            {canOpen("/game-room") && (
+              <ButtonLink
+                to="/game-room"
+                variant="secondary"
+                icon={<Gamepad2 size={16} aria-hidden="true" />}
+              >
+                Salle des jeux
+              </ButtonLink>
+            )}
             <ButtonLink
               to="/academy/scenarios"
               variant="secondary"

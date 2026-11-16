@@ -1,12 +1,13 @@
 import { CopyPlus, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { yearSpan } from "@/features/stress-testing/utils/stress-results";
 import type { ManagedScenarioResponse } from "@/shared/lib/api/generated/risk-lab";
 import { BackLink } from "@/shared/ui/BackLink";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
-import { DataTable } from "@/shared/ui/DataTable";
+import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
@@ -26,6 +27,8 @@ const KIND_LABELS: Record<string, string> = {
   SHARED: "Partagé",
 };
 const SHARED = "SHARED";
+/** Écrire les scénarios partagés et les seuils : l'administration seule (EXT-123, ADR-086). */
+const STRESS_SCENARIO_MANAGE = "stress_scenario:manage";
 
 function stateText(scenario: ManagedScenarioResponse): string {
   return scenario.isArchived ? "Archivé" : "Disponible";
@@ -35,30 +38,81 @@ function stateText(scenario: ManagedScenarioResponse): string {
  * Scénarios de stress et seuils (ADM-05, ST-MDL-04, ADR-037 D10) : chercher, publier pour tous les
  * analystes, modifier un scénario partagé, archiver ou réactiver, régler les seuils. Un modèle ou
  * une crise rejouée ne se réécrit pas : on en repart. Chaque action entre au journal d'audit.
+ * L'analyste lit la page sans rien y changer (EXT-123) : les actions demandent l'écriture.
  */
 export function StressScenariosPage() {
+  const canChange = useCurrentUser().hasPermission(STRESS_SCENARIO_MANAGE);
   const [query, setQuery] = useState("");
   const [edited, setEdited] = useState<EditedStressScenario | null>(null);
   const list = useManagedStressScenarios(query);
   const changes = useStressScenarioChanges(() => undefined);
+  const actions: DataTableColumn<ManagedScenarioResponse> = {
+    key: "actions",
+    header: "Actions",
+    render: (scenario) => (
+      <span className="flex flex-wrap items-center gap-1">
+        {scenario.kind === SHARED ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Pencil size={16} aria-hidden="true" />}
+            aria-label={`Modifier ${scenario.name}`}
+            onClick={() => {
+              setEdited({ source: scenario, isNew: false });
+            }}
+          >
+            Modifier
+          </Button>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<CopyPlus size={16} aria-hidden="true" />}
+            aria-label={`En partir : ${scenario.name}`}
+            onClick={() => {
+              setEdited({ source: scenario, isNew: true });
+            }}
+          >
+            En partir
+          </Button>
+        )}
+        <ArchiveButton
+          isActive={!scenario.isArchived}
+          target={scenario.name}
+          isPending={changes.pendingStatusCode === scenario.code}
+          onToggle={() => {
+            changes.setArchived(scenario.code, !scenario.isArchived);
+          }}
+        />
+      </span>
+    ),
+  };
   return (
     <div className="flex flex-col gap-6">
       <BackLink to="/stress-testing" label="Stress testing" />
       <PageHeader
         title="Scénarios et seuils"
         actions={
-          <Button
-            icon={<Plus size={16} aria-hidden="true" />}
-            onClick={() => {
-              setEdited({ source: null, isNew: true });
-            }}
-          >
-            Publier un scénario
-          </Button>
+          canChange && (
+            <Button
+              icon={<Plus size={16} aria-hidden="true" />}
+              onClick={() => {
+                setEdited({ source: null, isNew: true });
+              }}
+            >
+              Publier un scénario
+            </Button>
+          )
         }
       />
       <ScenariosAndThresholdsGuide />
-      <StressThresholdsCard />
+      {!canChange && (
+        <Notice tone="info" title="Lecture seule">
+          Les scénarios publiés et les seuils servent à tous les analystes : seule l'administration
+          les change.
+        </Notice>
+      )}
+      <StressThresholdsCard canChange={canChange} />
       {changes.problem !== null && (
         <Notice tone="error" title="Changement refusé">
           {changes.problem}
@@ -130,47 +184,7 @@ export function StressScenariosPage() {
                 render: stateText,
                 csvValue: stateText,
               },
-              {
-                key: "actions",
-                header: "Actions",
-                render: (scenario) => (
-                  <span className="flex flex-wrap items-center gap-1">
-                    {scenario.kind === SHARED ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        icon={<Pencil size={16} aria-hidden="true" />}
-                        aria-label={`Modifier ${scenario.name}`}
-                        onClick={() => {
-                          setEdited({ source: scenario, isNew: false });
-                        }}
-                      >
-                        Modifier
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        icon={<CopyPlus size={16} aria-hidden="true" />}
-                        aria-label={`En partir : ${scenario.name}`}
-                        onClick={() => {
-                          setEdited({ source: scenario, isNew: true });
-                        }}
-                      >
-                        En partir
-                      </Button>
-                    )}
-                    <ArchiveButton
-                      isActive={!scenario.isArchived}
-                      target={scenario.name}
-                      isPending={changes.pendingStatusCode === scenario.code}
-                      onToggle={() => {
-                        changes.setArchived(scenario.code, !scenario.isArchived);
-                      }}
-                    />
-                  </span>
-                ),
-              },
+              ...(canChange ? [actions] : []),
             ]}
           />
         )}

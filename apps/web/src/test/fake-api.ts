@@ -15,7 +15,7 @@ export type FakeHandler = (init: RequestInit | undefined, url: URL) => Response 
 export const EVERY_PERMISSION = [
   ...new Set([
     ...ALL_SCREENS.flatMap((screen) =>
-      screen.permission === undefined ? [] : [screen.permission],
+      screen.permission === undefined ? [] : [screen.permission].flat(),
     ),
     "user:manage",
     "audit:verify",
@@ -29,7 +29,28 @@ export const TRADER_PERMISSIONS = [
   "strategy:run",
   "ai:use",
   "academy:learn",
+  "game_room:play",
   "arena:compete",
+];
+
+/** Les permissions du formateur (migration V90) : il suit les apprenants, il ne joue ni ne concourt. */
+export const INSTRUCTOR_PERMISSIONS = [
+  "market:read",
+  "academy:learn",
+  "learner_progress:read",
+  "learning_content:manage",
+  "market_scenario:manage",
+  "competition:manage",
+];
+
+/** Les permissions de l'analyste de risque (migration V90) : ni ordre, ni portefeuille, ni jeu. */
+export const ANALYST_PERMISSIONS = [
+  "market:read",
+  "strategy:run",
+  "ai:use",
+  "academy:learn",
+  "stress_test:run",
+  "actuarial:use",
 ];
 
 export function fakeAccount(overrides: Partial<AccountResponse> = {}): AccountResponse {
