@@ -6,7 +6,7 @@ import type { DataSource, InstrumentSummary } from "@/shared/lib/api/generated/m
 import { classNames } from "@/shared/lib/class-names";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 
-import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
+import { useFeaturedInstruments } from "../hooks/useInstrumentCatalogue";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { useOnlyFullyVisibleLinks } from "../hooks/useOnlyFullyVisibleLinks";
 import type { LiveQuote } from "../api/quote-store";
@@ -57,13 +57,10 @@ const TickerItems = memo(function TickerItems({
  * l'utilisateur a demandé moins d'animations.
  */
 export function TickerBand() {
-  const catalogue = useInstrumentCatalogue();
+  // Le catalogue d'origine (62 instruments), lu seul : jamais les plus de 1 000 du catalogue élargi
+  // (ADR-016), qui pesaient 381 Kio sur chaque écran (EXT-129)
+  const { instruments: featured } = useFeaturedInstruments();
   const platformSource = useMarketFeedStatus().status?.source;
-  // Le catalogue d'origine (62 instruments), pas les plus de 1 000 du catalogue élargi (ADR-016)
-  const featured = useMemo(
-    () => catalogue.instruments.filter((instrument) => instrument.isFeatured),
-    [catalogue.instruments],
-  );
   const symbols = featured.map((instrument) => instrument.symbol);
   const { quotes } = useLiveQuotes(symbols);
   // Le rendu de la piste suit les cotations sans jamais retarder l'image suivante (NFR-01)

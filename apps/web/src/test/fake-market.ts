@@ -354,7 +354,13 @@ export function catalogueHandlers(
   instruments: InstrumentSummary[] = FAKE_INSTRUMENTS,
 ): Record<string, FakeHandler> {
   return {
-    "GET /api/v1/market/instruments": () => jsonResponse(200, instruments),
+    "GET /api/v1/market/instruments": (_init, url) =>
+      jsonResponse(
+        200,
+        url.searchParams.get("featuredOnly") === "true"
+          ? instruments.filter((instrument) => instrument.isFeatured)
+          : instruments,
+      ),
     "GET /api/v1/market/instruments/page": (_init, url) =>
       jsonResponse(200, fakeInstrumentPage(instruments, url.searchParams)),
     "GET /api/v1/market/public/instruments/search": (_init, url) =>

@@ -46,11 +46,13 @@ class _LatestVersion[T]:
 
 
 class CatalogueCache:
-    """Partagé par les requêtes d'un processus : le catalogue actif et sa réponse JSON entière."""
+    """Partagé par les requêtes d'un processus : le catalogue actif, sa réponse JSON entière et
+    celle du catalogue d'origine."""
 
     def __init__(self) -> None:
         self._active = _LatestVersion[ActiveCatalogue]()
         self._whole_json = _LatestVersion[bytes]()
+        self._featured_json = _LatestVersion[bytes]()
 
     def active(
         self, version: CatalogueVersion, load: Callable[[], ActiveCatalogue]
@@ -59,3 +61,7 @@ class CatalogueCache:
 
     def whole_json(self, version: CatalogueVersion, build: Callable[[], bytes]) -> bytes:
         return self._whole_json.get(version, build)
+
+    def featured_json(self, version: CatalogueVersion, build: Callable[[], bytes]) -> bytes:
+        """Le catalogue d'origine seul (bandeau des cotations), gardé de la même façon."""
+        return self._featured_json.get(version, build)

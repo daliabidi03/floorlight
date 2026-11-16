@@ -77,7 +77,10 @@ def get_session_summary(
 @router.get(
     "/instruments",
     operation_id="listInstruments",
-    summary="Instruments actifs, filtrés par classe d'actif ou par texte (symbole, nom)",
+    summary=(
+        "Instruments actifs, filtrés par classe d'actif, par texte (symbole, nom) "
+        "ou au catalogue d'origine"
+    ),
     response_model=list[InstrumentSummary],
     responses=VALIDATION_RESPONSES,
 )
@@ -85,8 +88,22 @@ def list_instruments(
     catalogue: Catalogue,
     asset_class: Annotated[AssetClass | None, Query(alias="assetClass")] = None,
     query: Annotated[str | None, Query(max_length=50, description="Texte recherché")] = None,
+    featured_only: Annotated[
+        bool,
+        Query(
+            alias="featuredOnly",
+            description="Seulement le catalogue d'origine, celui du bandeau des cotations",
+        ),
+    ] = False,
 ) -> list[InstrumentSummary] | Response:
-    if asset_class is None and (query is None or not query.strip()):
+    has_no_filter = asset_class is None and (query is None or not query.strip())
+    if has_no_filter and featured_only:
+        # Le bandeau des cotations : environ 60 instruments au lieu de plus de 1 000 (EXT-129)
+        return Response(
+            catalogue.featured_catalogue_json(instrument_summaries_json),
+            media_type="application/json",
+        )
+    if has_no_filter:
         # Le catalogue entier (recherche Ctrl+K, bandeau, écrans de trading) : sa réponse est
         # gardée tant qu'aucun instrument ne change (ADR-016 D11)
         return Response(
@@ -94,7 +111,8 @@ def list_instruments(
             media_type="application/json",
         )
     return [
-        to_instrument_summary(item) for item in catalogue.search_instruments(asset_class, query)
+        to_instrument_summary(item)
+        for item in catalogue.search_instruments(asset_class, query, featured_only=featured_only)
     ]
 
 

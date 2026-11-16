@@ -14,6 +14,21 @@ export function useInstrumentCatalogue() {
   };
 }
 
+/**
+ * Le catalogue d'origine seul (environ 60 instruments), celui du bandeau des cotations : le bandeau,
+ * présent sur chaque écran, ne lit plus le catalogue élargi entier (EXT-129, plus de 1 000).
+ */
+export function useFeaturedInstruments() {
+  const result = useListInstruments(
+    { featuredOnly: true },
+    { query: { staleTime: CATALOGUE_STALE_TIME_MS } },
+  );
+  return {
+    instruments: result.data?.status === 200 ? result.data.data : [],
+    isLoading: result.isPending,
+  };
+}
+
 /** Le fournisseur de chaque instrument : il dit la catégorie de son cours (règle d'or 19). */
 export function useQuoteProviders(): Record<string, QuoteProvider | null> {
   const { instruments } = useInstrumentCatalogue();

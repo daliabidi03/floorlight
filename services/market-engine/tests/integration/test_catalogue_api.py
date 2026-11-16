@@ -118,6 +118,45 @@ def test_the_whole_catalogue_kept_between_calls_matches_each_class_read_fresh(
     )
 
 
+def test_the_featured_catalogue_holds_exactly_the_featured_instruments_of_the_whole_one(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    # Le bandeau des cotations lit le catalogue d'origine seul, pas les 1 105 instruments (EXT-129)
+    whole = api.get("/api/v1/market/instruments", headers=authorization()).json()
+    featured = api.get(
+        "/api/v1/market/instruments", params={"featuredOnly": "true"}, headers=authorization()
+    )
+    kept = api.get(
+        "/api/v1/market/instruments", params={"featuredOnly": "true"}, headers=authorization()
+    )
+
+    expected = [item for item in whole if item["isFeatured"]]
+    assert featured.headers["content-type"] == "application/json"
+    assert featured.json() == expected
+    assert featured.content == kept.content
+    assert 0 < len(expected) < len(whole)
+    assert "KO" in {item["symbol"] for item in featured.json()}
+
+
+def test_the_featured_filter_also_narrows_a_class_or_a_search(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    equities = api.get(
+        "/api/v1/market/instruments",
+        params={"assetClass": "EQUITY", "featuredOnly": "true"},
+        headers=authorization(),
+    ).json()
+    found = api.get(
+        "/api/v1/market/instruments",
+        params={"query": "Coca", "featuredOnly": "true"},
+        headers=authorization(),
+    ).json()
+
+    assert equities
+    assert all(item["isFeatured"] and item["assetClass"] == "EQUITY" for item in equities)
+    assert [item["symbol"] for item in found] == ["KO"]
+
+
 def test_only_the_asked_instruments_are_read_to_check_they_are_active(
     database_engine: Engine,
 ) -> None:

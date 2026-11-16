@@ -726,8 +726,18 @@ async function mockMarketData(page: Page): Promise<void> {
       },
     }),
   );
-  await page.route("**/api/v1/market/instruments", (route) =>
-    route.fulfill({ json: INTERFACE_INSTRUMENTS }),
+  // Le catalogue entier, ou celui d'origine seul (bandeau des cotations, ?featuredOnly=true)
+  await page.route(
+    (url) => url.pathname.endsWith("/api/v1/market/instruments"),
+    (route) => {
+      const isFeaturedOnly =
+        new URL(route.request().url()).searchParams.get("featuredOnly") === "true";
+      return route.fulfill({
+        json: isFeaturedOnly
+          ? INTERFACE_INSTRUMENTS.filter((instrument) => instrument.isFeatured)
+          : INTERFACE_INSTRUMENTS,
+      });
+    },
   );
   await page.route(
     (url) => url.pathname.endsWith("/api/v1/market/instruments/page"),

@@ -22,6 +22,15 @@ def test_the_whole_response_is_built_once_per_catalogue_version() -> None:
     assert builds == ["v1", "v2", "v3"]
 
 
+def test_the_featured_response_is_kept_apart_from_the_whole_one() -> None:
+    cache = CatalogueCache()
+
+    assert cache.whole_json((1082, 1090), lambda: b"entier") == b"entier"
+    assert cache.featured_json((1082, 1090), lambda: b"origine") == b"origine"
+    assert cache.featured_json((1082, 1090), lambda: b"jamais") == b"origine"
+    assert cache.featured_json((1082, 1091), lambda: b"origine v2") == b"origine v2"
+
+
 def test_the_active_catalogue_is_reloaded_only_when_its_version_changes() -> None:
     cache = CatalogueCache()
     loads: list[int] = []

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
+import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
 /**
  * Chaque compte de démonstration, son menu, ni plus ni moins (EXT-130, ADR-086, ADR-087) : la liste
@@ -186,7 +186,9 @@ test.describe("Chaque rôle, ni plus ni moins (plateforme réelle)", () => {
   );
 
   for (const journey of JOURNEYS) {
-    test(`le compte ${journey.role} voit exactement son menu et son tableau de bord`, async ({
+    // Le compte administrateur passe dans la file des parcours qui partagent son quota (session.ts)
+    const tag = journey.menu === ADMIN_MENU ? ` ${ADMIN_ACCOUNT.tag}` : "";
+    test(`le compte ${journey.role} voit exactement son menu et son tableau de bord${tag}`, async ({
       page,
     }) => {
       test.setTimeout(180_000);
@@ -214,6 +216,9 @@ test.describe("Chaque rôle, ni plus ni moins (plateforme réelle)", () => {
         await expect(
           page.getByRole("link", { name: "Retour à mon tableau de bord" }),
         ).toHaveAttribute("href", "/dashboard");
+        // Une page au repos avant l'adresse suivante : cinq chargements complets en deux secondes
+        // dépassaient le quota du compte (20 requêtes par seconde, rafale de 80, ADR-005 §6)
+        await page.waitForLoadState("networkidle");
       }
 
       await capture(page, journey.role);
