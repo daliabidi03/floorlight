@@ -4,6 +4,8 @@ import { formatDateTimeSeconds } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { SidePanel } from "@/shared/ui/SidePanel";
 
+import { auditTargetIdLabel, auditTargetLabel } from "../utils/audit-targets";
+
 interface AuditEntryPanelProps {
   entry: AuditLogEntryResponse | null;
   onClose: () => void;
@@ -50,7 +52,7 @@ export function AuditEntryPanel({ entry, onClose }: AuditEntryPanelProps) {
           <dd className="break-all">
             {entry.targetType === null
               ? "—"
-              : `${entry.targetDisplayName ?? entry.targetType} · ${entry.targetId ?? ""}`}
+              : `${entry.targetDisplayName ?? auditTargetLabel(entry.targetType)} · ${auditTargetIdLabel(entry.targetType, entry.targetId)}`}
           </dd>
           <dt className="text-text-muted">Détails</dt>
           <dd>

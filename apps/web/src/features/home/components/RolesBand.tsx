@@ -80,7 +80,10 @@ export function RolesBand() {
                   {`Capture d'un compte de démonstration, le ${CAPTURED_ON}`}
                 </figcaption>
               </figure>
-              <h3 className="font-display text-3xl">{profile.name}</h3>
+              {/* Fluide : « Administrateur » tient dans 320 px, et garde sa taille sur grand écran */}
+              <h3 className="font-display text-[clamp(1.75rem,7vw,2.75rem)] leading-tight">
+                {profile.name}
+              </h3>
               <ul
                 className="flex flex-wrap gap-2"
                 aria-label={`Ce que fait le profil ${profile.name}`}

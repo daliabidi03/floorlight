@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
+import { closeNotifications } from "./notifications";
 import { chooseInstrument } from "./orders";
 import {
   collectConsoleProblems,
@@ -114,6 +115,8 @@ test.describe("ordres sur la plateforme démarrée", () => {
 
     await page.getByRole("button", { name: "Acheter 10 AIR" }).click();
     const outcome = await lastToastTitle(page, ["Ordre exécuté", "Ordre en attente"]);
+    // La notification de l'exécution peut recouvrir le bouton de l'ordre (série réelle du 16/11)
+    await closeNotifications(page);
     const orders = page.getByRole("table", { name: "Ordres du portefeuille" });
     // Un clic sur l'ordre ouvre son analyse (EXT-76)
     await orders.getByRole("button", { name: "Analyser l'ordre : Achat de 10 AIR" }).click();
