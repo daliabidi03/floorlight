@@ -1,5 +1,7 @@
 package tn.esprit.floorlight.learning.domain;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -13,4 +15,15 @@ public interface DaliWriter {
 
     /** Le texte rédigé par le modèle, brut ; vide s'il n'a pas répondu à temps. */
     Optional<String> write(DaliPrompt.Request request);
+
+    /**
+     * Un modèle configuré, et jusqu'à quand il se repose après avoir atteint son quota (nul s'il
+     * est disponible) : le tableau de bord de l'administration le montre (EXT-127). Jamais la clé.
+     */
+    record ModelState(String name, Instant restingUntil) {}
+
+    /** L'état de chaque modèle configuré, dans l'ordre où ils sont essayés ; vide sans modèle. */
+    default List<ModelState> modelStates() {
+        return List.of();
+    }
 }

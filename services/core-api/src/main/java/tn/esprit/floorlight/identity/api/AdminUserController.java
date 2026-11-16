@@ -2,12 +2,14 @@ package tn.esprit.floorlight.identity.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -107,6 +109,26 @@ public class AdminUserController {
                 result.page(),
                 result.size(),
                 result.totalCount());
+    }
+
+    record AccountsSummaryResponse(
+            @Schema(description = "Comptes actifs de chaque rôle ; un compte à deux rôles compte dans les deux")
+            Map<Role, Long> activeByRole,
+
+            @Schema(description = "Comptes créés pendant les windowDays derniers jours")
+            long createdRecently,
+
+            int windowDays) {}
+
+    @GetMapping("/users/summary")
+    @PreAuthorize("hasAuthority('user:read')")
+    @Operation(
+            operationId = "getAccountsSummary",
+            summary = "Les comptes en un coup d'œil : actifs par rôle, nouveaux inscrits (EXT-127)")
+    public AccountsSummaryResponse accountsSummary() {
+        UserAdministrationService.AccountsSummary summary = administrationService.summary();
+        return new AccountsSummaryResponse(
+                summary.activeByRole(), summary.createdRecently(), UserAdministrationService.NEW_ACCOUNTS_WINDOW_DAYS);
     }
 
     @GetMapping(value = "/users/export", produces = CsvDocument.MEDIA_TYPE)

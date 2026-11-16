@@ -1,5 +1,6 @@
 package tn.esprit.floorlight.identity.domain;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,6 +33,9 @@ public interface UserAccounts {
     UserSearchResult search(UserSearchCriteria criteria, UserSort sort, int page, int size);
 
     long countActiveWithRole(Role role);
+
+    /** Comptes créés depuis cet instant, quel que soit leur état (tableau de bord de l'administration). */
+    long countCreatedSince(Instant since);
 
     /** Clients de démonstration actifs (ADR-017), du plus ancien au plus récent. */
     List<UUID> findActiveDemoClientIds();

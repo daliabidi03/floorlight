@@ -244,6 +244,25 @@ public class UserAdministrationService {
         erasure.erase(user, now);
     }
 
+    /** Les nouveaux inscrits comptés sur cette fenêtre (tableau de bord de l'administration, EXT-127). */
+    public static final int NEW_ACCOUNTS_WINDOW_DAYS = 7;
+
+    /**
+     * Les comptes en un coup d'œil (EXT-127) : les comptes actifs de chaque rôle, et ceux créés
+     * pendant les {@link #NEW_ACCOUNTS_WINDOW_DAYS} derniers jours.
+     */
+    public record AccountsSummary(Map<Role, Long> activeByRole, long createdRecently) {}
+
+    @Transactional(readOnly = true)
+    public AccountsSummary summary() {
+        Map<Role, Long> byRole = new LinkedHashMap<>();
+        for (Role role : Role.values()) {
+            byRole.put(role, accounts.countActiveWithRole(role));
+        }
+        Instant since = clock.instant().minus(java.time.Duration.ofDays(NEW_ACCOUNTS_WINDOW_DAYS));
+        return new AccountsSummary(byRole, accounts.countCreatedSince(since));
+    }
+
     @Transactional(readOnly = true)
     public List<RoleDefinition> roles() {
         return roleCatalog.findAll();
