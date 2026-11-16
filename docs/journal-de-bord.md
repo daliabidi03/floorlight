@@ -5,6 +5,44 @@
 
 ---
 
+## 16/11/2026 (nuit) — Chaque rôle, son tableau de bord, ni plus ni moins (EXT-121 à EXT-130)
+
+Demande : [`docs/demandes/2026-11-16-roles-et-tableaux-de-bord.md`](demandes/2026-11-16-roles-et-tableaux-de-bord.md). Branche `feature/EXT-121-roles-tableaux-de-bord`, partie de `main` (`0ea46c66`, tag de retour `avant-ext121`).
+
+### Fait
+
+- **Phase 0 :**
+  - série EXT-107 fusionnée et verte ;
+  - tag `avant-ext121` ;
+  - disque et charge vérifiés.
+- **Phase 1, audit à partir du code :** [`docs/securite/matrice-roles.md`](securite/matrice-roles.md) et l'annexe des 393 routes × rôles.
+- **Phase 2 (EXT-121 à EXT-124), ADR-086 :**
+  - nouvelle permission `game_room:play` (V90) ;
+  - `arena:compete` retirée au formateur et à l'analyste ;
+  - risk-lab : l'analyste lit les scénarios et les seuils, l'administration seule les écrit (`require_any_permission`) ;
+  - frontend : source unique `navigation.ts` (une permission ou une liste dont une suffit), `canOpen` et `useCanOpen` pour les liens, visite guidée sans liste recopiée, page « Accès non autorisé » ;
+  - Arène : onglets selon le rôle ; Scénarios et seuils en lecture seule ;
+  - Dali : audiences « a|b », aucun lien plus large que son écran ;
+  - jeu d'évaluation des rôles : 100 % (58,3 % avec l'ancien corpus).
+- **Vérifié :**
+  - Vitest complet vert (1 624, puis les nouveaux tests) ;
+  - tests Java de Dali (6 jeux d'évaluation), `RoleBoundariesIntegrationTest`, tests de libs/auth (46), market-engine (Salle des jeux, 20) et risk-lab (17) ;
+  - tests du corpus (14).
+
+### Décision prise à ta place
+
+- **Aucune mise en ligne avant 13 h lundi 16/11.** La professeure regarde le site lundi matin, et la plateforme doit tourner sur la version entièrement verte (demande du 15/11, point 8). Les lots avancent et se vérifient sur la branche ; chaque lot est fusionné et mis en ligne conteneur par conteneur, avec le retour `avant-ext121`, une fois la matinée passée.
+
+### Prochaine étape
+
+- Phase 3 (EXT-125 à EXT-127) : un tableau de bord par rôle, « Bonjour, prénom », parcours de découverte par rôle, « Mes droits », aperçu par rôle pour l'administrateur.
+
+### Problèmes ouverts
+
+- Aucun.
+
+---
+
 ## 14/11/2026 (soir) — Nouvelle série : tableau de bord, Académie, Dali mis en valeur (EXT-107 à EXT-120)
 
 Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-14-design-academie-dali.md). Exigences EXT-107 à EXT-120 ajoutées à `docs/01`, avec l'autorisation de l'utilisateur. EXT-105 et EXT-106 servaient déjà d'étiquettes de série : la numérotation commence à EXT-107.
