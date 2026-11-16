@@ -23,6 +23,7 @@ import { DashboardContext } from "./DashboardContext";
 import { DashboardGuide } from "./DashboardGuide";
 import { DashboardHeroPlaceholder } from "./DashboardHeroPlaceholder";
 import { DashboardWidgets } from "./DashboardWidgets";
+import { DeferredWidgets } from "./DeferredWidgets";
 import { DashboardWidgetView, type PortfolioStatus } from "./DashboardWidgetView";
 import { IndicatorStrip } from "./IndicatorStrip";
 import { InstructorDashboard } from "./InstructorDashboard";
@@ -250,7 +251,9 @@ export function DashboardPage() {
       {/* L'invitation à la visite vient après l'essentiel (critique à 768 px, ADR-049 D6) */}
       <TourInvitation />
       <DashboardGuide isAdmin={isSupervisor} />
-      {portfolio === null && portfolioStatus !== "pending" && widgets}
+      {portfolio === null && portfolioStatus !== "pending" && (
+        <DeferredWidgets>{widgets}</DeferredWidgets>
+      )}
     </div>
   );
 }

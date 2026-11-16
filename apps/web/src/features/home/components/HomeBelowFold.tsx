@@ -5,6 +5,7 @@ import { HomeFaq } from "./HomeFaq";
 import { MarketsStage } from "./MarketsStage";
 import { MarketSummaryBand } from "./MarketSummaryBand";
 import { ModulesTable } from "./ModulesTable";
+import { RolesBand } from "./RolesBand";
 import { RevealStage } from "./RevealStage";
 import { StatementBand } from "./StatementBand";
 
@@ -24,6 +25,7 @@ export function HomeBelowFold({ onReady }: { onReady: () => void }) {
       <MarketSummaryBand />
       <EconomyBand />
       <ModulesTable />
+      <RolesBand />
       <HomeFaq />
     </>
   );
