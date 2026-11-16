@@ -9,6 +9,7 @@ from floorlight_auth.dependencies import (
     get_access_token_verifier,
     get_authenticated_user,
     install_authentication,
+    require_any_permission,
     require_permission,
 )
 from floorlight_auth.errors import (
@@ -46,5 +47,6 @@ __all__ = [
     "get_access_token_verifier",
     "get_authenticated_user",
     "install_authentication",
+    "require_any_permission",
     "require_permission",
 ]
