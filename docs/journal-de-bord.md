@@ -64,9 +64,27 @@ Demande : [`docs/demandes/2026-11-16-roles-et-tableaux-de-bord.md`](demandes/202
 - market-engine et risk-lab : `avant-ext121` est l'image en service.
 - Script : `retour-avant-ext121.sh <service…>`.
 
+### Mise en ligne du 16/11, 10 h 21 (demande du 16/11, 10 h 20 : visite de la professeure à 12 h)
+
+- **Mise en ligne, conteneur par conteneur, chacun sain :** core-api (migration V90 appliquée, aucune erreur), market-engine, risk-lab, web. Les 20 conteneurs sont sains.
+- **API par la gateway :** chaque compte reçoit exactement sa matrice. Salle des jeux pour le trader et l'administrateur, aperçu de la classe pour le formateur et l'administrateur, seuils pour l'analyste et l'administrateur ; 403 ailleurs, 401 pour le visiteur.
+- **Parcours réel :** `e2e/roles.spec.ts` seul, 5 sur 5 (menus exacts, adresses interdites, tableau de bord du rôle, console propre), captures dans `docs/rapport/captures/roles/`. La série réelle complète, qui change le mode de market-feed, attend 16 h.
+- **Tunnel :** accueil, connexion et tableau de bord répondent 200.
+- **Lighthouse, tableau de bord sur téléphone :**
+
+  | Rôle | Performance | Accessibilité |
+  |---|---|---|
+  | Apprenant | 93 | 100 |
+  | Formateur | 89 | 100 |
+  | Analyste | 82 | 100 |
+  | Administrateur | 94 | 100 |
+
+  L'analyste et le formateur sont à corriger : élément LCP peint tard pour l'un, temps de blocage pour l'autre.
+- **Gel de 11 h 30 à 16 h :** ni redéploiement, ni redémarrage, ni build, ni série réelle ; seulement du code et des documents.
+
 ### Prochaine étape
 
-- Après 13 h :
+- Après 16 h :
   1. construction famille par famille (core-api, web, market-engine et risk-lab) ;
   2. mise en ligne conteneur par conteneur ;
   3. `task test:e2e:stack` (avec `roles.spec.ts` et ses captures) ;
