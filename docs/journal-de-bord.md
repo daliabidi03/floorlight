@@ -33,9 +33,47 @@ Demande : [`docs/demandes/2026-11-16-roles-et-tableaux-de-bord.md`](demandes/202
 
 - **Aucune mise en ligne avant 13 h lundi 16/11.** La professeure regarde le site lundi matin, et la plateforme doit tourner sur la version entièrement verte (demande du 15/11, point 8). Les lots avancent et se vérifient sur la branche ; chaque lot est fusionné et mis en ligne conteneur par conteneur, avec le retour `avant-ext121`, une fois la matinée passée.
 
+- **Phase 3 (EXT-125 à EXT-127), ADR-087 :**
+  - nouvelles lectures :
+    - `GET /learners/overview` (F-EXT-18) ;
+    - `GET /admin/users/summary` ;
+    - modèles de Dali dans `/admin/statistics/dali` ;
+    - `POST /admin/role-previews/{role}` (audité) ;
+    - `GET /me/permissions` ;
+  - un tableau de bord par rôle, « Bonjour, prénom », badge, actions rapides ;
+  - visite de 4 à 5 étapes par rôle ;
+  - « Mes droits » ;
+  - aperçu par rôle.
+  - Boucle de design sur captures de l'interface (1 440, 768, 390 px) : police des chiffres, accords (`countOf`), phrase « À retenir » courte.
+- **Phase 5 (EXT-130), preuves :**
+  - matrice route × rôle de core-api (165 routes) et des services Python (185 routes protégées) ;
+  - IDOR des 19 routes `{portfolioId}` ;
+  - `role_permissions.json` vérifié contre la base ;
+  - parcours réel `e2e/roles.spec.ts` écrit (il tourne après la mise en ligne) ;
+  - matrice « après », guide par rôle, README.
+- **Phase 4 (EXT-128), en cours :** section « Quatre profils, une seule salle » écrite ; les captures réelles viennent après la mise en ligne.
+- **Vérifié :**
+  - Vitest complet vert ;
+  - 454 parcours de l'interface verts ;
+  - tests Java ciblés (Dali, rôles, tableaux de bord) verts.
+
+### Retour arrière
+
+- Les images en service de core-api et web n'ont plus d'enregistrement (`docker commit` impossible : contenu purgé).
+- Le retour se fait vers `avant-ext121`, la reconstruction de nuit du même `main` (0ea46c66). Le web porte la même révision que l'image en service.
+- market-engine et risk-lab : `avant-ext121` est l'image en service.
+- Script : `retour-avant-ext121.sh <service…>`.
+
 ### Prochaine étape
 
-- Phase 3 (EXT-125 à EXT-127) : un tableau de bord par rôle, « Bonjour, prénom », parcours de découverte par rôle, « Mes droits », aperçu par rôle pour l'administrateur.
+- Après 13 h :
+  1. construction famille par famille (core-api, web, market-engine et risk-lab) ;
+  2. mise en ligne conteneur par conteneur ;
+  3. `task test:e2e:stack` (avec `roles.spec.ts` et ses captures) ;
+  4. captures de l'accueil ;
+  5. Lighthouse par rôle ;
+  6. PR, puis fusion si tout est vert ;
+  7. rapport final.
 
 ### Problèmes ouverts
 
