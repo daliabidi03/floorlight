@@ -724,7 +724,7 @@
    "id": "guide:3",
    "kind": "GUIDE",
    "title": "Le tableau de bord",
-   "text": "Il répond à une question : comment va mon portefeuille ? Ce qui compte maintenant liste ce qui a changé depuis votre dernière visite, vos alertes, la position qui bouge le plus et la prochaine échéance économique. Chaque ligne mène à l'action à faire. La valeur du portefeuille donne sa variation du jour, puis celle de la semaine à côté de sa mini-courbe. La liste de suivi montre vos instruments en cartes qui défilent, avec leur courbe des 7 derniers jours. Suivez un instrument avec Suivre, sur sa fiche. Personnaliser choisit et ordonne les blocs. Comment lire cet écran déplie une explication …",
+   "text": "Chaque rôle a le sien. En haut, « Bonjour » suivi de votre prénom, un badge qui nomme votre rôle, une phrase qui dit à quoi sert la page, et trois actions rapides au plus. Le menu ne montre que les écrans que votre rôle peut ouvrir. Une adresse tapée à la main hors de votre rôle mène à Accès non autorisé, avec un bouton Retour à mon tableau de bord. L'apprenant (compte client) Il répond à une question : comment va mon portefeuille, et où en suis-je ? Où en suis-je ? donne trois chiffres, chacun menant à son écran : - l'Académie : leçons validées et prochaine leçon ; - la Salle des jeux : …",
    "link": "/dashboard",
    "source": "Guide de l'utilisateur, § 3 « Le tableau de bord »",
    "audience": "ALL"
@@ -5367,7 +5367,7 @@
   {
    "id": "decision:ADR-087",
    "kind": "DECISION",
-   "title": "ADR-087 — Un tableau de bord par rôle",
+   "title": "ADR-087 — Matrice des rôles et tableaux de bord par rôle",
    "text": "Jusqu'ici, /dashboard montrait : la vue du portefeuille à qui en gère un ; le pilotage de la plateforme à l'administrateur ; un résumé de la séance aux autres. Le formateur et l'analyste n'y trouvaient rien de leur métier.",
    "link": "",
    "source": "docs/decisions/ADR-087-tableaux-de-bord-par-role.md",

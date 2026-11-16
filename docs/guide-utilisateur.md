@@ -2,7 +2,7 @@
 
 Floorlight reproduit une salle de marché pour apprendre sans risquer d'argent. L'argent y est virtuel, et rien ici n'est un conseil en investissement.
 
-Ce guide suit l'ordre dans lequel on découvre la plateforme : d'abord sans compte, puis comme client, comme analyste, enfin comme administrateur. Les captures montrent la démonstration créée par `task seed`.
+Ce guide suit l'ordre dans lequel on découvre la plateforme : d'abord sans compte, puis comme client, comme formateur, comme analyste, enfin comme administrateur. La section 3 décrit le tableau de bord de chaque rôle. Les captures montrent la démonstration créée par `task seed`.
 
 ## Sommaire
 
@@ -63,17 +63,66 @@ Pour créer un compte, choisissez **Commencer gratuitement**, puis validez le li
 
 ## 3. Le tableau de bord
 
-Il répond à une question : **comment va mon portefeuille ?**
+Chaque rôle a le sien. En haut, « Bonjour » suivi de votre prénom, un badge qui nomme votre rôle, une phrase qui dit à quoi sert la page, et trois actions rapides au plus. Le menu ne montre que les écrans que votre rôle peut ouvrir. Une adresse tapée à la main hors de votre rôle mène à **Accès non autorisé**, avec un bouton **Retour à mon tableau de bord**.
+
+### L'apprenant (compte client)
+
+Il répond à une question : **comment va mon portefeuille, et où en suis-je ?**
 
 ![Tableau de bord d'un client](captures/guide/10-tableau-de-bord.webp)
 
+- **Où en suis-je ?** donne trois chiffres, chacun menant à son écran :
+  - l'Académie : leçons validées et prochaine leçon ;
+  - la Salle des jeux : points et niveaux réussis ;
+  - l'Arène : votre rang dans le concours en cours.
 - **Ce qui compte maintenant** liste ce qui a changé depuis votre dernière visite, vos alertes, la position qui bouge le plus et la prochaine échéance économique. Chaque ligne mène à l'action à faire.
 - **La valeur du portefeuille** donne sa variation du jour, puis celle de la semaine à côté de sa mini-courbe.
 - **La liste de suivi** montre vos instruments en cartes qui défilent, avec leur courbe des 7 derniers jours. Suivez un instrument avec **Suivre**, sur sa fiche.
 - **Personnaliser** choisit et ordonne les blocs.
-- **Comment lire cet écran** déplie une explication courte.
+- **Actions rapides :** Passer un ordre, Continuer la leçon, Rejoindre le concours.
 
-À la première visite, **Commencer la visite** présente les écrans principaux en deux minutes. Vous la retrouvez dans le menu du compte.
+### Le formateur
+
+Il répond à une question : **comment va ma classe ?**
+
+- Trois chiffres :
+  - les apprenants actifs ces 7 derniers jours ;
+  - ceux qui sont en difficulté (au moins deux quiz tentés sans réussite) ;
+  - les concours en cours.
+- **Où en est la classe ?** donne la part moyenne des leçons validées de chaque parcours, parmi ceux qui l'ont commencé.
+- **Qui a besoin d'aide ?** mène à la progression de chaque apprenant en difficulté, sous son pseudonyme.
+- **Quels concours sont ouverts ?** et **Qu'ai-je publié dernièrement ?** listent les concours et les dernières leçons publiées.
+- **Actions rapides :** Créer un concours (l'éditeur s'ouvre directement), Écrire une leçon, Voir les apprenants.
+
+Le formateur suit l'Arène et le classement de la Salle des jeux sans y jouer ni concourir. Il ne passe aucun ordre et n'a pas de portefeuille.
+
+### L'analyste de risque
+
+Il répond à une question : **les banques résistent-elles ?**
+
+- **Dernier stress test** : son feu (vert, orange ou rouge), la pire zone atteinte par une banque d'après les seuils en vigueur.
+- **Banques fragiles** : combien franchissent un seuil clé.
+- **Sous le seuil de solvabilité** : combien passent sous le minimum de la BCT.
+- **Dernier calcul actuariel** : sa date et sa nature.
+- **Les banques résistent-elles au dernier scénario ?** donne le verdict de chaque banque et sa solvabilité au pire du scénario.
+- **Actions rapides :** Lancer un stress test, Ouvrir l'actuariat.
+
+L'analyste lit les scénarios et les seuils (**Scénarios et seuils**, en lecture seule) ; seule l'administration les change.
+
+### L'administrateur
+
+Il répond à une question : **comment va la plateforme ?**
+
+- **En un coup d'œil** : services, sources à revoir, clients actifs, ordres du jour, erreurs.
+- **Qui utilise la plateforme ?** : les comptes actifs de chaque rôle et les nouveaux inscrits des 7 derniers jours.
+- **Que vient-il de se passer ?** : les dernières entrées du journal d'audit.
+- **Dali répond-il ?** : chaque modèle de rédaction, disponible ou au repos après son quota, sans jamais montrer de clé.
+- **Aperçu par rôle** montre le menu, le tableau de bord et les droits d'un autre rôle, en lecture seule. Il ne prend l'identité d'aucun compte, et chaque ouverture entre au journal d'audit.
+
+### Pour tous
+
+- À la première connexion de chaque compte, **Commencer la visite** présente en 4 ou 5 étapes les écrans de votre rôle.
+- **Mon profil › Mes droits** dit en français simple ce que votre rôle permet ; **Relancer la visite** la reprend quand vous voulez.
 
 ## 4. Marchés et fiches
 

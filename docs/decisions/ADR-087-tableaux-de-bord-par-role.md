@@ -1,8 +1,10 @@
-# ADR-087 — Un tableau de bord par rôle
+# ADR-087 — Matrice des rôles et tableaux de bord par rôle
 
 - **Statut :** accepté le 16/11/2026, pris en autonomie dans le cadre de la mission EXT-121 à EXT-130 ([`docs/demandes/2026-11-16-roles-et-tableaux-de-bord.md`](../demandes/2026-11-16-roles-et-tableaux-de-bord.md)).
 - **Exigences :** EXT-125 (apprenant, en-tête, parcours, « Mes droits »), EXT-126 (formateur), EXT-127 (analyste, administrateur, aperçu par rôle).
 - **Prolonge :** ADR-086 (source unique des accès), ADR-065 (tableau de bord professionnel), ADR-036 (verre intelligent), EXT-13 (visite guidée).
+
+La matrice finale (permissions, menus, tableaux de bord, preuves) est dans [`docs/securite/matrice-roles.md`](../securite/matrice-roles.md), section « Après » ; ADR-086 en donne les décisions d'accès.
 
 ## Contexte
 

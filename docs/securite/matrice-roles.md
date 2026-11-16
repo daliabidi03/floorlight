@@ -1,6 +1,6 @@
 # Matrice des rôles : rôle × écran × API (EXT-121)
 
-> **État « avant »**, relevé le 15/11/2026 à partir du code, pas de mémoire, branche `feature/EXT-107-design-academie-dali` (version en ligne, fusionnée dans `main` le 16/11 : `0ea46c66`). L'état « après » est ajouté à la fin de la phase 2.
+> **État « avant »** (sections ci-dessous), relevé le 15/11/2026 à partir du code, pas de mémoire, branche `feature/EXT-107-design-academie-dali` (version en ligne, fusionnée dans `main` le 16/11 : `0ea46c66`). L'état « après » est à la fin, section « Après (16/11/2026) ».
 > Annexe : [`matrice-roles-endpoints.md`](matrice-roles-endpoints.md), chaque endpoint × chaque rôle (393 routes).
 
 ## Comment cette matrice est faite
@@ -102,3 +102,47 @@ La gateway ne fait que vérifier le jeton et router : `/internal/**` n'est jamai
 - **Portefeuilles :** les 26 routes `portfolio:manage` lisent le portefeuille du titulaire. Un test IDOR sera écrit en phase 5 pour le prouver sur chaque route qui prend un identifiant.
 - **Dali :** il ne lit que les passages ouverts par les permissions (`readableOf`) ; les données du compte sont celles du seul appelant ; un écran fermé n'est nommé que par son titre.
 - **Source unique pour le menu et les routes :** `navigation.ts` sert à la barre latérale (`visibleNavigation`), à la barre du bas (`primaryDestinations`) et au routeur (`RequirePermission`). Le tableau de bord teste ses permissions à part (`hasPermission(...)`) : à ramener à la même source (phase 2).
+
+## Après (16/11/2026)
+
+> Décisions : [ADR-086](../decisions/ADR-086-roles-ni-plus-ni-moins.md) (source unique, `game_room:play`, lecture des seuils) et [ADR-087](../decisions/ADR-087-tableaux-de-bord-par-role.md) (un tableau de bord par rôle). Annexe « après » : [`matrice-roles-endpoints-apres.md`](matrice-roles-endpoints-apres.md), produite par les tests.
+
+### Les permissions de chaque rôle (28 permissions, migration V90)
+
+| Rôle | Ajouté | Retiré |
+|---|---|---|
+| TRADER | `game_room:play` | — |
+| INSTRUCTOR | — | `arena:compete` |
+| ANALYST | — | `arena:compete` |
+| ADMIN | `game_room:play` | — |
+
+Lecture partagée côté serveur (risk-lab) : les scénarios et les seuils de stress se lisent avec `stress_test:run` **ou** `stress_scenario:manage` ; l'écriture demande toujours `stress_scenario:manage`.
+
+### Menu, tableau de bord, écarts corrigés
+
+| Rôle | Menu (exact, vérifié par Vitest et Playwright) | Tableau de bord | Écarts de l'audit |
+|---|---|---|---|
+| VISITEUR | barre publique | aucun ; toute adresse de l'application renvoie à la connexion | aucun |
+| TRADER | Tableau de bord, Marchés, Trader, Portefeuilles, Historique, Stratégies, Agent IA, Mes analyses, Académie, Salle des jeux, Arène (11) | « Où en suis-je ? » (Académie, Salle des jeux, rang Arène), puis le portefeuille ; Passer un ordre, Continuer la leçon, Rejoindre le concours | MANQUANT corrigé |
+| INSTRUCTOR | Tableau de bord, Marchés, Académie, Arène, Suivi des apprenants, Contenus pédagogiques, Scénarios de marché (7) | classe active, en difficulté, concours ; progression par parcours ; qui aider ; concours ouverts ; dernières leçons | EN TROP retirés : Mes analyses, jouer la Salle des jeux, défis personnels ; MANQUANT corrigé |
+| ANALYST | Tableau de bord, Marchés, Stratégies, Agent IA, Mes analyses, Académie, Stress testing, Scénarios et seuils, Actuariat (9) | dernier stress test (feu), banques fragiles et sous le seuil de la BCT, dernier calcul actuariel | EN TROP retirés : Salle des jeux, Arène ; MANQUANT corrigé : seuils en lecture, tableau de bord |
+| ADMIN | les 28 entrées | pilotage, comptes par rôle, audit, Dali, aperçu par rôle (lecture seule, audité) | MANQUANT corrigé |
+
+### Écarts communs
+
+| # | Écart | Correction |
+|---|---|---|
+| G1 | Code technique de la permission sur la page de garde | « Accès non autorisé », phrase simple, « Retour à mon tableau de bord » |
+| G2 | Un écran ne pouvait demander qu'une permission | `Access` : une permission ou une liste dont l'une suffit ; `canOpen` pour les liens, la visite guidée et Dali |
+| G3 | Dali et les écrans fermés | aucun passage ne propose un lien plus large que son écran ; jeu d'évaluation des rôles à 100 % (58,3 % avant) |
+
+### Preuves
+
+| Exigence | Test |
+|---|---|
+| Chaque route × chaque rôle, visiteur | `EndpointRoleMatrixIntegrationTest` (core-api, 165 routes), `test_role_matrix.py` (3 services, 185 routes) |
+| IDOR | `OwnershipIdorIntegrationTest` (19 routes `{portfolioId}`), `anotherUsersOrderDoesNotExistForMe`, jobs des services Python lus par titulaire |
+| Garde-fous administrateur | `UserAdministrationIntegrationTest` (`CANNOT_REMOVE_OWN_ADMIN_ROLE`, `CANNOT_DISABLE_SELF`, `LAST_ADMIN`), `AdminUserLifecycleIntegrationTest` (audit) |
+| Menu exact, gardes | `navigation-roles.test.ts`, `access-control.test.tsx`, `e2e/roles.spec.ts` (plateforme réelle) |
+| Tableaux de bord | `RoleDashboards.test.tsx`, `ClassroomOverviewIntegrationTest`, `AdminDashboardReadingsIntegrationTest` |
+| Dali | `evaluation-roles.json`, `test_dali_corpus.py` |

@@ -107,14 +107,16 @@ La commande passe par l'API, comme un utilisateur, et peut être relancée sans 
 
 Le scénario complet est dans [docs/soutenance.md](docs/soutenance.md), l'usage de chaque écran dans [docs/guide-utilisateur.md](docs/guide-utilisateur.md).
 
-| Compte | Rôle | Type |
-|---|---|---|
-| `admin@floorlight.test` | Administrateur | collaborateur |
-| `instructeur@floorlight.test` | Formateur | collaborateur |
-| `analyste@floorlight.test` | Analyste | collaborateur |
-| `trader@floorlight.test` | Trader | client |
-| `debutant@floorlight.test` | Trader | client, personnage de l'histoire |
-| `concurrent1@floorlight.test` à `concurrent3@floorlight.test` | Trader | clients, participants du concours |
+| Compte | Rôle | Type | Son tableau de bord et son menu |
+|---|---|---|---|
+| `admin@floorlight.test` | Administrateur | collaborateur | santé de la plateforme, comptes par rôle, audit, Dali, aperçu des autres rôles ; tous les écrans |
+| `instructeur@floorlight.test` | Formateur | collaborateur | classe active, apprenants en difficulté, concours, contenus ; Marchés, Académie, Arène (suivi), Suivi des apprenants, Contenus pédagogiques, Scénarios de marché |
+| `analyste@floorlight.test` | Analyste de risque | collaborateur | dernier stress test, banques sous le seuil, dernier calcul actuariel ; Marchés, Stratégies, Agent IA, Mes analyses, Académie, Stress testing, Scénarios et seuils (lecture), Actuariat |
+| `trader@floorlight.test` | Apprenant (TRADER) | client | portefeuille, Académie, Salle des jeux, rang dans l'Arène ; Marchés, Trader, Portefeuilles, Historique, Stratégies, Agent IA, Mes analyses, Académie, Salle des jeux, Arène |
+| `debutant@floorlight.test` | Apprenant (TRADER) | client, personnage de l'histoire | comme `trader@` |
+| `concurrent1@floorlight.test` à `concurrent3@floorlight.test` | Apprenant (TRADER) | clients, participants du concours | comme `trader@` |
+
+Chaque rôle voit exactement ces écrans, ni plus ni moins ; le serveur vérifie chaque permission (ADR-086, ADR-087, [`docs/securite/matrice-roles.md`](docs/securite/matrice-roles.md)).
 
 Mot de passe : la valeur `DEMO_ACCOUNTS_PASSWORD` de votre `.env`. Le domaine `.test` est réservé : aucun e-mail ne peut partir vers une vraie personne.
 
