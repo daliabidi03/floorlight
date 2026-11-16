@@ -518,6 +518,13 @@ tasks:
     cmds:
       # Comptes et analyses des parcours retirés même après un échec (EXT-18)
       - defer: { task: db:clean-test:run }
+      # Les parcours achètent et lisent des prix générés à toute heure : market-feed, seul à lire
+      # MARKET_SESSION_HOURS, est recréé en heures ignorées, puis remis en mode normal, même après
+      # un échec. Oublié deux fois à la main (09/11 et 16/11/2026 : ordres « en attente de
+      # l'ouverture », aucun prix en direct) : la tâche le fait elle-même.
+      - defer: cd ../.. && docker compose up -d --no-build --wait market-feed
+      - cd ../.. && MARKET_SESSION_HOURS=ignored docker compose up -d --no-build --wait market-feed
+      - cd ../.. && test "$(docker compose exec -T market-feed printenv MARKET_SESSION_HOURS)" = ignored
       # Un fichier précis : task test:e2e:stack -- e2e/risk-limits.spec.ts. La mesure des temps de
       # réponse, lancée seule avant les autres (playwright.config.ts), n'est alors pas rejouée.
       - npx playwright test {{if .CLI_ARGS}}--no-deps {{.CLI_ARGS}}{{end}}
