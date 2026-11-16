@@ -15,8 +15,8 @@ import tn.esprit.floorlight.challenges.application.ArenaGuide;
 
 /**
  * Le guide de l'Arène (EXT-83) : ce que c'est, comment ça marche, ce qu'on y trouve, pourquoi
- * chaque choix, et ce qu'on fait dans chaque onglet. Ouvert à qui voit l'Arène ({@code
- * arena:compete}).
+ * chaque choix, et ce qu'on fait dans chaque onglet. Ouvert à qui voit l'Arène : qui concourt
+ * ({@code arena:compete}) et le formateur qui gère les concours ({@code competition:manage}, EXT-123).
  */
 @RestController
 @RequestMapping("/api/v1/arena/guide")
@@ -24,7 +24,7 @@ import tn.esprit.floorlight.challenges.application.ArenaGuide;
 public class ArenaGuideController {
 
     @GetMapping
-    @PreAuthorize("hasAuthority('arena:compete')")
+    @PreAuthorize("hasAnyAuthority('arena:compete', 'competition:manage')")
     @Operation(
             operationId = "getArenaGuide",
             summary = "Le guide de l'Arène : ce que c'est, comment ça marche, pourquoi chaque choix")
