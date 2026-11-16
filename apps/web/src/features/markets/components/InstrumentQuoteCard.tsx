@@ -27,7 +27,7 @@ export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDeta
         <p className="text-sm text-text-muted">
           {isLoading
             ? "Chargement de la cotation…"
-            : "Pas encore de cotation : le prix apparaîtra dès que le moteur de marché en publiera un."}
+            : "Pas encore de cotation : le prix paraîtra dès sa publication."}
         </p>
       </Card>
     );

@@ -68,6 +68,19 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     expect(screen.getByText(/Émission type/)).toBeInTheDocument();
   });
 
+  it("sans cotation encore publiée, le dit en une phrase courte (15 mots au plus)", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers([TREASURY_2035]),
+      "GET /api/v1/quotes": () => jsonResponse(200, []),
+    });
+    await renderAppAt("/markets/UST-2035");
+
+    const message = await screen.findByText(/^Pas encore de cotation/);
+    const words = message.textContent.split(/\s+/).filter((word) => /\p{L}/u.test(word));
+    expect(words.length).toBeLessThanOrEqual(15);
+  });
+
   it("présente une action : secteur commun, activité, indices, ISIN, LEI et leurs sources", async () => {
     const lvmh = fakeInstrumentDetail({
       symbol: "MC",
