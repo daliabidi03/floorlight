@@ -38,7 +38,9 @@ Headers = Callable[[UUID], dict[str, str]]
 @pytest.fixture
 def learner(token_factory: TokenFactory) -> Headers:
     def header(user: UUID) -> dict[str, str]:
-        token = token_factory.issue(sub=str(user), roles=["TRADER"], permissions=["academy:learn"])
+        token = token_factory.issue(
+            sub=str(user), roles=["TRADER"], permissions=["academy:learn", "game_room:play"]
+        )
         return {"Authorization": f"Bearer {token}"}
 
     return header
@@ -48,7 +50,9 @@ def learner(token_factory: TokenFactory) -> Headers:
 def administrator(token_factory: TokenFactory) -> Headers:
     def header(user: UUID) -> dict[str, str]:
         token = token_factory.issue(
-            sub=str(user), roles=["ADMIN"], permissions=["academy:learn", "game_room:manage"]
+            sub=str(user),
+            roles=["ADMIN"],
+            permissions=["academy:learn", "game_room:play", "game_room:manage"],
         )
         return {"Authorization": f"Bearer {token}"}
 

@@ -35,7 +35,9 @@ LEVEL_COUNT = 20
 @pytest.fixture
 def learner(token_factory: TokenFactory) -> Callable[[UUID], dict[str, str]]:
     def header(user: UUID) -> dict[str, str]:
-        token = token_factory.issue(sub=str(user), roles=["TRADER"], permissions=["academy:learn"])
+        token = token_factory.issue(
+            sub=str(user), roles=["TRADER"], permissions=["academy:learn", "game_room:play"]
+        )
         return {"Authorization": f"Bearer {token}"}
 
     return header
@@ -81,6 +83,19 @@ def test_a_new_player_sees_five_chapters_and_only_the_first_level_open(
     # Une crise réelle dit où se cotent ses instruments (EXT-26) ; le change n'a pas de place
     assert [place["mic"] for place in levels["dette-2011"]["places"]] == ["XNYS", "XETR", "XCME"]
     assert levels[FIRST_LEVEL]["places"] == []
+
+
+def test_a_learner_who_does_not_play_cannot_open_the_game_room(
+    api: TestClient, token_factory: TokenFactory
+) -> None:
+    # Le formateur apprend dans l'Académie mais ne joue pas les niveaux (EXT-123, ADR-086)
+    token = token_factory.issue(
+        sub=str(uuid4()), roles=["INSTRUCTOR"], permissions=["academy:learn", "competition:manage"]
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+
+    assert api.get(ROUTE, headers=headers).status_code == 403
+    assert api.post(f"{ROUTE}/levels/{FIRST_LEVEL}/runs", headers=headers).status_code == 403
 
 
 def test_a_visitor_reads_the_number_of_levels_without_any_token(api: TestClient) -> None:
