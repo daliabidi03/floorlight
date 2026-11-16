@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
+import tn.esprit.floorlight.identity.domain.Role;
 import tn.esprit.floorlight.identity.domain.UserAccount;
 import tn.esprit.floorlight.shared.AuditAction;
 import tn.esprit.floorlight.shared.AuditableAction;
@@ -14,6 +15,9 @@ import tn.esprit.floorlight.shared.AuditableAction;
  */
 @Component
 class IdentityAudit {
+
+    /** La cible d'une ligne d'audit qui porte sur un rôle, pas sur un compte. */
+    static final String ROLE_TARGET = "ROLE";
 
     private final ApplicationEventPublisher events;
 
@@ -39,6 +43,12 @@ class IdentityAudit {
                 AuditableAction.USER_TARGET,
                 target.id().toString(),
                 details));
+    }
+
+    /** Un administrateur ouvre l'aperçu d'un rôle (EXT-127) : la cible est le rôle, jamais un compte. */
+    void rolePreview(Actor admin, Role role) {
+        events.publishEvent(new AuditableAction(
+                admin.id(), admin.roles(), AuditAction.ROLE_PREVIEW_OPENED, ROLE_TARGET, role.name(), Map.of()));
     }
 
     /** Un administrateur exporte une liste : aucune cible, les filtres et le nombre de lignes. */

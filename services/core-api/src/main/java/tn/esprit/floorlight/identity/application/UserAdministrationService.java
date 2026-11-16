@@ -263,6 +263,21 @@ public class UserAdministrationService {
         return new AccountsSummary(byRole, accounts.countCreatedSince(since));
     }
 
+    /**
+     * L'aperçu d'un rôle par l'administration (EXT-127) : sa définition (menu et tableau de bord se
+     * déduisent de ses permissions), en lecture seule, sans prendre l'identité d'aucun compte.
+     * Chaque ouverture est inscrite au journal d'audit chaîné.
+     */
+    @Transactional
+    public RoleDefinition openRolePreview(Actor admin, Role role) {
+        RoleDefinition definition = roleCatalog.findAll().stream()
+                .filter(candidate -> candidate.role() == role)
+                .findFirst()
+                .orElseThrow(() -> new BusinessException(Kind.NOT_FOUND, "ROLE_NOT_FOUND", "Ce rôle n'existe pas."));
+        audit.rolePreview(admin, role);
+        return definition;
+    }
+
     @Transactional(readOnly = true)
     public List<RoleDefinition> roles() {
         return roleCatalog.findAll();

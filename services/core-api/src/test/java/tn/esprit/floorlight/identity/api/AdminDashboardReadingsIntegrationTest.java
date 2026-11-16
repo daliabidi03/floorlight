@@ -2,9 +2,11 @@ package tn.esprit.floorlight.identity.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import tn.esprit.floorlight.TestcontainersConfiguration.TestKeys;
 import tn.esprit.floorlight.identity.application.DemoAccountsService;
@@ -24,6 +26,7 @@ class AdminDashboardReadingsIntegrationTest {
 
     private static final String ACCOUNTS = "/api/v1/admin/users/summary";
     private static final String DALI = "/api/v1/admin/statistics/dali";
+    private static final String PREVIEW = "/api/v1/admin/role-previews/";
 
     @Autowired
     private MockMvcTester mockMvc;
@@ -36,6 +39,9 @@ class AdminDashboardReadingsIntegrationTest {
 
     @Autowired
     private DemoAccountsService demoAccountsService;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     private ApiClient api;
 
@@ -79,12 +85,34 @@ class AdminDashboardReadingsIntegrationTest {
     }
 
     @Test
+    void aRolePreviewShowsItsPermissionsReadOnlyAndEveryOpeningIsAudited() {
+        String admin = login("admin@floorlight.test");
+        Integer before = jdbc.queryForObject(
+                "SELECT count(*) FROM core.audit_logs WHERE action = 'ROLE_PREVIEW_OPENED' AND target_id = 'INSTRUCTOR'",
+                Integer.class);
+
+        JsonNode preview = api.body(api.post(PREVIEW + "INSTRUCTOR", Map.of(), admin));
+
+        assertThat(preview.get("code").asString()).isEqualTo("INSTRUCTOR");
+        assertThat(preview.get("permissions").toString())
+                .contains("learner_progress:read", "competition:manage")
+                .doesNotContain("game_room:play", "order:place");
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM core.audit_logs WHERE action = 'ROLE_PREVIEW_OPENED'"
+                                + " AND target_type = 'ROLE' AND target_id = 'INSTRUCTOR'",
+                        Integer.class))
+                .isEqualTo(before + 1);
+        assertThat(api.post(PREVIEW + "SUPERHERO", Map.of(), admin)).hasStatus(400);
+    }
+
+    @Test
     void noOtherRoleReadsThem() {
         for (String email :
                 new String[] {"trader@floorlight.test", "instructeur@floorlight.test", "analyste@floorlight.test"}) {
             String token = login(email);
             assertThat(api.get(ACCOUNTS, token)).as(email).hasStatus(403);
             assertThat(api.get(DALI, token)).as(email).hasStatus(403);
+            assertThat(api.post(PREVIEW + "TRADER", Map.of(), token)).as(email).hasStatus(403);
         }
         assertThat(mockMvc.get().uri(ACCOUNTS).exchange()).hasStatus(401);
         assertThat(mockMvc.get().uri(DALI).exchange()).hasStatus(401);

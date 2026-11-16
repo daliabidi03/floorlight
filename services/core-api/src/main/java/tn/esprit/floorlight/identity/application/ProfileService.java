@@ -6,12 +6,15 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.floorlight.identity.domain.AccountStatus;
 import tn.esprit.floorlight.identity.domain.PasswordHasher;
 import tn.esprit.floorlight.identity.domain.PasswordPolicy;
+import tn.esprit.floorlight.identity.domain.Permission;
+import tn.esprit.floorlight.identity.domain.PermissionCatalog;
 import tn.esprit.floorlight.identity.domain.Role;
 import tn.esprit.floorlight.identity.domain.RoleCatalog;
 import tn.esprit.floorlight.identity.domain.UserAccount;
@@ -34,6 +37,7 @@ public class ProfileService {
     private final UserAccounts accounts;
     private final UserPreferencesStore preferencesStore;
     private final RoleCatalog roleCatalog;
+    private final PermissionCatalog permissionCatalog;
     private final PasswordHasher passwordHasher;
     private final SecondFactor secondFactor;
     private final SessionService sessions;
@@ -46,6 +50,7 @@ public class ProfileService {
             UserAccounts accounts,
             UserPreferencesStore preferencesStore,
             RoleCatalog roleCatalog,
+            PermissionCatalog permissionCatalog,
             PasswordHasher passwordHasher,
             SecondFactor secondFactor,
             SessionService sessions,
@@ -56,6 +61,7 @@ public class ProfileService {
         this.accounts = accounts;
         this.preferencesStore = preferencesStore;
         this.roleCatalog = roleCatalog;
+        this.permissionCatalog = permissionCatalog;
         this.passwordHasher = passwordHasher;
         this.secondFactor = secondFactor;
         this.sessions = sessions;
@@ -69,6 +75,16 @@ public class ProfileService {
     public AccountView profile(UUID userId) {
         UserAccount user = activeUser(userId);
         return new AccountView(user, roleCatalog.permissionsOf(user.roles()));
+    }
+
+    /** « Mes droits » (EXT-125) : mes permissions effectives, chacune avec sa description en français. */
+    @Transactional(readOnly = true)
+    public List<Permission> myPermissions(UUID userId) {
+        Set<String> mine = profile(userId).permissions();
+        return permissionCatalog.findAll().stream()
+                .filter(permission -> mine.contains(permission.code()))
+                .sorted(Comparator.comparing(Permission::code))
+                .toList();
     }
 
     @Transactional

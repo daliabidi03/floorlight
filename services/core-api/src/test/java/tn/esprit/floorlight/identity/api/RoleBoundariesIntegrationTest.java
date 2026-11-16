@@ -98,4 +98,19 @@ class RoleBoundariesIntegrationTest {
             assertThat(api.get(route, trader)).as(route).hasStatusOk();
         }
     }
+
+    @Test
+    void eachAccountReadsItsOwnRightsInPlainFrench() {
+        JsonNode trader = api.body(api.get("/api/v1/me/permissions", tokens.get("TRADER")));
+        JsonNode instructor = api.body(api.get("/api/v1/me/permissions", tokens.get("INSTRUCTOR")));
+
+        assertThat(trader.toString())
+                .contains("\"code\":\"game_room:play\"", "Jouer les niveaux de la Salle des jeux")
+                .doesNotContain("user:manage");
+        assertThat(instructor.toString())
+                .contains("learner_progress:read", "Consulter la progression des apprenants")
+                .doesNotContain("order:place", "game_room:play");
+        assertThat(trader.size()).isEqualTo(8);
+        assertThat(mockMvc.get().uri("/api/v1/me/permissions").exchange()).hasStatus(401);
+    }
 }

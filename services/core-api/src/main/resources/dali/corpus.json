@@ -217,6 +217,15 @@
    "audience": "results:read"
   },
   {
+   "id": "page:/admin/role-preview",
+   "kind": "PAGE",
+   "title": "Aperçu par rôle",
+   "text": "Voir ce que chaque rôle voit, sans agir à sa place. Le menu et le tableau de bord de chaque rôle, en lecture seule ; chaque ouverture est inscrite au journal d'audit.",
+   "link": "/admin/role-preview",
+   "source": "La page Aperçu par rôle",
+   "audience": "user:read"
+  },
+  {
    "id": "page:/admin/simulation-settings",
    "kind": "PAGE",
    "title": "Paramètres de simulation",
@@ -4510,6 +4519,15 @@
    "audience": "ALL"
   },
   {
+   "id": "formula:F-EXT-18",
+   "kind": "FORMULA",
+   "title": "F-EXT-18 — La classe en un coup d'œil (tableau de bord du formateur)",
+   "text": "Définition. Pour N apprenants suivis (comptes clients non supprimés), au moment t : actifs : ceux dont la dernière activité (lecture, quiz, exercice) date de moins de 7 jours, t − ai ≤ 7 j ; progression moyenne d'un parcours de L leçons : parmi les n apprenants qui ont lu au moins une de ses leçons, la moyenne de leur part de leçons validées (quiz réussi), p̄ = 1/n Σ i vi / L ; aucune valeur (et non 0) si n = 0 ; en difficulté : au moins 2 leçons dont le quiz a été tenté sans jamais être réussi ; les 5 plus en difficulté sont montrés, puis les plus récemment actifs. Exemple à la main. …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-EXT-18",
+   "audience": "ALL"
+  },
+  {
    "id": "formula:F-GAM-01",
    "kind": "FORMULA",
    "title": "F-GAM-01 — Un niveau réussi",
@@ -5344,6 +5362,15 @@
    "text": "L'audit du code (phase 1) a trouvé des fonctions en trop et des fonctions manquantes : le formateur voyait « Mes analyses » (vide pour lui), jouait à la Salle des jeux et concourait aux défis ; l'analyste jouait à la Salle des jeux et voyait l'Arène ; l'analyste ne pouvait pas lire les seuils des zones qui colorent ses verdicts : l'écran et ses deux lectures demandaient stressscenario:manage, une permission d'écriture ; un écran du menu ne pouvait demander qu'une permission : l'Arène ne pouvait pas s'ouvrir au formateur (competition:manage) sans lui donner arena:compete ; la page de garde …",
    "link": "",
    "source": "docs/decisions/ADR-086-roles-ni-plus-ni-moins.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-087",
+   "kind": "DECISION",
+   "title": "ADR-087 — Un tableau de bord par rôle",
+   "text": "Jusqu'ici, /dashboard montrait : la vue du portefeuille à qui en gère un ; le pilotage de la plateforme à l'administrateur ; un résumé de la séance aux autres. Le formateur et l'analyste n'y trouvaient rien de leur métier.",
+   "link": "",
+   "source": "docs/decisions/ADR-087-tableaux-de-bord-par-role.md",
    "audience": "ALL"
   },
   {

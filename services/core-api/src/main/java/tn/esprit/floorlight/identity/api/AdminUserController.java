@@ -290,6 +290,21 @@ public class AdminUserController {
                 .toList();
     }
 
+    @PostMapping("/role-previews/{role}")
+    @PreAuthorize("hasAuthority('user:read')")
+    @Operation(
+            operationId = "openRolePreview",
+            summary = "Ouvrir l'aperçu d'un rôle, en lecture seule : ses permissions, d'où se déduisent son menu et son"
+                    + " tableau de bord ; chaque ouverture est inscrite au journal d'audit (EXT-127)")
+    public RoleResponse openRolePreview(@AuthenticationPrincipal Jwt jwt, @PathVariable Role role) {
+        var definition = administrationService.openRolePreview(CurrentUser.actorOf(jwt), role);
+        return new RoleResponse(
+                definition.role(),
+                definition.label(),
+                definition.description(),
+                definition.permissions().stream().sorted().toList());
+    }
+
     @GetMapping("/permissions")
     @PreAuthorize("hasAuthority('user:read')")
     @Operation(operationId = "listPermissions", summary = "Catalogue des permissions fines")
