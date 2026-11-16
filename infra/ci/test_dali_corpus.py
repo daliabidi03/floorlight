@@ -15,6 +15,8 @@ from build_dali_corpus import (
     MAX_TEXT,
     PAGE_CONTENTS,
     build,
+    link_audience,
+    navigation_entries,
     purpose_entries,
     screen_tabs,
 )
@@ -30,6 +32,30 @@ class DaliCorpusTest(unittest.TestCase):
             build(),
             "python infra/scripts/build_dali_corpus.py",
         )
+
+    def test_a_passage_never_offers_a_link_its_reader_cannot_open(self) -> None:
+        """EXT-124 : Dali n'envoie jamais un rôle vers un écran fermé (formateur → Trader)."""
+        screens = navigation_entries()
+        for entry in self.entries:
+            if not entry["link"] or entry["audience"] == "VISITOR":
+                continue
+            required = link_audience(entry["link"], screens)
+            if required == EVERYONE:
+                continue
+            self.assertTrue(
+                set(entry["audience"].split("|")) <= set(required.split("|")),
+                f"{entry['id']} : {entry['audience']} ouvre un lien réservé à {required}",
+            )
+
+    def test_a_screen_open_to_several_permissions_keeps_each_of_them(self) -> None:
+        pages = {entry["id"]: entry["audience"] for entry in self.entries}
+        self.assertEqual(pages["page:/arena"], "arena:compete|competition:manage")
+        self.assertEqual(pages["page:/game-room"], "game_room:play")
+        self.assertEqual(
+            pages["page:/stress-testing/scenarios-and-thresholds"],
+            "stress_test:run|stress_scenario:manage",
+        )
+        self.assertEqual(pages["guide:5"], "order:place")
 
     def test_every_passage_says_where_it_comes_from(self) -> None:
         kinds = {entry["kind"] for entry in self.entries}

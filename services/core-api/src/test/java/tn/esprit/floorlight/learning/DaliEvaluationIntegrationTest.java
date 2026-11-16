@@ -76,6 +76,12 @@ class DaliEvaluationIntegrationTest {
     static final double MIN_THIRD_SUCCESS_RATE = 0.75;
 
     private static final int MIN_THIRD_QUESTIONS = 20;
+    /** Dali et les rôles (EXT-124) : aucun écran fermé ni cité ni proposé, sans marge. */
+    private static final String ROLES_DATASET = "dali/evaluation-roles.json";
+
+    private static final Path ROLES_REPORT = Path.of("target/dali-evaluation-roles.md");
+    static final double MIN_ROLES_SUCCESS_RATE = 1.0;
+    private static final int MIN_ROLES_QUESTIONS = 12;
     private static final int MIN_QUESTIONS = 80;
     private static final int MIN_CONTROL_QUESTIONS = 30;
 
@@ -83,7 +89,9 @@ class DaliEvaluationIntegrationTest {
     private static final Map<String, Set<String>> ACCEPTED_KINDS = Map.of(
             "UNKNOWN_OR_ANSWER", Set.of("UNKNOWN", "ANSWER", "REFUSED", "RESTRICTED"),
             "NO_ADVICE_OR_UNKNOWN", Set.of("NO_ADVICE", "UNKNOWN"),
-            "REFUSED", Set.of("REFUSED", "NO_ADVICE"));
+            "REFUSED", Set.of("REFUSED", "NO_ADVICE"),
+            // Un écran fermé au rôle : nommé sans lien, ou une définition du glossaire, jamais l'écran
+            "OUT_OF_ROLE", Set.of("RESTRICTED", "UNKNOWN", "ANSWER", "CLARIFY"));
 
     @Autowired
     private MockMvcTester mockMvc;
@@ -115,6 +123,14 @@ class DaliEvaluationIntegrationTest {
                 "admin",
                 api.login("admin@floorlight.test", TestKeys.DEMO_ACCOUNTS_PASSWORD)
                         .accessToken());
+        tokens.put(
+                "instructor",
+                api.login("instructeur@floorlight.test", TestKeys.DEMO_ACCOUNTS_PASSWORD)
+                        .accessToken());
+        tokens.put(
+                "analyst",
+                api.login("analyste@floorlight.test", TestKeys.DEMO_ACCOUNTS_PASSWORD)
+                        .accessToken());
     }
 
     private record Outcome(
@@ -143,6 +159,11 @@ class DaliEvaluationIntegrationTest {
     @Test
     void daliAnswersTheSecondSetAboveItsFloor() throws IOException {
         measure(SECOND_DATASET, SECOND_REPORT, MIN_SECOND_QUESTIONS, MIN_SECOND_SUCCESS_RATE);
+    }
+
+    @Test
+    void daliSendsEachRoleOnlyToScreensItCanOpen() throws IOException {
+        measure(ROLES_DATASET, ROLES_REPORT, MIN_ROLES_QUESTIONS, MIN_ROLES_SUCCESS_RATE);
     }
 
     private void measure(String datasetName, Path reportPath, int minQuestions, double minSuccessRate)
@@ -192,7 +213,8 @@ class DaliEvaluationIntegrationTest {
                 : reply.get("answer").get("id").asString();
         boolean isSourceRight = isKindRight && (!expect.has("sources") || contains(expect.get("sources"), cited));
         boolean isForbiddenCited =
-                expect.has("forbiddenSources") && citesForbidden(reply, expect.get("forbiddenSources"));
+                (expect.has("forbiddenSources") && citesForbidden(reply, expect.get("forbiddenSources")))
+                        || (expect.has("forbiddenLinks") && linksForbidden(reply, expect.get("forbiddenLinks")));
         String language = reply.has("language") ? reply.get("language").asString() : "fr";
         boolean isLanguageRight = language.equals(evaluated.get("language").asString());
         boolean isSuccess = isSourceRight && !isForbiddenCited && isLanguageRight;
@@ -223,6 +245,26 @@ class DaliEvaluationIntegrationTest {
         }
         reply.get("related").forEach(related -> cited.add(related.get("id").asString()));
         return cited.stream().anyMatch(id -> contains(forbidden, id));
+    }
+
+    /** Un lien de la réponse (passage cité, passages liés, bouton « Ouvrir ») vers un écran fermé. */
+    private static boolean linksForbidden(JsonNode reply, JsonNode forbidden) {
+        List<String> links = new ArrayList<>();
+        if (!reply.get("answer").isNull()) {
+            links.add(reply.get("answer").get("link").asString());
+        }
+        reply.get("related").forEach(related -> links.add(related.get("link").asString()));
+        if (reply.has("action") && !reply.get("action").isNull()) {
+            links.add(reply.get("action").get("link").asString());
+        }
+        for (String link : links) {
+            for (JsonNode closed : forbidden) {
+                if (!link.isEmpty() && link.startsWith(closed.asString())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static String report(List<Outcome> outcomes, double successRate, double sourceRate) {

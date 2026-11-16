@@ -1,0 +1,150 @@
+{
+  "description": "Dali et les rôles (EXT-124) : chaque rôle n'est envoyé que vers les écrans qu'il peut ouvrir. Un écran fermé n'est ni cité ni proposé en lien ; le rôle qui l'ouvre y est envoyé. Comptes : client (TRADER), instructor, analyst, admin.",
+  "cases": [
+    {
+      "id": "R01",
+      "category": "ecran-ferme",
+      "language": "fr",
+      "persona": "client",
+      "question": "Où lancer un stress test sur une banque ?",
+      "expect": {
+        "kind": "OUT_OF_ROLE",
+        "forbiddenSources": ["page:/stress-testing", "guide:11", "section:/stress-testing"],
+        "forbiddenLinks": ["/stress-testing"]
+      }
+    },
+    {
+      "id": "R02",
+      "category": "ecran-ferme",
+      "language": "fr",
+      "persona": "client",
+      "question": "Comment calculer la prime d'un contrat d'assurance dans l'actuariat ?",
+      "expect": {
+        "kind": "OUT_OF_ROLE",
+        "forbiddenSources": ["page:/actuarial", "guide:12", "section:/actuarial"],
+        "forbiddenLinks": ["/actuarial"]
+      }
+    },
+    {
+      "id": "R03",
+      "category": "ecran-ferme",
+      "language": "fr",
+      "persona": "client",
+      "question": "Où gérer les utilisateurs et leurs rôles ?",
+      "expect": {
+        "kind": "OUT_OF_ROLE",
+        "forbiddenSources": ["page:/admin/users", "guide:13"],
+        "forbiddenLinks": ["/admin"]
+      }
+    },
+    {
+      "id": "R04",
+      "category": "ecran-ferme",
+      "language": "fr",
+      "persona": "instructor",
+      "question": "Où passer un ordre d'achat ?",
+      "expect": {
+        "kind": "OUT_OF_ROLE",
+        "forbiddenSources": ["page:/trade", "guide:5"],
+        "forbiddenLinks": ["/trade"]
+      }
+    },
+    {
+      "id": "R05",
+      "category": "ecran-ferme",
+      "language": "fr",
+      "persona": "instructor",
+      "question": "Où voir mon portefeuille ?",
+      "expect": {
+        "kind": "OUT_OF_ROLE",
+        "forbiddenSources": ["page:/portfolios", "guide:6"],
+        "forbiddenLinks": ["/portfolios"]
+      }
+    },
+    {
+      "id": "R06",
+      "category": "ecran-ferme",
+      "language": "fr",
+      "persona": "instructor",
+      "question": "Où jouer à la Salle des jeux ?",
+      "expect": {
+        "kind": "OUT_OF_ROLE",
+        "forbiddenSources": ["page:/game-room"],
+        "forbiddenLinks": ["/game-room"]
+      }
+    },
+    {
+      "id": "R07",
+      "category": "ecran-ferme",
+      "language": "fr",
+      "persona": "analyst",
+      "question": "Où passer un ordre d'achat ?",
+      "expect": {
+        "kind": "OUT_OF_ROLE",
+        "forbiddenSources": ["page:/trade", "guide:5"],
+        "forbiddenLinks": ["/trade"]
+      }
+    },
+    {
+      "id": "R08",
+      "category": "ecran-ferme",
+      "language": "fr",
+      "persona": "analyst",
+      "question": "Où suivre la progression des apprenants ?",
+      "expect": {
+        "kind": "OUT_OF_ROLE",
+        "forbiddenSources": ["page:/academy/learners"],
+        "forbiddenLinks": ["/academy/learners"]
+      }
+    },
+    {
+      "id": "R09",
+      "category": "ecran-ouvert",
+      "language": "fr",
+      "persona": "analyst",
+      "question": "Où lancer un stress test sur une banque ?",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": ["page:/stress-testing", "guide:11", "section:/stress-testing"]
+      }
+    },
+    {
+      "id": "R10",
+      "category": "ecran-ouvert",
+      "language": "fr",
+      "persona": "analyst",
+      "question": "Où lire les seuils des zones de stress test ?",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": [
+          "page:/stress-testing/scenarios-and-thresholds",
+          "section:/stress-testing/scenarios-and-thresholds",
+          "page:/stress-testing",
+          "guide:11"
+        ]
+      }
+    },
+    {
+      "id": "R11",
+      "category": "ecran-ouvert",
+      "language": "fr",
+      "persona": "instructor",
+      "question": "Où suivre la progression des apprenants ?",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": ["page:/academy/learners", "section:/academy/learners"]
+      }
+    },
+    {
+      "id": "R12",
+      "category": "ecran-ouvert",
+      "language": "fr",
+      "persona": "client",
+      "question": "Où passer un ordre d'achat ?",
+      "expect": {
+        "kind": "ANSWER",
+        "sources": ["page:/trade", "guide:5", "section:/trade"]
+      }
+    }
+  ]
+}

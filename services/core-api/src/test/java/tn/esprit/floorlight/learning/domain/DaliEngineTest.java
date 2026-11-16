@@ -104,4 +104,34 @@ class DaliEngineTest {
         assertThat(client.related()).isEmpty();
         assertThat(admin.best()).isEqualTo(USERS);
     }
+
+    @Test
+    void aScreenOpenToSeveralPermissionsIsReadableWithAnyOneOfThem() {
+        Passage arena = passage(
+                "page:/arena", "PAGE", "Arène", "Les concours et les défis.", "arena:compete|competition:manage");
+
+        assertThat(arena.isReadableWith(Set.of("arena:compete"))).isTrue();
+        assertThat(arena.isReadableWith(Set.of("competition:manage"))).isTrue();
+        assertThat(arena.isReadableWith(Set.of("stress_test:run", "actuarial:use")))
+                .isFalse();
+        assertThat(arena.isReadableWith(Set.of())).isFalse();
+        assertThat(SHARPE.isReadableWith(Set.of())).isTrue();
+    }
+
+    @Test
+    void aTraderNeverReceivesTheStressTestingScreen() {
+        Passage stress = passage(
+                "page:/stress-testing",
+                "PAGE",
+                "Stress testing",
+                "Le stress testing des banques conventionnelles et islamiques.",
+                "stress_test:run");
+        Set<String> trader = Set.of("market:read", "order:place", "portfolio:manage", "academy:learn");
+
+        DaliEngine.Answer answer = DaliEngine.answer(
+                Question.alone("Où lancer un stress testing des banques ?"), List.of(SHARPE, stress), trader);
+
+        assertThat(answer.best()).isNotEqualTo(stress);
+        assertThat(answer.related()).doesNotContain(stress);
+    }
 }

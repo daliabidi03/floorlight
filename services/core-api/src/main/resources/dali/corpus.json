@@ -48,10 +48,10 @@
   {
    "id": "page:/academy/learners",
    "kind": "PAGE",
-   "title": "Suivi des élèves",
-   "text": "Suivre la progression de vos élèves. Ce que chaque élève a lu et réussi, et sa progression (formateur).",
+   "title": "Suivi des apprenants",
+   "text": "Suivre la progression de vos apprenants. Ce que chaque apprenant a lu et réussi, et sa progression (formateur).",
    "link": "/academy/learners",
-   "source": "La page Suivi des élèves",
+   "source": "La page Suivi des apprenants",
    "audience": "learner_progress:read"
   },
   {
@@ -268,7 +268,7 @@
    "text": "Participer à des concours et comparer vos résultats. Concours, défis, classements ajustés au risque et badges.",
    "link": "/arena",
    "source": "La page Arène des traders",
-   "audience": "arena:compete"
+   "audience": "arena:compete|competition:manage"
   },
   {
    "id": "page:/arena/competitions/:competitionId",
@@ -277,7 +277,7 @@
    "text": "Lire les règles d'un concours et suivre le classement. Règles, dates, ma participation et classement ajusté au risque.",
    "link": "",
    "source": "La page Concours",
-   "audience": "arena:compete"
+   "audience": "arena:compete|competition:manage"
   },
   {
    "id": "page:/auth/social",
@@ -349,7 +349,7 @@
    "text": "S'entraîner sur des niveaux de marché, en temps accéléré. Vingt niveaux de crises réelles et de mondes inventés : finir en gain sans dépasser la perte annoncée.",
    "link": "/game-room",
    "source": "La page Salle des jeux",
-   "audience": "academy:learn"
+   "audience": "game_room:play"
   },
   {
    "id": "page:/game-room/runs/:gameRunId",
@@ -358,7 +358,7 @@
    "text": "Jouer un niveau, avec ses outils, jusqu'au rapport final. Une partie de la Salle des jeux : séance par séance, puis le rapport de fin de niveau.",
    "link": "",
    "source": "La page Partie de niveau",
-   "audience": "academy:learn"
+   "audience": "game_room:play"
   },
   {
    "id": "page:/learn",
@@ -439,7 +439,7 @@
    "text": "Retrouver vos calculs : backtests, stress tests, analyses. Backtests, prédictions, décisions de l'agent, stress tests et études actuarielles.",
    "link": "/my-analyses",
    "source": "La page Mes analyses",
-   "audience": "ALL"
+   "audience": "strategy:run|ai:use|stress_test:run|actuarial:use"
   },
   {
    "id": "page:/notifications",
@@ -529,7 +529,7 @@
    "text": "Publier les scénarios de stress et régler les seuils des zones. Scénarios publiés pour tous et seuils des zones verte, orange, rouge.",
    "link": "/stress-testing/scenarios-and-thresholds",
    "source": "La page Scénarios et seuils",
-   "audience": "stress_scenario:manage"
+   "audience": "stress_test:run|stress_scenario:manage"
   },
   {
    "id": "page:/trade",
@@ -646,7 +646,7 @@
    "text": "La page Arène des traders se lit en onglets : « Concours », « Défis et badges », « Salle des jeux ».",
    "link": "/arena",
    "source": "La page Arène des traders",
-   "audience": "arena:compete"
+   "audience": "arena:compete|competition:manage"
   },
   {
    "id": "section:/dashboard",
@@ -682,7 +682,7 @@
    "text": "La page Mes analyses se lit en onglets : « Toutes », « Backtests », « Robustesse », « Paires », « Prédictions », « Signaux et notes », « Rapports », « Recommandations », « Agent », « Stress tests », « Actuariat ».",
    "link": "/my-analyses",
    "source": "La page Mes analyses",
-   "audience": "ALL"
+   "audience": "strategy:run|ai:use|stress_test:run|actuarial:use"
   },
   {
    "id": "section:/stress-testing",
@@ -727,7 +727,7 @@
    "text": "Marchés a trois onglets : Instruments, Actualités et Économie. Sous le titre, l'heure de la dernière mise à jour des cours (« il y a 2 minutes »). Recherchez par symbole, nom ou ISIN. Les filtres réduisent la liste par classe d'actifs, place ou secteur. Une fiche réunit le cours, le graphique, les indicateurs, la prévision de l'IA et les liens officiels. La section Liens officiels mène à l'émetteur ou à la place de cotation, et Historique dit d'où viennent les données. Le prix d'une obligation est calculé : aucune cotation gratuite n'existe. La fiche indique la courbe de taux utilisée, sa …",
    "link": "/markets",
    "source": "Guide de l'utilisateur, § 4 « Marchés et fiches »",
-   "audience": "ALL"
+   "audience": "market:read"
   },
   {
    "id": "guide:5",
@@ -736,7 +736,7 @@
    "text": "1. Choisissez le portefeuille et l'instrument. 2. Choisissez le sens, le type d'ordre et sa validité. 3. Saisissez la quantité. Le coût estimé (fourchette, glissement, frais, conversion) et le feu de risque s'affichent avant l'envoi. 4. Ajoutez au besoin un stop-loss, un take-profit ou un stop suiveur. 5. Envoyez. Si le marché est fermé, l'ordre attend l'ouverture. Si un ordre dépasse une limite de risque, il est refusé et la raison est affichée.",
    "link": "/trade",
    "source": "Guide de l'utilisateur, § 5 « Passer un ordre »",
-   "audience": "ALL"
+   "audience": "order:place"
   },
   {
    "id": "guide:6",
@@ -745,7 +745,7 @@
    "text": "Vous pouvez ouvrir plusieurs portefeuilles, un par stratégie. Chacun a son capital virtuel et sa devise de référence. Performance compare le portefeuille au S&P 500. Positions donne, pour chaque ligne, la quantité et son prix moyen, le dernier cours, la courbe des 7 jours, la valeur actuelle et le montant investi, le P&L latent fléché et les protections. Le bouton Protéger ajoute un stop ; Acheter ouvre l'écran Trader sur cet instrument. Fermées montre les positions soldées. Comprendre explique chacune d'elles. Vos habitudes de trading analyse vos positions fermées, par exemple si vous coupez …",
    "link": "/portfolios",
    "source": "Guide de l'utilisateur, § 6 « Suivre un portefeuille »",
-   "audience": "ALL"
+   "audience": "portfolio:manage"
   },
   {
    "id": "guide:7",
@@ -754,7 +754,7 @@
    "text": "Stratégies rejoue une règle sur l'historique réel d'un actif, avec les mêmes frais que vos vrais ordres. 1. Choisissez un préréglage, ou composez vos stratégies. 2. Choisissez l'instrument, la période et le capital. 3. Lancez le backtest. Sous le résultat, deux questions testent sa solidité : Chercher le surapprentissage essaie plusieurs réglages et compte les essais. Plus on essaie, moins un bon résultat est surprenant. Voir 200 chemins possibles montre que l'historique n'est qu'un chemin parmi d'autres. Une stratégie peut ensuite passer en direct : elle décide à chaque clôture et passe de …",
    "link": "/strategies",
    "source": "Guide de l'utilisateur, § 7 « Tester une stratégie »",
-   "audience": "ALL"
+   "audience": "strategy:run"
   },
   {
    "id": "guide:8",
@@ -763,7 +763,7 @@
    "text": "Agent IA entraîne un agent sur un instrument, en une minute environ. Son résultat est comparé à l'achat conservé et à une stratégie simple, avec les mêmes coûts. Chaque décision est expliquée, et vous pouvez dire si vous êtes d'accord. Mes analyses garde tout ce que vous avez calculé : backtests, tests de robustesse, prédictions, recommandations, entraînements, rapports hebdomadaires. Vous pouvez les rouvrir, les comparer et les exporter.",
    "link": "/my-analyses",
    "source": "Guide de l'utilisateur, § 8 « L'agent de trading et Mes analyses »",
-   "audience": "ALL"
+   "audience": "strategy:run|ai:use|stress_test:run|actuarial:use"
   },
   {
    "id": "guide:9",
@@ -772,7 +772,7 @@
    "text": "Trois parcours : Débutant, Intermédiaire et Avancé. Une leçon explique un mécanisme, propose un schéma à manipuler, puis un quiz et un exercice dans le simulateur. Un mot à comprendre ? répond à une question de vocabulaire à partir du glossaire. Ma progression montre vos leçons validées, vos scores et vos compétences. Une leçon est validée à 80 % de bonnes réponses. Un quiz se refait, et le meilleur score est gardé. Scénarios de marché rejoue une crise réelle. Vous tradez pendant le scénario, puis vous lisez un débriefing. Vous pouvez aussi défier l'agent sur la même crise. Stratégies …",
    "link": "/academy",
    "source": "Guide de l'utilisateur, § 9 « Apprendre dans l'Académie »",
-   "audience": "ALL"
+   "audience": "academy:learn"
   },
   {
    "id": "guide:10",
@@ -781,7 +781,7 @@
    "text": "Inscrivez-vous à un concours pour recevoir un portefeuille dédié. Tout le monde part du même capital, sur les mêmes dates. Le score corrige le rendement du risque pris : score = rendement − ½ × baisse maximale. L'onglet Défis et badges propose aussi des objectifs personnels.",
    "link": "/arena",
    "source": "Guide de l'utilisateur, § 10 « Concourir dans l'Arène »",
-   "audience": "ALL"
+   "audience": "arena:compete|competition:manage"
   },
   {
    "id": "guide:11",
@@ -817,7 +817,7 @@
    "text": "La place est fermée. Un ordre « jour » vaut pour la prochaine séance.",
    "link": "/trade",
    "source": "Guide de l'utilisateur, § 14 « Questions fréquentes »",
-   "audience": "ALL"
+   "audience": "order:place"
   },
   {
    "id": "guide:faq:2",
@@ -826,7 +826,7 @@
    "text": "Il dépasse une limite de risque, ou vos liquidités ne suffisent pas. Le message donne la raison. Vous réglez vos limites sur la page du portefeuille, dans la carte des limites de risque.",
    "link": "/portfolios",
    "source": "Guide de l'utilisateur, § 14 « Questions fréquentes »",
-   "audience": "ALL"
+   "audience": "portfolio:manage"
   },
   {
    "id": "guide:faq:3",
@@ -853,7 +853,7 @@
    "text": "Oui, avec Réinitialiser. Un portefeuille de concours ne se réinitialise pas.",
    "link": "/portfolios",
    "source": "Guide de l'utilisateur, § 14 « Questions fréquentes »",
-   "audience": "ALL"
+   "audience": "portfolio:manage"
   },
   {
    "id": "guide:faq:6",
@@ -5335,6 +5335,15 @@
    "text": "Dans la nuit du 14 au 15/11, l'étape build de task check (série EXT-106) a échoué sur l'image du gateway : « no space left on device » dans le disque de 40 Go de Docker. Il contenait 14,7 Go d'images, 4,7 Go de volumes et 11,4 Go de cache de construction, avec le Mac à 5 Go libres. La reconstruction d'ai-service avait pris 7 Go à elle seule : ses couches (PyTorch) n'étaient pas reprises du cache. La plateforme n'a pas bougé.",
    "link": "",
    "source": "docs/decisions/ADR-085-disque-et-construction-des-images.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-086",
+   "kind": "DECISION",
+   "title": "ADR-086 — Chaque rôle, ni plus ni moins : une source unique et une permission « jouer »",
+   "text": "L'audit du code (phase 1) a trouvé des fonctions en trop et des fonctions manquantes : le formateur voyait « Mes analyses » (vide pour lui), jouait à la Salle des jeux et concourait aux défis ; l'analyste jouait à la Salle des jeux et voyait l'Arène ; l'analyste ne pouvait pas lire les seuils des zones qui colorent ses verdicts : l'écran et ses deux lectures demandaient stressscenario:manage, une permission d'écriture ; un écran du menu ne pouvait demander qu'une permission : l'Arène ne pouvait pas s'ouvrir au formateur (competition:manage) sans lui donner arena:compete ; la page de garde …",
+   "link": "",
+   "source": "docs/decisions/ADR-086-roles-ni-plus-ni-moins.md",
    "audience": "ALL"
   },
   {

@@ -40,7 +40,25 @@ public final class DaliEngine {
 
     /** Un passage cherchable : sa sorte, son titre, son texte, son lien et qui peut le lire. */
     public record Passage(
-            String id, String kind, String title, String text, String link, String source, String audience) {}
+            String id, String kind, String title, String text, String link, String source, String audience) {
+
+        /**
+         * Qui peut lire le passage : tout compte connecté ({@link #EVERYONE}), ou qui a la permission
+         * de l'écran. Un écran ouvert par l'une de plusieurs permissions (« Mes analyses », l'Arène)
+         * les sépare par « | » (EXT-124) : l'une suffit.
+         */
+        public boolean isReadableWith(Set<String> permissions) {
+            if (EVERYONE.equals(audience)) {
+                return true;
+            }
+            for (String permission : audience.split("\\|")) {
+                if (permissions.contains(permission)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     /** Une question, la page ouverte (vide si aucune) et les questions précédentes de la conversation. */
     public record Question(String text, String page, List<String> history) {
@@ -274,7 +292,7 @@ public final class DaliEngine {
             return new Answer(Kind.PERSONAL, null, List.of(), language, List.of(), reading.personalTopic());
         }
         List<Passage> readable = passages.stream()
-                .filter(passage -> EVERYONE.equals(passage.audience()) || permissions.contains(passage.audience()))
+                .filter(passage -> passage.isReadableWith(permissions))
                 .toList();
         Index index = Index.of(readable);
         Set<String> asked = index.stemsOfQuestion(topicWords(reading));
