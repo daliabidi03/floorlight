@@ -89,7 +89,7 @@ export function Sidebar() {
         </div>
       )}
 
-      <div ref={entries} className="flex-1 overflow-y-auto px-3 pb-4">
+      <div ref={entries} data-sidebar-menu="" className="flex-1 overflow-y-auto px-3 pb-4">
         {groups.map((group, index) => (
           <div
             key={group.label}

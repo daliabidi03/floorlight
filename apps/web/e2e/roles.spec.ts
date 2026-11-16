@@ -1,0 +1,230 @@
+import { mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { expect, type Page, test } from "@playwright/test";
+
+import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
+
+/**
+ * Chaque compte de démonstration, son menu, ni plus ni moins (EXT-130, ADR-086, ADR-087) : la liste
+ * exacte des entrées de la barre latérale, chaque adresse interdite qui mène à « Accès non
+ * autorisé », les blocs de son tableau de bord, et une capture en bureau et en téléphone
+ * (docs/rapport/captures/roles/). Sur la plateforme réelle seulement : les vraies permissions de la
+ * base décident. Aucune question à Dali (quota du fournisseur).
+ */
+
+const CAPTURES = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+  "..",
+  "docs",
+  "rapport",
+  "captures",
+  "roles",
+);
+const DESKTOP = { width: 1440, height: 900 };
+const PHONE = { width: 390, height: 844 };
+
+interface RoleJourney {
+  role: string;
+  email: string;
+  menu: string[];
+  forbidden: string[];
+  /** Le titre d'un bloc propre à ce rôle. */
+  block: string;
+  /** Un bloc d'un autre rôle, qui ne doit pas apparaître. */
+  absent: string;
+}
+
+const ADMIN_MENU = [
+  "Tableau de bord",
+  "Marchés",
+  "Trader",
+  "Portefeuilles",
+  "Historique",
+  "Stratégies",
+  "Agent IA",
+  "Mes analyses",
+  "Académie",
+  "Salle des jeux",
+  "Arène",
+  "Suivi des apprenants",
+  "Stress testing",
+  "Scénarios et seuils",
+  "Actuariat",
+  "Utilisateurs & rôles",
+  "Données de marché",
+  "Contenus pédagogiques",
+  "Données IA",
+  "Modèles IA",
+  "Scénarios de marché",
+  "Paramètres de simulation",
+  "Suivi des joueurs",
+  "Annonces",
+  "Résultats",
+  "Statistiques",
+  "Supervision",
+  "Journal d'audit",
+];
+
+const JOURNEYS: RoleJourney[] = [
+  {
+    role: "apprenant",
+    email: "trader@floorlight.test",
+    menu: [
+      "Tableau de bord",
+      "Marchés",
+      "Trader",
+      "Portefeuilles",
+      "Historique",
+      "Stratégies",
+      "Agent IA",
+      "Mes analyses",
+      "Académie",
+      "Salle des jeux",
+      "Arène",
+    ],
+    forbidden: [
+      "/stress-testing",
+      "/actuarial",
+      "/academy/learners",
+      "/admin/users",
+      "/admin/role-preview",
+    ],
+    block: "Où en suis-je ?",
+    absent: "Où en est la classe ?",
+  },
+  {
+    role: "formateur",
+    email: "instructeur@floorlight.test",
+    menu: [
+      "Tableau de bord",
+      "Marchés",
+      "Académie",
+      "Arène",
+      "Suivi des apprenants",
+      "Contenus pédagogiques",
+      "Scénarios de marché",
+    ],
+    forbidden: [
+      "/trade",
+      "/portfolios",
+      "/game-room",
+      "/my-analyses",
+      "/stress-testing",
+      "/admin/users",
+    ],
+    block: "Où en est la classe ?",
+    absent: "Où en suis-je ?",
+  },
+  {
+    role: "analyste",
+    email: "analyste@floorlight.test",
+    menu: [
+      "Tableau de bord",
+      "Marchés",
+      "Stratégies",
+      "Agent IA",
+      "Mes analyses",
+      "Académie",
+      "Stress testing",
+      "Scénarios et seuils",
+      "Actuariat",
+    ],
+    forbidden: [
+      "/trade",
+      "/portfolios",
+      "/game-room",
+      "/arena",
+      "/academy/learners",
+      "/admin/users",
+    ],
+    block: "Les banques résistent-elles au dernier scénario ?",
+    absent: "Où en est la classe ?",
+  },
+  {
+    role: "administrateur",
+    email: "admin@floorlight.test",
+    menu: ADMIN_MENU,
+    forbidden: [],
+    block: "Qui utilise la plateforme ?",
+    absent: "Où en est la classe ?",
+  },
+];
+
+async function menuOf(page: Page): Promise<string[]> {
+  const navigation = page.getByRole("navigation", { name: "Navigation principale" });
+  await navigation.getByRole("link", { name: "Tableau de bord" }).waitFor();
+  // Les entrées du menu seulement : ni le logo, ni la liste de suivi
+  const names = await navigation.locator("[data-sidebar-menu] a").allTextContents();
+  return names.map((name) => name.trim());
+}
+
+async function capture(page: Page, name: string): Promise<void> {
+  mkdirSync(CAPTURES, { recursive: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [size, viewport] of [
+    ["bureau", DESKTOP],
+    ["mobile", PHONE],
+  ] as const) {
+    await page.setViewportSize(viewport);
+    await page.goto("/dashboard");
+    await page.getByRole("heading", { level: 1, name: /^Bonjour, / }).waitFor();
+    // Le premier écran, tel qu'on l'ouvre : les blocs suivants se chargent à leur tour
+    await page.waitForLoadState("networkidle");
+    await page.screenshot({ path: join(CAPTURES, `${name}-${size}.png`) });
+  }
+  await page.setViewportSize(DESKTOP);
+}
+
+test.describe("Chaque rôle, ni plus ni moins (plateforme réelle)", () => {
+  test.skip(
+    !isAgainstRunningStack,
+    "Les permissions de la base décident : plateforme réelle seulement.",
+  );
+
+  for (const journey of JOURNEYS) {
+    test(`le compte ${journey.role} voit exactement son menu et son tableau de bord`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      const problems = collectConsoleProblems(page);
+      await signIn(page, journey.email);
+
+      // Le menu, exactement : ni plus ni moins
+      expect(await menuOf(page)).toEqual(journey.menu);
+
+      // Le tableau de bord du rôle : « Bonjour », son badge, son bloc, jamais celui d'un autre
+      await page.goto("/dashboard");
+      await expect(page.getByRole("heading", { level: 1, name: /^Bonjour, / })).toBeVisible();
+      await expect(page.getByRole("heading", { name: journey.block })).toBeVisible({
+        timeout: 30_000,
+      });
+      await expect(page.getByRole("heading", { name: journey.absent })).toHaveCount(0);
+
+      // Chaque adresse interdite, tapée à la main
+      for (const path of journey.forbidden) {
+        await page.goto(path);
+        await expect(
+          page.getByRole("heading", { level: 1, name: "Accès non autorisé" }),
+          path,
+        ).toBeVisible();
+        await expect(
+          page.getByRole("link", { name: "Retour à mon tableau de bord" }),
+        ).toHaveAttribute("href", "/dashboard");
+      }
+
+      await capture(page, journey.role);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  test("le visiteur n'ouvre aucun écran de l'application", async ({ page }) => {
+    for (const path of ["/dashboard", "/admin/users", "/stress-testing", "/academy/learners"]) {
+      await page.goto(path);
+      await expect(page, path).toHaveURL(/\/login/);
+    }
+  });
+});
