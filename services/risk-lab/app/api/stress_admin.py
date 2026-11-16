@@ -19,15 +19,24 @@ from app.schemas.stress_admin import (
 from app.schemas.stress_tests import ScenarioRequest
 from app.services.bank_catalogue import starting_values
 from floorlight_audit import Author
-from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
+from floorlight_auth import (
+    PERMISSION_RESPONSES,
+    CurrentUser,
+    require_any_permission,
+    require_permission,
+)
 from floorlight_observability import current_correlation_id
 
 PERMISSION = "stress_scenario:manage"
+# Lire les scénarios et les seuils des zones (EXT-123, ADR-086) : l'analyste, qui lance les
+# stress tests et lit leurs verdicts (`stress_test:run`), comme l'administration qui les écrit.
+# Écrire reste à l'administration seule.
+READERS = Depends(require_any_permission("stress_test:run", PERMISSION))
+WRITERS = Depends(require_permission(PERMISSION))
 
 router = APIRouter(
     prefix=f"{API_PREFIX}/admin",
     tags=["Administration du stress testing"],
-    dependencies=[Depends(require_permission(PERMISSION))],
     responses=PERMISSION_RESPONSES,
 )
 
@@ -38,6 +47,7 @@ router = APIRouter(
     summary="Les modèles, les crises et les scénarios partagés, archivés compris",
     response_model=list[ManagedScenarioResponse],
     responses=VALIDATION_RESPONSES,
+    dependencies=[READERS],
 )
 def list_managed_stress_scenarios(
     admin: StressAdmin, query: Annotated[str | None, Query(max_length=80)] = None
@@ -52,6 +62,7 @@ def list_managed_stress_scenarios(
     status_code=status.HTTP_201_CREATED,
     response_model=ManagedScenarioResponse,
     responses=VALIDATION_RESPONSES,
+    dependencies=[WRITERS],
 )
 def create_shared_stress_scenario(
     request: ScenarioRequest, user: CurrentUser, admin: StressAdmin, clock: ClockDependency
@@ -73,6 +84,7 @@ def create_shared_stress_scenario(
     summary="Modifier un scénario partagé (action auditée)",
     response_model=ManagedScenarioResponse,
     responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+    dependencies=[WRITERS],
 )
 def update_shared_stress_scenario(
     code: Annotated[str, Path(max_length=40)],
@@ -99,6 +111,7 @@ def update_shared_stress_scenario(
     summary="Archiver ou réactiver un scénario (action auditée)",
     response_model=ManagedScenarioResponse,
     responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+    dependencies=[WRITERS],
 )
 def set_stress_scenario_status(
     code: Annotated[str, Path(max_length=40)],
@@ -116,6 +129,7 @@ def set_stress_scenario_status(
     operation_id="listStressThresholds",
     summary="Les seuils des zones verte, orange et rouge",
     response_model=list[ThresholdResponse],
+    dependencies=[READERS],
 )
 def list_stress_thresholds(admin: StressAdmin) -> list[ThresholdResponse]:
     values = starting_values()
@@ -128,6 +142,7 @@ def list_stress_thresholds(admin: StressAdmin) -> list[ThresholdResponse]:
     summary="Régler les seuils d'un indicateur (action auditée)",
     response_model=ThresholdResponse,
     responses=VALIDATION_RESPONSES,
+    dependencies=[WRITERS],
 )
 def set_stress_threshold(
     code: Annotated[IndicatorCode, Path()],

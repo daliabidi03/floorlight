@@ -26,12 +26,15 @@ def audited(engine: Engine, action: str) -> list[dict[str, Any]]:
         return [dict(row) for row in connection.execute(query, {"action": action}).mappings()]
 
 
-def test_the_administration_is_refused_without_its_permission(
+def test_an_analyst_reads_the_scenarios_and_thresholds_but_changes_nothing(
     api: TestClient, authorization: Authorization
 ) -> None:
+    # EXT-123, ADR-086 : les seuils font les verdicts de l'analyste, il les lit ; l'écriture reste à
+    # l'administration
     headers = authorization()
 
     listed = api.get(f"{ADMIN_ROUTE}/stress-scenarios", headers=headers)
+    thresholds = api.get(f"{ADMIN_ROUTE}/stress-thresholds", headers=headers)
     created = api.post(f"{ADMIN_ROUTE}/stress-scenarios", json=REQUEST, headers=headers)
     threshold = api.put(
         f"{ADMIN_ROUTE}/stress-thresholds/SOLVENCY_RATIO",
@@ -39,7 +42,17 @@ def test_the_administration_is_refused_without_its_permission(
         headers=headers,
     )
 
-    assert {listed.status_code, created.status_code, threshold.status_code} == {403}
+    assert (listed.status_code, thresholds.status_code) == (200, 200)
+    assert {created.status_code, threshold.status_code} == {403}
+
+
+def test_a_role_without_stress_testing_reads_nothing(
+    api: TestClient, authorization: Authorization
+) -> None:
+    headers = authorization("market:read", "order:place")
+
+    assert api.get(f"{ADMIN_ROUTE}/stress-scenarios", headers=headers).status_code == 403
+    assert api.get(f"{ADMIN_ROUTE}/stress-thresholds", headers=headers).status_code == 403
 
 
 def test_a_shared_scenario_reaches_every_analyst_and_is_audited(
