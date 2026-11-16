@@ -1,5 +1,5 @@
 import { GlanceTile } from "@/features/profile/components/GlanceTile";
-import { formatNumber } from "@/shared/i18n/format";
+import { countOf, formatNumber } from "@/shared/i18n/format";
 
 import { useLearnerJourney } from "../hooks/useLearnerJourney";
 
@@ -58,7 +58,7 @@ export function LearnerJourneyRow() {
                 ? UNAVAILABLE
                 : room === undefined
                   ? ""
-                  : `Points · ${formatNumber(room.passedLevels, 0)} niveaux réussis sur ${formatNumber(room.levelCount, 0)}`
+                  : `Points · ${countOf(room.passedLevels, "niveau réussi", "niveaux réussis")} sur ${formatNumber(room.levelCount, 0)}`
             }
           />
         )}

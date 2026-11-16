@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
 import { GlanceTile } from "@/features/profile/components/GlanceTile";
-import { formatDate, formatNumber, formatRate } from "@/shared/i18n/format";
+import { countOf, formatDate, formatNumber, formatRate } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
 import type {
   ClassroomOverviewResponse,
@@ -44,10 +44,15 @@ function CourseProgress({ overview }: { overview: ClassroomOverviewResponse }) {
           <li key={course.level} className="flex flex-col gap-1.5">
             <span className="flex items-baseline justify-between gap-3 text-sm">
               <span className="font-medium text-text">{course.title}</span>
-              <span className="font-numeric text-text-muted">
-                {course.averagePassedShare === null
-                  ? "Personne n'a commencé"
-                  : `${formatRate(course.averagePassedShare, 0)} · ${formatNumber(course.startedCount, 0)} apprenants`}
+              <span className="text-text-muted">
+                {course.averagePassedShare === null ? (
+                  "Personne n'a commencé"
+                ) : (
+                  <>
+                    <span className="font-numeric">{formatRate(course.averagePassedShare, 0)}</span>
+                    {` · ${countOf(course.startedCount, "apprenant", "apprenants")}`}
+                  </>
+                )}
               </span>
             </span>
             <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface-2">
@@ -92,7 +97,7 @@ function StrugglingList({ overview }: { overview: ClassroomOverviewResponse }) {
             {learner.displayName}
           </Link>
           <span className="text-sm text-text-muted">
-            {`${formatNumber(learner.failedQuizCount, 0)} quiz ratés`}
+            {countOf(learner.failedQuizCount, "quiz raté", "quiz ratés")}
             {learner.lastActivityAt !== null && ` · actif le ${formatDate(learner.lastActivityAt)}`}
           </span>
         </li>
@@ -130,7 +135,7 @@ function CompetitionList({ competitions }: { competitions: CompetitionResponse[]
             {competition.title}
           </Link>
           <span className="text-sm text-text-muted">
-            {`${STATUS_LABELS[competition.status]} · du ${formatDate(competition.startsAt)} au ${formatDate(competition.endsAt)} · ${formatNumber(competition.participantCount, 0)} inscrits`}
+            {`${STATUS_LABELS[competition.status]} · du ${formatDate(competition.startsAt)} au ${formatDate(competition.endsAt)} · ${countOf(competition.participantCount, "inscrit", "inscrits")}`}
           </span>
         </li>
       ))}

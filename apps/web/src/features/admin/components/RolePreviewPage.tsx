@@ -1,4 +1,3 @@
-import { Eye } from "lucide-react";
 import { useSearchParams } from "react-router";
 
 import { visibleNavigation } from "@/app/navigation";
@@ -111,11 +110,8 @@ export function RolePreviewPage() {
         backLink={{ to: "/dashboard", label: "Tableau de bord" }}
       />
       <Notice tone="info" title="Lecture seule">
-        <span className="inline-flex items-center gap-1.5">
-          <Eye size={16} aria-hidden="true" />
-          Cet aperçu ne prend l'identité d'aucun compte et ne permet aucune action. Chaque ouverture
-          est inscrite au journal d'audit.
-        </span>
+        Cet aperçu ne prend l'identité d'aucun compte et ne permet aucune action. Chaque ouverture
+        est inscrite au journal d'audit.
       </Notice>
       <Tabs
         label="Rôle montré"

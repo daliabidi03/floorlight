@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import { formatDateTime, formatNumber, formatTime } from "@/shared/i18n/format";
+import { countOf, formatDateTime, formatNumber, formatTime } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -28,7 +28,7 @@ export function AdminOverview() {
   const { accounts, audit, dali } = overview;
   return (
     <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-3">
-      <Card title="Qui utilise la plateforme ?">
+      <Card title="Qui utilise la plateforme ?" description="Comptes actifs de chaque rôle.">
         {accounts !== null && (
           <>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
@@ -43,9 +43,9 @@ export function AdminOverview() {
             </dl>
             <p className="mt-4 text-sm text-text">
               <Link to="/admin/users" className="underline underline-offset-2">
-                {`${formatNumber(accounts.createdRecently, 0)} nouveaux comptes`}
+                {countOf(accounts.createdRecently, "nouveau compte", "nouveaux comptes")}
               </Link>
-              {` ces ${String(accounts.windowDays)} derniers jours ; comptes actifs par rôle.`}
+              {` ces ${String(accounts.windowDays)} derniers jours.`}
             </p>
           </>
         )}

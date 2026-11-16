@@ -236,7 +236,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
     expect(await within(main()).findByText("1 / 2")).toBeVisible();
     expect(screen.getByText("Feu rouge")).toBeVisible();
     expect(screen.getByText("Sous 10,0 %, minimum de la BCT")).toBeVisible();
-    expect(screen.getByText(/Banque du Sud descend le plus bas : 8,0 %/)).toBeVisible();
+    expect(screen.getByText("Au plus bas, Banque du Sud : 8,0 % de solvabilité.")).toBeVisible();
     expect(await screen.findByText("Provisionnement · Chain-ladder auto")).toBeVisible();
     expect(screen.queryByRole("link", { name: /Créer un concours/ })).not.toBeInTheDocument();
   });

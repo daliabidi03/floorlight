@@ -201,3 +201,11 @@ export function formatDuration(seconds: number): string {
   }
   return `${formatPlainNumber(hours)} h ${String(rest).padStart(2, "0")} min`;
 }
+
+/**
+ * Un nombre et son nom accordé, en français : 0 et 1 au singulier (« 1 niveau réussi »), au-delà
+ * au pluriel (« 3 niveaux réussis »).
+ */
+export function countOf(count: number, singular: string, plural: string): string {
+  return `${formatNumber(count, 0)} ${Math.abs(count) < 2 ? singular : plural}`;
+}

@@ -25,6 +25,13 @@ const LIGHTS: Record<Zone, { label: string; className: string; Icon: typeof Circ
   RED: { label: "Rouge", className: "text-loss-text", Icon: CircleAlert },
 };
 
+/** La couleur du chiffre de la tuile : rouge et vert disent un état, l'orange reste neutre. */
+const LIGHT_TONES: Record<Zone, "gain" | "loss" | "neutral"> = {
+  GREEN: "gain",
+  ORANGE: "neutral",
+  RED: "loss",
+};
+
 function RiskLight({ zone }: { zone: Zone }) {
   const { label, className, Icon } = LIGHTS[zone];
   return (
@@ -46,7 +53,10 @@ function BankList({ reading }: { reading: StressReading }) {
           <span className="font-medium text-text">{bank.bankName}</span>
           <span className="flex items-baseline gap-3 text-sm">
             {bank.worstSolvency !== null && (
-              <span className="font-numeric text-text-muted">{`Solvabilité au pire : ${ratioText(bank.worstSolvency)}`}</span>
+              <span className="text-text-muted">
+                Solvabilité au pire :{" "}
+                <span className="font-numeric">{ratioText(bank.worstSolvency)}</span>
+              </span>
             )}
             <span
               className={bank.verdict === "FRAGILE" ? "font-medium text-loss-text" : "text-text"}
@@ -82,6 +92,7 @@ export function AnalystDashboard() {
           label="Dernier stress test"
           to="/stress-testing"
           value={isStressPending ? null : reading === null ? "—" : LIGHTS[reading.light].label}
+          tone={reading === null ? "neutral" : LIGHT_TONES[reading.light]}
           detail={
             stressProblem !== null
               ? UNAVAILABLE
@@ -148,7 +159,7 @@ export function AnalystDashboard() {
             <TakeawayLine>
               {reading.belowSolvency.length === 0
                 ? "Aucune banque ne passe sous le minimum de solvabilité dans ce scénario."
-                : `${reading.belowSolvency[0]?.bankName ?? ""} descend le plus bas : ${ratioText(reading.belowSolvency[0]?.worstSolvency ?? 0)} de solvabilité au pire.`}
+                : `Au plus bas, ${reading.belowSolvency[0]?.bankName ?? ""} : ${ratioText(reading.belowSolvency[0]?.worstSolvency ?? 0)} de solvabilité.`}
             </TakeawayLine>
           </>
         )}
