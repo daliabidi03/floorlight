@@ -4,6 +4,7 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useStressGuide } from "../../hooks/useStressGuide";
+import { StressTransparency } from "../StressTransparency";
 import { GuideAnswers } from "./GuideAnswers";
 import { GuideBanks } from "./GuideBanks";
 import { GuideChainDiagram } from "./GuideChainDiagram";
@@ -67,6 +68,8 @@ export function StressGuide() {
   const units = Object.fromEntries(guide.variables.map((item) => [item.variable, item.unit]));
   return (
     <div className="flex flex-col gap-12">
+      {/* Tout dire sur la page même, avant le détail (EXT-137) */}
+      <StressTransparency guide={guide} />
       <nav aria-label="Parties du guide">
         {/* Sur téléphone, une seule rangée qui défile : le guide commence tout de suite */}
         <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">

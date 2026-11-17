@@ -31,6 +31,8 @@ export const TRADER_PERMISSIONS = [
   "academy:learn",
   "game_room:play",
   "arena:compete",
+  // Lire les stress tests publiés (V91, EXT-138), comme chaque rôle
+  "stress_results:read",
 ];
 
 /** Les permissions du formateur (migration V90) : il suit les apprenants, il ne joue ni ne concourt. */
@@ -41,6 +43,7 @@ export const INSTRUCTOR_PERMISSIONS = [
   "learning_content:manage",
   "market_scenario:manage",
   "competition:manage",
+  "stress_results:read",
 ];
 
 /** Les permissions de l'analyste de risque (migration V90) : ni ordre, ni portefeuille, ni jeu. */
@@ -51,6 +54,7 @@ export const ANALYST_PERMISSIONS = [
   "academy:learn",
   "stress_test:run",
   "actuarial:use",
+  "stress_results:read",
 ];
 
 export function fakeAccount(overrides: Partial<AccountResponse> = {}): AccountResponse {

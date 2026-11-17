@@ -40,6 +40,8 @@ describe("Chaque rôle, son menu, ni plus ni moins (EXT-121)", () => {
       "/academy",
       "/game-room",
       "/arena",
+      // Stress tests publiés, en lecture seule (EXT-138)
+      "/stress-testing/published",
     ]);
   });
 
@@ -50,6 +52,7 @@ describe("Chaque rôle, son menu, ni plus ni moins (EXT-121)", () => {
       "/academy",
       "/arena",
       "/academy/learners",
+      "/stress-testing/published",
       "/admin/learning-content",
       "/admin/market-scenarios",
     ]);
@@ -64,6 +67,7 @@ describe("Chaque rôle, son menu, ni plus ni moins (EXT-121)", () => {
       "/my-analyses",
       "/academy",
       "/stress-testing",
+      "/stress-testing/published",
       "/stress-testing/scenarios-and-thresholds",
       "/actuarial",
     ]);

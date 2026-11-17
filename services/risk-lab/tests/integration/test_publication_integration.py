@@ -137,3 +137,14 @@ def test_the_official_results_come_with_their_sources(
     assert len(body["results"]) == 96
     origins = {item["authority"]: item["minimumOrigin"] for item in body["results"]}
     assert origins == {"EBA": "COMPUTED", "FED": "PUBLISHED"}
+
+
+def test_a_reader_gets_the_same_transparency_as_the_analyst(
+    api: TestClient, authorization: Authorization
+) -> None:
+    # EXT-138 : « avec la même transparence » ; le guide se lit sans pouvoir lancer de test
+    guide = api.get("/api/v1/risk-lab/stress-guide", headers=authorization(READ_PUBLISHED))
+
+    assert guide.status_code == 200
+    assert len(guide.json()["calculation"]) == 6
+    assert guide.json()["why"]

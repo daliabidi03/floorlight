@@ -7,6 +7,7 @@ import {
   useListStressScenarios,
   useListStressTests,
   useStartStressTest,
+  type Severity,
 } from "@/shared/lib/api/generated/risk-lab";
 import { toProblem } from "@/shared/lib/api/problem";
 
@@ -60,8 +61,8 @@ export function useStartStress() {
     [queryClient],
   );
   return {
-    start: (bankCodes: string[], scenarioCodes: string[]) => {
-      mutation.mutate({ data: { bankCodes, scenarioCodes } });
+    start: (bankCodes: string[], scenarioCodes: string[], severity: Severity = "MODERATE") => {
+      mutation.mutate({ data: { bankCodes, scenarioCodes, severity } });
     },
     isStarting: mutation.isPending,
     problem: mutation.error === null ? null : toProblem(mutation.error),

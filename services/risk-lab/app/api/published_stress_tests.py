@@ -1,4 +1,4 @@
-"""Les stress tests publiés et les résultats officiels, en lecture seule (EXT-136, EXT-138).
+"""Les stress tests publiés, le guide et les résultats officiels, en lecture seule (EXT-136 à 138).
 
 Lus avec `stress_results:read` (tous les rôles, V91) ou `stress_test:run` (l'analyste) : ni
 réglages, ni lancement. Publier et retirer sont dans `stress_tests.py`, réservés à l'auteur.
@@ -12,6 +12,8 @@ from fastapi import APIRouter, Depends, Path, Response
 from app.api.dependencies import ClockDependency, Publications, Scenarios
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
+from app.ml.reference_satellite import reference_sensitivity
+from app.schemas.stress_guide import StressGuideResponse, to_stress_guide
 from app.schemas.stress_tests import (
     PublicationSummaryResponse,
     PublishedStressTestResponse,
@@ -21,6 +23,8 @@ from app.schemas.stress_tests import (
     to_publication_summary,
     to_published,
 )
+from app.services.bank_catalogue import load_catalogue, starting_values
+from app.services.scenario_service import bank_of
 from app.services.stress_report import PDF_MEDIA_TYPE, render_stress_report
 from app.services.supervisory_catalogue import SUPERVISORY_SOURCES, supervisory_results
 from floorlight_auth import PERMISSION_RESPONSES, require_any_permission
@@ -86,6 +90,25 @@ def get_published_stress_test_report(
             "Content-Disposition": f'attachment; filename="stress-test-publie-{run_id}.pdf"',
             "Cache-Control": "private, no-store",
         },
+    )
+
+
+@router.get(
+    "/stress-guide",
+    operation_id="getStressGuide",
+    summary="Comprendre le stress testing : chaque question, sa réponse et ses sources",
+    response_model=StressGuideResponse,
+)
+def get_stress_guide(scenarios: Scenarios) -> StressGuideResponse:
+    """Le guide de l'écran « Comprendre » (EXT-69), avec les seuils en vigueur."""
+    catalogue = load_catalogue()
+    return to_stress_guide(
+        thresholds=scenarios.thresholds.current(),
+        scenarios=scenarios.built_ins(),
+        banks=catalogue.banks,
+        starting_values=starting_values(),
+        sensitivity=reference_sensitivity(),
+        example_bank=bank_of("CONVENTIONAL-SECTOR"),
     )
 
 

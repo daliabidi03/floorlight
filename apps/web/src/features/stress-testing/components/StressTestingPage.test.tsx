@@ -311,6 +311,7 @@ describe("Stress testing compris en 5 secondes (EXT-91)", () => {
       expect(sentJson(call?.[1])).toEqual({
         bankCodes: ["CONVENTIONAL-SECTOR"],
         scenarioCodes: ["RATE_SHOCK"],
+        severity: "MODERATE",
       });
     });
     const chain = screen.getByRole("list", { name: "Les quatre étapes d'un stress test" });
@@ -461,6 +462,7 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
       expect(sentJson(call?.[1])).toEqual({
         bankCodes: ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"],
         scenarioCodes: ["RECESSION"],
+        severity: "MODERATE",
       });
     });
   });

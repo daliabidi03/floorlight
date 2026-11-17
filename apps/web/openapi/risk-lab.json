@@ -1162,192 +1162,6 @@
         ]
       }
     },
-    "/api/v1/risk-lab/stress-guide": {
-      "get": {
-        "tags": [
-          "Stress testing"
-        ],
-        "summary": "Comprendre le stress testing : chaque question, sa réponse et ses sources",
-        "description": "Le guide de l'écran « Comprendre » (EXT-69), avec les seuils en vigueur.",
-        "operationId": "getStressGuide",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StressGuideResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Jeton d'accès absent, expiré ou invalide",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "title": "Type",
-                      "description": "Type d'erreur (RFC 9457)",
-                      "default": "about:blank"
-                    },
-                    "title": {
-                      "type": "string",
-                      "title": "Title",
-                      "description": "Résumé de l'erreur, en français"
-                    },
-                    "status": {
-                      "type": "integer",
-                      "title": "Status",
-                      "description": "Code de statut HTTP"
-                    },
-                    "detail": {
-                      "type": "string",
-                      "title": "Detail",
-                      "description": "Explication pour l'utilisateur, en français"
-                    },
-                    "code": {
-                      "type": "string",
-                      "title": "Code",
-                      "description": "Code stable, lu par l'interface"
-                    }
-                  },
-                  "type": "object",
-                  "required": [
-                    "title",
-                    "status",
-                    "detail",
-                    "code"
-                  ],
-                  "title": "ProblemDetail",
-                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
-                },
-                "example": {
-                  "type": "about:blank",
-                  "title": "Non authentifié",
-                  "status": 401,
-                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
-                  "code": "UNAUTHENTICATED"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Clés publiques de core-api momentanément illisibles",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "title": "Type",
-                      "description": "Type d'erreur (RFC 9457)",
-                      "default": "about:blank"
-                    },
-                    "title": {
-                      "type": "string",
-                      "title": "Title",
-                      "description": "Résumé de l'erreur, en français"
-                    },
-                    "status": {
-                      "type": "integer",
-                      "title": "Status",
-                      "description": "Code de statut HTTP"
-                    },
-                    "detail": {
-                      "type": "string",
-                      "title": "Detail",
-                      "description": "Explication pour l'utilisateur, en français"
-                    },
-                    "code": {
-                      "type": "string",
-                      "title": "Code",
-                      "description": "Code stable, lu par l'interface"
-                    }
-                  },
-                  "type": "object",
-                  "required": [
-                    "title",
-                    "status",
-                    "detail",
-                    "code"
-                  ],
-                  "title": "ProblemDetail",
-                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
-                },
-                "example": {
-                  "type": "about:blank",
-                  "title": "Authentification indisponible",
-                  "status": 503,
-                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
-                  "code": "AUTHENTICATION_UNAVAILABLE"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Permission manquante",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "title": "Type",
-                      "description": "Type d'erreur (RFC 9457)",
-                      "default": "about:blank"
-                    },
-                    "title": {
-                      "type": "string",
-                      "title": "Title",
-                      "description": "Résumé de l'erreur, en français"
-                    },
-                    "status": {
-                      "type": "integer",
-                      "title": "Status",
-                      "description": "Code de statut HTTP"
-                    },
-                    "detail": {
-                      "type": "string",
-                      "title": "Detail",
-                      "description": "Explication pour l'utilisateur, en français"
-                    },
-                    "code": {
-                      "type": "string",
-                      "title": "Code",
-                      "description": "Code stable, lu par l'interface"
-                    }
-                  },
-                  "type": "object",
-                  "required": [
-                    "title",
-                    "status",
-                    "detail",
-                    "code"
-                  ],
-                  "title": "ProblemDetail",
-                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
-                },
-                "example": {
-                  "type": "about:blank",
-                  "title": "Accès refusé",
-                  "status": 403,
-                  "detail": "Permission requise : <permission>.",
-                  "code": "FORBIDDEN"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
     "/api/v1/risk-lab/scenarios/bounds": {
       "get": {
         "tags": [
@@ -5212,6 +5026,192 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/risk-lab/stress-guide": {
+      "get": {
+        "tags": [
+          "Stress tests publiés"
+        ],
+        "summary": "Comprendre le stress testing : chaque question, sa réponse et ses sources",
+        "description": "Le guide de l'écran « Comprendre » (EXT-69), avec les seuils en vigueur.",
+        "operationId": "getStressGuide",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StressGuideResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/risk-lab/supervisory-results": {
