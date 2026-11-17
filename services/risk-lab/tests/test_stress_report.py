@@ -1,12 +1,18 @@
 """Le rapport PDF d'un stress test (ST-RES-01, EXT-72) : détaillé, en vraies années, sourcé."""
 
+import json
+from dataclasses import asdict
 from datetime import UTC, datetime
 from io import BytesIO
 from typing import Any
 
 from pypdf import PdfReader
 
+from app.domain.stress_scenarios import RECESSION
+from app.ml.reference_satellite import reference_sensitivity
+from app.services.bank_catalogue import load_catalogue
 from app.services.stress_report import render_stress_report
+from app.services.stress_test_service import build_run
 
 GENERATED_AT = datetime(2026, 11, 11, 15, 32, tzinfo=UTC)
 
@@ -105,10 +111,10 @@ def test_the_report_answers_every_question_of_the_guide() -> None:
         "2. Pourquoi un stress test, et le calcul",
         "3. Le scénario",
         "4. Les résultats, banque par banque",
-        "5. Les indicateurs et leurs seuils",
-        "6. Les données, les sources et les banques",
-        "7. Les modèles et les hypothèses",
-        "8. Les limites",
+        "6. Les indicateurs et leurs seuils",
+        "7. Les données, les sources et les banques",
+        "8. Les modèles et les hypothèses",
+        "9. Les limites",
     ):
         assert section in text
     # Pourquoi, le calcul, d'où viennent les valeurs du scénario (les deux composants)
@@ -142,3 +148,31 @@ def test_a_run_saved_before_the_years_still_starts_from_2024() -> None:
     del run["base_year"]
 
     assert "Solvabilité fin 2024" in report_text(run)
+
+
+def test_a_complete_study_adds_what_a_supervisor_looks_at() -> None:
+    # EXT-141 : niveaux, point de rupture, tornade, Vasicek, liquidité, pairs, exemple chiffré
+    banks = [bank for bank in load_catalogue().banks if bank.code.endswith("SECTOR")]
+    run = build_run(banks, RECESSION, reference_sensitivity(), GENERATED_AT)
+    content = json.loads(json.dumps(asdict(run), default=str))
+
+    text = report_text(content)
+
+    assert "5. Ce qu'un superviseur regarde" in text
+    for heading in (
+        "Les trois niveaux de sévérité",
+        "Le point de rupture",
+        "tornade",
+        "Vasicek",
+        "La liquidité sous stress",
+        "EBA 2025",
+        "un exemple chiffré",
+    ):
+        assert heading in text
+    assert "252,8" in text
+    assert "récupéré le 2026-10-31" in text
+
+
+def test_an_older_run_has_no_supervisor_part() -> None:
+    # Le sommaire nomme la partie ; un test d'avant le 17/11/2026 n'en a pas le contenu
+    assert "Les trois niveaux de sévérité" not in report_text(stored_run())
