@@ -212,7 +212,7 @@ def get_latest_model_comparison(models: StressModels) -> LatestComparisonRespons
 def start_stress_test(
     request: StressTestRequest, user: CurrentUser, tests: StressTests, response: Response
 ) -> JobResponse:
-    job = tests.enqueue(user, request.bank_codes, request.scenario_codes)
+    job = tests.enqueue(user, request.bank_codes, request.scenario_codes, request.severity)
     response.headers["Location"] = f"{API_PREFIX}/jobs/{job.id}"
     return to_job_response(job)
 

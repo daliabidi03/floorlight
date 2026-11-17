@@ -6,10 +6,22 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from app.domain.bank_panel import BASE_YEAR, Bank, IndicatorCode, indicator_label
+from app.domain.credit_vasicek import credit_risk
+from app.domain.stress_breaking_point import BCT_MINIMUM_SOLVENCY, breaking_point
 from app.domain.stress_chain import CreditSensitivity, Projection, project
 from app.domain.stress_outcome import DEFAULT_THRESHOLDS, Threshold, outcome_of, zone_of
-from app.domain.stress_run import BankResult, IndicatorLine, ShockLine, StressRun
+from app.domain.stress_run import (
+    BankResult,
+    BankTornado,
+    IndicatorLine,
+    SeverityBank,
+    SeverityResult,
+    ShockLine,
+    StressRun,
+)
 from app.domain.stress_scenarios import SHOCK_LABELS, Scenario
+from app.domain.stress_sensitivity import tornado
+from app.domain.stress_severity import SEVERITY_LEVELS, Severity, with_severity
 from app.ml.reference_satellite import reference_sensitivity
 from app.services.errors import NotFoundError
 from app.services.scenario_service import ScenarioService, bank_of
@@ -62,29 +74,89 @@ def bank_result(
     )
 
 
+def _shock_lines(scenario: Scenario) -> list[ShockLine]:
+    return [
+        ShockLine(variable.value, SHOCK_LABELS[variable], list(path))
+        for variable, path in scenario.shocks.items()
+    ]
+
+
+def _lowest(projection: Projection, code: IndicatorCode) -> float:
+    return min([projection.start[code]] + [year.indicators[code] for year in projection.years])
+
+
+def severity_results(
+    banks: list[Bank],
+    scenario: Scenario,
+    sensitivity: CreditSensitivity,
+    thresholds: dict[IndicatorCode, Threshold],
+) -> list[SeverityResult]:
+    """Les trois niveaux côte à côte (EXT-135) : chocs, solvabilité et liquidité au plus bas."""
+    liquidity_red = thresholds[IndicatorCode.LIQUIDITY_RATIO].red
+    results = []
+    for level in SEVERITY_LEVELS.values():
+        scaled = with_severity(scenario, level.severity)
+        rows = []
+        for bank in banks:
+            projection = project(bank, scaled, sensitivity)
+            solvency = _lowest(projection, IndicatorCode.SOLVENCY_RATIO)
+            liquidity = _lowest(projection, IndicatorCode.LIQUIDITY_RATIO)
+            rows.append(
+                SeverityBank(
+                    bank_code=bank.code,
+                    lowest_solvency=solvency,
+                    lowest_liquidity=liquidity,
+                    capital_need=outcome_of(projection, thresholds).capital_need,
+                    is_fragile=solvency < BCT_MINIMUM_SOLVENCY or liquidity < liquidity_red,
+                )
+            )
+        results.append(
+            SeverityResult(
+                severity=level.severity.value,
+                label=level.label,
+                factor=level.factor,
+                supervisory_analogue=level.supervisory_analogue,
+                justification=level.justification,
+                shocks=_shock_lines(scaled),
+                banks=rows,
+            )
+        )
+    return results
+
+
 def build_run(
     banks: list[Bank],
     scenario: Scenario,
     sensitivity: CreditSensitivity,
     at: datetime,
     thresholds: dict[IndicatorCode, Threshold] | None = None,
+    severity: Severity = Severity.MODERATE,
 ) -> StressRun:
+    """Un stress test au niveau choisi, et ce qu'un professionnel en attend (EXT-135 à 140)."""
+    chosen = thresholds or DEFAULT_THRESHOLDS
+    played = with_severity(scenario, severity)
+    projections = [project(bank, played, sensitivity) for bank in banks]
     return StressRun(
         id=uuid4(),
-        scenario_code=scenario.code,
-        scenario_name=scenario.name,
-        scenario_description=scenario.description,
-        horizon=scenario.horizon,
-        shocks=[
-            ShockLine(variable.value, SHOCK_LABELS[variable], list(path))
-            for variable, path in scenario.shocks.items()
-        ],
-        banks=[bank_result(project(bank, scenario, sensitivity), thresholds) for bank in banks],
+        scenario_code=played.code,
+        scenario_name=played.name,
+        scenario_description=played.description,
+        horizon=played.horizon,
+        shocks=_shock_lines(played),
+        banks=[bank_result(projection, chosen) for projection in projections],
         computed_at=at.isoformat(),
         gdp_sensitivity=sensitivity.gdp_growth,
         unemployment_sensitivity=sensitivity.unemployment,
         rate_sensitivity=sensitivity.policy_rate,
         base_year=BASE_YEAR,
+        severity=severity.value,
+        severity_levels=severity_results(banks, scenario, sensitivity, chosen),
+        breaking_points=[
+            breaking_point(bank, played, sensitivity, chosen[IndicatorCode.SOLVENCY_RATIO].red)
+            for bank in banks
+        ],
+        tornadoes=[BankTornado(bank.code, tornado(bank, played, sensitivity)) for bank in banks],
+        credit=[credit_risk(projection) for projection in projections],
     )
 
 
@@ -103,12 +175,20 @@ class StressTestService:
         self.clock = clock
 
     def enqueue(
-        self, author: AuthenticatedUser, bank_codes: list[str], scenario_codes: list[str]
+        self,
+        author: AuthenticatedUser,
+        bank_codes: list[str],
+        scenario_codes: list[str],
+        severity: Severity = Severity.MODERATE,
     ) -> Job:
         for code in bank_codes:
             bank_of(code)
         self.scenarios.resolved_mix(author.user_id, scenario_codes)
-        parameters = {"bank_codes": bank_codes, "scenario_codes": scenario_codes}
+        parameters = {
+            "bank_codes": bank_codes,
+            "scenario_codes": scenario_codes,
+            "severity": severity.value,
+        }
         return self.jobs.enqueue(author.user_id, STRESS_TEST_KIND, parameters, self.clock())
 
     def run(self, job: Job, progress: ProgressReporter) -> UUID:
@@ -120,8 +200,15 @@ class StressTestService:
         except NotFoundError as error:
             raise JobFailedError(error.detail) from error
         progress.report(30, "Projection des banques, année par année")
+        # Un calcul mis en file avant les niveaux de sévérité (EXT-135) joue le scénario tel quel
+        severity = Severity(str(job.parameters.get("severity", Severity.MODERATE.value)))
         run = build_run(
-            banks, scenario, reference_sensitivity(), self.clock(), self.thresholds.current()
+            banks,
+            scenario,
+            reference_sensitivity(),
+            self.clock(),
+            self.thresholds.current(),
+            severity,
         )
         progress.report(90, "Enregistrement")
         self.repository.insert(run, job.owner_id, self.clock())
