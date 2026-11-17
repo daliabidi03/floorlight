@@ -83,6 +83,7 @@ def get_stress_guide(scenarios: Scenarios) -> StressGuideResponse:
         banks=catalogue.banks,
         starting_values=starting_values(),
         sensitivity=reference_sensitivity(),
+        example_bank=bank_of("CONVENTIONAL-SECTOR"),
     )
 
 
