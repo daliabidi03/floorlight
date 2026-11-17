@@ -7,7 +7,7 @@
 
 ## 17/11/2026 (nuit) — Fin de la mission EXT-121 à EXT-130 : filtre du catalogue, Lighthouse par rôle, vérification complète
 
-Demande : [`docs/demandes/2026-11-16-terminer-sans-arret.md`](demandes/2026-11-16-terminer-sans-arret.md). Rapport : [`docs/rapport/rapport-ext121-130.md`](rapport/rapport-ext121-130.md) (avant et après par rôle, tests, Lighthouse, décisions 1 à 22).
+Demande : [`docs/demandes/2026-11-16-terminer-sans-arret.md`](demandes/2026-11-16-terminer-sans-arret.md). Rapport : [`docs/rapport/rapport-ext121-130.md`](rapport/rapport-ext121-130.md) (avant et après par rôle, tests, Lighthouse, décisions 1 à 25).
 
 ### Fait
 
@@ -31,6 +31,21 @@ Demande : [`docs/demandes/2026-11-16-terminer-sans-arret.md`](demandes/2026-11-1
   - Un nouveau test reproduit le cas « minuit passé depuis le dernier rafraîchissement » : hier compté tout de suite, puis une seule fois après le rafraîchissement.
 - **Garde-fous de l'administrateur (EXT-124) relus :** `CANNOT_REMOVE_OWN_ADMIN_ROLE`, `CANNOT_DISABLE_SELF`, `AdministratorContinuityTest` ; `ROLES_CHANGED` et `USER_STATUS_CHANGED` au journal chaîné.
 - **Matrice :** EXT-121 à EXT-130 passés à ✅ avec leurs preuves.
+
+- **Série réelle complète** (`task test:e2e:stack`, 1 h 30 → 2 h 09, sur `330e92a3`) : **295 réussis, 0 échec, 0 rejoué** ; 306 propres à l'interface seule, sautés. market-feed recréé par la tâche sur l'image du `HEAD` (retour : `floorlight-market-feed:en-ligne-ext121-soir`, l'image `avant-ext121` qui tournait).
+- **Fusion de la PR #59** (règle ADR-032 : les jobs de la CI ne démarrent pas, « recent account payments have failed ») : commit de fusion `da2096cc`, arbre identique au commit vérifié `330e92a3` (`git diff` vide, `main` n'avait pas bougé). `task check` vert après la correction du test de minuit, série réelle verte.
+- **Mesure de Dali, une seule fois, quota plein** (2 h 13 → 3 h 21, [`docs/evaluations/dali-2026-11-17-mesure-finale.md`](evaluations/dali-2026-11-17-mesure-finale.md)) :
+  - 45 conversations : **69,8 %** justes et utiles (46,9 % avant le RAG), 65 tours sur 96 rédigés par le modèle ; 95e centile **1,88 s** pour la réponse complète, **1,27 s** pour les premiers passages ;
+  - conversations du matin : 6 sur 6 ;
+  - jeu des rôles : les 12 natures acceptées, aucune source interdite (le taux imprimé de 33,3 % vient d'un défaut du script, corrigé avec un test) ;
+  - enregistrement versé ; `DaliReplayIntegrationTest` actif : 62 tours gardés, 11 nommés pour la recherche par le sens (absente des tests) ;
+  - modèle joué corrigé (corps par morceaux), avec un test ;
+  - core-api remis à son modèle réel, sans enregistrement ; tunnel 200.
+
+### Prochaine étape
+
+- Temps « avant » de Dali par le modèle joué (sans quota), sur les tours sans donnée vivante.
+- Rejouer la CI sur `main` dès le retour des minutes (ADR-032).
 
 ### Machine partagée
 
