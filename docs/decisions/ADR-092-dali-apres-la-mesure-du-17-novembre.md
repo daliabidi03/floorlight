@@ -1,7 +1,7 @@
 # ADR-092 — Dali après la mesure du 17/11 : corriger la compréhension sans toucher aux prompts
 
 - **Statut :** accepté le 17/11/2026, décisions prises en autonomie (mission [`docs/demandes/2026-11-17-produit-reel.md`](../demandes/2026-11-17-produit-reel.md), lot D).
-- **Exigence :** EXT-149 (EXT-150 et EXT-151 suivront dans ce même ADR).
+- **Exigences :** EXT-149, EXT-150, EXT-151.
 - **Prolonge :** ADR-078 (Dali en RAG), ADR-084 (mesure et rejeu).
 
 ## Le constat (mesure du 17/11, 29 tours faux sur 96)
@@ -36,6 +36,28 @@ Une compréhension juste n'est jamais touchée (test).
 - Les 62 tours justes rejoués passent, à l'identique.
 - Les 9 tours faux que la correction change de chemin sont nommés dans `DaliReplayIntegrationTest`. Ils sont rejoués **sans le modèle** : ils ne peuvent plus prendre une réponse enregistrée pour un autre tour, ce qui a été constaté avec C13.3.
 - La prochaine mesure réelle les juge (la nuit, une seule fois, quota plein).
+
+## D3 — « Comment lire cette page ? » se lit sur la page, sans le modèle (EXT-150)
+
+| Option | Pour | Contre |
+|---|---|---|
+| **Lire la page affichée (retenue)** | toujours juste et immédiat ; aucun quota ; une page qui change se relit d'elle-même ; chaque bloc est à un clic | ne dit que ce que la page montre |
+| Demander au modèle | une réponse rédigée | peut se tromper de bloc ou de source, coûte du quota, et la mesure du 17/11 montre ses erreurs de source |
+
+Ce qui est lu :
+
+- le but de la page (`page-purposes.ts`) ;
+- ses blocs dans l'ordre : les titres de niveau 2 qu'on voit ;
+- la nature de ses données : les badges « Simulé », « Réel différé »… (`data-data-kind`) ;
+- les sources qu'elle cite : ses liens vers un autre site.
+
+Les questions proposées par page (EXT-119) restent dessous.
+
+## D4 — Dali en plein écran (EXT-151)
+
+- `/dali`, ouvert depuis le panneau (bouton « Ouvrir Dali en plein écran ») pour tout compte connecté, hors du menu : les menus par rôle ne changent pas.
+- La conversation est le même composant que celui du panneau (`DaliChat`) : mêmes vérifications, même historique (« Mes conversations »).
+- À côté : ce que Dali sait faire, et ce qu'il ne fait jamais (conseil, chiffre inventé, données d'un autre).
 
 ## Ce qui n'est pas corrigé ici, avec la raison
 

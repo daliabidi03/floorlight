@@ -114,6 +114,7 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
     (await import("@/features/admin/components/StatisticsPage")).StatisticsPage,
   "/admin/simulation-settings": async () =>
     (await import("@/features/admin/components/SimulationSettingsPage")).SimulationSettingsPage,
+  "/dali": async () => (await import("@/features/dali/components/DaliPage")).DaliPage,
   "/profile": async () => (await import("@/features/profile/components/ProfilePage")).ProfilePage,
 };
 

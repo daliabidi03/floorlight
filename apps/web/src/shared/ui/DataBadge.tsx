@@ -33,6 +33,7 @@ export function DataBadge({
     // le libellé reste lu par les lecteurs d'écran et affiché au survol
     return (
       <span
+        data-data-kind={kind}
         title={term?.definition === undefined ? label : `${label} : ${term.definition}`}
         className="inline-flex size-5 items-center justify-center rounded-full border border-border text-text-muted"
       >
@@ -43,6 +44,7 @@ export function DataBadge({
   }
   const badge = (
     <span
+      data-data-kind={kind}
       title={term?.definition ?? label}
       className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-text-muted"
     >

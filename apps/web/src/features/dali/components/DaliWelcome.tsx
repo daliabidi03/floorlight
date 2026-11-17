@@ -1,6 +1,9 @@
+import { useLocation } from "react-router";
+
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useDaliSuggestions } from "../hooks/useDaliSuggestions";
+import { DaliPageReading } from "./DaliPageReading";
 
 /**
  * L'accueil du panneau vide (EXT-119) : trois questions sur cette page, puis les langues que Dali
@@ -8,11 +11,16 @@ import { useDaliSuggestions } from "../hooks/useDaliSuggestions";
  */
 export function DaliWelcome({ onAsk }: { onAsk: (question: string) => void }) {
   const { questions, isUnavailable } = useDaliSuggestions({ isEnabled: true });
+  // En plein écran (EXT-151), il n'y a pas d'autre page : les questions servent à commencer
+  const isFullPage = useLocation().pathname === "/dali";
   return (
     <li className="flex flex-col gap-3 rounded-card border border-border bg-surface-2/40 p-4">
+      <DaliPageReading />
       {!isUnavailable && (
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium text-text">Sur cette page</h3>
+          <h3 className="text-sm font-medium text-text">
+            {isFullPage ? "Pour commencer" : "Sur cette page"}
+          </h3>
           {questions === null ? (
             <div aria-busy="true" className="flex flex-col gap-2">
               <Skeleton className="h-9 w-full" />

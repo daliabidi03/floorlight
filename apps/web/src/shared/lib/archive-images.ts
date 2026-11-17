@@ -156,6 +156,7 @@ export const PAGE_IMAGES: Record<string, ArchiveSlug> = {
   "/transactions": "registre",
   "/notifications": "telescripteur",
   "/profile": "chambre-forte-1967",
+  "/dali": "salle-de-lecture",
   "/strategies": "joueurs-d-echecs",
   "/ai-agent": "ordinateur-ibm-704",
   "/my-analyses": "registre",
