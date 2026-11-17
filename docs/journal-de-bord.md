@@ -5,6 +5,29 @@
 
 ---
 
+## 17/11/2026 (matin) — Redémarrage du Mac, image core-api, temps « avant » de Dali
+
+Demande : relancer Docker et la plateforme, reconstruire et mettre en ligne l'image core-api seule, puis la mesure « avant » de Dali par le modèle joué.
+
+### Fait
+
+- **Docker Desktop relancé, plateforme redémarrée telle qu'avant le redémarrage :**
+  - `docker compose up -d --no-build --no-recreate --wait`, plutôt que `task up` : celui-ci reconstruit toutes les images (interdit en journée) puis aurait recréé une dizaine de conteneurs d'un coup sur les images de la nuit ;
+  - certificat, suivi des requêtes et attente du fil des prix comme dans `task up` ;
+  - **20 conteneurs sains** ; accueil, connexion et tableau de bord à 200 en local.
+- **Image core-api** reconstruite seule depuis `main` (`bb4bd0df`), à 26 Go libres après `docker builder prune -f` : verte. Elle clôt le `task check` de la PR #60.
+- **Mise en ligne de core-api :**
+  - retours possibles : `avant-ext121`, et l'image de la nuit, étiquetée `floorlight-core-api:en-ligne-ext121-nuit` ;
+  - saine en 15 s ; 20 conteneurs sains ;
+  - essai par le gateway : formateur `/learners/overview` 200, apprenant 403, sans jeton 401.
+- **Temps « avant » de Dali : essai fait, chiffre non publié.** Dans les tests, 116 appels au modèle sur 200 portaient un prompt inconnu : sans la recherche par le sens, les passages du prompt de réponse ne sont pas ceux de la mesure. Le code d'avant ne peut pas tourner à côté de la plateforme réelle. Détail et voie possible : [`docs/evaluations/dali-2026-11-17-mesure-finale.md`](evaluations/dali-2026-11-17-mesure-finale.md), ADR-084 (mise à jour).
+
+### Problème ouvert
+
+- **Le tunnel ne répond plus** depuis le redémarrage. Le transfert de port de VS Code (`code-tunnel`) ne s'est pas relancé, et il ne se relance que depuis VS Code, avec ses identifiants : panneau « Ports », port 5443, visibilité publique.
+
+---
+
 ## 17/11/2026 (nuit) — Fin de la mission EXT-121 à EXT-130 : filtre du catalogue, Lighthouse par rôle, vérification complète
 
 Demande : [`docs/demandes/2026-11-16-terminer-sans-arret.md`](demandes/2026-11-16-terminer-sans-arret.md). Rapport : [`docs/rapport/rapport-ext121-130.md`](rapport/rapport-ext121-130.md) (avant et après par rôle, tests, Lighthouse, décisions 1 à 25).
