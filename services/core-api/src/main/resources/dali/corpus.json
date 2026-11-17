@@ -5446,6 +5446,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-089",
+   "kind": "DECISION",
+   "title": "ADR-089 — Un Risk Lab de niveau professionnel : sévérités, banques réelles, transparence, publication",
+   "text": "Prolonge : ADR-037 (la chaîne de calcul), ADR-057 (le guide), ADR-067 (le verdict), ADR-086 (les rôles). Formules : F-ST-19 à F-ST-24 (docs/formules.md). Les données vérifiées avant de coder (17/11/2026) Une recherche sur les pages officielles, chaque fait noté avec son adresse, a précédé le code : D1 — Trois niveaux par scénario : un facteur, calibré et dit (EXT-135) Calibrage de « Sévère ». La récession doublée atteint +6 points de chômage et −12 points de croissance en trois ans : l'adverse de l'EBA 2025 (zone UE) : +6,1 points de chômage en 2027 et −10,9 points de croissance cumulée par …",
+   "link": "",
+   "source": "docs/decisions/ADR-089-risk-lab-professionnel.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",
