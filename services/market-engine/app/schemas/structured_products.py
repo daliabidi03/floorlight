@@ -86,7 +86,9 @@ def to_structured_response(result: StructuredResult) -> StructuredValuationRespo
         participation=valuation.participation,
         coupon=valuation.coupon,
         payoff=[
-            StructuredPayoffResponse(move=point.move, product=point.product, underlying=point.underlying)
+            StructuredPayoffResponse(
+                move=point.move, product=point.product, underlying=point.underlying
+            )
             for point in valuation.payoff
         ],
     )
