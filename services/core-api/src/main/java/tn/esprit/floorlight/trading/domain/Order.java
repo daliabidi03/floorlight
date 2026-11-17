@@ -85,6 +85,10 @@ public class Order {
     @Enumerated(EnumType.STRING)
     private OrderSource source;
 
+    /** Le feu des limites revérifiées au passage (EXT-147) ; vide pour une protection. */
+    @Column(name = "risk_light")
+    private String riskLight;
+
     @Column(name = "expires_at")
     private Instant expiresAt;
 
@@ -317,6 +321,15 @@ public class Order {
 
     public Optional<String> statusDetail() {
         return Optional.ofNullable(statusDetail);
+    }
+
+    /** Retient le feu de risque mesuré au passage de l'ordre (« GREEN », « ORANGE »). */
+    public void recordRiskLight(String light) {
+        riskLight = light;
+    }
+
+    public Optional<String> riskLight() {
+        return Optional.ofNullable(riskLight);
     }
 
     public Optional<String> note() {

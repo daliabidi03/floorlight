@@ -35,7 +35,7 @@ class OrderResultTest {
         SimulatedFill fill = new SimulatedFill(
                 size, at, size.multiply(at), new BigDecimal(commission), BigDecimal.ZERO, BigDecimal.ZERO);
         SimulationOutcome outcome = new SimulationOutcome(Optional.of(fill), Optional.empty(), false, "1.0.0", 1, NOW);
-        return Execution.of(UUID.randomUUID(), order, "USD", fill, at, outcome, NOW);
+        return Execution.of(UUID.randomUUID(), order, "USD", fill, at, "SIMULATED", outcome, NOW);
     }
 
     @Test

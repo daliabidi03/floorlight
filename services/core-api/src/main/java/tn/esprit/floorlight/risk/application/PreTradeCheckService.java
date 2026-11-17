@@ -96,13 +96,13 @@ public class PreTradeCheckService implements PreTradeRisk {
      * bloque : sans elle, les limites de parts suffisent, calculées sur place.
      */
     @Override
-    public Optional<String> blockingReason(UUID ownerId, UUID portfolioId, PlannedTrade trade) {
+    public PreTradeVerdict verdict(UUID ownerId, UUID portfolioId, PlannedTrade trade) {
         boolean needsMarketEngine = limits.effectiveRules(portfolioId).stream()
                 .anyMatch(rule ->
                         MEASURED_BY_MARKET_ENGINE.contains(rule.kind()) && rule.severity() == LimitSeverity.BLOCK);
-        return measure(ownerId, portfolioId, trade, needsMarketEngine)
-                .assessment()
-                .blockingReason();
+        PreTradeAssessment assessment =
+                measure(ownerId, portfolioId, trade, needsMarketEngine).assessment();
+        return new PreTradeVerdict(assessment.light().name(), assessment.blockingReason());
     }
 
     /** Le feu, et ce que market-engine a mesuré avant et après (vide sans appel ou sans réponse). */

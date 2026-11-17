@@ -62,6 +62,10 @@ public class Execution {
     @Column(name = "executed_at")
     private Instant executedAt;
 
+    /** La nature du prix donné au modèle (EXT-147) : simulé, rejoué, réel différé ou calculé. */
+    @Column(name = "price_source")
+    private String priceSource;
+
     /** Réservé à JPA. */
     protected Execution() {}
 
@@ -71,6 +75,7 @@ public class Execution {
             String currency,
             SimulatedFill fill,
             BigDecimal referencePrice,
+            String priceSource,
             SimulationOutcome outcome,
             Instant executedAt) {
         Execution execution = new Execution();
@@ -90,6 +95,7 @@ public class Execution {
         execution.modelVersion = outcome.modelVersion();
         execution.parametersVersion = outcome.parametersVersion();
         execution.executedAt = executedAt;
+        execution.priceSource = priceSource;
         return execution;
     }
 

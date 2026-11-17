@@ -6,9 +6,6 @@ import type {
 } from "@/shared/lib/api/generated/core-api";
 
 export const HISTORY_PAGE_SIZE = 25;
-/** Au plus autant de lignes dans un export : la limite du serveur. */
-export const EXPORT_LIMIT = 5000;
-
 const SIDES: ListExecutionsSide[] = ["BUY", "SELL"];
 const ORDER_TYPES: ListExecutionsOrderType[] = ["MARKET", "LIMIT", "STOP", "STOP_LIMIT"];
 const SORTS: ListExecutionsSort[] = ["EXECUTED_AT", "SYMBOL", "QUANTITY", "PRICE", "NOTIONAL"];
@@ -88,10 +85,13 @@ function localMidnight(day: string, isEndOfDay: boolean): string {
 
 /** Ce que l'on demande au serveur ; « jusqu'au 28/10 » inclut toute la journée du 28/10. */
 export function toQueryParams(view: HistoryView, page: number, size: number): ListExecutionsParams {
+  return { page, size, ...toFilterParams(view) };
+}
+
+/** Les filtres et le tri, sans la page : ce que reprend l'export (EXT-147). */
+export function toFilterParams(view: HistoryView): Omit<ListExecutionsParams, "page" | "size"> {
   const { filters } = view;
   return {
-    page,
-    size,
     sort: view.sort,
     isAscending: view.isAscending,
     ...(filters.portfolioId === "" ? {} : { portfolioId: filters.portfolioId }),

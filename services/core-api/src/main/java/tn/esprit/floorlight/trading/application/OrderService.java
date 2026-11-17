@@ -201,9 +201,9 @@ public class OrderService {
         if (exchangeRates.rate(terms.currency(), account.referenceCurrency()).isEmpty()) {
             throw rateUnavailable(terms.currency(), account.referenceCurrency());
         }
-        if (source.isCheckedAgainstRiskLimits()) {
-            requireWithinRiskLimits(owner, portfolioId, ticket, ticket.quantity());
-        }
+        Optional<String> riskLight = source.isCheckedAgainstRiskLimits()
+                ? Optional.of(requireWithinRiskLimits(owner, portfolioId, ticket, ticket.quantity()))
+                : Optional.empty();
         SimulationOutcome outcome = simulate(ExecutionQuery.of(ticket, ticket.quantity(), false, price.price()));
         Instant now = clock.instant();
         Order draft = Order.place(
@@ -216,6 +216,7 @@ public class OrderService {
                 outcome.sessionClosesAt(),
                 now);
         note.ifPresent(draft::describe);
+        riskLight.ifPresent(draft::recordRiskLight);
         Order placed;
         try {
             placed = execution.recordNew(draft, terms, price, outcome, owner.roles(), protection, protectionSale);
@@ -436,15 +437,16 @@ public class OrderService {
     /**
      * Les limites de risque du portefeuille, revérifiées au passage de l'ordre (RSK-01, ADR-012 D14) :
      * l'aperçu de l'écran n'est jamais pris pour acquis. Un ordre bloqué n'est pas créé ; la tentative
-     * est inscrite au journal d'audit.
+     * est inscrite au journal d'audit. Rend le feu, gardé avec l'ordre (EXT-147).
      */
-    private void requireWithinRiskLimits(
+    private String requireWithinRiskLimits(
             OrderOwner owner, UUID portfolioId, OrderTicket ticket, BigDecimal remainingQuantity) {
         Optional<BigDecimal> price =
                 Optional.ofNullable(ticket.limitPrice()).or(() -> Optional.ofNullable(ticket.stopPrice()));
         PlannedTrade trade =
                 new PlannedTrade(ticket.symbol(), ticket.side() == OrderSide.BUY, remainingQuantity, price);
-        preTradeRisk.blockingReason(owner.id(), portfolioId, trade).ifPresent(reason -> {
+        PreTradeRisk.PreTradeVerdict verdict = preTradeRisk.verdict(owner.id(), portfolioId, trade);
+        verdict.blockingReason().ifPresent(reason -> {
             events.publishEvent(new AuditableAction(
                     owner.id(),
                     owner.roles(),
@@ -461,6 +463,7 @@ public class OrderService {
                     "Ordre refusé. " + reason
                             + " Réduisez la quantité, ou modifiez les limites de risque du portefeuille.");
         });
+        return verdict.light();
     }
 
     private void audit(OrderOwner owner, Order order, AuditAction action, Map<String, String> details) {

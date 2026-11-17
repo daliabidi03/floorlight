@@ -323,8 +323,8 @@ class OrderExecution {
                 now));
         switch (recorded) {
             case LedgerOutcome.Recorded entry -> {
-                executions.append(
-                        Execution.of(executionId, order, terms.currency(), fill, price.price(), outcome, now));
+                executions.append(Execution.of(
+                        executionId, order, terms.currency(), fill, price.price(), price.source(), outcome, now));
                 order.recordFill(fill.quantity(), fill.price(), outcome.isStopTriggered(), now);
                 audit(order, roles, AuditAction.ORDER_EXECUTED, executionDetails(fill, terms, entry));
                 if (order.side() == OrderSide.BUY) {

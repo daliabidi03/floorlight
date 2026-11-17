@@ -151,9 +151,31 @@ describe("Historique des transactions (TRD-05)", () => {
     expect(lastQuery(executions).get("page")).toBe("1");
   });
 
-  it("exporte en CSV tous les résultats des filtres", async () => {
-    const executions = vi.fn<FakeHandler>(() => page([fakeExecution(), SALE]));
-    await showHistory(executions);
+  it("exporte le détail écrit par le serveur, avec les filtres et le fuseau, puis son dictionnaire", async () => {
+    const exported = vi.fn<FakeHandler>(
+      () =>
+        new Response("\uFEFFDate et heure;Portefeuille\r\nTotal USD;2 exécutions", {
+          status: 200,
+          headers: {
+            "Content-Type": "text/csv;charset=UTF-8",
+            "X-Export-Lines": "2",
+            "X-Export-Total": "2",
+          },
+        }),
+    );
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      "GET /api/v1/portfolios": () => jsonResponse(200, [PORTFOLIO]),
+      "GET /api/v1/executions": () => page([fakeExecution(), SALE]),
+      "GET /api/v1/executions/export": exported,
+      "GET /api/v1/executions/export/dictionary": () =>
+        new Response("Colonne;Définition", {
+          status: 200,
+          headers: { "Content-Type": "text/csv;charset=UTF-8" },
+        }),
+    });
+    await renderAppAt("/transactions?symbol=KO");
     const user = userEvent.setup();
     await screen.findByRole("table", { name: "Historique des transactions" });
 
@@ -162,9 +184,19 @@ describe("Historique des transactions (TRD-05)", () => {
     await waitFor(() => {
       expect(blobs).toHaveLength(1);
     });
-    expect(lastQuery(executions).get("size")).toBe("5000");
-    const csv = await blobs[0]?.text();
-    expect(csv).toContain("KO;Vente;Au marché;Déclenché par le stop-loss;5;61,2;USD;306;0,31");
+    const query = lastQuery(exported);
+    expect(query.get("symbol")).toBe("KO");
+    expect(query.get("timeZone")).not.toBeNull();
+    expect(query.get("page")).toBeNull();
+    // Les octets du fichier commencent par la marque BOM (EF BB BF) qu'Excel attend
+    const bytes = new Uint8Array((await blobs[0]?.arrayBuffer()) ?? new ArrayBuffer(0));
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    expect(await blobs[0]?.text()).toContain("Total USD;2 exécutions");
+
+    await user.click(screen.getByRole("button", { name: "Dictionnaire des colonnes" }));
+    await waitFor(() => {
+      expect(blobs).toHaveLength(2);
+    });
   });
 
   it("explique la page vide, sans ou avec filtres", async () => {
