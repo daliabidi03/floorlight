@@ -59,6 +59,14 @@ class DaliReplayIntegrationTest {
     private static final List<String> CORRECTED_ON_17_NOVEMBER =
             List.of("C04.2", "C04.3", "C17.2", "C29.1", "C31.1", "C31.2", "C35.1", "C40.2", "C43.1");
 
+    /**
+     * Les tours justes du 17/11 dont la page a changé depuis (lot E, ADR-093, guide § 17 et 18) :
+     * la réponse enregistrée décrit l'ancienne Arène ou l'ancienne Salle des jeux, et cite ses
+     * passages par leur rang dans une liste qui a changé. Ni rejoués ni jugés ici : la prochaine
+     * mesure réelle les réenregistre, et cette liste se vide alors.
+     */
+    private static final List<String> CONTENT_CHANGED_SINCE_17_NOVEMBER = List.of("C27.2", "C28.1");
+
     @TestConfiguration
     static class RecordedModel {
 
@@ -100,6 +108,8 @@ class DaliReplayIntegrationTest {
                 persona, api.login(email, TestKeys.DEMO_ACCOUNTS_PASSWORD).accessToken()));
         Map<String, List<Map<String, Object>>> histories = new LinkedHashMap<>();
         List<String> drops = new ArrayList<>();
+        // Le tour qui demande une réponse non enregistrée, nommé dans le message d'échec
+        List<String> turnsWithoutRecording = new ArrayList<>();
         Set<String> semanticSearchTurns = new HashSet<>();
         jsonMapper
                 .readTree(Files.readString(SEMANTIC_SEARCH_TURNS))
@@ -115,16 +125,26 @@ class DaliReplayIntegrationTest {
             body.put("question", turn.get("message").asString());
             body.put("page", turn.get("page").asString());
             body.put("history", history.subList(Math.max(0, history.size() - MAX_HISTORY), history.size()));
-            // Un tour faux corrigé depuis (EXT-149) ne prend aucune réponse enregistrée pour un autre
+            int missingBefore = ((RecordedDaliWriter) writer).missing().size();
+            // Un tour faux corrigé depuis (EXT-149), ou dont la page a changé (lot E), ne prend aucune
+            // réponse enregistrée pour un autre
+            String turnId = turn.get("id").asString();
             ((RecordedDaliWriter) writer)
-                    .silence(CORRECTED_ON_17_NOVEMBER.contains(turn.get("id").asString()));
+                    .silence(CORRECTED_ON_17_NOVEMBER.contains(turnId)
+                            || CONTENT_CHANGED_SINCE_17_NOVEMBER.contains(turnId));
             JsonNode reply = api.body(api.post(
                     "/api/v1/dali/questions",
                     body,
                     tokens.get(turn.get("persona").asString())));
             String cited = reply.path("answer").path("id").asString("");
             ((RecordedDaliWriter) writer).silence(false);
-            boolean isReplayable = !semanticSearchTurns.contains(turn.get("id").asString());
+            if (((RecordedDaliWriter) writer).missing().size() > missingBefore) {
+                turnsWithoutRecording.add(
+                        turn.get("id").asString() + " « " + turn.get("message").asString() + " »");
+            }
+            boolean isReplayable = !semanticSearchTurns.contains(turn.get("id").asString())
+                    && !CONTENT_CHANGED_SINCE_17_NOVEMBER.contains(
+                            turn.get("id").asString());
             if (isReplayable && turn.get("success").asBoolean() && !sameAsRecorded(turn, reply, cited)) {
                 drops.add(
                         turn.get("id").asString() + " « " + turn.get("message").asString() + " » : "
@@ -137,7 +157,7 @@ class DaliReplayIntegrationTest {
             history.add(previous);
         }
 
-        assertThat(((RecordedDaliWriter) writer).missing())
+        assertThat(turnsWithoutRecording)
                 .as("prompt changé sans nouvel enregistrement : refaire la mesure (quota)")
                 .isEmpty();
         assertThat(drops).as("tours justes lundi soir, devenus faux").isEmpty();

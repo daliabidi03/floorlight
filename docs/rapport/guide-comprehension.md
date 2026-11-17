@@ -498,3 +498,17 @@ Chaque formule a sa fiche et un test avec un exemple calculé à la main ([`docs
 | Walk-forward | Validation qui apprend sur le passé et teste sur la suite, en avançant. |
 | XAI | IA explicable : dire pourquoi un modèle a donné sa réponse. |
 | XGBoost | Ensemble d'arbres de décision, appris les uns après les autres. |
+
+## 12. La mission « produit réel » (17/11/2026)
+
+Six lots, une décision par ADR (088 à 093) :
+
+| Lot | Ce qui change | Pourquoi ce choix |
+|---|---|---|
+| A | Accueil sans la section des profils ; barre du haut en une pastille ; icônes Lucide ; tableaux de bord avec moins de texte | données d'abord, l'explication derrière « ? » (ADR-088) |
+| B | Risk Lab : trois sévérités, banques de l'EBA et de la Fed, transparence, stress tests publiés pour tous, point de rupture, tornade, crédit Vasicek, LCR, pairs, actuariat guidé | des chiffres de superviseurs, jamais recalculés ; ce qui n'est pas sourçable est dit (ADR-089) |
+| C | Diversification et règles par secteur et zone avant l'ordre ; module Structuration | un modèle inspire, une politique validée encadre, aucun ordre n'est passé à la place du trader (ADR-090) |
+| D | Export détaillé de l'historique ; fiche du modèle de l'agent ; Dali corrigé, « Comment lire cette page ? », Dali plein écran | écrit par le serveur, rien de reconstitué (ADR-091) ; corrections sans toucher aux prompts, le rejeu fait preuve (ADR-092) |
+| E | Salle des jeux : briefing, durée choisie, débriefing ; Arène : brouillon, annonces, calendrier, Sharpe, garde-fous | ADR-093 ; F-GAM-08 et F-ARN-03 |
+| F | Guides, captures avant/après, rapport `rapport-ext131-160.md` | |
+

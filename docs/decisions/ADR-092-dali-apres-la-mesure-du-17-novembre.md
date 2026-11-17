@@ -36,6 +36,7 @@ Une compréhension juste n'est jamais touchée (test).
 - Les 62 tours justes rejoués passent, à l'identique.
 - Les 9 tours faux que la correction change de chemin sont nommés dans `DaliReplayIntegrationTest`. Ils sont rejoués **sans le modèle** : ils ne peuvent plus prendre une réponse enregistrée pour un autre tour, ce qui a été constaté avec C13.3.
 - La prochaine mesure réelle les juge (la nuit, une seule fois, quota plein).
+- **Deux tours justes dont la page a changé** (C27.2 sur le classement de l'Arène, C28.1 sur la façon de réussir un niveau) sont nommés à part, comme les tours de la recherche par le sens. La réponse enregistrée décrit l'ancienne page. Surtout, elle cite ses passages par leur rang dans une liste que le lot E a changée : rejouée, elle attribuerait le texte au mauvais passage. Ni rejoués ni jugés par le rejeu ; la mesure réelle les réenregistre, et les deux listes se vident alors.
 
 ## D3 — « Comment lire cette page ? » se lit sur la page, sans le modèle (EXT-150)
 

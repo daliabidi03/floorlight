@@ -20,6 +20,11 @@ Ce guide suit l'ordre dans lequel on découvre la plateforme : d'abord sans comp
 12. [Actuariat](#12-actuariat)
 13. [Administrer la plateforme](#13-administrer-la-plateforme)
 14. [Questions fréquentes](#14-questions-fréquentes)
+15. [Exporter son historique](#15-exporter-son-historique)
+16. [Structuration : portefeuilles modèles et politiques](#16-structuration--portefeuilles-modèles-et-politiques)
+17. [La Salle des jeux : briefing et durée](#17-la-salle-des-jeux--briefing-et-durée)
+18. [Animer un concours (formateur)](#18-animer-un-concours-formateur)
+19. [Dali, page par page et en plein écran](#19-dali-page-par-page-et-en-plein-écran)
 
 ## 1. Avant de commencer
 
@@ -291,3 +296,64 @@ Un administrateur **ne peut pas créer un instrument** : ce serait inventer un a
 **Puis-je remettre mon portefeuille à zéro ?** Oui, avec **Réinitialiser**. Un portefeuille de concours ne se réinitialise pas.
 
 **Comment supprimer mon compte ?** Dans **Mon profil**. Vous pouvez aussi y exporter vos données.
+
+## 15. Exporter son historique
+
+Dans **Historique**, **Exporter en CSV** télécharge toutes les transactions des filtres choisis, une ligne par exécution. Le fichier s'ouvre tel quel dans Excel en français.
+
+Chaque ligne donne :
+
+- la date et l'heure dans votre fuseau, avec le fuseau ;
+- l'instrument : symbole, nom, ISIN, classe, place, devise ;
+- l'ordre : sens, type, validité, quantité, prix demandés et obtenu ;
+- les coûts : fourchette, glissement, frais ;
+- les montants dans les deux devises, le taux de change ;
+- le résultat réalisé, la position et les liquidités après ;
+- le feu de risque au moment de l'ordre, et son origine.
+
+Une ligne « Total » par devise termine le fichier. **Dictionnaire des colonnes** télécharge la définition de chaque colonne. Pour les ordres d'avant le 17/11/2026, la nature du cours et le feu n'ont pas été enregistrés : le fichier écrit « non enregistré ».
+
+## 16. Structuration : portefeuilles modèles et politiques
+
+Dans **Laboratoire › Structuration** :
+
+- **Portefeuilles modèles.** L'analyste compose un modèle (des instruments et leur part, 100 % en tout) et le compare aux autres : volatilité, VaR, perte maximale, lignes effectives, ratio de diversification. Publié, il est lu par tous ; personne ne trade à votre place, vous vous en inspirez.
+- **Politiques.** L'analyste propose des limites de répartition (par secteur, zone, classe, devise ou instrument) ; l'administrateur les valide ou les refuse. Validée, une politique s'adopte pour un de vos portefeuilles personnels : ses règles deviennent ses limites. Aucun ordre n'est passé.
+- **Produits structurés** (analyste). Un capital garanti ou un reverse convertible, sur une vraie action, décomposé en obligation et options, avec ce qu'il rend à l'échéance.
+
+## 17. La Salle des jeux : briefing et durée
+
+**Jouer** ouvre d'abord le **briefing** :
+
+- le contexte ;
+- l'objectif ;
+- les règles ;
+- la perte permise ;
+- ce qu'il faut surveiller.
+
+Choisissez ensuite la durée, de 15 à 30 minutes. Plus longue, une partie inventée ou simulée a plus de séances. Une crise réelle garde ses vraies séances : seule l'horloge ralentit. La vitesse « Durée choisie » finit la partie à l'heure. À la fin, le rapport ajoute la leçon du niveau, le nombre d'ordres passés et la durée jouée.
+
+## 18. Animer un concours (formateur)
+
+1. **Nouveau concours** : titre, règles, dates, capital. Il naît **brouillon** : les élèves ne le voient pas.
+2. **Publier** le rend visible.
+3. Sur sa page, **Nouvelle annonce** écrit un message lu par tous.
+
+L'Arène range les concours par mois, puis les concours passés. Le classement donne, pour chaque participant, le rendement, la perte maximale, le Sharpe (dès cinq jours) et les ordres exécutés.
+
+Chaque concours a ses garde-fous :
+
+- les inscriptions ferment dans le dernier cinquième du concours ;
+- un portefeuille de concours passe au plus 50 ordres par jour.
+
+## 19. Dali, page par page et en plein écran
+
+Dans le panneau de Dali, **Comment lire cette page ?** montre :
+
+- le but de la page ;
+- ses blocs dans l'ordre (un clic y mène) ;
+- la nature de ses données ;
+- les sources qu'elle cite.
+
+Le bouton en haut du panneau ouvre Dali **en plein écran**, avec ce qu'il sait faire et ce qu'il ne fait jamais. Il ne donne jamais de conseil en investissement.
+
