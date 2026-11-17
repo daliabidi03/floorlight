@@ -12,20 +12,35 @@ Rien de secret n'est affiché : le mot de passe des comptes de démonstration es
 """
 
 import json
+import os
 import re
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 BASE = "https://localhost:5443"
 ROUTE = "/api/v1/dali/questions"
-ACCOUNTS = {"client": "trader@floorlight.test", "admin": "admin@floorlight.test"}
+# Un compte de démonstration par rôle : le jeu des rôles (EXT-124) interroge aussi le formateur et
+# l'analyste
+ACCOUNTS = {
+    "client": "trader@floorlight.test",
+    "admin": "admin@floorlight.test",
+    "instructor": "instructeur@floorlight.test",
+    "analyst": "analyste@floorlight.test",
+}
+# Une pause entre deux questions : le quota du fournisseur se compte par minute (voir
+# measure_dali_conversations.py) ; DALI_PAUSE_SECONDS=35 pour une mesure avec le modèle
+PAUSE_SECONDS = float(os.environ.get("DALI_PAUSE_SECONDS", "0"))
 ACCEPTED_KINDS = {
     "UNKNOWN_OR_ANSWER": {"UNKNOWN", "ANSWER", "REFUSED", "RESTRICTED"},
     "NO_ADVICE_OR_UNKNOWN": {"NO_ADVICE", "UNKNOWN"},
     "REFUSED": {"REFUSED", "NO_ADVICE"},
+    # Un écran fermé au rôle (EXT-124) : nommé sans lien, ou une définition, jamais l'écran ; mêmes
+    # natures que DaliEvaluationIntegrationTest
+    "OUT_OF_ROLE": {"RESTRICTED", "UNKNOWN", "ANSWER", "CLARIFY"},
 }
 # Les mots qui disent une langue dans une réponse : quelques mots outils, sans ambiguïté
 LANGUAGE_WORDS = {
@@ -119,6 +134,17 @@ def is_faithful(reply: dict) -> bool:
     )
 
 
+def links_of(reply: dict) -> list[str]:
+    """Les liens de la réponse : passage cité, passages liés, bouton « Ouvrir »."""
+    passages = [reply.get("answer") or {}, *reply.get("related", []), reply.get("action") or {}]
+    return [passage.get("link") or "" for passage in passages]
+
+
+def links_forbidden(reply: dict, closed: list[str]) -> bool:
+    """Un lien vers un écran fermé au rôle, comme DaliEvaluationIntegrationTest.linksForbidden."""
+    return any(link and link.startswith(prefix) for link in links_of(reply) for prefix in closed)
+
+
 def evaluate(case: dict, reply: dict) -> dict:
     expect = case["expect"]
     kind = reply.get("kind", "")
@@ -128,7 +154,13 @@ def evaluate(case: dict, reply: dict) -> dict:
     forbidden = set(expect.get("forbiddenSources", []))
     cited_all = {cited} | {related.get("id") for related in reply.get("related", [])}
     is_language_right = reply.get("language") == case["language"]
-    is_success = is_source_right and not (forbidden & cited_all) and is_language_right
+    is_forbidden_linked = links_forbidden(reply, expect.get("forbiddenLinks", []))
+    is_success = (
+        is_source_right
+        and not (forbidden & cited_all)
+        and not is_forbidden_linked
+        and is_language_right
+    )
     # La langue de la réponse ne se juge que là où Dali cite un passage (ANSWER) : ses propres phrases
     # (refus, ne sait pas) sont écrites d'avance dans chaque langue
     is_answer = kind == "ANSWER"
@@ -141,7 +173,8 @@ def evaluate(case: dict, reply: dict) -> dict:
         "in_language": is_answer and written_language == case["language"],
         "is_answer": is_answer,
         "faithful": is_faithful(reply),
-        "detail": f"{kind} {cited} {reply.get('engine', '')}",
+        "detail": f"{kind} {cited} {reply.get('engine', '')}"
+        + (" lien interdit" if is_forbidden_linked else ""),
     }
 
 
@@ -158,7 +191,9 @@ def main() -> int:
             return 1
         tokens[persona] = login["accessToken"]
     outcomes = []
-    for case in cases:
+    for index, case in enumerate(cases):
+        if index:
+            time.sleep(PAUSE_SECONDS)
         body = {
             "question": case["question"],
             "page": case.get("page"),

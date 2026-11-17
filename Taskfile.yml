@@ -479,7 +479,7 @@ tasks:
     desc: Le choix des jobs de la CI (ADR-032) et les actions d'audit acceptées par core-api
     dir: infra/ci
     cmds:
-      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions test_traceability test_seed_story test_clean_test_data test_dali_corpus test_dali_played_model
+      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions test_traceability test_seed_story test_clean_test_data test_dali_corpus test_dali_played_model test_measure_dali_live
 
   test:web:
     dir: "{{.WEB_DIR}}"
