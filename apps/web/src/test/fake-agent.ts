@@ -87,6 +87,14 @@ export function fakeAgentRun(overrides: Partial<AgentRunResponse> = {}): AgentRu
     currency: "USD",
     seed: 20261106,
     trainingSteps: 40000,
+    // La fiche du modèle et ses limites, comme l'ai-service les rend depuis le 17/11/2026 (EXT-148)
+    modelCard: [
+      { label: "Méthode", value: "apprentissage par renforcement, PPO (Stable-Baselines3)" },
+      { label: "Récompense", value: "ln(V1 / V0), moins λ fois la baisse record ; λ = 1" },
+      { label: "Version", value: "a1b2c3" },
+    ],
+    limits: ["Une seule graine : un autre tirage donnerait un autre agent, et d'autres chiffres."],
+    modelRunId: "a1b2c3",
     trainFirstDay: "2021-11-05",
     trainLastDay: "2025-11-05",
     averageCostRatio: 0.0013,

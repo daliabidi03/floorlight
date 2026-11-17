@@ -105,3 +105,5 @@ class AgentRun:
     curves: Curves
     decisions: list[DecisionLine]
     sources: list[SourceLine]
+    # L'entraînement dans MLflow (EXT-148) ; vide pour un entraînement d'avant le 17/11/2026
+    model_run_id: str | None = None
