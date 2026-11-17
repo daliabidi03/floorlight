@@ -41,9 +41,15 @@ Demande : [`docs/demandes/2026-11-16-terminer-sans-arret.md`](demandes/2026-11-1
   - enregistrement versé ; `DaliReplayIntegrationTest` actif : 62 tours gardés, 11 nommés pour la recherche par le sens (absente des tests) ;
   - modèle joué corrigé (corps par morceaux), avec un test ;
   - core-api remis à son modèle réel, sans enregistrement ; tunnel 200.
+- **PR #60 (suite : mesure, rejeu, outils, documents), vérifiée sur `d8aeeac2`** (règle ADR-032, mêmes jobs non démarrés) :
+  - `task check` : lint, types, `test:ci` 52, Vitest 1 650, Python (market-engine 1 440, ai-service 263, risk-lab 301, bibliothèques, oidc-fake 6), Java (dont `DaliReplayIntegrationTest`), parcours de l'interface 449, corpus, web, paquets Java : verts ;
+  - images : ai-service, ai-jobs et web reconstruites. ai-service et ai-jobs avaient d'abord échoué ensemble, disque de Docker plein (PyTorch extrait deux fois) : réussies une à la fois. Les images risk, market, gateway et les petites ont exactement les mêmes entrées que celles construites vertes à 1 h 21 ;
+  - **image core-api non reconstruite** : le Mac est resté à 14 Go libres, sous le seuil de 15 Go, de 4 h 55 à 7 h. Seules ses sources de test changent, compilées vertes par `mvnw package` dans le même `task check`. Ta consigne du 16/11 : « 5 sans build » quand l'espace manque ;
+  - série réelle complète (4 h 18 → 4 h 55) : **295 réussis, 0 échec**.
 
 ### Prochaine étape
 
+- Reconstruire l'image core-api dès 15 Go libres (`docker compose build core-api`), pour clore le `task check` de la PR #60.
 - Temps « avant » de Dali par le modèle joué (sans quota), sur les tours sans donnée vivante.
 - Rejouer la CI sur `main` dès le retour des minutes (ADR-032).
 
