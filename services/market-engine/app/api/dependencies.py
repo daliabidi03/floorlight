@@ -71,6 +71,7 @@ from app.services.simulation_repository import SimulationRepository
 from app.services.strategy_showcase import StrategyShowcaseRepository
 from app.services.strategy_study_repository import StrategyStudyRepository
 from app.services.strategy_study_service import StrategyStudyService
+from app.services.structured_product_service import StructuredProductService
 from app.services.world_inflation_service import CountryIndicatorRepository
 from floorlight_jobs import JobRepository
 
@@ -540,6 +541,13 @@ def get_country_indicators(
 RiskReporter = Annotated[RiskService, Depends(get_risk_service)]
 PerformanceReporter = Annotated[PerformanceService, Depends(get_performance_service)]
 OptionLab = Annotated[OptionLabService, Depends(get_option_lab_service)]
+
+
+def get_structured_product_service(option_lab: OptionLab) -> StructuredProductService:
+    return StructuredProductService(option_lab)
+
+
+StructuredProducts = Annotated[StructuredProductService, Depends(get_structured_product_service)]
 HedgeLab = Annotated[HedgeLabService, Depends(get_hedge_lab_service)]
 MarketOverview = Annotated[MarketOverviewService, Depends(get_market_overview_service)]
 StrategyShowcases = Annotated[StrategyShowcaseRepository, Depends(get_strategy_showcases)]

@@ -180,6 +180,20 @@ class OptionLabService:
     def strategies(self) -> tuple[StrategyShape, ...]:
         return SHAPES
 
+    def market_of(
+        self, symbol: str, volatility: float | None, annual_rate: float | None
+    ) -> tuple[Instrument, SpotUsed, VolatilityUsed, RateUsed]:
+        """Le cours, la volatilité et le taux d'une action, avec leur origine : ceux que le
+        laboratoire utilise, repris par les produits structurés (EXT-145)."""
+        instrument = self._equity(symbol)
+        closes = self.histories.closes_of(instrument.symbol)
+        return (
+            instrument,
+            self._spot(instrument, closes),
+            self._volatility(instrument.symbol, closes, volatility),
+            self._rate(instrument.currency, annual_rate),
+        )
+
     def evaluate(self, request: OptionLabRequest) -> OptionLabResult:
         instrument = self._equity(request.symbol)
         closes = self.histories.closes_of(instrument.symbol)

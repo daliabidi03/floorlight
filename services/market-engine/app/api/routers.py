@@ -64,6 +64,7 @@ from app.api import (
     scenario_admin,
     scenarios,
     strategy_studies,
+    structured_products,
     trading_guide,
 )
 from app.api.internal_access import INTERNAL_PREFIX, require_service_token
@@ -103,6 +104,7 @@ protected_router.include_router(macro.router)
 protected_router.include_router(economic_calendar.router)
 protected_router.include_router(backtests.router)
 protected_router.include_router(option_lab.router)
+protected_router.include_router(structured_products.router)
 protected_router.include_router(pairs_backtests.router)
 protected_router.include_router(scenarios.router)
 protected_router.include_router(game_room.router)
