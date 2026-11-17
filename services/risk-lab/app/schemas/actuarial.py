@@ -740,3 +740,15 @@ def study_summary(row: dict[str, Any], tab: StudyTab, kind_label: str) -> StudyS
         name=row["name"],
         created_at=row["created_at"],
     )
+
+
+class ActuarialStepResponse(CamelModel):
+    title: str
+    formula: str
+    example: str = Field(description="L'étape chiffrée, calculée sur les vraies données du module")
+    explanation: str = Field(description="Pourquoi ce choix")
+    source: str
+
+
+class ActuarialPathResponse(CamelModel):
+    steps: list[ActuarialStepResponse]

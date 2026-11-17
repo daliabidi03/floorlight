@@ -802,3 +802,38 @@ describe("Actuariat : la ruine (ACT-00)", () => {
     expect(await screen.findByText("Aucun produit actif")).toBeVisible();
   });
 });
+
+describe("Actuariat : de la donnée à la ruine, pas à pas (EXT-142)", () => {
+  it("montre chaque étape avec sa formule, son chiffre et sa source", async () => {
+    const user = userEvent.setup();
+    stubActuarial({
+      "GET /api/v1/risk-lab/actuarial/guided-path": () =>
+        jsonResponse(200, {
+          steps: [
+            {
+              title: "Les données",
+              formula: "exposition = années de couverture",
+              example: "100 000 contrats",
+              explanation: "Un vrai portefeuille d'assureur.",
+              source: "freMTPL2",
+            },
+            {
+              title: "Le modèle",
+              formula: "prime pure = fréquence x coût moyen",
+              example: "7,60 % x 1 959 EUR = 148,93 EUR",
+              explanation: "Le coût moyen attendu d'un contrat.",
+              source: "F-ACT-01",
+            },
+          ],
+        }),
+    });
+    await renderAppAt("/actuarial");
+
+    const card = await screen.findByRole("region", { name: "De la donnée à la ruine" });
+    expect(await within(card).findByText("Les données")).toBeVisible();
+    expect(within(card).getByText("Source : freMTPL2")).toBeVisible();
+    await user.click(within(card).getByRole("button", { name: /Étape suivante/ }));
+    expect(within(card).getByText("7,60 % x 1 959 EUR = 148,93 EUR")).toBeVisible();
+    expect(within(card).getByRole("button", { name: /Étape suivante/ })).toBeDisabled();
+  });
+});

@@ -1,12 +1,20 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
-import type { CalculationStepResponse } from "@/shared/lib/api/generated/risk-lab";
 import { Button } from "@/shared/ui/Button";
 import { classNames } from "@/shared/lib/class-names";
 
+/** Une étape : son titre, sa formule, son chiffre, pourquoi, et sa source s'il y a lieu. */
+export interface GuidedStep {
+  title: string;
+  formula: string;
+  example: string;
+  explanation: string;
+  source?: string;
+}
+
 /**
- * Le parcours guidé (EXT-137) : de la donnée brute au verdict, une étape à la fois, avec sa
+ * Le parcours guidé (EXT-137, EXT-142) : de la donnée brute au verdict, une étape à la fois, avec sa
  * formule et son chiffre calculés par le risk-lab sur un vrai exemple. Pour quelqu'un qui n'y
  * connaît rien : on avance au bouton, on revient en arrière, le rang de l'étape reste visible.
  */
@@ -15,7 +23,8 @@ export function GuidedPath({
   exampleBank,
   exampleScenario,
 }: {
-  steps: CalculationStepResponse[];
+  steps: GuidedStep[];
+  /** Sur quoi l'exemple est calculé : banque et scénario, ou portefeuille. */
   exampleBank: string;
   exampleScenario: string;
 }) {
@@ -62,6 +71,9 @@ export function GuidedPath({
         </p>
         <p className="font-numeric text-base text-accent-text">{step.example}</p>
         <p className="text-sm text-text-muted">{step.explanation}</p>
+        {step.source !== undefined && (
+          <p className="text-xs text-text-muted">Source : {step.source}</p>
+        )}
       </div>
       <div className="flex gap-2">
         <Button
