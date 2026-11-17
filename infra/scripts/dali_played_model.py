@@ -70,14 +70,29 @@ class PlayedModel:
         return 200, {"choices": [{"message": content}]}, entry.get("durationMs", 0) / 1000
 
 
+def read_body(handler: BaseHTTPRequestHandler) -> bytes:
+    """Le corps de la demande, entier : core-api l'envoie par morceaux, sans Content-Length."""
+    if handler.headers.get("Transfer-Encoding", "").lower() != "chunked":
+        return handler.rfile.read(int(handler.headers.get("Content-Length", "0")))
+    pieces = []
+    while True:
+        size = int(handler.rfile.readline().split(b";")[0].strip(), 16)
+        if size == 0:
+            # La ligne vide qui ferme le dernier morceau
+            handler.rfile.readline()
+            return b"".join(pieces)
+        pieces.append(handler.rfile.read(size))
+        # La fin de ligne qui suit chaque morceau
+        handler.rfile.readline()
+
+
 def handler_for(model: PlayedModel) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:
             if self.path != ROUTE:
                 self.send_error(404)
                 return
-            length = int(self.headers.get("Content-Length", "0"))
-            status, body, wait = model.reply(json.loads(self.rfile.read(length)))
+            status, body, wait = model.reply(json.loads(read_body(self)))
             time.sleep(wait)
             payload = json.dumps(body).encode("utf-8")
             self.send_response(status)
