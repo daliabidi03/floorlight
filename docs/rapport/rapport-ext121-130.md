@@ -115,10 +115,13 @@ Mesuré sur la plateforme réelle, la nuit du 16 au 17/11, après la mise en lig
 20. **Attendre que MyTrainia finisse sa construction** (pré-rendu de son site, vers 0 h 25) avant les parcours réels : une série lourde à la fois sur la machine.
 21. **Lighthouse refait sous charge calme** pour l'accueil et l'apprenant (section 3), plutôt que de chercher à optimiser un écart de 1 à 3 points mesuré sous charge.
 22. **`task check` avec la plateforme en marche**, contrairement à mon habitude (je l'arrêtais pour éviter les délais dépassés de Vitest) : ta consigne garde le site consultable par le tunnel. Un seul échec, hors de cette mission : `StatisticsApiIntegrationTest` a tourné une minute après minuit UTC, quand « hier » n'était pas encore clos. Corrigé à sa cause, avec un test qui reproduit ce cas (journal du 17/11).
+23. **Le jeu des rôles mesuré aussi avec le modèle**, dans la même séance unique que les conversations : deux comptes de démonstration ajoutés au script (formateur, analyste), 35 s entre deux questions. Le script le notait mal (33,3 %, il ne connaissait pas l'attente « écran fermé au rôle ») : corrigé avec un test, le résultat imprimé gardé et annoté plutôt que remesuré, pour ne pas appeler le fournisseur une seconde fois.
+24. **Rejeu des rôles par le modèle joué abandonné :** les prompts portent des données vivantes, aucune empreinte ne correspondait ; core-api est revenu à son modèle réel aussitôt, sans enregistrement. Le modèle joué avait en plus un défaut (corps envoyé par morceaux), corrigé avec un test.
+25. **11 tours du rejeu nommés à part**, avec la raison : leur source vient de la recherche par le sens, absente des tests d'intégration. Les 62 autres tours justes sont gardés par `DaliReplayIntegrationTest` ; un tour volontairement faussé le fait bien échouer.
 
 ## 5. Ce qui reste à faire
 
 1. **Tableau de bord de l'analyste sur téléphone** : la cause (le bandeau des cotations lisait le catalogue entier, 381 Kio, pour en garder 62 instruments) est corrigée par le filtre `featuredOnly` (décision 15) ; le résultat mesuré est en section 3.
-2. **Mesure de Dali par rôle** lundi soir, une fois, au quota plein (règle du 15/11) : le jeu d'évaluation des rôles est à 100 % sur le moteur, pas encore mesuré sur le modèle.
+2. **Dali :** mesuré une fois le 17/11, quota plein ([`docs/evaluations/dali-2026-11-17-mesure-finale.md`](../evaluations/dali-2026-11-17-mesure-finale.md)) : 69,8 % justes et utiles sur 45 conversations, 95e centile 1,88 s. Restent les temps « avant » par le modèle joué (sans quota) et la vérification des liens du jeu des rôles avec le modèle à la prochaine mesure.
 3. **Aperçu par rôle avec des chiffres de démonstration** (ADR-087 D5) : écarté pour l'instant ; les vraies captures le remplacent.
 4. **Rejouer la CI sur `main`** dès le retour des minutes de GitHub Actions (ADR-032).

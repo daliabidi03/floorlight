@@ -8,10 +8,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +36,9 @@ import tools.jackson.databind.json.JsonMapper;
  * les réponses du modèle enregistrées lundi soir sont rendues par un modèle joué, et chaque tour
  * jugé juste et utile ce soir-là doit le rester — même nature, même source, même langue. Toute
  * baisse fait échouer le test ; un prompt changé sans nouvel enregistrement aussi. Sans
- * enregistrement (avant la mesure), le test est ignoré.
+ * enregistrement (avant la mesure), le test est ignoré. Les tours dont la source vient de la
+ * recherche par le sens (ai-service, absent des tests) sont nommés dans
+ * {@code semantic-search-turns.json}, avec la raison : ils ne peuvent pas se rejouer ici.
  */
 @IntegrationTest
 @Import(DaliReplayIntegrationTest.RecordedModel.class)
@@ -42,6 +46,7 @@ class DaliReplayIntegrationTest {
 
     static final Path ANSWERS = Path.of("src/test/resources/dali/recording/answers.jsonl");
     static final Path TURNS = Path.of("src/test/resources/dali/recording/turns.json");
+    static final Path SEMANTIC_SEARCH_TURNS = Path.of("src/test/resources/dali/recording/semantic-search-turns.json");
     private static final int MAX_HISTORY = 6;
     private static final Map<String, String> ACCOUNTS =
             Map.of("client", "trader@floorlight.test", "admin", "admin@floorlight.test");
@@ -87,8 +92,15 @@ class DaliReplayIntegrationTest {
                 persona, api.login(email, TestKeys.DEMO_ACCOUNTS_PASSWORD).accessToken()));
         Map<String, List<Map<String, Object>>> histories = new LinkedHashMap<>();
         List<String> drops = new ArrayList<>();
+        Set<String> semanticSearchTurns = new HashSet<>();
+        jsonMapper
+                .readTree(Files.readString(SEMANTIC_SEARCH_TURNS))
+                .get("turns")
+                .forEach(id -> semanticSearchTurns.add(id.asString()));
+        Set<String> replayed = new HashSet<>();
 
         for (JsonNode turn : jsonMapper.readTree(Files.readString(TURNS))) {
+            replayed.add(turn.get("id").asString());
             String conversation = turn.get("conversation").asString();
             List<Map<String, Object>> history = histories.computeIfAbsent(conversation, id -> new ArrayList<>());
             Map<String, Object> body = new HashMap<>();
@@ -100,7 +112,8 @@ class DaliReplayIntegrationTest {
                     body,
                     tokens.get(turn.get("persona").asString())));
             String cited = reply.path("answer").path("id").asString("");
-            if (turn.get("success").asBoolean() && !sameAsRecorded(turn, reply, cited)) {
+            boolean isReplayable = !semanticSearchTurns.contains(turn.get("id").asString());
+            if (isReplayable && turn.get("success").asBoolean() && !sameAsRecorded(turn, reply, cited)) {
                 drops.add(
                         turn.get("id").asString() + " « " + turn.get("message").asString() + " » : "
                                 + reply.get("kind").asString() + " " + cited + " "
@@ -116,6 +129,9 @@ class DaliReplayIntegrationTest {
                 .as("prompt changé sans nouvel enregistrement : refaire la mesure (quota)")
                 .isEmpty();
         assertThat(drops).as("tours justes lundi soir, devenus faux").isEmpty();
+        assertThat(replayed)
+                .as("les tours nommés pour la recherche par le sens existent dans l'enregistrement")
+                .containsAll(semanticSearchTurns);
     }
 
     private static boolean sameAsRecorded(JsonNode turn, JsonNode reply, String cited) {
