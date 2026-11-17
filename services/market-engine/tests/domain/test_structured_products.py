@@ -1,4 +1,4 @@
-"""Capital garanti et reverse convertible, décomposés et valorisés (EXT-145, F-OPT-10 et 11)."""
+"""Capital garanti et reverse convertible, décomposés et valorisés (EXT-145, F-OPT-05 et 06)."""
 
 import math
 

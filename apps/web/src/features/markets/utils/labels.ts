@@ -18,6 +18,21 @@ export const ASSET_CLASS_LABELS: Record<AssetClass, { plural: string; singular: 
   INDEX: { plural: "Indices", singular: "Indice" },
 };
 
+/**
+ * Les zones géographiques des places de cotation, comme market-engine les nomme
+ * (`geographic_zones.py`, ADR-090) ; « Autre zone » n'est jamais la cible d'une limite.
+ */
+export const ZONE_LABELS = {
+  NORTH_AMERICA: "Amérique du Nord",
+  LATIN_AMERICA: "Amérique latine",
+  EUROPE: "Europe",
+  ASIA_PACIFIC: "Asie-Pacifique",
+  AFRICA_MIDDLE_EAST: "Afrique et Moyen-Orient",
+  GLOBAL: "Mondial (devises, matières premières)",
+} as const;
+
+export type GeographicZone = keyof typeof ZONE_LABELS;
+
 /** Terme du glossaire central qui explique chaque classe d'actifs (EXT-08). */
 export const ASSET_CLASS_GLOSSARY_CODES: Record<AssetClass, GlossaryCode> = {
   EQUITY: "equity",

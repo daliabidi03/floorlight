@@ -37,6 +37,8 @@ describe("Chaque rôle, son menu, ni plus ni moins (EXT-121)", () => {
       "/strategies",
       "/ai-agent",
       "/my-analyses",
+      // Portefeuilles modèles et politiques publiés (EXT-145)
+      "/structuring",
       "/academy",
       "/game-room",
       "/arena",
@@ -49,6 +51,7 @@ describe("Chaque rôle, son menu, ni plus ni moins (EXT-121)", () => {
     expect(menuOf(INSTRUCTOR_PERMISSIONS)).toEqual([
       "/dashboard",
       "/markets",
+      "/structuring",
       "/academy",
       "/arena",
       "/academy/learners",
@@ -65,6 +68,7 @@ describe("Chaque rôle, son menu, ni plus ni moins (EXT-121)", () => {
       "/strategies",
       "/ai-agent",
       "/my-analyses",
+      "/structuring",
       "/academy",
       "/stress-testing",
       "/stress-testing/published",

@@ -5,6 +5,7 @@ import {
   Activity,
   ArrowLeftRight,
   Bell,
+  Blocks,
   BookOpen,
   Bot,
   BrainCircuit,
@@ -69,6 +70,9 @@ export interface NavigationGroup {
 
 /** « Mes analyses » : qui lance au moins une sorte d'analyse (EXT-122, ADR-086). */
 const ANALYSIS_ACCESS: Access = ["strategy:run", "ai:use", "stress_test:run", "actuarial:use"];
+
+/** La structuration : l'analyste construit, les autres lisent ce qui est publié (ADR-090). */
+const STRUCTURING_ACCESS: Access = ["structuring:manage", "structuring:read"];
 
 /** L'Arène : qui concourt, et le formateur qui gère les concours sans concourir (ADR-086). */
 const ARENA_ACCESS: Access = ["arena:compete", "competition:manage"];
@@ -170,6 +174,17 @@ export const NAVIGATION: NavigationGroup[] = [
         phase: 5,
         icon: FolderSearch,
         permission: ANALYSIS_ACCESS,
+      },
+      {
+        path: "/structuring",
+        label: "Structuration",
+        title: "Structuration",
+        description:
+          "Portefeuilles modèles, politiques de diversification et produits structurés simples.",
+        requirements: ["EXT-145", "EXT-146"],
+        phase: 8,
+        icon: Blocks,
+        permission: STRUCTURING_ACCESS,
       },
     ],
   },

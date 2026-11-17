@@ -169,6 +169,8 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-OPT-02 | Sensibilités d'une option (grecques) | FOR-04 | `black_scholes.py::option_greeks` | `test_black_scholes.py` | ✅ |
 | F-OPT-03 | Volatilité historique et taux continu donnés au modèle | FOR-04 | `options/market_inputs.py::historical_volatility`, `continuous_rate` | `test_market_inputs.py`, `test_option_lab_integration.py` | ✅ |
 | F-OPT-04 | Gain ou perte d'une stratégie d'options, seuils, extrêmes, couverture en delta | FOR-04 | `options/strategies.py`, `services/option_lab_service.py` | `test_strategies.py`, `test_option_lab_integration.py` | ✅ |
+| F-OPT-05 | Capital garanti : obligation zéro-coupon et calls, participation | EXT-145 | `options/structured_products.py::capital_protected` | `test_structured_products.py` | ✅ |
+| F-OPT-06 | Reverse convertible : prêt et put vendu, coupon | EXT-145 | `options/structured_products.py::reverse_convertible` | `test_structured_products.py` | ✅ |
 
 ---
 | F-AI-01 | Cible et variables de la prédiction de tendance | IA-PRD-01 | `ai-service/app/domain/trend_features.py` | `test_trend_features.py` | ✅ |
@@ -1650,6 +1652,27 @@ Laboratoire des stratégies avancées de l'Académie (FOR-04, ADR-024). Prix de 
 - **Implémentation :** `options/strategies.py` (`build_legs`, `pnl_at_expiry`, `pnl_today`, `breakevens`, `extremes`, `curve_prices`), `services/option_lab_service.py`
 - **Test :** `test_strategies.py` (exemple à la main ; gain nul au cours du jour et seuils racines exactes pour chaque stratégie, avec hypothesis), `test_option_lab_integration.py`
 - **Affichage :** chiffres clés, diagramme « Gain ou perte selon le cours de l'action » (121 cours régulièrement espacés : ±3 écarts-types d'ici l'échéance, au moins ±25 %, chaque prix d'exercice avec une marge de 10 %) et son tableau.
+
+### F-OPT-05 — Capital garanti : obligation zéro-coupon et calls
+
+- **Exigence :** EXT-145.
+- **Définition :** nominal $N$, échéance $T$ (jours / 365), cours de départ $S_0$, taux continu $r$. L'émetteur achète une obligation zéro-coupon qui rend $N$ à l'échéance, pour $B = N e^{-rT}$ ; avec le reste, moins sa marge $m$, il achète des calls à la monnaie ($K = S_0$, prix $C$ par F-OPT-01) sur $N / S_0$ actions. Participation : $p = \dfrac{N - B - m}{(N / S_0)\,C}$. À l'échéance : $N + p\,N \max(S_T / S_0 - 1, 0)$ : le capital revient, une part de la hausse s'y ajoute.
+- **Source :** J. Hull, *Options, Futures, and Other Derivatives*, ch. 17 (produits structurés) ; prix du call, ch. 15.
+- **Exemple calculé à la main :** $S_0 = K = 100$, $r = 5$ %, volatilité 20 %, un an, $N = 1\,000$ : $B = 1\,000\,e^{-0{,}05} = $ **951,23** ; reste 48,77 ; call **10,4506** ; 10 calls coûteraient 104,51 ; participation **46,67 %**. À +20 % : 1 000 + 46,67 % × 200 = **1 093,34** ; à −40 % : **1 000**. Une marge de 10 abaisse la participation à 37,1 %.
+- **Hypothèses et limites :** celles de Black-Scholes (F-OPT-01) ; aucun risque de défaut de l'émetteur (un vrai capital garanti ne l'est que si l'émetteur paie) ; aucun dividende.
+- **Implémentation :** `market-engine app/domain/options/structured_products.py::capital_protected`, `services/structured_product_service.py` (cours, volatilité historique et taux directeur publiés, comme le laboratoire des options)
+- **Test :** `test_capital_protected_by_hand`, `test_the_issuer_margin_reduces_the_participation`
+- **Affichage :** Structuration → Produits structurés : la participation, la décomposition en quatre étapes, ce que le produit rend à −40, −20, 0, +20 et +40 %, et les données du modèle avec leurs sources.
+
+### F-OPT-06 — Reverse convertible : prêt et put vendu
+
+- **Exigence :** EXT-145.
+- **Définition :** l'investisseur prête $N$ et vend un put à la monnaie sur $N / S_0$ actions (prix $P$). L'émetteur lui paie un coupon fait des intérêts et de la prime, moins sa marge : $c = (N + (N/S_0)\,P - m)\,e^{rT} - N$. À l'échéance : $N + c$ si $S_T \ge S_0$ ; sinon $(N / S_0)$ actions, valant $(N/S_0)\,S_T$, plus $c$.
+- **Source :** J. Hull, ch. 17.
+- **Exemple calculé à la main :** mêmes données que F-OPT-05 : put **5,5735** ; coupon $(1\,000 + 10 × 5{,}5735)\,e^{0{,}05} - 1\,000 = $ **109,86**. À +20 % : **1 109,86** ; à −20 % : 10 × 80 + 109,86 = **909,86** : le capital n'est pas protégé.
+- **Hypothèses et limites :** celles de F-OPT-05 ; le coupon est payé dans tous les cas, la perte en capital vient du put.
+- **Implémentation :** `structured_products.py::reverse_convertible`
+- **Test :** `test_reverse_convertible_by_hand`, `test_a_reverse_convertible_loses_capital_when_the_share_falls_enough`
 
 ## Scénarios de marché (F-SCN)
 

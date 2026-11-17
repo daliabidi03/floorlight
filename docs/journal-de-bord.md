@@ -5,6 +5,40 @@
 
 ---
 
+## 17/11/2026 (soir) — Lot C : diversification et structuration (EXT-143 à EXT-146)
+
+Branche `feature/EXT-143-diversification-structuration`, partie du lot B. Décisions : ADR-090.
+
+### Fait
+
+- **EXT-143 :** carte « Diversification » du portefeuille. Market-engine calcule la répartition par instrument, classe, secteur, zone et devise, le ratio de diversification (F-RSK-15) et les paires les plus corrélées (F-RSK-16).
+- **EXT-144 :** deux types de limite, secteur (avertissement à 40 %) et zone (70 %), lus par le feu de risque avant chaque ordre (V92).
+- **EXT-145, module « Structuration »** (core-api `structuring`, V93) :
+  - portefeuilles modèles mesurés sur 100 000 par market-engine, comparés côte à côte, publiés par leur auteur ;
+  - politiques de diversification proposées par l'analyste, validées ou refusées par l'administration ;
+  - capital garanti et reverse convertible valorisés par Black-Scholes sur un vrai cours, décomposés pas à pas (F-OPT-05, F-OPT-06 ; Hull).
+- **EXT-146 :** le trader lit les modèles publiés et adopte une politique validée pour son portefeuille. Ses limites sont remplacées, aucun ordre n'est passé (test). Trois permissions, 32 au catalogue ; menus, tests de rôles et matrice des rôles à jour.
+- **Erreur trouvée dans le lot B, corrigée sur sa branche :** `RoleBoundariesIntegrationTest` attendait encore 8 permissions pour le trader. V91 en ajoute une (9). Commit `432a8347` sur le lot B, repris dans le lot C.
+- **Vérifié :**
+  - core-api : 12 tests ciblés verts (règles, API de la structuration, rôles, administration, fichier des permissions, modularité) ;
+  - market-engine : 4 tests des produits structurés ;
+  - Vitest : structuration, menus par rôle, contrôle d'accès, stratégies avancées ;
+  - nettoyage des données de test : 11 tests ;
+  - contrat core-api régénéré : seules les routes de la structuration et la liste des actions d'audit changent.
+- **Captures** de « Structuration » (analyste, apprenant, administrateur) à 1 440, 768 et 390 px, sur le serveur de développement : les réponses de l'API sont interceptées, la plateforme en service n'ayant pas encore V93. Console vide, aucun débordement après correction. Elles ont d'abord été retardées : un émulateur Android d'un autre projet occupait 670 % du processeur et presque toute la mémoire d'échange (non touché).
+- **Défaut trouvé par les captures, corrigé à sa cause :**
+  - à 390 px, la page s'élargissait à 752 px ;
+  - cause : un texte réservé aux lecteurs d'écran (`sr-only`, positionné en absolu) dans un tableau défilant prenait comme repère un parent hors de la zone de défilement, et en sortait ;
+  - correction : la zone de défilement devient ce repère (`relative`) ;
+  - même défaut, même correction, dans quatre tableaux du Risk Lab (lot B) ;
+  - le contrôle de débordement des parcours réels (`audited-screens.ts`, structuration ajoutée) le gardera.
+- **Retours des captures :** la cible d'une règle se choisit dans une liste (secteurs, zones, classes, avec leur nom) et le serveur la vérifie dès la proposition ; seuls les portefeuilles personnels peuvent adopter une politique (un concours garde ses règles).
+
+### Prochaine étape
+- Lot D (export CSV détaillé, agent IA, Dali).
+
+---
+
 ## 17/11/2026 (après-midi, suite) — Lot B : un Risk Lab de niveau professionnel (EXT-135 à EXT-142)
 
 Branche `feature/EXT-135-risk-lab-professionnel`, partie du lot A. Décisions : [ADR-089](decisions/ADR-089-risk-lab-professionnel.md).

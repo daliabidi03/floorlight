@@ -1,4 +1,4 @@
-"""Deux produits structurés simples, valorisés par Black-Scholes (EXT-145, F-OPT-10 et 11).
+"""Deux produits structurés simples, valorisés par Black-Scholes (EXT-145, F-OPT-05 et 06).
 
 Un produit structuré est un emballage : une obligation qui protège (ou rémunère) le capital, plus
 une option qui donne la performance (ou la reprend). Le décomposer, c'est le comprendre.
@@ -61,7 +61,7 @@ def zero_coupon_price(notional: float, market: MarketInputs) -> float:
 def capital_protected(
     notional: float, market: MarketInputs, issuer_margin: float = 0.0
 ) -> StructuredValuation:
-    """F-OPT-10 : obligation zéro-coupon + calls à la monnaie achetés avec le reste."""
+    """F-OPT-05 : obligation zéro-coupon + calls à la monnaie achetés avec le reste."""
     bond = zero_coupon_price(notional, market)
     call = option_price(OptionKind.CALL, market.spot, market)
     shares = notional / market.spot
@@ -91,7 +91,7 @@ def capital_protected(
 def reverse_convertible(
     notional: float, market: MarketInputs, issuer_margin: float = 0.0
 ) -> StructuredValuation:
-    """F-OPT-11 : prêt de N + vente d'un put à la monnaie sur N / S0 actions."""
+    """F-OPT-06 : prêt de N + vente d'un put à la monnaie sur N / S0 actions."""
     put = option_price(OptionKind.PUT, market.spot, market)
     shares = notional / market.spot
     coupon = (notional + shares * put - issuer_margin) * math.exp(market.rate * market.years) - (

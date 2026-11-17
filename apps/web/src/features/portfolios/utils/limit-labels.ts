@@ -1,4 +1,4 @@
-import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import { ASSET_CLASS_LABELS, SECTOR_LABELS, ZONE_LABELS } from "@/features/markets/utils/labels";
 import { formatRate } from "@/shared/i18n/format";
 import type {
   LimitUsageResponseKind,
@@ -6,7 +6,7 @@ import type {
   PreTradeCheckResponseLight,
   RiskLimitResponseSeverity,
 } from "@/shared/lib/api/generated/core-api";
-import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
+import type { AssetClass, Sector } from "@/shared/lib/api/generated/market-engine";
 
 /** Ce que chaque type de limite encadre (RSK-03). */
 export const LIMIT_KIND_LABELS: Record<LimitUsageResponseKind, string> = {
@@ -63,13 +63,19 @@ export function thresholdsText(warning: string | null, blocking: string | null):
     .join(" · ");
 }
 
-/** « Chaque instrument », « KO », « Actions », « EUR ». */
+/** « Chaque instrument », « KO », « Actions », « EUR », « Énergie », « Europe ». */
 export function limitTargetLabel(kind: LimitUsageResponseKind, target: string | null): string {
   if (target === null) {
     return GENERAL_TARGETS[kind];
   }
   if (kind === "MAX_ASSET_CLASS_WEIGHT" && target in ASSET_CLASS_LABELS) {
     return ASSET_CLASS_LABELS[target as AssetClass].plural;
+  }
+  if (kind === "MAX_SECTOR_WEIGHT" && target in SECTOR_LABELS) {
+    return SECTOR_LABELS[target as Sector];
+  }
+  if (kind === "MAX_ZONE_WEIGHT" && target in ZONE_LABELS) {
+    return ZONE_LABELS[target as keyof typeof ZONE_LABELS];
   }
   return target;
 }

@@ -112,6 +112,7 @@ export function adminScreens(paths: AdminPaths): AuditedScreen[] {
     { name: "classement d'un concours", path: paths.competitionPath },
     { name: "stress testing", path: "/stress-testing" },
     { name: "stress tests publiés", path: "/stress-testing/published" },
+    { name: "structuration", path: "/structuring" },
     { name: "actuariat", path: "/actuarial" },
     { name: "supervision", path: "/admin/supervision" },
     { name: "journal d'audit", path: "/admin/audit-log" },

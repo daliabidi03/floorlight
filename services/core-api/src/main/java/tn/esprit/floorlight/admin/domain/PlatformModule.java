@@ -76,7 +76,13 @@ public enum PlatformModule {
                     STRESS_SCENARIO_RESTORED,
                     STRESS_THRESHOLD_CHANGED,
                     STRESS_TEST_PUBLISHED,
-                    STRESS_TEST_UNPUBLISHED -> RISK;
+                    STRESS_TEST_UNPUBLISHED,
+                    MODEL_PORTFOLIO_CREATED,
+                    MODEL_PORTFOLIO_PUBLISHED,
+                    MODEL_PORTFOLIO_UNPUBLISHED,
+                    DIVERSIFICATION_POLICY_PROPOSED,
+                    DIVERSIFICATION_POLICY_REVIEWED,
+                    DIVERSIFICATION_POLICY_ADOPTED -> RISK;
             case SIMULATION_SETTINGS_CHANGED,
                     SIMULATION_PARAMETERS_CHANGED,
                     EXECUTION_PARAMETERS_CHANGED,

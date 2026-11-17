@@ -160,3 +160,18 @@ Lecture partagée côté serveur (risk-lab) : les scénarios et les seuils de st
 - **API risk-lab** (`require_any_permission("stress_results:read", "stress_test:run")`) : `GET /published-stress-tests`, `GET /published-stress-tests/{runId}`, son rapport PDF, `GET /supervisory-results`, `GET /stress-guide`.
 - **Publier, retirer :** `PUT` et `DELETE /stress-tests/{runId}/publication`, `stress_test:run`, **auteur seulement** ; un test d'un autre compte répond 404 (aucune fuite d'existence).
 - **Preuves :** `RoleBoundariesIntegrationTest.everyRoleReadsPublishedStressTestsButOnlyTheAnalystRunsThem`, `test_publication_integration.py` (8 tests : lecture seule, IDOR, audit, refus sans permission), `navigation-roles.test.ts`, `access-control.test.tsx`, `e2e/roles.spec.ts` (menus exacts).
+
+## Après (17/11/2026) : la structuration (EXT-145, EXT-146, ADR-090)
+
+| Rôle | Ajouté (V93) | Ce que cela ouvre |
+|---|---|---|
+| TRADER | `structuring:read` | Laboratoire › Structuration : modèles publiés (lecture), politiques validées ; adopter une politique pour **son** portefeuille (avec `portfolio:manage`) |
+| INSTRUCTOR | `structuring:read` | idem en lecture ; il n'a pas de portefeuille, donc pas d'adoption |
+| ANALYST | `structuring:manage`, `structuring:read` | construire, comparer et publier des modèles ; proposer des politiques ; valoriser un capital garanti ou un reverse convertible |
+| ADMIN | `structuring:manage`, `structuring:read`, `diversification_policy:approve` | tout ce qui précède, plus valider ou refuser une politique |
+
+- **Menus :** chaque rôle gagne « Structuration » (groupe Laboratoire) ; l'onglet « Produits structurés » n'apparaît qu'avec `structuring:manage`.
+- **API core-api** (`/api/v1/structuring`) : `GET /model-portfolios` et `GET /model-portfolios/{id}/risk` (lire ou construire) ; `POST /model-portfolios`, `PUT` et `DELETE /model-portfolios/{id}/publication` (construire, **auteur seulement**, 404 pour un autre) ; `GET /diversification-policies` ; `POST /diversification-policies` (construire) ; `POST /diversification-policies/{id}/review` (valider) ; `POST /diversification-policies/{id}/adoptions` (lire **et** `portfolio:manage`, portefeuille à soi).
+- **API market-engine :** `POST /structured-products/valuations`, `structuring:manage`.
+- **Jamais d'ordre :** adopter remplace les limites du portefeuille ; aucun ordre n'est créé (vérifié par le test d'intégration).
+- **Preuves :** `RoleBoundariesIntegrationTest.theAnalystStructuresTheAdministrationValidatesAndEveryoneReads`, `StructuringApiIntegrationTest` (6 tests : publication, IDOR, règles, cible inconnue refusée, 403 par rôle, adoption auditée sans ordre), `StructuringPage.test.tsx`, `navigation-roles.test.ts`, `e2e/roles.spec.ts`, `e2e/structuring.spec.ts`.
