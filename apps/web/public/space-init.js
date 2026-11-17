@@ -10,6 +10,7 @@
     "/portfolios",
     "/transactions",
     "/notifications",
+    "/dali",
     "/profile",
     "/strategies",
     "/ai-agent",
