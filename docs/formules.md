@@ -207,6 +207,12 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-16 | Valeur de Shapley exacte | XAI-ST-02, ST-MDL-02 | `stress_attribution.py` (`shapley_values`, `shock_contributions`) | `test_stress_attribution.py` |
 | F-ST-17 | Écart entre deux banques | XAI-ST-03, 05, 06 | `stress_attribution.py` (`gap_contributions`, `scaled_to`) | `test_stress_attribution.py` |
 | F-ST-18 | Pertes par canal | XAI-ST-04 | `stress_attribution.py` (`loss_channels`) | `test_stress_attribution.py` |
+| F-ST-19 | Niveaux de sévérité | EXT-135 | `stress_severity.py` | `test_stress_severity.py` | ✅ |
+| F-ST-20 | Point de rupture | EXT-139 | `stress_breaking_point.py` | `test_stress_professional.py` | ✅ |
+| F-ST-21 | Sensibilité en tornade | EXT-139 | `stress_sensitivity.py` | `test_stress_professional.py` | ✅ |
+| F-ST-22 | Risque de crédit de Vasicek | EXT-140 | `credit_vasicek.py` | `test_stress_professional.py` | ✅ |
+| F-ST-23 | Comparaison aux pairs publiés | EXT-141 | `supervisory_results.py` | `test_stress_professional.py` | ✅ |
+| F-ST-24 | Liquidité sous stress (LCR, crédits / dépôts) | EXT-140 | `liquidity_stress.py` | `test_stress_professional.py` | ✅ |
 | F-ACT-01 | Fréquence, coût moyen, prime pure d'un portefeuille | ACT-01 | `insurance_data.py` (`summary_of`) | `test_insurance_data.py` |
 | F-ACT-02 | Prime pure d'un contrat | ACT-01 | `pricing_models.py` (`predict_premium`) | `test_pricing_models.py` |
 | F-ACT-03 | Part couverte : franchise et plafond | ACT-00, ACT-01 | `pricing.py` (`coverage_factor`) | `test_pricing.py` |
@@ -2074,6 +2080,56 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Implémentation :** `risk-lab/app/ml/stress_models.py`
 - **Tests :** `test_stress_models.py`, `test_model_comparison_integration.py`
 - **Affichage :** Stress testing › Modèles.
+
+### F-ST-19 — Les niveaux de sévérité
+
+**Définition.** Chaque choc, chaque année, multiplié par le facteur du niveau : Faible ×0,5, Modéré ×1 (le scénario tel qu'écrit), Sévère ×2.
+
+**Calibrage (EXT-135, ADR-089).** La récession au niveau Sévère : +6 points de chômage et −12 points de croissance en trois ans. L'adverse de l'EBA 2025 (zone UE) : +6,1 points de chômage en 2027 et −10,9 points de croissance cumulée par rapport à sa référence ; le sévèrement adverse de la Réserve fédérale 2026 : chômage à 10 %.
+
+**Exemple à la main.** Récession, première année, croissance −4 : Faible −2, Modéré −4, Sévère −8.
+
+**Test :** `test_each_level_multiplies_every_shock_by_hand`, `test_a_harsher_level_never_leaves_a_bank_better_off`.
+
+### F-ST-20 — Le point de rupture
+
+**Définition.** Le plus petit k tel que la solvabilité au plus bas sous k × scénario passe sous le minimum (10 %) ; dichotomie sur [0 ; 8], précision 0,01. « Déjà sous le minimum » si k = 0 suffit ; « résiste » au-delà de 8.
+
+**Exemple à la main.** Fonds propres 100, actifs pondérés 800 (12,5 %), couverture des impayés 50 % : un point de défauts coûte 10 × 50 % = 5. Pour descendre à 10 %, il faut perdre 20 : **k = 4**.
+
+**Unité :** multiple du scénario joué. **Test :** `test_four_times_the_scenario_by_hand`, `test_the_multiple_brings_solvency_to_the_threshold`.
+
+### F-ST-21 — La sensibilité en tornade
+
+**Définition.** Pour chaque variable, un choc type ajouté au scénario toutes les années, défavorable puis favorable ; la barre est l'écart de la solvabilité au plus bas, en points. Chocs types : croissance −1 point, chômage +1 point, taux +1 point, marchés −10 %, défauts +1 point, garanties −10 %, revenus −10 %.
+
+**Exemple à la main.** Même banque, +1 point de défauts trois ans de suite : 3 × 5 = 15 de pertes, 85 / 800 = 10,625 %, soit **−1,875 point**. Le côté favorable ne reprend rien : 0.
+
+**Test :** `test_one_point_of_defaults_a_year_by_hand`, `test_an_adverse_shock_never_improves_the_bank`.
+
+### F-ST-22 — Le risque de crédit de Vasicek
+
+**Définitions.** PD de départ = coût du risque ÷ taux de perte. PD de l'année = PD de départ + défauts ajoutés par le scénario ÷ encours sains. Perte attendue = PD × taux de perte × encours sains. Corrélation de Bâle II (entreprises) : ρ = 0,12 × w + 0,24 × (1 − w), w = (1 − e^(−50 PD)) / (1 − e^(−50)). PD d'une année au quantile q : Φ((Φ⁻¹(PD) + √ρ Φ⁻¹(q)) / √(1 − ρ)). Fréquence d'une année de PD p : 1 / (1 − Φ(z)), z = (√(1 − ρ) Φ⁻¹(p) − Φ⁻¹(PD)) / √ρ.
+
+**Exemples à la main.** PD 1 % : ρ = 0,19278 ; PD au quantile 99,9 % : (−2,326348 + 0,439072 × 3,090232) / 0,898452 = −1,079093, Φ = **14,03 %**. Coût du risque 0,8 %, taux de perte 50 % : PD de **1,6 %** ; un point de créances classées en plus sur 900 d'encours sains : PD 1,6 % + 1/90 = 2,711 %, perte attendue 2,711 % × 0,5 × 900 = **12,2**.
+
+**Hypothèses dites à l'écran :** corrélation des entreprises, sans ajustement de maturité ; taux de perte = couverture publiée. **Source :** Comité de Bâle, *An Explanatory Note on the Basel II IRB Risk Weight Functions*, 2005. **Test :** `TestVasicek` (6 tests).
+
+### F-ST-23 — La comparaison aux pairs publiés
+
+**Définition.** Baisse = solvabilité de départ − solvabilité au plus bas, en points. Position = part des banques d'un exercice publié (EBA 2025, Fed 2026) dont la baisse du CET1 est plus faible ; médiane et quartiles par interpolation linéaire entre rangs.
+
+**Exemple à la main.** Baisses publiées 1, 2, 3, 4 points ; notre banque perd 3,5 points : plus forte que **75 %** ; médiane **2,5**.
+
+**Limites dites à l'écran :** ratio de solvabilité de la BCT contre ratio CET1, scénarios différents. **Test :** `TestPeers`.
+
+### F-ST-24 — La liquidité sous stress
+
+**Définitions.** LCR(t) = LCR(0) × [actifs liquides(t) / actifs liquides(0)] / [dépôts(t) / dépôts(0)], seulement si un LCR de départ est publié (secteur : 252,8 % en décembre 2025, BCT). Crédits / dépôts(t) = financements / dépôts(t), cible de 120 % (circulaire BCT n° 2018-10). La sortie de l'année se retrouve depuis le ratio de la chaîne : O = (L₀ − r D₀) / (1 − r).
+
+**Exemple à la main.** Liquidités 100, dépôts 900, crédits 800, croissance −2 points : 900 × 0,5 % × 2 = 9 de retraits. LCR = 200 % × 0,91 / 0,99 = **183,84 %** ; crédits / dépôts = 800 / 891 = **89,79 %**.
+
+**Test :** `TestLiquidity`.
 
 ## Actuariat (F-ACT)
 

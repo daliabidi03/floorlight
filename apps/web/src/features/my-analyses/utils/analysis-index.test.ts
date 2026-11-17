@@ -6,6 +6,7 @@ import {
   NO_ANALYSIS_FILTERS,
   type ServiceJob,
 } from "./analysis-index";
+import { SUMMARY_EXTRAS } from "@/test/fake-stress-analyses";
 
 const NOW = new Date("2026-11-08T12:00:00Z");
 
@@ -47,6 +48,7 @@ const ENTRIES = indexAnalyses({
       scenarioCode: "RATE_SHOCK",
       scenarioName: "Hausse des taux",
       computedAt: "2026-11-07T09:00:00Z",
+      ...SUMMARY_EXTRAS,
       horizon: 3,
       baseYear: 2024,
       years: [2025, 2026, 2027],

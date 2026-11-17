@@ -81,7 +81,18 @@ export const FAKE_STRESS_GUIDE: StressGuideResponse = {
     },
   ],
   data: [{ question: "Stabilité", answer: "Ce qu'une banque garde quand tout va mal." }],
-  sources: [BCT_REPORT, { name: "FDIC", url: "https://www.fdic.gov", note: "Historique." }],
+  sources: [
+    BCT_REPORT,
+    {
+      name: "FDIC",
+      url: "https://www.fdic.gov",
+      note: "Historique.",
+      retrievedOn: "2026-10-31",
+      licence: "Domaine public",
+      taken: "Créances non performantes de 400 banques.",
+      computed: "Les sensibilités des créances classées.",
+    },
+  ],
   banks: [
     {
       code: "ISLAMIC-SECTOR",
@@ -109,4 +120,27 @@ export const FAKE_STRESS_GUIDE: StressGuideResponse = {
   models: [{ question: "Pourquoi une régression ?", answer: "Ses signes sont contraints." }],
   sensitivity: { gdpGrowth: -0.009, unemployment: 0.075, policyRate: 0 },
   limits: ["Une projection à bilan statique, pas une prévision."],
+  exampleBank: "Banques conventionnelles tunisiennes (19)",
+  exampleScenario: "Récession, niveau « Modéré »",
+  calculation: [
+    {
+      title: "La donnée brute",
+      formula: "solvabilité = fonds propres / actifs pondérés",
+      explanation: "Les bilans de fin 2024 publiés par la BCT donnent le point de départ.",
+      example: "10 000 MDT / 69 000 MDT = 14,5 %",
+    },
+    {
+      title: "Le verdict",
+      formula: "fragile si la solvabilité au plus bas < 10 % (BCT)",
+      explanation: "Le minimum de la circulaire BCT n° 2018-06.",
+      example: "au plus bas 12,9 % : la banque résiste",
+    },
+  ],
+  why: [
+    {
+      question: "Pourquoi 10 % de solvabilité ?",
+      answer: "C'est le minimum de la BCT (circulaire n° 2018-06).",
+      sources: ["BCT, circulaire n° 2018-06"],
+    },
+  ],
 };

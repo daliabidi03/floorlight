@@ -24,6 +24,7 @@ import {
 import { captureDownloads } from "@/test/downloads";
 import { FAKE_STRESS_GUIDE } from "@/test/fake-stress-guide";
 import { jsonResponse, renderAppAt } from "@/test/render";
+import { NO_ANALYSES, SUMMARY_EXTRAS } from "@/test/fake-stress-analyses";
 
 const ANALYST = fakeAccount({ roles: ["ANALYST"], permissions: ["stress_test:run"] });
 const INDICATORS: BankSummaryResponse["indicators"] = [
@@ -88,6 +89,8 @@ const SCENARIO: ScenarioResponse = {
   shocks: [{ variable: "GDP_GROWTH", label: "Croissance du PIB", values: [-4, -2, 0] }],
 };
 const RUN: StressRunResponse = {
+  ...SUMMARY_EXTRAS,
+  ...NO_ANALYSES,
   id: "run-1",
   scenarioCode: "RECESSION",
   scenarioName: "Récession",
