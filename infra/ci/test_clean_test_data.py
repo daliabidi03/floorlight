@@ -35,6 +35,16 @@ class CleanTestDataTest(unittest.TestCase):
         self.assertIn("name <> 'Auto sans chargement'", SQL)
         self.assertIn("scenario <> 'RATE_SHOCK'", SQL)
 
+    def test_finished_job_notifications_of_seed_accounts_leave_but_security_stays(self) -> None:
+        # EXT-132 : 84 notifications « calcul terminé » non lues sur 87 chez l'administrateur de
+        # démonstration le 17/11/2026, toutes laissées par les parcours de nuit
+        self.assertRegex(
+            SQL,
+            r"DELETE FROM core\.notifications\s+WHERE type = 'JOB_FINISHED' "
+            r"AND user_id IN \(SELECT id FROM seed_accounts\);",
+        )
+        self.assertNotRegex(SQL, r"DELETE FROM core\.notifications[^;]*'SECURITY'")
+
     def test_the_example_pages_of_the_seed_are_kept(self) -> None:
         # Les pages d'exemple de `task seed` (EXT-28) : trouvé après les parcours réels du
         # 08/11/2026, « Mes analyses » d'un compte de démonstration n'avait plus que ce qu'un

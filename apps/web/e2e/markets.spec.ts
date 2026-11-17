@@ -183,7 +183,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
 
     // Les places de cotation dans la barre du haut : les 30 du catalogue et les 41 places du monde
     // dont les horaires sont connus (ADR-043 D2)
-    await page.getByRole("button", { name: /^Marchés : \d+\/71 ouverts$/ }).click();
+    await page.getByRole("button", { name: /marchés : \d+\/71 ouverts/ }).click();
     await expect(page.getByText("CME Globex (NYMEX, COMEX)")).toBeVisible();
     await page.keyboard.press("Escape");
 
@@ -359,7 +359,8 @@ test.describe("marchés sur la plateforme démarrée", () => {
         /^À retenir : En \p{L}+ \d{4}( \(au \d{2}\/\d{2}\/\d{4}\))?, .*taux directeur/u,
       ),
     ).toBeVisible();
-    // Source et date de mise à jour de chaque chiffre
+    // Source et date de mise à jour de chaque chiffre, derrière leur volet (EXT-134)
+    await card.getByRole("button", { name: "Sources et mises à jour" }).click();
     const sources = card.getByRole("list", { name: "Sources des données" });
     await expect(sources).toContainText("Banque des règlements internationaux");
     await expect(sources).toContainText("OCDE");

@@ -135,7 +135,7 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
 
     await screen.findByRole("heading", { level: 1, name: "Mon profil" });
     expect(screen.queryByRole("button", { name: /Rechercher un actif/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^Marchés :/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /marchés :/ })).not.toBeInTheDocument();
   });
 
   it("trouve aussi une place du monde par son pays et ouvre sa fiche (EXT-26)", async () => {

@@ -271,7 +271,7 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     // design 3). Le bouton des marchés y dit combien de places sont ouvertes
     await expect(hero).not.toContainText(/bourses? ouvertes?/);
     await expect(
-      page.getByRole("button", { name: /Marchés : \d+\s*\/\s*\d+ ouverts/ }),
+      page.getByRole("button", { name: /marchés : \d+\s*\/\s*\d+ ouverts/ }),
     ).toBeVisible();
     // La vue d'ensemble, accessible ; puis les widgets dans leur onglet
     await expectNoAccessibilityViolation(page);
