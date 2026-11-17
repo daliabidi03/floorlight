@@ -5,6 +5,29 @@
 
 ---
 
+## 17/11/2026 (après-midi, suite) — Lot B : un Risk Lab de niveau professionnel (EXT-135 à EXT-142)
+
+Branche `feature/EXT-135-risk-lab-professionnel`, partie du lot A. Décisions : [ADR-089](decisions/ADR-089-risk-lab-professionnel.md).
+
+### Fait
+
+- **Recherche des sources officielles** (sous-agent 1 sur 3) : EBA 2025 et Fed 2026 par banque, réutilisables avec citation ; BCT 2025 (LCR 252,8 %, p. 57) en citation seule ; NGFS possible en petit extrait, mais Tunisie non vérifiée et article Kotz retiré.
+- **EXT-135 :** Faible ×0,5, Modéré ×1, Sévère ×2, calibré sur l'adverse EBA 2025 et le sévèrement adverse Fed 2026 ; sélecteur au lancement, chocs du niveau affichés ; trois niveaux côte à côte dans le résultat.
+- **EXT-136 :** 96 banques réelles (64 EBA, 32 Fed), extrait de 11 Ko ; minimum EBA « calculé », Fed « publié ».
+- **EXT-137 :** parcours guidé en six étapes calculées par la chaîne ; sources avec date, licence, pris et calculé ; le pourquoi des banques, seuils et chocs.
+- **EXT-138 :** permission `stress_results:read` (V91) pour les quatre rôles ; publier et retirer, auteur seul, audités ; page « Stress tests publiés » en lecture seule.
+- **EXT-139 à EXT-141 :** point de rupture, tornade, Vasicek, LCR et crédits / dépôts sous stress, pairs EBA et Fed, rapport PDF complet. **NGFS reporté** avec sa raison.
+- **EXT-142 :** parcours guidé de l'actuariat, de la donnée à la ruine, calculé sur les vraies données.
+- **Vérifié :** risk-lab 251 tests unitaires et 9 d'intégration de publication ; Vitest du Risk Lab, de l'actuariat, du menu et des accès ; types, lint ; captures des nouveaux écrans sur le serveur de développement avec un vrai calcul de la nouvelle chaîne (1 440 et 390 px, aucun débordement).
+- **Corrigé en passant :** la matrice citait le test des images retirées au lot A (`nav-art.test.ts`) ; reporté aussi sur la branche du lot A.
+
+### Prochaine étape
+
+- Lot C (diversification et structuration), sur une branche partie du lot B.
+- La nuit : `task check` et la série réelle, puis fusion et mise en ligne des lots A et B.
+
+---
+
 ## 17/11/2026 (après-midi) — Mission « produit réel » (EXT-131 à EXT-160), lot A
 
 Demande : [`docs/demandes/2026-11-17-produit-reel.md`](demandes/2026-11-17-produit-reel.md), enregistrée mot pour mot, découpée en lots A à F (matrice : EXT-131 à EXT-160). Branche `feature/EXT-131-visible-tout-de-suite`, partie de `main` (`13260a4e`, tag de retour `avant-ext131`).
