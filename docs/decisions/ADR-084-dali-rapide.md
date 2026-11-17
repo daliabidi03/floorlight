@@ -101,6 +101,7 @@ Tant que la mesure n'est pas faite, EXT-117 reste « fait, à mesurer » dans la
 
 - Le rejeu (point 2) ne peut pas refaire la recherche par le sens : ai-service n'est pas dans les tests d'intégration. Les tours dont la source en dépend (11 sur 73 justes) sont nommés, avec la raison, dans `dali/recording/semantic-search-turns.json` ; les 62 autres sont gardés.
 - Le modèle joué (point 3) retrouve une réponse par l'empreinte du prompt entier : il lit maintenant le corps envoyé par morceaux par core-api. Les prompts qui portent une donnée vivante ne s'y retrouvent pas, comme prévu.
+- **Le point 3 (temps « avant » sans quota) ne tient pas**, essai du 17/11 : le prompt de réponse contient les passages trouvés, et hors de la plateforme réelle la recherche par le sens manque. Dans les tests, 116 appels au modèle sur 200 portaient un prompt inconnu ; le code d'avant ne peut pas tourner à côté de la plateforme réelle (base et fil des prix partagés). Aucun chiffre « avant » n'est publié. Un vrai « avant » demanderait une pile isolée et du quota (détail : `docs/evaluations/dali-2026-11-17-mesure-finale.md`).
 
 ## Conséquences
 
