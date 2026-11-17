@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Path, Query, Response, status
 
 from app.api.dependencies import (
     ClockDependency,
+    Publications,
     Scenarios,
     StressExplanations,
     StressModels,
@@ -22,6 +23,8 @@ from app.schemas.stress_tests import (
     BankGapResponse,
     HeatRowResponse,
     LatestComparisonResponse,
+    PublicationRequest,
+    PublicationSummaryResponse,
     RankedScenarioResponse,
     ScenarioGenerationRequest,
     ScenarioRequest,
@@ -34,6 +37,7 @@ from app.schemas.stress_tests import (
     shock_bounds,
     to_heat_row,
     to_latest_comparison,
+    to_publication_summary,
     to_ranked_response,
     to_run_response,
     to_run_summary,
@@ -42,7 +46,9 @@ from app.schemas.stress_tests import (
 from app.services.bank_catalogue import load_catalogue, starting_values
 from app.services.scenario_service import bank_of
 from app.services.stress_report import PDF_MEDIA_TYPE, render_stress_report
+from floorlight_audit import Author
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
+from floorlight_observability import current_correlation_id
 
 router = APIRouter(
     prefix=API_PREFIX,
@@ -223,8 +229,50 @@ def start_stress_test(
     summary="Mes stress tests, du plus récent au plus ancien",
     response_model=list[StressRunSummaryResponse],
 )
-def list_stress_tests(user: CurrentUser, tests: StressTests) -> list[StressRunSummaryResponse]:
-    return [to_run_summary(content) for content in tests.runs(user)]
+def list_stress_tests(
+    user: CurrentUser, tests: StressTests, publications: Publications
+) -> list[StressRunSummaryResponse]:
+    published = publications.mine(user.user_id)
+    summaries = [to_run_summary(content) for content in tests.runs(user)]
+    for summary in summaries:
+        summary.is_published = summary.id in published
+    return summaries
+
+
+@router.put(
+    "/stress-tests/{runId}/publication",
+    operation_id="publishStressTest",
+    summary="Publier un de mes stress tests, en lecture seule pour tous (audité)",
+    response_model=PublicationSummaryResponse,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def publish_stress_test(
+    run_id: Annotated[UUID, Path(alias="runId")],
+    request: PublicationRequest,
+    user: CurrentUser,
+    publications: Publications,
+    clock: ClockDependency,
+) -> PublicationSummaryResponse:
+    author = Author(user, current_correlation_id(), clock())
+    return to_publication_summary(
+        publications.publish(author, run_id, request.title.strip(), request.note.strip())
+    )
+
+
+@router.delete(
+    "/stress-tests/{runId}/publication",
+    operation_id="withdrawStressTest",
+    summary="Retirer la publication d'un de mes stress tests (audité)",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def withdraw_stress_test(
+    run_id: Annotated[UUID, Path(alias="runId")],
+    user: CurrentUser,
+    publications: Publications,
+    clock: ClockDependency,
+) -> None:
+    publications.withdraw(Author(user, current_correlation_id(), clock()), run_id)
 
 
 @router.get(

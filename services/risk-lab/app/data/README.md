@@ -43,3 +43,16 @@ Les triangles de la CAS (`data/raw/risk-lab/actuarial/cas-schedule-p`) ne sont *
 # Triangles de développement
 
 Livrés avec le paquet `chainladder` (MPL-2.0), jamais copiés ici : RAA (Reinsurance Association of America, 1991), GenIns (Taylor et Ashe, 1983), UK Motor (Christofides, 1997). Le triangle synthétique est généré par `domain/reserving.py`, graine 20261106, et porte le badge « Synthétique » à l'écran.
+
+# Résultats officiels des stress tests, banque par banque (EXT-136)
+
+| | |
+|---|---|
+| Fichier | `supervisory-results.csv` : 96 banques, 11 Ko ; une ligne par banque et par exercice |
+| Sources | Autorité bancaire européenne (EBA), *EU-wide stress test 2025*, publié le 01/08/2025 : <https://eba.europa.eu/eu-wide-stress-test-2025>, fichier <https://www.eba.europa.eu/assets/st25/full_database/763451/TRA_OTH.csv>. Réserve fédérale, *2026 Federal Reserve Stress Test Results*, 24/06/2026 : <https://www.federalreserve.gov/publications/files/2026-dfast-results-20260624.pdf>, fichier <https://www.federalreserve.gov/supervisionreg/files/public_results_DFAST_2026.csv> |
+| Conditions | EBA : « Reproduction of all EBA material on this site is authorised, provided the source is acknowledged » (<https://www.eba.europa.eu/legal-notice>). Réserve fédérale : domaine public, « Please cite to the Board as the source » (<https://www.federalreserve.gov/disclaimer.htm>). Lues le 17/11/2026 |
+| Récupération | EBA le 31/10/2026 (`task data:ml`) ; Réserve fédérale le 17/11/2026 |
+| Sélection | toutes les banques des deux derniers exercices publiés, sans exception : 64 de l'EBA, 32 de la Réserve fédérale (l'agrégat publié est écarté) |
+| Mesure | EBA : ratio CET1 *fully loaded*, du départ retraité de fin 2024 au scénario adverse 2025-2027 ; le minimum est **calculé** ici (le plus bas des trois années), le fichier ne le donne pas. Réserve fédérale : ratios CET1 réel, de fin et **minimum publiés**, scénario sévèrement adverse |
+| Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_supervisory_results ../../data` |
+| Limite | chiffres des superviseurs, jamais recalculés par notre chaîne ; deux scénarios différents (adverse de l'EBA, sévèrement adverse de la Fed) ; ratio CET1, quand nos banques tunisiennes sont mesurées au ratio de solvabilité de la BCT |

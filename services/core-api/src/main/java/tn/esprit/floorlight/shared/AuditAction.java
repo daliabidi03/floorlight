@@ -66,6 +66,8 @@ public enum AuditAction {
     STRESS_SCENARIO_ARCHIVED("Scénario de stress archivé"),
     STRESS_SCENARIO_RESTORED("Scénario de stress réactivé"),
     STRESS_THRESHOLD_CHANGED("Seuil de stress modifié"),
+    STRESS_TEST_PUBLISHED("Stress test publié"),
+    STRESS_TEST_UNPUBLISHED("Stress test retiré de la publication"),
     AI_MODEL_TRAINED("Modèle d'IA entraîné"),
     AI_MODEL_ACTIVATED("Version de modèle d'IA activée"),
     AI_ANALYSIS_STARTED("Analyse d'IA lancée"),

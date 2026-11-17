@@ -72,6 +72,16 @@ class RoleBoundariesIntegrationTest {
     }
 
     @Test
+    void everyRoleReadsPublishedStressTestsButOnlyTheAnalystRunsThem() {
+        // EXT-138 (V91) : lire un stress test publié, pour tous ; le lancer, pour l'analyste
+        for (String role : new String[] {"TRADER", "INSTRUCTOR", "ANALYST", "ADMIN"}) {
+            assertThat(permissionsOf(role)).contains("stress_results:read");
+        }
+        assertThat(permissionsOf("TRADER")).doesNotContain("stress_test:run");
+        assertThat(permissionsOf("INSTRUCTOR")).doesNotContain("stress_test:run");
+    }
+
+    @Test
     void theInstructorFollowsTheArenaWithoutCompeting() {
         String instructor = tokens.get("INSTRUCTOR");
 

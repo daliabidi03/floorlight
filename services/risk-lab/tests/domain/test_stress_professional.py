@@ -13,10 +13,19 @@ from app.domain.credit_vasicek import (
     return_period,
     through_the_cycle_pd,
 )
+from app.domain.liquidity_stress import PUBLISHED_LCR_STARTS, liquidity_under_stress
 from app.domain.stress_breaking_point import MULTIPLE_TOLERANCE, breaking_point
 from app.domain.stress_chain import CreditSensitivity, project
 from app.domain.stress_scenarios import NO_SHOCK, RECESSION, Scenario, ShockVariable
 from app.domain.stress_sensitivity import STANDARD_SHOCKS, tornado
+from app.domain.supervisory_results import (
+    Authority,
+    MinimumOrigin,
+    SupervisoryResult,
+    peer_position,
+    quantile,
+)
+from app.services.supervisory_catalogue import results_of
 
 # Sans effet macroéconomique : seuls les chocs directs comptent, le calcul se fait à la main
 NO_MACRO = CreditSensitivity(gdp_growth=0.0, unemployment=0.0, policy_rate=0.0)
@@ -145,3 +154,70 @@ class TestVasicek:
             assert year.probability_of_default == pytest.approx(risk.through_the_cycle_pd)
             assert year.return_period_years == pytest.approx(3.128, abs=0.005)
         assert math.isfinite(risk.regulatory_quantile_loss)
+
+
+class TestLiquidity:
+    def test_lcr_and_loan_to_deposit_by_hand(self) -> None:
+        # -2 points de croissance : 900 x 0,5 % x 2 = 9 de dépôts partent, pris sur les liquidités.
+        # LCR = 200 % x (91 / 100) / (891 / 900) = 183,84 % ; crédits / dépôts = 800 / 891
+        recession = Scenario("TEST", "Essai", "", {ShockVariable.GDP_GROWTH: (-2.0,)}, horizon=1)
+
+        liquidity = liquidity_under_stress(project(BANK, recession, NO_MACRO), 2.0)
+
+        assert liquidity.years[0].lcr == pytest.approx(1.838384, abs=1e-6)
+        assert liquidity.loan_to_deposit_start == pytest.approx(800 / 900)
+        assert liquidity.years[0].loan_to_deposit == pytest.approx(800 / 891)
+        assert liquidity.lowest_lcr == pytest.approx(1.838384, abs=1e-6)
+
+    def test_no_lcr_is_invented_without_a_published_start(self) -> None:
+        liquidity = liquidity_under_stress(project(BANK, RECESSION, WITH_MACRO), None)
+
+        assert liquidity.lcr_start is None
+        assert liquidity.lowest_lcr is None
+        assert all(year.lcr is None for year in liquidity.years)
+
+    def test_only_the_conventional_sector_has_a_published_lcr(self) -> None:
+        # BCT, rapport 2025, p. 57 : 252,8 % en décembre 2025, pour tout le secteur
+        assert PUBLISHED_LCR_STARTS == {"CONVENTIONAL-SECTOR": 2.528}
+
+
+def published(*depletions: float) -> list[SupervisoryResult]:
+    return [
+        SupervisoryResult(
+            Authority.EBA,
+            "2025",
+            "2025-08-01",
+            "Adverse",
+            f"Banque {index}",
+            "FR",
+            "LEI x",
+            0.15,
+            0.14,
+            0.15 - depletion / 100,
+            MinimumOrigin.COMPUTED,
+        )
+        for index, depletion in enumerate(depletions)
+    ]
+
+
+class TestPeers:
+    def test_quantiles_by_hand(self) -> None:
+        assert quantile([4.0, 1.0, 3.0, 2.0], 0.5) == pytest.approx(2.5)
+        assert quantile([1.0, 2.0, 3.0, 4.0], 0.25) == pytest.approx(1.75)
+
+    def test_a_bank_hit_harder_than_three_published_banks_out_of_four(self) -> None:
+        position = peer_position(3.5, published(1.0, 2.0, 3.0, 4.0))
+
+        assert position.share_less_hit == pytest.approx(0.75)
+        assert position.median_depletion == pytest.approx(2.5)
+        assert position.banks == 4
+
+    def test_the_published_results_are_all_there(self) -> None:
+        assert len(results_of(Authority.EBA)) == 64
+        assert len(results_of(Authority.FED)) == 32
+        ally = next(item for item in results_of(Authority.FED) if item.bank_name.startswith("Ally"))
+        # Réserve fédérale 2026 : 10,2 % au départ, 7,8 % au plus bas, publiés
+        assert ally.cet1_start == pytest.approx(0.102)
+        assert ally.cet1_min == pytest.approx(0.078)
+        assert ally.depletion == pytest.approx(2.4)
+        assert ally.minimum_origin is MinimumOrigin.PUBLISHED

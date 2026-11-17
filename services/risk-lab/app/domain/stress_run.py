@@ -4,8 +4,10 @@ from dataclasses import dataclass, field
 from uuid import UUID
 
 from app.domain.credit_vasicek import CreditRisk
+from app.domain.liquidity_stress import BankLiquidity
 from app.domain.stress_breaking_point import BreakingPoint
 from app.domain.stress_sensitivity import TornadoBar
+from app.domain.supervisory_results import PeerPosition
 
 
 @dataclass(frozen=True)
@@ -72,6 +74,15 @@ class BankTornado:
 
 
 @dataclass(frozen=True)
+class BankPeers:
+    """La baisse de solvabilité d'une banque, située parmi les résultats publiés (EXT-141)."""
+
+    bank_code: str
+    depletion: float
+    positions: list[PeerPosition]
+
+
+@dataclass(frozen=True)
 class StressRun:
     id: UUID
     scenario_code: str
@@ -93,3 +104,5 @@ class StressRun:
     breaking_points: list[BreakingPoint] = field(default_factory=list)
     tornadoes: list[BankTornado] = field(default_factory=list)
     credit: list[CreditRisk] = field(default_factory=list)
+    liquidity: list[BankLiquidity] = field(default_factory=list)
+    peers: list[BankPeers] = field(default_factory=list)

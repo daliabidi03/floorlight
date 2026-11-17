@@ -19,6 +19,7 @@ from app.domain.stress_scenarios import (
 )
 from app.domain.stress_severity import SEVERITY_LEVELS, Severity, with_severity
 from app.schemas.banks import CamelModel
+from app.services.publication_repository import Publication
 
 METHOD = (
     f"Bilan statique : sans choc, chaque indicateur garde sa valeur de fin {BASE_YEAR}. Les "
@@ -299,6 +300,42 @@ class CreditRiskResponse(CamelModel):
     years: list[CreditYearResponse]
 
 
+class LiquidityYearResponse(CamelModel):
+    year: int
+    lcr: float | None = Field(description="Rien si aucun LCR de départ n'est publié")
+    loan_to_deposit: float
+
+
+class BankLiquidityResponse(CamelModel):
+    bank_code: str
+    lcr_start: float | None = Field(
+        description="LCR du secteur publié par la BCT (déc. 2025) ; rien pour une banque sans "
+        "LCR publié"
+    )
+    loan_to_deposit_start: float
+    years: list[LiquidityYearResponse]
+    lowest_lcr: float | None
+    highest_loan_to_deposit: float
+
+
+class PeerPositionResponse(CamelModel):
+    authority: str = Field(examples=["EBA"])
+    scenario: str
+    banks: int
+    median_depletion: float = Field(description="Baisse médiane du CET1 au plus bas, en points")
+    first_quartile: float
+    third_quartile: float
+    share_less_hit: float = Field(
+        description="Part des banques publiées dont la baisse est plus faible"
+    )
+
+
+class BankPeersResponse(CamelModel):
+    bank_code: str
+    depletion: float = Field(description="Baisse de la solvabilité au plus bas, en points")
+    positions: list[PeerPositionResponse]
+
+
 class StressRunSummaryResponse(CamelModel):
     model_config = OUTPUT_CONFIG
 
@@ -310,6 +347,10 @@ class StressRunSummaryResponse(CamelModel):
     # Un résultat enregistré avant le 11/11/2026 n'a pas d'année de départ : c'était fin 2024
     base_year: int = Field(
         default=BASE_YEAR, description="Les bilans de départ, en fin d'année (EXT-70)"
+    )
+    severity: Severity = Severity.MODERATE
+    is_published: bool = Field(
+        default=False, description="Publié pour tous en lecture seule (EXT-138)"
     )
 
     @computed_field(description="La vraie année de chaque pas du scénario (EXT-70)")  # type: ignore[prop-decorator]
@@ -327,11 +368,12 @@ class StressRunResponse(StressRunSummaryResponse):
     rate_sensitivity: float
     method: str = METHOD
     # Un test plus ancien (avant le 17/11/2026) n'a ni niveaux ni analyses : listes vides
-    severity: Severity = Severity.MODERATE
     severity_levels: list[SeverityResultResponse] = Field(default_factory=list)
     breaking_points: list[BreakingPointResponse] = Field(default_factory=list)
     tornadoes: list[BankTornadoResponse] = Field(default_factory=list)
     credit: list[CreditRiskResponse] = Field(default_factory=list)
+    liquidity: list[BankLiquidityResponse] = Field(default_factory=list)
+    peers: list[BankPeersResponse] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _breach_years(self) -> Self:
@@ -472,3 +514,86 @@ def to_run_response(content: dict[str, Any]) -> StressRunResponse:
 
 def to_run_summary(content: dict[str, Any]) -> StressRunSummaryResponse:
     return StressRunSummaryResponse.model_validate(content, by_name=True)
+
+
+class PublicationRequest(CamelModel):
+    title: str = Field(min_length=3, max_length=120, examples=["Récession sévère, fin 2024"])
+    note: str = Field(default="", max_length=500)
+
+
+class PublicationSummaryResponse(CamelModel):
+    model_config = OUTPUT_CONFIG
+
+    run_id: UUID
+    title: str
+    note: str
+    published_at: datetime
+    scenario_name: str
+    severity: Severity
+    banks: int
+    fragile_banks: int = Field(description="Banques sous le minimum de solvabilité au plus bas")
+
+
+class PublishedStressTestResponse(CamelModel):
+    model_config = OUTPUT_CONFIG
+
+    title: str
+    note: str
+    published_at: datetime
+    run: StressRunResponse
+
+
+class SupervisorySourceResponse(CamelModel):
+    authority: str
+    name: str
+    url: str
+    data_url: str
+    licence: str
+    retrieved_on: str
+    selection: str
+    measure: str
+
+
+class SupervisoryResultResponse(CamelModel):
+    authority: str
+    exercise: str
+    published_on: str
+    scenario: str
+    bank_name: str
+    country: str
+    identifier: str
+    cet1_start: float
+    cet1_end: float
+    cet1_min: float
+    minimum_origin: str = Field(description="PUBLISHED par le superviseur, ou COMPUTED ici")
+    depletion: float = Field(description="Baisse du CET1 au plus bas, en points")
+
+
+class SupervisoryResultsResponse(CamelModel):
+    sources: list[SupervisorySourceResponse]
+    results: list[SupervisoryResultResponse]
+
+
+def to_publication_summary(publication: Publication) -> PublicationSummaryResponse:
+    run = to_run_response(publication.content)
+    return PublicationSummaryResponse(
+        run_id=publication.run_id,
+        title=publication.title,
+        note=publication.note,
+        published_at=publication.published_at,
+        scenario_name=run.scenario_name,
+        severity=run.severity,
+        banks=len(run.banks),
+        fragile_banks=sum(1 for bank in run.banks if bank.years_before_breach is not None),
+    )
+
+
+def to_published(publication: Publication) -> PublishedStressTestResponse:
+    run = to_run_response(publication.content)
+    run.is_published = True
+    return PublishedStressTestResponse(
+        title=publication.title,
+        note=publication.note,
+        published_at=publication.published_at,
+        run=run,
+    )

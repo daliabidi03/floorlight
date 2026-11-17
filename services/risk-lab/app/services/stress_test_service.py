@@ -7,10 +7,12 @@ from uuid import UUID, uuid4
 
 from app.domain.bank_panel import BASE_YEAR, Bank, IndicatorCode, indicator_label
 from app.domain.credit_vasicek import credit_risk
+from app.domain.liquidity_stress import PUBLISHED_LCR_STARTS, liquidity_under_stress
 from app.domain.stress_breaking_point import BCT_MINIMUM_SOLVENCY, breaking_point
 from app.domain.stress_chain import CreditSensitivity, Projection, project
 from app.domain.stress_outcome import DEFAULT_THRESHOLDS, Threshold, outcome_of, zone_of
 from app.domain.stress_run import (
+    BankPeers,
     BankResult,
     BankTornado,
     IndicatorLine,
@@ -22,10 +24,12 @@ from app.domain.stress_run import (
 from app.domain.stress_scenarios import SHOCK_LABELS, Scenario
 from app.domain.stress_sensitivity import tornado
 from app.domain.stress_severity import SEVERITY_LEVELS, Severity, with_severity
+from app.domain.supervisory_results import Authority, peer_position
 from app.ml.reference_satellite import reference_sensitivity
 from app.services.errors import NotFoundError
 from app.services.scenario_service import ScenarioService, bank_of
 from app.services.stress_test_repository import StressTestRepository
+from app.services.supervisory_catalogue import results_of
 from floorlight_auth import AuthenticatedUser
 from floorlight_jobs import Job, JobFailedError, JobRepository, ProgressReporter
 
@@ -124,6 +128,20 @@ def severity_results(
     return results
 
 
+PERCENT = 100.0
+
+
+def bank_peers(projection: Projection) -> BankPeers:
+    """F-ST-23 : la baisse de solvabilité au plus bas, parmi celles de l'EBA et de la Fed."""
+    start = projection.start[IndicatorCode.SOLVENCY_RATIO]
+    depletion = (start - _lowest(projection, IndicatorCode.SOLVENCY_RATIO)) * PERCENT
+    return BankPeers(
+        bank_code=projection.bank.code,
+        depletion=depletion,
+        positions=[peer_position(depletion, results_of(authority)) for authority in Authority],
+    )
+
+
 def build_run(
     banks: list[Bank],
     scenario: Scenario,
@@ -157,6 +175,11 @@ def build_run(
         ],
         tornadoes=[BankTornado(bank.code, tornado(bank, played, sensitivity)) for bank in banks],
         credit=[credit_risk(projection) for projection in projections],
+        liquidity=[
+            liquidity_under_stress(projection, PUBLISHED_LCR_STARTS.get(projection.bank.code))
+            for projection in projections
+        ],
+        peers=[bank_peers(projection) for projection in projections],
     )
 
 
