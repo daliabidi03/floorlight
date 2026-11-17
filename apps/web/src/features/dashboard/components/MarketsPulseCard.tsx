@@ -43,10 +43,6 @@ export function MarketsPulseCard({ title }: { title: string }) {
           <h2 id={titleId} className={classNames(isFullscreen ? "text-3xl" : "text-lg")}>
             {title}
           </h2>
-          <p className="mt-1 text-sm text-text-muted">
-            Les places et leur état, les plus fortes variations du jour et les derniers titres, en
-            direct.
-          </p>
         </div>
         {isSupported && (
           <Button

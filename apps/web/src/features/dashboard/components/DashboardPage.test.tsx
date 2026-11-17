@@ -530,7 +530,8 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Séance" })).toBeInTheDocument();
+    // La séance est dans la pastille de la barre du haut (EXT-132) : le tableau de bord ne la répète plus
+    expect(screen.queryByRole("region", { name: "Séance" })).not.toBeInTheDocument();
     expect(
       await screen.findByRole("heading", {
         level: 2,

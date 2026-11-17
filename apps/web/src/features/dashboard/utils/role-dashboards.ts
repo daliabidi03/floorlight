@@ -1,5 +1,4 @@
 import {
-  ArrowLeftRight,
   BookOpen,
   Eye,
   FileText,
@@ -40,7 +39,6 @@ export function quickActionsOf(
   switch (role) {
     case "TRADER":
       return [
-        { label: "Passer un ordre", to: "/trade", icon: ArrowLeftRight },
         { label: "Continuer la leçon", to: nextLessonTo, icon: BookOpen },
         { label: "Rejoindre le concours", to: arenaTo, icon: Trophy },
       ];

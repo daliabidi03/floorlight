@@ -5,7 +5,7 @@ import { useLiveValuation } from "@/features/portfolios/hooks/useLiveValuation";
 import { usePortfolioPositions, usePortfolios } from "@/features/portfolios/hooks/usePortfolios";
 import { TourInvitation } from "@/features/tour/components/TourInvitation";
 import { classNames } from "@/shared/lib/class-names";
-import { GLASS_CARD } from "@/shared/lib/surface";
+import { GLASS_CARD, QuietCardsContext } from "@/shared/lib/surface";
 import { useUrlTab } from "@/shared/lib/use-url-tab";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -33,7 +33,6 @@ import { ProfitLossCard } from "./ProfitLossCard";
 import { QuickActions } from "./QuickActions";
 import { RoleBadge } from "./RoleBadge";
 import { RolePreviewLinks } from "./RolePreviewLinks";
-import { SessionSummary } from "./SessionSummary";
 import { TradeHistoryTable } from "./TradeHistoryTable";
 
 /** Les actions rapides de l'apprenant : sa prochaine leçon et le concours qu'il peut rejoindre. */
@@ -146,114 +145,113 @@ export function DashboardPage() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title={
-          account === null ? "Tableau de bord" : `Bonjour, ${firstNameOf(account.displayName)}`
-        }
-        badges={<RoleBadge role={role} />}
-        purpose={ROLE_PURPOSES[role]}
-        actions={
-          role === "TRADER" ? (
-            <LearnerQuickActions />
-          ) : (
-            <QuickActions actions={quickActionsOf(role)} />
-          )
-        }
-      />
-      {isSupervisor && (
-        <>
-          <AdminBriefing />
-          <AdminOverview />
-          <RolePreviewLinks />
-        </>
-      )}
-      {role === "INSTRUCTOR" && <InstructorDashboard />}
-      {role === "ANALYST" && <AnalystDashboard />}
-      {role === "TRADER" && <LearnerJourneyRow />}
-      {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
-      {portfolio !== null && (
-        <>
-          <LiveValuation portfolioId={portfolio.id} />
-          <DashboardContext portfolios={owned} portfolio={portfolio} onChoose={choosePortfolio} />
-          <Tabs
-            label="Parties du tableau de bord"
-            value={tab}
-            onValueChange={selectTab}
-            items={[
-              {
-                value: "apercu",
-                label: "Vue d'ensemble",
-                content: (
-                  <div className="flex flex-col gap-6">
-                    <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-                      <ProfitLossCard portfolio={portfolio} />
-                      <PortfolioValueCard portfolio={portfolio} />
+    // Les données d'abord (EXT-134) : au tableau de bord, chaque description de carte passe derrière ⓘ
+    <QuietCardsContext.Provider value>
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title={
+            account === null ? "Tableau de bord" : `Bonjour, ${firstNameOf(account.displayName)}`
+          }
+          badges={<RoleBadge role={role} />}
+          purpose={ROLE_PURPOSES[role]}
+          isDataFirst
+          actions={
+            role === "TRADER" ? (
+              <LearnerQuickActions />
+            ) : (
+              <QuickActions actions={quickActionsOf(role)} />
+            )
+          }
+        />
+        {isSupervisor && (
+          <>
+            <AdminBriefing />
+            <AdminOverview />
+            <RolePreviewLinks />
+          </>
+        )}
+        {role === "INSTRUCTOR" && <InstructorDashboard />}
+        {role === "ANALYST" && <AnalystDashboard />}
+        {role === "TRADER" && <LearnerJourneyRow />}
+        {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
+        {portfolio !== null && (
+          <>
+            <LiveValuation portfolioId={portfolio.id} />
+            <DashboardContext portfolios={owned} portfolio={portfolio} onChoose={choosePortfolio} />
+            <Tabs
+              label="Parties du tableau de bord"
+              value={tab}
+              onValueChange={selectTab}
+              items={[
+                {
+                  value: "apercu",
+                  label: "Vue d'ensemble",
+                  content: (
+                    <div className="flex flex-col gap-6">
+                      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+                        <ProfitLossCard portfolio={portfolio} />
+                        <PortfolioValueCard portfolio={portfolio} />
+                      </div>
+                      <IndicatorStrip
+                        portfolioId={portfolio.id}
+                        currency={portfolio.referenceCurrency}
+                      />
+                      <TradeHistoryTable
+                        portfolioId={portfolio.id}
+                        currency={portfolio.referenceCurrency}
+                      />
+                      <BriefingPanel portfolio={portfolio} />
                     </div>
-                    <IndicatorStrip
-                      portfolioId={portfolio.id}
-                      currency={portfolio.referenceCurrency}
+                  ),
+                },
+                {
+                  value: "positions",
+                  label: "Positions",
+                  content: (
+                    <WidgetSet
+                      codes={POSITION_WIDGETS}
+                      portfolio={portfolio}
+                      portfolioStatus={portfolioStatus}
+                      onRetryPortfolios={portfolioList.retry}
                     />
-                    <TradeHistoryTable
-                      portfolioId={portfolio.id}
-                      currency={portfolio.referenceCurrency}
+                  ),
+                },
+                {
+                  value: "marches",
+                  label: "Marchés",
+                  content: (
+                    <WidgetSet
+                      codes={MARKET_WIDGETS}
+                      portfolio={portfolio}
+                      portfolioStatus={portfolioStatus}
+                      onRetryPortfolios={portfolioList.retry}
                     />
-                    <BriefingPanel portfolio={portfolio} />
-                  </div>
-                ),
-              },
-              {
-                value: "positions",
-                label: "Positions",
-                content: (
-                  <WidgetSet
-                    codes={POSITION_WIDGETS}
-                    portfolio={portfolio}
-                    portfolioStatus={portfolioStatus}
-                    onRetryPortfolios={portfolioList.retry}
-                  />
-                ),
-              },
-              {
-                value: "marches",
-                label: "Marchés",
-                content: (
-                  <WidgetSet
-                    codes={MARKET_WIDGETS}
-                    portfolio={portfolio}
-                    portfolioStatus={portfolioStatus}
-                    onRetryPortfolios={portfolioList.retry}
-                  />
-                ),
-              },
-              { value: "widgets", label: "Mes widgets", content: widgets },
-            ]}
-          />
-        </>
-      )}
-      {!isSupervisor && !canManagePortfolios && (
-        <section aria-label="Séance" className={classNames("rounded-card p-6", GLASS_CARD)}>
-          <SessionSummary />
-        </section>
-      )}
-      {!isSupervisor && hasNoPortfolio && (
-        <section
-          aria-label="Premier portefeuille"
-          className={classNames(
-            "flex flex-wrap items-center justify-between gap-4 rounded-card p-6",
-            GLASS_CARD,
-          )}
-        >
-          <p className="max-w-xl text-text">Ouvrez un portefeuille virtuel pour le suivre ici.</p>
-          <ButtonLink to="/portfolios">Ouvrir un portefeuille</ButtonLink>
-        </section>
-      )}
-      {/* L'invitation à la visite vient après l'essentiel (critique à 768 px, ADR-049 D6) */}
-      <TourInvitation />
-      <DashboardGuide isAdmin={isSupervisor} />
-      {portfolio === null && portfolioStatus !== "pending" && (
-        <DeferredWidgets>{widgets}</DeferredWidgets>
-      )}
-    </div>
+                  ),
+                },
+                { value: "widgets", label: "Mes widgets", content: widgets },
+              ]}
+            />
+          </>
+        )}
+        {!isSupervisor && hasNoPortfolio && (
+          <section
+            aria-label="Premier portefeuille"
+            className={classNames(
+              "flex flex-wrap items-center justify-between gap-4 rounded-card p-6",
+              GLASS_CARD,
+            )}
+          >
+            <p className="max-w-xl text-text">Ouvrez un portefeuille virtuel pour le suivre ici.</p>
+            <ButtonLink to="/portfolios">Ouvrir un portefeuille</ButtonLink>
+          </section>
+        )}
+        {/* L'invitation à la visite vient après l'essentiel (critique à 768 px, ADR-049 D6) */}
+        <TourInvitation />
+        <DashboardGuide isAdmin={isSupervisor} />
+        {portfolio === null && portfolioStatus !== "pending" && (
+          <DeferredWidgets>{widgets}</DeferredWidgets>
+        )}
+      </div>
+    </QuietCardsContext.Provider>
   );
 }

@@ -6,6 +6,7 @@ import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
+import { MoreDetails } from "@/shared/ui/MoreDetails";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
@@ -119,12 +120,15 @@ export function MacroIndicatorsCard({
             </table>
           </div>
           {takeaway !== null && <TakeawayLine>{takeaway}</TakeawayLine>}
-          {updates.length > 0 && (
-            <p className="text-xs text-text-muted">
-              Mises à jour annoncées par les sources : {updates.join(" ; ")}.
-            </p>
-          )}
-          <SourcesLine sources={macro.sources} timezone={timezone} />
+          {/* Les sources et leurs mises à jour derrière un volet : le tableau d'abord (EXT-134) */}
+          <MoreDetails label="Sources et mises à jour">
+            {updates.length > 0 && (
+              <p className="text-xs text-text-muted">
+                Mises à jour annoncées par les sources : {updates.join(" ; ")}.
+              </p>
+            )}
+            <SourcesLine sources={macro.sources} timezone={timezone} />
+          </MoreDetails>
         </>
       )}
     </Card>

@@ -71,6 +71,8 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
       "En septembre 2026, 3 banques centrales sur 5 ont relevé leur taux directeur : " +
         "la Fed (+0,25 pt), la BCE (+0,25 pt) et la Banque du Japon (+0,25 pt).",
     );
+    // Les sources sont derrière le volet « Sources et mises à jour » (EXT-134)
+    await user.click(within(card).getByRole("button", { name: "Sources et mises à jour" }));
     const sources = within(card).getByRole("list", { name: "Sources des données" });
     expect(within(sources).getAllByRole("listitem")).toHaveLength(3);
     expect(within(sources).getByRole("link", { name: /OCDE, Data Explorer/ })).toHaveAttribute(
@@ -92,8 +94,10 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
         }),
     });
     await renderAppAt("/markets#economie");
+    const user = userEvent.setup();
 
     const table = await screen.findByRole("table", { name: TABLE_NAME });
+    await user.click(screen.getByRole("button", { name: "Sources et mises à jour" }));
     const tunisia = within(table)
       .getByRole("rowheader", { name: /Tunisie/ })
       .closest("tr");

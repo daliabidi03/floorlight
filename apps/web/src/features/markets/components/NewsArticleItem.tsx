@@ -15,11 +15,17 @@ export function NewsArticleItem({
   article,
   timezone,
   concerns = [],
+  isCompact = false,
 }: {
   article: NewsArticleResponse;
   timezone: string;
   /** Les positions détenues que ce titre concerne (tableau de bord) ; sinon, ceux qu'il cite. */
   concerns?: string[];
+  /**
+   * Au tableau de bord (EXT-134) : l'éditeur et l'heure seulement ; le thème et la langue restent
+   * sur la page des actualités. La mention de l'éditeur, exigée, ne part jamais.
+   */
+  isCompact?: boolean;
 }) {
   const cited = concerns.length > 0 ? concerns : article.symbols;
   return (
@@ -50,8 +56,13 @@ export function NewsArticleItem({
             ))}
           </span>
         )}
-        {article.attribution} · {formatDateTime(article.publishedAt, timezone)} ·{" "}
-        {NEWS_THEME_LABELS[article.theme]} · en {languageLabel(article.language)}
+        {article.attribution} · {formatDateTime(article.publishedAt, timezone)}
+        {!isCompact && (
+          <>
+            {" "}
+            · {NEWS_THEME_LABELS[article.theme]} · en {languageLabel(article.language)}
+          </>
+        )}
       </p>
     </li>
   );

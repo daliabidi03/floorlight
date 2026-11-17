@@ -260,9 +260,7 @@ const PlanetView = memo(function PlanetView({
         />
         {chips.length > 0 && (
           <div className="flex min-w-0 flex-col gap-2">
-            <p className="text-sm text-text-muted">
-              Ouvertes ou en pré-ouverture : places ouvertes, sur toutes celles de la ville
-            </p>
+            <p className="text-sm text-text-muted">Places ouvertes par ville</p>
             <div className="flex flex-wrap gap-2">
               {chips.map((hub) => (
                 <Button
