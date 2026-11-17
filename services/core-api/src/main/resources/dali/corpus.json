@@ -5374,6 +5374,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-088",
+   "kind": "DECISION",
+   "title": "ADR-088 — Un vrai produit, lot A : barre du haut, icônes, données d'abord",
+   "text": "Prolonge : ADR-065 (cadre de l'application), ADR-072 (notifications), ADR-079 (fondations visuelles), ADR-087 (tableaux de bord par rôle). Skills de design utilisés Lus avant toute décision, comme la demande l'exige : docs/02 reste la référence : le brief et ses règles priment sur ces skills (CLAUDE.md, règle 18). D1 — Accueil sans « Quatre profils, une seule salle » (EXT-131) Composant, test et les quatre captures publiques (public/images/roles/) retirés. Le reste de l'accueil ne change pas : les bandes gardent leur alternance (le tableau des modules, sur papier, est suivi de la foire aux …",
+   "link": "",
+   "source": "docs/decisions/ADR-088-produit-reel-lot-a.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",
