@@ -47,17 +47,19 @@ export function CreditRiskPanel({ run }: { run: StressRunResponse }) {
               const worst = worstCreditYear(risk);
               return (
                 <tr key={risk.bankCode} className="border-t border-border">
-                  <th scope="row" className="py-2 text-left font-normal text-text">
+                  <th scope="row" className="min-w-40 py-2 pr-4 text-left font-normal text-text">
                     {names.get(risk.bankCode)}
                   </th>
-                  <td className="py-2 text-right font-numeric">
+                  <td className="py-2 text-right font-numeric whitespace-nowrap">
                     {ratio(risk.throughTheCyclePd, 2)} → {ratio(worst.probabilityOfDefault, 2)}
                   </td>
-                  <td className="py-2 text-right font-numeric">
+                  <td className="py-2 text-right font-numeric whitespace-nowrap">
                     {formatNumber(worst.expectedLoss, 0)} MDT
                   </td>
-                  <td className="py-2 text-right">{returnPeriodText(worst.returnPeriodYears)}</td>
-                  <td className="py-2 text-right font-numeric">
+                  <td className="py-2 text-right whitespace-nowrap">
+                    {returnPeriodText(worst.returnPeriodYears)}
+                  </td>
+                  <td className="py-2 text-right font-numeric whitespace-nowrap">
                     {formatNumber(risk.regulatoryQuantileLoss, 0)} MDT
                   </td>
                 </tr>

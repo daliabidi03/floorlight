@@ -83,9 +83,9 @@ export function PeersPanel({ run }: { run: StressRunResponse }) {
                 />
               </div>
             )}
-            <p className="flex justify-between text-xs text-text-muted">
+            <p className="grid w-full grid-cols-2 text-xs text-text-muted">
               <span>0 pt</span>
-              <span>{formatNumber(highest, 1)} pt de baisse</span>
+              <span className="text-right">{formatNumber(highest, 1)} pt de baisse</span>
             </p>
           </section>
         );

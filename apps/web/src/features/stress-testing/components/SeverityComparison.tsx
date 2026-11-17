@@ -41,7 +41,7 @@ export function SeverityComparison({ run }: { run: StressRunResponse }) {
           <tbody>
             {run.banks.map((bank, index) => (
               <tr key={bank.bankCode} className="border-t border-border">
-                <th scope="row" className="py-2 text-left font-normal text-text">
+                <th scope="row" className="min-w-40 py-2 pr-4 text-left font-normal text-text">
                   {bank.bankName}
                 </th>
                 {run.severityLevels.map((level) => {
@@ -50,13 +50,13 @@ export function SeverityComparison({ run }: { run: StressRunResponse }) {
                     <td
                       key={level.severity}
                       className={classNames(
-                        "py-2 text-right font-numeric",
+                        "py-2 text-right font-numeric whitespace-nowrap",
                         level.severity === run.severity && "bg-surface-2",
                       )}
                     >
                       {row === undefined ? "—" : ratio(row.lowestSolvency)}
                       {row?.isFragile === true && (
-                        <span className="ml-2 rounded-full border border-loss px-1.5 text-xs text-loss-text">
+                        <span className="ml-2 rounded-full border border-loss px-1.5 font-sans text-xs text-loss-text">
                           Fragile
                         </span>
                       )}
