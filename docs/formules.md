@@ -122,6 +122,9 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-RSK-11 | Feu de risque d'un ordre : parts avant et après, limites à deux seuils (avertissement, blocage), score 0-100 | RSK-01, RSK-03 | `core-api risk/domain/Composition.java#after`, `PreTradeEvaluation.java#evaluate`, `LimitLevels.java`, `LimitUsage.java` | `LimitLevelsTest`, `PreTradeEvaluationTest`, `RiskLimitsApiIntegrationTest` | ✅ |
 | F-RSK-12 | Score de diversification : positions, classes d'actifs, corrélations | RSK-03 | `market-engine domain/diversification.py` ; conseils `core-api risk/domain/DiversificationAdvice.java` | `test_diversification.py`, `DiversificationAdviceTest`, `test_risk_integration.py` | ✅ |
 | F-RSK-13 | VaR paramétrique d'une position et feu de risque de la démonstration publique | RSK-01, RSK-02 | `core-api risk/domain/RiskPreview.java` (feu : F-RSK-11) | `RiskPreviewTest`, `RiskPreviewApiIntegrationTest` | ✅ |
+| F-RSK-14 | Répartition par instrument, classe, secteur, zone et devise | EXT-143 | `market-engine allocation.py`, `geographic_zones.py` | `test_allocation.py` | ✅ |
+| F-RSK-15 | Ratio de diversification | EXT-143 | `market-engine allocation.py` | `test_allocation.py` | ✅ |
+| F-RSK-16 | Corrélations principales, règles de secteur et de zone avant l'ordre | EXT-143, EXT-144 | `allocation.py`, `PreTradeCheckService.java`, `PreTradeEvaluation.java` | `test_allocation.py`, `DiversificationRulesTest` | ✅ |
 | F-ADM-01 | Performance d'un client, tous portefeuilles en dollars | ADM-09 | `core-api admin/domain/ClientPerformance.java#of`, `ClientPortfolio#returnRatio` | `ClientPerformanceTest`, `ClientPerformanceApiIntegrationTest` | ✅ |
 | F-ADM-02 | Aperçu de l'effet d'un paramètre de modèle de prix | ADM-06 | `apps/web/src/features/admin/utils/parameter-effects.ts::parameterEffect` | `parameter-effects.test.ts` | ✅ |
 | F-ADM-03 | Coût d'un ordre égal à 1 % du volume quotidien | ADM-06, TRD-02 | `parameter-effects.ts::typicalOrderCost` | `parameter-effects.test.ts` | ✅ |
@@ -1078,6 +1081,32 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 - **Exemple calculé à la main :** 200 actions à 100 USD, $\sigma = 20\,\%$ : $v = 20\,000$, $\sigma_j = 0{,}20/15{,}874508 = 0{,}0125988$, VaR $= 1{,}644854 \times 0{,}0125988 \times 20\,000 = $ **414,46 USD** (0,4145 % du capital) ; part 20 % : $60 \times 0{,}20/0{,}40 = $ **30**, **vert**. 500 actions : 50 %, $60 + 40 \times 0{,}10/0{,}20 = $ **80**, **orange**, VaR **1 036,16**. 700 actions : 70 %, au-delà du blocage de 60 % : **rouge**. 200 actions avec $\sigma = 80\,\%$ : VaR **1 657,86**.
 - **Implémentation :** `core-api risk/domain/RiskPreview.java`, `risk/application/RiskPreviewService.java` ; route publique `POST /api/v1/public/risk-preview`
 - **Test :** `RiskPreviewTest` (4 exemples ci-dessus) ; `RiskPreviewApiIntegrationTest` (orange à 500, refus au-delà du capital, volatilité hors bornes)
+
+### F-RSK-14 — Répartition par instrument, classe, secteur, zone et devise
+
+- **Exigence :** EXT-143.
+- **Définition :** pour chaque dimension, la part de chaque clé dans la valeur totale, liquidités comprises : $w_k = \sum_{i \in k} v_i / (C + \sum_i v_i)$. Les liquidités sont une ligne à part (« Liquidités »), sauf pour la devise, où elles comptent dans la devise du portefeuille. Une paire de devises expose à sa devise de base. Un instrument sans secteur (obligation, matière première, devise) va dans « Hors actions » ; la zone vient du pays de la place (registre des places), « Mondial » pour une devise ou une matière première.
+- **Exemple calculé à la main :** 600 d'Apple, 300 d'un Bund, 100 de liquidités en euros : instrument 60 / 30 / 10 % ; secteur Technologies 60 %, Hors actions 30 %, Liquidités 10 % ; devise USD 60 %, EUR 40 %.
+- **Implémentation :** `market-engine app/domain/allocation.py`, `geographic_zones.py`
+- **Test :** `test_each_dimension_adds_up_to_the_whole_portfolio_by_hand`, `test_zones_follow_the_class_then_the_country_of_the_place`
+
+### F-RSK-15 — Ratio de diversification
+
+- **Exigence :** EXT-143.
+- **Définition :** $DR = \dfrac{\sum_i w_i \sigma_i}{\sigma_p}$, $w_i$ la part de la position dans la valeur investie, $\sigma_i$ l'écart-type de ses rendements journaliers, $\sigma_p$ celui du portefeuille investi ($r_p = \sum_i w_i r_i$). $DR = 1$ : aucune diversification ; plus il monte, plus les positions se compensent. Aucun avec une seule position.
+- **Source :** Y. Choueifaty et Y. Coignard, « Toward Maximum Diversification », *Journal of Portfolio Management*, 2008.
+- **Exemple calculé à la main :** deux actifs non corrélés à parts égales, rendements (1, −1, 1, −1) % et (1, 1, −1, −1) % : $\sigma_1 = \sigma_2 = 0{,}011547$ ; portefeuille (1, 0, 0, −1) % : $\sigma_p = 0{,}008165$ ; $DR = $ **√2 = 1,414**. Deux actifs identiques : **1**.
+- **Implémentation :** `market-engine app/domain/allocation.py` (`diversification_ratio`)
+- **Test :** `test_two_uncorrelated_assets_in_equal_parts_give_root_two_by_hand`, `test_identical_assets_do_not_diversify`
+
+### F-RSK-16 — Corrélations principales et règles de diversification avant l'ordre
+
+- **Exigence :** EXT-143, EXT-144.
+- **Corrélations principales :** les trois paires de positions de plus forte corrélation (F-RSK-09), de la plus forte à la moins forte.
+- **Règles avant l'ordre :** la part du secteur et de la zone de l'instrument, avant et après l'ordre (F-RSK-14 sur les deux compositions), face aux seuils (F-RSK-11) : par défaut un avertissement au-delà de 40 % pour un secteur et de 70 % pour une zone ; une politique adoptée peut ajouter un seuil de blocage. L'instrument (40 % / 60 %), la classe (80 %) et la devise (60 %) gardent leurs règles.
+- **Exemple calculé à la main :** secteur 30 % → 50 % : au-delà de 40 %, « Avertissement : Secteur Technologies de l'information : 30,0 % → 50,0 % du portefeuille, au-delà du seuil d'avertissement de 40 % : l'ordre passe. » Avec un blocage à 45 % : « Bloqué … au-delà du seuil de blocage de 45 %. »
+- **Implémentation :** `market-engine allocation.py` (`top_correlations`) ; `core-api risk/application/PreTradeCheckService.java` (`concentrations`), `risk/domain/PreTradeEvaluation.java`
+- **Test :** `test_the_most_correlated_pairs_first`, `DiversificationRulesTest`
 
 ## Performance du portefeuille (F-PRF)
 

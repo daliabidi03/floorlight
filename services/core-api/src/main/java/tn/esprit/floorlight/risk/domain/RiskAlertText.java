@@ -26,6 +26,8 @@ public final class RiskAlertText {
             case MAX_ASSET_CLASS_WEIGHT ->
                 LimitReasons.ASSET_CLASS_NAMES.getOrDefault(subject, subject) + " : " + share + limit;
             case MAX_CURRENCY_WEIGHT -> "Exposition en " + subject + " : " + share + limit;
+            case MAX_SECTOR_WEIGHT -> "Secteur " + subject + " : " + share + limit;
+            case MAX_ZONE_WEIGHT -> "Zone " + subject + " : " + share + limit;
             case MAX_DAILY_VAR ->
                 "VaR " + NumberText.percent(LimitReasons.VAR_CONFIDENCE, 0) + " à 1 jour : "
                         + NumberText.percent(alert.latestObserved(), 2) + " de la valeur, " + limit;
@@ -56,6 +58,14 @@ public final class RiskAlertText {
                         ? "Tant qu'elle dépasse, un achat qui alourdit l'exposition en " + subject
                                 + " est refusé ; réduisez ces positions, ou relevez la limite."
                         : "Réduisez les positions en " + subject + ", ou relevez la limite.";
+            case MAX_SECTOR_WEIGHT, MAX_ZONE_WEIGHT ->
+                isBlocking
+                        ? "Tant qu'elle dépasse, un achat qui l'alourdit est refusé ; diversifiez vers d'autres "
+                                + (alert.kind() == RiskLimitKind.MAX_SECTOR_WEIGHT ? "secteurs" : "zones")
+                                + ", ou relevez la limite."
+                        : "Diversifiez vers d'autres "
+                                + (alert.kind() == RiskLimitKind.MAX_SECTOR_WEIGHT ? "secteurs" : "zones")
+                                + ", ou relevez la limite.";
             case MAX_DAILY_VAR ->
                 isBlocking
                         ? "Tant qu'elle dépasse, un ordre qui l'augmente est refusé ; réduisez les"

@@ -51,7 +51,7 @@ export function DiversificationPanel({ risk }: { risk: PortfolioRiskResponse }) 
   const alert = isLow ? risk.diversificationAdvice[0] : undefined;
   const suggestions = isLow ? risk.diversificationAdvice.slice(1) : risk.diversificationAdvice;
   return (
-    <section aria-label="Diversification" className="flex flex-col gap-3">
+    <section aria-label="Score de diversification" className="flex flex-col gap-3">
       <h3 className="text-base">
         <TermLabel label="Score de diversification" code="diversification-score" />
       </h3>

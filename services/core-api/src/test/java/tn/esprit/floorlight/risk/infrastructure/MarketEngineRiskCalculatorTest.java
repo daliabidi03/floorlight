@@ -50,7 +50,9 @@ class MarketEngineRiskCalculatorTest {
                                        "expectedShortfall": 201.1, "expectedShortfallRatio": 0.0184}]},
              "positions": [
                {"symbol": "KO", "assetClass": "EQUITY", "value": 6000.0, "weight": 0.5484,
-                "annualizedVolatility": 0.18, "valueAtRisk": 98.1, "beta": 0.71, "bond": null},
+                "annualizedVolatility": 0.18, "valueAtRisk": 98.1, "beta": 0.71, "bond": null,
+                "sector": "CONSUMER_STAPLES", "sectorLabel": "Consommation de base",
+                "zone": "NORTH_AMERICA", "zoneLabel": "Amérique du Nord"},
                {"symbol": "UST-2031", "assetClass": "BOND", "value": 3940.0, "weight": 0.3601,
                 "annualizedVolatility": 0.05, "valueAtRisk": 21.0, "beta": 0.02,
                 "bond": {"yieldToMaturity": 0.0412, "macaulayDuration": 4.51, "modifiedDuration": 4.33,
@@ -66,7 +68,13 @@ class MarketEngineRiskCalculatorTest {
              "marketMode": "REAL_DELAYED",
              "sources": [{"code": "SYNTHETIC", "name": "Historique synthétique", "url": null,
                           "licence": "Données synthétiques", "retrievedAt": null}],
-             "hasSyntheticHistory": true, "simulations": 10000, "seed": 20261028}
+             "hasSyntheticHistory": true, "simulations": 10000, "seed": 20261028,
+             "allocations": [{"dimension": "SECTOR", "lines": [
+               {"key": "CONSUMER_STAPLES", "label": "Consommation de base", "weight": 0.5484},
+               {"key": "NOT_EQUITY", "label": "Hors actions", "weight": 0.3601},
+               {"key": "CASH", "label": "Liquidités", "weight": 0.0915}]}],
+             "diversificationRatio": 1.21,
+             "topCorrelations": [{"first": "KO", "second": "UST-2031", "correlation": -0.12}]}
             """;
 
     private final AtomicReference<String> receivedBody = new AtomicReference<>();
@@ -152,6 +160,16 @@ class MarketEngineRiskCalculatorTest {
         assertThat(report.sources())
                 .singleElement()
                 .satisfies(source -> assertThat(source.url()).isEmpty());
+        // La diversification vue de près (EXT-143) : secteur et zone de chaque position, répartition
+        assertThat(report.positions().get(0).sector()).contains("CONSUMER_STAPLES");
+        assertThat(report.positions().get(0).zoneLabel()).contains("Amérique du Nord");
+        assertThat(report.positions().get(1).sector()).isEmpty();
+        assertThat(report.weightOf(RiskReport.AllocationDimension.SECTOR, "CONSUMER_STAPLES"))
+                .isEqualTo(0.5484);
+        assertThat(report.diversificationRatio()).contains(1.21);
+        assertThat(report.topCorrelations())
+                .singleElement()
+                .satisfies(pair -> assertThat(pair.first()).isEqualTo("KO"));
     }
 
     @Test

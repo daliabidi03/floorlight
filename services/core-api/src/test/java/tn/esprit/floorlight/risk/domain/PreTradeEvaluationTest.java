@@ -205,8 +205,9 @@ class PreTradeEvaluationTest {
         List<LimitRule> rules = DefaultRiskLimits.completedWith(
                 List.of(LimitRule.general(RiskLimitKind.MAX_POSITION_WEIGHT, "0.25", LimitSeverity.WARN)));
 
-        // La règle du portefeuille remplace les deux seuils de concentration de la plateforme
-        assertThat(rules).hasSize(4);
+        // La règle du portefeuille remplace les deux seuils de concentration de la plateforme ; restent la
+        // classe, la devise, la VaR, le secteur et la zone (EXT-144)
+        assertThat(rules).hasSize(6);
         LimitLevels concentration = DefaultRiskLimits.levelsFor(rules, RiskLimitKind.MAX_POSITION_WEIGHT, "KO");
         assertThat(concentration.warningThreshold())
                 .hasValueSatisfying(at -> assertThat(at).isEqualByComparingTo("0.25"));

@@ -53,6 +53,8 @@ final class LimitReasons {
             case MAX_ASSET_CLASS_WEIGHT ->
                 ASSET_CLASS_NAMES.getOrDefault(subject, subject) + " : " + shareChange(usage) + " du portefeuille";
             case MAX_CURRENCY_WEIGHT -> "Exposition en " + subject + " : " + shareChange(usage) + " du portefeuille";
+            case MAX_SECTOR_WEIGHT -> "Secteur " + subject + " : " + shareChange(usage) + " du portefeuille";
+            case MAX_ZONE_WEIGHT -> "Zone " + subject + " : " + shareChange(usage) + " du portefeuille";
             case MAX_DAILY_VAR ->
                 "VaR " + NumberText.percent(VAR_CONFIDENCE, 0) + " à 1 jour : "
                         + NumberText.percent(usage.before(), 2) + " → "
@@ -91,6 +93,8 @@ final class LimitReasons {
             case MAX_ASSET_CLASS_WEIGHT ->
                 ASSET_CLASS_NAMES.getOrDefault(subject, subject) + " : " + share + " du portefeuille";
             case MAX_CURRENCY_WEIGHT -> "Exposition en " + subject + " : " + share + " du portefeuille";
+            case MAX_SECTOR_WEIGHT -> "Secteur " + subject + " : " + share + " du portefeuille";
+            case MAX_ZONE_WEIGHT -> "Zone " + subject + " : " + share + " du portefeuille";
             case MAX_DAILY_VAR ->
                 "VaR " + NumberText.percent(VAR_CONFIDENCE, 0) + " à 1 jour : " + NumberText.percent(usage.after(), 2)
                         + " de la valeur";

@@ -387,3 +387,29 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
     });
   });
 });
+
+describe("La diversification d'un portefeuille (EXT-143)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("montre les lignes effectives, le ratio, les paires corrélées et la répartition par dimension", async () => {
+    const user = userEvent.setup();
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      [`GET ${ROUTE}`]: () => jsonResponse(200, PORTFOLIO),
+      [`GET ${ROUTE}/risk`]: () => jsonResponse(200, fakeRisk()),
+    });
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+
+    const card = await screen.findByRole("region", { name: "Diversification" });
+    expect(await within(card).findByText("1,21")).toBeVisible();
+    expect(normalizeSpaces(card.textContent)).toContain("KO · UST-2031 : -0,12");
+    const sectors = within(card).getByRole("list", { name: "Répartition par secteur" });
+    expect(normalizeSpaces(sectors.textContent)).toContain("Consommation de base48,0 %");
+    await user.click(within(card).getByRole("radio", { name: "Zone" }));
+    expect(
+      normalizeSpaces(within(card).getByRole("list", { name: "Répartition par zone" }).textContent),
+    ).toContain("Amérique du Nord80,0 %");
+  });
+});

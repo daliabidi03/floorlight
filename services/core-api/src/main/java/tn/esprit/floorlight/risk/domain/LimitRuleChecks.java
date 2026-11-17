@@ -18,6 +18,23 @@ public final class LimitRuleChecks {
     static final int THRESHOLD_SCALE = 4;
 
     static final Set<String> ASSET_CLASSES = Set.of("EQUITY", "BOND", "COMMODITY", "FOREX");
+    /** Les 11 secteurs GICS du catalogue (market-engine, ADR-016 D3). */
+    static final Set<String> SECTORS = Set.of(
+            "ENERGY",
+            "MATERIALS",
+            "INDUSTRIALS",
+            "CONSUMER_DISCRETIONARY",
+            "CONSUMER_STAPLES",
+            "HEALTH_CARE",
+            "FINANCIALS",
+            "INFORMATION_TECHNOLOGY",
+            "COMMUNICATION_SERVICES",
+            "UTILITIES",
+            "REAL_ESTATE");
+    /** Les zones géographiques du catalogue (market-engine, ADR-090). */
+    static final Set<String> ZONES =
+            Set.of("NORTH_AMERICA", "LATIN_AMERICA", "EUROPE", "ASIA_PACIFIC", "AFRICA_MIDDLE_EAST", "GLOBAL");
+
     private static final String CURRENCY_CODE = "[A-Z]{3}";
 
     private LimitRuleChecks() {}
@@ -98,6 +115,10 @@ public final class LimitRuleChecks {
                         ? Optional.empty()
                         : Optional.of("Une limite de devise vise une devise étrangère au portefeuille, en code ISO"
                                 + " (EUR, USD…).");
+            case MAX_SECTOR_WEIGHT ->
+                SECTORS.contains(target) ? Optional.empty() : Optional.of("Secteur inconnu : " + target + ".");
+            case MAX_ZONE_WEIGHT ->
+                ZONES.contains(target) ? Optional.empty() : Optional.of("Zone géographique inconnue : " + target + ".");
         };
     }
 }

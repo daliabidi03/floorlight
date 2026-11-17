@@ -17,7 +17,11 @@ public final class DefaultRiskLimits {
             LimitRule.general(RiskLimitKind.MAX_POSITION_WEIGHT, "0.60", LimitSeverity.BLOCK),
             LimitRule.general(RiskLimitKind.MAX_ASSET_CLASS_WEIGHT, "0.80", LimitSeverity.WARN),
             LimitRule.general(RiskLimitKind.MAX_CURRENCY_WEIGHT, "0.60", LimitSeverity.WARN),
-            LimitRule.general(RiskLimitKind.MAX_DAILY_VAR, "0.03", LimitSeverity.WARN));
+            LimitRule.general(RiskLimitKind.MAX_DAILY_VAR, "0.03", LimitSeverity.WARN),
+            // Règles de diversification (EXT-144, ADR-090) : un secteur au-delà de 40 %, une zone au-delà de
+            // 70 % ; elles préviennent, une politique adoptée peut les durcir
+            LimitRule.general(RiskLimitKind.MAX_SECTOR_WEIGHT, "0.40", LimitSeverity.WARN),
+            LimitRule.general(RiskLimitKind.MAX_ZONE_WEIGHT, "0.70", LimitSeverity.WARN));
 
     private DefaultRiskLimits() {}
 

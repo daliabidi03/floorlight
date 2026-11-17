@@ -28,6 +28,19 @@ public final class PreTradeEvaluation {
 
     public static PreTradeAssessment evaluate(
             Composition before, TradeIntent trade, List<LimitRule> rules, Optional<VarChange> var) {
+        return evaluate(before, trade, rules, var, List.of());
+    }
+
+    /**
+     * Avec les règles de diversification (EXT-144) : la part du secteur et de la zone de
+     * l'instrument, avant et après, mesurées par market-engine.
+     */
+    public static PreTradeAssessment evaluate(
+            Composition before,
+            TradeIntent trade,
+            List<LimitRule> rules,
+            Optional<VarChange> var,
+            List<ConcentrationChange> concentrations) {
         Composition after = before.after(trade);
         List<LimitUsage> usages = new ArrayList<>();
         usages.add(usage(
@@ -49,6 +62,13 @@ public final class PreTradeEvaluation {
                     trade.exposureCurrency(),
                     before.currencyWeight(trade.exposureCurrency()),
                     after.currencyWeight(trade.exposureCurrency())));
+        }
+        for (ConcentrationChange concentration : concentrations) {
+            usages.add(new LimitUsage(
+                    DefaultRiskLimits.levelsFor(rules, concentration.kind(), concentration.key()),
+                    Optional.of(concentration.label()),
+                    concentration.before(),
+                    concentration.after()));
         }
         var.ifPresent(change -> usages.add(new LimitUsage(
                 DefaultRiskLimits.levelsFor(rules, RiskLimitKind.MAX_DAILY_VAR, ""),

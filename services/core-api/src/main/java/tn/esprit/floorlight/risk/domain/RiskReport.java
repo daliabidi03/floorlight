@@ -40,11 +40,98 @@ public record RiskReport(
         List<DataSource> sources,
         boolean hasSyntheticHistory,
         int simulations,
-        long seed) {
+        long seed,
+        List<AllocationGroup> allocations,
+        Optional<Double> diversificationRatio,
+        List<CorrelationPair> topCorrelations) {
 
     public RiskReport {
         positions = List.copyOf(positions);
         sources = List.copyOf(sources);
+        // Un rapport de market-engine d'avant EXT-143 n'a ni répartition ni paires : listes vides
+        allocations = allocations == null ? List.of() : List.copyOf(allocations);
+        diversificationRatio = diversificationRatio == null ? Optional.empty() : diversificationRatio;
+        topCorrelations = topCorrelations == null ? List.of() : List.copyOf(topCorrelations);
+    }
+
+    /** Un rapport sans la diversification vue de près (les rapports écrits avant EXT-143). */
+    public RiskReport(
+            RiskStatus status,
+            double confidence,
+            int horizonDays,
+            int observations,
+            Optional<LocalDate> firstDay,
+            Optional<LocalDate> lastDay,
+            Exposure exposure,
+            Optional<PortfolioIndicators> portfolio,
+            List<PositionRisk> positions,
+            Optional<Correlations> correlations,
+            Optional<BondSummary> bonds,
+            Optional<Diversification> diversification,
+            Optional<LargestPosition> largestPosition,
+            Benchmark benchmark,
+            Optional<RiskFreeRate> riskFreeRate,
+            String marketMode,
+            List<DataSource> sources,
+            boolean hasSyntheticHistory,
+            int simulations,
+            long seed) {
+        this(
+                status,
+                confidence,
+                horizonDays,
+                observations,
+                firstDay,
+                lastDay,
+                exposure,
+                portfolio,
+                positions,
+                correlations,
+                bonds,
+                diversification,
+                largestPosition,
+                benchmark,
+                riskFreeRate,
+                marketMode,
+                sources,
+                hasSyntheticHistory,
+                simulations,
+                seed,
+                List.of(),
+                Optional.empty(),
+                List.of());
+    }
+
+    /** Les dimensions de la répartition (EXT-143). */
+    public enum AllocationDimension {
+        INSTRUMENT,
+        ASSET_CLASS,
+        SECTOR,
+        ZONE,
+        CURRENCY
+    }
+
+    /** Une part de la valeur totale, liquidités comprises. */
+    public record AllocationLine(String key, String label, double weight) {}
+
+    public record AllocationGroup(AllocationDimension dimension, List<AllocationLine> lines) {
+
+        public AllocationGroup {
+            lines = List.copyOf(lines);
+        }
+    }
+
+    public record CorrelationPair(String first, String second, double correlation) {}
+
+    /** La part d'une clé (secteur, zone…) dans une dimension ; 0 si elle n'y est pas. */
+    public double weightOf(AllocationDimension dimension, String key) {
+        return allocations.stream()
+                .filter(group -> group.dimension() == dimension)
+                .flatMap(group -> group.lines().stream())
+                .filter(line -> line.key().equals(key))
+                .mapToDouble(AllocationLine::weight)
+                .findFirst()
+                .orElse(0.0);
     }
 
     public enum RiskStatus {
@@ -94,6 +181,10 @@ public record RiskReport(
             double dv01,
             double rateShockLoss) {}
 
+    /**
+     * Une position ; son secteur (action seulement) et sa zone géographique viennent de market-engine
+     * (EXT-143).
+     */
     public record PositionRisk(
             String symbol,
             String assetClass,
@@ -102,7 +193,43 @@ public record RiskReport(
             Optional<Double> annualizedVolatility,
             Optional<Double> valueAtRisk,
             Optional<Double> beta,
-            Optional<BondRisk> bond) {}
+            Optional<BondRisk> bond,
+            Optional<String> sector,
+            Optional<String> sectorLabel,
+            Optional<String> zone,
+            Optional<String> zoneLabel) {
+
+        public PositionRisk {
+            sector = sector == null ? Optional.empty() : sector;
+            sectorLabel = sectorLabel == null ? Optional.empty() : sectorLabel;
+            zone = zone == null ? Optional.empty() : zone;
+            zoneLabel = zoneLabel == null ? Optional.empty() : zoneLabel;
+        }
+
+        public PositionRisk(
+                String symbol,
+                String assetClass,
+                double value,
+                Optional<Double> weight,
+                Optional<Double> annualizedVolatility,
+                Optional<Double> valueAtRisk,
+                Optional<Double> beta,
+                Optional<BondRisk> bond) {
+            this(
+                    symbol,
+                    assetClass,
+                    value,
+                    weight,
+                    annualizedVolatility,
+                    valueAtRisk,
+                    beta,
+                    bond,
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty());
+        }
+    }
 
     public record BondSummary(double value, double modifiedDuration, double dv01, double rateShockLoss) {}
 

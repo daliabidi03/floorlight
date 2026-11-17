@@ -70,7 +70,7 @@ test.describe("risque du portefeuille sur la plateforme démarrée", () => {
     await expect(positions).toContainText("EURUSD");
     await expect(positions).toContainText("KO");
     // Diversification (RSK-03) : deux positions, deux classes d'actifs, score sur 100 et conseils
-    const diversification = card.getByRole("region", { name: "Diversification" });
+    const diversification = card.getByRole("region", { name: "Score de diversification" });
     await expect(diversification).toContainText(
       /(Diversification faible|Diversification moyenne|Bonne diversification) · \d+ sur 100/,
     );

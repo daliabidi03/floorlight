@@ -14,6 +14,8 @@ export const LIMIT_KIND_LABELS: Record<LimitUsageResponseKind, string> = {
   MAX_ASSET_CLASS_WEIGHT: "Part d'une classe d'actifs",
   MAX_CURRENCY_WEIGHT: "Part exposée à une devise étrangère",
   MAX_DAILY_VAR: "VaR 95 % à 1 jour",
+  MAX_SECTOR_WEIGHT: "Part d'un secteur",
+  MAX_ZONE_WEIGHT: "Part d'une zone géographique",
 };
 
 /** Cible de la règle générale de chaque type. */
@@ -22,6 +24,8 @@ const GENERAL_TARGETS: Record<LimitUsageResponseKind, string> = {
   MAX_ASSET_CLASS_WEIGHT: "Chaque classe d'actifs",
   MAX_CURRENCY_WEIGHT: "Chaque devise étrangère",
   MAX_DAILY_VAR: "Tout le portefeuille",
+  MAX_SECTOR_WEIGHT: "Chaque secteur",
+  MAX_ZONE_WEIGHT: "Chaque zone géographique",
 };
 
 /** Nature d'un seuil (ADR-012 D21). */
