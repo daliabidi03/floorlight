@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { Link } from "react-router";
 
-import { navArtUrl } from "@/app/layout/nav-art";
+import { NavIcon } from "@/app/layout/NavIcon";
 import type { NotificationResponse } from "@/shared/lib/api/generated/core-api";
 import { classNames } from "@/shared/lib/class-names";
 import { formatDateTime } from "@/shared/i18n/format";
@@ -55,18 +55,9 @@ export function NotificationItem({
         isUnread ? "bg-surface-2" : "",
       )}
     >
-      {line.art === undefined ? (
-        <span aria-hidden="true" className="size-6 shrink-0" />
-      ) : (
-        <img
-          src={navArtUrl(line.art)}
-          alt=""
-          aria-hidden="true"
-          width={24}
-          height={24}
-          className="mt-0.5 size-6 shrink-0"
-        />
-      )}
+      <span className="mt-0.5 text-text-muted">
+        <NavIcon path={line.path} />
+      </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="flex flex-wrap items-baseline gap-x-1.5 text-xs text-text-muted">
           <span className="font-medium text-text">{line.module}</span>

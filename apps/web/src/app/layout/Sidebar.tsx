@@ -11,7 +11,7 @@ import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { visibleNavigation } from "../navigation";
 import { BrandMark } from "./BrandMark";
 import { Logotype } from "./Logotype";
-import { NAV_ART, navArtUrl } from "./nav-art";
+import { NavIcon } from "./NavIcon";
 import { SidebarWatchlist } from "./SidebarWatchlist";
 
 /** Écrans larges (≥ 1024 px) : barre latérale complète si l'utilisateur ne l'a pas repliée. */
@@ -19,30 +19,12 @@ const WIDE_SCREEN_QUERY = "(min-width: 1024px)";
 /** La devise courte de Floorlight, sous le logo (la même que l'accueil). */
 const MOTTO = "la lumière du trading floor";
 
-/** La petite image d'une entrée ; décorative, le libellé nomme l'entrée. */
-function EntryArt({ path }: { path: string }) {
-  const art = NAV_ART[path];
-  if (art === undefined) {
-    return <span aria-hidden="true" className="size-[22px] shrink-0" />;
-  }
-  return (
-    <img
-      src={navArtUrl(art)}
-      alt=""
-      aria-hidden="true"
-      width={22}
-      height={22}
-      decoding="async"
-      className="size-[22px] shrink-0 object-contain saturate-[.85] group-hover:saturate-100 group-aria-[current=page]:saturate-100"
-    />
-  );
-}
-
 /**
  * Barre latérale de l'application (EXT-89, ADR-065 D1) : le logo et la devise, la recherche en
- * pilule, les entrées en petites capitales sous des groupes titrés, l'entrée active dans une
- * pilule claire marquée d'or, et la liste de suivi aux vrais cours. Un seul bord intérieur pour
- * tout (24 px). Repliable à 76 px : les images seules, chaque libellé gardé pour le lecteur
+ * pilule, les entrées sous des groupes titrés, l'entrée active dans une
+ * pilule claire marquée d'or, et la liste de suivi aux vrais cours. Icônes Lucide au trait, toutes
+ * de 18 px et de même épaisseur (EXT-133). Un seul bord intérieur pour
+ * tout (24 px). Repliable à 76 px : les icônes seules, chaque libellé gardé pour le lecteur
  * d'écran. Seuls les écrans permis sont proposés ; le serveur refuse les autres (SEC-02).
  */
 export function Sidebar() {
@@ -111,7 +93,7 @@ export function Sidebar() {
                     title={isCollapsed ? label : undefined}
                     className={({ isActive }) =>
                       classNames(
-                        "group flex min-h-10 items-center gap-3 rounded-full px-3 text-[15px] font-medium tracking-[0.06em] [font-variant-caps:all-small-caps]",
+                        "group flex min-h-10 items-center gap-3 rounded-full px-3 text-sm font-medium",
                         isCollapsed && "justify-center",
                         isActive
                           ? "bg-pill-active text-pill-active-text"
@@ -119,7 +101,7 @@ export function Sidebar() {
                       )
                     }
                   >
-                    <EntryArt path={path} />
+                    <NavIcon path={path} />
                     <span className={classNames("min-w-0 flex-1", isCollapsed && "sr-only")}>
                       {label}
                     </span>
