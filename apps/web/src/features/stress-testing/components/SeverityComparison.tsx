@@ -13,7 +13,12 @@ export function SeverityComparison({ run }: { run: StressRunResponse }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-text-muted">Solvabilité au plus bas, minimum BCT 10 %.</p>
-      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Trois niveaux">
+      <div
+        className="relative overflow-x-auto"
+        tabIndex={0}
+        role="region"
+        aria-label="Trois niveaux"
+      >
         <table className="w-full min-w-[34rem] text-sm">
           <caption className="sr-only">
             Solvabilité au plus bas de chaque banque, à chaque niveau de sévérité

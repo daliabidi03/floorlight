@@ -20,7 +20,12 @@ export function CreditRiskPanel({ run }: { run: StressRunResponse }) {
         PD et pertes attendues au pire du scénario, modèle de Vasicek.
         <CardHint title="Vasicek" text={EXPLANATION} />
       </p>
-      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Risque de crédit">
+      <div
+        className="relative overflow-x-auto"
+        tabIndex={0}
+        role="region"
+        aria-label="Risque de crédit"
+      >
         <table className="w-full min-w-[40rem] text-sm">
           <caption className="sr-only">Risque de crédit de chaque banque sous le scénario</caption>
           <thead>
