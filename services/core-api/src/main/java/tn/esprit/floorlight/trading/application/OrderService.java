@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Currency;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +57,9 @@ public class OrderService {
 
     /** Cible d'audit d'un ordre bloqué avant d'exister : le portefeuille. */
     static final String RISK_TARGET = "PORTFOLIO";
+
+    /** Au plus autant d'ordres par jour sur un portefeuille de concours (EXT-156, anti-triche). */
+    static final int MAX_COMPETITION_ORDERS_PER_DAY = 50;
 
     private final Orders orders;
     private final Executions executions;
@@ -391,6 +395,18 @@ public class OrderService {
                     Kind.RULE_VIOLATION,
                     "TRADING_WINDOW_CLOSED",
                     account.window().orElseThrow().closedReason(now));
+        }
+        // Garde-fou des concours (EXT-156) : un portefeuille de concours passe au plus 50 ordres
+        // par jour (UTC) ; au-delà, c'est du bruit qui tente sa chance, pas une stratégie
+        if (account.window().isPresent()) {
+            Instant dayStart = now.truncatedTo(ChronoUnit.DAYS);
+            if (orders.countByPortfolioSince(account.portfolioId(), dayStart) >= MAX_COMPETITION_ORDERS_PER_DAY) {
+                throw new BusinessException(
+                        Kind.RULE_VIOLATION,
+                        "COMPETITION_ORDER_LIMIT",
+                        "Un portefeuille de concours passe au plus " + MAX_COMPETITION_ORDERS_PER_DAY
+                                + " ordres par jour : reprenez demain.");
+            }
         }
     }
 

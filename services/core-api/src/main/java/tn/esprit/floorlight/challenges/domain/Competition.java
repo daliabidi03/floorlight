@@ -31,9 +31,19 @@ public record Competition(
         return finalizedAt != null;
     }
 
-    /** On s'inscrit jusqu'à la fin, même en cours de concours (on trade alors moins longtemps). */
+    /**
+     * On s'inscrit en cours de concours, mais pas dans son dernier cinquième (EXT-156) : on trade
+     * alors moins longtemps, sans rejoindre un concours presque fini pour un rang de hasard.
+     */
     public boolean isOpenForEntriesAt(Instant now) {
-        return !isArchived() && now.isBefore(draft.endsAt());
+        return !isArchived() && now.isBefore(entriesCloseAt());
+    }
+
+    /** Le moment où les inscriptions ferment. */
+    public Instant entriesCloseAt() {
+        long total =
+                java.time.Duration.between(draft.startsAt(), draft.endsAt()).toSeconds();
+        return draft.endsAt().minusSeconds(Math.round(total * CompetitionRules.LATE_ENTRY_SHARE));
     }
 
     /** Ses règles ne changent plus une fois commencé : les inscrits jouent sur ce qu'ils ont lu. */

@@ -58,11 +58,14 @@ class CompetitionDraftTest {
         assertThat(competition.statusAt(START.minusSeconds(1))).isEqualTo(CompetitionStatus.UPCOMING);
         assertThat(competition.statusAt(START)).isEqualTo(CompetitionStatus.RUNNING);
         assertThat(competition.statusAt(END)).isEqualTo(CompetitionStatus.FINISHED);
-        // Modifiable avant le début seulement ; inscriptions jusqu'à la fin
+        // Modifiable avant le début seulement ; inscriptions jusqu'au dernier cinquième (EXT-156)
         assertThat(competition.isEditableAt(START.minusSeconds(1))).isTrue();
         assertThat(competition.isEditableAt(START)).isFalse();
-        assertThat(competition.isOpenForEntriesAt(END.minusSeconds(1))).isTrue();
-        assertThat(competition.isOpenForEntriesAt(END)).isFalse();
+        long fifth = java.time.Duration.between(START, END).toSeconds() / 5;
+        assertThat(competition.entriesCloseAt()).isEqualTo(END.minusSeconds(fifth));
+        assertThat(competition.isOpenForEntriesAt(competition.entriesCloseAt().minusSeconds(1)))
+                .isTrue();
+        assertThat(competition.isOpenForEntriesAt(competition.entriesCloseAt())).isFalse();
     }
 
     @Test

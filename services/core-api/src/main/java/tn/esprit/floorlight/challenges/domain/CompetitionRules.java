@@ -17,6 +17,11 @@ public final class CompetitionRules {
     public static final Duration SNAPSHOT_INTERVAL = Duration.ofHours(1);
     /** Chaque point de perte maximale coûte un demi-point de rendement (F-ARN-01). */
     public static final double DRAWDOWN_WEIGHT = 0.5;
+    /**
+     * Les inscriptions ferment quand il reste moins d'un cinquième du concours (EXT-156) : on ne
+     * rejoint pas un concours presque fini pour décrocher un rang sur un seul ordre heureux.
+     */
+    public static final double LATE_ENTRY_SHARE = 0.2;
 
     private CompetitionRules() {}
 }

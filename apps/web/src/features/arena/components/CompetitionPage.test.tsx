@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fakeAccount,
   type FakeHandler,
+  sentJson,
   sessionHandlers,
   stubPlatform,
   TRADER_PERMISSIONS,
@@ -71,6 +72,44 @@ describe("Un concours et son classement (FOR-06)", () => {
     for (const current of within(here).getAllByRole("listitem", { current: "step" })) {
       expect(current).toHaveTextContent("Trader");
     }
+  });
+
+  it("par participant, le Sharpe et les ordres ; les garde-fous écrits avec les règles (EXT-155, EXT-156)", async () => {
+    const running = FAKE_RUNNING_BOARD.competition;
+    await open(running.id);
+
+    const table = await screen.findByRole("table", { name: "Classement" });
+    expect(within(table).getByRole("columnheader", { name: /Sharpe/ })).toBeVisible();
+    expect(within(table).getByRole("columnheader", { name: /Ordres/ })).toBeVisible();
+    expect(within(table).getAllByText("—").length).toBeGreaterThan(0);
+    expect(
+      screen.getByText("Au plus 50 ordres par jour sur le portefeuille du concours."),
+    ).toBeVisible();
+    // Sans annonce, l'élève ne voit pas de bloc vide
+    expect(screen.queryByRole("region", { name: "Annonces" })).not.toBeInTheDocument();
+  });
+
+  it("le formateur écrit une annonce, que la page affiche (EXT-156)", async () => {
+    const user = userEvent.setup();
+    const running = FAKE_RUNNING_BOARD.competition;
+    const announced = vi.fn<FakeHandler>(() =>
+      jsonResponse(200, {
+        ...running,
+        announcements: [{ message: "Relisez les règles.", createdAt: "2026-11-17T09:00:00Z" }],
+      }),
+    );
+    await open(running.id, INSTRUCTOR, {
+      [`POST /api/v1/competitions/${running.id}/announcements`]: announced,
+    });
+
+    const card = await screen.findByRole("region", { name: "Annonces" });
+    await user.type(within(card).getByLabelText("Nouvelle annonce"), "Relisez les règles.");
+    await user.click(within(card).getByRole("button", { name: "Publier l'annonce" }));
+
+    await waitFor(() => {
+      expect(announced).toHaveBeenCalledOnce();
+    });
+    expect(sentJson(announced.mock.calls[0]?.[0])).toEqual({ message: "Relisez les règles." });
   });
 
   it("terminé : le classement final est figé, avec mon rang", async () => {

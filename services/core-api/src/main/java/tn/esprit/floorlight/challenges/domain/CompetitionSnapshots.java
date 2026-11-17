@@ -15,4 +15,7 @@ public interface CompetitionSnapshots {
 
     /** Les valeurs de chaque portefeuille, dans l'ordre du temps, jusqu'à {@code until} compris. */
     Map<UUID, List<BigDecimal>> valuesOf(Collection<UUID> portfolioIds, Instant until);
+
+    /** Le dernier relevé de chaque jour (UTC), dans l'ordre du temps : de quoi un Sharpe quotidien. */
+    Map<UUID, List<BigDecimal>> dailyValuesOf(Collection<UUID> portfolioIds, Instant until);
 }

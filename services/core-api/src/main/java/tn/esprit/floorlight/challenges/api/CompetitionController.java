@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.floorlight.challenges.api.CompetitionContracts.CompetitionAnnouncementRequest;
 import tn.esprit.floorlight.challenges.api.CompetitionContracts.CompetitionRequest;
 import tn.esprit.floorlight.challenges.api.CompetitionContracts.CompetitionResponse;
 import tn.esprit.floorlight.challenges.api.CompetitionContracts.LeaderboardResponse;
@@ -113,6 +114,28 @@ public class CompetitionController {
             summary = "Archiver un concours : les élèves ne le voient plus, classements gardés")
     public CompetitionResponse archive(@PathVariable UUID competitionId, @AuthenticationPrincipal Jwt jwt) {
         return CompetitionResponse.of(competitions.archive(userOf(jwt), competitionId), clock.instant());
+    }
+
+    @PostMapping("/{competitionId}/publication")
+    @PreAuthorize("hasAuthority('competition:manage')")
+    @Operation(
+            operationId = "publishCompetition",
+            summary = "Publier un concours en brouillon : les élèves le voient et s'y inscrivent (EXT-156)")
+    public CompetitionResponse publish(@PathVariable UUID competitionId, @AuthenticationPrincipal Jwt jwt) {
+        return CompetitionResponse.of(competitions.publish(userOf(jwt), competitionId), clock.instant());
+    }
+
+    @PostMapping("/{competitionId}/announcements")
+    @PreAuthorize("hasAuthority('competition:manage')")
+    @Operation(
+            operationId = "announceToCompetition",
+            summary = "Écrire une annonce sur un concours publié, lue sur sa page (EXT-156)")
+    public CompetitionResponse announce(
+            @PathVariable UUID competitionId,
+            @Valid @RequestBody CompetitionAnnouncementRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return CompetitionResponse.of(
+                competitions.announce(userOf(jwt), competitionId, request.message()), clock.instant());
     }
 
     private static ArenaUser userOf(Jwt jwt) {

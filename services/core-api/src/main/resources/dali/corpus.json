@@ -3961,6 +3961,15 @@
    "audience": "ALL"
   },
   {
+   "id": "formula:F-ARN-03",
+   "kind": "FORMULA",
+   "title": "F-ARN-03 — Sharpe quotidien d'un participant",
+   "text": "Exigence : EXT-155. Définition : sur le dernier relevé de chaque jour (UTC) du portefeuille de concours, les rendements quotidiens simples rt = Vt / V t−1 − 1 ; Sharpe = (r̄)/(sr) √(252), sr l'écart-type de l'échantillon (n − 1), sans taux sans risque (un concours dure quelques jours ou semaines : l'écart serait plus petit que l'arrondi). Moins de cinq rendements, ou aucune variation : pas de ratio (« — » à l'écran). Exemple calculé à la main : 100 ; 101 ; 99,99 ; 101,9898 ; 101,9898 ; 103,009698 → rendements +1 %, −1 %, +2 %, 0 %, +1 % ; moyenne 0,6 %, écart-type 1,1402 % ; Sharpe = 0,006 / …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ARN-03",
+   "audience": "ALL"
+  },
+  {
    "id": "formula:F-AI-01",
    "kind": "FORMULA",
    "title": "F-AI-01 — Cible et variables de la prédiction de tendance",
@@ -4723,6 +4732,15 @@
    "text": "Définition. Q-learning tabulaire. État : 4 · [P(t) > P(t − 1)] + 2 · [P(t) > moyenne des 3 derniers cours] + [investi]. Actions : liquidités (0) ou investi (1). Gain d'une séance : a · ln(P(t + 1) / P(t)) − c · [a ≠ position], avec c = (fourchette / 2 + courtage) / 10 000, le coût d'un achat ou d'une vente du modèle d'exécution (impact non compté). Mise à jour Q(s, a) ← Q(s, a) + α · (r + γ · max Q(s′, ·) − Q(s, a)), α = 0,1, γ = 0,95, exploration ε = 0,1 ; 400 histoires de 10 séances tirées d'un GBM calibré sur les séances jouées. Puis 200 autres histoires : rendement moyen de l'agent face à …",
    "link": "",
    "source": "docs/formules.md, fiche F-GAM-07",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-GAM-08",
+   "kind": "FORMULA",
+   "title": "F-GAM-08 — Durée choisie d'une partie : séances et rythme de l'horloge",
+   "text": "Exigence : EXT-153. Définition : une partie se joue en m ∈ \\15, 20, 25, 30\\ minutes. 15 minutes est la partie telle que le scénario l'écrit (n0 séances). Pour un scénario fictif ou simulé : n = min (n max, max (n min, arrondi(n0 · m / 15))), avec n min = max (10, phases) et n max = min (60, 30 × phases) ; chaque phase garde sa part de la durée et son mouvement total (rescaledphases, EXT-49). Une crise réelle garde ses n0 séances, celles qui ont eu lieu (règle d'or 19). L'horloge avance d'une séance toutes les 60 m / n secondes. Exemple calculé à la main : deux phases de 5 séances (n0 = 10). …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-GAM-08",
    "audience": "ALL"
   },
   {
@@ -5551,6 +5569,15 @@
    "text": "Prolonge : ADR-078 (Dali en RAG), ADR-084 (mesure et rejeu). Le constat (mesure du 17/11, 29 tours faux sur 96) L'enregistrement des réponses du modèle (dali/recording/answers.jsonl) montre trois erreurs de compréhension. La recherche et la rédaction n'y sont pour rien : D1 — Une correction après la compréhension, pas un nouveau prompt Les trois règles, chacune avec sa condition : 1. Définition. Le message demande une définition (« c'est quoi », « c koi », « chnowa », « what is »…), même dans une suite : « et le réalisé ? » après « c koi le p&l latent ». Il ne parle pas de ses propres …",
    "link": "",
    "source": "docs/decisions/ADR-092-dali-apres-la-mesure-du-17-novembre.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-093",
+   "kind": "DECISION",
+   "title": "ADR-093 — L'Arène animée par le formateur et gardée contre la triche",
+   "text": "Prolonge : ADR-026 (l'Arène). Formule : F-ARN-03. Ce qui existait Concours avec règles, portefeuille dédié et sans remise à zéro, ordres limités aux dates du concours, classement ajusté au risque, en direct puis figé, et neuf badges. D1 — Brouillon, puis publication (V95) Un concours naît brouillon. Seul qui gère les concours le voit (competition:manage) ; pour un élève, il n'existe pas (404, comme un concours archivé). Publier » le montre aux élèves, une fois pour toutes. Le geste est audité (COMPETITIONPUBLISHED). Les concours d'avant restent visibles : ils sont publiés à leur date de …",
+   "link": "",
+   "source": "docs/decisions/ADR-093-arene-animee-et-gardee.md",
    "audience": "ALL"
   },
   {

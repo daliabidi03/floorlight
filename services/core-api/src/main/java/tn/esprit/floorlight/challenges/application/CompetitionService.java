@@ -17,8 +17,10 @@ import tn.esprit.floorlight.challenges.domain.Competition;
 import tn.esprit.floorlight.challenges.domain.CompetitionDraft;
 import tn.esprit.floorlight.challenges.domain.CompetitionEntries;
 import tn.esprit.floorlight.challenges.domain.CompetitionEntry;
+import tn.esprit.floorlight.challenges.domain.CompetitionNotices;
 import tn.esprit.floorlight.challenges.domain.CompetitionSnapshots;
 import tn.esprit.floorlight.challenges.domain.Competitions;
+import tn.esprit.floorlight.challenges.domain.DailySharpe;
 import tn.esprit.floorlight.challenges.domain.Leaderboard;
 import tn.esprit.floorlight.challenges.domain.Standing;
 import tn.esprit.floorlight.identity.UserDirectory;
@@ -28,6 +30,7 @@ import tn.esprit.floorlight.shared.AuditAction;
 import tn.esprit.floorlight.shared.AuditableAction;
 import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
+import tn.esprit.floorlight.trading.OrderCounts;
 
 /**
  * Concours de l'Arène (FOR-06, ADR-026) : les écrire et les gérer (formateur), s'y inscrire avec un
@@ -39,12 +42,15 @@ public class CompetitionService {
     private static final String COMPETITION_TARGET = "COMPETITION";
     private static final String PORTFOLIO_NAME_PREFIX = "Concours : ";
     private static final String UNKNOWN_NAME = "Participant";
+    static final int MAX_ANNOUNCEMENT_LENGTH = 500;
 
     private final Competitions competitions;
     private final CompetitionEntries entries;
     private final CompetitionSnapshots snapshots;
     private final CompetitionPortfolios portfolios;
     private final UserDirectory users;
+    private final CompetitionNotices notices;
+    private final OrderCounts orderCounts;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
@@ -54,8 +60,12 @@ public class CompetitionService {
             CompetitionSnapshots snapshots,
             CompetitionPortfolios portfolios,
             UserDirectory users,
+            CompetitionNotices notices,
+            OrderCounts orderCounts,
             ApplicationEventPublisher events,
             Clock clock) {
+        this.notices = notices;
+        this.orderCounts = orderCounts;
         this.competitions = competitions;
         this.entries = entries;
         this.snapshots = snapshots;
@@ -72,12 +82,19 @@ public class CompetitionService {
         Map<UUID, Integer> counts = entries.countByCompetition();
         Map<UUID, CompetitionEntry> mine = new HashMap<>();
         entries.findByUser(viewer.id()).forEach(entry -> mine.put(entry.competitionId(), entry));
-        return competitions.findAll(canManage).stream()
+        List<Competition> all = competitions.findAll(canManage);
+        Map<UUID, Instant> published =
+                notices.publishedAt(all.stream().map(Competition::id).toList());
+        // Un brouillon n'existe que pour qui gère les concours (EXT-156)
+        return all.stream()
+                .filter(competition -> canManage || published.containsKey(competition.id()))
                 .map(competition -> new CompetitionView(
                         competition,
                         competition.statusAt(now),
                         counts.getOrDefault(competition.id(), 0),
-                        Optional.ofNullable(mine.get(competition.id()))))
+                        Optional.ofNullable(mine.get(competition.id())),
+                        Optional.ofNullable(published.get(competition.id())),
+                        List.of()))
                 .toList();
     }
 
@@ -131,6 +148,40 @@ public class CompetitionService {
         return viewOf(archived, author.id());
     }
 
+    /** Publier un brouillon (EXT-156) : les élèves le voient et peuvent s'y inscrire. */
+    @Transactional
+    public CompetitionView publish(ArenaUser author, UUID competitionId) {
+        Competition competition = visible(competitionId, true);
+        if (competition.isArchived()) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION, "COMPETITION_ARCHIVED", "Un concours archivé ne se publie plus.");
+        }
+        notices.publish(competitionId, clock.instant());
+        audit(author, AuditAction.COMPETITION_PUBLISHED, competition);
+        return viewOf(competition, author.id());
+    }
+
+    /** Une annonce du formateur sur un concours publié (EXT-156), lue sur la page du concours. */
+    @Transactional
+    public CompetitionView announce(ArenaUser author, UUID competitionId, String message) {
+        Competition competition = visible(competitionId, true);
+        if (!notices.publishedAt(List.of(competitionId)).containsKey(competitionId)) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    "COMPETITION_DRAFT",
+                    "Publiez le concours avant d'y écrire une annonce : personne ne le voit encore.");
+        }
+        String text = message == null ? "" : message.strip();
+        if (text.isEmpty() || text.length() > MAX_ANNOUNCEMENT_LENGTH) {
+            throw new BusinessException(
+                    Kind.INVALID_REQUEST, "ANNOUNCEMENT_LENGTH", "Une annonce fait de 1 à 500 caractères.");
+        }
+        notices.announce(new CompetitionNotices.Announcement(
+                UUID.randomUUID(), competitionId, author.id(), text, clock.instant()));
+        audit(author, AuditAction.COMPETITION_ANNOUNCED, competition);
+        return viewOf(competition, author.id());
+    }
+
     /**
      * S'inscrire (ADR-026 D3) : le portefeuille dédié s'ouvre avec le capital et la devise du
      * concours, tradé seulement pendant le concours ; sa valeur de départ est relevée.
@@ -141,7 +192,9 @@ public class CompetitionService {
         Instant now = clock.instant();
         if (!competition.isOpenForEntriesAt(now)) {
             throw new BusinessException(
-                    Kind.RULE_VIOLATION, "COMPETITION_CLOSED", "Ce concours est terminé : on ne s'y inscrit plus.");
+                    Kind.RULE_VIOLATION,
+                    "COMPETITION_CLOSED",
+                    "Les inscriptions sont closes : elles ferment quand il reste moins d'un cinquième du concours.");
         }
         if (entries.find(competitionId, player.id()).isPresent()) {
             throw new BusinessException(Kind.CONFLICT, "ALREADY_JOINED", "Vous êtes déjà inscrit à ce concours.");
@@ -177,13 +230,16 @@ public class CompetitionService {
         Map<UUID, String> names = users.displayNames(
                 registered.stream().map(CompetitionEntry::userId).toList());
         CompetitionView view = viewOf(competition, viewer.id());
-        if (competition.isFinalized()) {
-            return new LeaderboardView(
-                    view, true, competition.draft().endsAt(), finalStandings(registered, names, viewer));
-        }
-        Instant now = clock.instant();
         List<UUID> portfolioIds =
                 registered.stream().map(CompetitionEntry::portfolioId).toList();
+        Instant now = clock.instant();
+        Instant until = competition.isFinalized() ? competition.draft().endsAt() : now;
+        Map<UUID, List<BigDecimal>> daily = snapshots.dailyValuesOf(portfolioIds, until);
+        Map<UUID, Long> orders = orderCounts.executedOrders(portfolioIds);
+        if (competition.isFinalized()) {
+            return new LeaderboardView(
+                    view, true, competition.draft().endsAt(), finalStandings(registered, names, viewer, daily, orders));
+        }
         Map<UUID, List<BigDecimal>> history = snapshots.valuesOf(portfolioIds, now);
         Map<UUID, BigDecimal> current = portfolios.totalValues(portfolioIds);
         List<Leaderboard.Participant> participants = new ArrayList<>();
@@ -206,14 +262,20 @@ public class CompetitionService {
                             userId.equals(viewer.id()),
                             current.getOrDefault(
                                     portfolioId, competition.draft().initialCapital()),
-                            ranked.participant().standing());
+                            ranked.participant().standing(),
+                            DailySharpe.of(daily.getOrDefault(portfolioId, List.of())),
+                            orders.getOrDefault(portfolioId, 0L));
                 })
                 .toList();
         return new LeaderboardView(view, false, now, standings);
     }
 
     private List<StandingView> finalStandings(
-            List<CompetitionEntry> registered, Map<UUID, String> names, ArenaUser viewer) {
+            List<CompetitionEntry> registered,
+            Map<UUID, String> names,
+            ArenaUser viewer,
+            Map<UUID, List<BigDecimal>> daily,
+            Map<UUID, Long> orders) {
         return registered.stream()
                 .filter(entry -> entry.finalResult().isPresent())
                 .sorted(Comparator.comparingInt(
@@ -226,7 +288,9 @@ public class CompetitionService {
                             names.getOrDefault(entry.userId(), UNKNOWN_NAME),
                             entry.userId().equals(viewer.id()),
                             result.finalValue(),
-                            result.standing());
+                            result.standing(),
+                            DailySharpe.of(daily.getOrDefault(entry.portfolioId(), List.of())),
+                            orders.getOrDefault(entry.portfolioId(), 0L));
                 })
                 .toList();
     }
@@ -244,14 +308,22 @@ public class CompetitionService {
                 competition,
                 competition.statusAt(clock.instant()),
                 entries.countByCompetition().getOrDefault(competition.id(), 0),
-                entries.find(competition.id(), viewerId));
+                entries.find(competition.id(), viewerId),
+                Optional.ofNullable(
+                        notices.publishedAt(List.of(competition.id())).get(competition.id())),
+                notices.announcementsOf(competition.id()));
     }
 
-    /** Un concours archivé n'existe plus pour les élèves ; qui gère les concours le voit encore. */
+    /**
+     * Un concours archivé ou en brouillon n'existe pas pour les élèves (404, EXT-156) ; qui gère les
+     * concours le voit encore.
+     */
     private Competition visible(UUID competitionId, boolean canManage) {
         return competitions
                 .findById(competitionId)
-                .filter(competition -> canManage || !competition.isArchived())
+                .filter(competition -> canManage
+                        || !competition.isArchived()
+                                && notices.publishedAt(List.of(competitionId)).containsKey(competitionId))
                 .orElseThrow(() -> new BusinessException(
                         Kind.NOT_FOUND, "COMPETITION_NOT_FOUND", "Aucun concours ne porte cet identifiant."));
     }

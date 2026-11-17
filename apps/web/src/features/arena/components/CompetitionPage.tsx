@@ -33,7 +33,17 @@ import { CompetitionEditorModal } from "./CompetitionEditorModal";
 import { LeaderboardTable } from "./LeaderboardTable";
 import { competitionStep } from "../utils/arena-steps";
 import { ArenaTabGuide } from "./ArenaTabGuide";
+import { CompetitionAnnouncements } from "./CompetitionAnnouncements";
 import { MyEntryCard } from "./MyEntryCard";
+
+/** Ce que la plateforme garantit dans chaque concours (EXT-156, ADR-093). */
+const COMPETITION_SAFEGUARDS = [
+  "Un portefeuille dédié par participant, sans remise à zéro.",
+  "Ordres acceptés seulement entre le début et la fin du concours.",
+  "Au plus 50 ordres par jour sur le portefeuille du concours.",
+  "Inscriptions closes dans le dernier cinquième du concours.",
+  "Cours de la plateforme : réels différés quand une source existe, sinon simulés, toujours signalés.",
+];
 import { ScoreExplanation } from "./ScoreExplanation";
 import { StatusPill } from "./StatusPill";
 import { PagePurpose } from "@/shared/ui/PagePurpose";
@@ -166,8 +176,18 @@ export function CompetitionPage() {
             <Card title="Règles" headingLevel={2}>
               <p className="text-sm whitespace-pre-line">{competition.description}</p>
               <p className="mt-3 text-sm whitespace-pre-line">{competition.rules}</p>
+              {/* Les garde-fous de la plateforme (EXT-156), les mêmes pour tous les concours */}
+              <ul className="mt-3 flex list-disc flex-col gap-1 pl-5 text-sm text-text-muted">
+                {COMPETITION_SAFEGUARDS.map((rule) => (
+                  <li key={rule}>{rule}</li>
+                ))}
+              </ul>
             </Card>
           </div>
+          <CompetitionAnnouncements
+            competition={competition}
+            canManage={hasPermission("competition:manage")}
+          />
           {/* Toute la largeur : les six colonnes du classement se lisent sans défiler */}
           <Card
             title={leaderboard.isFinal ? "Classement final" : "Classement en direct"}

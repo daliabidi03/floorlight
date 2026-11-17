@@ -55,6 +55,8 @@ test.describe("Arène sur la plateforme démarrée", () => {
     await editor.getByRole("button", { name: "Enregistrer le concours" }).click();
     await expect(editor).toBeHidden();
     const instructorCard = page.getByRole("region", { name: title });
+    // Brouillon d'abord (EXT-156) : le formateur le publie, puis écrit une annonce
+    await instructorCard.getByRole("button", { name: `Publier ${title}` }).click();
     await expect(instructorCard.getByText("En cours")).toBeVisible();
     // Le formateur ne passe pas d'ordres : il suit sans concourir
     await expect(instructorCard.getByRole("button", { name: /^S'inscrire/ })).toHaveCount(0);

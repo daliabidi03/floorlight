@@ -100,7 +100,19 @@ final class CompetitionContracts {
             @Schema(
                     description = "Mon inscription, ou null",
                     types = {"object", "null"})
-            MyEntryResponse myEntry) {
+            MyEntryResponse myEntry,
+
+            @Schema(description = "Faux : brouillon, que seul qui gère les concours voit (EXT-156)")
+            boolean isPublished,
+
+            @Schema(description = "Les inscriptions ferment à ce moment : le dernier cinquième du concours")
+            Instant entriesCloseAt,
+
+            @Schema(description = "On peut s'y inscrire maintenant (horloge du serveur)")
+            boolean isOpenForEntries,
+
+            @Schema(description = "Les annonces du formateur, la plus récente d'abord ; vide dans une liste")
+            List<CompetitionAnnouncementResponse> announcements) {
 
         static CompetitionResponse of(CompetitionView view, Instant now) {
             Competition competition = view.competition();
@@ -119,9 +131,20 @@ final class CompetitionContracts {
                     competition.isArchived(),
                     competition.isFinalized(),
                     competition.isEditableAt(now),
-                    view.myEntry().map(MyEntryResponse::of).orElse(null));
+                    view.myEntry().map(MyEntryResponse::of).orElse(null),
+                    view.publishedAt().isPresent(),
+                    competition.entriesCloseAt(),
+                    view.publishedAt().isPresent() && competition.isOpenForEntriesAt(now),
+                    view.announcements().stream()
+                            .map(item -> new CompetitionAnnouncementResponse(item.message(), item.createdAt()))
+                            .toList());
         }
     }
+
+    record CompetitionAnnouncementResponse(String message, Instant createdAt) {}
+
+    record CompetitionAnnouncementRequest(
+            @NotBlank @Size(max = 500) String message) {}
 
     record StandingResponse(
             int rank,
@@ -138,7 +161,15 @@ final class CompetitionContracts {
             double maxDrawdown,
 
             @Schema(description = "Score ajusté au risque : rendement − ½ × drawdown (F-ARN-01)")
-            double score) {
+            double score,
+
+            @Schema(
+                    description = "Sharpe annualisé sur les rendements quotidiens (F-ARN-03) ; null avant cinq jours",
+                    types = {"number", "null"})
+            Double sharpeRatio,
+
+            @Schema(description = "Ordres au moins en partie exécutés pendant le concours")
+            long orderCount) {
 
         static StandingResponse of(StandingView view) {
             return new StandingResponse(
@@ -148,7 +179,9 @@ final class CompetitionContracts {
                     view.totalValue().toPlainString(),
                     view.standing().totalReturn(),
                     view.standing().maxDrawdown(),
-                    view.standing().score());
+                    view.standing().score(),
+                    view.sharpeRatio().isPresent() ? view.sharpeRatio().getAsDouble() : null,
+                    view.orderCount());
         }
     }
 
