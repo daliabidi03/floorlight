@@ -58,6 +58,8 @@ Inchangé : pages publiques, connexion, inscription. Toute adresse de l'applicat
 | Parcours de l'interface | 454 verts ; accueil, petit mobile et audit du site rejoués après les corrections : 155 verts |
 | `e2e/roles.spec.ts`, plateforme réelle | 5 sur 5 : menu exact de chaque compte, chaque adresse interdite → « Accès non autorisé », tableau de bord du rôle, console propre, captures |
 | Série réelle complète (16/11, 16 h 10 → 17 h 10) | 282 réussis, 11 échecs, 306 propres à l'interface seule (sautés), 2 non lancés |
+| Accueil, petit mobile, audit du site, rôles, plateforme réelle après la mise en ligne du filtre (17/11, 0 h 30) | **59 réussis, 0 échec** |
+| `task check` complet (17/11, 0 h 47 → 1 h 22) | lint, types, Vitest 1 650, Python (market-engine 1 440, ai-service 263, risk-lab 301), parcours de l'interface 449, constructions et images : verts. core-api : 1 097 sur 1 098, l'échec venant de minuit UTC (décision 22), corrigé et rejoué |
 
 **Les 11 échecs de la série réelle, un par un :**
 
@@ -112,6 +114,7 @@ Mesuré sur la plateforme réelle, la nuit du 16 au 17/11, après la mise en lig
 19. **Une seule image market-engine reconstruite** pour le filtre : les autres services Python partagent son Dockerfile mais pas la route du catalogue. Retours gardés : `floorlight-market-engine:en-ligne-ext121-matin` (image de 10 h 21) et `floorlight-web:en-ligne-ext121-soir` (image de 20 h 50). Construites à 18 Go libres, mises en ligne une à une, saines, tunnel 200 sur l'accueil, la connexion et le tableau de bord.
 20. **Attendre que MyTrainia finisse sa construction** (pré-rendu de son site, vers 0 h 25) avant les parcours réels : une série lourde à la fois sur la machine.
 21. **Lighthouse refait sous charge calme** pour l'accueil et l'apprenant (section 3), plutôt que de chercher à optimiser un écart de 1 à 3 points mesuré sous charge.
+22. **`task check` avec la plateforme en marche**, contrairement à mon habitude (je l'arrêtais pour éviter les délais dépassés de Vitest) : ta consigne garde le site consultable par le tunnel. Un seul échec, hors de cette mission : `StatisticsApiIntegrationTest` a tourné une minute après minuit UTC, quand « hier » n'était pas encore clos. Corrigé à sa cause, avec un test qui reproduit ce cas (journal du 17/11).
 
 ## 5. Ce qui reste à faire
 

@@ -5,6 +5,39 @@
 
 ---
 
+## 17/11/2026 (nuit) — Fin de la mission EXT-121 à EXT-130 : filtre du catalogue, Lighthouse par rôle, vérification complète
+
+Demande : [`docs/demandes/2026-11-16-terminer-sans-arret.md`](demandes/2026-11-16-terminer-sans-arret.md). Rapport : [`docs/rapport/rapport-ext121-130.md`](rapport/rapport-ext121-130.md) (avant et après par rôle, tests, Lighthouse, décisions 1 à 22).
+
+### Fait
+
+- **Espace disque :** les étiquettes autorisées supprimées une par une (sauf `floorlight-ai-service:en-ligne-ext106`, image en service), `test-results` et `playwright-report` vidés, `docker builder prune -f`. Rien d'autre.
+- **Filtre `featuredOnly`** sur `GET /api/v1/market/instruments` (EXT-129) : market-engine (réponse gardée par version du catalogue), contrat OpenAPI, client régénéré, bandeau des cotations. Sur la plateforme : 62 instruments et 21 Kio, au lieu de 1 105 et 390 Kio.
+- **Mise en ligne, conteneur par conteneur :**
+  - market-engine à 00 h 13 (retour : `floorlight-market-engine:en-ligne-ext121-matin`) ;
+  - web à 00 h 15 (retour : `floorlight-web:en-ligne-ext121-soir`) ;
+  - les deux sains ; tunnel 200 sur l'accueil, la connexion et le tableau de bord.
+- **Parcours réels rejoués** (accueil, petit mobile, audit du site, rôles) : **59 réussis, 0 échec** (00 h 30).
+- **Lighthouse téléphone** (médiane de 3) :
+  - accueil 90, apprenant 93, formateur 96, analyste **94** (79 avant), administrateur 92 ;
+  - accessibilité 100 partout ;
+  - rapports dans `docs/rapport/lighthouse-roles/`.
+- **`task check` complet** (plateforme en marche pour garder le site consultable ; images construites famille par famille sous les seuils de disque) :
+  - lint, types, `test:e2e` (449 réussis), corpus, construction du web et des paquets Java, toutes les images : verts ;
+  - `test` : Vitest 1 650, Python (market-engine 1 440, ai-service 263, risk-lab 301, bibliothèques), gateway verts ; core-api 1 097 sur 1 098.
+- **L'échec, corrigé à sa cause :** `StatisticsApiIntegrationTest` a tourné à 00 h 00 min 57 s UTC.
+  - Le test supposait hier déjà clos ; juste après minuit UTC, le dernier rafraîchissement datait d'avant minuit et hier était encore lu en direct.
+  - Correction : le test rafraîchit d'abord.
+  - Un nouveau test reproduit le cas « minuit passé depuis le dernier rafraîchissement » : hier compté tout de suite, puis une seule fois après le rafraîchissement.
+- **Garde-fous de l'administrateur (EXT-124) relus :** `CANNOT_REMOVE_OWN_ADMIN_ROLE`, `CANNOT_DISABLE_SELF`, `AdministratorContinuityTest` ; `ROLES_CHANGED` et `USER_STATUS_CHANGED` au journal chaîné.
+- **Matrice :** EXT-121 à EXT-130 passés à ✅ avec leurs preuves.
+
+### Machine partagée
+
+MyTrainia (simulateur iOS, vérification de types, puis construction de son site vers 0 h 25) a tenu la charge haute et la mémoire d'échange pleine une bonne partie de la soirée. J'ai attendu la fin de sa construction avant les parcours réels, et une charge sous 5 (sur 1 puis 5 minutes) pour Lighthouse.
+
+---
+
 ## 16/11/2026 (nuit) — Chaque rôle, son tableau de bord, ni plus ni moins (EXT-121 à EXT-130)
 
 Demande : [`docs/demandes/2026-11-16-roles-et-tableaux-de-bord.md`](demandes/2026-11-16-roles-et-tableaux-de-bord.md). Branche `feature/EXT-121-roles-tableaux-de-bord`, partie de `main` (`0ea46c66`, tag de retour `avant-ext121`).
