@@ -307,6 +307,15 @@
    "audience": "VISITOR"
   },
   {
+   "id": "page:/dali",
+   "kind": "PAGE",
+   "title": "Dali",
+   "text": "Poser vos questions au site, avec ses sources. Poser ses questions au site sur toute la largeur, et voir ce que Dali sait faire.",
+   "link": "/dali",
+   "source": "La page Dali",
+   "audience": "ALL"
+  },
+  {
    "id": "page:/dashboard",
    "kind": "PAGE",
    "title": "Tableau de bord",
@@ -550,6 +559,15 @@
    "audience": "stress_test:run|stress_scenario:manage"
   },
   {
+   "id": "page:/structuring",
+   "kind": "PAGE",
+   "title": "Structuration",
+   "text": "Comparer des portefeuilles modèles et adopter une politique de répartition. Portefeuilles modèles, politiques de diversification et produits structurés simples.",
+   "link": "/structuring",
+   "source": "La page Structuration",
+   "audience": "structuring:manage|structuring:read"
+  },
+  {
    "id": "page:/trade",
    "kind": "PAGE",
    "title": "Passer un ordre",
@@ -710,6 +728,15 @@
    "link": "/stress-testing",
    "source": "La page Stress testing bancaire",
    "audience": "stress_test:run"
+  },
+  {
+   "id": "section:/structuring",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Structuration",
+   "text": "La page Structuration se lit en onglets : « Portefeuilles modèles », « Politiques », « Produits structurés ».",
+   "link": "/structuring",
+   "source": "La page Structuration",
+   "audience": "structuring:manage|structuring:read"
   },
   {
    "id": "guide:1",
@@ -3430,6 +3457,33 @@
    "audience": "ALL"
   },
   {
+   "id": "formula:F-RSK-14",
+   "kind": "FORMULA",
+   "title": "F-RSK-14 — Répartition par instrument, classe, secteur, zone et devise",
+   "text": "Exigence : EXT-143. Définition : pour chaque dimension, la part de chaque clé dans la valeur totale, liquidités comprises : wk = Σ i ∈ k vi / (C + Σ i vi). Les liquidités sont une ligne à part (« Liquidités »), sauf pour la devise, où elles comptent dans la devise du portefeuille. Une paire de devises expose à sa devise de base. Un instrument sans secteur (obligation, matière première, devise) va dans « Hors actions » ; la zone vient du pays de la place (registre des places), « Mondial » pour une devise ou une matière première. Exemple calculé à la main : 600 d'Apple, 300 d'un Bund, 100 de …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-RSK-14",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-RSK-15",
+   "kind": "FORMULA",
+   "title": "F-RSK-15 — Ratio de diversification",
+   "text": "Exigence : EXT-143. Définition : DR = ( Σ i wi σi)/(σp), wi la part de la position dans la valeur investie, σi l'écart-type de ses rendements journaliers, σp celui du portefeuille investi (rp = Σ i wi ri). DR = 1 : aucune diversification ; plus il monte, plus les positions se compensent. Aucun avec une seule position. Source : Y. Choueifaty et Y. Coignard, « Toward Maximum Diversification », Journal of Portfolio Management, 2008. Exemple calculé à la main : deux actifs non corrélés à parts égales, rendements (1, −1, 1, −1) % et (1, 1, −1, −1) % : σ1 = σ2 = 0,011547 ; portefeuille (1, 0, 0, …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-RSK-15",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-RSK-16",
+   "kind": "FORMULA",
+   "title": "F-RSK-16 — Corrélations principales et règles de diversification avant l'ordre",
+   "text": "Exigence : EXT-143, EXT-144. Corrélations principales : les trois paires de positions de plus forte corrélation (F-RSK-09), de la plus forte à la moins forte. Règles avant l'ordre : la part du secteur et de la zone de l'instrument, avant et après l'ordre (F-RSK-14 sur les deux compositions), face aux seuils (F-RSK-11) : par défaut un avertissement au-delà de 40 % pour un secteur et de 70 % pour une zone ; une politique adoptée peut ajouter un seuil de blocage. L'instrument (40 % / 60 %), la classe (80 %) et la devise (60 %) gardent leurs règles. Exemple calculé à la main : secteur 30 % → 50 % …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-RSK-16",
+   "audience": "ALL"
+  },
+  {
    "id": "formula:F-PRF-01",
    "kind": "FORMULA",
    "title": "F-PRF-01 — Valeur du portefeuille chaque jour ouvré",
@@ -3823,6 +3877,24 @@
    "text": "Définition : coût de mise en place C = Σ j sj Vj (prime de Black-Scholes, ou cours pour l'action ; sj = +1 achat, −1 vente) ; gain à l'échéance G(ST) = Σ j sj valeurj(ST) − C (une option vaut son paiement max (ST − K, 0) ou max (K − ST, 0), l'action vaut ST) ; gain « aujourd'hui » : la même somme au prix de Black-Scholes avec la durée restante, nulle au cours du jour. Montants par action, fois le nombre d'actions. Seuils et extrêmes : G est une droite entre deux prix d'exercice : chaque seuil de rentabilité est la racine exacte d'un segment ; les extrêmes sont atteints à un cours nul, à un …",
    "link": "",
    "source": "docs/formules.md, fiche F-OPT-04",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-OPT-05",
+   "kind": "FORMULA",
+   "title": "F-OPT-05 — Capital garanti : obligation zéro-coupon et calls",
+   "text": "Exigence : EXT-145. Définition : nominal N, échéance T (jours / 365), cours de départ S0, taux continu r. L'émetteur achète une obligation zéro-coupon qui rend N à l'échéance, pour B = N e^(−rT) ; avec le reste, moins sa marge m, il achète des calls à la monnaie (K = S0, prix C par F-OPT-01) sur N / S0 actions. Participation : p = (N − B − m)/((N / S0) C). À l'échéance : N + p N max (ST / S0 − 1, 0) : le capital revient, une part de la hausse s'y ajoute. Source : J. Hull, Options, Futures, and Other Derivatives, ch. 17 (produits structurés) ; prix du call, ch. 15. Exemple calculé à la main : …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-OPT-05",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-OPT-06",
+   "kind": "FORMULA",
+   "title": "F-OPT-06 — Reverse convertible : prêt et put vendu",
+   "text": "Exigence : EXT-145. Définition : l'investisseur prête N et vend un put à la monnaie sur N / S0 actions (prix P). L'émetteur lui paie un coupon fait des intérêts et de la prime, moins sa marge : c = (N + (N/S0) P − m) e^(rT) − N. À l'échéance : N + c si ST ≥ S0 ; sinon (N / S0) actions, valant (N/S0) ST, plus c. Source : J. Hull, ch. 17. Exemple calculé à la main : mêmes données que F-OPT-05 : put 5,5735 ; coupon (1 000 + 10 × 5,5735) e^(0,05) − 1 000 = 109,86. À +20 % : 1 109,86 ; à −20 % : 10 × 80 + 109,86 = 909,86 : le capital n'est pas protégé. Hypothèses et limites : celles de F-OPT-05 ; …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-OPT-06",
    "audience": "ALL"
   },
   {
@@ -5443,6 +5515,42 @@
    "text": "Prolonge : ADR-065 (cadre de l'application), ADR-072 (notifications), ADR-079 (fondations visuelles), ADR-087 (tableaux de bord par rôle). Skills de design utilisés Lus avant toute décision, comme la demande l'exige : docs/02 reste la référence : le brief et ses règles priment sur ces skills (CLAUDE.md, règle 18). D1 — Accueil sans « Quatre profils, une seule salle » (EXT-131) Composant, test et les quatre captures publiques (public/images/roles/) retirés. Le reste de l'accueil ne change pas : les bandes gardent leur alternance (le tableau des modules, sur papier, est suivi de la foire aux …",
    "link": "",
    "source": "docs/decisions/ADR-088-produit-reel-lot-a.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-089",
+   "kind": "DECISION",
+   "title": "ADR-089 — Un Risk Lab de niveau professionnel : sévérités, banques réelles, transparence, publication",
+   "text": "Prolonge : ADR-037 (la chaîne de calcul), ADR-057 (le guide), ADR-067 (le verdict), ADR-086 (les rôles). Formules : F-ST-19 à F-ST-24 (docs/formules.md). Les données vérifiées avant de coder (17/11/2026) Une recherche sur les pages officielles, chaque fait noté avec son adresse, a précédé le code : D1 — Trois niveaux par scénario : un facteur, calibré et dit (EXT-135) Calibrage de « Sévère ». La récession doublée atteint +6 points de chômage et −12 points de croissance en trois ans : l'adverse de l'EBA 2025 (zone UE) : +6,1 points de chômage en 2027 et −10,9 points de croissance cumulée par …",
+   "link": "",
+   "source": "docs/decisions/ADR-089-risk-lab-professionnel.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-090",
+   "kind": "DECISION",
+   "title": "ADR-090 — Diversification et structuration : mesurer, encadrer, inspirer, jamais à la place du trader",
+   "text": "Prolonge : ADR-012 D21 (limites à deux seuils), ADR-024 (laboratoire des options), ADR-086 (les rôles). Formules : F-RSK-14 à F-RSK-16, F-OPT-05 et F-OPT-06 (docs/formules.md). D1 — La diversification se calcule dans market-engine, une seule fois (EXT-143) Market-engine connaît déjà les historiques et les corrélations du rapport de risque (ADR-012). Il y ajoute : la répartition par instrument, classe, secteur, zone géographique et devise ; le ratio de diversification de Choueifaty (F-RSK-15) ; les trois paires les plus corrélées (F-RSK-16). Le nombre effectif de lignes (1 / HHI, F-RSK-14) …",
+   "link": "",
+   "source": "docs/decisions/ADR-090-structuration-et-diversification.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-091",
+   "kind": "DECISION",
+   "title": "ADR-091 — L'export détaillé de l'historique : écrit par le serveur, rien de reconstitué",
+   "text": "Exigence : EXT-147 (prolonge TRD-05). D1 — Le serveur écrit le fichier L'ancienne construction dans le navigateur (history-csv.ts) est retirée : elle est remplacée, pas doublée. D2 — Le contenu 36 colonnes, une ligne par exécution, dans l'ordre et avec les filtres de l'écran. Leur liste, leur définition et leur valeur sont écrites une seule fois (ExecutionExportService.COLUMNS). Le dictionnaire en est tiré : il ne peut pas diverger du fichier. Format d'Excel en français : séparateur « ; », virgule décimale, marque BOM UTF-8, fins de ligne CRLF ; protection contre l'injection de formule …",
+   "link": "",
+   "source": "docs/decisions/ADR-091-export-detaille-de-l-historique.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-092",
+   "kind": "DECISION",
+   "title": "ADR-092 — Dali après la mesure du 17/11 : corriger la compréhension sans toucher aux prompts",
+   "text": "Prolonge : ADR-078 (Dali en RAG), ADR-084 (mesure et rejeu). Le constat (mesure du 17/11, 29 tours faux sur 96) L'enregistrement des réponses du modèle (dali/recording/answers.jsonl) montre trois erreurs de compréhension. La recherche et la rédaction n'y sont pour rien : D1 — Une correction après la compréhension, pas un nouveau prompt Les trois règles, chacune avec sa condition : 1. Définition. Le message demande une définition (« c'est quoi », « c koi », « chnowa », « what is »…), même dans une suite : « et le réalisé ? » après « c koi le p&l latent ». Il ne parle pas de ses propres …",
+   "link": "",
+   "source": "docs/decisions/ADR-092-dali-apres-la-mesure-du-17-novembre.md",
    "audience": "ALL"
   },
   {
