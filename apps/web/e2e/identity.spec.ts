@@ -82,7 +82,7 @@ test.describe("parcours réel sur la plateforme démarrée (task up, task seed)"
     // Un client (trader) ne voit pas l'administration, et le serveur la lui refuse
     await expect(page.getByRole("link", { name: "Utilisateurs & rôles" })).toHaveCount(0);
     await page.goto("/admin/users");
-    await expect(page.getByText("Accès réservé")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Accès non autorisé" })).toBeVisible();
 
     await page.getByRole("button", { name: /Mon compte/ }).click();
     await page.getByRole("button", { name: "Se déconnecter" }).click();

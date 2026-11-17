@@ -5,7 +5,7 @@ import { formatDateTime, formatRate } from "@/shared/i18n/format";
 import type { ThresholdResponse } from "@/shared/lib/api/generated/risk-lab";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
-import { DataTable } from "@/shared/ui/DataTable";
+import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -48,10 +48,30 @@ function ThresholdBasisNote({ threshold }: { threshold: ThresholdResponse }) {
   );
 }
 
-/** Les seuils des zones verte, orange et rouge (ST-MDL-04), réglables par l'administrateur. */
-export function StressThresholdsCard() {
+/**
+ * Les seuils des zones verte, orange et rouge (ST-MDL-04), réglables par l'administrateur ; lus
+ * sans bouton « Régler » par l'analyste (EXT-123).
+ */
+export function StressThresholdsCard({ canChange }: { canChange: boolean }) {
   const { thresholds, problem, retry } = useStressThresholds();
   const [edited, setEdited] = useState<ThresholdResponse | null>(null);
+  const actions: DataTableColumn<ThresholdResponse> = {
+    key: "actions",
+    header: "Actions",
+    render: (threshold) => (
+      <Button
+        variant="ghost"
+        size="sm"
+        icon={<Pencil size={16} aria-hidden="true" />}
+        aria-label={`Régler ${threshold.label}`}
+        onClick={() => {
+          setEdited(threshold);
+        }}
+      >
+        Régler
+      </Button>
+    ),
+  };
   return (
     <Card
       title="Seuils des zones"
@@ -104,23 +124,7 @@ export function StressThresholdsCard() {
                   ? "Valeur par défaut"
                   : formatDateTime(threshold.changedAt),
             },
-            {
-              key: "actions",
-              header: "Actions",
-              render: (threshold) => (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon={<Pencil size={16} aria-hidden="true" />}
-                  aria-label={`Régler ${threshold.label}`}
-                  onClick={() => {
-                    setEdited(threshold);
-                  }}
-                >
-                  Régler
-                </Button>
-              ),
-            },
+            ...(canChange ? [actions] : []),
           ]}
         />
       )}

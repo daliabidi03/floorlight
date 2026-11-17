@@ -111,6 +111,29 @@ describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
     expect(within(band).queryByRole("link", { name: /BBVA/ })).not.toBeInTheDocument();
   });
 
+  it("lit le seul catalogue d'origine, jamais le catalogue entier (EXT-129)", async () => {
+    const featuredRequests: string[] = [];
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      ...quoteHandlers(FAKE_QUOTES),
+      ...EMPTY_HISTORY,
+      // Le catalogue entier ne répond pas : le bandeau doit s'en passer
+      "GET /api/v1/market/instruments": (_init, url) => {
+        if (url.searchParams.get("featuredOnly") !== "true") {
+          return jsonResponse(503, {});
+        }
+        featuredRequests.push(url.search);
+        return jsonResponse(200, FAKE_INSTRUMENTS);
+      },
+    });
+    await renderAppAt(SHELL_SCREEN);
+
+    const band = await screen.findByRole("region", { name: "Bandeau des cotations" });
+    expect(await within(band).findByRole("link", { name: /KO 91,41/ })).toBeInTheDocument();
+    expect(featuredRequests).toContain("?featuredOnly=true");
+  });
+
   it("garde sa place en attendant les premières cotations : rien ne bouge à leur arrivée", async () => {
     stubPlatform({
       ...sessionHandlers(TRADER),

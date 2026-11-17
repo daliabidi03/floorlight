@@ -13,6 +13,7 @@ import {
   sentJson,
   sessionHandlers,
   stubPlatform,
+  TRADER_PERMISSIONS,
 } from "@/test/fake-api";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -245,10 +246,28 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
     expect(await screen.findByRole("table", { name: "Seuils des zones" })).toBeVisible();
   });
 
-  it("ne s'ouvre pas sans la permission", async () => {
+  it("se lit par l'analyste, sans rien qui écrive (EXT-123)", async () => {
     stubAdmin({}, ANALYST);
     await renderAppAt("/stress-testing/scenarios-and-thresholds");
 
-    expect(await screen.findByText("Accès réservé")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Scénarios et seuils" }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("Lecture seule")).toBeInTheDocument();
+    expect(await screen.findAllByRole("table")).not.toHaveLength(0);
+    expect(screen.queryByRole("button", { name: "Publier un scénario" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Régler / })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /^Modifier |^En partir|^Archiver|^Réactiver/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("ne s'ouvre pas sans lecture du stress testing", async () => {
+    stubAdmin({}, fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS }));
+    await renderAppAt("/stress-testing/scenarios-and-thresholds");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Accès non autorisé" }),
+    ).toBeInTheDocument();
   });
 });

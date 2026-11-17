@@ -14,6 +14,7 @@ import {
   FIRST_ORDER_ANSWERS,
 } from "@/test/fake-academy";
 import {
+  ANALYST_PERMISSIONS,
   fakeAccount,
   sentJson,
   sessionHandlers,
@@ -26,8 +27,10 @@ import { LessonDiagram } from "./diagrams/LessonDiagram";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 
-function openLesson(slug: string, handlers = academyHandlers()) {
-  stubPlatform({ ...sessionHandlers(TRADER), ...handlers });
+const ANALYST = fakeAccount({ roles: ["ANALYST"], permissions: ANALYST_PERMISSIONS });
+
+function openLesson(slug: string, handlers = academyHandlers(), account = TRADER) {
+  stubPlatform({ ...sessionHandlers(account), ...handlers });
   return renderAppAt(`/academy/lessons/${slug}`);
 }
 
@@ -79,6 +82,24 @@ describe("Leçon de l'Académie (FOR-01, CTX-03)", () => {
     expect(
       within(navigation).getByRole("link", { name: "Leçon suivante Suivre son portefeuille" }),
     ).toHaveAttribute("href", "/academy/lessons/suivre-son-portefeuille");
+  });
+
+  it("ne propose à l'analyste ni le Trader ni ses portefeuilles, qu'il n'ouvre pas (EXT-121)", async () => {
+    await openLesson(EXERCISE_LESSON, academyHandlers(), ANALYST);
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Les mots de la leçon" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("heading", { name: "Essayer dans le simulateur" }),
+    ).not.toBeInTheDocument();
+    expect(
+      await screen.findByText(/Cet exercice se fait dans le simulateur de l'apprenant/),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "Ouvrir mes portefeuilles" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Vérifier mon exercice" })).not.toBeInTheDocument();
   });
 
   it("au bout du parcours, ramène à l'Académie", async () => {

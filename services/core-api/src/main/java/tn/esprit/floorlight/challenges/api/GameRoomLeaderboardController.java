@@ -16,8 +16,9 @@ import tn.esprit.floorlight.challenges.application.ArenaUser;
 import tn.esprit.floorlight.challenges.application.GameRoomLeaderboardService;
 
 /**
- * Le classement de la Salle des jeux dans l'Arène (EXT-40, ADR-047) : ouvert à qui peut jouer
- * ({@code academy:learn}, les quatre rôles).
+ * Le classement de la Salle des jeux dans l'Arène (EXT-40, ADR-047) : ouvert aux joueurs
+ * (`game_room:play`), au formateur qui suit ses apprenants sans jouer (`competition:manage`) et à
+ * l'administration (`game_room:manage`), EXT-123.
  */
 @RestController
 @RequestMapping("/api/v1/arena/game-room")
@@ -31,7 +32,7 @@ public class GameRoomLeaderboardController {
     }
 
     @GetMapping("/leaderboard")
-    @PreAuthorize("hasAuthority('academy:learn')")
+    @PreAuthorize("hasAnyAuthority('game_room:play', 'competition:manage', 'game_room:manage')")
     @Operation(
             operationId = "getGameRoomLeaderboard",
             summary = "Le classement de la Salle des jeux : score cumulé, puis niveaux réussis")

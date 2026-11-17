@@ -33,6 +33,7 @@ public enum AuditAction {
     USER_RENAMED("Pseudonyme modifié par un administrateur"),
     PASSWORD_RESET_SENT_BY_ADMIN("Lien de réinitialisation du mot de passe envoyé par un administrateur"),
     SESSIONS_REVOKED_BY_ADMIN("Sessions fermées par un administrateur"),
+    ROLE_PREVIEW_OPENED("Aperçu d'un rôle ouvert par un administrateur"),
     SESSION_CLOSED("Session d'un autre appareil fermée"),
     OTHER_SESSIONS_CLOSED("Toutes les autres sessions fermées"),
     USER_DELETED_BY_ADMIN("Compte supprimé par un administrateur"),

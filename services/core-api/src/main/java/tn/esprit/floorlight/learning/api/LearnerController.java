@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.floorlight.learning.api.QuizContracts.LearningProgressResponse;
 import tn.esprit.floorlight.learning.application.LearnerFollowUpQueries;
 import tn.esprit.floorlight.learning.application.LearnerFollowUpQueries.Learner;
+import tn.esprit.floorlight.learning.domain.ClassroomOverview;
+import tn.esprit.floorlight.learning.domain.CourseLevel;
 
 /**
  * Suivi des apprenants (ADR-027 D5) : permission {@code learner_progress:read} (formateur,
@@ -67,6 +69,67 @@ public class LearnerController {
 
     record LearnersResponse(List<LearnerResponse> learners) {}
 
+    record CourseAverageResponse(
+            CourseLevel level,
+            String title,
+            int lessonCount,
+
+            @Schema(description = "Apprenants qui ont lu au moins une leçon du parcours")
+            int startedCount,
+
+            @Schema(
+                    types = {"number", "null"},
+                    description = "Part moyenne des leçons validées (quiz réussi), entre 0 et 1, parmi ceux qui ont"
+                            + " commencé ; nulle si personne n'a commencé (F-EXT-18)")
+            Double averagePassedShare) {}
+
+    record StrugglingLearnerResponse(
+            UUID userId,
+            String displayName,
+
+            @Schema(description = "Leçons dont le quiz a été tenté sans être réussi")
+            int failedQuizCount,
+
+            @Schema(types = {"string", "null"}) Instant lastActivityAt) {}
+
+    record ClassroomOverviewResponse(
+            int learnerCount,
+
+            @Schema(description = "Apprenants actifs dans la fenêtre de activeWindowDays jours")
+            int activeLearnerCount,
+
+            int activeWindowDays,
+
+            @Schema(description = "En difficulté : au moins ce nombre de quiz tentés sans réussite")
+            int strugglingFailedQuizzes,
+
+            List<CourseAverageResponse> courses,
+            List<StrugglingLearnerResponse> struggling) {
+
+        static ClassroomOverviewResponse of(ClassroomOverview overview) {
+            return new ClassroomOverviewResponse(
+                    overview.learnerCount(),
+                    overview.activeLearnerCount(),
+                    ClassroomOverview.ACTIVE_WINDOW_DAYS,
+                    ClassroomOverview.STRUGGLING_FAILED_QUIZZES,
+                    overview.courses().stream()
+                            .map(course -> new CourseAverageResponse(
+                                    course.level(),
+                                    course.title(),
+                                    course.lessonCount(),
+                                    course.startedCount(),
+                                    course.averagePassedShare()))
+                            .toList(),
+                    overview.struggling().stream()
+                            .map(learner -> new StrugglingLearnerResponse(
+                                    learner.id(),
+                                    learner.displayName(),
+                                    learner.failedQuizCount(),
+                                    learner.lastActivityAt()))
+                            .toList());
+        }
+    }
+
     @GetMapping
     @Operation(
             operationId = "listLearners",
@@ -74,6 +137,15 @@ public class LearnerController {
     public LearnersResponse list() {
         return new LearnersResponse(
                 learners.learners().stream().map(LearnerResponse::of).toList());
+    }
+
+    @GetMapping("/overview")
+    @Operation(
+            operationId = "getClassroomOverview",
+            summary = "La classe en un coup d'œil : apprenants actifs, progression moyenne par parcours, "
+                    + "apprenants en difficulté (EXT-126)")
+    public ClassroomOverviewResponse overview() {
+        return ClassroomOverviewResponse.of(learners.overview());
     }
 
     @GetMapping("/{userId}/learning-progress")

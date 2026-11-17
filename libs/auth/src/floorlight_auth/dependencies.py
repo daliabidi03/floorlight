@@ -71,3 +71,25 @@ def require_permission(permission: str) -> Callable[[AuthenticatedUser], Authent
         return user
 
     return check_permission
+
+
+def require_any_permission(*permissions: str) -> Callable[[AuthenticatedUser], AuthenticatedUser]:
+    """Dépendance qui exige l'une des permissions données (EXT-123) ; 403 sinon.
+
+    Pour une lecture partagée par deux rôles qui n'ont pas la même permission : les scénarios et
+    les seuils du stress testing se lisent avec `stress_test:run` (l'analyste) comme avec
+    `stress_scenario:manage` (l'administration, qui les écrit).
+    """
+    if not permissions:
+        raise ValueError("au moins une permission")
+
+    def check_any_permission(user: CurrentUser) -> AuthenticatedUser:
+        if not any(user.has_permission(permission) for permission in permissions):
+            _logger.warning(
+                "accès refusé",
+                extra={"userId": str(user.user_id), "permission": " ou ".join(permissions)},
+            )
+            raise PermissionDeniedError(" ou ".join(permissions))
+        return user
+
+    return check_any_permission

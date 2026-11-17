@@ -1629,7 +1629,7 @@
         "tags": [
           "Catalogue"
         ],
-        "summary": "Instruments actifs, filtrés par classe d'actif ou par texte (symbole, nom)",
+        "summary": "Instruments actifs, filtrés par classe d'actif, par texte (symbole, nom) ou au catalogue d'origine",
         "operationId": "listInstruments",
         "security": [
           {
@@ -1671,6 +1671,18 @@
               "title": "Query"
             },
             "description": "Texte recherché"
+          },
+          {
+            "name": "featuredOnly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Seulement le catalogue d'origine, celui du bandeau des cotations",
+              "default": false,
+              "title": "Featuredonly"
+            },
+            "description": "Seulement le catalogue d'origine, celui du bandeau des cotations"
           }
         ],
         "responses": {

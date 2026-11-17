@@ -5,8 +5,8 @@ import { classNames } from "@/shared/lib/class-names";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 interface GlanceTileProps {
-  /** L'écran du module : son image de la barre latérale, et la destination du clic. */
-  module: "/portfolios" | "/academy" | "/game-room" | "/arena";
+  /** L'écran du module : son image de la barre latérale (profil EXT-102, tableaux de bord EXT-125). */
+  module: keyof typeof NAV_ART;
   to: string;
   label: string;
   /** Le chiffre, déjà formaté ; `null` pendant le chargement. */

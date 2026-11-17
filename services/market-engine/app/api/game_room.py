@@ -1,4 +1,4 @@
-"""Routes de la Salle des jeux (EXT-37 à EXT-41), ouvertes à qui apprend (`academy:learn`).
+"""Routes de la Salle des jeux (EXT-37 à EXT-41), ouvertes à qui joue (`game_room:play`, EXT-123).
 
 Une partie se joue ensuite par les routes des parties de scénario (ordres, séances) ; ces routes-ci
 disent les niveaux, en ouvrent un, et jugent la partie quand sa dernière séance est jouée.
@@ -24,10 +24,14 @@ from app.services.audit_outbox import Author
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
 from floorlight_observability import current_correlation_id
 
+PLAY_PERMISSION = "game_room:play"
+
 router = APIRouter(
     prefix=f"{API_PREFIX}/game-room",
     tags=["Salle des jeux"],
-    dependencies=[Depends(require_permission("academy:learn"))],
+    # Jouer est réservé à l'apprenant et à l'administration (ADR-086) : le formateur et l'analyste
+    # apprennent dans l'Académie, ils ne jouent pas les niveaux
+    dependencies=[Depends(require_permission(PLAY_PERMISSION))],
     responses=PERMISSION_RESPONSES,
 )
 

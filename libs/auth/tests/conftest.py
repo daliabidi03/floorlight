@@ -9,12 +9,15 @@ from floorlight_auth import (
     CurrentUser,
     get_authenticated_user,
     install_authentication,
+    require_any_permission,
     require_permission,
 )
 from floorlight_auth.testing import TokenFactory
 
 ME_PATH = "/api/v1/test/me"
 STRESS_TESTS_PATH = "/api/v1/test/stress-tests"
+THRESHOLDS_PATH = "/api/v1/test/stress-thresholds"
+THRESHOLD_READERS = ("stress_test:run", "stress_scenario:manage")
 REQUIRED_PERMISSION = "stress_test:run"
 
 
@@ -44,6 +47,14 @@ def build_app(verifier: AccessTokenVerifier) -> FastAPI:
     )
     def run_stress_test() -> dict[str, str]:
         return {"status": "ACCEPTED"}
+
+    @router.get(
+        "/stress-thresholds",
+        dependencies=[Depends(require_any_permission(*THRESHOLD_READERS))],
+        responses=PERMISSION_RESPONSES,
+    )
+    def read_thresholds() -> dict[str, str]:
+        return {"status": "OK"}
 
     app.include_router(router)
     return app

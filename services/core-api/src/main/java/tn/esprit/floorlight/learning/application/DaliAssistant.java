@@ -466,8 +466,7 @@ public class DaliAssistant {
 
     private static List<Passage> readableOf(List<Passage> all, Set<String> permissions) {
         return searchable(all).stream()
-                .filter(passage ->
-                        DaliEngine.EVERYONE.equals(passage.audience()) || permissions.contains(passage.audience()))
+                .filter(passage -> passage.isReadableWith(permissions))
                 .toList();
     }
 

@@ -31,7 +31,7 @@ import {
   useAuditLog,
 } from "../hooks/useAuditLog";
 import { auditDetailText } from "../utils/audit-details";
-import { auditTargetLabel } from "../utils/audit-targets";
+import { auditTargetIdLabel, auditTargetLabel } from "../utils/audit-targets";
 import { AuditEntryPanel } from "./AuditEntryPanel";
 import { AuditIntegrityCard } from "./AuditIntegrityCard";
 import { ExportCsvButton } from "./ExportCsvButton";
@@ -54,7 +54,7 @@ function targetOf(entry: AuditLogEntryResponse): string {
   }
   return (
     entry.targetDisplayName ??
-    `${auditTargetLabel(entry.targetType)} ${entry.targetId ?? ""}`.trim()
+    `${auditTargetLabel(entry.targetType)} ${auditTargetIdLabel(entry.targetType, entry.targetId)}`.trim()
   );
 }
 

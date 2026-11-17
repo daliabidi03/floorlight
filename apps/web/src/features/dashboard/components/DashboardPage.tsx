@@ -11,22 +11,45 @@ import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Tabs } from "@/shared/ui/Tabs";
 
+import { useLearnerJourney } from "../hooks/useLearnerJourney";
 import type { WidgetCode } from "../utils/dashboard-layout";
+import { dashboardRoleOf, firstNameOf } from "../utils/dashboard-role";
+import { quickActionsOf, ROLE_PURPOSES } from "../utils/role-dashboards";
 import { AdminBriefing } from "./AdminBriefing";
+import { AdminOverview } from "./AdminOverview";
+import { AnalystDashboard } from "./AnalystDashboard";
 import { BriefingPanel } from "./BriefingPanel";
 import { DashboardContext } from "./DashboardContext";
 import { DashboardGuide } from "./DashboardGuide";
 import { DashboardHeroPlaceholder } from "./DashboardHeroPlaceholder";
 import { DashboardWidgets } from "./DashboardWidgets";
+import { DeferredWidgets } from "./DeferredWidgets";
 import { DashboardWidgetView, type PortfolioStatus } from "./DashboardWidgetView";
 import { IndicatorStrip } from "./IndicatorStrip";
+import { InstructorDashboard } from "./InstructorDashboard";
+import { LearnerJourneyRow } from "./LearnerJourneyRow";
 import { PortfolioValueCard } from "./PortfolioValueCard";
 import { ProfitLossCard } from "./ProfitLossCard";
+import { QuickActions } from "./QuickActions";
+import { RoleBadge } from "./RoleBadge";
+import { RolePreviewLinks } from "./RolePreviewLinks";
 import { SessionSummary } from "./SessionSummary";
 import { TradeHistoryTable } from "./TradeHistoryTable";
 
-/** L'objectif du tableau de bord d'un administrateur : la plateforme d'abord (12 mots au plus). */
-const SUPERVISOR_PURPOSE = "Vérifier la santé de la plateforme, puis le portefeuille d'exemple.";
+/** Les actions rapides de l'apprenant : sa prochaine leçon et le concours qu'il peut rejoindre. */
+function LearnerQuickActions() {
+  const { academy, arena } = useLearnerJourney();
+  const arenaTarget = arena?.mine ?? arena?.joinable ?? null;
+  return (
+    <QuickActions
+      actions={quickActionsOf(
+        "TRADER",
+        academy?.next?.to ?? "/academy",
+        arenaTarget === null ? "/arena" : `/arena/competitions/${arenaTarget.id}`,
+      )}
+    />
+  );
+}
 /** Les onglets du tableau de bord d'un portefeuille (EXT-89), dans l'adresse (`?onglet=`). */
 const TABS = ["apercu", "positions", "marches", "widgets"] as const;
 /** Les widgets montrés tels quels dans les onglets Positions et Marchés. */
@@ -86,9 +109,10 @@ function WidgetSet({
  * existait ne disparaît. Sans portefeuille (administrateur, formateur, analyste), les widgets.
  */
 export function DashboardPage() {
-  const { hasPermission } = useCurrentUser();
+  const { account, hasPermission } = useCurrentUser();
+  const role = dashboardRoleOf(account?.roles ?? []);
   const canManagePortfolios = hasPermission("portfolio:manage");
-  const isSupervisor = hasPermission("supervision:read");
+  const isSupervisor = role === "ADMIN" && hasPermission("supervision:read");
   const portfolioList = usePortfolios(canManagePortfolios);
   const { portfolios } = portfolioList;
   const [search, setSearch] = useSearchParams();
@@ -124,10 +148,29 @@ export function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={isSupervisor ? "Pilotage de la plateforme" : "Tableau de bord"}
-        purpose={isSupervisor ? SUPERVISOR_PURPOSE : undefined}
+        title={
+          account === null ? "Tableau de bord" : `Bonjour, ${firstNameOf(account.displayName)}`
+        }
+        badges={<RoleBadge role={role} />}
+        purpose={ROLE_PURPOSES[role]}
+        actions={
+          role === "TRADER" ? (
+            <LearnerQuickActions />
+          ) : (
+            <QuickActions actions={quickActionsOf(role)} />
+          )
+        }
       />
-      {isSupervisor && <AdminBriefing />}
+      {isSupervisor && (
+        <>
+          <AdminBriefing />
+          <AdminOverview />
+          <RolePreviewLinks />
+        </>
+      )}
+      {role === "INSTRUCTOR" && <InstructorDashboard />}
+      {role === "ANALYST" && <AnalystDashboard />}
+      {role === "TRADER" && <LearnerJourneyRow />}
       {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
       {portfolio !== null && (
         <>
@@ -208,7 +251,9 @@ export function DashboardPage() {
       {/* L'invitation à la visite vient après l'essentiel (critique à 768 px, ADR-049 D6) */}
       <TourInvitation />
       <DashboardGuide isAdmin={isSupervisor} />
-      {portfolio === null && portfolioStatus !== "pending" && widgets}
+      {portfolio === null && portfolioStatus !== "pending" && (
+        <DeferredWidgets>{widgets}</DeferredWidgets>
+      )}
     </div>
   );
 }

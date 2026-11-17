@@ -9,14 +9,25 @@ interface TourState {
   stepIndex: number;
   /** Le mode démonstration de la soutenance enchaîne les étapes tout seul. */
   isDemo: boolean;
-  /** La proposition de la première connexion a déjà été vue. */
-  hasSeenInvitation: boolean;
-  start: (isDemo: boolean) => void;
+  /** Les comptes qui ont déjà vu la proposition de leur première connexion (EXT-125). */
+  invitedAccounts: string[];
+  start: (isDemo: boolean, accountId?: string) => void;
   resume: () => void;
   pause: () => void;
   goTo: (stepIndex: number) => void;
   finish: () => void;
-  dismissInvitation: () => void;
+  dismissInvitation: (accountId: string) => void;
+}
+
+/** Vrai si ce compte a déjà vu la proposition de la visite, dans ce navigateur. */
+export function hasSeenInvitation(state: Pick<TourState, "invitedAccounts">, accountId: string) {
+  return state.invitedAccounts.includes(accountId);
+}
+
+function withAccount(accounts: string[], accountId: string | undefined): string[] {
+  return accountId === undefined || accounts.includes(accountId)
+    ? accounts
+    : [...accounts, accountId];
 }
 
 export const TOUR_STORAGE_KEY = "floorlight.tour";
@@ -27,9 +38,14 @@ export const useTourStore = create<TourState>()(
       status: "idle",
       stepIndex: 0,
       isDemo: false,
-      hasSeenInvitation: false,
-      start: (isDemo) => {
-        set({ status: "running", stepIndex: 0, isDemo, hasSeenInvitation: true });
+      invitedAccounts: [],
+      start: (isDemo, accountId) => {
+        set((state) => ({
+          status: "running",
+          stepIndex: 0,
+          isDemo,
+          invitedAccounts: withAccount(state.invitedAccounts, accountId),
+        }));
       },
       resume: () => {
         set({ status: "running" });
@@ -43,8 +59,8 @@ export const useTourStore = create<TourState>()(
       finish: () => {
         set({ status: "done", stepIndex: 0, isDemo: false });
       },
-      dismissInvitation: () => {
-        set({ hasSeenInvitation: true });
+      dismissInvitation: (accountId) => {
+        set((state) => ({ invitedAccounts: withAccount(state.invitedAccounts, accountId) }));
       },
     }),
     {
@@ -53,7 +69,7 @@ export const useTourStore = create<TourState>()(
       partialize: (state) => ({
         status: state.status === "running" ? "paused" : state.status,
         stepIndex: state.stepIndex,
-        hasSeenInvitation: state.hasSeenInvitation,
+        invitedAccounts: state.invitedAccounts,
       }),
     },
   ),

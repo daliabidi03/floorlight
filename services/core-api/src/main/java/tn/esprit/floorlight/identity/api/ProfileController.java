@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.time.Clock;
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -65,6 +66,18 @@ public class ProfileController {
     @Operation(operationId = "getMyProfile", summary = "Mon compte : pseudonyme, rôles, permissions, 2FA")
     public AccountResponse getMyProfile(@AuthenticationPrincipal Jwt jwt) {
         return AccountResponse.from(profileService.profile(CurrentUser.idOf(jwt)), clock.instant());
+    }
+
+    record MyPermissionResponse(String code, String description) {}
+
+    @GetMapping("/permissions")
+    @Operation(
+            operationId = "listMyPermissions",
+            summary = "Mes droits : chacune de mes permissions et ce qu'elle permet, en français simple (EXT-125)")
+    public List<MyPermissionResponse> listMyPermissions(@AuthenticationPrincipal Jwt jwt) {
+        return profileService.myPermissions(CurrentUser.idOf(jwt)).stream()
+                .map(permission -> new MyPermissionResponse(permission.code(), permission.description()))
+                .toList();
     }
 
     @PatchMapping

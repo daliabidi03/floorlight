@@ -172,11 +172,30 @@ def _plain(markdown: str) -> str:
     return re.sub(r"^[-|#>].*?(?=\w)", "", text, flags=re.MULTILINE)
 
 
+# Un accès partagé par plusieurs écrans : « const ARENA_ACCESS: Access = ["a", "b"]; » (EXT-121)
+ACCESS_CONSTANT = re.compile(r"^const (\w+_ACCESS): Access = (\[[^\]]*\]);", re.MULTILINE)
+# Plusieurs permissions dans une audience : l'une suffit (« a|b », lu par Passage.isReadableWith)
+AUDIENCE_SEPARATOR = "|"
+
+
+def _access(value: str, constants: dict[str, str]) -> str:
+    """L'audience d'un écran : sa permission, ou ses permissions séparées par « | »."""
+    name = value.strip().rstrip(",")
+    if name in constants:
+        return constants[name]
+    return AUDIENCE_SEPARATOR.join(match.group(1) for match in STRING.finditer(value))
+
+
 def navigation_entries() -> dict[str, dict[str, str]]:
-    """Chaque écran déclaré : son titre, sa description et la permission qui l'ouvre."""
+    """Chaque écran déclaré : son titre, sa description et la ou les permissions qui l'ouvrent."""
     screens: dict[str, dict[str, str]] = {}
     current: dict[str, str] | None = None
-    lines = NAVIGATION.read_text(encoding="utf-8").splitlines()
+    source = NAVIGATION.read_text(encoding="utf-8")
+    constants = {
+        match.group(1): _access(match.group(2), {})
+        for match in ACCESS_CONSTANT.finditer(source)
+    }
+    lines = source.splitlines()
     for index, line in enumerate(lines):
         stripped = line.strip()
         path = re.match(r'path: "([^"]+)",', stripped)
@@ -192,7 +211,8 @@ def navigation_entries() -> dict[str, dict[str, str]]:
                 # Une valeur longue continue à la ligne suivante
                 if value.strip() == "":
                     value = lines[index + 1]
-                current[field] = _strings(value)
+                is_access = field == "permission"
+                current[field] = _access(value, constants) if is_access else _strings(value)
     return screens
 
 
@@ -659,8 +679,31 @@ def section_entries() -> list[dict[str, str]]:
     return entries
 
 
+def _screen_pattern(path: str) -> re.Pattern[str]:
+    """Une adresse d'écran (« /arena/competitions/:competitionId ») en expression régulière."""
+    return re.compile("^" + re.sub(r":\w+", "[^/]+", re.escape(path)) + "$")
+
+
+def link_audience(link: str, screens: dict[str, dict[str, str]]) -> str:
+    """Qui peut ouvrir ce lien : la permission de l'écran qu'il ouvre, ou tout compte connecté."""
+    for path, screen in screens.items():
+        if _screen_pattern(path).match(link):
+            return screen.get("permission", EVERYONE)
+    return EVERYONE
+
+
+def within_link_audience(entries: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Un passage ouvert à tous qui renvoie vers un écran réservé prend l'audience de cet écran :
+    Dali ne propose jamais un lien qu'un rôle ne peut pas ouvrir (EXT-124)."""
+    screens = navigation_entries()
+    for entry in entries:
+        if entry["link"] and entry["audience"] == EVERYONE:
+            entry["audience"] = link_audience(entry["link"], screens)
+    return entries
+
+
 def build() -> str:
-    entries = (
+    entries = within_link_audience(
         page_entries()
         + section_entries()
         + guide_entries()

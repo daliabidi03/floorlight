@@ -102,8 +102,15 @@ describe("accès aux écrans selon la session et les permissions", () => {
 
     await renderAppAt("/admin/audit-log");
 
-    expect(await screen.findByText("Accès réservé")).toBeInTheDocument();
-    expect(screen.getByText(/audit:read/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Accès non autorisé" }),
+    ).toBeInTheDocument();
+    // En français simple : jamais le code technique de la permission (écart G1, EXT-121)
+    expect(screen.queryByText(/audit:read/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Retour à mon tableau de bord" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
   });
 
   it("explique un profil impossible à lire, et le relit sur demande, au lieu de charger sans fin", async () => {

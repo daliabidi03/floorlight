@@ -6,7 +6,13 @@ from fastapi.testclient import TestClient
 
 from floorlight_auth.testing import SAMPLE_USER_ID, TokenFactory
 
-from .conftest import ME_PATH, REQUIRED_PERMISSION, STRESS_TESTS_PATH
+from .conftest import (
+    ME_PATH,
+    REQUIRED_PERMISSION,
+    STRESS_TESTS_PATH,
+    THRESHOLD_READERS,
+    THRESHOLDS_PATH,
+)
 
 UNAUTHENTICATED_PROBLEM = {
     "type": "about:blank",
@@ -86,6 +92,28 @@ def test_a_user_without_the_required_permission_gets_a_403_problem(
         "detail": "Permission requise : stress_test:run.",
         "code": "FORBIDDEN",
     }
+
+
+@pytest.mark.parametrize("permission", THRESHOLD_READERS)
+def test_one_of_several_permissions_is_enough(
+    client: TestClient, token_factory: TokenFactory, permission: str
+) -> None:
+    headers = token_factory.authorization_header(permissions=[permission])
+
+    assert client.get(THRESHOLDS_PATH, headers=headers).status_code == 200
+
+
+def test_none_of_the_permissions_gets_a_403_that_names_them(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    headers = token_factory.authorization_header(roles=["TRADER"], permissions=["market:read"])
+
+    response = client.get(THRESHOLDS_PATH, headers=headers)
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == (
+        "Permission requise : stress_test:run ou stress_scenario:manage."
+    )
 
 
 def test_authentication_comes_before_the_permission_check(client: TestClient) -> None:

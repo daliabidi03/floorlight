@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.learning.application;
 
 import java.text.Collator;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.floorlight.identity.ClientAccounts;
 import tn.esprit.floorlight.identity.ClientAccounts.ClientAccount;
+import tn.esprit.floorlight.learning.domain.ClassroomOverview;
+import tn.esprit.floorlight.learning.domain.ClassroomOverview.LearnerRecord;
 import tn.esprit.floorlight.learning.domain.LearnerSummaries;
 import tn.esprit.floorlight.learning.domain.LearnerSummaries.LearnerSummary;
 import tn.esprit.floorlight.learning.domain.LearningProgress;
@@ -28,11 +31,14 @@ public class LearnerFollowUpQueries {
     private final ClientAccounts clients;
     private final LearnerSummaries summaries;
     private final LearningProgressQueries progress;
+    private final Clock clock;
 
-    LearnerFollowUpQueries(ClientAccounts clients, LearnerSummaries summaries, LearningProgressQueries progress) {
+    LearnerFollowUpQueries(
+            ClientAccounts clients, LearnerSummaries summaries, LearningProgressQueries progress, Clock clock) {
         this.clients = clients;
         this.summaries = summaries;
         this.progress = progress;
+        this.clock = clock;
     }
 
     public record Learner(UUID id, String displayName, boolean isDemo, LearnerSummary summary) {}
@@ -54,6 +60,22 @@ public class LearnerFollowUpQueries {
                                 Comparator.nullsLast(Comparator.<Instant>reverseOrder()))
                         .thenComparing(Learner::displayName, french))
                 .toList();
+    }
+
+    /**
+     * La classe en un coup d'œil, pour le tableau de bord du formateur (EXT-126) : la progression de
+     * chaque apprenant, résumée. Une lecture par apprenant : la classe d'une école reste petite.
+     */
+    @Transactional(readOnly = true)
+    public ClassroomOverview overview() {
+        List<LearnerRecord> records = learners().stream()
+                .map(learner -> new LearnerRecord(
+                        learner.id(),
+                        learner.displayName(),
+                        learner.summary().lastActivityAt(),
+                        progress.progress(learner.id())))
+                .toList();
+        return ClassroomOverview.of(records, clock.instant());
     }
 
     /** La progression d'un client ; un compte qui n'est pas un client n'est pas suivi (404). */

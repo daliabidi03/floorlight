@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   fakeAccount,
   type FakeHandler,
+  INSTRUCTOR_PERMISSIONS,
   sessionHandlers,
   stubPlatform,
   TRADER_PERMISSIONS,
@@ -560,9 +561,10 @@ describe("Mes analyses (UI-09)", () => {
   });
 
   it("ne demande pas de backtests à un rôle qui n'en lance pas", async () => {
-    const instructor = fakeAccount({
-      roles: ["INSTRUCTOR"],
-      permissions: ["market:read", "academy:learn"],
+    // Un compte qui calcule en actuariat sans lancer de stratégie (EXT-121)
+    const actuary = fakeAccount({
+      roles: ["ANALYST"],
+      permissions: ["market:read", "academy:learn", "actuarial:use"],
     });
     let isAsked = false;
     stubAnalyses(
@@ -572,12 +574,26 @@ describe("Mes analyses (UI-09)", () => {
           return jsonResponse(200, []);
         },
       },
-      instructor,
+      actuary,
     );
     await renderAppAt("/my-analyses");
 
     expect(await screen.findByText("Pas de backtest pour votre rôle")).toBeInTheDocument();
     expect(isAsked).toBe(false);
+  });
+
+  it("reste fermé au formateur, qui ne lance aucune analyse (EXT-121)", async () => {
+    const instructor = fakeAccount({ roles: ["INSTRUCTOR"], permissions: INSTRUCTOR_PERMISSIONS });
+    stubAnalyses({}, instructor);
+    await renderAppAt("/my-analyses");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Accès non autorisé" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Retour à mon tableau de bord" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
   });
 
   it("liste mes backtests de paires, chacun rouvrable dans les stratégies avancées", async () => {

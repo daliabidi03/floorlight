@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tn.esprit.floorlight.learning.domain.DaliPrompt;
+import tn.esprit.floorlight.learning.domain.DaliWriter;
 
 /**
  * Le modèle de rédaction par l'API « chat completions » (Groq, Ollama), joué par un petit serveur
@@ -161,6 +162,31 @@ class OpenAiCompatibleDaliWriterTest {
         clock.advance(Duration.ofSeconds(121));
         writer.write(REQUEST);
         assertThat(askedModels).containsSubsequence(EXHAUSTED_MODEL, "autre", "autre", EXHAUSTED_MODEL);
+    }
+
+    @Test
+    void theAdministrationSeesWhichModelRestsAndUntilWhenNeverTheKey() {
+        String baseUrl = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1";
+        OpenAiCompatibleDaliWriter writer = new OpenAiCompatibleDaliWriter(
+                baseUrl, EXHAUSTED_MODEL + ", qwen/qwen3.8-27b", "cle-secrete", TIMEOUT, "", clock);
+
+        assertThat(writer.modelStates())
+                .extracting(DaliWriter.ModelState::restingUntil)
+                .containsOnlyNulls();
+        writer.write(REQUEST);
+
+        // Au repos 120 secondes après le 429 ; le suivant reste disponible (EXT-127)
+        assertThat(writer.modelStates())
+                .containsExactly(
+                        new DaliWriter.ModelState(
+                                EXHAUSTED_MODEL, clock.instant().plusSeconds(120)),
+                        new DaliWriter.ModelState("qwen/qwen3.8-27b", null));
+        assertThat(writer.modelStates().toString()).doesNotContain("cle-secrete");
+        clock.advance(Duration.ofSeconds(121));
+        assertThat(writer.modelStates().getFirst().restingUntil()).isNull();
+        // Sans modèle configuré, rien à montrer
+        assertThat(new OpenAiCompatibleDaliWriter(baseUrl, "", "", TIMEOUT, "", clock).modelStates())
+                .isEmpty();
     }
 
     @Test

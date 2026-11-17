@@ -2,6 +2,7 @@ import { CheckCircle2, Clock, Play } from "lucide-react";
 import { Fragment, type ReactNode, useContext } from "react";
 import { Link, useParams } from "react-router";
 
+import { useCanOpen } from "@/features/auth/hooks/useCanOpen";
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import { BackLink } from "@/shared/ui/BackLink";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -87,6 +88,8 @@ export function LessonPage() {
   const problem = error === null ? null : toProblem(error);
   useMarkLessonRead(slug, lesson !== null);
   const assistant = useContext(PageAssistantContext);
+  // L'essai dans le simulateur n'est proposé qu'au rôle qui ouvre cet écran (EXT-121)
+  const canOpen = useCanOpen();
   return (
     <div className="flex flex-col gap-8">
       <BackLink to="/academy" label="Académie" />
@@ -192,22 +195,27 @@ export function LessonPage() {
           ))}
           <LessonQuiz key={`quiz-${lesson.slug}`} slug={lesson.slug} />
           <LessonExercises slug={lesson.slug} />
-          <section
-            aria-labelledby="essayer"
-            className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-accent/40 bg-surface-1 p-5"
-          >
-            <div className="flex flex-col gap-1">
-              <h2 id="essayer" className="text-base font-semibold text-text">
-                Essayer dans le simulateur
-              </h2>
-              <p className="text-sm text-text-muted">
-                Avec de l'argent virtuel, sur les vrais écrans de Floorlight.
-              </p>
-            </div>
-            <ButtonLink to={lesson.simulatorLink.path} icon={<Play size={16} aria-hidden="true" />}>
-              {lesson.simulatorLink.label}
-            </ButtonLink>
-          </section>
+          {canOpen(lesson.simulatorLink.path) && (
+            <section
+              aria-labelledby="essayer"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-accent/40 bg-surface-1 p-5"
+            >
+              <div className="flex flex-col gap-1">
+                <h2 id="essayer" className="text-base font-semibold text-text">
+                  Essayer dans le simulateur
+                </h2>
+                <p className="text-sm text-text-muted">
+                  Avec de l'argent virtuel, sur les vrais écrans de Floorlight.
+                </p>
+              </div>
+              <ButtonLink
+                to={lesson.simulatorLink.path}
+                icon={<Play size={16} aria-hidden="true" />}
+              >
+                {lesson.simulatorLink.label}
+              </ButtonLink>
+            </section>
+          )}
           <section aria-labelledby="mots-du-glossaire" className="flex flex-col gap-3">
             <h2 id="mots-du-glossaire" className="text-base font-semibold text-text">
               Les mots de la leçon

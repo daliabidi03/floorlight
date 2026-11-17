@@ -10,6 +10,7 @@ import { AccountCard } from "./AccountCard";
 import { ChangePasswordCard } from "./ChangePasswordCard";
 import { EmailChangeCard } from "./EmailChangeCard";
 import { LinkedAccountsCard } from "./LinkedAccountsCard";
+import { MyRightsCard } from "./MyRightsCard";
 import { PersonalDataCard } from "./PersonalDataCard";
 import { PreferencesCard } from "./PreferencesCard";
 import { ProfileGlance } from "./ProfileGlance";
@@ -21,6 +22,7 @@ import { TwoFactorCard } from "./TwoFactorCard";
 /** Les sections de la page, dans l'ordre : leurs ancres servent aux liens (« /profile#securite »). */
 const SECTIONS = [
   { id: "identite", title: "Identité" },
+  { id: "droits", title: "Mes droits" },
   { id: "securite", title: "Sécurité" },
   { id: "preferences", title: "Préférences" },
   { id: "donnees", title: "Données" },
@@ -28,8 +30,8 @@ const SECTIONS = [
 
 /**
  * Mon profil (EXT-08, EXT-102, NFR-04, SEC-01, SEC-05) : la photo et l'identité, les résultats en
- * un coup d'œil, puis quatre sections (identité, sécurité, préférences, données), chacune avec son
- * ancre.
+ * un coup d'œil, puis cinq sections (identité, mes droits, sécurité, préférences, données), chacune
+ * avec son ancre.
  */
 export function ProfilePage() {
   const { account, isLoading } = useCurrentUser();
@@ -61,6 +63,9 @@ export function ProfilePage() {
           <ProfileSection id="identite" title="Identité">
             <AccountCard account={account} />
             <EmailChangeCard currentEmail={account.email} />
+          </ProfileSection>
+          <ProfileSection id="droits" title="Mes droits">
+            <MyRightsCard />
           </ProfileSection>
           <ProfileSection id="securite" title="Sécurité">
             <ChangePasswordCard />

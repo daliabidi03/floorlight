@@ -20,12 +20,34 @@ async function prepareCocaColaPurchase(page: Page, quantity: string) {
   await page.getByLabel("Quantité", { exact: true }).fill(quantity);
 }
 
+/** Les liquidités d'un portefeuille neuf (USD). */
+const OPENING_CASH = 100_000;
+/** Part visée pour le feu orange : entre l'avertissement (40 %) et le blocage (60 %). */
+const WARNING_SHARE = 0.5;
+/** Part visée pour le feu rouge : au-delà du blocage (60 %), sous l'exception du client (80 %). */
+const BLOCKING_SHARE = 0.7;
+
+/**
+ * Le prix estimé de Coca-Cola, tel que l'écran Trader l'affiche : les quantités suivent le cours du
+ * moment, que le marché simulé fait dériver d'une séance à l'autre (90 USD un jour, 100 USD un autre).
+ */
+async function cocaColaPrice(page: Page): Promise<number> {
+  const estimate = page.getByRole("region", { name: "Coût estimé" });
+  await expect(estimate).toContainText("Prix estimé");
+  const price = await estimate.getByRole("definition").first().textContent();
+  return Number((price ?? "").replace(/[^\d,]/g, "").replace(",", "."));
+}
+
+function quantityFor(share: number, price: number): string {
+  return String(Math.round((share * OPENING_CASH) / price));
+}
+
 /**
  * Tranche C6a de la Phase 4 sur la plateforme réelle (RSK-01, RSK-03), limites à deux seuils
- * (ADR-012 D21) : Coca-Cola cote autour de 90 USD. 500 titres (environ 45 % de 100 000 USD)
- * dépassent l'avertissement de la plateforme (40 %) : feu orange, l'ordre reste possible. 700 titres
- * (environ 64 %) dépassent le blocage (60 %) : feu rouge, envoi bloqué. Le client relève son seuil de
- * blocage pour Coca-Cola à 80 % : l'ordre est permis.
+ * (ADR-012 D21) : une part d'environ 50 % de 100 000 USD en Coca-Cola dépasse l'avertissement de la
+ * plateforme (40 %) : feu orange, l'ordre reste possible. Environ 70 % dépasse le blocage (60 %) : feu
+ * rouge, envoi bloqué. Le client relève son seuil de blocage pour Coca-Cola à 80 % : l'ordre est
+ * permis.
  */
 test.describe("limites de risque sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
@@ -46,23 +68,27 @@ test.describe("limites de risque sur la plateforme démarrée", () => {
     await opening.getByRole("button", { name: "Ouvrir" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Concentration" })).toBeVisible();
 
-    await prepareCocaColaPurchase(page, "500");
+    await prepareCocaColaPurchase(page, "1");
+    const price = await cocaColaPrice(page);
+    const warned = quantityFor(WARNING_SHARE, price);
+    const blocked = quantityFor(BLOCKING_SHARE, price);
+    await page.getByLabel("Quantité", { exact: true }).fill(warned);
     const light = page.getByRole("region", { name: "Feu de risque" });
     await expect(light).toContainText("Feu orange");
     await expect(light).toContainText(
-      /Avertissement : KO : 0,0\s%\s→ 4\d,\d\s%\sdu portefeuille, au-delà du seuil d'avertissement de 40\s%\s: l'ordre passe, il serait bloqué au-delà de 60\s%\./,
+      /Avertissement : KO : 0,0\s%\s→ [45]\d,\d\s%\sdu portefeuille, au-delà du seuil d'avertissement de 40\s%\s: l'ordre passe, il serait bloqué au-delà de 60\s%\./,
     );
     await expect(light).toContainText(/avertissement au-delà de 40\s% · blocage au-delà de 60\s%/);
-    await expect(page.getByRole("button", { name: "Acheter 500 KO" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: `Acheter ${warned} KO` })).toBeEnabled();
     await light.screenshot({ path: testInfo.outputPath("feu-orange-avertissement.png") });
 
-    await page.getByLabel("Quantité", { exact: true }).fill("700");
+    await page.getByLabel("Quantité", { exact: true }).fill(blocked);
     await expect(light).toContainText("Feu rouge");
     await expect(light).toContainText("Ordre bloqué par une limite de risque");
     await expect(light).toContainText(
-      /Bloqué : KO : 0,0\s%\s→ 6\d,\d\s%\sdu portefeuille, au-delà du seuil de blocage de 60\s%\./,
+      /Bloqué : KO : 0,0\s%\s→ [67]\d,\d\s%\sdu portefeuille, au-delà du seuil de blocage de 60\s%\./,
     );
-    await expect(page.getByRole("button", { name: "Acheter 700 KO" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: `Acheter ${blocked} KO` })).toBeDisabled();
     await expectNoAccessibilityViolation(page);
     await light.screenshot({ path: testInfo.outputPath("feu-rouge.png") });
 
@@ -88,10 +114,10 @@ test.describe("limites de risque sur la plateforme démarrée", () => {
       .getByRole("region", { name: "Limites de risque" })
       .screenshot({ path: testInfo.outputPath("limites.png") });
 
-    await prepareCocaColaPurchase(page, "700");
+    await prepareCocaColaPurchase(page, blocked);
     await expect(light).not.toContainText("Ordre bloqué");
     await expect(light).toContainText(/Feu (orange|vert)/);
-    await expect(page.getByRole("button", { name: "Acheter 700 KO" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: `Acheter ${blocked} KO` })).toBeEnabled();
     await light.screenshot({ path: testInfo.outputPath("feu-orange.png") });
 
     expect(consoleProblems).toEqual([]);

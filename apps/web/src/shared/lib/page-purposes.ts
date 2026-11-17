@@ -49,7 +49,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/academy/scenarios": "Jouer une crise de marché et voir comment vous réagissez.",
   "/academy/scenarios/runs/:runId": "Jouer une crise séance par séance, puis lire le débriefing.",
   "/academy/advanced-strategies": "Comprendre les options et la couverture, avec des graphiques.",
-  "/academy/learners": "Suivre la progression de vos élèves.",
+  "/academy/learners": "Suivre la progression de vos apprenants.",
   "/academy/learners/:userId": "Suivre la progression d'un élève.",
   "/game-room": "S'entraîner sur des niveaux de marché, en temps accéléré.",
   "/game-room/runs/:gameRunId": "Jouer un niveau, avec ses outils, jusqu'au rapport final.",
@@ -60,6 +60,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/actuarial": "Tarifer une assurance et provisionner ses sinistres.",
   // Administration
   "/admin/users": "Gérer les comptes, les rôles et les permissions.",
+  "/admin/role-preview": "Voir ce que chaque rôle voit, sans agir à sa place.",
   "/admin/market-data": "Gérer les instruments, les sources et les flux d'actualités.",
   "/admin/learning-content": "Gérer les parcours, les leçons et les quiz.",
   "/admin/learning-content/new-lesson": "Écrire une nouvelle leçon, en brouillon.",

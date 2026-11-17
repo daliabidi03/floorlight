@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.identity.infrastructure;
 
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -63,6 +64,10 @@ public interface SpringDataUserAccounts
     @Query("select count(distinct u) from UserAccount u join u.roleGrants g"
             + " where u.status = tn.esprit.floorlight.identity.domain.AccountStatus.ACTIVE and g.role = :role")
     long countActiveWithRole(@Param("role") Role role);
+
+    @Override
+    @Query("select count(u) from UserAccount u where u.createdAt >= :since")
+    long countCreatedSince(@Param("since") Instant since);
 
     @Override
     @Query("select u.id from UserAccount u where u.isDemo = true"

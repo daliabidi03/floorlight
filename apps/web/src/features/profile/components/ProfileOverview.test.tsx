@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FAKE_TRADER_CHALLENGES } from "@/test/fake-arena";
 import { fakeProgress } from "@/test/fake-academy";
 import {
+  ANALYST_PERMISSIONS,
   type FakeHandler,
   fakeAccount,
   sentJson,
@@ -205,7 +206,11 @@ describe("Mon profil, une page professionnelle (EXT-102)", () => {
   });
 
   it("ne montre que les modules auxquels le rôle a accès, et dit quand un module ne répond pas", async () => {
-    const learner = fakeAccount({ roles: ["ANALYST"], permissions: ["academy:learn"] });
+    // Un compte qui apprend et joue, sans portefeuille ni Arène
+    const learner = fakeAccount({
+      roles: ["TRADER"],
+      permissions: ["academy:learn", "game_room:play"],
+    });
     const portfolios = vi.fn<FakeHandler>(() => jsonResponse(200, []));
     stubPlatform({
       ...traderHandlers({ "GET /api/v1/portfolios": portfolios }),
@@ -223,6 +228,21 @@ describe("Mon profil, une page professionnelle (EXT-102)", () => {
       expect(room).toHaveTextContent("Indisponible pour le moment");
     });
     expect(portfolios).not.toHaveBeenCalled();
+  });
+
+  it("ne montre pas la Salle des jeux à l'analyste, qui apprend sans jouer (EXT-123)", async () => {
+    const analyst = fakeAccount({ roles: ["ANALYST"], permissions: ANALYST_PERMISSIONS });
+    const gameRoom = vi.fn<FakeHandler>(() => jsonResponse(200, {}));
+    stubPlatform({
+      ...traderHandlers({ "GET /api/v1/market/game-room": gameRoom }),
+      ...sessionHandlers(analyst),
+    });
+    await renderAppAt("/profile");
+
+    const glance = await screen.findByRole("region", { name: "En un coup d'œil" });
+    expect(within(glance).getByRole("link", { name: /Académie/ })).toBeInTheDocument();
+    expect(within(glance).queryByRole("link", { name: /Salle de jeu/ })).not.toBeInTheDocument();
+    expect(gameRoom).not.toHaveBeenCalled();
   });
 
   it("liste les sessions, marque celle de ce navigateur et ferme celle d'un autre appareil", async () => {

@@ -1,3 +1,4 @@
+import { useCanOpen } from "@/features/auth/hooks/useCanOpen";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import {
   type PortfolioResponse,
@@ -33,9 +34,11 @@ export function useProfileGlance() {
   const canTrade = hasPermission("portfolio:manage");
   const canLearn = hasPermission("academy:learn");
   const canCompete = hasPermission("arena:compete");
+  // Jouer est une permission à part (EXT-123) : le formateur et l'analyste apprennent sans jouer
+  const canPlay = useCanOpen()("/game-room");
   const portfolios = useListPortfolios({ query: { enabled: canTrade } });
   const learning = useGetLearningProgress({ query: { enabled: canLearn } });
-  const gameRoom = useGetGameRoom({ query: { enabled: canLearn } });
+  const gameRoom = useGetGameRoom({ query: { enabled: canPlay } });
   const challenges = useListMyChallenges({ query: { enabled: canCompete } });
 
   const courses = learning.data?.status === 200 ? learning.data.data.courses : null;
@@ -60,7 +63,7 @@ export function useProfileGlance() {
           },
     ),
     gameRoom: figureOf(
-      canLearn,
+      canPlay,
       gameRoom.isPending,
       room === null
         ? null

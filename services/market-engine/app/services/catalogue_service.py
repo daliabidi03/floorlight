@@ -203,15 +203,28 @@ class CatalogueService:
             lambda: serialize(self._active_catalogue().instruments),
         )
 
+    def featured_catalogue_json(self, serialize: Callable[[list[Instrument]], bytes]) -> bytes:
+        """Les instruments actifs du catalogue d'origine (`is_featured`, environ 60), en JSON :
+        le bandeau des cotations n'a pas à lire le catalogue élargi entier (EXT-129)."""
+        return self.cache.featured_json(
+            self.repository.catalogue_version(),
+            lambda: serialize(self._featured(self._active_catalogue().instruments)),
+        )
+
+    @staticmethod
+    def _featured(instruments: list[Instrument]) -> list[Instrument]:
+        return [instrument for instrument in instruments if instrument.is_featured]
+
     def search_instruments(
-        self, asset_class: AssetClass | None, query: str | None
+        self, asset_class: AssetClass | None, query: str | None, *, featured_only: bool = False
     ) -> list[Instrument]:
         """Les instruments d'une classe ; avec un texte, ceux qui y répondent, les mieux trouvés
         d'abord (symbole, nom, ISIN, secteur, fautes de frappe tolérées, ADR-022 D5)."""
         selected = [
             instrument
             for instrument in self._active_catalogue().instruments
-            if asset_class is None or instrument.asset_class is asset_class
+            if (asset_class is None or instrument.asset_class is asset_class)
+            and (not featured_only or instrument.is_featured)
         ]
         if query is None or not query.strip():
             return selected

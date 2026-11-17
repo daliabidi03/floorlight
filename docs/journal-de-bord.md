@@ -5,6 +5,133 @@
 
 ---
 
+## 17/11/2026 (nuit) — Fin de la mission EXT-121 à EXT-130 : filtre du catalogue, Lighthouse par rôle, vérification complète
+
+Demande : [`docs/demandes/2026-11-16-terminer-sans-arret.md`](demandes/2026-11-16-terminer-sans-arret.md). Rapport : [`docs/rapport/rapport-ext121-130.md`](rapport/rapport-ext121-130.md) (avant et après par rôle, tests, Lighthouse, décisions 1 à 22).
+
+### Fait
+
+- **Espace disque :** les étiquettes autorisées supprimées une par une (sauf `floorlight-ai-service:en-ligne-ext106`, image en service), `test-results` et `playwright-report` vidés, `docker builder prune -f`. Rien d'autre.
+- **Filtre `featuredOnly`** sur `GET /api/v1/market/instruments` (EXT-129) : market-engine (réponse gardée par version du catalogue), contrat OpenAPI, client régénéré, bandeau des cotations. Sur la plateforme : 62 instruments et 21 Kio, au lieu de 1 105 et 390 Kio.
+- **Mise en ligne, conteneur par conteneur :**
+  - market-engine à 00 h 13 (retour : `floorlight-market-engine:en-ligne-ext121-matin`) ;
+  - web à 00 h 15 (retour : `floorlight-web:en-ligne-ext121-soir`) ;
+  - les deux sains ; tunnel 200 sur l'accueil, la connexion et le tableau de bord.
+- **Parcours réels rejoués** (accueil, petit mobile, audit du site, rôles) : **59 réussis, 0 échec** (00 h 30).
+- **Lighthouse téléphone** (médiane de 3) :
+  - accueil 90, apprenant 93, formateur 96, analyste **94** (79 avant), administrateur 92 ;
+  - accessibilité 100 partout ;
+  - rapports dans `docs/rapport/lighthouse-roles/`.
+- **`task check` complet** (plateforme en marche pour garder le site consultable ; images construites famille par famille sous les seuils de disque) :
+  - lint, types, `test:e2e` (449 réussis), corpus, construction du web et des paquets Java, toutes les images : verts ;
+  - `test` : Vitest 1 650, Python (market-engine 1 440, ai-service 263, risk-lab 301, bibliothèques), gateway verts ; core-api 1 097 sur 1 098.
+- **L'échec, corrigé à sa cause :** `StatisticsApiIntegrationTest` a tourné à 00 h 00 min 57 s UTC.
+  - Le test supposait hier déjà clos ; juste après minuit UTC, le dernier rafraîchissement datait d'avant minuit et hier était encore lu en direct.
+  - Correction : le test rafraîchit d'abord.
+  - Un nouveau test reproduit le cas « minuit passé depuis le dernier rafraîchissement » : hier compté tout de suite, puis une seule fois après le rafraîchissement.
+- **Garde-fous de l'administrateur (EXT-124) relus :** `CANNOT_REMOVE_OWN_ADMIN_ROLE`, `CANNOT_DISABLE_SELF`, `AdministratorContinuityTest` ; `ROLES_CHANGED` et `USER_STATUS_CHANGED` au journal chaîné.
+- **Matrice :** EXT-121 à EXT-130 passés à ✅ avec leurs preuves.
+
+### Machine partagée
+
+MyTrainia (simulateur iOS, vérification de types, puis construction de son site vers 0 h 25) a tenu la charge haute et la mémoire d'échange pleine une bonne partie de la soirée. J'ai attendu la fin de sa construction avant les parcours réels, et une charge sous 5 (sur 1 puis 5 minutes) pour Lighthouse.
+
+---
+
+## 16/11/2026 (nuit) — Chaque rôle, son tableau de bord, ni plus ni moins (EXT-121 à EXT-130)
+
+Demande : [`docs/demandes/2026-11-16-roles-et-tableaux-de-bord.md`](demandes/2026-11-16-roles-et-tableaux-de-bord.md). Branche `feature/EXT-121-roles-tableaux-de-bord`, partie de `main` (`0ea46c66`, tag de retour `avant-ext121`).
+
+### Fait
+
+- **Phase 0 :**
+  - série EXT-107 fusionnée et verte ;
+  - tag `avant-ext121` ;
+  - disque et charge vérifiés.
+- **Phase 1, audit à partir du code :** [`docs/securite/matrice-roles.md`](securite/matrice-roles.md) et l'annexe des 393 routes × rôles.
+- **Phase 2 (EXT-121 à EXT-124), ADR-086 :**
+  - nouvelle permission `game_room:play` (V90) ;
+  - `arena:compete` retirée au formateur et à l'analyste ;
+  - risk-lab : l'analyste lit les scénarios et les seuils, l'administration seule les écrit (`require_any_permission`) ;
+  - frontend : source unique `navigation.ts` (une permission ou une liste dont une suffit), `canOpen` et `useCanOpen` pour les liens, visite guidée sans liste recopiée, page « Accès non autorisé » ;
+  - Arène : onglets selon le rôle ; Scénarios et seuils en lecture seule ;
+  - Dali : audiences « a|b », aucun lien plus large que son écran ;
+  - jeu d'évaluation des rôles : 100 % (58,3 % avec l'ancien corpus).
+- **Vérifié :**
+  - Vitest complet vert (1 624, puis les nouveaux tests) ;
+  - tests Java de Dali (6 jeux d'évaluation), `RoleBoundariesIntegrationTest`, tests de libs/auth (46), market-engine (Salle des jeux, 20) et risk-lab (17) ;
+  - tests du corpus (14).
+
+### Décision prise à ta place
+
+- **Aucune mise en ligne avant 13 h lundi 16/11.** La professeure regarde le site lundi matin, et la plateforme doit tourner sur la version entièrement verte (demande du 15/11, point 8). Les lots avancent et se vérifient sur la branche ; chaque lot est fusionné et mis en ligne conteneur par conteneur, avec le retour `avant-ext121`, une fois la matinée passée.
+
+- **Phase 3 (EXT-125 à EXT-127), ADR-087 :**
+  - nouvelles lectures :
+    - `GET /learners/overview` (F-EXT-18) ;
+    - `GET /admin/users/summary` ;
+    - modèles de Dali dans `/admin/statistics/dali` ;
+    - `POST /admin/role-previews/{role}` (audité) ;
+    - `GET /me/permissions` ;
+  - un tableau de bord par rôle, « Bonjour, prénom », badge, actions rapides ;
+  - visite de 4 à 5 étapes par rôle ;
+  - « Mes droits » ;
+  - aperçu par rôle.
+  - Boucle de design sur captures de l'interface (1 440, 768, 390 px) : police des chiffres, accords (`countOf`), phrase « À retenir » courte.
+- **Phase 5 (EXT-130), preuves :**
+  - matrice route × rôle de core-api (165 routes) et des services Python (185 routes protégées) ;
+  - IDOR des 19 routes `{portfolioId}` ;
+  - `role_permissions.json` vérifié contre la base ;
+  - parcours réel `e2e/roles.spec.ts` écrit (il tourne après la mise en ligne) ;
+  - matrice « après », guide par rôle, README.
+- **Phase 4 (EXT-128), en cours :** section « Quatre profils, une seule salle » écrite ; les captures réelles viennent après la mise en ligne.
+- **Vérifié :**
+  - Vitest complet vert ;
+  - 454 parcours de l'interface verts ;
+  - tests Java ciblés (Dali, rôles, tableaux de bord) verts.
+
+### Retour arrière
+
+- Les images en service de core-api et web n'ont plus d'enregistrement (`docker commit` impossible : contenu purgé).
+- Le retour se fait vers `avant-ext121`, la reconstruction de nuit du même `main` (0ea46c66). Le web porte la même révision que l'image en service.
+- market-engine et risk-lab : `avant-ext121` est l'image en service.
+- Script : `retour-avant-ext121.sh <service…>`.
+
+### Mise en ligne du 16/11, 10 h 21 (demande du 16/11, 10 h 20 : visite de la professeure à 12 h)
+
+- **Mise en ligne, conteneur par conteneur, chacun sain :** core-api (migration V90 appliquée, aucune erreur), market-engine, risk-lab, web. Les 20 conteneurs sont sains.
+- **API par la gateway :** chaque compte reçoit exactement sa matrice. Salle des jeux pour le trader et l'administrateur, aperçu de la classe pour le formateur et l'administrateur, seuils pour l'analyste et l'administrateur ; 403 ailleurs, 401 pour le visiteur.
+- **Parcours réel :** `e2e/roles.spec.ts` seul, 5 sur 5 (menus exacts, adresses interdites, tableau de bord du rôle, console propre), captures dans `docs/rapport/captures/roles/`. La série réelle complète, qui change le mode de market-feed, attend 16 h.
+- **Tunnel :** accueil, connexion et tableau de bord répondent 200.
+- **Lighthouse, tableau de bord sur téléphone :**
+
+  | Rôle | Performance | Accessibilité |
+  |---|---|---|
+  | Apprenant | 93 | 100 |
+  | Formateur | 89 | 100 |
+  | Analyste | 82 | 100 |
+  | Administrateur | 94 | 100 |
+
+  L'analyste et le formateur sont à corriger : élément LCP peint tard pour l'un, temps de blocage pour l'autre.
+- **Gel de 11 h 30 à 16 h :** ni redéploiement, ni redémarrage, ni build, ni série réelle ; seulement du code et des documents.
+
+### Prochaine étape
+
+- Après 16 h :
+  1. construction famille par famille (core-api, web, market-engine et risk-lab) ;
+  2. mise en ligne conteneur par conteneur ;
+  3. `task test:e2e:stack` (avec `roles.spec.ts` et ses captures) ;
+  4. captures de l'accueil ;
+  5. Lighthouse par rôle ;
+  6. PR, puis fusion si tout est vert ;
+  7. rapport final.
+
+### Problèmes ouverts
+
+- Aucun.
+
+---
+
 ## 14/11/2026 (soir) — Nouvelle série : tableau de bord, Académie, Dali mis en valeur (EXT-107 à EXT-120)
 
 Demande : [`docs/demandes/2026-11-14-design-academie-dali.md`](demandes/2026-11-14-design-academie-dali.md). Exigences EXT-107 à EXT-120 ajoutées à `docs/01`, avec l'autorisation de l'utilisateur. EXT-105 et EXT-106 servaient déjà d'étiquettes de série : la numérotation commence à EXT-107.

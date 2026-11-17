@@ -350,6 +350,9 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
       await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
       // La suite de la page arrive dans son propre script (ADR-063 D10), puis ses données
       await expect(page.getByRole("region", { name: "Questions fréquentes" })).toBeAttached();
+      // Les polices d'abord : leur arrivée a son propre test (ci-dessus) ; sur une machine chargée,
+      // elles arrivaient entre les deux mesures et changeaient la hauteur des sections (16/11)
+      await page.evaluate(() => document.fonts.ready);
 
       const whileLoading = await sectionHeights(page);
       answerRequests();

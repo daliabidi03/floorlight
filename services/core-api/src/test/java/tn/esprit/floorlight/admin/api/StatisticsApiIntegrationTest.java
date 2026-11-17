@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import tn.esprit.floorlight.TestcontainersConfiguration.TestKeys;
 import tn.esprit.floorlight.admin.domain.StatisticsReadings;
@@ -65,6 +66,9 @@ class StatisticsApiIntegrationTest {
 
     @Autowired
     private StatisticsReadings readings;
+
+    @Autowired
+    private JdbcClient jdbc;
 
     private ApiClient api;
     private String adminToken;
@@ -163,6 +167,9 @@ class StatisticsApiIntegrationTest {
 
     @Test
     void aDayThatEndedEntersTheClosedViewsAtTheNextRefreshWithoutCountingTwice() {
+        // Hier est clos : sans ce rafraîchissement, juste après minuit UTC, le dernier daterait d'avant
+        // minuit et hier serait encore lu en direct (échec du 17/11/2026 à 00 h 00 min 57 s UTC)
+        readings.refreshClosedDays();
         LocalDate yesterday = today().minusDays(1);
         clock.advance(Duration.ofDays(-1));
         aNewClientBuysOneApple();
@@ -181,6 +188,27 @@ class StatisticsApiIntegrationTest {
         readings.refreshClosedDays();
         assertThat(day(statistics(2, "REAL"), yesterday).get("ordersPlaced").asLong())
                 .isEqualTo(beforeRefresh + 1);
+    }
+
+    @Test
+    void justAfterMidnightTheDayThatEndedIsReadLiveUntilTheNextRefreshAndCountedOnce() {
+        readings.refreshClosedDays();
+        // Le dernier rafraîchissement date d'avant minuit : hier n'est pas encore clos
+        jdbc.sql("UPDATE core.statistics_refreshes SET closed_until = closed_until - interval '1 day' WHERE id = 1")
+                .update();
+        LocalDate yesterday = today().minusDays(1);
+        long before = day(statistics(2, "REAL"), yesterday).get("ordersPlaced").asLong();
+        clock.advance(Duration.ofDays(-1));
+        aNewClientBuysOneApple();
+        clock.reset();
+
+        // Lu en direct : compté tout de suite
+        assertThat(day(statistics(2, "REAL"), yesterday).get("ordersPlaced").asLong())
+                .isEqualTo(before + 1);
+        // Puis clos par le rafraîchissement suivant, sans compter deux fois
+        readings.refreshClosedDays();
+        assertThat(day(statistics(2, "REAL"), yesterday).get("ordersPlaced").asLong())
+                .isEqualTo(before + 1);
     }
 
     @Test

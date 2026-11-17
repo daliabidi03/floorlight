@@ -239,6 +239,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-EXT-15 | Sous-périodes (walk-forward) | EXT-35 | `backtest/uncertainty.py::walk_forward_windows` | `test_uncertainty.py` | ✅ |
 | F-EXT-16 | Probabilité de perte, moyenne des 5 % pires | EXT-35 | `backtest/uncertainty.py::loss_probability`, `worst_share_average` | `test_uncertainty.py` | ✅ |
 | F-EXT-17 | Verdict « robuste » ou « fragile » | EXT-35 | `backtest/uncertainty.py::verdict_of` | `test_uncertainty.py`, `test_strategy_studies_integration.py` | ✅ |
+| F-EXT-18 | La classe en un coup d'œil : apprenants actifs, progression moyenne d'un parcours, apprenants en difficulté | EXT-126 | `core-api learning/domain/ClassroomOverview.java#of` | `ClassroomOverviewTest`, `ClassroomOverviewIntegrationTest` | ✅ |
 | F-GAM-01 | Un niveau réussi | EXT-40 | `market-engine/app/domain/game_room.py::outcome_of`, `unlocked_levels` | `test_game_room.py`, `test_game_room_integration.py` | ✅ |
 | F-GAM-02 | Score d'un niveau, score cumulé | EXT-40 | `game_room.py::level_score`, `total_score` | `test_game_room.py` | ✅ |
 | F-GAM-03 | Rapport de fin de niveau | EXT-41 | `game_room.py::level_report` | `test_game_room.py` | ✅ |
@@ -2404,6 +2405,18 @@ Prix d'une obligation au coupon de 5 %, à deux ans, sur une courbe plate à 5 %
 **Exemple à la main.** Rendements (0,05 ; 0,10 ; −0,02 ; 0,08 ; 0,01) : 20 % ≤ 40 % ; sous-périodes (0,02 ; −0,01 ; 0,03 ; 0,01) : 3 sur 4 ; frais doublés : +4 % ; voisins (+3 % ; +1 %) : robuste. Sous-périodes (0,02 ; −0,01 ; −0,03 ; −0,01) et frais doublés −0,5 % : fragile (sous-périodes, frais doublés).
 
 **Unité :** sans unité. **Source :** seuils choisis par l'équipe, à valider par l'encadrant (ADR-046). **Test :** `test_uncertainty.py`, `test_strategy_studies_integration.py`.
+
+### F-EXT-18 — La classe en un coup d'œil (tableau de bord du formateur)
+
+**Définition.** Pour $N$ apprenants suivis (comptes clients non supprimés), au moment $t$ :
+
+- **actifs** : ceux dont la dernière activité (lecture, quiz, exercice) date de moins de 7 jours, $t - a_i \le 7\ \text{j}$ ;
+- **progression moyenne d'un parcours** de $L$ leçons : parmi les $n$ apprenants qui ont lu au moins une de ses leçons, la moyenne de leur part de leçons validées (quiz réussi), $\bar p = \frac{1}{n}\sum_i v_i / L$ ; aucune valeur (et non 0) si $n = 0$ ;
+- **en difficulté** : au moins 2 leçons dont le quiz a été tenté sans jamais être réussi ; les 5 plus en difficulté sont montrés, puis les plus récemment actifs.
+
+**Exemple à la main.** Parcours Débutant de 4 leçons. Amira a validé 3 leçons, Brahim 1, Chiraz n'a rien lu : $\bar p = (3/4 + 1/4)/2 = 0{,}5$, soit 50 % sur 2 apprenants. Brahim a raté les quiz de 3 leçons : en difficulté. Amira, active la veille, compte parmi les actifs ; Brahim, actif il y a 14 jours, non.
+
+**Unité :** un nombre d'apprenants ; une part entre 0 et 1, affichée en pourcentage. **Source :** seuils choisis pour le tableau de bord (7 jours, 2 quiz), notés dans l'ADR-087. **Test :** `ClassroomOverviewTest` (cet exemple), `ClassroomOverviewIntegrationTest`.
 
 ## Salle des jeux (F-GAM)
 

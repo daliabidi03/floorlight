@@ -98,6 +98,7 @@ public enum PlatformModule {
                     USER_RENAMED,
                     PASSWORD_RESET_SENT_BY_ADMIN,
                     SESSIONS_REVOKED_BY_ADMIN,
+                    ROLE_PREVIEW_OPENED,
                     USER_DELETED_BY_ADMIN,
                     AUDIT_VERIFIED,
                     DEMO_CLIENTS_GENERATED,

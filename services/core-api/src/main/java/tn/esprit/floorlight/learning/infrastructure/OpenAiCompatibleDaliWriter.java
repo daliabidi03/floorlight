@@ -111,6 +111,20 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
         return client != null && !models.isEmpty();
     }
 
+    @Override
+    public List<ModelState> modelStates() {
+        if (!isEnabled()) {
+            return List.of();
+        }
+        Instant now = clock.instant();
+        return models.stream()
+                .map(name -> {
+                    Instant until = restingUntil.get(name);
+                    return new ModelState(name, until != null && until.isAfter(now) ? until : null);
+                })
+                .toList();
+    }
+
     /**
      * La réponse du premier modèle de la liste qui en donne une : un modèle retiré, au bout de son
      * quota (chaque modèle a le sien) ou muet laisse la place au suivant. Tous en échec : rien, et

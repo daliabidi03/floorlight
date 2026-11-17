@@ -205,10 +205,11 @@ class UserAdministrationIntegrationTest {
 
         assertThat(roles.size()).isEqualTo(4);
         assertThat(roles.toString()).contains("Administrateur").contains("stress_test:run");
-        // 25 permissions, plus « game_room:manage » de la Salle des jeux administrée (V70, EXT-47) et
-        // « announcements:send » des annonces (V72, EXT-55)
+        // 25 permissions, plus « game_room:manage » de la Salle des jeux administrée (V70, EXT-47),
+        // « announcements:send » des annonces (V72, EXT-55) et « game_room:play », jouer les
+        // niveaux (V90, EXT-123)
         JsonNode permissions = api.body(api.get("/api/v1/admin/permissions", adminToken));
-        assertThat(permissions.size()).isEqualTo(27);
-        assertThat(permissions.toString()).contains("game_room:manage", "announcements:send");
+        assertThat(permissions.size()).isEqualTo(28);
+        assertThat(permissions.toString()).contains("game_room:manage", "announcements:send", "game_room:play");
     }
 }

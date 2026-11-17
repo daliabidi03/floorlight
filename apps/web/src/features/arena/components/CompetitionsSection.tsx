@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import type { CompetitionResponse } from "@/shared/lib/api/generated/core-api";
@@ -29,6 +30,10 @@ function inListOrder(competitions: CompetitionResponse[]): CompetitionResponse[]
   );
 }
 
+/** `/arena?nouveau=concours` ouvre l'éditeur d'un nouveau concours (action rapide, EXT-126). */
+const NEW_PARAMETER = "nouveau";
+const NEW_COMPETITION = "concours";
+
 /** L'éditeur : fermé, ouvert pour un nouveau concours (null) ou pour en modifier un. */
 type Editing = { competition: CompetitionResponse | null } | null;
 
@@ -42,7 +47,10 @@ export function CompetitionsSection() {
   const canJoin = hasPermission("order:place");
   const { competitions, error, retry } = useCompetitions();
   const join = useJoinCompetitionAction();
-  const [editing, setEditing] = useState<Editing>(null);
+  const [params] = useSearchParams();
+  const [editing, setEditing] = useState<Editing>(() =>
+    canManage && params.get(NEW_PARAMETER) === NEW_COMPETITION ? { competition: null } : null,
+  );
   const changes = useCompetitionChanges(() => {
     setEditing(null);
   });
