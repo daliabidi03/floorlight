@@ -1,0 +1,4 @@
+{
+  "reason": "Ces tours, justes le soir de la mesure (17/11/2026), citent un passage trouvé par la recherche par le sens (vecteurs d'ai-service, ADR-078). Les tests d'intégration n'ont pas ai-service : la recherche par les mots seule y cite un autre passage, avec les mêmes réponses du modèle. Constaté deux fois de suite, à l'identique.",
+  "turns": ["C01.2", "C01.3", "C02.3", "C03.2", "C07.1", "C23.1", "C23.2", "C27.1", "C39.3", "C42.1", "M01.3"]
+}

@@ -97,6 +97,11 @@ Objectifs : première phrase en moins de 2 s, réponse complète en moins de 6 s
 
 Tant que la mesure n'est pas faite, EXT-117 reste « fait, à mesurer » dans la matrice, et EXT-120 « préparé ».
 
+**Mise à jour du 17/11/2026 (mesure faite) :** résultats dans [`docs/evaluations/dali-2026-11-17-mesure-finale.md`](../evaluations/dali-2026-11-17-mesure-finale.md).
+
+- Le rejeu (point 2) ne peut pas refaire la recherche par le sens : ai-service n'est pas dans les tests d'intégration. Les tours dont la source en dépend (11 sur 73 justes) sont nommés, avec la raison, dans `dali/recording/semantic-search-turns.json` ; les 62 autres sont gardés.
+- Le modèle joué (point 3) retrouve une réponse par l'empreinte du prompt entier : il lit maintenant le corps envoyé par morceaux par core-api. Les prompts qui portent une donnée vivante ne s'y retrouvent pas, comme prévu.
+
 ## Conséquences
 
 - Nouveaux : `DaliAnswerCache` ; `OpenAiCompatibleDaliWriter` (repos d'un modèle) ; `DaliAssistant` (fils virtuels, `Reading`) ; route `/questions/stream` ; `postEventStream`, `DaliPendingExchange`.
