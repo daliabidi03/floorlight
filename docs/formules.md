@@ -258,6 +258,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-GAM-05 | Ce que projettent les modèles | EXT-39 | `market-engine/app/domain/game_tools.py::project`, `fit_mean_reversion` | `test_game_tools.py` | ✅ |
 | F-GAM-06 | Ce que décident les stratégies | EXT-39 | `game_tools.py::strategy_advice` | `test_game_tools.py` | ✅ |
 | F-GAM-07 | Ce que choisit l'agent (Q-learning) | EXT-39 | `game_tools.py::train_agent` | `test_game_tools.py` | ✅ |
+| F-GAM-08 | Durée choisie d'une partie : séances et rythme de l'horloge | EXT-153 | `market-engine/app/domain/game_session.py::sessions_for`, `seconds_per_session` | `test_game_session.py`, `test_game_room_integration.py` | ✅ |
 
 ## Marché (F-MKT)
 
@@ -2583,3 +2584,11 @@ Prix d'une obligation au coupon de 5 %, à deux ans, sur une courbe plate à 5 %
 **Exemple à la main.** Fourchette 10 pb, courtage 5 pb : c = 5 + 5 = 10 pb = 0,1 %. Cours +1 % par séance sans volatilité : être investi rapporte ln 1,01 = 0,995 % par séance, plus que le coût d'entrée de 0,1 % : l'agent apprend à être investi ; à −1 % par séance, il apprend les liquidités.
 
 **Unité :** décision, valeur Q en rendement log. **Source :** Sutton et Barto, *Reinforcement Learning: An Introduction*, 2e éd., 2018, §6.5. **Test :** `test_game_tools.py`.
+
+### F-GAM-08 — Durée choisie d'une partie : séances et rythme de l'horloge
+
+- **Exigence :** EXT-153.
+- **Définition :** une partie se joue en $m \in \{15, 20, 25, 30\}$ minutes. 15 minutes est la partie telle que le scénario l'écrit ($n_0$ séances). Pour un scénario fictif ou simulé : $n = \min\big(n_{max},\ \max(n_{min},\ \mathrm{arrondi}(n_0 \cdot m / 15))\big)$, avec $n_{min} = \max(10, \text{phases})$ et $n_{max} = \min(60, 30 \times \text{phases})$ ; chaque phase garde sa part de la durée et son mouvement total (`rescaled_phases`, EXT-49). Une crise réelle garde ses $n_0$ séances, celles qui ont eu lieu (règle d'or 19). L'horloge avance d'une séance toutes les $60\,m / n$ secondes.
+- **Exemple calculé à la main :** deux phases de 5 séances ($n_0 = 10$). 30 minutes : $10 \times 30 / 15 = $ **20 séances**, 10 par phase. 25 minutes : $16{,}7 \to$ **17**. 40 séances en 30 minutes : une toutes les **45 s**.
+- **Implémentation :** `market-engine app/domain/game_session.py` (`sessions_for`, `with_duration`, `seconds_per_session`), `services/game_room_service.py::start`
+- **Test :** `test_game_session.py`, `test_a_longer_game_has_more_sessions_and_a_clock_that_ends_on_time`

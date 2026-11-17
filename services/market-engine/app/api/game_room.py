@@ -16,6 +16,7 @@ from app.schemas.game_room import (
     GameRoomResponse,
     GameRunResponse,
     GameToolsResponse,
+    StartGameRunRequest,
     to_game_room_response,
     to_game_run_response,
     to_game_tools_response,
@@ -63,9 +64,18 @@ def get_game_room(user: CurrentUser, game_room: GameRoom) -> GameRoomResponse:
     responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
 )
 def start_game_run(
-    level_code: LevelPath, user: CurrentUser, game_room: GameRoom, response: Response
+    level_code: LevelPath,
+    user: CurrentUser,
+    game_room: GameRoom,
+    response: Response,
+    request: StartGameRunRequest | None = None,
 ) -> GameRunResponse:
-    view = game_room.start(user.user_id, level_code, user.has_permission(TESTER_PERMISSION))
+    view = game_room.start(
+        user.user_id,
+        level_code,
+        user.has_permission(TESTER_PERMISSION),
+        None if request is None else request.duration_minutes,
+    )
     response.headers["Location"] = f"{API_PREFIX}/game-room/runs/{view.run.id}"
     return to_game_run_response(view)
 

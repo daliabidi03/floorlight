@@ -12,6 +12,8 @@ interface RunStatusCardProps {
   /** Un coup a été refusé : la lecture s'arrête. */
   hasProblem?: boolean;
   onAdvance: (sessions: number) => void;
+  /** Le rythme de la durée choisie dans la Salle des jeux (EXT-153). */
+  chosenSeconds?: number | null;
 }
 
 /** Où en est la partie : la séance, la valeur et celle de l'investisseur passif ; le temps. */
@@ -20,6 +22,7 @@ export function RunStatusCard({
   isMoving,
   hasProblem = false,
   onAdvance,
+  chosenSeconds = null,
 }: RunStatusCardProps) {
   const currency = run.scenario.currency as CurrencyCode;
   const last = run.sessions.at(-1);
@@ -48,6 +51,7 @@ export function RunStatusCard({
             isMoving={isMoving}
             hasProblem={hasProblem}
             onAdvance={onAdvance}
+            chosenSeconds={chosenSeconds}
           />
         </div>
       )}

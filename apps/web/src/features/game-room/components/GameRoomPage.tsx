@@ -1,4 +1,5 @@
 import { Trophy } from "lucide-react";
+import { useSearchParams } from "react-router";
 
 import { formatNumber } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -12,6 +13,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { useGameRoom } from "../hooks/useGameRoom";
 import { useStartGameRun } from "../hooks/useStartGameRun";
 import { GAME_ROOM_LEADERBOARD_PATH } from "../utils/game-room-paths";
+import { GameBriefingModal } from "./GameBriefingModal";
 import { LevelCard } from "./LevelCard";
 
 const SKELETON_CHAPTERS = 2;
@@ -23,6 +25,12 @@ const SKELETON_CHAPTERS = 2;
 export function GameRoomPage() {
   const { room, isLoading, error, retry } = useGameRoom();
   const starting = useStartGameRun();
+  // Le briefing du niveau choisi (EXT-152) vit dans l'adresse : « Niveau suivant » y mène aussi
+  const [params, setParams] = useSearchParams();
+  const briefedCode = params.get("niveau");
+  const briefed = room?.chapters
+    .flatMap((chapter) => chapter.levels)
+    .find((level) => level.code === briefedCode && level.isOpen);
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
@@ -94,7 +102,7 @@ export function GameRoomPage() {
                     key={level.code}
                     level={level}
                     onStart={() => {
-                      starting.start(level.code);
+                      setParams({ niveau: level.code });
                     }}
                     isStarting={starting.startingCode === level.code}
                     isBusy={starting.startingCode !== null}
@@ -104,6 +112,19 @@ export function GameRoomPage() {
             </Card>
           ))}
           <p className="text-sm text-text-muted">{room.disclaimer}</p>
+          {briefed !== undefined && (
+            <GameBriefingModal
+              key={briefed.code}
+              level={briefed}
+              isStarting={starting.startingCode === briefed.code}
+              onClose={() => {
+                setParams({});
+              }}
+              onStart={(minutes) => {
+                starting.start(briefed.code, minutes);
+              }}
+            />
+          )}
         </>
       )}
     </div>

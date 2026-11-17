@@ -17,7 +17,6 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useGameRun } from "../hooks/useGameRun";
-import { useStartGameRun } from "../hooks/useStartGameRun";
 import { natureBadgeOf, PLAYING } from "../utils/game-labels";
 import { GAME_ROOM_PATH } from "../utils/game-room-paths";
 import { DrawdownMeter } from "./DrawdownMeter";
@@ -32,7 +31,6 @@ import { PlayerToolsCard } from "./PlayerToolsCard";
 export function GameRunPage() {
   const { gameRunId = "" } = useParams();
   const { run, play, error, retry } = useGameRun(gameRunId);
-  const starting = useStartGameRun();
   const scenario = play.run;
   return (
     <div className="flex flex-col gap-6">
@@ -55,14 +53,7 @@ export function GameRunPage() {
       {(run === null || scenario === null) && error === null && play.error === null && (
         <Skeleton className="h-96" />
       )}
-      {starting.problem !== null && (
-        <Notice tone="warning" title="Niveau non ouvert">
-          {starting.problem}
-        </Notice>
-      )}
-      {run !== null && run.status !== PLAYING && (
-        <LevelReportCard run={run} onStart={starting.start} startingCode={starting.startingCode} />
-      )}
+      {run !== null && run.status !== PLAYING && <LevelReportCard run={run} />}
       {run !== null && scenario !== null && (
         <>
           {play.moveProblem !== null && (
@@ -80,6 +71,7 @@ export function GameRunPage() {
             isMoving={play.isMoving}
             hasProblem={play.moveProblem !== null}
             onAdvance={play.advance}
+            chosenSeconds={run.secondsPerSession ?? null}
           />
           <RunCandlesChart run={scenario} />
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">

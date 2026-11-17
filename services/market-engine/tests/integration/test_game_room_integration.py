@@ -83,6 +83,13 @@ def test_a_new_player_sees_five_chapters_and_only_the_first_level_open(
     # Une crise réelle dit où se cotent ses instruments (EXT-26) ; le change n'a pas de place
     assert [place["mic"] for place in levels["dette-2011"]["places"]] == ["XNYS", "XETR", "XCME"]
     assert levels[FIRST_LEVEL]["places"] == []
+    # Le briefing (EXT-152) : contexte, objectif, règles, perte permise, ce qu'il faut surveiller
+    briefing = levels[FIRST_LEVEL]["briefing"]
+    assert briefing["context"] and briefing["objective"]
+    assert briefing["allowedLoss"] == pytest.approx(0.15)
+    assert any("15" in rule for rule in briefing["rules"])
+    assert briefing["watch"][0].startswith("Les actifs : ")
+    assert levels["dette-2011"]["briefing"]["isReal"] is True
 
 
 def test_a_learner_who_does_not_play_cannot_open_the_game_room(
@@ -173,6 +180,9 @@ def test_a_level_is_played_judged_once_and_opens_the_next(
     assert len(judged["happened"]) == 3
     assert judged["happened"][0].startswith("« Des semaines sans histoire »")
     assert judged["better"]
+    # Le débriefing (EXT-154) : la leçon et l'origine du scénario, une fois la partie jugée
+    assert run["lesson"] is None
+    assert judged["lesson"] and judged["inspiration"]
 
     # Relue, la partie garde son jugement : il n'est rendu qu'une fois
     again = api.get(f"{ROUTE}/runs/{run['id']}", headers=headers).json()
@@ -202,6 +212,26 @@ def test_a_level_is_played_judged_once_and_opens_the_next(
     ).json()
     [line] = [line for line in board if line["ownerId"] == str(owner)]
     assert line == {"ownerId": str(owner), "score": judged["score"], "passedLevels": 1}
+
+
+def test_a_longer_game_has_more_sessions_and_a_clock_that_ends_on_time(
+    api: TestClient, learner: Callable[[UUID], dict[str, str]]
+) -> None:
+    headers = learner(uuid4())
+    room = api.get(ROUTE, headers=headers).json()
+    base_sessions = levels_of(room)[FIRST_LEVEL]["briefing"]["sessions"]
+
+    run = api.post(
+        f"{ROUTE}/levels/{FIRST_LEVEL}/runs", json={"durationMinutes": 30}, headers=headers
+    ).json()
+
+    sessions = min(60, base_sessions * 2)
+    assert run["durationMinutes"] == 30
+    assert run["secondsPerSession"] == pytest.approx(30 * 60 / sessions)
+    refused = api.post(
+        f"{ROUTE}/levels/{FIRST_LEVEL}/runs", json={"durationMinutes": 45}, headers=headers
+    )
+    assert refused.status_code == 400
 
 
 def test_a_run_belongs_to_its_player(

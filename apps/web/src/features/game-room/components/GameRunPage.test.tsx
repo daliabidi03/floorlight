@@ -1,5 +1,4 @@
 import { screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { formatRate } from "@/shared/i18n/format";
@@ -83,7 +82,6 @@ describe("Une partie de la Salle des jeux (EXT-39 à EXT-41)", () => {
   });
 
   it("montre le rapport de fin de niveau et ouvre le niveau suivant", async () => {
-    const user = userEvent.setup();
     const { fetchSpy } = open({
       ...gameRunHandlers(FAKE_GAME_PASSED, FAKE_SCENARIO_FINISHED),
       "POST /api/v1/market/game-room/levels/la-rumeur/runs": () =>
@@ -104,11 +102,14 @@ describe("Une partie de la Salle des jeux (EXT-39 à EXT-41)", () => {
       within(report).getByText("Simulation éducative — pas un conseil en investissement."),
     ).toBeVisible();
 
-    await user.click(within(report).getByRole("button", { name: "Niveau suivant" }));
-
-    expect(fetchSpy).toHaveBeenCalledWith(
+    // Le niveau suivant commence par son briefing (EXT-152) : aucune partie n'est lancée d'ici
+    expect(within(report).getByRole("link", { name: "Niveau suivant" })).toHaveAttribute(
+      "href",
+      "/game-room?niveau=la-rumeur",
+    );
+    expect(fetchSpy).not.toHaveBeenCalledWith(
       "/api/v1/market/game-room/levels/la-rumeur/runs",
-      expect.objectContaining({ method: "POST" }),
+      expect.anything(),
     );
   });
 

@@ -25,6 +25,12 @@ from app.domain.game_room import (
     total_score,
     unlocked_levels,
 )
+from app.domain.game_session import (
+    Briefing,
+    briefing_of,
+    seconds_per_session,
+    with_duration,
+)
 from app.domain.game_tools import (
     AgentAdvice,
     Projection,
@@ -78,6 +84,8 @@ class LevelProgress:
     is_enabled: bool
     # Les places des instruments rejoués, pour une crise réelle (EXT-26) ; aucune sinon
     places: list[ListingPlace]
+    # Ce qu'on sait avant de jouer (EXT-152) ; aucun pour un scénario retiré
+    briefing: Briefing | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -165,6 +173,7 @@ class GameRoomService:
                     attempts=sum(1 for run in runs if run.level_code == level.code),
                     is_enabled=level.is_enabled,
                     places=_places_of(definitions, level, places),
+                    briefing=_briefing_of(definitions, level),
                 )
                 for level in levels
             ],
@@ -172,7 +181,14 @@ class GameRoomService:
             is_tester=is_tester,
         )
 
-    def start(self, owner_id: UUID, level_code: str, is_tester: bool = False) -> GameRunView:
+    def start(
+        self,
+        owner_id: UUID,
+        level_code: str,
+        is_tester: bool = False,
+        duration_minutes: int | None = None,
+    ) -> GameRunView:
+        """Une partie commence ; `duration_minutes` (15 à 30) règle ses séances et son horloge."""
         level = self._level(level_code)
         overview = self.overview(owner_id, is_tester)
         progress = next(item for item in overview.levels if item.level.code == level_code)
@@ -187,8 +203,13 @@ class GameRoomService:
         scenario = self.scenarios.start(
             owner_id,
             level.scenario_code,
-            lambda definition: adjusted_scenario(definition, level),
+            lambda definition: (
+                adjusted_scenario(definition, level)
+                if duration_minutes is None
+                else with_duration(adjusted_scenario(definition, level), duration_minutes)
+            ),
         )
+        sessions = sum(phase.sessions for phase in scenario.run.scenario.phases)
         run = GameRun(
             id=uuid4(),
             owner_id=owner_id,
@@ -202,6 +223,12 @@ class GameRoomService:
             started_at=self.clock(),
             finished_at=None,
             is_test=is_tester,
+            duration_minutes=duration_minutes,
+            seconds_per_session=(
+                None
+                if duration_minutes is None
+                else seconds_per_session(sessions, duration_minutes)
+            ),
         )
         self.repository.insert_run(run)
         return self._view(run, level, scenario)
@@ -323,6 +350,13 @@ class GameRoomService:
         if level is None:
             raise LevelNotFoundError
         return level
+
+
+def _briefing_of(definitions: dict[str, Scenario], level: Level) -> Briefing | None:
+    found = definitions.get(level.scenario_code)
+    return (
+        None if found is None else briefing_of(adjusted_scenario(found, level), level.max_drawdown)
+    )
 
 
 def _title_of(definitions: dict[str, Scenario], level: Level) -> str:

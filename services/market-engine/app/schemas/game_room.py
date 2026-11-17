@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 from uuid import UUID
 
 from pydantic import Field
@@ -31,6 +32,25 @@ class GamePlaceResponse(CamelModel):
     city: str
 
 
+class GameBriefingResponse(CamelModel):
+    """Ce qu'on sait avant de jouer (EXT-152) ; rien de ce qui va arriver."""
+
+    context: str
+    objective: str
+    allowed_loss: float = Field(description="Perte maximale permise depuis le plus haut")
+    rules: list[str]
+    watch: list[str] = Field(description="Ce qu'il faut surveiller pendant la partie")
+    sessions: int = Field(description="Séances de la partie telle qu'écrite (15 minutes)")
+    is_real: bool = Field(description="Vrai : une crise réelle, dont la durée ne change jamais")
+
+
+class StartGameRunRequest(CamelModel):
+    duration_minutes: Literal[15, 20, 25, 30] | None = Field(
+        default=None,
+        description="Durée choisie ; plus longue, une partie fictive ou simulée a plus de séances",
+    )
+
+
 class GameLevelResponse(CamelModel):
     code: str = Field(examples=["la-bulle"])
     chapter: int
@@ -52,6 +72,9 @@ class GameLevelResponse(CamelModel):
     attempts: int
     places: list[GamePlaceResponse] = Field(
         description="Places de cotation des instruments rejoués (crise réelle) ; aucune sinon"
+    )
+    briefing: GameBriefingResponse | None = Field(
+        default=None, description="Le briefing ; aucun pour un scénario retiré"
     )
 
 
@@ -91,6 +114,19 @@ class GameRunResponse(CamelModel):
     score: int | None
     happened: list[str] = Field(description="Ce qui s'est passé et pourquoi")
     better: list[str] = Field(description="Ce que vous auriez pu mieux faire")
+    lesson: str | None = Field(
+        default=None, description="La leçon du scénario, donnée une fois la partie jugée"
+    )
+    inspiration: str | None = Field(
+        default=None, description="D'où vient le scénario, donné une fois la partie jugée"
+    )
+    orders: int = Field(default=0, description="Ordres passés pendant la partie")
+    duration_minutes: int | None = Field(
+        default=None, description="Durée choisie (15 à 30 minutes) ; vide : celle du scénario"
+    )
+    seconds_per_session: float | None = Field(
+        default=None, description="Le rythme de l'horloge pour finir dans la durée choisie"
+    )
     started_at: datetime
     finished_at: datetime | None
     disclaimer: str = DISCLAIMER
@@ -140,6 +176,19 @@ def to_game_room_response(overview: GameOverview) -> GameRoomResponse:
                             GamePlaceResponse(mic=place.mic, name=place.name, city=place.city)
                             for place in item.places
                         ],
+                        briefing=(
+                            None
+                            if item.briefing is None
+                            else GameBriefingResponse(
+                                context=item.briefing.context,
+                                objective=item.briefing.objective,
+                                allowed_loss=item.briefing.allowed_loss,
+                                rules=item.briefing.rules,
+                                watch=item.briefing.watch,
+                                sessions=item.briefing.sessions,
+                                is_real=item.briefing.is_real,
+                            )
+                        ),
                     )
                 )
                 for item in overview.levels
@@ -160,6 +209,8 @@ def to_game_room_response(overview: GameOverview) -> GameRoomResponse:
 def to_game_run_response(view: GameRunView) -> GameRunResponse:
     run, level = view.run, view.level
     report = run.report or {}
+    scenario = view.scenario.run.scenario
+    is_judged = run.status != "PLAYING"
     return GameRunResponse(
         id=run.id,
         level_code=level.code,
@@ -176,6 +227,11 @@ def to_game_run_response(view: GameRunView) -> GameRunResponse:
         score=run.score,
         happened=list(report.get("happened", [])),
         better=list(report.get("better", [])),
+        lesson=scenario.lesson if is_judged else None,
+        inspiration=scenario.inspiration if is_judged else None,
+        orders=len(view.scenario.run.state.trades),
+        duration_minutes=run.duration_minutes,
+        seconds_per_session=run.seconds_per_session,
         started_at=run.started_at,
         finished_at=run.finished_at,
     )
