@@ -2,6 +2,8 @@ import { type AccountResponse, useGetMyProfile } from "@/shared/lib/api/generate
 import { type ProblemDetails, toProblem } from "@/shared/lib/api/problem";
 import { useSessionStore } from "@/shared/lib/session-store";
 
+import { useStartupReads } from "./useStartupReads";
+
 export interface CurrentUser {
   account: AccountResponse | null;
   isLoading: boolean;
@@ -20,10 +22,17 @@ export interface CurrentUser {
   hasPermission: (permission: string) => boolean;
 }
 
-/** Compte de l'utilisateur connecté (pseudonyme, rôles, permissions), lu dans /api/v1/me. */
+/**
+ * Compte de l'utilisateur connecté (pseudonyme, rôles, permissions), lu dans /api/v1/me. À
+ * l'ouverture, il arrive avec le reste de l'ouverture (ADR-094) : le profil n'est lu seul que si
+ * elle a échoué, ou plus tard, une fois périmé.
+ */
 export function useCurrentUser(): CurrentUser {
   const isAuthenticated = useSessionStore((state) => state.status === "authenticated");
-  const profile = useGetMyProfile({ query: { enabled: isAuthenticated, staleTime: 60_000 } });
+  const { isSettled } = useStartupReads(isAuthenticated);
+  const profile = useGetMyProfile({
+    query: { enabled: isAuthenticated && isSettled, staleTime: 60_000 },
+  });
   const account = isAuthenticated && profile.data?.status === 200 ? profile.data.data : null;
   return {
     account,

@@ -15,6 +15,7 @@ import { fakeAgentRun, fakeAgentRunSummary } from "@/test/fake-agent";
 import { fakeAssetScore, fakeMarketSignals, fakePredictionAnalysis } from "@/test/fake-ai";
 import { fakeBacktest, fakeBacktestSummary } from "@/test/fake-strategies";
 import { captureDownloads } from "@/test/downloads";
+import { createAppQueryClient } from "@/shared/lib/query-client";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -649,5 +650,51 @@ describe("Mes prédictions gardées (IA-PRD-01, UI-09)", () => {
     expect(
       await screen.findByText("Vos prédictions sont indisponibles pour le moment."),
     ).toBeInTheDocument();
+  });
+});
+
+describe("Mes analyses en lectures groupées (NFR-01, ADR-094)", () => {
+  /** Les neuf lectures séparées que les deux lectures groupées remplacent. */
+  const SEPARATE_READS = [
+    "/api/v1/market/backtests",
+    "/api/v1/market/strategy-studies",
+    "/api/v1/market/pairs-backtests",
+    "/api/v1/market/jobs",
+    "/api/v1/ai/prediction-analyses",
+    "/api/v1/ai/agent-runs",
+    "/api/v1/ai/portfolio-recommendations/mine",
+    "/api/v1/ai/asset-analyses",
+    "/api/v1/ai/jobs",
+  ];
+
+  it("lit le moteur de marché et l'IA en une requête chacun, et montre les mêmes analyses", async () => {
+    const fetchSpy = stubAnalyses({
+      "GET /api/v1/market/jobs": () => jsonResponse(200, [FAILED_BACKTEST_JOB]),
+    });
+    // Le cache de l'application : la fraîcheur des listes rangées compte ici
+    await renderAppAt("/my-analyses", createAppQueryClient());
+
+    const table = await screen.findByRole("table", { name: "Toutes mes analyses" });
+    await waitFor(() => {
+      expect(within(table).getAllByRole("row")).toHaveLength(4);
+    });
+    const paths = fetchSpy.mock.calls.map(([input]) => new URL(input, "http://localhost").pathname);
+    expect(paths.filter((path) => path === "/api/v1/market/my-analyses")).toHaveLength(1);
+    expect(paths.filter((path) => path === "/api/v1/ai/my-analyses")).toHaveLength(1);
+    expect(paths.filter((path) => SEPARATE_READS.includes(path))).toEqual([]);
+  });
+
+  it("relit chaque liste seule si une lecture groupée échoue", async () => {
+    const fetchSpy = stubAnalyses({
+      "GET /api/v1/market/my-analyses": () => jsonResponse(503, { status: 503 }),
+    });
+    await renderAppAt("/my-analyses", createAppQueryClient());
+
+    const table = await screen.findByRole("table", { name: "Toutes mes analyses" });
+    await waitFor(() => {
+      expect(within(table).getByRole("link", { name: FIRST.name })).toBeInTheDocument();
+    });
+    const paths = fetchSpy.mock.calls.map(([input]) => new URL(input, "http://localhost").pathname);
+    expect(paths).toContain("/api/v1/market/backtests");
   });
 });

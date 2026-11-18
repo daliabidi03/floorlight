@@ -13,6 +13,7 @@ import {
   profilePreferencesOf,
   usePreferencesStore,
 } from "@/shared/lib/preferences-store";
+import { useStartupReads } from "@/features/auth/hooks/useStartupReads";
 import { useSessionStore } from "@/shared/lib/session-store";
 
 function fromPayload(payload: PreferencesPayload): ProfilePreferences {
@@ -34,7 +35,9 @@ function toPayload(preferences: ProfilePreferences): PreferencesPayload {
  */
 export function usePreferencesSync(): void {
   const isAuthenticated = useSessionStore((state) => state.status === "authenticated");
-  const saved = useGetMyPreferences({ query: { enabled: isAuthenticated } });
+  // À l'ouverture, les préférences arrivent avec le reste (ADR-094) : lues seules seulement après
+  const { isSettled } = useStartupReads(isAuthenticated);
+  const saved = useGetMyPreferences({ query: { enabled: isAuthenticated && isSettled } });
   const queryClient = useQueryClient();
   const { mutate: save } = useUpdateMyPreferences({
     mutation: {

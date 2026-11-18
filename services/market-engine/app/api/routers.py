@@ -44,9 +44,11 @@ from app.api import (
     islamic_screening,
     jobs,
     macro,
+    market_opening,
     market_overview,
     market_status,
     model_parameters,
+    my_analyses,
     news,
     news_feeds,
     option_lab,
@@ -87,6 +89,8 @@ protected_router = APIRouter(
 protected_router.include_router(access.router)
 protected_router.include_router(catalogue.router)
 protected_router.include_router(market_status.router)
+protected_router.include_router(market_opening.router)
+protected_router.include_router(my_analyses.router)
 protected_router.include_router(strategy_studies.router)
 protected_router.include_router(curve_lab.router)
 protected_router.include_router(islamic_screening.router)

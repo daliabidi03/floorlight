@@ -37,16 +37,20 @@ function screenModulesLoaded(router: MemoryRouter): Promise<void> {
 
 /**
  * Rend l'application complète à l'adresse demandée, comme dans le navigateur. Le routeur est
- * renvoyé pour vérifier l'adresse finale (ex. aucune redirection inattendue).
+ * renvoyé pour vérifier l'adresse finale (ex. aucune redirection inattendue). Un test qui compte les
+ * requêtes donne le cache de l'application (createAppQueryClient) : sa fraîcheur en décide.
  *
  * Les écrans sont chargés à la demande : la fonction attend que le module de l'écran soit arrivé
  * avant de rendre la main. Les attentes du test (findBy…, waitFor, une seconde au plus) mesurent
  * alors l'écran lui-même, pas l'import de ses modules, plus lent quand la machine est chargée.
  */
-export async function renderAppAt(path: string) {
+export async function renderAppAt(
+  path: string,
+  queryClient: QueryClient = createTestQueryClient(),
+) {
   const router = createMemoryRouter(ROUTES, { initialEntries: [path] });
   const result = render(
-    <QueryClientProvider client={createTestQueryClient()}>
+    <QueryClientProvider client={queryClient}>
       {/* Comme Providers dans l'application : la synchronisation des préférences est globale */}
       <PreferencesSync />
       <RouterProvider router={router} />

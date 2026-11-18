@@ -15,15 +15,21 @@ function isActive(jobs: JobResponse[] | undefined): boolean {
 interface MyJobsAccess {
   canUseAi: boolean;
   canUseRiskLab: boolean;
+  /**
+   * Faux tant que « Mes analyses » lit ses listes groupées (ADR-094) : les calculs du moteur et de
+   * l'IA y arrivent déjà, ils ne sont pas demandés une seconde fois.
+   */
+  areGroupedReadsDone?: boolean;
 }
 
 /**
  * Mes derniers calculs des trois services (EXT-30), pour leur statut : en file, en cours, échoué
  * ou annulé. Chaque service n'est lu que si le compte peut y lancer un calcul.
  */
-export function useMyJobs({ canUseAi, canUseRiskLab }: MyJobsAccess) {
+export function useMyJobs({ canUseAi, canUseRiskLab, areGroupedReadsDone = true }: MyJobsAccess) {
   const market = useListMyMarketJobs({
     query: {
+      enabled: areGroupedReadsDone,
       refetchInterval: (query) =>
         isActive(query.state.data?.status === 200 ? query.state.data.data : undefined)
           ? ACTIVE_REFRESH_MS
@@ -32,7 +38,7 @@ export function useMyJobs({ canUseAi, canUseRiskLab }: MyJobsAccess) {
   });
   const ai = useListMyAiJobs({
     query: {
-      enabled: canUseAi,
+      enabled: canUseAi && areGroupedReadsDone,
       refetchInterval: (query) =>
         isActive(query.state.data?.status === 200 ? query.state.data.data : undefined)
           ? ACTIVE_REFRESH_MS
