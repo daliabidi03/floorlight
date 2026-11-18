@@ -30,7 +30,7 @@ public final class RecordedDaliWriter implements DaliWriter {
 
     private final Map<Key, Deque<String>> answers = new HashMap<>();
     private final List<String> missing = new ArrayList<>();
-    private boolean isSilenced;
+    private boolean isRewriteRefused;
 
     private RecordedDaliWriter() {}
 
@@ -64,7 +64,7 @@ public final class RecordedDaliWriter implements DaliWriter {
 
     @Override
     public synchronized Optional<String> write(DaliPrompt.Request request) {
-        if (isSilenced) {
+        if (isRewriteRefused && DaliPrompt.REWRITE_STAGE.equals(request.stage())) {
             return Optional.empty();
         }
         Deque<String> recorded = answers.get(new Key(request.stage(), request.question()));
@@ -76,12 +76,13 @@ public final class RecordedDaliWriter implements DaliWriter {
     }
 
     /**
-     * Un tour que l'on ne rejoue pas avec le modèle (un tour faux corrigé depuis, EXT-149) : il ne doit
-     * prendre aucune réponse enregistrée pour un autre tour. Le modèle « ne répond pas » : Dali passe
-     * à son repli, comme sans quota.
+     * Un tour cité grâce à la recherche par le sens (ai-service, absent des tests) lit ici d'autres
+     * passages qu'en vrai : il peut demander une réécriture qui n'a jamais eu lieu. Une réécriture
+     * s'enregistre sans la question du tour ; elle ne doit pas être prise à un autre tour. Refusée,
+     * Dali garde sa réponse de repli, comme sans quota.
      */
-    public synchronized void silence(boolean isSilenced) {
-        this.isSilenced = isSilenced;
+    public synchronized void refuseRewrites(boolean isRewriteRefused) {
+        this.isRewriteRefused = isRewriteRefused;
     }
 
     /** Les demandes sans réponse enregistrée : vide quand le prompt n'a pas changé d'étapes. */

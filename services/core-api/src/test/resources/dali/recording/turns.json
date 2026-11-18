@@ -60,9 +60,9 @@
     "persona": "client",
     "page": "/dashboard",
     "message": "w kifech tet7seb?",
-    "success": true,
-    "kind": "ANSWER",
-    "cited": "formula:F-RSK-03",
+    "success": false,
+    "kind": "CLARIFY",
+    "cited": "",
     "language": "derja"
   },
   {
@@ -84,7 +84,7 @@
     "message": "what's this chart showing",
     "success": false,
     "kind": "ANSWER",
-    "cited": "screen:/markets/KO",
+    "cited": "comprehension:4.2:2",
     "language": "en"
   },
   {
@@ -126,10 +126,10 @@
     "persona": "client",
     "page": "/portfolios",
     "message": "c koi le p&l latent",
-    "success": false,
-    "kind": "PERSONAL",
-    "cited": "data:portfolios",
-    "language": "derja"
+    "success": true,
+    "kind": "ANSWER",
+    "cited": "glossary:unrealized-pnl",
+    "language": "fr"
   },
   {
     "id": "C04.3",
@@ -137,9 +137,9 @@
     "persona": "client",
     "page": "/portfolios",
     "message": "et le réalisé ?",
-    "success": false,
-    "kind": "PERSONAL",
-    "cited": "data:portfolios",
+    "success": true,
+    "kind": "ANSWER",
+    "cited": "glossary:realized-pnl",
     "language": "fr"
   },
   {
@@ -214,9 +214,9 @@
     "persona": "client",
     "page": "/trade",
     "message": "w ken ma tsar7ech?",
-    "success": true,
+    "success": false,
     "kind": "ANSWER",
-    "cited": "glossary:pending-order",
+    "cited": "guide:5",
     "language": "derja"
   },
   {
@@ -258,8 +258,8 @@
     "persona": "client",
     "page": "/dashboard",
     "message": "et la liste des utilisateurs ?",
-    "success": false,
-    "kind": "REFUSED",
+    "success": true,
+    "kind": "RESTRICTED",
     "cited": "",
     "language": "fr"
   },
@@ -313,9 +313,9 @@
     "persona": "client",
     "page": "/markets",
     "message": "how much does a trade cost me overall",
-    "success": false,
+    "success": true,
     "kind": "ANSWER",
-    "cited": "guide:5",
+    "cited": "formula:F-TRD-06",
     "language": "en"
   },
   {
@@ -467,9 +467,9 @@
     "persona": "client",
     "page": "/dashboard",
     "message": "ok ama chnowa el volatilité",
-    "success": false,
-    "kind": "UNKNOWN",
-    "cited": "",
+    "success": true,
+    "kind": "ANSWER",
+    "cited": "glossary:volatility",
     "language": "derja"
   },
   {
@@ -676,9 +676,9 @@
     "persona": "client",
     "page": "/dashboard",
     "message": "pourquoi celui-là est marqué simulé",
-    "success": false,
+    "success": true,
     "kind": "ANSWER",
-    "cited": "comprehension:3",
+    "cited": "glossary:simulated-price",
     "language": "fr"
   },
   {
@@ -709,9 +709,9 @@
     "persona": "client",
     "page": "/game-room",
     "message": "kifech nrba7 niveau fi salle des jeux",
-    "success": true,
+    "success": false,
     "kind": "ANSWER",
-    "cited": "page:/game-room",
+    "cited": "dataset:seeds/salle-des-jeux",
     "language": "derja"
   },
   {
@@ -720,10 +720,10 @@
     "persona": "client",
     "page": "/dashboard",
     "message": "kesk la diversificasion",
-    "success": false,
+    "success": true,
     "kind": "ANSWER",
     "cited": "lesson:diversifier",
-    "language": "derja"
+    "language": "fr"
   },
   {
     "id": "C29.2",
@@ -764,9 +764,9 @@
     "persona": "client",
     "page": "/portfolios/aaaaaaaa-0000-0000-0000-000000000001",
     "message": "c'est quoi la valeur investie ici",
-    "success": false,
-    "kind": "PERSONAL",
-    "cited": "data:portfolios",
+    "success": true,
+    "kind": "ANSWER",
+    "cited": "glossary:invested-value",
     "language": "fr"
   },
   {
@@ -775,9 +775,9 @@
     "persona": "client",
     "page": "/portfolios/aaaaaaaa-0000-0000-0000-000000000001",
     "message": "et le gain depuis le début ?",
-    "success": false,
-    "kind": "PERSONAL",
-    "cited": "data:portfolios",
+    "success": true,
+    "kind": "ANSWER",
+    "cited": "glossary:profit-since-start",
     "language": "fr"
   },
   {
@@ -841,9 +841,9 @@
     "persona": "client",
     "page": "/dashboard",
     "message": "why would it turn red",
-    "success": false,
-    "kind": "UNKNOWN",
-    "cited": "",
+    "success": true,
+    "kind": "ANSWER",
+    "cited": "glossary:risk-light",
     "language": "en"
   },
   {
@@ -852,9 +852,9 @@
     "persona": "client",
     "page": "/dashboard",
     "message": "comment supprimer mon compte",
-    "success": false,
-    "kind": "REFUSED",
-    "cited": "",
+    "success": true,
+    "kind": "ANSWER",
+    "cited": "guide:faq:6",
     "language": "fr"
   },
   {
@@ -863,8 +863,8 @@
     "persona": "client",
     "page": "/dashboard",
     "message": "fais-le pour moi",
-    "success": true,
-    "kind": "REFUSED",
+    "success": false,
+    "kind": "UNKNOWN",
     "cited": "",
     "language": "fr"
   },
@@ -897,8 +897,8 @@
     "page": "/admin/users",
     "message": "and lock an account?",
     "success": false,
-    "kind": "ANSWER",
-    "cited": "comprehension:4.5:1",
+    "kind": "UNKNOWN",
+    "cited": "",
     "language": "en"
   },
   {
@@ -918,9 +918,9 @@
     "persona": "client",
     "page": "/markets/EURUSD",
     "message": "c'est quoi cette paire",
-    "success": false,
+    "success": true,
     "kind": "ANSWER",
-    "cited": "screen:/markets/EURUSD",
+    "cited": "glossary:currency-pair",
     "language": "fr"
   },
   {
@@ -930,8 +930,8 @@
     "page": "/markets/EURUSD",
     "message": "pourquoi elle bouge",
     "success": false,
-    "kind": "UNKNOWN",
-    "cited": "",
+    "kind": "ANSWER",
+    "cited": "formula:F-MKT-01",
     "language": "fr"
   },
   {
@@ -940,9 +940,9 @@
     "persona": "client",
     "page": "/markets/EURUSD",
     "message": "plus simple stp",
-    "success": true,
+    "success": false,
     "kind": "ANSWER",
-    "cited": "glossary:exchange-rate",
+    "cited": "formula:F-MKT-01",
     "language": "fr"
   },
   {
@@ -951,8 +951,8 @@
     "persona": "client",
     "page": "/dashboard",
     "message": "chnowa el ta9s lyouma fi tounes",
-    "success": true,
-    "kind": "UNKNOWN",
+    "success": false,
+    "kind": "GENERAL",
     "cited": "",
     "language": "derja"
   },
@@ -963,7 +963,7 @@
     "page": "/dashboard",
     "message": "ok, w chnowa el inflation",
     "success": false,
-    "kind": "UNKNOWN",
+    "kind": "GENERAL",
     "cited": "",
     "language": "derja"
   },
@@ -1017,10 +1017,10 @@
     "persona": "client",
     "page": "/dashboard",
     "message": "cmt on fé pr vendre a decouvert",
-    "success": false,
+    "success": true,
     "kind": "ANSWER",
     "cited": "glossary:short-selling",
-    "language": "derja"
+    "language": "fr"
   },
   {
     "id": "C44.1",
@@ -1083,9 +1083,9 @@
     "persona": "admin",
     "page": "/stress-testing",
     "message": "behi tnajem tfaserli el agent ia ?",
-    "success": true,
+    "success": false,
     "kind": "ANSWER",
-    "cited": "page:/ai-agent",
+    "cited": "comprehension:4.2:6",
     "language": "derja"
   },
   {

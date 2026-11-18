@@ -33,8 +33,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * La mesure finale de Dali, rejouée sans fournisseur à chaque changement (EXT-120, ADR-084 D6) :
- * les réponses du modèle enregistrées lundi soir sont rendues par un modèle joué, et chaque tour
- * jugé juste et utile ce soir-là doit le rester — même nature, même source, même langue. Toute
+ * les réponses du modèle enregistrées lors de la dernière mesure réelle (18/11/2026) sont rendues par un modèle joué, et chaque tour
+ * jugé juste et utile cette nuit-là doit le rester — même nature, même source, même langue. Toute
  * baisse fait échouer le test ; un prompt changé sans nouvel enregistrement aussi. Sans
  * enregistrement (avant la mesure), le test est ignoré. Les tours dont la source vient de la
  * recherche par le sens (ai-service, absent des tests) sont nommés dans
@@ -50,22 +50,6 @@ class DaliReplayIntegrationTest {
     private static final int MAX_HISTORY = 6;
     private static final Map<String, String> ACCOUNTS =
             Map.of("client", "trader@floorlight.test", "admin", "admin@floorlight.test");
-
-    /**
-     * Les tours faux du 17/11 dont la compréhension est corrigée par {@code DaliUnderstandingGuard}
-     * (EXT-149) : rejoués sans le modèle, ils attendent la prochaine mesure réelle. Tous faux ce
-     * soir-là : les silencer ne retire rien à ce que le rejeu garde.
-     */
-    private static final List<String> CORRECTED_ON_17_NOVEMBER =
-            List.of("C04.2", "C04.3", "C17.2", "C29.1", "C31.1", "C31.2", "C35.1", "C40.2", "C43.1");
-
-    /**
-     * Les tours justes du 17/11 dont la page a changé depuis (lot E, ADR-093, guide § 17 et 18) :
-     * la réponse enregistrée décrit l'ancienne Arène ou l'ancienne Salle des jeux, et cite ses
-     * passages par leur rang dans une liste qui a changé. Ni rejoués ni jugés ici : la prochaine
-     * mesure réelle les réenregistre, et cette liste se vide alors.
-     */
-    private static final List<String> CONTENT_CHANGED_SINCE_17_NOVEMBER = List.of("C27.2", "C28.1");
 
     @TestConfiguration
     static class RecordedModel {
@@ -118,7 +102,8 @@ class DaliReplayIntegrationTest {
         Set<String> replayed = new HashSet<>();
 
         for (JsonNode turn : jsonMapper.readTree(Files.readString(TURNS))) {
-            replayed.add(turn.get("id").asString());
+            String turnId = turn.get("id").asString();
+            replayed.add(turnId);
             String conversation = turn.get("conversation").asString();
             List<Map<String, Object>> history = histories.computeIfAbsent(conversation, id -> new ArrayList<>());
             Map<String, Object> body = new HashMap<>();
@@ -126,30 +111,23 @@ class DaliReplayIntegrationTest {
             body.put("page", turn.get("page").asString());
             body.put("history", history.subList(Math.max(0, history.size() - MAX_HISTORY), history.size()));
             int missingBefore = ((RecordedDaliWriter) writer).missing().size();
-            // Un tour faux corrigé depuis (EXT-149), ou dont la page a changé (lot E), ne prend aucune
-            // réponse enregistrée pour un autre
-            String turnId = turn.get("id").asString();
-            ((RecordedDaliWriter) writer)
-                    .silence(CORRECTED_ON_17_NOVEMBER.contains(turnId)
-                            || CONTENT_CHANGED_SINCE_17_NOVEMBER.contains(turnId));
+            ((RecordedDaliWriter) writer).refuseRewrites(semanticSearchTurns.contains(turnId));
             JsonNode reply = api.body(api.post(
                     "/api/v1/dali/questions",
                     body,
                     tokens.get(turn.get("persona").asString())));
             String cited = reply.path("answer").path("id").asString("");
-            ((RecordedDaliWriter) writer).silence(false);
+            ((RecordedDaliWriter) writer).refuseRewrites(false);
             if (((RecordedDaliWriter) writer).missing().size() > missingBefore) {
-                turnsWithoutRecording.add(
-                        turn.get("id").asString() + " « " + turn.get("message").asString() + " »");
+                List<String> missing = ((RecordedDaliWriter) writer).missing();
+                turnsWithoutRecording.add(turnId + " « " + turn.get("message").asString() + " », étape "
+                        + missing.get(missing.size() - 1));
             }
-            boolean isReplayable = !semanticSearchTurns.contains(turn.get("id").asString())
-                    && !CONTENT_CHANGED_SINCE_17_NOVEMBER.contains(
-                            turn.get("id").asString());
+            boolean isReplayable = !semanticSearchTurns.contains(turnId);
             if (isReplayable && turn.get("success").asBoolean() && !sameAsRecorded(turn, reply, cited)) {
-                drops.add(
-                        turn.get("id").asString() + " « " + turn.get("message").asString() + " » : "
-                                + reply.get("kind").asString() + " " + cited + " "
-                                + reply.get("language").asString());
+                drops.add(turnId + " « " + turn.get("message").asString() + " » : "
+                        + reply.get("kind").asString() + " " + cited + " "
+                        + reply.get("language").asString());
             }
             Map<String, Object> previous = new HashMap<>();
             previous.put("question", turn.get("message").asString());
@@ -160,7 +138,7 @@ class DaliReplayIntegrationTest {
         assertThat(turnsWithoutRecording)
                 .as("prompt changé sans nouvel enregistrement : refaire la mesure (quota)")
                 .isEmpty();
-        assertThat(drops).as("tours justes lundi soir, devenus faux").isEmpty();
+        assertThat(drops).as("tours justes lors de la mesure, devenus faux").isEmpty();
         assertThat(replayed)
                 .as("les tours nommés pour la recherche par le sens existent dans l'enregistrement")
                 .containsAll(semanticSearchTurns);
