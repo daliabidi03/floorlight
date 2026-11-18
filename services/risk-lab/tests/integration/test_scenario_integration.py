@@ -8,7 +8,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
 from app.services.scenario_repository import ScenarioRepository
-from app.services.scenario_service import SCENARIO_GENERATION_KIND, ScenarioService
+from app.services.scenario_service import (
+    SCENARIO_GENERATION_KIND,
+    ScenarioService,
+    built_in_scenarios,
+)
 from app.services.stress_test_repository import StressTestRepository
 from app.services.stress_test_service import STRESS_TEST_KIND, StressTestService
 from app.services.threshold_repository import ThresholdRepository
@@ -160,7 +164,8 @@ def test_the_ranking_puts_what_matters_first_with_its_consequence(
 ) -> None:
     ranking = api.get(f"{ROUTE}/rankings/CONVENTIONAL-C", headers=authorization()).json()
 
-    assert len(ranking) == 11
+    # 8 publiés, 5 hypothétiques liés, 4 épisodes américains, 7 crises rejouées ailleurs
+    assert len(ranking) == len(built_in_scenarios()) == 24
     weights = [item["weight"] for item in ranking]
     assert weights == sorted(weights, reverse=True)
     assert all(0 <= item["plausibility"] <= 100 for item in ranking)
@@ -174,7 +179,7 @@ def test_the_heatmap_gives_every_indicator_for_every_scenario(
 ) -> None:
     rows = api.get(f"{ROUTE}/heatmaps/ISLAMIC-SECTOR", headers=authorization()).json()
 
-    assert len(rows) == 11
+    assert len(rows) == len(built_in_scenarios())
     assert len(rows[0]["cells"]) == 7
     labels = {cell["code"]: cell["label"] for cell in rows[0]["cells"]}
     assert labels["NPL_RATIO"] == "Financements non performants"
@@ -194,3 +199,14 @@ def test_the_service_checks_the_permission(api: TestClient, authorization: Autho
 
     assert api.get(ROUTE, headers=client).status_code == 403
     assert api.post(ROUTE, json=CUSTOM, headers=client).status_code == 403
+
+
+def test_a_hypothetical_scenario_lists_the_variables_the_model_deduced(
+    api: TestClient, authorization: Authorization
+) -> None:
+    listed = api.get(ROUTE, headers=authorization(subject=str(uuid4()))).json()
+
+    tourism = next(item for item in listed if item["code"] == "TOURISM_CREDIT")
+    assert "GDP_GROWTH" in tourism["derivedVariables"]
+    recession = next(item for item in listed if item["code"] == "RECESSION")
+    assert recession["derivedVariables"] == []

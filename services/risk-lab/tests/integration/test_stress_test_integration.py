@@ -113,13 +113,16 @@ def test_an_unknown_bank_or_scenario_is_refused(
     assert empty.status_code == 400
 
 
-def test_the_eight_models_and_the_three_crises_are_listed(
+def test_the_published_scenarios_and_the_replayed_crises_are_listed(
     api: TestClient, authorization: Authorization
 ) -> None:
     scenarios = api.get("/api/v1/risk-lab/scenarios", headers=authorization()).json()
 
-    assert [item["kind"] for item in scenarios].count("PREDEFINED") == 8
-    assert [item["kind"] for item in scenarios].count("HISTORICAL") == 3
+    kinds = [item["kind"] for item in scenarios]
+    # 8 modèles publiés et 5 scénarios hypothétiques liés (EXT-165)
+    assert kinds.count("PREDEFINED") == 13
+    # 4 épisodes américains et 7 crises rejouées dans leur pays (EXT-163)
+    assert kinds.count("HISTORICAL") == 11
     assert scenarios[0]["shocks"][0]["label"] == "Taux d'intérêt"
 
 

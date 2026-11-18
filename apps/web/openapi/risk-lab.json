@@ -1351,6 +1351,410 @@
         ]
       }
     },
+    "/api/v1/risk-lab/scenarios/links": {
+      "get": {
+        "tags": [
+          "Stress testing"
+        ],
+        "summary": "Les liens entre variables, estimés sur les séries publiées, retenus ou non (EXT-166)",
+        "operationId": "listVariableLinks",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VariableLinkResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listvariablelinks"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risk-lab/scenarios/derive": {
+      "post": {
+        "tags": [
+          "Stress testing"
+        ],
+        "summary": "Compléter des chocs par les liens estimés ; une variable verrouillée garde sa valeur",
+        "operationId": "deriveScenario",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeriveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivedScenarioResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/risk-lab/scenarios/{scenarioId}": {
       "delete": {
         "tags": [
@@ -13499,6 +13903,88 @@
         "title": "DataOrigin",
         "description": "D'où viennent les chiffres d'une banque du panel (règle d'or 6)."
       },
+      "DeriveRequest": {
+        "properties": {
+          "horizon": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Horizon"
+          },
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/ShockInput"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Shocks"
+          },
+          "locked": {
+            "items": {
+              "$ref": "#/components/schemas/ShockVariable"
+            },
+            "type": "array",
+            "title": "Locked",
+            "description": "Les variables que l'auteur fixe lui-même : le modèle ne les déduit pas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "horizon",
+          "shocks"
+        ],
+        "title": "DeriveRequest"
+      },
+      "DerivedScenarioResponse": {
+        "properties": {
+          "shocks": {
+            "items": {
+              "$ref": "#/components/schemas/DerivedShockResponse"
+            },
+            "type": "array",
+            "title": "Shocks"
+          },
+          "derivedVariables": {
+            "items": {
+              "$ref": "#/components/schemas/ShockVariable"
+            },
+            "type": "array",
+            "title": "Derivedvariables",
+            "description": "Les variables que le modèle a déduites (EXT-167)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shocks",
+          "derivedVariables"
+        ],
+        "title": "DerivedScenarioResponse"
+      },
+      "DerivedShockResponse": {
+        "properties": {
+          "variable": {
+            "$ref": "#/components/schemas/ShockVariable"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variable",
+          "label",
+          "values"
+        ],
+        "title": "DerivedShockResponse"
+      },
       "FactorImportanceResponse": {
         "properties": {
           "feature": {
@@ -14114,6 +14600,16 @@
           "comparison"
         ],
         "title": "LatestComparisonResponse"
+      },
+      "LinkForm": {
+        "type": "string",
+        "enum": [
+          "CHANGE_TO_FLOW",
+          "FLOW_TO_LEVEL_CHANGE",
+          "LEVEL_TO_LEVEL"
+        ],
+        "title": "LinkForm",
+        "description": "Comment la cause pousse la conséquence, année par année."
       },
       "LiquidityYearResponse": {
         "properties": {
@@ -15964,6 +16460,14 @@
             "title": "Levels",
             "description": "Les chocs du scénario à chaque niveau de sévérité, et pourquoi (EXT-135)"
           },
+          "derivedVariables": {
+            "items": {
+              "$ref": "#/components/schemas/ShockVariable"
+            },
+            "type": "array",
+            "title": "Derivedvariables",
+            "description": "Les variables déduites par les liens estimés, pas fixées par l'auteur (EXT-167)"
+          },
           "rationale": {
             "type": "string",
             "title": "Rationale",
@@ -16079,6 +16583,14 @@
             "type": "array",
             "title": "Levels",
             "description": "Les chocs du scénario à chaque niveau de sévérité, et pourquoi (EXT-135)"
+          },
+          "derivedVariables": {
+            "items": {
+              "$ref": "#/components/schemas/ShockVariable"
+            },
+            "type": "array",
+            "title": "Derivedvariables",
+            "description": "Les variables déduites par les liens estimés, pas fixées par l'auteur (EXT-167)"
           }
         },
         "type": "object",
@@ -17586,6 +18098,96 @@
           "channels"
         ],
         "title": "VariableGuideResponse"
+      },
+      "VariableLinkResponse": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/ShockVariable"
+          },
+          "sourceLabel": {
+            "type": "string",
+            "title": "Sourcelabel"
+          },
+          "target": {
+            "$ref": "#/components/schemas/ShockVariable"
+          },
+          "targetLabel": {
+            "type": "string",
+            "title": "Targetlabel"
+          },
+          "form": {
+            "$ref": "#/components/schemas/LinkForm",
+            "description": "CHANGE_TO_FLOW : la variation annuelle de la cause fait la conséquence de l'année ; FLOW_TO_LEVEL_CHANGE : la cause fait varier le niveau de la conséquence ; LEVEL_TO_LEVEL : un niveau suit l'autre"
+          },
+          "lag": {
+            "type": "integer",
+            "title": "Lag",
+            "description": "En années : 1, la cause agit l'année suivante"
+          },
+          "coefficient": {
+            "type": "number",
+            "title": "Coefficient"
+          },
+          "tValue": {
+            "type": "number",
+            "title": "Tvalue",
+            "description": "t de Student : significatif à 5 % au-delà de 2"
+          },
+          "rSquared": {
+            "type": "number",
+            "title": "Rsquared"
+          },
+          "observations": {
+            "type": "integer",
+            "title": "Observations",
+            "description": "Nombre d'années de l'estimation"
+          },
+          "firstYear": {
+            "type": "integer",
+            "title": "Firstyear"
+          },
+          "lastYear": {
+            "type": "integer",
+            "title": "Lastyear"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "dataSource": {
+            "type": "string",
+            "title": "Datasource"
+          },
+          "isRetained": {
+            "type": "boolean",
+            "title": "Isretained",
+            "description": "Significative et du signe attendu : le modèle s'en sert pour déduire"
+          },
+          "reading": {
+            "type": "string",
+            "title": "Reading"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "sourceLabel",
+          "target",
+          "targetLabel",
+          "form",
+          "lag",
+          "coefficient",
+          "tValue",
+          "rSquared",
+          "observations",
+          "firstYear",
+          "lastYear",
+          "country",
+          "dataSource",
+          "isRetained",
+          "reading"
+        ],
+        "title": "VariableLinkResponse"
       },
       "VariableOptionResponse": {
         "properties": {

@@ -16,6 +16,9 @@ from app.api.dependencies import (
 )
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
+from app.domain.stress_scenarios import SHOCK_LABELS, Scenario
+from app.domain.variable_links import derive
+from app.ml.variable_links import estimated_links
 from app.schemas.jobs import JobResponse, to_job_response
 from app.schemas.stress_tests import (
     BankGapResponse,
@@ -41,7 +44,14 @@ from app.schemas.stress_tests import (
     to_run_summary,
     to_scenario_response,
 )
-from app.services.scenario_service import bank_of
+from app.schemas.variable_links import (
+    DerivedScenarioResponse,
+    DerivedShockResponse,
+    DeriveRequest,
+    VariableLinkResponse,
+    to_link_response,
+)
+from app.services.scenario_service import bank_of, check_shocks
 from app.services.stress_report import PDF_MEDIA_TYPE, render_stress_report
 from floorlight_audit import Author
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
@@ -62,7 +72,10 @@ router = APIRouter(
     response_model=list[ScenarioResponse],
 )
 def list_stress_scenarios(user: CurrentUser, scenarios: Scenarios) -> list[ScenarioResponse]:
-    return [to_scenario_response(item.kind, item.scenario) for item in scenarios.listed(user)]
+    return [
+        to_scenario_response(item.kind, item.scenario, item.derived)
+        for item in scenarios.listed(user)
+    ]
 
 
 @router.get(
@@ -73,6 +86,40 @@ def list_stress_scenarios(user: CurrentUser, scenarios: Scenarios) -> list[Scena
 )
 def list_shock_bounds() -> list[ShockBoundsResponse]:
     return shock_bounds()
+
+
+@router.get(
+    "/scenarios/links",
+    operation_id="listVariableLinks",
+    summary="Les liens entre variables, estimés sur les séries publiées, retenus ou non (EXT-166)",
+    response_model=list[VariableLinkResponse],
+)
+def list_variable_links() -> list[VariableLinkResponse]:
+    return [to_link_response(link) for link in estimated_links()]
+
+
+@router.post(
+    "/scenarios/derive",
+    operation_id="deriveScenario",
+    summary="Compléter des chocs par les liens estimés ; une variable verrouillée garde sa valeur",
+    response_model=DerivedScenarioResponse,
+    responses=VALIDATION_RESPONSES,
+)
+def derive_scenario(body: DeriveRequest) -> DerivedScenarioResponse:
+    shocks = {item.variable: tuple(item.values) for item in body.shocks}
+    check_shocks(body.horizon, shocks)
+    linked, derived = derive(
+        Scenario("DRAFT", "Brouillon", "", shocks, body.horizon),
+        list(estimated_links()),
+        frozenset(body.locked),
+    )
+    return DerivedScenarioResponse(
+        shocks=[
+            DerivedShockResponse(variable=variable, label=SHOCK_LABELS[variable], values=list(path))
+            for variable, path in linked.shocks.items()
+        ],
+        derived_variables=sorted(derived),
+    )
 
 
 @router.post(

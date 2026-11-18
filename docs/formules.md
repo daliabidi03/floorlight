@@ -221,6 +221,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-25 | Ruée sur les dépôts et vente forcée de titres | EXT-165 | `stress_chain.py` | `test_stress_chain.py` (`TestNewShocksByHand`) | ✅ |
 | F-ST-26 | Charges d'exploitation suivant l'inflation | EXT-165 | `stress_chain.py` | `test_stress_chain.py` (`TestNewShocksByHand`) | ✅ |
 | F-ST-27 | Crise rejouée sur les séries publiées d'un pays | EXT-163 | `world_crises.py` | `test_world_crises.py` | ✅ |
+| F-ST-28 | Variables liées : estimation et déduction | EXT-166, EXT-167 | `ml/variable_links.py` (`ols`), `domain/variable_links.py` (`derive`) | `test_variable_links.py` | ✅ |
 | F-ACT-01 | Fréquence, coût moyen, prime pure d'un portefeuille | ACT-01 | `insurance_data.py` (`summary_of`) | `test_insurance_data.py` |
 | F-ACT-02 | Prime pure d'un contrat | ACT-01 | `pricing_models.py` (`predict_premium`) | `test_pricing_models.py` |
 | F-ACT-03 | Part couverte : franchise et plafond | ACT-00, ACT-01 | `pricing.py` (`coverage_factor`) | `test_pricing.py` |
@@ -2228,6 +2229,22 @@ Une série non publiée pour une des années ne donne aucun choc : rien n'est in
 **Exemple à la main.** Croissance d'avant 2, 3, 4 % (moyenne 3) ; pendant −1, 1, 2 % : chocs −4, −2, −1 points. Marchés −20 % puis +10 % : 0,8 × 1,1 − 1 = −12 %. Change de 1,25 à 1,50 dinar pour un dollar : +20 %. **Vrai cas, révolution tunisienne :** croissance 2011 −2,047 % contre une moyenne de 3,417 % (2008 à 2010) : **−5,46 points** (Banque mondiale).
 
 **Test :** `test_world_crises.py`.
+
+### F-ST-28 — Variables liées : estimation et déduction
+
+**Estimation.** Pour chaque relation, moindres carrés ordinaires sur les années où toutes les séries sont publiées : y = a + b·x + ε. t = b / écart-type(b), avec écart-type(b)² = σ̂² · [(XᵀX)⁻¹]₁₁ et σ̂² = Σε² / (n − k). La relation est **retenue** si |t| ≥ 2 et si le signe de b est le signe attendu.
+
+**Déduction, année par année** (l'écart d'une variable part de zéro avant le choc) :
+
+- *variation → flux* (tourisme → croissance) : choc(t) = b · (écart_cause(t − retard) − écart_cause(t − retard − 1)) ;
+- *flux → niveau* (croissance → chômage, Okun) : choc(t) = choc(t − 1) + b · écart_cause(t − retard) ;
+- *niveau → niveau* (inflation → taux) : choc(t) = b · écart_cause(t − retard).
+
+Une variable verrouillée garde la valeur de l'auteur ; l'ordre de calcul est croissance, chômage, taux.
+
+**Exemple à la main.** Tourisme −40, −40, −20 % ; b = 0,1 : variations −40, 0, +20, croissance −4, 0, +2 points. Okun b = −0,2 : chômage +0,8, +0,8, +0,4 points. Avec la croissance verrouillée à −1 point chaque année : chômage +0,2, +0,4, +0,6. Moindres carrés : y = 1 + 2x à ±0,01 près donne b ≈ 2 et R² ≈ 1.
+
+**Test :** `test_variable_links.py`, `test_variable_links_api.py`.
 
 ## Actuariat (F-ACT)
 

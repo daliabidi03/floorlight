@@ -79,6 +79,11 @@ class ScenarioResponse(CamelModel):
         default_factory=list,
         description="Les chocs du scénario à chaque niveau de sévérité, et pourquoi (EXT-135)",
     )
+    derived_variables: list[ShockVariable] = Field(
+        default_factory=list,
+        description="Les variables déduites par les liens estimés, pas fixées par l'auteur "
+        "(EXT-167)",
+    )
 
 
 class ShockInput(CamelModel):
@@ -453,7 +458,9 @@ def severity_shocks(scenario: Scenario) -> list[SeverityShocksResponse]:
     ]
 
 
-def to_scenario_response(kind: str, scenario: Scenario) -> ScenarioResponse:
+def to_scenario_response(
+    kind: str, scenario: Scenario, derived: frozenset[ShockVariable] = frozenset()
+) -> ScenarioResponse:
     return ScenarioResponse(
         code=scenario.code,
         kind=kind,
@@ -463,6 +470,7 @@ def to_scenario_response(kind: str, scenario: Scenario) -> ScenarioResponse:
         years=projection_years(scenario.horizon),
         shocks=_shock_responses(scenario),
         levels=severity_shocks(scenario),
+        derived_variables=sorted(derived),
     )
 
 

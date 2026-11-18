@@ -35,3 +35,28 @@ Un schéma en tête de page : Banque + Scénario → Moteur → Résultat. La ca
 - **2023 (SVB, Credit Suisse)** n'a pas de choc macroéconomique annuel : c'est une crise de liquidité. Ses chocs sont les retraits de dépôts publiés par les autorités (Réserve fédérale, FINMA), appliqués comme un choc de retraits ; elle est dite telle quelle.
 
 *(Liste, pays et chocs : complétés à la tranche des crises.)*
+
+## D3 — Des variables liées par des relations estimées, pas supposées (EXT-165 à EXT-167)
+
+**Contexte.** Un scénario hypothétique où le tourisme chute sans que la croissance bouge est incohérent ; un auteur qui doit tout régler à la main fait des scénarios incohérents.
+
+**Options.** (a) Des élasticités fixées par l'équipe ; (b) un VAR complet sur toutes les variables ; (c) quelques relations simples, chacune estimée par moindres carrés sur les séries annuelles publiées, et retenue seulement si les données la soutiennent.
+
+**Choix : (c).** Un VAR sur une trentaine d'années annuelles et huit variables n'a pas assez de données : ses coefficients seraient du bruit. Des élasticités choisies seraient des valeurs inventées (règle 19). Sept relations sont estimées (`app/ml/variable_links.py`, F-ST-28) ; une relation n'est **retenue** que si |t| ≥ 2 (5 %) **et** si son signe est celui que la théorie attend : un choc plus dur ne doit jamais rendre une banque plus solide.
+
+| Relation | Pays, années | Coefficient | t | Retenue |
+|---|---|---|---|---|
+| Variation du tourisme → croissance | Tunisie, 1996-2020 | +0,116 | 5,41 | oui |
+| Variation du change, un an après → croissance | Tunisie, 1996-2020 | −0,123 | −2,00 | non (juste sous le seuil) |
+| Croissance → variation du chômage (Okun) | Tunisie, 1992-2025 | −0,163 | −2,58 | oui |
+| Inflation → taux directeur | États-Unis, 2000-2024 | +0,474 | 2,05 | oui |
+| Variation du change → inflation | Tunisie, 1991-2025 | +0,006 | 0,12 | non |
+| Variation du pétrole → inflation | Tunisie, 1991-2025 | +0,013 | 1,63 | non |
+| Variation du pétrole → croissance | Tunisie, 1991-2025 | +0,035 | 2,04 | non (signe contraire à un choc de coût) |
+
+Sources : Banque mondiale, World Development Indicators (CC BY 4.0) ; EIA, Brent annuel (domaine public) ; Réserve fédérale, H.15 (domaine public). Aucun taux directeur tunisien n'est publié dans ces sources : la relation du taux est estimée sur les États-Unis et dite telle.
+
+**Verrou et déduction.** Une variable que l'auteur fixe est **verrouillée** et garde sa valeur ; les autres, si une de leurs causes bouge, sont **déduites** dans l'ordre croissance → chômage → taux. Les scénarios hypothétiques publiés (dinar, pétrole, liquidité, crédit tourisme, crédit immobilier) verrouillent leurs propres chocs et listent les variables déduites. Les chocs du dinar et du pétrole sont calibrés sur des épisodes observés : dinar −23 % et inflation +3,7 points de 2016 à 2018 (Banque mondiale) ; Brent +42 % et inflation +2,6 points de 2021 à 2022 (EIA, Banque mondiale).
+
+**Conséquences.** Les relations non retenues sont montrées avec leur raison au lieu d'être cachées. Les coefficients sont recalculés à chaque démarrage depuis les fichiers de données versionnés ; un test fige les valeurs du 18/11/2026 pour qu'un changement de données se voie.
+

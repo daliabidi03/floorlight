@@ -342,6 +342,23 @@ SCENARIO_RATIONALES = {
     "REVENUE_DROP": "Moins 20 % de commissions : une activité qui ralentit fortement.",
     "SIMULTANEOUS": "Récession, hausse des taux et chute des marchés à la fois : les écarts "
     "s'additionnent année par année.",
+    "DINAR_SHOCK": "Calibré sur 2016 à 2018 : le dinar perd 23 % face au dollar et l'inflation "
+    "tunisienne monte de 3,7 points (Banque mondiale). Le taux se déduit de l'inflation (lien "
+    "estimé) : le change seul n'a pas de lien significatif avec l'inflation dans les chiffres "
+    "annuels.",
+    "OIL_SHOCK": "Calibré sur 2021 à 2022 : le Brent monte de 42 % (EIA) et l'inflation "
+    "tunisienne de 2,6 points (Banque mondiale). Le taux se déduit de l'inflation (lien estimé).",
+    "LIQUIDITY_CRISIS": "À comparer à la ruée sur Silicon Valley Bank : 22,8 % des dépôts en un "
+    "jour, le 9 mars 2023 (Réserve fédérale, FDIC). « Sévère » double ce scénario.",
+    "TOURISM_CREDIT": "Recettes du tourisme : -38,6 %, -43,9 % et -41,4 % en 2015, 2016 et 2017 "
+    "par rapport à 2014 (Banque mondiale). Défauts : les hôtels et restaurants font 6,7 % des "
+    "crédits professionnels (BCT, rapport 2020, graphique 4, p. 50), dont 5 points de plus par "
+    "an passent en créances classées ; la part des créances classées du tourisme atteignait "
+    "47,3 % en 2019 (même rapport, p. 70). Croissance et chômage se déduisent (liens estimés).",
+    "REAL_ESTATE_CREDIT": "La promotion immobilière fait 8,0 % des crédits professionnels "
+    "(BCT, rapport 2020, graphique 4, p. 50), dont 5 points de plus par an passent en créances "
+    "classées ; la part des créances classées du secteur était de 18,9 % en 2020 (même rapport, "
+    "p. 70). La baisse des garanties reprend l'ordre de grandeur de « Dégradation des actifs ».",
 }
 HISTORICAL_RATIONALE = (
     "Les vrais chiffres des États-Unis (Banque mondiale, Réserve fédérale), mesurés par rapport "

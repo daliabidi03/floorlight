@@ -12,6 +12,7 @@ from app.domain.scenario_ranking import RankedScenario, rank
 from app.domain.stress_chain import project
 from app.domain.stress_outcome import HeatRow, heat_cells
 from app.domain.stress_scenarios import (
+    LINKED_SCENARIOS,
     MAX_HORIZON_YEARS,
     PREDEFINED_SCENARIOS,
     Scenario,
@@ -19,6 +20,7 @@ from app.domain.stress_scenarios import (
     combine,
     out_of_bounds,
 )
+from app.domain.variable_links import derive
 from app.ml.reference_satellite import macro_history, macro_years, reference_sensitivity
 from app.ml.scenario_generation import (
     GeneratedScenario,
@@ -26,6 +28,7 @@ from app.ml.scenario_generation import (
     monte_carlo,
     reverse_stress_test,
 )
+from app.ml.variable_links import estimated_links
 from app.services.bank_catalogue import load_catalogue
 from app.services.crisis_catalogue import world_crisis_scenarios
 from app.services.errors import NotFoundError, ServiceError
@@ -82,12 +85,22 @@ def check_shocks(horizon: int, shocks: dict[ShockVariable, tuple[float, ...]]) -
 class ListedScenario:
     kind: str
     scenario: Scenario
+    # Les variables que le modèle a déduites par les liens estimés (EXT-167)
+    derived: frozenset[ShockVariable] = frozenset()
+
+
+def _linked(scenario: Scenario) -> ListedScenario:
+    """Un scénario publié aux conséquences déduites ; ce que l'auteur fixe est verrouillé."""
+    linked, derived = derive(scenario, list(estimated_links()), frozenset(scenario.shocks))
+    return ListedScenario(PREDEFINED, linked, frozenset(derived))
 
 
 def built_in_scenarios() -> list[ListedScenario]:
     macro = macro_years()
     return [
         *(ListedScenario(PREDEFINED, item) for item in PREDEFINED_SCENARIOS),
+        # Leurs conséquences déduites par les liens estimés ; ce que l'auteur fixe est verrouillé
+        *(_linked(item) for item in LINKED_SCENARIOS),
         *(ListedScenario(HISTORICAL, historical_scenario(item, macro)) for item in EPISODES),
         # Les crises rejouées hors des États-Unis (EXT-163, ADR-095 D2)
         *(ListedScenario(HISTORICAL, scenario) for scenario in world_crisis_scenarios()),

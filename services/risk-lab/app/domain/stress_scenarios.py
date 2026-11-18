@@ -203,5 +203,54 @@ PREDEFINED_SCENARIOS = (
 )
 
 
+# Les scénarios publiés par la plateforme dont une partie se déduit par les liens estimés
+# (EXT-165, ADR-095 D3) : on n'écrit ici que ce que l'auteur fixe ; croissance, chômage et taux
+# s'en déduisent quand une de leurs causes bouge. Chaque valeur est calibrée sur un épisode
+# observé, dit dans SCENARIO_RATIONALES (stress_guide.py).
+DINAR_SHOCK = Scenario(
+    "DINAR_SHOCK",
+    "Choc de change du dinar",
+    "Le dinar perd un quart de sa valeur face au dollar en trois ans ; l'inflation monte.",
+    {
+        ShockVariable.EXCHANGE_RATE: (10.0, 20.0, 25.0),
+        ShockVariable.INFLATION: (1.5, 3.0, 3.5),
+    },
+)
+OIL_SHOCK = Scenario(
+    "OIL_SHOCK",
+    "Choc pétrolier",
+    "Le baril monte de 40 % puis redescend ; l'inflation suit, et le taux avec elle.",
+    {
+        ShockVariable.OIL_PRICE: (40.0, 30.0, 10.0),
+        ShockVariable.INFLATION: (1.5, 2.5, 1.0),
+    },
+)
+LIQUIDITY_CRISIS = Scenario(
+    "LIQUIDITY_CRISIS",
+    "Crise de liquidité",
+    "Un dixième des dépôts part la première année, la moitié de cela la suivante.",
+    {ShockVariable.DEPOSIT_RUN: (10.0, 5.0, 0.0)},
+)
+TOURISM_CREDIT = Scenario(
+    "TOURISM_CREDIT",
+    "Choc de crédit : tourisme",
+    "Les recettes du tourisme chutent de 40 % ; les hôtels remboursent mal.",
+    {
+        ShockVariable.TOURISM: (-40.0, -40.0, -20.0),
+        ShockVariable.DEFAULT_RATE: (0.34, 0.34, 0.34),
+    },
+)
+REAL_ESTATE_CREDIT = Scenario(
+    "REAL_ESTATE_CREDIT",
+    "Choc de crédit : immobilier",
+    "Les biens perdent un cinquième de leur valeur ; les promoteurs remboursent mal.",
+    {
+        ShockVariable.COLLATERAL_VALUE: (-10.0, -20.0, -20.0),
+        ShockVariable.DEFAULT_RATE: (0.4, 0.4, 0.4),
+    },
+)
+LINKED_SCENARIOS = (DINAR_SHOCK, OIL_SHOCK, LIQUIDITY_CRISIS, TOURISM_CREDIT, REAL_ESTATE_CREDIT)
+
+
 def predefined(code: str) -> Scenario | None:
     return next((item for item in PREDEFINED_SCENARIOS if item.code == code), None)
