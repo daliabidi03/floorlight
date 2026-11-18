@@ -1,5 +1,4 @@
 import { LibraryAttributions } from "@/features/home/components/LibraryAttributions";
-import { NAV_ART } from "@/app/layout/nav-art";
 import { GALLERY_LABELS } from "@/features/profile/utils/avatar-gallery";
 import {
   AUTH_VIDEO_URL,
@@ -12,11 +11,6 @@ import {
 
 /** Les avatars de la galerie du profil (EXT-102), dans l'ordre de la galerie. */
 const GALLERY_NAMES = Object.values(GALLERY_LABELS).join(", ").toLowerCase();
-
-/** Le nom de chaque image de la barre, dans l'ordre des entrées (EXT-89). */
-const NAV_ART_NAMES = Object.values(NAV_ART)
-  .map((art) => art.name.toLowerCase())
-  .join(", ");
 
 import { ArchiveImageCredits } from "./ArchiveImageCredits";
 
@@ -123,20 +117,6 @@ export function CreditsSection() {
               CC BY 2.0
             </a>
             . Recadrée, passée en noir et blanc et assombrie.
-          </dd>
-        </div>
-        <div className="flex flex-col gap-1 border-t border-border pt-4">
-          <dt className="font-medium">Images de la barre latérale de l'application</dt>
-          <dd className="text-text-muted">
-            <a
-              href={FLUENT_EMOJI_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent-text underline underline-offset-4"
-            >
-              Fluent Emoji, de Microsoft
-            </a>{" "}
-            (en 3D), licence MIT : {NAV_ART_NAMES}.
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">

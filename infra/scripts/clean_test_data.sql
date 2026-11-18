@@ -5,7 +5,8 @@
 -- 2. s'il a une ligne en ajout seul (exécution, mouvement de liquidités, mesure de risque), il est
 --    anonymisé comme une suppression (SEC-05, ADR-044 D1) et cette ligne reste : aucune exception
 --    aux déclencheurs (ADR-017 D6, décision du 31/10/2026). Sinon il est supprimé ;
--- 3. un compte de `task seed` s'appelle « … (démo) » : il ne garde que ce que `seed_story.py` crée ;
+-- 3. un compte de `task seed` s'appelle « … (démo) » : il ne garde que ce que `seed_story.py` crée,
+--    et ses notifications de calcul terminé partent avec les analyses des parcours ;
 -- 4. un nom horodaté (« Tarif 1794… », « essai-1794… ») vient d'un parcours, quel que soit son auteur.
 --
 -- Les clients de démonstration (ADR-017) ne sont pas touchés, ni le journal d'audit (SEC-07). Lancé
@@ -80,6 +81,12 @@ DELETE FROM core.refresh_tokens WHERE user_id IN (SELECT id FROM test_accounts);
 DELETE FROM core.oidc_requests WHERE expires_at < now();
 -- Les annonces des parcours (« Parcours … », EXT-55) et leurs copies dans les cloches
 DELETE FROM core.notifications WHERE type = 'ANNOUNCEMENT' AND title LIKE 'Parcours %';
+-- « Calcul terminé » sur un compte de `task seed` (EXT-132) : la règle 3 retire plus bas les
+-- analyses que les parcours y lancent, leur notification ne mène plus à rien. Le 17/11/2026,
+-- l'administrateur de démonstration en avait 84 non lues sur 87, arrivées par paquets pendant les
+-- séries de nuit. Les notifications de sécurité (connexions) restent : elles sont vraies
+DELETE FROM core.notifications
+WHERE type = 'JOB_FINISHED' AND user_id IN (SELECT id FROM seed_accounts);
 DELETE FROM core.announcements WHERE title LIKE 'Parcours %';
 
 DELETE FROM core.challenge_completions WHERE user_id IN (SELECT id FROM removed_accounts);

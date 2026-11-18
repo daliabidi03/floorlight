@@ -31,6 +31,11 @@ interface PageHeaderProps {
   purpose?: string;
   /** 1 pour un écran ; 3 pour le montrer en exemple dans une page (/design). */
   headingLevel?: 1 | 3;
+  /**
+   * Une page de données (le tableau de bord, EXT-134) : ni bandeau ni vignette d'archive, les
+   * chiffres montent d'autant.
+   */
+  isDataFirst?: boolean;
 }
 
 /**
@@ -50,6 +55,7 @@ export function PageHeader({
   isEntityTitle = false,
   purpose,
   headingLevel = 1,
+  isDataFirst = false,
 }: PageHeaderProps) {
   const Heading = headingLevel === 1 ? "h1" : "h3";
   const [element, headerWidth] = useElementWidth<HTMLElement>(0);
@@ -107,10 +113,10 @@ export function PageHeader({
         {/* L'objectif, puis, dans l'application, le bouton qui ouvre Dali sur cette page (EXT-119) */}
         {headingLevel === 1 &&
           (assistant === null ? (
-            <PagePurpose className="mt-2" purpose={purpose} />
+            <PagePurpose className="mt-2" purpose={purpose} hasImage={!isDataFirst} />
           ) : (
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <PagePurpose purpose={purpose} />
+              <PagePurpose purpose={purpose} hasImage={!isDataFirst} />
               {assistant}
             </div>
           ))}
@@ -124,7 +130,7 @@ export function PageHeader({
           {actions}
         </div>
       )}
-      {headingLevel === 1 && hasRoomForBanner && <PageBanner />}
+      {headingLevel === 1 && hasRoomForBanner && !isDataFirst && <PageBanner />}
     </header>
   );
 }

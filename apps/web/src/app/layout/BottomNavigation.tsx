@@ -9,30 +9,14 @@ import { classNames } from "@/shared/lib/class-names";
 import { InstrumentSearch } from "@/features/markets/components/InstrumentSearch";
 
 import { primaryDestinations, visibleNavigation } from "../navigation";
-import { NAV_ART, navArtUrl } from "./nav-art";
+import { NavIcon } from "./NavIcon";
 
 const ITEM_CLASSES =
   "flex size-12 items-center justify-center rounded-full text-text-muted hover:bg-surface-2";
 
-/** L'image d'une destination du dock : la même que dans la barre latérale. */
-function DockArt({ path }: { path: string }) {
-  const art = NAV_ART[path];
-  return art === undefined ? null : (
-    <img
-      src={navArtUrl(art)}
-      alt=""
-      aria-hidden="true"
-      width={26}
-      height={26}
-      decoding="async"
-      className="size-[26px] object-contain"
-    />
-  );
-}
-
 /**
  * Le dock d'un téléphone (EXT-89, ADR-065 D1) : une pilule flottante en bas de l'écran, sous le
- * pouce. Les quatre écrans les plus utilisés, en images ; « Plus » ouvre toutes les rubriques
+ * pouce. Les quatre écrans les plus utilisés, en icônes ; « Plus » ouvre toutes les rubriques
  * permises ; la recherche d'actif au bout. Chaque bouton est nommé pour le lecteur d'écran.
  */
 export function BottomNavigation() {
@@ -56,7 +40,7 @@ export function BottomNavigation() {
                 classNames(ITEM_CLASSES, isActive && "bg-pill-active hover:bg-pill-active")
               }
             >
-              <DockArt path={path} />
+              <NavIcon path={path} size={22} />
             </NavLink>
           </li>
         ))}
@@ -87,7 +71,7 @@ export function BottomNavigation() {
                         {group.label}
                       </h2>
                       <ul>
-                        {group.screens.map(({ path, label, icon: Icon }) => (
+                        {group.screens.map(({ path, label }) => (
                           <li key={path}>
                             <NavLink
                               to={path}
@@ -96,7 +80,7 @@ export function BottomNavigation() {
                               }}
                               className="flex min-h-11 items-center gap-3 rounded-field px-2 text-sm text-text aria-[current=page]:font-medium aria-[current=page]:text-accent-text"
                             >
-                              <Icon size={18} aria-hidden="true" className="shrink-0" />
+                              <NavIcon path={path} />
                               {label}
                             </NavLink>
                           </li>

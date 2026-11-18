@@ -12,14 +12,22 @@ import { PurposeLine } from "./PurposeLine";
 export function RoutePurpose({
   className,
   purpose: ownPurpose,
+  hasImage,
 }: {
   className: string | undefined;
   purpose: string | undefined;
+  hasImage: boolean;
 }) {
   const { pathname } = useLocation();
   const purpose = ownPurpose ?? purposeOf(pathname);
   if (purpose === null) {
     return null;
   }
-  return <PurposeLine purpose={purpose} image={pageImageOf(pathname)} className={className} />;
+  return (
+    <PurposeLine
+      purpose={purpose}
+      image={hasImage ? pageImageOf(pathname) : null}
+      className={className}
+    />
+  );
 }

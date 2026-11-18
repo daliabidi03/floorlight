@@ -546,7 +546,7 @@
 
 /*
  * Les puces de la barre du haut de l'application (EXT-89) : des pilules au filet d'un pixel, à
- * peine plus claires que le fond. Le badge du mode des données y prend la même forme.
+ * peine plus claires que le fond. La pastille de séance (heure, marchés, mode) en est une (EXT-132).
  */
 @layer components {
   .topbar-chip {
@@ -561,13 +561,6 @@
     font-size: 0.8125rem;
     color: var(--text);
     white-space: nowrap;
-  }
-
-  .topbar-badge > span,
-  .topbar-badge > span > span:first-child {
-    min-height: 2.25rem;
-    border-radius: 9999px;
-    padding-inline: 0.75rem;
   }
 }
 

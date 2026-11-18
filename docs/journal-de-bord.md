@@ -5,6 +5,34 @@
 
 ---
 
+## 17/11/2026 (après-midi) — Mission « produit réel » (EXT-131 à EXT-160), lot A
+
+Demande : [`docs/demandes/2026-11-17-produit-reel.md`](demandes/2026-11-17-produit-reel.md), enregistrée mot pour mot, découpée en lots A à F (matrice : EXT-131 à EXT-160). Branche `feature/EXT-131-visible-tout-de-suite`, partie de `main` (`13260a4e`, tag de retour `avant-ext131`).
+
+### Fait
+
+- **Skills de design lus avant toute décision :** `frontend-design`, `design-taste-frontend` (chapitre des écrans d'application), `ui-ux-pro-max` ; cités dans ADR-088.
+- **EXT-131 :** « Quatre profils, une seule salle » retirée de l'accueil (composant, test, 4 captures).
+- **EXT-132, barre du haut :**
+  - une seule pastille : l'heure, les places en séance, le mode des données ; le détail au clic (séance, mode expliqué, places en séance d'abord) ;
+  - avatar rond ; « 9+ » déjà en place.
+- **Les 87 notifications non lues de l'administrateur :**
+  - 84 étaient des « Calcul terminé » laissés par les parcours de nuit ; l'analyste de démonstration en avait 156 ;
+  - cause : le nettoyage d'après-série retirait les analyses des comptes de `task seed`, pas leurs notifications ;
+  - corrigé à la cause (`clean_test_data.sql` et un test) ;
+  - nettoyage répété dans une transaction annulée, puis lancé après la sauvegarde `20261117T121943Z-before-clean-test` : 87 → 3 (les vraies alertes de connexion restent).
+- **EXT-133 :** icônes Lucide au trait (18 px, trait 1,75), une par entrée, la même partout (barre, dock, tuiles, notifications) ; entrées en minuscules ; les 28 images Fluent de la barre retirées.
+- **EXT-134 :** tableau de bord sans photographie, descriptions derrière ⓘ, bloc « Séance » (en double avec la barre) et « Passer un ordre » (en double) retirés, sources des indicateurs repliées. Mots de texte visibles au bureau : formateur 898 → 552, analyste 895 → 561, administrateur 277 → 264, apprenant 162 → 151.
+- **Vérifié :** types, lint, Vitest ciblé (barre, tableau de bord, marchés, notifications, profil, sources, accueil) ; captures sur le serveur de développement à 320, 768, 1 440 px : aucun débordement, console vide.
+- **Recherche des données du lot B lancée** (sous-agent 1 sur 3 de la session) : résultats officiels par banque de l'EBA et de la Réserve fédérale, NGFS, LCR et NSFR, conditions de réutilisation.
+
+### Prochaine étape
+
+- `task check` et la série réelle complète la nuit (entre 1 h et 7 h), puis fusion et mise en ligne du lot A, conteneur web seul.
+- Lot B (Risk Lab), sur une branche partie du lot A.
+
+---
+
 ## 17/11/2026 (matin) — Redémarrage du Mac, image core-api, temps « avant » de Dali
 
 Demande : relancer Docker et la plateforme, reconstruire et mettre en ligne l'image core-api seule, puis la mesure « avant » de Dali par le modèle joué.

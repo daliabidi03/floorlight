@@ -327,10 +327,10 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
       "href",
       "/arena/competitions/c-1",
     );
-    expect(within(actions).getByRole("link", { name: "Passer un ordre" })).toHaveAttribute(
-      "href",
-      "/trade",
-    );
+    // « Passer un ordre » est le bouton principal de la barre du haut (EXT-132) : pas répété ici
+    expect(
+      within(actions).queryByRole("link", { name: "Passer un ordre" }),
+    ).not.toBeInTheDocument();
   });
 
   it("l'administrateur : comptes par rôle, journal d'audit, Dali et l'aperçu des autres rôles", async () => {

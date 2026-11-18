@@ -7,6 +7,17 @@ import { RoutePurpose } from "./RoutePurpose";
  * faire, en une phrase. Hors d'un routeur (un écran montré seul, en exemple ou en test), aucune
  * adresse : rien à dire.
  */
-export function PagePurpose({ className, purpose }: { className?: string; purpose?: string }) {
-  return useInRouterContext() ? <RoutePurpose className={className} purpose={purpose} /> : null;
+export function PagePurpose({
+  className,
+  purpose,
+  hasImage = true,
+}: {
+  className?: string;
+  purpose?: string;
+  /** `false` : la page des données d'abord (tableau de bord, EXT-134), sans image d'archive. */
+  hasImage?: boolean;
+}) {
+  return useInRouterContext() ? (
+    <RoutePurpose className={className} purpose={purpose} hasImage={hasImage} />
+  ) : null;
 }

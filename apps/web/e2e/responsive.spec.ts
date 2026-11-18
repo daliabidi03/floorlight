@@ -227,7 +227,7 @@ test("la barre du haut tient sans chevauchement, du petit mobile au bureau", asy
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/dashboard");
     const clock = page.getByRole("group", { name: "Horloge de séance" });
-    await expect(clock.getByRole("button", { name: /^Marchés :/ })).toBeVisible();
+    await expect(clock.getByRole("button", { name: /marchés :/ })).toBeVisible();
     // Le bord droit de l'horloge (heure, places, mode des données) avant les boutons de droite
     const gap = await clock.evaluate((group) => {
       const right = group.closest("header")?.lastElementChild;

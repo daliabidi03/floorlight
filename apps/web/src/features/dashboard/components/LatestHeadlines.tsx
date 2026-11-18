@@ -26,7 +26,7 @@ export function LatestHeadlines({ count }: { count: number }) {
   return (
     <ul aria-label="Derniers titres" className="flex flex-col divide-y divide-border">
       {news.articles.slice(0, count).map((article) => (
-        <NewsArticleItem key={article.link} article={article} timezone={timezone} />
+        <NewsArticleItem key={article.link} article={article} timezone={timezone} isCompact />
       ))}
     </ul>
   );

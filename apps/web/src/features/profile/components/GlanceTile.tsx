@@ -1,12 +1,12 @@
 import { Link } from "react-router";
 
-import { NAV_ART, navArtUrl } from "@/app/layout/nav-art";
+import { NavIcon } from "@/app/layout/NavIcon";
 import { classNames } from "@/shared/lib/class-names";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 interface GlanceTileProps {
-  /** L'écran du module : son image de la barre latérale (profil EXT-102, tableaux de bord EXT-125). */
-  module: keyof typeof NAV_ART;
+  /** L'écran du module : son icône de la barre latérale (profil EXT-102, tableaux de bord EXT-125). */
+  module: string;
   to: string;
   label: string;
   /** Le chiffre, déjà formaté ; `null` pendant le chargement. */
@@ -23,7 +23,7 @@ const TONE_CLASSES = {
 } as const;
 
 /**
- * Une tuile « en un coup d'œil » du profil (EXT-102) : le module (image et nom), un chiffre, une
+ * Une tuile « en un coup d'œil » du profil (EXT-102) : le module (icône et nom), un chiffre, une
  * ligne qui le situe. Toute la tuile mène à l'écran du module.
  */
 export function GlanceTile({
@@ -34,14 +34,13 @@ export function GlanceTile({
   detail,
   tone = "neutral",
 }: GlanceTileProps) {
-  const art = NAV_ART[module];
   return (
     <Link
       to={to}
       className="group flex min-h-32 flex-col gap-3 rounded-card border border-border bg-surface-1 p-4 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <span className="flex items-center gap-2 text-sm text-text-muted group-hover:text-text">
-        {art !== undefined && <img src={navArtUrl(art)} alt="" width={22} height={22} />}
+        <NavIcon path={module} />
         {label}
       </span>
       {value === null ? (

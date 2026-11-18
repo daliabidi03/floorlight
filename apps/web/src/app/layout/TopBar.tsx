@@ -10,11 +10,11 @@ import { BrandMark } from "./BrandMark";
 import { SessionClock } from "./SessionClock";
 
 /**
- * Barre du haut de l'application (EXT-89, ADR-065 D1) : à gauche, des puces en pilule — l'heure et
- * les places ouvertes, le mode des données, les alertes de prix en attente ; à droite, le seul
- * bouton principal de l'écran, blanc et en pilule (« Passer un ordre »), puis Dali, la cloche et le
- * compte. La recherche est dans la barre latérale (et dans le dock d'un téléphone). Tient sans
- * débordement dès 320 px de large.
+ * Barre du haut de l'application (EXT-89, EXT-132) : à gauche, la pastille de séance (l'heure, les
+ * places en séance et le mode des données ; un clic en donne le détail) et les alertes de prix en
+ * attente ; à droite, le seul bouton principal de l'écran (« Passer un ordre »), puis Dali, la
+ * cloche (« 9+ » au plus) et le compte avec son avatar. La recherche est dans la barre latérale (et
+ * dans le dock d'un téléphone). Tient sans débordement dès 320 px de large.
  */
 export function TopBar() {
   const { hasPermission } = useCurrentUser();

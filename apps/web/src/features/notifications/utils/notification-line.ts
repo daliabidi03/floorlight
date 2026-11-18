@@ -1,21 +1,20 @@
-import { NAV_ART, type NavArt } from "@/app/layout/nav-art";
 import type {
   NotificationResponse,
   NotificationResponseType,
 } from "@/shared/lib/api/generated/core-api";
 import { formatClock, isoDayIn } from "@/shared/i18n/format";
 
-/** Le module de chaque notification, avec l'image de son entrée dans la barre latérale (EXT-101). */
-const MODULES: Record<NotificationResponseType, { label: string; art: NavArt | undefined }> = {
-  ORDER_EXECUTED: { label: "Trader", art: NAV_ART["/trade"] },
-  ORDER_REJECTED: { label: "Trader", art: NAV_ART["/trade"] },
-  STOP_TRIGGERED: { label: "Trader", art: NAV_ART["/trade"] },
-  PRICE_ALERT: { label: "Marchés", art: NAV_ART["/markets"] },
-  JOB_FINISHED: { label: "Mes analyses", art: NAV_ART["/my-analyses"] },
-  GAME_LEVEL: { label: "Salle des jeux", art: NAV_ART["/game-room"] },
-  COMPETITION_RESULT: { label: "Arène", art: NAV_ART["/arena"] },
-  SECURITY: { label: "Sécurité", art: NAV_ART["/admin/users"] },
-  ANNOUNCEMENT: { label: "Annonces", art: NAV_ART["/admin/announcements"] },
+/** Le module de chaque notification, avec l'écran de son entrée dans la barre latérale (son icône) (EXT-101). */
+const MODULES: Record<NotificationResponseType, { label: string; path: string }> = {
+  ORDER_EXECUTED: { label: "Trader", path: "/trade" },
+  ORDER_REJECTED: { label: "Trader", path: "/trade" },
+  STOP_TRIGGERED: { label: "Trader", path: "/trade" },
+  PRICE_ALERT: { label: "Marchés", path: "/markets" },
+  JOB_FINISHED: { label: "Mes analyses", path: "/my-analyses" },
+  GAME_LEVEL: { label: "Salle des jeux", path: "/game-room" },
+  COMPETITION_RESULT: { label: "Arène", path: "/arena" },
+  SECURITY: { label: "Sécurité", path: "/admin/users" },
+  ANNOUNCEMENT: { label: "Annonces", path: "/admin/announcements" },
 };
 
 /** « Vous » pour ce qui vous concerne ; l'auteur ou l'utilisateur concerné sinon. */
@@ -23,7 +22,8 @@ export const YOU = "Vous";
 
 export interface NotificationLine {
   module: string;
-  art: NavArt | undefined;
+  /** L'écran du module : son icône est celle de la barre latérale (EXT-133). */
+  path: string;
   who: string;
   what: string;
   /** « 14:05 » aujourd'hui ; « 12/11 14:05 » un autre jour. */
@@ -46,13 +46,13 @@ export function lineOf(
   now: Date,
   timeZone: string,
 ): NotificationLine {
-  const { label, art } = MODULES[notification.type];
+  const { label, path } = MODULES[notification.type];
   const created = new Date(notification.createdAt);
   const isToday = isoDayIn(created, timeZone) === isoDayIn(now, timeZone);
   const clock = formatClock(created, timeZone);
   return {
     module: label,
-    art,
+    path,
     who: notification.subjectName ?? YOU,
     what: notification.summary,
     when: isToday ? clock : `${dayAndMonth(created, timeZone)} ${clock}`,

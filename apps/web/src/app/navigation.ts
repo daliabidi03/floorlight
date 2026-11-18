@@ -3,35 +3,39 @@ import { matchPath } from "react-router";
 import { type Access, canAccess } from "./access";
 import {
   Activity,
-  Bell,
   ArrowLeftRight,
+  Bell,
   BookOpen,
   Bot,
   BrainCircuit,
-  Calculator,
   ChartCandlestick,
   ChartColumn,
+  ClipboardCheck,
   Database,
-  FileBarChart,
+  FileChartColumn,
   FlaskConical,
   FolderSearch,
   Gamepad2,
+  Gauge,
+  Globe,
   GraduationCap,
   History,
+  Joystick,
   Landmark,
   LayoutDashboard,
   LogIn,
   type LucideIcon,
   Megaphone,
+  School,
   ScrollText,
-  ShieldCheck,
   SlidersHorizontal,
   Trophy,
+  Umbrella,
+  UserCog,
   UserPlus,
-  Users,
+  UserRound,
   Wallet,
   Waves,
-  Globe,
 } from "lucide-react";
 
 /**
@@ -218,7 +222,7 @@ export const NAVIGATION: NavigationGroup[] = [
         description: "Ce que chaque apprenant a lu et réussi, et sa progression (formateur).",
         requirements: ["ADM-03", "FOR-07"],
         phase: 6,
-        icon: Users,
+        icon: School,
         permission: "learner_progress:read",
       },
     ],
@@ -245,7 +249,7 @@ export const NAVIGATION: NavigationGroup[] = [
         description: "Scénarios publiés pour tous et seuils des zones verte, orange, rouge.",
         requirements: ["ADM-05", "EXT-71"],
         phase: 8,
-        icon: ShieldCheck,
+        icon: Gauge,
         permission: STRESS_SCENARIOS_ACCESS,
       },
       {
@@ -255,7 +259,7 @@ export const NAVIGATION: NavigationGroup[] = [
         description: "Tarification, marges, sinistralité et provisionnement des sinistres.",
         requirements: ["ACT-00", "ACT-01", "ACT-02", "ACT-03", "ACT-04"],
         phase: 9,
-        icon: Calculator,
+        icon: Umbrella,
         permission: "actuarial:use",
       },
     ],
@@ -270,7 +274,7 @@ export const NAVIGATION: NavigationGroup[] = [
         description: "Comptes collaborateurs et clients, rôles et permissions.",
         requirements: ["ADM-01", "SEC-02", "CTX-01"],
         phase: 2,
-        icon: Users,
+        icon: UserCog,
         permission: "user:read",
       },
       {
@@ -300,7 +304,7 @@ export const NAVIGATION: NavigationGroup[] = [
         description: "Jeux de données d'entraînement : source, licence, version.",
         requirements: ["ADM-04"],
         phase: 7,
-        icon: FileBarChart,
+        icon: FileChartColumn,
         permission: "ai_data:manage",
       },
       {
@@ -341,7 +345,7 @@ export const NAVIGATION: NavigationGroup[] = [
           "Leçons lues, niveaux joués, score et temps passé de chaque joueur ; réglages des niveaux de la Salle des jeux.",
         requirements: ["EXT-48", "EXT-49"],
         phase: 14,
-        icon: Gamepad2,
+        icon: Joystick,
         permission: "game_room:manage",
       },
       {
@@ -361,7 +365,7 @@ export const NAVIGATION: NavigationGroup[] = [
         description: "Résultats de toutes les simulations et analyses de la plateforme.",
         requirements: ["ADM-08"],
         phase: 10,
-        icon: FolderSearch,
+        icon: ClipboardCheck,
         permission: "results:read",
       },
       {
@@ -520,7 +524,7 @@ export const OTHER_SCREENS: Screen[] = [
     description: "Parcours, scores aux quiz, compétences acquises et activité d'un élève suivi.",
     requirements: ["FOR-07"],
     phase: 6,
-    icon: Users,
+    icon: School,
     permission: "learner_progress:read",
   },
   {
@@ -531,7 +535,7 @@ export const OTHER_SCREENS: Screen[] = [
       "Le menu et le tableau de bord de chaque rôle, en lecture seule ; chaque ouverture est inscrite au journal d'audit.",
     requirements: ["EXT-127"],
     phase: 6,
-    icon: Users,
+    icon: UserCog,
     permission: "user:read",
   },
   {
@@ -581,7 +585,7 @@ export const OTHER_SCREENS: Screen[] = [
       "Photo, résultats, mot de passe, double authentification, sessions, devise et données.",
     requirements: ["EXT-08", "EXT-102", "NFR-04", "SEC-01", "SEC-05"],
     phase: 2,
-    icon: Users,
+    icon: UserRound,
   },
 ];
 
@@ -659,4 +663,12 @@ export function canOpen(path: string, hasPermission: (permission: string) => boo
   const pathname = path.split(/[?#]/)[0] ?? path;
   const screen = ALL_SCREENS.find((candidate) => matchPath(candidate.path, pathname) !== null);
   return screen === undefined || canAccess(screen.permission, hasPermission);
+}
+
+/**
+ * L'icône d'un écran (EXT-133) : la même dans la barre latérale, le dock d'un téléphone, les tuiles
+ * et les notifications. Lucide (licence ISC), un seul style au trait.
+ */
+export function screenIcon(path: string): LucideIcon | undefined {
+  return [...ALL_SCREENS, ...AUTHENTICATION_SCREENS].find((screen) => screen.path === path)?.icon;
 }
