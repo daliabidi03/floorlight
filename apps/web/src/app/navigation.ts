@@ -27,6 +27,7 @@ import {
   LogIn,
   type LucideIcon,
   Megaphone,
+  MessageCircleQuestion,
   Newspaper,
   School,
   ScrollText,
@@ -603,6 +604,17 @@ export const OTHER_SCREENS: Screen[] = [
     requirements: ["EXT-53", "EXT-54"],
     phase: 14,
     icon: Bell,
+  },
+  {
+    // Dali en plein écran (EXT-151) : ouvert depuis son panneau, pour tout compte connecté
+    path: "/dali",
+    label: "Dali",
+    title: "Dali",
+    description:
+      "Poser ses questions au site sur toute la largeur, et voir ce que Dali sait faire.",
+    requirements: ["EXT-151"],
+    phase: 14,
+    icon: MessageCircleQuestion,
   },
   {
     path: "/profile",

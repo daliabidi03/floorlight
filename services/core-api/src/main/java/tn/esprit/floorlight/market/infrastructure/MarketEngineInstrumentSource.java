@@ -3,6 +3,7 @@ package tn.esprit.floorlight.market.infrastructure;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -31,7 +32,8 @@ class MarketEngineInstrumentSource implements InstrumentSource {
             String currency,
             BigDecimal tickSize,
             BigDecimal lotSize,
-            boolean isTradable) {}
+            boolean isTradable,
+            String isin) {}
 
     @Override
     public List<InstrumentTerms> fetchAll() {
@@ -50,7 +52,8 @@ class MarketEngineInstrumentSource implements InstrumentSource {
                             item.currency(),
                             item.tickSize(),
                             item.lotSize(),
-                            item.isTradable()))
+                            item.isTradable(),
+                            Optional.ofNullable(item.isin())))
                     .toList();
         } catch (RestClientException failure) {
             throw new InstrumentSourceUnavailable(failure.getClass().getSimpleName(), failure);

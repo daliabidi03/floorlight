@@ -112,6 +112,15 @@ def test_a_run_compares_the_agent_on_a_year_it_never_saw(
     assert len(run["curves"]["days"]) == 252
     assert run["isSynthetic"] is True
     assert "pas un conseil" in run["disclaimer"]
+    # La fiche du modèle et ses limites (EXT-148) ; l'entraînement est retrouvable dans MLflow
+    assert run["modelRunId"]
+    assert {fact["label"] for fact in run["modelCard"]} >= {
+        "Méthode",
+        "Test",
+        "Récompense",
+        "Version",
+    }
+    assert any("synthétique" in limit for limit in run["limits"])
     # La référence paie l'achat, puis suit le marché : elle ne part jamais de zéro trade
     assert run["comparison"][1]["trades"] == 1
 

@@ -39,6 +39,9 @@ def test_core_api_reads_every_active_instrument_with_its_trading_terms(
         "lotSize": "1",
         "isTradable": True,
         "quoteProvider": "YAHOO_FINANCE",
+        # L'ISIN publié par Wikidata, repris dans l'export détaillé de l'historique (EXT-147)
+        "isin": "NL0000235190",
     }
     assert instruments["SPX"]["isTradable"] is False
+    assert instruments["SPX"]["isin"] is None
     assert instruments["USDTND"]["quoteProvider"] == "BCT"

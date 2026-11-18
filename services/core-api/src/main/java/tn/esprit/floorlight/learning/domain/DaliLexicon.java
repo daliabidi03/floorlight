@@ -447,6 +447,11 @@ public final class DaliLexicon {
         return words.stream().anyMatch(word -> isDerja(word) || ENGLISH_MARKERS.contains(word));
     }
 
+    /** Vrai si un mot est de la derja : sans lui, « kesk », « cmt », « pr » sont du français abrégé. */
+    public static boolean hasDerjaWord(List<String> words) {
+        return words.stream().anyMatch(DaliLexicon::isDerja);
+    }
+
     private static boolean isDerja(String word) {
         return DERJA.containsKey(word)
                         && !Set.of("el", "w", "f", "fi", "ya", "ala", "men").contains(word)

@@ -30,6 +30,7 @@ public final class RecordedDaliWriter implements DaliWriter {
 
     private final Map<Key, Deque<String>> answers = new HashMap<>();
     private final List<String> missing = new ArrayList<>();
+    private boolean isSilenced;
 
     private RecordedDaliWriter() {}
 
@@ -63,12 +64,24 @@ public final class RecordedDaliWriter implements DaliWriter {
 
     @Override
     public synchronized Optional<String> write(DaliPrompt.Request request) {
+        if (isSilenced) {
+            return Optional.empty();
+        }
         Deque<String> recorded = answers.get(new Key(request.stage(), request.question()));
         if (recorded == null || recorded.isEmpty()) {
             missing.add(request.stage() + " : " + request.question());
             return Optional.empty();
         }
         return Optional.of(recorded.poll());
+    }
+
+    /**
+     * Un tour que l'on ne rejoue pas avec le modèle (un tour faux corrigé depuis, EXT-149) : il ne doit
+     * prendre aucune réponse enregistrée pour un autre tour. Le modèle « ne répond pas » : Dali passe
+     * à son repli, comme sans quota.
+     */
+    public synchronized void silence(boolean isSilenced) {
+        this.isSilenced = isSilenced;
     }
 
     /** Les demandes sans réponse enregistrée : vide quand le prompt n'a pas changé d'étapes. */

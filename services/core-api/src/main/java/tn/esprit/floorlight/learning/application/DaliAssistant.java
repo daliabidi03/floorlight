@@ -38,6 +38,7 @@ import tn.esprit.floorlight.learning.domain.DaliRetrieval;
 import tn.esprit.floorlight.learning.domain.DaliUnderstanding;
 import tn.esprit.floorlight.learning.domain.DaliUnderstanding.Intent;
 import tn.esprit.floorlight.learning.domain.DaliUnderstanding.Scope;
+import tn.esprit.floorlight.learning.domain.DaliUnderstandingGuard;
 import tn.esprit.floorlight.learning.domain.DaliWriter;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
@@ -200,7 +201,11 @@ public class DaliAssistant {
         if (understood.isEmpty()) {
             return engineAlone(asked, permissions, userId, role, Optional.empty());
         }
-        DaliUnderstanding understanding = understood.get();
+        // Les erreurs de compréhension relevées le 17/11, corrigées sur le message même (EXT-149)
+        DaliReading withConversation = reading.isFollowUp() && !history.isEmpty()
+                ? reading.following(DaliReading.of(history.getLast().message(), false))
+                : reading;
+        DaliUnderstanding understanding = DaliUnderstandingGuard.corrected(understood.get(), withConversation);
         DaliLanguage language = understanding.language();
         return switch (understanding.intent()) {
             case SMALL_TALK -> greeting(understanding);

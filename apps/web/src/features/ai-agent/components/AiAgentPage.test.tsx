@@ -91,6 +91,20 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     expect(screen.getByText(/investi 20\s%\sde 120 séances$/)).toBeInTheDocument();
   });
 
+  it("montre la fiche du modèle et ses limites (EXT-148)", async () => {
+    stubAgent();
+    await renderAppAt("/ai-agent");
+
+    const card = await screen.findByRole("region", { name: "Fiche du modèle" });
+    expect(within(card).getByText("Récompense")).toBeVisible();
+    expect(within(card).getByText(/λ = 1/)).toBeVisible();
+    expect(within(card).getByText("a1b2c3")).toBeVisible();
+    expect(screen.getByRole("region", { name: "Ses limites" })).toHaveTextContent(
+      "Une seule graine",
+    );
+    expect(screen.getByRole("columnheader", { name: /Temps investi/ })).toBeInTheDocument();
+  });
+
   it("ouvre le journal sur les changements de position, le plus récent d'abord", async () => {
     const user = userEvent.setup();
     stubAgent();

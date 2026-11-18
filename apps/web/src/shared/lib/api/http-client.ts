@@ -96,6 +96,14 @@ export async function httpClient<T>(url: string, options: RequestInit): Promise<
  * d'erreur, ou si le serveur renvoie autre chose que le type demandé.
  */
 export async function fetchFile(url: string, mediaType: string): Promise<Blob> {
+  return (await fetchFileWithHeaders(url, mediaType)).file;
+}
+
+/** Le même, avec les en-têtes de la réponse (ex. le nombre de lignes d'un export, EXT-147). */
+export async function fetchFileWithHeaders(
+  url: string,
+  mediaType: string,
+): Promise<{ file: Blob; headers: Headers }> {
   const response = await sendWithSession(url, { method: "GET", headers: { Accept: mediaType } });
   const contentType = response.headers.get("Content-Type") ?? "";
   if (!response.ok || !contentType.startsWith(mediaType)) {
@@ -105,7 +113,7 @@ export async function fetchFile(url: string, mediaType: string): Promise<Blob> {
       readCorrelationId(response.headers),
     );
   }
-  return response.blob();
+  return { file: await response.blob(), headers: response.headers };
 }
 
 /** Un événement d'un flux (« event: progress », « data: {…} »), son contenu lu en JSON. */

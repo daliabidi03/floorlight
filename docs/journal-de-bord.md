@@ -5,6 +5,44 @@
 
 ---
 
+## 17/11/2026 (soir, suite) — Lot D en cours : export, agent IA, Dali (EXT-147 à EXT-149)
+
+Branche `feature/EXT-147-export-agent-dali`, partie du lot C.
+
+### Fait
+
+- **EXT-147, export détaillé de l'historique** (ADR-091) :
+  - le serveur écrit 36 colonnes et une ligne de totaux par devise, avec un dictionnaire des colonnes à part ;
+  - la nature du cours et le feu de risque sont enregistrés au moment de l'ordre (V94), jamais reconstitués ;
+  - l'ISIN vient du catalogue (Wikidata) ;
+  - test calculé à la main : résultat −2,40, liquidités 8 994 puis 9 394, total −605.
+- **EXT-148, fiche du modèle de l'agent IA :**
+  - méthode, données, entraînement et test, variables, actions, récompense (λ = 1), coûts, version MLflow (gardée désormais) ;
+  - limites de l'entraînement ;
+  - temps investi dans la comparaison ;
+  - courbes, métriques et journal expliqué existaient déjà (IA-AGT-01 à 04).
+- **EXT-149, Dali** (ADR-092) : trois erreurs de compréhension de la mesure du 17/11, corrigées après le modèle sans changer les prompts :
+  - une définition lue comme un chiffre du compte ;
+  - son propre compte lu comme celui d'un autre ;
+  - du français abrégé lu comme de la derja.
+
+  Le rejeu des 62 tours justes reste vert ; les 9 tours corrigés y sont nommés et attendent la prochaine mesure réelle.
+- **Deux erreurs du lot B trouvées et corrigées sur sa branche** (puis reprises dans C et D) :
+  - le compte des permissions du trader (8 → 9) ;
+  - le cas R01 de l'évaluation des rôles de Dali, qui interdisait tout lien `/stress-testing…` alors que « Stress tests publiés » est ouvert à tous. Le fichier de test n'était pas non plus passé par Spotless.
+- **Vérifié :**
+  - core-api : 302 tests trading, risque et portefeuille ; 101 tests Dali ; export 3 tests ;
+  - ai-service : fiche et intégration de l'agent ;
+  - market-engine : catalogue interne ;
+  - Vitest : historique, agent IA.
+
+### Prochaine étape
+
+- EXT-150 (« Comment lire cette page ? »), EXT-151 (page plein écran de Dali, ce qu'il sait faire).
+- La nuit : `task check` et la série réelle, lot par lot (A, B, C, D), puis fusions et mises en ligne conteneur par conteneur.
+
+---
+
 ## 17/11/2026 (soir) — Lot C : diversification et structuration (EXT-143 à EXT-146)
 
 Branche `feature/EXT-143-diversification-structuration`, partie du lot B. Décisions : ADR-090.

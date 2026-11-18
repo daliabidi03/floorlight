@@ -307,6 +307,15 @@
    "audience": "VISITOR"
   },
   {
+   "id": "page:/dali",
+   "kind": "PAGE",
+   "title": "Dali",
+   "text": "Poser vos questions au site, avec ses sources. Poser ses questions au site sur toute la largeur, et voir ce que Dali sait faire.",
+   "link": "/dali",
+   "source": "La page Dali",
+   "audience": "ALL"
+  },
+  {
    "id": "page:/dashboard",
    "kind": "PAGE",
    "title": "Tableau de bord",
@@ -5524,6 +5533,24 @@
    "text": "Prolonge : ADR-012 D21 (limites à deux seuils), ADR-024 (laboratoire des options), ADR-086 (les rôles). Formules : F-RSK-14 à F-RSK-16, F-OPT-05 et F-OPT-06 (docs/formules.md). D1 — La diversification se calcule dans market-engine, une seule fois (EXT-143) Market-engine connaît déjà les historiques et les corrélations du rapport de risque (ADR-012). Il y ajoute : la répartition par instrument, classe, secteur, zone géographique et devise ; le ratio de diversification de Choueifaty (F-RSK-15) ; les trois paires les plus corrélées (F-RSK-16). Le nombre effectif de lignes (1 / HHI, F-RSK-14) …",
    "link": "",
    "source": "docs/decisions/ADR-090-structuration-et-diversification.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-091",
+   "kind": "DECISION",
+   "title": "ADR-091 — L'export détaillé de l'historique : écrit par le serveur, rien de reconstitué",
+   "text": "Exigence : EXT-147 (prolonge TRD-05). D1 — Le serveur écrit le fichier L'ancienne construction dans le navigateur (history-csv.ts) est retirée : elle est remplacée, pas doublée. D2 — Le contenu 36 colonnes, une ligne par exécution, dans l'ordre et avec les filtres de l'écran. Leur liste, leur définition et leur valeur sont écrites une seule fois (ExecutionExportService.COLUMNS). Le dictionnaire en est tiré : il ne peut pas diverger du fichier. Format d'Excel en français : séparateur « ; », virgule décimale, marque BOM UTF-8, fins de ligne CRLF ; protection contre l'injection de formule …",
+   "link": "",
+   "source": "docs/decisions/ADR-091-export-detaille-de-l-historique.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-092",
+   "kind": "DECISION",
+   "title": "ADR-092 — Dali après la mesure du 17/11 : corriger la compréhension sans toucher aux prompts",
+   "text": "Prolonge : ADR-078 (Dali en RAG), ADR-084 (mesure et rejeu). Le constat (mesure du 17/11, 29 tours faux sur 96) L'enregistrement des réponses du modèle (dali/recording/answers.jsonl) montre trois erreurs de compréhension. La recherche et la rédaction n'y sont pour rien : D1 — Une correction après la compréhension, pas un nouveau prompt Les trois règles, chacune avec sa condition : 1. Définition. Le message demande une définition (« c'est quoi », « c koi », « chnowa », « what is »…), même dans une suite : « et le réalisé ? » après « c koi le p&l latent ». Il ne parle pas de ses propres …",
+   "link": "",
+   "source": "docs/decisions/ADR-092-dali-apres-la-mesure-du-17-novembre.md",
    "audience": "ALL"
   },
   {

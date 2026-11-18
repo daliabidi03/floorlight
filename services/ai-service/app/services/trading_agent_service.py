@@ -7,6 +7,7 @@ est celui qui a été décidé. L'avis de l'utilisateur vit à côté, sans le t
 """
 
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date, datetime
 from typing import Any
 from uuid import UUID, uuid4
@@ -268,7 +269,8 @@ class TradingAgentService:
         )
         run = self._result(job, series, dataset.days, algorithm, split, choices)
         progress.report(95, "Enregistrement")
-        self.store.save_measures(self._record(run), AGENT_EXPERIMENT)
+        model_run_id = self.store.save_measures(self._record(run), AGENT_EXPERIMENT)
+        run = replace(run, model_run_id=model_run_id)
         self.repository.insert(run, job.owner_id, self.clock())
         return run.id
 

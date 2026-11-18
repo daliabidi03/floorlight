@@ -91,10 +91,16 @@ test.describe("historique des transactions sur la plateforme démarrée", () => 
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Exporter en CSV" }).click();
     const file = await download;
-    expect(file.suggestedFilename()).toBe("historique-des-transactions.csv");
+    expect(file.suggestedFilename()).toBe("historique-detaille-floorlight.csv");
     const csv = await readFile(await file.path(), "utf-8");
-    expect(csv).toContain("Historique;KO;Achat;Au marché;Passé par vous;5;");
-    expect(csv).toContain("Historique;EURUSD;Achat;Au marché;Passé par vous;1000;");
+    // L'export détaillé du serveur (EXT-147) : BOM, 36 colonnes, une ligne de totaux
+    expect(csv.startsWith("\uFEFF")).toBe(true);
+    expect(csv.split("\r\n")[0]?.split(";")).toHaveLength(36);
+    expect(csv).toMatch(
+      /;Historique;USD;[^;]*;[^;]*;KO;[^;]*;[^;]*;Action;[^;]*;USD;Achat;Au marché;[^;]*;5;/,
+    );
+    expect(csv).toMatch(/;EURUSD;[^;]*;[^;]*;Devise;[^;]*;USD;Achat;Au marché;[^;]*;1000;/);
+    expect(csv).toContain("Total USD;");
 
     await expectNoAccessibilityViolation(page);
     await page.getByRole("region", { name: "Transactions" }).screenshot({

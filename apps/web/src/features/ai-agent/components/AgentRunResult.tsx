@@ -17,6 +17,7 @@ import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { MoreDetails } from "@/shared/ui/MoreDetails";
 
 import { comparisonTakeaway, sessionsText } from "../utils/agent-text";
+import { AgentModelCard } from "./AgentModelCard";
 import { DecisionJournal } from "./DecisionJournal";
 
 const START_VALUE = 100;
@@ -94,6 +95,12 @@ export function AgentRunResult({ run }: { run: AgentRunResponse }) {
                 isNumeric: true,
                 render: (line) => String(line.trades),
               },
+              {
+                key: "exposure",
+                header: "Temps investi",
+                isNumeric: true,
+                render: (line) => formatRate(line.exposure, 0),
+              },
             ]}
           />
         }
@@ -135,14 +142,10 @@ export function AgentRunResult({ run }: { run: AgentRunResponse }) {
 
       <DecisionJournal run={run} />
 
+      <AgentModelCard run={run} />
+
       <MoreDetails label="Méthode et sources">
         <p className="text-xs text-text-muted">{run.method}</p>
-        <p className="text-xs text-text-muted">
-          Appris du {formatDate(run.trainFirstDay)} au {formatDate(run.trainLastDay)}, graine{" "}
-          {String(run.seed)}, {String(run.trainingSteps)} pas. Coût moyen d'un changement de
-          position : {formatRate(run.averageCostRatio, 2)}.
-          {!run.usesSentiment && " Sentiment des actualités écarté par l'administrateur."}
-        </p>
         {run.sources.length > 0 && (
           <p className="text-xs text-text-muted">
             Sources :{" "}

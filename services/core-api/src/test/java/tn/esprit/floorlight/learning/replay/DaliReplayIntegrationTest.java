@@ -51,6 +51,14 @@ class DaliReplayIntegrationTest {
     private static final Map<String, String> ACCOUNTS =
             Map.of("client", "trader@floorlight.test", "admin", "admin@floorlight.test");
 
+    /**
+     * Les tours faux du 17/11 dont la compréhension est corrigée par {@code DaliUnderstandingGuard}
+     * (EXT-149) : rejoués sans le modèle, ils attendent la prochaine mesure réelle. Tous faux ce
+     * soir-là : les silencer ne retire rien à ce que le rejeu garde.
+     */
+    private static final List<String> CORRECTED_ON_17_NOVEMBER =
+            List.of("C04.2", "C04.3", "C17.2", "C29.1", "C31.1", "C31.2", "C35.1", "C40.2", "C43.1");
+
     @TestConfiguration
     static class RecordedModel {
 
@@ -107,11 +115,15 @@ class DaliReplayIntegrationTest {
             body.put("question", turn.get("message").asString());
             body.put("page", turn.get("page").asString());
             body.put("history", history.subList(Math.max(0, history.size() - MAX_HISTORY), history.size()));
+            // Un tour faux corrigé depuis (EXT-149) ne prend aucune réponse enregistrée pour un autre
+            ((RecordedDaliWriter) writer)
+                    .silence(CORRECTED_ON_17_NOVEMBER.contains(turn.get("id").asString()));
             JsonNode reply = api.body(api.post(
                     "/api/v1/dali/questions",
                     body,
                     tokens.get(turn.get("persona").asString())));
             String cited = reply.path("answer").path("id").asString("");
+            ((RecordedDaliWriter) writer).silence(false);
             boolean isReplayable = !semanticSearchTurns.contains(turn.get("id").asString());
             if (isReplayable && turn.get("success").asBoolean() && !sameAsRecorded(turn, reply, cited)) {
                 drops.add(

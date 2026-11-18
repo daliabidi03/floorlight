@@ -8160,6 +8160,34 @@
             "type": "string",
             "title": "Disclaimer",
             "default": "Simulation éducative — pas un conseil en investissement."
+          },
+          "modelCard": {
+            "items": {
+              "$ref": "#/components/schemas/ModelCardFactResponse"
+            },
+            "type": "array",
+            "title": "Modelcard",
+            "description": "La fiche du modèle (EXT-148)"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits",
+            "description": "Ce que ce résultat ne dit pas"
+          },
+          "modelRunId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelrunid",
+            "description": "L'entraînement dans MLflow ; vide avant le 17/11/2026"
           }
         },
         "type": "object",
@@ -10250,6 +10278,25 @@
           "disclaimer"
         ],
         "title": "MarketSignalsResponse"
+      },
+      "ModelCardFactResponse": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "ModelCardFactResponse",
+        "description": "Une ligne de la fiche du modèle : ce qu'elle dit, et sa valeur pour cet entraînement."
       },
       "ModelFamilyGuideResponse": {
         "properties": {

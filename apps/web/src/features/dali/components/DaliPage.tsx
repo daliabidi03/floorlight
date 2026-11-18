@@ -1,0 +1,57 @@
+import { PageHeader } from "@/shared/ui/PageHeader";
+
+import { DaliChat } from "./DaliChat";
+
+/**
+ * Ce que Dali sait faire, et ce qu'il ne fait jamais (EXT-151) : une phrase courte par point
+ * (règle 1, EXT-87). Les langues comprises sont dites une fois, dans l'accueil de la conversation.
+ */
+const CAN = [
+  "Expliquer un mot, une mesure ou une formule, avec sa source.",
+  "Lire la page ouverte : ses blocs, ses données, ses sources.",
+  "Montrer vos chiffres : portefeuilles, ordres en attente, progression.",
+];
+const NEVER = [
+  "Donner un conseil d'achat, de vente ou de placement.",
+  "Prédire un prix.",
+  "Inventer un chiffre : il cite sa source ou dit qu'il ne sait pas.",
+  "Lire les données d'un autre compte.",
+];
+
+/**
+ * Dali en plein écran (EXT-151) : la conversation sur toute la largeur, et à côté ce qu'il sait
+ * faire. Ses conversations restent celles du panneau.
+ */
+export function DaliPage() {
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Assistant Dali" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <section
+          aria-label="Dali, l'assistant du site"
+          className="flex h-[min(44rem,calc(100dvh-14rem))] min-h-[28rem] flex-col rounded-card border border-border bg-surface-1 text-text"
+        >
+          <DaliChat isFullPage />
+        </section>
+        <aside aria-label="Ce que Dali sait faire" className="flex flex-col gap-4 text-sm">
+          <div className="flex flex-col gap-2">
+            <h2 className="font-medium text-text">Ce qu&apos;il sait faire</h2>
+            <ul className="flex list-disc flex-col gap-1.5 pl-5 text-text-muted">
+              {CAN.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col gap-2">
+            <h2 className="font-medium text-text">Ce qu&apos;il ne fait jamais</h2>
+            <ul className="flex list-disc flex-col gap-1.5 pl-5 text-text-muted">
+              {NEVER.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

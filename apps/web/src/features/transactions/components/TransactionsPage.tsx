@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { BookOpen, Download } from "lucide-react";
 import { Link } from "react-router";
 
 import { toProblem } from "@/shared/lib/api/problem";
@@ -97,17 +97,29 @@ export function TransactionsPage() {
                 : `${String(history.totalCount)} transactions`}
               {isFiltered && " pour ces filtres"}
             </p>
-            <Button
-              variant="secondary"
-              size="sm"
-              icon={<Download size={16} aria-hidden="true" />}
-              disabled={history.isExporting}
-              onClick={() => {
-                void history.exportCsv();
-              }}
-            >
-              Exporter en CSV
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<BookOpen size={16} aria-hidden="true" />}
+                onClick={() => {
+                  void history.exportDictionary();
+                }}
+              >
+                Dictionnaire des colonnes
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Download size={16} aria-hidden="true" />}
+                disabled={history.isExporting}
+                onClick={() => {
+                  void history.exportCsv();
+                }}
+              >
+                Exporter en CSV
+              </Button>
+            </div>
           </div>
           <HistoryTable
             items={history.items}

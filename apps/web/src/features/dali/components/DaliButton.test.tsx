@@ -401,6 +401,34 @@ describe("Dali mis en valeur (EXT-119)", () => {
     ).toBeVisible();
   });
 
+  it("dit comment lire la page ouverte, sans rien demander au modèle (EXT-150)", async () => {
+    const { asked } = stubSuggestions();
+    const { user, panel } = await openDali("/portfolios");
+
+    await user.click(within(panel).getByRole("button", { name: "Comment lire cette page ?" }));
+
+    const reading = within(panel).getByRole("region", { name: "Comment lire cette page" });
+    expect(reading).toHaveTextContent("Suivre vos portefeuilles");
+    expect(reading).toHaveTextContent("Données");
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("s'ouvre en plein écran, avec ce que Dali sait faire et ne fait jamais (EXT-151)", async () => {
+    stubSuggestions();
+    const { user, panel } = await openDali("/portfolios");
+
+    await user.click(within(panel).getByRole("link", { name: "Ouvrir Dali en plein écran" }));
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Assistant Dali" })).toBeVisible();
+    const aside = screen.getByRole("complementary", { name: "Ce que Dali sait faire" });
+    expect(aside).toHaveTextContent("Ce qu'il ne fait jamais");
+    expect(aside).toHaveTextContent("conseil d'achat");
+    expect(screen.getByLabelText("Votre question à Dali")).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "Ouvrir Dali en plein écran" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("l'en-tête de la page ouvre Dali sur cette page", async () => {
     stubSuggestions();
     await renderAppAt("/portfolios");

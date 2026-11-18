@@ -19,6 +19,10 @@ class InternalInstrument(CamelModel):
     lot_size: Decimal
     is_tradable: bool
     quote_provider: QuoteProvider | None
+    isin: str | None = Field(
+        default=None,
+        description="Code ISIN, quand le catalogue le connaît (export de l'historique, EXT-147)",
+    )
 
 
 def to_internal_instrument(instrument: Instrument) -> InternalInstrument:
@@ -33,4 +37,5 @@ def to_internal_instrument(instrument: Instrument) -> InternalInstrument:
         lot_size=instrument.lot_size,
         is_tradable=instrument.is_tradable,
         quote_provider=None if route is None else route.provider,
+        isin=str(instrument.attributes.get("isin")) if instrument.attributes.get("isin") else None,
     )

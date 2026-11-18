@@ -113,6 +113,7 @@ export function adminScreens(paths: AdminPaths): AuditedScreen[] {
     { name: "stress testing", path: "/stress-testing" },
     { name: "stress tests publiés", path: "/stress-testing/published" },
     { name: "structuration", path: "/structuring" },
+    { name: "Dali en plein écran", path: "/dali" },
     { name: "actuariat", path: "/actuarial" },
     { name: "supervision", path: "/admin/supervision" },
     { name: "journal d'audit", path: "/admin/audit-log" },
