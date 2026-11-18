@@ -27,6 +27,11 @@ STANDARD_SHOCKS: dict[ShockVariable, float] = {
     ShockVariable.DEFAULT_RATE: 1.0,
     ShockVariable.COLLATERAL_VALUE: -10.0,
     ShockVariable.REVENUE: -10.0,
+    ShockVariable.INFLATION: 1.0,
+    ShockVariable.EXCHANGE_RATE: 10.0,
+    ShockVariable.OIL_PRICE: 20.0,
+    ShockVariable.TOURISM: -10.0,
+    ShockVariable.DEPOSIT_RUN: 5.0,
 }
 
 

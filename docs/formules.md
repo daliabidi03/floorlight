@@ -218,6 +218,9 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-22 | Risque de crédit de Vasicek | EXT-140 | `credit_vasicek.py` | `test_stress_professional.py` | ✅ |
 | F-ST-23 | Comparaison aux pairs publiés | EXT-141 | `supervisory_results.py` | `test_stress_professional.py` | ✅ |
 | F-ST-24 | Liquidité sous stress (LCR, crédits / dépôts) | EXT-140 | `liquidity_stress.py` | `test_stress_professional.py` | ✅ |
+| F-ST-25 | Ruée sur les dépôts et vente forcée de titres | EXT-165 | `stress_chain.py` | `test_stress_chain.py` (`TestNewShocksByHand`) | ✅ |
+| F-ST-26 | Charges d'exploitation suivant l'inflation | EXT-165 | `stress_chain.py` | `test_stress_chain.py` (`TestNewShocksByHand`) | ✅ |
+| F-ST-27 | Crise rejouée sur les séries publiées d'un pays | EXT-163 | `world_crises.py` | `test_world_crises.py` | ✅ |
 | F-ACT-01 | Fréquence, coût moyen, prime pure d'un portefeuille | ACT-01 | `insurance_data.py` (`summary_of`) | `test_insurance_data.py` |
 | F-ACT-02 | Prime pure d'un contrat | ACT-01 | `pricing_models.py` (`predict_premium`) | `test_pricing_models.py` |
 | F-ACT-03 | Part couverte : franchise et plafond | ACT-00, ACT-01 | `pricing.py` (`coverage_factor`) | `test_pricing.py` |
@@ -2192,6 +2195,39 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 **Exemple à la main.** Liquidités 100, dépôts 900, crédits 800, croissance −2 points : 900 × 0,5 % × 2 = 9 de retraits. LCR = 200 % × 0,91 / 0,99 = **183,84 %** ; crédits / dépôts = 800 / 891 = **89,79 %**.
 
 **Test :** `TestLiquidity`.
+
+### F-ST-25 — La ruée sur les dépôts et la vente forcée
+
+**Définitions.** Retraits de l'année = dépôts × (0,5 % × points de croissance perdus + part retirée par la ruée). Les actifs liquides paient d'abord ; ce qu'ils ne couvrent pas se paie en vendant des titres en urgence, avec une décote h (10 %, hypothèse affichée, ADR-095 D3) : perte = max(0, retraits − actifs liquides) × h, comptée avec les pertes de marché.
+
+**Exemple à la main.** Dépôts 900, actifs liquides 100, ruée de 20 % : 180 retirés ; il manque 80, vendus avec 10 % de décote : **8** de perte, et plus aucun actif liquide. Ruée de 10 % : 90 retirés, payés par les 100 d'actifs liquides : aucune perte, il en reste 10 pour 810 de dépôts.
+
+**Source de la ruée rejouée en 2023.** Plus de 40 milliards de dollars retirés de Silicon Valley Bank le 9 mars 2023 (Réserve fédérale, revue d'avril 2023, p. 18), pour environ 175,4 milliards de dépôts fin 2022 (FDIC, communiqué PR-16-2023) : 40 / 175,4 = **22,8 %**.
+
+**Test :** `TestNewShocksByHand`.
+
+### F-ST-26 — Les charges suivent l'inflation
+
+**Définition.** Charges en plus = charges d'exploitation × écart d'inflation / 100, seulement si l'écart est positif : une inflation plus basse ne fait rien gagner (prudence, comme pour les autres chocs).
+
+**Exemple à la main.** Charges 25, inflation +4 points : 25 × 4 % = **1,0** de charges en plus, donc 1,0 de fonds propres en moins.
+
+**Test :** `TestNewShocksByHand`.
+
+### F-ST-27 — Une crise rejouée sur les séries publiées d'un pays
+
+**Définitions.** Pour une crise commençant l'année t₀ dans un pays :
+
+- croissance(t) − moyenne de la croissance des trois années d'avant ;
+- chômage, inflation, taux : niveau(t) − niveau(t₀ − 1) ;
+- marchés : Π (1 + rendement annuel publié) − 1, depuis t₀ ;
+- change, pétrole, tourisme : valeur(t) / valeur(t₀ − 1) − 1.
+
+Une série non publiée pour une des années ne donne aucun choc : rien n'est inventé.
+
+**Exemple à la main.** Croissance d'avant 2, 3, 4 % (moyenne 3) ; pendant −1, 1, 2 % : chocs −4, −2, −1 points. Marchés −20 % puis +10 % : 0,8 × 1,1 − 1 = −12 %. Change de 1,25 à 1,50 dinar pour un dollar : +20 %. **Vrai cas, révolution tunisienne :** croissance 2011 −2,047 % contre une moyenne de 3,417 % (2008 à 2010) : **−5,46 points** (Banque mondiale).
+
+**Test :** `test_world_crises.py`.
 
 ## Actuariat (F-ACT)
 

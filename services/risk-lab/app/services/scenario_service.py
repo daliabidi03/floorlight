@@ -27,6 +27,7 @@ from app.ml.scenario_generation import (
     reverse_stress_test,
 )
 from app.services.bank_catalogue import load_catalogue
+from app.services.crisis_catalogue import world_crisis_scenarios
 from app.services.errors import NotFoundError, ServiceError
 from app.services.scenario_repository import SavedScenario, ScenarioRepository
 from app.services.threshold_repository import ThresholdRepository
@@ -88,6 +89,8 @@ def built_in_scenarios() -> list[ListedScenario]:
     return [
         *(ListedScenario(PREDEFINED, item) for item in PREDEFINED_SCENARIOS),
         *(ListedScenario(HISTORICAL, historical_scenario(item, macro)) for item in EPISODES),
+        # Les crises rejouées hors des États-Unis (EXT-163, ADR-095 D2)
+        *(ListedScenario(HISTORICAL, scenario) for scenario in world_crisis_scenarios()),
     ]
 
 

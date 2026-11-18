@@ -24,6 +24,12 @@ class ShockVariable(StrEnum):
     DEFAULT_RATE = "DEFAULT_RATE"  # points de créances classées ajoutés dans l'année
     COLLATERAL_VALUE = "COLLATERAL_VALUE"  # % de baisse des garanties, en niveau
     REVENUE = "REVENUE"  # % de baisse des commissions et autres revenus
+    # EXT-165, ADR-095 D3 : inflation, change, pétrole, tourisme et retraits de dépôts
+    INFLATION = "INFLATION"  # points d'inflation, en niveau
+    EXCHANGE_RATE = "EXCHANGE_RATE"  # % de dépréciation de la monnaie face au dollar, en niveau
+    OIL_PRICE = "OIL_PRICE"  # % de variation du prix du Brent, en niveau
+    TOURISM = "TOURISM"  # % de variation des recettes du tourisme, en niveau
+    DEPOSIT_RUN = "DEPOSIT_RUN"  # % des dépôts retirés dans l'année
 
 
 SHOCK_LABELS = {
@@ -34,6 +40,11 @@ SHOCK_LABELS = {
     ShockVariable.DEFAULT_RATE: "Défaut des emprunteurs",
     ShockVariable.COLLATERAL_VALUE: "Valeur des garanties",
     ShockVariable.REVENUE: "Revenus",
+    ShockVariable.INFLATION: "Inflation",
+    ShockVariable.EXCHANGE_RATE: "Change",
+    ShockVariable.OIL_PRICE: "Prix du pétrole",
+    ShockVariable.TOURISM: "Recettes du tourisme",
+    ShockVariable.DEPOSIT_RUN: "Retraits de dépôts",
 }
 
 
@@ -45,6 +56,11 @@ SHOCK_UNITS = {
     ShockVariable.DEFAULT_RATE: "points",
     ShockVariable.COLLATERAL_VALUE: "%",
     ShockVariable.REVENUE: "%",
+    ShockVariable.INFLATION: "points",
+    ShockVariable.EXCHANGE_RATE: "%",
+    ShockVariable.OIL_PRICE: "%",
+    ShockVariable.TOURISM: "%",
+    ShockVariable.DEPOSIT_RUN: "%",
 }
 
 
@@ -79,11 +95,18 @@ class Scenario:
 SHOCK_BOUNDS = {
     ShockVariable.GDP_GROWTH: (-15.0, 5.0),
     ShockVariable.UNEMPLOYMENT: (-5.0, 20.0),
-    ShockVariable.POLICY_RATE: (-5.0, 15.0),
+    # Bornes élargies par ADR-095 : les taux de 2003 aux États-Unis (-5,1 points) et le rendement
+    # grec à 10 ans de 2012 (+17,3 points) sont des valeurs observées
+    ShockVariable.POLICY_RATE: (-8.0, 20.0),
     ShockVariable.EQUITY_MARKET: (-80.0, 30.0),
     ShockVariable.DEFAULT_RATE: (-2.0, 20.0),
     ShockVariable.COLLATERAL_VALUE: (-60.0, 20.0),
     ShockVariable.REVENUE: (-60.0, 20.0),
+    ShockVariable.INFLATION: (-10.0, 30.0),
+    ShockVariable.EXCHANGE_RATE: (-30.0, 100.0),
+    ShockVariable.OIL_PRICE: (-80.0, 200.0),
+    ShockVariable.TOURISM: (-90.0, 50.0),
+    ShockVariable.DEPOSIT_RUN: (0.0, 60.0),
 }
 
 

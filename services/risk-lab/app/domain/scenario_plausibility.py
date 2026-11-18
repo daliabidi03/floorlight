@@ -21,11 +21,19 @@ CORRELATED = (
     ShockVariable.POLICY_RATE,
     ShockVariable.EQUITY_MARKET,
 )
-# Ces trois-là n'ont pas d'historique public : un repère d'écart annuel, posé par l'équipe
+# Hors de la covariance : un repère d'écart annuel. Défaut, garanties, revenus et retraits n'ont
+# pas d'historique public : repère posé par l'équipe. Inflation, change, tourisme : l'écart type
+# des variations annuelles observées en Tunisie (Banque mondiale, 1992 à 2024) ; pétrole : celui du
+# Brent (EIA, 1991 à 2025). ADR-095 D3.
 USUAL_MOVES = {
     ShockVariable.DEFAULT_RATE: 1.0,
     ShockVariable.COLLATERAL_VALUE: 8.0,
     ShockVariable.REVENUE: 6.0,
+    ShockVariable.INFLATION: 1.3,
+    ShockVariable.EXCHANGE_RATE: 6.7,
+    ShockVariable.OIL_PRICE: 27.8,
+    ShockVariable.TOURISM: 19.4,
+    ShockVariable.DEPOSIT_RUN: 5.0,
 }
 DIMENSIONS = len(CORRELATED) + len(USUAL_MOVES)
 MAX_INDEX = 100.0

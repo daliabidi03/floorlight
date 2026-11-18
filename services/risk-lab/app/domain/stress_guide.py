@@ -288,6 +288,41 @@ VARIABLE_GUIDES = {
         "Moins d'activité, moins de commissions : le résultat baisse avant toute perte.",
         (LossChannel.REVENUE,),
     ),
+    ShockVariable.INFLATION: VariableGuide(
+        ShockVariable.INFLATION,
+        "Écart du taux d'inflation, en points.",
+        "Les salaires et les achats de la banque suivent les prix : ses charges montent (F-ST-26). "
+        "Elle pousse aussi la banque centrale à monter son taux (lien estimé, ADR-095).",
+        (LossChannel.REVENUE,),
+    ),
+    ShockVariable.EXCHANGE_RATE: VariableGuide(
+        ShockVariable.EXCHANGE_RATE,
+        "Dépréciation de la monnaie face au dollar, en %.",
+        "Les importations coûtent plus cher : l'inflation monte (lien estimé). La position de "
+        "change d'une banque est plafonnée par la réglementation : pas de perte directe comptée.",
+        (LossChannel.REVENUE,),
+    ),
+    ShockVariable.OIL_PRICE: VariableGuide(
+        ShockVariable.OIL_PRICE,
+        "Variation du prix du Brent, en %.",
+        "Pour un pays importateur, un baril plus cher pèse sur les prix et sur la croissance "
+        "(liens estimés) : il agit par ces deux variables.",
+        (LossChannel.REVENUE, LossChannel.CREDIT),
+    ),
+    ShockVariable.TOURISM: VariableGuide(
+        ShockVariable.TOURISM,
+        "Variation des recettes du tourisme, en %.",
+        "Moins de touristes, moins de croissance (lien estimé) : les hôtels et leurs fournisseurs "
+        "remboursent moins bien.",
+        (LossChannel.CREDIT,),
+    ),
+    ShockVariable.DEPOSIT_RUN: VariableGuide(
+        ShockVariable.DEPOSIT_RUN,
+        "Part des dépôts retirée dans l'année, en %.",
+        "Une ruée : les actifs liquides paient d'abord, puis la banque vend des titres en urgence, "
+        "avec une décote qui devient une perte (F-ST-25).",
+        (LossChannel.LIQUIDITY, LossChannel.MARKET),
+    ),
 }
 
 # D'où viennent les valeurs de chaque scénario (EXT-71) : ordre de grandeur et raison

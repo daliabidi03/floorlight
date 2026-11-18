@@ -56,3 +56,15 @@ Livrés avec le paquet `chainladder` (MPL-2.0), jamais copiés ici : RAA (Reinsu
 | Mesure | EBA : ratio CET1 *fully loaded*, du départ retraité de fin 2024 au scénario adverse 2025-2027 ; le minimum est **calculé** ici (le plus bas des trois années), le fichier ne le donne pas. Réserve fédérale : ratios CET1 réel, de fin et **minimum publiés**, scénario sévèrement adverse |
 | Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_supervisory_results ../../data` |
 | Limite | chiffres des superviseurs, jamais recalculés par notre chaîne ; deux scénarios différents (adverse de l'EBA, sévèrement adverse de la Fed) ; ratio CET1, quand nos banques tunisiennes sont mesurées au ratio de solvabilité de la BCT |
+
+# Séries macroéconomiques des crises rejouées et des liens entre variables (EXT-163, EXT-166)
+
+| | |
+|---|---|
+| Fichier | `macro-world.csv` : une ligne par pays et par année, 1990 à 2025, 12 pays (TUN, USA, THA, KOR, IDN, GRC, ITA, ESP, PRT, zone euro, CHE, NGA) |
+| Sources | Banque mondiale, *World Development Indicators*, API v2 : croissance du PIB (`NY.GDP.MKTP.KD.ZG`), chômage, estimation modélisée de l'OIT (`SL.UEM.TOTL.ZS`), inflation (`FP.CPI.TOTL.ZG`), change officiel (`PA.NUS.FCRF`), indices boursiers S&P Global (`CM.MKT.INDX.ZG`), taux débiteur (`FR.INR.LEND`), recettes du tourisme (`ST.INT.RCPT.CD`) ; Eurostat, rendements des emprunts d'État à 10 ans (`irt_lt_mcby_a`) ; U.S. Energy Information Administration, prix annuel moyen du Brent (série `RBRTE`) |
+| Licences | Banque mondiale : CC BY 4.0 ; Eurostat : CC BY 4.0 (réutilisation autorisée avec la source) ; EIA : domaine public (œuvre du gouvernement fédéral des États-Unis) |
+| Récupération | 18/11/2026 ; réponses brutes gardées dans `data/raw/risk-lab/macro-world/` avec `manifest.json` |
+| Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_crisis_macro ../../data` (l'API de la Banque mondiale répond en une à quatre minutes par requête : la commande réessaie) |
+| Transformations | aucune valeur modifiée ; le Brent est lu dans le tableau annuel de l'EIA ; une série absente reste vide |
+| Limite | séries révisées d'aujourd'hui, pas celles connues à l'époque ; indices S&P Global en dollars ; pas de taux directeur publié pour la Tunisie dans ces sources : ses crises sont rejouées sans choc de taux, et leur fiche le dit |
