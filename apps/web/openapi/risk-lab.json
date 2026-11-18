@@ -17760,6 +17760,14 @@
             "description": "Publié pour tous en lecture seule (EXT-138)",
             "default": false
           },
+          "testedBanks": {
+            "items": {
+              "$ref": "#/components/schemas/TestedBankResponse"
+            },
+            "type": "array",
+            "title": "Testedbanks",
+            "description": "Les banques du test et leur solvabilité au plus bas"
+          },
           "scenarioDescription": {
             "type": "string",
             "title": "Scenariodescription"
@@ -17857,6 +17865,7 @@
           "baseYear",
           "severity",
           "isPublished",
+          "testedBanks",
           "scenarioDescription",
           "shocks",
           "banks",
@@ -17914,6 +17923,14 @@
             "description": "Publié pour tous en lecture seule (EXT-138)",
             "default": false
           },
+          "testedBanks": {
+            "items": {
+              "$ref": "#/components/schemas/TestedBankResponse"
+            },
+            "type": "array",
+            "title": "Testedbanks",
+            "description": "Les banques du test et leur solvabilité au plus bas"
+          },
           "years": {
             "items": {
               "type": "integer"
@@ -17934,6 +17951,7 @@
           "baseYear",
           "severity",
           "isPublished",
+          "testedBanks",
           "years"
         ],
         "title": "StressRunSummaryResponse"
@@ -18318,6 +18336,42 @@
           "importance"
         ],
         "title": "TargetComparisonResponse"
+      },
+      "TestedBankResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "solvencyStart": {
+            "type": "number",
+            "title": "Solvencystart",
+            "description": "Ratio de solvabilité de départ : 0,134 pour 13,4 %"
+          },
+          "solvencyLowest": {
+            "type": "number",
+            "title": "Solvencylowest",
+            "description": "Ratio de solvabilité au plus bas"
+          },
+          "worstZone": {
+            "type": "string",
+            "title": "Worstzone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "solvencyStart",
+          "solvencyLowest",
+          "worstZone"
+        ],
+        "title": "TestedBankResponse",
+        "description": "Une banque d'un test passé, en une ligne : pour la fiche de la banque (EXT-174)."
       },
       "ThresholdBasis": {
         "type": "string",

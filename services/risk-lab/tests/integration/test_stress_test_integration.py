@@ -228,3 +228,21 @@ def test_a_bank_of_the_european_stress_test_can_be_stressed_like_any_other(
     # Le départ est le CET1 publié par l'EBA ; la récession le fait baisser
     assert solvency["start"] == bank.profile.equity / bank.profile.risk_weighted_assets
     assert min(solvency["values"]) < solvency["start"]
+
+
+def test_the_list_says_which_banks_each_test_covered_and_their_lowest_solvency(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    run = stress_test(api, authorization, database_engine, subject)
+
+    [listed] = api.get(ROUTE, headers=authorization(subject=subject)).json()
+
+    tested = {bank["code"]: bank for bank in listed["testedBanks"]}
+    assert set(tested) == {"CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"}
+    islamic = next(bank for bank in run["banks"] if bank["bankCode"] == "ISLAMIC-SECTOR")
+    solvency = next(item for item in islamic["indicators"] if item["code"] == "SOLVENCY_RATIO")
+    # Pour la fiche d'une banque (EXT-174) : le départ et le plus bas
+    assert tested["ISLAMIC-SECTOR"]["solvencyLowest"] == min(
+        [solvency["start"], *solvency["values"]]
+    )

@@ -8,6 +8,7 @@ const plain = (text: string) => text.replace(SPACE, " ");
 describe("la comparaison à l'EBA (EXT-173)", () => {
   it("écrit les pays en français et les baisses en points", () => {
     expect(countryName("FR")).toBe("France");
+    expect(countryName("Tunisie")).toBe("Tunisie");
     expect(plain(depletionText(2.64))).toBe("2,6 pts");
     expect(plain(depletionText(0.8))).toBe("0,8 pt");
     expect(plain(gapText(1.5))).toBe("+1,5 pt");

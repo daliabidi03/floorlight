@@ -15,6 +15,26 @@ export function millionsOfDinars(amount: number): string {
   return `${formatNumber(amount, 0)} MDT`;
 }
 
+/** Un montant en millions, dans la devise de la banque : « 12 378 MDT », « 2 104 M EUR ». */
+export function millionsIn(amount: number, currency: string | undefined): string {
+  return currency === "EUR" ? `${formatNumber(amount, 0)} M EUR` : millionsOfDinars(amount);
+}
+
+/** Ce qu'est une banque du simulateur, en quelques mots (EXT-174). */
+export function bankStatus(bank: {
+  origin: string;
+  isListed?: boolean;
+  currency?: string;
+}): string {
+  if (bank.isListed === true) {
+    return "Cotée à la Bourse de Tunis";
+  }
+  if (bank.currency === "EUR") {
+    return "Stress test européen 2025";
+  }
+  return bank.origin === "SYNTHETIC" ? "Banque fictive" : "Groupe publié par la BCT";
+}
+
 /** Le badge d'une banque : publié, calculé d'après ce qui est publié, ou fictif (règle d'or 6). */
 export function originKind(origin: string): DataKind {
   if (origin === "REPORTED") {

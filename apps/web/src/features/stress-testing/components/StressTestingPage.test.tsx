@@ -446,6 +446,8 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     // L'année des bilans vient de l'API (EXT-70)
     expect(within(dialog).getByText("Bilan de fin 2024, en millions de dinars.")).toBeVisible();
     expect(await within(dialog).findByText(/9\s068 MDT/)).toBeInTheDocument();
+    // Les hypothèses s'ouvrent à la demande : moins de texte d'emblée (EXT-177)
+    await user.click(within(dialog).getByRole("button", { name: "Ce qui est supposé" }));
     expect(dialog).toHaveTextContent("Fonds propres déduits");
     await user.click(within(dialog).getByRole("button", { name: "Ce que publie la BCT" }));
     expect(await within(dialog).findByText("Tableau 39, page 59")).toBeInTheDocument();

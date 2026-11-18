@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -98,7 +99,11 @@ describe("les banques européennes (EXT-172, EXT-173)", () => {
     stubPlatform({
       "GET /api/v1/risk-lab/supervisory-comparisons": () => jsonResponse(200, COMPARISON),
     });
-    renderWithQueryClient(<SupervisoryComparisonCard />);
+    renderWithQueryClient(
+      <MemoryRouter>
+        <SupervisoryComparisonCard />
+      </MemoryRouter>,
+    );
 
     expect(await screen.findByText(COMPARISON.answer)).toBeVisible();
     const figures = screen.getByRole("region", { name: "Notre chaîne face à l'EBA" });
@@ -142,7 +147,11 @@ describe("les banques européennes (EXT-172, EXT-173)", () => {
       "GET /api/v1/risk-lab/supervisory-comparisons": () =>
         jsonResponse(503, { status: 503, detail: "Le Risk Lab ne répond pas." }),
     });
-    renderWithQueryClient(<SupervisoryComparisonCard />);
+    renderWithQueryClient(
+      <MemoryRouter>
+        <SupervisoryComparisonCard />
+      </MemoryRouter>,
+    );
 
     expect(await screen.findByText("Le Risk Lab ne répond pas.")).toBeVisible();
   });

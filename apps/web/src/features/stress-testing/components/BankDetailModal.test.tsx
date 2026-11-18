@@ -1,5 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BankDetailResponse, BankSummaryResponse } from "@/shared/lib/api/generated/risk-lab";
@@ -17,7 +18,7 @@ const SUMMARY: BankSummaryResponse = {
   baseYear: 2024,
   indicators: [],
   isListed: true,
-  country: "Tunisie",
+  country: "TN",
 };
 
 const DETAIL: BankDetailResponse = {
@@ -53,7 +54,28 @@ const DETAIL: BankDetailResponse = {
   },
 };
 
-describe("la fiche d'une banque cotée (EXT-171)", () => {
+const PAST_RUN: StressRunSummaryResponse = {
+  id: "run-7",
+  scenarioCode: "RECESSION",
+  scenarioName: "Récession",
+  computedAt: "2026-11-18T10:00:00Z",
+  horizon: 3,
+  baseYear: 2024,
+  years: [2025, 2026, 2027],
+  severity: "SEVERE",
+  isPublished: false,
+  testedBanks: [
+    {
+      code: "TN-STB",
+      name: "STB",
+      solvencyStart: 0.142,
+      solvencyLowest: 0.098,
+      worstZone: "ORANGE",
+    },
+  ],
+};
+
+describe("la fiche d'une banque cotée (EXT-171, EXT-174)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -62,12 +84,22 @@ describe("la fiche d'une banque cotée (EXT-171)", () => {
     const user = userEvent.setup();
     stubPlatform({
       "GET /api/v1/risk-lab/banks/TN-STB": () => jsonResponse(200, DETAIL),
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [PAST_RUN]),
     });
-    renderWithQueryClient(<BankDetailModal bank={SUMMARY} />);
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BankDetailModal bank={SUMMARY} />
+      </MemoryRouter>,
+    );
 
     await user.click(screen.getByRole("button", { name: "STB" }));
     const dialog = await screen.findByRole("dialog", { name: "STB" });
     expect(await within(dialog).findByText("Société Tunisienne de Banque")).toBeVisible();
+    expect(within(dialog).getByText("Cotée à la Bourse de Tunis")).toBeVisible();
+    // Ses résultats passés : le test où elle figurait, son départ et son plus bas (EXT-174)
+    const past = await within(dialog).findByRole("link", { name: "Récession, sévère" });
+    expect(past).toHaveAttribute("href", "/stress-testing?run=run-7");
+    expect(past.parentElement).toHaveTextContent(/14,2\s%\s→\s9,8\s%/);
     await user.click(within(dialog).getByText("D'où vient chaque chiffre"));
 
     const table = within(dialog).getByRole("table", {

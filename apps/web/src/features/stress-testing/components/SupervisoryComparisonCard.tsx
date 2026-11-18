@@ -14,6 +14,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useSupervisoryComparison } from "../hooks/useInternationalBanks";
 import { axisMaximum, countryName, depletionText, gapText } from "../utils/supervisory-comparison";
+import { BankDetailModal } from "./BankDetailModal";
 
 const WIDTH = 640;
 const HEIGHT = 360;
@@ -144,7 +145,12 @@ function ComparisonTable({ banks }: { banks: SupervisoryComparisonRowResponse[] 
       hasCardsOnPhone
       pageSize={10}
       columns={[
-        { key: "name", header: "Banque", render: (bank) => bank.name },
+        {
+          key: "name",
+          header: "Banque",
+          // Un clic ouvre sa fiche (EXT-174) : on peut la stresser comme une autre
+          render: (bank) => <BankDetailModal bank={{ code: bank.bankCode, name: bank.name }} />,
+        },
         { key: "country", header: "Pays", render: (bank) => countryName(bank.country) },
         {
           key: "eba",

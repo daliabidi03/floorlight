@@ -63,6 +63,7 @@ export const FULL_RUN: StressRunResponse = {
   years: [2025, 2026, 2027],
   severity: "SEVERE",
   isPublished: false,
+  testedBanks: [],
   shocks: [{ ...SHOCK, values: [-8, -4, 0] }],
   gdpSensitivity: -0.009,
   unemploymentSensitivity: 0.075,

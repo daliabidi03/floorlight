@@ -354,6 +354,16 @@ class BankPeersResponse(CamelModel):
     positions: list[PeerPositionResponse]
 
 
+class TestedBankResponse(CamelModel):
+    """Une banque d'un test passé, en une ligne : pour la fiche de la banque (EXT-174)."""
+
+    code: str
+    name: str
+    solvency_start: float = Field(description="Ratio de solvabilité de départ : 0,134 pour 13,4 %")
+    solvency_lowest: float = Field(description="Ratio de solvabilité au plus bas")
+    worst_zone: str
+
+
 class StressRunSummaryResponse(CamelModel):
     model_config = OUTPUT_CONFIG
 
@@ -369,6 +379,9 @@ class StressRunSummaryResponse(CamelModel):
     severity: Severity = Severity.MODERATE
     is_published: bool = Field(
         default=False, description="Publié pour tous en lecture seule (EXT-138)"
+    )
+    tested_banks: list[TestedBankResponse] = Field(
+        default_factory=list, description="Les banques du test et leur solvabilité au plus bas"
     )
 
     @computed_field(description="La vraie année de chaque pas du scénario (EXT-70)")  # type: ignore[prop-decorator]
@@ -538,8 +551,33 @@ def to_run_response(content: dict[str, Any]) -> StressRunResponse:
     return StressRunResponse.model_validate(content, by_name=True)
 
 
+SOLVENCY_CODE = "SOLVENCY_RATIO"
+
+
+def _tested_banks(content: dict[str, Any]) -> list[TestedBankResponse]:
+    tested = []
+    for bank in content.get("banks", []):
+        solvency = next(
+            (line for line in bank["indicators"] if line["code"] == SOLVENCY_CODE), None
+        )
+        if solvency is None:
+            continue
+        tested.append(
+            TestedBankResponse(
+                code=bank["bank_code"],
+                name=bank["bank_name"],
+                solvency_start=solvency["start"],
+                solvency_lowest=min([solvency["start"], *solvency["values"]]),
+                worst_zone=bank["worst_zone"],
+            )
+        )
+    return tested
+
+
 def to_run_summary(content: dict[str, Any]) -> StressRunSummaryResponse:
-    return StressRunSummaryResponse.model_validate(content, by_name=True)
+    summary = StressRunSummaryResponse.model_validate(content, by_name=True)
+    summary.tested_banks = _tested_banks(content)
+    return summary
 
 
 class PublicationRequest(CamelModel):

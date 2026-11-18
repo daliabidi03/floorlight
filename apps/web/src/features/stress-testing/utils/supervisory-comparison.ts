@@ -1,11 +1,16 @@
 import { formatNumber } from "@/shared/i18n/format";
 
 const COUNTRY_NAMES = new Intl.DisplayNames("fr", { type: "region" });
+const ISO_REGION = /^[A-Z]{2}$/;
 
 /** « FR » → « France » : le pays d'une banque, en français. */
 export function countryName(code: string | undefined): string {
   if (code === undefined) {
     return "";
+  }
+  // Un code qui n'est pas ISO 3166 (une ancienne réponse) s'écrit tel quel
+  if (!ISO_REGION.test(code)) {
+    return code;
   }
   return COUNTRY_NAMES.of(code) ?? code;
 }
