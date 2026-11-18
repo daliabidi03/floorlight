@@ -23,6 +23,7 @@ import { DashboardContext } from "./DashboardContext";
 import { DashboardGuide } from "./DashboardGuide";
 import { DashboardHeroPlaceholder } from "./DashboardHeroPlaceholder";
 import { DashboardWidgets } from "./DashboardWidgets";
+import { DeferredSection } from "./DeferredSection";
 import { DeferredWidgets } from "./DeferredWidgets";
 import { DashboardWidgetView, type PortfolioStatus } from "./DashboardWidgetView";
 import { IndicatorStrip } from "./IndicatorStrip";
@@ -144,6 +145,63 @@ export function DashboardPage() {
     />
   );
 
+  const portfolioSection = (shown: NonNullable<typeof portfolio>) => (
+    <>
+      <LiveValuation portfolioId={shown.id} />
+      <DashboardContext portfolios={owned} portfolio={shown} onChoose={choosePortfolio} />
+      <Tabs
+        label="Parties du tableau de bord"
+        value={tab}
+        onValueChange={selectTab}
+        items={[
+          {
+            value: "apercu",
+            label: "Vue d'ensemble",
+            content: (
+              <div className="flex flex-col gap-6">
+                <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+                  <ProfitLossCard portfolio={shown} />
+                  <PortfolioValueCard portfolio={shown} />
+                </div>
+                {/* Sous la ligne de flottaison : lus à l'approche seulement (NFR-01) */}
+                <DeferredSection>
+                  <IndicatorStrip portfolioId={shown.id} currency={shown.referenceCurrency} />
+                  <TradeHistoryTable portfolioId={shown.id} currency={shown.referenceCurrency} />
+                  <BriefingPanel portfolio={shown} />
+                </DeferredSection>
+              </div>
+            ),
+          },
+          {
+            value: "positions",
+            label: "Positions",
+            content: (
+              <WidgetSet
+                codes={POSITION_WIDGETS}
+                portfolio={shown}
+                portfolioStatus={portfolioStatus}
+                onRetryPortfolios={portfolioList.retry}
+              />
+            ),
+          },
+          {
+            value: "marches",
+            label: "Marchés",
+            content: (
+              <WidgetSet
+                codes={MARKET_WIDGETS}
+                portfolio={shown}
+                portfolioStatus={portfolioStatus}
+                onRetryPortfolios={portfolioList.retry}
+              />
+            ),
+          },
+          { value: "widgets", label: "Mes widgets", content: widgets },
+        ]}
+      />
+    </>
+  );
+
   return (
     // Les données d'abord (EXT-134) : au tableau de bord, chaque description de carte passe derrière ⓘ
     <QuietCardsContext.Provider value>
@@ -174,65 +232,14 @@ export function DashboardPage() {
         {role === "ANALYST" && <AnalystDashboard />}
         {role === "TRADER" && <LearnerJourneyRow />}
         {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
-        {portfolio !== null && (
-          <>
-            <LiveValuation portfolioId={portfolio.id} />
-            <DashboardContext portfolios={owned} portfolio={portfolio} onChoose={choosePortfolio} />
-            <Tabs
-              label="Parties du tableau de bord"
-              value={tab}
-              onValueChange={selectTab}
-              items={[
-                {
-                  value: "apercu",
-                  label: "Vue d'ensemble",
-                  content: (
-                    <div className="flex flex-col gap-6">
-                      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-                        <ProfitLossCard portfolio={portfolio} />
-                        <PortfolioValueCard portfolio={portfolio} />
-                      </div>
-                      <IndicatorStrip
-                        portfolioId={portfolio.id}
-                        currency={portfolio.referenceCurrency}
-                      />
-                      <TradeHistoryTable
-                        portfolioId={portfolio.id}
-                        currency={portfolio.referenceCurrency}
-                      />
-                      <BriefingPanel portfolio={portfolio} />
-                    </div>
-                  ),
-                },
-                {
-                  value: "positions",
-                  label: "Positions",
-                  content: (
-                    <WidgetSet
-                      codes={POSITION_WIDGETS}
-                      portfolio={portfolio}
-                      portfolioStatus={portfolioStatus}
-                      onRetryPortfolios={portfolioList.retry}
-                    />
-                  ),
-                },
-                {
-                  value: "marches",
-                  label: "Marchés",
-                  content: (
-                    <WidgetSet
-                      codes={MARKET_WIDGETS}
-                      portfolio={portfolio}
-                      portfolioStatus={portfolioStatus}
-                      onRetryPortfolios={portfolioList.retry}
-                    />
-                  ),
-                },
-                { value: "widgets", label: "Mes widgets", content: widgets },
-              ]}
-            />
-          </>
-        )}
+        {portfolio !== null &&
+          (isSupervisor ? (
+            // L'administrateur supervise d'abord : son portefeuille d'exemple est sous la ligne de
+            // flottaison, lu à l'approche seulement (NFR-01)
+            <DeferredSection>{portfolioSection(portfolio)}</DeferredSection>
+          ) : (
+            portfolioSection(portfolio)
+          ))}
         {!isSupervisor && hasNoPortfolio && (
           <section
             aria-label="Premier portefeuille"

@@ -12,8 +12,13 @@ import { mergedResults, type ResultModule, type ResultRow } from "../utils/admin
 const TEXT_DELAY_MS = 250;
 const NO_NAMES: Record<string, string> = {};
 
-/** Les pseudonymes des auteurs : seul core-api les connaît. */
-function useOwnerNames(ownerIds: string[]) {
+/**
+ * Les pseudonymes des auteurs : seul core-api les connaît. Ils sont demandés une fois les trois
+ * listes arrivées, en une seule requête : demandés à l'arrivée de chaque liste, ils partaient trois
+ * fois, avec trois ensembles d'auteurs (NFR-01, ADR-094). Pendant une nouvelle recherche, les noms
+ * déjà connus restent affichés.
+ */
+function useOwnerNames(ownerIds: string[], areListsSettled: boolean) {
   const ids = [...new Set(ownerIds)].sort();
   const query = useQuery({
     queryKey: ["result-owners", ids],
@@ -21,7 +26,8 @@ function useOwnerNames(ownerIds: string[]) {
       const response = await listResultOwners({ ids });
       return response.data;
     },
-    enabled: ids.length > 0,
+    enabled: ids.length > 0 && areListsSettled,
+    placeholderData: keepPreviousData,
   });
   return (
     query.data?.reduce<Record<string, string>>(
@@ -58,7 +64,10 @@ export function useAdminResults(query: string) {
       results: list.query.data?.status === 200 ? list.query.data.data : [],
     })),
   );
-  const names = useOwnerNames(results.map((row) => row.ownerId));
+  const names = useOwnerNames(
+    results.map((row) => row.ownerId),
+    lists.every((list) => !list.query.isFetching),
+  );
   const rows: ResultRow[] = results.map((row) => ({
     ...row,
     ownerName: names[row.ownerId] ?? null,

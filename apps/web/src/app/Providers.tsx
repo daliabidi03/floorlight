@@ -2,7 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 
 import { PreferencesSync } from "@/features/profile/components/PreferencesSync";
-import { createAppQueryClient } from "@/shared/lib/query-client";
+import { createBrowserQueryClient } from "@/shared/lib/query-client";
 import { useRealtimeConnection } from "@/shared/lib/realtime/use-realtime-connection";
 import { MotionProvider } from "@/shared/ui/motion/MotionProvider";
 import { Toaster } from "@/shared/ui/Toaster";
@@ -19,7 +19,7 @@ function RealtimeConnection() {
 
 /** Fournisseurs globaux : cache des requêtes (TanStack Query), système de mouvement et notifications. */
 export function Providers({ children }: { children: ReactNode }) {
-  const [queryClient] = useState(createAppQueryClient);
+  const [queryClient] = useState(createBrowserQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
       <MotionProvider>

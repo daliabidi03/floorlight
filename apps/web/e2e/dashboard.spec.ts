@@ -6,6 +6,7 @@ import {
   ADMIN_ACCOUNT,
   collectConsoleProblems,
   isAgainstRunningStack,
+  revealDeferredSections,
   signIn,
   signInAsNewClient,
 } from "./session";
@@ -266,6 +267,8 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     // Un portefeuille ouvert aujourd'hui : la variation part de son ouverture
     await expect(hero).toContainText("depuis l'ouverture, le");
     await expect(page.getByRole("region", { name: /Gain \/ perte/ })).toBeVisible();
+    // Les indicateurs sont sous la ligne de flottaison : lus en devenant visibles (ADR-094)
+    await revealDeferredSections(page);
     await expect(page.getByRole("region", { name: "Indicateurs de risque" })).toBeVisible();
     // La séance est dans la barre du haut, sur chaque écran : l'en-tête ne la répète plus (passe de
     // design 3). Le bouton des marchés y dit combien de places sont ouvertes

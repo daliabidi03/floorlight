@@ -41,6 +41,7 @@ import {
   INTERFACE_STRUCTURE_ONLY,
   isAgainstRunningStack,
   openAdminSession,
+  revealDeferredSections,
   signIn,
 } from "./session";
 
@@ -140,7 +141,9 @@ for (const viewport of VIEWPORTS) {
           await expect(page.getByRole("table", { name: loadedTable })).toBeVisible();
         }
         if (path === "/dashboard") {
-          // L'en-tête arrive après le titre ; sa valeur défile depuis zéro : on mesure à la fin
+          // Tout le tableau de bord est mesuré : les blocs lus à l'approche aussi (ADR-094). L'en-tête
+          // arrive après le titre ; sa valeur défile depuis zéro : on mesure à la fin
+          await revealDeferredSections(page);
           await expect(page.getByRole("region", { name: /Valeur du portefeuille/ })).toBeVisible();
           await settleCounters(page);
         }
