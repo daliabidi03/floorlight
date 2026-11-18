@@ -419,7 +419,7 @@ describe("Dali mis en valeur (EXT-119)", () => {
 
     await user.click(within(panel).getByRole("link", { name: "Ouvrir Dali en plein écran" }));
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Dali" })).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 1, name: "Assistant Dali" })).toBeVisible();
     const aside = screen.getByRole("complementary", { name: "Ce que Dali sait faire" });
     expect(aside).toHaveTextContent("Ce qu'il ne fait jamais");
     expect(aside).toHaveTextContent("conseil d'achat");
