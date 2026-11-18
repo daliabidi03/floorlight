@@ -2277,9 +2277,9 @@ Une variable verrouillée garde la valeur de l'auteur ; l'ordre de calcul est cr
 
 **Scénario** (ESRB, 20/01/2025) : pour la croissance, le chômage, l'inflation et le taux long, choc(t) = adverse(t) − base(t). Pour l'immobilier résidentiel, écart cumulé : choc(t) = Π(1 + adverse) ÷ Π(1 + base) − 1.
 
-**Comparaison** : baisse = CET1 de départ − CET1 au plus bas, en points ; écart = notre baisse − baisse de l'EBA. Corrélation des rangs de Spearman : ρ = 1 − 6 Σd² ÷ (n(n² − 1)), d l'écart des rangs d'une banque.
+**Comparaison** : baisse = CET1 de départ − CET1 au plus bas, en points ; écart = notre baisse − baisse de l'EBA. Corrélation des rangs de Spearman : la corrélation de Pearson des rangs, un ex aequo prenant la moyenne de ses rangs ; sans ex aequo, ρ = 1 − 6 Σd² ÷ (n(n² − 1)), d l'écart des rangs d'une banque. Elle est dite en mots dans la phrase de validation : sous 0,2 en valeur absolue, aucun classement commun ; 0,4 faible ; 0,7 à peu près ; au-delà, le même.
 
-**Exemples à la main.** Base +2 % deux ans, adverse −5 % puis −10 % : 0,95 ÷ 1,02 − 1 = **−6,86 %**, puis 0,95 × 0,90 ÷ 1,02² − 1 = **−17,82 %**. EBA de 14 à 11 %, nous de 14,5 à 10 % : baisses 3 et 4,5, écart **+1,5 point**. Rangs (1, 2, 3) et (1, 3, 2) : Σd² = 2, ρ = 1 − 12 ÷ 24 = **0,5**.
+**Exemples à la main.** Base +2 % deux ans, adverse −5 % puis −10 % : 0,95 ÷ 1,02 − 1 = **−6,86 %**, puis 0,95 × 0,90 ÷ 1,02² − 1 = **−17,82 %**. EBA de 14 à 11 %, nous de 14,5 à 10 % : baisses 3 et 4,5, écart **+1,5 point**. Rangs (1, 2, 3) et (1, 3, 2) : Σd² = 2, ρ = 1 − 12 ÷ 24 = **0,5**. Avec ex aequo, valeurs (1, 1, 2) contre (1, 2, 3) : rangs (1,5 ; 1,5 ; 3) et (1 ; 2 ; 3), ρ = **0,866**.
 
 **Test :** `test_eba_banks.py`, `test_international_banks_api.py`.
 

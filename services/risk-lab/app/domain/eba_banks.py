@@ -7,6 +7,7 @@ scénario est l'adverse officiel de l'ESRB pour le pays de la banque. Le ratio s
 actifs pondérés le montant total d'exposition au risque (F-ST-31).
 """
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from statistics import median
@@ -17,6 +18,11 @@ from app.domain.stress_scenarios import Scenario, ShockVariable
 PERCENT = 100.0
 # En deçà d'un point de CET1, notre chaîne retrouve le résultat de l'EBA
 CLOSE_GAP_POINTS = 1.0
+# Les seuils usuels de lecture d'une corrélation : faible, moyenne, forte
+WEAK_RANKING = 0.2
+MEDIUM_RANKING = 0.4
+STRONG_RANKING = 0.7
+MINIMUM_PAIRS = 2
 REQUIRED = (
     "TOTAL_ASSETS",
     "CASH",
@@ -137,18 +143,35 @@ def adverse_scenario(country: str, paths: Mapping[ShockVariable, tuple[float, ..
     )
 
 
+def _ranking_clause(rho: float) -> str:
+    """La corrélation des rangs en mots : sous 0,2 en valeur absolue, aucun classement commun."""
+    strength = abs(rho)
+    if strength < WEAK_RANKING:
+        verdict = "elle ne classe pas les banques comme l'EBA"
+    elif strength < MEDIUM_RANKING:
+        verdict = "elle classe les banques un peu comme l'EBA"
+    elif strength < STRONG_RANKING:
+        verdict = "elle classe les banques à peu près comme l'EBA"
+    else:
+        verdict = "elle classe les banques comme l'EBA"
+    return f"{verdict} (corrélation des rangs {_number_2(rho)})"
+
+
 def comparison_answer(comparisons: list[SupervisoryComparison]) -> str:
-    """La phrase de validation : l'écart médian, et la part des banques retrouvées."""
+    """La phrase de validation : banques retrouvées, écart médian, classement."""
     if not comparisons:
         return "Aucune banque à comparer."
     gaps = [item.gap for item in comparisons]
     close = sum(abs(gap) <= CLOSE_GAP_POINTS for gap in gaps)
     middle = median(gaps)
     direction = "plus" if middle > 0 else "moins"
+    rho = spearman(
+        [item.eba_depletion for item in comparisons], [item.our_depletion for item in comparisons]
+    )
     return (
         f"Sur {len(comparisons)} banques, notre chaîne retrouve la baisse de l'EBA à un point "
         f"près pour {close} ; en médiane, elle voit {_points(abs(middle))} de baisse "
-        f"en {direction}."
+        f"en {direction}, mais {_ranking_clause(rho)}."
     )
 
 
@@ -179,26 +202,49 @@ def gap_reason(comparison: SupervisoryComparison) -> str:
 
 
 def spearman(first: list[float], second: list[float]) -> float:
-    """Corrélation des rangs : 1 si les deux classent les banques dans le même ordre."""
-    count = len(first)
-    if count < 2:
+    """Corrélation des rangs : 1 si les deux classent les banques dans le même ordre.
+
+    La corrélation de Pearson des rangs moyens : exacte même avec des ex aequo, et égale à
+    1 - 6 somme(d²) / (n (n² - 1)) quand il n'y en a pas. Sans dispersion, 0.
+    """
+    if len(first) < MINIMUM_PAIRS:
         return 0.0
     ranks_first = _ranks(first)
     ranks_second = _ranks(second)
-    squared = sum((a - b) ** 2 for a, b in zip(ranks_first, ranks_second, strict=True))
-    return 1 - 6 * squared / (count * (count**2 - 1))
+    mean_first = sum(ranks_first) / len(ranks_first)
+    mean_second = sum(ranks_second) / len(ranks_second)
+    covariance = sum(
+        (a - mean_first) * (b - mean_second) for a, b in zip(ranks_first, ranks_second, strict=True)
+    )
+    spread_first = sum((a - mean_first) ** 2 for a in ranks_first)
+    spread_second = sum((b - mean_second) ** 2 for b in ranks_second)
+    if spread_first == 0 or spread_second == 0:
+        return 0.0
+    return covariance / math.sqrt(spread_first * spread_second)
 
 
 def _ranks(values: list[float]) -> list[float]:
+    """Les rangs, de 1 à n ; des ex aequo prennent la moyenne de leurs rangs."""
     order = sorted(range(len(values)), key=lambda index: values[index])
     ranks = [0.0] * len(values)
-    for rank, index in enumerate(order, start=1):
-        ranks[index] = float(rank)
+    position = 0
+    while position < len(order):
+        end = position
+        while end + 1 < len(order) and values[order[end + 1]] == values[order[position]]:
+            end += 1
+        shared = (position + end) / 2 + 1
+        for index in order[position : end + 1]:
+            ranks[index] = shared
+        position = end + 1
     return ranks
 
 
 def _number(value: float) -> str:
     return f"{value:.1f}".replace(".", ",")
+
+
+def _number_2(value: float) -> str:
+    return f"{value:.2f}".replace(".", ",")
 
 
 def _points(value: float) -> str:

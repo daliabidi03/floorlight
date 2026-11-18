@@ -7,6 +7,7 @@ import type {
   FigureOrigin,
   ProfileFigureResponse,
 } from "@/shared/lib/api/generated/risk-lab";
+import { classNames } from "@/shared/lib/class-names";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -63,14 +64,18 @@ function ProfileFigures({ figures }: { figures: ProfileFigureResponse[] }) {
 
 /** Qui est la banque : pays, type, statut, taille (EXT-174). */
 function Identity({ bank }: { bank: BankDetailResponse }) {
-  const facts = [
+  const facts: { label: string; value: string; isNumeric?: boolean }[] = [
     { label: "Pays", value: countryName(bank.country ?? "TN") },
     {
       label: "Type",
       value: bank.bankType === "ISLAMIC" ? "Islamique" : "Conventionnelle",
     },
     { label: "Statut", value: bankStatus(bank) },
-    { label: "Total des actifs", value: millionsIn(bank.totalAssets, bank.currency) },
+    {
+      label: "Total des actifs",
+      value: millionsIn(bank.totalAssets, bank.currency),
+      isNumeric: true,
+    },
   ];
   return (
     <div className="flex flex-col gap-3">
@@ -82,7 +87,11 @@ function Identity({ bank }: { bank: BankDetailResponse }) {
         {facts.map((fact) => (
           <div key={fact.label} className="flex flex-col gap-0.5">
             <dt className="text-xs text-text-muted">{fact.label}</dt>
-            <dd className="text-sm text-text">{fact.value}</dd>
+            <dd
+              className={classNames("text-sm text-text", fact.isNumeric === true && "font-numeric")}
+            >
+              {fact.value}
+            </dd>
           </div>
         ))}
       </dl>

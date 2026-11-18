@@ -17,7 +17,7 @@ const RATE_DIGITS = 1;
 
 /**
  * L'espace de résultats d'un stress test (EXT-176) : où l'on arrive quand le calcul est prêt, et
- * où l'on revient depuis Mes analyses. Le test en trois chiffres, puis verdict, indicateurs,
+ * où l'on revient depuis Mes analyses. Le test en deux chiffres, puis verdict, indicateurs,
  * trajectoires, banques, sensibilités, sévérités et sources.
  */
 export function StressResultsPage() {
@@ -50,13 +50,19 @@ export function StressResultsPage() {
         title={run.scenarioName}
         isEntityTitle
         backLink={{ to: "/stress-testing", label: "Stress testing" }}
-        badges={<DataBadge kind="simulated" />}
-        description={`Niveau ${SEVERITY_LABELS[run.severity].toLowerCase()} · calculé le ${formatDateTime(run.computedAt)}`}
+        badges={
+          <>
+            <DataBadge kind="simulated" />
+            <span className="text-sm text-text-muted">
+              Niveau {SEVERITY_LABELS[run.severity].toLowerCase()} ·{" "}
+              {formatDateTime(run.computedAt)}
+            </span>
+          </>
+        }
       />
       <KeyFigures
         label="Le test en chiffres"
         figures={[
-          { label: "Banques testées", value: String(headline.count), of: null },
           {
             label: "Solvabilité au plus bas",
             value:

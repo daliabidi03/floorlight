@@ -17,14 +17,15 @@ import { axisMaximum, countryName, depletionText, gapText } from "../utils/super
 import { BankDetailModal } from "./BankDetailModal";
 import { TermBubble } from "./TermBubble";
 
-const WIDTH = 640;
-const HEIGHT = 360;
-const LEFT = 48;
-const BOTTOM = 40;
+// Large assez pour qu'un texte de 13 unités s'affiche vers 13 px sur un écran de bureau
+const WIDTH = 1000;
+const HEIGHT = 520;
+const LEFT = 56;
+const BOTTOM = 48;
 const TOP = 12;
-const RIGHT = 12;
-const DOT_RADIUS = 4.5;
-const LABEL_SIZE = 12;
+const RIGHT = 16;
+const DOT_RADIUS = 6;
+const LABEL_SIZE = 13;
 // À un point près, notre chaîne retrouve l'EBA : la bande autour de la diagonale
 const CLOSE_GAP_POINTS = 1;
 const TICK_STEP = 2;
@@ -77,7 +78,7 @@ function ValidationScatter({ banks }: { banks: SupervisoryComparisonRowResponse[
           </text>
           <text
             x={xOf(tick)}
-            y={HEIGHT - BOTTOM + 18}
+            y={HEIGHT - BOTTOM + 22}
             textAnchor="middle"
             fontSize={LABEL_SIZE}
             fill="var(--text-muted)"
@@ -186,13 +187,8 @@ function Loaded({ comparison }: { comparison: SupervisoryComparisonResponse }) {
           },
           {
             label: "Baisse médiane",
-            value: depletionText(comparison.medianOurDepletion),
-            of: `EBA ${depletionText(comparison.medianEbaDepletion)}`,
-          },
-          {
-            label: "Même classement",
-            value: formatNumber(comparison.rankCorrelation, 2),
-            of: "sur 1",
+            value: formatNumber(comparison.medianOurDepletion, 1),
+            of: `points ; EBA ${formatNumber(comparison.medianEbaDepletion, 1)}`,
           },
         ]}
       />

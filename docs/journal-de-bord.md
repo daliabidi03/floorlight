@@ -68,6 +68,9 @@ Demande : `docs/demandes/2026-11-18-stress-testing-pro.md`. Branche `feature/EXT
 - Attijari Bank, Amen Bank, BH Bank et Wifack International Bank absentes (fichiers 404 au CMF).
 - L'histoire de démonstration (`seed_story.py`) utilise la banque fictive C retirée du panel : à reporter sur une vraie banque.
 - Le serveur MCP Playwright n'a pas répondu dans cette session (délai de connexion) : captures par les scripts du dépôt.
+- **Boucle de design, première passe (22 h 40)** : 36 captures (1 440, 768, 390 px) des écrans nouveaux, sur le serveur de développement, les routes nouvelles servies par les réponses du nouveau risk-lab ; aucun débordement horizontal. Corrigés : trajectoires trop petites, texte du nuage de l'EBA trop grand, chiffres clés qui se chevauchaient sur un téléphone (le classement passe dans la phrase), séparateur de milliers invisible dans la fiche banque, niveau et date des résultats. À reprendre : l'éditeur de scénario sur téléphone (douze variables à la suite, les causes à placer avant les conséquences).
+- **Modèle, vu sur une vraie banque** : la BNA (créances classées 22,5 % au départ) tombe de 23,9 % à 1,2 % de solvabilité sous une récession « Sévère » ; la chaîne fait croître les créances classées en proportion de leur niveau de départ. Quand les fonds propres approchent de zéro, son ROE s'affiche à −754 % puis +226 %, en zone verte : à borner et à zoner correctement demain.
+- Corrigé ce soir aussi : la corrélation de Spearman ne traitait pas les ex aequo (formule courte) ; elle est maintenant la corrélation de Pearson des rangs moyens (F-ST-31).
 
 ---
 

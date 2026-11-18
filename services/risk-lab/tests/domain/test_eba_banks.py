@@ -85,17 +85,21 @@ class TestComparison:
         assert "marchés" in gap_reason(market)
         assert "crédit" in gap_reason(credit)
 
-    def test_the_answer_says_how_many_banks_we_find_and_the_median_gap(self) -> None:
+    def test_the_answer_says_how_many_banks_we_find_the_median_gap_and_the_ranking(
+        self,
+    ) -> None:
         items = [
             comparison((14.0, 11.0), (14.0, 10.5)),
-            comparison((14.0, 11.0), (14.0, 8.0)),
-            comparison((14.0, 11.0), (14.0, 7.0)),
+            comparison((14.0, 12.0), (14.0, 8.0)),
+            comparison((14.0, 10.0), (14.0, 7.0)),
         ]
 
-        # Écarts +0,5, +3, +4 : un retrouvé à un point près, médiane +3 points
+        # Écarts +0,5, +4, +3 : un retrouvé à un point près, médiane +3 points. Baisses de l'EBA
+        # 3, 2, 4 (rangs 2, 1, 3) ; les nôtres 3,5, 6, 7 (rangs 1, 2, 3) : somme d² = 2, rho = 0,5
         assert comparison_answer(items) == (
             "Sur 3 banques, notre chaîne retrouve la baisse de l'EBA à un point près pour 1 ; "
-            "en médiane, elle voit 3,0 points de baisse en plus."
+            "en médiane, elle voit 3,0 points de baisse en plus, mais elle classe les banques à "
+            "peu près comme l'EBA (corrélation des rangs 0,50)."
         )
 
     def test_the_rank_correlation_by_hand(self) -> None:
@@ -103,3 +107,7 @@ class TestComparison:
         assert spearman([1.0, 2.0, 3.0], [10.0, 20.0, 30.0]) == pytest.approx(1.0)
         assert spearman([1.0, 2.0, 3.0], [3.0, 2.0, 1.0]) == pytest.approx(-1.0)
         assert spearman([1.0, 2.0, 3.0], [1.0, 3.0, 2.0]) == pytest.approx(0.5)
+        # Des ex aequo partout d'un côté : aucun classement, 0
+        assert spearman([3.0, 3.0, 3.0], [1.0, 2.0, 3.0]) == pytest.approx(0.0)
+        # Ex aequo partiels : rangs (1,5 ; 1,5 ; 3) et (1 ; 2 ; 3), Pearson = 0,866
+        assert spearman([1.0, 1.0, 2.0], [1.0, 2.0, 3.0]) == pytest.approx(0.866, abs=0.001)

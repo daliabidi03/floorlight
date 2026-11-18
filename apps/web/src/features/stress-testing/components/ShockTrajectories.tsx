@@ -2,10 +2,11 @@ import type { ShockResponse } from "@/shared/lib/api/generated/risk-lab";
 
 import { shockValue } from "../utils/analyses";
 
-const VIEW_WIDTH = 120;
-const VIEW_HEIGHT = 40;
-const MARGIN = 4;
-const DOT_RADIUS = 2.5;
+// Un rapport 5:1 qui suit la largeur de la carte : la ligne occupe toute la place
+const VIEW_WIDTH = 240;
+const VIEW_HEIGHT = 48;
+const MARGIN = 6;
+const DOT_RADIUS = 3.5;
 
 /**
  * La trajectoire d'un choc : l'écart part de zéro l'année d'avant, puis suit ses années. L'échelle
@@ -27,7 +28,7 @@ function TrajectoryLine({ values, years }: { values: number[]; years: number[] }
     <svg
       viewBox={`0 0 ${String(VIEW_WIDTH)} ${String(VIEW_HEIGHT)}`}
       aria-hidden="true"
-      className="h-10 w-full"
+      className="h-auto w-full"
     >
       <line
         x1={0}
