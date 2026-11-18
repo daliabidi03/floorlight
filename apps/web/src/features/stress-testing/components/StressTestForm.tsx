@@ -14,10 +14,13 @@ import { TogglePill } from "@/shared/ui/TogglePill";
 import { useFollowedRiskJob } from "../hooks/useFollowedRiskJob";
 import { useStartStress } from "../hooks/useStressTests";
 import { SCENARIO_SOURCES } from "../utils/scenario-sources";
+import { EuropeanBankPicker } from "./EuropeanBankPicker";
 import { SeveritySelector } from "./SeveritySelector";
 
 const DEFAULT_BANKS = ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"];
 const MAX_COMBINED = 4;
+// Le plus de banques qu'un test accepte (risk-lab, StressTestRequest)
+const MAX_BANKS = 8;
 
 /** Choisir les banques et le scénario, lancer le stress test (ST-00). */
 export function StressTestForm({
@@ -31,6 +34,8 @@ export function StressTestForm({
   onReloadBanks: () => void;
 }) {
   const [bankCodes, setBankCodes] = useState(DEFAULT_BANKS);
+  const [europeanCodes, setEuropeanCodes] = useState<string[]>([]);
+  const chosenBanks = [...bankCodes, ...europeanCodes];
   const [scenarioCodes, setScenarioCodes] = useState(
     scenarios[0] === undefined ? [] : [scenarios[0].code],
   );
@@ -45,7 +50,7 @@ export function StressTestForm({
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          stress.start(bankCodes, scenarioCodes, severity);
+          stress.start(chosenBanks, scenarioCodes, severity);
         }}
       >
         {/* Les trois origines d'un scénario (EXT-162), chacune avec sa phrase */}
@@ -101,7 +106,7 @@ export function StressTestForm({
                 isPressed={bankCodes.includes(bank.code)}
                 onChange={(isPressed) => {
                   setBankCodes(
-                    isPressed
+                    isPressed && chosenBanks.length < MAX_BANKS
                       ? [...bankCodes, bank.code]
                       : bankCodes.filter((code) => code !== bank.code),
                   );
@@ -109,12 +114,21 @@ export function StressTestForm({
               />
             ))}
           </div>
+          {/* Les banques du stress test européen, stressables comme les autres (EXT-172) */}
+          <EuropeanBankPicker
+            values={europeanCodes}
+            onChange={setEuropeanCodes}
+            room={MAX_BANKS - bankCodes.length - europeanCodes.length}
+          />
         </fieldset>
         <div>
           <Button
             type="submit"
             disabled={
-              bankCodes.length === 0 || scenarioCodes.length === 0 || stress.isStarting || isRunning
+              chosenBanks.length === 0 ||
+              scenarioCodes.length === 0 ||
+              stress.isStarting ||
+              isRunning
             }
           >
             {stress.isStarting ? "Envoi…" : "Lancer le test"}
