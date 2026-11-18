@@ -205,6 +205,10 @@ test.describe("Chaque rôle, ni plus ni moins (plateforme réelle)", () => {
 
       // Le menu, exactement : ni plus ni moins
       expect(await menuOf(page)).toEqual(journey.menu);
+      // La connexion a déjà chargé le tableau de bord : une page au repos avant de le rouvrir. Deux
+      // chargements en une seconde du tableau de bord administrateur (environ 33 requêtes chacun
+      // depuis le 18/11/2026) dépassent la rafale de 80 du compte (ADR-005 §9)
+      await page.waitForLoadState("networkidle");
 
       // Le tableau de bord du rôle : « Bonjour », son badge, son bloc, jamais celui d'un autre
       await page.goto("/dashboard");
