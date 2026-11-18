@@ -41,7 +41,7 @@ Demande : `docs/demandes/2026-11-18-stress-testing-pro.md`. Branche `feature/EXT
 - **Lancement et résultats** (EXT-175, EXT-176) : quatre étapes annoncées par le risk-lab, redirection vers `/stress-testing/results/:runId`, notification où que l'on soit, reprise du calcul en revenant.
 - **Bulles et rapport** (EXT-177, EXT-178) : un repère d'importance par indicateur, une bulle par terme technique ; rapport PDF en douze parties.
 - **Docs** : guide de l'utilisateur § 11, matrice EXT-161 à EXT-180, évaluation des données.
-- **Tests** (18/11, 22 h 30) : risk-lab 349 unitaires et 92 d'intégration ; Vitest 1 708 ; ruff, mypy, ESLint, tsc verts.
+- **Tests** (18/11, 22 h 30) : risk-lab 350 unitaires et 92 d'intégration ; Vitest 1 708 ; ruff, mypy, ESLint, tsc verts.
 
 ### Erreurs trouvées et corrigées en chemin
 

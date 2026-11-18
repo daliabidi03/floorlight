@@ -51,7 +51,7 @@ Sur 56 banques du stress test européen 2025, stressées par notre chaîne sous 
 
 ## 5. Tests (18/11, 22 h 40)
 
-- risk-lab : 349 tests unitaires et 92 d'intégration ; ruff, mypy stricts.
+- risk-lab : 350 tests unitaires et 92 d'intégration ; ruff, mypy stricts.
 - Web : 1 708 tests Vitest ; ESLint, Prettier, tsc.
 - core-api : tests de Dali, dont le rejeu de la mesure réelle, verts après la régénération du corpus.
 - Contrôles d'infrastructure (matrice, corpus) : 54 verts.
