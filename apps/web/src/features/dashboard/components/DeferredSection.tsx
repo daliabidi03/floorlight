@@ -1,6 +1,7 @@
 import { useIsFetching } from "@tanstack/react-query";
 import { type ReactNode, useRef, useState } from "react";
 
+import { classNames } from "@/shared/lib/class-names";
 import { useIsNearViewport } from "@/shared/lib/useIsNearViewport";
 
 /** Chargé quand il devient visible, pas avant : rien sous la ligne de flottaison au premier écran. */
@@ -12,6 +13,9 @@ const VISIBLE_MARGIN_PX = 0;
  * premier écran lu (plus aucune lecture en cours) : avant, ses cartes en chargement sont plus courtes,
  * et le bloc paraîtrait à l'écran alors qu'il ne l'est pas. Le premier écran ne paie que ce qu'il
  * montre : le quota de requêtes du compte (ADR-005 §9) n'est plus dépensé pour l'invisible.
+ *
+ * En attendant, le bloc réserve un écran de hauteur : ce qui le suit (guide, invitation à la
+ * visite) est encore hors de l'écran quand le contenu arrive, et rien ne bouge sous les yeux.
  */
 export function DeferredSection({ children }: { children: ReactNode }) {
   const anchor = useRef<HTMLDivElement>(null);
@@ -25,7 +29,7 @@ export function DeferredSection({ children }: { children: ReactNode }) {
   return (
     <div
       ref={anchor}
-      className="flex flex-col gap-6"
+      className={classNames("flex flex-col gap-6", !isVisible && "min-h-dvh")}
       data-deferred-section={isVisible ? "shown" : "waiting"}
     >
       {isVisible && children}
