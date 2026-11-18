@@ -609,7 +609,8 @@ export const OTHER_SCREENS: Screen[] = [
     // Dali en plein écran (EXT-151) : ouvert depuis son panneau, pour tout compte connecté
     path: "/dali",
     label: "Dali",
-    title: "Dali",
+    // Le titre de la page (EXT-151) ; le menu garde le nom court
+    title: "Assistant Dali",
     description:
       "Poser ses questions au site sur toute la largeur, et voir ce que Dali sait faire.",
     requirements: ["EXT-151"],
