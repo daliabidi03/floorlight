@@ -243,6 +243,41 @@ test("la barre du haut tient sans chevauchement, du petit mobile au bureau", asy
   }
 });
 
+test("les dates de la courbe de valeur ne se chevauchent pas, du téléphone au bureau", async ({
+  page,
+}) => {
+  // Défaut du 18/11/2026 : la date de fin était décalée deux fois vers la gauche (96 px de trop) et
+  // couvrait celle du début sur un téléphone
+  test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
+  await openAdminSession(page);
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/dashboard");
+    await revealDeferredSections(page);
+    // Depuis le début : la période que l'API simulée connaît (deux jours)
+    await page
+      .getByRole("region", { name: /Valeur du portefeuille/ })
+      .getByRole("button", { name: "Tout, depuis l'ouverture" })
+      .click();
+    const curve = page.getByRole("group", { name: /^Valeur, .* : de / });
+    const dates = curve
+      .locator('span[aria-hidden="true"]')
+      .filter({ hasText: /^\d{2}\/\d{2}\/\d{4}$/ });
+    await expect(dates).toHaveCount(2);
+    const [start, end] = await dates.evaluateAll((spans) =>
+      spans.map((span) => span.getBoundingClientRect()),
+    );
+    const plotRight = await curve.evaluate(
+      (group) => group.querySelector("svg")?.getBoundingClientRect().right ?? 0,
+    );
+    expect(start, `${String(width)} px`).toBeDefined();
+    expect(end, `${String(width)} px`).toBeDefined();
+    // La date de fin finit au bout de la courbe, la date de début finit avant qu'elle commence
+    expect(Math.abs((end?.right ?? 0) - plotRight), `${String(width)} px`).toBeLessThanOrEqual(1);
+    expect(start?.right ?? 0, `${String(width)} px`).toBeLessThan(end?.left ?? 0);
+  }
+});
+
 test("sur tablette, « Acheter » se voit sans défiler, collé en bas de l'écran (lot 9)", async ({
   page,
 }) => {
