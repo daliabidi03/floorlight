@@ -79,4 +79,4 @@ Cette partie s'écrit après la nuit du 19 au 20/11 : construction des images (r
 - **Quatre banques cotées absentes** (Attijari, Amen, BH, Wifack) : leurs états 2024 ne sont pas au CMF sous le même nom de fichier.
 - **Licence des états financiers du CMF** : à confirmer avant toute diffusion publique.
 - **Deux limites du modèle vues sur une vraie banque** : les créances classées croissent en proportion de leur niveau de départ (la BNA, à 22,5 %, perd presque tout son capital sous une récession sévère) ; le ROE n'a plus de sens quand les fonds propres approchent de zéro.
-- **L'histoire de démonstration** utilise la banque fictive C, retirée du panel : à reporter sur une vraie banque.
+- **L'histoire de démonstration** reste sur la banque fictive C, par choix (ADR-095 D4) : aucune vraie banque n'est montrée « fragile » sur un chiffre estimé.

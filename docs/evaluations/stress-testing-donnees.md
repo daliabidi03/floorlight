@@ -78,4 +78,4 @@ Sur 56 banques du stress test européen 2025, stressées par notre chaîne sous 
 - Ratio de solvabilité de la BT et de l'ATB : à chercher ailleurs (rapport de la BT absent du CMF, ratio absent de celui de l'ATB).
 - Quatre banques cotées absentes (§ 3).
 - Aucun taux directeur tunisien dans les sources retenues : les crises tunisiennes sont rejouées sans choc de taux, et la relation inflation → taux est estimée sur les États-Unis, ce que la fiche dit.
-- L'histoire de démonstration (`infra/scripts/seed_story.py`) utilise encore la banque fictive C, retirée du panel mais lisible : à reporter sur une vraie banque.
+- L'histoire de démonstration (`infra/scripts/seed_story.py`) reste sur la banque fictive C, retirée du panel mais lisible (ADR-095 D4).
