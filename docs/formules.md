@@ -2261,13 +2261,13 @@ Une variable verrouillée garde la valeur de l'auteur ; l'ordre de calcul est cr
 
 ### F-ST-30 — Le profil de stress d'une banque cotée
 
-**Lignes lues ou calculées** (états financiers, en millions de dinars) : titres = portefeuille commercial + portefeuille d'investissement ; actifs liquides = caisse et avoirs à la BCT + créances sur les banques ; dépôts d'épargne et à terme = dépôts de la clientèle − dépôts à vue ; marge d'intérêts = intérêts perçus − intérêts encourus ; commissions nettes = perçues − encourues ; autres revenus = gains sur titres commerciaux + revenus du portefeuille d'investissement ; charges = personnel + charges générales + amortissements ; coût du risque = dotations nettes sur créances + sur portefeuille d'investissement.
+**Lignes lues ou calculées** (états financiers, en millions de dinars) : titres = les deux portefeuilles-titres du bilan (commercial et de placement) ; actifs liquides = caisse et avoirs à la BCT + créances sur les banques ; dépôts d'épargne et à terme = dépôts de la clientèle − dépôts à vue ; marge d'intérêts = intérêts perçus − intérêts encourus ; commissions nettes = perçues − encourues ; autres revenus = gains sur titres commerciaux + revenus des titres de placement ; charges = personnel + charges générales + amortissements ; coût du risque = dotations nettes sur créances et sur titres de placement.
 
 **Lignes estimées quand la banque ne les publie pas** (ratios du secteur conventionnel, F-ST-02) : engagements = créances nettes × (engagements / créances du secteur) ; créances classées = taux publié, sinon taux du secteur, × engagements ; provisions = couverture publiée, sinon celle du secteur, × créances classées ; actifs pondérés = capitaux propres ÷ ratio de solvabilité publié, sinon total des actifs × (actifs pondérés / total des actifs du secteur).
 
 **Exemple à la main.** Actifs 1 000, créances nettes 600, capitaux propres 100 ; secteur : engagements / créances 1,2, taux de classées 15 %, couverture 80 %, densité 0,6. Engagements 600 × 1,2 = **720** ; classées 15 % × 720 = **108** ; provisions 80 % × 108 = **86,4** ; actifs pondérés 1 000 × 0,6 = **600**. Avec un ratio de solvabilité publié de 20 % : 100 ÷ 0,20 = **500**.
 
-**Contrôle de relevé.** Intérêts perçus − encourus + commissions perçues − encourues + gains sur titres + revenus du portefeuille = produit net bancaire publié, pour chaque banque (BIAT : 1 501,115 − 843,062 + 280,684 − 3,847 + 170,060 + 374,764 = **1 479,714** MDT, p. 4).
+**Contrôle de relevé.** Intérêts perçus − encourus + commissions perçues − encourues + gains et revenus des titres = produit net bancaire publié, pour chaque banque (BIAT : 1 501,115 − 843,062 + 280,684 − 3,847 + 170,060 + 374,764 = **1 479,714** MDT, p. 4).
 
 **Test :** `test_listed_banks.py`.
 

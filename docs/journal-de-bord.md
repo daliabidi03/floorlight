@@ -28,6 +28,49 @@
 
 ---
 
+## 18/11/2026 (soir) — Mission EXT-161 à EXT-180 : stress testing de niveau professionnel, code fini
+
+Demande : `docs/demandes/2026-11-18-stress-testing-pro.md`. Branche `feature/EXT-161-stress-testing-pro`, partie de `main` 9be5f0cc, poussée. Décisions : ADR-095 (D1 à D5). Formules : F-ST-25 à F-ST-31. Données : `docs/evaluations/stress-testing-donnees.md`.
+
+### Fait
+
+- **Principe et origines** (EXT-161, EXT-162) : schéma Banque + Scénario → Moteur → Résultat ; les trois origines d'un scénario au lancement.
+- **Crises** (EXT-163, EXT-164) : onze crises rejouées sur les séries publiées du pays touché (Banque mondiale, Eurostat, EIA), chacune avec sa fiche ; nouvelles variables (inflation, change, pétrole, tourisme, retraits de dépôts) et deux pertes nouvelles (ventes forcées, coûts de l'inflation, F-ST-25, F-ST-26).
+- **Variables liées** (EXT-165 à EXT-170) : sept relations estimées, trois retenues ; déduction et verrou ; cinq scénarios hypothétiques ; graphe des liens ; trajectoires sur trois ans ; « le choc X explique N % de la baisse de solvabilité ».
+- **Banques** (EXT-171 à EXT-174) : sept banques cotées relevées dans leurs états financiers du CMF (172 chiffres, page par page, contrôle du produit net bancaire) ; les banques conventionnelles fictives retirées du panel (lisibles pour les tests passés) ; 56 banques de l'EBA stressables sous le scénario de l'ESRB et comparées à l'EBA (11 sur 56 à un point près, 24 à deux points, rangs non corrélés : dit tel quel) ; fiche de la banque avec ses résultats passés.
+- **Lancement et résultats** (EXT-175, EXT-176) : quatre étapes annoncées par le risk-lab, redirection vers `/stress-testing/results/:runId`, notification où que l'on soit, reprise du calcul en revenant.
+- **Bulles et rapport** (EXT-177, EXT-178) : un repère d'importance par indicateur, une bulle par terme technique ; rapport PDF en douze parties.
+- **Docs** : guide de l'utilisateur § 11, matrice EXT-161 à EXT-180, évaluation des données.
+- **Tests** (18/11, 22 h 30) : risk-lab 349 unitaires et 92 d'intégration ; Vitest 1 708 ; ruff, mypy, ESLint, tsc verts.
+
+### Erreurs trouvées et corrigées en chemin
+
+- **`main` porte un test Vitest rouge** depuis a7fdcd36 : `src/app/routes.test.tsx`, écran /dali (titre « Dali », page « Assistant Dali »). Corrigé ici (1417a053) ; noté dans le plan de la PR #68 pour être repris avant sa fusion.
+- Les tests d'intégration du risk-lab comptaient encore 11 scénarios après l'ajout des crises (24 aujourd'hui) : corrigés.
+- L'interface écrivait « -40,0 pt » pour un tourisme à −40 % (liste d'unités figée côté web) : chaque choc porte maintenant son unité depuis l'API.
+- Les montants d'une banque de l'EBA s'écrivaient en MDT : chaque résultat porte sa devise, dans l'écran et dans le rapport.
+- Premier relevé de l'EBA : titres de transaction, désignés et au coût amorti comptés comme réévalués (baisse médiane 9,4 points, Nykredit +23,6) ; corrigé, raison écrite dans la commande.
+
+### En cours
+
+- La nuit du 18 au 19 : plan de la PR #68 (requêtes par page), inchangé, à 1 h.
+
+### Prochaine étape (journée du 19, puis nuit du 19 au 20)
+
+1. Boucle de design sur les écrans nouveaux ou modifiés (lancement, résultats, crises, graphe des liens, fiche banque, comparaison à l'EBA) : captures à 1 440, 768 et 390 px, critique, corrections ; captures avant/après dans `docs/rapport/captures/`.
+2. `task dali:corpus` (formules et ADR nouveaux) et le test de rejeu ; core-api entre alors dans la mise en ligne.
+3. Nuit du 19 au 20 : construction (risk-lab, risk-jobs, core-api, web), mise en ligne conteneur par conteneur avec étiquette de retour, `task test:e2e:stack`, Lighthouse ≥ 90 et accessibilité 100 sur les écrans du stress testing, rapport `docs/rapport/rapport-ext161-180.md`, fusion si tout est vert.
+
+### Problèmes ouverts
+
+- Licence des états financiers du CMF : aucune condition affichée ; usage limité aux chiffres avec leur page (ADR-095 D4) — à confirmer avec l'encadrant avant diffusion publique.
+- Solvabilité publiée par la seule BNA dans ses états financiers : six banques ont des actifs pondérés estimés ; leurs rapports annuels sont la prochaine source.
+- Attijari Bank, Amen Bank, BH Bank et Wifack International Bank absentes (fichiers 404 au CMF).
+- L'histoire de démonstration (`seed_story.py`) utilise la banque fictive C retirée du panel : à reporter sur une vraie banque.
+- Le serveur MCP Playwright n'a pas répondu dans cette session (délai de connexion) : captures par les scripts du dépôt.
+
+---
+
 ## 18/11/2026 (journée) — Requêtes par page : mesurées, réduites, prêtes pour la nuit (NFR-01, SEC-06, ADR-094)
 
 Demande : [`docs/demandes/2026-11-18-requetes-par-page.md`](demandes/2026-11-18-requetes-par-page.md). Branche `feature/NFR-01-requetes-par-page`.

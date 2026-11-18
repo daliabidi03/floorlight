@@ -550,6 +550,15 @@
    "audience": "stress_results:read"
   },
   {
+   "id": "page:/stress-testing/results/:runId",
+   "kind": "PAGE",
+   "title": "Résultats du stress test",
+   "text": "Lire le verdict d'un test, puis ce qui l'explique. Verdict, indicateurs, trajectoires, banques, sensibilités, sévérités et sources.",
+   "link": "",
+   "source": "La page Résultats du stress test",
+   "audience": "stress_test:run"
+  },
+  {
    "id": "page:/stress-testing/scenarios-and-thresholds",
    "kind": "PAGE",
    "title": "Scénarios et seuils",
@@ -724,7 +733,7 @@
    "id": "section:/stress-testing",
    "kind": "PAGE",
    "title": "Les onglets de la page Stress testing bancaire",
-   "text": "La page Stress testing bancaire se lit en onglets : « Comprendre », « Lancer un test », « Scénarios », « Modèles », « Banques ».",
+   "text": "La page Stress testing bancaire se lit en onglets : « Comprendre », « Lancer un test », « Scénarios », « Crises », « Modèles », « Banques ».",
    "link": "/stress-testing",
    "source": "La page Stress testing bancaire",
    "audience": "stress_test:run"
@@ -832,7 +841,7 @@
    "id": "guide:11",
    "kind": "GUIDE",
    "title": "Stress testing bancaire",
-   "text": "Pour les analystes. La question : cette banque résiste-t-elle au scénario ? Comprendre répond d'abord à chaque question : pourquoi un stress test, le calcul en quatre étapes, ce que mesure chaque indicateur et d'où viennent ses seuils, ce que touche chaque variable, sur quoi repose chaque scénario, les données et leurs sites officiels, le choix des banques et les modèles. 1. Choisissez un scénario, une crise rejouée, un scénario publié pour tous ou le vôtre. 2. Choisissez les banques à tester. 3. Lancez : le calcul se termine en quelques secondes et se retrouve dans Mes analyses. Les années …",
+   "text": "Pour les analystes. La question : cette banque résiste-t-elle au scénario ? Comprendre commence par le principe en un schéma : Banque + Scénario → Moteur → Résultat, et les trois origines d'un scénario (une crise rejouée, un scénario publié, le vôtre). Chaque indicateur y dit sa définition, son seuil et d'où il vient. 1. Choisissez un scénario et son niveau : Faible, Modéré ou Sévère. Ses trajectoires sur trois ans s'affichent, une par variable. 2. Choisissez les banques : les groupes de la BCT, sept banques cotées (BIAT, BNA, STB, BT, UIB, ATB, UBCI) et, avec Ajouter une banque européenne, …",
    "link": "/stress-testing",
    "source": "Guide de l'utilisateur, § 11 « Stress testing bancaire »",
    "audience": "stress_test:run"
@@ -4456,6 +4465,69 @@
    "audience": "ALL"
   },
   {
+   "id": "formula:F-ST-25",
+   "kind": "FORMULA",
+   "title": "F-ST-25 — La ruée sur les dépôts et la vente forcée",
+   "text": "Définitions. Retraits de l'année = dépôts × (0,5 % × points de croissance perdus + part retirée par la ruée). Les actifs liquides paient d'abord ; ce qu'ils ne couvrent pas se paie en vendant des titres en urgence, avec une décote h (10 %, hypothèse affichée, ADR-095 D3) : perte = max(0, retraits − actifs liquides) × h, comptée avec les pertes de marché. Exemple à la main. Dépôts 900, actifs liquides 100, ruée de 20 % : 180 retirés ; il manque 80, vendus avec 10 % de décote : 8 de perte, et plus aucun actif liquide. Ruée de 10 % : 90 retirés, payés par les 100 d'actifs liquides : aucune …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-25",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-26",
+   "kind": "FORMULA",
+   "title": "F-ST-26 — Les charges suivent l'inflation",
+   "text": "Définition. Charges en plus = charges d'exploitation × écart d'inflation / 100, seulement si l'écart est positif : une inflation plus basse ne fait rien gagner (prudence, comme pour les autres chocs). Exemple à la main. Charges 25, inflation +4 points : 25 × 4 % = 1,0 de charges en plus, donc 1,0 de fonds propres en moins. Test : TestNewShocksByHand.",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-26",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-27",
+   "kind": "FORMULA",
+   "title": "F-ST-27 — Une crise rejouée sur les séries publiées d'un pays",
+   "text": "Définitions. Pour une crise commençant l'année t₀ dans un pays : croissance(t) − moyenne de la croissance des trois années d'avant ; chômage, inflation, taux : niveau(t) − niveau(t₀ − 1) ; marchés : Π (1 + rendement annuel publié) − 1, depuis t₀ ; change, pétrole, tourisme : valeur(t) / valeur(t₀ − 1) − 1. Une série non publiée pour une des années ne donne aucun choc : rien n'est inventé. Exemple à la main. Croissance d'avant 2, 3, 4 % (moyenne 3) ; pendant −1, 1, 2 % : chocs −4, −2, −1 points. Marchés −20 % puis +10 % : 0,8 × 1,1 − 1 = −12 %. Change de 1,25 à 1,50 dinar pour un dollar : +20 …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-27",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-28",
+   "kind": "FORMULA",
+   "title": "F-ST-28 — Variables liées : estimation et déduction",
+   "text": "Estimation. Pour chaque relation, moindres carrés ordinaires sur les années où toutes les séries sont publiées : y = a + b·x + ε. t = b / écart-type(b), avec écart-type(b)² = σ̂² · [(XᵀX)⁻¹]₁₁ et σ̂² = Σε² / (n − k). La relation est retenue si |t| ≥ 2 et si le signe de b est le signe attendu. Déduction, année par année (l'écart d'une variable part de zéro avant le choc) : variation → flux (tourisme → croissance) : choc(t) = b · (écartcause(t − retard) − écartcause(t − retard − 1)) ; flux → niveau (croissance → chômage, Okun) : choc(t) = choc(t − 1) + b · écartcause(t − retard) ; niveau → …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-28",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-29",
+   "kind": "FORMULA",
+   "title": "F-ST-29 — La part de la baisse qu'explique un choc",
+   "text": "Définition. Avec φᵢ la valeur de Shapley du choc i (F-ST-16, en points de solvabilité, négative quand le ratio baisse) : part(i) = 100 × φᵢ / Σ{j : φⱼ < 0} φⱼ, pour les seuls chocs qui font baisser le ratio. Les parts font 100 % ensemble ; un choc qui fait remonter le ratio n'a pas de part. Phrase. « Le choc « X » explique P % de la baisse de solvabilité : a points sur les b perdus », pour le choc le plus lourd. Exemple à la main. Effets −3, −1 et +0,5 point : la baisse brute vaut 4 ; parts 3 / 4 = 75 % et 1 / 4 = 25 % ; aucune pour le +0,5. Test : teststressattribution.py.",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-29",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-30",
+   "kind": "FORMULA",
+   "title": "F-ST-30 — Le profil de stress d'une banque cotée",
+   "text": "Lignes lues ou calculées (états financiers, en millions de dinars) : titres = les deux portefeuilles-titres du bilan (commercial et de placement) ; actifs liquides = caisse et avoirs à la BCT + créances sur les banques ; dépôts d'épargne et à terme = dépôts de la clientèle − dépôts à vue ; marge d'intérêts = intérêts perçus − intérêts encourus ; commissions nettes = perçues − encourues ; autres revenus = gains sur titres commerciaux + revenus des titres de placement ; charges = personnel + charges générales + amortissements ; coût du risque = dotations nettes sur créances et sur titres de …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-30",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-31",
+   "kind": "FORMULA",
+   "title": "F-ST-31 — Une banque de l'EBA sous le scénario de l'ESRB, comparée à l'EBA",
+   "text": "Profil (EBA, transparence 2025, fin 2024, M EUR) : prêts nets = prêts bruts au coût amorti − dépréciations ; fonds propres = CET1 fully loaded ; actifs pondérés = montant total d'exposition au risque ; marge = intérêts perçus − versés ; charges = administratives + amortissements ; créances classées = prêts en stade 3, couverts par leurs dépréciations. Scénario (ESRB, 20/01/2025) : pour la croissance, le chômage, l'inflation et le taux long, choc(t) = adverse(t) − base(t). Pour l'immobilier résidentiel, écart cumulé : choc(t) = Π(1 + adverse) ÷ Π(1 + base) − 1. Comparaison : baisse = CET1 de …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-31",
+   "audience": "ALL"
+  },
+  {
    "id": "formula:F-ST-16",
    "kind": "FORMULA",
    "title": "F-ST-16 — La valeur de Shapley exacte",
@@ -5689,12 +5761,12 @@
    "audience": "ALL"
   },
   {
-   "id": "decision:ADR-094",
+   "id": "decision:ADR-095",
    "kind": "DECISION",
-   "title": "ADR-094 — Moins de requêtes par page, sans relever le quota",
-   "text": "Le 18/11 au matin, mesuré sur la plateforme en ligne, écran par écran, pour les quatre rôles : chaque chargement complet payait 11 requêtes authentifiées pour le seul cadre de l'application (compte, préférences, photo, liste de suivi, alertes, cloche, catalogue entier, catalogue d'origine, mode des données, places, cotations du bandeau) ; les tableaux de bord en demandaient 21 à 30 ; « Mes analyses » 21 à 24 ; le stress testing 20 ; trois chargements en deux secondes dépassaient donc la rafale de 80, et l'écran affichait « Trop de requêtes ». Relever la rafale aurait caché le défaut sans le …",
+   "title": "ADR-095 — Un stress testing de niveau professionnel : réel, expliqué, approfondi",
+   "text": "Prolonge : ADR-037 (la chaîne de calcul), ADR-089 (sévérités, superviseurs, transparence). Remplace ADR-037 D1 sur un point : des banques réelles sont nommées (D4). Les données vérifiées avant de coder (18/11/2026) L'API de la Banque mondiale répond lentement (une à quatre minutes par requête, le 18/11/2026). La commande qui la lit (buildcrisismacro) garde les réponses brutes et réessaie ; les modèles lisent un extrait versionné, sans réseau. D1 — Le principe d'abord (EXT-161, EXT-162) Un schéma en tête de page : Banque + Scénario → Moteur → Résultat. La case du scénario donne ses trois …",
    "link": "",
-   "source": "docs/decisions/ADR-094-requetes-par-page.md",
+   "source": "docs/decisions/ADR-095-stress-testing-professionnel.md",
    "audience": "ALL"
   },
   {
