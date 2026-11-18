@@ -13,17 +13,11 @@ import { TogglePill } from "@/shared/ui/TogglePill";
 
 import { useFollowedRiskJob } from "../hooks/useFollowedRiskJob";
 import { useStartStress } from "../hooks/useStressTests";
+import { SCENARIO_SOURCES } from "../utils/scenario-sources";
 import { SeveritySelector } from "./SeveritySelector";
 
 const DEFAULT_BANKS = ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"];
 const MAX_COMBINED = 4;
-const SCENARIO_GROUPS = [
-  { title: "Scénarios types", kinds: ["PREDEFINED"] },
-  { title: "Crises rejouées", kinds: ["HISTORICAL"] },
-  // Publiés par l'administration (Scénarios et seuils, EXT-71) : ni un modèle, ni le mien
-  { title: "Publiés pour tous", kinds: ["SHARED"] },
-  { title: "Mes scénarios", kinds: ["CUSTOM", "MONTE_CARLO", "REVERSE"] },
-];
 
 /** Choisir les banques et le scénario, lancer le stress test (ST-00). */
 export function StressTestForm({
@@ -54,11 +48,15 @@ export function StressTestForm({
           stress.start(bankCodes, scenarioCodes, severity);
         }}
       >
-        {SCENARIO_GROUPS.map((group) => {
-          const items = scenarios.filter((item) => group.kinds.includes(item.kind));
+        {/* Les trois origines d'un scénario (EXT-162), chacune avec sa phrase */}
+        {SCENARIO_SOURCES.map((group) => {
+          const items = scenarios.filter((item) =>
+            (group.kinds as readonly string[]).includes(item.kind),
+          );
           return items.length === 0 ? null : (
             <fieldset key={group.title} className="flex flex-col gap-2">
               <legend className="text-sm font-medium text-text">{group.title}</legend>
+              <p className="-mt-1 text-sm text-text-muted">{group.text}</p>
               <div className="flex flex-wrap gap-2">
                 {items.map((item) => (
                   <TogglePill

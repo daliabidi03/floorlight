@@ -42,8 +42,11 @@ test.describe("stress testing sur la plateforme démarrée", () => {
       await expect(
         intro.getByText("On simule une crise sur une banque pour voir si elle reste solide."),
       ).toBeVisible();
-      const chain = intro.getByRole("list", { name: "Les quatre étapes d'un stress test" });
+      const chain = intro.getByRole("list", { name: "Le principe d'un stress test" });
       await expect(chain.getByRole("listitem").filter({ hasText: "Étape" })).toHaveCount(4);
+      await expect(
+        chain.getByRole("list", { name: "Les trois origines d'un scénario" }).getByRole("listitem"),
+      ).toHaveCount(3);
 
       await intro.getByRole("button", { name: "Démo guidée" }).click();
       await expect(chain).toContainText("vues comme une seule", { timeout: RUN_TIMEOUT_MS });

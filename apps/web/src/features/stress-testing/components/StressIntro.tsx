@@ -3,35 +3,31 @@ import { Play } from "lucide-react";
 import { Button } from "@/shared/ui/Button";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { JobProgress } from "@/shared/ui/JobProgress";
-import { StepChain } from "@/shared/ui/StepChain";
 
 import { useStressDemo } from "../hooks/useStressDemo";
+import { PrincipleDiagram } from "./PrincipleDiagram";
 import { StressVerdict } from "./StressVerdict";
 
-/** Le schéma du stress testing (EXT-91), une étape par case ; la démo remplace chaque texte. */
-const STEPS = [
-  { title: "Banque", text: "Ses bilans de départ." },
-  { title: "Crise (choc)", text: "Un scénario défavorable." },
-  { title: "Effets sur ses indicateurs", text: "Solvabilité, liquidité…" },
-  { title: "Verdict", text: "Résiste ou fragile." },
-];
+/** Les quatre étapes du principe (EXT-161) : banque, scénario, moteur, résultat. */
+const STEP_COUNT = 4;
 
 /**
- * Le stress testing compris en cinq secondes (EXT-91) : une phrase, le schéma en quatre étapes et
+ * Le stress testing compris en cinq secondes (EXT-91, EXT-161, EXT-162) : une phrase, le principe
+ * en un schéma (Banque + Scénario → Moteur → Résultat, avec les trois origines d'un scénario) et
  * une démo guidée qui lance un vrai scénario puis montre ses étapes une par une. Le détail
  * (variables, formules, sources, modèles) reste dans les onglets et derrière ⓘ.
  */
 export function StressIntro() {
   const demo = useStressDemo();
-  const steps =
-    demo.steps === null
-      ? STEPS
-      : STEPS.map((step, index) => ({
-          title: step.title,
-          // Une étape à la fois : celles qui suivent attendent leur tour
-          text: index <= demo.step ? (demo.steps?.[index] ?? step.text) : "…",
-        }));
-  const isDemoShown = demo.steps !== null;
+  const demoSteps = demo.steps;
+  // Une étape à la fois : celles qui suivent attendent leur tour
+  const texts =
+    demoSteps === null
+      ? undefined
+      : Array.from({ length: STEP_COUNT }, (_, index) =>
+          index <= demo.step ? (demoSteps[index] ?? "…") : "…",
+        );
+  const isDemoShown = demoSteps !== null;
   return (
     <section
       aria-labelledby="stress-en-bref"
@@ -46,12 +42,13 @@ export function StressIntro() {
           {isDemoShown ? "Rejouer la démo" : "Démo guidée"}
         </Button>
       </div>
-      <StepChain
-        label="Les quatre étapes d'un stress test"
-        steps={steps}
-        currentIndex={isDemoShown ? demo.step : undefined}
-        isCompactOnPhone
+      <PrincipleDiagram
+        {...(texts === undefined ? {} : { texts })}
+        {...(isDemoShown ? { currentIndex: demo.step } : {})}
       />
+      <p className="text-sm text-text-muted">
+        Le moteur est le même pour les trois origines : seuls les chocs changent.
+      </p>
       {demo.job !== null && (
         <JobProgress
           title="Démo : hausse des taux"
@@ -68,13 +65,13 @@ export function StressIntro() {
             Étape précédente
           </Button>
           {/* À la dernière étape, le verdict suit : plus de bouton « suivante » éteint */}
-          {demo.step < STEPS.length - 1 && <Button onClick={demo.next}>Étape suivante</Button>}
+          {demo.step < STEP_COUNT - 1 && <Button onClick={demo.next}>Étape suivante</Button>}
           <span aria-live="polite" className="sr-only">
-            Étape {String(demo.step + 1)} sur {String(STEPS.length)}
+            Étape {String(demo.step + 1)} sur {String(STEP_COUNT)}
           </span>
         </div>
       )}
-      {demo.run !== null && demo.step === STEPS.length - 1 && <StressVerdict run={demo.run} />}
+      {demo.run !== null && demo.step === STEP_COUNT - 1 && <StressVerdict run={demo.run} />}
     </section>
   );
 }
