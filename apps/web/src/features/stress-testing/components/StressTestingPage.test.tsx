@@ -86,7 +86,9 @@ const SCENARIO: ScenarioResponse = {
   description: "La croissance perd 4 points, puis 2.",
   horizon: 3,
   years: [2025, 2026, 2027],
-  shocks: [{ variable: "GDP_GROWTH", label: "Croissance du PIB", values: [-4, -2, 0] }],
+  shocks: [
+    { variable: "GDP_GROWTH", label: "Croissance du PIB", unit: "points", values: [-4, -2, 0] },
+  ],
 };
 const RUN: StressRunResponse = {
   ...SUMMARY_EXTRAS,
@@ -181,7 +183,8 @@ const EXPLANATIONS: StressExplanationsResponse = {
         { code: "POLICY_RATE", label: "Taux d'intérêt", points: -2.9 },
         { code: "UNEMPLOYMENT", label: "Chômage", points: -1 },
       ],
-      driversAnswer: "Le choc le plus lourd : taux d'intérêt, 2,9 points sur les 3,9 perdus.",
+      driversAnswer:
+        "Le choc « taux d'intérêt » explique 74 % de la baisse de solvabilité : 2,9 points sur les 3,9 perdus.",
       channels: [
         {
           code: "MARKET",
@@ -543,7 +546,9 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     await renderAppAt("/stress-testing");
 
     const panel = await screen.findByRole("region", { name: "Questions" });
-    expect(await within(panel).findByText(/Le choc le plus lourd : taux d'intérêt/)).toBeVisible();
+    expect(
+      await within(panel).findByText(/Le choc « taux d'intérêt » explique 74 %/),
+    ).toBeVisible();
     expect(within(panel).getByText(/Le canal marché pèse le plus/)).toBeVisible();
     expect(
       await within(panel).findByRole("heading", {

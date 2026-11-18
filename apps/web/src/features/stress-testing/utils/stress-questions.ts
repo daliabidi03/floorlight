@@ -1,4 +1,4 @@
-import { formatPoints } from "@/shared/i18n/format";
+import { formatNumber, formatPoints } from "@/shared/i18n/format";
 import type { ContributionResponse, PanelBankResponse } from "@/shared/lib/api/generated/risk-lab";
 
 const POINTS_DIGITS = 1;
@@ -15,14 +15,24 @@ function shownPoints(points: number): number {
   return Math.round(points * factor) / factor;
 }
 
+/** La part de la baisse qu'explique un choc (EXT-170) : 42.3 → « 42 % de la baisse ». */
+export function shareOfFallText(share: number | null | undefined): string | null {
+  return share === null || share === undefined
+    ? null
+    : `${formatNumber(share, 0)}\u00a0% de la baisse`;
+}
+
 /** Les parts d'une explication, telles que les barres divergentes les attendent. */
 export function contributionBars(contributions: ContributionResponse[]) {
-  return contributions.map((item) => ({
-    key: item.code,
-    label: item.label,
-    value: shownPoints(item.points),
-    valueText: pointsText(item.points),
-  }));
+  return contributions.map((item) => {
+    const share = shareOfFallText(item.shareOfFall);
+    return {
+      key: item.code,
+      label: item.label,
+      value: shownPoints(item.points),
+      valueText: share === null ? pointsText(item.points) : `${pointsText(item.points)} · ${share}`,
+    };
+  });
 }
 
 /** La banque à laquelle en comparer une autre : la moins touchée du panel, ou sinon la plus touchée. */

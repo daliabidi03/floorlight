@@ -13568,6 +13568,18 @@
             "type": "number",
             "title": "Points",
             "description": "Effet sur la solvabilité, en points : négatif, elle baisse"
+          },
+          "shareOfFall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shareoffall",
+            "description": "La part de la baisse de solvabilité qu'explique ce choc, en % (EXT-170)"
           }
         },
         "type": "object",
@@ -16899,6 +16911,11 @@
             "type": "string",
             "title": "Label"
           },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "description": "« % » pour une variation relative, « points » sinon"
+          },
           "values": {
             "items": {
               "type": "number"
@@ -16912,6 +16929,7 @@
         "required": [
           "variable",
           "label",
+          "unit",
           "values"
         ],
         "title": "ShockResponse"

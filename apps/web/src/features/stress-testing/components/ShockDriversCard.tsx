@@ -7,7 +7,7 @@ import { DivergingBars } from "@/shared/ui/charts/DivergingBars";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
 
-import { contributionBars, pointsText } from "../utils/stress-questions";
+import { contributionBars, pointsText, shareOfFallText } from "../utils/stress-questions";
 
 /** XAI-ST-02, ST-MDL-02 : la part de chaque choc dans la baisse de la solvabilité. */
 export function ShockDriversCard({ bank }: { bank: BankExplanationResponse }) {
@@ -15,7 +15,7 @@ export function ShockDriversCard({ bank }: { bank: BankExplanationResponse }) {
     <ChartCard
       title="Quels chocs ont le plus fait monter le risque ?"
       actions={<DataBadge kind="simulated" />}
-      subtitle={`${bank.bankName} : effet de chaque choc sur la solvabilité, en points.`}
+      subtitle={`${bank.bankName} : effet de chaque choc sur la solvabilité, en points, et sa part de la baisse.`}
       takeaway={bank.driversAnswer}
       dataTable={
         <DataTable<ContributionResponse>
@@ -30,6 +30,13 @@ export function ShockDriversCard({ bank }: { bank: BankExplanationResponse }) {
               header: "Effet",
               isNumeric: true,
               render: (item) => pointsText(item.points),
+            },
+            {
+              key: "share",
+              header: "Part de la baisse",
+              isNumeric: true,
+              // Shapley : la part de la baisse de solvabilité qu'explique ce choc (EXT-170)
+              render: (item) => shareOfFallText(item.shareOfFall) ?? "—",
             },
           ]}
         />

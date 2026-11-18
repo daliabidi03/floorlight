@@ -126,7 +126,9 @@ test.describe("stress testing sur la plateforme démarrée", () => {
       "Islamiques",
     );
     const questions = page.getByRole("region", { name: "Questions" });
-    await expect(questions.getByText(/Le choc le plus lourd/)).toBeVisible({ timeout: 15_000 });
+    await expect(questions.getByText(/explique \d+\s% de la baisse de solvabilité/)).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(questions.getByText(/Le canal .* pèse le plus/)).toBeVisible();
     await expect(
       questions.getByRole("heading", {

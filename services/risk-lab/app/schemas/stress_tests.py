@@ -48,7 +48,16 @@ MODEL_METHOD = (
 class ShockResponse(CamelModel):
     variable: str
     label: str
+    unit: str = Field(description="« % » pour une variation relative, « points » sinon")
     values: list[float] = Field(description="L'écart de chaque année à la trajectoire de base")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _unit_of_a_stored_result(cls, data: object) -> object:
+        """Un résultat enregistré avant le 18/11/2026 n'a pas d'unité : celle de sa variable."""
+        if isinstance(data, dict) and "unit" not in data and data.get("variable") in SHOCK_UNITS:
+            return {**data, "unit": SHOCK_UNITS[ShockVariable(data["variable"])]}
+        return data
 
 
 class SeverityShocksResponse(CamelModel):
@@ -144,6 +153,10 @@ class ContributionResponse(CamelModel):
     code: str
     label: str
     points: float = Field(description="Effet sur la solvabilité, en points : négatif, elle baisse")
+    share_of_fall: float | None = Field(
+        default=None,
+        description="La part de la baisse de solvabilité qu'explique ce choc, en % (EXT-170)",
+    )
 
 
 class ChannelLossResponse(CamelModel):
@@ -439,7 +452,12 @@ def to_latest_comparison(content: dict[str, Any] | None) -> LatestComparisonResp
 
 def _shock_responses(scenario: Scenario) -> list[ShockResponse]:
     return [
-        ShockResponse(variable=variable.value, label=SHOCK_LABELS[variable], values=list(path))
+        ShockResponse(
+            variable=variable.value,
+            label=SHOCK_LABELS[variable],
+            unit=SHOCK_UNITS[variable],
+            values=list(path),
+        )
         for variable, path in scenario.shocks.items()
     ]
 

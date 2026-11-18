@@ -24,6 +24,7 @@ import { StressRunResult } from "./StressRunResult";
 import { StressTestForm } from "./StressTestForm";
 import { StressIntro } from "./StressIntro";
 import { StressGuide } from "./guide/StressGuide";
+import { VariableLinksGraph } from "./VariableLinksGraph";
 
 type StressTab = "understand" | "test" | "scenarios" | "crises" | "models" | "banks";
 
@@ -96,6 +97,7 @@ export function StressTestingPage() {
                   <ScenarioHeatmap banks={banks} />
                   <ScenarioRanking banks={banks} />
                   <ScenarioGeneration banks={banks} />
+                  <VariableLinksGraph />
                   <ScenarioEditor scenarios={scenarios} />
                   <ScenarioList
                     scenarios={scenarios.filter((item) => OWN_KINDS.includes(item.kind))}

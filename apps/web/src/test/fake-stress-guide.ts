@@ -76,7 +76,9 @@ export const FAKE_STRESS_GUIDE: StressGuideResponse = {
       description: "Les taux montent de 3 points.",
       horizon: 3,
       years: [2025, 2026, 2027],
-      shocks: [{ variable: "POLICY_RATE", label: "Taux d'intérêt", values: [3, 3, 2] }],
+      shocks: [
+        { variable: "POLICY_RATE", label: "Taux d'intérêt", unit: "points", values: [3, 3, 2] },
+      ],
       rationale: "Trois points : l'ordre de grandeur des hausses de 2022 et 2023.",
     },
   ],

@@ -16,6 +16,7 @@ from app.domain.stress_attribution import (
     shapley_values,
     shock_contributions,
     solvency_change,
+    with_shares,
 )
 from app.domain.stress_chain import CreditSensitivity, project
 from app.domain.stress_scenarios import NO_SHOCK, SIMULTANEOUS_SHOCKS
@@ -130,13 +131,31 @@ def test_the_channels_add_up_to_the_fall_of_equity() -> None:
     assert channels[0].amount >= channels[-1].amount
 
 
-def test_the_answer_names_the_heaviest_shock() -> None:
-    shares = [Contribution("A", "Récession", -3.0), Contribution("B", "Taux", -1.0)]
+def test_the_answer_says_which_share_of_the_fall_the_heaviest_shock_explains() -> None:
+    shares = with_shares([Contribution("A", "Récession", -3.0), Contribution("B", "Taux", -1.0)])
 
     assert (
         drivers_answer(-4.0, shares)
-        == "Le choc le plus lourd : récession, 3,0 points sur les 4,0 perdus."
+        == "Le choc « récession » explique 75\u202f% de la baisse de solvabilité : "
+        "3,0 points sur les 4,0 perdus."
     )
+
+
+def test_the_shares_of_the_fall_make_100_percent_even_with_a_shock_that_helps() -> None:
+    # Baisses de 3 et 1 point, remontée de 0,5 : 3 / 4 = 75 %, 1 / 4 = 25 %, rien pour la remontée
+    shares = with_shares(
+        [
+            Contribution("A", "Récession", -3.0),
+            Contribution("B", "Taux", -1.0),
+            Contribution("C", "Marchés", 0.5),
+        ]
+    )
+
+    assert [item.share_of_fall for item in shares] == [75.0, 25.0, None]
+
+
+def test_a_shock_that_does_not_lower_the_ratio_has_no_share() -> None:
+    assert with_shares([Contribution("A", "Taux", 0.2)])[0].share_of_fall is None
 
 
 def test_the_answer_on_two_banks_goes_with_the_sign_of_the_gap() -> None:

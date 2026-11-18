@@ -58,12 +58,12 @@ export function TornadoChart({ run }: { run: StressRunResponse }) {
             <li
               key={bar.variable}
               className="grid grid-cols-[minmax(7rem,10rem)_1fr_1fr] items-center gap-2 text-sm"
-              title={`${bar.label} : ${points(bar.adverseChange)} pour ${shockValue(bar.variable, bar.standardShock)}`}
+              title={`${bar.label} : ${points(bar.adverseChange)} pour ${shockValue(bar.unit, bar.standardShock)}`}
             >
               <span className="flex flex-col">
                 <span className="text-text">{bar.label}</span>
                 <span className="text-xs text-text-muted">
-                  {shockValue(bar.variable, bar.standardShock)}
+                  {shockValue(bar.unit, bar.standardShock)}
                 </span>
               </span>
               <span className="flex items-center justify-end gap-2">

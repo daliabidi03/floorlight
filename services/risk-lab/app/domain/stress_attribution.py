@@ -81,6 +81,8 @@ class Contribution:
     code: str
     label: str
     points: float
+    # La part de la baisse qu'explique ce choc, en % (EXT-170) ; rien s'il ne fait pas baisser
+    share_of_fall: float | None = None
 
 
 @dataclass(frozen=True)
@@ -195,13 +197,37 @@ def shock_contributions(
     )
 
 
+def with_shares(contributions: list[Contribution]) -> list[Contribution]:
+    """F-ST-29 : la part de la baisse qu'explique chaque choc qui fait baisser le ratio.
+
+    Les parts se rapportent à la somme des effets à la baisse : elles font 100 % ensemble, même
+    quand un autre choc fait remonter un peu le ratio.
+    """
+    fall = sum(item.points for item in contributions if item.points < 0)
+    if fall > -NEGLIGIBLE_POINTS:
+        return contributions
+    return [
+        replace(item, share_of_fall=round(PERCENT * item.points / fall, 1))
+        if item.points < 0
+        else item
+        for item in contributions
+    ]
+
+
 def drivers_answer(total: float, contributions: list[Contribution]) -> str:
     worst = contributions[0] if contributions else None
-    if worst is None or total > -NEGLIGIBLE_POINTS or worst.points > -NEGLIGIBLE_POINTS:
+    if (
+        worst is None
+        or total > -NEGLIGIBLE_POINTS
+        or worst.points > -NEGLIGIBLE_POINTS
+        or worst.share_of_fall is None
+    ):
         return "Ce scénario ne fait pas baisser la solvabilité de cette banque."
+    share = f"{_number(worst.share_of_fall, 0)}{NARROW_NO_BREAK_SPACE}%"
     return (
-        f"Le choc le plus lourd : {worst.label.lower()}, "
-        f"{_number(-worst.points)} points sur les {_number(-total)} perdus."
+        f"Le choc « {worst.label.lower()} » explique {share} "
+        f"de la baisse de solvabilité : {_number(-worst.points)} points sur les "
+        f"{_number(-total)} perdus."
     )
 
 
@@ -330,7 +356,7 @@ def channels_answer(channels: list[ChannelLoss]) -> str:
 def explain_bank(bank: Bank, scenario: Scenario, sensitivity: CreditSensitivity) -> BankExplanation:
     projection = project(bank, scenario, sensitivity)
     total = solvency_change(projection)
-    contributions = shock_contributions(bank, scenario, sensitivity)
+    contributions = with_shares(shock_contributions(bank, scenario, sensitivity))
     channels = loss_channels(projection)
     return BankExplanation(
         bank_code=bank.code,

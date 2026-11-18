@@ -27,7 +27,9 @@ const RECESSION: ManagedScenarioResponse = {
   description: "Le PIB recule.",
   horizon: 3,
   years: [2025, 2026, 2027],
-  shocks: [{ variable: "GDP_GROWTH", label: "Croissance du PIB", values: [-3, -2, -1] }],
+  shocks: [
+    { variable: "GDP_GROWTH", label: "Croissance du PIB", unit: "points", values: [-3, -2, -1] },
+  ],
   isArchived: false,
   rationale: "Une récession sévère mais plausible.",
 };

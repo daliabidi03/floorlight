@@ -15,18 +15,20 @@ export const SEVERITY_LABELS: Record<Severity, string> = {
   SEVERE: "Sévère",
 };
 /** Les variables mesurées en pourcentage ; les autres en points (`SHOCK_UNITS` du risk-lab). */
-const PERCENT_VARIABLES = new Set(["EQUITY_MARKET", "COLLATERAL_VALUE", "REVENUE"]);
+/** L'unité d'une variation relative, telle que l'API la donne avec chaque choc. */
+const PERCENT_UNIT = "%";
 /** Au-delà d'un million d'années, la fréquence n'a plus de sens (borne du risk-lab). */
 const MAX_RETURN_PERIOD = 1_000_000;
 
-/** Un écart de scénario avec son signe et son unité : « −4,0 pt », « −30 % ». */
-export function shockValue(variable: string, value: number): string {
+/** Un écart de scénario avec son signe et l'unité que donne l'API : « −4,0 pt », « −30 % ». */
+export function shockValue(unit: string, value: number): string {
+  const isPercent = unit === PERCENT_UNIT;
   const signed = new Intl.NumberFormat("fr-FR", {
     signDisplay: "exceptZero",
-    minimumFractionDigits: PERCENT_VARIABLES.has(variable) ? 0 : 1,
+    minimumFractionDigits: isPercent ? 0 : 1,
     maximumFractionDigits: 1,
   }).format(value);
-  return PERCENT_VARIABLES.has(variable) ? `${signed} %` : `${signed} pt`;
+  return isPercent ? `${signed} %` : `${signed} pt`;
 }
 
 /** Le chiffre le plus parlant d'un choc : l'écart le plus fort de ses années. */
@@ -35,7 +37,7 @@ export function peakShock(shock: ShockResponse): string {
     (worst, value) => (Math.abs(value) > Math.abs(worst) ? value : worst),
     0,
   );
-  return shockValue(shock.variable, peak);
+  return shockValue(shock.unit, peak);
 }
 
 /** « ×2,35 » ; « déjà sous le minimum » ; « résiste à 8 fois ». */

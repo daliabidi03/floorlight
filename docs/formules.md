@@ -222,6 +222,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-26 | Charges d'exploitation suivant l'inflation | EXT-165 | `stress_chain.py` | `test_stress_chain.py` (`TestNewShocksByHand`) | ✅ |
 | F-ST-27 | Crise rejouée sur les séries publiées d'un pays | EXT-163 | `world_crises.py` | `test_world_crises.py` | ✅ |
 | F-ST-28 | Variables liées : estimation et déduction | EXT-166, EXT-167 | `ml/variable_links.py` (`ols`), `domain/variable_links.py` (`derive`) | `test_variable_links.py` | ✅ |
+| F-ST-29 | Part de la baisse de solvabilité qu'explique un choc | EXT-170 | `stress_attribution.py` (`with_shares`) | `test_stress_attribution.py` | ✅ |
 | F-ACT-01 | Fréquence, coût moyen, prime pure d'un portefeuille | ACT-01 | `insurance_data.py` (`summary_of`) | `test_insurance_data.py` |
 | F-ACT-02 | Prime pure d'un contrat | ACT-01 | `pricing_models.py` (`predict_premium`) | `test_pricing_models.py` |
 | F-ACT-03 | Part couverte : franchise et plafond | ACT-00, ACT-01 | `pricing.py` (`coverage_factor`) | `test_pricing.py` |
@@ -2245,6 +2246,16 @@ Une variable verrouillée garde la valeur de l'auteur ; l'ordre de calcul est cr
 **Exemple à la main.** Tourisme −40, −40, −20 % ; b = 0,1 : variations −40, 0, +20, croissance −4, 0, +2 points. Okun b = −0,2 : chômage +0,8, +0,8, +0,4 points. Avec la croissance verrouillée à −1 point chaque année : chômage +0,2, +0,4, +0,6. Moindres carrés : y = 1 + 2x à ±0,01 près donne b ≈ 2 et R² ≈ 1.
 
 **Test :** `test_variable_links.py`, `test_variable_links_api.py`.
+
+### F-ST-29 — La part de la baisse qu'explique un choc
+
+**Définition.** Avec φᵢ la valeur de Shapley du choc i (F-ST-16, en points de solvabilité, négative quand le ratio baisse) : part(i) = 100 × φᵢ / Σ_{j : φⱼ < 0} φⱼ, pour les seuls chocs qui font baisser le ratio. Les parts font 100 % ensemble ; un choc qui fait remonter le ratio n'a pas de part.
+
+**Phrase.** « Le choc « X » explique P % de la baisse de solvabilité : a points sur les b perdus », pour le choc le plus lourd.
+
+**Exemple à la main.** Effets −3, −1 et +0,5 point : la baisse brute vaut 4 ; parts 3 / 4 = **75 %** et 1 / 4 = **25 %** ; aucune pour le +0,5.
+
+**Test :** `test_stress_attribution.py`.
 
 ## Actuariat (F-ACT)
 
