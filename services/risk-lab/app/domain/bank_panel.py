@@ -110,6 +110,10 @@ class Bank:
     profile: BankProfile
     # Ce qui n'est pas publié et a été supposé : dit à l'écran
     assumptions: tuple[str, ...]
+    # La devise des montants : dinars, ou euros pour une banque de l'EBA (EXT-172)
+    currency: str = "TND"
+    # Le pays, code ISO 3166 à deux lettres
+    country: str = "TN"
 
 
 def deposits_of(profile: BankProfile) -> float:

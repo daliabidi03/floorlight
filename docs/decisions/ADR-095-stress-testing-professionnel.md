@@ -74,3 +74,17 @@ Sources : Banque mondiale, World Development Indicators (CC BY 4.0) ; EIA, Brent
 
 **Conséquences.** Le ratio de solvabilité n'est publié dans les états financiers que par la BNA ; pour les six autres, les actifs pondérés sont estimés (densité du secteur) et la fiche le dit. Le rapport annuel de chaque banque, qui publie ce ratio, est la prochaine source à relever. Les liquidités d'une banque sont lues au sens étroit (caisse, BCT, banques) : une banque qui détient beaucoup de bons du Trésor, comme la BNA, paraît moins liquide qu'au sens du LCR, et la méthode l'écrit.
 
+## D5 — Les banques de l'EBA, stressables et comparées à l'EBA (EXT-172, EXT-173)
+
+**Contexte.** Les banques internationales n'étaient qu'une liste de résultats publiés. Le sujet veut pouvoir les stresser, et comparer notre résultat à celui du superviseur.
+
+**Options.** (a) Comparer nos banques tunisiennes à la distribution européenne (déjà fait, EXT-136) ; (b) stresser chaque banque de l'EBA avec un de nos scénarios ; (c) stresser chaque banque de l'EBA avec **le scénario de l'EBA**, celui de l'ESRB pour son pays, et comparer la baisse de CET1 à celle publiée.
+
+**Choix : (c), qui contient (b).** Le profil vient de la transparence 2025 (fin 2024, millions d'euros), les fonds propres sont le CET1 *fully loaded* et les actifs pondérés le montant total d'exposition au risque : notre ratio de départ est celui de l'EBA. Le scénario est l'adverse de l'ESRB, transformé en écart au scénario de base, la convention de nos scénarios. Sept banques sur 63 manquent d'une ligne de résultat ou de bilan et ne sont pas stressées.
+
+**Le résultat, dit tel quel (18/11/2026).** Sur 56 banques, notre chaîne retrouve la baisse de l'EBA à un point près pour 11, à deux points près pour 24 ; baisse médiane : 4,4 points pour nous, 2,6 pour l'EBA ; corrélation des rangs : −0,06. Notre chaîne est donc du **bon ordre de grandeur en moyenne, mais ne classe pas les banques comme l'EBA**. Les raisons, écrites banque par banque d'après le choc qui pèse le plus (Shapley) : une sensibilité du crédit estimée sur les banques américaines, pas sur les modèles internes ; des titres réévalués sans les couvertures ; pas de risque opérationnel ni de conduite.
+
+**Une correction faite en chemin.** Le premier relevé comptait comme titres les actifs de transaction (des dérivés compensés au passif), les actifs désignés à la juste valeur (les prêts hypothécaires danois, adossés à des obligations réévaluées de même) et les titres au coût amorti (non réévalués en IFRS 9) : baisse médiane de 9,4 points et un écart de 23,6 points pour Nykredit. Ces lignes sont maintenant écartées, et la commande dit pourquoi.
+
+**Conséquences.** Les banques de l'EBA ne rejoignent pas le panel tunisien (ni la carte de chaleur, ni le classement), pour garder ces écrans lisibles ; elles se choisissent à part dans le lancement d'un test. Une nouvelle dépendance de développement : `defusedxml` (ADR-001), pour lire le classeur de l'ESRB sans risque d'attaque XML.
+

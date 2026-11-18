@@ -212,3 +212,6 @@ Pourquoi TypeScript **6.0.3** et pas 7.0 : TypeScript 7 (nouveau compilateur en 
 - Toute nouvelle dépendance est ajoutée à cet ADR (ou à un nouvel ADR si elle change un choix).
 
 Ajoutés le 07/11/2026 (Phase 12, NFR-06), pour mesurer la couverture du domaine : **JaCoCo 0.8.15** (EPL-2.0 ; version du 04/06/2026, la 0.8.16 du 26/10/2026 a moins de deux semaines), **pytest-cov 7.1.0** (MIT ; version du 21/03/2026) et **coverage.py 7.16.2** (Apache-2.0 ; version du 27/09/2026). Seuil : 80 % des lignes sur `domain/` (et `ml/` pour ai-service et risk-lab), contrôlé par `task check` et par la CI.
+
+Ajoutée le 18/11/2026 (EXT-172, ADR-095 D5), dans le groupe de développement de `risk-lab` et dans `libs/datasets` : **defusedxml 0.7.1** (PSF ; lecture sûre du classeur XLSX de l'ESRB par la commande `build_eba_panel`, jamais dans l'image) et, pour mypy, **types-defusedxml 0.7.0.20260504** (Apache-2.0, typeshed).
+

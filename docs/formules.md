@@ -224,6 +224,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-28 | Variables liées : estimation et déduction | EXT-166, EXT-167 | `ml/variable_links.py` (`ols`), `domain/variable_links.py` (`derive`) | `test_variable_links.py` | ✅ |
 | F-ST-29 | Part de la baisse de solvabilité qu'explique un choc | EXT-170 | `stress_attribution.py` (`with_shares`) | `test_stress_attribution.py` | ✅ |
 | F-ST-30 | Profil de stress d'une banque cotée : lu, calculé, estimé | EXT-171 | `listed_banks.py` (`listed_profile`) | `test_listed_banks.py` | ✅ |
+| F-ST-31 | Banque de l'EBA sous le scénario de l'ESRB, écart à l'EBA, corrélation des rangs | EXT-172, EXT-173 | `eba_banks.py` (`eba_profile`, `spearman`), `build_eba_panel.py` (`_cumulative_gap`) | `test_eba_banks.py` | ✅ |
 | F-ACT-01 | Fréquence, coût moyen, prime pure d'un portefeuille | ACT-01 | `insurance_data.py` (`summary_of`) | `test_insurance_data.py` |
 | F-ACT-02 | Prime pure d'un contrat | ACT-01 | `pricing_models.py` (`predict_premium`) | `test_pricing_models.py` |
 | F-ACT-03 | Part couverte : franchise et plafond | ACT-00, ACT-01 | `pricing.py` (`coverage_factor`) | `test_pricing.py` |
@@ -2269,6 +2270,18 @@ Une variable verrouillée garde la valeur de l'auteur ; l'ordre de calcul est cr
 **Contrôle de relevé.** Intérêts perçus − encourus + commissions perçues − encourues + gains sur titres + revenus du portefeuille = produit net bancaire publié, pour chaque banque (BIAT : 1 501,115 − 843,062 + 280,684 − 3,847 + 170,060 + 374,764 = **1 479,714** MDT, p. 4).
 
 **Test :** `test_listed_banks.py`.
+
+### F-ST-31 — Une banque de l'EBA sous le scénario de l'ESRB, comparée à l'EBA
+
+**Profil** (EBA, transparence 2025, fin 2024, M EUR) : prêts nets = prêts bruts au coût amorti − dépréciations ; fonds propres = CET1 *fully loaded* ; actifs pondérés = montant total d'exposition au risque ; marge = intérêts perçus − versés ; charges = administratives + amortissements ; créances classées = prêts en stade 3, couverts par leurs dépréciations.
+
+**Scénario** (ESRB, 20/01/2025) : pour la croissance, le chômage, l'inflation et le taux long, choc(t) = adverse(t) − base(t). Pour l'immobilier résidentiel, écart cumulé : choc(t) = Π(1 + adverse) ÷ Π(1 + base) − 1.
+
+**Comparaison** : baisse = CET1 de départ − CET1 au plus bas, en points ; écart = notre baisse − baisse de l'EBA. Corrélation des rangs de Spearman : ρ = 1 − 6 Σd² ÷ (n(n² − 1)), d l'écart des rangs d'une banque.
+
+**Exemples à la main.** Base +2 % deux ans, adverse −5 % puis −10 % : 0,95 ÷ 1,02 − 1 = **−6,86 %**, puis 0,95 × 0,90 ÷ 1,02² − 1 = **−17,82 %**. EBA de 14 à 11 %, nous de 14,5 à 10 % : baisses 3 et 4,5, écart **+1,5 point**. Rangs (1, 2, 3) et (1, 3, 2) : Σd² = 2, ρ = 1 − 12 ÷ 24 = **0,5**.
+
+**Test :** `test_eba_banks.py`, `test_international_banks_api.py`.
 
 ## Actuariat (F-ACT)
 

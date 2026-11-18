@@ -209,3 +209,22 @@ def test_the_administration_finds_every_stress_test(
     found = api.get("/api/v1/risk-lab/admin/results", headers=authorization("results:read")).json()
 
     assert [(item["kindLabel"], item["name"]) for item in found] == [("Stress test", "Récession")]
+
+
+def test_a_bank_of_the_european_stress_test_can_be_stressed_like_any_other(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    headers = authorization(subject=str(uuid4()))
+    bank = load_catalogue().international[0]
+    request = {"bankCodes": [bank.code], "scenarioCodes": ["RECESSION"]}
+
+    assert api.post(ROUTE, json=request, headers=headers).status_code == 202
+    run_job(database_engine)
+    listed = api.get(ROUTE, headers=headers).json()
+    run = api.get(f"{ROUTE}/{listed[0]['id']}", headers=headers).json()
+
+    [stressed] = run["banks"]
+    solvency = next(item for item in stressed["indicators"] if item["code"] == "SOLVENCY_RATIO")
+    # Le départ est le CET1 publié par l'EBA ; la récession le fait baisser
+    assert solvency["start"] == bank.profile.equity / bank.profile.risk_weighted_assets
+    assert min(solvency["values"]) < solvency["start"]

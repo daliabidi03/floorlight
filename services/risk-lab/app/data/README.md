@@ -81,3 +81,15 @@ Livrés avec le paquet `chainladder` (MPL-2.0), jamais copiés ici : RAA (Reinsu
 | Relevé | à la main, page par page, en milliers de dinars dans le document, divisés par 1 000 ici. Bilan et état de résultat : pages 1 à 4 ; dépôts à vue, créances classées, provisions et engagements : notes, page donnée ligne par ligne |
 | Contrôles | `tests/domain/test_listed_banks.py` : le produit net bancaire refait avec les lignes relevées égale celui publié, à 2 milliers de dinars près, pour chaque banque ; dépôts et fonds propres tiennent dans le total des actifs |
 | Non publié | le ratio de solvabilité n'est publié que par la BNA (23,88 %, p. 18) ; les créances classées manquent pour la STB, les engagements bruts pour la STB, l'UIB et l'ATB. Ces lignes sont **estimées** avec les ratios du secteur conventionnel de la BCT, la méthode écrite à côté (F-ST-30) |
+
+# Banques du stress test européen et scénario adverse de l'ESRB (EXT-172, EXT-173)
+
+| | |
+|---|---|
+| Fichiers | `eba-banks.csv` : 1 194 lignes, une par banque et par ligne de bilan ou de résultat, millions d'euros, fin 2024 ; 63 banques du stress test 2025, dont 56 au profil complet et au pays couvert. `eba-adverse-2025.csv` : 360 lignes, une par pays et par variable, écarts 2025, 2026, 2027 |
+| Sources | Autorité bancaire européenne, *2025 EU-wide transparency exercise*, `https://www.eba.europa.eu/assets/TE2025/Full_database/883401/tr_oth.csv` (période 202412). ESRB, *Macro-financial scenario for the 2025 EU-wide banking sector stress test*, classeur du 20/01/2025 : `https://www.esrb.europa.eu/mppa/stress/shared/pdf/esrb.stress_test250120.macrofinancialscenario~1071d75da3.en.xlsx` (le correctif du 26/02/2025 ne touche que les taux de swap en livres, non utilisés) |
+| Conditions | EBA : reproduction autorisée avec mention de la source. ESRB : « users of the ESRB's website may make free use of the information obtained directly from it », la source citée et toute transformation signalée (<https://www.esrb.europa.eu/services/disclaimer/html/index.en.html>, lu le 18/11/2026) |
+| Récupération | EBA le 31/10/2026 (`task data:ml`) ; ESRB le 18/11/2026, dans `data/raw/risk-lab/banking/eba-2025/scenario-2025/` |
+| Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_eba_panel ../../data` |
+| Transformations | banques : sommes de lignes de l'EBA (titres, dépôts de la clientèle hors banques centrales et établissements de crédit, autres revenus) ; titres retenus : à la juste valeur par capitaux propres, et par résultat hors transaction et hors désignation (voir la commande). Scénario : **transformé** en écart au scénario de base de l'ESRB (adverse moins base ; écart cumulé pour l'immobilier résidentiel) ; actions de l'Union et pétrole en écart au point de départ, tels que publiés ; le taux est le taux long de chaque pays |
+| Limite | le ratio suivi est le CET1 *fully loaded* ; le point de départ de l'EBA est retraité, le nôtre est celui de la transparence : écart médian de 0,9 point au départ |

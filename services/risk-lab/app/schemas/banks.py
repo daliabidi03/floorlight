@@ -72,14 +72,15 @@ class BankSummaryResponse(CamelModel):
         description="REPORTED : publié ; COMPUTED : calculé d'après ce qui est publié ; "
         "SYNTHETIC : banque fictive"
     )
-    total_assets: float = Field(description="Millions de dinars")
+    total_assets: float = Field(description="Millions, dans la devise de la banque")
     base_year: int = Field(description="L'année des bilans de départ, en fin d'année (EXT-70)")
     indicators: list[IndicatorResponse]
     is_listed: bool = Field(
         default=False,
         description="Banque cotée, sur ses états financiers publiés au CMF (EXT-171)",
     )
-    country: str = "Tunisie"
+    country: str = Field(default="TN", description="Code ISO 3166 à deux lettres")
+    currency: str = Field(default="TND", description="Devise des montants : TND ou EUR")
 
 
 class BalanceLineResponse(CamelModel):
@@ -179,6 +180,8 @@ def to_bank_summary(bank: Bank, catalogue: BankCatalogue) -> BankSummaryResponse
         base_year=BASE_YEAR,
         indicators=_indicators(bank),
         is_listed=bank.code in catalogue.listed,
+        country=bank.country,
+        currency=bank.currency,
     )
 
 
@@ -241,6 +244,23 @@ def _listed_source(listed: ListedBank) -> BankSourceResponse:
     )
 
 
+EBA_SOURCE = BankSourceResponse(
+    name="Autorité bancaire européenne, exercice de transparence 2025 (fin 2024)",
+    url="https://www.eba.europa.eu/assets/TE2025/Full_database/883401/tr_oth.csv",
+    licence="Reproduction autorisée avec mention de la source (conditions du site de l'EBA)",
+    published="2025",
+    retrieved="2026-10-31",
+)
+
+
+def _source(bank: Bank, listed: ListedBank | None) -> BankSourceResponse:
+    if listed is not None:
+        return _listed_source(listed)
+    if bank.currency == "EUR":
+        return EBA_SOURCE
+    return BankSourceResponse(name=SOURCE_NAME, url=SOURCE_URL, licence=SOURCE_LICENCE)
+
+
 def to_bank_detail(bank: Bank, catalogue: BankCatalogue) -> BankDetailResponse:
     listed = catalogue.listed.get(bank.code)
     return BankDetailResponse(
@@ -250,9 +270,5 @@ def to_bank_detail(bank: Bank, catalogue: BankCatalogue) -> BankDetailResponse:
         assumptions=list(bank.assumptions),
         reported=_reported(catalogue.reported_of(bank)),
         figures=[] if listed is None else _figures(listed.figures),
-        source=(
-            BankSourceResponse(name=SOURCE_NAME, url=SOURCE_URL, licence=SOURCE_LICENCE)
-            if listed is None
-            else _listed_source(listed)
-        ),
+        source=_source(bank, listed),
     )
