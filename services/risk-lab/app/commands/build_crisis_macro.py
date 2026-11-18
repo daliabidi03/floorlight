@@ -145,7 +145,7 @@ def main() -> None:
     )
     columns = [*WORLD_BANK_INDICATORS, "long_rate", "brent_usd"]
     with OUTPUT.open("w", newline="") as output:
-        writer = csv.writer(output)
+        writer = csv.writer(output, lineterminator="\n")
         writer.writerow(["country", "year", *columns])
         for country in COUNTRIES:
             for year in range(FIRST_YEAR, LAST_YEAR + 1):
