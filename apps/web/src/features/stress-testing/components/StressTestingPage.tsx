@@ -11,6 +11,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { useBanks } from "../hooks/useBanks";
 import { useStressRun, useStressRuns, useStressScenarios } from "../hooks/useStressTests";
 import { BankPanels } from "./BankPanels";
+import { CrisisCatalogue } from "./CrisisCatalogue";
 import { InternationalBanks } from "./InternationalBanks";
 import { ModelComparisonPanel } from "./ModelComparisonPanel";
 import { ScenarioEditor } from "./ScenarioEditor";
@@ -24,7 +25,7 @@ import { StressTestForm } from "./StressTestForm";
 import { StressIntro } from "./StressIntro";
 import { StressGuide } from "./guide/StressGuide";
 
-type StressTab = "understand" | "test" | "scenarios" | "models" | "banks";
+type StressTab = "understand" | "test" | "scenarios" | "crises" | "models" | "banks";
 
 const OWN_KINDS = ["CUSTOM", "MONTE_CARLO", "REVERSE"];
 const MANAGE_PERMISSION = "stress_scenario:manage";
@@ -101,6 +102,12 @@ export function StressTestingPage() {
                   />
                 </div>
               ),
+            },
+            {
+              // Les crises rejouées et leur fiche (EXT-163, EXT-164)
+              value: "crises",
+              label: "Crises",
+              content: <CrisisCatalogue />,
             },
             {
               value: "models",
