@@ -309,10 +309,10 @@
   {
    "id": "page:/dali",
    "kind": "PAGE",
-   "title": "Dali",
+   "title": "Assistant Dali",
    "text": "Poser vos questions au site, avec ses sources. Poser ses questions au site sur toute la largeur, et voir ce que Dali sait faire.",
    "link": "/dali",
-   "source": "La page Dali",
+   "source": "La page Assistant Dali",
    "audience": "ALL"
   },
   {
@@ -5686,6 +5686,15 @@
    "text": "Prolonge : ADR-026 (l'Arène). Formule : F-ARN-03. Ce qui existait Concours avec règles, portefeuille dédié et sans remise à zéro, ordres limités aux dates du concours, classement ajusté au risque, en direct puis figé, et neuf badges. D1 — Brouillon, puis publication (V95) Un concours naît brouillon. Seul qui gère les concours le voit (competition:manage) ; pour un élève, il n'existe pas (404, comme un concours archivé). Publier » le montre aux élèves, une fois pour toutes. Le geste est audité (COMPETITIONPUBLISHED). Les concours d'avant restent visibles : ils sont publiés à leur date de …",
    "link": "",
    "source": "docs/decisions/ADR-093-arene-animee-et-gardee.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-094",
+   "kind": "DECISION",
+   "title": "ADR-094 — Moins de requêtes par page, sans relever le quota",
+   "text": "Le 18/11 au matin, mesuré sur la plateforme en ligne, écran par écran, pour les quatre rôles : chaque chargement complet payait 11 requêtes authentifiées pour le seul cadre de l'application (compte, préférences, photo, liste de suivi, alertes, cloche, catalogue entier, catalogue d'origine, mode des données, places, cotations du bandeau) ; les tableaux de bord en demandaient 21 à 30 ; « Mes analyses » 21 à 24 ; le stress testing 20 ; trois chargements en deux secondes dépassaient donc la rafale de 80, et l'écran affichait « Trop de requêtes ». Relever la rafale aurait caché le défaut sans le …",
+   "link": "",
+   "source": "docs/decisions/ADR-094-requetes-par-page.md",
    "audience": "ALL"
   },
   {
