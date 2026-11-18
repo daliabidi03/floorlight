@@ -1,4 +1,4 @@
 {
-  "reason": "Ces tours, justes le soir de la mesure (17/11/2026), citent un passage trouvé par la recherche par le sens (vecteurs d'ai-service, ADR-078). Les tests d'intégration n'ont pas ai-service : la recherche par les mots seule y cite un autre passage, avec les mêmes réponses du modèle. Constaté deux fois de suite, à l'identique.",
-  "turns": ["C01.2", "C01.3", "C02.3", "C03.2", "C07.1", "C23.1", "C23.2", "C27.1", "C39.3", "C42.1", "M01.3"]
+  "reason": "Ces tours (justes lors de la mesure réelle du 18/11/2026, sauf C03.1, faux ce soir-là) citent un passage dont le rang vient de la recherche par le sens (vecteurs d'ai-service, ADR-078) : le modèle cite un passage par son rang dans la liste lue. Les tests d'intégration n'ont pas ai-service : la recherche par les mots seule y range les passages autrement, et la même réponse du modèle y cite un autre passage. Constaté deux fois de suite, à l'identique. Ces tours ne prennent pas non plus de réécriture enregistrée (elle s'enregistre sans la question du tour) : C03.1 en demande une ici, jamais faite en vrai, et prendrait celle de C13.3.",
+  "turns": ["C01.2", "C01.3", "C03.1", "C03.2", "C04.2", "C07.1", "C12.2", "C13.1", "C13.2", "C16.2", "C17.2", "C23.1", "C23.3", "C27.1", "C27.2", "C34.2", "C42.1"]
 }
