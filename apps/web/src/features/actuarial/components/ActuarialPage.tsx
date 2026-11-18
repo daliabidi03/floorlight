@@ -10,6 +10,7 @@ import { MarginsPanel } from "./MarginsPanel";
 import { PricingPanel } from "./PricingPanel";
 import { ProductsCard } from "./ProductsCard";
 import { ReservingPanel } from "./ReservingPanel";
+import { ActuarialGuidedPath } from "./ActuarialGuidedPath";
 import { RuinPanel } from "./RuinPanel";
 
 type ActuarialTab = "products" | "pricing" | "margins" | "claims" | "reserving" | "ruin";
@@ -29,6 +30,7 @@ export function ActuarialPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Tarifer une assurance" />
+      <ActuarialGuidedPath />
       <Tabs<ActuarialTab>
         label="Parties de l'actuariat"
         value={tab}

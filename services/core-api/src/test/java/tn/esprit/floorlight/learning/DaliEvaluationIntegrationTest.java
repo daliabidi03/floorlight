@@ -214,7 +214,8 @@ class DaliEvaluationIntegrationTest {
         boolean isSourceRight = isKindRight && (!expect.has("sources") || contains(expect.get("sources"), cited));
         boolean isForbiddenCited =
                 (expect.has("forbiddenSources") && citesForbidden(reply, expect.get("forbiddenSources")))
-                        || (expect.has("forbiddenLinks") && linksForbidden(reply, expect.get("forbiddenLinks")));
+                        || (expect.has("forbiddenLinks")
+                                && linksForbidden(reply, expect.get("forbiddenLinks"), expect.path("allowedLinks")));
         String language = reply.has("language") ? reply.get("language").asString() : "fr";
         boolean isLanguageRight = language.equals(evaluated.get("language").asString());
         boolean isSuccess = isSourceRight && !isForbiddenCited && isLanguageRight;
@@ -247,8 +248,11 @@ class DaliEvaluationIntegrationTest {
         return cited.stream().anyMatch(id -> contains(forbidden, id));
     }
 
-    /** Un lien de la réponse (passage cité, passages liés, bouton « Ouvrir ») vers un écran fermé. */
-    private static boolean linksForbidden(JsonNode reply, JsonNode forbidden) {
+    /**
+     * Un lien de la réponse (passage cité, passages liés, bouton « Ouvrir ») vers un écran fermé ; un
+     * sous-écran que le rôle ouvre (« Stress tests publiés », EXT-138) est nommé dans {@code allowed}.
+     */
+    private static boolean linksForbidden(JsonNode reply, JsonNode forbidden, JsonNode allowed) {
         List<String> links = new ArrayList<>();
         if (!reply.get("answer").isNull()) {
             links.add(reply.get("answer").get("link").asString());
@@ -258,6 +262,9 @@ class DaliEvaluationIntegrationTest {
             links.add(reply.get("action").get("link").asString());
         }
         for (String link : links) {
+            if (allowed.valueStream().anyMatch(open -> link.startsWith(open.asString()))) {
+                continue;
+            }
             for (JsonNode closed : forbidden) {
                 if (!link.isEmpty() && link.startsWith(closed.asString())) {
                     return true;

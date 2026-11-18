@@ -173,6 +173,7 @@ export const PAGE_IMAGES: Record<string, ArchiveSlug> = {
   "/arena": "joueurs-d-echecs",
   "/arena/competitions/:competitionId": "joueurs-d-echecs",
   "/stress-testing": "chambre-forte-1967",
+  "/stress-testing/published": "chambre-forte-1967",
   "/actuarial": "machine-a-calculer",
   "/admin/users": "registre",
   "/admin/role-preview": "registre",

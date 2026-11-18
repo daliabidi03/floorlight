@@ -55,6 +55,8 @@ public class ExternalAuditService {
             AuditAction.STRESS_SCENARIO_ARCHIVED,
             AuditAction.STRESS_SCENARIO_RESTORED,
             AuditAction.STRESS_THRESHOLD_CHANGED,
+            AuditAction.STRESS_TEST_PUBLISHED,
+            AuditAction.STRESS_TEST_UNPUBLISHED,
             AuditAction.AI_MODEL_TRAINED,
             AuditAction.AI_MODEL_ACTIVATED,
             AuditAction.AI_ANALYSIS_STARTED,

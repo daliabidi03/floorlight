@@ -17,6 +17,7 @@ from app.services.pricing_repository import ClaimModelRepository, PricingReposit
 from app.services.pricing_service import PricingService
 from app.services.product_repository import ProductRepository
 from app.services.product_service import ProductService
+from app.services.publication_service import PublicationService
 from app.services.scenario_repository import ScenarioRepository
 from app.services.scenario_service import ScenarioService
 from app.services.stress_admin_service import StressAdminService
@@ -93,6 +94,13 @@ def get_stress_tests(
 
 Jobs = Annotated[JobService, Depends(get_job_service)]
 StressTests = Annotated[StressTestService, Depends(get_stress_tests)]
+
+
+def get_publications(engine: EngineDependency) -> PublicationService:
+    return PublicationService(engine)
+
+
+Publications = Annotated[PublicationService, Depends(get_publications)]
 
 
 def get_stress_explanations(tests: StressTests) -> StressExplanationService:

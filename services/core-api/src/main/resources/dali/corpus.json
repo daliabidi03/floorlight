@@ -532,6 +532,15 @@
    "audience": "stress_test:run"
   },
   {
+   "id": "page:/stress-testing/published",
+   "kind": "PAGE",
+   "title": "Stress tests publiés",
+   "text": "Lire comment les banques tiennent les crises publiées. Les stress tests publiés par les analystes, en lecture seule.",
+   "link": "/stress-testing/published",
+   "source": "La page Stress tests publiés",
+   "audience": "stress_results:read"
+  },
+  {
    "id": "page:/stress-testing/scenarios-and-thresholds",
    "kind": "PAGE",
    "title": "Scénarios et seuils",
@@ -4204,6 +4213,60 @@
    "audience": "ALL"
   },
   {
+   "id": "formula:F-ST-19",
+   "kind": "FORMULA",
+   "title": "F-ST-19 — Les niveaux de sévérité",
+   "text": "Définition. Chaque choc, chaque année, multiplié par le facteur du niveau : Faible ×0,5, Modéré ×1 (le scénario tel qu'écrit), Sévère ×2. Calibrage (EXT-135, ADR-089). La récession au niveau Sévère : +6 points de chômage et −12 points de croissance en trois ans. L'adverse de l'EBA 2025 (zone UE) : +6,1 points de chômage en 2027 et −10,9 points de croissance cumulée par rapport à sa référence ; le sévèrement adverse de la Réserve fédérale 2026 : chômage à 10 %. Exemple à la main. Récession, première année, croissance −4 : Faible −2, Modéré −4, Sévère −8. Test : …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-19",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-20",
+   "kind": "FORMULA",
+   "title": "F-ST-20 — Le point de rupture",
+   "text": "Définition. Le plus petit k tel que la solvabilité au plus bas sous k × scénario passe sous le minimum (10 %) ; dichotomie sur [0 ; 8], précision 0,01. « Déjà sous le minimum » si k = 0 suffit ; « résiste » au-delà de 8. Exemple à la main. Fonds propres 100, actifs pondérés 800 (12,5 %), couverture des impayés 50 % : un point de défauts coûte 10 × 50 % = 5. Pour descendre à 10 %, il faut perdre 20 : k = 4. Unité : multiple du scénario joué. Test : testfourtimesthescenariobyhand, testthemultiplebringssolvencytothethreshold.",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-20",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-21",
+   "kind": "FORMULA",
+   "title": "F-ST-21 — La sensibilité en tornade",
+   "text": "Définition. Pour chaque variable, un choc type ajouté au scénario toutes les années, défavorable puis favorable ; la barre est l'écart de la solvabilité au plus bas, en points. Chocs types : croissance −1 point, chômage +1 point, taux +1 point, marchés −10 %, défauts +1 point, garanties −10 %, revenus −10 %. Exemple à la main. Même banque, +1 point de défauts trois ans de suite : 3 × 5 = 15 de pertes, 85 / 800 = 10,625 %, soit −1,875 point. Le côté favorable ne reprend rien : 0. Test : testonepointofdefaultsayearbyhand, testanadverseshockneverimprovesthebank.",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-21",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-22",
+   "kind": "FORMULA",
+   "title": "F-ST-22 — Le risque de crédit de Vasicek",
+   "text": "Définitions. PD de départ = coût du risque ÷ taux de perte. PD de l'année = PD de départ + défauts ajoutés par le scénario ÷ encours sains. Perte attendue = PD × taux de perte × encours sains. Corrélation de Bâle II (entreprises) : ρ = 0,12 × w + 0,24 × (1 − w), w = (1 − e^(−50 PD)) / (1 − e^(−50)). PD d'une année au quantile q : Φ((Φ⁻¹(PD) + √ρ Φ⁻¹(q)) / √(1 − ρ)). Fréquence d'une année de PD p : 1 / (1 − Φ(z)), z = (√(1 − ρ) Φ⁻¹(p) − Φ⁻¹(PD)) / √ρ. Exemples à la main. PD 1 % : ρ = 0,19278 ; PD au quantile 99,9 % : (−2,326348 + 0,439072 × 3,090232) / 0,898452 = −1,079093, Φ = 14,03 %. Coût …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-22",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-23",
+   "kind": "FORMULA",
+   "title": "F-ST-23 — La comparaison aux pairs publiés",
+   "text": "Définition. Baisse = solvabilité de départ − solvabilité au plus bas, en points. Position = part des banques d'un exercice publié (EBA 2025, Fed 2026) dont la baisse du CET1 est plus faible ; médiane et quartiles par interpolation linéaire entre rangs. Exemple à la main. Baisses publiées 1, 2, 3, 4 points ; notre banque perd 3,5 points : plus forte que 75 % ; médiane 2,5. Limites dites à l'écran : ratio de solvabilité de la BCT contre ratio CET1, scénarios différents. Test : TestPeers.",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-23",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-24",
+   "kind": "FORMULA",
+   "title": "F-ST-24 — La liquidité sous stress",
+   "text": "Définitions. LCR(t) = LCR(0) × [actifs liquides(t) / actifs liquides(0)] / [dépôts(t) / dépôts(0)], seulement si un LCR de départ est publié (secteur : 252,8 % en décembre 2025, BCT). Crédits / dépôts(t) = financements / dépôts(t), cible de 120 % (circulaire BCT n° 2018-10). La sortie de l'année se retrouve depuis le ratio de la chaîne : O = (L₀ − r D₀) / (1 − r). Exemple à la main. Liquidités 100, dépôts 900, crédits 800, croissance −2 points : 900 × 0,5 % × 2 = 9 de retraits. LCR = 200 % × 0,91 / 0,99 = 183,84 % ; crédits / dépôts = 800 / 891 = 89,79 %. Test : TestLiquidity.",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-24",
+   "audience": "ALL"
+  },
+  {
    "id": "formula:F-ST-16",
    "kind": "FORMULA",
    "title": "F-ST-16 — La valeur de Shapley exacte",
@@ -5380,6 +5443,15 @@
    "text": "Prolonge : ADR-065 (cadre de l'application), ADR-072 (notifications), ADR-079 (fondations visuelles), ADR-087 (tableaux de bord par rôle). Skills de design utilisés Lus avant toute décision, comme la demande l'exige : docs/02 reste la référence : le brief et ses règles priment sur ces skills (CLAUDE.md, règle 18). D1 — Accueil sans « Quatre profils, une seule salle » (EXT-131) Composant, test et les quatre captures publiques (public/images/roles/) retirés. Le reste de l'accueil ne change pas : les bandes gardent leur alternance (le tableau des modules, sur papier, est suivi de la foire aux …",
    "link": "",
    "source": "docs/decisions/ADR-088-produit-reel-lot-a.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-089",
+   "kind": "DECISION",
+   "title": "ADR-089 — Un Risk Lab de niveau professionnel : sévérités, banques réelles, transparence, publication",
+   "text": "Prolonge : ADR-037 (la chaîne de calcul), ADR-057 (le guide), ADR-067 (le verdict), ADR-086 (les rôles). Formules : F-ST-19 à F-ST-24 (docs/formules.md). Les données vérifiées avant de coder (17/11/2026) Une recherche sur les pages officielles, chaque fait noté avec son adresse, a précédé le code : D1 — Trois niveaux par scénario : un facteur, calibré et dit (EXT-135) Calibrage de « Sévère ». La récession doublée atteint +6 points de chômage et −12 points de croissance en trois ans : l'adverse de l'EBA 2025 (zone UE) : +6,1 points de chômage en 2027 et −10,9 points de croissance cumulée par …",
+   "link": "",
+   "source": "docs/decisions/ADR-089-risk-lab-professionnel.md",
    "audience": "ALL"
   },
   {

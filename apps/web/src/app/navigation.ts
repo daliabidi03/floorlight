@@ -26,6 +26,7 @@ import {
   LogIn,
   type LucideIcon,
   Megaphone,
+  Newspaper,
   School,
   ScrollText,
   SlidersHorizontal,
@@ -240,6 +241,17 @@ export const NAVIGATION: NavigationGroup[] = [
         phase: 8,
         icon: Landmark,
         permission: "stress_test:run",
+      },
+      {
+        // Lecture seule pour tous (EXT-138, ADR-089) : ni réglages ni lancement
+        path: "/stress-testing/published",
+        label: "Stress tests publiés",
+        title: "Stress tests publiés",
+        description: "Les stress tests publiés par les analystes, en lecture seule.",
+        requirements: ["EXT-138"],
+        phase: 8,
+        icon: Newspaper,
+        permission: "stress_results:read",
       },
       {
         // Dans la section Stress testing, à côté des tests qu'il règle (EXT-71)

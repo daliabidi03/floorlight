@@ -146,3 +146,17 @@ Lecture partagée côté serveur (risk-lab) : les scénarios et les seuils de st
 | Menu exact, gardes | `navigation-roles.test.ts`, `access-control.test.tsx`, `e2e/roles.spec.ts` (plateforme réelle) |
 | Tableaux de bord | `RoleDashboards.test.tsx`, `ClassroomOverviewIntegrationTest`, `AdminDashboardReadingsIntegrationTest` |
 | Dali | `evaluation-roles.json`, `test_dali_corpus.py` |
+
+## Après (17/11/2026) : les stress tests publiés (EXT-138, ADR-089)
+
+| Rôle | Ajouté (V91) | Ce que cela ouvre |
+|---|---|---|
+| TRADER | `stress_results:read` | Risk Lab › Stress tests publiés (lecture seule), le guide du stress testing, les résultats officiels de l'EBA et de la Fed |
+| INSTRUCTOR | `stress_results:read` | idem, pour s'en servir en classe |
+| ANALYST | `stress_results:read` | idem ; il publie ses propres tests (`stress_test:run`) |
+| ADMIN | `stress_results:read` | idem |
+
+- **Menus :** chaque rôle gagne « Stress tests publiés » (groupe Risk Lab) ; l'apprenant et le formateur n'ont toujours ni « Stress testing » ni « Actuariat ».
+- **API risk-lab** (`require_any_permission("stress_results:read", "stress_test:run")`) : `GET /published-stress-tests`, `GET /published-stress-tests/{runId}`, son rapport PDF, `GET /supervisory-results`, `GET /stress-guide`.
+- **Publier, retirer :** `PUT` et `DELETE /stress-tests/{runId}/publication`, `stress_test:run`, **auteur seulement** ; un test d'un autre compte répond 404 (aucune fuite d'existence).
+- **Preuves :** `RoleBoundariesIntegrationTest.everyRoleReadsPublishedStressTestsButOnlyTheAnalystRunsThem`, `test_publication_integration.py` (8 tests : lecture seule, IDOR, audit, refus sans permission), `navigation-roles.test.ts`, `access-control.test.tsx`, `e2e/roles.spec.ts` (menus exacts).

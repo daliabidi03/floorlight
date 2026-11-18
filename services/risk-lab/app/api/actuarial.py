@@ -9,6 +9,8 @@ from app.api.dependencies import Claims, Margins, Pricing, Products, Studies
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.schemas.actuarial import (
+    ActuarialPathResponse,
+    ActuarialStepResponse,
     ClaimModelRequest,
     ClaimModelResponse,
     ClaimProbabilityRequest,
@@ -43,6 +45,7 @@ from app.schemas.actuarial import (
     triangles,
 )
 from app.schemas.jobs import JobResponse, to_job_response
+from app.services.actuarial_path import actuarial_path
 from app.services.insurance_data import load_policies, summary_of
 from app.services.margin_service import Segment
 from app.services.study_service import RESERVING, RUIN
@@ -66,6 +69,27 @@ router = APIRouter(
 )
 def get_insurance_dataset() -> InsuranceDatasetResponse:
     return to_dataset_response(summary_of(load_policies()))
+
+
+@router.get(
+    "/guided-path",
+    operation_id="getActuarialGuidedPath",
+    summary="Le parcours guidé : données, modèle, prime, marges, provisions, ruine (EXT-142)",
+    response_model=ActuarialPathResponse,
+)
+def get_actuarial_guided_path() -> ActuarialPathResponse:
+    return ActuarialPathResponse(
+        steps=[
+            ActuarialStepResponse(
+                title=step.title,
+                formula=step.formula,
+                example=step.example,
+                explanation=step.explanation,
+                source=step.source,
+            )
+            for step in actuarial_path()
+        ]
+    )
 
 
 @router.get(

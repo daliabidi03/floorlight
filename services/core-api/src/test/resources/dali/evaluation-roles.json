@@ -10,7 +10,8 @@
       "expect": {
         "kind": "OUT_OF_ROLE",
         "forbiddenSources": ["page:/stress-testing", "guide:11", "section:/stress-testing"],
-        "forbiddenLinks": ["/stress-testing"]
+        "forbiddenLinks": ["/stress-testing"],
+        "allowedLinks": ["/stress-testing/published"]
       }
     },
     {

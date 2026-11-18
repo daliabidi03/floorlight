@@ -31,6 +31,7 @@ from app.domain.stress_guide import (
 )
 from app.domain.stress_outcome import Threshold
 from app.domain.stress_scenarios import MAX_HORIZON_YEARS, SHOCK_LABELS, SHOCK_UNITS
+from app.domain.stress_transparency import WHY_ANSWERS, worked_example
 from app.schemas.banks import CamelModel
 from app.schemas.stress_tests import ScenarioResponse, to_scenario_response
 from app.services.scenario_service import ListedScenario
@@ -48,6 +49,10 @@ class SourceResponse(CamelModel):
     name: str
     url: str = Field(description="Le site officiel")
     note: str
+    retrieved_on: str = Field(default="", description="Date de récupération, AAAA-MM-JJ")
+    licence: str = ""
+    taken: str = Field(default="", description="Ce qu'on en prend tel quel")
+    computed: str = Field(default="", description="Ce qu'on en calcule")
 
 
 class ChainStepResponse(CamelModel):
@@ -103,6 +108,19 @@ class SensitivityResponse(CamelModel):
     policy_rate: float = Field(description="Fixée à zéro : son signe est faux dans l'historique")
 
 
+class CalculationStepResponse(CamelModel):
+    title: str
+    formula: str
+    explanation: str
+    example: str = Field(description="L'étape chiffrée sur l'exemple, calculée par la chaîne")
+
+
+class WhyAnswerResponse(CamelModel):
+    question: str
+    answer: str
+    sources: list[str]
+
+
 class StressGuideResponse(CamelModel):
     base_year: int = Field(description="Les bilans de départ, en fin d'année")
     years: list[int] = Field(description="Les années d'un scénario complet")
@@ -117,6 +135,10 @@ class StressGuideResponse(CamelModel):
     models: list[GuideAnswerResponse]
     sensitivity: SensitivityResponse
     limits: list[str]
+    example_bank: str = Field(description="La banque de l'exemple chiffré (EXT-137)")
+    example_scenario: str
+    calculation: list[CalculationStepResponse]
+    why: list[WhyAnswerResponse]
 
 
 def _answers(answers: Sequence[GuideAnswer]) -> list[GuideAnswerResponse]:
@@ -124,7 +146,15 @@ def _answers(answers: Sequence[GuideAnswer]) -> list[GuideAnswerResponse]:
 
 
 def _source(source: SourceRef) -> SourceResponse:
-    return SourceResponse(name=source.name, url=source.url, note=source.note)
+    return SourceResponse(
+        name=source.name,
+        url=source.url,
+        note=source.note,
+        retrieved_on=source.retrieved_on,
+        licence=source.licence,
+        taken=source.taken,
+        computed=source.computed,
+    )
 
 
 def _indicator(
@@ -156,6 +186,7 @@ def to_stress_guide(
     banks: Sequence[Bank],
     starting_values: Mapping[str, Mapping[IndicatorCode, float]],
     sensitivity: CreditSensitivity,
+    example_bank: Bank,
 ) -> StressGuideResponse:
     """Le guide, avec les seuils en vigueur et les scénarios disponibles aujourd'hui."""
     return StressGuideResponse(
@@ -202,4 +233,21 @@ def to_stress_guide(
             policy_rate=sensitivity.policy_rate,
         ),
         limits=list(LIMITS),
+        example_bank=example_bank.name,
+        example_scenario="Récession, niveau « Modéré »",
+        calculation=[
+            CalculationStepResponse(
+                title=step.title,
+                formula=step.formula,
+                explanation=step.explanation,
+                example=step.example,
+            )
+            for step in worked_example(example_bank, sensitivity)
+        ],
+        why=[
+            WhyAnswerResponse(
+                question=item.question, answer=item.answer, sources=list(item.sources)
+            )
+            for item in WHY_ANSWERS
+        ],
     )

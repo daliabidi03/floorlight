@@ -17,6 +17,7 @@ import {
   typeTakeaway,
   yearSpan,
 } from "./stress-results";
+import { NO_ANALYSES, SUMMARY_EXTRAS } from "@/test/fake-stress-analyses";
 
 function bank(
   bankCode: string,
@@ -53,6 +54,8 @@ function bank(
 
 function runOf(banks: BankResultResponse[]): StressRunResponse {
   return {
+    ...SUMMARY_EXTRAS,
+    ...NO_ANALYSES,
     id: "run-1",
     scenarioCode: "RECESSION",
     scenarioName: "Récession",

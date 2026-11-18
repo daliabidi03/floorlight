@@ -48,7 +48,7 @@ describe("accès aux écrans selon la session et les permissions", () => {
     ).toBeInTheDocument();
   });
 
-  it("ne propose à un trader ni l'administration ni le Risk Lab", async () => {
+  it("ne propose à un trader ni l'administration ni les outils du Risk Lab, seulement sa lecture", async () => {
     stubPlatform(
       sessionHandlers(
         fakeAccount({ roles: ["TRADER"], accountType: "CLIENT", permissions: TRADER_PERMISSIONS }),
@@ -60,7 +60,10 @@ describe("accès aux écrans selon la session et les permissions", () => {
     const sidebar = await screen.findByRole("navigation", { name: "Navigation principale" });
     expect(await within(sidebar).findByRole("link", { name: "Trader" })).toBeInTheDocument();
     expect(within(sidebar).queryByText("Administration")).not.toBeInTheDocument();
-    expect(within(sidebar).queryByText("Risk Lab")).not.toBeInTheDocument();
+    // Du Risk Lab, il ne lit que les stress tests publiés (EXT-138, ADR-089)
+    expect(within(sidebar).getByRole("link", { name: "Stress tests publiés" })).toBeInTheDocument();
+    expect(within(sidebar).queryByRole("link", { name: "Stress testing" })).not.toBeInTheDocument();
+    expect(within(sidebar).queryByRole("link", { name: "Actuariat" })).not.toBeInTheDocument();
     expect(
       within(sidebar).queryByRole("link", { name: "Journal d'audit" }),
     ).not.toBeInTheDocument();

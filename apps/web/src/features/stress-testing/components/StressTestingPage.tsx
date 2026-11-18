@@ -11,6 +11,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { useBanks } from "../hooks/useBanks";
 import { useStressRun, useStressRuns, useStressScenarios } from "../hooks/useStressTests";
 import { BankPanels } from "./BankPanels";
+import { InternationalBanks } from "./InternationalBanks";
 import { ModelComparisonPanel } from "./ModelComparisonPanel";
 import { ScenarioEditor } from "./ScenarioEditor";
 import { ScenarioGeneration } from "./ScenarioGeneration";
@@ -64,7 +65,14 @@ export function StressTestingPage() {
               content: (
                 <div className="flex flex-col gap-6">
                   <StressTestForm banks={banks} scenarios={scenarios} onReloadBanks={retry} />
-                  {run !== null && <StressRunResult key={run.id} run={run} banks={banks} />}
+                  {run !== null && (
+                    <StressRunResult
+                      key={run.id}
+                      run={run}
+                      banks={banks}
+                      isPublished={runs?.find((item) => item.id === run.id)?.isPublished === true}
+                    />
+                  )}
                 </div>
               ),
             },
@@ -107,7 +115,12 @@ export function StressTestingPage() {
             {
               value: "banks",
               label: "Banques",
-              content: <BankPanels banks={banks} />,
+              content: (
+                <div className="flex flex-col gap-6">
+                  <BankPanels banks={banks} />
+                  <InternationalBanks />
+                </div>
+              ),
             },
           ]}
         />

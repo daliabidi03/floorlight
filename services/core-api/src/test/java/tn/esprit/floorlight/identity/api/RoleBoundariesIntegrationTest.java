@@ -72,6 +72,16 @@ class RoleBoundariesIntegrationTest {
     }
 
     @Test
+    void everyRoleReadsPublishedStressTestsButOnlyTheAnalystRunsThem() {
+        // EXT-138 (V91) : lire un stress test publié, pour tous ; le lancer, pour l'analyste
+        for (String role : new String[] {"TRADER", "INSTRUCTOR", "ANALYST", "ADMIN"}) {
+            assertThat(permissionsOf(role)).contains("stress_results:read");
+        }
+        assertThat(permissionsOf("TRADER")).doesNotContain("stress_test:run");
+        assertThat(permissionsOf("INSTRUCTOR")).doesNotContain("stress_test:run");
+    }
+
+    @Test
     void theInstructorFollowsTheArenaWithoutCompeting() {
         String instructor = tokens.get("INSTRUCTOR");
 
@@ -110,7 +120,8 @@ class RoleBoundariesIntegrationTest {
         assertThat(instructor.toString())
                 .contains("learner_progress:read", "Consulter la progression des apprenants")
                 .doesNotContain("order:place", "game_room:play");
-        assertThat(trader.size()).isEqualTo(8);
+        // Huit permissions de V90, plus la lecture des stress tests publiés (V91, EXT-138)
+        assertThat(trader.size()).isEqualTo(9);
         assertThat(mockMvc.get().uri("/api/v1/me/permissions").exchange()).hasStatus(401);
     }
 }

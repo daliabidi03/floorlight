@@ -1,6 +1,10 @@
 import { useState } from "react";
 
-import type { BankSummaryResponse, ScenarioResponse } from "@/shared/lib/api/generated/risk-lab";
+import type {
+  BankSummaryResponse,
+  ScenarioResponse,
+  Severity,
+} from "@/shared/lib/api/generated/risk-lab";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { JobProgress } from "@/shared/ui/JobProgress";
@@ -9,6 +13,7 @@ import { TogglePill } from "@/shared/ui/TogglePill";
 
 import { useFollowedRiskJob } from "../hooks/useFollowedRiskJob";
 import { useStartStress } from "../hooks/useStressTests";
+import { SeveritySelector } from "./SeveritySelector";
 
 const DEFAULT_BANKS = ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"];
 const MAX_COMBINED = 4;
@@ -35,6 +40,7 @@ export function StressTestForm({
   const [scenarioCodes, setScenarioCodes] = useState(
     scenarios[0] === undefined ? [] : [scenarios[0].code],
   );
+  const [severity, setSeverity] = useState<Severity>("MODERATE");
   const stress = useStartStress();
   const { job, cancel, isCancelling } = useFollowedRiskJob(stress.jobId, stress.refresh);
   const isRunning = job !== null && (job.status === "QUEUED" || job.status === "RUNNING");
@@ -45,7 +51,7 @@ export function StressTestForm({
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          stress.start(bankCodes, scenarioCodes);
+          stress.start(bankCodes, scenarioCodes, severity);
         }}
       >
         {SCENARIO_GROUPS.map((group) => {
@@ -77,6 +83,7 @@ export function StressTestForm({
             ? `${String(chosen.length)} scénarios combinés : leurs chocs s'additionnent.`
             : (chosen[0]?.description ?? "Choisissez au moins un scénario.")}
         </p>
+        <SeveritySelector value={severity} onChange={setSeverity} scenarios={chosen} />
         <fieldset className="flex flex-col gap-2">
           <legend className="text-sm font-medium text-text">Banques à tester</legend>
           {banks.length === 0 && (

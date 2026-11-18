@@ -60,10 +60,11 @@ CONTENTS = (
     "2. Pourquoi un stress test, et le calcul",
     "3. Le scénario",
     "4. Les résultats, banque par banque",
-    "5. Les indicateurs et leurs seuils",
-    "6. Les données, les sources et les banques",
-    "7. Les modèles et les hypothèses",
-    "8. Les limites",
+    "5. Ce qu'un superviseur regarde",
+    "6. Les indicateurs et leurs seuils",
+    "7. Les données, les sources et les banques",
+    "8. Les modèles et les hypothèses",
+    "9. Les limites",
 )
 
 
@@ -310,7 +311,7 @@ def indicators_section(
     thresholds: Mapping[IndicatorCode, Threshold], st: Styles, width: float
 ) -> list[Flowable]:
     flowables: list[Flowable] = [
-        paragraph("5. Les indicateurs et leurs seuils", st["title"]),
+        paragraph("6. Les indicateurs et leurs seuils", st["title"]),
         paragraph(
             "Seuils en vigueur à la date du rapport. Seule la solvabilité suit une règle de la "
             "BCT ; les autres seuils aident à lire le résultat.",
@@ -348,8 +349,11 @@ def indicators_section(
 
 
 def data_section(st: Styles, width: float) -> list[Flowable]:
-    sources: list[list[object]] = [["Source", "Ce qu'elle apporte"]]
+    sources: list[list[object]] = [["Source", "Pris tel quel ; calculé ici", "Licence, date"]]
     for source in DATA_SOURCES:
+        taken = source.taken or source.note
+        computed = f"<br/><i>Calculé : {xml(source.computed)}</i>" if source.computed else ""
+        retrieved = f"<br/>récupéré le {xml(source.retrieved_on)}" if source.retrieved_on else ""
         sources.append(
             [
                 Paragraph(
@@ -357,7 +361,8 @@ def data_section(st: Styles, width: float) -> list[Flowable]:
                     f'<br/><font size="7">{xml(source.url)}</font>',
                     st["cell"],
                 ),
-                Paragraph(xml(source.note), st["cell"]),
+                Paragraph(f"{xml(taken)}{computed}", st["cell"]),
+                Paragraph(f"{xml(source.licence)}{retrieved}", st["cell"]),
             ]
         )
     banks: list[list[object]] = [["Banque", "Pourquoi", "Sites officiels"]]
@@ -378,11 +383,11 @@ def data_section(st: Styles, width: float) -> list[Flowable]:
     banks.append(["Six banques fictives", Paragraph(xml(SYNTHETIC_CHOICE), st["cell"]), "Aucun"])
     return [
         PageBreak(),
-        paragraph("6. Les données, les sources et les banques", st["title"]),
+        paragraph("7. Les données, les sources et les banques", st["title"]),
         *_answers(DATA_ANSWERS, st),
         Spacer(1, 3 * mm),
         paragraph("Les sources, chacune vers son site officiel", st["heading"]),
-        table(sources, [width * 0.45, width * 0.55], numeric_columns=()),
+        table(sources, [width * 0.36, width * 0.42, width * 0.22], numeric_columns=()),
         Spacer(1, 3 * mm),
         paragraph("Le choix des banques", st["heading"]),
         table(banks, [width * 0.22, width * 0.53, width * 0.25], numeric_columns=()),
@@ -411,7 +416,7 @@ def models_section(run: Mapping[str, Any], st: Styles, width: float) -> list[Flo
         )
     return [
         PageBreak(),
-        paragraph("7. Les modèles et les hypothèses", st["title"]),
+        paragraph("8. Les modèles et les hypothèses", st["title"]),
         *_answers(MODEL_ANSWERS, st),
         Spacer(1, 3 * mm),
         table(sensitivities, [width * 0.75, width * 0.25]),
@@ -425,6 +430,6 @@ def models_section(run: Mapping[str, Any], st: Styles, width: float) -> list[Flo
 def limits_section(st: Styles) -> list[Flowable]:
     return [
         Spacer(1, 4 * mm),
-        paragraph("8. Les limites", st["title"]),
+        paragraph("9. Les limites", st["title"]),
         *(paragraph(limit, st["body"]) for limit in LIMITS),
     ]

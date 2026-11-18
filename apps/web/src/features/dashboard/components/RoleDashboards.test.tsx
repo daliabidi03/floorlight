@@ -23,6 +23,7 @@ import { FAKE_ROOM } from "@/test/fake-game-room";
 import { marketHandlers } from "@/test/fake-market";
 import { FAKE_STRESS_GUIDE } from "@/test/fake-stress-guide";
 import { jsonResponse, renderAppAt } from "@/test/render";
+import { NO_ANALYSES, SUMMARY_EXTRAS } from "@/test/fake-stress-analyses";
 
 const NO_WIDGETS = { widgets: [], isDefault: true, available: [] };
 
@@ -80,10 +81,12 @@ const RUN_SUMMARY: StressRunSummaryResponse = {
   horizon: 3,
   baseYear: 2024,
   years: [2025, 2026, 2027],
+  ...SUMMARY_EXTRAS,
 };
 
 const RUN = {
   ...RUN_SUMMARY,
+  ...NO_ANALYSES,
   scenarioDescription: "",
   shocks: [],
   gdpSensitivity: 0,

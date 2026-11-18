@@ -15,46 +15,115 @@ from app.domain.stress_scenarios import ShockVariable
 
 @dataclass(frozen=True)
 class SourceRef:
-    """Une source citée : son nom, son site officiel et ce qu'elle apporte."""
+    """Une source citée : son nom, son site officiel et ce qu'elle apporte.
+
+    Pour « D'où viennent les données » (EXT-137) : la date de récupération, la licence, ce qu'on
+    en prend tel quel, et ce qu'on en calcule.
+    """
 
     name: str
     url: str
     note: str
+    retrieved_on: str = ""
+    licence: str = ""
+    taken: str = ""
+    computed: str = ""
 
 
 BCT_SITE = SourceRef(
     "Banque centrale de Tunisie",
     "https://www.bct.gov.tn",
     "Régulateur des banques tunisiennes : fixe les ratios minimums.",
+    licence="Usage personnel ; donnée citée exactement, avec sa source",
+    taken="Le minimum de solvabilité de 10 % (circulaire n° 2018-06), la cible de 120 % du "
+    "ratio crédits / dépôts (circulaire n° 2018-10).",
 )
 BCT_SUPERVISION_REPORT = SourceRef(
     f"Banque centrale de Tunisie, Rapport annuel sur la supervision bancaire {BASE_YEAR}",
     f"https://www.bct.gov.tn/bct/siteprod/documents/sup_bc_fr_{BASE_YEAR}.pdf",
     f"Les bilans de départ (fin {BASE_YEAR}) : secteur bancaire et banques islamiques. "
     "Usage personnel, source citée ; chiffres provisoires selon la BCT.",
+    retrieved_on="2026-10-31",
+    licence="Usage personnel ; donnée citée exactement, avec sa source",
+    taken="Bilan et ratios du secteur et des 3 banques islamiques, tableau par tableau.",
+    computed="Le groupe conventionnel (secteur moins islamiques), les fonds propres et les actifs "
+    "pondérés non publiés, les six banques fictives.",
+)
+BCT_SUPERVISION_REPORT_2025 = SourceRef(
+    "Banque centrale de Tunisie, Rapport annuel sur la supervision bancaire 2025",
+    "https://www.bct.gov.tn/bct/siteprod/documents/sup_bc_fr_2025.pdf",
+    "Le LCR du secteur et le ratio crédits / dépôts, cités à la page 57.",
+    retrieved_on="2026-11-17",
+    licence="Usage personnel ; donnée citée exactement, avec sa source",
+    taken="LCR du secteur de 252,8 % (décembre 2025) ; ratio crédits / dépôts de 94,7 %.",
+    computed="Le LCR sous stress du groupe conventionnel, à partir de ce départ (F-ST-24).",
 )
 FDIC = SourceRef(
     "Federal Deposit Insurance Corporation (FDIC), BankFind Suite",
     "https://www.fdic.gov",
     "Les comptes trimestriels des banques américaines depuis 2001 : l'historique qui sert à "
     "estimer et tester les modèles. Domaine public.",
+    retrieved_on="2026-10-31",
+    licence="Domaine public",
+    taken="Créances non performantes, ROA, fonds propres de 400 banques, 2001 à 2025.",
+    computed="Les sensibilités des créances classées à la croissance et au chômage (F-ST-03).",
 )
 WORLD_BANK = SourceRef(
     "Banque mondiale, Indicateurs du développement dans le monde",
     "https://data.worldbank.org",
     "Croissance, chômage et rendement des marchés des États-Unis, année par année. CC BY 4.0.",
+    retrieved_on="2026-11-06",
+    licence="CC BY 4.0",
+    taken="Croissance du PIB, chômage, variation des marchés d'actions des États-Unis.",
+    computed="Les variations annuelles qui servent aux sensibilités et aux crises rejouées.",
 )
 FED_H15 = SourceRef(
     "Réserve fédérale, publication H.15",
     "https://www.federalreserve.gov/releases/h15/",
     "Les taux d'intérêt américains, pour les variations de taux de l'historique. Domaine public.",
+    retrieved_on="2026-10-31",
+    licence="Domaine public",
+    taken="Le taux à 3 mois, en moyenne annuelle.",
+    computed="Les variations de taux des crises rejouées.",
 )
 IFSB = SourceRef(
     "Islamic Financial Services Board (IFSB)",
     "https://www.ifsb.org",
     "Les normes des banques islamiques : risque commercial déplacé, alpha, liquidité.",
+    licence="Normes citées, rien n'est repris",
+    taken="Les mécanismes propres aux banques islamiques (alpha, risque commercial déplacé).",
 )
-DATA_SOURCES = (BCT_SUPERVISION_REPORT, BCT_SITE, FDIC, WORLD_BANK, FED_H15, IFSB)
+EBA_2025 = SourceRef(
+    "Autorité bancaire européenne (EBA), stress test européen 2025",
+    "https://eba.europa.eu/eu-wide-stress-test-2025",
+    "Les résultats publiés, banque par banque, de 64 banques européennes.",
+    retrieved_on="2026-10-31",
+    licence="Reproduction autorisée avec mention de la source",
+    taken="Ratio CET1 fully loaded au départ (fin 2024, retraité) et en scénario adverse "
+    "2025-2027, pour chaque banque.",
+    computed="Le minimum (le plus bas des trois années), la baisse en points et sa position "
+    "parmi les pairs (F-ST-23).",
+)
+FED_2026 = SourceRef(
+    "Réserve fédérale, stress test 2026",
+    "https://www.federalreserve.gov/publications/files/2026-dfast-results-20260624.pdf",
+    "Les résultats publiés, banque par banque, de 32 banques américaines.",
+    retrieved_on="2026-11-17",
+    licence="Domaine public, la Réserve fédérale citée",
+    taken="Ratio CET1 réel, de fin et minimum, scénario sévèrement adverse.",
+    computed="La baisse en points et sa position parmi les pairs (F-ST-23).",
+)
+DATA_SOURCES = (
+    BCT_SUPERVISION_REPORT,
+    BCT_SUPERVISION_REPORT_2025,
+    BCT_SITE,
+    FDIC,
+    WORLD_BANK,
+    FED_H15,
+    EBA_2025,
+    FED_2026,
+    IFSB,
+)
 
 
 class ThresholdBasis(StrEnum):

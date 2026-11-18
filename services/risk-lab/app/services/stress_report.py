@@ -16,6 +16,7 @@ from reportlab.platypus import Flowable, SimpleDocTemplate
 
 from app.domain.bank_panel import BASE_YEAR, IndicatorCode, projection_years
 from app.domain.stress_outcome import DEFAULT_THRESHOLDS, Threshold
+from app.services.stress_report_analyses import analyses_section
 from app.services.stress_report_layout import MARGIN, footer, styles
 from app.services.stress_report_sections import (
     bank_sections,
@@ -63,6 +64,7 @@ def render_stress_report(
         *purpose_and_chain(st, width),
         *scenario_section(run, years, st, width),
         *bank_sections(run, base_year, years, st, width),
+        *analyses_section(run, st, width),
         *indicators_section(chosen, st, width),
         *data_section(st, width),
         *models_section(run, st, width),

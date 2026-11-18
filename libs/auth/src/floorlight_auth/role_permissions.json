@@ -1,9 +1,9 @@
 {
-  "description": "Les permissions de chaque rôle, telles que la base de core-api les donne (V3, V70, V72, V90). Vérifié contre la base par RolePermissionsFileIntegrationTest (core-api) : toute différence fait échouer ce test.",
+  "description": "Les permissions de chaque rôle, telles que la base de core-api les donne (V3, V70, V72, V90, V91). Vérifié contre la base par RolePermissionsFileIntegrationTest (core-api) : toute différence fait échouer ce test.",
   "roles": {
-    "TRADER": ["academy:learn", "ai:use", "arena:compete", "game_room:play", "market:read", "order:place", "portfolio:manage", "strategy:run"],
-    "INSTRUCTOR": ["academy:learn", "competition:manage", "learner_progress:read", "learning_content:manage", "market:read", "market_scenario:manage"],
-    "ANALYST": ["academy:learn", "actuarial:use", "ai:use", "market:read", "strategy:run", "stress_test:run"],
-    "ADMIN": ["academy:learn", "actuarial:use", "ai:use", "ai_data:manage", "ai_model:manage", "announcements:send", "arena:compete", "audit:read", "audit:verify", "competition:manage", "game_room:manage", "game_room:play", "learner_progress:read", "learning_content:manage", "market:read", "market_data:manage", "market_scenario:manage", "order:place", "portfolio:manage", "results:read", "simulation_settings:manage", "statistics:read", "strategy:run", "stress_scenario:manage", "stress_test:run", "supervision:read", "user:manage", "user:read"]
+    "TRADER": ["academy:learn", "ai:use", "arena:compete", "game_room:play", "market:read", "order:place", "portfolio:manage", "strategy:run", "stress_results:read"],
+    "INSTRUCTOR": ["academy:learn", "competition:manage", "learner_progress:read", "learning_content:manage", "market:read", "market_scenario:manage", "stress_results:read"],
+    "ANALYST": ["academy:learn", "actuarial:use", "ai:use", "market:read", "strategy:run", "stress_results:read", "stress_test:run"],
+    "ADMIN": ["academy:learn", "actuarial:use", "ai:use", "ai_data:manage", "ai_model:manage", "announcements:send", "arena:compete", "audit:read", "audit:verify", "competition:manage", "game_room:manage", "game_room:play", "learner_progress:read", "learning_content:manage", "market:read", "market_data:manage", "market_scenario:manage", "order:place", "portfolio:manage", "results:read", "simulation_settings:manage", "statistics:read", "strategy:run", "stress_results:read", "stress_scenario:manage", "stress_test:run", "supervision:read", "user:manage", "user:read"]
   }
 }
