@@ -5,6 +5,52 @@
 
 ---
 
+## 18/11/2026 (journée) — Requêtes par page : mesurées, réduites, prêtes pour la nuit (NFR-01, SEC-06, ADR-094)
+
+Demande : [`docs/demandes/2026-11-18-requetes-par-page.md`](demandes/2026-11-18-requetes-par-page.md). Branche `feature/NFR-01-requetes-par-page`.
+
+### Fait
+
+- **Mesure avant**, écran par écran, pour les quatre rôles, sur la plateforme en ligne : [`docs/evaluations/requetes-par-page-2026-11-18.md`](evaluations/requetes-par-page-2026-11-18.md), script `task requests:measure`.
+  - Le cadre coûte 11 requêtes authentifiées à chaque chargement complet.
+  - Au-delà de 15 : tableaux de bord 21 à 30, Mes analyses 21 à 24, stress testing 20, Portefeuilles 16, trois écrans d'administration 16 à 17.
+  - Par le menu : 1 à 15, déjà bien servi par le cache.
+- **Réduites à la cause** (ADR-094) :
+  - cinq lectures groupées, une par module ou service, chaque partie rangée dans le cache de sa lecture séparée : ouverture (compte, cloche, marché) et Mes analyses (moteur, IA) ;
+  - catalogue et glossaire gardés le temps de la visite ;
+  - blocs du bas des tableaux de bord lus en devenant visibles ;
+  - portefeuille repris de la liste ;
+  - liste de suivi sans catalogue quand elle est vide ;
+  - auteurs des résultats demandés une fois au lieu de trois.
+- **Mesure intermédiaire** sur une construction de l'interface servie à côté de la plateforme en ligne (sans les nouvelles routes, encore hors ligne) : premier écran du tableau de bord de 29 à 20 (apprenant) et de 30 à 17 (administrateur), aucun doublon. Les lectures groupées en retirent encore 6 une fois en ligne.
+- **Défaut trouvé sur `main`** : `routes.test.tsx` échouait sur `/dali`. Le lot D avait renommé la page « Assistant Dali » sans le titre de l'écran, et Vitest n'avait pas été relancé après cette correction de la nuit. Corrigé (`f743b829`).
+- **Vérifié** :
+  - lint, typecheck, Prettier ;
+  - Vitest 1 690 sur 1 690 ;
+  - parcours d'interface 458 sur 458 ;
+  - core-api `verify` 1 097 tests, 0 échec ;
+  - market-engine 1 058 tests unitaires et intégrations ciblées ;
+  - ai-service 202 tests unitaires et intégration ciblée ;
+  - rejeu et jeu d'évaluation de Dali verts avec le corpus régénéré.
+- **Parcours réel écrit** : `e2e/request-budget.spec.ts` vérifie, pour chaque rôle, au plus 15 requêtes par écran et cinq écrans en trois secondes sans 429. Il est lancé seul, après tous les autres.
+
+### Prochaine étape (nuit, comme d'habitude)
+
+Série réelle complète, fusion si tout est vert, puis mise en ligne conteneur par conteneur avec étiquette de retour :
+
+1. core-api ;
+2. market-engine et ses workers ;
+3. ai-service et ai-jobs ;
+4. web.
+
+Ensuite : la mesure « après » et le journal.
+
+### Problèmes ouverts
+
+- **Logos de `/markets`** : un défilement très rapide de tout le catalogue (1 150 lignes) dépasse le quota de l'adresse IP pour les images. L'image laisse alors place au monogramme. C'est hors du quota du compte, donc hors de cette demande ; à traiter à part (logos servis comme fichiers statiques, par exemple).
+
+---
+
 ## 18/11/2026 (nuit, 1 h à 7 h) — Lots A à E vérifiés, fusionnés (PR #62 à #66) et en ligne
 
 `main` = `f1fe4c9a`, même arbre que la pointe vérifiée du lot E (`7e4009c3`, `git diff` vide). En ligne : les images construites depuis cet arbre.
