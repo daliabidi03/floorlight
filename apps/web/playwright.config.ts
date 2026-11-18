@@ -33,6 +33,11 @@ const MAX_INTERFACE_WORKERS = 3;
 const DESKTOP = { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } };
 /** La mesure des temps de réponse de l'API, lancée seule avant les autres parcours. */
 const LATENCY_SPEC = /api-latency\.spec\.ts$/;
+/**
+ * Les requêtes par page et la navigation rapide (NFR-01, ADR-094), lancées seules après tous les
+ * autres parcours : à côté d'eux, elles compteraient aussi leurs requêtes sur les mêmes comptes.
+ */
+const REQUEST_BUDGET_SPEC = /request-budget\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -57,7 +62,8 @@ export default defineConfig({
   //   risque à 323 ms en parallèle, 148 ms seule). En CI, c'est déjà le premier fichier, sur un seul
   //   navigateur : son relevé de référence a été pris ainsi ;
   // - les parcours du compte administrateur partagent son quota : un à la fois (ADMIN_ACCOUNT,
-  //   e2e/session.ts) ; les autres comptes restent en parallèle.
+  //   e2e/session.ts) ; les autres comptes restent en parallèle ;
+  // - les requêtes par page passent en dernier, seules (REQUEST_BUDGET_SPEC).
   projects:
     STACK_URL === undefined
       ? [{ name: "chromium", use: DESKTOP }]
@@ -67,7 +73,7 @@ export default defineConfig({
             name: "chromium",
             use: DESKTOP,
             grepInvert: /@admin/,
-            testIgnore: LATENCY_SPEC,
+            testIgnore: [LATENCY_SPEC, REQUEST_BUDGET_SPEC],
             dependencies: ["latency"],
           },
           {
@@ -75,8 +81,15 @@ export default defineConfig({
             use: DESKTOP,
             grep: /@admin/,
             workers: 1,
-            testIgnore: LATENCY_SPEC,
+            testIgnore: [LATENCY_SPEC, REQUEST_BUDGET_SPEC],
             dependencies: ["latency"],
+          },
+          {
+            name: "request-budget",
+            use: DESKTOP,
+            testMatch: REQUEST_BUDGET_SPEC,
+            workers: 1,
+            dependencies: ["chromium", "chromium-admin"],
           },
         ],
   ...(STACK_URL === undefined
