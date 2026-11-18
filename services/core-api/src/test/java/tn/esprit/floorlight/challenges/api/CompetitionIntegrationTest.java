@@ -177,6 +177,17 @@ class CompetitionIntegrationTest {
         String competitionId = api.body(created).get("id").asString();
         assertThat(api.body(created).get("status").asString()).isEqualTo("UPCOMING");
         assertThat(api.body(created).get("isEditable").asBoolean()).isTrue();
+        // Brouillon (EXT-156) : les élèves ne le voient pas, ne s'y inscrivent pas ; publié, si
+        assertThat(api.body(created).get("isPublished").asBoolean()).isFalse();
+        assertThat(api.get(ROUTE + "/" + competitionId, alice)).hasStatus(404);
+        assertThat(api.post(ROUTE + "/" + competitionId + "/entries", Map.of(), alice))
+                .hasStatus(404);
+        assertThat(api.post(ROUTE + "/" + competitionId + "/publication", Map.of(), alice))
+                .hasStatus(403);
+        assertThat(api.body(api.post(ROUTE + "/" + competitionId + "/publication", Map.of(), instructor))
+                        .get("isPublished")
+                        .asBoolean())
+                .isTrue();
 
         // S'inscrire ouvre un portefeuille dédié, une seule fois
         MvcTestResult aliceJoins = api.post(ROUTE + "/" + competitionId + "/entries", Map.of(), alice);
@@ -233,6 +244,10 @@ class CompetitionIntegrationTest {
                         second.get("totalReturn").asDouble()
                                 - 0.5 * second.get("maxDrawdown").asDouble(),
                         within(1e-9));
+        // Par participant (EXT-155) : ses ordres exécutés ; pas de Sharpe avant cinq jours
+        assertThat(second.get("orderCount").asLong()).isEqualTo(1);
+        assertThat(first.get("orderCount").asLong()).isZero();
+        assertThat(second.get("sharpeRatio").isNull()).isTrue();
 
         // Après la fin : classement figé, ordres refusés
         clock.advance(Duration.ofDays(1));
@@ -270,13 +285,83 @@ class CompetitionIntegrationTest {
                 .isEqualTo(2);
     }
 
+    private String publishedCompetition(Instant startsAt, Instant endsAt) {
+        String competitionId = api.body(api.post(ROUTE, competition(startsAt, endsAt), instructor))
+                .get("id")
+                .asString();
+        api.post(ROUTE + "/" + competitionId + "/publication", Map.of(), instructor);
+        return competitionId;
+    }
+
+    @Test
+    void theInstructorAnnouncesToAPublishedCompetitionOnly() {
+        Instant startsAt = clock.instant().plus(Duration.ofHours(1));
+        String draftId = api.body(api.post(ROUTE, competition(startsAt, startsAt.plus(Duration.ofDays(1))), instructor))
+                .get("id")
+                .asString();
+        assertThat(api.post(ROUTE + "/" + draftId + "/announcements", Map.of("message", "Bienvenue"), instructor))
+                .hasStatus(422);
+
+        String competitionId = publishedCompetition(startsAt, startsAt.plus(Duration.ofDays(1)));
+        assertThat(api.post(ROUTE + "/" + competitionId + "/announcements", Map.of("message", "Bonjour"), alice))
+                .hasStatus(403);
+        assertThat(api.post(
+                        ROUTE + "/" + competitionId + "/announcements",
+                        Map.of("message", "Le concours commence à 9 h : relisez les règles."),
+                        instructor))
+                .hasStatusOk();
+
+        JsonNode seen = api.body(api.get(ROUTE + "/" + competitionId, alice));
+        assertThat(seen.get("announcements").get(0).get("message").asString())
+                .isEqualTo("Le concours commence à 9 h : relisez les règles.");
+    }
+
+    @Test
+    void entriesCloseInTheLastFifthAndACompetitionPortfolioPassesAtMostFiftyOrdersADay() {
+        Instant startsAt = clock.instant().plus(Duration.ofHours(1));
+        String competitionId = publishedCompetition(startsAt, startsAt.plus(Duration.ofDays(5)));
+        String portfolio = api.body(api.post(ROUTE + "/" + competitionId + "/entries", Map.of(), alice))
+                .get("myEntry")
+                .get("portfolioId")
+                .asString();
+
+        // Pendant le concours : 50 petits achats passent, le 51e est refusé (EXT-156)
+        clock.advance(Duration.ofHours(2));
+        signIn();
+        for (int order = 0; order < 50; order++) {
+            assertThat(smallBuy(alice, portfolio)).as("ordre %d", order + 1).hasStatus(201);
+        }
+        MvcTestResult tooMany = smallBuy(alice, portfolio);
+        assertThat(tooMany).hasStatus(422);
+        assertThat(api.body(tooMany).get("code").asString()).isEqualTo("COMPETITION_ORDER_LIMIT");
+
+        // Dans le dernier cinquième (après 4 jours sur 5), on ne s'inscrit plus
+        clock.advance(Duration.ofDays(4));
+        signIn();
+        MvcTestResult late = api.post(ROUTE + "/" + competitionId + "/entries", Map.of(), bob);
+        assertThat(late).hasStatus(422);
+        assertThat(api.body(late).get("code").asString()).isEqualTo("COMPETITION_CLOSED");
+    }
+
+    private MvcTestResult smallBuy(String token, String portfolioId) {
+        return api.post(
+                "/api/v1/orders",
+                Map.of(
+                        "portfolioId", portfolioId,
+                        "symbol", SYMBOL,
+                        "side", "BUY",
+                        "orderType", "MARKET",
+                        "quantity", "1",
+                        "timeInForce", "GTC"),
+                token,
+                "Idempotency-Key",
+                UUID.randomUUID().toString());
+    }
+
     @Test
     void anArchivedCompetitionDisappearsForStudents() {
         Instant startsAt = clock.instant().plus(Duration.ofHours(1));
-        String competitionId = api.body(
-                        api.post(ROUTE, competition(startsAt, startsAt.plus(Duration.ofDays(2))), instructor))
-                .get("id")
-                .asString();
+        String competitionId = publishedCompetition(startsAt, startsAt.plus(Duration.ofDays(2)));
 
         assertThat(api.post(ROUTE + "/" + competitionId + "/archive", Map.of(), instructor))
                 .hasStatusOk();

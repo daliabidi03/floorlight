@@ -150,6 +150,7 @@ class ArenaStatisticsIntegrationTest {
         String competitionId = api.body(api.post("/api/v1/competitions", draft, instructor))
                 .get("id")
                 .asString();
+        api.post("/api/v1/competitions/" + competitionId + "/publication", Map.of(), instructor);
         String alicePortfolio = api.body(
                         api.post("/api/v1/competitions/" + competitionId + "/entries", Map.of(), alice))
                 .get("myEntry")

@@ -5,13 +5,22 @@ import { Button } from "@/shared/ui/Button";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 
 import { useAutoPlay } from "../hooks/useAutoPlay";
-import { compressionText, PLAY_SPEEDS, type PlaySpeed } from "../utils/time-controls";
+import {
+  CHOSEN_SPEED,
+  type ClockSpeed,
+  clockSeconds,
+  compressionTextFor,
+  durationText,
+  PLAY_SPEEDS,
+} from "../utils/time-controls";
 
 interface TimeControlsProps {
   run: ScenarioRunResponse;
   isMoving: boolean;
   hasProblem: boolean;
   onAdvance: (sessions: number) => void;
+  /** Le rythme de la durée choisie dans la Salle des jeux (EXT-153) ; aucun ailleurs. */
+  chosenSeconds?: number | null;
 }
 
 const FIVE_SESSIONS = 5;
@@ -26,8 +35,25 @@ const SPEED_OPTIONS = PLAY_SPEEDS.map((speed) => ({
  * Le temps compressé (EXT-82) : lecture et pause, la vitesse, et ce qu'elle compresse. Une phase
  * qui commence met la lecture en pause ; la séance suivante se joue aussi à la main.
  */
-export function TimeControls({ run, isMoving, hasProblem, onAdvance }: TimeControlsProps) {
-  const time = useAutoPlay({ run, isMoving, hasProblem, advance: onAdvance });
+export function TimeControls({
+  run,
+  isMoving,
+  hasProblem,
+  onAdvance,
+  chosenSeconds = null,
+}: TimeControlsProps) {
+  const time = useAutoPlay({ run, isMoving, hasProblem, advance: onAdvance, chosenSeconds });
+  const options: { value: ClockSpeed; label: string; accessibleName: string }[] =
+    chosenSeconds === null
+      ? SPEED_OPTIONS
+      : [
+          {
+            value: CHOSEN_SPEED,
+            label: "Durée choisie",
+            accessibleName: `Durée choisie : ${durationText(run.sessionCount * chosenSeconds)} en tout`,
+          },
+          ...SPEED_OPTIONS,
+        ];
   const status = time.isPausedForPhase
     ? `Pause : nouvelle phase, « ${run.phases.at(-1)?.title ?? ""} ». Lisez ce qui s'est passé, puis reprenez.`
     : time.isRunning
@@ -65,16 +91,16 @@ export function TimeControls({ run, isMoving, hasProblem, onAdvance }: TimeContr
         >
           Jouer 5 séances
         </Button>
-        <SegmentedControl<PlaySpeed>
+        <SegmentedControl<ClockSpeed>
           label="Vitesse"
           value={time.speed}
-          options={SPEED_OPTIONS}
+          options={options}
           onChange={time.setSpeed}
         />
       </div>
       <p className="text-sm text-text-muted">
-        Temps compressé : {compressionText(run, time.speed)}. Vos ordres en attente s&apos;exécutent
-        à l&apos;ouverture de la séance suivante.
+        Temps compressé : {compressionTextFor(run, clockSeconds(time.speed, chosenSeconds))}. Vos
+        ordres en attente s&apos;exécutent à l&apos;ouverture de la séance suivante.
       </p>
       <p role="status" aria-live="polite" className="text-sm font-medium text-text">
         {status}

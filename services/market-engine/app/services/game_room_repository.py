@@ -44,6 +44,9 @@ class GameRun:
     finished_at: datetime | None
     # Partie d'un administrateur qui teste un niveau (EXT-47) : jamais classée
     is_test: bool = False
+    # La durée choisie (15 à 30 minutes) et le rythme de l'horloge (EXT-153) ; vides avant
+    duration_minutes: int | None = None
+    seconds_per_session: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,7 +82,7 @@ class LeaderboardLine:
 
 RUN_COLUMNS = (
     "id, owner_id, level_code, scenario_run_id, status, final_return, max_drawdown, score, "
-    "report, started_at, finished_at, is_test"
+    "report, started_at, finished_at, is_test, duration_minutes, seconds_per_session"
 )
 # Les parties qui comptent : celles d'après la dernière remise à zéro du joueur (EXT-49)
 COUNTED_RUNS = "SELECT * FROM game_runs WHERE reset_at IS NULL"
@@ -124,9 +127,10 @@ class GameRoomRepository:
                 text(
                     """
                     INSERT INTO game_runs (id, owner_id, level_code, scenario_run_id, status,
-                                           started_at, is_test)
+                                           started_at, is_test, duration_minutes,
+                                           seconds_per_session)
                     VALUES (:id, :owner_id, :level_code, :scenario_run_id, :status, :started_at,
-                            :is_test)
+                            :is_test, :duration_minutes, :seconds_per_session)
                     """
                 ),
                 {
@@ -137,6 +141,8 @@ class GameRoomRepository:
                     "status": run.status,
                     "started_at": run.started_at,
                     "is_test": run.is_test,
+                    "duration_minutes": run.duration_minutes,
+                    "seconds_per_session": run.seconds_per_session,
                 },
             )
 

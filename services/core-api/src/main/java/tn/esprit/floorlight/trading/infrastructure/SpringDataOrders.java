@@ -12,6 +12,7 @@ import tn.esprit.floorlight.trading.domain.Order;
 import tn.esprit.floorlight.trading.domain.OrderStatus;
 import tn.esprit.floorlight.trading.domain.Orders;
 import tn.esprit.floorlight.trading.domain.OwnerOrderActivity;
+import tn.esprit.floorlight.trading.domain.PortfolioOrderCount;
 
 /**
  * Implémentation du port {@link Orders} par Spring Data JPA. L'entité s'appelle « TradingOrder » en
@@ -68,4 +69,14 @@ public interface SpringDataOrders extends JpaRepository<Order, UUID>, Orders {
             + " SUM(CASE WHEN o.createdAt >= :since THEN 1L ELSE 0L END), MAX(o.createdAt))"
             + " FROM TradingOrder o GROUP BY o.ownerId")
     List<OwnerOrderActivity> activityByOwner(@Param("since") Instant since);
+
+    @Override
+    @Query("SELECT COUNT(o) FROM TradingOrder o WHERE o.portfolioId = :portfolioId AND o.createdAt >= :since")
+    long countByPortfolioSince(@Param("portfolioId") UUID portfolioId, @Param("since") Instant since);
+
+    @Override
+    @Query("SELECT new tn.esprit.floorlight.trading.domain.PortfolioOrderCount(o.portfolioId, COUNT(o))"
+            + " FROM TradingOrder o WHERE o.portfolioId IN :portfolioIds AND o.filledQuantity > 0"
+            + " GROUP BY o.portfolioId")
+    List<PortfolioOrderCount> executedCountByPortfolio(@Param("portfolioIds") Collection<UUID> portfolioIds);
 }

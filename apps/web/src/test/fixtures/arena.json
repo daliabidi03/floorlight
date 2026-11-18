@@ -18,7 +18,11 @@
         "portfolioId": "7e8b0102-84ee-4156-99ad-9cd143ff239d",
         "joinedAt": "2026-11-03T02:56:32.155379Z",
         "finalRank": null
-      }
+      },
+      "isPublished": true,
+      "entriesCloseAt": "2026-11-09T22:24:00Z",
+      "announcements": [],
+      "isOpenForEntries": true
     },
     {
       "id": "061bffca-ab68-463a-a6e7-9bd275364340",
@@ -38,7 +42,11 @@
         "portfolioId": "64710b0a-9bf6-4e9f-b359-fc8e0637ddf8",
         "joinedAt": "2026-11-03T02:56:31.988092Z",
         "finalRank": null
-      }
+      },
+      "isPublished": true,
+      "entriesCloseAt": "2026-11-08T17:18:31Z",
+      "announcements": [],
+      "isOpenForEntries": true
     },
     {
       "id": "fc0f548e-b3b5-4c97-9db8-93ca1eaf4c7d",
@@ -58,7 +66,11 @@
         "portfolioId": "88f13552-ff6a-4451-a0fa-95146159cf1a",
         "joinedAt": "2026-11-03T02:56:32.116468Z",
         "finalRank": 2
-      }
+      },
+      "isPublished": true,
+      "entriesCloseAt": "2026-11-03T02:46:19Z",
+      "announcements": [],
+      "isOpenForEntries": false
     }
   ],
   "instructorList": [
@@ -76,7 +88,11 @@
       "isArchived": false,
       "isFinalized": false,
       "isEditable": true,
-      "myEntry": null
+      "myEntry": null,
+      "isPublished": true,
+      "entriesCloseAt": "2026-11-09T22:24:00Z",
+      "announcements": [],
+      "isOpenForEntries": true
     },
     {
       "id": "061bffca-ab68-463a-a6e7-9bd275364340",
@@ -92,7 +108,11 @@
       "isArchived": false,
       "isFinalized": false,
       "isEditable": false,
-      "myEntry": null
+      "myEntry": null,
+      "isPublished": true,
+      "entriesCloseAt": "2026-11-08T17:18:31Z",
+      "announcements": [],
+      "isOpenForEntries": true
     },
     {
       "id": "fc0f548e-b3b5-4c97-9db8-93ca1eaf4c7d",
@@ -108,7 +128,11 @@
       "isArchived": false,
       "isFinalized": true,
       "isEditable": false,
-      "myEntry": null
+      "myEntry": null,
+      "isPublished": true,
+      "entriesCloseAt": "2026-11-03T02:46:19Z",
+      "announcements": [],
+      "isOpenForEntries": false
     }
   ],
   "running": {
@@ -130,7 +154,11 @@
         "portfolioId": "64710b0a-9bf6-4e9f-b359-fc8e0637ddf8",
         "joinedAt": "2026-11-03T02:56:31.988092Z",
         "finalRank": null
-      }
+      },
+      "isPublished": true,
+      "entriesCloseAt": "2026-11-08T17:18:31Z",
+      "announcements": [],
+      "isOpenForEntries": true
     },
     "isFinal": false,
     "asOf": "2026-11-03T02:56:32.865209833Z",
@@ -142,16 +170,20 @@
         "totalValue": "100000.00",
         "totalReturn": 0,
         "maxDrawdown": 0,
-        "score": 0
+        "score": 0,
+        "sharpeRatio": null,
+        "orderCount": 3
       },
       {
         "rank": 2,
         "displayName": "Trader (démo)",
         "isMe": true,
         "totalValue": "99998.89",
-        "totalReturn": -0.000011100000000041632,
-        "maxDrawdown": 0.000011100000000005821,
-        "score": -0.000016650000000044542
+        "totalReturn": -1.1100000000041632e-5,
+        "maxDrawdown": 1.1100000000005821e-5,
+        "score": -1.6650000000044542e-5,
+        "sharpeRatio": null,
+        "orderCount": 3
       }
     ]
   },
@@ -174,7 +206,11 @@
         "portfolioId": "7e8b0102-84ee-4156-99ad-9cd143ff239d",
         "joinedAt": "2026-11-03T02:56:32.155379Z",
         "finalRank": null
-      }
+      },
+      "isPublished": true,
+      "entriesCloseAt": "2026-11-09T22:24:00Z",
+      "announcements": [],
+      "isOpenForEntries": true
     },
     "isFinal": false,
     "asOf": "2026-11-03T02:56:32.895790583Z",
@@ -186,7 +222,9 @@
         "totalValue": "100000.00",
         "totalReturn": 0,
         "maxDrawdown": 0,
-        "score": 0
+        "score": 0,
+        "sharpeRatio": null,
+        "orderCount": 3
       }
     ]
   },
@@ -209,7 +247,11 @@
         "portfolioId": "88f13552-ff6a-4451-a0fa-95146159cf1a",
         "joinedAt": "2026-11-03T02:56:32.116468Z",
         "finalRank": 2
-      }
+      },
+      "isPublished": true,
+      "entriesCloseAt": "2026-11-03T02:46:19Z",
+      "announcements": [],
+      "isOpenForEntries": false
     },
     "isFinal": true,
     "asOf": "2026-11-03T02:58:31.729Z",
@@ -221,16 +263,20 @@
         "totalValue": "100000",
         "totalReturn": 0,
         "maxDrawdown": 0,
-        "score": 0
+        "score": 0,
+        "sharpeRatio": null,
+        "orderCount": 3
       },
       {
         "rank": 2,
         "displayName": "Trader (démo)",
         "isMe": true,
         "totalValue": "99998.86",
-        "totalReturn": -0.000011399999999994748,
-        "maxDrawdown": 0.000011399999999994178,
-        "score": -0.000017099999999991837
+        "totalReturn": -1.1399999999994748e-5,
+        "maxDrawdown": 1.1399999999994178e-5,
+        "score": -1.7099999999991837e-5,
+        "sharpeRatio": null,
+        "orderCount": 3
       }
     ]
   },

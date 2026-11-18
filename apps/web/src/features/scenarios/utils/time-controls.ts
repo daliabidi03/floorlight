@@ -16,6 +16,16 @@ export type PlaySpeed = (typeof PLAY_SPEEDS)[number]["value"];
 
 export const DEFAULT_SPEED: PlaySpeed = "normal";
 
+/** Le rythme de la durée choisie dans la Salle des jeux (EXT-153), en plus des quatre vitesses. */
+export const CHOSEN_SPEED = "chosen";
+
+export type ClockSpeed = PlaySpeed | typeof CHOSEN_SPEED;
+
+/** Les secondes par séance d'une vitesse ; « chosen » : celles de la durée choisie. */
+export function clockSeconds(speed: ClockSpeed, chosenSeconds: number | null): number {
+  return speed === CHOSEN_SPEED ? (chosenSeconds ?? 0) : secondsPerSession(speed);
+}
+
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
 const MS_PER_SECOND = 1000;
@@ -52,7 +62,15 @@ export function compressionText(
   run: Pick<ScenarioRunResponse, "sessionCount" | "scenario">,
   speed: PlaySpeed,
 ): string {
-  const played = durationText(run.sessionCount * secondsPerSession(speed));
+  return compressionTextFor(run, secondsPerSession(speed));
+}
+
+/** Le même, pour un rythme donné en secondes par séance. */
+export function compressionTextFor(
+  run: Pick<ScenarioRunResponse, "sessionCount" | "scenario">,
+  seconds: number,
+): string {
+  const played = durationText(run.sessionCount * seconds);
   const history = run.scenario.history ?? null;
   if (history === null) {
     return `${String(run.sessionCount)} séances de bourse jouées en ${played}`;

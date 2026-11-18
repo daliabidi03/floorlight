@@ -105,15 +105,40 @@ describe("L'Arène : concours (FOR-06)", () => {
       await screen.findByRole("heading", { level: 1, name: "Arène des traders" }),
     ).toBeVisible();
     const list = await screen.findByRole("region", { name: "Concours" });
-    const titles = (await within(list).findAllByRole("heading", { level: 2 })).map(
+    const titles = (await within(list).findAllByRole("heading", { level: 3 })).map(
       (heading) => heading.textContent,
     );
     expect(titles).toEqual(["Concours de novembre", "Semaine des taux", "Sprint d'une heure"]);
+    // Le calendrier par mois, puis l'historique des concours passés (EXT-155, EXT-156)
+    expect(
+      within(list)
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["novembre 2026", "Concours passés"]);
     expect(screen.getByText("Classé 2e sur 2")).toBeVisible();
     expect(screen.getByRole("heading", { name: "Comment se joue le classement" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Nouveau concours" })).toBeNull();
     // Inscrit partout : aucun bouton d'inscription
     expect(screen.queryByRole("button", { name: /^S'inscrire/ })).toBeNull();
+  });
+
+  it("le formateur voit ses brouillons et les publie (EXT-156)", async () => {
+    const user = userEvent.setup();
+    const [first, ...rest] = FAKE_INSTRUCTOR_COMPETITIONS;
+    const draft = { ...first, isPublished: false };
+    const published = vi.fn<FakeHandler>(() => jsonResponse(200, { ...draft, isPublished: true }));
+    await open(INSTRUCTOR, {
+      "GET /api/v1/competitions": () => jsonResponse(200, [draft, ...rest]),
+      [`POST /api/v1/competitions/${draft.id}/publication`]: published,
+    });
+
+    const card = await screen.findByRole("region", { name: draft.title });
+    expect(within(card).getByText("Brouillon")).toBeVisible();
+    await user.click(within(card).getByRole("button", { name: `Publier ${draft.title}` }));
+
+    await waitFor(() => {
+      expect(published).toHaveBeenCalledOnce();
+    });
   });
 
   it("s'inscrire à un concours ouvre le portefeuille dédié ; la carte le dit ensuite", async () => {

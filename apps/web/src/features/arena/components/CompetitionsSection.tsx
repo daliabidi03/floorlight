@@ -13,21 +13,20 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import {
   useCompetitionChanges,
+  useCompetitionNotices,
   useCompetitions,
   useJoinCompetitionAction,
 } from "../hooks/useCompetitions";
-import { STATUS_ORDER } from "../utils/competition-text";
+import { byMonth } from "../utils/competition-text";
 import { CompetitionCard } from "./CompetitionCard";
 import { CompetitionEditorModal } from "./CompetitionEditorModal";
 import { ScoreExplanation } from "./ScoreExplanation";
 
-/** Ceux qui se jouent d'abord, puis ceux qui arrivent, puis les terminés ; chacun par date de début. */
-function inListOrder(competitions: CompetitionResponse[]): CompetitionResponse[] {
-  return [...competitions].sort(
-    (first, second) =>
-      STATUS_ORDER.indexOf(first.status) - STATUS_ORDER.indexOf(second.status) ||
-      first.startsAt.localeCompare(second.startsAt),
-  );
+/** Les terminés, du plus récent au plus ancien : l'historique des concours (EXT-156). */
+function pastOnes(competitions: CompetitionResponse[]): CompetitionResponse[] {
+  return competitions
+    .filter((competition) => competition.status === "FINISHED")
+    .sort((first, second) => second.endsAt.localeCompare(first.endsAt));
 }
 
 /** `/arena?nouveau=concours` ouvre l'éditeur d'un nouveau concours (action rapide, EXT-126). */
@@ -47,6 +46,7 @@ export function CompetitionsSection() {
   const canJoin = hasPermission("order:place");
   const { competitions, error, retry } = useCompetitions();
   const join = useJoinCompetitionAction();
+  const notices = useCompetitionNotices();
   const [params] = useSearchParams();
   const [editing, setEditing] = useState<Editing>(() =>
     canManage && params.get(NEW_PARAMETER) === NEW_COMPETITION ? { competition: null } : null,
@@ -58,6 +58,32 @@ export function CompetitionsSection() {
     changes.reset();
     setEditing({ competition });
   };
+  const renderCard = (competition: CompetitionResponse) => (
+    <CompetitionCard
+      key={competition.id}
+      competition={competition}
+      canJoin={canJoin}
+      isJoining={join.joiningId === competition.id}
+      onJoin={() => {
+        join.join(competition.id);
+      }}
+      onEdit={
+        canManage
+          ? () => {
+              openEditor(competition);
+            }
+          : null
+      }
+      onPublish={
+        canManage
+          ? () => {
+              notices.publish(competition.id);
+            }
+          : null
+      }
+      isPublishing={notices.publishingId === competition.id}
+    />
+  );
   return (
     <div className="flex flex-col gap-6">
       {canManage && (
@@ -76,6 +102,11 @@ export function CompetitionsSection() {
         <Notice tone="info" title="Vous suivez les concours sans y concourir">
           Concourir, c'est trader le portefeuille dédié pendant le concours : l'inscription est
           réservée aux comptes qui passent des ordres. Les classements restent ouverts.
+        </Notice>
+      )}
+      {notices.problem !== null && (
+        <Notice tone="warning" title="Publication impossible">
+          {notices.problem}
         </Notice>
       )}
       {join.problem !== null && (
@@ -103,24 +134,25 @@ export function CompetitionsSection() {
               }
             />
           ) : (
-            inListOrder(competitions).map((competition) => (
-              <CompetitionCard
-                key={competition.id}
-                competition={competition}
-                canJoin={canJoin}
-                isJoining={join.joiningId === competition.id}
-                onJoin={() => {
-                  join.join(competition.id);
-                }}
-                onEdit={
-                  canManage
-                    ? () => {
-                        openEditor(competition);
-                      }
-                    : null
-                }
-              />
-            ))
+            <>
+              {/* Le calendrier (EXT-155) : en cours et à venir, par mois de début */}
+              {byMonth(competitions.filter((competition) => competition.status !== "FINISHED")).map(
+                (group) => (
+                  <div key={group.month} className="flex flex-col gap-4">
+                    <h2 className="text-sm font-medium text-text-muted first-letter:uppercase">
+                      {group.month}
+                    </h2>
+                    {group.competitions.map(renderCard)}
+                  </div>
+                ),
+              )}
+              {pastOnes(competitions).length > 0 && (
+                <div className="flex flex-col gap-4">
+                  <h2 className="text-sm font-medium text-text-muted">Concours passés</h2>
+                  {pastOnes(competitions).map(renderCard)}
+                </div>
+              )}
+            </>
           )}
         </section>
         <ScoreExplanation />

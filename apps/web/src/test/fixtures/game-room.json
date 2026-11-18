@@ -21,7 +21,18 @@
             "isPassed": false,
             "bestScore": null,
             "attempts": 0,
-            "places": []
+            "places": [],
+            "briefing": {
+              "context": "Un marché calme, sans nouvelle : l'occasion d'apprendre à tenir une position.",
+              "objective": "Finir avec un rendement d'au moins 1 %.",
+              "allowedLoss": 0.15,
+              "rules": [
+                "Au-delà de 15 % de perte depuis le plus haut, le niveau est perdu, même si vous finissez en gain."
+              ],
+              "watch": ["Les actifs : Action A, Obligation B."],
+              "sessions": 20,
+              "isReal": false
+            }
           },
           {
             "code": "la-rumeur",

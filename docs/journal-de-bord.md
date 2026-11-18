@@ -5,6 +5,41 @@
 
 ---
 
+## 17/11/2026 (fin d'après-midi) — Lots D, E et F : code fini ; la nuit, vérification et mise en ligne
+
+Branche du lot E : `feature/EXT-152-salle-des-jeux-arene`, partie du lot D.
+
+### Fait
+
+- **Lot D fini.** EXT-150 : « Comment lire cette page ? » lit la page ouverte. EXT-151 : Dali en plein écran (`/dali`). ADR-092.
+- **Lot E, Salle des jeux** :
+  - EXT-152 : briefing avant chaque partie ;
+  - EXT-153 : durée de 15 à 30 minutes (F-GAM-08, alembic 0054) ;
+  - EXT-154 : débriefing avec la leçon, l'origine du scénario, les ordres et la durée.
+- **Lot E, Arène** (ADR-093, V95) :
+  - EXT-155 : calendrier par mois, concours passés, Sharpe quotidien (F-ARN-03) et ordres par participant ;
+  - EXT-156 : brouillon et publication, annonces, inscriptions closes au dernier cinquième, 50 ordres par jour.
+- **Lot F :**
+  - guides complétés à la fin, pour que les identifiants de Dali ne bougent pas ;
+  - 26 captures « avant » du site en ligne, avec les mots comptés ;
+  - rapport `docs/rapport/rapport-ext131-160.md` rédigé.
+- **Trouvé en route, corrigé :**
+  - un nom de schéma en double (`AnnouncementResponse`) aurait cassé le contrat des annonces de l'administration ;
+  - le navigateur décidait seul si un concours accepte les inscriptions : c'est désormais le serveur ;
+  - deux tours de Dali (C27.2, C28.1) dont la page a changé sont sortis du rejeu jusqu'à la mesure réelle (ADR-092).
+
+### Cette nuit (1 h à 7 h)
+
+1. Pour chaque lot dans l'ordre A, B, C, D, E :
+   - `task check` puis `task test:e2e:stack` ;
+   - fusion seulement si tout est vert ;
+   - mise en ligne conteneur par conteneur, une étiquette de retour posée avant chaque changement.
+2. Lighthouse : accueil, quatre tableaux de bord, écrans retravaillés.
+3. Mesure réelle de Dali, une seule fois. Elle réenregistre le rejeu et vide les listes de tours mis à part.
+4. À 7 h, si tout n'est pas vert et en ligne : retour aux étiquettes pour les services touchés.
+
+---
+
 ## 17/11/2026 (soir, suite) — Lot D en cours : export, agent IA, Dali (EXT-147 à EXT-149)
 
 Branche `feature/EXT-147-export-agent-dali`, partie du lot C.

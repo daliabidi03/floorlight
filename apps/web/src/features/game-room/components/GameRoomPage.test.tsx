@@ -8,6 +8,7 @@ import {
   sessionHandlers,
   stubPlatform,
   TRADER_PERMISSIONS,
+  sentJson,
 } from "@/test/fake-api";
 import {
   FAKE_GAME_PASSED,
@@ -98,6 +99,14 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
     await user.click(
       await screen.findByRole("button", { name: "Jouer le niveau 1 : Le marché tranquille" }),
     );
+    // Le briefing d'abord (EXT-152), puis la durée choisie (EXT-153)
+    const briefing = await screen.findByRole("dialog", { name: "Briefing : Le marché tranquille" });
+    expect(within(briefing).getByText(/Un marché calme/)).toBeVisible();
+    expect(within(briefing).getByText(/15\s%\sdepuis le plus haut/)).toBeVisible();
+    expect(within(briefing).getByText("Les actifs : Action A, Obligation B.")).toBeVisible();
+    await user.click(within(briefing).getByRole("radio", { name: "30 min" }));
+    expect(within(briefing).getByText(/40 séances, une toutes les 45 s/)).toBeVisible();
+    await user.click(within(briefing).getByRole("button", { name: "Commencer la partie" }));
 
     // L'écran de la partie est chargé à la demande : sous forte charge, son fichier arrive après la
     // seconde d'attente par défaut (échecs du 12/11/2026 à une charge de 21, puis pendant task test)
@@ -108,10 +117,11 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
         LAZY_SCREEN_WAIT,
       ),
     ).toBeVisible();
-    expect(fetchSpy).toHaveBeenCalledWith(
-      "/api/v1/market/game-room/levels/marche-tranquille/runs",
-      expect.objectContaining({ method: "POST" }),
+    const call = fetchSpy.mock.calls.find(([url]) =>
+      url.endsWith("/levels/marche-tranquille/runs"),
     );
+    expect(call?.[1]).toMatchObject({ method: "POST" });
+    expect(sentJson(call?.[1])).toEqual({ durationMinutes: 30 });
   });
 
   it("dit pourquoi la salle ne s'affiche pas, et permet de réessayer", async () => {

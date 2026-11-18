@@ -16,6 +16,10 @@ const FIRST_REPORT_TIMEOUT_MS = 60_000;
  */
 test.describe("histoire de démonstration sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+  // Deux parcours par compte de l'histoire, qui partagent son quota (20 requêtes par seconde, rafale
+  // de 80, ADR-005 §9) : l'un après l'autre, dans l'ordre du fichier. En parallèle, le compte du
+  // débutant recevait des 429 (18/11/2026 : une page de l'application fait 33 à 40 requêtes)
+  test.describe.configure({ mode: "default" });
 
   test("un débutant qui progresse", async ({ page }) => {
     const consoleProblems = collectConsoleProblems(page);
@@ -32,9 +36,12 @@ test.describe("histoire de démonstration sur la plateforme démarrée", () => {
   test("un concours en cours", async ({ page }) => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, BEGINNER_EMAIL);
+    // Chaque page au repos avant la suivante, comme une personne qui lit
+    await page.waitForLoadState("networkidle");
     await page.goto("/arena");
     const card = page.getByRole("region", { name: COMPETITION_TITLE }).first();
     await expect(card.getByText("En cours")).toBeVisible();
+    await page.waitForLoadState("networkidle");
     await card.getByRole("link").first().click();
     const board = page.getByRole("table", { name: "Classement" });
     await expect(board.getByRole("row")).toHaveCount(PARTICIPANTS + 1);

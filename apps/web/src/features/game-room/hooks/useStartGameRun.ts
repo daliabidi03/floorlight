@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 
 import {
   getGetGameRoomQueryKey,
+  type StartGameRunRequestDurationMinutes,
   useStartGameRun as useStartGameRunMutation,
 } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -24,8 +25,8 @@ export function useStartGameRun() {
     },
   });
   return {
-    start: (levelCode: string) => {
-      mutation.mutate({ levelCode });
+    start: (levelCode: string, durationMinutes: StartGameRunRequestDurationMinutes = null) => {
+      mutation.mutate({ levelCode, data: { durationMinutes } });
     },
     startingCode: mutation.isPending ? mutation.variables.levelCode : null,
     problem: mutation.error === null ? null : toProblem(mutation.error).detail,

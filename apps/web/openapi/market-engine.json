@@ -13893,6 +13893,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/StartGameRunRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Request"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Successful Response",
@@ -25345,6 +25362,60 @@
         ],
         "title": "FundamentalsResponse"
       },
+      "GameBriefingResponse": {
+        "properties": {
+          "context": {
+            "type": "string",
+            "title": "Context"
+          },
+          "objective": {
+            "type": "string",
+            "title": "Objective"
+          },
+          "allowedLoss": {
+            "type": "number",
+            "title": "Allowedloss",
+            "description": "Perte maximale permise depuis le plus haut"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "watch": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Watch",
+            "description": "Ce qu'il faut surveiller pendant la partie"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions",
+            "description": "Séances de la partie telle qu'écrite (15 minutes)"
+          },
+          "isReal": {
+            "type": "boolean",
+            "title": "Isreal",
+            "description": "Vrai : une crise réelle, dont la durée ne change jamais"
+          }
+        },
+        "type": "object",
+        "required": [
+          "context",
+          "objective",
+          "allowedLoss",
+          "rules",
+          "watch",
+          "sessions",
+          "isReal"
+        ],
+        "title": "GameBriefingResponse",
+        "description": "Ce qu'on sait avant de jouer (EXT-152) ; rien de ce qui va arriver."
+      },
       "GameChapterResponse": {
         "properties": {
           "number": {
@@ -25453,6 +25524,17 @@
             "type": "array",
             "title": "Places",
             "description": "Places de cotation des instruments rejoués (crise réelle) ; aucune sinon"
+          },
+          "briefing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GameBriefingResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Le briefing ; aucun pour un scénario retiré"
           }
         },
         "type": "object",
@@ -25649,6 +25731,60 @@
             "type": "array",
             "title": "Better",
             "description": "Ce que vous auriez pu mieux faire"
+          },
+          "lesson": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lesson",
+            "description": "La leçon du scénario, donnée une fois la partie jugée"
+          },
+          "inspiration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inspiration",
+            "description": "D'où vient le scénario, donné une fois la partie jugée"
+          },
+          "orders": {
+            "type": "integer",
+            "title": "Orders",
+            "description": "Ordres passés pendant la partie",
+            "default": 0
+          },
+          "durationMinutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Durationminutes",
+            "description": "Durée choisie (15 à 30 minutes) ; vide : celle du scénario"
+          },
+          "secondsPerSession": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondspersession",
+            "description": "Le rythme de l'horloge pour finir dans la durée choisie"
           },
           "startedAt": {
             "type": "string",
@@ -34427,6 +34563,30 @@
           "at"
         ],
         "title": "SpotUsedResponse"
+      },
+      "StartGameRunRequest": {
+        "properties": {
+          "durationMinutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  15,
+                  20,
+                  25,
+                  30
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Durationminutes",
+            "description": "Durée choisie ; plus longue, une partie fictive ou simulée a plus de séances"
+          }
+        },
+        "type": "object",
+        "title": "StartGameRunRequest"
       },
       "StatusUpdate": {
         "properties": {

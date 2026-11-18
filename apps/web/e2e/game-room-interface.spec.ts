@@ -73,7 +73,7 @@ test.describe("Salle des jeux, interface seule", () => {
     await page.goto(`/game-room/runs/${INTERFACE_GAME_RUN_ID}`);
 
     const report = page.getByRole("region", { name: "Niveau réussi" });
-    await expect(report.getByRole("button", { name: "Niveau suivant" })).toBeVisible();
+    await expect(report.getByRole("link", { name: "Niveau suivant" })).toBeVisible();
     const reportAxe = await analyzeAccessibility(page);
     expect(reportAxe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
 

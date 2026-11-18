@@ -115,7 +115,12 @@ public enum PlatformModule {
                     USERS_EXPORTED,
                     AUDIT_LOG_EXPORTED,
                     ANNOUNCEMENT_SENT -> ADMINISTRATION;
-            case COMPETITION_CREATED, COMPETITION_UPDATED, COMPETITION_ARCHIVED, COMPETITION_JOINED -> ARENA;
+            case COMPETITION_CREATED,
+                    COMPETITION_UPDATED,
+                    COMPETITION_ARCHIVED,
+                    COMPETITION_JOINED,
+                    COMPETITION_PUBLISHED,
+                    COMPETITION_ANNOUNCED -> ARENA;
             case MARKET_SCENARIO_CREATED,
                     MARKET_SCENARIO_UPDATED,
                     MARKET_SCENARIO_ARCHIVED,

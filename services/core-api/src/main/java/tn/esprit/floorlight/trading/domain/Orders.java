@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.trading.domain;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,4 +30,10 @@ public interface Orders {
 
     /** Une ligne par propriétaire : ses ordres depuis {@code since}, et son dernier ordre (ADM-09). */
     List<OwnerOrderActivity> activityByOwner(Instant since);
+
+    /** Les ordres d'un portefeuille passés depuis {@code since} (garde-fou des concours, EXT-156). */
+    long countByPortfolioSince(UUID portfolioId, Instant since);
+
+    /** Par portefeuille, ses ordres au moins en partie exécutés (statistiques de l'Arène, EXT-155). */
+    List<PortfolioOrderCount> executedCountByPortfolio(Collection<UUID> portfolioIds);
 }

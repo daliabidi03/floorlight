@@ -542,7 +542,11 @@ def open_competition(session: Session) -> dict[str, Any]:
             "referenceCurrency": "USD",
         },
     )
-    return competition
+    # Un concours naît brouillon (EXT-156) : publié, les élèves de démonstration s'y inscrivent
+    published: dict[str, Any] = session.post(
+        f"/api/v1/competitions/{competition['id']}/publication"
+    )
+    return published
 
 
 def join_and_trade(

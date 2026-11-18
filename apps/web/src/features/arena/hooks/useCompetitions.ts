@@ -6,10 +6,12 @@ import {
   getGetCompetitionQueryKey,
   getListCompetitionsQueryKey,
   getListPortfoliosQueryKey,
+  useAnnounceToCompetition,
   useArchiveCompetition,
   useCreateCompetition,
   useGetCompetitionLeaderboard,
   useJoinCompetition,
+  usePublishCompetition,
   useListCompetitions,
   useUpdateCompetition,
 } from "@/shared/lib/api/generated/core-api";
@@ -127,5 +129,36 @@ export function useCompetitionChanges(onSaved: () => void) {
       update.reset();
       archive.reset();
     },
+  };
+}
+
+/** Publier un brouillon, écrire une annonce (EXT-156) : permission `competition:manage`. */
+export function useCompetitionNotices() {
+  const refresh = useCompetitionRefresh();
+  const publish = usePublishCompetition({
+    mutation: {
+      onSuccess: (_response, { competitionId }) => {
+        refresh(competitionId);
+      },
+    },
+  });
+  const announce = useAnnounceToCompetition({
+    mutation: {
+      onSuccess: (_response, { competitionId }) => {
+        refresh(competitionId);
+      },
+    },
+  });
+  const error = publish.error ?? announce.error;
+  return {
+    publish: (competitionId: string) => {
+      publish.mutate({ competitionId });
+    },
+    publishingId: publish.isPending ? publish.variables.competitionId : null,
+    announce: (competitionId: string, message: string, onDone: () => void) => {
+      announce.mutate({ competitionId, data: { message } }, { onSuccess: onDone });
+    },
+    isAnnouncing: announce.isPending,
+    problem: error === null ? null : toProblem(error).detail,
   };
 }

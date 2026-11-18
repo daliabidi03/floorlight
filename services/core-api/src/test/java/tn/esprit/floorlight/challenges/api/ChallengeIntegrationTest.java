@@ -136,9 +136,12 @@ class ChallengeIntegrationTest {
         competition.put("endsAt", startsAt.plus(Duration.ofDays(1)).toString());
         competition.put("initialCapital", "10000");
         competition.put("referenceCurrency", "USD");
-        return api.body(api.post("/api/v1/competitions", competition, instructor))
+        String competitionId = api.body(api.post("/api/v1/competitions", competition, instructor))
                 .get("id")
                 .asString();
+        // Un concours naît brouillon (EXT-156) : publié, les élèves s'y inscrivent
+        api.post("/api/v1/competitions/" + competitionId + "/publication", Map.of(), instructor);
+        return competitionId;
     }
 
     @Test

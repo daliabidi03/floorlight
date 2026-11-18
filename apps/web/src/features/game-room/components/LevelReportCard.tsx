@@ -2,25 +2,22 @@ import { ArrowRight, RotateCcw } from "lucide-react";
 
 import { formatNumber, formatPercent, formatRate } from "@/shared/i18n/format";
 import type { GameRunResponse } from "@/shared/lib/api/generated/market-engine";
-import { Button } from "@/shared/ui/Button";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 import { Notice } from "@/shared/ui/Notice";
 
 import { PASSED } from "../utils/game-labels";
 
+/** La Salle des jeux, briefing du niveau ouvert. */
+function briefingPath(levelCode: string): string {
+  return `/game-room?niveau=${encodeURIComponent(levelCode)}`;
+}
+
 /**
  * Le rapport de fin de niveau (EXT-41) : réussi ou non, et pourquoi ; ce qui s'est passé, puis ce
  * qui aurait pu être mieux fait, chaque phrase calculée à partir de la partie par market-engine.
  */
-export function LevelReportCard({
-  run,
-  onStart,
-  startingCode,
-}: {
-  run: GameRunResponse;
-  onStart: (levelCode: string) => void;
-  startingCode: string | null;
-}) {
+export function LevelReportCard({ run }: { run: GameRunResponse }) {
   const isPassed = run.status === PASSED;
   const nextLevelCode = run.nextLevelCode ?? null;
   return (
@@ -57,6 +54,15 @@ export function LevelReportCard({
             </dd>
           </div>
         </dl>
+        <p className="text-sm text-text-muted">
+          {run.orders === undefined || run.orders === 0
+            ? "Aucun ordre passé"
+            : `${formatNumber(run.orders, 0)} ${run.orders > 1 ? "ordres passés" : "ordre passé"}`}
+          {run.durationMinutes === undefined || run.durationMinutes === null
+            ? ""
+            : `, en une partie de ${String(run.durationMinutes)} minutes`}
+          .
+        </p>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <section aria-labelledby="ce-qui-s-est-passe">
             <h3 id="ce-qui-s-est-passe" className="font-medium text-text">
@@ -79,28 +85,34 @@ export function LevelReportCard({
             </ul>
           </section>
         </div>
+        {(run.lesson ?? null) !== null && (
+          <section aria-labelledby="la-lecon" className="flex flex-col gap-1">
+            <h3 id="la-lecon" className="font-medium text-text">
+              La leçon de ce niveau
+            </h3>
+            <p className="text-sm">{run.lesson}</p>
+            {(run.inspiration ?? null) !== null && (
+              <p className="text-sm text-text-muted">{run.inspiration}</p>
+            )}
+          </section>
+        )}
         <div className="flex flex-wrap gap-2">
+          {/* Chaque partie commence par son briefing (EXT-152) */}
           {isPassed && nextLevelCode !== null && (
-            <Button
-              onClick={() => {
-                onStart(nextLevelCode);
-              }}
-              disabled={startingCode !== null}
+            <ButtonLink
+              to={briefingPath(nextLevelCode)}
               icon={<ArrowRight size={16} aria-hidden="true" />}
             >
-              {startingCode === nextLevelCode ? "Préparation…" : "Niveau suivant"}
-            </Button>
+              Niveau suivant
+            </ButtonLink>
           )}
-          <Button
+          <ButtonLink
+            to={briefingPath(run.levelCode)}
             variant={isPassed ? "secondary" : "primary"}
-            onClick={() => {
-              onStart(run.levelCode);
-            }}
-            disabled={startingCode !== null}
             icon={<RotateCcw size={16} aria-hidden="true" />}
           >
-            {startingCode === run.levelCode ? "Préparation…" : "Rejouer ce niveau"}
-          </Button>
+            Rejouer ce niveau
+          </ButtonLink>
         </div>
         {run.disclaimer !== undefined && (
           <p className="text-sm text-text-muted">{run.disclaimer}</p>

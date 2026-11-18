@@ -33,6 +33,12 @@ test.describe("Salle des jeux sur la plateforme démarrée", () => {
     expect(roomAxe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
 
     await page.getByRole("button", { name: "Jouer le niveau 1 : Le marché tranquille" }).click();
+    // Le briefing avant la partie (EXT-152), puis la durée choisie (EXT-153) : 15 minutes est la
+    // durée de référence, où le niveau garde ses 20 séances (F-GAM-08 ; 20 minutes en donnerait 27)
+    const briefing = page.getByRole("dialog", { name: "Briefing : Le marché tranquille" });
+    await expect(briefing.getByRole("heading", { name: "À surveiller" })).toBeVisible();
+    await briefing.getByRole("radio", { name: "15 min" }).click();
+    await briefing.getByRole("button", { name: "Commencer la partie" }).click();
     await expect(page).toHaveURL(/\/game-room\/runs\//);
     await expect(
       page.getByRole("heading", { level: 1, name: "Le marché tranquille" }),

@@ -910,6 +910,51 @@
    "audience": "ALL"
   },
   {
+   "id": "guide:15",
+   "kind": "GUIDE",
+   "title": "Exporter son historique",
+   "text": "Dans Historique, Exporter en CSV télécharge toutes les transactions des filtres choisis, une ligne par exécution. Le fichier s'ouvre tel quel dans Excel en français. Chaque ligne donne : la date et l'heure dans votre fuseau, avec le fuseau ; l'instrument : symbole, nom, ISIN, classe, place, devise ; l'ordre : sens, type, validité, quantité, prix demandés et obtenu ; les coûts : fourchette, glissement, frais ; les montants dans les deux devises, le taux de change ; le résultat réalisé, la position et les liquidités après ; le feu de risque au moment de l'ordre, et son origine. Une ligne « …",
+   "link": "",
+   "source": "Guide de l'utilisateur, § 15 « Exporter son historique »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:16",
+   "kind": "GUIDE",
+   "title": "Structuration : portefeuilles modèles et politiques",
+   "text": "Dans Laboratoire › Structuration : Portefeuilles modèles. L'analyste compose un modèle (des instruments et leur part, 100 % en tout) et le compare aux autres : volatilité, VaR, perte maximale, lignes effectives, ratio de diversification. Publié, il est lu par tous ; personne ne trade à votre place, vous vous en inspirez. Politiques. L'analyste propose des limites de répartition (par secteur, zone, classe, devise ou instrument) ; l'administrateur les valide ou les refuse. Validée, une politique s'adopte pour un de vos portefeuilles personnels : ses règles deviennent ses limites. Aucun ordre …",
+   "link": "",
+   "source": "Guide de l'utilisateur, § 16 « Structuration : portefeuilles modèles et politiques »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:17",
+   "kind": "GUIDE",
+   "title": "La Salle des jeux : briefing et durée",
+   "text": "Jouer ouvre d'abord le briefing : le contexte ; l'objectif ; les règles ; la perte permise ; ce qu'il faut surveiller. Choisissez ensuite la durée, de 15 à 30 minutes. Plus longue, une partie inventée ou simulée a plus de séances. Une crise réelle garde ses vraies séances : seule l'horloge ralentit. La vitesse « Durée choisie » finit la partie à l'heure. À la fin, le rapport ajoute la leçon du niveau, le nombre d'ordres passés et la durée jouée.",
+   "link": "",
+   "source": "Guide de l'utilisateur, § 17 « La Salle des jeux : briefing et durée »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:18",
+   "kind": "GUIDE",
+   "title": "Animer un concours (formateur)",
+   "text": "1. Nouveau concours : titre, règles, dates, capital. Il naît brouillon : les élèves ne le voient pas. 2. Publier le rend visible. 3. Sur sa page, Nouvelle annonce écrit un message lu par tous. L'Arène range les concours par mois, puis les concours passés. Le classement donne, pour chaque participant, le rendement, la perte maximale, le Sharpe (dès cinq jours) et les ordres exécutés. Chaque concours a ses garde-fous : les inscriptions ferment dans le dernier cinquième du concours ; un portefeuille de concours passe au plus 50 ordres par jour.",
+   "link": "",
+   "source": "Guide de l'utilisateur, § 18 « Animer un concours (formateur) »",
+   "audience": "ALL"
+  },
+  {
+   "id": "guide:19",
+   "kind": "GUIDE",
+   "title": "Dali, page par page et en plein écran",
+   "text": "Dans le panneau de Dali, Comment lire cette page ? montre : le but de la page ; ses blocs dans l'ordre (un clic y mène) ; la nature de ses données ; les sources qu'elle cite. Le bouton en haut du panneau ouvre Dali en plein écran, avec ce qu'il sait faire et ce qu'il ne fait jamais. Il ne donne jamais de conseil en investissement.",
+   "link": "",
+   "source": "Guide de l'utilisateur, § 19 « Dali, page par page et en plein écran »",
+   "audience": "ALL"
+  },
+  {
    "id": "comprehension:1",
    "kind": "GUIDE",
    "title": "Le projet en une page",
@@ -2827,6 +2872,69 @@
    "audience": "ALL"
   },
   {
+   "id": "comprehension:12",
+   "kind": "GUIDE",
+   "title": "La mission « produit réel » (17/11/2026)",
+   "text": "Six lots, une décision par ADR (088 à 093) :",
+   "link": "",
+   "source": "Guide de compréhension, § 12 « La mission « produit réel » (17/11/2026) »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:12:1",
+   "kind": "GUIDE",
+   "title": "A",
+   "text": "Ce qui change : Accueil sans la section des profils ; barre du haut en une pastille ; icônes Lucide ; tableaux de bord avec moins de texte. Pourquoi ce choix : données d'abord, l'explication derrière « ? » (ADR-088).",
+   "link": "",
+   "source": "Guide de compréhension, § 12 « La mission « produit réel » (17/11/2026) »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:12:2",
+   "kind": "GUIDE",
+   "title": "B",
+   "text": "Ce qui change : Risk Lab : trois sévérités, banques de l'EBA et de la Fed, transparence, stress tests publiés pour tous, point de rupture, tornade, crédit Vasicek, LCR, pairs, actuariat guidé. Pourquoi ce choix : des chiffres de superviseurs, jamais recalculés ; ce qui n'est pas sourçable est dit (ADR-089).",
+   "link": "",
+   "source": "Guide de compréhension, § 12 « La mission « produit réel » (17/11/2026) »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:12:3",
+   "kind": "GUIDE",
+   "title": "C",
+   "text": "Ce qui change : Diversification et règles par secteur et zone avant l'ordre ; module Structuration. Pourquoi ce choix : un modèle inspire, une politique validée encadre, aucun ordre n'est passé à la place du trader (ADR-090).",
+   "link": "",
+   "source": "Guide de compréhension, § 12 « La mission « produit réel » (17/11/2026) »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:12:4",
+   "kind": "GUIDE",
+   "title": "D",
+   "text": "Ce qui change : Export détaillé de l'historique ; fiche du modèle de l'agent ; Dali corrigé, « Comment lire cette page ? », Dali plein écran. Pourquoi ce choix : écrit par le serveur, rien de reconstitué (ADR-091) ; corrections sans toucher aux prompts, le rejeu fait preuve (ADR-092).",
+   "link": "",
+   "source": "Guide de compréhension, § 12 « La mission « produit réel » (17/11/2026) »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:12:5",
+   "kind": "GUIDE",
+   "title": "E",
+   "text": "Ce qui change : Salle des jeux : briefing, durée choisie, débriefing ; Arène : brouillon, annonces, calendrier, Sharpe, garde-fous. Pourquoi ce choix : ADR-093 ; F-GAM-08 et F-ARN-03.",
+   "link": "",
+   "source": "Guide de compréhension, § 12 « La mission « produit réel » (17/11/2026) »",
+   "audience": "ALL"
+  },
+  {
+   "id": "comprehension:12:6",
+   "kind": "GUIDE",
+   "title": "F",
+   "text": "Ce qui change : Guides, captures avant/après, rapport rapport-ext131-160.md.",
+   "link": "",
+   "source": "Guide de compréhension, § 12 « La mission « produit réel » (17/11/2026) »",
+   "audience": "ALL"
+  },
+  {
    "id": "method:catalogue",
    "kind": "METHOD",
    "title": "Instruments, places et sources",
@@ -3961,6 +4069,15 @@
    "audience": "ALL"
   },
   {
+   "id": "formula:F-ARN-03",
+   "kind": "FORMULA",
+   "title": "F-ARN-03 — Sharpe quotidien d'un participant",
+   "text": "Exigence : EXT-155. Définition : sur le dernier relevé de chaque jour (UTC) du portefeuille de concours, les rendements quotidiens simples rt = Vt / V t−1 − 1 ; Sharpe = (r̄)/(sr) √(252), sr l'écart-type de l'échantillon (n − 1), sans taux sans risque (un concours dure quelques jours ou semaines : l'écart serait plus petit que l'arrondi). Moins de cinq rendements, ou aucune variation : pas de ratio (« — » à l'écran). Exemple calculé à la main : 100 ; 101 ; 99,99 ; 101,9898 ; 101,9898 ; 103,009698 → rendements +1 %, −1 %, +2 %, 0 %, +1 % ; moyenne 0,6 %, écart-type 1,1402 % ; Sharpe = 0,006 / …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ARN-03",
+   "audience": "ALL"
+  },
+  {
    "id": "formula:F-AI-01",
    "kind": "FORMULA",
    "title": "F-AI-01 — Cible et variables de la prédiction de tendance",
@@ -4723,6 +4840,15 @@
    "text": "Définition. Q-learning tabulaire. État : 4 · [P(t) > P(t − 1)] + 2 · [P(t) > moyenne des 3 derniers cours] + [investi]. Actions : liquidités (0) ou investi (1). Gain d'une séance : a · ln(P(t + 1) / P(t)) − c · [a ≠ position], avec c = (fourchette / 2 + courtage) / 10 000, le coût d'un achat ou d'une vente du modèle d'exécution (impact non compté). Mise à jour Q(s, a) ← Q(s, a) + α · (r + γ · max Q(s′, ·) − Q(s, a)), α = 0,1, γ = 0,95, exploration ε = 0,1 ; 400 histoires de 10 séances tirées d'un GBM calibré sur les séances jouées. Puis 200 autres histoires : rendement moyen de l'agent face à …",
    "link": "",
    "source": "docs/formules.md, fiche F-GAM-07",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-GAM-08",
+   "kind": "FORMULA",
+   "title": "F-GAM-08 — Durée choisie d'une partie : séances et rythme de l'horloge",
+   "text": "Exigence : EXT-153. Définition : une partie se joue en m ∈ \\15, 20, 25, 30\\ minutes. 15 minutes est la partie telle que le scénario l'écrit (n0 séances). Pour un scénario fictif ou simulé : n = min (n max, max (n min, arrondi(n0 · m / 15))), avec n min = max (10, phases) et n max = min (60, 30 × phases) ; chaque phase garde sa part de la durée et son mouvement total (rescaledphases, EXT-49). Une crise réelle garde ses n0 séances, celles qui ont eu lieu (règle d'or 19). L'horloge avance d'une séance toutes les 60 m / n secondes. Exemple calculé à la main : deux phases de 5 séances (n0 = 10). …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-GAM-08",
    "audience": "ALL"
   },
   {
@@ -5551,6 +5677,15 @@
    "text": "Prolonge : ADR-078 (Dali en RAG), ADR-084 (mesure et rejeu). Le constat (mesure du 17/11, 29 tours faux sur 96) L'enregistrement des réponses du modèle (dali/recording/answers.jsonl) montre trois erreurs de compréhension. La recherche et la rédaction n'y sont pour rien : D1 — Une correction après la compréhension, pas un nouveau prompt Les trois règles, chacune avec sa condition : 1. Définition. Le message demande une définition (« c'est quoi », « c koi », « chnowa », « what is »…), même dans une suite : « et le réalisé ? » après « c koi le p&l latent ». Il ne parle pas de ses propres …",
    "link": "",
    "source": "docs/decisions/ADR-092-dali-apres-la-mesure-du-17-novembre.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-093",
+   "kind": "DECISION",
+   "title": "ADR-093 — L'Arène animée par le formateur et gardée contre la triche",
+   "text": "Prolonge : ADR-026 (l'Arène). Formule : F-ARN-03. Ce qui existait Concours avec règles, portefeuille dédié et sans remise à zéro, ordres limités aux dates du concours, classement ajusté au risque, en direct puis figé, et neuf badges. D1 — Brouillon, puis publication (V95) Un concours naît brouillon. Seul qui gère les concours le voit (competition:manage) ; pour un élève, il n'existe pas (404, comme un concours archivé). Publier » le montre aux élèves, une fois pour toutes. Le geste est audité (COMPETITIONPUBLISHED). Les concours d'avant restent visibles : ils sont publiés à leur date de …",
+   "link": "",
+   "source": "docs/decisions/ADR-093-arene-animee-et-gardee.md",
    "audience": "ALL"
   },
   {

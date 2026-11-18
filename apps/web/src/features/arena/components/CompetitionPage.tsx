@@ -33,10 +33,23 @@ import { CompetitionEditorModal } from "./CompetitionEditorModal";
 import { LeaderboardTable } from "./LeaderboardTable";
 import { competitionStep } from "../utils/arena-steps";
 import { ArenaTabGuide } from "./ArenaTabGuide";
+import { CompetitionAnnouncements } from "./CompetitionAnnouncements";
 import { MyEntryCard } from "./MyEntryCard";
 import { ScoreExplanation } from "./ScoreExplanation";
 import { StatusPill } from "./StatusPill";
 import { PagePurpose } from "@/shared/ui/PagePurpose";
+
+/**
+ * Ce que la plateforme garantit dans chaque concours (EXT-156, ADR-093), en phrases courtes : le
+ * premier écran du classement reste sous 120 mots (règle 1, EXT-87).
+ */
+const COMPETITION_SAFEGUARDS = [
+  "Portefeuille dédié, jamais remis à zéro.",
+  "Ordres du début à la fin seulement.",
+  "50 ordres par jour au plus.",
+  "Inscriptions closes au dernier cinquième.",
+  "Cours réels différés si une source existe, sinon simulés, toujours signalés.",
+];
 
 /** Qui mène, et où j'en suis : la phrase à retenir du classement. */
 function takeaway(leaderboard: LeaderboardResponse): string | null {
@@ -166,8 +179,18 @@ export function CompetitionPage() {
             <Card title="Règles" headingLevel={2}>
               <p className="text-sm whitespace-pre-line">{competition.description}</p>
               <p className="mt-3 text-sm whitespace-pre-line">{competition.rules}</p>
+              {/* Les garde-fous de la plateforme (EXT-156), les mêmes pour tous les concours */}
+              <ul className="mt-3 flex list-disc flex-col gap-1 pl-5 text-sm text-text-muted">
+                {COMPETITION_SAFEGUARDS.map((rule) => (
+                  <li key={rule}>{rule}</li>
+                ))}
+              </ul>
             </Card>
           </div>
+          <CompetitionAnnouncements
+            competition={competition}
+            canManage={hasPermission("competition:manage")}
+          />
           {/* Toute la largeur : les six colonnes du classement se lisent sans défiler */}
           <Card
             title={leaderboard.isFinal ? "Classement final" : "Classement en direct"}

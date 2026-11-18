@@ -58,3 +58,19 @@ export function asOfText(leaderboard: LeaderboardResponse): string {
     ? `Figé à la fin du concours, le ${formatDateTime(leaderboard.asOf)}.`
     : `Valeurs du ${formatDateTime(leaderboard.asOf)}, relues chaque minute.`;
 }
+
+const MONTH = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+
+/** Le calendrier (EXT-155) : les concours à venir ou en cours, par mois de début, dans l'ordre. */
+export function byMonth(
+  competitions: CompetitionResponse[],
+): { month: string; competitions: CompetitionResponse[] }[] {
+  const months = new Map<string, CompetitionResponse[]>();
+  for (const competition of [...competitions].sort((first, second) =>
+    first.startsAt.localeCompare(second.startsAt),
+  )) {
+    const month = MONTH.format(new Date(competition.startsAt));
+    months.set(month, [...(months.get(month) ?? []), competition]);
+  }
+  return [...months.entries()].map(([month, items]) => ({ month, competitions: items }));
+}

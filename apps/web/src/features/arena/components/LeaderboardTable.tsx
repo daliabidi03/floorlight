@@ -1,5 +1,5 @@
 import { formatAmount, type ReferenceCurrency } from "@/shared/i18n/currencies";
-import { formatPercent, formatPoints, formatRate } from "@/shared/i18n/format";
+import { formatNumber, formatPercent, formatPoints, formatRate } from "@/shared/i18n/format";
 import type { StandingResponse } from "@/shared/lib/api/generated/core-api";
 import { DataTable } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -78,6 +78,26 @@ export function LeaderboardTable({
           render: (standing) => formatRate(standing.maxDrawdown, RATIO_DECIMALS),
           sortValue: (standing) => standing.maxDrawdown,
           csvValue: (standing) => String(standing.maxDrawdown),
+        },
+        {
+          // Par participant (EXT-155) : Sharpe quotidien (F-ARN-03) et ordres exécutés
+          key: "sharpeRatio",
+          header: "Sharpe",
+          glossaryCode: "sharpe-ratio",
+          isNumeric: true,
+          render: (standing) =>
+            standing.sharpeRatio === null ? "—" : formatNumber(standing.sharpeRatio, 2),
+          sortValue: (standing) => standing.sharpeRatio ?? Number.NEGATIVE_INFINITY,
+          csvValue: (standing) =>
+            standing.sharpeRatio === null ? "" : String(standing.sharpeRatio),
+        },
+        {
+          key: "orderCount",
+          header: "Ordres",
+          isNumeric: true,
+          render: (standing) => formatNumber(standing.orderCount, 0),
+          sortValue: (standing) => standing.orderCount,
+          csvValue: (standing) => String(standing.orderCount),
         },
         {
           key: "totalValue",

@@ -213,6 +213,7 @@ test.describe("tous les écrans, dans le thème de leur espace", () => {
     // Une vraie partie du premier niveau de la Salle des jeux (EXT-40)
     await page.goto("/game-room");
     await page.getByRole("button", { name: "Jouer le niveau 1 : Le marché tranquille" }).click();
+    await page.getByRole("button", { name: "Commencer la partie" }).click();
     await page.waitForURL(/\/game-room\/runs\//);
     const gameRunPath = new URL(page.url()).pathname;
     await watchLoadShifts(page);
