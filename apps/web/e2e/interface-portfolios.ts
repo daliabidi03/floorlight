@@ -188,6 +188,46 @@ const INTERFACE_RISK = {
   ],
   simulations: 10000,
   seed: 20261028,
+  // Diversification (EXT-143) : mêmes positions que ci-dessus, le reste en liquidités
+  allocations: [
+    {
+      dimension: "SECTOR",
+      lines: [
+        { key: "CASH", label: "Liquidités", weight: 0.9515 },
+        { key: "GOVERNMENT", label: "Emprunts d'État", weight: 0.0394 },
+        { key: "CONSUMER_STAPLES", label: "Consommation de base", weight: 0.0091 },
+      ],
+    },
+    {
+      dimension: "ZONE",
+      lines: [
+        { key: "CASH", label: "Liquidités", weight: 0.9515 },
+        { key: "NORTH_AMERICA", label: "Amérique du Nord", weight: 0.0485 },
+      ],
+    },
+    {
+      dimension: "ASSET_CLASS",
+      lines: [
+        { key: "CASH", label: "Liquidités", weight: 0.9515 },
+        { key: "BOND", label: "Obligations", weight: 0.0394 },
+        { key: "EQUITY", label: "Actions", weight: 0.0091 },
+      ],
+    },
+    {
+      dimension: "CURRENCY",
+      lines: [{ key: "USD", label: "USD", weight: 1 }],
+    },
+    {
+      dimension: "INSTRUMENT",
+      lines: [
+        { key: "CASH", label: "Liquidités", weight: 0.9515 },
+        { key: "UST-2031", label: "UST-2031", weight: 0.0394 },
+        { key: "KO", label: "KO", weight: 0.0091 },
+      ],
+    },
+  ],
+  diversificationRatio: 1.12,
+  topCorrelations: [{ first: "KO", second: "UST-2031", correlation: -0.12 }],
 };
 
 /** Un achat mesuré juste avant et juste après (RSK-04). */
