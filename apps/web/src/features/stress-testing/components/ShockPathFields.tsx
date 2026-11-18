@@ -22,13 +22,29 @@ interface ShockPathFieldsProps {
   linking?: ShockLinking;
 }
 
+function orderedBounds<T extends { variable: ShockVariable }>(
+  bounds: T[] | null,
+  deducible: ReadonlySet<ShockVariable>,
+): T[] | null {
+  if (bounds === null) {
+    return null;
+  }
+  return [
+    ...bounds.filter((bound) => !deducible.has(bound.variable)),
+    ...bounds.filter((bound) => deducible.has(bound.variable)),
+  ];
+}
+
 /** Les curseurs d'un scénario : une ligne par variable, une colonne par année (ST-SCN-01). */
 export function ShockPathFields({ horizon, paths, onChange, linking }: ShockPathFieldsProps) {
   const { bounds } = useShockBounds();
   const years = Array.from({ length: horizon }, (_, year) => year);
+  // Les causes d'abord, puis ce que le modèle sait déduire : on bouge une cause, on voit sous
+  // elle ses conséquences suivre (EXT-167)
+  const ordered = linking === undefined ? bounds : orderedBounds(bounds, linking.deducible);
   return (
     <div className="flex flex-col gap-6">
-      {bounds?.map((bound) => {
+      {ordered?.map((bound) => {
         const isDeducible = linking?.deducible.has(bound.variable) ?? false;
         const isLocked = linking?.locked.includes(bound.variable) ?? false;
         const isDeduced = linking?.deduced.includes(bound.variable) ?? false;
