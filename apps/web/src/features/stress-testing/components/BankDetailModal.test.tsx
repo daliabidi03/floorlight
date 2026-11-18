@@ -3,7 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { BankDetailResponse, BankSummaryResponse } from "@/shared/lib/api/generated/risk-lab";
+import type {
+  BankDetailResponse,
+  BankSummaryResponse,
+  StressRunSummaryResponse,
+} from "@/shared/lib/api/generated/risk-lab";
 import { stubPlatform } from "@/test/fake-api";
 import { jsonResponse, renderWithQueryClient } from "@/test/render";
 
