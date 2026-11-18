@@ -224,6 +224,8 @@ def test_a_bank_of_the_european_stress_test_can_be_stressed_like_any_other(
     run = api.get(f"{ROUTE}/{listed[0]['id']}", headers=headers).json()
 
     [stressed] = run["banks"]
+    # Ses montants sont en euros, et le résultat le dit
+    assert stressed["currency"] == "EUR"
     solvency = next(item for item in stressed["indicators"] if item["code"] == "SOLVENCY_RATIO")
     # Le départ est le CET1 publié par l'EBA ; la récession le fait baisser
     assert solvency["start"] == bank.profile.equity / bank.profile.risk_weighted_assets

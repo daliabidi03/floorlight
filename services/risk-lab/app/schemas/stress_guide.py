@@ -18,12 +18,15 @@ from app.domain.stress_guide import (
     CHANNEL_LABELS,
     DATA_ANSWERS,
     DATA_SOURCES,
+    IMPORTANCE_REASONS,
     INDICATOR_GUIDES,
     LIMITS,
     MODEL_ANSWERS,
     PURPOSE_ANSWERS,
+    TERM_GUIDES,
     VARIABLE_GUIDES,
     GuideAnswer,
+    Importance,
     SourceRef,
     ThresholdBasis,
     bank_choice,
@@ -78,6 +81,8 @@ class IndicatorGuideResponse(CamelModel):
     islamic_value: float | None = Field(
         description="Les banques islamiques au départ (publié par la BCT)"
     )
+    importance: Importance = Field(description="Repère d'importance (EXT-177)")
+    importance_reason: str
 
 
 class VariableGuideResponse(CamelModel):
@@ -121,12 +126,22 @@ class WhyAnswerResponse(CamelModel):
     sources: list[str]
 
 
+class TermGuideResponse(CamelModel):
+    code: str
+    term: str
+    definition: str
+    why: str
+    importance: Importance
+    importance_reason: str
+
+
 class StressGuideResponse(CamelModel):
     base_year: int = Field(description="Les bilans de départ, en fin d'année")
     years: list[int] = Field(description="Les années d'un scénario complet")
     purpose: list[GuideAnswerResponse]
     chain: list[ChainStepResponse]
     indicators: list[IndicatorGuideResponse]
+    terms: list[TermGuideResponse] = Field(description="Les termes techniques expliqués (EXT-177)")
     variables: list[VariableGuideResponse]
     scenarios: list[ScenarioGuideResponse]
     data: list[GuideAnswerResponse]
@@ -177,6 +192,8 @@ def _indicator(
         source=None if guide.source is None else _source(guide.source),
         conventional_value=starting_values.get(CONVENTIONAL_SECTOR, {}).get(code),
         islamic_value=starting_values.get(ISLAMIC_SECTOR, {}).get(code),
+        importance=guide.importance,
+        importance_reason=IMPORTANCE_REASONS[guide.importance],
     )
 
 
@@ -195,6 +212,17 @@ def to_stress_guide(
         purpose=_answers(PURPOSE_ANSWERS),
         chain=[ChainStepResponse(title=step.title, text=step.text) for step in CHAIN_STEPS],
         indicators=[_indicator(code, thresholds[code], starting_values) for code in IndicatorCode],
+        terms=[
+            TermGuideResponse(
+                code=term.code,
+                term=term.term,
+                definition=term.definition,
+                why=term.why,
+                importance=term.importance,
+                importance_reason=IMPORTANCE_REASONS[term.importance],
+            )
+            for term in TERM_GUIDES
+        ],
         variables=[
             VariableGuideResponse(
                 variable=variable.value,

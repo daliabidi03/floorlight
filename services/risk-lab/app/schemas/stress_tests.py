@@ -251,6 +251,7 @@ class BankResultResponse(CamelModel):
         "elle tient",
     )
     worst_zone: Zone
+    currency: str = Field(default="TND", description="Devise des montants : TND ou EUR")
 
 
 class SeverityBankResponse(CamelModel):

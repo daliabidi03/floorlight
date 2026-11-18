@@ -133,6 +133,25 @@ class ThresholdBasis(StrEnum):
     READING_MARK = "READING_MARK"
 
 
+class Importance(StrEnum):
+    """Le repère d'importance d'un indicateur ou d'un terme (EXT-177)."""
+
+    # Sous son seuil, la banque enfreint une règle ou ne peut plus payer : à lire d'abord
+    CRITICAL = "CRITICAL"
+    # Annonce la dégradation et l'explique
+    IMPORTANT = "IMPORTANT"
+    # Aide à comprendre, sans décider seul du verdict
+    INFORMATIVE = "INFORMATIVE"
+
+
+IMPORTANCE_REASONS = {
+    Importance.CRITICAL: "À lire d'abord : sous son seuil, la banque enfreint une règle ou ne "
+    "peut plus faire face.",
+    Importance.IMPORTANT: "Annonce la dégradation et en dit la cause.",
+    Importance.INFORMATIVE: "Aide à comprendre ; ne décide pas seul du verdict.",
+}
+
+
 @dataclass(frozen=True)
 class IndicatorGuide:
     code: IndicatorCode
@@ -141,6 +160,94 @@ class IndicatorGuide:
     basis: ThresholdBasis
     basis_text: str
     source: SourceRef | None
+    importance: Importance = Importance.INFORMATIVE
+
+
+@dataclass(frozen=True)
+class TermGuide:
+    """Un terme technique du stress test, expliqué en une bulle (EXT-177)."""
+
+    code: str
+    term: str
+    definition: str
+    why: str
+    importance: Importance
+
+
+TERM_GUIDES = (
+    TermGuide(
+        "CET1",
+        "Ratio CET1",
+        "Les fonds propres de meilleure qualité (capital et réserves, moins les déductions), "
+        "rapportés aux actifs pondérés par les risques.",
+        "Le ratio que publient l'EBA et la Réserve fédérale : la mesure de référence pour "
+        "comparer la solidité des banques.",
+        Importance.CRITICAL,
+    ),
+    TermGuide(
+        "RWA",
+        "Actifs pondérés par les risques",
+        "Chaque actif compté selon son risque : un prêt risqué pèse plus qu'un bon du Trésor.",
+        "C'est le dénominateur des ratios de solvabilité : s'il grossit, le ratio baisse.",
+        Importance.IMPORTANT,
+    ),
+    TermGuide(
+        "LCR",
+        "LCR, ratio de liquidité à court terme",
+        "Les actifs liquides de haute qualité rapportés aux sorties de trésorerie d'un mois de "
+        "tensions ; au moins 100 % (BCT, circulaire 2014-14).",
+        "Dit si la banque tient trente jours de retraits sans aide.",
+        Importance.CRITICAL,
+    ),
+    TermGuide(
+        "NSFR",
+        "NSFR, ratio de financement stable",
+        "Le financement stable dont la banque dispose rapporté à celui que ses actifs exigent, "
+        "à un an ; au moins 100 % selon Bâle III.",
+        "Dit si la banque finance des crédits longs avec des ressources assez stables. Les "
+        "chiffres publiés ne permettent pas de le calculer ici.",
+        Importance.INFORMATIVE,
+    ),
+    TermGuide(
+        "PD",
+        "PD, probabilité de défaut",
+        "La probabilité qu'un emprunteur ne rembourse pas dans l'année.",
+        "Elle monte dans une crise et fait monter les pertes de crédit.",
+        Importance.IMPORTANT,
+    ),
+    TermGuide(
+        "LGD",
+        "LGD, perte en cas de défaut",
+        "La part de la créance perdue quand l'emprunteur fait défaut, après les garanties.",
+        "Avec la PD, elle donne la perte attendue : une baisse de la valeur des garanties la "
+        "fait monter.",
+        Importance.IMPORTANT,
+    ),
+    TermGuide(
+        "VASICEK",
+        "Modèle de Vasicek",
+        "Le modèle de Bâle qui relie le risque de chaque emprunteur à l'état de l'économie : "
+        "quand elle va mal, toutes les PD montent ensemble.",
+        "Il donne la perte d'une mauvaise année, pas seulement celle d'une année moyenne.",
+        Importance.INFORMATIVE,
+    ),
+    TermGuide(
+        "SHAPLEY",
+        "Valeur de Shapley",
+        "La part de chaque choc dans le résultat, calculée en essayant toutes les combinaisons "
+        "de chocs : les parts s'additionnent au résultat total.",
+        "Dit quel choc explique la baisse, et de combien.",
+        Importance.IMPORTANT,
+    ),
+    TermGuide(
+        "TORNADO",
+        "Graphique en tornade",
+        "Les chocs classés du plus influent au moins influent : chaque barre montre l'effet "
+        "d'un choc type, joué seul.",
+        "Montre d'un coup d'œil ce à quoi la banque est la plus sensible.",
+        Importance.INFORMATIVE,
+    ),
+)
 
 
 READING_MARK_TEXT = (
@@ -158,6 +265,7 @@ INDICATOR_GUIDES = {
         "Rouge : le minimum réglementaire de 10 % (BCT, circulaire 2018-06). Orange : 2 points "
         "au-dessus, une marge de vigilance choisie pour le simulateur.",
         BCT_SUPERVISION_REPORT,
+        Importance.CRITICAL,
     ),
     IndicatorCode.NPL_RATIO: IndicatorGuide(
         IndicatorCode.NPL_RATIO,
@@ -168,6 +276,7 @@ INDICATOR_GUIDES = {
         ThresholdBasis.READING_MARK,
         READING_MARK_TEXT,
         None,
+        Importance.IMPORTANT,
     ),
     IndicatorCode.COST_OF_RISK: IndicatorGuide(
         IndicatorCode.COST_OF_RISK,
@@ -176,6 +285,7 @@ INDICATOR_GUIDES = {
         ThresholdBasis.READING_MARK,
         READING_MARK_TEXT,
         None,
+        Importance.IMPORTANT,
     ),
     IndicatorCode.ROA: IndicatorGuide(
         IndicatorCode.ROA,
@@ -184,6 +294,7 @@ INDICATOR_GUIDES = {
         ThresholdBasis.READING_MARK,
         READING_MARK_TEXT,
         None,
+        Importance.INFORMATIVE,
     ),
     IndicatorCode.ROE: IndicatorGuide(
         IndicatorCode.ROE,
@@ -192,6 +303,7 @@ INDICATOR_GUIDES = {
         ThresholdBasis.READING_MARK,
         READING_MARK_TEXT,
         None,
+        Importance.INFORMATIVE,
     ),
     IndicatorCode.NET_MARGIN: IndicatorGuide(
         IndicatorCode.NET_MARGIN,
@@ -201,6 +313,7 @@ INDICATOR_GUIDES = {
         ThresholdBasis.READING_MARK,
         READING_MARK_TEXT,
         None,
+        Importance.IMPORTANT,
     ),
     IndicatorCode.LIQUIDITY_RATIO: IndicatorGuide(
         IndicatorCode.LIQUIDITY_RATIO,
@@ -211,6 +324,7 @@ INDICATOR_GUIDES = {
         "groupe de banques ne permettent pas de recalculer : ce ratio simple le remplace, avec "
         "un seuil de lecture que l'administrateur peut régler.",
         None,
+        Importance.CRITICAL,
     ),
 }
 

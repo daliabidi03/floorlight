@@ -8,8 +8,9 @@ import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
-import { millionsOfDinars, originKind } from "../utils/bank-format";
+import { millionsIn, originKind } from "../utils/bank-format";
 import { bankTakeaway } from "../utils/stress-text";
+import { IndicatorLabel } from "./IndicatorLabel";
 import { ZoneMark } from "./ZoneMark";
 
 const RATE_DIGITS = 1;
@@ -52,16 +53,19 @@ export function BankStressCard({
             label="Score de résilience"
             value={`${formatNumber(bank.resilienceScore, 0)} / 100`}
           />
-          <Fact label="Pertes de crédit" value={millionsOfDinars(bank.creditLosses)} />
-          <Fact label="Pertes de marché" value={millionsOfDinars(bank.marketLosses)} />
-          <Fact label="Baisse de revenus" value={millionsOfDinars(bank.revenueLosses)} />
-          <Fact label="Impact sur les fonds propres" value={millionsOfDinars(bank.equityImpact)} />
-          <Fact label="Besoin en capital" value={millionsOfDinars(bank.capitalNeed)} />
+          <Fact label="Pertes de crédit" value={millionsIn(bank.creditLosses, bank.currency)} />
+          <Fact label="Pertes de marché" value={millionsIn(bank.marketLosses, bank.currency)} />
+          <Fact label="Baisse de revenus" value={millionsIn(bank.revenueLosses, bank.currency)} />
+          <Fact
+            label="Impact sur les fonds propres"
+            value={millionsIn(bank.equityImpact, bank.currency)}
+          />
+          <Fact label="Besoin en capital" value={millionsIn(bank.capitalNeed, bank.currency)} />
         </dl>
         {bank.absorbedByDepositors > 0 && (
           <p className="text-sm text-text-muted">
             Les titulaires de dépôts participatifs absorbent{" "}
-            {millionsOfDinars(bank.absorbedByDepositors)} de pertes.
+            {millionsIn(bank.absorbedByDepositors, bank.currency)} de pertes.
           </p>
         )}
         <DataTable<IndicatorPathResponse>
@@ -71,7 +75,11 @@ export function BankStressCard({
           emptyState={null}
           hasCardsOnPhone
           columns={[
-            { key: "label", header: "Indicateur", render: (line) => line.label },
+            {
+              key: "label",
+              header: "Indicateur",
+              render: (line) => <IndicatorLabel line={line} lastYear={years.at(-1)} />,
+            },
             {
               key: "start",
               header: String(baseYear),

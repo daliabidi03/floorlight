@@ -8,7 +8,9 @@ from app.domain.stress_guide import (
     INDICATOR_GUIDES,
     ISLAMIC_MEMBERS,
     SHARED_RATIONALE,
+    TERM_GUIDES,
     VARIABLE_GUIDES,
+    Importance,
     ThresholdBasis,
     bank_choice,
     scenario_rationale,
@@ -62,3 +64,20 @@ def test_each_bank_says_why_it_is_there_with_official_sites() -> None:
 def test_every_source_is_an_official_https_site() -> None:
     assert all(source.url.startswith("https://") for source in DATA_SOURCES)
     assert all(source.note for source in DATA_SOURCES)
+
+
+class TestImportanceAndTerms:
+    """EXT-177 : un repère d'importance par indicateur, une bulle par terme technique."""
+
+    def test_the_regulatory_floors_come_first(self) -> None:
+        critical = {
+            code
+            for code, guide in INDICATOR_GUIDES.items()
+            if guide.importance is Importance.CRITICAL
+        }
+        assert critical == {IndicatorCode.SOLVENCY_RATIO, IndicatorCode.LIQUIDITY_RATIO}
+
+    def test_every_term_the_subject_names_has_its_bubble(self) -> None:
+        codes = {term.code for term in TERM_GUIDES}
+        assert {"CET1", "LCR", "NSFR", "PD", "LGD", "VASICEK", "SHAPLEY"} <= codes
+        assert all(term.definition and term.why for term in TERM_GUIDES)

@@ -13376,6 +13376,12 @@
           },
           "worstZone": {
             "$ref": "#/components/schemas/Zone"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "Devise des montants : TND ou EUR",
+            "default": "TND"
           }
         },
         "type": "object",
@@ -13394,7 +13400,8 @@
           "resilienceScore",
           "yearsBeforeBreach",
           "breachYear",
-          "worstZone"
+          "worstZone",
+          "currency"
         ],
         "title": "BankResultResponse"
       },
@@ -14667,6 +14674,16 @@
         ],
         "title": "HistogramBarResponse"
       },
+      "Importance": {
+        "type": "string",
+        "enum": [
+          "CRITICAL",
+          "IMPORTANT",
+          "INFORMATIVE"
+        ],
+        "title": "Importance",
+        "description": "Le repère d'importance d'un indicateur ou d'un terme (EXT-177)."
+      },
       "IndicatorCode": {
         "type": "string",
         "enum": [
@@ -14757,6 +14774,14 @@
             ],
             "title": "Islamicvalue",
             "description": "Les banques islamiques au départ (publié par la BCT)"
+          },
+          "importance": {
+            "$ref": "#/components/schemas/Importance",
+            "description": "Repère d'importance (EXT-177)"
+          },
+          "importanceReason": {
+            "type": "string",
+            "title": "Importancereason"
           }
         },
         "type": "object",
@@ -14773,7 +14798,9 @@
           "basisText",
           "source",
           "conventionalValue",
-          "islamicValue"
+          "islamicValue",
+          "importance",
+          "importanceReason"
         ],
         "title": "IndicatorGuideResponse"
       },
@@ -17622,6 +17649,14 @@
             "type": "array",
             "title": "Indicators"
           },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermGuideResponse"
+            },
+            "type": "array",
+            "title": "Terms",
+            "description": "Les termes techniques expliqués (EXT-177)"
+          },
           "variables": {
             "items": {
               "$ref": "#/components/schemas/VariableGuideResponse"
@@ -17705,6 +17740,7 @@
           "purpose",
           "chain",
           "indicators",
+          "terms",
           "variables",
           "scenarios",
           "data",
@@ -18336,6 +18372,43 @@
           "importance"
         ],
         "title": "TargetComparisonResponse"
+      },
+      "TermGuideResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "term": {
+            "type": "string",
+            "title": "Term"
+          },
+          "definition": {
+            "type": "string",
+            "title": "Definition"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "importance": {
+            "$ref": "#/components/schemas/Importance"
+          },
+          "importanceReason": {
+            "type": "string",
+            "title": "Importancereason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "term",
+          "definition",
+          "why",
+          "importance",
+          "importanceReason"
+        ],
+        "title": "TermGuideResponse"
       },
       "TestedBankResponse": {
         "properties": {

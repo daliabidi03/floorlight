@@ -15,6 +15,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { useSupervisoryComparison } from "../hooks/useInternationalBanks";
 import { axisMaximum, countryName, depletionText, gapText } from "../utils/supervisory-comparison";
 import { BankDetailModal } from "./BankDetailModal";
+import { TermBubble } from "./TermBubble";
 
 const WIDTH = 640;
 const HEIGHT = 360;
@@ -232,7 +233,12 @@ export function SupervisoryComparisonCard() {
     <ChartCard
       title="Notre modèle face à l'EBA"
       subtitle="Stress test européen 2025 : la même banque, le même scénario, deux calculs."
-      actions={<DataBadge kind="computed" />}
+      actions={
+        <span className="flex items-center gap-2">
+          <TermBubble code="CET1" label="CET1" />
+          <DataBadge kind="computed" />
+        </span>
+      }
       takeaway={comparison.answer}
       dataTable={<ComparisonTable banks={comparison.banks} />}
       isContent

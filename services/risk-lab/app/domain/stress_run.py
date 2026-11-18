@@ -36,6 +36,8 @@ class BankResult:
     resilience_score: float
     years_before_breach: int | None
     worst_zone: str
+    # La devise des montants : un test d'avant le 18/11/2026 était en dinars (EXT-172)
+    currency: str = "TND"
 
 
 @dataclass(frozen=True)

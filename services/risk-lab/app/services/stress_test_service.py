@@ -91,6 +91,7 @@ def bank_result(
         resilience_score=outcome.resilience_score,
         years_before_breach=outcome.years_before_breach,
         worst_zone=outcome.worst_zone.value,
+        currency=bank.currency,
     )
 
 

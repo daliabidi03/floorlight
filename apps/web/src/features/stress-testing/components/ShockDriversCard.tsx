@@ -8,13 +8,19 @@ import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
 
 import { contributionBars, pointsText, shareOfFallText } from "../utils/stress-questions";
+import { TermBubble } from "./TermBubble";
 
 /** XAI-ST-02, ST-MDL-02 : la part de chaque choc dans la baisse de la solvabilité. */
 export function ShockDriversCard({ bank }: { bank: BankExplanationResponse }) {
   return (
     <ChartCard
       title="Quels chocs ont le plus fait monter le risque ?"
-      actions={<DataBadge kind="simulated" />}
+      actions={
+        <span className="flex items-center gap-2">
+          <TermBubble code="SHAPLEY" label="Shapley" />
+          <DataBadge kind="simulated" />
+        </span>
+      }
       subtitle={`${bank.bankName} : effet de chaque choc sur la solvabilité, en points, et sa part de la baisse.`}
       takeaway={bank.driversAnswer}
       dataTable={

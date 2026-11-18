@@ -41,6 +41,8 @@ export const FAKE_STRESS_GUIDE: StressGuideResponse = {
       source: BCT_REPORT,
       conventionalValue: 0.139,
       islamicValue: 0.134,
+      importance: "CRITICAL",
+      importanceReason: "À lire d'abord : sous son seuil, la banque enfreint une règle.",
     },
     {
       code: "NPL_RATIO",
@@ -56,6 +58,18 @@ export const FAKE_STRESS_GUIDE: StressGuideResponse = {
       source: null,
       conventionalValue: 0.13,
       islamicValue: 0.08,
+      importance: "IMPORTANT",
+      importanceReason: "Annonce la dégradation et en dit la cause.",
+    },
+  ],
+  terms: [
+    {
+      code: "PD",
+      term: "PD, probabilité de défaut",
+      definition: "La probabilité qu'un emprunteur ne rembourse pas dans l'année.",
+      why: "Elle monte dans une crise et fait monter les pertes de crédit.",
+      importance: "IMPORTANT",
+      importanceReason: "Annonce la dégradation et en dit la cause.",
     },
   ],
   variables: [
