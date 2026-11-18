@@ -167,3 +167,9 @@ def test_the_answer_on_two_banks_goes_with_the_sign_of_the_gap() -> None:
     assert gap_answer("Banque A", "Banque B", 2.0, shares) == (
         "Écart de 2,0 points en défaveur de Banque A, d'abord par : capital."
     )
+
+
+def test_under_two_points_the_answer_says_point_in_the_singular() -> None:
+    shares = with_shares([Contribution("A", "Chômage", -1.5), Contribution("B", "Taux", -0.9)])
+
+    assert drivers_answer(-2.4, shares).endswith(": 1,5 point sur les 2,4 perdus.")

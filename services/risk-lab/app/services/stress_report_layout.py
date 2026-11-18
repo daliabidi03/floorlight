@@ -38,9 +38,10 @@ def rate(value: float, digits: int = 1) -> str:
     return f"{value * PERCENT:.{digits}f}{NO_BREAK_SPACE}%".replace(".", ",")
 
 
-def amount(value: float) -> str:
-    """Millions de dinars : « 1 250 MDT »."""
-    return f"{value:,.0f}{NO_BREAK_SPACE}MDT".replace(",", NO_BREAK_SPACE)
+def amount(value: float, currency: str = "TND") -> str:
+    """Millions dans la devise de la banque : « 1 250 MDT », « 1 250 M EUR » (EXT-172)."""
+    unit = f"M{NO_BREAK_SPACE}EUR" if currency == "EUR" else "MDT"
+    return f"{value:,.0f}{NO_BREAK_SPACE}{unit}".replace(",", NO_BREAK_SPACE)
 
 
 def signed(value: float) -> str:

@@ -111,10 +111,13 @@ def test_the_report_answers_every_question_of_the_guide() -> None:
         "2. Pourquoi un stress test, et le calcul",
         "3. Le scénario",
         "4. Les résultats, banque par banque",
-        "6. Les indicateurs et leurs seuils",
-        "7. Les données, les sources et les banques",
-        "8. Les modèles et les hypothèses",
-        "9. Les limites",
+        "6. Ce qui explique la baisse",
+        "7. Les indicateurs et leurs seuils",
+        "8. Les données, les sources et les banques",
+        "9. Notre modèle face à l'EBA",
+        "10. Les modèles et les hypothèses",
+        "11. Les limites",
+        "12. Lexique",
     ):
         assert section in text
     # Pourquoi, le calcul, d'où viennent les valeurs du scénario (les deux composants)
@@ -176,3 +179,43 @@ def test_a_complete_study_adds_what_a_supervisor_looks_at() -> None:
 def test_an_older_run_has_no_supervisor_part() -> None:
     # Le sommaire nomme la partie ; un test d'avant le 17/11/2026 n'en a pas le contenu
     assert "Les trois niveaux de sévérité" not in report_text(stored_run())
+
+
+def test_the_full_report_explains_sources_validates_and_defines_its_terms() -> None:
+    # EXT-178 : une vraie banque cotée, jouée sous la récession
+    bank = load_catalogue().find("TN-BNA")
+    assert bank is not None
+    run = json.loads(
+        json.dumps(
+            asdict(build_run([bank], RECESSION, reference_sensitivity(), GENERATED_AT)),
+            default=str,
+        )
+    )
+
+    text = report_text(run)
+
+    # Ce qui explique la baisse : la part de chaque choc
+    assert "de la baisse de solvabilité" in text
+    # D'où viennent ses chiffres : les états financiers publiés au CMF
+    assert "Cotée à la Bourse de Tunis" in text
+    assert "États financiers au 31 décembre 2024" in text
+    # La validation face à l'EBA, dite telle quelle
+    assert "notre chaîne retrouve la baisse de l'EBA" in text
+    # Le lexique, avec le repère de chaque terme
+    assert "Ratio CET1" in text
+    assert "Critique" in text
+
+
+def test_a_bank_of_the_eba_is_reported_in_euros() -> None:
+    bank = load_catalogue().international[0]
+    run = json.loads(
+        json.dumps(
+            asdict(build_run([bank], RECESSION, reference_sensitivity(), GENERATED_AT)),
+            default=str,
+        )
+    )
+
+    text = report_text(run)
+
+    assert "M EUR" in text
+    assert "Stress test européen 2025" in text

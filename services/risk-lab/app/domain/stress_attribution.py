@@ -169,6 +169,11 @@ def _number(value: float, digits: int = 1) -> str:
     return f"{value:.{digits}f}".replace(".", ",")
 
 
+def _points(value: float) -> str:
+    """« 1,5 point », « 3,0 points » : le pluriel à partir de deux."""
+    return f"{_number(value)} point{'s' if round(value, 1) >= 2 else ''}"
+
+
 def _amount(value: float) -> str:
     return f"{value:,.0f}".replace(",", NARROW_NO_BREAK_SPACE)
 
@@ -226,7 +231,7 @@ def drivers_answer(total: float, contributions: list[Contribution]) -> str:
     share = f"{_number(worst.share_of_fall, 0)}{NARROW_NO_BREAK_SPACE}%"
     return (
         f"Le choc « {worst.label.lower()} » explique {share} "
-        f"de la baisse de solvabilité : {_number(-worst.points)} points sur les "
+        f"de la baisse de solvabilité : {_points(-worst.points)} sur les "
         f"{_number(-total)} perdus."
     )
 
