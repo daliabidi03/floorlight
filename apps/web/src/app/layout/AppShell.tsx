@@ -6,6 +6,7 @@ import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { TickerBand } from "@/features/markets/components/TickerBand";
 import { GuidedTour } from "@/features/tour/components/GuidedTour";
 import { useRiskAlertNotices } from "@/features/portfolios/hooks/useRiskAlertNotices";
+import { useStressJobNotices } from "@/features/stress-testing/hooks/useStressJobNotices";
 import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
 import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
 import { useSpace } from "@/shared/lib/space";
@@ -39,6 +40,8 @@ export function AppShell() {
   useOrderUpdates(hasPermission("order:place"));
   // Alertes de risque en direct (RSK-04) : le marché peut faire dépasser une limite à tout moment
   useRiskAlertNotices(hasPermission("portfolio:manage"));
+  // La fin d'un stress test, même après avoir quitté sa page (EXT-175)
+  useStressJobNotices(hasPermission("stress_test:run"));
   // Sans le profil, les permissions sont inconnues : navigation, bandeau et horloge apparaîtraient
   // après coup et feraient tout bouger. Le cadre attend la première réponse du profil, et seulement
   // elle : ensuite il reste en place (une erreur s'explique à l'écran, une relecture ne le démonte

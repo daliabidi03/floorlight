@@ -1,0 +1,82 @@
+import { useParams } from "react-router";
+
+import { formatDateTime, formatRate } from "@/shared/i18n/format";
+import { DataBadge } from "@/shared/ui/DataBadge";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { KeyFigures } from "@/shared/ui/KeyFigures";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Skeleton } from "@/shared/ui/Skeleton";
+
+import { useBanks } from "../hooks/useBanks";
+import { useStressRun, useStressRuns } from "../hooks/useStressTests";
+import { SEVERITY_LABELS } from "../utils/analyses";
+import { runHeadline } from "../utils/launch-steps";
+import { StressRunResult } from "./StressRunResult";
+
+const RATE_DIGITS = 1;
+
+/**
+ * L'espace de résultats d'un stress test (EXT-176) : où l'on arrive quand le calcul est prêt, et
+ * où l'on revient depuis Mes analyses. Le test en trois chiffres, puis verdict, indicateurs,
+ * trajectoires, banques, sensibilités, sévérités et sources.
+ */
+export function StressResultsPage() {
+  const { runId = "" } = useParams();
+  const { run, problem, retry } = useStressRun(runId);
+  const { banks } = useBanks();
+  const { runs } = useStressRuns();
+  if (problem !== null) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Résultats du stress test"
+          backLink={{ to: "/stress-testing", label: "Stress testing" }}
+        />
+        <ErrorState
+          message={problem.detail}
+          correlationId={problem.correlationId}
+          onRetry={retry}
+        />
+      </div>
+    );
+  }
+  if (run === null) {
+    return <Skeleton className="h-[60vh] w-full" />;
+  }
+  const headline = runHeadline(run.banks);
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={run.scenarioName}
+        isEntityTitle
+        backLink={{ to: "/stress-testing", label: "Stress testing" }}
+        badges={<DataBadge kind="simulated" />}
+        description={`Niveau ${SEVERITY_LABELS[run.severity].toLowerCase()} · calculé le ${formatDateTime(run.computedAt)}`}
+      />
+      <KeyFigures
+        label="Le test en chiffres"
+        figures={[
+          { label: "Banques testées", value: String(headline.count), of: null },
+          {
+            label: "Solvabilité au plus bas",
+            value:
+              headline.lowestSolvency === null
+                ? "—"
+                : formatRate(headline.lowestSolvency, RATE_DIGITS),
+            of: null,
+          },
+          {
+            label: "Dans le rouge",
+            value: String(headline.redCount),
+            of: `sur ${String(headline.count)}`,
+          },
+        ]}
+      />
+      <StressRunResult
+        run={run}
+        banks={banks ?? []}
+        isPublished={runs?.find((item) => item.id === run.id)?.isPublished === true}
+      />
+    </div>
+  );
+}

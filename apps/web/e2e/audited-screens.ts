@@ -20,6 +20,8 @@ export interface ClientPaths {
 export interface AdminPaths {
   learnerPath: string;
   competitionPath: string;
+  // Un stress test lancé par le parcours : son espace de résultats (EXT-176)
+  stressRunPath: string;
 }
 
 export const PUBLIC_SCREENS: AuditedScreen[] = [
@@ -112,6 +114,7 @@ export function adminScreens(paths: AdminPaths): AuditedScreen[] {
     { name: "classement d'un concours", path: paths.competitionPath },
     { name: "stress testing", path: "/stress-testing" },
     { name: "stress tests publiés", path: "/stress-testing/published" },
+    { name: "résultats d'un stress test", path: paths.stressRunPath },
     { name: "structuration", path: "/structuring" },
     { name: "Dali en plein écran", path: "/dali" },
     { name: "actuariat", path: "/actuarial" },

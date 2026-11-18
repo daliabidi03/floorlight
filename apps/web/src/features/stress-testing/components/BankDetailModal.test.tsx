@@ -102,7 +102,7 @@ describe("la fiche d'une banque cotée (EXT-171, EXT-174)", () => {
     expect(within(dialog).getByText("Cotée à la Bourse de Tunis")).toBeVisible();
     // Ses résultats passés : le test où elle figurait, son départ et son plus bas (EXT-174)
     const past = await within(dialog).findByRole("link", { name: "Récession, sévère" });
-    expect(past).toHaveAttribute("href", "/stress-testing?run=run-7");
+    expect(past).toHaveAttribute("href", "/stress-testing/results/run-7");
     expect(past.parentElement).toHaveTextContent(/14,2\s%\s→\s9,8\s%/);
     await user.click(within(dialog).getByText("D'où vient chaque chiffre"));
 

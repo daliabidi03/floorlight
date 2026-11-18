@@ -18,6 +18,7 @@ import { useBank } from "../hooks/useBanks";
 import { useStressRuns } from "../hooks/useStressTests";
 import { SEVERITY_LABELS } from "../utils/analyses";
 import { bankStatus, indicatorText, millionsIn, originKind } from "../utils/bank-format";
+import { resultsPath } from "../utils/launch-steps";
 import { countryName } from "../utils/supervisory-comparison";
 
 const RATE_DIGITS = 1;
@@ -110,7 +111,7 @@ function PastResults({ code }: { code: string }) {
         <ul className="flex flex-col divide-y divide-[var(--hairline)] text-sm">
           {past.map(({ run, tested }) => (
             <li key={run.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
-              <Link to={`/stress-testing?run=${run.id}`} className="text-text underline">
+              <Link to={resultsPath(run.id)} className="text-text underline">
                 {run.scenarioName}, {SEVERITY_LABELS[run.severity].toLowerCase()}
               </Link>
               <span className="font-numeric text-text-muted">

@@ -21,7 +21,7 @@ export function Toaster() {
   const dismiss = useToastStore((state) => state.dismiss);
   return (
     <Toast.Provider duration={TOAST_DURATION_MS} label="Notification">
-      {toasts.map(({ id, title, description, tone }) => {
+      {toasts.map(({ id, title, description, tone, action }) => {
         const { Icon, className, gesture } = TONES[tone];
         return (
           <Toast.Root
@@ -43,6 +43,15 @@ export function Toaster() {
                 <Toast.Description className="mt-1 text-sm text-text-muted">
                   {description}
                 </Toast.Description>
+              )}
+              {action !== undefined && (
+                <Toast.Action
+                  altText={action.label}
+                  onClick={action.onSelect}
+                  className="mt-2 inline-flex min-h-10 items-center rounded-field border border-border px-3 text-sm font-medium text-text hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  {action.label}
+                </Toast.Action>
               )}
             </div>
             <Toast.Close

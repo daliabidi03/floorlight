@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 
 import type {
   BankSummaryResponse,
@@ -12,9 +13,11 @@ import { Notice } from "@/shared/ui/Notice";
 import { TogglePill } from "@/shared/ui/TogglePill";
 
 import { useFollowedRiskJob } from "../hooks/useFollowedRiskJob";
-import { useStartStress } from "../hooks/useStressTests";
+import { useRunningStressJob, useStartStress } from "../hooks/useStressTests";
+import { resultsPath } from "../utils/launch-steps";
 import { SCENARIO_SOURCES } from "../utils/scenario-sources";
 import { EuropeanBankPicker } from "./EuropeanBankPicker";
+import { LaunchSteps } from "./LaunchSteps";
 import { SeveritySelector } from "./SeveritySelector";
 
 const DEFAULT_BANKS = ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"];
@@ -41,8 +44,21 @@ export function StressTestForm({
   );
   const [severity, setSeverity] = useState<Severity>("MODERATE");
   const stress = useStartStress();
-  const { job, cancel, isCancelling } = useFollowedRiskJob(stress.jobId, stress.refresh);
+  // Un test lancé avant de quitter la page se suit à nouveau en revenant (EXT-175)
+  const runningJobId = useRunningStressJob();
+  const { job, cancel, isCancelling } = useFollowedRiskJob(
+    stress.jobId ?? runningJobId,
+    stress.refresh,
+  );
   const isRunning = job !== null && (job.status === "QUEUED" || job.status === "RUNNING");
+  const navigate = useNavigate();
+  const readyRunId = job?.status === "SUCCEEDED" ? job.resultId : null;
+  useEffect(() => {
+    // Prêt : l'utilisateur est emmené dans l'espace de résultats de ce test (EXT-176)
+    if (readyRunId !== null) {
+      void navigate(resultsPath(readyRunId));
+    }
+  }, [readyRunId, navigate]);
   const chosen = scenarios.filter((item) => scenarioCodes.includes(item.code));
   return (
     <Card title="Lancer un stress test">
@@ -142,7 +158,17 @@ export function StressTestForm({
           </Notice>
         </div>
       )}
-      {job !== null && job.status !== "SUCCEEDED" && (
+      {isRunning && (
+        <div className="mt-4 flex flex-col gap-3">
+          <LaunchSteps progress={job.progress} status={job.status} message={job.message} />
+          <div>
+            <Button variant="secondary" size="sm" onClick={cancel} disabled={isCancelling}>
+              {isCancelling ? "Annulation…" : "Annuler le test"}
+            </Button>
+          </div>
+        </div>
+      )}
+      {job !== null && (job.status === "FAILED" || job.status === "CANCELLED") && (
         <div className="mt-4">
           <JobProgress
             title="Stress test"
