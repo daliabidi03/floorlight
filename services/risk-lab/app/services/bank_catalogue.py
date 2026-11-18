@@ -113,6 +113,7 @@ def _read_listed(path: Path) -> dict[str, dict[str, StatementFigure]]:
                 page=int(row["page"]),
                 origin=FigureOrigin(row["origin"]),
                 note=row["note"],
+                document=row["document"],
             )
     return banks
 

@@ -72,7 +72,7 @@ Sources : Banque mondiale, World Development Indicators (CC BY 4.0) ; EIA, Brent
 
 **Les banques fictives.** Les trois banques conventionnelles fictives sont **retirées** du panel : les banques cotées les remplacent. Elles restent lisibles pour les stress tests déjà enregistrés et pour l'histoire de démonstration (`infra/scripts/seed_story.py`), qui sera reportée sur une vraie banque. Aucune banque islamique n'est cotée avec des états publiés au CMF : les trois banques islamiques fictives restent, avec leur badge « Synthétique ».
 
-**Conséquences.** Le ratio de solvabilité n'est publié dans les états financiers que par la BNA ; pour les six autres, les actifs pondérés sont estimés (densité du secteur) et la fiche le dit. Le rapport annuel de chaque banque, qui publie ce ratio, est la prochaine source à relever. Les liquidités d'une banque sont lues au sens étroit (caisse, BCT, banques) : une banque qui détient beaucoup de bons du Trésor, comme la BNA, paraît moins liquide qu'au sens du LCR, et la méthode l'écrit.
+**Conséquences.** Le ratio de solvabilité n'est publié dans les états financiers que par la BNA ; celui de la BIAT, de la STB, de l'UIB et de l'UBCI est relevé dans leur rapport annuel 2024 au CMF, avec sa page. Pour la BT (rapport absent du CMF) et l'ATB (ratio absent de son rapport), les actifs pondérés restent estimés (densité du secteur) et la fiche le dit. Les liquidités d'une banque sont lues au sens étroit (caisse, BCT, banques) : une banque qui détient beaucoup de bons du Trésor, comme la BNA, paraît moins liquide qu'au sens du LCR, et la méthode l'écrit.
 
 ## D5 — Les banques de l'EBA, stressables et comparées à l'EBA (EXT-172, EXT-173)
 

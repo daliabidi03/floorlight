@@ -64,7 +64,7 @@ Demande : `docs/demandes/2026-11-18-stress-testing-pro.md`. Branche `feature/EXT
 ### Problèmes ouverts
 
 - Licence des états financiers du CMF : aucune condition affichée ; usage limité aux chiffres avec leur page (ADR-095 D4) — à confirmer avec l'encadrant avant diffusion publique.
-- Solvabilité publiée par la seule BNA dans ses états financiers : six banques ont des actifs pondérés estimés ; leurs rapports annuels sont la prochaine source.
+- Solvabilité : publiée dans leur rapport annuel pour la BIAT, la STB, l'UIB et l'UBCI (relevé le 18/11 à 23 h), dans ses états financiers pour la BNA ; restent estimées celles de la BT et de l'ATB.
 - Attijari Bank, Amen Bank, BH Bank et Wifack International Bank absentes (fichiers 404 au CMF).
 - L'histoire de démonstration (`seed_story.py`) utilise la banque fictive C retirée du panel : à reporter sur une vraie banque.
 - Le serveur MCP Playwright n'a pas répondu dans cette session (délai de connexion) : captures par les scripts du dépôt.

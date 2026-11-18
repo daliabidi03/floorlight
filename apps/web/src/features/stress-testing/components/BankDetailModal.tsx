@@ -224,6 +224,21 @@ function BankDetail({ code }: { code: string }) {
         {bank.source.retrieved !== null && bank.source.retrieved !== undefined && (
           <> Relevé le {formatDate(bank.source.retrieved)}.</>
         )}
+        {bank.source.reportUrl !== null && bank.source.reportUrl !== undefined && (
+          <>
+            {" "}
+            Solvabilité :{" "}
+            <a
+              href={bank.source.reportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
+              rapport annuel 2024
+            </a>
+            .
+          </>
+        )}
       </p>
     </div>
   );

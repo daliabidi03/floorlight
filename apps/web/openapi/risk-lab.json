@@ -13442,6 +13442,18 @@
             ],
             "title": "Retrieved",
             "description": "Date du relevé, AAAA-MM-JJ"
+          },
+          "reportUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporturl",
+            "description": "Banque cotée : son rapport annuel, où paraît sa solvabilité"
           }
         },
         "type": "object",

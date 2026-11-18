@@ -40,7 +40,7 @@ Captures « avant » : [`captures/stress-testing-pro/avant/`](captures/stress-te
 
 | Données | Source | Date | Conditions |
 |---|---|---|---|
-| États financiers 2024 de BIAT, BNA, STB, BT, UIB, ATB, UBCI (172 chiffres) | CMF, avis des sociétés | 18/11/2026 | aucune condition affichée ; chiffres avec leur page, PDF non redistribués ; à confirmer avec l'encadrant |
+| États financiers 2024 de BIAT, BNA, STB, BT, UIB, ATB, UBCI (172 chiffres) et rapports annuels 2024 de quatre d'entre elles (ratio de solvabilité) | CMF, avis des sociétés et rapports annuels | 18/11/2026 | aucune condition affichée ; chiffres avec leur page, PDF non redistribués ; à confirmer avec l'encadrant |
 | Séries de 12 pays, 1990 à 2025 | Banque mondiale (WDI), Eurostat, EIA | 18/11/2026 | CC BY 4.0 ; domaine public |
 | Bilans de fin 2024 de 63 banques européennes | EBA, transparence 2025 | 31/10/2026 | reproduction avec la source |
 | Scénario adverse 2025, pays par pays | ESRB | 18/11/2026 | usage libre, ESRB cité, transformation signalée |
@@ -75,7 +75,7 @@ Cette partie s'écrit après la nuit du 19 au 20/11 : construction des images (r
 
 ## 8. Ce qui reste, avec la raison
 
-- **Ratio de solvabilité des six banques sans ratio publié dans leurs états financiers** : il est dans leurs rapports annuels, à relever.
+- **Ratio de solvabilité de la BT et de l'ATB** : le rapport annuel de la BT n'est pas au CMF, celui de l'ATB ne le donne pas ; les cinq autres sont publiés.
 - **Quatre banques cotées absentes** (Attijari, Amen, BH, Wifack) : leurs états 2024 ne sont pas au CMF sous le même nom de fichier.
 - **Licence des états financiers du CMF** : à confirmer avant toute diffusion publique.
 - **Deux limites du modèle vues sur une vraie banque** : les créances classées croissent en proportion de leur niveau de départ (la BNA, à 22,5 %, perd presque tout son capital sous une récession sévère) ; le ROE n'a plus de sens quand les fonds propres approchent de zéro.

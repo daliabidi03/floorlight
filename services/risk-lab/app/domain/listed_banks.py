@@ -32,6 +32,8 @@ class StatementFigure:
     page: int
     origin: FigureOrigin
     note: str
+    # EF : les états financiers ; RA : le rapport annuel, où la banque publie sa solvabilité
+    document: str = "EF"
 
 
 @dataclass(frozen=True)
@@ -42,6 +44,8 @@ class ListedBankSource:
     bank_type: BankType
     document: str
     url: str
+    # Le rapport annuel 2024, au CMF : la solvabilité y est publiée
+    report_url: str
     # La date de l'assemblée qui approuve les comptes quand l'avis la donne, sinon l'année
     published: str
 
@@ -72,6 +76,8 @@ CMF_FOLDER = "https://www.cmf.tn/sites/default/files/pdfs/emetteurs/informations
 DOCUMENT = "États financiers au 31 décembre 2024 (avis des sociétés, CMF)"
 # Le jour où les états financiers ont été téléchargés et relevés
 RETRIEVED = "2026-11-18"
+# Le rapport annuel, l'autre document d'une banque cotée
+ANNUAL_REPORT = "RA"
 
 
 def _source(code: str, name: str, short_name: str, file: str, published: str) -> ListedBankSource:
@@ -82,6 +88,7 @@ def _source(code: str, name: str, short_name: str, file: str, published: str) ->
         bank_type=BankType.CONVENTIONAL,
         document=DOCUMENT,
         url=f"{CMF_FOLDER}/{file}_efd311224.pdf",
+        report_url=f"{CMF_FOLDER}/rapport_{file}_2024.pdf",
         published=published,
     )
 
@@ -223,13 +230,16 @@ def _risk_weighted_assets(
     figures = builder.figures
     if "SOLVENCY_RATIO" in figures:
         ratio = figures["SOLVENCY_RATIO"]
+        is_in_report = ratio.document == ANNUAL_REPORT
+        where = f"rapport annuel 2024, p. {ratio.page}" if is_in_report else f"p. {ratio.page}"
+        pages = (figures["EQUITY"].page,) if is_in_report else (figures["EQUITY"].page, ratio.page)
         return builder.add(
             "Actifs pondérés par les risques",
             equity / _share(ratio.value),
             FigureOrigin.COMPUTED,
-            tuple(sorted({figures["EQUITY"].page, ratio.page})),
-            f"capitaux propres ÷ ratio de solvabilité publié ({_number(ratio.value, 2)} %), "
-            "comme pour le secteur (F-ST-02)",
+            tuple(sorted(set(pages))),
+            f"capitaux propres ÷ ratio de solvabilité publié ({_number(ratio.value, 2)} %, "
+            f"{where}), comme pour le secteur (F-ST-02)",
         )
     return builder.add(
         "Actifs pondérés par les risques",

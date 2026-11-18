@@ -38,15 +38,15 @@ Chaque profil a 18 lignes. Bilan et compte de résultat sont **lus** (pages 1 à
 
 | Banque | Total des actifs (MDT) | Solvabilité | Créances classées | Lignes estimées |
 |---|---|---|---|---|
-| BIAT | 24 996 | 14,7 % estimée | 7,0 % (p. 13) | actifs pondérés |
-| BNA | 22 459 | **23,9 % publiée** (p. 18) | 22,5 % (p. 19) | aucune |
-| STB | 14 934 | 14,2 % estimée | 15,2 % estimé (taux du secteur) | actifs pondérés, engagements, créances classées |
+| BIAT | 24 996 | **15,38 % publiée** (rapport annuel, p. 29) | 7,0 % (p. 13) | aucune |
+| BNA | 22 459 | **23,88 % publiée** (états financiers, p. 18) | 22,5 % (p. 19) | aucune |
+| STB | 14 934 | **15,17 % publiée** (rapport annuel, p. 41) | 15,2 % estimé (taux du secteur) | engagements, créances classées |
 | BT | 8 639 | 27,0 % estimée | 6,9 % (p. 37) | actifs pondérés |
-| UIB | 8 236 | 20,2 % estimée | 10,1 % publié (p. 52), montant estimé | actifs pondérés, engagements, créances classées |
+| UIB | 8 236 | **15,59 % publiée** (rapport annuel, p. 42) | 10,1 % publié (p. 52), montant estimé | engagements, créances classées |
 | ATB | 8 382 | 11,2 % estimée | 16,7 % (montant p. 14, engagements estimés) | actifs pondérés, engagements |
-| UBCI | 5 176 | 17,5 % estimée | 5,8 % (p. 20, bilan seul) | actifs pondérés |
+| UBCI | 5 176 | **12,5 % publiée** (rapport annuel provisoire, p. 78) | 5,8 % (p. 20, bilan seul) | aucune |
 
-Une solvabilité « estimée » vient d'actifs pondérés estimés avec la densité du secteur (0,60 du total des actifs, BCT 2024) : elle n'est **pas** le ratio de la banque. Le rapport annuel de chaque banque publie ce ratio : c'est la prochaine source à relever.
+Une solvabilité publiée donne les actifs pondérés comme pour le secteur : capitaux propres ÷ ratio (F-ST-02, F-ST-30), et le ratio de départ est celui de la banque. Une solvabilité « estimée » (BT, ATB) vient d'actifs pondérés estimés avec la densité du secteur (0,60 du total des actifs, BCT 2024) : elle n'est **pas** le ratio de la banque. Le rapport annuel de la BT n'est pas au CMF ; celui de l'ATB ne donne pas le ratio.
 
 **Contrôle de relevé** (`test_listed_banks.py`) : pour les sept banques, intérêts perçus − encourus + commissions perçues − encourues + gains sur titres + revenus du portefeuille = produit net bancaire publié, à 2 milliers de dinars près ; dépôts et capitaux propres tiennent dans le total des actifs.
 
@@ -75,7 +75,7 @@ Sur 56 banques du stress test européen 2025, stressées par notre chaîne sous 
 ## 6. À confirmer, à compléter
 
 - Licence des états financiers du CMF : aucune condition affichée ; usage limité aux chiffres avec leur page. À confirmer avant toute diffusion publique.
-- Ratio de solvabilité des six banques sans ratio publié dans leurs états : relever leurs rapports annuels 2024.
+- Ratio de solvabilité de la BT et de l'ATB : à chercher ailleurs (rapport de la BT absent du CMF, ratio absent de celui de l'ATB).
 - Quatre banques cotées absentes (§ 3).
 - Aucun taux directeur tunisien dans les sources retenues : les crises tunisiennes sont rejouées sans choc de taux, et la relation inflation → taux est estimée sur les États-Unis, ce que la fiche dit.
 - L'histoire de démonstration (`infra/scripts/seed_story.py`) utilise encore la banque fictive C, retirée du panel mais lisible : à reporter sur une vraie banque.

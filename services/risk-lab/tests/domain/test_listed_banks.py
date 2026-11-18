@@ -148,3 +148,27 @@ class TestStatementsAsTranscribed:
         # Un test passé sur une banque retirée se relit toujours
         assert catalogue.find("CONVENTIONAL-A") is not None
         assert Path(LISTED_FILE).name == "listed-banks.csv"
+
+
+def test_a_ratio_published_in_the_annual_report_names_its_document_and_page() -> None:
+    # BIAT : ratio global de 15,38 % au 31/12/2024, rapport annuel 2024, p. 29
+    catalogue = load_catalogue()
+    bank = catalogue.find("TN-BIAT")
+    assert bank is not None
+    lines = {line.label: line for line in catalogue.listed["TN-BIAT"].figures}
+
+    weighted = lines["Actifs pondérés par les risques"]
+    assert weighted.origin is FigureOrigin.COMPUTED
+    assert "rapport annuel 2024, p. 29" in weighted.method
+    assert bank.profile.equity / bank.profile.risk_weighted_assets == pytest.approx(0.1538)
+    # Seules l'ATB et la BT n'ont pas de ratio publié : leurs actifs pondérés restent estimés
+    estimated = {
+        code
+        for code, listed in catalogue.listed.items()
+        if any(
+            line.label == "Actifs pondérés par les risques"
+            and line.origin is FigureOrigin.ESTIMATED
+            for line in listed.figures
+        )
+    }
+    assert estimated == {"TN-ATB", "TN-BT"}

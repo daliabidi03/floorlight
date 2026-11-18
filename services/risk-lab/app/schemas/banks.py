@@ -103,6 +103,9 @@ class BankSourceResponse(CamelModel):
     licence: str
     published: str | None = Field(default=None, description="Date ou année de publication")
     retrieved: str | None = Field(default=None, description="Date du relevé, AAAA-MM-JJ")
+    report_url: str | None = Field(
+        default=None, description="Banque cotée : son rapport annuel, où paraît sa solvabilité"
+    )
 
 
 class ProfileFigureResponse(CamelModel):
@@ -241,6 +244,7 @@ def _listed_source(listed: ListedBank) -> BankSourceResponse:
         licence=LISTED_LICENCE,
         published=listed.source.published,
         retrieved=RETRIEVED,
+        report_url=listed.source.report_url,
     )
 
 
