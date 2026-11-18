@@ -14,6 +14,7 @@
     "/strategies",
     "/ai-agent",
     "/my-analyses",
+    "/structuring",
     "/academy",
     "/game-room",
     "/arena",

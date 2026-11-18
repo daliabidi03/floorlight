@@ -219,7 +219,22 @@ final class RiskContracts {
             int simulations,
 
             @Schema(description = "Graine du tirage : même résultat à chaque calcul")
-            long seed) {
+            long seed,
+
+            @Schema(
+                    description =
+                            "Répartition par instrument, classe d'actifs, secteur, zone et devise, liquidités comprises (EXT-143)")
+            List<AllocationGroupResponse> allocations,
+
+            @Schema(
+                    description =
+                            "Ratio de diversification (F-RSK-15) : 1 = aucune diversification ; plus il monte, plus"
+                                    + " les positions se compensent",
+                    types = {"number", "null"})
+            Double diversificationRatio,
+
+            @Schema(description = "Les paires de positions les plus corrélées (F-RSK-16)")
+            List<CorrelationPairResponse> topCorrelations) {
 
         static PortfolioRiskResponse from(PortfolioRisk risk) {
             HoldingsSnapshot holdings = risk.holdings();
@@ -286,9 +301,40 @@ final class RiskContracts {
                     report.hasSyntheticHistory(),
                     report.sources().stream().map(RiskSourceResponse::from).toList(),
                     report.simulations(),
-                    report.seed());
+                    report.seed(),
+                    report.allocations().stream()
+                            .map(AllocationGroupResponse::from)
+                            .toList(),
+                    report.diversificationRatio().orElse(null),
+                    report.topCorrelations().stream()
+                            .map(pair -> new CorrelationPairResponse(pair.first(), pair.second(), pair.correlation()))
+                            .toList());
         }
     }
+
+    /** Une dimension de la répartition, de la part la plus lourde à la plus légère (EXT-143). */
+    record AllocationGroupResponse(
+            @Schema(example = "SECTOR") RiskReport.AllocationDimension dimension, List<AllocationLineResponse> lines) {
+
+        static AllocationGroupResponse from(RiskReport.AllocationGroup group) {
+            return new AllocationGroupResponse(
+                    group.dimension(),
+                    group.lines().stream()
+                            .map(line -> new AllocationLineResponse(line.key(), line.label(), line.weight()))
+                            .toList());
+        }
+    }
+
+    record AllocationLineResponse(
+            @Schema(example = "INFORMATION_TECHNOLOGY") String key,
+
+            @Schema(example = "Technologies de l'information")
+            String label,
+
+            @Schema(description = "Part de la valeur totale, liquidités comprises")
+            double weight) {}
+
+    record CorrelationPairResponse(String first, String second, double correlation) {}
 
     record RiskExposureResponse(
             @Schema(

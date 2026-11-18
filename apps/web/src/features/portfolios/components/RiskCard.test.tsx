@@ -135,7 +135,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
     await showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
 
     const card = await completeRiskCard();
-    const panel = within(card).getByRole("region", { name: "Diversification" });
+    const panel = within(card).getByRole("region", { name: "Score de diversification" });
     const text = normalizeSpaces(panel.textContent);
     expect(text).toContain("Diversification moyenne · 43 sur 100");
     expect(text).toContain("9,6 sur 50 · ≈ 1,9 de même taille");
@@ -163,7 +163,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
     );
 
     const card = await completeRiskCard();
-    const panel = within(card).getByRole("region", { name: "Diversification" });
+    const panel = within(card).getByRole("region", { name: "Score de diversification" });
     expect(within(panel).getByText("Alerte : diversification faible")).toBeInTheDocument();
     expect(
       within(panel).getByText(

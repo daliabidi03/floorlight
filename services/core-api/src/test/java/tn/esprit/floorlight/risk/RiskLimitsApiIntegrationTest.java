@@ -132,7 +132,8 @@ class RiskLimitsApiIntegrationTest {
         JsonNode body = api.body(api.get(limitsPath(), trader));
 
         assertThat(body.get("referenceCurrency").asString()).isEqualTo("USD");
-        assertThat(body.get("rules")).hasSize(5);
+        // Concentration (deux seuils), classe, devise, VaR, secteur et zone (EXT-144)
+        assertThat(body.get("rules")).hasSize(7);
         assertThat(body.get("rules").get(0).get("kind").asString()).isEqualTo("MAX_POSITION_WEIGHT");
         assertThat(body.get("rules").get(0).get("threshold").asString()).isEqualTo("0.40");
         assertThat(body.get("rules").get(0).get("severity").asString()).isEqualTo("WARN");
@@ -154,8 +155,9 @@ class RiskLimitsApiIntegrationTest {
         assertThat(replaced).hasStatusOk();
         JsonNode rules = api.body(api.get(limitsPath(), trader)).get("rules");
         // Par type, la règle générale d'abord ; la plateforme pour les types sans règle générale (la règle
-        // générale du portefeuille remplace les deux seuils de concentration de la plateforme)
-        assertThat(rules).hasSize(6);
+        // générale du portefeuille remplace les deux seuils de concentration de la plateforme ; secteur et
+        // zone de la plateforme à la fin, EXT-144)
+        assertThat(rules).hasSize(8);
         assertThat(rules.get(0).get("threshold").asString()).isEqualTo("0.2500");
         assertThat(rules.get(1).get("target").asString()).isEqualTo("AAPL");
         assertThat(rules.get(2).get("kind").asString()).isEqualTo("MAX_ASSET_CLASS_WEIGHT");

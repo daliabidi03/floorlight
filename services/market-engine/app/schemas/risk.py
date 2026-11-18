@@ -11,6 +11,7 @@ from typing import Annotated
 
 from pydantic import Field
 
+from app.domain.allocation import AllocationDimension
 from app.domain.diversification import DiversificationLevel
 from app.domain.engine_settings import MarketMode
 from app.domain.instrument import AssetClass
@@ -167,6 +168,31 @@ class PositionRiskResponse(CamelModel):
     value_at_risk: float | None = Field(description="VaR historique de la position seule")
     beta: float | None
     bond: BondRiskResponse | None
+    sector: str | None = Field(default=None, description="Secteur GICS d'une action ; vide sinon")
+    sector_label: str | None = None
+    zone: str = Field(
+        default="OTHER", description="Zone géographique (EXT-143), classement Floorlight"
+    )
+    zone_label: str = "Autre zone"
+
+
+class AllocationLineResponse(CamelModel):
+    key: str = Field(examples=["INFORMATION_TECHNOLOGY"])
+    label: str = Field(examples=["Technologies de l'information"])
+    weight: float = Field(description="Part de la valeur totale, liquidités comprises")
+
+
+class AllocationGroupResponse(CamelModel):
+    dimension: AllocationDimension
+    lines: list[AllocationLineResponse] = Field(
+        description="De la part la plus lourde à la plus légère"
+    )
+
+
+class CorrelationPairResponse(CamelModel):
+    first: str
+    second: str
+    correlation: float
 
 
 class BondSummaryResponse(CamelModel):
@@ -238,6 +264,18 @@ class RiskReportResponse(CamelModel):
     has_synthetic_history: bool
     simulations: int = Field(description="Journées tirées pour la VaR Monte Carlo")
     seed: int = Field(description="Graine du tirage : même résultat à chaque calcul")
+    allocations: list[AllocationGroupResponse] = Field(
+        default_factory=list,
+        description="Répartition par instrument, classe, secteur, zone et devise (EXT-143)",
+    )
+    diversification_ratio: float | None = Field(
+        default=None,
+        description="Somme des parts x volatilités sur la volatilité du portefeuille (F-RSK-15) ; "
+        "1 : aucune diversification",
+    )
+    top_correlations: list[CorrelationPairResponse] = Field(
+        default_factory=list, description="Les paires les plus corrélées (F-RSK-16)"
+    )
 
 
 class RiskCompareResponse(CamelModel):
@@ -311,6 +349,15 @@ def to_risk_response(report: RiskReport) -> RiskReportResponse:
         has_synthetic_history=report.has_synthetic_history,
         simulations=report.simulations,
         seed=report.seed,
+        allocations=[
+            AllocationGroupResponse.model_validate(group, from_attributes=True)
+            for group in report.allocations
+        ],
+        diversification_ratio=report.diversification_ratio,
+        top_correlations=[
+            CorrelationPairResponse.model_validate(pair, from_attributes=True)
+            for pair in report.top_correlations
+        ],
     )
 
 
@@ -327,6 +374,10 @@ def _position(position: PositionRisk) -> PositionRiskResponse:
         annualized_volatility=position.annualized_volatility,
         value_at_risk=position.value_at_risk,
         beta=position.beta,
+        sector=position.sector,
+        sector_label=position.sector_label,
+        zone=position.zone,
+        zone_label=position.zone_label,
         bond=(
             None
             if position.bond is None

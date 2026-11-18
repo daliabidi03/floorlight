@@ -7,10 +7,14 @@ import static tn.esprit.floorlight.risk.application.RiskInputs.ratio;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.Currency;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import tn.esprit.floorlight.market.ExchangeRate;
 import tn.esprit.floorlight.market.ExchangeRates;
@@ -23,6 +27,7 @@ import tn.esprit.floorlight.portfolio.PortfolioHoldings;
 import tn.esprit.floorlight.risk.PlannedTrade;
 import tn.esprit.floorlight.risk.PreTradeRisk;
 import tn.esprit.floorlight.risk.domain.Composition;
+import tn.esprit.floorlight.risk.domain.ConcentrationChange;
 import tn.esprit.floorlight.risk.domain.LimitRule;
 import tn.esprit.floorlight.risk.domain.LimitSeverity;
 import tn.esprit.floorlight.risk.domain.PreTradeAssessment;
@@ -32,7 +37,9 @@ import tn.esprit.floorlight.risk.domain.RiskCalculator.RiskCalculatorUnavailable
 import tn.esprit.floorlight.risk.domain.RiskComparison;
 import tn.esprit.floorlight.risk.domain.RiskLimitKind;
 import tn.esprit.floorlight.risk.domain.RiskReport;
+import tn.esprit.floorlight.risk.domain.RiskReport.AllocationDimension;
 import tn.esprit.floorlight.risk.domain.RiskReport.Loss;
+import tn.esprit.floorlight.risk.domain.RiskReport.PositionRisk;
 import tn.esprit.floorlight.risk.domain.RiskReport.RiskStatus;
 import tn.esprit.floorlight.risk.domain.TradeIntent;
 import tn.esprit.floorlight.risk.domain.VarChange;
@@ -46,6 +53,9 @@ import tn.esprit.floorlight.shared.BusinessException.Kind;
  */
 @Service
 public class PreTradeCheckService implements PreTradeRisk {
+    /** Les limites que market-engine mesure : la VaR, le secteur et la zone (EXT-144). */
+    private static final Set<RiskLimitKind> MEASURED_BY_MARKET_ENGINE =
+            EnumSet.of(RiskLimitKind.MAX_DAILY_VAR, RiskLimitKind.MAX_SECTOR_WEIGHT, RiskLimitKind.MAX_ZONE_WEIGHT);
 
     private final PortfolioHoldings portfolios;
     private final InstrumentCatalogue catalogue;
@@ -87,9 +97,12 @@ public class PreTradeCheckService implements PreTradeRisk {
      */
     @Override
     public Optional<String> blockingReason(UUID ownerId, UUID portfolioId, PlannedTrade trade) {
-        boolean isVarBlocking = limits.effectiveRules(portfolioId).stream()
-                .anyMatch(rule -> rule.kind() == RiskLimitKind.MAX_DAILY_VAR && rule.severity() == LimitSeverity.BLOCK);
-        return measure(ownerId, portfolioId, trade, isVarBlocking).assessment().blockingReason();
+        boolean needsMarketEngine = limits.effectiveRules(portfolioId).stream()
+                .anyMatch(rule ->
+                        MEASURED_BY_MARKET_ENGINE.contains(rule.kind()) && rule.severity() == LimitSeverity.BLOCK);
+        return measure(ownerId, portfolioId, trade, needsMarketEngine)
+                .assessment()
+                .blockingReason();
     }
 
     /** Le feu, et ce que market-engine a mesuré avant et après (vide sans appel ou sans réponse). */
@@ -108,7 +121,10 @@ public class PreTradeCheckService implements PreTradeRisk {
         Optional<RiskComparison> comparison =
                 withMarketEngine ? compare(before, before.after(intent)) : Optional.empty();
         Optional<VarChange> var = comparison.flatMap(PreTradeCheckService::varChange);
-        return new Measured(PreTradeEvaluation.evaluate(before, intent, rules, var), comparison);
+        List<ConcentrationChange> concentrations = comparison
+                .map(measured -> concentrations(intent.symbol(), measured))
+                .orElse(List.of());
+        return new Measured(PreTradeEvaluation.evaluate(before, intent, rules, var, concentrations), comparison);
     }
 
     private TradeIntent intentOf(PlannedTrade trade, String referenceCurrency) {
@@ -172,6 +188,47 @@ public class PreTradeCheckService implements PreTradeRisk {
                 ratio(afterLoss.get().valueAtRiskRatio()),
                 beforeLoss.map(loss -> BigDecimal.valueOf(loss.valueAtRisk())).orElse(BigDecimal.ZERO),
                 BigDecimal.valueOf(afterLoss.get().valueAtRisk())));
+    }
+
+    /**
+     * Le secteur et la zone de l'instrument, et leur part avant et après l'ordre (EXT-144) ; rien si
+     * market-engine ne les donne pas.
+     */
+    static List<ConcentrationChange> concentrations(String symbol, RiskComparison comparison) {
+        Optional<PositionRisk> position = Stream.of(comparison.after(), comparison.before())
+                .flatMap(report -> report.positions().stream())
+                .filter(found -> found.symbol().equals(symbol))
+                .findFirst();
+        if (position.isEmpty()) {
+            return List.of();
+        }
+        PositionRisk held = position.get();
+        List<ConcentrationChange> changes = new ArrayList<>();
+        held.sector()
+                .ifPresent(sector -> changes.add(change(
+                        RiskLimitKind.MAX_SECTOR_WEIGHT,
+                        AllocationDimension.SECTOR,
+                        sector,
+                        held.sectorLabel().orElse(sector),
+                        comparison)));
+        held.zone()
+                .ifPresent(zone -> changes.add(change(
+                        RiskLimitKind.MAX_ZONE_WEIGHT,
+                        AllocationDimension.ZONE,
+                        zone,
+                        held.zoneLabel().orElse(zone),
+                        comparison)));
+        return changes;
+    }
+
+    private static ConcentrationChange change(
+            RiskLimitKind kind, AllocationDimension dimension, String key, String label, RiskComparison comparison) {
+        return new ConcentrationChange(
+                kind,
+                key,
+                label,
+                ratio(comparison.before().weightOf(dimension, key)),
+                ratio(comparison.after().weightOf(dimension, key)));
     }
 
     private static Optional<Integer> score(RiskReport report) {

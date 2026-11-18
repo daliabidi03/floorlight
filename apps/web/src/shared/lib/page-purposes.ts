@@ -55,6 +55,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/game-room/runs/:gameRunId": "Jouer un niveau, avec ses outils, jusqu'au rapport final.",
   "/arena": "Participer à des concours et comparer vos résultats.",
   "/arena/competitions/:competitionId": "Lire les règles d'un concours et suivre le classement.",
+  "/structuring": "Comparer des portefeuilles modèles et adopter une politique de répartition.",
   // Risk Lab
   "/stress-testing": "Choisir une banque et une crise, puis lire le verdict.",
   "/stress-testing/published": "Lire comment les banques tiennent les crises publiées.",

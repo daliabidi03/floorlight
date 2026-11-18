@@ -82,6 +82,20 @@ class RoleBoundariesIntegrationTest {
     }
 
     @Test
+    void theAnalystStructuresTheAdministrationValidatesAndEveryoneReads() {
+        // EXT-145, EXT-146 (V93) : construire, pour l'analyste ; valider, pour l'administration
+        for (String role : new String[] {"TRADER", "INSTRUCTOR", "ANALYST", "ADMIN"}) {
+            assertThat(permissionsOf(role)).contains("structuring:read");
+        }
+        assertThat(permissionsOf("ANALYST"))
+                .contains("structuring:manage")
+                .doesNotContain("diversification_policy:approve");
+        assertThat(permissionsOf("ADMIN")).contains("structuring:manage", "diversification_policy:approve");
+        assertThat(permissionsOf("TRADER")).doesNotContain("structuring:manage", "diversification_policy:approve");
+        assertThat(permissionsOf("INSTRUCTOR")).doesNotContain("structuring:manage", "diversification_policy:approve");
+    }
+
+    @Test
     void theInstructorFollowsTheArenaWithoutCompeting() {
         String instructor = tokens.get("INSTRUCTOR");
 
@@ -120,8 +134,9 @@ class RoleBoundariesIntegrationTest {
         assertThat(instructor.toString())
                 .contains("learner_progress:read", "Consulter la progression des apprenants")
                 .doesNotContain("order:place", "game_room:play");
-        // Huit permissions de V90, plus la lecture des stress tests publiés (V91, EXT-138)
-        assertThat(trader.size()).isEqualTo(9);
+        // Huit permissions de V90, plus la lecture des stress tests publiés (V91, EXT-138) et de la
+        // structuration publiée (V93, EXT-145)
+        assertThat(trader.size()).isEqualTo(10);
         assertThat(mockMvc.get().uri("/api/v1/me/permissions").exchange()).hasStatus(401);
     }
 }

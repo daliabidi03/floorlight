@@ -10,13 +10,22 @@ Indicateurs du portefeuille tel qu'il est aujourd'hui sur les 252 dernières sé
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 
 import numpy as np
 
+from app.domain.allocation import (
+    AllocationGroup,
+    AllocationItem,
+    CorrelationPair,
+    allocations,
+    diversification_ratio,
+    exposure_currency,
+    top_correlations,
+)
 from app.domain.bond_pricing import (
     BASIS_POINT,
     FixedRateBond,
@@ -30,6 +39,7 @@ from app.domain.diversification import (
     diversification_score,
 )
 from app.domain.engine_settings import MarketMode
+from app.domain.geographic_zones import ZONE_LABELS, GeographicZone, zone_of
 from app.domain.instrument import AssetClass, Instrument
 from app.domain.macro import MacroIndicatorKind, MacroObservation, Zone
 from app.domain.portfolio_history import align, holding_values, in_reference_currency
@@ -44,6 +54,7 @@ from app.domain.risk_metrics import (
     simple_returns,
     sortino_ratio,
 )
+from app.domain.sector_taxonomy import SECTOR_LABELS
 from app.domain.value_at_risk import (
     DEFAULT_CONFIDENCE,
     HORIZON_DAYS,
@@ -151,6 +162,11 @@ class PositionRisk:
     value_at_risk: float | None
     beta: float | None
     bond: BondRisk | None
+    # Secteur (actions seulement) et zone géographique (EXT-143, ADR-090)
+    sector: str | None = None
+    sector_label: str | None = None
+    zone: str = GeographicZone.OTHER.value
+    zone_label: str = ZONE_LABELS[GeographicZone.OTHER]
 
 
 @dataclass(frozen=True, slots=True)
@@ -213,6 +229,10 @@ class RiskReport:
     has_synthetic_history: bool
     simulations: int
     seed: int
+    # La diversification vue de près (EXT-143) : répartitions, ratio, paires les plus corrélées
+    allocations: list[AllocationGroup] = field(default_factory=list)
+    diversification_ratio: float | None = None
+    top_correlations: list[CorrelationPair] = field(default_factory=list)
 
 
 def benchmark_for(reference_currency: str, catalogue: CatalogueRepository) -> Benchmark:
@@ -307,6 +327,7 @@ class RiskService:
                 bonds=_bond_summary(values, bond_lines),
                 diversification=diversification_score(list(values), classes, None),
                 largest_position=largest,
+                allocation_groups=self._allocations(request, instruments, values),
             )
 
         prices = history.prices[:, : len(instruments)]
@@ -361,6 +382,9 @@ class RiskService:
             bonds=_bond_summary(values, bond_lines),
             diversification=diversification_score(list(values), classes, mean_correlation),
             largest_position=largest,
+            allocation_groups=self._allocations(request, instruments, values),
+            ratio=diversification_ratio(list(values), instrument_returns),
+            pairs=[] if matrix is None else top_correlations(symbols, matrix),
         )
 
     def _report(
@@ -380,6 +404,9 @@ class RiskService:
         bonds: BondSummary | None = None,
         diversification: Diversification | None = None,
         largest_position: LargestPosition | None = None,
+        allocation_groups: list[AllocationGroup] | None = None,
+        ratio: float | None = None,
+        pairs: list[CorrelationPair] | None = None,
     ) -> RiskReport:
         used = self._history_symbols(request) if request.holdings else []
         history_sources = self.histories.sources(used)
@@ -410,7 +437,34 @@ class RiskService:
             has_synthetic_history=is_synthetic,
             simulations=MONTE_CARLO_SIMULATIONS,
             seed=MONTE_CARLO_SEED,
+            allocations=allocation_groups or [],
+            diversification_ratio=ratio,
+            top_correlations=pairs or [],
         )
+
+    def _allocations(
+        self, request: RiskRequest, instruments: list[Instrument], values: np.ndarray
+    ) -> list[AllocationGroup]:
+        """F-RSK-14 : chaque position vue par sa classe, son secteur, sa zone et sa devise."""
+        items = [
+            AllocationItem(
+                symbol=instrument.symbol,
+                value=float(value),
+                asset_class=(
+                    instrument.asset_class.value,
+                    ASSET_CLASS_LABELS[instrument.asset_class],
+                ),
+                sector=_sector_key(instrument),
+                zone=_zone_key(instrument),
+                currency=exposure_currency(
+                    instrument.symbol,
+                    instrument.asset_class is AssetClass.FOREX,
+                    instrument.currency,
+                ),
+            )
+            for instrument, value in zip(instruments, values, strict=True)
+        ]
+        return allocations(items, float(request.cash), request.reference_currency)
 
     def _market_mode(self) -> MarketMode:
         if self.mode is None:
@@ -543,9 +597,23 @@ def _position(
 ) -> PositionRisk:
     """Une position ; sans historique commun suffisant, seuls sa part et son risque de taux."""
     weight = value / total if total > 0 else None
+    sector, sector_label = _sector_key(instrument)
+    zone, zone_label = _zone_key(instrument)
+    is_equity = instrument.sector is not None
     if returns is None or benchmark_returns is None:
         return PositionRisk(
-            instrument.symbol, instrument.asset_class, value, weight, None, None, None, bond
+            symbol=instrument.symbol,
+            asset_class=instrument.asset_class,
+            value=value,
+            weight=weight,
+            annualized_volatility=None,
+            value_at_risk=None,
+            beta=None,
+            bond=bond,
+            sector=sector if is_equity else None,
+            sector_label=sector_label if is_equity else None,
+            zone=zone,
+            zone_label=zone_label,
         )
     return PositionRisk(
         symbol=instrument.symbol,
@@ -556,7 +624,32 @@ def _position(
         value_at_risk=historical_loss(returns).value_at_risk * value,
         beta=beta(returns, benchmark_returns),
         bond=bond,
+        sector=sector if is_equity else None,
+        sector_label=sector_label if is_equity else None,
+        zone=zone,
+        zone_label=zone_label,
     )
+
+
+NOT_EQUITY = ("NOT_EQUITY", "Hors actions")
+ASSET_CLASS_LABELS = {
+    AssetClass.EQUITY: "Actions",
+    AssetClass.BOND: "Obligations",
+    AssetClass.COMMODITY: "Matières premières",
+    AssetClass.FOREX: "Devises",
+    AssetClass.INDEX: "Indices",
+}
+
+
+def _sector_key(instrument: Instrument) -> tuple[str, str]:
+    if instrument.sector is None:
+        return NOT_EQUITY
+    return instrument.sector.value, SECTOR_LABELS[instrument.sector]
+
+
+def _zone_key(instrument: Instrument) -> tuple[str, str]:
+    zone = zone_of(instrument.asset_class, instrument.market_code)
+    return zone.value, ZONE_LABELS[zone]
 
 
 def _bond_summary(values: np.ndarray, bonds: list[BondRisk | None]) -> BondSummary | None:

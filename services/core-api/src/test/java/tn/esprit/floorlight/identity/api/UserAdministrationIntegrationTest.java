@@ -210,7 +210,7 @@ class UserAdministrationIntegrationTest {
         // niveaux (V90, EXT-123), et « stress_results:read », lire les stress tests publiés (V91,
         // EXT-138)
         JsonNode permissions = api.body(api.get("/api/v1/admin/permissions", adminToken));
-        assertThat(permissions.size()).isEqualTo(29);
+        assertThat(permissions.size()).isEqualTo(32);
         assertThat(permissions.toString())
                 .contains("game_room:manage", "announcements:send", "game_room:play", "stress_results:read");
     }

@@ -159,6 +159,7 @@ export const PAGE_IMAGES: Record<string, ArchiveSlug> = {
   "/strategies": "joueurs-d-echecs",
   "/ai-agent": "ordinateur-ibm-704",
   "/my-analyses": "registre",
+  "/structuring": "joueurs-d-echecs",
   "/academy": "salle-de-lecture",
   "/academy/lessons/:slug": "salle-de-lecture",
   "/academy/evaluations/:level": "salle-de-lecture",

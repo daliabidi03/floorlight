@@ -11136,6 +11136,231 @@
         ]
       }
     },
+    "/api/v1/market/structured-products/valuations": {
+      "post": {
+        "tags": [
+          "Structuration"
+        ],
+        "summary": "Capital garanti ou reverse convertible : obligation + options, par Black-Scholes",
+        "operationId": "valueStructuredProduct",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StructuredValuationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StructuredValuationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sous-jacent qui n'est pas une action, aucun cours, historique trop court sans volatilité saisie, aucun taux publié sans taux saisi, prix d'exercice incohérents",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/market/pairs-backtests": {
       "get": {
         "tags": [
@@ -34696,6 +34921,215 @@
           "rulesText"
         ],
         "title": "StrategyTemplateResponse"
+      },
+      "StructuredKind": {
+        "type": "string",
+        "enum": [
+          "CAPITAL_PROTECTED",
+          "REVERSE_CONVERTIBLE"
+        ],
+        "title": "StructuredKind"
+      },
+      "StructuredPayoffResponse": {
+        "properties": {
+          "move": {
+            "type": "number",
+            "title": "Move",
+            "description": "Variation du sous-jacent à l'échéance (-0.2 = -20 %)"
+          },
+          "product": {
+            "type": "number",
+            "title": "Product",
+            "description": "Ce que rend le produit, en devise"
+          },
+          "underlying": {
+            "type": "number",
+            "title": "Underlying",
+            "description": "Ce que vaudrait le nominal placé dans l'action"
+          }
+        },
+        "type": "object",
+        "required": [
+          "move",
+          "product",
+          "underlying"
+        ],
+        "title": "StructuredPayoffResponse"
+      },
+      "StructuredValuationRequest": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/StructuredKind"
+          },
+          "symbol": {
+            "type": "string",
+            "pattern": "^[A-Z0-9.\\-]{1,20}$",
+            "title": "Symbol",
+            "examples": [
+              "KO"
+            ]
+          },
+          "days": {
+            "type": "integer",
+            "maximum": 1825.0,
+            "minimum": 30.0,
+            "title": "Days",
+            "description": "Jours jusqu'à l'échéance"
+          },
+          "notional": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Notional",
+            "default": 1000.0
+          },
+          "issuerMargin": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Issuermargin",
+            "description": "Ce que l'émetteur garde, en devise, sur le nominal",
+            "default": 0.0
+          },
+          "volatility": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 2.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volatility"
+          },
+          "annualRate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.5,
+                "minimum": -0.05
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annualrate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "symbol",
+          "days"
+        ],
+        "title": "StructuredValuationRequest"
+      },
+      "StructuredValuationResponse": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/StructuredKind"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "spot": {
+            "$ref": "#/components/schemas/SpotUsedResponse"
+          },
+          "volatility": {
+            "$ref": "#/components/schemas/VolatilityUsedResponse"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/RateUsedResponse"
+          },
+          "notional": {
+            "type": "number",
+            "title": "Notional"
+          },
+          "bondPrice": {
+            "type": "number",
+            "title": "Bondprice",
+            "description": "Obligation zéro-coupon qui rend le nominal, aujourd'hui"
+          },
+          "optionPrice": {
+            "type": "number",
+            "title": "Optionprice",
+            "description": "Prix de Black-Scholes d'une option (par action)"
+          },
+          "optionsCount": {
+            "type": "number",
+            "title": "Optionscount",
+            "description": "Options achetées (capital garanti) ou vendues"
+          },
+          "issuerMargin": {
+            "type": "number",
+            "title": "Issuermargin"
+          },
+          "participation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participation",
+            "description": "Capital garanti : part de la hausse rendue"
+          },
+          "coupon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coupon",
+            "description": "Reverse convertible : coupon total, en devise"
+          },
+          "payoff": {
+            "items": {
+              "$ref": "#/components/schemas/StructuredPayoffResponse"
+            },
+            "type": "array",
+            "title": "Payoff"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "symbol",
+          "name",
+          "currency",
+          "days",
+          "spot",
+          "volatility",
+          "rate",
+          "notional",
+          "bondPrice",
+          "optionPrice",
+          "optionsCount",
+          "issuerMargin",
+          "participation",
+          "coupon",
+          "payoff"
+        ],
+        "title": "StructuredValuationResponse"
       },
       "StudySummaryResponse": {
         "properties": {

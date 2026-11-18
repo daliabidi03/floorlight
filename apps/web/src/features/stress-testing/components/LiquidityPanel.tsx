@@ -20,7 +20,7 @@ export function LiquidityPanel({ run }: { run: StressRunResponse }) {
         LCR (plancher 100 %) et crédits / dépôts (cible BCT 120 %).
         <CardHint title="Liquidité" text={EXPLANATION} />
       </p>
-      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Liquidité">
+      <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Liquidité">
         <table className="w-full min-w-[32rem] text-sm">
           <caption className="sr-only">Liquidité de chaque banque sous le scénario</caption>
           <thead>

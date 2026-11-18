@@ -73,7 +73,7 @@ export function ScenarioHeatmap({ banks }: { banks: BankSummaryResponse[] }) {
             <TakeawayLine>{heatmapTakeaway(rows)}</TakeawayLine>
             {/* Trop de colonnes pour un téléphone : le tableau défile, pas la page */}
             <div
-              className="overflow-x-auto"
+              className="relative overflow-x-auto"
               tabIndex={0}
               role="region"
               aria-label="Carte de chaleur"

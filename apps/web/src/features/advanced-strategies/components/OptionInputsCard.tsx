@@ -32,12 +32,18 @@ const ASSUMPTIONS = [
   "Ni frais de courtage ni fourchette sur les options : ce sont des prix de modèle.",
 ];
 
+/** Ce que reçoit Black-Scholes : une stratégie d'options ou un produit structuré (EXT-145). */
+type ModelInputs = Pick<
+  OptionStrategyEvaluationResponse,
+  "currency" | "spot" | "volatility" | "rate" | "days"
+> & { years?: number };
+
 /**
  * Ce que le modèle de Black-Scholes a reçu, chaque donnée avec son origine (règle d'or 6) : le
  * cours, la volatilité (historique ou choisie), le taux (taux directeur publié ou choisi), la
  * durée ; puis les hypothèses du modèle.
  */
-export function OptionInputsCard({ result }: { result: OptionStrategyEvaluationResponse }) {
+export function OptionInputsCard({ result }: { result: ModelInputs }) {
   const currency = result.currency as CurrencyCode;
   const timezone = usePreferencesStore((state) => state.timezone);
   const { spot, volatility, rate } = result;
@@ -95,7 +101,8 @@ export function OptionInputsCard({ result }: { result: OptionStrategyEvaluationR
         <div>
           <dt className="font-medium">Durée</dt>
           <dd>
-            {formatNumber(result.days, 0)} jours, soit T = {formatNumber(result.years, 4)} an.
+            {formatNumber(result.days, 0)} jours
+            {result.years === undefined ? "" : `, soit T = ${formatNumber(result.years, 4)} an`}.
           </dd>
         </div>
         <div>

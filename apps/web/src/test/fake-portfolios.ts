@@ -227,6 +227,43 @@ export function fakeRisk(overrides: Partial<PortfolioRiskResponse> = {}): Portfo
     ],
     simulations: 10000,
     seed: 20261028,
+    // Répartition (EXT-143) : 4 800 de Coca-Cola, 3 200 d'obligation américaine, 2 000 de liquidités
+    allocations: [
+      {
+        dimension: "INSTRUMENT",
+        lines: [
+          { key: "KO", label: "KO", weight: 0.48 },
+          { key: "UST-2031", label: "UST-2031", weight: 0.32 },
+          { key: "CASH", label: "Liquidités", weight: 0.2 },
+        ],
+      },
+      {
+        dimension: "ASSET_CLASS",
+        lines: [
+          { key: "EQUITY", label: "Actions", weight: 0.48 },
+          { key: "BOND", label: "Obligations", weight: 0.32 },
+          { key: "CASH", label: "Liquidités", weight: 0.2 },
+        ],
+      },
+      {
+        dimension: "SECTOR",
+        lines: [
+          { key: "CONSUMER_STAPLES", label: "Consommation de base", weight: 0.48 },
+          { key: "NOT_EQUITY", label: "Hors actions", weight: 0.32 },
+          { key: "CASH", label: "Liquidités", weight: 0.2 },
+        ],
+      },
+      {
+        dimension: "ZONE",
+        lines: [
+          { key: "NORTH_AMERICA", label: "Amérique du Nord", weight: 0.8 },
+          { key: "CASH", label: "Liquidités", weight: 0.2 },
+        ],
+      },
+      { dimension: "CURRENCY", lines: [{ key: "USD", label: "USD", weight: 1 }] },
+    ],
+    diversificationRatio: 1.21,
+    topCorrelations: [{ first: "KO", second: "UST-2031", correlation: -0.12 }],
     ...overrides,
   };
 }

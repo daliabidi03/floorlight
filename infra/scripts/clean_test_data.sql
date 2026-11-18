@@ -88,6 +88,12 @@ DELETE FROM core.notifications WHERE type = 'ANNOUNCEMENT' AND title LIKE 'Parco
 DELETE FROM core.notifications
 WHERE type = 'JOB_FINISHED' AND user_id IN (SELECT id FROM seed_accounts);
 DELETE FROM core.announcements WHERE title LIKE 'Parcours %';
+-- La structuration (EXT-145) : `seed_story.py` n'y crée rien. Ce qu'un parcours construit avec un
+-- compte de démonstration part ; lignes et règles partent avec leur modèle ou leur politique
+DELETE FROM core.model_portfolios
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM core.diversification_policies
+WHERE author_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
 
 DELETE FROM core.challenge_completions WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.dashboard_layouts WHERE user_id IN (SELECT id FROM removed_accounts);

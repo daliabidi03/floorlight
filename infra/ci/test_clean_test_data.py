@@ -45,6 +45,14 @@ class CleanTestDataTest(unittest.TestCase):
         )
         self.assertNotRegex(SQL, r"DELETE FROM core\.notifications[^;]*'SECURITY'")
 
+    def test_structuring_left_by_journeys_leaves_before_its_accounts(self) -> None:
+        # EXT-145 : un modèle ou une politique tient son auteur par une clé étrangère
+        models = SQL.index("DELETE FROM core.model_portfolios")
+        policies = SQL.index("DELETE FROM core.diversification_policies")
+        users = SQL.index("DELETE FROM core.users")
+        self.assertLess(models, users)
+        self.assertLess(policies, users)
+
     def test_the_example_pages_of_the_seed_are_kept(self) -> None:
         # Les pages d'exemple de `task seed` (EXT-28) : trouvé après les parcours réels du
         # 08/11/2026, « Mes analyses » d'un compte de démonstration n'avait plus que ce qu'un
