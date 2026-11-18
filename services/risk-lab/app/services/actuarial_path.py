@@ -86,7 +86,7 @@ def actuarial_path() -> tuple[ActuarialStep, ...]:
             f"{_number(summary.policy_count)} contrats, {_number(summary.exposure_years)} années "
             f"d'exposition, {_number(summary.claim_count)} sinistres",
             "Un vrai portefeuille d'assureur automobile, public : on ne tarifie pas sur des "
-            "données inventées. Défauts connus traités et écrits (ADR-038).",
+            "données inventées. Défauts connus traités et documentés.",
             f"{SOURCE_NAME} ({SOURCE_URL}) ; {SOURCE_LICENCE}",
         ),
         ActuarialStep(

@@ -1,5 +1,6 @@
 """Le parcours guidé de l'actuariat, chiffré sur les vraies données (EXT-142)."""
 
+import re
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
@@ -33,6 +34,20 @@ def test_the_numbers_are_those_of_the_module() -> None:
         "198.57"
     )
     assert "198,57" in steps["La prime"]
+
+
+# Ce que l'audit du site refuse à l'écran : un identifiant d'exigence ou de décision
+REQUIREMENT_ID = re.compile(r"\b(TRD|NFR|SEC|OBJ|EXT|ADR|IA-PRD|ST-SCN|REF|CTX)-\d+")
+
+
+def test_the_shown_texts_carry_no_requirement_id() -> None:
+    shown = [
+        text
+        for step in actuarial_path()
+        for text in (step.title, step.formula, step.example, step.explanation, step.source)
+    ]
+
+    assert [text for text in shown if REQUIREMENT_ID.search(text)] == []
 
 
 def test_the_route_needs_the_actuarial_permission(client: TestClient) -> None:
