@@ -13,13 +13,22 @@ from app.domain.bank_panel import (
     indicator_label,
     indicators_of,
 )
+from app.domain.listed_banks import RETRIEVED, FigureOrigin, ProfileFigure
 from app.domain.stress_assumptions import TEAM_VALUE_NOTE, AssumptionUnit, StressAssumption
 from app.services.bank_catalogue import (
     SOURCE_LICENCE,
     SOURCE_NAME,
     SOURCE_URL,
     BankCatalogue,
+    ListedBank,
     ReportedFigure,
+)
+
+# ADR-095 D4 : le site du CMF n'affiche pas de conditions ; les états financiers sont une
+# publication légale ; des chiffres repris avec leur page, le document reste sur le poste
+LISTED_LICENCE = (
+    "Publication légale des sociétés cotées ; chiffres repris avec leur page, document non "
+    "redistribué"
 )
 
 FIGURE_LABELS = {
@@ -66,6 +75,11 @@ class BankSummaryResponse(CamelModel):
     total_assets: float = Field(description="Millions de dinars")
     base_year: int = Field(description="L'année des bilans de départ, en fin d'année (EXT-70)")
     indicators: list[IndicatorResponse]
+    is_listed: bool = Field(
+        default=False,
+        description="Banque cotée, sur ses états financiers publiés au CMF (EXT-171)",
+    )
+    country: str = "Tunisie"
 
 
 class BalanceLineResponse(CamelModel):
@@ -86,12 +100,31 @@ class BankSourceResponse(CamelModel):
     name: str
     url: str
     licence: str
+    published: str | None = Field(default=None, description="Date ou année de publication")
+    retrieved: str | None = Field(default=None, description="Date du relevé, AAAA-MM-JJ")
+
+
+class ProfileFigureResponse(CamelModel):
+    label: str
+    value: float
+    unit: str
+    origin: FigureOrigin = Field(
+        description="REPORTED : lu dans les états financiers ; COMPUTED : calculé sur des "
+        "lignes lues ; ESTIMATED : non publié, estimé avec la méthode dite"
+    )
+    pages: list[int] = Field(description="Les pages du document ; vide pour une estimation")
+    method: str
 
 
 class BankDetailResponse(BankSummaryResponse):
+    full_name: str
     balance: list[BalanceLineResponse]
     assumptions: list[str]
     reported: list[ReportedFigureResponse]
+    figures: list[ProfileFigureResponse] = Field(
+        default_factory=list,
+        description="Banque cotée : chaque ligne du profil, avec son origine (EXT-171)",
+    )
     source: BankSourceResponse
 
 
@@ -136,7 +169,7 @@ def _indicators(bank: Bank) -> list[IndicatorResponse]:
     ]
 
 
-def to_bank_summary(bank: Bank) -> BankSummaryResponse:
+def to_bank_summary(bank: Bank, catalogue: BankCatalogue) -> BankSummaryResponse:
     return BankSummaryResponse(
         code=bank.code,
         name=bank.name,
@@ -145,6 +178,7 @@ def to_bank_summary(bank: Bank) -> BankSummaryResponse:
         total_assets=bank.profile.total_assets,
         base_year=BASE_YEAR,
         indicators=_indicators(bank),
+        is_listed=bank.code in catalogue.listed,
     )
 
 
@@ -183,11 +217,42 @@ def _reported(figures: list[ReportedFigure]) -> list[ReportedFigureResponse]:
     ]
 
 
+def _figures(figures: list[ProfileFigure]) -> list[ProfileFigureResponse]:
+    return [
+        ProfileFigureResponse(
+            label=item.label,
+            value=item.value,
+            unit=item.unit,
+            origin=item.origin,
+            pages=list(item.pages),
+            method=item.method,
+        )
+        for item in figures
+    ]
+
+
+def _listed_source(listed: ListedBank) -> BankSourceResponse:
+    return BankSourceResponse(
+        name=f"{listed.source.short_name}, {listed.source.document}",
+        url=listed.source.url,
+        licence=LISTED_LICENCE,
+        published=listed.source.published,
+        retrieved=RETRIEVED,
+    )
+
+
 def to_bank_detail(bank: Bank, catalogue: BankCatalogue) -> BankDetailResponse:
+    listed = catalogue.listed.get(bank.code)
     return BankDetailResponse(
-        **to_bank_summary(bank).model_dump(),
+        **to_bank_summary(bank, catalogue).model_dump(),
+        full_name=bank.name if listed is None else listed.source.name,
         balance=_balance(bank),
         assumptions=list(bank.assumptions),
         reported=_reported(catalogue.reported_of(bank)),
-        source=BankSourceResponse(name=SOURCE_NAME, url=SOURCE_URL, licence=SOURCE_LICENCE),
+        figures=[] if listed is None else _figures(listed.figures),
+        source=(
+            BankSourceResponse(name=SOURCE_NAME, url=SOURCE_URL, licence=SOURCE_LICENCE)
+            if listed is None
+            else _listed_source(listed)
+        ),
     )

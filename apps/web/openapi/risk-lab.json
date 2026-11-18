@@ -12628,6 +12628,21 @@
             "type": "array",
             "title": "Indicators"
           },
+          "isListed": {
+            "type": "boolean",
+            "title": "Islisted",
+            "description": "Banque cotée, sur ses états financiers publiés au CMF (EXT-171)",
+            "default": false
+          },
+          "country": {
+            "type": "string",
+            "title": "Country",
+            "default": "Tunisie"
+          },
+          "fullName": {
+            "type": "string",
+            "title": "Fullname"
+          },
           "balance": {
             "items": {
               "$ref": "#/components/schemas/BalanceLineResponse"
@@ -12649,6 +12664,14 @@
             "type": "array",
             "title": "Reported"
           },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileFigureResponse"
+            },
+            "type": "array",
+            "title": "Figures",
+            "description": "Banque cotée : chaque ligne du profil, avec son origine (EXT-171)"
+          },
           "source": {
             "$ref": "#/components/schemas/BankSourceResponse"
           }
@@ -12662,6 +12685,7 @@
           "totalAssets",
           "baseYear",
           "indicators",
+          "fullName",
           "balance",
           "assumptions",
           "reported",
@@ -13006,6 +13030,30 @@
           "licence": {
             "type": "string",
             "title": "Licence"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published",
+            "description": "Date ou année de publication"
+          },
+          "retrieved": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved",
+            "description": "Date du relevé, AAAA-MM-JJ"
           }
         },
         "type": "object",
@@ -13052,6 +13100,17 @@
             },
             "type": "array",
             "title": "Indicators"
+          },
+          "isListed": {
+            "type": "boolean",
+            "title": "Islisted",
+            "description": "Banque cotée, sur ses états financiers publiés au CMF (EXT-171)",
+            "default": false
+          },
+          "country": {
+            "type": "string",
+            "title": "Country",
+            "default": "Tunisie"
           }
         },
         "type": "object",
@@ -14043,6 +14102,16 @@
           "message"
         ],
         "title": "FieldError"
+      },
+      "FigureOrigin": {
+        "type": "string",
+        "enum": [
+          "REPORTED",
+          "COMPUTED",
+          "ESTIMATED"
+        ],
+        "title": "FigureOrigin",
+        "description": "D'où vient un chiffre d'une banque cotée : lu, calculé sur des lignes lues, ou estimé."
       },
       "GuideAnswerResponse": {
         "properties": {
@@ -15441,6 +15510,48 @@
           "isArchived"
         ],
         "title": "ProductStatusRequest"
+      },
+      "ProfileFigureResponse": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/FigureOrigin",
+            "description": "REPORTED : lu dans les états financiers ; COMPUTED : calculé sur des lignes lues ; ESTIMATED : non publié, estimé avec la méthode dite"
+          },
+          "pages": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Pages",
+            "description": "Les pages du document ; vide pour une estimation"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "unit",
+          "origin",
+          "pages",
+          "method"
+        ],
+        "title": "ProfileFigureResponse"
       },
       "PublicationRequest": {
         "properties": {

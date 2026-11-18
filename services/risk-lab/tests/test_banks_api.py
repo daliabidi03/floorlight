@@ -14,15 +14,16 @@ def bearer(factory: TokenFactory, *permissions: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def test_the_panel_has_two_real_profiles_and_six_synthetic_banks(
+def test_the_panel_has_the_bct_groups_seven_listed_banks_and_three_synthetic_ones(
     client: TestClient, token_factory: TokenFactory
 ) -> None:
     banks = client.get(ROUTE, headers=bearer(token_factory, PERMISSION)).json()
 
     origins = [bank["origin"] for bank in banks]
-    assert origins.count("REPORTED") == 1
+    # Le groupe islamique de la BCT et les sept banques cotées (EXT-171)
+    assert origins.count("REPORTED") == 8
     assert origins.count("COMPUTED") == 1
-    assert origins.count("SYNTHETIC") == 6
+    assert origins.count("SYNTHETIC") == 3
     assert len(banks[0]["indicators"]) == 7
 
 
@@ -73,3 +74,33 @@ def test_an_unknown_bank_is_refused(client: TestClient, token_factory: TokenFact
 
 def test_the_service_checks_the_permission(client: TestClient, token_factory: TokenFactory) -> None:
     assert client.get(ROUTE, headers=bearer(token_factory, "market:read")).status_code == 403
+
+
+def test_a_listed_bank_gives_each_line_with_its_page_or_its_estimate(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    detail = client.get(f"{ROUTE}/TN-BNA", headers=bearer(token_factory, PERMISSION)).json()
+
+    assert detail["isListed"] is True
+    assert detail["fullName"] == "Banque Nationale Agricole"
+    assert detail["source"]["url"].endswith("bna_efd311224.pdf")
+    assert detail["source"]["retrieved"] == "2026-11-18"
+    lines = {line["label"]: line for line in detail["figures"]}
+    # Total des actifs : 22 459 080 mD, page 1 des états financiers
+    assert lines["Total des actifs"]["value"] == 22459.08
+    assert lines["Total des actifs"]["origin"] == "REPORTED"
+    assert lines["Total des actifs"]["pages"] == [1]
+    # Ratio de solvabilité publié (23,88 %, p. 18) : actifs pondérés calculés, pas estimés
+    assert lines["Actifs pondérés par les risques"]["origin"] == "COMPUTED"
+    assert detail["reported"] == []
+
+
+def test_an_estimate_is_said_with_its_method(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    detail = client.get(f"{ROUTE}/TN-STB", headers=bearer(token_factory, PERMISSION)).json()
+
+    estimated = [line for line in detail["figures"] if line["origin"] == "ESTIMATED"]
+    assert {line["label"] for line in estimated} >= {"Créances classées"}
+    assert all(line["method"] and line["pages"] == [] for line in estimated)
+    assert detail["assumptions"]

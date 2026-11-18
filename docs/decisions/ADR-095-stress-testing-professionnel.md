@@ -60,3 +60,17 @@ Sources : Banque mondiale, World Development Indicators (CC BY 4.0) ; EIA, Brent
 
 **Conséquences.** Les relations non retenues sont montrées avec leur raison au lieu d'être cachées. Les coefficients sont recalculés à chaque démarrage depuis les fichiers de données versionnés ; un test fige les valeurs du 18/11/2026 pour qu'un changement de données se voie.
 
+## D4 — De vraies banques cotées, chaque chiffre avec sa page (EXT-171)
+
+**Contexte.** Le panel avait deux groupes réels (secteur, banques islamiques, BCT) et six banques fictives. Le sujet veut de vraies banques chaque fois que leurs états financiers le permettent.
+
+**Options.** (a) Garder les banques fictives et ajouter une liste de vraies banques à côté ; (b) relever les états financiers publiés des banques cotées et en faire des banques du panel, stressables ; (c) attendre un fichier structuré (BVMT, APTBEF), introuvable ou inaccessible le 18/11/2026.
+
+**Choix : (b).** Sept banques cotées publient leurs états financiers 2024 au CMF sous un nom de fichier stable : BIAT, BNA, STB, BT, UIB, ATB, UBCI. Chaque chiffre est relevé à la main avec sa page ; une ligne est **lue**, **calculée** (somme de lignes du même tableau) ou **estimée** (non publiée, ratio du secteur, méthode écrite). Le profil de stress suit les définitions du secteur (F-ST-02, F-ST-30). Un contrôle refait le produit net bancaire de chaque banque à partir des lignes relevées : une faute de frappe se voit.
+
+**Licence.** Le site du CMF n'affiche aucune condition d'utilisation. Ce sont des publications légales obligatoires ; nous reprenons des chiffres (des faits) avec leur source et leur page, et les PDF ne sont pas redistribués, comme pour les rapports de la BCT (ADR-020). Point à confirmer avec l'encadrant avant toute diffusion publique.
+
+**Les banques fictives.** Les trois banques conventionnelles fictives sont **retirées** du panel : les banques cotées les remplacent. Elles restent lisibles pour les stress tests déjà enregistrés et pour l'histoire de démonstration (`infra/scripts/seed_story.py`), qui sera reportée sur une vraie banque. Aucune banque islamique n'est cotée avec des états publiés au CMF : les trois banques islamiques fictives restent, avec leur badge « Synthétique ».
+
+**Conséquences.** Le ratio de solvabilité n'est publié dans les états financiers que par la BNA ; pour les six autres, les actifs pondérés sont estimés (densité du secteur) et la fiche le dit. Le rapport annuel de chaque banque, qui publie ce ratio, est la prochaine source à relever. Les liquidités d'une banque sont lues au sens étroit (caisse, BCT, banques) : une banque qui détient beaucoup de bons du Trésor, comme la BNA, paraît moins liquide qu'au sens du LCR, et la méthode l'écrit.
+

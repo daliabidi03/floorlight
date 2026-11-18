@@ -1,7 +1,11 @@
 import { useState } from "react";
 
-import { formatNumber } from "@/shared/i18n/format";
-import type { BankSummaryResponse } from "@/shared/lib/api/generated/risk-lab";
+import { formatDate, formatNumber } from "@/shared/i18n/format";
+import type {
+  BankSummaryResponse,
+  FigureOrigin,
+  ProfileFigureResponse,
+} from "@/shared/lib/api/generated/risk-lab";
 import { DataTable } from "@/shared/ui/DataTable";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Modal } from "@/shared/ui/Modal";
@@ -10,6 +14,44 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useBank } from "../hooks/useBanks";
 import { indicatorText, millionsOfDinars } from "../utils/bank-format";
+
+/** Une banque cotée : chaque chiffre lu, calculé ou estimé, jamais confondus (EXT-171). */
+const ORIGIN_LABELS: Record<FigureOrigin, string> = {
+  REPORTED: "Lu",
+  COMPUTED: "Calculé",
+  ESTIMATED: "Estimé",
+};
+
+function whereText(figure: ProfileFigureResponse): string {
+  const pages =
+    figure.pages.length === 0
+      ? ""
+      : `p. ${figure.pages.map(String).join(", ")}${figure.method === "" ? "" : " : "}`;
+  return `${pages}${figure.method}`;
+}
+
+function ProfileFigures({ figures }: { figures: ProfileFigureResponse[] }) {
+  return (
+    <DataTable
+      caption="D'où vient chaque chiffre du profil"
+      rows={figures}
+      getRowId={(figure) => figure.label}
+      emptyState={null}
+      hasCardsOnPhone
+      columns={[
+        { key: "label", header: "Ligne", render: (figure) => figure.label },
+        {
+          key: "value",
+          header: "Montant",
+          isNumeric: true,
+          render: (figure) => millionsOfDinars(figure.value),
+        },
+        { key: "origin", header: "Origine", render: (figure) => ORIGIN_LABELS[figure.origin] },
+        { key: "where", header: "Où, comment", render: whereText },
+      ]}
+    />
+  );
+}
 
 function BankDetail({ code }: { code: string }) {
   const { bank, problem, retry } = useBank(code, true);
@@ -23,6 +65,7 @@ function BankDetail({ code }: { code: string }) {
   }
   return (
     <div className="flex flex-col gap-4">
+      {bank.fullName !== bank.name && <p className="text-sm text-text">{bank.fullName}</p>}
       <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-text-muted">
         {bank.assumptions.map((assumption) => (
           <li key={assumption}>{assumption}</li>
@@ -46,6 +89,11 @@ function BankDetail({ code }: { code: string }) {
           </div>
         ))}
       </dl>
+      {bank.figures !== undefined && bank.figures.length > 0 && (
+        <MoreDetails label="D'où vient chaque chiffre">
+          <ProfileFigures figures={bank.figures} />
+        </MoreDetails>
+      )}
       {bank.reported.length > 0 && (
         <MoreDetails label="Ce que publie la BCT">
           <DataTable
@@ -79,12 +127,15 @@ function BankDetail({ code }: { code: string }) {
           {bank.source.name}
         </a>
         . {bank.source.licence}.
+        {bank.source.retrieved !== null && bank.source.retrieved !== undefined && (
+          <> Relevé le {formatDate(bank.source.retrieved)}.</>
+        )}
       </p>
     </div>
   );
 }
 
-/** Le détail d'une banque : son bilan et d'où il vient (ST-BNK-01, règle d'or 6). */
+/** Le détail d'une banque : son bilan et d'où il vient (ST-BNK-01, EXT-171, règle d'or 6). */
 export function BankDetailModal({ bank }: { bank: BankSummaryResponse }) {
   const [isOpen, setIsOpen] = useState(false);
   return (

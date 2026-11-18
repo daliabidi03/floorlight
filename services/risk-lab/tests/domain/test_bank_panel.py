@@ -4,7 +4,6 @@ import pytest
 
 from app.domain.bank_panel import (
     Bank,
-    BankType,
     DataOrigin,
     IndicatorCode,
     deposits_of,
@@ -72,16 +71,19 @@ class TestConventionalBanks:
 
 
 class TestSyntheticBanks:
-    def test_there_are_three_of_each_type_never_named_after_a_real_bank(self) -> None:
-        banks = [item for item in load_catalogue().banks if item.origin is DataOrigin.SYNTHETIC]
+    def test_only_islamic_synthetic_banks_remain_never_named_after_a_real_bank(self) -> None:
+        catalogue = load_catalogue()
+        banks = [item for item in catalogue.banks if item.origin is DataOrigin.SYNTHETIC]
 
-        assert [item.code for item in banks if item.bank_type is BankType.ISLAMIC] == [
-            "ISLAMIC-A",
-            "ISLAMIC-B",
-            "ISLAMIC-C",
-        ]
-        assert len(banks) == 6
+        # Aucune banque islamique cotée ne publie ses états au CMF : les trois restent (EXT-171)
+        assert [item.code for item in banks] == ["ISLAMIC-A", "ISLAMIC-B", "ISLAMIC-C"]
         assert all(item.name.startswith("Banque ") for item in banks)
+        # Les conventionnelles synthétiques cèdent la place aux banques cotées
+        assert [item.code for item in catalogue.retired] == [
+            "CONVENTIONAL-A",
+            "CONVENTIONAL-B",
+            "CONVENTIONAL-C",
+        ]
 
     def test_a_weaker_bank_has_less_capital_and_more_bad_loans(self) -> None:
         strong = indicators_of(bank("CONVENTIONAL-A").profile)

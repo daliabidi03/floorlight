@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
+from app.services.bank_catalogue import load_catalogue
 from app.services.scenario_repository import ScenarioRepository
 from app.services.scenario_service import ScenarioService
 from app.services.stress_test_repository import StressTestRepository
@@ -166,7 +167,8 @@ def test_the_explanations_add_up_to_what_the_run_stored(
     shares = [item["points"] for item in explained[0]["contributions"]]
     assert sum(shares) == pytest.approx(lost)
     assert explained[0]["driversAnswer"]
-    assert len(answer.json()["panel"]) == 8
+    # Tout le panel : deux groupes de la BCT, sept banques cotées, trois islamiques synthétiques
+    assert len(answer.json()["panel"]) == len(load_catalogue().banks) == 12
 
 
 def test_two_banks_can_be_compared_on_a_run_that_tested_only_one_of_them(

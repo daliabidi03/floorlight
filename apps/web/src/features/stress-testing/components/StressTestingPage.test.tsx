@@ -60,6 +60,7 @@ const CONVENTIONAL: BankSummaryResponse = {
 };
 const DETAIL: BankDetailResponse = {
   ...ISLAMIC,
+  fullName: ISLAMIC.name,
   balance: [{ label: "Financements", amount: 9068 }],
   assumptions: ["Fonds propres déduits du résultat net et du ROE publiés."],
   reported: [

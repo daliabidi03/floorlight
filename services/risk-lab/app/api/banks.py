@@ -50,7 +50,8 @@ def list_stress_assumptions() -> StressAssumptionsResponse:
     response_model=list[BankSummaryResponse],
 )
 def list_banks() -> list[BankSummaryResponse]:
-    return [to_bank_summary(bank) for bank in load_catalogue().banks]
+    catalogue = load_catalogue()
+    return [to_bank_summary(bank, catalogue) for bank in catalogue.banks]
 
 
 @router.get(

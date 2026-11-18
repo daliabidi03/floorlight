@@ -68,3 +68,16 @@ Livrés avec le paquet `chainladder` (MPL-2.0), jamais copiés ici : RAA (Reinsu
 | Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_crisis_macro ../../data` (l'API de la Banque mondiale répond en une à quatre minutes par requête : la commande réessaie) |
 | Transformations | aucune valeur modifiée ; le Brent est lu dans le tableau annuel de l'EIA ; une série absente reste vide |
 | Limite | séries révisées d'aujourd'hui, pas celles connues à l'époque ; indices S&P Global en dollars ; pas de taux directeur publié pour la Tunisie dans ces sources : ses crises sont rejouées sans choc de taux, et leur fiche le dit |
+
+# Banques tunisiennes cotées, sur leurs états financiers (EXT-171)
+
+| | |
+|---|---|
+| Fichier | `listed-banks.csv` : 172 lignes, une par chiffre ; colonnes `bank`, `code`, `value` (millions de dinars, ou % pour un ratio), `unit`, `page`, `origin` (`REPORTED` : lu tel quel ; `COMPUTED` : somme ou différence de lignes du même tableau), `note` |
+| Banques | BIAT, BNA, STB, BT, UIB, ATB, UBCI : les sept banques cotées dont les états financiers 2024 sont publiés au CMF sous le nom `<banque>_efd311224.pdf` ; Attijari Bank, Amen Bank, BH Bank et Wifack International Bank ne le sont pas sous ce nom (réponse 404 le 18/11/2026) et restent à ajouter |
+| Source | Conseil du Marché Financier, *Avis des sociétés*, « États financiers arrêtés au 31 décembre 2024 » de chaque banque : `https://www.cmf.tn/sites/default/files/pdfs/emetteurs/informations/rapports-societes/<banque>_efd311224.pdf` |
+| Conditions | le site du CMF n'affiche aucune condition d'utilisation, seulement « Copyright © 2026 Conseil du Marché Financier ». Ces états financiers sont une publication légale obligatoire des sociétés cotées : seuls des chiffres sont repris, chacun avec sa page ; les PDF restent sur le poste, dans `data/raw/risk-lab/banking/tunisie-etats-financiers/`, jamais redistribués (ADR-095 D4) |
+| Récupération | 18/11/2026 |
+| Relevé | à la main, page par page, en milliers de dinars dans le document, divisés par 1 000 ici. Bilan et état de résultat : pages 1 à 4 ; dépôts à vue, créances classées, provisions et engagements : notes, page donnée ligne par ligne |
+| Contrôles | `tests/domain/test_listed_banks.py` : le produit net bancaire refait avec les lignes relevées égale celui publié, à 2 milliers de dinars près, pour chaque banque ; dépôts et fonds propres tiennent dans le total des actifs |
+| Non publié | le ratio de solvabilité n'est publié que par la BNA (23,88 %, p. 18) ; les créances classées manquent pour la STB, les engagements bruts pour la STB, l'UIB et l'ATB. Ces lignes sont **estimées** avec les ratios du secteur conventionnel de la BCT, la méthode écrite à côté (F-ST-30) |

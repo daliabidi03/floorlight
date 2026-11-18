@@ -223,6 +223,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-27 | Crise rejouée sur les séries publiées d'un pays | EXT-163 | `world_crises.py` | `test_world_crises.py` | ✅ |
 | F-ST-28 | Variables liées : estimation et déduction | EXT-166, EXT-167 | `ml/variable_links.py` (`ols`), `domain/variable_links.py` (`derive`) | `test_variable_links.py` | ✅ |
 | F-ST-29 | Part de la baisse de solvabilité qu'explique un choc | EXT-170 | `stress_attribution.py` (`with_shares`) | `test_stress_attribution.py` | ✅ |
+| F-ST-30 | Profil de stress d'une banque cotée : lu, calculé, estimé | EXT-171 | `listed_banks.py` (`listed_profile`) | `test_listed_banks.py` | ✅ |
 | F-ACT-01 | Fréquence, coût moyen, prime pure d'un portefeuille | ACT-01 | `insurance_data.py` (`summary_of`) | `test_insurance_data.py` |
 | F-ACT-02 | Prime pure d'un contrat | ACT-01 | `pricing_models.py` (`predict_premium`) | `test_pricing_models.py` |
 | F-ACT-03 | Part couverte : franchise et plafond | ACT-00, ACT-01 | `pricing.py` (`coverage_factor`) | `test_pricing.py` |
@@ -2256,6 +2257,18 @@ Une variable verrouillée garde la valeur de l'auteur ; l'ordre de calcul est cr
 **Exemple à la main.** Effets −3, −1 et +0,5 point : la baisse brute vaut 4 ; parts 3 / 4 = **75 %** et 1 / 4 = **25 %** ; aucune pour le +0,5.
 
 **Test :** `test_stress_attribution.py`.
+
+### F-ST-30 — Le profil de stress d'une banque cotée
+
+**Lignes lues ou calculées** (états financiers, en millions de dinars) : titres = portefeuille commercial + portefeuille d'investissement ; actifs liquides = caisse et avoirs à la BCT + créances sur les banques ; dépôts d'épargne et à terme = dépôts de la clientèle − dépôts à vue ; marge d'intérêts = intérêts perçus − intérêts encourus ; commissions nettes = perçues − encourues ; autres revenus = gains sur titres commerciaux + revenus du portefeuille d'investissement ; charges = personnel + charges générales + amortissements ; coût du risque = dotations nettes sur créances + sur portefeuille d'investissement.
+
+**Lignes estimées quand la banque ne les publie pas** (ratios du secteur conventionnel, F-ST-02) : engagements = créances nettes × (engagements / créances du secteur) ; créances classées = taux publié, sinon taux du secteur, × engagements ; provisions = couverture publiée, sinon celle du secteur, × créances classées ; actifs pondérés = capitaux propres ÷ ratio de solvabilité publié, sinon total des actifs × (actifs pondérés / total des actifs du secteur).
+
+**Exemple à la main.** Actifs 1 000, créances nettes 600, capitaux propres 100 ; secteur : engagements / créances 1,2, taux de classées 15 %, couverture 80 %, densité 0,6. Engagements 600 × 1,2 = **720** ; classées 15 % × 720 = **108** ; provisions 80 % × 108 = **86,4** ; actifs pondérés 1 000 × 0,6 = **600**. Avec un ratio de solvabilité publié de 20 % : 100 ÷ 0,20 = **500**.
+
+**Contrôle de relevé.** Intérêts perçus − encourus + commissions perçues − encourues + gains sur titres + revenus du portefeuille = produit net bancaire publié, pour chaque banque (BIAT : 1 501,115 − 843,062 + 280,684 − 3,847 + 170,060 + 374,764 = **1 479,714** MDT, p. 4).
+
+**Test :** `test_listed_banks.py`.
 
 ## Actuariat (F-ACT)
 
