@@ -42,32 +42,44 @@ Mesure : mots contenant une minuscule, visibles dans la zone principale après d
 
 | Rôle | Écran | Largeur | Avant | Après |
 |---|---|---|---|---|
-| visiteur | `/` | 1440 | 603 | *après le déploiement* |
-| visiteur | `/` | 390 | 578 | *après le déploiement* |
-| trader | `/dashboard` | 1440 | 162 | *après le déploiement* |
-| trader | `/portfolios` | 1440 | 72 | *après le déploiement* |
-| trader | `/transactions` | 1440 | 90 | *après le déploiement* |
-| trader | `/ai-agent` | 1440 | 513 | *après le déploiement* |
-| trader | `/game-room` | 1440 | 569 | *après le déploiement* |
-| trader | `/arena` | 1440 | 249 | *après le déploiement* |
-| trader | `/dashboard` | 390 | 158 | *après le déploiement* |
-| trader | `/portfolios` | 390 | 71 | *après le déploiement* |
-| trader | `/transactions` | 390 | 38 | *après le déploiement* |
-| trader | `/ai-agent` | 390 | 649 | *après le déploiement* |
-| trader | `/game-room` | 390 | 568 | *après le déploiement* |
-| trader | `/arena` | 390 | 187 | *après le déploiement* |
-| analyste | `/dashboard` | 1440 | 912 | *après le déploiement* |
-| analyste | `/stress-testing` | 1440 | 921 | *après le déploiement* |
-| analyste | `/actuarial` | 1440 | 89 | *après le déploiement* |
-| analyste | `/dashboard` | 390 | 878 | *après le déploiement* |
-| analyste | `/stress-testing` | 390 | 968 | *après le déploiement* |
-| analyste | `/actuarial` | 390 | 85 | *après le déploiement* |
-| formateur | `/dashboard` | 1440 | 915 | *après le déploiement* |
-| formateur | `/arena` | 1440 | 272 | *après le déploiement* |
-| formateur | `/dashboard` | 390 | 881 | *après le déploiement* |
-| formateur | `/arena` | 390 | 210 | *après le déploiement* |
-| admin | `/dashboard` | 1440 | 282 | *après le déploiement* |
-| admin | `/dashboard` | 390 | 278 | *après le déploiement* |
+| visiteur | `/` | 1440 | 603 | 515 (−15 %) |
+| visiteur | `/` | 390 | 578 | 490 (−15 %) |
+| trader | `/dashboard` | 1440 | 162 | 151 (−7 %) |
+| trader | `/portfolios` | 1440 | 72 | 72 (±0 %) |
+| trader | `/transactions` | 1440 | 90 | 93 (+3 %) |
+| trader | `/ai-agent` | 1440 | 513 | 762 (+49 %) |
+| trader | `/game-room` | 1440 | 569 | 569 (±0 %) |
+| trader | `/arena` | 1440 | 249 | 254 (+2 %) |
+| trader | `/dashboard` | 390 | 158 | 147 (−7 %) |
+| trader | `/portfolios` | 390 | 71 | 71 (±0 %) |
+| trader | `/transactions` | 390 | 38 | 41 (+8 %) |
+| trader | `/ai-agent` | 390 | 649 | 902 (+39 %) |
+| trader | `/game-room` | 390 | 568 | 568 (±0 %) |
+| trader | `/arena` | 390 | 187 | 192 (+3 %) |
+| analyste | `/dashboard` | 1440 | 912 | 543 (−40 %) |
+| analyste | `/stress-testing` | 1440 | 921 | 951 (+3 %) |
+| analyste | `/actuarial` | 1440 | 89 | 158 (+78 %) |
+| analyste | `/dashboard` | 390 | 878 | 510 (−42 %) |
+| analyste | `/stress-testing` | 390 | 968 | 998 (+3 %) |
+| analyste | `/actuarial` | 390 | 85 | 154 (+81 %) |
+| formateur | `/dashboard` | 1440 | 915 | 534 (−42 %) |
+| formateur | `/arena` | 1440 | 272 | 277 (+2 %) |
+| formateur | `/dashboard` | 390 | 881 | 501 (−43 %) |
+| formateur | `/arena` | 390 | 210 | 215 (+2 %) |
+| admin | `/dashboard` | 1440 | 282 | 259 (−8 %) |
+| admin | `/dashboard` | 390 | 278 | 255 (−8 %) |
+| trader | `/dali` | 1440 | — (nouvel écran) | 123 |
+| trader | `/dali` | 390 | — (nouvel écran) | 122 |
+| trader | `/structuring` | 1440 | — (nouvel écran) | 30 |
+| trader | `/structuring` | 390 | — (nouvel écran) | 29 |
+| trader | `/stress-testing/published` | 1440 | — (nouvel écran) | 82 |
+| trader | `/stress-testing/published` | 390 | — (nouvel écran) | 81 |
+
+« Après » : site en ligne (`main` f1fe4c9a, lots A à E), le 18/11 à 5 h 40, mêmes comptes, mêmes écrans, même script. Aucun débordement horizontal, à aucune largeur.
+
+- **Baisse là où le texte expliquait l'écran** : tableaux de bord (trader −7 %, analyste −40 %, formateur −42 %, administrateur −8 %) et accueil (−15 %) ; les explications sont derrière « ? » et « Sources et mises à jour ».
+- **Hausse là où un lot a ajouté du contenu demandé** : l'agent IA (+49 %) montre la fiche du modèle et ses limites, autrefois repliées ; l'actuariat (+78 %) devient un parcours guidé ; le stress testing (+3 %) montre trois niveaux de choc et « Ce qu'un superviseur regarde » ; l'Arène (+2 %) ajoute calendrier, annonces et Sharpe. Chaque phrase ajoutée reste courte (règle 1, EXT-87).
+- **Structuration** : 30 mots, l'écran vide honnête (« Aucun portefeuille modèle pour l'instant ») ; aucun analyste n'a encore publié de modèle sur la plateforme en ligne.
 
 ## 4. Données ajoutées, avec leur source
 
@@ -115,7 +127,79 @@ Rien n'est inventé. Une valeur sans source porte « non publié » ou « non en
 
 ## 7. Vérification et mise en ligne (nuit du 17 au 18/11)
 
-*Rempli après la série de nuit : sortie résumée de `task check` et de `task test:e2e:stack` par lot, commits fusionnés, étiquettes de retour, santé de chaque conteneur, Lighthouse, mesure réelle de Dali.*
+Le détail heure par heure est au journal du 18/11. Les minutes de la CI GitHub sont épuisées : une vérification locale complète la remplace (ADR-032).
+
+### Ce qui a été vérifié, lot par lot
+
+| Lot | PR | Pointe vérifiée | Le 17/11 au soir | `task test:e2e` cette nuit |
+|---|---|---|---|---|
+| A | #62 | `9aca6de3` | lint, typecheck, Vitest 1 648, pytest, Maven 1 100, `test:ci` | 449 réussis |
+| B | #63 | `05073fae` | idem, Vitest 1 662, Maven 1 101 | 452 réussis |
+| C | #64 | `af338b3c` | idem, Vitest 1 674, Maven 1 115 | 455 réussis, après correction |
+| D | #65 | `3d5fff19` | idem, Vitest 1 679, Maven 1 124 | 458 réussis, après correction |
+| E | #66 | `7e4009c3` | idem, Vitest 1 682, Maven 1 128 | 458 réussis, après correction |
+
+- **Les lots sont empilés.** Fusionner `main` dans chacun, en prenant le côté du lot à chaque conflit (corpus de Dali, compteurs de permissions), redonne **exactement** l'arbre vérifié. `main` (`f1fe4c9a`) a l'arbre de la pointe du lot E.
+- **Les parcours réels ont tourné sur l'arbre final**, qui contient les cinq lots, et non lot par lot : cinq constructions et cinq séries ne tenaient pas dans la nuit. C'est un écart avec la demande ; la couverture est la même, puisque chaque lot est contenu dans le suivant.
+
+### Parcours réels (`task test:e2e:stack`)
+
+| Série | Résultat | Suite |
+|---|---|---|
+| 1re (2 h 40 → 3 h 18) | 293 réussis, 3 échecs | trois causes corrigées, rejouées vertes : durée de la partie dans le parcours, « ADR-038 » affiché dans l'actuariat, rythme du parcours administrateur |
+| 2e, complète (3 h 29 → 4 h 05) | 295 réussis, 1 échec | deux parcours en parallèle sur le compte du débutant (429) ; mis l'un après l'autre, rejoués : 5 sur 5 |
+
+### Mise en ligne
+
+- **Étiquette de retour** `retour-ext131-160` posée sur les 14 images avant tout changement. Pour 10 d'entre elles, l'image en service n'existait plus dans le magasin de Docker : l'étiquette pointe sur la dernière construction de `main` (journal du 18/11).
+- **Ordre** : market-engine (alembic 0054) et ses quatre workers, risk-lab, risk-jobs, ai-service, ai-jobs, core-api (Flyway V93 à V95), web. Chacun « healthy » avant le suivant ; coupure de quelques secondes par conteneur.
+- **Retour en une commande** :
+
+  ```
+  docker tag floorlight-<service>:retour-ext131-160 floorlight-<service>:latest
+  docker compose up -d --no-deps --wait <service>
+  ```
+
+### Lighthouse, sur téléphone (médiane de 3 passages, cible 90)
+
+| Page | Compte | Performance | Accessibilité | CLS |
+|---|---|---|---|---|
+| Accueil | visiteur | 90 | 100 | 0,000 |
+| Tableau de bord | trader | 96 | 100 | 0,007 |
+| Tableau de bord | analyste | 98 | 100 | 0,015 |
+| Tableau de bord | formateur | 97 | 100 | 0,010 |
+| Tableau de bord | administrateur | 95 | 100 | 0,000 |
+| Structuration | trader | 96 | 100 | 0,000 |
+| Historique | trader | 99 | 100 | 0,000 |
+| Salle des jeux | trader | 100 | 100 | 0,000 |
+| Arène | trader | 99 | 100 | 0,000 |
+| Dali en plein écran | trader | 99 | 100 | 0,000 |
+| Agent IA | trader | 98 | 100 | 0,000 |
+| Stress tests publiés | trader | 97 | 100 | 0,000 |
+| Stress testing | analyste | 94 | 100 | 0,000 |
+| Actuariat | analyste | 96 | 100 | 0,069 |
+
+Le premier passage de chaque page est plus lent (de 74 à 87) : le cache du navigateur est vide. La médiane l'écarte, comme le prévoit ADR-030.
+
+### Dali, mesure réelle (4 h 18 → 5 h 27, une seule fois)
+
+Même jeu, même script et même rythme que le 17/11, sur `main` en ligne, quota du jour plein. Détail : [`docs/evaluations/dali-2026-11-18-mesure-finale.md`](../evaluations/dali-2026-11-18-mesure-finale.md).
+
+| Jeu | 17/11 | 18/11 |
+|---|---|---|
+| 45 conversations, justes et utiles | 69,8 % | **77,1 %** (74 sur 96) |
+| Conversations du matin | 100 % (6 sur 6) | 83,3 % (5 sur 6) |
+| Jeu des rôles | 33,3 % imprimé, faux ; relu : 12 natures acceptées | **91,7 %** (11 sur 12), aucune source interdite |
+| Fidélité (aucun nombre absent des passages) | 49 sur 49 | 55 sur 55 |
+| Réponse complète, 95e centile (objectif 6 s) | 1,88 s | 1,82 s |
+
+- Les 9 tours faux du 17/11 corrigés au lot D (EXT-149) sont justes, sauf un (C40.2).
+- Sept tours justes le 17/11 sont faux cette nuit (un modèle ne répond pas deux fois à l'identique ; la Salle des jeux a changé) : chacun est nommé, avec sa cause, dans l'évaluation. Aucun ne donne de conseil ni n'invente de chiffre.
+- **Rejeu sans fournisseur** (`DaliReplayIntegrationTest`) réenregistré : les deux listes d'attente du 17/11 sont retirées ; 63 tours justes gardés, 17 tours mis à part parce que leur source dépend de la recherche par le sens (absente des tests), avec la raison. Vert deux fois de suite.
+
+### Captures avant / après
+
+32 captures « après » (18/11, 5 h 40, site en ligne), mêmes comptes, écrans et largeurs que les 26 « avant » (17/11, 17 h), plus les trois écrans nouveaux : [`captures/produit-reel/avant/`](captures/produit-reel/avant/) et [`captures/produit-reel/apres/`](captures/produit-reel/apres/) (WebP). Les mots comptés sont au § 3.
 
 ## 8. Reste à faire, avec la raison
 
@@ -123,7 +207,9 @@ Rien n'est inventé. Une valeur sans source porte « non publié » ou « non en
 |---|---|
 | Scénario climatique NGFS | licence et pertinence pour la Tunisie non établies (ADR-089) |
 | NSFR ; LCR des banques islamiques | non publiés par la BCT |
-| 14 tours de Dali « autre source » | à juger par la mesure réelle, sans toucher aux prompts avant (ADR-092) |
+| 22 tours de Dali faux à la mesure du 18/11 (14 « autre source ») | pistes d'amélioration de la compréhension, sans enjeu de sécurité ; à corriger puis à mesurer de nouveau (quota), pas à deviner |
+| Rejouer la recherche par le sens | 17 tours du rejeu de Dali mis à part tant que les réponses d'ai-service ne sont pas enregistrées pendant la mesure |
 | Détection statistique de triche | sans données de concours pour la calibrer, elle ferait de faux coupables (ADR-093) |
 | Notification des annonces de concours | la page du concours suffit pour l'instant (ADR-093) |
+| Requêtes par page | une page de l'application fait 33 à 40 requêtes ; la rafale de 80 (ADR-005 §9) suppose deux chargements d'environ 20. Trois pages enchaînées en deux secondes donnent « Trop de requêtes ». Regrouper les requêtes du tableau de bord, ou revoir la rafale par un ADR ; le quota n'est pas relevé en silence (règle d'or 12) |
 | Plus d'événements dans une partie longue | une partie longue a plus de séances et de décisions ; ses événements restent ceux des phases du scénario |

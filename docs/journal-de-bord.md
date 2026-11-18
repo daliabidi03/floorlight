@@ -5,6 +5,70 @@
 
 ---
 
+## 18/11/2026 (nuit, 1 h à 7 h) — Lots A à E vérifiés, fusionnés (PR #62 à #66) et en ligne
+
+`main` = `f1fe4c9a`, même arbre que la pointe vérifiée du lot E (`7e4009c3`, `git diff` vide). En ligne : les images construites depuis cet arbre.
+
+### Fait
+
+- **Étiquettes de retour avant tout changement** (`retour-ext131-160`, 14 images) :
+  - core-api, gateway, market-engine et market-feed : l'image exacte en service ;
+  - les 10 autres : les images en service n'existaient plus dans le magasin de Docker (contenu retiré avant cette nuit ; `docker commit` refusé, « content digest not found »). Leur étiquette pointe sur la dernière construction de `main`, la plus proche.
+- **Place libérée, dans les limites de la demande :** étiquettes `avant-ext121`, `en-ligne-ext106`, `en-ligne-avant-ext121` et `en-ligne-ext121-*` (plus anciennes que les deux derniers lots fusionnés) ; cache de construction. Ni volume ni `system prune`.
+- **Parcours d'interface (`task test:e2e`), un lot après l'autre :**
+
+  | Lot | Commit | Résultat |
+  |---|---|---|
+  | A | `05273b9f` | 449 réussis, 0 échec |
+  | B | `f03b2bea` | 452 réussis, 0 échec |
+  | C | `831825b8` | 455 réussis, 0 échec, après correction (8 échecs) |
+  | D | `a7fdcd36` | 458 réussis, 0 échec, après correction (11 échecs) |
+  | E | `569e8bf4` | 458 réussis, 0 échec, après correction (13 échecs) |
+
+  Corrections : réponse simulée de `/risk` sans les champs de la diversification (C) ; `/dali` au-delà de la règle du peu de texte (D) ; premier écran du classement à 135 mots (E).
+- **Construction** de toutes les images de l'arbre du lot E, une famille à la fois, cache purgé et place vérifiée avant chacune (2 h 27 → 2 h 37).
+- **Mise en ligne conteneur par conteneur** (2 h 38 → 2 h 40), chacun « healthy » avant le suivant :
+  - market-engine (alembic 0054), puis market-feed, news-feed, market-jobs, official-data ;
+  - risk-lab, risk-jobs, ai-service, ai-jobs ;
+  - core-api (Flyway V93 à V95), web.
+
+  Gateway, backup et oidc-fake sont inchangés.
+- **Parcours réels (`task test:e2e:stack`) :**
+  - **1re série (2 h 40 → 3 h 18) :** 293 réussis, 3 échecs, chacun corrigé à sa cause puis rejoué vert sur la plateforme :
+    - le parcours de la Salle des jeux choisissait 20 minutes, soit 27 séances ; il en attendait 20. Il joue désormais 15 minutes, la durée de référence ;
+    - l'actuariat affichait « (ADR-038) » à l'écran. Texte corrigé, test du risk-lab ajouté, risk-lab reconstruit et remis en ligne ;
+    - le compte administrateur recevait des 429 : le parcours rouvrait le tableau de bord aussitôt après la connexion. Page au repos d'abord.
+  - **2e série complète (3 h 29 → 4 h 05) :** 295 réussis, 1 échec. Le concours du débutant affichait « Trop de requêtes » : deux parcours tournaient en parallèle sur le même compte. Ils passent désormais l'un après l'autre. Rejoué : 5 sur 5.
+- **Fusions** dans l'ordre : #62 (A), #63 (B), #64 (C), #65 (D), #66 (E et F).
+  - Avant chacune, `main` est fusionné dans le lot ; chaque conflit est pris côté lot : le corpus de Dali, et deux compteurs de permissions en C.
+  - Contrôle : l'arbre obtenu est **identique** à la pointe vérifiée.
+- **Lighthouse sur téléphone** (médiane de 3 passages) : 14 pages, toutes à 90 ou plus (accueil 90 ; tableaux de bord 95 à 98 ; écrans retravaillés 94 à 100). Accessibilité 100 partout, CLS 0,069 au plus. Détail dans le rapport, § 7.
+- **Mesure réelle de Dali, une fois** (4 h 18 → 5 h 27, quota plein, même jeu que le 17/11) :
+  - 45 conversations : **77,1 %** justes et utiles (69,8 % le 17/11) ; matin 83,3 % (100 %) ; rôles 91,7 % ; fidélité 55 sur 55 ; 95e centile 1,82 s ;
+  - 8 des 9 tours corrigés au lot D sont justes ; 7 tours justes le 17/11 sont faux cette nuit, chacun nommé avec sa cause dans `docs/evaluations/dali-2026-11-18-mesure-finale.md` ;
+  - core-api remis sans enregistrement à 5 h 27, sain.
+- **Rejeu de Dali réenregistré** (`DaliReplayIntegrationTest`) :
+  - les deux listes d'attente du 17/11 sont retirées du test ;
+  - au premier passage, deux tours demandaient une réécriture « non enregistrée ». Cause : une réécriture s'enregistre sans la question du tour, et un tour dont les passages diffèrent sans ai-service prenait celle d'un autre. Corrigé : ces tours n'en prennent plus, et le message d'échec nomme l'étape manquante ;
+  - 17 tours mis à part (source rangée par la recherche par le sens), avec la raison ; 63 tours justes gardés ; vert deux fois de suite.
+- **Captures « après »** (5 h 40, site en ligne) : 32, mêmes comptes et largeurs que les 26 « avant », plus les trois écrans nouveaux, en WebP dans `docs/rapport/captures/produit-reel/apres/`. Mots visibles au § 3 du rapport : tableaux de bord −7 à −43 %, accueil −15 % ; hausse sur l'agent IA (+49 %) et l'actuariat (+78 %), où un lot a ajouté le contenu demandé.
+
+### Écarts avec le plan, dits tels quels
+
+- **`task check` n'a pas tourné en une commande par lot.** Ses parties ont été faites sur chaque pointe : lint, typecheck, Vitest, pytest, Maven `clean verify` et `test:ci` le 17/11 au soir ; `test:e2e` cette nuit ; la construction une fois, sur l'arbre final, qui contient tous les lots. Les corrections de la nuit ne touchent que les parcours, deux textes d'écran et un texte du risk-lab ; elles ont été vérifiées par leurs tests ciblés.
+- **Une seule mise en ligne, pas cinq.** Les lots sont empilés (A ⊂ B ⊂ … ⊂ E), donc les parcours réels de l'arbre final couvrent chacun d'eux. Cinq constructions et cinq séries réelles ne tenaient pas entre 1 h et 7 h.
+- **Le premier passage de `test:e2e` du lot A ne compte pas.** Mon serveur de développement de l'après-midi écoutait encore sur le port 5174 et a été réutilisé : 170 échecs d'attente. Serveur arrêté, passage refait.
+- **Disque de Docker plein à 100 % juste après la construction** : 9,6 Go de cache. Purgé aussitôt, ce qui est permis. Aucune erreur d'écriture dans les journaux de Postgres, de Redis ou des services.
+
+### Problèmes ouverts
+
+- **Une page de l'application fait 33 à 40 requêtes authentifiées.** La rafale de 80 (ADR-005 §9) a été choisie pour deux chargements d'environ 20 requêtes. Trois pages enchaînées en deux secondes donnent donc « Trop de requêtes ». Les parcours ont été remis au rythme d'une personne ; le quota n'a pas été relevé (règle d'or 12). À traiter par une décision : regrouper les requêtes du tableau de bord, ou un ADR qui revoie la rafale.
+- **CI GitHub** toujours sans minutes (ADR-032) : à rejouer sur `main` et sur les PR #62 à #66 dès qu'elles reviennent.
+- **Dali : 22 tours faux** à la mesure du 18/11 (14 « autre source », 3 « je ne sais pas », 3 réponses générales, 1 précision demandée, 1 réponse personnelle) : à corriger puis à mesurer de nouveau, une nuit, avec quota.
+- **Rejeu de Dali** : 17 tours mis à part tant que les réponses d'ai-service (recherche par le sens) ne sont pas enregistrées pendant la mesure.
+
+---
+
 ## 17/11/2026 (fin d'après-midi) — Lots D, E et F : code fini ; la nuit, vérification et mise en ligne
 
 Branche du lot E : `feature/EXT-152-salle-des-jeux-arene`, partie du lot D.
