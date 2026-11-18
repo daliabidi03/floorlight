@@ -82,9 +82,7 @@ describe("Un concours et son classement (FOR-06)", () => {
     expect(within(table).getByRole("columnheader", { name: /Sharpe/ })).toBeVisible();
     expect(within(table).getByRole("columnheader", { name: /Ordres/ })).toBeVisible();
     expect(within(table).getAllByText("—").length).toBeGreaterThan(0);
-    expect(
-      screen.getByText("Au plus 50 ordres par jour sur le portefeuille du concours."),
-    ).toBeVisible();
+    expect(screen.getByText("50 ordres par jour au plus.")).toBeVisible();
     // Sans annonce, l'élève ne voit pas de bloc vide
     expect(screen.queryByRole("region", { name: "Annonces" })).not.toBeInTheDocument();
   });

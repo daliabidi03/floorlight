@@ -41,7 +41,7 @@ export function CompetitionAnnouncements({
     <Card title="Annonces" headingLevel={2}>
       <div className="flex flex-col gap-4">
         {competition.announcements.length === 0 ? (
-          <p className="text-sm text-text-muted">Aucune annonce pour l&apos;instant.</p>
+          <p className="text-sm text-text-muted">Aucune annonce.</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {competition.announcements.map((announcement) => (

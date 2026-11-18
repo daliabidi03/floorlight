@@ -35,18 +35,21 @@ import { competitionStep } from "../utils/arena-steps";
 import { ArenaTabGuide } from "./ArenaTabGuide";
 import { CompetitionAnnouncements } from "./CompetitionAnnouncements";
 import { MyEntryCard } from "./MyEntryCard";
-
-/** Ce que la plateforme garantit dans chaque concours (EXT-156, ADR-093). */
-const COMPETITION_SAFEGUARDS = [
-  "Un portefeuille dédié par participant, sans remise à zéro.",
-  "Ordres acceptés seulement entre le début et la fin du concours.",
-  "Au plus 50 ordres par jour sur le portefeuille du concours.",
-  "Inscriptions closes dans le dernier cinquième du concours.",
-  "Cours de la plateforme : réels différés quand une source existe, sinon simulés, toujours signalés.",
-];
 import { ScoreExplanation } from "./ScoreExplanation";
 import { StatusPill } from "./StatusPill";
 import { PagePurpose } from "@/shared/ui/PagePurpose";
+
+/**
+ * Ce que la plateforme garantit dans chaque concours (EXT-156, ADR-093), en phrases courtes : le
+ * premier écran du classement reste sous 120 mots (règle 1, EXT-87).
+ */
+const COMPETITION_SAFEGUARDS = [
+  "Portefeuille dédié, jamais remis à zéro.",
+  "Ordres du début à la fin seulement.",
+  "50 ordres par jour au plus.",
+  "Inscriptions closes au dernier cinquième.",
+  "Cours réels différés si une source existe, sinon simulés, toujours signalés.",
+];
 
 /** Qui mène, et où j'en suis : la phrase à retenir du classement. */
 function takeaway(leaderboard: LeaderboardResponse): string | null {
