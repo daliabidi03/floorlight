@@ -101,8 +101,7 @@ export function DaliChat({ isFullPage = false }: { isFullPage?: boolean }) {
           </div>
         </div>
         <p className="text-xs text-text-muted">
-          Il répond avec les contenus du site et cite sa source ; jamais de conseil en
-          investissement.
+          Il répond avec les contenus du site, sources citées ; jamais de conseil en investissement.
         </p>
       </header>
       {isListing ? (

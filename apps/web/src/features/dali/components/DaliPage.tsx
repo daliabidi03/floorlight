@@ -2,16 +2,19 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 
 import { DaliChat } from "./DaliChat";
 
-/** Ce que Dali sait faire, et ce qu'il ne fait jamais (EXT-151) : une phrase par point. */
+/**
+ * Ce que Dali sait faire, et ce qu'il ne fait jamais (EXT-151) : une phrase courte par point
+ * (règle 1, EXT-87). Les langues comprises sont dites une fois, dans l'accueil de la conversation.
+ */
 const CAN = [
-  "Expliquer un mot de la finance, une mesure ou une formule du site, avec sa source.",
-  "Dire comment lire la page ouverte : ses blocs, ses données, ses sources.",
-  "Montrer vos propres chiffres : portefeuilles, ordres en attente, progression.",
-  "Répondre en français, en anglais ou en derja.",
+  "Expliquer un mot, une mesure ou une formule, avec sa source.",
+  "Lire la page ouverte : ses blocs, ses données, ses sources.",
+  "Montrer vos chiffres : portefeuilles, ordres en attente, progression.",
 ];
 const NEVER = [
-  "Donner un conseil d'achat, de vente ou de placement, ni prédire un prix.",
-  "Inventer un chiffre : il cite le passage du site d'où vient sa réponse, ou dit qu'il ne sait pas.",
+  "Donner un conseil d'achat, de vente ou de placement.",
+  "Prédire un prix.",
+  "Inventer un chiffre : il cite sa source ou dit qu'il ne sait pas.",
   "Lire les données d'un autre compte.",
 ];
 
@@ -22,7 +25,7 @@ const NEVER = [
 export function DaliPage() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Dali" />
+      <PageHeader title="Assistant Dali" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section
           aria-label="Dali, l'assistant du site"
