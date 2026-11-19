@@ -8,6 +8,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useBanks } from "../hooks/useBanks";
+import { useStressGuide } from "../hooks/useStressGuide";
 import { useStressRun, useStressRuns } from "../hooks/useStressTests";
 import { SEVERITY_LABELS } from "../utils/analyses";
 import { runHeadline } from "../utils/launch-steps";
@@ -25,6 +26,9 @@ export function StressResultsPage() {
   const { run, problem, retry } = useStressRun(runId);
   const { banks } = useBanks();
   const { runs } = useStressRuns();
+  // Le verdict lit les seuils du guide : attendu ici, il arrive avec le test au lieu de
+  // remplacer son squelette après coup et de pousser toute la page (Lighthouse, 19/11/2026)
+  const { hasAnswered: hasGuideAnswered } = useStressGuide();
   if (problem !== null) {
     return (
       <div className="flex flex-col gap-6">
@@ -40,7 +44,9 @@ export function StressResultsPage() {
       </div>
     );
   }
-  if (run === null) {
+  // Sans guide (erreur), le test s'affiche quand même ; seul le verdict attend. Pas l'état
+  // d'erreur : il s'efface quand les écrans du test relancent le guide, et la page bouclerait
+  if (run === null || !hasGuideAnswered) {
     return <Skeleton className="h-[60vh] w-full" />;
   }
   const headline = runHeadline(run.banks);

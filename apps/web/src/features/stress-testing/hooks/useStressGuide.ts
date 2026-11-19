@@ -7,6 +7,8 @@ export function useStressGuide() {
   return {
     guide: query.data?.status === 200 ? query.data.data : null,
     problem: query.error === null ? null : toProblem(query.error),
+    // Vrai dès la première réponse, même en erreur, et le reste pendant un nouvel essai
+    hasAnswered: query.isFetched,
     retry: () => void query.refetch(),
   };
 }
