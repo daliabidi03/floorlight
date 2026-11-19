@@ -43,7 +43,7 @@ def test_the_comparison_says_how_close_we_are_to_the_eba_and_why(
     assert len(answer["banks"]) >= 50
     assert answer["answer"].startswith(f"Sur {len(answer['banks'])} banques")
     assert -1 <= answer["rankCorrelation"] <= 1
-    assert len(answer["sources"]) == 3
+    assert len(answer["sources"]) == 4
     row = answer["banks"][0]
     assert row["gap"] == round(row["ourDepletion"] - row["ebaDepletion"], 2)
     assert row["reason"]
@@ -56,3 +56,27 @@ def test_a_role_without_the_permission_is_refused(
         url = f"{API_PREFIX}/{route}"
         assert client.get(url, headers=bearer(token_factory, "market:read")).status_code == 403
         assert client.get(url).status_code == 401
+
+
+def test_the_comparison_publishes_the_recalibration_judged_out_of_sample(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    answer = client.get(
+        f"{API_PREFIX}/supervisory-comparisons", headers=bearer(token_factory, PERMISSION)
+    ).json()
+
+    recalibration = answer["recalibration"]
+    schemes = {item["scheme"]: item for item in recalibration["schemes"]}
+    assert set(schemes) == {"FIVE_FOLDS", "ONE_BANK", "ONE_COUNTRY", "HALF"}
+    # La moitié de validation compte la moitié des banques ; les autres découpages, toutes
+    assert schemes["HALF"]["after"]["count"] == len(answer["banks"]) // 2
+    assert schemes["FIVE_FOLDS"]["before"]["rankCorrelation"] == answer["rankCorrelation"]
+    assert all(weight["weight"] >= 0 for weight in recalibration["weights"])
+    assert {item["kind"] for item in recalibration["ablations"]} == {
+        "CHAIN_ONLY",
+        "WITHOUT_EARNINGS",
+        "EARNINGS_AND_CHAIN",
+    }
+    assert "résultat avant provisions" in recalibration["answer"]
+    assert "banques tunisiennes" in recalibration["limit"]
+    assert all(row["recalibratedDepletion"] is not None for row in answer["banks"])

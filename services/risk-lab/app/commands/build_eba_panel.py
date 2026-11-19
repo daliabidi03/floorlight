@@ -5,6 +5,11 @@
 - `app/data/eba-banks.csv` : pour chaque banque du stress test 2025 de l'EBA, son bilan, son
   compte de résultat, ses fonds propres CET1 et ses actifs pondérés de fin 2024, lus dans
   l'exercice de transparence 2025 de l'EBA (`tr_oth.csv`, période 202412), en millions d'euros.
+- `app/data/eba-exposures.csv` : les expositions de fin 2024 du recalage face à l'EBA (EXT-173,
+  F-ST-32) : crédit par catégorie (entreprises, immobilier résidentiel, autre détail ; tables
+  `tr_cre.csv`), dette souveraine à la juste valeur par pays émetteur, pondérée par la durée
+  approchée de sa tranche d'échéance (`tr_sov.csv`), actifs pondérés des risques de marché et
+  opérationnel (`tr_oth.csv`). Rien de la table des résultats du stress test n'y entre.
 - `app/data/eba-adverse-2025.csv` : le scénario adverse officiel, pays par pays, en écart au
   scénario de base, lu dans le classeur du Comité européen du risque systémique (ESRB) publié le
   20/01/2025. Croissance, chômage, inflation, taux longs : adverse moins base ; prix de
@@ -30,9 +35,11 @@ from defusedxml import ElementTree
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 BANKS_OUTPUT = DATA / "eba-banks.csv"
+EXPOSURES_OUTPUT = DATA / "eba-exposures.csv"
 SCENARIO_OUTPUT = DATA / "eba-adverse-2025.csv"
 SUPERVISORY = DATA / "supervisory-results.csv"
-TRANSPARENCY = "raw/risk-lab/banking/eba-2025/transparency-2025/tr_oth.csv"
+TRANSPARENCY_FOLDER = "raw/risk-lab/banking/eba-2025/transparency-2025"
+TRANSPARENCY = f"{TRANSPARENCY_FOLDER}/tr_oth.csv"
 SCENARIO = "raw/risk-lab/banking/eba-2025/scenario-2025/macrofinancial-scenario.xlsx"
 PERIOD = "202412"
 YEARS = (2025, 2026, 2027)
@@ -70,6 +77,22 @@ CURRENT_ACCOUNTS = "31"
 # Les dépôts de la clientèle : ni banques centrales (101) ni établissements de crédit (201)
 INTERBANK_COUNTERPARTIES = {"101", "201"}
 STAGE_3 = "3"
+
+# Expositions de crédit (dictionnaire SDD.xlsx, métadonnées TR_Metadata.xlsx)
+ORIGINAL_EXPOSURE = "2520501"
+BY_CLASS = "2520502"
+IRB_RETAIL_BY_TYPE = "2520505"
+STANDARDISED, INTERNAL_MODELS = "1", "2"
+PORTFOLIO_CODES = {STANDARDISED: "EXPOSURE_SA", INTERNAL_MODELS: "EXPOSURE_IRB"}
+# Catégorie d'exposition -> notre segment ; le détail de l'IRB vient de 2520505
+CLASS_SEGMENTS = {"303": "CORPORATE", "501": "MORTGAGE", "404": "RETAIL"}
+IRB_RETAIL_SEGMENTS = {"406": "MORTGAGE", "409": "RETAIL", "410": "RETAIL"}
+NO_BREAKDOWN = "0"
+# Dette souveraine à la juste valeur hors transaction : désignée, et par capitaux propres
+SOVEREIGN_FAIR_VALUE_ITEMS = ("2520813", "2520814")
+# Milieu de chaque tranche d'échéance, en années : la durée approchée (F-ST-32)
+MATURITY_MIDPOINTS = {"1": 0.125, "2": 0.625, "3": 1.5, "4": 2.5, "5": 4.0, "6": 7.5, "7": 12.5}
+RISK_TYPE_ITEMS = {"2520210": "MARKET_RWA", "2520215": "OPERATIONAL_RWA"}
 
 NS = {"main": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 RELATIONS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
@@ -217,12 +240,103 @@ def bank_rows(path: Path) -> list[list[str]]:
     return rows
 
 
+def _amount(text: str) -> float | None:
+    return None if text in {"", "NA"} else float(text)
+
+
+def _credit_exposures(path: Path, banks: set[str], values: dict[str, dict[str, float]]) -> None:
+    with path.open(encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            amount = _amount(row["Amount"])
+            if (
+                row["Period"] != PERIOD
+                or row["LEI_Code"] not in banks
+                or amount is None
+                or any(
+                    row[column] != NO_BREAKDOWN
+                    for column in ("Country", "Status", "Perf_Status", "NACE_codes")
+                )
+            ):
+                continue
+            item, portfolio, exposure = row["Item"], row["Portfolio"], row["Exposure"]
+            bank = values[row["LEI_Code"]]
+            if item == ORIGINAL_EXPOSURE and portfolio in PORTFOLIO_CODES:
+                bank[PORTFOLIO_CODES[portfolio]] += amount
+            elif item == BY_CLASS and exposure in CLASS_SEGMENTS:
+                # Le détail de l'IRB est pris par type, plus bas
+                if not (portfolio == INTERNAL_MODELS and CLASS_SEGMENTS[exposure] == "RETAIL"):
+                    bank[CLASS_SEGMENTS[exposure]] += amount
+            elif item == IRB_RETAIL_BY_TYPE and exposure in IRB_RETAIL_SEGMENTS:
+                bank[IRB_RETAIL_SEGMENTS[exposure]] += amount
+
+
+def _sovereign_exposures(
+    path: Path, banks: set[str], countries: dict[str, str], values: dict[str, dict[str, float]]
+) -> None:
+    with path.open(encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            amount = _amount(row["Amount"])
+            if (
+                row["Period"] != PERIOD
+                or row["LEI_Code"] not in banks
+                or row["Item"] not in SOVEREIGN_FAIR_VALUE_ITEMS
+                or row["Maturity"] not in MATURITY_MIDPOINTS
+                or not amount
+            ):
+                continue
+            issuer = countries.get(row["Country"])
+            if issuer is None:
+                continue
+            duration = MATURITY_MIDPOINTS[row["Maturity"]]
+            values[row["LEI_Code"]][f"SOVEREIGN_DURATION_{issuer}"] += amount * duration
+
+
+def _risk_types(path: Path, banks: set[str], values: dict[str, dict[str, float]]) -> None:
+    with path.open(encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            amount = _amount(row["Amount"])
+            if row["Period"] == PERIOD and row["LEI_Code"] in banks and amount is not None:
+                code = RISK_TYPE_ITEMS.get(row["Item"])
+                if code is not None:
+                    values[row["LEI_Code"]][code] = amount
+
+
+def _issuer_countries(metadata: Path) -> dict[str, str]:
+    """Code pays de l'EBA -> code ISO à deux lettres (feuille Country des métadonnées)."""
+    rows = _sheets(metadata)["Country"][1:]
+    return {
+        row[0]: row[2]
+        for row in rows
+        if len(row) > 2 and row[0] not in {"", NO_BREAKDOWN} and re.fullmatch(r"[A-Z]{2}", row[2])
+    }
+
+
+def exposure_rows(folder: Path) -> list[list[str]]:
+    """Les expositions de fin 2024 des banques du stress test, en millions d'euros (F-ST-32)."""
+    banks = set(_stress_test_banks())
+    values: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    _credit_exposures(folder / "tr_cre.csv", banks, values)
+    _sovereign_exposures(
+        folder / "tr_sov.csv", banks, _issuer_countries(folder / "TR_Metadata.xlsx"), values
+    )
+    _risk_types(folder / "tr_oth.csv", banks, values)
+    return [
+        [lei, code, f"{amount:.{DECIMALS}f}"]
+        for lei in sorted(values)
+        for code, amount in sorted(values[lei].items())
+    ]
+
+
 def main(data_root: str) -> None:
     root = Path(data_root)
     with BANKS_OUTPUT.open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(["lei", "name", "country", "code", "value"])
         writer.writerows(bank_rows(root / TRANSPARENCY))
+    with EXPOSURES_OUTPUT.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.writer(file, lineterminator="\n")
+        writer.writerow(["lei", "code", "value"])
+        writer.writerows(exposure_rows(root / TRANSPARENCY_FOLDER))
     with SCENARIO_OUTPUT.open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(["country", "variable", *(str(year) for year in YEARS)])

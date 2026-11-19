@@ -1,15 +1,20 @@
 import { ExternalLink } from "lucide-react";
+import { useState } from "react";
 
 import { formatNumber } from "@/shared/i18n/format";
 import type {
+  RecalibrationResponse,
   SupervisoryComparisonResponse,
   SupervisoryComparisonRowResponse,
+  ValidationMetricsResponse,
+  ValidationSchemeResponse,
 } from "@/shared/lib/api/generated/risk-lab";
 import { ChartCard } from "@/shared/ui/ChartCard";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { KeyFigures } from "@/shared/ui/KeyFigures";
+import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useSupervisoryComparison } from "../hooks/useInternationalBanks";
@@ -29,14 +34,36 @@ const LABEL_SIZE = 13;
 // À un point près, notre chaîne retrouve l'EBA : la bande autour de la diagonale
 const CLOSE_GAP_POINTS = 1;
 const TICK_STEP = 2;
+const RANK_DIGITS = 2;
+const GAP_DIGITS = 1;
+const ARROW = "\u2192";
+// Les prédictions affichées après recalage : chaque banque jugée sans son bloc (cinq blocs)
+const MAIN_SCHEME = "FIVE_FOLDS";
+
+type View = "chain" | "recalibrated";
+
+/** La baisse montrée pour une banque : celle de notre chaîne, ou la recalée. */
+function shownDepletion(bank: SupervisoryComparisonRowResponse, view: View): number {
+  return view === "recalibrated"
+    ? (bank.recalibratedDepletion ?? bank.ourDepletion)
+    : bank.ourDepletion;
+}
 
 /**
  * Chaque banque est un point : en abscisse la baisse selon l'EBA, en ordonnée la nôtre. Sur la
  * diagonale, les deux s'accordent ; dans la bande, à un point près. Les chiffres sont dans le
  * tableau, graphique ou non.
  */
-function ValidationScatter({ banks }: { banks: SupervisoryComparisonRowResponse[] }) {
-  const maximum = axisMaximum(banks.flatMap((bank) => [bank.ebaDepletion, bank.ourDepletion]));
+function ValidationScatter({
+  banks,
+  view,
+}: {
+  banks: SupervisoryComparisonRowResponse[];
+  view: View;
+}) {
+  const maximum = axisMaximum(
+    banks.flatMap((bank) => [bank.ebaDepletion, bank.ourDepletion, shownDepletion(bank, view)]),
+  );
   const xOf = (value: number) => LEFT + (value / maximum) * (WIDTH - LEFT - RIGHT);
   const yOf = (value: number) => HEIGHT - BOTTOM - (value / maximum) * (HEIGHT - BOTTOM - TOP);
   const ticks = Array.from({ length: maximum / TICK_STEP + 1 }, (_, index) => index * TICK_STEP);
@@ -54,7 +81,11 @@ function ValidationScatter({ banks }: { banks: SupervisoryComparisonRowResponse[
     <svg
       viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
       role="img"
-      aria-label="Baisse du CET1 de chaque banque, selon l'EBA et selon notre chaîne"
+      aria-label={
+        view === "recalibrated"
+          ? "Baisse du CET1 de chaque banque, selon l'EBA et recalée"
+          : "Baisse du CET1 de chaque banque, selon l'EBA et selon notre chaîne"
+      }
       className="hidden h-auto w-full sm:block"
     >
       {ticks.map((tick) => (
@@ -113,22 +144,23 @@ function ValidationScatter({ banks }: { banks: SupervisoryComparisonRowResponse[
         fill="var(--text-muted)"
         transform={`rotate(-90 14 ${String((TOP + HEIGHT - BOTTOM) / 2)})`}
       >
-        Notre baisse
+        {view === "recalibrated" ? "Baisse recalée" : "Notre baisse"}
       </text>
       {banks.map((bank) => {
-        const isClose = Math.abs(bank.gap) <= CLOSE_GAP_POINTS;
+        const shown = shownDepletion(bank, view);
+        const isClose = Math.abs(shown - bank.ebaDepletion) <= CLOSE_GAP_POINTS;
         return (
           <circle
             key={bank.bankCode}
             cx={xOf(bank.ebaDepletion)}
-            cy={yOf(Math.min(bank.ourDepletion, maximum))}
+            cy={yOf(Math.min(shown, maximum))}
             r={DOT_RADIUS}
             fill={isClose ? "var(--accent)" : "var(--chart-1)"}
             stroke="var(--surface-1)"
             strokeWidth={2}
           >
             <title>
-              {`${bank.name} (${countryName(bank.country)}) : EBA ${depletionText(bank.ebaDepletion)}, nous ${depletionText(bank.ourDepletion)}`}
+              {`${bank.name} (${countryName(bank.country)}) : EBA ${depletionText(bank.ebaDepletion)}, ${view === "recalibrated" ? "recalée" : "nous"} ${depletionText(shown)}`}
             </title>
           </circle>
         );
@@ -167,32 +199,152 @@ function ComparisonTable({ banks }: { banks: SupervisoryComparisonRowResponse[] 
           render: (bank) => depletionText(bank.ourDepletion),
         },
         { key: "gap", header: "Écart", isNumeric: true, render: (bank) => gapText(bank.gap) },
+        {
+          key: "recalibrated",
+          header: "Recalée",
+          isNumeric: true,
+          render: (bank) =>
+            bank.recalibratedDepletion === null || bank.recalibratedDepletion === undefined
+              ? "—"
+              : depletionText(bank.recalibratedDepletion),
+        },
         { key: "reason", header: "Pourquoi", render: (bank) => bank.reason },
       ]}
     />
   );
 }
 
-function Loaded({ comparison }: { comparison: SupervisoryComparisonResponse }) {
+function rankText(value: number): string {
+  return formatNumber(value, RANK_DIGITS);
+}
+
+/** Les trois chiffres de la vue choisie : notre chaîne, ou le recalage hors échantillon. */
+function viewFigures(
+  comparison: SupervisoryComparisonResponse,
+  after: ValidationMetricsResponse | null,
+  view: View,
+) {
   const count = comparison.banks.length;
+  if (view === "recalibrated" && after !== null) {
+    return [
+      { label: "À un point près", value: String(after.closeCount), of: `sur ${String(count)}` },
+      { label: "Corrélation des rangs", value: rankText(after.rankCorrelation), of: "de −1 à 1" },
+      {
+        label: "Écart moyen",
+        value: formatNumber(after.meanGap, GAP_DIGITS),
+        of: "point à l'EBA",
+      },
+    ];
+  }
+  return [
+    { label: "À un point près", value: String(comparison.closeCount), of: `sur ${String(count)}` },
+    {
+      label: "Corrélation des rangs",
+      value: rankText(comparison.rankCorrelation),
+      of: "de −1 à 1",
+    },
+    {
+      label: "Baisse médiane",
+      value: formatNumber(comparison.medianOurDepletion, 1),
+      of: `points ; EBA ${formatNumber(comparison.medianEbaDepletion, 1)}`,
+    },
+  ];
+}
+
+function ValidationTable({ schemes }: { schemes: ValidationSchemeResponse[] }) {
+  return (
+    <DataTable<ValidationSchemeResponse>
+      caption="Avant et après le recalage, sur des banques que le modèle n'a pas vues"
+      rows={schemes}
+      getRowId={(item) => item.scheme}
+      emptyState={null}
+      hasCardsOnPhone
+      columns={[
+        { key: "label", header: "Validation", render: (item) => item.label },
+        {
+          key: "rank",
+          header: "Corrélation des rangs",
+          isNumeric: true,
+          render: (item) =>
+            `${rankText(item.before.rankCorrelation)} ${ARROW} ${rankText(item.after.rankCorrelation)}`,
+        },
+        {
+          key: "gap",
+          header: "Écart moyen",
+          isNumeric: true,
+          render: (item) =>
+            `${formatNumber(item.before.meanGap, GAP_DIGITS)} ${ARROW} ${depletionText(item.after.meanGap)}`,
+        },
+        {
+          key: "close",
+          header: "À un point près",
+          isNumeric: true,
+          render: (item) =>
+            `${String(item.before.closeCount)} ${ARROW} ${String(item.after.closeCount)} sur ${String(item.after.count)}`,
+        },
+      ]}
+    />
+  );
+}
+
+/** Le recalage sur les expositions publiées : avant, après, d'où vient le gain (F-ST-32). */
+function Recalibration({ recalibration }: { recalibration: RecalibrationResponse }) {
+  return (
+    <section aria-labelledby="recalibration-title" className="flex flex-col gap-3">
+      <h3 id="recalibration-title" className="font-semibold text-text">
+        Recalée sur les expositions publiées
+      </h3>
+      <p className="max-w-prose text-sm text-text">{recalibration.answer}</p>
+      <ValidationTable schemes={recalibration.schemes} />
+      <details className="text-sm text-text-muted">
+        <summary className="cursor-pointer font-medium text-text">
+          D'où vient le gain, et sa limite
+        </summary>
+        <ul className="mt-2 flex flex-col gap-1">
+          {recalibration.ablations.map((item) => (
+            <li key={item.kind}>
+              {item.label} : corrélation des rangs {rankText(item.rankCorrelation)}, écart moyen{" "}
+              {depletionText(item.meanGap)}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 max-w-prose">{recalibration.method}</p>
+        <ul className="mt-2 flex flex-col gap-1">
+          {recalibration.weights.map((item) => (
+            <li key={item.channel} className="flex justify-between gap-4">
+              <span>{item.label}</span>
+              <span className="font-numeric text-text">{formatNumber(item.weight, 3)}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 max-w-prose">{recalibration.limit}</p>
+      </details>
+    </section>
+  );
+}
+
+function Loaded({ comparison }: { comparison: SupervisoryComparisonResponse }) {
+  const [view, setView] = useState<View>("chain");
+  const recalibration = comparison.recalibration ?? null;
+  const main = recalibration?.schemes.find((item) => item.scheme === MAIN_SCHEME) ?? null;
   return (
     <div className="flex flex-col gap-5">
+      {main !== null && (
+        <SegmentedControl<View>
+          label="Notre chaîne ou recalée"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "chain", label: "Avant : notre chaîne" },
+            { value: "recalibrated", label: "Après : recalée" },
+          ]}
+        />
+      )}
       <KeyFigures
-        label="Notre chaîne face à l'EBA"
-        figures={[
-          {
-            label: "À un point près",
-            value: String(comparison.closeCount),
-            of: `sur ${String(count)}`,
-          },
-          {
-            label: "Baisse médiane",
-            value: formatNumber(comparison.medianOurDepletion, 1),
-            of: `points ; EBA ${formatNumber(comparison.medianEbaDepletion, 1)}`,
-          },
-        ]}
+        label={view === "recalibrated" ? "Recalée face à l'EBA" : "Notre chaîne face à l'EBA"}
+        figures={viewFigures(comparison, main?.after ?? null, view)}
       />
-      <ValidationScatter banks={comparison.banks} />
+      <ValidationScatter banks={comparison.banks} view={view} />
       <p aria-hidden="true" className="hidden gap-5 text-xs text-text-muted sm:flex">
         <span className="flex items-center gap-2">
           <span className="size-2.5 rounded-full bg-accent" />À un point près
@@ -206,6 +358,7 @@ function Loaded({ comparison }: { comparison: SupervisoryComparisonResponse }) {
           Accord parfait
         </span>
       </p>
+      {recalibration !== null && <Recalibration recalibration={recalibration} />}
     </div>
   );
 }

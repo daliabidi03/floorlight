@@ -12999,6 +12999,42 @@
   },
   "components": {
     "schemas": {
+      "AblationKind": {
+        "type": "string",
+        "enum": [
+          "CHAIN_ONLY",
+          "WITHOUT_EARNINGS",
+          "EARNINGS_AND_CHAIN"
+        ],
+        "title": "AblationKind"
+      },
+      "AblationResponse": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AblationKind"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "rankCorrelation": {
+            "type": "number",
+            "title": "Rankcorrelation"
+          },
+          "meanGap": {
+            "type": "number",
+            "title": "Meangap"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "label",
+          "rankCorrelation",
+          "meanGap"
+        ],
+        "title": "AblationResponse"
+      },
       "AccessResponse": {
         "properties": {
           "service": {
@@ -13840,6 +13876,22 @@
         ],
         "title": "ChainStepResponse"
       },
+      "Channel": {
+        "type": "string",
+        "enum": [
+          "CHAIN",
+          "CORPORATE",
+          "MORTGAGE",
+          "RETAIL",
+          "SOVEREIGN",
+          "MARKET",
+          "OPERATIONAL",
+          "EARNINGS",
+          "INTERNAL_MODELS"
+        ],
+        "title": "Channel",
+        "description": "Les canaux, dans l'ordre de l'écran."
+      },
       "ChannelLossResponse": {
         "properties": {
           "code": {
@@ -13873,6 +13925,29 @@
           "indicator"
         ],
         "title": "ChannelLossResponse"
+      },
+      "ChannelWeightResponse": {
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight",
+            "description": "Poids du canal, ajusté sur les 56 banques"
+          }
+        },
+        "type": "object",
+        "required": [
+          "channel",
+          "label",
+          "weight"
+        ],
+        "title": "ChannelWeightResponse"
       },
       "CitedFigureResponse": {
         "properties": {
@@ -16518,6 +16593,60 @@
         ],
         "title": "RankedScenarioResponse"
       },
+      "RecalibrationResponse": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "default": "La baisse publiée par l'EBA est expliquée par une combinaison de canaux tirés des expositions de fin 2024 (crédit par catégorie, titres souverains par pays émetteur, risque de marché, risque opérationnel, résultat avant provisions) et de notre propre baisse. Les poids sont positifs ou nuls, la liste des canaux fixée avant tout calcul. Chaque banque est jugée par un modèle ajusté sans elle ; rien ne vient des résultats du stress test."
+          },
+          "limit": {
+            "type": "string",
+            "title": "Limit",
+            "default": "Un recalage statistique sur 56 banques européennes : il ne s'applique pas aux banques tunisiennes, dont les stress tests restent ceux de notre chaîne."
+          },
+          "intercept": {
+            "type": "number",
+            "title": "Intercept",
+            "description": "Constante du recalage, en points"
+          },
+          "weights": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelWeightResponse"
+            },
+            "type": "array",
+            "title": "Weights"
+          },
+          "schemes": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationSchemeResponse"
+            },
+            "type": "array",
+            "title": "Schemes"
+          },
+          "ablations": {
+            "items": {
+              "$ref": "#/components/schemas/AblationResponse"
+            },
+            "type": "array",
+            "title": "Ablations",
+            "description": "Le même recalage sur une partie des canaux, en cinq blocs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "intercept",
+          "weights",
+          "schemes",
+          "ablations"
+        ],
+        "title": "RecalibrationResponse"
+      },
       "ReferenceResponse": {
         "properties": {
           "title": {
@@ -17356,6 +17485,16 @@
           "isArchived"
         ],
         "title": "ScenarioStatusRequest"
+      },
+      "Scheme": {
+        "type": "string",
+        "enum": [
+          "FIVE_FOLDS",
+          "ONE_BANK",
+          "ONE_COUNTRY",
+          "HALF"
+        ],
+        "title": "Scheme"
       },
       "Segment": {
         "type": "string",
@@ -18310,6 +18449,17 @@
             },
             "type": "array",
             "title": "Banks"
+          },
+          "recalibration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecalibrationResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Notre chaîne recalée sur les expositions publiées (F-ST-32)"
           }
         },
         "type": "object",
@@ -18388,6 +18538,18 @@
           "reason": {
             "type": "string",
             "title": "Reason"
+          },
+          "recalibratedDepletion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recalibrateddepletion",
+            "description": "Baisse recalée sur les expositions, prédite sans cette banque (F-ST-32)"
           }
         },
         "type": "object",
@@ -18989,6 +19151,49 @@
         ],
         "title": "ValidationError"
       },
+      "ValidationMetricsResponse": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "rankCorrelation": {
+            "type": "number",
+            "title": "Rankcorrelation",
+            "description": "Corrélation des rangs de Spearman, -1 à 1"
+          },
+          "meanGap": {
+            "type": "number",
+            "title": "Meangap",
+            "description": "Écart moyen à la baisse de l'EBA, en points"
+          },
+          "closeCount": {
+            "type": "integer",
+            "title": "Closecount",
+            "description": "Banques à un point près"
+          },
+          "withinTwo": {
+            "type": "integer",
+            "title": "Withintwo",
+            "description": "Banques à deux points près"
+          },
+          "medianDepletion": {
+            "type": "number",
+            "title": "Mediandepletion",
+            "description": "Baisse médiane, en points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "rankCorrelation",
+          "meanGap",
+          "closeCount",
+          "withinTwo",
+          "medianDepletion"
+        ],
+        "title": "ValidationMetricsResponse"
+      },
       "ValidationProblem": {
         "properties": {
           "type": {
@@ -19034,6 +19239,31 @@
           "errors"
         ],
         "title": "ValidationProblem"
+      },
+      "ValidationSchemeResponse": {
+        "properties": {
+          "scheme": {
+            "$ref": "#/components/schemas/Scheme"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "before": {
+            "$ref": "#/components/schemas/ValidationMetricsResponse"
+          },
+          "after": {
+            "$ref": "#/components/schemas/ValidationMetricsResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scheme",
+          "label",
+          "before",
+          "after"
+        ],
+        "title": "ValidationSchemeResponse"
       },
       "VariableGuideResponse": {
         "properties": {

@@ -1,7 +1,8 @@
-"""Les banques de l'EBA, leur scénario adverse et la comparaison à l'EBA (EXT-172, EXT-173).
+"""Les banques de l'EBA, leur scénario adverse, la comparaison à l'EBA et son recalage
+(EXT-172, EXT-173).
 
-Lus dans `app/data/eba-banks.csv` et `app/data/eba-adverse-2025.csv`, écrits par
-`app.commands.build_eba_panel` ; sources, dates et licences dans `app/data/README.md`.
+Lus dans `app/data/eba-banks.csv`, `app/data/eba-exposures.csv` et `app/data/eba-adverse-2025.csv`,
+écrits par `app.commands.build_eba_panel` ; sources, dates et licences dans `app/data/README.md`.
 """
 
 import csv
@@ -18,15 +19,18 @@ from app.domain.eba_banks import (
     eba_bank,
     is_complete,
 )
+from app.domain.eba_channels import BankChannels, exposure_channels
 from app.domain.stress_attribution import shock_contributions
 from app.domain.stress_chain import project
 from app.domain.stress_scenarios import Scenario, ShockVariable
 from app.domain.supervisory_results import Authority
+from app.ml.eba_recalibration import Recalibration, recalibrate
 from app.ml.reference_satellite import reference_sensitivity
 from app.services.supervisory_catalogue import results_of
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 BANKS_FILE = DATA / "eba-banks.csv"
+EXPOSURES_FILE = DATA / "eba-exposures.csv"
 SCENARIO_FILE = DATA / "eba-adverse-2025.csv"
 YEARS = ("2025", "2026", "2027")
 PERCENT = 100.0
@@ -105,3 +109,36 @@ def supervisory_comparisons() -> tuple[SupervisoryComparison, ...]:
             )
         )
     return tuple(sorted(comparisons, key=lambda item: item.name))
+
+
+def _exposures() -> dict[str, dict[str, float]]:
+    exposures: dict[str, dict[str, float]] = defaultdict(dict)
+    with EXPOSURES_FILE.open(encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            exposures[row["lei"]][row["code"]] = float(row["value"])
+    return dict(exposures)
+
+
+@lru_cache(maxsize=1)
+def supervisory_recalibration() -> Recalibration:
+    """F-ST-32 : notre chaîne recalée sur les expositions publiées, validée hors échantillon."""
+    paths = adverse_paths()
+    exposures = _exposures()
+    items = {bank.lei: bank.items for bank in _eba_banks()}
+    banks = [
+        BankChannels(
+            lei=item.lei,
+            name=item.name,
+            country=item.country,
+            eba_depletion=item.eba_depletion,
+            values=exposure_channels(
+                items[item.lei],
+                exposures.get(item.lei, {}),
+                paths[item.country],
+                paths,
+                item.our_depletion,
+            ),
+        )
+        for item in supervisory_comparisons()
+    ]
+    return recalibrate(banks)

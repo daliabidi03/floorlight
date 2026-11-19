@@ -143,7 +143,7 @@ def adverse_scenario(country: str, paths: Mapping[ShockVariable, tuple[float, ..
     )
 
 
-def _ranking_clause(rho: float) -> str:
+def ranking_clause(rho: float) -> str:
     """La corrélation des rangs en mots : sous 0,2 en valeur absolue, aucun classement commun."""
     strength = abs(rho)
     if strength < WEAK_RANKING:
@@ -171,7 +171,7 @@ def comparison_answer(comparisons: list[SupervisoryComparison]) -> str:
     return (
         f"Sur {len(comparisons)} banques, notre chaîne retrouve la baisse de l'EBA à un point "
         f"près pour {close} ; en médiane, elle voit {_points(abs(middle))} de baisse "
-        f"en {direction}, mais {_ranking_clause(rho)}."
+        f"en {direction}, mais {ranking_clause(rho)}."
     )
 
 

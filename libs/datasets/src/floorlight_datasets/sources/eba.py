@@ -24,9 +24,17 @@ SOURCE = "European Banking Authority (EBA), EU-wide transparency exercise 2025 e
 LICENCE = "réutilisation autorisée avec mention de la source (conditions du site de l'EBA)"
 TRANSPARENCY_URL = "https://www.eba.europa.eu/assets/TE2025/Full_database/883401/"
 STRESS_TEST_URL = "https://www.eba.europa.eu/assets/st25/full_database/763451/"
-# Les deux grandes tables de crédit (123 Mo) et de dette souveraine (91 Mo) ne sont pas prises :
-# les ratios, le bilan, le résultat et le risque de marché suffisent aux tests de résistance
-TRANSPARENCY_FILES = ("tr_oth.csv", "tr_mrk.csv", "SDD.xlsx", "TR_Metadata.xlsx")
+# Les tables de crédit (123 Mo) et de dette souveraine (91 Mo) donnent les expositions par
+# catégorie et par pays émetteur du recalage face à l'EBA (EXT-173, F-ST-32) ; elles ne sont lues
+# que par `app.commands.build_eba_panel` du risk-lab, qui en tire un petit extrait versionné
+TRANSPARENCY_FILES = (
+    "tr_oth.csv",
+    "tr_mrk.csv",
+    "tr_cre.csv",
+    "tr_sov.csv",
+    "SDD.xlsx",
+    "TR_Metadata.xlsx",
+)
 STRESS_TEST_FILES = ("TRA_OTH.csv", "Data_Dictionary.xlsx", "Metadata_TR.xlsx")
 TRANSPARENCY_PERIODS = (202409, 202412, 202503, 202506)
 # 201801 : ouverture d'IFRS 9 ; 202412 et 202503 : réel ; 2025 à 2027 : horizon du scénario

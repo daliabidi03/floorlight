@@ -120,6 +120,78 @@ describe("les banques européennes (EXT-172, EXT-173)", () => {
     );
   });
 
+  it("montre l'avant et l'après du recalage, jugé sur des banques que le modèle n'a pas vues", async () => {
+    const user = userEvent.setup();
+    const metrics = (rank: number, gap: number, close: number) => ({
+      count: 2,
+      rankCorrelation: rank,
+      meanGap: gap,
+      closeCount: close,
+      withinTwo: 2,
+      medianDepletion: 2.6,
+    });
+    stubPlatform({
+      "GET /api/v1/risk-lab/supervisory-comparisons": () =>
+        jsonResponse(200, {
+          ...COMPARISON,
+          rankCorrelation: -0.06,
+          banks: COMPARISON.banks.map((bank, index) => ({
+            ...bank,
+            recalibratedDepletion: index === 0 ? 2.4 : 2.9,
+          })),
+          recalibration: {
+            answer: "Recalée, notre estimation s'écarte de l'EBA de 0,9 point en moyenne.",
+            method: "La baisse publiée par l'EBA est expliquée par une combinaison de canaux.",
+            limit: "Il ne s'applique pas aux banques tunisiennes.",
+            intercept: 4.1,
+            weights: [{ channel: "EARNINGS", label: "Résultat avant provisions", weight: 0.276 }],
+            schemes: [
+              {
+                scheme: "FIVE_FOLDS",
+                label: "Cinq blocs",
+                before: metrics(-0.06, 2.61, 1),
+                after: metrics(0.69, 0.95, 2),
+              },
+              {
+                scheme: "ONE_COUNTRY",
+                label: "Un pays à la fois",
+                before: metrics(-0.06, 2.61, 1),
+                after: metrics(0.7, 0.96, 2),
+              },
+            ],
+            ablations: [
+              {
+                kind: "WITHOUT_EARNINGS",
+                label: "Les expositions, sans le résultat avant provisions",
+                rankCorrelation: 0.15,
+                meanGap: 1.31,
+              },
+            ],
+          },
+        }),
+    });
+    renderWithQueryClient(
+      <MemoryRouter>
+        <SupervisoryComparisonCard />
+      </MemoryRouter>,
+    );
+
+    const before = await screen.findByRole("region", { name: "Notre chaîne face à l'EBA" });
+    expect(before).toHaveTextContent(/Corrélation des rangs\s*-0,06/);
+    await user.click(screen.getByRole("radio", { name: "Après : recalée" }));
+    const after = screen.getByRole("region", { name: "Recalée face à l'EBA" });
+    expect(after).toHaveTextContent(/Corrélation des rangs\s*0,69/);
+    expect(after).toHaveTextContent(/Écart moyen\s*1,0/);
+    const validation = screen.getByRole("table", { name: /Avant et après le recalage/ });
+    expect(within(validation).getByRole("row", { name: /Un pays à la fois/ })).toHaveTextContent(
+      /-0,06 → 0,70.*2,6 → 1,0\spt.*1 → 2 sur 2/,
+    );
+    expect(
+      screen.getByText(/Les expositions, sans le résultat avant provisions/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/ne s'applique pas aux banques tunisiennes/)).toBeInTheDocument();
+  });
+
   it("ne lit la liste des banques européennes qu'à la demande, puis en ajoute une", async () => {
     const user = userEvent.setup();
     const picked = vi.fn();

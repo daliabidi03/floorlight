@@ -3,7 +3,16 @@
 from pydantic import Field
 
 from app.domain.eba_banks import SupervisoryComparison, gap_reason
+from app.domain.eba_channels import CHANNEL_LABELS, Channel
 from app.domain.stress_scenarios import SHOCK_LABELS
+from app.ml.eba_recalibration import (
+    SCHEME_LABELS,
+    AblationKind,
+    Metrics,
+    Recalibration,
+    Scheme,
+    recalibration_answer,
+)
 from app.schemas.banks import CamelModel
 
 COMPARISON_METHOD = (
@@ -28,12 +37,110 @@ class SupervisoryComparisonRowResponse(CamelModel):
     gap: float = Field(description="Notre baisse moins celle de l'EBA, en points")
     main_driver: str | None = Field(description="Le choc qui pèse le plus dans notre baisse")
     reason: str
+    recalibrated_depletion: float | None = Field(
+        default=None,
+        description="Baisse recalée sur les expositions, prédite sans cette banque (F-ST-32)",
+    )
 
 
 class SupervisorySourceResponse(CamelModel):
     name: str
     url: str
     licence: str
+
+
+RECALIBRATION_METHOD = (
+    "La baisse publiée par l'EBA est expliquée par une combinaison de canaux tirés des "
+    "expositions de fin 2024 (crédit par catégorie, titres souverains par pays émetteur, risque "
+    "de marché, risque opérationnel, résultat avant provisions) et de notre propre baisse. Les "
+    "poids sont positifs ou nuls, la liste des canaux fixée avant tout calcul. Chaque banque est "
+    "jugée par un modèle ajusté sans elle ; rien ne vient des résultats du stress test."
+)
+RECALIBRATION_LIMIT = (
+    "Un recalage statistique sur 56 banques européennes : il ne s'applique pas aux banques "
+    "tunisiennes, dont les stress tests restent ceux de notre chaîne."
+)
+
+
+class ValidationMetricsResponse(CamelModel):
+    count: int
+    rank_correlation: float = Field(description="Corrélation des rangs de Spearman, -1 à 1")
+    mean_gap: float = Field(description="Écart moyen à la baisse de l'EBA, en points")
+    close_count: int = Field(description="Banques à un point près")
+    within_two: int = Field(description="Banques à deux points près")
+    median_depletion: float = Field(description="Baisse médiane, en points")
+
+
+class ValidationSchemeResponse(CamelModel):
+    scheme: Scheme
+    label: str
+    before: ValidationMetricsResponse
+    after: ValidationMetricsResponse
+
+
+class AblationResponse(CamelModel):
+    kind: AblationKind
+    label: str
+    rank_correlation: float
+    mean_gap: float
+
+
+class ChannelWeightResponse(CamelModel):
+    channel: Channel
+    label: str
+    weight: float = Field(description="Poids du canal, ajusté sur les 56 banques")
+
+
+class RecalibrationResponse(CamelModel):
+    answer: str
+    method: str = RECALIBRATION_METHOD
+    limit: str = RECALIBRATION_LIMIT
+    intercept: float = Field(description="Constante du recalage, en points")
+    weights: list[ChannelWeightResponse]
+    schemes: list[ValidationSchemeResponse]
+    ablations: list[AblationResponse] = Field(
+        description="Le même recalage sur une partie des canaux, en cinq blocs"
+    )
+
+
+def _metrics(item: Metrics) -> ValidationMetricsResponse:
+    return ValidationMetricsResponse(
+        count=item.count,
+        rank_correlation=round(item.rank_correlation, 2),
+        mean_gap=round(item.mean_gap, 2),
+        close_count=item.close_count,
+        within_two=item.within_two,
+        median_depletion=round(item.median_depletion, 2),
+    )
+
+
+def to_recalibration(recalibration: Recalibration) -> RecalibrationResponse:
+    return RecalibrationResponse(
+        answer=recalibration_answer(recalibration),
+        intercept=round(recalibration.fit.intercept, 3),
+        weights=[
+            ChannelWeightResponse(channel=code, label=CHANNEL_LABELS[code], weight=round(weight, 3))
+            for code, weight in recalibration.fit.weights.items()
+        ],
+        schemes=[
+            ValidationSchemeResponse(
+                scheme=item.scheme,
+                label=SCHEME_LABELS[item.scheme],
+                before=_metrics(item.before),
+                after=_metrics(item.after),
+            )
+            for item in recalibration.schemes
+        ],
+        ablations=[
+            AblationResponse(
+                kind=item.kind,
+                label=item.label,
+                rank_correlation=round(item.after.rank_correlation, 2),
+                mean_gap=round(item.after.mean_gap, 2),
+            )
+            for item in recalibration.ablations
+        ],
+    )
 
 
 class SupervisoryComparisonResponse(CamelModel):
@@ -45,9 +152,14 @@ class SupervisoryComparisonResponse(CamelModel):
     method: str = COMPARISON_METHOD
     sources: list[SupervisorySourceResponse]
     banks: list[SupervisoryComparisonRowResponse]
+    recalibration: RecalibrationResponse | None = Field(
+        default=None, description="Notre chaîne recalée sur les expositions publiées (F-ST-32)"
+    )
 
 
-def to_comparison_row(item: SupervisoryComparison) -> SupervisoryComparisonRowResponse:
+def to_comparison_row(
+    item: SupervisoryComparison, recalibrated: float | None = None
+) -> SupervisoryComparisonRowResponse:
     return SupervisoryComparisonRowResponse(
         bank_code=f"EBA-{item.lei}",
         name=item.name,
@@ -61,4 +173,5 @@ def to_comparison_row(item: SupervisoryComparison) -> SupervisoryComparisonRowRe
         gap=round(item.gap, 2),
         main_driver=None if item.main_driver is None else SHOCK_LABELS[item.main_driver],
         reason=gap_reason(item),
+        recalibrated_depletion=None if recalibrated is None else round(recalibrated, 2),
     )

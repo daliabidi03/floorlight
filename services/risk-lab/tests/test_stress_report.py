@@ -201,6 +201,9 @@ def test_the_full_report_explains_sources_validates_and_defines_its_terms() -> N
     assert "États financiers au 31 décembre 2024" in text
     # La validation face à l'EBA, dite telle quelle
     assert "notre chaîne retrouve la baisse de l'EBA" in text
+    # Le recalage sur les expositions, avant et après, jugé hors échantillon (F-ST-32)
+    assert "Recalée sur les expositions publiées" in text
+    assert "Un pays à la fois" in text
     # Le lexique, avec le repère de chaque terme
     assert "Ratio CET1" in text
     assert "Critique" in text

@@ -12,15 +12,22 @@ from app.schemas.international_banks import (
     SupervisoryComparisonResponse,
     SupervisorySourceResponse,
     to_comparison_row,
+    to_recalibration,
 )
 from app.services.bank_catalogue import load_catalogue
-from app.services.eba_catalogue import supervisory_comparisons
+from app.services.eba_catalogue import supervisory_comparisons, supervisory_recalibration
 from floorlight_auth import PERMISSION_RESPONSES, require_permission
 
 SOURCES = [
     SupervisorySourceResponse(
         name="Autorité bancaire européenne, exercice de transparence 2025 (bilans de fin 2024)",
         url="https://www.eba.europa.eu/assets/TE2025/Full_database/883401/tr_oth.csv",
+        licence="Reproduction autorisée avec mention de la source",
+    ),
+    SupervisorySourceResponse(
+        name="Autorité bancaire européenne, transparence 2025 : crédit par catégorie et dette "
+        "souveraine par pays émetteur (fin 2024), pour le recalage",
+        url="https://www.eba.europa.eu/assets/TE2025/Full_database/883401/tr_sov.csv",
         licence="Reproduction autorisée avec mention de la source",
     ),
     SupervisorySourceResponse(
@@ -63,6 +70,7 @@ def list_international_banks() -> list[BankSummaryResponse]:
 )
 def get_supervisory_comparison() -> SupervisoryComparisonResponse:
     comparisons = list(supervisory_comparisons())
+    recalibration = supervisory_recalibration()
     eba = [item.eba_depletion for item in comparisons]
     ours = [item.our_depletion for item in comparisons]
     return SupervisoryComparisonResponse(
@@ -72,5 +80,8 @@ def get_supervisory_comparison() -> SupervisoryComparisonResponse:
         median_eba_depletion=round(median(eba), 2) if eba else 0.0,
         median_our_depletion=round(median(ours), 2) if ours else 0.0,
         sources=SOURCES,
-        banks=[to_comparison_row(item) for item in comparisons],
+        banks=[
+            to_comparison_row(item, recalibration.out_of_fold.get(item.lei)) for item in comparisons
+        ],
+        recalibration=to_recalibration(recalibration),
     )

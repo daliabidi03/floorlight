@@ -23,13 +23,13 @@ function figureText(figure: ProfileFigureResponse): string {
 function UntestedBank({ bank }: { bank: UntestedBankResponse }) {
   return (
     <article className="flex flex-col gap-3" aria-label={bank.fullName}>
-      <h3 className="font-semibold text-text-primary">{bank.fullName}</h3>
-      <p className="max-w-prose text-sm text-text-secondary">{bank.reason}</p>
+      <h3 className="font-semibold text-text">{bank.fullName}</h3>
+      <p className="max-w-prose text-sm text-text">{bank.reason}</p>
       <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         {bank.figures.map((figure) => (
           <div key={figure.label} className="flex items-baseline justify-between gap-3">
-            <dt className="text-text-secondary">{figure.label}</dt>
-            <dd className="text-right font-medium font-numeric text-text-primary">
+            <dt className="text-text-muted">{figure.label}</dt>
+            <dd className="text-right font-medium font-numeric text-text">
               {figureText(figure)}
               <span className="ml-2 font-normal text-text-muted">
                 Lu, p. {figure.pages.map(String).join(", ")}

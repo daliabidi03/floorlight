@@ -13,8 +13,9 @@ from app.domain.bank_panel import BankType, DataOrigin, indicator_label
 from app.domain.eba_banks import CLOSE_GAP_POINTS, comparison_answer, spearman
 from app.domain.stress_attribution import explain_bank
 from app.domain.stress_guide import IMPORTANCE_REASONS, INDICATOR_GUIDES, TERM_GUIDES, Importance
+from app.ml.eba_recalibration import SCHEME_LABELS, recalibration_answer
 from app.services.bank_catalogue import load_catalogue
-from app.services.eba_catalogue import supervisory_comparisons
+from app.services.eba_catalogue import supervisory_comparisons, supervisory_recalibration
 from app.services.errors import NotFoundError
 from app.services.scenario_service import bank_of
 from app.services.stress_explanation_service import scenario_of, sensitivity_of
@@ -143,6 +144,39 @@ def validation_section(st: Styles, width: float) -> list[Flowable]:
             "scénario adverse de l'ESRB pour son pays, en écart au scénario de base. Les écarts "
             "viennent de notre sensibilité du crédit, estimée sur les banques américaines, de "
             "titres réévalués sans couverture, et de l'absence de risque opérationnel.",
+            st["muted"],
+        ),
+        *_recalibration_flowables(st, width),
+    ]
+
+
+def _recalibration_flowables(st: Styles, width: float) -> list[Flowable]:
+    """Le recalage sur les expositions publiées, avant et après, hors échantillon (F-ST-32)."""
+    recalibration = supervisory_recalibration()
+    rows: list[list[object]] = [
+        ["Validation", "Corrélation des rangs", "Écart moyen (points)", "À un point près"]
+    ]
+    for item in recalibration.schemes:
+        rows.append(
+            [
+                Paragraph(xml(SCHEME_LABELS[item.scheme]), st["cell"]),
+                f"{_number(item.before.rank_correlation, 2)} \u2192 "
+                f"{_number(item.after.rank_correlation, 2)}",
+                f"{_number(item.before.mean_gap)} \u2192 {_number(item.after.mean_gap)}",
+                f"{item.before.close_count} \u2192 {item.after.close_count} sur {item.after.count}",
+            ]
+        )
+    return [
+        Spacer(1, 4 * mm),
+        paragraph("Recalée sur les expositions publiées", st["heading"]),
+        paragraph(recalibration_answer(recalibration), st["body"]),
+        Spacer(1, 2 * mm),
+        table(rows, [width * 0.43, width * 0.19, width * 0.19, width * 0.19]),
+        Spacer(1, 2 * mm),
+        paragraph(
+            "Avant : notre chaîne seule ; après : le recalage, chaque banque jugée par un modèle "
+            "ajusté sans elle. Un recalage statistique sur 56 banques européennes : il ne "
+            "s'applique pas aux banques tunisiennes.",
             st["muted"],
         ),
     ]
