@@ -232,7 +232,7 @@ Le score corrige le rendement du risque pris : `score = rendement − ½ × bais
 **Comprendre** commence par le principe en un schéma : **Banque + Scénario → Moteur → Résultat**, et les trois origines d'un scénario (une crise rejouée, un scénario publié, le vôtre). Chaque indicateur y dit sa définition, son seuil et d'où il vient.
 
 1. Choisissez un scénario et son niveau : **Faible**, **Modéré** ou **Sévère**. Ses trajectoires sur trois ans s'affichent, une par variable.
-2. Choisissez les banques : les groupes de la BCT, sept banques cotées (BIAT, BNA, STB, BT, UIB, ATB, UBCI) et, avec **Ajouter une banque européenne**, une banque du stress test de l'EBA.
+2. Choisissez les banques : les groupes de la BCT, onze banques cotées (BIAT, BNA, STB, BT, UIB, ATB, UBCI, Attijari, Amen Bank, BH Bank et Wifak Bank, la seule islamique) et, avec **Ajouter une banque européenne**, une banque du stress test de l'EBA.
 3. Lancez : la préparation s'affiche étape par étape (données, scénario, projection, analyses), puis l'**espace de résultats** s'ouvre. Vous pouvez quitter la page : une notification vous ramène aux résultats.
 
 Les années sont les vraies : les bilans de fin 2024, puis 2025, 2026 et 2027.
@@ -241,7 +241,7 @@ L'onglet **Crises** rejoue des crises réelles (Asie 1997, Tunisie 2011, zone eu
 
 Dans **Scénarios**, les variables sont liées : quand le tourisme baisse, la croissance suit, puis le chômage, selon des relations estimées sur les séries publiées. Le graphe dit lesquelles sont retenues et pourquoi les autres ne le sont pas. Décochez **Déduite** pour fixer une variable vous-même.
 
-Un clic sur le nom d'une banque ouvre sa **fiche** : pays, type, statut, taille, ratios, résultats passés, et pour chaque chiffre s'il est **lu** (avec sa page), **calculé** ou **estimé** (avec sa méthode). **Notre modèle face à l'EBA** compare, banque par banque, notre baisse de CET1 à celle publiée par l'EBA, et dit l'écart et sa raison.
+Un clic sur le nom d'une banque ouvre sa **fiche** : pays, type, statut, taille, ratios, résultats passés, et pour chaque chiffre s'il est **lu** (avec sa page), **calculé** ou **estimé** (avec sa méthode). **Notre modèle face à l'EBA** compare, banque par banque, notre baisse de CET1 à celle publiée par l'EBA, et dit l'écart et sa raison. Le bouton **Avant : notre chaîne** / **Après : recalée** montre la même comparaison après un recalage sur les expositions publiées de chaque banque ; chaque banque y est prédite par un modèle qui ne l'a pas vue, et le tableau dit l'avant et l'après sous quatre validations. Sous **D'où vient le gain, et sa limite** : le gain vient surtout du résultat avant provisions, et le recalage ne s'applique qu'aux banques européennes. **Cotées, non testées** montre la BTE, dont le ratio de solvabilité publié est déjà négatif, avec ses chiffres et la raison.
 
 Chaque terme technique a sa bulle **ⓘ** : définition, valeur ici, seuil, pourquoi il compte, et un repère **Critique**, **Important** ou **Informatif**. Le **Rapport PDF** reprend tout, en douze parties, lexique compris.
 

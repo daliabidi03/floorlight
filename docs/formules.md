@@ -225,6 +225,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-29 | Part de la baisse de solvabilité qu'explique un choc | EXT-170 | `stress_attribution.py` (`with_shares`) | `test_stress_attribution.py` | ✅ |
 | F-ST-30 | Profil de stress d'une banque cotée : lu, calculé, estimé | EXT-171 | `listed_banks.py` (`listed_profile`) | `test_listed_banks.py` | ✅ |
 | F-ST-31 | Banque de l'EBA sous le scénario de l'ESRB, écart à l'EBA, corrélation des rangs | EXT-172, EXT-173 | `eba_banks.py` (`eba_profile`, `spearman`), `build_eba_panel.py` (`_cumulative_gap`) | `test_eba_banks.py` | ✅ |
+| F-ST-32 | Canaux de perte tirés des expositions publiées ; recalage à poids positifs, validé hors échantillon | EXT-173 | `eba_channels.py` (`exposure_channels`), `ml/eba_recalibration.py` (`recalibrate`) | `test_eba_channels.py`, `test_eba_recalibration.py` | ✅ |
 | F-ACT-01 | Fréquence, coût moyen, prime pure d'un portefeuille | ACT-01 | `insurance_data.py` (`summary_of`) | `test_insurance_data.py` |
 | F-ACT-02 | Prime pure d'un contrat | ACT-01 | `pricing_models.py` (`predict_premium`) | `test_pricing_models.py` |
 | F-ACT-03 | Part couverte : franchise et plafond | ACT-00, ACT-01 | `pricing.py` (`coverage_factor`) | `test_pricing.py` |
@@ -2269,6 +2270,8 @@ Une variable verrouillée garde la valeur de l'auteur ; l'ordre de calcul est cr
 
 **Contrôle de relevé.** Intérêts perçus − encourus + commissions perçues − encourues + gains et revenus des titres = produit net bancaire publié, pour chaque banque (BIAT : 1 501,115 − 843,062 + 280,684 − 3,847 + 170,060 + 374,764 = **1 479,714** MDT, p. 4).
 
+**Banque islamique cotée** (Wifak Bank, 19/11/2026) : les comptes d'investissement (Istithmar) sont des dépôts participatifs, mis à part ; épargne et terme = dépôts − dépôts à vue − dépôts participatifs : 1 160,702 − 304,551 − 413,533 = **442,618** MDT (p. 26). Ses estimations éventuelles prennent les ratios du groupe islamique de la BCT, et la méthode le dit.
+
 **Test :** `test_listed_banks.py`.
 
 ### F-ST-31 — Une banque de l'EBA sous le scénario de l'ESRB, comparée à l'EBA
@@ -2282,6 +2285,32 @@ Une variable verrouillée garde la valeur de l'auteur ; l'ordre de calcul est cr
 **Exemples à la main.** Base +2 % deux ans, adverse −5 % puis −10 % : 0,95 ÷ 1,02 − 1 = **−6,86 %**, puis 0,95 × 0,90 ÷ 1,02² − 1 = **−17,82 %**. EBA de 14 à 11 %, nous de 14,5 à 10 % : baisses 3 et 4,5, écart **+1,5 point**. Rangs (1, 2, 3) et (1, 3, 2) : Σd² = 2, ρ = 1 − 12 ÷ 24 = **0,5**. Avec ex aequo, valeurs (1, 1, 2) contre (1, 2, 3) : rangs (1,5 ; 1,5 ; 3) et (1 ; 2 ; 3), ρ = **0,866**.
 
 **Test :** `test_eba_banks.py`, `test_international_banks_api.py`.
+
+### F-ST-32 — Les canaux de perte d'une banque européenne, et leur recalage hors échantillon
+
+**Canaux** (expositions de fin 2024, transparence 2025 de l'EBA, M EUR ; chocs du scénario adverse de l'ESRB pour le pays de la banque, en écart à la base ; RWA = actifs pondérés) :
+
+| Canal | Formule |
+|---|---|
+| Notre chaîne | notre baisse de CET1, en points (F-ST-31) |
+| Entreprises | crédit aux entreprises ÷ RWA × recul cumulé du PIB (somme des trois écarts de croissance, signe inversé) |
+| Immobilier résidentiel | crédit garanti par l'immobilier résidentiel ÷ RWA × plus forte baisse cumulée des prix du logement |
+| Autre détail | autre crédit aux ménages ÷ RWA × plus forte hausse du chômage |
+| Souverains | Σ pays émetteurs (titres à la juste valeur hors transaction × milieu de la tranche d'échéance × max(hausse des taux longs de l'émetteur, 0) ÷ 100) ÷ RWA × 100 ; un émetteur sans trajectoire prend celle du pays de la banque |
+| Marché | RWA du risque de marché ÷ RWA × plus forte baisse des actions |
+| Opérationnel | RWA du risque opérationnel ÷ RWA × 100 |
+| Résultat avant provisions | − (intérêts reçus − versés + commissions nettes + autres revenus − charges administratives − amortissements) × 3 ÷ RWA × 100 |
+| Modèles internes | expositions en IRB ÷ expositions totales × 100 |
+
+**Recalage.** Baisse EBA ≈ a + Σ wₖ × canalₖ, par moindres carrés avec wₖ ≥ 0 (la constante a est libre). Le résultat avant provisions entre en négatif : son poids positif dit qu'il absorbe des pertes. La liste des canaux et les signes sont fixés avant tout calcul.
+
+**Validation hors échantillon.** Les 56 banques sont rangées par LEI. Cinq blocs : la banque de rang i est dans le bloc i mod 5, et elle est prédite par un modèle ajusté sur les quatre autres blocs. Une banque à la fois : ajusté sur les 55 autres. Un pays à la fois : ajusté sans aucune banque du pays. Moitié : rangs pairs pour calibrer, impairs pour valider. Mesures sur les prédictions hors échantillon seulement : corrélation des rangs (F-ST-31), écart moyen |prédit − EBA|, banques à un et deux points près.
+
+**Exemples à la main.** Canaux : RWA 1 000 ; entreprises 400, PIB −3, −2, +1 : 0,4 × 4 = **1,6** ; souverains 200 M EUR × an à +1,0 point et 100 à +0,4 : (2 + 0,4) ÷ 1 000 × 100 = **0,24 point** ; résultat 100 − 40 + 20 + 5 − 45 − 5 = 35, × 3 ÷ 1 000 × 100 = **−10,5**. Recalage : quarante banques fictives dont la baisse vaut exactement 1 + 0,5 × détail − 0,3 × résultat : le recalage retrouve **1 ; 0,5 ; 0,3**, et l'écart hors échantillon est nul. Si la baisse décroît avec le détail, son poids reste **0**.
+
+**Garde-fous contre la triche.** Aucune donnée des résultats du stress test n'entre dans les canaux. Changer la baisse publiée d'une banque ne change pas sa propre prédiction (cinq blocs, une banque, un pays) : c'est testé.
+
+**Unité :** points de CET1. **Source :** EBA, transparence 2025 (`tr_cre.csv`, `tr_sov.csv`, `tr_oth.csv`) ; ESRB, scénario du 20/01/2025. **Test :** `test_eba_channels.py`, `test_eba_recalibration.py` ; résultat publié dans `docs/evaluations/stress-testing-validation-eba.md`.
 
 ## Actuariat (F-ACT)
 

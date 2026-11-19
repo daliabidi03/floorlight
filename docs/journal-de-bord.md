@@ -5,6 +5,31 @@
 
 ---
 
+## 19/11/2026 (journée) — Toutes les banques cotées ; notre modèle recalé face à l'EBA, jugé hors échantillon
+
+Demande : `docs/demandes/2026-11-19-banques-cotees-et-validation-eba.md`. Branche `feature/EXT-161-stress-testing-pro` (PR #69). Décisions : ADR-095 D6, D7. Formule : F-ST-32. Évaluation : `docs/evaluations/stress-testing-validation-eba.md`. En journée : ni construction d'image, ni série réelle.
+
+### Fait
+
+- **Cinq banques cotées de plus** (EXT-171) : Attijari Bank, Amen Bank, BH Bank, Wifak Bank et la BTE étaient bien au CMF, sous un autre nom de fichier que celui essayé le 18/11. 108 chiffres relevés page par page, chacun lu, calculé ou estimé ; produit net bancaire refait au millier près pour chacune. Solvabilité publiée : Attijari 12,81 % (états financiers p. 19), BH 14,8 % (rapport annuel p. 41), Wifak 11,77 % (rapport annuel p. 43) ; Amen Bank estimée (son rapport au CMF n'a que 11 pages).
+- **Wifak Bank**, la seule islamique cotée : ses comptes Istithmar (413,5 MDT, p. 26) sont des dépôts participatifs ; ses estimations prendraient les ratios du groupe islamique.
+- **La BTE, montrée sans être stressée** (ADR-095 D6) : ratio de solvabilité publié de −0,29 %, fonds propres nets de base de −3,0 MDT, incertitude sur la continuité d'exploitation (p. 43). `GET /untested-banks`, carte « Cotées, non testées » dans l'onglet Banques, chaque chiffre avec sa page et son lien.
+- **Recalage face à l'EBA** (EXT-173, F-ST-32, ADR-095 D7) : neuf canaux tirés des expositions publiées de fin 2024 (`tr_cre.csv`, `tr_sov.csv`, `tr_oth.csv` de la transparence 2025 ; rien des résultats du stress test), poids positifs ou nuls, liste fixée avant tout calcul. Jugé hors échantillon : corrélation des rangs **−0,06 → 0,69** (cinq blocs), 0,73 (une banque à la fois), 0,70 (un pays à la fois), 0,72 (une moitié) ; écart moyen 2,6 → 0,95 point ; à un point près 11 → 31 sur 56. **Le gain vient surtout du résultat avant provisions** (expositions seules : 0,15) : dit tel quel. Écran : avant / après, tableau de validation, ablation, poids et limite ; rapport PDF, partie 9.
+- Tests : risk-lab 375 unitaires et 92 d'intégration ; web 1 725 Vitest ; bibliothèque de données 33 ; ruff, mypy, ESLint, Prettier, tsc verts. Contre la triche : changer la réponse de l'EBA pour une banque ne change pas sa propre prédiction.
+- Erreurs trouvées et corrigées en chemin : la phrase du recalage citait la mauvaise ablation (chaque ablation porte maintenant un nom) ; deux classes de couleur inexistantes dans un nouveau composant.
+
+### Prochaine étape
+
+- Nuit du 19 au 20/11 : plan `plan-ext161` (étiquettes de retour, construction par familles, mise en ligne conteneur par conteneur, série réelle complète, Lighthouse, captures « après », rapport § 7, fusion de la PR #69 si tout est vert).
+
+### Problèmes ouverts
+
+- Solvabilité de la BT, de l'ATB et d'Amen Bank : non publiée là où nous l'avons cherchée.
+- Licence des états financiers du CMF : à confirmer avec l'encadrant avant diffusion publique.
+- Le recalage ne vaut que pour les banques européennes : ses poids viennent des méthodes de l'EBA.
+
+---
+
 ## 19/11/2026 (nuit, 1 h à 5 h) — Requêtes par page : vérifiées sur la plateforme réelle, en ligne, PR #68 fusionnée
 
 ### Fait

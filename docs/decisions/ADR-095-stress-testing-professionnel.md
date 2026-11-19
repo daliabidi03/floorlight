@@ -1,6 +1,6 @@
 # ADR-095 — Un stress testing de niveau professionnel : réel, expliqué, approfondi
 
-- **Statut :** accepté le 18/11/2026, décisions prises en autonomie (demande [`docs/demandes/2026-11-18-stress-testing-pro.md`](../demandes/2026-11-18-stress-testing-pro.md)), complété au fil des tranches.
+- **Statut :** accepté le 18/11/2026, décisions prises en autonomie (demande [`docs/demandes/2026-11-18-stress-testing-pro.md`](../demandes/2026-11-18-stress-testing-pro.md)), complété au fil des tranches ; D6 et D7 le 19/11/2026 (demande [`docs/demandes/2026-11-19-banques-cotees-et-validation-eba.md`](../demandes/2026-11-19-banques-cotees-et-validation-eba.md)).
 - **Exigences :** EXT-161 à EXT-180.
 - **Prolonge :** ADR-037 (la chaîne de calcul), ADR-089 (sévérités, superviseurs, transparence). **Remplace** ADR-037 D1 sur un point : des banques réelles sont nommées (D4).
 
@@ -66,11 +66,11 @@ Sources : Banque mondiale, World Development Indicators (CC BY 4.0) ; EIA, Brent
 
 **Options.** (a) Garder les banques fictives et ajouter une liste de vraies banques à côté ; (b) relever les états financiers publiés des banques cotées et en faire des banques du panel, stressables ; (c) attendre un fichier structuré (BVMT, APTBEF), introuvable ou inaccessible le 18/11/2026.
 
-**Choix : (b).** Sept banques cotées publient leurs états financiers 2024 au CMF sous un nom de fichier stable : BIAT, BNA, STB, BT, UIB, ATB, UBCI. Chaque chiffre est relevé à la main avec sa page ; une ligne est **lue**, **calculée** (somme de lignes du même tableau) ou **estimée** (non publiée, ratio du secteur, méthode écrite). Le profil de stress suit les définitions du secteur (F-ST-02, F-ST-30). Un contrôle refait le produit net bancaire de chaque banque à partir des lignes relevées : une faute de frappe se voit.
+**Choix : (b).** Sept banques cotées publient leurs états financiers 2024 au CMF sous un nom de fichier stable : BIAT, BNA, STB, BT, UIB, ATB, UBCI (cinq autres ajoutées le 19/11/2026, D6). Chaque chiffre est relevé à la main avec sa page ; une ligne est **lue**, **calculée** (somme de lignes du même tableau) ou **estimée** (non publiée, ratio du secteur, méthode écrite). Le profil de stress suit les définitions du secteur (F-ST-02, F-ST-30). Un contrôle refait le produit net bancaire de chaque banque à partir des lignes relevées : une faute de frappe se voit.
 
 **Licence.** Le site du CMF n'affiche aucune condition d'utilisation. Ce sont des publications légales obligatoires ; nous reprenons des chiffres (des faits) avec leur source et leur page, et les PDF ne sont pas redistribués, comme pour les rapports de la BCT (ADR-020). Point à confirmer avec l'encadrant avant toute diffusion publique.
 
-**Les banques fictives.** Les trois banques conventionnelles fictives sont **retirées** du panel : les banques cotées les remplacent. Elles restent lisibles pour les stress tests déjà enregistrés et pour l'histoire de démonstration (`infra/scripts/seed_story.py`), **qui reste sur la banque fictive C** : elle montre une banque « fragile » face à une hausse des taux, et la seule banque cotée qui passe sous le minimum dans ce scénario est l'ATB, dont la solvabilité de départ est estimée. Mettre en scène une vraie banque comme fragile sur un chiffre estimé serait un jugement que le simulateur s'interdit (ADR-003) ; la banque C porte son badge « Synthétique ». Aucune banque islamique n'est cotée avec des états publiés au CMF : les trois banques islamiques fictives restent, avec leur badge « Synthétique ».
+**Les banques fictives.** Les trois banques conventionnelles fictives sont **retirées** du panel : les banques cotées les remplacent. Elles restent lisibles pour les stress tests déjà enregistrés et pour l'histoire de démonstration (`infra/scripts/seed_story.py`), **qui reste sur la banque fictive C** : elle montre une banque « fragile » face à une hausse des taux, et la seule banque cotée qui passe sous le minimum dans ce scénario est l'ATB, dont la solvabilité de départ est estimée. Mettre en scène une vraie banque comme fragile sur un chiffre estimé serait un jugement que le simulateur s'interdit (ADR-003) ; la banque C porte son badge « Synthétique ». Les trois banques islamiques fictives restent, avec leur badge « Synthétique » (Wifak Bank, islamique et cotée, les rejoint le 19/11/2026, D6).
 
 **Conséquences.** Le ratio de solvabilité n'est publié dans les états financiers que par la BNA ; celui de la BIAT, de la STB, de l'UIB et de l'UBCI est relevé dans leur rapport annuel 2024 au CMF, avec sa page. Pour la BT (rapport absent du CMF) et l'ATB (ratio absent de son rapport), les actifs pondérés restent estimés (densité du secteur) et la fiche le dit. Les liquidités d'une banque sont lues au sens étroit (caisse, BCT, banques) : une banque qui détient beaucoup de bons du Trésor, comme la BNA, paraît moins liquide qu'au sens du LCR, et la méthode l'écrit.
 
@@ -88,3 +88,27 @@ Sources : Banque mondiale, World Development Indicators (CC BY 4.0) ; EIA, Brent
 
 **Conséquences.** Les banques de l'EBA ne rejoignent pas le panel tunisien (ni la carte de chaleur, ni le classement), pour garder ces écrans lisibles ; elles se choisissent à part dans le lancement d'un test. Une nouvelle dépendance de développement : `defusedxml` (ADR-001), pour lire le classeur de l'ESRB sans risque d'attaque XML.
 
+
+## D6 — Toutes les banques cotées, et celle qu'on ne stresse pas (EXT-171, 19/11/2026)
+
+**Contexte.** D4 s'arrêtait à sept banques : Attijari Bank, Amen Bank, BH Bank, Wifak Bank et la BTE semblaient absentes du CMF. Elles y sont, sous un autre nom de fichier (`attijari_bank_`, `amen_bank_`, `bh_bank_`, `wifakbank_`, `bte_efd311224.pdf`, rapport de Wifak `rapport_wifak_bank_2024.pdf`), trouvées le 19/11/2026.
+
+**Options pour la BTE**, dont les états financiers publient un ratio de solvabilité de **−0,29 %** et des fonds propres nets de base de **−3,0 MDT** (p. 43), avec une incertitude significative sur la continuité d'exploitation signalée par ses commissaires aux comptes : (a) la stresser avec des actifs pondérés estimés, ce qui afficherait un ratio de départ d'environ 4 %, contraire au chiffre publié ; (b) la stresser avec ses capitaux propres comptables divisés par le ratio publié, ce qui donne des actifs pondérés négatifs, absurdes ; (c) la montrer, sans la stresser, avec ses chiffres lus et la raison.
+
+**Choix : (c).** Un stress test mesure ce qu'un choc retire à une banque solvable. La BTE est dans l'onglet Banques, sous « Cotées, non testées » (`GET /untested-banks`), avec chaque chiffre, sa page et le lien vers ses états financiers.
+
+**Les autres.** Attijari (ratio de 12,81 %, états financiers p. 19), BH Bank (14,8 %, rapport annuel p. 41) et Wifak Bank (11,77 %, rapport annuel p. 43) publient leur solvabilité ; Amen Bank non (son rapport au CMF ne fait que 11 pages) : ses actifs pondérés sont estimés, comme ceux de la BT et de l'ATB, et sa fiche le dit. **Wifak Bank est islamique** : ses comptes d'investissement (Istithmar, 413,5 MDT, p. 26) sont des dépôts participatifs, et ses estimations éventuelles prendraient les ratios du groupe islamique. Les trois banques islamiques fictives restent, avec leur badge : une seule banque islamique cotée ne fait pas un panel.
+
+**Conséquences.** Onze banques cotées stressables, plus la BTE montrée ; 11 profils contrôlés par le produit net bancaire refait (au millier près). Les chiffres du panel changent (16 banques), ainsi que les tests qui les comptaient.
+
+## D7 — Recaler notre chaîne sur les expositions publiées, sans tricher (EXT-173, 19/11/2026)
+
+**Contexte.** D5 publiait une corrélation des rangs de −0,06 : le bon niveau moyen, pas le bon classement. La demande du 19/11/2026 veut mieux différencier les banques avec leurs expositions publiées (souveraines, taux, marché, crédit par secteur), en calibrant sur une partie des données et en validant sur l'autre.
+
+**Options.** (a) Raffiner la chaîne structurelle banque par banque (une sensibilité par catégorie de crédit, une durée par portefeuille) : chaque paramètre serait une valeur choisie, invérifiable (règle 19) ; (b) une régression libre des résultats de l'EBA sur tout ce qui est publié, y compris la base des résultats du stress test : ce serait lire la réponse ; (c) un **recalage** de la baisse publiée sur des canaux tirés des expositions de fin 2024 et du scénario de l'ESRB, à poids positifs ou nuls, liste fixée avant tout calcul, **jugé hors échantillon**.
+
+**Choix : (c)** (F-ST-32, `app/ml/eba_recalibration.py`). Quatre découpages : cinq blocs (celui de l'écran), une banque à la fois, un pays à la fois, une moitié. Un test prouve qu'aucune banque n'est jugée par un modèle qui a vu sa réponse. Résultat (cinq blocs) : corrélation des rangs −0,06 → **0,69**, écart moyen 2,6 → **0,95** point, banques à un point près 11 → **31** sur 56 ; 0,70 quand un pays entier est mis de côté.
+
+**Le résultat dit tel quel.** L'ablation montre que le gain vient **surtout du résultat avant provisions** : sans lui, les expositions seules donnent 0,15. Deux variantes libres essayées avant le choix avaient des poids de signe contraire à la théorie ; elles sont publiées dans `docs/evaluations/stress-testing-validation-eba.md`, avec les cinq banques les plus mal prédites.
+
+**Conséquences.** Deux tables de plus sont téléchargées (`tr_cre.csv`, 123 Mo ; `tr_sov.csv`, 91 Mo ; `libs/datasets`), dont un extrait de 923 lignes est versionné (`eba-exposures.csv`). Le recalage ne s'applique **qu'aux banques européennes** : ses poids viennent des méthodes de l'EBA, et les prêter aux banques tunisiennes serait leur attribuer une calibration qu'elles n'ont pas ; l'écran et le rapport le disent. Aucune dépendance nouvelle (scikit-learn, déjà là : `LinearRegression(positive=True)`).

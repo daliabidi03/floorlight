@@ -841,7 +841,7 @@
    "id": "guide:11",
    "kind": "GUIDE",
    "title": "Stress testing bancaire",
-   "text": "Pour les analystes. La question : cette banque résiste-t-elle au scénario ? Comprendre commence par le principe en un schéma : Banque + Scénario → Moteur → Résultat, et les trois origines d'un scénario (une crise rejouée, un scénario publié, le vôtre). Chaque indicateur y dit sa définition, son seuil et d'où il vient. 1. Choisissez un scénario et son niveau : Faible, Modéré ou Sévère. Ses trajectoires sur trois ans s'affichent, une par variable. 2. Choisissez les banques : les groupes de la BCT, sept banques cotées (BIAT, BNA, STB, BT, UIB, ATB, UBCI) et, avec Ajouter une banque européenne, …",
+   "text": "Pour les analystes. La question : cette banque résiste-t-elle au scénario ? Comprendre commence par le principe en un schéma : Banque + Scénario → Moteur → Résultat, et les trois origines d'un scénario (une crise rejouée, un scénario publié, le vôtre). Chaque indicateur y dit sa définition, son seuil et d'où il vient. 1. Choisissez un scénario et son niveau : Faible, Modéré ou Sévère. Ses trajectoires sur trois ans s'affichent, une par variable. 2. Choisissez les banques : les groupes de la BCT, onze banques cotées (BIAT, BNA, STB, BT, UIB, ATB, UBCI, Attijari, Amen Bank, BH Bank et Wifak …",
    "link": "/stress-testing",
    "source": "Guide de l'utilisateur, § 11 « Stress testing bancaire »",
    "audience": "stress_test:run"
@@ -4525,6 +4525,15 @@
    "text": "Profil (EBA, transparence 2025, fin 2024, M EUR) : prêts nets = prêts bruts au coût amorti − dépréciations ; fonds propres = CET1 fully loaded ; actifs pondérés = montant total d'exposition au risque ; marge = intérêts perçus − versés ; charges = administratives + amortissements ; créances classées = prêts en stade 3, couverts par leurs dépréciations. Scénario (ESRB, 20/01/2025) : pour la croissance, le chômage, l'inflation et le taux long, choc(t) = adverse(t) − base(t). Pour l'immobilier résidentiel, écart cumulé : choc(t) = Π(1 + adverse) ÷ Π(1 + base) − 1. Comparaison : baisse = CET1 de …",
    "link": "",
    "source": "docs/formules.md, fiche F-ST-31",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-ST-32",
+   "kind": "FORMULA",
+   "title": "F-ST-32 — Les canaux de perte d'une banque européenne, et leur recalage hors échantillon",
+   "text": "Canaux (expositions de fin 2024, transparence 2025 de l'EBA, M EUR ; chocs du scénario adverse de l'ESRB pour le pays de la banque, en écart à la base ; RWA = actifs pondérés) : Recalage. Baisse EBA ≈ a + Σ wₖ × canalₖ, par moindres carrés avec wₖ ≥ 0 (la constante a est libre). Le résultat avant provisions entre en négatif : son poids positif dit qu'il absorbe des pertes. La liste des canaux et les signes sont fixés avant tout calcul. Validation hors échantillon. Les 56 banques sont rangées par LEI. Cinq blocs : la banque de rang i est dans le bloc i mod 5, et elle est prédite par un modèle …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ST-32",
    "audience": "ALL"
   },
   {
