@@ -104,13 +104,18 @@ class RecalibrationResponse(CamelModel):
 
 
 def _metrics(item: Metrics) -> ValidationMetricsResponse:
+    """Les points de CET1 partent exacts : l'écran les arrondit une seule fois.
+
+    Arrondis ici à deux décimales puis à l'écran à une, ils faisaient un double arrondi
+    (0,946 → 0,95 → « 1,0 » au lieu de « 0,9 », 19/11/2026).
+    """
     return ValidationMetricsResponse(
         count=item.count,
         rank_correlation=round(item.rank_correlation, 2),
-        mean_gap=round(item.mean_gap, 2),
+        mean_gap=item.mean_gap,
         close_count=item.close_count,
         within_two=item.within_two,
-        median_depletion=round(item.median_depletion, 2),
+        median_depletion=item.median_depletion,
     )
 
 
@@ -136,7 +141,7 @@ def to_recalibration(recalibration: Recalibration) -> RecalibrationResponse:
                 kind=item.kind,
                 label=item.label,
                 rank_correlation=round(item.after.rank_correlation, 2),
-                mean_gap=round(item.after.mean_gap, 2),
+                mean_gap=item.after.mean_gap,
             )
             for item in recalibration.ablations
         ],
@@ -164,14 +169,14 @@ def to_comparison_row(
         bank_code=f"EBA-{item.lei}",
         name=item.name,
         country=item.country,
-        eba_start=round(item.eba_start, 2),
-        eba_minimum=round(item.eba_minimum, 2),
-        eba_depletion=round(item.eba_depletion, 2),
-        our_start=round(item.our_start, 2),
-        our_minimum=round(item.our_minimum, 2),
-        our_depletion=round(item.our_depletion, 2),
-        gap=round(item.gap, 2),
+        eba_start=item.eba_start,
+        eba_minimum=item.eba_minimum,
+        eba_depletion=item.eba_depletion,
+        our_start=item.our_start,
+        our_minimum=item.our_minimum,
+        our_depletion=item.our_depletion,
+        gap=item.gap,
         main_driver=None if item.main_driver is None else SHOCK_LABELS[item.main_driver],
         reason=gap_reason(item),
-        recalibrated_depletion=None if recalibrated is None else round(recalibrated, 2),
+        recalibrated_depletion=recalibrated,
     )

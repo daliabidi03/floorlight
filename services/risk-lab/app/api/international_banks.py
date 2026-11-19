@@ -77,8 +77,8 @@ def get_supervisory_comparison() -> SupervisoryComparisonResponse:
         answer=comparison_answer(comparisons),
         close_count=sum(abs(item.gap) <= CLOSE_GAP_POINTS for item in comparisons),
         rank_correlation=round(spearman(eba, ours), 2),
-        median_eba_depletion=round(median(eba), 2) if eba else 0.0,
-        median_our_depletion=round(median(ours), 2) if ours else 0.0,
+        median_eba_depletion=median(eba) if eba else 0.0,
+        median_our_depletion=median(ours) if ours else 0.0,
         sources=SOURCES,
         banks=[
             to_comparison_row(item, recalibration.out_of_fold.get(item.lei)) for item in comparisons

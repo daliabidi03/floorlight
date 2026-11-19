@@ -1,6 +1,7 @@
 """Les banques du stress test européen à travers l'API (EXT-172, EXT-173) : liste, fiche,
 stress test et comparaison à l'EBA, droits."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import API_PREFIX
@@ -45,7 +46,7 @@ def test_the_comparison_says_how_close_we_are_to_the_eba_and_why(
     assert -1 <= answer["rankCorrelation"] <= 1
     assert len(answer["sources"]) == 4
     row = answer["banks"][0]
-    assert row["gap"] == round(row["ourDepletion"] - row["ebaDepletion"], 2)
+    assert row["gap"] == pytest.approx(row["ourDepletion"] - row["ebaDepletion"])
     assert row["reason"]
 
 
@@ -80,3 +81,18 @@ def test_the_comparison_publishes_the_recalibration_judged_out_of_sample(
     assert "résultat avant provisions" in recalibration["answer"]
     assert "banques tunisiennes" in recalibration["limit"]
     assert all(row["recalibratedDepletion"] is not None for row in answer["banks"])
+
+
+def test_the_points_leave_exact_so_the_screen_rounds_only_once(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    # 19/11/2026 : l'écart moyen (0,946) partait arrondi à 0,95, que l'écran arrondissait à
+    # « 1,0 », sous la phrase qui disait, juste, « 0,9 point en moyenne »
+    answer = client.get(
+        f"{API_PREFIX}/supervisory-comparisons", headers=bearer(token_factory, PERMISSION)
+    ).json()
+
+    recalibration = answer["recalibration"]
+    main = next(item for item in recalibration["schemes"] if item["scheme"] == "FIVE_FOLDS")
+    assert main["after"]["meanGap"] == pytest.approx(0.9458, abs=1e-4)
+    assert "de 0,9 point en moyenne" in recalibration["answer"]

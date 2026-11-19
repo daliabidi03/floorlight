@@ -29,7 +29,7 @@ function UntestedBank({ bank }: { bank: UntestedBankResponse }) {
         {bank.figures.map((figure) => (
           <div key={figure.label} className="flex items-baseline justify-between gap-3">
             <dt className="text-text-muted">{figure.label}</dt>
-            <dd className="text-right font-medium font-numeric text-text">
+            <dd className="shrink-0 whitespace-nowrap text-right font-medium font-numeric text-text">
               {figureText(figure)}
               <span className="ml-2 font-normal text-text-muted">
                 Lu, p. {figure.pages.map(String).join(", ")}
