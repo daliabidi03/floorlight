@@ -5,6 +5,28 @@
 
 ---
 
+## 19/11/2026 (soir, 19 h 40) — Série de nuit EXT-161 non lancée : pas assez d'espace pour construire
+
+Demande du soir : lancer `plan-ext161` tout de suite, après avoir libéré uniquement le cache de construction ancien, les images orphelines et les artefacts régénérables ignorés du dépôt.
+
+### Fait
+
+- Minuteur de 1 h annulé.
+- Nettoyage autorisé : `build/`, `apps/web/dist`, `apps/web/playwright-report*`, `apps/web/test-results`, `services/core-api/target`, `services/gateway/target`, `.playwright-mcp/` (ignorés par git, aucun fichier suivi) ; `docker builder prune -f --filter until=48h` (cache déjà vide) ; `docker image prune -f` (3 images orphelines, 120 Mo).
+- Espace libre du Mac : **7,90 Go avant, 8,35 Go après** (mesuré deux minutes et demie plus tard, le temps que Docker rende l'espace). Disque de Docker : 6,5 Go libres sur 39,1 Go. Charge 4,8 ; swap 10,0 Go utilisés sur 11.
+- Étiquettes de retour `retour-ext161` posées sur les images exactes en service : risk-lab `aaa0dea9835e`, risk-jobs `71338c185023`, core-api `ba759de48f2d`, web `7f6717404a36`.
+- **Rien construit, rien mis en ligne** : la règle (15 Go libres avant chaque famille, CLAUDE.md § 14) l'interdit à 8,35 Go. Le seul espace restant dans Docker est pris par les étiquettes de retour des lots précédents et les images en service, que la demande interdit de toucher. La plateforme en ligne n'a pas changé : aucun retour n'était nécessaire.
+
+### Prochaine étape
+
+- Libérer de la place, ce qui demande votre décision : les étiquettes `retour-ext131-160`, `en-ligne-ext131-160`, `retour-nfr01`, `en-ligne-nfr01`, ou des fichiers hors du projet. Ensuite, reprendre `plan-ext161` à l'étape 3 (construction par familles), les étiquettes de retour étant déjà posées.
+
+### Problèmes ouverts
+
+- Swap presque plein (10 Go sur 11) : une série réelle complète risquerait les rafales de 504 déjà vues le 05/11.
+
+---
+
 ## 19/11/2026 (journée) — Toutes les banques cotées ; notre modèle recalé face à l'EBA, jugé hors échantillon
 
 Demande : `docs/demandes/2026-11-19-banques-cotees-et-validation-eba.md`. Branche `feature/EXT-161-stress-testing-pro` (PR #69). Décisions : ADR-095 D6, D7. Formule : F-ST-32. Évaluation : `docs/evaluations/stress-testing-validation-eba.md`. En journée : ni construction d'image, ni série réelle.

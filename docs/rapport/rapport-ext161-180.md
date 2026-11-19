@@ -87,7 +87,9 @@ Erreurs trouvées en chemin et corrigées à leur cause : un test Vitest rouge s
 
 ## 7. Vérification et mise en ligne (nuit du 19 au 20/11)
 
-Cette partie s'écrit après la nuit du 19 au 20/11 : construction des images (risk-lab, risk-jobs, core-api pour le corpus de Dali, web), mise en ligne conteneur par conteneur avec étiquette de retour, `task test:e2e:stack` complet, Lighthouse sur téléphone des écrans du stress testing (cible 90, accessibilité 100), captures « après » et mots visibles, fusion seulement si tout est vert.
+Prévu : construction des images (risk-lab, risk-jobs, core-api pour le corpus de Dali, web), mise en ligne conteneur par conteneur avec étiquette de retour, `task test:e2e:stack` complet, Lighthouse sur téléphone des écrans du stress testing (cible 90, accessibilité 100), captures « après » et mots visibles, fusion seulement si tout est vert.
+
+**État au 19/11, 19 h 40 : non exécuté, faute d'espace disque.** Après le nettoyage autorisé (artefacts régénérables ignorés du dépôt, cache de construction de plus de 48 h, images orphelines), le Mac avait 8,35 Go libres (7,90 avant) et le disque de Docker 6,5 Go ; la règle demande 15 Go avant chaque famille d'images. Les étiquettes de retour `retour-ext161` sont posées sur les images exactes en service (risk-lab, risk-jobs, core-api, web). Rien n'a été construit ni mis en ligne : la plateforme en service est celle d'avant, et la PR #69 n'est pas fusionnée. Le code de la branche reste vérifié par ses tests (partie 5), pas encore sur la plateforme réelle.
 
 ## 8. Ce qui reste, avec la raison
 
