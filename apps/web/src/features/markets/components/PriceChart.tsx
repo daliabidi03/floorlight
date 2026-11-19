@@ -71,6 +71,9 @@ export interface VisibleRange {
 }
 
 const CHART_HEIGHT = 360;
+// L'échelle de prix garde sa largeur pendant le chargement : sans minimum, elle passait de 76 à
+// 68 px puis revenait, et la fiche décalait sous les yeux (parcours réel du 19/11/2026)
+const PRICE_SCALE_MIN_WIDTH_PX = 80;
 // Part du panneau des volumes face à celui des prix (1)
 const VOLUME_STRETCH_FACTOR = 0.25;
 const ZOOM_FACTOR = 2;
@@ -166,6 +169,7 @@ function buildChart(
       locale: "fr-FR",
       timeFormatter: crosshairTimeFormatter(timeframe, timezone),
     },
+    rightPriceScale: { minimumWidth: PRICE_SCALE_MIN_WIDTH_PX },
     timeScale: {
       timeVisible: timeframe === "M1" || timeframe === "M5" || timeframe === "H1",
       tickMarkFormatter: tickMarkFormatter(timeframe, timezone),

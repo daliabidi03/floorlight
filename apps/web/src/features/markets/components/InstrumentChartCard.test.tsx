@@ -118,6 +118,19 @@ describe("Graphique de la fiche actif (UI-07)", () => {
     expect(header.getByRole("button", { name: /C'est quoi : À retenir/ })).toBeInTheDocument();
   });
 
+  it("garde une largeur d'échelle de prix fixe pendant le chargement : rien ne bouge (NFR-03)", async () => {
+    await openAirbus([]);
+
+    await chartCard();
+    await waitFor(() => {
+      expect(currentChart().series[0]?.data).toHaveLength(4);
+    });
+    // L'échelle passait de 76 à 68 px puis à 76 en chargeant (décalage de la fiche publique d'une
+    // obligation, parcours réel du 19/11) : sa largeur minimale couvre les étiquettes
+    const scale = currentChart().options[0]?.rightPriceScale as { minimumWidth?: number };
+    expect(scale.minimumWidth).toBeGreaterThanOrEqual(80);
+  });
+
   it("change d'unité de temps et prolonge la bougie en cours à chaque cotation reçue", async () => {
     const user = userEvent.setup();
     const requests: URLSearchParams[] = [];
