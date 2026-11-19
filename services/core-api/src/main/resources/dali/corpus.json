@@ -552,11 +552,11 @@
   {
    "id": "page:/stress-testing/results/:runId",
    "kind": "PAGE",
-   "title": "Lire le verdict d'un test, puis ce qui l'explique.",
-   "text": "Lire le verdict d'un test, puis ce qui l'explique.",
+   "title": "Résultats du stress test",
+   "text": "Lire le verdict d'un test, puis ce qui l'explique. Un stress test enregistré : verdict, indicateurs, trajectoires et banques.",
    "link": "",
-   "source": "La page Lire le verdict d'un test, puis ce qui l'explique.",
-   "audience": "ALL"
+   "source": "La page Résultats du stress test",
+   "audience": "stress_test:run"
   },
   {
    "id": "page:/stress-testing/scenarios-and-thresholds",

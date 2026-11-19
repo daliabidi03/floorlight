@@ -171,6 +171,9 @@ const AUTHENTICATION_ROUTES: Record<string, ScreenLoader> = {
     (await import("@/features/auth/components/ConfirmEmailChangePage")).ConfirmEmailChangePage,
 };
 
+/** Adresses des écrans construits : chacune n'est atteignable que si `navigation.ts` la déclare. */
+export const BUILT_SCREEN_PATHS = Object.keys(BUILT_SCREENS);
+
 /** Écran de l'application connectée, protégé par sa permission (masqué sans elle). */
 function screenRoute(screen: Screen): RouteObject {
   const load = BUILT_SCREENS[screen.path];

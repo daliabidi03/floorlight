@@ -433,6 +433,17 @@ export const NAVIGATION: NavigationGroup[] = [
 /** Écrans accessibles par lien mais absents de la barre latérale. */
 export const OTHER_SCREENS: Screen[] = [
   {
+    // Ouvert depuis Mes analyses, la fin d'un lancement ou une notification (EXT-176)
+    path: "/stress-testing/results/:runId",
+    label: "Résultats du stress test",
+    title: "Résultats du stress test",
+    description: "Un stress test enregistré : verdict, indicateurs, trajectoires et banques.",
+    requirements: ["ST-RES-01", "EXT-176"],
+    phase: 8,
+    icon: Landmark,
+    permission: "stress_test:run",
+  },
+  {
     path: "/portfolios/:portfolioId",
     label: "Portefeuille",
     title: "Mon portefeuille",

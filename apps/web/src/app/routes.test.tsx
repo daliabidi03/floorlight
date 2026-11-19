@@ -6,6 +6,7 @@ import { marketHandlers, quoteHandlers } from "@/test/fake-market";
 import { renderAppAt } from "@/test/render";
 
 import { ALL_SCREENS, AUTHENTICATION_SCREENS, NAVIGATION } from "./navigation";
+import { BUILT_SCREEN_PATHS } from "./routes";
 
 describe("navigation de l'application", () => {
   beforeEach(() => {
@@ -126,5 +127,13 @@ describe("navigation de l'application", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
+  });
+
+  it("déclare dans la navigation chaque écran construit, sinon son adresse mène à « Page introuvable »", () => {
+    // 19/11/2026 : /stress-testing/results/:runId était construit mais absent de navigation.ts ;
+    // ouvrir un stress test depuis Mes analyses menait à « Page introuvable » (parcours réel)
+    const declared = new Set(ALL_SCREENS.map((screen) => screen.path));
+
+    expect(BUILT_SCREEN_PATHS.filter((path) => !declared.has(path))).toEqual([]);
   });
 });
