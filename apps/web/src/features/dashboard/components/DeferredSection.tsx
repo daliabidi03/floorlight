@@ -16,8 +16,17 @@ const VISIBLE_MARGIN_PX = 0;
  *
  * En attendant, le bloc réserve un écran de hauteur : ce qui le suit (guide, invitation à la
  * visite) est encore hors de l'écran quand le contenu arrive, et rien ne bouge sous les yeux.
+ *
+ * `isRequested` : le lien nomme ce que le bloc montre (`?onglet=widgets`, `?portfolio=`) ; il se
+ * rend tout de suite, sans attendre qu'on le fasse défiler jusqu'à l'écran.
  */
-export function DeferredSection({ children }: { children: ReactNode }) {
+export function DeferredSection({
+  children,
+  isRequested = false,
+}: {
+  children: ReactNode;
+  isRequested?: boolean;
+}) {
   const anchor = useRef<HTMLDivElement>(null);
   const fetchingCount = useIsFetching();
   const [isFirstViewRead, setIsFirstViewRead] = useState(false);
@@ -25,7 +34,8 @@ export function DeferredSection({ children }: { children: ReactNode }) {
   if (!isFirstViewRead && fetchingCount === 0) {
     setIsFirstViewRead(true);
   }
-  const isVisible = useIsNearViewport(anchor, VISIBLE_MARGIN_PX, isFirstViewRead);
+  const isNear = useIsNearViewport(anchor, VISIBLE_MARGIN_PX, isFirstViewRead);
+  const isVisible = isRequested || isNear;
   return (
     <div
       ref={anchor}

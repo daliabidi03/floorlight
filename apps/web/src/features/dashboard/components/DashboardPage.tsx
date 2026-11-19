@@ -235,8 +235,11 @@ export function DashboardPage() {
         {portfolio !== null &&
           (isSupervisor ? (
             // L'administrateur supervise d'abord : son portefeuille d'exemple est sous la ligne de
-            // flottaison, lu à l'approche seulement (NFR-01)
-            <DeferredSection>{portfolioSection(portfolio)}</DeferredSection>
+            // flottaison, lu à l'approche seulement (NFR-01), sauf si le lien nomme un onglet ou
+            // un portefeuille : il l'a demandé
+            <DeferredSection isRequested={search.has("onglet") || search.has("portfolio")}>
+              {portfolioSection(portfolio)}
+            </DeferredSection>
           ) : (
             portfolioSection(portfolio)
           ))}
