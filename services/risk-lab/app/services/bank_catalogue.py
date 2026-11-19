@@ -29,7 +29,8 @@ from app.services.eba_catalogue import international_banks
 DATA_FILE = Path(__file__).resolve().parents[1] / "data" / "bct-secteur.csv"
 LISTED_FILE = Path(__file__).resolve().parents[1] / "data" / "listed-banks.csv"
 SECTOR_CODE = "CONVENTIONAL-SECTOR"
-BCT_GROUPS = frozenset({SECTOR_CODE, "ISLAMIC-SECTOR"})
+ISLAMIC_CODE = "ISLAMIC-SECTOR"
+BCT_GROUPS = frozenset({SECTOR_CODE, ISLAMIC_CODE})
 SOURCE_NAME = f"Banque centrale de Tunisie, Rapport annuel sur la supervision bancaire {BASE_YEAR}"
 SOURCE_URL = f"https://www.bct.gov.tn/bct/siteprod/documents/sup_bc_fr_{BASE_YEAR}.pdf"
 SOURCE_LICENCE = f"Usage personnel, source citée ; chiffres de {BASE_YEAR} provisoires selon la BCT"
@@ -58,6 +59,14 @@ class ListedBank:
 
 
 @dataclass(frozen=True)
+class UntestedListedBank:
+    """Une banque cotée que le simulateur ne stresse pas : ses chiffres lus et la raison."""
+
+    source: ListedBankSource
+    statements: list[StatementFigure]
+
+
+@dataclass(frozen=True)
 class BankCatalogue:
     banks: list[Bank]
     # Ce que la BCT publie pour chaque groupe, année par année
@@ -69,6 +78,8 @@ class BankCatalogue:
     retired: list[Bank] = field(default_factory=list)
     # Les banques du stress test européen : stressables, hors du panel tunisien (EXT-172)
     international: list[Bank] = field(default_factory=list)
+    # Les banques cotées non stressées, chacune avec sa raison (ADR-095 D6)
+    untested: list[UntestedListedBank] = field(default_factory=list)
 
     def find(self, code: str) -> Bank | None:
         banks = [*self.banks, *self.retired, *self.international]
@@ -118,11 +129,14 @@ def _read_listed(path: Path) -> dict[str, dict[str, StatementFigure]]:
     return banks
 
 
-def _listed_banks(path: Path, ratios: SectorRatios) -> list[tuple[Bank, ListedBank]]:
-    statements = _read_listed(path)
+def _listed_banks(
+    statements: dict[str, dict[str, StatementFigure]], ratios: dict[BankType, SectorRatios]
+) -> list[tuple[Bank, ListedBank]]:
     banks = []
     for source in LISTED_BANKS:
-        profile, figures = listed_profile(statements[source.code], ratios)
+        if not source.is_tested:
+            continue
+        profile, figures = listed_profile(statements[source.code], ratios[source.bank_type])
         estimated = tuple(
             f"{item.label} : {item.method}."
             for item in figures
@@ -145,8 +159,18 @@ def load_catalogue(path: Path = DATA_FILE, listed_path: Path = LISTED_FILE) -> B
     """Les fichiers font partie de l'image : ils ne changent pas tant que le service tourne."""
     reported = _read(path)
     panel = build_panel(_of_base_year(reported[SECTOR]), _of_base_year(reported[ISLAMIC]))
-    sector = next(bank for bank in panel if bank.code == SECTOR_CODE)
-    listed = _listed_banks(listed_path, sector_ratios(sector.profile))
+    groups_by_code = {bank.code: bank for bank in panel}
+    ratios = {
+        BankType.CONVENTIONAL: sector_ratios(groups_by_code[SECTOR_CODE].profile),
+        BankType.ISLAMIC: sector_ratios(groups_by_code[ISLAMIC_CODE].profile, "groupe islamique"),
+    }
+    statements = _read_listed(listed_path)
+    listed = _listed_banks(statements, ratios)
+    untested = [
+        UntestedListedBank(source, list(statements[source.code].values()))
+        for source in LISTED_BANKS
+        if not source.is_tested
+    ]
     # Les banques cotées remplacent les banques conventionnelles synthétiques (EXT-171)
     retired = [
         bank
@@ -163,6 +187,7 @@ def load_catalogue(path: Path = DATA_FILE, listed_path: Path = LISTED_FILE) -> B
         listed={bank.code: record for bank, record in listed},
         retired=retired,
         international=[item.bank for item in international_banks()],
+        untested=untested,
     )
 
 

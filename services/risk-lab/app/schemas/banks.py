@@ -13,7 +13,7 @@ from app.domain.bank_panel import (
     indicator_label,
     indicators_of,
 )
-from app.domain.listed_banks import RETRIEVED, FigureOrigin, ProfileFigure
+from app.domain.listed_banks import RETRIEVED, FigureOrigin, ListedBankSource, ProfileFigure
 from app.domain.stress_assumptions import TEAM_VALUE_NOTE, AssumptionUnit, StressAssumption
 from app.services.bank_catalogue import (
     SOURCE_LICENCE,
@@ -22,6 +22,7 @@ from app.services.bank_catalogue import (
     BankCatalogue,
     ListedBank,
     ReportedFigure,
+    UntestedListedBank,
 )
 
 # ADR-095 D4 : le site du CMF n'affiche pas de conditions ; les états financiers sont une
@@ -132,6 +133,50 @@ class BankDetailResponse(BankSummaryResponse):
     source: BankSourceResponse
 
 
+class UntestedBankResponse(CamelModel):
+    """Une banque cotée que le simulateur ne stresse pas, avec sa raison (ADR-095 D6)."""
+
+    code: str
+    name: str
+    full_name: str
+    reason: str
+    figures: list[ProfileFigureResponse] = Field(
+        description="Les chiffres qui fondent la raison, chacun avec sa page"
+    )
+    source: BankSourceResponse
+
+
+# Les lignes lues qui disent pourquoi une banque cotée n'est pas stressée
+STATEMENT_LABELS = {
+    "TOTAL_ASSETS": "Total des actifs",
+    "EQUITY": "Capitaux propres",
+    "NET_INCOME": "Résultat net",
+    "TIER1_CAPITAL": "Fonds propres nets de base",
+    "SOLVENCY_RATIO": "Ratio de solvabilité",
+}
+
+
+def to_untested_bank(bank: UntestedListedBank) -> UntestedBankResponse:
+    return UntestedBankResponse(
+        code=bank.source.code,
+        name=bank.source.short_name,
+        full_name=bank.source.name,
+        reason=bank.source.untested_reason or "",
+        figures=[
+            ProfileFigureResponse(
+                label=STATEMENT_LABELS.get(item.code, item.code),
+                value=item.value,
+                unit=item.unit,
+                origin=item.origin,
+                pages=[item.page],
+                method=item.note,
+            )
+            for item in bank.statements
+        ],
+        source=_listed_source(bank.source),
+    )
+
+
 ASSUMPTION_MENTION = "Hypothèse à valider par l'encadrant"
 
 
@@ -237,14 +282,14 @@ def _figures(figures: list[ProfileFigure]) -> list[ProfileFigureResponse]:
     ]
 
 
-def _listed_source(listed: ListedBank) -> BankSourceResponse:
+def _listed_source(source: ListedBankSource) -> BankSourceResponse:
     return BankSourceResponse(
-        name=f"{listed.source.short_name}, {listed.source.document}",
-        url=listed.source.url,
+        name=f"{source.short_name}, {source.document}",
+        url=source.url,
         licence=LISTED_LICENCE,
-        published=listed.source.published,
+        published=source.published,
         retrieved=RETRIEVED,
-        report_url=listed.source.report_url,
+        report_url=source.report_url,
     )
 
 
@@ -259,7 +304,7 @@ EBA_SOURCE = BankSourceResponse(
 
 def _source(bank: Bank, listed: ListedBank | None) -> BankSourceResponse:
     if listed is not None:
-        return _listed_source(listed)
+        return _listed_source(listed.source)
     if bank.currency == "EUR":
         return EBA_SOURCE
     return BankSourceResponse(name=SOURCE_NAME, url=SOURCE_URL, licence=SOURCE_LICENCE)

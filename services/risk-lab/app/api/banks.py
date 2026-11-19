@@ -11,9 +11,11 @@ from app.schemas.banks import (
     BankDetailResponse,
     BankSummaryResponse,
     StressAssumptionsResponse,
+    UntestedBankResponse,
     to_bank_detail,
     to_bank_summary,
     to_stress_assumptions,
+    to_untested_bank,
 )
 from app.services.bank_catalogue import load_catalogue
 from app.services.errors import NotFoundError
@@ -52,6 +54,16 @@ def list_stress_assumptions() -> StressAssumptionsResponse:
 def list_banks() -> list[BankSummaryResponse]:
     catalogue = load_catalogue()
     return [to_bank_summary(bank, catalogue) for bank in catalogue.banks]
+
+
+@router.get(
+    "/untested-banks",
+    operation_id="listUntestedBanks",
+    summary="Les banques cotées que le simulateur ne stresse pas, chacune avec sa raison",
+    response_model=list[UntestedBankResponse],
+)
+def list_untested_banks() -> list[UntestedBankResponse]:
+    return [to_untested_bank(bank) for bank in load_catalogue().untested]
 
 
 @router.get(

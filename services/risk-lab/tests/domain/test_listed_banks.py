@@ -18,6 +18,8 @@ from app.domain.listed_banks import (
 from app.services.bank_catalogue import LISTED_FILE, load_catalogue
 
 SECTOR = SectorRatios(npl_ratio=0.15, npl_coverage=0.80, rwa_density=0.60, exposures_to_loans=1.2)
+# La BTE n'a pas de profil de stress : seules ses lignes qui fondent la raison sont relevées
+TESTED = [source for source in LISTED_BANKS if source.is_tested]
 
 
 def figure(code: str, value: float, page: int = 2, unit: str = "MDT") -> StatementFigure:
@@ -116,7 +118,7 @@ def _statements() -> dict[str, dict[str, float]]:
 class TestStatementsAsTranscribed:
     """Des contrôles de relevé : une faute de frappe dans un chiffre se voit."""
 
-    @pytest.mark.parametrize("source", LISTED_BANKS, ids=lambda item: item.code)
+    @pytest.mark.parametrize("source", TESTED, ids=lambda item: item.code)
     def test_the_net_banking_income_adds_up_as_published(self, source: ListedBankSource) -> None:
         bank = _statements()[source.code]
         rebuilt = (
@@ -131,7 +133,7 @@ class TestStatementsAsTranscribed:
 
     def test_every_bank_fits_in_its_balance_sheet_and_cites_its_pages(self) -> None:
         catalogue = load_catalogue()
-        for source in LISTED_BANKS:
+        for source in TESTED:
             bank = catalogue.find(source.code)
             assert bank is not None
             assert is_balanced(bank.profile)
@@ -161,7 +163,7 @@ def test_a_ratio_published_in_the_annual_report_names_its_document_and_page() ->
     assert weighted.origin is FigureOrigin.COMPUTED
     assert "rapport annuel 2024, p. 29" in weighted.method
     assert bank.profile.equity / bank.profile.risk_weighted_assets == pytest.approx(0.1538)
-    # Seules l'ATB et la BT n'ont pas de ratio publié : leurs actifs pondérés restent estimés
+    # L'ATB, la BT et Amen Bank ne publient pas leur ratio : leurs actifs pondérés restent estimés
     estimated = {
         code
         for code, listed in catalogue.listed.items()
@@ -171,4 +173,38 @@ def test_a_ratio_published_in_the_annual_report_names_its_document_and_page() ->
             for line in listed.figures
         )
     }
-    assert estimated == {"TN-ATB", "TN-BT"}
+    assert estimated == {"TN-AMEN", "TN-ATB", "TN-BT"}
+
+
+def test_an_islamic_listed_bank_keeps_its_participatory_deposits_apart() -> None:
+    # Wifak Bank, états financiers 2024 : dépôts 1 160,702 MDT, dont 304,551 à vue (p. 26) et
+    # 413,533 d'Istithmar (p. 26) ; épargne et terme = 1 160,702 - 304,551 - 413,533 = 442,618
+    catalogue = load_catalogue()
+    bank = catalogue.find("TN-WIFAK")
+    assert bank is not None
+    assert bank.bank_type.value == "ISLAMIC"
+    assert bank.profile.participatory_deposits == pytest.approx(413.533)
+    assert bank.profile.term_deposits == pytest.approx(442.618)
+    # Ratio global publié dans le rapport annuel 2024 (p. 43) : 11,77 %
+    assert bank.profile.equity / bank.profile.risk_weighted_assets == pytest.approx(0.1177)
+
+
+def test_a_listed_bank_already_below_the_minimum_is_shown_but_not_stressed() -> None:
+    # BTE : ratio de solvabilité de -0,29 % et fonds propres nets de base de -3,020 MDT (p. 43)
+    catalogue = load_catalogue()
+    assert catalogue.find("TN-BTE") is None
+    untested = {bank.source.code: bank for bank in catalogue.untested}
+    bte = untested["TN-BTE"]
+    ratio = next(item for item in bte.statements if item.code == "SOLVENCY_RATIO")
+    assert (ratio.value, ratio.page) == (-0.29, 43)
+    assert "continuité d'exploitation" in (bte.source.untested_reason or "")
+
+
+def test_an_estimate_names_the_group_it_borrows_from() -> None:
+    islamic = SectorRatios(0.1, 0.6, 0.7, 1.1, group="groupe islamique")
+    lines_without_ratio = {code: item for code, item in STATEMENTS.items()}
+    lines_without_ratio.pop("SOLVENCY_RATIO", None)
+    _, lines = listed_profile(lines_without_ratio, islamic)
+    weighted = next(line for line in lines if line.label == "Actifs pondérés par les risques")
+    assert weighted.origin is FigureOrigin.ESTIMATED
+    assert "groupe islamique" in weighted.method

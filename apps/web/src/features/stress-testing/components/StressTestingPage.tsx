@@ -26,6 +26,7 @@ import { StressIntro } from "./StressIntro";
 import { StressGuide } from "./guide/StressGuide";
 import { VariableLinksGraph } from "./VariableLinksGraph";
 import { SupervisoryComparisonCard } from "./SupervisoryComparisonCard";
+import { UntestedBanks } from "./UntestedBanks";
 
 type StressTab = "understand" | "test" | "scenarios" | "crises" | "models" | "banks";
 
@@ -128,6 +129,7 @@ export function StressTestingPage() {
               content: (
                 <div className="flex flex-col gap-6">
                   <BankPanels banks={banks} />
+                  <UntestedBanks />
                   <InternationalBanks />
                   <SupervisoryComparisonCard />
                 </div>

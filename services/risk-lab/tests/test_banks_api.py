@@ -14,14 +14,14 @@ def bearer(factory: TokenFactory, *permissions: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def test_the_panel_has_the_bct_groups_seven_listed_banks_and_three_synthetic_ones(
+def test_the_panel_has_the_bct_groups_eleven_listed_banks_and_three_synthetic_ones(
     client: TestClient, token_factory: TokenFactory
 ) -> None:
     banks = client.get(ROUTE, headers=bearer(token_factory, PERMISSION)).json()
 
     origins = [bank["origin"] for bank in banks]
-    # Le groupe islamique de la BCT et les sept banques cotées (EXT-171)
-    assert origins.count("REPORTED") == 8
+    # Le groupe islamique de la BCT et les onze banques cotées stressées (EXT-171)
+    assert origins.count("REPORTED") == 12
     assert origins.count("COMPUTED") == 1
     assert origins.count("SYNTHETIC") == 3
     assert len(banks[0]["indicators"]) == 7
@@ -104,3 +104,24 @@ def test_an_estimate_is_said_with_its_method(
     assert {line["label"] for line in estimated} >= {"Créances classées"}
     assert all(line["method"] and line["pages"] == [] for line in estimated)
     assert detail["assumptions"]
+
+
+def test_a_listed_bank_left_out_of_the_stress_test_says_why_with_its_page(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    untested = client.get(
+        f"{API_PREFIX}/untested-banks", headers=bearer(token_factory, PERMISSION)
+    ).json()
+
+    bte = next(item for item in untested if item["code"] == "TN-BTE")
+    ratio = next(item for item in bte["figures"] if item["label"] == "Ratio de solvabilité")
+    assert (ratio["value"], ratio["pages"], ratio["origin"]) == (-0.29, [43], "REPORTED")
+    assert bte["source"]["url"].endswith("bte_efd311224.pdf")
+    assert "solvable" in bte["reason"]
+
+
+def test_the_untested_banks_need_the_stress_test_permission(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    answer = client.get(f"{API_PREFIX}/untested-banks", headers=bearer(token_factory))
+    assert answer.status_code == 403

@@ -1,8 +1,9 @@
-"""Les banques tunisiennes cotées, sur leurs états financiers publiés (EXT-171, ADR-095 D4).
+"""Les banques tunisiennes cotées, sur leurs états financiers publiés (EXT-171, ADR-095 D4, D6).
 
 Chaque chiffre vient des états financiers 2024 publiés au Conseil du Marché Financier, avec sa
-page. Ce que la banque ne publie pas est estimé avec une méthode dite, à partir des ratios du
-secteur (BCT) : jamais présenté comme publié (F-ST-30).
+page. Ce que la banque ne publie pas est estimé avec une méthode dite, à partir des ratios de son
+groupe (BCT) : jamais présenté comme publié (F-ST-30). Une banque cotée dont les fonds propres
+réglementaires sont déjà négatifs n'est pas stressée : elle est montrée avec sa raison.
 """
 
 from collections.abc import Mapping
@@ -48,6 +49,12 @@ class ListedBankSource:
     report_url: str
     # La date de l'assemblée qui approuve les comptes quand l'avis la donne, sinon l'année
     published: str
+    # Pourquoi la banque n'est pas stressée, quand elle ne l'est pas (ADR-095 D6)
+    untested_reason: str | None = None
+
+    @property
+    def is_tested(self) -> bool:
+        return self.untested_reason is None
 
 
 @dataclass(frozen=True)
@@ -64,12 +71,14 @@ class ProfileFigure:
 
 @dataclass(frozen=True)
 class SectorRatios:
-    """Les ratios du secteur conventionnel (BCT 2024) qui servent aux estimations."""
+    """Les ratios du groupe de la banque (BCT 2024) qui servent aux estimations."""
 
     npl_ratio: float
     npl_coverage: float
     rwa_density: float
     exposures_to_loans: float
+    # « secteur conventionnel » ou « groupe islamique » : dit dans chaque méthode d'estimation
+    group: str = "secteur conventionnel"
 
 
 CMF_FOLDER = "https://www.cmf.tn/sites/default/files/pdfs/emetteurs/informations/rapports-societes"
@@ -78,19 +87,42 @@ DOCUMENT = "États financiers au 31 décembre 2024 (avis des sociétés, CMF)"
 RETRIEVED = "2026-11-18"
 # Le rapport annuel, l'autre document d'une banque cotée
 ANNUAL_REPORT = "RA"
+PARTICIPATORY = "PARTICIPATORY_DEPOSITS"
 
 
-def _source(code: str, name: str, short_name: str, file: str, published: str) -> ListedBankSource:
+def _source(
+    code: str,
+    name: str,
+    short_name: str,
+    file: str,
+    published: str,
+    *,
+    bank_type: BankType = BankType.CONVENTIONAL,
+    report_file: str | None = None,
+    untested_reason: str | None = None,
+) -> ListedBankSource:
+    """Les fichiers du CMF : `<banque>_efd311224.pdf`, et `rapport_<banque>_2024.pdf`, dont le
+    nom diffère parfois (Wifak Bank)."""
     return ListedBankSource(
         code=code,
         name=name,
         short_name=short_name,
-        bank_type=BankType.CONVENTIONAL,
+        bank_type=bank_type,
         document=DOCUMENT,
         url=f"{CMF_FOLDER}/{file}_efd311224.pdf",
-        report_url=f"{CMF_FOLDER}/rapport_{file}_2024.pdf",
+        report_url=f"{CMF_FOLDER}/rapport_{report_file or file}_2024.pdf",
         published=published,
+        untested_reason=untested_reason,
     )
+
+
+BTE_REASON = (
+    "Ses fonds propres nets de base sont déjà négatifs au 31/12/2024 (\u22123,0 MDT) et "
+    "son ratio de solvabilité est de \u22120,29 %, pour un minimum de 10 % ; ses "
+    "commissaires aux comptes signalent une incertitude significative sur la continuité "
+    "d'exploitation (états financiers, p. 43). Un stress test mesure ce qu'un choc retire "
+    "à une banque solvable : il n'a rien à retirer ici."
+)
 
 
 LISTED_BANKS = (
@@ -101,6 +133,26 @@ LISTED_BANKS = (
     _source("TN-UIB", "Union Internationale de Banques", "UIB", "uib", "2025"),
     _source("TN-ATB", "Arab Tunisian Bank", "ATB", "atb", "2025"),
     _source("TN-UBCI", "Union Bancaire pour le Commerce et l'Industrie", "UBCI", "ubci", "2025"),
+    _source("TN-ATTIJARI", "Attijari Bank", "Attijari", "attijari_bank", "2025-04-04"),
+    _source("TN-AMEN", "Amen Bank", "Amen Bank", "amen_bank", "2025-04-24"),
+    _source("TN-BH", "BH Bank", "BH Bank", "bh_bank", "2025-04-26"),
+    _source(
+        "TN-WIFAK",
+        "Wifak International Bank",
+        "Wifak Bank",
+        "wifakbank",
+        "2025-04-25",
+        bank_type=BankType.ISLAMIC,
+        report_file="wifak_bank",
+    ),
+    _source(
+        "TN-BTE",
+        "Banque de Tunisie et des Emirats",
+        "BTE",
+        "bte",
+        "2025-04-30",
+        untested_reason=BTE_REASON,
+    ),
 )
 
 
@@ -166,7 +218,7 @@ def _exposures(builder: _Builder, loans: float, sector: SectorRatios) -> float:
         (),
         "non publiés : créances nettes multipliées par "
         f"{_number(sector.exposures_to_loans, 2)}, rapport des engagements aux créances du "
-        "secteur conventionnel (BCT 2024)",
+        f"{sector.group} (BCT 2024)",
     )
 
 
@@ -191,7 +243,7 @@ def _npl(
         exposures * sector.npl_ratio,
         FigureOrigin.ESTIMATED,
         (),
-        f"non publiées : taux du secteur conventionnel ({_number(PERCENT * sector.npl_ratio)} "
+        f"non publiées : taux du {sector.group} ({_number(PERCENT * sector.npl_ratio)} "
         "%, BCT 2024) appliqué aux engagements",
     )
 
@@ -219,7 +271,7 @@ def _npl_reserves(
         npl * sector.npl_coverage,
         FigureOrigin.ESTIMATED,
         (),
-        f"non publiés : couverture du secteur ({_number(PERCENT * sector.npl_coverage)} %, "
+        f"non publiés : couverture du {sector.group} ({_number(PERCENT * sector.npl_coverage)} %, "
         "BCT 2024) appliquée aux créances classées",
     )
 
@@ -246,9 +298,8 @@ def _risk_weighted_assets(
         total_assets * sector.rwa_density,
         FigureOrigin.ESTIMATED,
         (),
-        "ratio de solvabilité non publié dans les états financiers : total des actifs "
-        f"multiplié par {_number(sector.rwa_density, 2)}, densité des risques du secteur "
-        "(BCT 2024)",
+        "ratio de solvabilité non publié : total des actifs multiplié par "
+        f"{_number(sector.rwa_density, 2)}, densité des risques du {sector.group} (BCT 2024)",
     )
 
 
@@ -270,13 +321,18 @@ def listed_profile(
         "INTERBANK",
     )
     demand = build.line("Dépôts à vue", "", "DEMAND_DEPOSITS")
+    # Une banque islamique : les comptes d'investissement partagent ses pertes (ST-BNK-01)
+    participatory = (
+        build.line("Dépôts participatifs", "", PARTICIPATORY) if PARTICIPATORY in figures else 0.0
+    )
     deposits, _, deposit_pages = build.read("DEPOSITS")
     term = build.add(
         "Dépôts d'épargne et à terme",
-        deposits - demand,
+        deposits - demand - participatory,
         FigureOrigin.COMPUTED,
         tuple(sorted({*deposit_pages, figures["DEMAND_DEPOSITS"].page})),
-        "dépôts de la clientèle moins les dépôts à vue",
+        "dépôts de la clientèle moins les dépôts à vue"
+        + (" et participatifs" if participatory else ""),
     )
     equity = build.line("Capitaux propres", "", "EQUITY")
     risk_weighted = _risk_weighted_assets(build, equity, total_assets, sector)
@@ -327,7 +383,7 @@ def listed_profile(
         liquid_assets=liquid_assets,
         demand_deposits=demand,
         term_deposits=term,
-        participatory_deposits=0.0,
+        participatory_deposits=participatory,
         equity=equity,
         risk_weighted_assets=risk_weighted,
         net_margin=net_margin,
@@ -343,13 +399,14 @@ def listed_profile(
     return profile, build.lines
 
 
-def sector_ratios(sector: BankProfile) -> SectorRatios:
-    """Les ratios d'estimation, tirés du profil du secteur conventionnel (F-ST-02)."""
+def sector_ratios(sector: BankProfile, group: str = "secteur conventionnel") -> SectorRatios:
+    """Les ratios d'estimation, tirés du profil d'un groupe publié par la BCT (F-ST-02)."""
     return SectorRatios(
         npl_ratio=sector.npl_amount / sector.exposures,
         npl_coverage=sector.npl_reserves / sector.npl_amount,
         rwa_density=sector.risk_weighted_assets / sector.total_assets,
         exposures_to_loans=sector.exposures / sector.financing,
+        group=group,
     )
 
 
