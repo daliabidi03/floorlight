@@ -122,3 +122,105 @@ Connexion puis tableau de bord : **31**.
 ## Après
 
 *Mesuré sur la plateforme réelle après la mise en ligne (nuit du 18 au 19/11), même script, mêmes comptes.*
+
+Requêtes **avec jeton**, le 19/11 de 4 h 20 à 4 h 40, sur `feature/NFR-01-requetes-par-page` e43f4fc2 en ligne. En gras : au-delà de 15. Mesures brutes : [`requetes-par-page/apres.jsonl`](requetes-par-page/apres.jsonl), sans la liste des requêtes sans jeton.
+
+### Apprenant
+
+Connexion puis tableau de bord : 15 au premier écran, 23 page entière.
+
+| Écran | Premier chargement, premier écran | Page entière | Par le menu | 429 |
+|---|---|---|---|---|
+| `/dashboard` | 13 | 21 | 0 | 0 |
+| `/markets` | 7 | 19 | 2 | 426 |
+| `/trade` | 7 | 7 | 0 | 0 |
+| `/portfolios` | 9 | 9 | 5 | 0 |
+| `/transactions` | 6 | 6 | 1 | 0 |
+| `/strategies` | 7 | 7 | 3 | 0 |
+| `/ai-agent` | 7 | 7 | 2 | 0 |
+| `/my-analyses` | 7 | 7 | 3 | 0 |
+| `/structuring` | 5 | 5 | 1 | 0 |
+| `/academy` | 7 | 7 | 3 | 0 |
+| `/game-room` | 5 | 5 | 1 | 0 |
+| `/arena` | 6 | 6 | 2 | 0 |
+| `/stress-testing/published` | 6 | 6 | 3 | 0 |
+
+### Formateur
+
+Connexion puis tableau de bord : 9 au premier écran, 18 page entière.
+
+| Écran | Premier chargement, premier écran | Page entière | Par le menu | 429 |
+|---|---|---|---|---|
+| `/dashboard` | 7 | 14 | 0 | 0 |
+| `/markets` | 6 | 18 | 2 | 411 |
+| `/structuring` | 5 | 5 | 0 | 0 |
+| `/academy` | 7 | 7 | 3 | 0 |
+| `/arena` | 6 | 6 | 2 | 0 |
+| `/academy/learners` | 5 | 5 | 1 | 0 |
+| `/stress-testing/published` | 6 | 6 | 2 | 0 |
+| `/admin/learning-content` | 6 | 6 | 2 | 0 |
+| `/admin/market-scenarios` | 5 | 5 | 1 | 0 |
+
+### Analyste
+
+Connexion puis tableau de bord : 10 au premier écran, 19 page entière.
+
+| Écran | Premier chargement, premier écran | Page entière | Par le menu | 429 |
+|---|---|---|---|---|
+| `/dashboard` | 8 | 15 | 0 | 0 |
+| `/markets` | 6 | 18 | 2 | 419 |
+| `/strategies` | 6 | 6 | 0 | 0 |
+| `/ai-agent` | 7 | 7 | 2 | 0 |
+| `/my-analyses` | 9 | 9 | 5 | 0 |
+| `/structuring` | 5 | 5 | 1 | 0 |
+| `/academy` | 7 | 7 | 3 | 0 |
+| `/stress-testing` | 13 | 13 | 8 | 0 |
+| `/stress-testing/published` | 6 | 6 | 1 | 0 |
+| `/stress-testing/scenarios-and-thresholds` | 6 | 6 | 2 | 0 |
+| `/actuarial` | 7 | 7 | 3 | 0 |
+
+### Administrateur
+
+Connexion puis tableau de bord : 13 au premier écran, 24 page entière.
+
+| Écran | Premier chargement, premier écran | Page entière | Par le menu | 429 |
+|---|---|---|---|---|
+| `/dashboard` | 11 | 22 | 0 | 0 |
+| `/markets` | 7 | 19 | 2 | 437 |
+| `/trade` | 7 | 7 | 0 | 0 |
+| `/portfolios` | 7 | 7 | 2 | 0 |
+| `/transactions` | 6 | 6 | 1 | 0 |
+| `/strategies` | 7 | 7 | 3 | 0 |
+| `/ai-agent` | 7 | 7 | 2 | 0 |
+| `/my-analyses` | 10 | 10 | 6 | 0 |
+| `/structuring` | 5 | 5 | 1 | 0 |
+| `/academy` | 7 | 7 | 3 | 0 |
+| `/game-room` | 5 | 5 | 1 | 0 |
+| `/arena` | 6 | 6 | 2 | 0 |
+| `/academy/learners` | 5 | 5 | 2 | 0 |
+| `/stress-testing` | 13 | 13 | 8 | 0 |
+| `/stress-testing/published` | 6 | 6 | 1 | 0 |
+| `/stress-testing/scenarios-and-thresholds` | 6 | 6 | 2 | 0 |
+| `/actuarial` | 7 | 7 | 3 | 0 |
+| `/admin/users` | 6 | 6 | 2 | 0 |
+| `/admin/market-data` | 7 | 7 | 3 | 0 |
+| `/admin/learning-content` | 6 | 6 | 3 | 0 |
+| `/admin/ai-data` | 5 | 5 | 1 | 0 |
+| `/admin/ai-models` | 10 | 10 | 6 | 0 |
+| `/admin/market-scenarios` | 5 | 5 | 1 | 0 |
+| `/admin/simulation-settings` | 5 | 5 | 1 | 0 |
+| `/admin/players` | 5 | 5 | 1 | 0 |
+| `/admin/announcements` | 5 | 5 | 1 | 0 |
+| `/admin/results` | 8 | 8 | 4 | 0 |
+| `/admin/statistics` | 6 | 6 | 2 | 0 |
+| `/admin/supervision` | 9 | 9 | 5 | 0 |
+| `/admin/audit-log` | 7 | 7 | 4 | 0 |
+
+### Ce que dit la mesure
+
+- **Au premier écran, chaque page tient en 15 requêtes au plus**, pour les quatre rôles : de 5 à 13 après un chargement complet (avant : jusqu'à 29), 15 au plus juste après la connexion (avant : 30). Le cadre de l'application ne coûte plus que 4 requêtes : le reste de l'ouverture arrive groupé (`/me/startup`), et le catalogue comme le glossaire sont gardés le temps de la visite.
+- **Page entière, les tableaux de bord de l'apprenant et de l'administrateur dépassent encore 15** (21 à 24) : ce qui est sous la ligne de flottaison se lit quand on descend, plus au chargement. Ces lectures s'étalent donc avec le défilement, au lieu de partir ensemble à l'ouverture.
+- **Cinq écrans en trois secondes, pour chaque rôle, sans un seul 429 avec jeton** : `e2e/request-budget.spec.ts`, vert sur la plateforme réelle (série du 19/11 à 4 h 16 : 304 réussis, aucun échec, aucun nouvel essai).
+- **Les 429 de `/markets` restent** : ce sont les logos, sans jeton, quand la mesure fait défiler les 1 150 instruments (hors périmètre, ADR-094).
+- **Trois corrections de la nuit**, chacune trouvée par un parcours réel et reproduite par un test : un lien `?onglet=widgets` n'affichait plus les widgets différés de l'administrateur ; les widgets de l'analyste partaient 600 px avant d'arriver à l'écran (16 requêtes au lieu de 15) ; l'échelle de prix d'un graphique changeait de largeur au chargement (décalage sur la fiche publique d'une obligation, défaut déjà présent sur `main`).
+
