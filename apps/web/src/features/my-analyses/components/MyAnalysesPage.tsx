@@ -23,6 +23,7 @@ import { usePredictionAnalyses } from "@/features/predictions/hooks/usePredictio
 import { useStressRuns } from "@/features/stress-testing/hooks/useStressTests";
 
 import { useComparedBacktests } from "../hooks/useComparedBacktests";
+import { useGroupedAnalysesReads } from "../hooks/useGroupedAnalysesReads";
 import { useMyJobs } from "../hooks/useMyJobs";
 import { useSavedBacktests } from "../hooks/useSavedBacktests";
 import { useSavedStrategyStudies } from "../hooks/useSavedStrategyStudies";
@@ -63,15 +64,18 @@ export function MyAnalysesPage() {
   const { hasPermission } = useCurrentUser();
   const canBacktest = hasPermission(BACKTEST_PERMISSION);
   const canUseAi = hasPermission(AI_PERMISSION);
+  // Le moteur de marché et l'IA en une lecture chacun (NFR-01, ADR-094) : leurs listes séparées
+  // attendent, puis trouvent leurs données déjà là
+  const { isReady } = useGroupedAnalysesReads({ canUseAi });
   const canStressTest = hasPermission(STRESS_TEST_PERMISSION);
   const stressRuns = useStressRuns(canStressTest);
   const canUseActuarial = hasPermission(ACTUARIAL_PERMISSION);
   const actuarial = useActuarialStudies(canUseActuarial);
-  const predictions = usePredictionAnalyses(canUseAi);
-  const agentRuns = useAgentRuns(canUseAi);
-  const recommendations = useMyRecommendations(canUseAi);
+  const predictions = usePredictionAnalyses(canUseAi && isReady);
+  const agentRuns = useAgentRuns(canUseAi && isReady);
+  const recommendations = useMyRecommendations(canUseAi && isReady);
   const [openedPredictionId, setOpenedPredictionId] = useState<string | null>(null);
-  const assetAnalyses = useAssetAnalyses(canUseAi);
+  const assetAnalyses = useAssetAnalyses(canUseAi && isReady);
   const [openedAssetAnalysisId, setOpenedAssetAnalysisId] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
   // La sélection est un état de l'écran : une case se coche dès le clic. L'adresse la suit, après
@@ -79,15 +83,19 @@ export function MyAnalysesPage() {
   const [selectedIds, setSelectedIds] = useState(() => comparedIdsOf(params.get(COMPARE_PARAM)));
   const canManagePortfolios = hasPermission(PORTFOLIO_PERMISSION);
   const weeklyReports = useWeeklyReports(canManagePortfolios);
-  const saved = useSavedBacktests(canBacktest);
-  const studies = useSavedStrategyStudies(canBacktest);
-  const pairs = usePairsBacktests(canBacktest);
+  const saved = useSavedBacktests(canBacktest && isReady);
+  const studies = useSavedStrategyStudies(canBacktest && isReady);
+  const pairs = usePairsBacktests(canBacktest && isReady);
   const savedIds = new Set(saved.backtests?.map((backtest) => backtest.id) ?? []);
   // Un identifiant inconnu (supprimé, ou celui d'un autre) est ignoré, jamais demandé
   const comparedIds = selectedIds.filter((id) => savedIds.has(id));
   const compared = useComparedBacktests(comparedIds.length >= MIN_COMPARED ? comparedIds : []);
   const compareParam = compareParamOf(selectedIds);
-  const myJobs = useMyJobs({ canUseAi, canUseRiskLab: canStressTest || canUseActuarial });
+  const myJobs = useMyJobs({
+    canUseAi,
+    canUseRiskLab: canStressTest || canUseActuarial,
+    areGroupedReadsDone: isReady,
+  });
   const entries = indexAnalyses({
     backtests: saved.backtests,
     strategyStudies: studies.studies,

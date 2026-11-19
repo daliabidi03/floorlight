@@ -74,6 +74,35 @@ describe("Résultats des simulations (ADM-08)", () => {
     });
   });
 
+  it("attend les trois listes pour demander les pseudonymes : une requête, pas une par liste", async () => {
+    // Défaut du 18/11/2026 (NFR-01) : une demande à l'arrivée de chaque liste, trois en tout
+    let releaseRiskLab: (response: Response) => void = () => undefined;
+    const sentIds: unknown[] = [];
+    const fetchSpy = stubResults({
+      [RISK]: () =>
+        new Promise<Response>((resolve) => {
+          releaseRiskLab = resolve;
+        }),
+      "POST /api/v1/admin/result-owners": (init) => {
+        sentIds.push(sentJson(init));
+        return jsonResponse(200, []);
+      },
+    });
+    await renderAppAt("/admin/results");
+
+    // Le marché et l'IA ont répondu, le Risk Lab pas encore : aucun pseudonyme demandé
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledWith("/api/v1/ai/admin/results", expect.anything());
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(sentIds).toEqual([]);
+    releaseRiskLab(jsonResponse(200, [STRESS]));
+
+    await waitFor(() => {
+      expect(sentIds).toEqual([{ ids: ["u1", "u2"] }]);
+    });
+  });
+
   it("filtre par module", async () => {
     const user = userEvent.setup();
     stubResults();

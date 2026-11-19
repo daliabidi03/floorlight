@@ -12,6 +12,7 @@ import {
   getListPortfoliosQueryKey,
   getListPortfolioTransactionsQueryKey,
   type ListPortfolioPositionsStatus,
+  type listPortfoliosResponse,
   useGetPortfolio,
   useGetPortfolioAllocation,
   useListPortfolioPositions,
@@ -36,9 +37,29 @@ export function usePortfolios(isEnabled = true) {
   };
 }
 
-/** Un portefeuille : liquidités, valeur investie, valeur totale et gain depuis le début (UI-03). */
+/**
+ * Un portefeuille : liquidités, valeur investie, valeur totale et gain depuis le début (UI-03).
+ * La liste de mes portefeuilles porte déjà chacun, construit de la même façon par le serveur
+ * (PortfolioResponse.from) : tant qu'elle est fraîche, le portefeuille en vient, sans seconde
+ * requête (NFR-01, ADR-094) ; ensuite, il se relit seul.
+ */
 export function usePortfolio(portfolioId: string) {
-  const query = useGetPortfolio(portfolioId, { query: { retry: false } });
+  const queryClient = useQueryClient();
+  const query = useGetPortfolio(portfolioId, {
+    query: {
+      retry: false,
+      initialData: () => {
+        const list = queryClient.getQueryData<listPortfoliosResponse>(getListPortfoliosQueryKey());
+        const listed =
+          list?.status === 200 ? list.data.find((item) => item.id === portfolioId) : undefined;
+        return listed === undefined
+          ? undefined
+          : { data: listed, status: 200 as const, headers: new Headers() };
+      },
+      initialDataUpdatedAt: () =>
+        queryClient.getQueryState(getListPortfoliosQueryKey())?.dataUpdatedAt,
+    },
+  });
   return {
     portfolio: query.data?.status === 200 ? query.data.data : null,
     isLoading: query.isPending,

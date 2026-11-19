@@ -156,7 +156,7 @@ export function ValueCurve({
         </span>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-24 -bottom-6 font-numeric text-xs text-text-muted"
+          className="pointer-events-none absolute right-0 -bottom-6 font-numeric text-xs text-text-muted"
         >
           {formatDate(last?.day ?? "")}
         </span>

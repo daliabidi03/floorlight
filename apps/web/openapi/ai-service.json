@@ -7623,6 +7623,138 @@
         ]
       }
     },
+    "/api/v1/ai/my-analyses": {
+      "get": {
+        "tags": [
+          "Calculs longs"
+        ],
+        "summary": "Mes prédictions, entraînements, recommandations, analyses d'actifs et calculs, en une lecture",
+        "operationId": "getMyAiAnalyses",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAiAnalysesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/ai/admin/results": {
       "get": {
         "tags": [
@@ -10423,6 +10555,87 @@
           "families"
         ],
         "title": "ModelsGuideResponse"
+      },
+      "MyAiAnalysesResponse": {
+        "properties": {
+          "predictionAnalyses": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PredictionAnalysisResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predictionanalyses",
+            "description": "Mes prédictions gardées, comme `GET /prediction-analyses` ; null sans la permission d'utiliser l'IA (ai:use)"
+          },
+          "agentRuns": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AgentRunSummaryResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agentruns",
+            "description": "Mes entraînements de l'agent, comme `GET /agent-runs` ; null sans la permission d'utiliser l'IA (ai:use)"
+          },
+          "recommendations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RecommendationSummaryResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendations",
+            "description": "Mes recommandations, comme `GET /portfolio-recommendations/mine` ; null sans la permission d'utiliser l'IA (ai:use)"
+          },
+          "assetAnalyses": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AssetAnalysisResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assetanalyses",
+            "description": "Mes analyses d'actifs gardées, comme `GET /asset-analyses` ; null sans la permission d'utiliser l'IA (ai:use)"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/JobResponse"
+            },
+            "type": "array",
+            "title": "Jobs",
+            "description": "Mes calculs longs, comme `GET /jobs`"
+          }
+        },
+        "type": "object",
+        "required": [
+          "predictionAnalyses",
+          "agentRuns",
+          "recommendations",
+          "assetAnalyses",
+          "jobs"
+        ],
+        "title": "MyAiAnalysesResponse"
       },
       "PastResultResponse": {
         "properties": {

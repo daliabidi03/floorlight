@@ -70,6 +70,39 @@ const ADMIN_PERMISSIONS = [
   "game_room:play",
 ];
 
+/** Le compte administrateur de l'interface seule (API simulée). */
+const INTERFACE_ADMIN_ACCOUNT = {
+  id: "11111111-2222-3333-4444-555555555555",
+  email: "admin@floorlight.test",
+  displayName: "Admin (démo)",
+  accountType: "COLLABORATOR",
+  status: "ACTIVE",
+  roles: ["ADMIN"],
+  permissions: ADMIN_PERMISSIONS,
+  isTotpEnabled: false,
+  isLocked: false,
+  isDemo: false,
+  isExampleAccount: false,
+  lockedUntil: null,
+  failedLoginCount: 0,
+  createdAt: "2026-10-27T08:00:00Z",
+  lastLoginAt: "2026-10-27T09:00:00Z",
+};
+
+/** Liste de suivi de l'interface seule (EXT-42) : Coca-Cola suivi. */
+const INTERFACE_WATCHLIST = {
+  items: [
+    {
+      symbol: "KO",
+      name: "Coca-Cola",
+      assetClass: "EQUITY",
+      currency: "USD",
+      addedAt: "2026-10-27T08:00:00Z",
+    },
+  ],
+  limit: 50,
+};
+
 /**
  * Session simulée d'un administrateur : renouvellement du jeton, profil, préférences. Les
  * préférences enregistrées sont relues ensuite, comme le ferait le serveur.
@@ -90,27 +123,7 @@ async function mockAdminSession(page: Page): Promise<void> {
       json: { accessToken: "jeton-e2e", accessTokenExpiresAt: "2099-01-01T00:00:00Z" },
     }),
   );
-  await page.route("**/api/v1/me", (route) =>
-    route.fulfill({
-      json: {
-        id: "11111111-2222-3333-4444-555555555555",
-        email: "admin@floorlight.test",
-        displayName: "Admin (démo)",
-        accountType: "COLLABORATOR",
-        status: "ACTIVE",
-        roles: ["ADMIN"],
-        permissions: ADMIN_PERMISSIONS,
-        isTotpEnabled: false,
-        isLocked: false,
-        isDemo: false,
-        isExampleAccount: false,
-        lockedUntil: null,
-        failedLoginCount: 0,
-        createdAt: "2026-10-27T08:00:00Z",
-        lastLoginAt: "2026-10-27T09:00:00Z",
-      },
-    }),
-  );
+  await page.route("**/api/v1/me", (route) => route.fulfill({ json: INTERFACE_ADMIN_ACCOUNT }));
   await mockMarketData(page);
   await mockPortfolios(page);
   await mockTrading(page);
@@ -140,20 +153,7 @@ async function mockAdminSession(page: Page): Promise<void> {
   // Liste de suivi de l'interface seule (EXT-42) : Coca-Cola suivi ; les changements sont
   // acceptés et renvoient la liste, comme le serveur
   await page.route(/\/api\/v1\/me\/watchlist/, (route) =>
-    route.fulfill({
-      json: {
-        items: [
-          {
-            symbol: "KO",
-            name: "Coca-Cola",
-            assetClass: "EQUITY",
-            currency: "USD",
-            addedAt: "2026-10-27T08:00:00Z",
-          },
-        ],
-        limit: 50,
-      },
-    }),
+    route.fulfill({ json: INTERFACE_WATCHLIST }),
   );
   await mockAi(page);
   // WebSocket simulé : la connexion s'ouvre sans serveur STOMP, donc sans cotation en direct
@@ -165,6 +165,17 @@ async function mockAdminSession(page: Page): Promise<void> {
     }
     await route.fulfill({ json: savedPreferences });
   });
+  // L'ouverture en une lecture (ADR-094) : les mêmes réponses que les lectures séparées ci-dessus
+  await page.route("**/api/v1/me/startup", (route) =>
+    route.fulfill({
+      json: {
+        profile: INTERFACE_ADMIN_ACCOUNT,
+        preferences: savedPreferences,
+        avatar: null,
+        watchlist: INTERFACE_WATCHLIST,
+      },
+    }),
+  );
 }
 
 /** Extrait du catalogue du moteur de marché, pour l'interface seule (API simulée). */
@@ -918,4 +929,23 @@ export async function openAdminSession(page: Page): Promise<void> {
   } else {
     await mockAdminSession(page);
   }
+}
+
+/**
+ * Les blocs du tableau de bord sous la ligne de flottaison ne se lisent qu'en devenant visibles
+ * (NFR-01, ADR-094) : on descend jusqu'à chacun, comme un lecteur, jusqu'à ce qu'aucun n'attende.
+ * Le tableau de bord d'un compte avec un portefeuille en a au moins un ; il n'existe qu'une fois
+ * le portefeuille arrivé : on l'attend d'abord. Un bloc montré peut en contenir un autre.
+ */
+export async function revealDeferredSections(page: Page): Promise<void> {
+  await expect(page.locator("[data-deferred-section]").first()).toBeAttached();
+  const waiting = page.locator('[data-deferred-section="waiting"]');
+  await expect(async () => {
+    await page.evaluate(() => {
+      document
+        .querySelector('[data-deferred-section="waiting"]')
+        ?.scrollIntoView({ block: "center" });
+    });
+    await expect(waiting).toHaveCount(0, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
 }

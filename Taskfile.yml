@@ -373,6 +373,13 @@ tasks:
     cmds:
       - node docs/captures/design/lighthouse-session.mjs {{.CLI_ARGS}}
 
+  requests:measure:
+    desc: Requêtes par écran d'un rôle, sur la plateforme réelle (task requests:measure -- sortie.jsonl trader)
+    # Mot de passe des comptes de démonstration (DEMO_ACCOUNTS_PASSWORD), lu dans .env
+    dotenv: [".env"]
+    cmds:
+      - node infra/scripts/measure-requests.mjs {{.CLI_ARGS}}
+
   rapport:
     desc: Exporter le rapport technique et le guide de compréhension (PDF) et la présentation (PDF, PPTX) de docs/rapport (environ 10 min)
     cmds:

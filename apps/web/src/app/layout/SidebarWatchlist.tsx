@@ -6,6 +6,7 @@ import { useWatchlist } from "@/features/markets/hooks/useWatchlist";
 import { LivePrice } from "@/features/markets/components/LivePrice";
 import { PriceChange } from "@/features/markets/components/PriceChange";
 import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
+import type { WatchedInstrumentResponse } from "@/shared/lib/api/generated/core-api";
 
 /** Les premières lignes de la liste, au bas de la barre : le reste est au tableau de bord. */
 const SHOWN_ITEMS = 5;
@@ -21,15 +22,23 @@ const DEFAULT_TICK_SIZE = "0.01";
 export function SidebarWatchlist() {
   const { watchlist, isLoading } = useWatchlist();
   const items = (watchlist?.items ?? []).slice(0, SHOWN_ITEMS);
+
+  if (isLoading || items.length === 0) {
+    return null;
+  }
+  return <WatchedLines items={items} />;
+}
+
+/**
+ * Les lignes de la liste, avec leurs cours en direct. Le catalogue (pas de cotation, logos) n'est
+ * lu que s'il y a des lignes à montrer : une liste vide ne coûte aucune requête de plus (NFR-01).
+ */
+function WatchedLines({ items }: { items: WatchedInstrumentResponse[] }) {
   const { quotes } = useLiveQuotes(items.map((item) => item.symbol));
   const { instruments } = useInstrumentCatalogue();
   const tickSizes = new Map(
     instruments.map((instrument) => [instrument.symbol, instrument.tickSize]),
   );
-
-  if (isLoading || items.length === 0) {
-    return null;
-  }
   return (
     <section aria-labelledby="sidebar-watchlist" className="border-t border-border px-3 pt-4 pb-3">
       <h2 id="sidebar-watchlist" className="px-3 pb-2 font-sans text-xs text-text-muted">

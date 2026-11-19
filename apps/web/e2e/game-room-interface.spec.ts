@@ -2,7 +2,23 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { INTERFACE_GAME_RUN_ID, mockFinishedGameRun } from "./interface-game-room";
-import { collectConsoleProblems, isAgainstRunningStack, openAdminSession } from "./session";
+import {
+  collectConsoleProblems,
+  INTERFACE_MARKETS,
+  isAgainstRunningStack,
+  openAdminSession,
+} from "./session";
+
+/** Le mode des données de la salle simulée, lu seul ou avec l'ouverture (ADR-094). */
+const SIMULATED_STATUS = {
+  mode: "SIMULATED",
+  source: "SIMULATED",
+  isFeedRunning: true,
+  isSessionScheduleEnforced: false,
+  tickIntervalMs: 1000,
+  replay: null,
+  realDelayed: null,
+};
 
 /**
  * Le cadre de l'application, sans gateway : l'état du marché, le bandeau des cotations, la cloche
@@ -13,22 +29,23 @@ async function mockFrame(page: Page): Promise<void> {
     route.fulfill({ json: { unreadCount: 0 } }),
   );
   await page.route("**/api/v1/market/status", (route) =>
-    route.fulfill({
-      json: {
-        mode: "SIMULATED",
-        source: "SIMULATED",
-        isFeedRunning: true,
-        isSessionScheduleEnforced: false,
-        tickIntervalMs: 1000,
-        heartbeatAt: new Date().toISOString(),
-        replay: null,
-        realDelayed: null,
-      },
-    }),
+    route.fulfill({ json: { ...SIMULATED_STATUS, heartbeatAt: new Date().toISOString() } }),
   );
   await page.route(/\/api\/v1\/quotes\?/, (route) => route.fulfill({ json: [] }));
   // La puce « Alertes » de la barre du haut (EXT-89) lit les alertes de prix sur chaque écran
   await page.route("**/api/v1/me/price-alerts", (route) => route.fulfill({ json: [] }));
+  // Les mêmes, lues ensemble à l'ouverture (ADR-094)
+  await page.route("**/api/v1/me/notifications/summary", (route) =>
+    route.fulfill({ json: { unreadCount: 0, priceAlerts: [] } }),
+  );
+  await page.route("**/api/v1/market/opening", (route) =>
+    route.fulfill({
+      json: {
+        status: { ...SIMULATED_STATUS, heartbeatAt: new Date().toISOString() },
+        markets: INTERFACE_MARKETS,
+      },
+    }),
+  );
 }
 
 /**

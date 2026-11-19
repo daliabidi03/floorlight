@@ -752,3 +752,54 @@ def test_the_administration_finds_the_results_of_everyone(
     assert [item["name"] for item in searched] == ["Résultat à retrouver"]
     assert missed == []
     assert refused.status_code == 403
+
+
+def test_my_analyses_give_what_the_four_separate_lists_give(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+) -> None:
+    """« Mes analyses » en une lecture (NFR-01, ADR-094) : ce que donnent les quatre listes."""
+    owner = uuid4()
+    api.post("/api/v1/market/backtests", json=backtest_body(), headers=trader(owner))
+    worker.run_once()
+    cancelled = api.post(
+        "/api/v1/market/backtests", json=backtest_body(), headers=trader(owner)
+    ).json()
+    api.post(f"/api/v1/market/jobs/{cancelled['jobId']}/cancel", headers=trader(owner))
+
+    grouped = api.get("/api/v1/market/my-analyses", headers=trader(owner)).json()
+
+    assert len(grouped["backtests"]) == 1
+    assert len(grouped["jobs"]) == 2
+    for part, route in (
+        ("backtests", "/api/v1/market/backtests"),
+        ("strategyStudies", "/api/v1/market/strategy-studies"),
+        ("pairsBacktests", "/api/v1/market/pairs-backtests"),
+        ("jobs", "/api/v1/market/jobs"),
+    ):
+        assert grouped[part] == api.get(route, headers=trader(owner)).json(), part
+    assert api.get("/api/v1/market/my-analyses", headers=trader(uuid4())).json() == {
+        "backtests": [],
+        "strategyStudies": [],
+        "pairsBacktests": [],
+        "jobs": [],
+    }
+
+
+def test_without_the_strategy_permission_my_analyses_hold_only_my_jobs(
+    api: TestClient, trader: Callable[..., dict[str, str]]
+) -> None:
+    analyst = trader(uuid4(), ("ai:use",))
+
+    grouped = api.get("/api/v1/market/my-analyses", headers=analyst)
+
+    assert grouped.status_code == 200
+    assert grouped.json() == {
+        "backtests": None,
+        "strategyStudies": None,
+        "pairsBacktests": None,
+        "jobs": [],
+    }
+    assert api.get("/api/v1/market/my-analyses").status_code == 401

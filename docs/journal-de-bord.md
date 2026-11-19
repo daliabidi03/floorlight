@@ -5,6 +5,75 @@
 
 ---
 
+## 19/11/2026 (nuit, 1 h à 5 h) — Requêtes par page : vérifiées sur la plateforme réelle, en ligne, PR #68 fusionnée
+
+### Fait
+
+- **Construction par familles** (core-api ; market-engine, market-feed, news-feed, market-jobs, official-data ; ai-service ; ai-jobs ; web), 15 Go libres exigés avant chacune (10 pour web), cache vidé entre deux. Le réseau a lâché plusieurs fois (DNS de BuildKit, PyPI, npm) : images de base récupérées d'abord par le démon, familles relancées, rien d'autre de touché.
+- **Mise en ligne** conteneur par conteneur, web en dernier, chacun en bonne santé avant le suivant ; étiquettes `retour-nfr01` (images d'avant) et `en-ligne-nfr01` (images en service).
+- **1re série réelle** (2 h 11 → 2 h 53) : 294 réussis, 2 échecs, 8 non lancés (le budget de requêtes, qui dépend des autres). Les deux échecs, rejoués seuls, se reproduisaient : corrigés à leur cause, chacun avec un test qui le reproduit.
+  1. `dashboard.spec.ts`, administrateur : un lien `?onglet=widgets` n'affichait plus les widgets, différés jusqu'à devenir visibles (régression de cette PR). Un lien qui nomme un onglet ou un portefeuille l'affiche tout de suite (`DeferredSection.test.tsx`).
+  2. `screens.spec.ts`, écrans publics : décalage de 0,00008 sur la fiche d'une obligation. L'échelle de prix du graphique passait de 76 à 68 px puis revenait. **Déjà présent sur `main`** (mesuré en remettant un instant l'image d'avant) : les cours du jour l'ont fait apparaître. Largeur minimale de 80 px (`InstrumentChartCard.test.tsx`).
+- **Budget de requêtes**, lancé seul : l'analyste à 16 sur son tableau de bord. Ses widgets (sans portefeuille) partaient 600 px avant d'arriver à l'écran : ils se chargent maintenant en y arrivant (`DeferredWidgets.test.tsx`).
+- **2e série réelle complète** sur l'état final (3 h 36 → 4 h 16) : **304 réussis, aucun échec, aucun nouvel essai**, budget de requêtes compris (8 sur 8).
+- Web : ESLint, tsc, Vitest 1 695 verts sur le commit final.
+- **Mesure « après »** (`docs/evaluations/requetes-par-page-2026-11-18.md`) : 15 requêtes au plus au premier écran de chaque page, pour les quatre rôles (avant : jusqu'à 30) ; page entière, les tableaux de bord de l'apprenant et de l'administrateur montent à 21 à 24, lus au fil du défilement.
+- **Lighthouse téléphone** des quatre tableaux de bord : médianes 96 à 98, accessibilité 100, décalage au plus 0,014.
+
+### Problèmes ouverts
+
+- Les 429 des logos de `/markets` (sans jeton, quota par adresse IP) quand on fait défiler tout le catalogue : hors périmètre (ADR-094).
+- Les captures des rôles, réécrites par chaque série réelle, sont mises de côté dans un stash (`git stash list`) : la référence versionnée reste celle du 17/11.
+- La série réelle réécrit ces captures à chaque passage : à faire écrire ailleurs que dans `docs/`.
+
+---
+
+## 18/11/2026 (journée) — Requêtes par page : mesurées, réduites, prêtes pour la nuit (NFR-01, SEC-06, ADR-094)
+
+Demande : [`docs/demandes/2026-11-18-requetes-par-page.md`](demandes/2026-11-18-requetes-par-page.md). Branche `feature/NFR-01-requetes-par-page`.
+
+### Fait
+
+- **Mesure avant**, écran par écran, pour les quatre rôles, sur la plateforme en ligne : [`docs/evaluations/requetes-par-page-2026-11-18.md`](evaluations/requetes-par-page-2026-11-18.md), script `task requests:measure`.
+  - Le cadre coûte 11 requêtes authentifiées à chaque chargement complet.
+  - Au-delà de 15 : tableaux de bord 21 à 30, Mes analyses 21 à 24, stress testing 20, Portefeuilles 16, trois écrans d'administration 16 à 17.
+  - Par le menu : 1 à 15, déjà bien servi par le cache.
+- **Réduites à la cause** (ADR-094) :
+  - cinq lectures groupées, une par module ou service, chaque partie rangée dans le cache de sa lecture séparée : ouverture (compte, cloche, marché) et Mes analyses (moteur, IA) ;
+  - catalogue et glossaire gardés le temps de la visite ;
+  - blocs du bas des tableaux de bord lus en devenant visibles ;
+  - portefeuille repris de la liste ;
+  - liste de suivi sans catalogue quand elle est vide ;
+  - auteurs des résultats demandés une fois au lieu de trois.
+- **Mesure intermédiaire** sur une construction de l'interface servie à côté de la plateforme en ligne (sans les nouvelles routes, encore hors ligne) : premier écran du tableau de bord de 29 à 20 (apprenant) et de 30 à 17 (administrateur), aucun doublon. Les lectures groupées en retirent encore 6 une fois en ligne.
+- **Défaut trouvé sur `main`** : `routes.test.tsx` échouait sur `/dali`. Le lot D avait renommé la page « Assistant Dali » sans le titre de l'écran, et Vitest n'avait pas été relancé après cette correction de la nuit. Corrigé (`f743b829`).
+- **Vérifié** :
+  - lint, typecheck, Prettier ;
+  - Vitest 1 690 sur 1 690 ;
+  - parcours d'interface 458 sur 458 ;
+  - core-api `verify` 1 097 tests, 0 échec ;
+  - market-engine 1 058 tests unitaires et intégrations ciblées ;
+  - ai-service 202 tests unitaires et intégration ciblée ;
+  - rejeu et jeu d'évaluation de Dali verts avec le corpus régénéré.
+- **Parcours réel écrit** : `e2e/request-budget.spec.ts` vérifie, pour chaque rôle, au plus 15 requêtes par écran et cinq écrans en trois secondes sans 429. Il est lancé seul, après tous les autres.
+
+### Prochaine étape (nuit, comme d'habitude)
+
+Série réelle complète, fusion si tout est vert, puis mise en ligne conteneur par conteneur avec étiquette de retour :
+
+1. core-api ;
+2. market-engine et ses workers ;
+3. ai-service et ai-jobs ;
+4. web.
+
+Ensuite : la mesure « après » et le journal.
+
+### Problèmes ouverts
+
+- **Logos de `/markets`** : un défilement très rapide de tout le catalogue (1 150 lignes) dépasse le quota de l'adresse IP pour les images. L'image laisse alors place au monogramme. C'est hors du quota du compte, donc hors de cette demande ; à traiter à part (logos servis comme fichiers statiques, par exemple).
+
+---
+
 ## 18/11/2026 (nuit, 1 h à 7 h) — Lots A à E vérifiés, fusionnés (PR #62 à #66) et en ligne
 
 `main` = `f1fe4c9a`, même arbre que la pointe vérifiée du lot E (`7e4009c3`, `git diff` vide). En ligne : les images construites depuis cet arbre.

@@ -11,6 +11,7 @@ import {
   INTERFACE_STRUCTURE_ONLY,
   isAgainstRunningStack,
   openAdminSession,
+  revealDeferredSections,
   signIn,
   signInAsNewClient,
 } from "./session";
@@ -66,6 +67,8 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
     // Tableau de bord (UI-02, EXT-89) : la vue d'ensemble, puis les widgets du portefeuille dans
     // leur onglet et le mode « Personnaliser »
     await page.goto("/dashboard");
+    // L'administrateur supervise d'abord : son portefeuille est plus bas, lu à l'approche (ADR-094)
+    await revealDeferredSections(page);
     await expect(page.getByRole("region", { name: /Valeur du portefeuille/ })).toBeVisible();
     await expect(page.getByRole("region", { name: /Gain \/ perte/ })).toContainText(
       /Feu rouge · 100\/100/,
