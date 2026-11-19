@@ -5,6 +5,28 @@
 
 ---
 
+## 19-20/11/2026 (nuit, 21 h à 1 h) — Stress testing professionnel en ligne, après deux retours en arrière et trois corrections
+
+Deuxième demande du soir : retirer les étiquettes des lots fusionnés (`retour-ext131-160`, `en-ligne-ext131-160`, `retour-nfr01`, `en-ligne-nfr01`), garder `retour-ext161`, `latest` et toute image en service, puis reprendre `plan-ext161` à la construction. Déroulé complet et chiffres : `docs/rapport/rapport-ext161-180.md` § 7.
+
+### Fait
+
+- Étiquettes retirées après lecture de `docker image ls --tree`, sauf `floorlight-gateway:retour-ext131-160`, seul nom de l'image en service du gateway. Mac 22,95 Go et Docker 17,8 Go libres après le trim ; swap jamais au-dessus de 6,5 Go.
+- Construction par familles, cache purgé entre chaque, mise en ligne conteneur par conteneur (chacun sain avant le suivant), étiquettes `en-ligne-ext161`.
+- **Premier rouge (série réelle, `demo-story`)** : `/stress-testing/results/:runId` construit mais absent de `navigation.ts`, seule source des routes : « Page introuvable ». Retour aux étiquettes ; test qui le reproduit (chaque écran construit a sa route), correction `08064d53`, corpus de Dali régénéré (titre et permission de la page).
+- **Critique des captures** : « Écart moyen 1,0 » sous « 0,9 point en moyenne » (l'API arrondissait 0,946 à 0,95, l'écran à 1,0) ; les points partent exacts, test de non-régression ; « Lu, p. 43 » ne se coupe plus sur téléphone (`976cc02a`).
+- **Second rouge (Lighthouse, page des résultats)** : 85, accessibilité 99, décalage 0,23. Retour aux étiquettes ; la page attend la première réponse du guide (le verdict passait d'un squelette de 160 px à sa hauteur et poussait la page), le verdict porte un `h2` ; un premier essai attendait l'état d'erreur du guide et bouclait, le test l'a montré (`0d8edbcb`).
+- Vérification finale sur `0d8edbcb` : série réelle **304 réussis, 0 échec**, 319 sautés (interface seule), aucune nouvelle tentative, `exit=0` (0 h 20 → 0 h 57) ; Lighthouse téléphone, machine calme : page des résultats 93, `/stress-testing` 91, accessibilité 100 et décalage 0 aux deux (sous charge, la page des résultats avait fait 86 : les deux mesures sont publiées) ; captures « après » à 1 440, 768 et 390 px, console sans erreur ni avertissement ; web 1 729 Vitest, risk-lab 468, Dali 123, infrastructure 54.
+- Matrice : EXT-161 à EXT-180 en ✅.
+
+### Problèmes ouverts
+
+- « Dans le rouge, 3 sur 4 » compte aussi une banque qui résiste avec un indicateur en zone rouge (rapport § 8).
+- Captures pleine page des onglets : les cartes montées au défilement restent noires (avant comme après) ; les captures par carte les montrent.
+- Swap entre 6 et 6,5 Go sur 7 pendant toute la nuit : à surveiller avant les prochaines séries.
+
+---
+
 ## 19/11/2026 (soir, 19 h 40) — Série de nuit EXT-161 non lancée : pas assez d'espace pour construire
 
 Demande du soir : lancer `plan-ext161` tout de suite, après avoir libéré uniquement le cache de construction ancien, les images orphelines et les artefacts régénérables ignorés du dépôt.

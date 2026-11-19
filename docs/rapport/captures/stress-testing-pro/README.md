@@ -1,4 +1,5 @@
 # Captures du stress testing, avant et après la mission EXT-161 à EXT-180
 
 - `avant/` : la plateforme en ligne le 18/11/2026 à 22 h 45 (`main` 9be5f0cc), compte analyste, 1 440 et 390 px ; pages entières (une page de téléphone plus haute que 16 000 px est réduite pour tenir dans le format WebP). `mesures.jsonl` : mots visibles par page (`words`) et mots de phrases (`prose`).
-- `apres/` : la même chose sur la plateforme mise à jour, après la mise en ligne de la nuit du 19 au 20/11.
+- `apres/` : la même chose sur la plateforme mise à jour (`0d8edbcb`, 20/11/2026 à 0 h 57), plus la page des résultats d'un stress test (`analyste_stress-testing_results-*`) et, à 1 440, 768 et 390 px : la carte « Notre modèle face à l'EBA » avant et après le bouton de recalage (`eba-avant-*`, `eba-apres-*`), la carte « Cotées, non testées » (`non-testees-*`), les onglets et une fiche banque. `console.json` : aucune erreur ni aucun avertissement de la console aux trois largeurs.
+- Limite des captures pleine page des onglets (avant comme après) : les cartes du bas ne sont montées qu'au défilement et restent noires ; les captures par carte les montrent en entier.

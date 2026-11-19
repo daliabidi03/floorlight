@@ -71,6 +71,8 @@ Sur 56 banques du stress test européen 2025, stressées par notre chaîne sous 
 - Exemples à la main : moindres carrés, déduction et verrou (F-ST-28), parts de Shapley (F-ST-29), profil d'une banque cotée et produit net bancaire refait pour chaque banque (F-ST-30), écart cumulé à la base et corrélation des rangs avec ex aequo (F-ST-31), canaux d'exposition et recalage exact sur des banques fictives (F-ST-32).
 - Contre la triche : changer la baisse publiée d'une banque ne change pas sa propre prédiction (cinq blocs, une banque, un pays).
 
+Après les corrections de la nuit (20/11, 0 h 08) : web 1 729 tests Vitest, dont les premiers de la page des résultats (ordre des titres, attente du guide, guide en erreur) et « chaque écran construit a sa route » ; risk-lab 468 tests (`pytest -m "not integration"`), dont « les points partent exacts » ; Dali 123 tests Maven et contrôles d'infrastructure 54, verts après la régénération du corpus.
+
 ## 6. Décisions prises seul (ADR-095)
 
 | | Décision |
@@ -89,7 +91,28 @@ Erreurs trouvées en chemin et corrigées à leur cause : un test Vitest rouge s
 
 Prévu : construction des images (risk-lab, risk-jobs, core-api pour le corpus de Dali, web), mise en ligne conteneur par conteneur avec étiquette de retour, `task test:e2e:stack` complet, Lighthouse sur téléphone des écrans du stress testing (cible 90, accessibilité 100), captures « après » et mots visibles, fusion seulement si tout est vert.
 
-**État au 19/11, 19 h 40 : non exécuté, faute d'espace disque.** Après le nettoyage autorisé (artefacts régénérables ignorés du dépôt, cache de construction de plus de 48 h, images orphelines), le Mac avait 8,35 Go libres (7,90 avant) et le disque de Docker 6,5 Go ; la règle demande 15 Go avant chaque famille d'images. Les étiquettes de retour `retour-ext161` sont posées sur les images exactes en service (risk-lab, risk-jobs, core-api, web). Rien n'a été construit ni mis en ligne : la plateforme en service est celle d'avant, et la PR #69 n'est pas fusionnée. Le code de la branche reste vérifié par ses tests (partie 5), pas encore sur la plateforme réelle.
+Le déroulé, avec ses deux retours en arrière :
+
+| Heure | Étape | Résultat |
+|---|---|---|
+| 19/11, 19 h 40 | Espace disque après le nettoyage autorisé | 8,35 Go sur le Mac (7,90 avant) : sous les 15 Go par famille, rien construit |
+| vers 21 h | Étiquettes des lots fusionnés retirées (autorisé), sauf la seule qui nomme l'image en service du gateway | Mac 22,95 Go, Docker 17,8 Go libres |
+| 21 h 04 → 21 h 24 | Étiquettes `retour-ext161` sur les images exactes en service ; construction par familles (risk-lab et risk-jobs, core-api, web), cache purgé entre chaque | vert ; Mac jamais sous 22 Go |
+| 21 h 25 | Mise en ligne conteneur par conteneur, chacun sain avant le suivant ; routes vérifiées par le gateway | `/untested-banks` (BTE, 5 chiffres), `/supervisory-comparisons` (4 sources, 56 banques recalées, chiffres de l'évaluation au centième), 401 sans jeton |
+| 21 h 36 | Série réelle | **rouge** : ouvrir un stress test depuis Mes analyses menait à « Page introuvable » (`/stress-testing/results/:runId` absent de `navigation.ts`) ; série arrêtée, **retour aux étiquettes** vers 21 h 50 |
+| 21 h 58 | Correction `08064d53` (test : chaque écran construit a sa route), core-api et web reconstruits, remis en ligne | série 22 h 17 → 22 h 57 : 304 réussis, 0 échec |
+| 23 h 00 | Critique des captures : « Écart moyen 1,0 » sous la phrase « 0,9 point » (double arrondi : 0,946 → 0,95 → 1,0) ; « Lu, p. 43 » coupé sur téléphone | correction `976cc02a` (points envoyés exacts, test), série 23 h 16 → 23 h 54 : 304 réussis, 0 échec |
+| 23 h 55 | Lighthouse téléphone | `/stress-testing` 96, accessibilité 100 ; page des résultats **rouge** (85, accessibilité 99, décalage 0,23) : **retour aux étiquettes** à 23 h 58 |
+| 20/11, 0 h 08 | Correction `0d8edbcb` : la page attend la première réponse du guide (le verdict poussait la page), `h2` du verdict ; tests de composant | web reconstruit, les quatre remis en ligne à 0 h 10 |
+| 0 h 11 et 0 h 16 | Lighthouse téléphone, médiane de trois passages | sous charge 6 à 8 : résultats 86 (69, 94, 86), stress testing 91 ; machine calme : **résultats 93** (72, 93, 93), **stress testing 91** (72, 95, 91) ; accessibilité **100** et décalage **0** aux deux mesures |
+| 0 h 20 → 0 h 57 | Série réelle complète sur `0d8edbcb` | **304 réussis, 0 échec**, 319 sautés (propres à l'interface seule), aucune nouvelle tentative, `exit=0` |
+| 0 h 57 | Captures « après » (`captures/stress-testing-pro/apres/`) | console sans erreur ni avertissement à 1 440, 768 et 390 px ; aucun défilement horizontal |
+
+**Les deux mesures Lighthouse sont publiées** : la première, sous charge, laissait la page des résultats à 86 ; la seconde, machine calme, à 93. La charge de la machine disperse les passages (69 à 94 dans une même médiane) ; c'est la raison de la seconde mesure, pas un tri des bons chiffres.
+
+**Mots visibles** (analyste) : `/stress-testing` 1 306 → 1 405 à 1 440 px, 1 443 → 1 541 sur téléphone, soit la carte « Cotées, non testées » et le recalage ; `/stress-testing/published` inchangé (94 et 93) ; page des résultats, nouvelle : 1 137 et 1 275.
+
+**Critique de design (docs/02 § 11), faite seul** : les trois sous-agents de la session étaient déjà utilisés. Corrigé : le double arrondi, la coupure de « Lu, p. 43 », le décalage et l'ordre des titres de la page des résultats. Gardé, avec sa raison, dans la partie 8 : « Dans le rouge, 3 sur 4 » compte aussi une banque qui résiste avec un indicateur en zone rouge.
 
 ## 8. Ce qui reste, avec la raison
 
@@ -97,4 +120,5 @@ Prévu : construction des images (risk-lab, risk-jobs, core-api pour le corpus d
 - **Le recalage face à l'EBA** classe mieux les banques surtout grâce au résultat avant provisions ; des canaux plus fins (immobilier commercial, couvertures de taux, assurance) demanderaient des données que l'EBA ne publie pas banque par banque.
 - **Licence des états financiers du CMF** : à confirmer avant toute diffusion publique.
 - **Deux limites du modèle vues sur une vraie banque** : les créances classées croissent en proportion de leur niveau de départ (la BNA, à 22,5 %, perd presque tout son capital sous une récession sévère) ; le ROE n'a plus de sens quand les fonds propres approchent de zéro.
+- **« Dans le rouge, 3 sur 4 »** (page des résultats) compte les banques qui ont au moins un indicateur en zone rouge, y compris une banque qui « résiste » avec seulement sa rentabilité en rouge ; le libellé mériterait de le dire. Vu à la critique des captures du 20/11, laissé tel quel la nuit pour ne pas changer un écran après sa dernière série réelle.
 - **L'histoire de démonstration** reste sur la banque fictive C, par choix (ADR-095 D4) : aucune vraie banque n'est montrée « fragile » sur un chiffre estimé.
