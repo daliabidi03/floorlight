@@ -18,10 +18,11 @@ export function AiSignalCard({ symbol }: { symbol: string | null }) {
     isEnabled: symbol !== null,
   });
   return (
-    <Card
-      title="Signal IA"
-      actions={<StatusPill tone="info">Aide à la décision, pas un ordre</StatusPill>}
-    >
+    <Card title="Signal IA">
+      {/* Dans le corps, pas dans les actions : la pastille tient même dans une carte étroite */}
+      <div className="mb-3">
+        <StatusPill tone="info">Aide à la décision, pas un ordre</StatusPill>
+      </div>
       {symbol === null ? (
         <p className="text-sm text-text-muted">Aucun instrument à lire : ouvrez une position.</p>
       ) : problem !== null ? (

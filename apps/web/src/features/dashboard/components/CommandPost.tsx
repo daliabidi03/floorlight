@@ -28,7 +28,8 @@ function heaviestSymbol(
 }
 
 /**
- * Le Poste de commande du trader (EXT-202), sur une grille de 12 colonnes : quatre chiffres ; la
+ * Le Poste de commande du trader (EXT-202), sur une grille de 12 colonnes (les proportions de la
+ * demande dès 1 536 px ; à 1 280 px, des cases plus larges pour que rien ne se serre) : quatre chiffres ; la
  * performance, la répartition et le pouls du marché ; la liste de suivi, les positions et le signal
  * IA ; le risque du portefeuille et les dernières transactions. Les deux dernières rangées sont lues
  * à l'approche (ADR-094). Ce qui compte maintenant reste à un clic, replié.
@@ -43,33 +44,33 @@ export function CommandPost({ portfolio }: { portfolio: PortfolioResponse }) {
     <div className="flex flex-col gap-6">
       <TraderKpis portfolio={portfolio} />
       <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-7">
+        <div className="min-w-0 xl:col-span-8 2xl:col-span-7">
           <PortfolioValueCard
             key={apiPeriod ?? "default"}
             portfolio={portfolio}
             initialPeriod={apiPeriod}
           />
         </div>
-        <div className="min-w-0 xl:col-span-2">
+        <div className="min-w-0 xl:col-span-4 2xl:col-span-2">
           <AllocationCard portfolioId={portfolio.id} currency={currency} title="Répartition" />
         </div>
-        <div className="min-w-0 xl:col-span-3">
+        <div className="min-w-0 xl:col-span-12 2xl:col-span-3">
           <MarketHeatmapWidget title="Pouls du marché" />
         </div>
       </div>
       <DeferredSection>
         <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
-          <div className="min-w-0 xl:col-span-3">
+          <div className="min-w-0 xl:col-span-6 2xl:col-span-3">
             <WatchlistWidget title="Liste de suivi" />
           </div>
-          <div className="min-w-0 xl:col-span-6">
+          <div className="min-w-0 xl:order-first xl:col-span-12 2xl:order-none 2xl:col-span-6">
             <LivePositionsWidget
               portfolioId={portfolio.id}
               currency={currency}
               title="Positions ouvertes"
             />
           </div>
-          <div className="min-w-0 xl:col-span-3">
+          <div className="min-w-0 xl:col-span-6 2xl:col-span-3">
             <AiSignalCard symbol={positions === null ? null : heaviestSymbol(positions)} />
           </div>
         </div>
