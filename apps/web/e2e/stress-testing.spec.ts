@@ -27,7 +27,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
     // La bibliothèque est repliée sous le terminal (EXT-223)
-    await page.getByRole("button", { name: "Scénarios, crises, modèles et banques" }).click();
+    await page.getByRole("button", { name: "Bibliothèque" }).click();
     await page.getByRole("tab", { name: "Modèles" }).click();
 
     const table = page.getByRole("table", { name: "Hypothèses du stress test et leurs sources" });
@@ -78,7 +78,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
     // La bibliothèque est repliée sous le terminal (EXT-223)
-    await page.getByRole("button", { name: "Scénarios, crises, modèles et banques" }).click();
+    await page.getByRole("button", { name: "Bibliothèque" }).click();
     await page.getByRole("tab", { name: "Banques" }).click();
 
     const islamic = page.getByRole("table", { name: "Banques islamiques du panel" });
@@ -182,7 +182,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
     // La bibliothèque est repliée sous le terminal (EXT-223)
-    await page.getByRole("button", { name: "Scénarios, crises, modèles et banques" }).click();
+    await page.getByRole("button", { name: "Bibliothèque" }).click();
     await page.getByRole("tab", { name: "Scénarios" }).click();
 
     const heatmap = page.getByRole("table", { name: "Scénarios et indicateurs" });
@@ -218,7 +218,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
     // La bibliothèque est repliée sous le terminal (EXT-223)
-    await page.getByRole("button", { name: "Scénarios, crises, modèles et banques" }).click();
+    await page.getByRole("button", { name: "Bibliothèque" }).click();
     await page.getByRole("tab", { name: "Modèles" }).click();
 
     await page.getByRole("button", { name: "Comparer les modèles" }).click();

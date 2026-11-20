@@ -54,6 +54,7 @@ export function TerminalHeader({
   extraActions,
   currentCrumb,
   badges,
+  isEntityTitle = false,
 }: {
   title: string;
   run: HeaderRun | null;
@@ -64,6 +65,8 @@ export function TerminalHeader({
   /** La page courante, après « Stress testing » (« Résultats », « Stress tests publiés »). */
   currentCrumb?: string;
   badges?: ReactNode;
+  /** Le titre est le nom d'un objet (le scénario d'un test) : sa place est réservée (ADR-013 D9). */
+  isEntityTitle?: boolean;
 }) {
   const timezone = usePreferencesStore((state) => state.timezone);
   // Le lien vers le terminal, seulement pour un rôle qui peut l'ouvrir (le serveur décide, l'écran masque)
@@ -122,6 +125,7 @@ export function TerminalHeader({
           </span>
         }
         isDataFirst
+        isEntityTitle={isEntityTitle}
         {...(badges === undefined ? {} : { badges })}
         actions={
           <div className="flex flex-col items-start gap-2 md:items-end">

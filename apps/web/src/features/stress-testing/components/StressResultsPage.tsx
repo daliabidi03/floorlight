@@ -64,6 +64,7 @@ export function StressResultsPage() {
       <TerminalHeader
         title={run.scenarioName}
         currentCrumb="Résultats"
+        isEntityTitle
         run={{ id: run.id, name: run.scenarioName, computedAt: run.computedAt }}
         badges={
           <>

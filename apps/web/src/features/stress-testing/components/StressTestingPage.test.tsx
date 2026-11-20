@@ -262,9 +262,7 @@ async function openGuide(user: UserEvent) {
 
 /** La bibliothèque est repliée sous le terminal (EXT-223) : l'ouvrir, puis l'un de ses onglets. */
 async function openLibrary(user: UserEvent, tab: string) {
-  await user.click(
-    await screen.findByRole("button", { name: "Scénarios, crises, modèles et banques" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Bibliothèque" }));
   await user.click(screen.getByRole("tab", { name: tab }));
 }
 

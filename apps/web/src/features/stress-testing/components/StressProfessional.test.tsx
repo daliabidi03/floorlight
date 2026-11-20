@@ -119,9 +119,7 @@ describe("Risk Lab professionnel (EXT-135 à EXT-141)", () => {
     await renderAppAt("/stress-testing");
 
     // La bibliothèque est repliée sous le terminal (EXT-223)
-    await user.click(
-      await screen.findByRole("button", { name: "Scénarios, crises, modèles et banques" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Bibliothèque" }));
     await user.click(screen.getByRole("tab", { name: "Banques" }));
     const card = await screen.findByRole("region", { name: "Banques internationales" });
     expect(within(card).getByText("BNP Paribas S.A.")).toBeVisible();

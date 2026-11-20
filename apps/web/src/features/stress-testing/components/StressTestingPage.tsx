@@ -88,7 +88,11 @@ function StressLibrary({
         >
           <span className="flex items-center gap-2">
             <Library size={18} aria-hidden="true" className="text-text-muted" />
-            Scénarios, crises, modèles et banques
+            Bibliothèque
+            {/* Ce qu'elle contient, hors du nom du bouton (un libellé tient en 3 mots, EXT-87) */}
+            <span aria-hidden="true" className="text-sm text-text-muted">
+              · scénarios, crises, modèles, banques
+            </span>
           </span>
           <ChevronDown
             size={18}

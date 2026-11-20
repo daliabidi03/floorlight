@@ -50,10 +50,10 @@ function LaunchTile({ launch, summary }: { launch: StressLaunch; summary: string
         <span className="font-display text-xl text-gain-text">
           {launch.isStarting ? "Envoi…" : "Lancer le test"}
         </span>
-        <span id={summaryId} className="text-sm text-text-muted">
-          {summary}
-        </span>
       </button>
+      <p id={summaryId} className="text-center text-sm text-text-muted">
+        {summary}
+      </p>
       {launch.blockedReason !== null && (
         <p id={reasonId} className="text-center text-xs text-text-muted">
           {launch.blockedReason}
