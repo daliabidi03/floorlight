@@ -16,6 +16,7 @@ import { MoreDetails } from "@/shared/ui/MoreDetails";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useBank } from "../hooks/useBanks";
+import { useSupervisoryComparison } from "../hooks/useInternationalBanks";
 import { useStressRuns } from "../hooks/useStressTests";
 import { SEVERITY_LABELS } from "../utils/analyses";
 import { bankStatus, indicatorText, millionsIn, originKind } from "../utils/bank-format";
@@ -71,6 +72,12 @@ function Identity({ bank }: { bank: BankDetailResponse }) {
       value: bank.bankType === "ISLAMIC" ? "Islamique" : "Conventionnelle",
     },
     { label: "Statut", value: bankStatus(bank) },
+    // EXT-186 : qui contrôle la banque, ou quel exercice la publie, et la date de ses chiffres
+    {
+      label: bank.authority === "EBA" ? "Exercice" : "Superviseur",
+      value: bank.authority === "EBA" ? "Transparence de l'EBA 2025" : "Banque centrale de Tunisie",
+    },
+    { label: "Données au", value: `31/12/${String(bank.baseYear)}`, isNumeric: true },
     {
       label: "Total des actifs",
       value: millionsIn(bank.totalAssets, bank.currency),
@@ -83,7 +90,7 @@ function Identity({ bank }: { bank: BankDetailResponse }) {
         {bank.fullName !== bank.name && <p className="text-sm text-text">{bank.fullName}</p>}
         <DataBadge kind={originKind(bank.origin)} />
       </div>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {facts.map((fact) => (
           <div key={fact.label} className="flex flex-col gap-0.5">
             <dt className="text-xs text-text-muted">{fact.label}</dt>
@@ -96,6 +103,42 @@ function Identity({ bank }: { bank: BankDetailResponse }) {
         ))}
       </dl>
     </div>
+  );
+}
+
+/**
+ * Le résultat officiel du superviseur, face au nôtre sur le même scénario (EXT-186, F-ST-31) : la
+ * baisse de CET1 publiée par l'EBA, celle de Floorlight, l'écart et sa raison.
+ */
+function OfficialResult({ code }: { code: string }) {
+  const { comparison, problem } = useSupervisoryComparison();
+  const row = comparison?.banks.find((item) => item.bankCode === code);
+  if (problem !== null || comparison === null || row === undefined) {
+    return null;
+  }
+  const facts = [
+    { label: "Baisse publiée par l'EBA", value: `${formatNumber(row.ebaDepletion, 1)} pt` },
+    { label: "Baisse selon Floorlight", value: `${formatNumber(row.ourDepletion, 1)} pt` },
+    { label: "Écart", value: `${row.gap > 0 ? "+" : ""}${formatNumber(row.gap, 1)} pt` },
+  ];
+  return (
+    <section
+      aria-labelledby="fiche-officiel"
+      className="flex flex-col gap-2 border-t border-border pt-4"
+    >
+      <h3 id="fiche-officiel" className="font-sans text-sm font-medium text-text">
+        Résultat officiel face au nôtre
+      </h3>
+      <dl className="grid grid-cols-3 gap-3">
+        {facts.map((fact) => (
+          <div key={fact.label} className="flex flex-col gap-0.5">
+            <dt className="text-xs text-text-muted">{fact.label}</dt>
+            <dd className="font-numeric text-sm text-text">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-sm text-text-muted">{row.reason}</p>
+    </section>
   );
 }
 
@@ -173,6 +216,7 @@ function BankDetail({ code }: { code: string }) {
           </div>
         ))}
       </dl>
+      {bank.authority === "EBA" && <OfficialResult code={bank.code} />}
       <PastResults code={bank.code} />
       {bank.assumptions.length > 0 && (
         <MoreDetails label="Ce qui est supposé">
