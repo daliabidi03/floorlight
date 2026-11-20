@@ -5,6 +5,25 @@
 
 ---
 
+## 20/11/2026 (matin) — Partie A : stress testing 100 % réel (PR 1, EXT-181 à EXT-190)
+
+Demande : `docs/demandes/2026-11-20-terminal-institutionnel.md`. Branche `feat/ext181-stress-reel`, partie de `main` f80a02ee. Décisions : ADR-097. Rapport : `docs/rapport/rapport-ext181-210.md` § 1.
+
+### Fait
+
+- Plus aucune banque fictive au lancement (`422 BANK_RETIRED`) ; anciens tests relisibles avec « Profil pédagogique (ancien) », banque C de la démonstration avec « Banque fictive — démonstration » ; « Fragiles » et « À surveiller » remplacent « Dans le rouge ».
+- Panneau de recherche des banques (filtres, origine du ratio, source, défaut selon le rôle, récentes en tête).
+- Banque d'Angleterre (7 banques, p. 146), Banque Zitouna (stressable, 27 lignes), comparables islamiques (Wifak, Zitouna, Dubai Islamic Bank) ; Al Rajhi écartée (téléchargement refusé).
+- Crises : taper tantrum 2013, franc suisse 2015, Brexit 2016 ajoutés ; Russie 1998, 1994, gilts 2022 écartés (hors bornes) ; « Rejouer sur une banque ».
+- Vérification : série réelle 304 réussis, 0 échec ; Lighthouse 93 / 93 / 97, accessibilité 100 ; captures sans erreur de console ; correctif du panneau à 390 px vu sur les captures.
+
+### Problèmes ouverts
+
+- Licences de la Banque d'Angleterre et des états financiers des banques : à confirmer avant toute diffusion publique.
+- Swap autour de 7 Go sur 8 pendant la série : pas de rafale de 504.
+
+---
+
 ## 19-20/11/2026 (nuit, 21 h à 1 h) — Stress testing professionnel en ligne, après deux retours en arrière et trois corrections
 
 Deuxième demande du soir : retirer les étiquettes des lots fusionnés (`retour-ext131-160`, `en-ligne-ext131-160`, `retour-nfr01`, `en-ligne-nfr01`), garder `retour-ext161`, `latest` et toute image en service, puis reprendre `plan-ext161` à la construction. Déroulé complet et chiffres : `docs/rapport/rapport-ext161-180.md` § 7.

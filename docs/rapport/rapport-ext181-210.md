@@ -78,6 +78,20 @@ Les séries des 12 pays déjà rejoués n'ont pas bougé d'un chiffre : la Russi
 
 Aucun test n'a été supprimé ni marqué « skip » ; aucune assertion métier n'a été affaiblie. Un composant a été retiré : `EuropeanBankPicker.tsx`, remplacé par le panneau de recherche (récupérable dans l'historique git).
 
-### Vérification de la PR 1
+### Vérification de la PR 1 (20/11/2026, en journée)
 
-À compléter avec la série réelle, Lighthouse et les captures.
+| Contrôle | Résultat |
+|---|---|
+| risk-lab | ruff, mypy ; 390 tests unitaires et 93 d'intégration (Postgres en conteneur) |
+| web | lint, typecheck ; Vitest 1 747 tests (322 fichiers) |
+| core-api | 119 tests de Dali (corpus régénéré avec l'ADR-097) |
+| infrastructure | 54 tests (matrice, histoire de démonstration, corpus) |
+| Mise en ligne | images `retour-ext181` posées sur les quatre images en service ; risk-lab, risk-jobs, core-api, web construits famille par famille (cache purgé entre deux, Mac 29,1 Go et Docker 15,2 Go libres avant), mis en ligne un par un, chacun sain avant le suivant ; étiquettes `en-ligne-ext181` |
+| Contrôle à travers le gateway | 14 banques, aucune fictive ; 3 comparables islamiques ; 103 résultats officiels (EBA, Fed, Banque d'Angleterre) ; 14 crises ; un profil retiré refusé (422) |
+| Série réelle complète | **304 réussis, 0 échec**, 319 sautés (interface seule), aucune nouvelle tentative, `exit=0` (11 h 03 → 11 h 43) |
+| Lighthouse téléphone, médiane de 3 | `/stress-testing` 93 ; résultats d'un test 93 ; stress tests publiés 97 ; accessibilité 100 et décalage ≤ 0,066 partout |
+| Captures | panneau, recherche, comparables, Banque d'Angleterre, fiche du Brexit, résultats d'un ancien test ; 1 440, 768 et 390 px ; console sans erreur ni avertissement (`docs/rapport/captures/stress-testing-reel/`) |
+
+**Critique des captures, et ce qui a été corrigé.** À 390 px, le panneau des banques débordait de la page (866 px) : un `fieldset` garde par défaut la largeur minimale de son contenu, ici le tableau. Corrigé (`min-w-0`), les quatre filtres passent sur deux colonnes, et la colonne du ratio dit « Publié », « Calculé » ou « Estimé » au lieu de « Comptes publiés ». Image web reconstruite et remise en ligne seule ; parcours du stress testing, de l'histoire de démonstration, des écrans et du budget de requêtes rejoués sur la plateforme réelle après ce correctif : **22 réussis, 0 échec** (10,7 min).
+
+**Écran avant.** L'état avant la mission est celui des captures « après » de la mission précédente (`docs/rapport/captures/stress-testing-pro/apres/`, `0d8edbcb`).
