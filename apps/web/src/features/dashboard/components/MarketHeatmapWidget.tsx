@@ -76,50 +76,60 @@ export function MarketHeatmapWidget({
         />
       )}
       {groups.length > 0 && (
-        <div className="flex flex-col gap-4">
-          {groups.map((group) => (
-            <section
-              key={group.assetClass}
-              aria-label={ASSET_CLASS_LABELS[group.assetClass].plural}
-            >
-              <h3 className="mb-2 text-sm text-text-muted">
-                {ASSET_CLASS_LABELS[group.assetClass].plural}
-              </h3>
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-1.5">
-                {group.tiles.map(({ instrument, live }) => {
-                  const ratio = Number(live.quote.changeRatio);
-                  return (
-                    <li key={instrument.symbol}>
-                      <Link
-                        to={`/markets/${instrument.symbol}`}
-                        className={classNames(
-                          "flex h-full flex-col gap-0.5 rounded-md px-2.5 py-2 text-sm text-text hover:outline hover:outline-1 hover:outline-border focus-visible:outline-2 focus-visible:outline-accent",
-                          heatFill(ratio),
-                        )}
-                      >
-                        <span className="flex items-center justify-between gap-1">
-                          <span className="truncate font-numeric font-medium">
-                            {instrument.symbol}
+        // Au Poste de commande, les classes se rangent côte à côte quand la case est large : trois
+        // tuiles par classe ne laissent plus deux tiers de la carte vides (EXT-202)
+        <div className="@container">
+          <div
+            className={
+              strongestPerClass === undefined
+                ? "flex flex-col gap-4"
+                : "grid gap-4 @2xl:grid-cols-3 @5xl:grid-cols-5"
+            }
+          >
+            {groups.map((group) => (
+              <section
+                key={group.assetClass}
+                aria-label={ASSET_CLASS_LABELS[group.assetClass].plural}
+              >
+                <h3 className="mb-2 text-sm text-text-muted">
+                  {ASSET_CLASS_LABELS[group.assetClass].plural}
+                </h3>
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-1.5">
+                  {group.tiles.map(({ instrument, live }) => {
+                    const ratio = Number(live.quote.changeRatio);
+                    return (
+                      <li key={instrument.symbol}>
+                        <Link
+                          to={`/markets/${instrument.symbol}`}
+                          className={classNames(
+                            "flex h-full flex-col gap-0.5 rounded-md px-2.5 py-2 text-sm text-text hover:outline hover:outline-1 hover:outline-border focus-visible:outline-2 focus-visible:outline-accent",
+                            heatFill(ratio),
+                          )}
+                        >
+                          <span className="flex items-center justify-between gap-1">
+                            <span className="truncate font-numeric font-medium">
+                              {instrument.symbol}
+                            </span>
+                            <QuoteSourceMark
+                              source={live.quote.source}
+                              provider={instrument.quoteProvider}
+                              platformSource={platformSource}
+                              isCompact
+                            />
                           </span>
-                          <QuoteSourceMark
-                            source={live.quote.source}
-                            provider={instrument.quoteProvider}
-                            platformSource={platformSource}
-                            isCompact
-                          />
-                        </span>
-                        <span className="inline-flex items-center gap-0.5 font-numeric">
-                          <TrendIcon trend={trendOf(ratio)} size={12} />
-                          {formatPercent(ratio, 2)}
-                        </span>
-                        <span className="sr-only">{instrument.name}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
+                          <span className="inline-flex items-center gap-0.5 font-numeric">
+                            <TrendIcon trend={trendOf(ratio)} size={12} />
+                            {formatPercent(ratio, 2)}
+                          </span>
+                          <span className="sr-only">{instrument.name}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
         </div>
       )}
     </Card>
