@@ -116,7 +116,8 @@ export function StressTestForm({
             : (chosen[0]?.description ?? "Choisissez au moins un scénario.")}
         </p>
         <SeveritySelector value={severity} onChange={setSeverity} scenarios={chosen} />
-        <fieldset className="flex flex-col gap-2">
+        {/* min-w-0 : un fieldset garde sinon la largeur de son tableau, plus large qu'un téléphone */}
+        <fieldset className="flex min-w-0 flex-col gap-2">
           <legend className="text-sm font-medium text-text">Banques à tester</legend>
           {banks.length === 0 && (
             // Jamais une liste vide sans explication (lot 9, critique à 768 px)

@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { formatRate } from "@/shared/i18n/format";
 import type { BankSummaryResponse } from "@/shared/lib/api/generated/risk-lab";
 import { Button } from "@/shared/ui/Button";
-import { DataBadge } from "@/shared/ui/DataBadge";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Monogram } from "@/shared/ui/Monogram";
 import { SelectField } from "@/shared/ui/SelectField";
@@ -34,21 +33,23 @@ const TYPE_LABELS: Record<string, string> = {
   CONVENTIONAL: "Conventionnelle",
   ISLAMIC: "Islamique",
 };
-const ORIGIN_KIND = {
-  REPORTED: "reported",
-  COMPUTED: "computed",
-} as const;
+/** Le ratio de solvabilité de départ, en un mot (EXT-182) : publié, calculé sur du publié, ou estimé. */
+const ORIGIN_TAGS: Record<string, { label: string; className: string }> = {
+  REPORTED: { label: "Publié", className: "border-border text-text-muted" },
+  COMPUTED: { label: "Calculé", className: "border-border text-text-muted" },
+  // « Estimé » en toutes lettres (ADR-034) : le ratio de départ n'est pas publié
+  ESTIMATED: { label: "Estimé", className: "border-warning text-warning-text" },
+};
 
 function OriginTag({ origin }: { origin: string | undefined }) {
-  if (origin === "ESTIMATED") {
-    // « Estimé » en toutes lettres (ADR-034) : le ratio de départ n'est pas publié
-    return (
-      <span className="inline-flex items-center rounded-full border border-warning px-2 py-0.5 text-xs font-medium whitespace-nowrap text-warning-text">
-        Estimé
-      </span>
-    );
-  }
-  return <DataBadge kind={origin === "COMPUTED" ? ORIGIN_KIND.COMPUTED : ORIGIN_KIND.REPORTED} />;
+  const tag = ORIGIN_TAGS[origin ?? "REPORTED"] ?? ORIGIN_TAGS.REPORTED;
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${tag?.className ?? ""}`}
+    >
+      {tag?.label}
+    </span>
+  );
 }
 
 function BankRow({
@@ -187,17 +188,20 @@ export function BankSearchPanel({
           </span>
         </div>
       )}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
-        <TextField
-          label="Rechercher une banque"
-          type="search"
-          value={filters.query}
-          placeholder="BIAT, Wifak, BNP…"
-          trailing={<Search size={16} aria-hidden="true" className="text-text-muted" />}
-          onChange={(event) => {
-            update({ query: event.target.value });
-          }}
-        />
+      {/* Deux filtres par ligne sur un téléphone, la recherche en entier au-dessus */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
+        <div className="col-span-2 lg:col-span-1">
+          <TextField
+            label="Rechercher une banque"
+            type="search"
+            value={filters.query}
+            placeholder="BIAT, Wifak, BNP…"
+            trailing={<Search size={16} aria-hidden="true" className="text-text-muted" />}
+            onChange={(event) => {
+              update({ query: event.target.value });
+            }}
+          />
+        </div>
         <SelectField
           label="Pays ou zone"
           value={filters.zone}
@@ -277,7 +281,7 @@ export function BankSearchPanel({
                 Données
               </th>
               <th scope="col" className="py-2 pr-3 text-left font-medium">
-                Ratio
+                Origine
               </th>
               <th scope="col" className="py-2 pr-3 text-left font-medium">
                 Source

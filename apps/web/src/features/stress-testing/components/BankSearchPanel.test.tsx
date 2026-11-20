@@ -61,6 +61,7 @@ describe("panneau de recherche des banques (EXT-182)", () => {
       "href",
       BIAT.sourceUrl,
     );
+    expect(within(row).getByText("Publié")).toBeVisible();
     // Un ratio de départ non publié est dit « Estimé », jamais présenté comme publié
     expect(within(screen.getByRole("row", { name: /ATB/ })).getByText("Estimé")).toBeVisible();
   });
