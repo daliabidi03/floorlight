@@ -1,0 +1,162 @@
+{
+  "date": "2026-11-20",
+  "commit": "36f8c082",
+  "console": [],
+  "overflow": [],
+  "words": [
+    {
+      "page": "/dashboard (trader)",
+      "words": {
+        "words": 412,
+        "prose": 254
+      }
+    },
+    {
+      "page": "/dashboard (instructeur)",
+      "words": {
+        "words": 182,
+        "prose": 136
+      }
+    },
+    {
+      "page": "/dashboard (analyste)",
+      "words": {
+        "words": 137,
+        "prose": 102
+      }
+    },
+    {
+      "page": "/dashboard (admin)",
+      "words": {
+        "words": 187,
+        "prose": 141
+      }
+    },
+    {
+      "page": "/markets (trader)",
+      "words": {
+        "words": 358,
+        "prose": 234
+      }
+    },
+    {
+      "page": "/trade (trader)",
+      "words": {
+        "words": 185,
+        "prose": 169
+      }
+    },
+    {
+      "page": "/portfolios (trader)",
+      "words": {
+        "words": 109,
+        "prose": 69
+      }
+    },
+    {
+      "page": "/transactions (trader)",
+      "words": {
+        "words": 268,
+        "prose": 104
+      }
+    },
+    {
+      "page": "/strategies (trader)",
+      "words": {
+        "words": 721,
+        "prose": 651
+      }
+    },
+    {
+      "page": "/ai-agent (trader)",
+      "words": {
+        "words": 979,
+        "prose": 782
+      }
+    },
+    {
+      "page": "/my-analyses (trader)",
+      "words": {
+        "words": 422,
+        "prose": 373
+      }
+    },
+    {
+      "page": "/structuring (trader)",
+      "words": {
+        "words": 29,
+        "prose": 29
+      }
+    },
+    {
+      "page": "/academy (trader)",
+      "words": {
+        "words": 846,
+        "prose": 750
+      }
+    },
+    {
+      "page": "/game-room (trader)",
+      "words": {
+        "words": 632,
+        "prose": 534
+      }
+    },
+    {
+      "page": "/arena (trader)",
+      "words": {
+        "words": 552,
+        "prose": 477
+      }
+    },
+    {
+      "page": "/academy/learners (instructeur)",
+      "words": {
+        "words": 224,
+        "prose": 119
+      }
+    },
+    {
+      "page": "/stress-testing (analyste)",
+      "words": {
+        "words": 1789,
+        "prose": 1241
+      }
+    },
+    {
+      "page": "/stress-testing/published (analyste)",
+      "words": {
+        "words": 883,
+        "prose": 712
+      }
+    },
+    {
+      "page": "/actuarial (analyste)",
+      "words": {
+        "words": 194,
+        "prose": 152
+      }
+    },
+    {
+      "page": "/admin/users (admin)",
+      "words": {
+        "words": 254,
+        "prose": 213
+      }
+    },
+    {
+      "page": "/admin/supervision (admin)",
+      "words": {
+        "words": 471,
+        "prose": 314
+      }
+    },
+    {
+      "page": "/admin/audit-log (admin)",
+      "words": {
+        "words": 691,
+        "prose": 494
+      }
+    }
+  ]
+}

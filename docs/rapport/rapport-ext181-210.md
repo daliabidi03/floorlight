@@ -2,7 +2,7 @@
 
 - **Demande :** [`docs/demandes/2026-11-20-terminal-institutionnel.md`](../demandes/2026-11-20-terminal-institutionnel.md), enregistrée mot pour mot.
 - **Trois PR, fusionnées une par une :** PR 1, partie A (`feat/ext181-stress-reel`) ; PR 2, parties B et C (`feat/ext191-design-system`) ; PR 3, parties D et E (`feat/ext201-dashboards`).
-- **Décisions :** [ADR-097](../decisions/ADR-097-banques-et-crises-reelles.md) (banques et crises réelles) ; ADR-096 (design system), avec la PR 2.
+- **Décisions :** [ADR-097](../decisions/ADR-097-banques-et-crises-reelles.md) (banques et crises réelles) ; [ADR-096](../decisions/ADR-096-design-system-terminal-institutionnel.md) (design system, PR 2) ; [ADR-098](../decisions/ADR-098-tableaux-de-bord-par-role.md) (tableaux de bord par rôle, PR 3).
 - **Traçabilité :** EXT-181 à EXT-210 dans [`docs/matrice-tracabilite.md`](../matrice-tracabilite.md).
 - **Sous-agents :** aucun ; les trois de la session avaient servi à la mission précédente.
 
@@ -145,3 +145,132 @@ Les tableaux de bord gardent leurs mots à cette étape (le design ne retire pas
 | web `InstrumentSearch.test.tsx` → `src/app/layout/GlobalSearch.test.tsx` (6 tests) | fichier déplacé avec le composant ; bouton « Rechercher un actif » → « Rechercher dans Floorlight », palette « Rechercher » ; message « Aucun instrument ne correspond » → « Rien ne correspond » | EXT-196 : la recherche de l'en-tête couvre aussi pages, banques et crises ; mêmes vérifications, deux tests ajoutés |
 | web `BottomNavigation.test.tsx`, e2e `markets.spec.ts`, `places.spec.ts` | nom du bouton et de la palette de recherche | EXT-196 (même raison) |
 | web `RoleDashboards.test.tsx` « montre le menu exact d'un rôle… » | « Menu : Apprendre » → « Menu : Formation », « Menu : Risk Lab » → « Menu : Risk & Quant Lab » | EXT-195 : sections renommées comme demandé |
+
+## 3. Parties D et E — Tableaux de bord par rôle et modules (PR 3)
+
+Décisions : [ADR-098](../decisions/ADR-098-tableaux-de-bord-par-role.md).
+
+### Ce qui a été inspecté et conservé
+
+Chaque rôle avait déjà son tableau de bord en cases (`GlanceTile`). Les rôles sans portefeuille recevaient en plus, en bas de page, toute la grille des widgets de marché : c'est elle qui portait l'essentiel de leurs 1 400 mots. L'« Aperçu par rôle » de l'administrateur, la personnalisation des widgets, les onglets Positions et Marchés du trader sont gardés.
+
+### Ce qui a changé
+
+| Exigence | Après |
+|---|---|
+| EXT-201 | barre commune : période (Aujourd'hui, 1 S, 1 M, 3 M, 6 M, 1 A) dans l'adresse, « Mis à jour à », « Actualiser » ; widgets de marché des rôles sans portefeuille repliés dans « Mes widgets » ; pas de lecture `/me/dashboard` à cheval sur les modules (ADR-098 D1) |
+| EXT-202 | trader : « Poste de commande » sur 12 colonnes — capital virtuel, P&L total avec sa courbe, positions ouvertes, score de risque et son feu ; performance (suit la période quand le serveur la calcule), répartition, pouls du marché (les trois plus fortes variations de chaque classe, côte à côte ; tout le reste sur Marchés) ; liste de suivi, positions, signal IA (régime de marché, sans indice de confiance, « Aide à la décision, pas un ordre ») ; risque du portefeuille, derniers ordres ; « Ce qui compte maintenant » replié |
+| EXT-203 | formateur : quatre chiffres (apprenants actifs, progression moyenne pondérée, en difficulté, sessions à venir) |
+| EXT-204 | analyste : quatre chiffres (stress tests lancés sur la période, sous le seuil, scénarios publiés, dernier résultat), carte banques × scénarios aux vrais noms, dernières simulations, face au superviseur (baisse médiane EBA et Floorlight) |
+| EXT-205 | administrateur : coup d'œil, utilisateurs par rôle, activité et aperçu par rôle gardés ; portefeuille d'exemple replié |
+| EXT-206 à EXT-208 | les modules prennent tous le design system de la PR 2 (tokens, polices, chiffres tabulaires, rayon de 8 px) ; leur logique ne change pas |
+
+### Ce que la vérification a trouvé
+
+- Tests d'interface : l'aide des parcours attendait la section différée du portefeuille d'exemple (repliée désormais) ; à 1 280 px, la pastille du signal IA débordait d'un pixel et la liste de suivi, trop serrée, rendait une cible tactile trop petite. Corrigés : les proportions de la demande s'appliquent dès 1 536 px, les cases s'élargissent en dessous.
+- Série réelle, premier essai : `dashboard.spec.ts` cherchait encore les cartes « Gain / perte » et « Indicateurs de risque », remplacées par les quatre chiffres du Poste de commande. Série arrêtée, étapes de sortie refaites à la main (market-feed relancé, données de test nettoyées), **retour aux images `retour-ext201`** ; parcours mis à jour (libellés visibles changés seulement), puis remise en ligne.
+- Série réelle, deuxième essai (295 réussis, 1 échec) : « données indisponibles : chaque écran le dit » trouvait un tableau de bord **muet** quand les portefeuilles ne se chargent pas, car la seule explication était restée dans le repli « Mes widgets ». **Retour à l'image web `retour-ext201`**, test unitaire qui reproduit le cas (il échoue sans le correctif), alerte et « Réessayer » visibles d'emblée ; parcours ciblés sur la plateforme réelle : 18 réussis.
+- Lighthouse au calme : accessibilité 96 sur le tableau de bord de l'analyste, un lien posé directement dans une liste de définitions (« Face au superviseur »). Le test de l'analyste vérifie maintenant les paires terme-valeur (il échouait avant le correctif) ; après correctif, 97 et accessibilité 100.
+- Captures : à 390 px, le tableau de bord de l'analyste débordait de **108 px**. Les textes pour lecteurs d'écran de la carte banques × scénarios, en position absolue, sortaient de la zone qui défile. Le parcours réel des rôles mesure désormais chaque tableau de bord à 390 px (il échouait avec 108 px avant le correctif, 0 après).
+- Critique des captures (relecture faite seul : les trois sous-agents de la session avaient servi à la mission précédente) : le pouls du marché montrait les ~60 instruments vedettes. À 1 440 px, la carte occupait presque un écran entier et portait une bonne part des mots du trader ; à 1 536 px, dans sa case de trois colonnes, elle aurait été plus haute encore. Il garde désormais les trois plus fortes variations de chaque classe, rangées côte à côte quand la case est large ; un test vérifie le tri, un autre la place de chaque instrument.
+
+### Avant / après (mesuré sur la plateforme réelle, 20/11/2026)
+
+Mots visibles dans le contenu principal à 1 440 px, cartes lues à l'approche comprises (script `docs/captures/design/terminal-captures.mjs`). « Mots » compte tout, nombres et symboles compris ; « prose » ne compte que les mots d'au moins deux minuscules.
+
+| Tableau de bord | Mots avant | Mots après | Écart | Prose avant | Prose après | Écart |
+|---|---|---|---|---|---|---|
+| Formateur | 1 415 | 182 | **−87 %** | 880 | 136 | **−85 %** |
+| Analyste | 1 435 | 137 | **−90 %** | 913 | 102 | **−89 %** |
+| Administrateur | 409 | 187 | **−54 %** | 246 | 141 | −43 % |
+| Trader | 223 | 412 | +85 % | 142 | 254 | +79 % |
+
+L'objectif de −50 % est atteint pour le formateur et l'analyste, pour les mots de l'administrateur, pas pour sa prose (−43 %) ni pour le trader. Le Poste de commande demandé ajoute à l'ancienne vue d'ensemble les positions, la liste de suivi, le signal IA, le pouls du marché et le risque : ce sont surtout des chiffres et des symboles. Le resserrement du pouls a déjà retiré 94 mots ; aller plus loin voudrait dire retirer un bloc demandé, ce que nous n'avons pas fait sans votre accord.
+
+Requêtes authentifiées au premier affichage, après la PR 3 (`task requests:measure`, budget de 15 de l'ADR-094 ; le budget était déjà tenu au départ, `e2e/request-budget.spec.ts` passait sur `main`) :
+
+| Tableau de bord | Requêtes | 429 |
+|---|---|---|
+| Trader | 14 | 0 |
+| Formateur | 7 | 0 |
+| Analyste | 9 | 0 |
+| Administrateur | 11 | 0 |
+
+À la connexion, le trader en compte 17, ceux de la session comprise (« startup », notifications, ouverture des marchés) ; le budget de 15 se compte écran par écran, comme le vérifie `e2e/request-budget.spec.ts`.
+
+Lighthouse téléphone, médiane de trois passages, machine calme (charge sur 1 minute < 4) :
+
+| Page | Performance | Accessibilité | Décalage |
+|---|---|---|---|
+| Accueil (visiteur) | 91 (avant : 91) | 100 | 0,000 |
+| Trader `/dashboard` | 93 | 100 | 0,002 |
+| Formateur `/dashboard` | 94 | 100 | 0,003 |
+| Analyste `/dashboard` | 97 | 100 | 0,000 |
+| Administrateur `/dashboard` | 96 | 100 | 0,000 |
+| Analyste `/stress-testing` | 94 | 100 | 0,000 |
+
+Modules (partie E), mots à 1 440 px avant → après : Marchés 349 → 358, Trader 185 → 185, Portefeuilles 109 → 109, Historique 268 → 268, Stratégies 721 → 721, Agent IA 979 → 979, Mes analyses 422 → 422, Académie 846 → 846, Salle des jeux 632 → 632, Arène 552 → 552, Apprenants 224 → 224, Stress testing 1 791 → 1 789, publiés 883 → 883, Actuariat 194 → 194, Utilisateurs 254 → 254, Supervision 471 → 471, Journal d'audit 618 → 674 (nouvelles lignes du journal pendant la journée). Les modules ont pris le design system ; leurs textes n'ont pas été réécrits (voir § 5).
+
+Captures : `docs/rapport/captures/terminal/avant/` et `docs/rapport/captures/terminal/apres-pr3/` (tableaux de bord à 1 440, 1 024, 768 et 390 px ; modules à 1 440 et 390 px ; `mesures.json`), console sans erreur ni avertissement, aucun débordement.
+
+### Tests existants modifiés (PR 3)
+
+Aucun test retiré, affaibli ni sauté. Tests ajoutés : `DashboardPage.test.tsx` (panne des portefeuilles dite hors du repli ; pouls trié par force de la variation), `heatmap.test.ts` (plus fortes variations), `DashboardToolbar.test.tsx`, `bank-scenario-heatmap.test.ts`.
+
+| Test | Changement | Raison |
+|---|---|---|
+| web `MarketWidgets.test.tsx` (4 tests, fonction commune) | ouvre « Mes widgets » avant de lire les widgets | EXT-201 : sans portefeuille, les widgets de marché sont repliés ; mêmes vérifications |
+| web `DashboardPage.test.tsx` « ouvre sur la vue d'ensemble… » | onglet « Poste de commande » ; P&L avec sa courbe, score 70 / 100 et « Feu orange » dans les quatre chiffres ; « Risque du portefeuille » au lieu d'« Indicateurs de risque » ; valeur, période et derniers ordres inchangés | EXT-202 : la vue d'ensemble devient le Poste de commande |
+| web `DashboardPage.test.tsx` (3 tests : planète, ce qui compte maintenant, invitation) | ouvre le repli (« Mes widgets » ou « Ce qui compte maintenant ») avant les mêmes vérifications | EXT-201, EXT-202 |
+| web `RoleDashboards.test.tsx` (2 tests de l'analyste) | quatre chiffres et carte banques × scénarios au lieu de la liste du dernier test et du dernier calcul actuariel (parti sur l'Actuariat et Mes analyses) | EXT-204 |
+| e2e `roles.spec.ts` (analyste) | bloc attendu « Banques × scénarios » | EXT-204 : titres de cases en 4 mots au plus |
+| e2e `roles.spec.ts` (formateur et absences) | bloc « Où en est la classe ? » → « Progression par parcours » | EXT-203 : titres de cases en 4 mots au plus |
+| e2e `session.ts`, aide `revealDeferredSections` | ouvre d'abord le repli « Portefeuille d'exemple » de l'administrateur | EXT-205 : le portefeuille d'exemple est replié au lieu d'être lu à l'approche |
+| e2e `portfolios.spec.ts` « la liste et un portefeuille respectent WCAG… » | score « 100 / 100 » et « Feu rouge » lus dans les quatre chiffres au lieu de la carte « Gain / perte » | EXT-202 |
+| e2e `dashboard.spec.ts` (2 parcours) | quatre chiffres et « Risque du portefeuille » au lieu de « Gain / perte » et « Indicateurs de risque » ; onglet « Poste de commande » | EXT-202 |
+| web `RoleDashboards.test.tsx` « l'analyste : quatre chiffres… » | lecture de la comparaison au superviseur ajoutée aux données factices ; vérifie en plus les paires terme-valeur de « Face au superviseur » et son lien | EXT-204 : test renforcé après l'audit Lighthouse (lien dans un `<dl>`) |
+| e2e `roles.spec.ts` (chaque rôle, plateforme réelle) | mesure en plus le défilement de côté du tableau de bord à 390 px | EXT-209 : test renforcé après le débordement de 108 px de l'analyste |
+
+## 4. Intégrations API qui fonctionnent
+
+Vérifiées sur la plateforme réelle, à travers le gateway, par la série complète et à la main :
+
+- risk-lab : `GET /banks` (14 vraies banques, aucune fictive), `POST /stress-tests` (422 `BANK_RETIRED` pour un ancien profil), `GET /islamic-comparables`, `GET /supervisory-results` (EBA, Réserve fédérale, Banque d'Angleterre : 103 banques), `GET /crises` (14 crises), `GET /supervisory-comparisons`, étiquette `profileNote` dans chaque résultat et dans le rapport PDF.
+- core-api : portefeuilles, positions, feu de risque, performance, historique, classe du formateur, supervision ; corpus de Dali avec ADR-096, ADR-097 et ADR-098.
+- market-engine : carte de chaleur, liste de suivi, places, recherche d'instruments.
+- ai-service : régime de marché d'un instrument (signal IA du trader).
+
+## 5. Ce qui reste à faire, et les problèmes connus
+
+- **Règle du texte sur les modules (partie E)** : les modules ont pris le design system (couleurs, polices, chiffres, rayons), mais leurs textes n'ont pas été réécrits page par page ; les mesures « avant » et « après » sont publiées pour chacun, et la réécriture reste à faire, écran par écran, avec ses tests.
+- **Mots des tableaux de bord** : voir le § 3 ; l'objectif de −50 % n'est pas atteint pour le trader (+85 %), dont le Poste de commande montre plus de données qu'avant (positions, liste de suivi, signal IA, pouls du marché), ni pour la prose de l'administrateur (−43 %). Pour l'atteindre, il faudrait retirer un bloc demandé : à décider avec vous.
+- **Licences** : publications de la Banque d'Angleterre, états financiers de la Banque Zitouna et de Dubai Islamic Bank : chiffres cités avec leur page, réutilisation à confirmer avant une diffusion publique.
+- **Banques du Golfe** : seule Dubai Islamic Bank ; Al Rajhi Bank refusait le téléchargement ; les autres n'ont pas été cherchées.
+- **Crises écartées** (Russie 1998, 1994, gilts 2022) : il faudrait des chocs trimestriels ou des bornes plus larges pour les rejouer honnêtement.
+- **Graphique des résultats de quiz** du formateur : pas de série dans l'API.
+- **Disque de Docker** : environ 5 Go libres sur 40 après la mise en ligne de la PR 3 (les images intermédiaires de la journée ont été retirées une à une) ; les images `retour-ext161` de la mission précédente et les images sans étiquette plus anciennes peuvent être retirées avec votre accord.
+- **CI GitHub** : toujours bloquée par la facturation ; les trois PR sont à rejouer en CI quand les minutes reviennent (ADR-032).
+
+## 6. Questions probables du jury
+
+**Pourquoi avoir retiré les banques fictives, alors qu'elles étaient pratiques ?** Parce qu'un simulateur pédagogique doit montrer des banques qui existent, avec des chiffres qu'on peut vérifier page par page. Les anciens tests restent lisibles, étiquetés ; seule la banque C de la démonstration reste fictive, pour ne jamais montrer une vraie banque « fragile » sur un chiffre estimé.
+
+**Comment savez-vous qu'un chiffre est vrai ?** Chaque ligne d'une banque cotée dit si elle est lue, calculée ou estimée, avec sa page et le lien du document ; le panneau de lancement dit « Publié », « Calculé » ou « Estimé » pour le ratio de solvabilité. Un test refait le produit net bancaire de chaque banque à partir des lignes relevées.
+
+**Pourquoi la Russie de 1998 n'est-elle pas rejouée ?** Ses chocs annuels (rouble +386 %, inflation +71 points, marchés −84 %) sortent des bornes des curseurs. Les rogner reviendrait à inventer une crise plus douce que la vraie : nous l'avons écartée et dit pourquoi.
+
+**Pourquoi la Banque d'Angleterre n'est-elle pas stressable ?** Elle publie le CET1 de départ, le minimum et le levier de chaque banque, pas un bilan détaillé dans un format commun. Nous montrons ses résultats officiels, comme ceux de la Réserve fédérale ; les banques de l'EBA, elles, sont stressées et comparées à l'EBA.
+
+**Le nouveau design change-t-il la page d'accueil ?** Non, et c'est prouvé : un test compare l'accueil et la connexion, à 1 440 et 390 px, à des captures prises avant le changement ; les nouveaux tokens ne vivent que sous l'attribut `data-shell="terminal"` de l'application connectée.
+
+**Pourquoi des couleurs différentes de celles demandées ?** Trois teintes de départ n'atteignaient pas 4,5:1 sur la surface élevée, et le rouge descendait à 4,27:1 sur une case teintée de rouge. Nous avons gardé chaque teinte en éclaircissant seulement sa luminosité, et un test vérifie ces contrastes sur les fonds unis et teintés.
+
+**Comment tenez-vous 15 requêtes par page avec autant de cases ?** Les cases sous la ligne de flottaison sont lues à l'approche, et ce qui est replié n'est lu qu'à l'ouverture ; un test de bout en bout compte les requêtes de chaque tableau de bord sur la vraie plateforme.
+
+**Pourquoi pas de « 6 mois » sur la courbe du trader ?** La rentabilité d'une période est calculée par le serveur avec la méthode du portefeuille ; il ne calcule pas 6 mois. La recalculer dans le navigateur donnerait un autre chiffre que celui du portefeuille : la courbe garde alors sa propre période.
+
+**Que se passe-t-il quand un contrôle échoue après une mise en ligne ?** On remet aussitôt les images étiquetées « retour », on corrige avec un test qui reproduit le défaut, puis on remet en ligne. C'est arrivé deux fois pendant la PR 2 (nom du bouton du compte, contraste du rouge), comme le racontent le rapport et le journal.
+
+**Pourquoi le trader a-t-il plus de mots qu'avant, alors que la demande en voulait moitié moins ?** Parce que le Poste de commande demandé réunit sur un écran ce qui était ailleurs : positions, liste de suivi, signal IA, pouls du marché, risque. Ce sont surtout des chiffres et des symboles ; la prose explicative est passée derrière les ⓘ. Les tableaux de bord du formateur et de l'analyste, eux, ont perdu près de 90 % de leurs mots.
+
+**Pourquoi le pouls du marché ne montre-t-il que trois instruments par classe ?** Un pouls dit où ça bouge : les trois plus fortes variations du jour de chaque classe, dans un sens ou dans l'autre, suffisent. La carte entière reste sur Marchés, à un clic (« Tous les marchés »).
