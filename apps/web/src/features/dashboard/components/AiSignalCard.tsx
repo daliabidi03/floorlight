@@ -11,18 +11,18 @@ import { StatusPill } from "@/shared/ui/StatusPill";
  * Le signal IA du Poste de commande (EXT-202) : le régime de marché que le service IA lit sur
  * l'instrument le plus lourd du portefeuille, depuis quand, et ses séances inhabituelles. Le modèle
  * ne donne pas d'indice de confiance : la case n'en affiche pas. Une aide à la décision, jamais un
- * ordre ; service indisponible : la case le dit.
+ * ordre, dit derrière ⓘ (EXT-211) ; l'avertissement « Simulation éducative » reste visible (§ 10) ;
+ * service indisponible : la case le dit.
  */
 export function AiSignalCard({ symbol }: { symbol: string | null }) {
   const { signals, problem, isLoading } = useMarketSignals(symbol ?? "", {
     isEnabled: symbol !== null,
   });
   return (
-    <Card title="Signal IA">
-      {/* Dans le corps, pas dans les actions : la pastille tient même dans une carte étroite */}
-      <div className="mb-3">
-        <StatusPill tone="info">Aide à la décision, pas un ordre</StatusPill>
-      </div>
+    <Card
+      title="Signal IA"
+      description="Aide à la décision, pas un ordre : le régime de marché que le service IA lit sur l'instrument le plus lourd de votre portefeuille, depuis quand, et ses séances inhabituelles."
+    >
       {symbol === null ? (
         <p className="text-sm text-text-muted">Aucun instrument à lire : ouvrez une position.</p>
       ) : problem !== null ? (

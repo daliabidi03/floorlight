@@ -12,6 +12,12 @@ export const SurfaceContext = createContext<Surface>("solid");
 export const QuietCardsContext = createContext(false);
 
 /**
+ * Vrai au Poste de commande du trader (EXT-211) : toute phrase explicative (« À retenir », note d'une
+ * jauge) passe derrière ⓘ ; les chiffres restent visibles.
+ */
+export const HintedExplanationsContext = createContext(false);
+
+/**
  * Les classes d'une carte selon sa zone : bordure et fond opaques, ou verre (refonte 2, ADR-022
  * D9). Une carte en verre remplit la hauteur de sa ligne : deux cartes côte à côte ont la même.
  */

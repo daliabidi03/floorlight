@@ -20,7 +20,6 @@ import type {
 } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { classNames } from "@/shared/lib/class-names";
-import { Card } from "@/shared/ui/Card";
 import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -30,6 +29,7 @@ import { trendOf } from "@/shared/lib/trend";
 import { TrendIcon } from "@/shared/ui/TrendIcon";
 
 import { positionsTakeaway, signedAmount } from "../utils/dashboard-text";
+import { WidgetSurface } from "./WidgetSurface";
 
 /** Ce qu'il faut pour dire la catégorie de chaque cours (règle d'or 19). */
 interface QuoteOrigins {
@@ -127,16 +127,19 @@ function columns(
 
 /**
  * Positions en direct (UI-02, UI-04) : chaque dernier cours s'éclaire à son arrivée par WebSocket ;
- * valeur et P&L latent sont relus au serveur à chaque cours (useLiveValuation, sur l'écran).
+ * valeur et P&L latent sont relus au serveur à chaque cours (useLiveValuation, sur l'écran). Au
+ * Poste de commande, c'est un onglet du panneau « Activité » (EXT-211).
  */
 export function LivePositionsWidget({
   portfolioId,
   currency,
   title,
+  isInPanel = false,
 }: {
   portfolioId: string;
   currency: ReferenceCurrency;
   title: string;
+  isInPanel?: boolean;
 }) {
   const { positions, isLoading, error, retry } = usePortfolioPositions(portfolioId, "OPEN");
   const { quotes } = useLiveQuotes(positions?.map((position) => position.symbol) ?? []);
@@ -146,7 +149,8 @@ export function LivePositionsWidget({
   const problem = error === null ? null : toProblem(error);
   const takeaway = positions === null ? null : positionsTakeaway(positions, currency);
   return (
-    <Card
+    <WidgetSurface
+      isInPanel={isInPanel}
       title={title}
       description="Vos positions ouvertes, au dernier cours reçu, avec leur gain ou perte non réalisé."
       actions={
@@ -193,6 +197,6 @@ export function LivePositionsWidget({
           {takeaway !== null && <TakeawayLine>{takeaway}</TakeawayLine>}
         </>
       )}
-    </Card>
+    </WidgetSurface>
   );
 }

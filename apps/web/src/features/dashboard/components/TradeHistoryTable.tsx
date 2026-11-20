@@ -35,6 +35,7 @@ function tradesOf(lines: PortfolioTransactionResponse[], query: string) {
  * L'historique du tableau de bord (EXT-89) : les derniers achats et ventes du portefeuille, avec une
  * recherche par symbole ; chiffres alignés à droite en police mono, Achat et Vente en petites
  * pilules, résultat réalisé d'une vente coloré (F-TRD-09, gardé depuis V83). Lu dans le journal.
+ * C'est l'onglet « Derniers ordres » du panneau « Activité » (EXT-211) : l'onglet porte le titre.
  */
 export function TradeHistoryTable({
   portfolioId,
@@ -49,14 +50,8 @@ export function TradeHistoryTable({
   const trades = lines === null ? [] : tradesOf(lines, query);
 
   return (
-    <section
-      aria-labelledby="historique-ordres"
-      className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface-1 p-6"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="historique-ordres" className="font-sans text-sm font-normal text-text-muted">
-          Derniers ordres
-        </h2>
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <div className="flex items-center gap-3">
           <label className="relative block">
             <span className="sr-only">Chercher un symbole</span>
@@ -184,6 +179,6 @@ export function TradeHistoryTable({
           </table>
         </div>
       )}
-    </section>
+    </div>
   );
 }

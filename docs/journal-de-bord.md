@@ -5,6 +5,25 @@
 
 ---
 
+## 20/11/2026 (nuit) — Texte du Poste de commande du trader et place sur le disque (EXT-211)
+
+Branche `feat/ext211-trader-texte`, partie de `main` e4318883. Décisions : ADR-099. Demande : `docs/demandes/2026-11-20-trader-texte-et-disque.md`.
+
+### Fait
+
+- Disque, avec accord : étiquettes `retour-ext161` retirées (`docker rmi` sans `-f`), neuf images sans étiquette inutilisées supprimées, cache de construction purgé. Mac 14,9 → 16,7 Gio libres ; disque de Docker 4,6 → 7,8 Gio libres sur 40 (88 % → 79 %). `latest`, `en-ligne-ext201`, `retour-ext201` et toute image d'un conteneur gardées ; 20 conteneurs sains.
+- Poste de commande : panneau « Activité » (positions ouvertes, liste de suivi, derniers ordres, un onglet chacun) ; « À retenir », note de la jauge et cadre du signal IA derrière ⓘ ; risque en tableau de limites tiré des données du serveur.
+- Mots visibles du trader à 1 440 px : 412 → 298 (−28 %), prose 254 → 160 (−37 %). Objectif −50 % non atteint sans cacher de chiffre ; option 1 choisie par le porteur du projet (ADR-099 D4).
+- Vérification sur `82488d0a` (ADR-032, sans CI) : lint, typecheck, Vitest 1 783 réussis ; suite d'interface 464 réussis ; infrastructure 54 (corpus de Dali régénéré avec l'ADR-099) ; image web `en-ligne-ext211` (retour : `retour-ext211`) ; parcours ciblés 18 réussis, puis série réelle **304 réussis, 0 échec**, `exit=0` (22 h 30 → 23 h 08) ; Lighthouse du tableau de bord du trader 95, accessibilité 100 ; 14 requêtes au premier affichage, aucune 429 ; captures à 1 440, 1 024, 768 et 390 px sans erreur de console ni débordement (`docs/rapport/captures/terminal/ext211/`).
+
+### Problèmes ouverts
+
+- À 390 px, « VaR 95 % à 1 jour » se coupe entre « 1 » et « jour » dans le tableau des limites : corrigé dans la PR suivante (EXT-212), qui passe par sa propre série réelle.
+- Le corpus de Dali (ressource de core-api) contient l'ADR-099 ; l'image core-api en ligne le prendra à sa prochaine construction (EXT-212).
+- CI à rejouer sur les PR dès le retour des minutes (ADR-032).
+
+---
+
 ## 20/11/2026 (soir) — Parties D et E : tableaux de bord par rôle et modules (PR 3, EXT-201 à EXT-210)
 
 Branche `feat/ext201-dashboards`, partie de `main` 237730bd ; commit vérifié `e9702df4`. Décisions : ADR-098. Rapport : § 3 à § 6.
