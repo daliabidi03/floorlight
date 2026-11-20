@@ -201,7 +201,7 @@ describe("Mes analyses (UI-09)", () => {
     expect(row).toHaveTextContent("2025 à 2027");
     expect(within(row).getByRole("link", { name: "Récession" })).toHaveAttribute(
       "href",
-      "/stress-testing?run=run-1",
+      "/stress-testing/results/run-1",
     );
     expect(within(row).getByRole("button", { name: "Rapport PDF de Récession" })).toBeEnabled();
   });

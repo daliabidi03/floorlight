@@ -2,11 +2,13 @@ import type { ScenarioResponse, Severity } from "@/shared/lib/api/generated/risk
 import { CardHint } from "@/shared/ui/CardHint";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 
-import { SEVERITY_LABELS, SEVERITY_ORDER, shockValue } from "../utils/analyses";
+import { SEVERITY_LABELS, SEVERITY_ORDER } from "../utils/analyses";
+import { ShockTrajectories } from "./ShockTrajectories";
 
 /**
  * Le niveau de sévérité (EXT-135) : Faible, Modéré, Sévère. Sous le choix, les chocs de chaque
- * scénario choisi à ce niveau, année par année, et pourquoi ce facteur (derrière ⓘ).
+ * scénario choisi à ce niveau, en trajectoires année par année (EXT-169), et pourquoi ce facteur
+ * (derrière ⓘ).
  */
 export function SeveritySelector({
   value,
@@ -41,37 +43,12 @@ export function SeveritySelector({
               {level.supervisoryAnalogue}
               <CardHint title={`Niveau ${level.label}`} text={level.justification} />
             </p>
-            <table className="w-full max-w-xl text-sm">
-              <caption className="sr-only">
-                Chocs de « {scenario.name} » au niveau {level.label}, année par année
-              </caption>
-              <thead>
-                <tr className="text-left text-xs text-text-muted">
-                  <th scope="col" className="py-1 font-normal">
-                    Variable
-                  </th>
-                  {scenario.years.map((year) => (
-                    <th key={year} scope="col" className="py-1 text-right font-normal">
-                      {year}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {level.shocks.map((shock) => (
-                  <tr key={shock.variable} className="border-t border-border">
-                    <th scope="row" className="py-1.5 text-left font-normal text-text">
-                      {shock.label}
-                    </th>
-                    {scenario.years.map((year, index) => (
-                      <td key={year} className="py-1.5 text-right font-numeric text-text">
-                        {shockValue(shock.variable, shock.values[index] ?? 0)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ShockTrajectories
+              label={`Chocs de « ${scenario.name} » au niveau ${level.label}, année par année`}
+              shocks={level.shocks}
+              years={scenario.years}
+              derived={scenario.derivedVariables}
+            />
           </div>
         );
       })}

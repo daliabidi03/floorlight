@@ -49,6 +49,7 @@ function bank(
     yearsBeforeBreach: null,
     breachYear: null,
     worstZone: "GREEN",
+    currency: "TND",
   };
 }
 

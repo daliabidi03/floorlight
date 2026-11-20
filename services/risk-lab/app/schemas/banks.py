@@ -13,13 +13,23 @@ from app.domain.bank_panel import (
     indicator_label,
     indicators_of,
 )
+from app.domain.listed_banks import RETRIEVED, FigureOrigin, ListedBankSource, ProfileFigure
 from app.domain.stress_assumptions import TEAM_VALUE_NOTE, AssumptionUnit, StressAssumption
 from app.services.bank_catalogue import (
     SOURCE_LICENCE,
     SOURCE_NAME,
     SOURCE_URL,
     BankCatalogue,
+    ListedBank,
     ReportedFigure,
+    UntestedListedBank,
+)
+
+# ADR-095 D4 : le site du CMF n'affiche pas de conditions ; les états financiers sont une
+# publication légale ; des chiffres repris avec leur page, le document reste sur le poste
+LISTED_LICENCE = (
+    "Publication légale des sociétés cotées ; chiffres repris avec leur page, document non "
+    "redistribué"
 )
 
 FIGURE_LABELS = {
@@ -63,9 +73,15 @@ class BankSummaryResponse(CamelModel):
         description="REPORTED : publié ; COMPUTED : calculé d'après ce qui est publié ; "
         "SYNTHETIC : banque fictive"
     )
-    total_assets: float = Field(description="Millions de dinars")
+    total_assets: float = Field(description="Millions, dans la devise de la banque")
     base_year: int = Field(description="L'année des bilans de départ, en fin d'année (EXT-70)")
     indicators: list[IndicatorResponse]
+    is_listed: bool = Field(
+        default=False,
+        description="Banque cotée, sur ses états financiers publiés au CMF (EXT-171)",
+    )
+    country: str = Field(default="TN", description="Code ISO 3166 à deux lettres")
+    currency: str = Field(default="TND", description="Devise des montants : TND ou EUR")
 
 
 class BalanceLineResponse(CamelModel):
@@ -86,13 +102,79 @@ class BankSourceResponse(CamelModel):
     name: str
     url: str
     licence: str
+    published: str | None = Field(default=None, description="Date ou année de publication")
+    retrieved: str | None = Field(default=None, description="Date du relevé, AAAA-MM-JJ")
+    report_url: str | None = Field(
+        default=None, description="Banque cotée : son rapport annuel, où paraît sa solvabilité"
+    )
+
+
+class ProfileFigureResponse(CamelModel):
+    label: str
+    value: float
+    unit: str
+    origin: FigureOrigin = Field(
+        description="REPORTED : lu dans les états financiers ; COMPUTED : calculé sur des "
+        "lignes lues ; ESTIMATED : non publié, estimé avec la méthode dite"
+    )
+    pages: list[int] = Field(description="Les pages du document ; vide pour une estimation")
+    method: str
 
 
 class BankDetailResponse(BankSummaryResponse):
+    full_name: str
     balance: list[BalanceLineResponse]
     assumptions: list[str]
     reported: list[ReportedFigureResponse]
+    figures: list[ProfileFigureResponse] = Field(
+        default_factory=list,
+        description="Banque cotée : chaque ligne du profil, avec son origine (EXT-171)",
+    )
     source: BankSourceResponse
+
+
+class UntestedBankResponse(CamelModel):
+    """Une banque cotée que le simulateur ne stresse pas, avec sa raison (ADR-095 D6)."""
+
+    code: str
+    name: str
+    full_name: str
+    reason: str
+    figures: list[ProfileFigureResponse] = Field(
+        description="Les chiffres qui fondent la raison, chacun avec sa page"
+    )
+    source: BankSourceResponse
+
+
+# Les lignes lues qui disent pourquoi une banque cotée n'est pas stressée
+STATEMENT_LABELS = {
+    "TOTAL_ASSETS": "Total des actifs",
+    "EQUITY": "Capitaux propres",
+    "NET_INCOME": "Résultat net",
+    "TIER1_CAPITAL": "Fonds propres nets de base",
+    "SOLVENCY_RATIO": "Ratio de solvabilité",
+}
+
+
+def to_untested_bank(bank: UntestedListedBank) -> UntestedBankResponse:
+    return UntestedBankResponse(
+        code=bank.source.code,
+        name=bank.source.short_name,
+        full_name=bank.source.name,
+        reason=bank.source.untested_reason or "",
+        figures=[
+            ProfileFigureResponse(
+                label=STATEMENT_LABELS.get(item.code, item.code),
+                value=item.value,
+                unit=item.unit,
+                origin=item.origin,
+                pages=[item.page],
+                method=item.note,
+            )
+            for item in bank.statements
+        ],
+        source=_listed_source(bank.source),
+    )
 
 
 ASSUMPTION_MENTION = "Hypothèse à valider par l'encadrant"
@@ -136,7 +218,7 @@ def _indicators(bank: Bank) -> list[IndicatorResponse]:
     ]
 
 
-def to_bank_summary(bank: Bank) -> BankSummaryResponse:
+def to_bank_summary(bank: Bank, catalogue: BankCatalogue) -> BankSummaryResponse:
     return BankSummaryResponse(
         code=bank.code,
         name=bank.name,
@@ -145,6 +227,9 @@ def to_bank_summary(bank: Bank) -> BankSummaryResponse:
         total_assets=bank.profile.total_assets,
         base_year=BASE_YEAR,
         indicators=_indicators(bank),
+        is_listed=bank.code in catalogue.listed,
+        country=bank.country,
+        currency=bank.currency,
     )
 
 
@@ -183,11 +268,56 @@ def _reported(figures: list[ReportedFigure]) -> list[ReportedFigureResponse]:
     ]
 
 
+def _figures(figures: list[ProfileFigure]) -> list[ProfileFigureResponse]:
+    return [
+        ProfileFigureResponse(
+            label=item.label,
+            value=item.value,
+            unit=item.unit,
+            origin=item.origin,
+            pages=list(item.pages),
+            method=item.method,
+        )
+        for item in figures
+    ]
+
+
+def _listed_source(source: ListedBankSource) -> BankSourceResponse:
+    return BankSourceResponse(
+        name=f"{source.short_name}, {source.document}",
+        url=source.url,
+        licence=LISTED_LICENCE,
+        published=source.published,
+        retrieved=RETRIEVED,
+        report_url=source.report_url,
+    )
+
+
+EBA_SOURCE = BankSourceResponse(
+    name="Autorité bancaire européenne, exercice de transparence 2025 (fin 2024)",
+    url="https://www.eba.europa.eu/assets/TE2025/Full_database/883401/tr_oth.csv",
+    licence="Reproduction autorisée avec mention de la source (conditions du site de l'EBA)",
+    published="2025",
+    retrieved="2026-10-31",
+)
+
+
+def _source(bank: Bank, listed: ListedBank | None) -> BankSourceResponse:
+    if listed is not None:
+        return _listed_source(listed.source)
+    if bank.currency == "EUR":
+        return EBA_SOURCE
+    return BankSourceResponse(name=SOURCE_NAME, url=SOURCE_URL, licence=SOURCE_LICENCE)
+
+
 def to_bank_detail(bank: Bank, catalogue: BankCatalogue) -> BankDetailResponse:
+    listed = catalogue.listed.get(bank.code)
     return BankDetailResponse(
-        **to_bank_summary(bank).model_dump(),
+        **to_bank_summary(bank, catalogue).model_dump(),
+        full_name=bank.name if listed is None else listed.source.name,
         balance=_balance(bank),
         assumptions=list(bank.assumptions),
         reported=_reported(catalogue.reported_of(bank)),
-        source=BankSourceResponse(name=SOURCE_NAME, url=SOURCE_URL, licence=SOURCE_LICENCE),
+        figures=[] if listed is None else _figures(listed.figures),
+        source=_source(bank, listed),
     )

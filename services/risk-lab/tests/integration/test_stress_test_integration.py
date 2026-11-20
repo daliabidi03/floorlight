@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
+from app.services.bank_catalogue import load_catalogue
 from app.services.scenario_repository import ScenarioRepository
 from app.services.scenario_service import ScenarioService
 from app.services.stress_test_repository import StressTestRepository
@@ -113,13 +114,16 @@ def test_an_unknown_bank_or_scenario_is_refused(
     assert empty.status_code == 400
 
 
-def test_the_eight_models_and_the_three_crises_are_listed(
+def test_the_published_scenarios_and_the_replayed_crises_are_listed(
     api: TestClient, authorization: Authorization
 ) -> None:
     scenarios = api.get("/api/v1/risk-lab/scenarios", headers=authorization()).json()
 
-    assert [item["kind"] for item in scenarios].count("PREDEFINED") == 8
-    assert [item["kind"] for item in scenarios].count("HISTORICAL") == 3
+    kinds = [item["kind"] for item in scenarios]
+    # 8 modèles publiés et 5 scénarios hypothétiques liés (EXT-165)
+    assert kinds.count("PREDEFINED") == 13
+    # 4 épisodes américains et 7 crises rejouées dans leur pays (EXT-163)
+    assert kinds.count("HISTORICAL") == 11
     assert scenarios[0]["shocks"][0]["label"] == "Taux d'intérêt"
 
 
@@ -163,7 +167,8 @@ def test_the_explanations_add_up_to_what_the_run_stored(
     shares = [item["points"] for item in explained[0]["contributions"]]
     assert sum(shares) == pytest.approx(lost)
     assert explained[0]["driversAnswer"]
-    assert len(answer.json()["panel"]) == 8
+    # Tout le panel : deux groupes de la BCT, onze banques cotées, trois islamiques synthétiques
+    assert len(answer.json()["panel"]) == len(load_catalogue().banks) == 16
 
 
 def test_two_banks_can_be_compared_on_a_run_that_tested_only_one_of_them(
@@ -204,3 +209,42 @@ def test_the_administration_finds_every_stress_test(
     found = api.get("/api/v1/risk-lab/admin/results", headers=authorization("results:read")).json()
 
     assert [(item["kindLabel"], item["name"]) for item in found] == [("Stress test", "Récession")]
+
+
+def test_a_bank_of_the_european_stress_test_can_be_stressed_like_any_other(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    headers = authorization(subject=str(uuid4()))
+    bank = load_catalogue().international[0]
+    request = {"bankCodes": [bank.code], "scenarioCodes": ["RECESSION"]}
+
+    assert api.post(ROUTE, json=request, headers=headers).status_code == 202
+    run_job(database_engine)
+    listed = api.get(ROUTE, headers=headers).json()
+    run = api.get(f"{ROUTE}/{listed[0]['id']}", headers=headers).json()
+
+    [stressed] = run["banks"]
+    # Ses montants sont en euros, et le résultat le dit
+    assert stressed["currency"] == "EUR"
+    solvency = next(item for item in stressed["indicators"] if item["code"] == "SOLVENCY_RATIO")
+    # Le départ est le CET1 publié par l'EBA ; la récession le fait baisser
+    assert solvency["start"] == bank.profile.equity / bank.profile.risk_weighted_assets
+    assert min(solvency["values"]) < solvency["start"]
+
+
+def test_the_list_says_which_banks_each_test_covered_and_their_lowest_solvency(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    run = stress_test(api, authorization, database_engine, subject)
+
+    [listed] = api.get(ROUTE, headers=authorization(subject=subject)).json()
+
+    tested = {bank["code"]: bank for bank in listed["testedBanks"]}
+    assert set(tested) == {"CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"}
+    islamic = next(bank for bank in run["banks"] if bank["bankCode"] == "ISLAMIC-SECTOR")
+    solvency = next(item for item in islamic["indicators"] if item["code"] == "SOLVENCY_RATIO")
+    # Pour la fiche d'une banque (EXT-174) : le départ et le plus bas
+    assert tested["ISLAMIC-SECTOR"]["solvencyLowest"] == min(
+        [solvency["start"], *solvency["values"]]
+    )

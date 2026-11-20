@@ -101,6 +101,8 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
     (await import("@/features/admin/components/ResultsPage")).ResultsPage,
   "/structuring": async () =>
     (await import("@/features/structuring/components/StructuringPage")).StructuringPage,
+  "/stress-testing/results/:runId": async () =>
+    (await import("@/features/stress-testing/components/StressResultsPage")).StressResultsPage,
   "/stress-testing/published": async () =>
     (await import("@/features/stress-testing/components/PublishedStressTestsPage"))
       .PublishedStressTestsPage,
@@ -168,6 +170,9 @@ const AUTHENTICATION_ROUTES: Record<string, ScreenLoader> = {
   "/confirm-email-change": async () =>
     (await import("@/features/auth/components/ConfirmEmailChangePage")).ConfirmEmailChangePage,
 };
+
+/** Adresses des écrans construits : chacune n'est atteignable que si `navigation.ts` la déclare. */
+export const BUILT_SCREEN_PATHS = Object.keys(BUILT_SCREENS);
 
 /** Écran de l'application connectée, protégé par sa permission (masqué sans elle). */
 function screenRoute(screen: Screen): RouteObject {

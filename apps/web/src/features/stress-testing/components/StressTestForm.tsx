@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 
 import type {
   BankSummaryResponse,
@@ -12,18 +13,17 @@ import { Notice } from "@/shared/ui/Notice";
 import { TogglePill } from "@/shared/ui/TogglePill";
 
 import { useFollowedRiskJob } from "../hooks/useFollowedRiskJob";
-import { useStartStress } from "../hooks/useStressTests";
+import { useRunningStressJob, useStartStress } from "../hooks/useStressTests";
+import { resultsPath } from "../utils/launch-steps";
+import { SCENARIO_SOURCES } from "../utils/scenario-sources";
+import { EuropeanBankPicker } from "./EuropeanBankPicker";
+import { LaunchSteps } from "./LaunchSteps";
 import { SeveritySelector } from "./SeveritySelector";
 
 const DEFAULT_BANKS = ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"];
 const MAX_COMBINED = 4;
-const SCENARIO_GROUPS = [
-  { title: "Scénarios types", kinds: ["PREDEFINED"] },
-  { title: "Crises rejouées", kinds: ["HISTORICAL"] },
-  // Publiés par l'administration (Scénarios et seuils, EXT-71) : ni un modèle, ni le mien
-  { title: "Publiés pour tous", kinds: ["SHARED"] },
-  { title: "Mes scénarios", kinds: ["CUSTOM", "MONTE_CARLO", "REVERSE"] },
-];
+// Le plus de banques qu'un test accepte (risk-lab, StressTestRequest)
+const MAX_BANKS = 8;
 
 /** Choisir les banques et le scénario, lancer le stress test (ST-00). */
 export function StressTestForm({
@@ -37,13 +37,28 @@ export function StressTestForm({
   onReloadBanks: () => void;
 }) {
   const [bankCodes, setBankCodes] = useState(DEFAULT_BANKS);
+  const [europeanCodes, setEuropeanCodes] = useState<string[]>([]);
+  const chosenBanks = [...bankCodes, ...europeanCodes];
   const [scenarioCodes, setScenarioCodes] = useState(
     scenarios[0] === undefined ? [] : [scenarios[0].code],
   );
   const [severity, setSeverity] = useState<Severity>("MODERATE");
   const stress = useStartStress();
-  const { job, cancel, isCancelling } = useFollowedRiskJob(stress.jobId, stress.refresh);
+  // Un test lancé avant de quitter la page se suit à nouveau en revenant (EXT-175)
+  const runningJobId = useRunningStressJob();
+  const { job, cancel, isCancelling } = useFollowedRiskJob(
+    stress.jobId ?? runningJobId,
+    stress.refresh,
+  );
   const isRunning = job !== null && (job.status === "QUEUED" || job.status === "RUNNING");
+  const navigate = useNavigate();
+  const readyRunId = job?.status === "SUCCEEDED" ? job.resultId : null;
+  useEffect(() => {
+    // Prêt : l'utilisateur est emmené dans l'espace de résultats de ce test (EXT-176)
+    if (readyRunId !== null) {
+      void navigate(resultsPath(readyRunId));
+    }
+  }, [readyRunId, navigate]);
   const chosen = scenarios.filter((item) => scenarioCodes.includes(item.code));
   return (
     <Card title="Lancer un stress test">
@@ -51,14 +66,18 @@ export function StressTestForm({
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          stress.start(bankCodes, scenarioCodes, severity);
+          stress.start(chosenBanks, scenarioCodes, severity);
         }}
       >
-        {SCENARIO_GROUPS.map((group) => {
-          const items = scenarios.filter((item) => group.kinds.includes(item.kind));
+        {/* Les trois origines d'un scénario (EXT-162), chacune avec sa phrase */}
+        {SCENARIO_SOURCES.map((group) => {
+          const items = scenarios.filter((item) =>
+            (group.kinds as readonly string[]).includes(item.kind),
+          );
           return items.length === 0 ? null : (
             <fieldset key={group.title} className="flex flex-col gap-2">
               <legend className="text-sm font-medium text-text">{group.title}</legend>
+              <p className="-mt-1 text-sm text-text-muted">{group.text}</p>
               <div className="flex flex-wrap gap-2">
                 {items.map((item) => (
                   <TogglePill
@@ -103,7 +122,7 @@ export function StressTestForm({
                 isPressed={bankCodes.includes(bank.code)}
                 onChange={(isPressed) => {
                   setBankCodes(
-                    isPressed
+                    isPressed && chosenBanks.length < MAX_BANKS
                       ? [...bankCodes, bank.code]
                       : bankCodes.filter((code) => code !== bank.code),
                   );
@@ -111,12 +130,21 @@ export function StressTestForm({
               />
             ))}
           </div>
+          {/* Les banques du stress test européen, stressables comme les autres (EXT-172) */}
+          <EuropeanBankPicker
+            values={europeanCodes}
+            onChange={setEuropeanCodes}
+            room={MAX_BANKS - bankCodes.length - europeanCodes.length}
+          />
         </fieldset>
         <div>
           <Button
             type="submit"
             disabled={
-              bankCodes.length === 0 || scenarioCodes.length === 0 || stress.isStarting || isRunning
+              chosenBanks.length === 0 ||
+              scenarioCodes.length === 0 ||
+              stress.isStarting ||
+              isRunning
             }
           >
             {stress.isStarting ? "Envoi…" : "Lancer le test"}
@@ -130,7 +158,17 @@ export function StressTestForm({
           </Notice>
         </div>
       )}
-      {job !== null && job.status !== "SUCCEEDED" && (
+      {isRunning && (
+        <div className="mt-4 flex flex-col gap-3">
+          <LaunchSteps progress={job.progress} status={job.status} message={job.message} />
+          <div>
+            <Button variant="secondary" size="sm" onClick={cancel} disabled={isCancelling}>
+              {isCancelling ? "Annulation…" : "Annuler le test"}
+            </Button>
+          </div>
+        </div>
+      )}
+      {job !== null && (job.status === "FAILED" || job.status === "CANCELLED") && (
         <div className="mt-4">
           <JobProgress
             title="Stress test"

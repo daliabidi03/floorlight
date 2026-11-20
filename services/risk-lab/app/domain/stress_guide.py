@@ -133,6 +133,25 @@ class ThresholdBasis(StrEnum):
     READING_MARK = "READING_MARK"
 
 
+class Importance(StrEnum):
+    """Le repère d'importance d'un indicateur ou d'un terme (EXT-177)."""
+
+    # Sous son seuil, la banque enfreint une règle ou ne peut plus payer : à lire d'abord
+    CRITICAL = "CRITICAL"
+    # Annonce la dégradation et l'explique
+    IMPORTANT = "IMPORTANT"
+    # Aide à comprendre, sans décider seul du verdict
+    INFORMATIVE = "INFORMATIVE"
+
+
+IMPORTANCE_REASONS = {
+    Importance.CRITICAL: "À lire d'abord : sous son seuil, la banque enfreint une règle ou ne "
+    "peut plus faire face.",
+    Importance.IMPORTANT: "Annonce la dégradation et en dit la cause.",
+    Importance.INFORMATIVE: "Aide à comprendre ; ne décide pas seul du verdict.",
+}
+
+
 @dataclass(frozen=True)
 class IndicatorGuide:
     code: IndicatorCode
@@ -141,6 +160,94 @@ class IndicatorGuide:
     basis: ThresholdBasis
     basis_text: str
     source: SourceRef | None
+    importance: Importance = Importance.INFORMATIVE
+
+
+@dataclass(frozen=True)
+class TermGuide:
+    """Un terme technique du stress test, expliqué en une bulle (EXT-177)."""
+
+    code: str
+    term: str
+    definition: str
+    why: str
+    importance: Importance
+
+
+TERM_GUIDES = (
+    TermGuide(
+        "CET1",
+        "Ratio CET1",
+        "Les fonds propres de meilleure qualité (capital et réserves, moins les déductions), "
+        "rapportés aux actifs pondérés par les risques.",
+        "Le ratio que publient l'EBA et la Réserve fédérale : la mesure de référence pour "
+        "comparer la solidité des banques.",
+        Importance.CRITICAL,
+    ),
+    TermGuide(
+        "RWA",
+        "Actifs pondérés par les risques",
+        "Chaque actif compté selon son risque : un prêt risqué pèse plus qu'un bon du Trésor.",
+        "C'est le dénominateur des ratios de solvabilité : s'il grossit, le ratio baisse.",
+        Importance.IMPORTANT,
+    ),
+    TermGuide(
+        "LCR",
+        "LCR, ratio de liquidité à court terme",
+        "Les actifs liquides de haute qualité rapportés aux sorties de trésorerie d'un mois de "
+        "tensions ; au moins 100 % (BCT, circulaire 2014-14).",
+        "Dit si la banque tient trente jours de retraits sans aide.",
+        Importance.CRITICAL,
+    ),
+    TermGuide(
+        "NSFR",
+        "NSFR, ratio de financement stable",
+        "Le financement stable dont la banque dispose rapporté à celui que ses actifs exigent, "
+        "à un an ; au moins 100 % selon Bâle III.",
+        "Dit si la banque finance des crédits longs avec des ressources assez stables. Les "
+        "chiffres publiés ne permettent pas de le calculer ici.",
+        Importance.INFORMATIVE,
+    ),
+    TermGuide(
+        "PD",
+        "PD, probabilité de défaut",
+        "La probabilité qu'un emprunteur ne rembourse pas dans l'année.",
+        "Elle monte dans une crise et fait monter les pertes de crédit.",
+        Importance.IMPORTANT,
+    ),
+    TermGuide(
+        "LGD",
+        "LGD, perte en cas de défaut",
+        "La part de la créance perdue quand l'emprunteur fait défaut, après les garanties.",
+        "Avec la PD, elle donne la perte attendue : une baisse de la valeur des garanties la "
+        "fait monter.",
+        Importance.IMPORTANT,
+    ),
+    TermGuide(
+        "VASICEK",
+        "Modèle de Vasicek",
+        "Le modèle de Bâle qui relie le risque de chaque emprunteur à l'état de l'économie : "
+        "quand elle va mal, toutes les PD montent ensemble.",
+        "Il donne la perte d'une mauvaise année, pas seulement celle d'une année moyenne.",
+        Importance.INFORMATIVE,
+    ),
+    TermGuide(
+        "SHAPLEY",
+        "Valeur de Shapley",
+        "La part de chaque choc dans le résultat, calculée en essayant toutes les combinaisons "
+        "de chocs : les parts s'additionnent au résultat total.",
+        "Dit quel choc explique la baisse, et de combien.",
+        Importance.IMPORTANT,
+    ),
+    TermGuide(
+        "TORNADO",
+        "Graphique en tornade",
+        "Les chocs classés du plus influent au moins influent : chaque barre montre l'effet "
+        "d'un choc type, joué seul.",
+        "Montre d'un coup d'œil ce à quoi la banque est la plus sensible.",
+        Importance.INFORMATIVE,
+    ),
+)
 
 
 READING_MARK_TEXT = (
@@ -158,6 +265,7 @@ INDICATOR_GUIDES = {
         "Rouge : le minimum réglementaire de 10 % (BCT, circulaire 2018-06). Orange : 2 points "
         "au-dessus, une marge de vigilance choisie pour le simulateur.",
         BCT_SUPERVISION_REPORT,
+        Importance.CRITICAL,
     ),
     IndicatorCode.NPL_RATIO: IndicatorGuide(
         IndicatorCode.NPL_RATIO,
@@ -168,6 +276,7 @@ INDICATOR_GUIDES = {
         ThresholdBasis.READING_MARK,
         READING_MARK_TEXT,
         None,
+        Importance.IMPORTANT,
     ),
     IndicatorCode.COST_OF_RISK: IndicatorGuide(
         IndicatorCode.COST_OF_RISK,
@@ -176,6 +285,7 @@ INDICATOR_GUIDES = {
         ThresholdBasis.READING_MARK,
         READING_MARK_TEXT,
         None,
+        Importance.IMPORTANT,
     ),
     IndicatorCode.ROA: IndicatorGuide(
         IndicatorCode.ROA,
@@ -184,6 +294,7 @@ INDICATOR_GUIDES = {
         ThresholdBasis.READING_MARK,
         READING_MARK_TEXT,
         None,
+        Importance.INFORMATIVE,
     ),
     IndicatorCode.ROE: IndicatorGuide(
         IndicatorCode.ROE,
@@ -192,6 +303,7 @@ INDICATOR_GUIDES = {
         ThresholdBasis.READING_MARK,
         READING_MARK_TEXT,
         None,
+        Importance.INFORMATIVE,
     ),
     IndicatorCode.NET_MARGIN: IndicatorGuide(
         IndicatorCode.NET_MARGIN,
@@ -201,6 +313,7 @@ INDICATOR_GUIDES = {
         ThresholdBasis.READING_MARK,
         READING_MARK_TEXT,
         None,
+        Importance.IMPORTANT,
     ),
     IndicatorCode.LIQUIDITY_RATIO: IndicatorGuide(
         IndicatorCode.LIQUIDITY_RATIO,
@@ -211,6 +324,7 @@ INDICATOR_GUIDES = {
         "groupe de banques ne permettent pas de recalculer : ce ratio simple le remplace, avec "
         "un seuil de lecture que l'administrateur peut régler.",
         None,
+        Importance.CRITICAL,
     ),
 }
 
@@ -288,6 +402,41 @@ VARIABLE_GUIDES = {
         "Moins d'activité, moins de commissions : le résultat baisse avant toute perte.",
         (LossChannel.REVENUE,),
     ),
+    ShockVariable.INFLATION: VariableGuide(
+        ShockVariable.INFLATION,
+        "Écart du taux d'inflation, en points.",
+        "Les salaires et les achats de la banque suivent les prix : ses charges montent (F-ST-26). "
+        "Elle pousse aussi la banque centrale à monter son taux (lien estimé, ADR-095).",
+        (LossChannel.REVENUE,),
+    ),
+    ShockVariable.EXCHANGE_RATE: VariableGuide(
+        ShockVariable.EXCHANGE_RATE,
+        "Dépréciation de la monnaie face au dollar, en %.",
+        "Les importations coûtent plus cher : l'inflation monte (lien estimé). La position de "
+        "change d'une banque est plafonnée par la réglementation : pas de perte directe comptée.",
+        (LossChannel.REVENUE,),
+    ),
+    ShockVariable.OIL_PRICE: VariableGuide(
+        ShockVariable.OIL_PRICE,
+        "Variation du prix du Brent, en %.",
+        "Pour un pays importateur, un baril plus cher pèse sur les prix et sur la croissance "
+        "(liens estimés) : il agit par ces deux variables.",
+        (LossChannel.REVENUE, LossChannel.CREDIT),
+    ),
+    ShockVariable.TOURISM: VariableGuide(
+        ShockVariable.TOURISM,
+        "Variation des recettes du tourisme, en %.",
+        "Moins de touristes, moins de croissance (lien estimé) : les hôtels et leurs fournisseurs "
+        "remboursent moins bien.",
+        (LossChannel.CREDIT,),
+    ),
+    ShockVariable.DEPOSIT_RUN: VariableGuide(
+        ShockVariable.DEPOSIT_RUN,
+        "Part des dépôts retirée dans l'année, en %.",
+        "Une ruée : les actifs liquides paient d'abord, puis la banque vend des titres en urgence, "
+        "avec une décote qui devient une perte (F-ST-25).",
+        (LossChannel.LIQUIDITY, LossChannel.MARKET),
+    ),
 }
 
 # D'où viennent les valeurs de chaque scénario (EXT-71) : ordre de grandeur et raison
@@ -307,6 +456,23 @@ SCENARIO_RATIONALES = {
     "REVENUE_DROP": "Moins 20 % de commissions : une activité qui ralentit fortement.",
     "SIMULTANEOUS": "Récession, hausse des taux et chute des marchés à la fois : les écarts "
     "s'additionnent année par année.",
+    "DINAR_SHOCK": "Calibré sur 2016 à 2018 : le dinar perd 23 % face au dollar et l'inflation "
+    "tunisienne monte de 3,7 points (Banque mondiale). Le taux se déduit de l'inflation (lien "
+    "estimé) : le change seul n'a pas de lien significatif avec l'inflation dans les chiffres "
+    "annuels.",
+    "OIL_SHOCK": "Calibré sur 2021 à 2022 : le Brent monte de 42 % (EIA) et l'inflation "
+    "tunisienne de 2,6 points (Banque mondiale). Le taux se déduit de l'inflation (lien estimé).",
+    "LIQUIDITY_CRISIS": "À comparer à la ruée sur Silicon Valley Bank : 22,8 % des dépôts en un "
+    "jour, le 9 mars 2023 (Réserve fédérale, FDIC). « Sévère » double ce scénario.",
+    "TOURISM_CREDIT": "Recettes du tourisme : -38,6 %, -43,9 % et -41,4 % en 2015, 2016 et 2017 "
+    "par rapport à 2014 (Banque mondiale). Défauts : les hôtels et restaurants font 6,7 % des "
+    "crédits professionnels (BCT, rapport 2020, graphique 4, p. 50), dont 5 points de plus par "
+    "an passent en créances classées ; la part des créances classées du tourisme atteignait "
+    "47,3 % en 2019 (même rapport, p. 70). Croissance et chômage se déduisent (liens estimés).",
+    "REAL_ESTATE_CREDIT": "La promotion immobilière fait 8,0 % des crédits professionnels "
+    "(BCT, rapport 2020, graphique 4, p. 50), dont 5 points de plus par an passent en créances "
+    "classées ; la part des créances classées du secteur était de 18,9 % en 2020 (même rapport, "
+    "p. 70). La baisse des garanties reprend l'ordre de grandeur de « Dégradation des actifs ».",
 }
 HISTORICAL_RATIONALE = (
     "Les vrais chiffres des États-Unis (Banque mondiale, Réserve fédérale), mesurés par rapport "

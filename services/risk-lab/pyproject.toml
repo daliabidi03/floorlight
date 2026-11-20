@@ -38,6 +38,8 @@ dev = [
   "types-reportlab>=5.0.0.20261008",
   "pytest-cov==7.1.0",
   "coverage==7.16.2",
+  "defusedxml>=0.7.1",
+  "types-defusedxml>=0.7.0.20260504",
 ]
 
 [tool.uv.sources]

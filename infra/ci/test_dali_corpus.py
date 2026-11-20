@@ -116,7 +116,7 @@ class DaliCorpusTest(unittest.TestCase):
                 self.assertIn(f"« {label} »", passage, path)
         # Relevé à la main sur l'écran : les cinq onglets du stress testing, dans l'ordre
         self.assertIn(
-            "« Comprendre », « Lancer un test », « Scénarios », « Modèles », « Banques ».",
+            "« Comprendre », « Lancer un test », « Scénarios », « Crises », « Modèles », « Banques ».",
             texts["section:/stress-testing"],
         )
         # Un onglet à libellé conditionnel ou inséré à part : la fiche d'un instrument

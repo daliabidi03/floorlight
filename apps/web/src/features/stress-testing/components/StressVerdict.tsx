@@ -63,7 +63,11 @@ export function StressVerdict({ run }: { run: StressRunResponse }) {
     return <Skeleton className="h-40 w-full rounded-card" />;
   }
   return (
-    <section aria-label="Verdict du stress test" className="flex flex-col gap-4">
+    <section aria-labelledby="verdict-du-test" className="flex flex-col gap-4">
+      {/* Un h2 avant les banques (h3) : l'ordre des titres ne saute pas de niveau */}
+      <h2 id="verdict-du-test" className="sr-only">
+        Verdict du stress test
+      </h2>
       {run.banks.map((bank) => {
         const figures = keyFigures(bank, guide.indicators);
         const verdict = verdictOf(bank, figures);

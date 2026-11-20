@@ -61,10 +61,10 @@ CONTENTS = (
     "3. Le scénario",
     "4. Les résultats, banque par banque",
     "5. Ce qu'un superviseur regarde",
-    "6. Les indicateurs et leurs seuils",
-    "7. Les données, les sources et les banques",
-    "8. Les modèles et les hypothèses",
-    "9. Les limites",
+    "7. Les indicateurs et leurs seuils",
+    "8. Les données, les sources et les banques",
+    "10. Les modèles et les hypothèses",
+    "11. Les limites",
 )
 
 
@@ -140,7 +140,7 @@ def summary(
                 rate(start),
                 rate(min([start, *values])),
                 "non" if breach is None else str(base_year + breach),
-                amount(bank["capital_need"]),
+                amount(bank["capital_need"], bank.get("currency", "TND")),
                 ZONE_LABELS[bank["worst_zone"]],
             ]
         )
@@ -251,7 +251,7 @@ def bank_sections(
         breach = bank["years_before_breach"]
         verdict = (
             f"La solvabilité passe sous le minimum en {base_year + breach} : il faudrait "
-            f"{amount(bank['capital_need'])} de fonds propres."
+            f"{amount(bank['capital_need'], bank.get('currency', 'TND'))} de fonds propres."
             if breach is not None
             else "La solvabilité reste au-dessus du minimum."
         )
@@ -272,14 +272,20 @@ def bank_sections(
                 zones[(column_index, row_index)] = zone
         losses = [
             ["Canal de perte", "Montant"],
-            ["Pertes de crédit", amount(bank["credit_losses"])],
-            ["Pertes de marché", amount(bank["market_losses"])],
-            ["Baisse de revenus", amount(bank["revenue_losses"])],
-            ["Impact sur les fonds propres", amount(bank["equity_impact"])],
+            ["Pertes de crédit", amount(bank["credit_losses"], bank.get("currency", "TND"))],
+            ["Pertes de marché", amount(bank["market_losses"], bank.get("currency", "TND"))],
+            ["Baisse de revenus", amount(bank["revenue_losses"], bank.get("currency", "TND"))],
+            [
+                "Impact sur les fonds propres",
+                amount(bank["equity_impact"], bank.get("currency", "TND")),
+            ],
         ]
         if bank["absorbed_by_depositors"] > 0:
             losses.append(
-                ["Absorbé par les dépôts participatifs", amount(bank["absorbed_by_depositors"])]
+                [
+                    "Absorbé par les dépôts participatifs",
+                    amount(bank["absorbed_by_depositors"], bank.get("currency", "TND")),
+                ]
             )
         first = width * 0.34
         flowables.append(
@@ -311,7 +317,7 @@ def indicators_section(
     thresholds: Mapping[IndicatorCode, Threshold], st: Styles, width: float
 ) -> list[Flowable]:
     flowables: list[Flowable] = [
-        paragraph("6. Les indicateurs et leurs seuils", st["title"]),
+        paragraph("7. Les indicateurs et leurs seuils", st["title"]),
         paragraph(
             "Seuils en vigueur à la date du rapport. Seule la solvabilité suit une règle de la "
             "BCT ; les autres seuils aident à lire le résultat.",
@@ -380,10 +386,12 @@ def data_section(st: Styles, width: float) -> list[Flowable]:
                 Paragraph(members, st["cell"]),
             ]
         )
-    banks.append(["Six banques fictives", Paragraph(xml(SYNTHETIC_CHOICE), st["cell"]), "Aucun"])
+    banks.append(
+        ["Banques islamiques fictives", Paragraph(xml(SYNTHETIC_CHOICE), st["cell"]), "Aucun"]
+    )
     return [
         PageBreak(),
-        paragraph("7. Les données, les sources et les banques", st["title"]),
+        paragraph("8. Les données, les sources et les banques", st["title"]),
         *_answers(DATA_ANSWERS, st),
         Spacer(1, 3 * mm),
         paragraph("Les sources, chacune vers son site officiel", st["heading"]),
@@ -416,7 +424,7 @@ def models_section(run: Mapping[str, Any], st: Styles, width: float) -> list[Flo
         )
     return [
         PageBreak(),
-        paragraph("8. Les modèles et les hypothèses", st["title"]),
+        paragraph("10. Les modèles et les hypothèses", st["title"]),
         *_answers(MODEL_ANSWERS, st),
         Spacer(1, 3 * mm),
         table(sensitivities, [width * 0.75, width * 0.25]),
@@ -430,6 +438,6 @@ def models_section(run: Mapping[str, Any], st: Styles, width: float) -> list[Flo
 def limits_section(st: Styles) -> list[Flowable]:
     return [
         Spacer(1, 4 * mm),
-        paragraph("9. Les limites", st["title"]),
+        paragraph("11. Les limites", st["title"]),
         *(paragraph(limit, st["body"]) for limit in LIMITS),
     ]

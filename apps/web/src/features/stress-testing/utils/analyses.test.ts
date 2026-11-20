@@ -7,14 +7,23 @@ const normalized = (text: string) => text.replace(SPACE, " ");
 
 describe("textes des analyses du stress test (EXT-135 à EXT-141)", () => {
   it("écrit un choc avec son signe et son unité", () => {
-    expect(normalized(shockValue("GDP_GROWTH", -4))).toBe("-4,0 pt");
-    expect(normalized(shockValue("UNEMPLOYMENT", 1.5))).toBe("+1,5 pt");
-    expect(normalized(shockValue("EQUITY_MARKET", -30))).toBe("-30 %");
+    expect(normalized(shockValue("points", -4))).toBe("-4,0 pt");
+    expect(normalized(shockValue("points", 1.5))).toBe("+1,5 pt");
+    expect(normalized(shockValue("%", -30))).toBe("-30 %");
+    // Le tourisme, le change, le pétrole et les retraits sont en % : l'unité vient de l'API
+    expect(normalized(shockValue("%", -40))).toBe("-40 %");
   });
 
   it("retient l'écart le plus fort d'un choc", () => {
     expect(
-      normalized(peakShock({ variable: "UNEMPLOYMENT", label: "Chômage", values: [2, 4, 3] })),
+      normalized(
+        peakShock({
+          variable: "UNEMPLOYMENT",
+          label: "Chômage",
+          unit: "points",
+          values: [2, 4, 3],
+        }),
+      ),
     ).toBe("+4,0 pt");
   });
 

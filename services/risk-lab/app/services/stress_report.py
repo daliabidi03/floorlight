@@ -1,9 +1,10 @@
 """Rapport PDF d'un stress test (ST-RES-01, EXT-72, ADR-037 D8).
 
 Détaillé et soigné : la synthèse, le pourquoi et le calcul en schéma, le scénario en vraies années
-et d'où viennent ses valeurs, chaque banque, les indicateurs et leurs seuils, les données et leurs
-sites officiels, les modèles, les hypothèses et les limites. Rédigé avec ReportLab, en polices
-standard du PDF : du vrai texte, dans l'ordre de lecture.
+et d'où viennent ses valeurs, chaque banque, ce qu'un superviseur regarde, ce qui explique la
+baisse, les indicateurs et leurs seuils, les données et leurs sites officiels, notre modèle face à
+l'EBA, les modèles, les hypothèses, les limites et un lexique (EXT-178). Rédigé avec ReportLab,
+en polices standard du PDF : du vrai texte, dans l'ordre de lecture.
 """
 
 from collections.abc import Mapping
@@ -17,6 +18,12 @@ from reportlab.platypus import Flowable, SimpleDocTemplate
 from app.domain.bank_panel import BASE_YEAR, IndicatorCode, projection_years
 from app.domain.stress_outcome import DEFAULT_THRESHOLDS, Threshold
 from app.services.stress_report_analyses import analyses_section
+from app.services.stress_report_insights import (
+    explanations_section,
+    lexicon_section,
+    tested_banks_sources,
+    validation_section,
+)
 from app.services.stress_report_layout import MARGIN, footer, styles
 from app.services.stress_report_sections import (
     bank_sections,
@@ -65,10 +72,14 @@ def render_stress_report(
         *scenario_section(run, years, st, width),
         *bank_sections(run, base_year, years, st, width),
         *analyses_section(run, st, width),
+        *explanations_section(run, st, width),
         *indicators_section(chosen, st, width),
         *data_section(st, width),
+        *tested_banks_sources(run, st, width),
+        *validation_section(st, width),
         *models_section(run, st, width),
         *limits_section(st),
+        *lexicon_section(st, width),
     ]
     document.build(story, onFirstPage=footer, onLaterPages=footer)
     return buffer.getvalue()

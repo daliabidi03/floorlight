@@ -51,8 +51,9 @@ describe("Risk Lab professionnel (EXT-135 à EXT-141)", () => {
 
     const levels = await screen.findByRole("radiogroup", { name: "Niveau de sévérité" });
     await user.click(within(levels).getByRole("radio", { name: "Sévère" }));
-    const table = screen.getByRole("table", { name: /Récession.*Sévère/ });
-    expect(flat(table.textContent)).toContain("-8,0 pt");
+    // Les trajectoires du niveau choisi, année par année (EXT-169)
+    const trajectories = screen.getByRole("list", { name: /Récession.*Sévère/ });
+    expect(flat(trajectories.textContent)).toContain("-8,0 pt");
     await user.click(screen.getByRole("button", { name: "Lancer le test" }));
 
     await waitFor(() => {

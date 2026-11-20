@@ -91,4 +91,12 @@ def stress_assumptions(parameters: StressParameters | None = None) -> list[Stres
             AssumptionUnit.SHARE,
             f"Risque de valeur résiduelle de l'Ijara, {IFSB_23}",
         ),
+        StressAssumption(
+            "FIRE_SALE_HAIRCUT",
+            "Décote des titres vendus en urgence pour payer des retraits",
+            values.fire_sale_haircut,
+            AssumptionUnit.SHARE,
+            "Une vente forcée se fait sous le prix du marché ; aucune décote n'est publiée pour "
+            "les banques tunisiennes (ADR-095 D3)",
+        ),
     ]

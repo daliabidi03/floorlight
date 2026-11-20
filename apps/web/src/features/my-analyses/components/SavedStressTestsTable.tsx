@@ -1,3 +1,4 @@
+import { resultsPath } from "@/features/stress-testing/utils/launch-steps";
 import { Link } from "react-router";
 
 import { StressReportButton } from "@/features/stress-testing/components/StressReportButton";
@@ -34,7 +35,7 @@ export function SavedStressTestsTable({ runs }: { runs: StressRunSummaryResponse
           key: "scenario",
           header: "Scénario",
           render: (run) => (
-            <Link to={`/stress-testing?run=${run.id}`} className="underline">
+            <Link to={resultsPath(run.id)} className="underline">
               {run.scenarioName}
             </Link>
           ),

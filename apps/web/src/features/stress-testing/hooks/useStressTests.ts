@@ -5,11 +5,14 @@ import {
   getListStressTestsQueryKey,
   useGetStressTest,
   useListStressScenarios,
+  useListMyRiskLabJobs,
   useListStressTests,
   useStartStressTest,
   type Severity,
 } from "@/shared/lib/api/generated/risk-lab";
 import { toProblem } from "@/shared/lib/api/problem";
+
+import { STRESS_TEST_KIND } from "../utils/launch-steps";
 
 /** Les scénarios prédéfinis (ST-SCN-03 à 10). */
 export function useStressScenarios() {
@@ -69,4 +72,17 @@ export function useStartStress() {
     jobId,
     refresh,
   };
+}
+
+const RUNNING = new Set(["QUEUED", "RUNNING"]);
+
+/**
+ * Le stress test encore en calcul, s'il y en a un : on peut quitter la page et revenir, la
+ * préparation reprend où elle en est (EXT-175).
+ */
+export function useRunningStressJob(): string | null {
+  const query = useListMyRiskLabJobs();
+  const jobs = query.data?.status === 200 ? query.data.data : [];
+  const running = jobs.find((job) => job.kind === STRESS_TEST_KIND && RUNNING.has(job.status));
+  return running?.jobId ?? null;
 }

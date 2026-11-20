@@ -54,6 +54,17 @@ interface ScreenReport {
 }
 
 /** Le premier lien de cette liste vers une fiche : l'adresse vient des données de la plateforme. */
+/** Un stress test lancé avec les choix par défaut : prêt, il mène à ses résultats (EXT-175). */
+// Le calcul d'un stress test passe par le worker du risk-lab : quelques secondes
+const STRESS_RUN_TIMEOUT_MS = 60_000;
+
+async function launchedStressRun(page: Page): Promise<string> {
+  await page.goto("/stress-testing");
+  await page.getByRole("button", { name: "Lancer le test" }).click();
+  await page.waitForURL(/\/stress-testing\/results\//, { timeout: STRESS_RUN_TIMEOUT_MS });
+  return new URL(page.url()).pathname;
+}
+
 async function firstLink(page: Page, listPath: string, prefix: string): Promise<string> {
   await page.goto(listPath);
   const link = page.locator(`main a[href^="${prefix}"]`).first();
@@ -230,7 +241,13 @@ test.describe("tous les écrans, dans le thème de leur espace", () => {
     await signIn(page, "admin@floorlight.test");
     const learnerPath = await firstLink(page, "/academy/learners", "/academy/learners/");
     const competitionPath = await firstLink(page, "/arena", "/arena/competitions/");
+    const stressRunPath = await launchedStressRun(page);
     await watchLoadShifts(page);
-    await checkScreens(page, testInfo, adminScreens({ learnerPath, competitionPath }), THEME);
+    await checkScreens(
+      page,
+      testInfo,
+      adminScreens({ learnerPath, competitionPath, stressRunPath }),
+      THEME,
+    );
   });
 });

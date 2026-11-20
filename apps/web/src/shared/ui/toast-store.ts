@@ -2,11 +2,18 @@ import { create } from "zustand";
 
 export type ToastTone = "info" | "success" | "warning" | "error";
 
+export interface ToastAction {
+  label: string;
+  onSelect: () => void;
+}
+
 export interface ToastMessage {
   id: number;
   title: string;
   description?: string;
   tone: ToastTone;
+  /** Un geste proposé (« Voir les résultats ») : un bouton dans la notification. */
+  action?: ToastAction;
 }
 
 interface ToastState {

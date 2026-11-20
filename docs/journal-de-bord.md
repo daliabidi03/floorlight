@@ -5,6 +5,75 @@
 
 ---
 
+## 19-20/11/2026 (nuit, 21 h à 1 h) — Stress testing professionnel en ligne, après deux retours en arrière et trois corrections
+
+Deuxième demande du soir : retirer les étiquettes des lots fusionnés (`retour-ext131-160`, `en-ligne-ext131-160`, `retour-nfr01`, `en-ligne-nfr01`), garder `retour-ext161`, `latest` et toute image en service, puis reprendre `plan-ext161` à la construction. Déroulé complet et chiffres : `docs/rapport/rapport-ext161-180.md` § 7.
+
+### Fait
+
+- Étiquettes retirées après lecture de `docker image ls --tree`, sauf `floorlight-gateway:retour-ext131-160`, seul nom de l'image en service du gateway. Mac 22,95 Go et Docker 17,8 Go libres après le trim ; swap jamais au-dessus de 6,5 Go.
+- Construction par familles, cache purgé entre chaque, mise en ligne conteneur par conteneur (chacun sain avant le suivant), étiquettes `en-ligne-ext161`.
+- **Premier rouge (série réelle, `demo-story`)** : `/stress-testing/results/:runId` construit mais absent de `navigation.ts`, seule source des routes : « Page introuvable ». Retour aux étiquettes ; test qui le reproduit (chaque écran construit a sa route), correction `08064d53`, corpus de Dali régénéré (titre et permission de la page).
+- **Critique des captures** : « Écart moyen 1,0 » sous « 0,9 point en moyenne » (l'API arrondissait 0,946 à 0,95, l'écran à 1,0) ; les points partent exacts, test de non-régression ; « Lu, p. 43 » ne se coupe plus sur téléphone (`976cc02a`).
+- **Second rouge (Lighthouse, page des résultats)** : 85, accessibilité 99, décalage 0,23. Retour aux étiquettes ; la page attend la première réponse du guide (le verdict passait d'un squelette de 160 px à sa hauteur et poussait la page), le verdict porte un `h2` ; un premier essai attendait l'état d'erreur du guide et bouclait, le test l'a montré (`0d8edbcb`).
+- Vérification finale sur `0d8edbcb` : série réelle **304 réussis, 0 échec**, 319 sautés (interface seule), aucune nouvelle tentative, `exit=0` (0 h 20 → 0 h 57) ; Lighthouse téléphone, machine calme : page des résultats 93, `/stress-testing` 91, accessibilité 100 et décalage 0 aux deux (sous charge, la page des résultats avait fait 86 : les deux mesures sont publiées) ; captures « après » à 1 440, 768 et 390 px, console sans erreur ni avertissement ; web 1 729 Vitest, risk-lab 468, Dali 123, infrastructure 54.
+- Matrice : EXT-161 à EXT-180 en ✅.
+
+### Problèmes ouverts
+
+- « Dans le rouge, 3 sur 4 » compte aussi une banque qui résiste avec un indicateur en zone rouge (rapport § 8).
+- Captures pleine page des onglets : les cartes montées au défilement restent noires (avant comme après) ; les captures par carte les montrent.
+- Swap entre 6 et 6,5 Go sur 7 pendant toute la nuit : à surveiller avant les prochaines séries.
+
+---
+
+## 19/11/2026 (soir, 19 h 40) — Série de nuit EXT-161 non lancée : pas assez d'espace pour construire
+
+Demande du soir : lancer `plan-ext161` tout de suite, après avoir libéré uniquement le cache de construction ancien, les images orphelines et les artefacts régénérables ignorés du dépôt.
+
+### Fait
+
+- Minuteur de 1 h annulé.
+- Nettoyage autorisé : `build/`, `apps/web/dist`, `apps/web/playwright-report*`, `apps/web/test-results`, `services/core-api/target`, `services/gateway/target`, `.playwright-mcp/` (ignorés par git, aucun fichier suivi) ; `docker builder prune -f --filter until=48h` (cache déjà vide) ; `docker image prune -f` (3 images orphelines, 120 Mo).
+- Espace libre du Mac : **7,90 Go avant, 8,35 Go après** (mesuré deux minutes et demie plus tard, le temps que Docker rende l'espace). Disque de Docker : 6,5 Go libres sur 39,1 Go. Charge 4,8 ; swap 10,0 Go utilisés sur 11.
+- Étiquettes de retour `retour-ext161` posées sur les images exactes en service : risk-lab `aaa0dea9835e`, risk-jobs `71338c185023`, core-api `ba759de48f2d`, web `7f6717404a36`.
+- **Rien construit, rien mis en ligne** : la règle (15 Go libres avant chaque famille, CLAUDE.md § 14) l'interdit à 8,35 Go. Le seul espace restant dans Docker est pris par les étiquettes de retour des lots précédents et les images en service, que la demande interdit de toucher. La plateforme en ligne n'a pas changé : aucun retour n'était nécessaire.
+
+### Prochaine étape
+
+- Libérer de la place, ce qui demande votre décision : les étiquettes `retour-ext131-160`, `en-ligne-ext131-160`, `retour-nfr01`, `en-ligne-nfr01`, ou des fichiers hors du projet. Ensuite, reprendre `plan-ext161` à l'étape 3 (construction par familles), les étiquettes de retour étant déjà posées.
+
+### Problèmes ouverts
+
+- Swap presque plein (10 Go sur 11) : une série réelle complète risquerait les rafales de 504 déjà vues le 05/11.
+
+---
+
+## 19/11/2026 (journée) — Toutes les banques cotées ; notre modèle recalé face à l'EBA, jugé hors échantillon
+
+Demande : `docs/demandes/2026-11-19-banques-cotees-et-validation-eba.md`. Branche `feature/EXT-161-stress-testing-pro` (PR #69). Décisions : ADR-095 D6, D7. Formule : F-ST-32. Évaluation : `docs/evaluations/stress-testing-validation-eba.md`. En journée : ni construction d'image, ni série réelle.
+
+### Fait
+
+- **Cinq banques cotées de plus** (EXT-171) : Attijari Bank, Amen Bank, BH Bank, Wifak Bank et la BTE étaient bien au CMF, sous un autre nom de fichier que celui essayé le 18/11. 108 chiffres relevés page par page, chacun lu, calculé ou estimé ; produit net bancaire refait au millier près pour chacune. Solvabilité publiée : Attijari 12,81 % (états financiers p. 19), BH 14,8 % (rapport annuel p. 41), Wifak 11,77 % (rapport annuel p. 43) ; Amen Bank estimée (son rapport au CMF n'a que 11 pages).
+- **Wifak Bank**, la seule islamique cotée : ses comptes Istithmar (413,5 MDT, p. 26) sont des dépôts participatifs ; ses estimations prendraient les ratios du groupe islamique.
+- **La BTE, montrée sans être stressée** (ADR-095 D6) : ratio de solvabilité publié de −0,29 %, fonds propres nets de base de −3,0 MDT, incertitude sur la continuité d'exploitation (p. 43). `GET /untested-banks`, carte « Cotées, non testées » dans l'onglet Banques, chaque chiffre avec sa page et son lien.
+- **Recalage face à l'EBA** (EXT-173, F-ST-32, ADR-095 D7) : neuf canaux tirés des expositions publiées de fin 2024 (`tr_cre.csv`, `tr_sov.csv`, `tr_oth.csv` de la transparence 2025 ; rien des résultats du stress test), poids positifs ou nuls, liste fixée avant tout calcul. Jugé hors échantillon : corrélation des rangs **−0,06 → 0,69** (cinq blocs), 0,73 (une banque à la fois), 0,70 (un pays à la fois), 0,72 (une moitié) ; écart moyen 2,6 → 0,95 point ; à un point près 11 → 31 sur 56. **Le gain vient surtout du résultat avant provisions** (expositions seules : 0,15) : dit tel quel. Écran : avant / après, tableau de validation, ablation, poids et limite ; rapport PDF, partie 9.
+- Tests : risk-lab 375 unitaires et 92 d'intégration ; web 1 725 Vitest ; bibliothèque de données 33 ; ruff, mypy, ESLint, Prettier, tsc verts. Contre la triche : changer la réponse de l'EBA pour une banque ne change pas sa propre prédiction.
+- Erreurs trouvées et corrigées en chemin : la phrase du recalage citait la mauvaise ablation (chaque ablation porte maintenant un nom) ; deux classes de couleur inexistantes dans un nouveau composant.
+
+### Prochaine étape
+
+- Nuit du 19 au 20/11 : plan `plan-ext161` (étiquettes de retour, construction par familles, mise en ligne conteneur par conteneur, série réelle complète, Lighthouse, captures « après », rapport § 7, fusion de la PR #69 si tout est vert).
+
+### Problèmes ouverts
+
+- Solvabilité de la BT, de l'ATB et d'Amen Bank : non publiée là où nous l'avons cherchée.
+- Licence des états financiers du CMF : à confirmer avec l'encadrant avant diffusion publique.
+- Le recalage ne vaut que pour les banques européennes : ses poids viennent des méthodes de l'EBA.
+
+---
+
 ## 19/11/2026 (nuit, 1 h à 5 h) — Requêtes par page : vérifiées sur la plateforme réelle, en ligne, PR #68 fusionnée
 
 ### Fait
@@ -25,6 +94,52 @@
 - Les 429 des logos de `/markets` (sans jeton, quota par adresse IP) quand on fait défiler tout le catalogue : hors périmètre (ADR-094).
 - Les captures des rôles, réécrites par chaque série réelle, sont mises de côté dans un stash (`git stash list`) : la référence versionnée reste celle du 17/11.
 - La série réelle réécrit ces captures à chaque passage : à faire écrire ailleurs que dans `docs/`.
+
+---
+
+## 18/11/2026 (soir) — Mission EXT-161 à EXT-180 : stress testing de niveau professionnel, code fini
+
+Demande : `docs/demandes/2026-11-18-stress-testing-pro.md`. Branche `feature/EXT-161-stress-testing-pro`, partie de `main` 9be5f0cc, poussée. Décisions : ADR-095 (D1 à D5). Formules : F-ST-25 à F-ST-31. Données : `docs/evaluations/stress-testing-donnees.md`.
+
+### Fait
+
+- **Principe et origines** (EXT-161, EXT-162) : schéma Banque + Scénario → Moteur → Résultat ; les trois origines d'un scénario au lancement.
+- **Crises** (EXT-163, EXT-164) : onze crises rejouées sur les séries publiées du pays touché (Banque mondiale, Eurostat, EIA), chacune avec sa fiche ; nouvelles variables (inflation, change, pétrole, tourisme, retraits de dépôts) et deux pertes nouvelles (ventes forcées, coûts de l'inflation, F-ST-25, F-ST-26).
+- **Variables liées** (EXT-165 à EXT-170) : sept relations estimées, trois retenues ; déduction et verrou ; cinq scénarios hypothétiques ; graphe des liens ; trajectoires sur trois ans ; « le choc X explique N % de la baisse de solvabilité ».
+- **Banques** (EXT-171 à EXT-174) : sept banques cotées relevées dans leurs états financiers du CMF (172 chiffres, page par page, contrôle du produit net bancaire) ; les banques conventionnelles fictives retirées du panel (lisibles pour les tests passés) ; 56 banques de l'EBA stressables sous le scénario de l'ESRB et comparées à l'EBA (11 sur 56 à un point près, 24 à deux points, rangs non corrélés : dit tel quel) ; fiche de la banque avec ses résultats passés.
+- **Lancement et résultats** (EXT-175, EXT-176) : quatre étapes annoncées par le risk-lab, redirection vers `/stress-testing/results/:runId`, notification où que l'on soit, reprise du calcul en revenant.
+- **Bulles et rapport** (EXT-177, EXT-178) : un repère d'importance par indicateur, une bulle par terme technique ; rapport PDF en douze parties.
+- **Docs** : guide de l'utilisateur § 11, matrice EXT-161 à EXT-180, évaluation des données.
+- **Tests** (18/11, 22 h 30) : risk-lab 350 unitaires et 92 d'intégration ; Vitest 1 708 ; ruff, mypy, ESLint, tsc verts.
+
+### Erreurs trouvées et corrigées en chemin
+
+- **`main` porte un test Vitest rouge** depuis a7fdcd36 : `src/app/routes.test.tsx`, écran /dali (titre « Dali », page « Assistant Dali »). Corrigé ici (1417a053) ; noté dans le plan de la PR #68 pour être repris avant sa fusion.
+- Les tests d'intégration du risk-lab comptaient encore 11 scénarios après l'ajout des crises (24 aujourd'hui) : corrigés.
+- L'interface écrivait « -40,0 pt » pour un tourisme à −40 % (liste d'unités figée côté web) : chaque choc porte maintenant son unité depuis l'API.
+- Les montants d'une banque de l'EBA s'écrivaient en MDT : chaque résultat porte sa devise, dans l'écran et dans le rapport.
+- Premier relevé de l'EBA : titres de transaction, désignés et au coût amorti comptés comme réévalués (baisse médiane 9,4 points, Nykredit +23,6) ; corrigé, raison écrite dans la commande.
+
+### En cours
+
+- La nuit du 18 au 19 : plan de la PR #68 (requêtes par page), inchangé, à 1 h.
+
+### Prochaine étape (journée du 19, puis nuit du 19 au 20)
+
+1. Boucle de design sur les écrans nouveaux ou modifiés (lancement, résultats, crises, graphe des liens, fiche banque, comparaison à l'EBA) : captures à 1 440, 768 et 390 px, critique, corrections ; captures avant/après dans `docs/rapport/captures/`.
+2. `task dali:corpus` (formules et ADR nouveaux) et le test de rejeu ; core-api entre alors dans la mise en ligne.
+3. Nuit du 19 au 20 : construction (risk-lab, risk-jobs, core-api, web), mise en ligne conteneur par conteneur avec étiquette de retour, `task test:e2e:stack`, Lighthouse ≥ 90 et accessibilité 100 sur les écrans du stress testing, rapport `docs/rapport/rapport-ext161-180.md`, fusion si tout est vert.
+
+### Problèmes ouverts
+
+- Licence des états financiers du CMF : aucune condition affichée ; usage limité aux chiffres avec leur page (ADR-095 D4) — à confirmer avec l'encadrant avant diffusion publique.
+- Solvabilité : publiée dans leur rapport annuel pour la BIAT, la STB, l'UIB et l'UBCI (relevé le 18/11 à 23 h), dans ses états financiers pour la BNA ; restent estimées celles de la BT et de l'ATB.
+- Attijari Bank, Amen Bank, BH Bank et Wifack International Bank absentes (fichiers 404 au CMF).
+- L'histoire de démonstration (`seed_story.py`) reste sur la banque fictive C (ADR-095 D4) : la seule banque cotée fragile face à la hausse des taux est l'ATB, sur une solvabilité estimée ; on ne juge pas une vraie banque sur un chiffre estimé.
+- Le serveur MCP Playwright n'a pas répondu dans cette session (délai de connexion) : captures par les scripts du dépôt.
+- **Boucle de design, première passe (22 h 40)** : 36 captures (1 440, 768, 390 px) des écrans nouveaux, sur le serveur de développement, les routes nouvelles servies par les réponses du nouveau risk-lab ; aucun débordement horizontal. Corrigés : trajectoires trop petites, texte du nuage de l'EBA trop grand, chiffres clés qui se chevauchaient sur un téléphone (le classement passe dans la phrase), séparateur de milliers invisible dans la fiche banque, niveau et date des résultats. À reprendre : l'éditeur de scénario sur téléphone (douze variables à la suite, les causes à placer avant les conséquences).
+- **Modèle, vu sur une vraie banque** : la BNA (créances classées 22,5 % au départ) tombe de 23,9 % à 1,2 % de solvabilité sous une récession « Sévère » ; la chaîne fait croître les créances classées en proportion de leur niveau de départ. Quand les fonds propres approchent de zéro, son ROE s'affiche à −754 % puis +226 %, en zone verte : à borner et à zoner correctement demain.
+- Corrigé ce soir aussi : la corrélation de Spearman ne traitait pas les ex aequo (formule courte) ; elle est maintenant la corrélation de Pearson des rangs moyens (F-ST-31).
 
 ---
 

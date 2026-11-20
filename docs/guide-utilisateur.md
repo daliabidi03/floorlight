@@ -229,17 +229,25 @@ Le score corrige le rendement du risque pris : `score = rendement − ½ × bais
 
 ![Résultat d'un stress test](captures/guide/30-stress-test.webp)
 
-**Comprendre** répond d'abord à chaque question : pourquoi un stress test, le calcul en quatre étapes, ce que mesure chaque indicateur et d'où viennent ses seuils, ce que touche chaque variable, sur quoi repose chaque scénario, les données et leurs sites officiels, le choix des banques et les modèles.
+**Comprendre** commence par le principe en un schéma : **Banque + Scénario → Moteur → Résultat**, et les trois origines d'un scénario (une crise rejouée, un scénario publié, le vôtre). Chaque indicateur y dit sa définition, son seuil et d'où il vient.
 
-1. Choisissez un scénario, une crise rejouée, un scénario publié pour tous ou le vôtre.
-2. Choisissez les banques à tester.
-3. Lancez : le calcul se termine en quelques secondes et se retrouve dans **Mes analyses**.
+1. Choisissez un scénario et son niveau : **Faible**, **Modéré** ou **Sévère**. Ses trajectoires sur trois ans s'affichent, une par variable.
+2. Choisissez les banques : les groupes de la BCT, onze banques cotées (BIAT, BNA, STB, BT, UIB, ATB, UBCI, Attijari, Amen Bank, BH Bank et Wifak Bank, la seule islamique) et, avec **Ajouter une banque européenne**, une banque du stress test de l'EBA.
+3. Lancez : la préparation s'affiche étape par étape (données, scénario, projection, analyses), puis l'**espace de résultats** s'ouvre. Vous pouvez quitter la page : une notification vous ramène aux résultats.
 
-Les années sont les vraies : les bilans de fin 2024, puis 2025, 2026 et 2027. Le résultat présente la trajectoire de chaque indicateur, les zones vert, orange et rouge, le besoin en capital et le poids de chaque choc. Le **Rapport PDF** reprend tout, en détail : synthèse et courbes, scénario, chaque banque, seuils, sources, modèles et limites.
+Les années sont les vraies : les bilans de fin 2024, puis 2025, 2026 et 2027.
+
+L'onglet **Crises** rejoue des crises réelles (Asie 1997, Tunisie 2011, zone euro, Covid…) sur les chiffres publiés du pays touché ; un clic ouvre sa fiche : récit, causes, effet sur les banques, chiffres sourcés, frise et références.
+
+Dans **Scénarios**, les variables sont liées : quand le tourisme baisse, la croissance suit, puis le chômage, selon des relations estimées sur les séries publiées. Le graphe dit lesquelles sont retenues et pourquoi les autres ne le sont pas. Décochez **Déduite** pour fixer une variable vous-même.
+
+Un clic sur le nom d'une banque ouvre sa **fiche** : pays, type, statut, taille, ratios, résultats passés, et pour chaque chiffre s'il est **lu** (avec sa page), **calculé** ou **estimé** (avec sa méthode). **Notre modèle face à l'EBA** compare, banque par banque, notre baisse de CET1 à celle publiée par l'EBA, et dit l'écart et sa raison. Le bouton **Avant : notre chaîne** / **Après : recalée** montre la même comparaison après un recalage sur les expositions publiées de chaque banque ; chaque banque y est prédite par un modèle qui ne l'a pas vue, et le tableau dit l'avant et l'après sous quatre validations. Sous **D'où vient le gain, et sa limite** : le gain vient surtout du résultat avant provisions, et le recalage ne s'applique qu'aux banques européennes. **Cotées, non testées** montre la BTE, dont le ratio de solvabilité publié est déjà négatif, avec ses chiffres et la raison.
+
+Chaque terme technique a sa bulle **ⓘ** : définition, valeur ici, seuil, pourquoi il compte, et un repère **Critique**, **Important** ou **Informatif**. Le **Rapport PDF** reprend tout, en douze parties, lexique compris.
 
 **Scénarios et seuils** (administrateur, dans la même section) publie un scénario pour tous les analystes et règle les seuils des zones. Chaque seuil dit s'il vient d'une règle de la BCT (la solvabilité, 10 %) ou d'un repère de lecture.
 
-Les agrégats viennent de la Banque centrale de Tunisie. Les banques A, B et C sont **synthétiques**, et l'écran l'indique. Les scénarios, eux, sont **simulés**.
+Les chiffres des banques cotées viennent de leurs états financiers publiés au CMF ; ceux des groupes, de la BCT ; ceux des banques européennes, de l'EBA. Les trois banques islamiques A, B et C restent **synthétiques**, et l'écran l'indique. Les scénarios sont **simulés**.
 
 Une banque islamique ne réagit pas comme une banque conventionnelle : les titulaires de comptes participatifs absorbent une part des pertes. La carte **Quel type de banque encaisse le mieux ?** compare les deux.
 

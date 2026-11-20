@@ -2,6 +2,7 @@ import type { StressRunResponse } from "@/shared/lib/api/generated/risk-lab";
 import { CardHint } from "@/shared/ui/CardHint";
 
 import { ratio } from "../utils/analyses";
+import { TermBubble } from "./TermBubble";
 
 const EXPLANATION =
   "LCR : actifs liquides ÷ sorties de trésorerie à 30 jours, plancher de 100 % (Bâle III). La BCT " +
@@ -29,7 +30,10 @@ export function LiquidityPanel({ run }: { run: StressRunResponse }) {
                 Banque
               </th>
               <th scope="col" className="py-2 text-right font-normal">
-                LCR départ → plus bas
+                <span className="inline-flex items-center gap-1">
+                  LCR départ → plus bas
+                  <TermBubble code="LCR" label="LCR" />
+                </span>
               </th>
               <th scope="col" className="py-2 text-right font-normal">
                 Crédits / dépôts → plus haut

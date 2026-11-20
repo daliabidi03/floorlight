@@ -220,3 +220,58 @@ class TestScenarios:
             ShockVariable.POLICY_RATE,
             ShockVariable.EQUITY_MARKET,
         }
+
+
+class TestNewShocksByHand:
+    """F-ST-25 et F-ST-26 (ADR-095 D3) : la ruée et l'inflation, calculées à la main."""
+
+    def conventional(self) -> Bank:
+        return Bank(
+            "TEST", "Banque d'essai", BankType.CONVENTIONAL, DataOrigin.SYNTHETIC, PROFILE, ()
+        )
+
+    def test_inflation_raises_operating_expenses_one_percent_per_point(self) -> None:
+        # Charges de 25 ; +4 points d'inflation : 25 fois 4 % = 1,0 de charges en plus
+        projection = project(self.conventional(), shock(ShockVariable.INFLATION, 4.0), SENSITIVITY)
+
+        assert projection.years[0].losses.revenue == pytest.approx(1.0)
+        assert projection.years[0].equity == pytest.approx(100.0 - 1.0)
+
+    def test_lower_inflation_earns_nothing(self) -> None:
+        projection = project(self.conventional(), shock(ShockVariable.INFLATION, -3.0), SENSITIVITY)
+
+        assert projection.years[0].equity == pytest.approx(100.0)
+
+    def test_a_run_is_paid_by_liquid_assets_then_by_a_fire_sale(self) -> None:
+        # Dépôts 900 ; ruée de 20 % : 180 retirés. Actifs liquides 100 : il manque 80, vendus avec
+        # une décote de 10 % : 8 de perte. Il ne reste aucun actif liquide.
+        projection = project(
+            self.conventional(), shock(ShockVariable.DEPOSIT_RUN, 20.0), SENSITIVITY
+        )
+        first = projection.years[0]
+
+        assert first.losses.market == pytest.approx(8.0)
+        assert first.equity == pytest.approx(92.0)
+        assert first.indicators[IndicatorCode.LIQUIDITY_RATIO] == pytest.approx(0.0)
+
+    def test_a_small_run_paid_by_liquid_assets_costs_no_capital(self) -> None:
+        # Ruée de 10 % : 90 retirés, payés par les 100 d'actifs liquides ; il en reste 10 pour
+        # 810 de dépôts
+        projection = project(
+            self.conventional(), shock(ShockVariable.DEPOSIT_RUN, 10.0), SENSITIVITY
+        )
+        first = projection.years[0]
+
+        assert first.equity == pytest.approx(100.0)
+        assert first.indicators[IndicatorCode.LIQUIDITY_RATIO] == pytest.approx(10.0 / 810.0)
+
+    @pytest.mark.parametrize(
+        "variable", [ShockVariable.EXCHANGE_RATE, ShockVariable.OIL_PRICE, ShockVariable.TOURISM]
+    )
+    def test_change_oil_and_tourism_act_only_through_their_links(
+        self, variable: ShockVariable
+    ) -> None:
+        # Sans lien appliqué, ces trois variables ne touchent pas la banque (ADR-095 D3)
+        projection = project(self.conventional(), shock(variable, 30.0), SENSITIVITY)
+
+        assert projection.years[0].equity == pytest.approx(100.0)

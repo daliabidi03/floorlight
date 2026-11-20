@@ -36,6 +36,22 @@ from floorlight_jobs import Job, JobFailedError, JobRepository, ProgressReporter
 STRESS_TEST_KIND = "stress_test"
 
 
+class RunStep:
+    """Les étapes d'un stress test, montrées une à une pendant le calcul (EXT-175).
+
+    L'écran lit l'étape à son avancement : chaque étape commence à sa valeur.
+    """
+
+    DATA = (10, "Données : les bilans des banques")
+    SCENARIO = (25, "Scénario : les chocs au niveau choisi")
+    PROJECTION = (40, "Projection : chaque banque, année par année")
+    ANALYSES = (65, "Analyses : sensibilités, point de rupture, crédit, liquidité")
+    SAVING = (90, "Enregistrement du résultat")
+
+
+StepReporter = Callable[[tuple[int, str]], None]
+
+
 class StressRunNotFoundError(NotFoundError):
     def __init__(self) -> None:
         super().__init__("STRESS_RUN_NOT_FOUND", "Ce stress test n'existe pas.")
@@ -75,6 +91,7 @@ def bank_result(
         resilience_score=outcome.resilience_score,
         years_before_breach=outcome.years_before_breach,
         worst_zone=outcome.worst_zone.value,
+        currency=bank.currency,
     )
 
 
@@ -149,11 +166,16 @@ def build_run(
     at: datetime,
     thresholds: dict[IndicatorCode, Threshold] | None = None,
     severity: Severity = Severity.MODERATE,
+    on_step: StepReporter | None = None,
 ) -> StressRun:
     """Un stress test au niveau choisi, et ce qu'un professionnel en attend (EXT-135 à 140)."""
     chosen = thresholds or DEFAULT_THRESHOLDS
     played = with_severity(scenario, severity)
+    if on_step is not None:
+        on_step(RunStep.PROJECTION)
     projections = [project(bank, played, sensitivity) for bank in banks]
+    if on_step is not None:
+        on_step(RunStep.ANALYSES)
     return StressRun(
         id=uuid4(),
         scenario_code=played.code,
@@ -215,14 +237,18 @@ class StressTestService:
         return self.jobs.enqueue(author.user_id, STRESS_TEST_KIND, parameters, self.clock())
 
     def run(self, job: Job, progress: ProgressReporter) -> UUID:
+        def report(step: tuple[int, str]) -> None:
+            progress.report(*step)
+
         try:
+            report(RunStep.DATA)
             banks = [bank_of(str(code)) for code in job.parameters["bank_codes"]]
+            report(RunStep.SCENARIO)
             scenario = self.scenarios.resolved_mix(
                 job.owner_id, [str(code) for code in job.parameters["scenario_codes"]]
             )
         except NotFoundError as error:
             raise JobFailedError(error.detail) from error
-        progress.report(30, "Projection des banques, année par année")
         # Un calcul mis en file avant les niveaux de sévérité (EXT-135) joue le scénario tel quel
         severity = Severity(str(job.parameters.get("severity", Severity.MODERATE.value)))
         run = build_run(
@@ -232,8 +258,9 @@ class StressTestService:
             self.clock(),
             self.thresholds.current(),
             severity,
+            on_step=report,
         )
-        progress.report(90, "Enregistrement")
+        report(RunStep.SAVING)
         self.repository.insert(run, job.owner_id, self.clock())
         return run.id
 

@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import type { ScenarioResponse } from "@/shared/lib/api/generated/risk-lab";
 
-import { horizonOptions, pathsOf, shockText, toScenarioRequest } from "./scenario-editor";
+import {
+  authorPaths,
+  deducibleVariables,
+  horizonOptions,
+  lockedOf,
+  mergeDerived,
+  pathsOf,
+  shockText,
+  toDeriveRequest,
+  toScenarioRequest,
+} from "./scenario-editor";
 
 const MODEL = {
   shocks: [{ variable: "POLICY_RATE", label: "Taux", values: [3, 2] }],
@@ -50,5 +60,61 @@ describe("horizon d'un scénario (EXT-70)", () => {
       "2 ans",
       "3 ans",
     ]);
+  });
+});
+
+describe("verrouiller ou laisser le modèle déduire (EXT-167)", () => {
+  const deducible = deducibleVariables([
+    { target: "GDP_GROWTH", isRetained: true },
+    { target: "UNEMPLOYMENT", isRetained: true },
+    { target: "INFLATION", isRetained: false },
+  ]);
+
+  it("seules les conséquences des relations retenues se déduisent", () => {
+    expect([...deducible]).toEqual(["GDP_GROWTH", "UNEMPLOYMENT"]);
+  });
+
+  it("donne au modèle les chocs de l'auteur, sans les variables qu'il laisse déduire", () => {
+    const paths = { TOURISM: [-40, -40, -20], GDP_GROWTH: [-4, 0, 2], UNEMPLOYMENT: [1, 1, 1] };
+
+    const inputs = authorPaths(paths, deducible, ["UNEMPLOYMENT"]);
+
+    expect(Object.keys(inputs)).toEqual(["TOURISM", "UNEMPLOYMENT"]);
+    expect(toDeriveRequest(2, inputs, ["UNEMPLOYMENT", "GDP_GROWTH"])).toEqual({
+      horizon: 2,
+      shocks: [
+        { variable: "TOURISM", values: [-40, -40] },
+        { variable: "UNEMPLOYMENT", values: [1, 1] },
+      ],
+      locked: ["UNEMPLOYMENT"],
+    });
+  });
+
+  it("garde verrouillé ce que l'auteur d'un modèle a fixé, pas ce qu'il a déduit", () => {
+    const scenario = {
+      shocks: [
+        { variable: "TOURISM", label: "", unit: "%", values: [-40] },
+        { variable: "GDP_GROWTH", label: "", unit: "points", values: [-4.6] },
+        { variable: "UNEMPLOYMENT", label: "", unit: "points", values: [0.7] },
+      ],
+      derivedVariables: ["GDP_GROWTH" as const],
+    };
+
+    expect(lockedOf(scenario, deducible)).toEqual(["UNEMPLOYMENT"]);
+  });
+
+  it("complète les chocs de l'auteur par les seules variables déduites, sur trois années", () => {
+    const merged = mergeDerived(
+      { TOURISM: [-40, -40, -20] },
+      {
+        shocks: [
+          { variable: "TOURISM", label: "Tourisme", values: [-40, -40] },
+          { variable: "GDP_GROWTH", label: "Croissance", values: [-4.6, 0] },
+        ],
+        derivedVariables: ["GDP_GROWTH"],
+      },
+    );
+
+    expect(merged).toEqual({ TOURISM: [-40, -40, -20], GDP_GROWTH: [-4.6, 0, 0] });
   });
 });

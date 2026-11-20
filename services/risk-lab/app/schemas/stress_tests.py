@@ -48,7 +48,16 @@ MODEL_METHOD = (
 class ShockResponse(CamelModel):
     variable: str
     label: str
+    unit: str = Field(description="« % » pour une variation relative, « points » sinon")
     values: list[float] = Field(description="L'écart de chaque année à la trajectoire de base")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _unit_of_a_stored_result(cls, data: object) -> object:
+        """Un résultat enregistré avant le 18/11/2026 n'a pas d'unité : celle de sa variable."""
+        if isinstance(data, dict) and "unit" not in data and data.get("variable") in SHOCK_UNITS:
+            return {**data, "unit": SHOCK_UNITS[ShockVariable(data["variable"])]}
+        return data
 
 
 class SeverityShocksResponse(CamelModel):
@@ -78,6 +87,11 @@ class ScenarioResponse(CamelModel):
     levels: list[SeverityShocksResponse] = Field(
         default_factory=list,
         description="Les chocs du scénario à chaque niveau de sévérité, et pourquoi (EXT-135)",
+    )
+    derived_variables: list[ShockVariable] = Field(
+        default_factory=list,
+        description="Les variables déduites par les liens estimés, pas fixées par l'auteur "
+        "(EXT-167)",
     )
 
 
@@ -139,6 +153,10 @@ class ContributionResponse(CamelModel):
     code: str
     label: str
     points: float = Field(description="Effet sur la solvabilité, en points : négatif, elle baisse")
+    share_of_fall: float | None = Field(
+        default=None,
+        description="La part de la baisse de solvabilité qu'explique ce choc, en % (EXT-170)",
+    )
 
 
 class ChannelLossResponse(CamelModel):
@@ -233,6 +251,7 @@ class BankResultResponse(CamelModel):
         "elle tient",
     )
     worst_zone: Zone
+    currency: str = Field(default="TND", description="Devise des montants : TND ou EUR")
 
 
 class SeverityBankResponse(CamelModel):
@@ -336,6 +355,16 @@ class BankPeersResponse(CamelModel):
     positions: list[PeerPositionResponse]
 
 
+class TestedBankResponse(CamelModel):
+    """Une banque d'un test passé, en une ligne : pour la fiche de la banque (EXT-174)."""
+
+    code: str
+    name: str
+    solvency_start: float = Field(description="Ratio de solvabilité de départ : 0,134 pour 13,4 %")
+    solvency_lowest: float = Field(description="Ratio de solvabilité au plus bas")
+    worst_zone: str
+
+
 class StressRunSummaryResponse(CamelModel):
     model_config = OUTPUT_CONFIG
 
@@ -351,6 +380,9 @@ class StressRunSummaryResponse(CamelModel):
     severity: Severity = Severity.MODERATE
     is_published: bool = Field(
         default=False, description="Publié pour tous en lecture seule (EXT-138)"
+    )
+    tested_banks: list[TestedBankResponse] = Field(
+        default_factory=list, description="Les banques du test et leur solvabilité au plus bas"
     )
 
     @computed_field(description="La vraie année de chaque pas du scénario (EXT-70)")  # type: ignore[prop-decorator]
@@ -434,7 +466,12 @@ def to_latest_comparison(content: dict[str, Any] | None) -> LatestComparisonResp
 
 def _shock_responses(scenario: Scenario) -> list[ShockResponse]:
     return [
-        ShockResponse(variable=variable.value, label=SHOCK_LABELS[variable], values=list(path))
+        ShockResponse(
+            variable=variable.value,
+            label=SHOCK_LABELS[variable],
+            unit=SHOCK_UNITS[variable],
+            values=list(path),
+        )
         for variable, path in scenario.shocks.items()
     ]
 
@@ -453,7 +490,9 @@ def severity_shocks(scenario: Scenario) -> list[SeverityShocksResponse]:
     ]
 
 
-def to_scenario_response(kind: str, scenario: Scenario) -> ScenarioResponse:
+def to_scenario_response(
+    kind: str, scenario: Scenario, derived: frozenset[ShockVariable] = frozenset()
+) -> ScenarioResponse:
     return ScenarioResponse(
         code=scenario.code,
         kind=kind,
@@ -463,6 +502,7 @@ def to_scenario_response(kind: str, scenario: Scenario) -> ScenarioResponse:
         years=projection_years(scenario.horizon),
         shocks=_shock_responses(scenario),
         levels=severity_shocks(scenario),
+        derived_variables=sorted(derived),
     )
 
 
@@ -512,8 +552,33 @@ def to_run_response(content: dict[str, Any]) -> StressRunResponse:
     return StressRunResponse.model_validate(content, by_name=True)
 
 
+SOLVENCY_CODE = "SOLVENCY_RATIO"
+
+
+def _tested_banks(content: dict[str, Any]) -> list[TestedBankResponse]:
+    tested = []
+    for bank in content.get("banks", []):
+        solvency = next(
+            (line for line in bank["indicators"] if line["code"] == SOLVENCY_CODE), None
+        )
+        if solvency is None:
+            continue
+        tested.append(
+            TestedBankResponse(
+                code=bank["bank_code"],
+                name=bank["bank_name"],
+                solvency_start=solvency["start"],
+                solvency_lowest=min([solvency["start"], *solvency["values"]]),
+                worst_zone=bank["worst_zone"],
+            )
+        )
+    return tested
+
+
 def to_run_summary(content: dict[str, Any]) -> StressRunSummaryResponse:
-    return StressRunSummaryResponse.model_validate(content, by_name=True)
+    summary = StressRunSummaryResponse.model_validate(content, by_name=True)
+    summary.tested_banks = _tested_banks(content)
+    return summary
 
 
 class PublicationRequest(CamelModel):

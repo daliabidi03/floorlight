@@ -12,7 +12,7 @@ from app.domain.stress_severity import SEVERITY_LEVELS, Severity, with_severity
 from app.ml.reference_satellite import reference_sensitivity
 from app.schemas.stress_tests import to_run_response, to_scenario_response
 from app.services.bank_catalogue import load_catalogue
-from app.services.stress_test_service import build_run
+from app.services.stress_test_service import RunStep, build_run
 
 AT = datetime(2026, 11, 17, 12, 0, tzinfo=UTC)
 
@@ -96,3 +96,13 @@ def test_each_scenario_shows_its_shocks_at_every_level() -> None:
     assert [level.label for level in response.levels] == ["Faible", "Modéré", "Sévère"]
     severe = response.levels[2].shocks[0]
     assert severe.values[0] == pytest.approx(2 * response.shocks[0].values[0])
+
+
+def test_the_run_tells_its_steps_in_order_for_the_screen() -> None:
+    # EXT-175 : la projection, puis les analyses ; chaque étape à son avancement
+    steps: list[tuple[int, str]] = []
+
+    build_run(banks(), RECESSION, reference_sensitivity(), AT, on_step=steps.append)
+
+    assert steps == [RunStep.PROJECTION, RunStep.ANALYSES]
+    assert [step[0] for step in steps] == sorted(step[0] for step in steps)

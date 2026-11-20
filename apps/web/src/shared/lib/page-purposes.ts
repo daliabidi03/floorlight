@@ -60,6 +60,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   // Risk Lab
   "/stress-testing": "Choisir une banque et une crise, puis lire le verdict.",
   "/stress-testing/published": "Lire comment les banques tiennent les crises publiées.",
+  "/stress-testing/results/:runId": "Lire le verdict d'un test, puis ce qui l'explique.",
   "/actuarial": "Tarifer une assurance et provisionner ses sinistres.",
   // Administration
   "/admin/users": "Gérer les comptes, les rôles et les permissions.",

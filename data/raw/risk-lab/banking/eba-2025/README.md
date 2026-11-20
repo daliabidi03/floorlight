@@ -4,8 +4,8 @@
 |---|---|
 | **Source** | European Banking Authority : *2025 EU-wide transparency exercise* (base complète) et *2025 EU-wide stress test* (base complète) |
 | **Licence** | réutilisation autorisée avec mention de la source (conditions du site de l'EBA) |
-| **Récupération** | 31/10/2026, `task data:ml` ; adresse, taille et empreinte SHA-256 dans `manifest.json` |
-| **Fichiers bruts** | 27 Mo. `transparency-2025/` : `tr_oth.csv`, `tr_mrk.csv`, dictionnaire `SDD.xlsx`, métadonnées `TR_Metadata.xlsx`. `stress-test-2025/` : `TRA_OTH.csv`, `Data_Dictionary.xlsx`, `Metadata_TR.xlsx` |
+| **Récupération** | 31/10/2026, `task data:ml` ; `tr_cre.csv` et `tr_sov.csv` le 19/11/2026 (recalage face à l'EBA, F-ST-32) ; adresse, taille et empreinte SHA-256 dans `manifest.json` |
+| **Fichiers bruts** | 241 Mo. `transparency-2025/` : `tr_oth.csv`, `tr_mrk.csv`, `tr_cre.csv` (crédit par catégorie, 123 Mo), `tr_sov.csv` (dette souveraine par pays émetteur, 91 Mo), dictionnaire `SDD.xlsx`, métadonnées `TR_Metadata.xlsx`. `stress-test-2025/` : `TRA_OTH.csv`, `Data_Dictionary.xlsx`, `Metadata_TR.xlsx` |
 | **Tables préparées** | `transparency_other.parquet` (91 277 lignes) · `transparency_market_risk.parquet` (23 817) · `stress_test_results.parquet` (64 128) |
 
 - **Transparence** : 120 banques de 26 pays, données réelles de septembre 2024, décembre 2024, mars 2025 et juin 2025 (bilan, résultat, fonds propres, levier, actifs pondérés, risque de marché). Exercice annoncé comme le dernier sous cette forme par l'EBA.

@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import marketSignals from "../src/test/fixtures/market-signals.json" with { type: "json" };
 import prediction from "../src/test/fixtures/trend-prediction.json" with { type: "json" };
 import trendModels from "../src/test/fixtures/trend-models.json" with { type: "json" };
+import { FULL_RUN } from "../src/test/fake-stress-run";
 
 /**
  * IA de l'interface seule (Phase 7) : la prédiction de KO et les versions de ses modèles, réponses
@@ -10,6 +11,9 @@ import trendModels from "../src/test/fixtures/trend-models.json" with { type: "j
  * instruments n'ont pas de modèle. L'entraînement lui-même est vérifié sur la plateforme démarrée
  * (trend-prediction.spec.ts).
  */
+/** Le stress test des écrans simulés (EXT-176). */
+export const INTERFACE_STRESS_RUN_ID = FULL_RUN.id;
+
 export async function mockAi(page: Page): Promise<void> {
   await page.route("**/api/v1/ai/predictions/*", (route) => {
     const symbol = new URL(route.request().url()).pathname.split("/").at(-1) ?? "";
@@ -75,6 +79,14 @@ export async function mockAi(page: Page): Promise<void> {
   );
   await page.route("**/api/v1/risk-lab/scenarios**", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/risk-lab/stress-tests", (route) => route.fulfill({ json: [] }));
+  // L'espace de résultats d'un stress test (EXT-176) : un test complet ; ses analyses à la demande
+  // répondent « introuvable », la page le dit sans casser
+  await page.route(`**/api/v1/risk-lab/stress-tests/${INTERFACE_STRESS_RUN_ID}`, (route) =>
+    route.fulfill({ json: FULL_RUN }),
+  );
+  await page.route(`**/api/v1/risk-lab/stress-tests/${INTERFACE_STRESS_RUN_ID}/**`, (route) =>
+    route.fulfill({ status: 404, json: { status: 404, detail: "Analyse introuvable." } }),
+  );
   await page.route("**/api/v1/risk-lab/actuarial/studies", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/ai/agent-models/runs", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/ai/portfolio-recommendations/mine", (route) =>

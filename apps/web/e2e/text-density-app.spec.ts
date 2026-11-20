@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { adminScreens, type AuditedScreen, clientScreens } from "./audited-screens";
 import { mockAcademy } from "./interface-academy";
 import { mockAdvancedStrategies } from "./interface-advanced-strategies";
-import { mockAi } from "./interface-ai";
+import { INTERFACE_STRESS_RUN_ID, mockAi } from "./interface-ai";
 import { INTERFACE_COMPETITION_ID, mockArena } from "./interface-arena";
 import { INTERFACE_GAME_RUN_ID, mockGameRoom } from "./interface-game-room";
 import { INTERFACE_PORTFOLIO_ID, mockPortfolios } from "./interface-portfolios";
@@ -35,6 +35,7 @@ const SCREENS: AuditedScreen[] = [
   ...adminScreens({
     learnerPath: "/academy/learners",
     competitionPath: `/arena/competitions/${INTERFACE_COMPETITION_ID}`,
+    stressRunPath: `/stress-testing/results/${INTERFACE_STRESS_RUN_ID}`,
   }),
 ].filter(
   (screen, index, screens) => screens.findIndex((other) => other.path === screen.path) === index,

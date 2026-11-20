@@ -51,6 +51,9 @@ class StressParameters:
     equity_share_of_securities: float = 0.10
     # M2 : part de la valeur d'un bien loué exposée à sa baisse
     residual_value_share: float = 0.30
+    # Retraits de dépôts (ADR-095 D3) : décote des titres vendus en urgence quand les actifs
+    # liquides ne suffisent plus à payer les retraits
+    fire_sale_haircut: float = 0.10
 
 
 @dataclass(frozen=True)
@@ -199,16 +202,35 @@ def _outflows(
     year: int,
     parameters: StressParameters,
 ) -> tuple[float, float]:
-    """F-ST-08 (M7) : les retraits de l'année, sur tous les dépôts et sur les participatifs."""
+    """F-ST-08 (M7) : les retraits de l'année, sur tous les dépôts et sur les participatifs.
+
+    Un choc de retraits (F-ST-25, ADR-095 D3) s'ajoute : une part des dépôts quitte la banque
+    dans l'année, quelle que soit l'économie (une ruée, comme en mars 2023).
+    """
     lost_growth = max(0.0, -scenario.value(ShockVariable.GDP_GROWTH, year))
     rate_gap = max(0.0, scenario.value(ShockVariable.POLICY_RATE, year)) * (
         1 - parameters.displaced_commercial_risk
     )
-    general = state.deposits * parameters.deposit_outflow_per_point * lost_growth
+    run = max(0.0, scenario.value(ShockVariable.DEPOSIT_RUN, year)) / PERCENT
+    general = state.deposits * (parameters.deposit_outflow_per_point * lost_growth + run)
     participatory = (
         state.participatory_deposits * parameters.participatory_outflow_per_point * rate_gap
     )
     return general, participatory
+
+
+def fire_sale_loss(liquid_assets: float, outflow: float, parameters: StressParameters) -> float:
+    """F-ST-25 : ce que les actifs liquides ne paient pas se paie en vendant des titres en
+    urgence, avec une décote ; la décote est la perte."""
+    shortfall = max(0.0, outflow - liquid_assets)
+    return shortfall * parameters.fire_sale_haircut
+
+
+def inflation_costs(profile: BankProfile, scenario: Scenario, year: int) -> float:
+    """F-ST-26 : les charges d'exploitation suivent l'inflation ; un point de plus les augmente
+    d'un pour cent. Une inflation plus basse ne fait rien gagner (par prudence)."""
+    extra = max(0.0, scenario.value(ShockVariable.INFLATION, year)) / PERCENT
+    return profile.operating_expenses * extra
 
 
 def _year(
@@ -229,12 +251,16 @@ def _year(
     )
     market = market_loss(profile, bank.bank_type, scenario, year, parameters)
     margin_change = _margin_change(profile, bank.bank_type, scenario, year, parameters)
-    revenue = (profile.fees + profile.other_income) * _drop(scenario, ShockVariable.REVENUE, year)
+    # Revenus nets : les commissions qui manquent, et les charges que l'inflation alourdit
+    revenue = (profile.fees + profile.other_income) * _drop(
+        scenario, ShockVariable.REVENUE, year
+    ) + inflation_costs(profile, scenario, year)
+    general, participatory = _outflows(state, scenario, year, parameters)
+    outflow = general + participatory
+    market += fire_sale_loss(state.liquid_assets, outflow, parameters)
     change = margin_change - revenue - borne - market
     net_income = profile.net_income + change
     equity = state.equity + change
-    general, participatory = _outflows(state, scenario, year, parameters)
-    outflow = general + participatory
     next_state = _State(
         npl_ratio=npl_ratio,
         equity=equity,

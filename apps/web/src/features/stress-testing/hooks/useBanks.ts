@@ -1,4 +1,8 @@
-import { useGetBank, useListBanks } from "@/shared/lib/api/generated/risk-lab";
+import {
+  useGetBank,
+  useListBanks,
+  useListUntestedBanks,
+} from "@/shared/lib/api/generated/risk-lab";
 import { toProblem } from "@/shared/lib/api/problem";
 
 /** Le panel de banques du stress testing (ST-BNK-01). */
@@ -16,6 +20,16 @@ export function useBank(code: string, isEnabled: boolean) {
   const query = useGetBank(code, { query: { enabled: isEnabled } });
   return {
     bank: query.data?.status === 200 ? query.data.data : null,
+    problem: query.error === null ? null : toProblem(query.error),
+    retry: () => void query.refetch(),
+  };
+}
+
+/** Les banques cotées que le simulateur ne stresse pas, chacune avec sa raison (EXT-171). */
+export function useUntestedBanks() {
+  const query = useListUntestedBanks();
+  return {
+    banks: query.data?.status === 200 ? query.data.data : null,
     problem: query.error === null ? null : toProblem(query.error),
     retry: () => void query.refetch(),
   };

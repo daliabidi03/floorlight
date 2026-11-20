@@ -14,7 +14,9 @@ from app.api import (
     actuarial,
     admin_results,
     banks,
+    crises,
     health,
+    international_banks,
     jobs,
     published_stress_tests,
     stress_admin,
@@ -31,6 +33,8 @@ protected_router = APIRouter(
 protected_router.include_router(access.router)
 protected_router.include_router(banks.router)
 protected_router.include_router(stress_tests.router)
+protected_router.include_router(crises.router)
+protected_router.include_router(international_banks.router)
 protected_router.include_router(published_stress_tests.router)
 protected_router.include_router(stress_admin.router)
 protected_router.include_router(actuarial.router)

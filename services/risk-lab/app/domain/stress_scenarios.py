@@ -24,6 +24,12 @@ class ShockVariable(StrEnum):
     DEFAULT_RATE = "DEFAULT_RATE"  # points de créances classées ajoutés dans l'année
     COLLATERAL_VALUE = "COLLATERAL_VALUE"  # % de baisse des garanties, en niveau
     REVENUE = "REVENUE"  # % de baisse des commissions et autres revenus
+    # EXT-165, ADR-095 D3 : inflation, change, pétrole, tourisme et retraits de dépôts
+    INFLATION = "INFLATION"  # points d'inflation, en niveau
+    EXCHANGE_RATE = "EXCHANGE_RATE"  # % de dépréciation de la monnaie face au dollar, en niveau
+    OIL_PRICE = "OIL_PRICE"  # % de variation du prix du Brent, en niveau
+    TOURISM = "TOURISM"  # % de variation des recettes du tourisme, en niveau
+    DEPOSIT_RUN = "DEPOSIT_RUN"  # % des dépôts retirés dans l'année
 
 
 SHOCK_LABELS = {
@@ -34,6 +40,11 @@ SHOCK_LABELS = {
     ShockVariable.DEFAULT_RATE: "Défaut des emprunteurs",
     ShockVariable.COLLATERAL_VALUE: "Valeur des garanties",
     ShockVariable.REVENUE: "Revenus",
+    ShockVariable.INFLATION: "Inflation",
+    ShockVariable.EXCHANGE_RATE: "Change",
+    ShockVariable.OIL_PRICE: "Prix du pétrole",
+    ShockVariable.TOURISM: "Recettes du tourisme",
+    ShockVariable.DEPOSIT_RUN: "Retraits de dépôts",
 }
 
 
@@ -45,6 +56,11 @@ SHOCK_UNITS = {
     ShockVariable.DEFAULT_RATE: "points",
     ShockVariable.COLLATERAL_VALUE: "%",
     ShockVariable.REVENUE: "%",
+    ShockVariable.INFLATION: "points",
+    ShockVariable.EXCHANGE_RATE: "%",
+    ShockVariable.OIL_PRICE: "%",
+    ShockVariable.TOURISM: "%",
+    ShockVariable.DEPOSIT_RUN: "%",
 }
 
 
@@ -79,11 +95,18 @@ class Scenario:
 SHOCK_BOUNDS = {
     ShockVariable.GDP_GROWTH: (-15.0, 5.0),
     ShockVariable.UNEMPLOYMENT: (-5.0, 20.0),
-    ShockVariable.POLICY_RATE: (-5.0, 15.0),
+    # Bornes élargies par ADR-095 : les taux de 2003 aux États-Unis (-5,1 points) et le rendement
+    # grec à 10 ans de 2012 (+17,3 points) sont des valeurs observées
+    ShockVariable.POLICY_RATE: (-8.0, 20.0),
     ShockVariable.EQUITY_MARKET: (-80.0, 30.0),
     ShockVariable.DEFAULT_RATE: (-2.0, 20.0),
     ShockVariable.COLLATERAL_VALUE: (-60.0, 20.0),
     ShockVariable.REVENUE: (-60.0, 20.0),
+    ShockVariable.INFLATION: (-10.0, 30.0),
+    ShockVariable.EXCHANGE_RATE: (-30.0, 100.0),
+    ShockVariable.OIL_PRICE: (-80.0, 200.0),
+    ShockVariable.TOURISM: (-90.0, 50.0),
+    ShockVariable.DEPOSIT_RUN: (0.0, 60.0),
 }
 
 
@@ -178,6 +201,55 @@ PREDEFINED_SCENARIOS = (
     REVENUE_DROP,
     SIMULTANEOUS_SHOCKS,
 )
+
+
+# Les scénarios publiés par la plateforme dont une partie se déduit par les liens estimés
+# (EXT-165, ADR-095 D3) : on n'écrit ici que ce que l'auteur fixe ; croissance, chômage et taux
+# s'en déduisent quand une de leurs causes bouge. Chaque valeur est calibrée sur un épisode
+# observé, dit dans SCENARIO_RATIONALES (stress_guide.py).
+DINAR_SHOCK = Scenario(
+    "DINAR_SHOCK",
+    "Choc de change du dinar",
+    "Le dinar perd un quart de sa valeur face au dollar en trois ans ; l'inflation monte.",
+    {
+        ShockVariable.EXCHANGE_RATE: (10.0, 20.0, 25.0),
+        ShockVariable.INFLATION: (1.5, 3.0, 3.5),
+    },
+)
+OIL_SHOCK = Scenario(
+    "OIL_SHOCK",
+    "Choc pétrolier",
+    "Le baril monte de 40 % puis redescend ; l'inflation suit, et le taux avec elle.",
+    {
+        ShockVariable.OIL_PRICE: (40.0, 30.0, 10.0),
+        ShockVariable.INFLATION: (1.5, 2.5, 1.0),
+    },
+)
+LIQUIDITY_CRISIS = Scenario(
+    "LIQUIDITY_CRISIS",
+    "Crise de liquidité",
+    "Un dixième des dépôts part la première année, la moitié de cela la suivante.",
+    {ShockVariable.DEPOSIT_RUN: (10.0, 5.0, 0.0)},
+)
+TOURISM_CREDIT = Scenario(
+    "TOURISM_CREDIT",
+    "Choc de crédit : tourisme",
+    "Les recettes du tourisme chutent de 40 % ; les hôtels remboursent mal.",
+    {
+        ShockVariable.TOURISM: (-40.0, -40.0, -20.0),
+        ShockVariable.DEFAULT_RATE: (0.34, 0.34, 0.34),
+    },
+)
+REAL_ESTATE_CREDIT = Scenario(
+    "REAL_ESTATE_CREDIT",
+    "Choc de crédit : immobilier",
+    "Les biens perdent un cinquième de leur valeur ; les promoteurs remboursent mal.",
+    {
+        ShockVariable.COLLATERAL_VALUE: (-10.0, -20.0, -20.0),
+        ShockVariable.DEFAULT_RATE: (0.4, 0.4, 0.4),
+    },
+)
+LINKED_SCENARIOS = (DINAR_SHOCK, OIL_SHOCK, LIQUIDITY_CRISIS, TOURISM_CREDIT, REAL_ESTATE_CREDIT)
 
 
 def predefined(code: str) -> Scenario | None:

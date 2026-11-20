@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { contributionBars, pointsText, referenceBank } from "./stress-questions";
+import { contributionBars, pointsText, referenceBank, shareOfFallText } from "./stress-questions";
 
 const PANEL = [
   { code: "A", name: "A", solvencyPoints: -8.4 },
@@ -9,6 +9,13 @@ const PANEL = [
 ];
 
 describe("Questions d'un stress test", () => {
+  it("dit en clair la part de la baisse qu'explique un choc (EXT-170)", () => {
+    expect(shareOfFallText(42.3)).toBe("42\u00a0% de la baisse");
+    expect(shareOfFallText(null)).toBeNull();
+    const [bar] = contributionBars([{ code: "RATE", label: "Taux", points: -2, shareOfFall: 75 }]);
+    expect(bar?.valueText).toMatch(/^-2,0\spts · 75\u00a0% de la baisse$/);
+  });
+
   it("écrit des points déjà calculés, avec leur signe", () => {
     expect(pointsText(-3.82)).toMatch(/^-3,8\spts$/);
     expect(pointsText(1.54)).toMatch(/^\+1,5\spts$/);

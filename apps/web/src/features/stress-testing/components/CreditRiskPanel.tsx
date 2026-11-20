@@ -3,6 +3,7 @@ import { formatNumber } from "@/shared/i18n/format";
 import { CardHint } from "@/shared/ui/CardHint";
 
 import { ratio, returnPeriodText, worstCreditYear } from "../utils/analyses";
+import { TermBubble } from "./TermBubble";
 
 const EXPLANATION =
   "La PD est la probabilité qu'un emprunteur sain fasse défaut dans l'année. Celle de départ vient " +
@@ -34,7 +35,10 @@ export function CreditRiskPanel({ run }: { run: StressRunResponse }) {
                 Banque
               </th>
               <th scope="col" className="py-2 text-right font-normal">
-                PD départ → pire
+                <span className="inline-flex items-center gap-1">
+                  PD départ → pire
+                  <TermBubble code="PD" label="PD" />
+                </span>
               </th>
               <th scope="col" className="py-2 text-right font-normal">
                 Perte attendue

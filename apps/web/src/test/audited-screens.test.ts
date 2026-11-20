@@ -12,6 +12,7 @@ const EXAMPLE_PATHS = {
   gameRunPath: "/game-room/runs/exemple",
   learnerPath: "/academy/learners/exemple",
   competitionPath: "/arena/competitions/exemple",
+  stressRunPath: "/stress-testing/results/exemple",
 };
 
 function declaredPaths(routes: RouteObject[]): string[] {

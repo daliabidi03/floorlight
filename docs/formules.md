@@ -218,6 +218,14 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-22 | Risque de crédit de Vasicek | EXT-140 | `credit_vasicek.py` | `test_stress_professional.py` | ✅ |
 | F-ST-23 | Comparaison aux pairs publiés | EXT-141 | `supervisory_results.py` | `test_stress_professional.py` | ✅ |
 | F-ST-24 | Liquidité sous stress (LCR, crédits / dépôts) | EXT-140 | `liquidity_stress.py` | `test_stress_professional.py` | ✅ |
+| F-ST-25 | Ruée sur les dépôts et vente forcée de titres | EXT-165 | `stress_chain.py` | `test_stress_chain.py` (`TestNewShocksByHand`) | ✅ |
+| F-ST-26 | Charges d'exploitation suivant l'inflation | EXT-165 | `stress_chain.py` | `test_stress_chain.py` (`TestNewShocksByHand`) | ✅ |
+| F-ST-27 | Crise rejouée sur les séries publiées d'un pays | EXT-163 | `world_crises.py` | `test_world_crises.py` | ✅ |
+| F-ST-28 | Variables liées : estimation et déduction | EXT-166, EXT-167 | `ml/variable_links.py` (`ols`), `domain/variable_links.py` (`derive`) | `test_variable_links.py` | ✅ |
+| F-ST-29 | Part de la baisse de solvabilité qu'explique un choc | EXT-170 | `stress_attribution.py` (`with_shares`) | `test_stress_attribution.py` | ✅ |
+| F-ST-30 | Profil de stress d'une banque cotée : lu, calculé, estimé | EXT-171 | `listed_banks.py` (`listed_profile`) | `test_listed_banks.py` | ✅ |
+| F-ST-31 | Banque de l'EBA sous le scénario de l'ESRB, écart à l'EBA, corrélation des rangs | EXT-172, EXT-173 | `eba_banks.py` (`eba_profile`, `spearman`), `build_eba_panel.py` (`_cumulative_gap`) | `test_eba_banks.py` | ✅ |
+| F-ST-32 | Canaux de perte tirés des expositions publiées ; recalage à poids positifs, validé hors échantillon | EXT-173 | `eba_channels.py` (`exposure_channels`), `ml/eba_recalibration.py` (`recalibrate`) | `test_eba_channels.py`, `test_eba_recalibration.py` | ✅ |
 | F-ACT-01 | Fréquence, coût moyen, prime pure d'un portefeuille | ACT-01 | `insurance_data.py` (`summary_of`) | `test_insurance_data.py` |
 | F-ACT-02 | Prime pure d'un contrat | ACT-01 | `pricing_models.py` (`predict_premium`) | `test_pricing_models.py` |
 | F-ACT-03 | Part couverte : franchise et plafond | ACT-00, ACT-01 | `pricing.py` (`coverage_factor`) | `test_pricing.py` |
@@ -2192,6 +2200,117 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 **Exemple à la main.** Liquidités 100, dépôts 900, crédits 800, croissance −2 points : 900 × 0,5 % × 2 = 9 de retraits. LCR = 200 % × 0,91 / 0,99 = **183,84 %** ; crédits / dépôts = 800 / 891 = **89,79 %**.
 
 **Test :** `TestLiquidity`.
+
+### F-ST-25 — La ruée sur les dépôts et la vente forcée
+
+**Définitions.** Retraits de l'année = dépôts × (0,5 % × points de croissance perdus + part retirée par la ruée). Les actifs liquides paient d'abord ; ce qu'ils ne couvrent pas se paie en vendant des titres en urgence, avec une décote h (10 %, hypothèse affichée, ADR-095 D3) : perte = max(0, retraits − actifs liquides) × h, comptée avec les pertes de marché.
+
+**Exemple à la main.** Dépôts 900, actifs liquides 100, ruée de 20 % : 180 retirés ; il manque 80, vendus avec 10 % de décote : **8** de perte, et plus aucun actif liquide. Ruée de 10 % : 90 retirés, payés par les 100 d'actifs liquides : aucune perte, il en reste 10 pour 810 de dépôts.
+
+**Source de la ruée rejouée en 2023.** Plus de 40 milliards de dollars retirés de Silicon Valley Bank le 9 mars 2023 (Réserve fédérale, revue d'avril 2023, p. 18), pour environ 175,4 milliards de dépôts fin 2022 (FDIC, communiqué PR-16-2023) : 40 / 175,4 = **22,8 %**.
+
+**Test :** `TestNewShocksByHand`.
+
+### F-ST-26 — Les charges suivent l'inflation
+
+**Définition.** Charges en plus = charges d'exploitation × écart d'inflation / 100, seulement si l'écart est positif : une inflation plus basse ne fait rien gagner (prudence, comme pour les autres chocs).
+
+**Exemple à la main.** Charges 25, inflation +4 points : 25 × 4 % = **1,0** de charges en plus, donc 1,0 de fonds propres en moins.
+
+**Test :** `TestNewShocksByHand`.
+
+### F-ST-27 — Une crise rejouée sur les séries publiées d'un pays
+
+**Définitions.** Pour une crise commençant l'année t₀ dans un pays :
+
+- croissance(t) − moyenne de la croissance des trois années d'avant ;
+- chômage, inflation, taux : niveau(t) − niveau(t₀ − 1) ;
+- marchés : Π (1 + rendement annuel publié) − 1, depuis t₀ ;
+- change, pétrole, tourisme : valeur(t) / valeur(t₀ − 1) − 1.
+
+Une série non publiée pour une des années ne donne aucun choc : rien n'est inventé.
+
+**Exemple à la main.** Croissance d'avant 2, 3, 4 % (moyenne 3) ; pendant −1, 1, 2 % : chocs −4, −2, −1 points. Marchés −20 % puis +10 % : 0,8 × 1,1 − 1 = −12 %. Change de 1,25 à 1,50 dinar pour un dollar : +20 %. **Vrai cas, révolution tunisienne :** croissance 2011 −2,047 % contre une moyenne de 3,417 % (2008 à 2010) : **−5,46 points** (Banque mondiale).
+
+**Test :** `test_world_crises.py`.
+
+### F-ST-28 — Variables liées : estimation et déduction
+
+**Estimation.** Pour chaque relation, moindres carrés ordinaires sur les années où toutes les séries sont publiées : y = a + b·x + ε. t = b / écart-type(b), avec écart-type(b)² = σ̂² · [(XᵀX)⁻¹]₁₁ et σ̂² = Σε² / (n − k). La relation est **retenue** si |t| ≥ 2 et si le signe de b est le signe attendu.
+
+**Déduction, année par année** (l'écart d'une variable part de zéro avant le choc) :
+
+- *variation → flux* (tourisme → croissance) : choc(t) = b · (écart_cause(t − retard) − écart_cause(t − retard − 1)) ;
+- *flux → niveau* (croissance → chômage, Okun) : choc(t) = choc(t − 1) + b · écart_cause(t − retard) ;
+- *niveau → niveau* (inflation → taux) : choc(t) = b · écart_cause(t − retard).
+
+Une variable verrouillée garde la valeur de l'auteur ; l'ordre de calcul est croissance, chômage, taux.
+
+**Exemple à la main.** Tourisme −40, −40, −20 % ; b = 0,1 : variations −40, 0, +20, croissance −4, 0, +2 points. Okun b = −0,2 : chômage +0,8, +0,8, +0,4 points. Avec la croissance verrouillée à −1 point chaque année : chômage +0,2, +0,4, +0,6. Moindres carrés : y = 1 + 2x à ±0,01 près donne b ≈ 2 et R² ≈ 1.
+
+**Test :** `test_variable_links.py`, `test_variable_links_api.py`.
+
+### F-ST-29 — La part de la baisse qu'explique un choc
+
+**Définition.** Avec φᵢ la valeur de Shapley du choc i (F-ST-16, en points de solvabilité, négative quand le ratio baisse) : part(i) = 100 × φᵢ / Σ_{j : φⱼ < 0} φⱼ, pour les seuls chocs qui font baisser le ratio. Les parts font 100 % ensemble ; un choc qui fait remonter le ratio n'a pas de part.
+
+**Phrase.** « Le choc « X » explique P % de la baisse de solvabilité : a points sur les b perdus », pour le choc le plus lourd.
+
+**Exemple à la main.** Effets −3, −1 et +0,5 point : la baisse brute vaut 4 ; parts 3 / 4 = **75 %** et 1 / 4 = **25 %** ; aucune pour le +0,5.
+
+**Test :** `test_stress_attribution.py`.
+
+### F-ST-30 — Le profil de stress d'une banque cotée
+
+**Lignes lues ou calculées** (états financiers, en millions de dinars) : titres = les deux portefeuilles-titres du bilan (commercial et de placement) ; actifs liquides = caisse et avoirs à la BCT + créances sur les banques ; dépôts d'épargne et à terme = dépôts de la clientèle − dépôts à vue ; marge d'intérêts = intérêts perçus − intérêts encourus ; commissions nettes = perçues − encourues ; autres revenus = gains sur titres commerciaux + revenus des titres de placement ; charges = personnel + charges générales + amortissements ; coût du risque = dotations nettes sur créances et sur titres de placement.
+
+**Lignes estimées quand la banque ne les publie pas** (ratios du secteur conventionnel, F-ST-02) : engagements = créances nettes × (engagements / créances du secteur) ; créances classées = taux publié, sinon taux du secteur, × engagements ; provisions = couverture publiée, sinon celle du secteur, × créances classées ; actifs pondérés = capitaux propres ÷ ratio de solvabilité publié, sinon total des actifs × (actifs pondérés / total des actifs du secteur).
+
+**Exemple à la main.** Actifs 1 000, créances nettes 600, capitaux propres 100 ; secteur : engagements / créances 1,2, taux de classées 15 %, couverture 80 %, densité 0,6. Engagements 600 × 1,2 = **720** ; classées 15 % × 720 = **108** ; provisions 80 % × 108 = **86,4** ; actifs pondérés 1 000 × 0,6 = **600**. Avec un ratio de solvabilité publié de 20 % : 100 ÷ 0,20 = **500**.
+
+**Contrôle de relevé.** Intérêts perçus − encourus + commissions perçues − encourues + gains et revenus des titres = produit net bancaire publié, pour chaque banque (BIAT : 1 501,115 − 843,062 + 280,684 − 3,847 + 170,060 + 374,764 = **1 479,714** MDT, p. 4).
+
+**Banque islamique cotée** (Wifak Bank, 19/11/2026) : les comptes d'investissement (Istithmar) sont des dépôts participatifs, mis à part ; épargne et terme = dépôts − dépôts à vue − dépôts participatifs : 1 160,702 − 304,551 − 413,533 = **442,618** MDT (p. 26). Ses estimations éventuelles prennent les ratios du groupe islamique de la BCT, et la méthode le dit.
+
+**Test :** `test_listed_banks.py`.
+
+### F-ST-31 — Une banque de l'EBA sous le scénario de l'ESRB, comparée à l'EBA
+
+**Profil** (EBA, transparence 2025, fin 2024, M EUR) : prêts nets = prêts bruts au coût amorti − dépréciations ; fonds propres = CET1 *fully loaded* ; actifs pondérés = montant total d'exposition au risque ; marge = intérêts perçus − versés ; charges = administratives + amortissements ; créances classées = prêts en stade 3, couverts par leurs dépréciations.
+
+**Scénario** (ESRB, 20/01/2025) : pour la croissance, le chômage, l'inflation et le taux long, choc(t) = adverse(t) − base(t). Pour l'immobilier résidentiel, écart cumulé : choc(t) = Π(1 + adverse) ÷ Π(1 + base) − 1.
+
+**Comparaison** : baisse = CET1 de départ − CET1 au plus bas, en points ; écart = notre baisse − baisse de l'EBA. Corrélation des rangs de Spearman : la corrélation de Pearson des rangs, un ex aequo prenant la moyenne de ses rangs ; sans ex aequo, ρ = 1 − 6 Σd² ÷ (n(n² − 1)), d l'écart des rangs d'une banque. Elle est dite en mots dans la phrase de validation : sous 0,2 en valeur absolue, aucun classement commun ; 0,4 faible ; 0,7 à peu près ; au-delà, le même.
+
+**Exemples à la main.** Base +2 % deux ans, adverse −5 % puis −10 % : 0,95 ÷ 1,02 − 1 = **−6,86 %**, puis 0,95 × 0,90 ÷ 1,02² − 1 = **−17,82 %**. EBA de 14 à 11 %, nous de 14,5 à 10 % : baisses 3 et 4,5, écart **+1,5 point**. Rangs (1, 2, 3) et (1, 3, 2) : Σd² = 2, ρ = 1 − 12 ÷ 24 = **0,5**. Avec ex aequo, valeurs (1, 1, 2) contre (1, 2, 3) : rangs (1,5 ; 1,5 ; 3) et (1 ; 2 ; 3), ρ = **0,866**.
+
+**Test :** `test_eba_banks.py`, `test_international_banks_api.py`.
+
+### F-ST-32 — Les canaux de perte d'une banque européenne, et leur recalage hors échantillon
+
+**Canaux** (expositions de fin 2024, transparence 2025 de l'EBA, M EUR ; chocs du scénario adverse de l'ESRB pour le pays de la banque, en écart à la base ; RWA = actifs pondérés) :
+
+| Canal | Formule |
+|---|---|
+| Notre chaîne | notre baisse de CET1, en points (F-ST-31) |
+| Entreprises | crédit aux entreprises ÷ RWA × recul cumulé du PIB (somme des trois écarts de croissance, signe inversé) |
+| Immobilier résidentiel | crédit garanti par l'immobilier résidentiel ÷ RWA × plus forte baisse cumulée des prix du logement |
+| Autre détail | autre crédit aux ménages ÷ RWA × plus forte hausse du chômage |
+| Souverains | Σ pays émetteurs (titres à la juste valeur hors transaction × milieu de la tranche d'échéance × max(hausse des taux longs de l'émetteur, 0) ÷ 100) ÷ RWA × 100 ; un émetteur sans trajectoire prend celle du pays de la banque |
+| Marché | RWA du risque de marché ÷ RWA × plus forte baisse des actions |
+| Opérationnel | RWA du risque opérationnel ÷ RWA × 100 |
+| Résultat avant provisions | − (intérêts reçus − versés + commissions nettes + autres revenus − charges administratives − amortissements) × 3 ÷ RWA × 100 |
+| Modèles internes | expositions en IRB ÷ expositions totales × 100 |
+
+**Recalage.** Baisse EBA ≈ a + Σ wₖ × canalₖ, par moindres carrés avec wₖ ≥ 0 (la constante a est libre). Le résultat avant provisions entre en négatif : son poids positif dit qu'il absorbe des pertes. La liste des canaux et les signes sont fixés avant tout calcul.
+
+**Validation hors échantillon.** Les 56 banques sont rangées par LEI. Cinq blocs : la banque de rang i est dans le bloc i mod 5, et elle est prédite par un modèle ajusté sur les quatre autres blocs. Une banque à la fois : ajusté sur les 55 autres. Un pays à la fois : ajusté sans aucune banque du pays. Moitié : rangs pairs pour calibrer, impairs pour valider. Mesures sur les prédictions hors échantillon seulement : corrélation des rangs (F-ST-31), écart moyen |prédit − EBA|, banques à un et deux points près.
+
+**Exemples à la main.** Canaux : RWA 1 000 ; entreprises 400, PIB −3, −2, +1 : 0,4 × 4 = **1,6** ; souverains 200 M EUR × an à +1,0 point et 100 à +0,4 : (2 + 0,4) ÷ 1 000 × 100 = **0,24 point** ; résultat 100 − 40 + 20 + 5 − 45 − 5 = 35, × 3 ÷ 1 000 × 100 = **−10,5**. Recalage : quarante banques fictives dont la baisse vaut exactement 1 + 0,5 × détail − 0,3 × résultat : le recalage retrouve **1 ; 0,5 ; 0,3**, et l'écart hors échantillon est nul. Si la baisse décroît avec le détail, son poids reste **0**.
+
+**Garde-fous contre la triche.** Aucune donnée des résultats du stress test n'entre dans les canaux. Changer la baisse publiée d'une banque ne change pas sa propre prédiction (cinq blocs, une banque, un pays) : c'est testé.
+
+**Unité :** points de CET1. **Source :** EBA, transparence 2025 (`tr_cre.csv`, `tr_sov.csv`, `tr_oth.csv`) ; ESRB, scénario du 20/01/2025. **Test :** `test_eba_channels.py`, `test_eba_recalibration.py` ; résultat publié dans `docs/evaluations/stress-testing-validation-eba.md`.
 
 ## Actuariat (F-ACT)
 

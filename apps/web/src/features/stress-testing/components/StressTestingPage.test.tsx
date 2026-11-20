@@ -60,6 +60,7 @@ const CONVENTIONAL: BankSummaryResponse = {
 };
 const DETAIL: BankDetailResponse = {
   ...ISLAMIC,
+  fullName: ISLAMIC.name,
   balance: [{ label: "Financements", amount: 9068 }],
   assumptions: ["Fonds propres déduits du résultat net et du ROE publiés."],
   reported: [
@@ -86,7 +87,9 @@ const SCENARIO: ScenarioResponse = {
   description: "La croissance perd 4 points, puis 2.",
   horizon: 3,
   years: [2025, 2026, 2027],
-  shocks: [{ variable: "GDP_GROWTH", label: "Croissance du PIB", values: [-4, -2, 0] }],
+  shocks: [
+    { variable: "GDP_GROWTH", label: "Croissance du PIB", unit: "points", values: [-4, -2, 0] },
+  ],
 };
 const RUN: StressRunResponse = {
   ...SUMMARY_EXTRAS,
@@ -129,6 +132,7 @@ const RUN: StressRunResponse = {
       yearsBeforeBreach: 3,
       breachYear: 2027,
       worstZone: "RED",
+      currency: "TND",
     },
   ],
 };
@@ -181,7 +185,8 @@ const EXPLANATIONS: StressExplanationsResponse = {
         { code: "POLICY_RATE", label: "Taux d'intérêt", points: -2.9 },
         { code: "UNEMPLOYMENT", label: "Chômage", points: -1 },
       ],
-      driversAnswer: "Le choc le plus lourd : taux d'intérêt, 2,9 points sur les 3,9 perdus.",
+      driversAnswer:
+        "Le choc « taux d'intérêt » explique 74 % de la baisse de solvabilité : 2,9 points sur les 3,9 perdus.",
       channels: [
         {
           code: "MARKET",
@@ -249,18 +254,24 @@ function stubBanks(handlers: Record<string, FakeHandler> = {}) {
 }
 
 describe("Stress testing compris en 5 secondes (EXT-91)", () => {
-  it("dit en une phrase ce que fait la page, puis le schéma en quatre étapes", async () => {
+  it("dit en une phrase ce que fait la page, puis le principe : Banque + Scénario → Moteur → Résultat (EXT-161)", async () => {
     stubBanks();
     await renderAppAt("/stress-testing");
 
     expect(
       await screen.findByText("On simule une crise sur une banque pour voir si elle reste solide."),
     ).toBeVisible();
-    const chain = screen.getByRole("list", { name: "Les quatre étapes d'un stress test" });
-    const titles = ["Banque", "Crise (choc)", "Effets sur ses indicateurs", "Verdict"];
-    for (const title of titles) {
+    const chain = screen.getByRole("list", { name: "Le principe d'un stress test" });
+    for (const title of ["Banque", "Scénario", "Moteur", "Résultat"]) {
       expect(within(chain).getByText(title)).toBeVisible();
     }
+    // Les trois origines d'un scénario, une phrase chacune (EXT-162)
+    const sources = within(chain).getByRole("list", { name: "Les trois origines d'un scénario" });
+    expect(within(sources).getAllByRole("listitem")).toHaveLength(3);
+    expect(sources).toHaveTextContent(/Crise rejouée.*Scénario publié.*Scénario personnalisé/);
+    expect(
+      screen.getByText("Le moteur est le même pour les trois origines : seuls les chocs changent."),
+    ).toBeVisible();
     expect(screen.getByRole("button", { name: "Démo guidée" })).toBeEnabled();
   });
 
@@ -314,7 +325,7 @@ describe("Stress testing compris en 5 secondes (EXT-91)", () => {
         severity: "MODERATE",
       });
     });
-    const chain = screen.getByRole("list", { name: "Les quatre étapes d'un stress test" });
+    const chain = screen.getByRole("list", { name: "Le principe d'un stress test" });
     // Première étape : la banque ; les suivantes attendent leur tour
     expect(
       await within(chain).findByText(/vues comme une seule : solvabilité de 13,4\s%/),
@@ -386,7 +397,7 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     expect(screen.getByRole("button", { name: /Réessayer/ })).toBeEnabled();
   });
 
-  it("range un scénario publié par l'administration à part, ni modèle ni personnel (EXT-71)", async () => {
+  it("range chaque scénario sous son origine : crise rejouée, publié ou personnalisé (EXT-71, EXT-162)", async () => {
     const user = userEvent.setup();
     stubBanks({
       "GET /api/v1/risk-lab/scenarios": () =>
@@ -398,10 +409,12 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     await renderAppAt("/stress-testing");
     await user.click(await screen.findByRole("tab", { name: "Lancer un test" }));
 
-    const published = await screen.findByRole("group", { name: "Publiés pour tous" });
+    // Publié par l'administration ou par la plateforme : la même origine, une hypothèse écrite
+    const published = await screen.findByRole("group", { name: "Scénario publié" });
     expect(within(published).getByRole("button", { name: "Choc publié" })).toBeInTheDocument();
-    const models = screen.getByRole("group", { name: "Scénarios types" });
-    expect(within(models).queryByRole("button", { name: "Choc publié" })).not.toBeInTheDocument();
+    expect(within(published).getByRole("button", { name: SCENARIO.name })).toBeInTheDocument();
+    expect(published).toHaveTextContent("L'hypothèse d'un superviseur ou de l'administration.");
+    expect(screen.queryByRole("group", { name: "Scénario personnalisé" })).not.toBeInTheDocument();
   });
 
   it("sépare les deux types de banques, et dit d'où viennent les chiffres", async () => {
@@ -434,6 +447,8 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     // L'année des bilans vient de l'API (EXT-70)
     expect(within(dialog).getByText("Bilan de fin 2024, en millions de dinars.")).toBeVisible();
     expect(await within(dialog).findByText(/9\s068 MDT/)).toBeInTheDocument();
+    // Les hypothèses s'ouvrent à la demande : moins de texte d'emblée (EXT-177)
+    await user.click(within(dialog).getByRole("button", { name: "Ce qui est supposé" }));
     expect(dialog).toHaveTextContent("Fonds propres déduits");
     await user.click(within(dialog).getByRole("button", { name: "Ce que publie la BCT" }));
     expect(await within(dialog).findByText("Tableau 39, page 59")).toBeInTheDocument();
@@ -535,7 +550,9 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     await renderAppAt("/stress-testing");
 
     const panel = await screen.findByRole("region", { name: "Questions" });
-    expect(await within(panel).findByText(/Le choc le plus lourd : taux d'intérêt/)).toBeVisible();
+    expect(
+      await within(panel).findByText(/Le choc « taux d'intérêt » explique 74 %/),
+    ).toBeVisible();
     expect(within(panel).getByText(/Le canal marché pèse le plus/)).toBeVisible();
     expect(
       await within(panel).findByRole("heading", {

@@ -6,7 +6,10 @@ import { BankPanelTable } from "./BankPanelTable";
 const CONVENTIONAL = "CONVENTIONAL";
 const ISLAMIC = "ISLAMIC";
 
-/** Les banques du panel, par type : deux profils réels, six banques fictives (ST-BNK-01). */
+/**
+ * Les banques du panel, par type (ST-BNK-01) : les deux groupes de la BCT, les banques cotées sur
+ * leurs états financiers (EXT-171), et les banques islamiques fictives.
+ */
 export function BankPanels({ banks }: { banks: BankSummaryResponse[] }) {
   return (
     <div className="flex flex-col gap-6">

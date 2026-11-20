@@ -56,3 +56,41 @@ Livrés avec le paquet `chainladder` (MPL-2.0), jamais copiés ici : RAA (Reinsu
 | Mesure | EBA : ratio CET1 *fully loaded*, du départ retraité de fin 2024 au scénario adverse 2025-2027 ; le minimum est **calculé** ici (le plus bas des trois années), le fichier ne le donne pas. Réserve fédérale : ratios CET1 réel, de fin et **minimum publiés**, scénario sévèrement adverse |
 | Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_supervisory_results ../../data` |
 | Limite | chiffres des superviseurs, jamais recalculés par notre chaîne ; deux scénarios différents (adverse de l'EBA, sévèrement adverse de la Fed) ; ratio CET1, quand nos banques tunisiennes sont mesurées au ratio de solvabilité de la BCT |
+
+# Séries macroéconomiques des crises rejouées et des liens entre variables (EXT-163, EXT-166)
+
+| | |
+|---|---|
+| Fichier | `macro-world.csv` : une ligne par pays et par année, 1990 à 2025, 12 pays (TUN, USA, THA, KOR, IDN, GRC, ITA, ESP, PRT, zone euro, CHE, NGA) |
+| Sources | Banque mondiale, *World Development Indicators*, API v2 : croissance du PIB (`NY.GDP.MKTP.KD.ZG`), chômage, estimation modélisée de l'OIT (`SL.UEM.TOTL.ZS`), inflation (`FP.CPI.TOTL.ZG`), change officiel (`PA.NUS.FCRF`), indices boursiers S&P Global (`CM.MKT.INDX.ZG`), taux débiteur (`FR.INR.LEND`), recettes du tourisme (`ST.INT.RCPT.CD`) ; Eurostat, rendements des emprunts d'État à 10 ans (`irt_lt_mcby_a`) ; U.S. Energy Information Administration, prix annuel moyen du Brent (série `RBRTE`) |
+| Licences | Banque mondiale : CC BY 4.0 ; Eurostat : CC BY 4.0 (réutilisation autorisée avec la source) ; EIA : domaine public (œuvre du gouvernement fédéral des États-Unis) |
+| Récupération | 18/11/2026 ; réponses brutes gardées dans `data/raw/risk-lab/macro-world/` avec `manifest.json` |
+| Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_crisis_macro ../../data` (l'API de la Banque mondiale répond en une à quatre minutes par requête : la commande réessaie) |
+| Transformations | aucune valeur modifiée ; le Brent est lu dans le tableau annuel de l'EIA ; une série absente reste vide |
+| Limite | séries révisées d'aujourd'hui, pas celles connues à l'époque ; indices S&P Global en dollars ; pas de taux directeur publié pour la Tunisie dans ces sources : ses crises sont rejouées sans choc de taux, et leur fiche le dit |
+
+# Banques tunisiennes cotées, sur leurs états financiers (EXT-171)
+
+| | |
+|---|---|
+| Fichier | `listed-banks.csv` : 284 lignes, une par chiffre ; colonnes `bank`, `code`, `value` (millions de dinars, ou % pour un ratio), `unit`, `page`, `origin` (`REPORTED` : lu tel quel ; `COMPUTED` : somme ou différence de lignes du même tableau ou de deux pages, dites dans `note`), `note`, `document` (`EF` : états financiers ; `RA` : rapport annuel) |
+| Banques | BIAT, BNA, STB, BT, UIB, ATB, UBCI (18/11/2026) ; Attijari Bank, Amen Bank, BH Bank, Wifak Bank (islamique : ses comptes Istithmar en `PARTICIPATORY_DEPOSITS`) et la BTE (19/11/2026, fichiers `attijari_bank_`, `amen_bank_`, `bh_bank_`, `wifakbank_`, `bte_efd311224.pdf`). La BTE n'a que les cinq lignes qui disent pourquoi elle n'est pas stressée (ratio de solvabilité −0,29 %, ADR-095 D6) |
+| Source | Conseil du Marché Financier, *Avis des sociétés*, « États financiers arrêtés au 31 décembre 2024 » de chaque banque : `https://www.cmf.tn/sites/default/files/pdfs/emetteurs/informations/rapports-societes/<banque>_efd311224.pdf` |
+| Conditions | le site du CMF n'affiche aucune condition d'utilisation, seulement « Copyright © 2026 Conseil du Marché Financier ». Ces états financiers sont une publication légale obligatoire des sociétés cotées : seuls des chiffres sont repris, chacun avec sa page ; les PDF restent sur le poste, dans `data/raw/risk-lab/banking/tunisie-etats-financiers/`, jamais redistribués (ADR-095 D4) |
+| Récupération | 18/11/2026 ; 19/11/2026 pour les cinq dernières |
+| Relevé | à la main, page par page, en milliers de dinars dans le document (en dinars pour Wifak Bank), ramenés en millions ici. Bilan et état de résultat : pages 1 à 4 ; dépôts à vue, créances classées, provisions et engagements : notes, page donnée ligne par ligne |
+| Contrôles | `tests/domain/test_listed_banks.py` : le produit net bancaire refait avec les lignes relevées égale celui publié, à 2 milliers de dinars près, pour chaque banque ; dépôts et fonds propres tiennent dans le total des actifs |
+| Rapports annuels | le ratio de solvabilité, absent des états financiers sauf à la BNA, est relevé dans le rapport annuel 2024 au CMF (`rapport_<banque>_2024.pdf`, colonne `document` = `RA`) : BIAT 15,38 % (p. 29), STB 15,17 % (p. 41), UIB 15,59 % (p. 42), UBCI 12,5 % (rapport provisoire, p. 78) |
+| Non publié | solvabilité de la BT (rapport absent du CMF) et de l'ATB (ratio absent de son rapport) ; créances classées de la STB ; engagements bruts de la STB, l'UIB et l'ATB. Ces lignes sont **estimées** avec les ratios du secteur conventionnel de la BCT, la méthode écrite à côté (F-ST-30) |
+
+# Banques du stress test européen et scénario adverse de l'ESRB (EXT-172, EXT-173)
+
+| | |
+|---|---|
+| Fichiers | `eba-banks.csv` : 1 194 lignes, une par banque et par ligne de bilan ou de résultat, millions d'euros, fin 2024 ; 63 banques du stress test 2025, dont 56 au profil complet et au pays couvert. `eba-exposures.csv` (19/11/2026) : 923 lignes pour 62 banques, les expositions du recalage (F-ST-32) : crédit par catégorie (`CORPORATE`, `MORTGAGE`, `RETAIL`, `EXPOSURE_SA`, `EXPOSURE_IRB`), titres souverains à la juste valeur hors transaction multipliés par la durée approchée de leur tranche, par pays émetteur (`SOVEREIGN_DURATION_<ISO>`, millions d'euros × années), actifs pondérés des risques de marché et opérationnel. `eba-adverse-2025.csv` : 360 lignes, une par pays et par variable, écarts 2025, 2026, 2027 |
+| Sources | Autorité bancaire européenne, *2025 EU-wide transparency exercise*, `https://www.eba.europa.eu/assets/TE2025/Full_database/883401/tr_oth.csv`, et pour le recalage `tr_cre.csv` et `tr_sov.csv` du même dossier (période 202412). Rien ne vient de la base des résultats du stress test, sauf la baisse publiée, qui est la cible. ESRB, *Macro-financial scenario for the 2025 EU-wide banking sector stress test*, classeur du 20/01/2025 : `https://www.esrb.europa.eu/mppa/stress/shared/pdf/esrb.stress_test250120.macrofinancialscenario~1071d75da3.en.xlsx` (le correctif du 26/02/2025 ne touche que les taux de swap en livres, non utilisés) |
+| Conditions | EBA : reproduction autorisée avec mention de la source. ESRB : « users of the ESRB's website may make free use of the information obtained directly from it », la source citée et toute transformation signalée (<https://www.esrb.europa.eu/services/disclaimer/html/index.en.html>, lu le 18/11/2026) |
+| Récupération | EBA le 31/10/2026 (`task data:ml`), `tr_cre.csv` et `tr_sov.csv` le 19/11/2026 ; ESRB le 18/11/2026, dans `data/raw/risk-lab/banking/eba-2025/scenario-2025/` |
+| Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_eba_panel ../../data` |
+| Transformations | banques : sommes de lignes de l'EBA (titres, dépôts de la clientèle hors banques centrales et établissements de crédit, autres revenus) ; titres retenus : à la juste valeur par capitaux propres, et par résultat hors transaction et hors désignation (voir la commande). Scénario : **transformé** en écart au scénario de base de l'ESRB (adverse moins base ; écart cumulé pour l'immobilier résidentiel) ; actions de l'Union et pétrole en écart au point de départ, tels que publiés ; le taux est le taux long de chaque pays |
+| Limite | le ratio suivi est le CET1 *fully loaded* ; le point de départ de l'EBA est retraité, le nôtre est celui de la transparence : écart médian de 0,9 point au départ |

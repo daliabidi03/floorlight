@@ -1,3 +1,4 @@
+import { resultsPath } from "@/features/stress-testing/utils/launch-steps";
 import {
   type AgentRunSummaryResponse,
   type AssetAnalysisResponse,
@@ -321,7 +322,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         title: run.scenarioName,
         instrument: null,
         at: run.computedAt,
-        reopen: { kind: "link", to: `/stress-testing?run=${run.id}` },
+        reopen: { kind: "link", to: resultsPath(run.id) },
         record: { kind: "stress", id: run.id },
       }),
     ),

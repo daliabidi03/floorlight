@@ -3,10 +3,10 @@ import type {
   ScenarioResponse,
   StressRunResponse,
   SupervisoryResultsResponse,
-} from "@/shared/lib/api/generated/risk-lab";
+} from "../shared/lib/api/generated/risk-lab";
 
 /** Un stress test complet, comme le risk-lab le rend depuis le 17/11/2026 (EXT-135 à EXT-141). */
-const SHOCK = { variable: "GDP_GROWTH", label: "Croissance du PIB" };
+const SHOCK = { variable: "GDP_GROWTH", label: "Croissance du PIB", unit: "points" };
 
 export const RECESSION_SCENARIO: ScenarioResponse = {
   code: "RECESSION",
@@ -63,6 +63,7 @@ export const FULL_RUN: StressRunResponse = {
   years: [2025, 2026, 2027],
   severity: "SEVERE",
   isPublished: false,
+  testedBanks: [],
   shocks: [{ ...SHOCK, values: [-8, -4, 0] }],
   gdpSensitivity: -0.009,
   unemploymentSensitivity: 0.075,
@@ -100,6 +101,7 @@ export const FULL_RUN: StressRunResponse = {
       yearsBeforeBreach: 2,
       breachYear: 2026,
       worstZone: "RED",
+      currency: "TND",
     },
   ],
   severityLevels: [
