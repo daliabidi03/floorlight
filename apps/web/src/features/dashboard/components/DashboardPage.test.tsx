@@ -70,6 +70,8 @@ function dashboard(
  * Le tableau de bord d'un client ; par défaut sur l'onglet « Mes widgets » (EXT-89), celui de la
  * grille personnalisable.
  */
+const PORTFOLIOS_FAILED = /Vos portefeuilles ne se sont pas chargés : le tableau de bord/;
+
 async function showDashboard(
   handlers: Record<string, FakeHandler>,
   path = "/dashboard?onglet=widgets",
@@ -596,6 +598,33 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     await userEvent.setup().click(await screen.findByRole("button", { name: "Mes widgets" }));
     await screen.findByRole("list", { name: "Widgets du tableau de bord" });
     expect(widgetTitles()).toEqual(["Où les marchés sont-ils ouverts en ce moment ?"]);
+  });
+
+  it("quand les portefeuilles ne se chargent pas, le dit hors du repli et propose de réessayer (EXT-201)", async () => {
+    const portfolios = vi
+      .fn<FakeHandler>()
+      .mockReturnValueOnce(
+        jsonResponse(503, {
+          title: "Service indisponible",
+          status: 503,
+          detail: "Le service est momentanément indisponible.",
+          code: "SERVICE_UNAVAILABLE",
+        }),
+      )
+      .mockReturnValue(jsonResponse(200, [PORTFOLIO]));
+    await showDashboard({ "GET /api/v1/portfolios": portfolios }, "/dashboard");
+
+    const message = await screen.findByText(PORTFOLIOS_FAILED, undefined, { timeout: 5000 });
+    const failure = message.closest<HTMLElement>("[role='alert']");
+    expect(failure).not.toBeNull();
+    // Visible sans rien ouvrir : la panne n'est pas cachée dans un repli
+    expect(failure).toBeVisible();
+    await userEvent
+      .setup()
+      .click(within(failure ?? document.body).getByRole("button", { name: "Réessayer" }));
+
+    expect(await screen.findByRole("tab", { name: "Poste de commande" })).toBeInTheDocument();
+    expect(screen.queryByText(PORTFOLIOS_FAILED)).not.toBeInTheDocument();
   });
 
   it("un superviseur voit la plateforme d'un coup d'œil, avec les écrans où agir", async () => {

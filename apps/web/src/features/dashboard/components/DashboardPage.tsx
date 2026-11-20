@@ -8,6 +8,7 @@ import { classNames } from "@/shared/lib/class-names";
 import { GLASS_CARD, QuietCardsContext } from "@/shared/lib/surface";
 import { useUrlTab } from "@/shared/lib/use-url-tab";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
+import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Tabs } from "@/shared/ui/Tabs";
 
@@ -219,6 +220,13 @@ export function DashboardPage() {
         {role === "ANALYST" && <AnalystDashboard />}
         {role === "TRADER" && <LearnerJourneyRow />}
         {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
+        {/* La panne se dit hors du repli « Mes widgets » : jamais un tableau de bord muet (CLAUDE.md §12) */}
+        {portfolioStatus === "failed" && (
+          <ErrorState
+            message="Vos portefeuilles ne se sont pas chargés : le tableau de bord ne peut pas montrer leurs chiffres."
+            onRetry={portfolioList.retry}
+          />
+        )}
         {portfolio !== null &&
           (isSupervisor ? (
             // L'administrateur supervise d'abord : son portefeuille d'exemple est replié, lu à
