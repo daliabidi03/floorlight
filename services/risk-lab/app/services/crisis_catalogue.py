@@ -25,6 +25,12 @@ PERCENT = 100.0
 US_CRISIS_COUNTRY = "USA"
 
 
+# D'où vient le rendement à 10 ans d'un pays (EXT-187) ; Eurostat pour les pays de la zone euro
+LONG_RATE_SOURCES = {
+    "GBR": "Banque d'Angleterre, série IUAAMNPY",
+}
+
+
 def _number(text: str) -> float | None:
     return float(text) if text else None
 
@@ -97,7 +103,12 @@ def _figures(
     worst("Chômage au plus haut", "unemployment", is_high_bad=True)
     worst("Inflation au plus haut", "inflation", is_high_bad=True)
     if rate is RateSeries.LONG_TERM:
-        worst("Taux des emprunts d'État à 10 ans au plus haut", "long_rate", True, EUROSTAT)
+        worst(
+            "Taux des emprunts d'État à 10 ans au plus haut",
+            "long_rate",
+            True,
+            LONG_RATE_SOURCES.get(country, EUROSTAT),
+        )
     # La dépréciation est mauvaise quand elle monte ; les autres, quand elles baissent
     for label, variable, source, is_rise_bad in (
         (
@@ -153,7 +164,7 @@ def crisis_sheets() -> tuple[CrisisSheet, ...]:
         if found is not None:
             rate_source = {
                 RateSeries.LENDING: "Banque mondiale, taux débiteur des banques",
-                RateSeries.LONG_TERM: EUROSTAT,
+                RateSeries.LONG_TERM: LONG_RATE_SOURCES.get(world.country, EUROSTAT),
                 RateSeries.NONE: None,
             }[world.rate]
             sheets.append(

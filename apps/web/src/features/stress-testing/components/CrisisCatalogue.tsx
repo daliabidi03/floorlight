@@ -10,7 +10,13 @@ import { useCrises } from "../hooks/useCrises";
 import { CrisisSheet } from "./CrisisSheet";
 
 /** Une crise : sa carte, et sa fiche au clic (EXT-164). */
-function CrisisCard({ crisis }: { crisis: CrisisSummaryResponse }) {
+function CrisisCard({
+  crisis,
+  onReplay,
+}: {
+  crisis: CrisisSummaryResponse;
+  onReplay?: (code: string) => void;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <li className="flex">
@@ -33,7 +39,19 @@ function CrisisCard({ crisis }: { crisis: CrisisSummaryResponse }) {
           </button>
         }
       >
-        {isOpen && <CrisisSheet code={crisis.code} />}
+        {isOpen && (
+          <CrisisSheet
+            code={crisis.code}
+            onReplay={
+              onReplay === undefined
+                ? undefined
+                : () => {
+                    setIsOpen(false);
+                    onReplay(crisis.code);
+                  }
+            }
+          />
+        )}
       </Modal>
     </li>
   );
@@ -41,9 +59,10 @@ function CrisisCard({ crisis }: { crisis: CrisisSummaryResponse }) {
 
 /**
  * Les crises rejouées (EXT-163) : chacune sur les vrais chiffres du pays où elle a frappé, et sa
- * fiche au clic (EXT-164). Les chocs d'une crise se lancent depuis « Lancer un test ».
+ * fiche au clic (EXT-164). « Rejouer sur une banque » ouvre « Lancer un test » avec la crise
+ * choisie (EXT-188).
  */
-export function CrisisCatalogue() {
+export function CrisisCatalogue({ onReplay }: { onReplay?: (code: string) => void }) {
   const { crises, problem, retry } = useCrises();
   return (
     <Card title="Crises rejouées">
@@ -61,7 +80,7 @@ export function CrisisCatalogue() {
           className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
         >
           {crises.map((crisis) => (
-            <CrisisCard key={crisis.code} crisis={crisis} />
+            <CrisisCard key={crisis.code} crisis={crisis} onReplay={onReplay} />
           ))}
         </ul>
       )}

@@ -210,4 +210,33 @@ WORLD_EPISODES = (
         2020,
         RateSeries.NONE,
     ),
+    # Ajoutées le 20/11/2026 (EXT-187, ADR-097 D4), sur les séries publiées du pays touché.
+    # Écartées parce qu'un de leurs chocs sort des bornes d'un curseur, comme la Corée : la Russie
+    # de 1998 (change +386 %, inflation +71 points, marchés en baisse de 84 %), la crise
+    # obligataire de 1994 (actions américaines +59 % en cumulé) et la crise des gilts de 2022
+    # (croissance mesurée face à 2020)
+    WorldEpisode(
+        "TAPER_2013",
+        "Taper tantrum",
+        "Les années 2013 à 2015 en Indonésie, après le signal de la Réserve fédérale.",
+        "IDN",
+        2013,
+        RateSeries.LENDING,
+    ),
+    WorldEpisode(
+        "CHF_2015",
+        "Choc du franc suisse",
+        "Les années 2015 à 2017 en Suisse, après la fin du cours plancher.",
+        "CHE",
+        2015,
+        RateSeries.LENDING,
+    ),
+    WorldEpisode(
+        "BREXIT_2016",
+        "Brexit",
+        "Les années 2016 à 2018 au Royaume-Uni ; le taux est celui des emprunts d'État à 10 ans.",
+        "GBR",
+        2016,
+        RateSeries.LONG_TERM,
+    ),
 )

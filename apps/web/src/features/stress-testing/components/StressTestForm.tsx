@@ -32,11 +32,14 @@ export function StressTestForm({
   banks,
   scenarios,
   onReloadBanks,
+  initialScenario = null,
 }: {
   banks: BankSummaryResponse[];
   scenarios: ScenarioResponse[];
   /** Relire le panel de banques, quand il est arrivé vide. */
   onReloadBanks: () => void;
+  /** Le scénario choisi ailleurs, par exemple « Rejouer sur une banque » d'une crise (EXT-188). */
+  initialScenario?: string | null;
 }) {
   const roles = useCurrentUser().account?.roles ?? [];
   // Les banques du rôle cochées d'abord (ADR-097 D2), jusqu'au premier choix de l'utilisateur ;
@@ -45,7 +48,11 @@ export function StressTestForm({
   const chosenBanks = picked ?? defaultBanks(roles, banks);
   const [recent] = useState(readRecentBanks);
   const [scenarioCodes, setScenarioCodes] = useState(
-    scenarios[0] === undefined ? [] : [scenarios[0].code],
+    initialScenario !== null && scenarios.some((item) => item.code === initialScenario)
+      ? [initialScenario]
+      : scenarios[0] === undefined
+        ? []
+        : [scenarios[0].code],
   );
   const [severity, setSeverity] = useState<Severity>("MODERATE");
   const stress = useStartStress();

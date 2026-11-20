@@ -123,7 +123,8 @@ def test_the_published_scenarios_and_the_replayed_crises_are_listed(
     # 8 modèles publiés et 5 scénarios hypothétiques liés (EXT-165)
     assert kinds.count("PREDEFINED") == 13
     # 4 épisodes américains et 7 crises rejouées dans leur pays (EXT-163)
-    assert kinds.count("HISTORICAL") == 11
+    # Onze crises rejouées, plus le taper tantrum, le franc suisse et le Brexit (EXT-187)
+    assert kinds.count("HISTORICAL") == 14
     assert scenarios[0]["shocks"][0]["label"] == "Taux d'intérêt"
 
 

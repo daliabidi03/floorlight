@@ -48,6 +48,8 @@ export function StressTestingPage() {
   const chosen = params.get("run") ?? runs?.[0]?.id ?? null;
   const { run } = useStressRun(chosen);
   const [tab, setTab] = useState<StressTab>("test");
+  // La crise choisie dans sa fiche (EXT-188) : le formulaire repart avec elle
+  const [replayed, setReplayed] = useState<string | null>(null);
   const canManageScenarios = useCurrentUser().hasPermission(MANAGE_PERMISSION);
   return (
     <div className="flex flex-col gap-6">
@@ -70,7 +72,13 @@ export function StressTestingPage() {
               label: "Lancer un test",
               content: (
                 <div className="flex flex-col gap-6">
-                  <StressTestForm banks={banks} scenarios={scenarios} onReloadBanks={retry} />
+                  <StressTestForm
+                    key={replayed ?? "default"}
+                    banks={banks}
+                    scenarios={scenarios}
+                    onReloadBanks={retry}
+                    initialScenario={replayed}
+                  />
                   {run !== null && (
                     <StressRunResult
                       key={run.id}
@@ -113,7 +121,14 @@ export function StressTestingPage() {
               // Les crises rejouées et leur fiche (EXT-163, EXT-164)
               value: "crises",
               label: "Crises",
-              content: <CrisisCatalogue />,
+              content: (
+                <CrisisCatalogue
+                  onReplay={(code) => {
+                    setReplayed(code);
+                    setTab("test");
+                  }}
+                />
+              ),
             },
             {
               value: "models",

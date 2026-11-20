@@ -165,7 +165,8 @@ def test_the_ranking_puts_what_matters_first_with_its_consequence(
     ranking = api.get(f"{ROUTE}/rankings/CONVENTIONAL-C", headers=authorization()).json()
 
     # 8 publiés, 5 hypothétiques liés, 4 épisodes américains, 7 crises rejouées ailleurs
-    assert len(ranking) == len(built_in_scenarios()) == 24
+    # 24 scénarios et crises, plus les trois crises ajoutées le 20/11/2026 (EXT-187)
+    assert len(ranking) == len(built_in_scenarios()) == 27
     weights = [item["weight"] for item in ranking]
     assert weights == sorted(weights, reverse=True)
     assert all(0 <= item["plausibility"] <= 100 for item in ranking)

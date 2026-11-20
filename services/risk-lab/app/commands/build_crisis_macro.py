@@ -28,8 +28,14 @@ TIMEOUT_SECONDS = 420
 ATTEMPTS = 3
 DECADE = 10
 OUTPUT = Path(__file__).resolve().parents[1] / "data" / "macro-world.csv"
-# Les pays des crises rejouées (ADR-095 D2) : codes ISO de la Banque mondiale ; EMU = zone euro
-COUNTRIES = ("TUN", "USA", "THA", "KOR", "IDN", "GRC", "ITA", "ESP", "PRT", "EMU", "CHE", "NGA")
+# Les pays des crises rejouées (ADR-095 D2) : codes ISO de la Banque mondiale ; EMU = zone euro.
+# Le second groupe arrive le 20/11/2026 (EXT-187, ADR-097 D4) : ses réponses sont gardées à part,
+# pour que les séries du premier groupe, déjà téléchargées, ne changent pas
+COUNTRY_GROUPS = (
+    (("TUN", "USA", "THA", "KOR", "IDN", "GRC", "ITA", "ESP", "PRT", "EMU", "CHE", "NGA"), ""),
+    (("RUS", "GBR"), "-rus-gbr"),
+)
+COUNTRIES = tuple(code for group, _ in COUNTRY_GROUPS for code in group)
 WORLD_BANK_URL = (
     "https://api.worldbank.org/v2/country/{countries}/indicator/{indicator}"
     "?format=json&date={first}:{last}&per_page=2000"
@@ -51,13 +57,21 @@ EUROSTAT_YIELDS_URL = (
     "?geo=EL&geo=IT&geo=ES&geo=PT&format=JSON&lang=en"
 )
 EUROSTAT_TO_WORLD_BANK = {"EL": "GRC", "IT": "ITA", "ES": "ESP", "PT": "PRT"}
+# Rendement des emprunts d'État britanniques à 10 ans, moyenne annuelle (Banque d'Angleterre, série
+# IUAAMNPY, Open Government Licence v3.0)
+BOE_YIELD_URL = (
+    "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes"
+    "&Datefrom=01/Jan/1990&Dateto=31/Dec/2025&SeriesCodes=IUAAMNPY&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N"
+)
 USER_AGENT = {"User-Agent": "floorlight-datasets"}
+# La Banque d'Angleterre ne répond pas à un client sans navigateur déclaré
+BROWSER_AGENT = {"User-Agent": "Mozilla/5.0 (floorlight-datasets)"}
 
 
-def _get(url: str) -> bytes:
+def _get(url: str, headers: dict[str, str] = USER_AGENT) -> bytes:
     """Trois essais : l'API de la Banque mondiale laisse parfois une requête sans réponse."""
     for attempt in range(1, ATTEMPTS + 1):
-        request = urllib.request.Request(url, headers=USER_AGENT)  # noqa: S310
+        request = urllib.request.Request(url, headers=headers)  # noqa: S310
         try:
             with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
                 return bytes(response.read())
@@ -69,20 +83,23 @@ def _get(url: str) -> bytes:
 
 
 def _world_bank(raw: Path, name: str, indicator: str) -> dict[tuple[str, int], float]:
-    """Une série pour tous les pays ; la réponse brute est gardée telle quelle."""
-    target = raw / f"wdi-{indicator}.json"
-    if not target.exists():
-        url = WORLD_BANK_URL.format(
-            countries=";".join(COUNTRIES), indicator=indicator, first=FIRST_YEAR, last=LAST_YEAR
-        )
-        target.write_bytes(_get(url))
-        sys.stdout.write(f"{datetime.now(UTC):%H:%M:%S} {name} téléchargé\n")
-    rows = json.loads(target.read_text())[1] or []
-    return {
-        (row["countryiso3code"], int(row["date"])): float(row["value"])
-        for row in rows
-        if row["value"] is not None
-    }
+    """Une série pour tous les pays, une requête par groupe ; chaque réponse brute est gardée."""
+    values: dict[tuple[str, int], float] = {}
+    for countries, suffix in COUNTRY_GROUPS:
+        target = raw / f"wdi-{indicator}{suffix}.json"
+        if not target.exists():
+            url = WORLD_BANK_URL.format(
+                countries=";".join(countries), indicator=indicator, first=FIRST_YEAR, last=LAST_YEAR
+            )
+            target.write_bytes(_get(url))
+            sys.stdout.write(f"{datetime.now(UTC):%H:%M:%S} {name}{suffix} téléchargé\n")
+        rows = json.loads(target.read_text())[1] or []
+        values |= {
+            (row["countryiso3code"], int(row["date"])): float(row["value"])
+            for row in rows
+            if row["value"] is not None
+        }
+    return values
 
 
 def _brent(raw: Path) -> dict[int, float]:
@@ -123,6 +140,23 @@ def _eurostat_yields(raw: Path) -> dict[tuple[str, int], float]:
     return yields
 
 
+def _annual_mean(points: dict[int, list[float]]) -> dict[int, float]:
+    return {year: sum(values) / len(values) for year, values in points.items() if values}
+
+
+def _boe_long_rate(raw: Path) -> dict[tuple[str, int], float]:
+    """Le rendement à 10 ans du Royaume-Uni, moyenne annuelle publiée par la Banque d'Angleterre."""
+    target = raw / "boe-IUAAMNPY.csv"
+    if not target.exists():
+        target.write_bytes(_get(BOE_YIELD_URL, BROWSER_AGENT))
+    yields: dict[tuple[str, int], float] = {}
+    for row in csv.DictReader(target.read_text().splitlines()):
+        year = int(row["DATE"][-4:])
+        if FIRST_YEAR <= year <= LAST_YEAR:
+            yields[("GBR", year)] = float(row["IUAAMNPY"])
+    return yields
+
+
 def main() -> None:
     raw = Path(sys.argv[1]) / "raw/risk-lab/macro-world"
     raw.mkdir(parents=True, exist_ok=True)
@@ -130,7 +164,7 @@ def main() -> None:
         name: _world_bank(raw, name, indicator) for name, indicator in WORLD_BANK_INDICATORS.items()
     }
     brent = _brent(raw)
-    series["long_rate"] = _eurostat_yields(raw)
+    series["long_rate"] = _eurostat_yields(raw) | _boe_long_rate(raw)
     (raw / "manifest.json").write_text(
         json.dumps(
             {
@@ -139,6 +173,7 @@ def main() -> None:
                 "countries": COUNTRIES,
                 "eia": EIA_BRENT_URL,
                 "eurostat": EUROSTAT_YIELDS_URL,
+                "boe": BOE_YIELD_URL,
             },
             indent=2,
         )
