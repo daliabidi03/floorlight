@@ -2,6 +2,8 @@ import { AllocationCard } from "@/features/portfolios/components/AllocationCard"
 import { usePortfolioPositions } from "@/features/portfolios/hooks/usePortfolios";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 
+import { useDashboardPeriod } from "../hooks/useDashboardPeriod";
+import { DASHBOARD_PERIODS } from "../utils/dashboard-period";
 import { AiSignalCard } from "./AiSignalCard";
 import { BriefingPanel } from "./BriefingPanel";
 import { DeferredSection } from "./DeferredSection";
@@ -34,12 +36,19 @@ function heaviestSymbol(
 export function CommandPost({ portfolio }: { portfolio: PortfolioResponse }) {
   const currency = portfolio.referenceCurrency;
   const { positions } = usePortfolioPositions(portfolio.id, "OPEN");
+  // La période de la barre commune, si le serveur la calcule ; 6 mois ne l'est pas (ADR-098)
+  const [period] = useDashboardPeriod();
+  const apiPeriod = DASHBOARD_PERIODS.find((found) => found.code === period)?.api ?? null;
   return (
     <div className="flex flex-col gap-6">
       <TraderKpis portfolio={portfolio} />
       <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="min-w-0 xl:col-span-7">
-          <PortfolioValueCard portfolio={portfolio} />
+          <PortfolioValueCard
+            key={apiPeriod ?? "default"}
+            portfolio={portfolio}
+            initialPeriod={apiPeriod}
+          />
         </div>
         <div className="min-w-0 xl:col-span-2">
           <AllocationCard portfolioId={portfolio.id} currency={currency} title="Répartition" />
