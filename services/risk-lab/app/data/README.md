@@ -106,4 +106,4 @@ Livrés avec le paquet `chainladder` (MPL-2.0), jamais copiés ici : RAA (Reinsu
 | Récupération | 20/11/2026 |
 | Calculé | rentabilité des fonds propres (résultat net ÷ capitaux propres de fin d'année) et part des financements (financements nets ÷ total des actifs), à partir des chiffres publiés |
 | Non stressée | bilan en dirhams, plan de comptes IFRS différent de celui des banques tunisiennes que la chaîne demande (ADR-097 D3) : repère seulement |
-| Écartées | Al Rajhi Bank : le site de la banque refuse le téléchargement automatique de ses états financiers (page de protection au lieu du PDF, 20/11/2026) ; Al Baraka Bank Tunisia : ses états financiers ne sont ni au CMF ni à la BVMT ; à reprendre à la main |
+| Écartées | Al Rajhi Bank : le site de la banque refuse le téléchargement automatique de ses états financiers (page de protection au lieu du PDF, 20/11/2026) ; les autres banques islamiques du Golfe et du Maghreb n'ont pas été cherchées dans cette mission (à faire) |
