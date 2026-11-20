@@ -697,7 +697,7 @@
    "id": "section:/dashboard",
    "kind": "PAGE",
    "title": "Les onglets de la page Tableau de bord",
-   "text": "La page Tableau de bord se lit en onglets : « Vue d'ensemble », « Positions », « Marchés », « Mes widgets ».",
+   "text": "La page Tableau de bord se lit en onglets : « Poste de commande », « Positions », « Marchés », « Mes widgets ».",
    "link": "/dashboard",
    "source": "La page Tableau de bord",
    "audience": "ALL"
@@ -5803,6 +5803,15 @@
    "text": "Prolonge : ADR-095 (D4 : banques cotées ; D2 : crises rejouées ; D6 : la BTE montrée sans être stressée). D1 — Plus aucune banque fictive au lancement (EXT-181) Contexte. Après ADR-095 D4, le lancement proposait encore trois banques islamiques fictives (« Banque islamique A, B, C »). La demande veut de vraies banques seulement, sans perdre les tests déjà enregistrés. Options. (a) Supprimer les profils fictifs du code ; (b) les retirer du lancement, les garder lisibles ; (c) les renommer. Choix : (b). Les six banques fictives passent dans retired : GET /banks ne les propose plus, et POST …",
    "link": "",
    "source": "docs/decisions/ADR-097-banques-et-crises-reelles.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-098",
+   "kind": "DECISION",
+   "title": "ADR-098 — Tableaux de bord par rôle, au design « Terminal institutionnel »",
+   "text": "Prolonge : ADR-094 (requêtes par page), ADR-096 (design system), ADR-097 (banques réelles). D1 — Pas de lecture /me/dashboard qui traverserait les modules Contexte. La demande propose d'étendre /me/startup ou de créer /me/dashboard pour tenir sous 15 requêtes. Options. (a) Une lecture qui irait chercher portefeuille, risque, formation et marchés ensemble ; (b) les lectures groupées par module d'ADR-094, plus le chargement à l'approche des rangées basses. Choix : (b). ADR-094 D1 interdit qu'une lecture groupée soit « à cheval » sur deux modules de core-api : elle créerait des dépendances entre …",
+   "link": "",
+   "source": "docs/decisions/ADR-098-tableaux-de-bord-par-role.md",
    "audience": "ALL"
   },
   {
