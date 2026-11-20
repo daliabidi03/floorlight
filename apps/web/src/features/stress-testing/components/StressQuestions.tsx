@@ -1,6 +1,8 @@
+import { BrainCircuit } from "lucide-react";
 import { useState } from "react";
 
 import type { BankSummaryResponse, StressRunResponse } from "@/shared/lib/api/generated/risk-lab";
+import { CardHint } from "@/shared/ui/CardHint";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { SelectField } from "@/shared/ui/SelectField";
@@ -28,8 +30,9 @@ function listedPair(banks: BankSummaryResponse[]): [string, string] {
 }
 
 /**
- * Le panneau « Questions » (XAI-ST-01 à 06) : une carte par question, une réponse en une phrase et
- * le graphique qui la justifie. Tout vient du scénario enregistré, rejoué sur la même chaîne.
+ * L'espace « Explainable AI & vulnérabilité » (XAI-ST-01 à 06, EXT-223) : une carte par question,
+ * une réponse en une phrase et le graphique qui la justifie, le violet de l'IA pour repère. Tout
+ * vient du scénario enregistré, rejoué sur la même chaîne ; la méthode est derrière ⓘ.
  */
 export function StressQuestions({
   run,
@@ -49,16 +52,19 @@ export function StressQuestions({
     <section aria-labelledby="questions-du-test" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
+          <BrainCircuit size={20} aria-hidden="true" className="text-ai-text" />
           <h2 id="questions-du-test" className="text-lg">
-            Questions
+            Explainable AI & vulnérabilité
           </h2>
           <InfoBubble
             code="shap-value"
             label="Valeur de Shapley"
             context="Ici, elle est exacte : le calcul rejoue le scénario pour chaque combinaison."
           />
+          {explanations?.method !== undefined && (
+            <CardHint title="Méthode des explications" text={explanations.method} />
+          )}
         </div>
-        {explanations !== null && <p className="text-sm text-text-muted">{explanations.method}</p>}
       </div>
       {problem !== null && (
         <ErrorState
@@ -83,7 +89,8 @@ export function StressQuestions({
               }))}
             />
           </div>
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+          {/* Chaque question dans sa case, le violet de l'IA en liseré (EXT-223) */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 [&>div>section]:border-t-2 [&>div>section]:border-t-ai/60 [&>section]:border-t-2 [&>section]:border-t-ai/60">
             <ShockDriversCard bank={chosen} />
             <LossChannelsCard bank={chosen} />
             {reference !== null && (

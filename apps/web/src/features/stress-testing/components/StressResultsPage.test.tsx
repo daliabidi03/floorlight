@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, type FakeHandler, sessionHandlers, stubPlatform } from "@/test/fake-api";
@@ -59,10 +60,16 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
 
     // 19/11/2026, Lighthouse : le verdict passait d'un squelette de 160 px à sa vraie hauteur
     // et poussait tout le scénario vers le bas (décalage de mise en page 0,23 sur téléphone)
-    expect(screen.queryByRole("region", { name: FULL_RUN.scenarioName })).not.toBeInTheDocument();
+    // EXT-223 : le test se lit d'abord à son titre, puis à son verdict ; le scénario joué est
+    // rangé dans l'onglet « Résultats complets »
+    expect(
+      screen.queryByRole("heading", { level: 1, name: FULL_RUN.scenarioName }),
+    ).not.toBeInTheDocument();
     answerGuide(jsonResponse(200, FAKE_STRESS_GUIDE));
 
-    expect(await screen.findByRole("region", { name: FULL_RUN.scenarioName })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: FULL_RUN.scenarioName }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Verdict du stress test" })).toBeInTheDocument();
   });
 
@@ -72,7 +79,11 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
     );
     await renderAppAt(RESULTS_PATH);
 
-    expect(await screen.findByRole("region", { name: FULL_RUN.scenarioName })).toBeInTheDocument();
+    // Le test reste lisible : son titre et l'évolution de ses indicateurs ; seul le verdict attend
+    expect(
+      await screen.findByRole("heading", { level: 1, name: FULL_RUN.scenarioName }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Évolution des indicateurs" })).toBeInTheDocument();
   });
   it("donne deux chiffres clairs : banques fragiles et banques à surveiller (EXT-181)", async () => {
     stubAnalyst(() => jsonResponse(200, FAKE_STRESS_GUIDE));
@@ -82,5 +93,58 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
     expect(within(figures).getByText("Fragiles")).toBeInTheDocument();
     expect(within(figures).getByText("À surveiller")).toBeInTheDocument();
     expect(within(figures).queryByText("Dans le rouge")).not.toBeInTheDocument();
+  });
+
+  it("relance le test avec ses banques, ses scénarios et sa sévérité (EXT-223)", async () => {
+    stubAnalyst(() => jsonResponse(200, FAKE_STRESS_GUIDE));
+    await renderAppAt(RESULTS_PATH);
+
+    expect(
+      await screen.findByRole("link", { name: "Relancer avec ces paramètres" }),
+    ).toHaveAttribute(
+      "href",
+      "/stress-testing?banques=CONVENTIONAL-SECTOR&scenarios=RECESSION&severite=SEVERE",
+    );
+    expect(screen.getByRole("navigation", { name: "Fil d'Ariane" })).toHaveTextContent(
+      /Accueil.*Risk & Quant Lab.*Stress testing.*Résultats/,
+    );
+  });
+
+  it("verdict, score et marge disent la même chose ; les canaux de pertes font 100 % (EXT-218, EXT-220)", async () => {
+    const user = userEvent.setup();
+    stubAnalyst(() => jsonResponse(200, FAKE_STRESS_GUIDE));
+    await renderAppAt(RESULTS_PATH);
+
+    // FULL_RUN : 14,5 % → 9,8 % au plus bas, minimum 10 % : « Fragile », score 0, marge −0,2 point
+    const verdict = await screen.findByRole("region", { name: "Verdict du stress test" });
+    expect(within(verdict).getByText("Fragile")).toBeVisible();
+    expect(verdict).toHaveTextContent(/Résilience\s*0 \/ 100/);
+    expect(verdict).toHaveTextContent(/marge -0,2\spts/);
+    expect(verdict).toHaveTextContent("Sous le minimum réglementaire de solvabilité");
+    // Pertes : 900 + 120 + 40 = 1 060 MDT, la baisse des fonds propres ; parts 84,9 + 11,3 + 3,8 = 100
+    const losses = screen.getByRole("region", { name: "Pertes par canal" });
+    const legend = within(losses).getByRole("list", { name: "Légende" });
+    expect(
+      within(legend)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      expect.stringMatching(/^Crédit900\sMDT84,9\s%$/),
+      expect.stringMatching(/^Marché120\sMDT11,3\s%$/),
+      expect.stringMatching(/^Autres revenus40\sMDT3,8\s%$/),
+    ]);
+    expect(losses).toHaveTextContent(/1\s060\sMDT/);
+    expect(verdict).toHaveTextContent(/Pertes cumulées1\s060\sMDT/);
+    // Un groupe publié par la BCT est nommé « Groupe », jamais comme une banque seule (EXT-221)
+    const comparison = screen.getByRole("region", { name: "Comparaison des banques" });
+    expect(comparison).toHaveTextContent("Groupe conv. (19)");
+    expect(comparison).toHaveTextContent("Groupe : agrégat publié par la BCT.");
+    // La légende de l'évolution masque une courbe, jamais la dernière
+    const evolution = screen.getByRole("region", { name: "Évolution des indicateurs" });
+    const solvency = within(evolution).getByRole("button", { name: "Solvabilité" });
+    const liquidity = within(evolution).getByRole("button", { name: "Liquidité" });
+    await user.click(liquidity);
+    expect(liquidity).toHaveAttribute("aria-pressed", "false");
+    expect(solvency).toBeDisabled();
   });
 });

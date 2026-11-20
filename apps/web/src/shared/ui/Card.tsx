@@ -10,8 +10,23 @@ import { CardHint } from "./CardHint";
 import { InfoBubble } from "./InfoBubble";
 import { useRevealBelowFold } from "./motion/use-reveal-below-fold";
 
+/** La teinte de la pastille d'icône d'une case (EXT-212) : bleu information, violet IA, etc. */
+export type CardIconTone = "info" | "ai" | "gain" | "loss" | "warning" | "neutral";
+
+const ICON_TONES: Record<CardIconTone, string> = {
+  info: "bg-info/15 text-info-text",
+  ai: "bg-ai/15 text-ai-text",
+  gain: "bg-gain/15 text-gain-text",
+  loss: "bg-loss/15 text-loss-text",
+  warning: "bg-warning/15 text-warning-text",
+  neutral: "bg-surface-2 text-text-muted",
+};
+
 interface CardProps {
   title?: string;
+  /** Une icône Lucide dans une pastille teintée, avant le titre (grammaire des cases, EXT-212). */
+  icon?: ReactNode;
+  iconTone?: CardIconTone;
   /** Le terme qui explique ce que la carte montre : bulle « C'est quoi ? » après le titre (EXT-73). */
   glossaryCode?: GlossaryCode;
   description?: string;
@@ -41,6 +56,8 @@ function wordCount(text: string): number {
  */
 export function Card({
   title,
+  icon,
+  iconTone = "info",
   glossaryCode,
   description,
   actions,
@@ -67,8 +84,19 @@ export function Card({
       {typeof title === "string" ? <FrenchText>{title}</FrenchText> : title}
     </Heading>
   );
+  const iconPill = icon !== undefined && (
+    <span
+      aria-hidden="true"
+      className={classNames(
+        "flex size-9 shrink-0 items-center justify-center rounded-field",
+        ICON_TONES[iconTone],
+      )}
+    >
+      {icon}
+    </span>
+  );
   // Les bulles à côté du titre, hors du titre : le nom de la section reste le titre seul
-  const hasBubbles = glossaryCode !== undefined || isHint;
+  const hasBubbles = glossaryCode !== undefined || isHint || icon !== undefined;
   return (
     <section
       ref={element}
@@ -84,6 +112,7 @@ export function Card({
           {title !== undefined &&
             (hasBubbles ? (
               <div className="flex items-center gap-1">
+                {iconPill !== false && <span className="mr-2">{iconPill}</span>}
                 {heading}
                 {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={title} />}
                 {isHint && <CardHint title={title} text={description} />}

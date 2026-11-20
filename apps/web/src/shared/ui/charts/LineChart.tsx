@@ -20,6 +20,11 @@ export interface LineSeries {
   label: string;
   /** Une valeur par jour de `dates` ; null quand la série n'a pas de valeur ce jour-là. */
   values: (number | null)[];
+  /**
+   * Le rang de sa couleur et de ses tirets, quand il ne suit pas l'ordre des séries (la solvabilité
+   * en bleu, la liquidité en vert) : la couleur suit la série, jamais sa place (skill dataviz).
+   */
+  colorRank?: number;
 }
 
 interface LineChartProps {
@@ -45,6 +50,12 @@ interface LineChartProps {
   area?: { trend: Trend; reference?: number; referenceLabel?: string };
   /** Message d'aide lu au clavier, si les points ne sont pas des séances. */
   keyboardHint?: string;
+  /** Un seuil commun à toutes les séries (le minimum réglementaire), en tirets, nommé au bout. */
+  reference?: { value: number; label: string };
+  /** Au bout de chaque courbe, sa dernière valeur avec son nom (EXT-219). */
+  showEndValues?: boolean;
+  /** Légende cliquable : chaque série se masque et se remontre ; la dernière visible reste. */
+  isToggleable?: boolean;
 }
 
 const FALLBACK_WIDTH = 640;
@@ -124,7 +135,7 @@ function SeriesSwatch({ rank }: { rank: number }) {
 export function LineChart({
   label,
   dates,
-  series,
+  series: allSeries,
   formatValue,
   formatAxisValue,
   formatAxisDate,
@@ -132,8 +143,15 @@ export function LineChart({
   height = DEFAULT_HEIGHT,
   area,
   keyboardHint,
+  reference,
+  showEndValues = false,
+  isToggleable = false,
 }: LineChartProps) {
   const [containerRef, width] = useElementWidth<HTMLDivElement>(FALLBACK_WIDTH);
+  const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
+  // Chaque série garde son rang de couleur, même quand une autre est masquée
+  const ranked = allSeries.map((item, index) => ({ ...item, rank: item.colorRank ?? index }));
+  const series = ranked.filter((item) => !hiddenKeys.includes(item.key));
   const [active, setActive] = useState<number | null>(null);
   const hintId = useId();
   const gradientId = useId();
@@ -147,6 +165,7 @@ export function LineChart({
   const values = [
     ...series.flatMap((item) => item.values.filter((value) => value !== null)),
     ...(area?.reference === undefined ? [] : [area.reference]),
+    ...(reference === undefined ? [] : [reference.value]),
   ];
   const ticks =
     values.length === 0 ? [0, 1] : niceRangeTicks(Math.min(...values), Math.max(...values));
@@ -206,14 +225,55 @@ export function LineChart({
 
   return (
     <div ref={containerRef} className="flex flex-col gap-3">
-      {series.length >= 2 && (
+      {ranked.length >= 2 && (
         <ul aria-label="Légende" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {series.map((item, rank) => (
-            <li key={item.key} className="flex items-center gap-2 text-text">
-              <SeriesSwatch rank={rank} />
-              {item.label}
+          {ranked.map((item) => {
+            const isShown = !hiddenKeys.includes(item.key);
+            return (
+              <li key={item.key} className="flex items-center gap-2 text-text">
+                {isToggleable ? (
+                  // Masquer une série : jamais la dernière visible, le graphique ne reste pas vide
+                  <button
+                    type="button"
+                    aria-pressed={isShown}
+                    disabled={isShown && series.length === 1}
+                    onClick={() => {
+                      setHiddenKeys(
+                        isShown
+                          ? [...hiddenKeys, item.key]
+                          : hiddenKeys.filter((key) => key !== item.key),
+                      );
+                    }}
+                    className="inline-flex min-h-8 items-center gap-2 rounded-field px-1 text-text aria-[pressed=false]:text-text-muted aria-[pressed=false]:line-through focus-visible:outline-2 focus-visible:outline-accent"
+                  >
+                    <SeriesSwatch rank={item.rank} />
+                    {item.label}
+                  </button>
+                ) : (
+                  <>
+                    <SeriesSwatch rank={item.rank} />
+                    {item.label}
+                  </>
+                )}
+              </li>
+            );
+          })}
+          {reference !== undefined && (
+            <li className="flex items-center gap-2 text-text-muted">
+              <svg width="24" height="10" aria-hidden="true" className="shrink-0">
+                <line
+                  x1="0"
+                  x2="24"
+                  y1="5"
+                  y2="5"
+                  stroke="var(--text-muted)"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 3"
+                />
+              </svg>
+              {reference.label}
             </li>
-          ))}
+          )}
         </ul>
       )}
       <div className="relative">
@@ -291,20 +351,34 @@ export function LineChart({
                   )}
                 </>
               )}
-              {paths.map((path, rank) => (
-                <path
-                  key={series[rank]?.key ?? rank}
-                  d={path}
-                  fill="none"
-                  stroke={strokeOf(rank)}
-                  strokeWidth={2}
-                  strokeDasharray={area === undefined ? dashOf(rank) : undefined}
-                  strokeLinejoin="round"
+              {reference !== undefined && (
+                <line
+                  x1={left}
+                  x2={left + plotWidth}
+                  y1={yOf(reference.value)}
+                  y2={yOf(reference.value)}
+                  stroke="var(--text-muted)"
+                  strokeWidth={1.5}
+                  strokeDasharray="4 3"
                 />
-              ))}
+              )}
+              {paths.map((path, index) => {
+                const rank = series[index]?.rank ?? index;
+                return (
+                  <path
+                    key={series[index]?.key ?? index}
+                    d={path}
+                    fill="none"
+                    stroke={strokeOf(rank)}
+                    strokeWidth={2}
+                    strokeDasharray={area === undefined ? dashOf(rank) : undefined}
+                    strokeLinejoin="round"
+                  />
+                );
+              })}
               {hasDirectLabels &&
-                series.map((item, rank) => {
-                  const end = ends[rank];
+                series.map((item, index) => {
+                  const end = ends[index];
                   if (end === null || end === undefined) {
                     return null;
                   }
@@ -312,11 +386,13 @@ export function LineChart({
                     <text
                       key={item.key}
                       x={left + plotWidth + LABEL_OFFSET}
-                      y={labelYs[rank]}
+                      y={labelYs[index]}
                       dominantBaseline="middle"
                       className="fill-text text-xs"
                     >
-                      {shortened(item.label)}
+                      {showEndValues
+                        ? `${shortened(item.label)} ${formatValue(end.value)}`
+                        : shortened(item.label)}
                     </text>
                   );
                 })}
@@ -330,7 +406,7 @@ export function LineChart({
                     stroke="var(--text-muted)"
                     strokeWidth={1}
                   />
-                  {series.map((item, rank) => {
+                  {series.map((item) => {
                     const value = item.values[active];
                     return value === null || value === undefined ? null : (
                       <circle
@@ -338,7 +414,7 @@ export function LineChart({
                         cx={activeX}
                         cy={yOf(value)}
                         r={MARKER_RADIUS}
-                        fill={strokeOf(rank)}
+                        fill={strokeOf(item.rank)}
                         stroke="var(--surface-1)"
                         strokeWidth={2}
                       />
@@ -375,11 +451,11 @@ export function LineChart({
           >
             <p className="font-medium text-text">{formatDate(activeDay)}</p>
             <ul className="mt-1 flex flex-col gap-1">
-              {series.map((item, rank) => {
+              {series.map((item) => {
                 const value = item.values[active];
                 return (
                   <li key={item.key} className="flex items-center gap-2">
-                    <SeriesSwatch rank={rank} />
+                    <SeriesSwatch rank={item.rank} />
                     <span className="min-w-0 flex-1 truncate text-text-muted">{item.label}</span>
                     <span className="font-numeric text-text">
                       {value === null || value === undefined ? "—" : formatValue(value)}

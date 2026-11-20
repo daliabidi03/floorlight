@@ -24,8 +24,9 @@ const LEVEL_STYLES = {
 
 /** « KO », « Actions », ou, pour la VaR, son niveau de confiance et son horizon (§ 9). */
 function limitName(usage: CurrentLimitUsageResponse): string {
+  // « 1 jour » ne se coupe jamais : à 390 px, « 1 » finissait seul sa ligne (EXT-211, 20/11/2026)
   return usage.kind === "MAX_DAILY_VAR"
-    ? LIMIT_KIND_LABELS.MAX_DAILY_VAR
+    ? LIMIT_KIND_LABELS.MAX_DAILY_VAR.replace("1 jour", "1\u00a0jour")
     : limitTargetLabel(usage.kind, usage.subject);
 }
 

@@ -37,7 +37,11 @@ test.describe("administration du stress testing sur la plateforme démarrée", (
       await expect(scenarios).toContainText("Partagé");
 
       await page.goto("/stress-testing");
+      // Le scénario partagé est dans le tiroir « Paramètres », onglet « Scénarios publiés » (EXT-215)
+      await page.getByRole("button", { name: "Paramètres" }).click();
+      await page.getByRole("tab", { name: "Scénarios publiés" }).click();
       await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+      await page.keyboard.press("Escape");
 
       await page.goto("/stress-testing/scenarios-and-thresholds");
       await page.getByLabel("Chercher un scénario").fill(name);
