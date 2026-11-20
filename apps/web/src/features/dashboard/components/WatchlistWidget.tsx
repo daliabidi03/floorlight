@@ -12,7 +12,6 @@ import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
 import { useWatchlist } from "@/features/markets/hooks/useWatchlist";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
-import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
@@ -21,11 +20,20 @@ import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import { CardRow } from "@/shared/ui/CardRow";
 
+import { WidgetSurface } from "./WidgetSurface";
+
 /**
  * Ma liste de suivi (EXT-42) : les instruments que je suis, au dernier cours et à la variation du
- * jour, en direct. Un instrument s'ajoute depuis sa fiche (« Suivre ») et se retire ici.
+ * jour, en direct. Un instrument s'ajoute depuis sa fiche (« Suivre ») et se retire ici. Au Poste
+ * de commande, c'est un onglet du panneau « Activité » (EXT-211).
  */
-export function WatchlistWidget({ title }: { title: string }) {
+export function WatchlistWidget({
+  title,
+  isInPanel = false,
+}: {
+  title: string;
+  isInPanel?: boolean;
+}) {
   const watchlist = useWatchlist();
   const items = watchlist.watchlist?.items ?? [];
   const { instruments } = useInstrumentCatalogue();
@@ -35,7 +43,8 @@ export function WatchlistWidget({ title }: { title: string }) {
   const { markets } = useMarketStatuses();
   const marketNames = new Map(markets.map((market) => [market.code, market.name]));
   return (
-    <Card
+    <WidgetSurface
+      isInPanel={isInPanel}
       title={title}
       description="Les instruments que vous suivez, au dernier cours et à la variation du jour, en direct."
       actions={
@@ -143,6 +152,6 @@ export function WatchlistWidget({ title }: { title: string }) {
           })}
         </CardRow>
       )}
-    </Card>
+    </WidgetSurface>
   );
 }

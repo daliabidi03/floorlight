@@ -400,9 +400,33 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(within(value).getByText(/depuis l'ouverture, le 26\/10\/2026/)).toBeInTheDocument();
     // Une période que le serveur ne calcule pas encore n'est pas proposée
     expect(within(value).getByRole("button", { name: "5A, 5 ans" })).toBeDisabled();
-    // Le risque du portefeuille, puis les derniers ordres : la vente porte son résultat, signé
+    // Le risque du portefeuille (EXT-211) : les limites en chiffres, sans phrase ; la lecture derrière ⓘ
     expect(await screen.findByRole("heading", { name: "Risque du portefeuille" })).toBeVisible();
-    const history = screen.getByRole("table", { name: "Derniers ordres exécutés du portefeuille" });
+    const risk = screen.getByRole("region", { name: "Risque du portefeuille" });
+    const limits = within(risk).getByRole("table", { name: "Limites les plus sollicitées" });
+    const [, coca] = within(limits).getAllByRole("row");
+    if (coca === undefined) {
+      throw new Error("la limite de KO est attendue");
+    }
+    expect(within(coca).getByRole("rowheader")).toHaveTextContent("KO");
+    expect(coca).toHaveTextContent(/45,0\s%, au-delà de l'avertissement40\s%60\s%/);
+    expect(within(risk).queryByText(/du portefeuille, au-delà du seuil/)).not.toBeInTheDocument();
+    expect(await readHint(user, risk, "À retenir")).toMatch(
+      /^Une limite dépasse son seuil d'avertissement ou s'en approche \(score 70 sur 100\)/,
+    );
+    // Le panneau « Activité » (EXT-211) : les positions d'abord, puis les derniers ordres ; la vente
+    // porte son résultat, signé
+    const activity = screen.getByRole("region", { name: "Activité" });
+    expect(
+      within(activity).getByRole("tab", { name: "Positions ouvertes", selected: true }),
+    ).toBeVisible();
+    expect(
+      await within(activity).findByRole("table", { name: "Positions ouvertes en direct" }),
+    ).toBeVisible();
+    await user.click(within(activity).getByRole("tab", { name: "Derniers ordres" }));
+    const history = await within(activity).findByRole("table", {
+      name: "Derniers ordres exécutés du portefeuille",
+    });
     const [, sale, purchase] = within(history).getAllByRole("row");
     if (sale === undefined || purchase === undefined) {
       throw new Error("les deux ordres sont attendus");
