@@ -32,6 +32,8 @@
 
 Chaque teinte corrigée garde sa teinte et sa saturation ; seule la luminosité monte, du plus petit pas qui passe 4,5:1 sur les quatre fonds. Le test des tokens refait ces calculs.
 
+**Le texte coloré a ses propres teintes (correction du 20/11/2026, vue par la série réelle).** Écrit sur un fond teinté de sa propre couleur (une case rouge de la carte, une pastille), le rouge `#F14B5E` ne donnait que 4,27:1 sur `#32202F`. Les tokens `--*-text` prennent des teintes plus claires, vérifiées sur les quatre fonds et sur ces fonds teintés de 10 à 25 % : perte `#F57A88`, info et liens `#75A7FF`, IA `#B097EF` ; le vert et l'orange passaient déjà. Les teintes de départ restent celles des marques, bordures et graphiques.
+
 L'application n'a pas de thème clair (EXT-88) : il n'y a pas de variante claire à conserver.
 
 ## D3 — Polices
