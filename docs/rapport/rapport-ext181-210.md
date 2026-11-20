@@ -95,3 +95,53 @@ Aucun test n'a été supprimé ni marqué « skip » ; aucune assertion métier 
 **Critique des captures, et ce qui a été corrigé.** À 390 px, le panneau des banques débordait de la page (866 px) : un `fieldset` garde par défaut la largeur minimale de son contenu, ici le tableau. Corrigé (`min-w-0`), les quatre filtres passent sur deux colonnes, et la colonne du ratio dit « Publié », « Calculé » ou « Estimé » au lieu de « Comptes publiés ». Image web reconstruite et remise en ligne seule ; parcours du stress testing, de l'histoire de démonstration, des écrans et du budget de requêtes rejoués sur la plateforme réelle après ce correctif : **22 réussis, 0 échec** (10,7 min).
 
 **Écran avant.** L'état avant la mission est celui des captures « après » de la mission précédente (`docs/rapport/captures/stress-testing-pro/apres/`, `0d8edbcb`).
+
+## 2. Parties B et C — Design system « Terminal institutionnel » et coque (PR 2)
+
+Décisions : [ADR-096](../decisions/ADR-096-design-system-terminal-institutionnel.md).
+
+### Ce qui a été inspecté et conservé
+
+La coque avait déjà une barre latérale repliable, mémorisée et filtrée par permission, des groupes de liens, une palette ⌘K pour les actifs, une horloge de séance calculée sur les places réelles, et des composants pour presque toute la grammaire demandée (`KpiCard`, `Card`, `DataTable`, `ChartCard`, `ChangeValue`, `EmptyState`, `ErrorState`, `Skeleton`, `InfoBubble`). Tout est gardé ; seuls les tokens, les polices et les libellés changent, et trois composants s'ajoutent.
+
+### Ce qui a changé
+
+| Exigence | Après |
+|---|---|
+| EXT-191 | tokens sous `[data-shell="terminal"]`, posé par la coque sur elle-même et sur `<body>` ; jamais sur `:root` ; contraste ≥ 4,5:1 vérifié sur les quatre fonds et sur les fonds teintés |
+| EXT-192 | Inter et JetBrains Mono (Fontsource 5.2.8, OFL), chiffres tabulaires, préchargées sur les pages de l'application seulement ; formatage commun `shared/i18n/format.ts` (fuseau abrégé ajouté) |
+| EXT-193 | `StatusPill`, `RiskBadge`, `SourceTag` ; le panneau des banques utilise `SourceTag` |
+| EXT-194 | `docs/captures/design/terminal-captures.mjs` : captures et mots visibles, page parcourue jusqu'en bas |
+| EXT-195 | sections : Salle de marché, Mon capital, Intelligence Lab, Formation, Risk & Quant Lab, Administration |
+| EXT-196 | recherche ⌘K dans l'en-tête (actifs, places, pages permises, banques et crises lues à l'ouverture), fuseau de l'heure, rôle en badge à côté du compte |
+| EXT-197 | en-tête de page inchangé (titre, une ligne, retour, actions) ; états communs |
+| EXT-198 | `e2e/public-pixels.spec.ts` : accueil et connexion, 1 440 et 390 px, identiques aux références prises sur `main` avant tout changement |
+
+**Valeurs finales des couleurs** : celles de départ, sauf texte atténué `#7B899E`, négatif `#F14B5E`, IA `#9574E9` ; et pour le texte coloré, perte `#F57A88`, info et liens `#75A7FF`, IA `#B097EF` (ADR-096 D2).
+
+### Ce que la vérification a trouvé
+
+1. **Tests d'interface (15 échecs)** : le bouton du compte, avec le badge du rôle dedans, n'avait plus son texte visible dans son nom (WCAG 2.5.3) ; avec Inter, plus large, le bouton « Commencer la première leçon » débordait de 7 px à 320 px et un secteur passait sur deux lignes trop serrées ; « Titre de la publication » dépassait la règle des trois mots (antérieur). Corrigés ; suite d'interface 464 réussis.
+2. **Série réelle, premier essai** : le même bouton chez les comptes « Exemple » (une pastille lue par les lecteurs d'écran). Série arrêtée, étapes de sortie refaites à la main, **retour aux images `retour-ext191`** ; le badge du rôle sort du bouton.
+3. **Série réelle, deuxième essai** : texte rouge à 4,27:1 sur une case teintée de rouge. Série arrêtée, **retour aux images `retour-ext191`** ; teintes de texte dédiées, testées sur les fonds teintés.
+
+### Vérification de la PR 2
+
+| Contrôle | Résultat |
+|---|---|
+| web | lint, typecheck, Vitest (dossiers touchés 827, suite entière 1 764 avant les dernières corrections ciblées) ; suite d'interface Playwright 464 réussis, comparaison au pixel près comprise |
+| core-api | 119 tests de Dali (corpus avec l'ADR-096) ; infrastructure 54 |
+| Série réelle complète (troisième essai) | **304 réussis, 0 échec**, 321 sautés (interface seule), `exit=0` (13 h 29 → 14 h 09) |
+| Lighthouse téléphone, juste après la série | accueil 91 (avant : 91) ; tableaux de bord 82 à 84 ; stress testing 92 à 95 ; accessibilité 100 partout |
+| Lighthouse téléphone, machine calme (charge < 4) | tableaux de bord : trader 97, analyste 98, formateur 98, administrateur 95 ; accessibilité 100 |
+| Captures « après » | `docs/rapport/captures/terminal/apres-design/`, 4 rôles × 4 largeurs, console sans erreur ni avertissement, aucun débordement |
+
+Les tableaux de bord gardent leurs mots à cette étape (le design ne retire pas de texte) : la mesure « après » qui compte est celle de la PR 3.
+
+### Tests existants modifiés (PR 2)
+
+| Test | Changement | Raison |
+|---|---|---|
+| web `InstrumentSearch.test.tsx` → `src/app/layout/GlobalSearch.test.tsx` (6 tests) | fichier déplacé avec le composant ; bouton « Rechercher un actif » → « Rechercher dans Floorlight », palette « Rechercher » ; message « Aucun instrument ne correspond » → « Rien ne correspond » | EXT-196 : la recherche de l'en-tête couvre aussi pages, banques et crises ; mêmes vérifications, deux tests ajoutés |
+| web `BottomNavigation.test.tsx`, e2e `markets.spec.ts`, `places.spec.ts` | nom du bouton et de la palette de recherche | EXT-196 (même raison) |
+| web `RoleDashboards.test.tsx` « montre le menu exact d'un rôle… » | « Menu : Apprendre » → « Menu : Formation », « Menu : Risk Lab » → « Menu : Risk & Quant Lab » | EXT-195 : sections renommées comme demandé |
