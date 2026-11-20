@@ -190,6 +190,11 @@ def load_catalogue(path: Path = DATA_FILE, listed_path: Path = LISTED_FILE) -> B
     )
 
 
+def listed_statements() -> dict[str, dict[str, StatementFigure]]:
+    """Chaque ligne relevée dans les états financiers, par banque puis par code (EXT-185)."""
+    return _read_listed(LISTED_FILE)
+
+
 def starting_values() -> dict[str, dict[IndicatorCode, float]]:
     """Les indicateurs de départ de chaque banque du panel, par code de banque."""
     return {bank.code: indicators_of(bank.profile) for bank in load_catalogue().banks}

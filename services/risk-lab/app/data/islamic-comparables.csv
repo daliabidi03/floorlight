@@ -1,0 +1,8 @@
+bank,code,value,unit,page,origin,note
+AE-DIB,TOTAL_ASSETS,344686.818,M AED,7,REPORTED,état consolidé de la situation financière
+AE-DIB,FINANCING,212426.748,M AED,7,REPORTED,"Islamic financing and investing assets, net"
+AE-DIB,DEPOSITS,248545.755,M AED,7,REPORTED,customers' deposits
+AE-DIB,EQUITY,52852.879,M AED,7,REPORTED,total equity
+AE-DIB,NET_INCOME,8165.038,M AED,8,REPORTED,net profit for the year
+AE-DIB,SOLVENCY_RATIO,18.3,%,95,REPORTED,"capital adequacy ratio, Bâle III, Banque centrale des Émirats"
+AE-DIB,CET1_RATIO,13.2,%,95,REPORTED,common equity tier 1 ratio

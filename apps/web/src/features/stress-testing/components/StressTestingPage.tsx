@@ -13,6 +13,7 @@ import { useStressRun, useStressRuns, useStressScenarios } from "../hooks/useStr
 import { BankPanels } from "./BankPanels";
 import { CrisisCatalogue } from "./CrisisCatalogue";
 import { InternationalBanks } from "./InternationalBanks";
+import { IslamicComparables } from "./IslamicComparables";
 import { ModelComparisonPanel } from "./ModelComparisonPanel";
 import { ScenarioEditor } from "./ScenarioEditor";
 import { ScenarioGeneration } from "./ScenarioGeneration";
@@ -131,6 +132,7 @@ export function StressTestingPage() {
                 <div className="flex flex-col gap-6">
                   <BankPanels banks={banks} />
                   <UntestedBanks />
+                  <IslamicComparables />
                   <InternationalBanks />
                   <SupervisoryComparisonCard />
                 </div>

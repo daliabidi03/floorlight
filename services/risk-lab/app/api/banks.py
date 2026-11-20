@@ -10,15 +10,18 @@ from app.domain.stress_assumptions import stress_assumptions
 from app.schemas.banks import (
     BankDetailResponse,
     BankSummaryResponse,
+    IslamicComparableResponse,
     StressAssumptionsResponse,
     UntestedBankResponse,
     to_bank_detail,
     to_bank_summary,
+    to_islamic_comparable,
     to_stress_assumptions,
     to_untested_bank,
 )
 from app.services.bank_catalogue import load_catalogue
 from app.services.errors import NotFoundError
+from app.services.islamic_comparables import islamic_comparables
 from floorlight_auth import PERMISSION_RESPONSES, require_permission
 
 
@@ -64,6 +67,16 @@ def list_banks() -> list[BankSummaryResponse]:
 )
 def list_untested_banks() -> list[UntestedBankResponse]:
     return [to_untested_bank(bank) for bank in load_catalogue().untested]
+
+
+@router.get(
+    "/islamic-comparables",
+    operation_id="listIslamicComparables",
+    summary="Les banques islamiques comparables : Tunisie et Golfe, chaque chiffre avec sa page",
+    response_model=list[IslamicComparableResponse],
+)
+def list_islamic_comparables() -> list[IslamicComparableResponse]:
+    return [to_islamic_comparable(item) for item in islamic_comparables()]
 
 
 @router.get(

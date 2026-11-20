@@ -94,3 +94,16 @@ Livrés avec le paquet `chainladder` (MPL-2.0), jamais copiés ici : RAA (Reinsu
 | Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_eba_panel ../../data` |
 | Transformations | banques : sommes de lignes de l'EBA (titres, dépôts de la clientèle hors banques centrales et établissements de crédit, autres revenus) ; titres retenus : à la juste valeur par capitaux propres, et par résultat hors transaction et hors désignation (voir la commande). Scénario : **transformé** en écart au scénario de base de l'ESRB (adverse moins base ; écart cumulé pour l'immobilier résidentiel) ; actions de l'Union et pétrole en écart au point de départ, tels que publiés ; le taux est le taux long de chaque pays |
 | Limite | le ratio suivi est le CET1 *fully loaded* ; le point de départ de l'EBA est retraité, le nôtre est celui de la transparence : écart médian de 0,9 point au départ |
+
+# Banques islamiques comparables (EXT-185)
+
+| | |
+|---|---|
+| Fichier | `islamic-comparables.csv` : 7 lignes, une par chiffre ; colonnes `bank`, `code`, `value` (millions de dirhams, ou %), `unit`, `page` (numéro imprimé), `origin`, `note` |
+| Banques | Dubai Islamic Bank (Émirats arabes unis), repère du Golfe ; Wifak Bank et Banque Zitouna viennent de `listed-banks.csv` (stressables) |
+| Source | Dubai Islamic Bank, *Consolidated financial statements for the year ended 31 December 2024*, audités par Deloitte (11/02/2025), publiés sur le Dubai Financial Market : <https://feeds.dfm.ae/documents/2025/Feb/11/4544fdaa-d898-496a-8880-7e04d80470c9/DIB%20FS%20-%20Dec%202024%20-%20English.pdf> ; situation financière p. 7 (page en image, lue à l'œil, chiffres recopiés), résultat p. 8, capital (note 48) p. 95 |
+| Conditions | publication obligatoire d'une société cotée ; aucune licence affichée sur le document : seuls des chiffres sont repris, avec leur page, le PDF n'est pas redistribué (`data/raw/risk-lab/banking/dib-fs-2024.pdf`). **Licence à confirmer** avant toute diffusion publique |
+| Récupération | 20/11/2026 |
+| Calculé | rentabilité des fonds propres (résultat net ÷ capitaux propres de fin d'année) et part des financements (financements nets ÷ total des actifs), à partir des chiffres publiés |
+| Non stressée | bilan en dirhams, plan de comptes IFRS différent de celui des banques tunisiennes que la chaîne demande (ADR-097 D3) : repère seulement |
+| Écartées | Al Rajhi Bank : le site de la banque refuse le téléchargement automatique de ses états financiers (page de protection au lieu du PDF, 20/11/2026) ; Al Baraka Bank Tunisia : ses états financiers ne sont ni au CMF ni à la BVMT ; à reprendre à la main |

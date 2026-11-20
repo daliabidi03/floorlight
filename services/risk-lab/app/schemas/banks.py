@@ -24,6 +24,7 @@ from app.services.bank_catalogue import (
     ReportedFigure,
     UntestedListedBank,
 )
+from app.services.islamic_comparables import IslamicComparable
 
 # ADR-095 D4 : le site du CMF n'affiche pas de conditions ; les états financiers sont une
 # publication légale ; des chiffres repris avec leur page, le document reste sur le poste
@@ -351,4 +352,70 @@ def to_bank_detail(bank: Bank, catalogue: BankCatalogue) -> BankDetailResponse:
         reported=_reported(catalogue.reported_of(bank)),
         figures=[] if listed is None else _figures(listed.figures),
         source=_source(bank, listed),
+    )
+
+
+COMPARABLE_LABELS = {
+    "TOTAL_ASSETS": "Total des actifs",
+    "FINANCING": "Financements nets",
+    "DEPOSITS": "Dépôts de la clientèle",
+    "EQUITY": "Capitaux propres",
+    "NET_INCOME": "Résultat net",
+    "SOLVENCY_RATIO": "Ratio de solvabilité",
+    "CET1_RATIO": "Ratio CET1",
+}
+
+
+class ComparableFigureResponse(CamelModel):
+    code: str
+    label: str
+    value: float
+    unit: str = Field(examples=["MDT", "M AED", "%"])
+    page: int | None = Field(description="La page du document ; rien si elle n'est pas connue")
+    origin: str = Field(
+        description="REPORTED : lu tel quel ; COMPUTED : calculé sur des lignes lues"
+    )
+    note: str
+
+
+class IslamicComparableResponse(CamelModel):
+    """Une banque islamique comparable au profil non conventionnel (EXT-185)."""
+
+    code: str
+    name: str
+    country: str
+    currency: str
+    authority: str
+    source_name: str
+    source_url: str
+    is_stressed: bool = Field(description="Vrai si le simulateur peut la stresser")
+    return_on_equity: float | None = Field(description="Calculé : résultat net ÷ capitaux propres")
+    financing_share: float | None = Field(description="Calculé : financements ÷ total des actifs")
+    figures: list[ComparableFigureResponse]
+
+
+def to_islamic_comparable(comparable: IslamicComparable) -> IslamicComparableResponse:
+    return IslamicComparableResponse(
+        code=comparable.code,
+        name=comparable.name,
+        country=comparable.country,
+        currency=comparable.currency,
+        authority=comparable.authority,
+        source_name=comparable.source_name,
+        source_url=comparable.source_url,
+        is_stressed=comparable.is_stressed,
+        return_on_equity=comparable.return_on_equity,
+        financing_share=comparable.financing_share,
+        figures=[
+            ComparableFigureResponse(
+                code=item.code,
+                label=COMPARABLE_LABELS.get(item.code, item.code),
+                value=item.value,
+                unit=item.unit,
+                page=item.page,
+                origin=item.origin,
+                note=item.note,
+            )
+            for item in comparable.figures
+        ],
     )

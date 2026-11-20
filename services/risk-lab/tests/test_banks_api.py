@@ -170,3 +170,38 @@ def test_banque_zitouna_is_a_real_islamic_bank_published_but_not_quoted(
         item for item in detail["figures"] if item["label"] == "Dépôts participatifs"
     )
     assert (participatory["value"], participatory["pages"]) == (pytest.approx(416.447), [28])
+
+
+def test_the_islamic_comparables_give_each_figure_with_its_page(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    comparables = client.get(
+        "/api/v1/risk-lab/islamic-comparables", headers=bearer(token_factory, PERMISSION)
+    ).json()
+
+    assert [item["code"] for item in comparables] == ["TN-WIFAK", "TN-ZITOUNA", "AE-DIB"]
+    dib = comparables[2]
+    assert (dib["isStressed"], dib["currency"], dib["country"]) == (False, "AED", "AE")
+    figures = {item["code"]: item for item in dib["figures"]}
+    # Tableau de la situation financière (p. 7) et note 48 sur le capital (p. 95)
+    assert (figures["TOTAL_ASSETS"]["value"], figures["TOTAL_ASSETS"]["page"]) == (
+        pytest.approx(344_686.818),
+        7,
+    )
+    assert (figures["SOLVENCY_RATIO"]["value"], figures["SOLVENCY_RATIO"]["page"]) == (18.3, 95)
+    # 8 165,038 / 52 852,879 = 15,45 %, calculé à la main
+    assert dib["returnOnEquity"] == pytest.approx(0.1545, abs=1e-4)
+    assert all(item["page"] is not None for item in dib["figures"])
+    zitouna = comparables[1]
+    assert zitouna["isStressed"] is True
+    assert {item["code"]: item["page"] for item in zitouna["figures"]}["SOLVENCY_RATIO"] == 42
+
+
+def test_the_islamic_comparables_need_the_stress_permission(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    response = client.get(
+        "/api/v1/risk-lab/islamic-comparables", headers=bearer(token_factory, "market:read")
+    )
+
+    assert response.status_code == 403
