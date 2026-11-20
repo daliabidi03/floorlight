@@ -5,8 +5,8 @@ import { toProblem } from "@/shared/lib/api/problem";
 const SHEETS_STALE_TIME_MS = 30 * 60_000;
 
 /** Les crises rejouées, de la plus ancienne à la plus récente (EXT-163). */
-export function useCrises() {
-  const query = useListCrises({ query: { staleTime: SHEETS_STALE_TIME_MS } });
+export function useCrises(isEnabled = true) {
+  const query = useListCrises({ query: { enabled: isEnabled, staleTime: SHEETS_STALE_TIME_MS } });
   return {
     crises: query.data?.status === 200 ? query.data.data : null,
     problem: query.error === null ? null : toProblem(query.error),

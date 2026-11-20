@@ -5,6 +5,23 @@
 
 ---
 
+## 20/11/2026 (midi) — Parties B et C : design « Terminal institutionnel » et coque (PR 2, EXT-191 à EXT-200)
+
+Branche `feat/ext191-design-system`, partie de `main` 71b54280. Décisions : ADR-096. Rapport : § 2.
+
+### Fait
+
+- Tokens limités à la coque (`data-shell="terminal"`), Inter et JetBrains Mono, sections renommées, recherche ⌘K globale dans l'en-tête, fuseau, rôle en badge ; `StatusPill`, `RiskBadge`, `SourceTag`.
+- Accueil et connexion comparés au pixel près à des références prises sur `main`.
+- Deux retours aux images `retour-ext191` pendant la série réelle (nom du bouton du compte, contraste du rouge sur fond teinté), chacun corrigé avec un test.
+- Série réelle 304 réussis, 0 échec ; Lighthouse au calme 95 à 98 sur les tableaux de bord, accessibilité 100 ; accueil 91 (inchangé).
+
+### Problèmes ouverts
+
+- Juste après une série, les tableaux de bord tombent à 82–84 au Lighthouse (charge de la machine) : mesurer au calme.
+
+---
+
 ## 20/11/2026 (matin) — Partie A : stress testing 100 % réel (PR 1, EXT-181 à EXT-190)
 
 Demande : `docs/demandes/2026-11-20-terminal-institutionnel.md`. Branche `feat/ext181-stress-reel`, partie de `main` f80a02ee. Décisions : ADR-097. Rapport : `docs/rapport/rapport-ext181-210.md` § 1.

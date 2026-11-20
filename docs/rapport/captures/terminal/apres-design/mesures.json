@@ -1,0 +1,34 @@
+{
+  "console": [],
+  "words": [
+    {
+      "page": "/dashboard (trader)",
+      "words": {
+        "words": 223,
+        "prose": 142
+      }
+    },
+    {
+      "page": "/dashboard (instructeur)",
+      "words": {
+        "words": 1447,
+        "prose": 894
+      }
+    },
+    {
+      "page": "/dashboard (analyste)",
+      "words": {
+        "words": 1467,
+        "prose": 927
+      }
+    },
+    {
+      "page": "/dashboard (admin)",
+      "words": {
+        "words": 409,
+        "prose": 246
+      }
+    }
+  ],
+  "overflow": []
+}

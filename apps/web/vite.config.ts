@@ -42,7 +42,7 @@ export default defineConfig({
     // 1 sur 3 avec la moitié des cœurs, pour une durée semblable (journal de bord).
     maxWorkers: "50%",
     // Par défaut Vitest vide les fichiers CSS ; le test des contrastes doit lire les vrais tokens.
-    css: { include: [/tokens\.css/] },
+    css: { include: [/tokens\.css/, /terminal\.css/] },
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],

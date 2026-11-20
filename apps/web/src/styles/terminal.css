@@ -1,0 +1,55 @@
+/*
+ * « Terminal institutionnel » (EXT-191, ADR-096) : les tokens de l'application connectée seulement.
+ * AppShell pose data-shell="terminal" sur son élément racine et sur <body> tant qu'il est monté :
+ * les portails (fenêtres, bulles) en héritent. La partie publique ne monte jamais AppShell : aucune
+ * de ses règles ne change. Rien ici n'est posé sur :root ni sur un style global partagé.
+ *
+ * Contrastes vérifiés par terminal-tokens.test.ts (≥ 4,5:1 pour tout texte, sur les quatre fonds) ;
+ * trois teintes de départ éclaircies du plus petit pas qui passe : atténué #718096 → #7B899E,
+ * négatif #F04458 → #F14B5E, IA #9270E8 → #9574E9. Le texte coloré prend des teintes plus claires
+ * encore (perte #F57A88, info et liens #75A7FF, IA #B097EF), vérifiées sur les fonds teintés.
+ */
+[data-shell="terminal"] {
+  --bg: #080d16;
+  --surface-sidebar: #0d1522;
+  --surface-1: #101927;
+  --surface-2: #142033;
+  --border: #253449;
+  --text: #f5f7fa;
+  --text-muted: #a5b1c2;
+  --text-faint: #7b899e;
+  --accent: #4c8dff;
+  --accent-contrast: #080d16;
+  --accent-text: #75a7ff;
+  --pill-active: #142033;
+  --pill-active-text: #f5f7fa;
+  --button-primary: #4c8dff;
+  --button-primary-text: #080d16;
+  --gain: #00c98b;
+  --loss: #f14b5e;
+  --warning: #f5a623;
+  --info: #4c8dff;
+  --ai: #9574e9;
+  /* Le texte coloré a ses propres teintes, plus claires : lisibles aussi sur un fond teinté de sa
+     couleur (une case rouge, une pastille), pas seulement sur les fonds unis (ADR-096 D2) */
+  --gain-text: var(--gain);
+  --loss-text: #f57a88;
+  --warning-text: var(--warning);
+  --info-text: #75a7ff;
+  --ai-text: #b097ef;
+  --hairline: color-mix(in srgb, var(--border) 70%, transparent);
+  --grid-line: color-mix(in oklab, var(--border) 45%, transparent);
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-display: "Inter Variable", system-ui, sans-serif;
+
+  /* Grammaire visuelle (B3) : rayon de 8 px partout, ombres discrètes */
+  --radius-field: 8px;
+  --radius-card: 8px;
+  --radius-dialog: 8px;
+
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--text);
+}

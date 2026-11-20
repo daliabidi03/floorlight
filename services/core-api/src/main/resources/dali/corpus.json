@@ -5788,6 +5788,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-096",
+   "kind": "DECISION",
+   "title": "ADR-096 — Design system « Terminal institutionnel », limité à l'application connectée",
+   "text": "Prolonge : ADR-064 (deux espaces, deux thèmes fixes), ADR-054 et ADR-063 (polices auto-hébergées), ADR-065 (coque de l'application). D1 — Où vivent les nouveaux tokens Contexte. La demande veut une direction « terminal financier institutionnel » pour l'application connectée, et des pages publiques identiques au pixel près. Les tokens actuels sont posés sur :root et [data-theme]. Options. (a) Remplacer les valeurs sur :root ; (b) les poser sous html[data-space=\"app\"] ; (c) les poser sous un attribut propre à la coque, [data-shell=\"terminal\"]. Choix : (c). AppShell pose data-shell=\"terminal\" …",
+   "link": "",
+   "source": "docs/decisions/ADR-096-design-system-terminal-institutionnel.md",
+   "audience": "ALL"
+  },
+  {
    "id": "decision:ADR-097",
    "kind": "DECISION",
    "title": "ADR-097 — Stress testing : seulement de vraies banques, et des crises réelles prises dans des sources officielles",

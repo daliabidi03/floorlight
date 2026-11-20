@@ -39,7 +39,7 @@ const AMMAN: RegisteredPlaceResponse = {
   componentCount: 0,
 };
 
-describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
+describe("Recherche globale Ctrl+K (docs/02 §7, EXT-196)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -48,10 +48,10 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([AIRBUS]) });
     await renderAppAt("/dashboard");
     const user = userEvent.setup();
-    await screen.findByRole("button", { name: /Rechercher un actif/ });
+    await screen.findByRole("button", { name: /Rechercher dans Floorlight/ });
 
     await user.keyboard("{Control>}k{/Control}");
-    const search = screen.getByRole("combobox", { name: "Rechercher un actif" });
+    const search = screen.getByRole("combobox", { name: "Rechercher" });
     await user.type(search, "air");
     await waitFor(() => {
       expect(
@@ -68,7 +68,7 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     await renderAppAt("/dashboard");
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("button", { name: /Rechercher un actif/ }));
+    await user.click(await screen.findByRole("button", { name: /Rechercher dans Floorlight/ }));
     expect(screen.getByRole("status")).toHaveTextContent("Tapez un symbole");
     await user.type(screen.getByRole("combobox"), "o");
     await waitFor(() => {
@@ -82,7 +82,8 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
 
     await user.type(screen.getByRole("combobox"), "introuvable");
     await waitFor(() => {
-      expect(screen.getByRole("status")).toHaveTextContent("Aucun instrument ne correspond");
+      // EXT-196 : la recherche couvre aussi pages, banques et crises, le message le dit
+      expect(screen.getByRole("status")).toHaveTextContent("Rien ne correspond");
     });
   });
 
@@ -105,10 +106,10 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     });
     await renderAppAt("/dashboard");
     const user = userEvent.setup();
-    await screen.findByRole("button", { name: /Rechercher un actif/ });
+    await screen.findByRole("button", { name: /Rechercher dans Floorlight/ });
 
     await user.keyboard("{Control>}k{/Control}");
-    await user.type(screen.getByRole("combobox", { name: "Rechercher un actif" }), "FR0000121014");
+    await user.type(screen.getByRole("combobox", { name: "Rechercher" }), "FR0000121014");
 
     expect(await screen.findByRole("option", { name: /LVMH · MC/ })).toHaveTextContent(
       "trouvé par son ISIN FR0000121014",
@@ -125,8 +126,10 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     await screen.findByRole("heading", { level: 1 });
 
     await user.keyboard("{Control>}k{/Control}");
-    expect(screen.queryByRole("button", { name: /Rechercher un actif/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("combobox", { name: "Rechercher un actif" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Rechercher dans Floorlight/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Rechercher" })).not.toBeInTheDocument();
   });
 
   it("n'est pas proposée sans la permission market:read", async () => {
@@ -134,7 +137,9 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     await renderAppAt("/profile");
 
     await screen.findByRole("heading", { level: 1, name: "Mon profil" });
-    expect(screen.queryByRole("button", { name: /Rechercher un actif/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Rechercher dans Floorlight/ }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /marchés :/ })).not.toBeInTheDocument();
   });
 
@@ -149,7 +154,7 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     await renderAppAt("/dashboard");
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("button", { name: /Rechercher un actif/ }));
+    await user.click(await screen.findByRole("button", { name: /Rechercher dans Floorlight/ }));
     await user.type(screen.getByRole("combobox"), "jordanie");
     const option = await within(screen.getByRole("listbox")).findByRole("option", {
       name: /Amman Stock Exchange · XAMM/,
@@ -160,5 +165,74 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: /Amman Stock Exchange/ }),
     ).toBeInTheDocument();
+  });
+
+  it("propose les pages que le rôle peut ouvrir, et seulement elles (EXT-196)", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    await renderAppAt("/dashboard");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: /Rechercher dans Floorlight/ }));
+    await user.type(screen.getByRole("combobox"), "portefeuilles");
+    expect(
+      await within(screen.getByRole("listbox")).findByRole("option", { name: /Portefeuilles/ }),
+    ).toHaveTextContent("Page · Mon capital");
+    await user.clear(screen.getByRole("combobox"));
+    await user.type(screen.getByRole("combobox"), "stress testing");
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent("Rien ne correspond");
+    });
+  });
+
+  it("cherche aussi banques et crises pour l'analyste, lues seulement à l'ouverture (EXT-196)", async () => {
+    const analyst = fakeAccount({
+      roles: ["ANALYST"],
+      permissions: ["market:read", "stress_test:run"],
+    });
+    const fetchSpy = stubPlatform({
+      ...sessionHandlers(analyst),
+      ...marketHandlers(),
+      "GET /api/v1/risk-lab/banks": () =>
+        jsonResponse(200, [
+          {
+            code: "TN-BIAT",
+            name: "BIAT",
+            bankType: "CONVENTIONAL",
+            origin: "REPORTED",
+            totalAssets: 24_996,
+            baseYear: 2024,
+            indicators: [],
+          },
+        ]),
+      "GET /api/v1/risk-lab/crises": () =>
+        jsonResponse(200, [
+          {
+            code: "BREXIT_2016",
+            name: "Brexit",
+            country: "Royaume-Uni",
+            period: "Juin 2016 à 2018",
+            summary: "",
+            firstYear: 2016,
+            lastYear: 2018,
+          },
+        ]),
+    });
+    await renderAppAt("/dashboard");
+    const user = userEvent.setup();
+    const reads = () =>
+      fetchSpy.mock.calls.filter(([url]) => /risk-lab\/(banks|crises)$/.test(url));
+
+    await screen.findByRole("button", { name: /Rechercher dans Floorlight/ });
+    expect(reads()).toHaveLength(0);
+    await user.keyboard("{Control>}k{/Control}");
+    await user.type(screen.getByRole("combobox"), "brexit");
+    expect(
+      await within(screen.getByRole("listbox")).findByRole("option", { name: /Brexit/ }),
+    ).toHaveTextContent("Crise rejouée · Royaume-Uni · 2016");
+    await user.clear(screen.getByRole("combobox"));
+    await user.type(screen.getByRole("combobox"), "biat");
+    expect(
+      await within(screen.getByRole("listbox")).findByRole("option", { name: /BIAT/ }),
+    ).toHaveTextContent("Banque · conventionnelle");
   });
 });

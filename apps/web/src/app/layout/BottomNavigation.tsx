@@ -6,7 +6,7 @@ import { NavLink } from "react-router";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { classNames } from "@/shared/lib/class-names";
 
-import { InstrumentSearch } from "@/features/markets/components/InstrumentSearch";
+import { GlobalSearch } from "./GlobalSearch";
 
 import { primaryDestinations, visibleNavigation } from "../navigation";
 import { NavIcon } from "./NavIcon";
@@ -95,7 +95,7 @@ export function BottomNavigation() {
         </li>
         {canReadMarkets && (
           <li>
-            <InstrumentSearch variant="icon" />
+            <GlobalSearch variant="icon" />
           </li>
         )}
       </ul>

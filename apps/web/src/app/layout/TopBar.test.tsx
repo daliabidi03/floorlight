@@ -48,4 +48,16 @@ describe("barre du haut (docs/02 §7, EXT-68)", () => {
 
     expect(within(header).queryByRole("link", { name: "Passer un ordre" })).not.toBeInTheDocument();
   });
+
+  it("montre le rôle à côté du compte, hors de son bouton, et la recherche globale (EXT-196)", async () => {
+    const header = await topBar(TRADER_PERMISSIONS);
+
+    const account = within(header).getByRole("button", { name: /^Mon compte/ });
+    // Le nom du bouton reste son texte visible : le badge du rôle n'y entre pas (WCAG 2.5.3)
+    expect(account).not.toHaveTextContent("Trader");
+    expect(within(header).getByText("Trader", { selector: "span" })).toBeInTheDocument();
+    expect(
+      within(header).getByRole("button", { name: "Rechercher dans Floorlight" }),
+    ).toBeVisible();
+  });
 });

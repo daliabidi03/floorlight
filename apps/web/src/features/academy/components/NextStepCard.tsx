@@ -48,7 +48,7 @@ export function NextStepCard({ recommended }: { recommended: RecommendedStep }) 
       <ButtonLink
         to={step.kind === "LESSON" ? lessonPath(step.lesson.slug) : evaluationPath(course.level)}
         icon={<ArrowRight size={16} aria-hidden="true" />}
-        className="self-start whitespace-nowrap lg:self-center"
+        className="self-start sm:whitespace-nowrap lg:self-center"
       >
         {step.kind === "LESSON"
           ? isFirstVisit

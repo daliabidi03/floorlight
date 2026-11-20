@@ -439,7 +439,7 @@ describe("Aperçu par rôle (EXT-127)", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "Aperçu par rôle" })).toBeVisible();
     expect(screen.getByText("Lecture seule")).toBeVisible();
-    const learn = await screen.findByRole("list", { name: "Menu : Apprendre" });
+    const learn = await screen.findByRole("list", { name: "Menu : Formation" });
     expect(within(learn).getByText("Suivi des apprenants")).toBeVisible();
     expect(within(learn).queryByText("Salle des jeux")).not.toBeInTheDocument();
     expect(screen.getByText("Consulter la progression des apprenants")).toBeVisible();
@@ -449,7 +449,7 @@ describe("Aperçu par rôle (EXT-127)", () => {
     expect(within(preview).queryByRole("button")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "Analyste de risque" }));
-    expect(await screen.findByRole("list", { name: "Menu : Risk Lab" })).toBeVisible();
+    expect(await screen.findByRole("list", { name: "Menu : Risk & Quant Lab" })).toBeVisible();
     await waitFor(() => {
       expect(opened).toEqual(["INSTRUCTOR", "ANALYST"]);
     });

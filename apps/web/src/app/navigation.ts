@@ -83,7 +83,7 @@ const STRESS_SCENARIOS_ACCESS: Access = ["stress_test:run", "stress_scenario:man
 
 export const NAVIGATION: NavigationGroup[] = [
   {
-    label: "Salle",
+    label: "Salle de marché",
     screens: [
       {
         path: "/dashboard",
@@ -117,7 +117,7 @@ export const NAVIGATION: NavigationGroup[] = [
     ],
   },
   {
-    label: "Mon argent virtuel",
+    label: "Mon capital",
     screens: [
       {
         path: "/portfolios",
@@ -142,7 +142,7 @@ export const NAVIGATION: NavigationGroup[] = [
     ],
   },
   {
-    label: "Laboratoire",
+    label: "Intelligence Lab",
     screens: [
       {
         path: "/strategies",
@@ -190,7 +190,7 @@ export const NAVIGATION: NavigationGroup[] = [
     ],
   },
   {
-    label: "Apprendre",
+    label: "Formation",
     screens: [
       {
         path: "/academy",
@@ -245,7 +245,7 @@ export const NAVIGATION: NavigationGroup[] = [
     ],
   },
   {
-    label: "Risk Lab",
+    label: "Risk & Quant Lab",
     screens: [
       {
         path: "/stress-testing",

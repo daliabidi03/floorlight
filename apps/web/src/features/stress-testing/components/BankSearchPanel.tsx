@@ -7,6 +7,7 @@ import { Button } from "@/shared/ui/Button";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Monogram } from "@/shared/ui/Monogram";
 import { SelectField } from "@/shared/ui/SelectField";
+import { SourceTag, type SourceKind } from "@/shared/ui/SourceTag";
 import { TextField } from "@/shared/ui/TextField";
 import { TogglePill } from "@/shared/ui/TogglePill";
 
@@ -34,23 +35,11 @@ const TYPE_LABELS: Record<string, string> = {
   ISLAMIC: "Islamique",
 };
 /** Le ratio de solvabilité de départ, en un mot (EXT-182) : publié, calculé sur du publié, ou estimé. */
-const ORIGIN_TAGS: Record<string, { label: string; className: string }> = {
-  REPORTED: { label: "Publié", className: "border-border text-text-muted" },
-  COMPUTED: { label: "Calculé", className: "border-border text-text-muted" },
-  // « Estimé » en toutes lettres (ADR-034) : le ratio de départ n'est pas publié
-  ESTIMATED: { label: "Estimé", className: "border-warning text-warning-text" },
+const ORIGIN_KINDS: Record<string, SourceKind> = {
+  REPORTED: "published",
+  COMPUTED: "computed",
+  ESTIMATED: "estimated",
 };
-
-function OriginTag({ origin }: { origin: string | undefined }) {
-  const tag = ORIGIN_TAGS[origin ?? "REPORTED"] ?? ORIGIN_TAGS.REPORTED;
-  return (
-    <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${tag?.className ?? ""}`}
-    >
-      {tag?.label}
-    </span>
-  );
-}
 
 function BankRow({
   bank,
@@ -106,7 +95,7 @@ function BankRow({
         31/12/{String(bank.baseYear)}
       </td>
       <td className="py-2 pr-3">
-        <OriginTag origin={bank.solvencyOrigin} />
+        <SourceTag kind={ORIGIN_KINDS[bank.solvencyOrigin ?? "REPORTED"] ?? "published"} />
       </td>
       <td className="py-2 pr-3">
         {bank.sourceUrl === undefined || bank.sourceUrl === "" ? (

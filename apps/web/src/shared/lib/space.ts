@@ -41,3 +41,20 @@ function subscribeToTheme(onChange: () => void): () => void {
 export function useSpaceTheme(): Theme {
   return useSyncExternalStore(subscribeToTheme, readTheme);
 }
+
+/** Le design de l'application connectée (EXT-191, ADR-096 D1), posé sur la coque seulement. */
+export const TERMINAL_SHELL = "terminal";
+
+/**
+ * La coque de l'application pose `data-shell="terminal"` sur <body> tant qu'elle est montée : les
+ * fenêtres et bulles rendues dans un portail, hors de la coque, prennent ainsi ses tokens. Retiré en
+ * partant : une page publique ouverte ensuite n'en garde rien.
+ */
+export function useTerminalShell(): void {
+  useLayoutEffect(() => {
+    document.body.dataset.shell = TERMINAL_SHELL;
+    return () => {
+      delete document.body.dataset.shell;
+    };
+  }, []);
+}

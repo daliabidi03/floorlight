@@ -89,6 +89,15 @@ export function formatTime(value: Date, timeZone?: string): string {
   }).format(value);
 }
 
+/** Le fuseau en abrégé → « UTC+1 », pour dire à côté d'une heure dans quel fuseau elle est lue. */
+export function formatZone(value: Date, timeZone?: string): string {
+  const parts = new Intl.DateTimeFormat(LOCALE, {
+    timeZoneName: "short",
+    ...(timeZone === undefined ? {} : { timeZone }),
+  }).formatToParts(value);
+  return parts.find((part) => part.type === "timeZoneName")?.value ?? "";
+}
+
 /** Heure sans secondes → « 13:00 », dans le fuseau donné (celui de l'utilisateur par défaut). */
 export function formatClock(value: Date | string, timeZone?: string): string {
   return new Intl.DateTimeFormat(LOCALE, {

@@ -17,6 +17,7 @@ import {
   formatDayWithWeekday,
   formatPlainNumber,
   formatTime,
+  formatZone,
   isoDayIn,
 } from "@/shared/i18n/format";
 import { classNames } from "@/shared/lib/class-names";
@@ -99,6 +100,10 @@ function SessionPill({ now, timezone }: { now: Date; timezone: string }) {
             {/* Sur un téléphone, l'heure sans les secondes : la barre tient dès 320 px */}
             <span className="max-sm:hidden">{formatTime(now, timezone)}</span>
             <span className="sm:hidden">{formatClock(now, timezone)}</span>
+            {/* Le fuseau de l'heure affichée, sur les écrans larges (EXT-196) */}
+            <span className="ml-1 text-xs text-text-faint max-lg:hidden">
+              {formatZone(now, timezone)}
+            </span>
           </time>
         ) : (
           <span className="flex min-w-0 items-center gap-1 text-sm">
