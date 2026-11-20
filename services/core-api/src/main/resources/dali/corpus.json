@@ -5815,6 +5815,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-099",
+   "kind": "DECISION",
+   "title": "ADR-099 — Moins de texte au Poste de commande du trader, sans retirer de donnée",
+   "text": "Exigence : EXT-211. Prolonge : EXT-87 (bulles ⓘ), ADR-094 (requêtes par page), ADR-098 (tableaux de bord par rôle). D1 — Un panneau « Activité » à trois onglets Contexte. La demande regroupe la liste de suivi, les positions et les dernières transactions. Choix. Une carte « Activité » et trois onglets : « Positions ouvertes » (ouvert d'office : c'est la question du trader), « Liste de suivi », « Derniers ordres ». Les onglets reprennent les titres des anciennes cases, pour que le trader les reconnaisse. Seul l'onglet ouvert est monté : la liste de suivi et le journal ne sont lus qu'à leur …",
+   "link": "",
+   "source": "docs/decisions/ADR-099-texte-du-poste-de-commande.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",
