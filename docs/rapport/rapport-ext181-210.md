@@ -173,6 +173,7 @@ Chaque rôle avait déjà son tableau de bord en cases (`GlanceTile`). Les rôle
 - Lighthouse au calme : accessibilité 96 sur le tableau de bord de l'analyste, un lien posé directement dans une liste de définitions (« Face au superviseur »). Le test de l'analyste vérifie maintenant les paires terme-valeur (il échouait avant le correctif) ; après correctif, 97 et accessibilité 100.
 - Captures : à 390 px, le tableau de bord de l'analyste débordait de **108 px**. Les textes pour lecteurs d'écran de la carte banques × scénarios, en position absolue, sortaient de la zone qui défile. Le parcours réel des rôles mesure désormais chaque tableau de bord à 390 px (il échouait avec 108 px avant le correctif, 0 après).
 - Critique des captures (relecture faite seul : les trois sous-agents de la session avaient servi à la mission précédente) : le pouls du marché montrait les ~60 instruments vedettes. À 1 440 px, la carte occupait presque un écran entier et portait une bonne part des mots du trader ; à 1 536 px, dans sa case de trois colonnes, elle aurait été plus haute encore. Il garde désormais les trois plus fortes variations de chaque classe, rangées côte à côte quand la case est large ; un test vérifie le tri, un autre la place de chaque instrument.
+- Série réelle, quatrième essai (295 réussis, 1 échec) : le parcours du stress testing attendait que la liste des tests soit relue après un calcul. **Erreur existante** (EXT-175, EXT-176, mission précédente) : quand le message en direct annonçait la fin avant la relecture du job, l'écran partait vers le résultat sans relire la liste ; le test venait de passer trois fois, le calcul a simplement été plus rapide que la relecture. Un test unitaire la reproduit (`useFollowedRiskJob.test.tsx`) ; la fin se lit désormais sur le job suivi, message en direct compris. Pas de retour d'image : l'erreur était déjà dans les images `retour-ext201`. Pendant cette série, deux lancements de Vitest ont été faits en parallèle, contre la règle « une seule série lourde à la fois » (charge montée à 18) : la série complète a été rejouée ensuite, seule.
 
 ### Avant / après (mesuré sur la plateforme réelle, 20/11/2026)
 
@@ -213,9 +214,22 @@ Modules (partie E), mots à 1 440 px avant → après : Marchés 349 → 358, Tr
 
 Captures : `docs/rapport/captures/terminal/avant/` et `docs/rapport/captures/terminal/apres-pr3/` (tableaux de bord à 1 440, 1 024, 768 et 390 px ; modules à 1 440 et 390 px ; `mesures.json`), console sans erreur ni avertissement, aucun débordement.
 
+### Vérification de la PR 3 (commit `e9702df4`)
+
+| Contrôle | Résultat |
+|---|---|
+| web | lint, typecheck ; Vitest **1 781 réussis** (328 fichiers) ; suite d'interface Playwright **464 réussis**, comparaison au pixel près de l'accueil et de la connexion comprise |
+| infrastructure | 54 tests (matrice de traçabilité ; corpus de Dali régénéré avec l'ADR-098 et à jour) |
+| Mise en ligne | images `retour-ext201` posées avant ; core-api et web construits un par un (cache purgé entre deux, Mac ≥ 15,9 Go et Docker ≥ 5,3 Go libres avant chaque construction), mis en ligne un par un ; étiquettes `en-ligne-ext201` sur les images en service |
+| Série réelle complète, cinquième essai | **304 réussis, 0 échec**, 321 sautés (interface seule), aucune nouvelle tentative, `exit=0` (18 h 22 → 19 h 00) |
+| Requêtes au premier affichage | 14 (trader), 7 (formateur), 9 (analyste), 11 (administrateur) ; aucune réponse 429 |
+| Lighthouse téléphone, au calme | tableaux de bord 93 à 97, stress testing 94, accessibilité 100 partout ; accueil 91 (inchangé) |
+| Responsive | tableaux de bord à 1 440, 1 024, 768 et 390 px, modules à 1 440 et 390 px : aucun débordement ; 390 px mesurés aussi par le parcours réel des rôles |
+| Console | aucune erreur ni aucun avertissement sur les 52 captures |
+
 ### Tests existants modifiés (PR 3)
 
-Aucun test retiré, affaibli ni sauté. Tests ajoutés : `DashboardPage.test.tsx` (panne des portefeuilles dite hors du repli ; pouls trié par force de la variation), `heatmap.test.ts` (plus fortes variations), `DashboardToolbar.test.tsx`, `bank-scenario-heatmap.test.ts`.
+Aucun test retiré, affaibli ni sauté. Tests ajoutés : `DashboardPage.test.tsx` (panne des portefeuilles dite hors du repli ; pouls trié par force de la variation), `heatmap.test.ts` (plus fortes variations), `useFollowedRiskJob.test.tsx` (fin annoncée en direct), `DashboardToolbar.test.tsx`, `bank-scenario-heatmap.test.ts`.
 
 | Test | Changement | Raison |
 |---|---|---|
