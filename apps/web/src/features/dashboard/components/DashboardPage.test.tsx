@@ -11,7 +11,7 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
-import { marketHandlers } from "@/test/fake-market";
+import { marketHandlers, quoteHandlers } from "@/test/fake-market";
 import {
   fakeJournalLine,
   fakePerformance,
@@ -598,6 +598,24 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     await userEvent.setup().click(await screen.findByRole("button", { name: "Mes widgets" }));
     await screen.findByRole("list", { name: "Widgets du tableau de bord" });
     expect(widgetTitles()).toEqual(["Où les marchés sont-ils ouverts en ce moment ?"]);
+  });
+
+  it("le pouls du Poste de commande garde les plus fortes variations de chaque classe (EXT-202)", async () => {
+    await showDashboard({ ...quoteHandlers() }, "/dashboard");
+
+    const pulse = await screen.findByRole("region", { name: "Pouls du marché" });
+    const equities = await within(pulse).findByRole("region", { name: "Actions" });
+    // AIR (-1,16 %) bouge plus que KO (+0,25 %) : il vient en premier (KO le précède au catalogue)
+    await within(equities).findByRole("link", { name: /^AIR/ });
+    expect(
+      within(equities)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/markets/AIR", "/markets/KO"]);
+    expect(within(pulse).getByRole("link", { name: "Tous les marchés" })).toHaveAttribute(
+      "href",
+      "/markets",
+    );
   });
 
   it("quand les portefeuilles ne se chargent pas, le dit hors du repli et propose de réessayer (EXT-201)", async () => {

@@ -171,6 +171,29 @@ async function menuOf(page: Page): Promise<string[]> {
   return names.map((name) => name.trim());
 }
 
+/**
+ * À 390 px, le tableau de bord du rôle se lit sans défilement de côté, cartes lues à l'approche
+ * comprises (EXT-209) : on descend jusqu'en bas, puis on mesure. Constaté le 20/11/2026 : les textes
+ * pour lecteurs d'écran de la carte banques × scénarios élargissaient la page de l'analyste.
+ */
+async function phoneOverflow(page: Page, block: string): Promise<number> {
+  await page.setViewportSize(PHONE);
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { name: block })).toBeVisible({ timeout: 30_000 });
+  for (let reached = false; !reached;) {
+    reached = await page.evaluate(() => {
+      window.scrollBy(0, window.innerHeight);
+      return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    });
+    await page.waitForLoadState("networkidle");
+  }
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  await page.setViewportSize(DESKTOP);
+  return overflow;
+}
+
 async function capture(page: Page, name: string): Promise<void> {
   mkdirSync(CAPTURES, { recursive: true });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -235,6 +258,7 @@ test.describe("Chaque rôle, ni plus ni moins (plateforme réelle)", () => {
       }
 
       await capture(page, journey.role);
+      expect(await phoneOverflow(page, journey.block), "défilement de côté à 390 px").toBe(0);
       expect(problems).toEqual([]);
     });
   }

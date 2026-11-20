@@ -15,31 +15,48 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TrendIcon } from "@/shared/ui/TrendIcon";
 
-import { HEATMAP_CLASS_ORDER, heatFill } from "../utils/heatmap";
+import { HEATMAP_CLASS_ORDER, heatFill, strongestMoves } from "../utils/heatmap";
 
 /**
  * La carte de chaleur des marchés (EXT-42) : les instruments vedettes du catalogue, par classe
  * d'actifs, teintés selon leur variation du jour, en direct. Le sens se lit aussi à la flèche et au
  * signe ; chaque tuile mène à la fiche de l'instrument.
  */
-export function MarketHeatmapWidget({ title }: { title: string }) {
+export function MarketHeatmapWidget({
+  title,
+  strongestPerClass,
+}: {
+  title: string;
+  /** Au Poste de commande (EXT-202) : seulement les plus fortes variations de chaque classe. */
+  strongestPerClass?: number;
+}) {
   const catalogue = useInstrumentCatalogue();
   const featured = catalogue.instruments.filter((instrument) => instrument.isFeatured);
   const { quotes, isLoading } = useLiveQuotes(featured.map((instrument) => instrument.symbol));
   const platformSource = useMarketFeedStatus().status?.source;
-  const groups = HEATMAP_CLASS_ORDER.map((assetClass) => ({
-    assetClass,
-    tiles: featured
+  const groups = HEATMAP_CLASS_ORDER.map((assetClass) => {
+    const tiles = featured
       .filter((instrument) => instrument.assetClass === assetClass)
       .flatMap((instrument) => {
         const live = quotes[instrument.symbol];
         return live === undefined ? [] : [{ instrument, live }];
-      }),
-  })).filter((group) => group.tiles.length > 0);
+      });
+    return {
+      assetClass,
+      tiles:
+        strongestPerClass === undefined
+          ? tiles
+          : strongestMoves(tiles, (tile) => Number(tile.live.quote.changeRatio), strongestPerClass),
+    };
+  }).filter((group) => group.tiles.length > 0);
   return (
     <Card
       title={title}
-      description="Les instruments vedettes, teintés selon leur variation du jour : plus la teinte est franche, plus le mouvement est fort (0,25 %, 1 %, 2 %)."
+      description={
+        strongestPerClass === undefined
+          ? "Les instruments vedettes, teintés selon leur variation du jour : plus la teinte est franche, plus le mouvement est fort (0,25 %, 1 %, 2 %)."
+          : `Les ${String(strongestPerClass)} plus fortes variations du jour de chaque classe, parmi les instruments vedettes ; tous sont sur Marchés.`
+      }
       actions={
         <Link to="/markets" className="text-sm font-medium text-accent-text underline">
           Tous les marchés

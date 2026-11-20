@@ -80,7 +80,9 @@ function BankScenarioHeatmapCard({ runs }: { runs: StressRunSummaryResponse[] })
           }
         />
       ) : (
-        <div className="overflow-x-auto">
+        // « relative » : les textes pour lecteurs d'écran (position absolue) restent dans la zone qui
+        // défile ; sans lui, ils élargissaient la page de 108 px à 390 px (EXT-209)
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[32rem] border-separate border-spacing-0 text-sm">
             <caption className="sr-only">
               Zone la plus grave et solvabilité au plus bas de chaque banque, par scénario

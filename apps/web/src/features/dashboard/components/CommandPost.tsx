@@ -27,6 +27,9 @@ function heaviestSymbol(
   return weighed.sort((first, second) => second.value - first.value)[0]?.symbol ?? null;
 }
 
+/** Le pouls tient dans sa case : trois tuiles par classe, le reste est sur Marchés (EXT-202). */
+const PULSE_TILES_PER_CLASS = 3;
+
 /**
  * Le Poste de commande du trader (EXT-202), sur une grille de 12 colonnes (les proportions de la
  * demande dès 1 536 px ; à 1 280 px, des cases plus larges pour que rien ne se serre) : quatre chiffres ; la
@@ -55,7 +58,7 @@ export function CommandPost({ portfolio }: { portfolio: PortfolioResponse }) {
           <AllocationCard portfolioId={portfolio.id} currency={currency} title="Répartition" />
         </div>
         <div className="min-w-0 xl:col-span-12 2xl:col-span-3">
-          <MarketHeatmapWidget title="Pouls du marché" />
+          <MarketHeatmapWidget title="Pouls du marché" strongestPerClass={PULSE_TILES_PER_CLASS} />
         </div>
       </div>
       <DeferredSection>
