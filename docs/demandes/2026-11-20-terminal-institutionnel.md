@@ -308,4 +308,10 @@ Ne t'arrête pas avant d'avoir livré le rapport.
 
 ## Découpage
 
-À compléter au fil de la mission (identifiants EXT-181 à EXT-210, une ligne par exigence dans la matrice).
+| Identifiants | Partie | PR et branche |
+|---|---|---|
+| EXT-181 à EXT-190 | A : stress testing réel (banques, crises, fiches), ADR-097 | PR 1, `feat/ext181-stress-reel` |
+| EXT-191 à EXT-200 | B et C : design system « Terminal institutionnel » et coque, ADR-096 | PR 2, `feat/ext191-design-system` |
+| EXT-201 à EXT-210 | D et E : tableaux de bord par rôle, modules, rapport `docs/rapport/rapport-ext181-210.md` | PR 3, `feat/ext201-dashboards` |
+
+Le détail de chaque identifiant est dans la matrice.
