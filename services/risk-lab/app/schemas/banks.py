@@ -255,7 +255,7 @@ def to_bank_summary(bank: Bank, catalogue: BankCatalogue) -> BankSummaryResponse
         total_assets=bank.profile.total_assets,
         base_year=BASE_YEAR,
         indicators=_indicators(bank),
-        is_listed=bank.code in catalogue.listed,
+        is_listed=bank.code in catalogue.listed and catalogue.listed[bank.code].source.is_quoted,
         country=bank.country,
         currency=bank.currency,
         authority=authority,

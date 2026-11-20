@@ -25,9 +25,14 @@ export function bankStatus(bank: {
   origin: string;
   isListed?: boolean;
   currency?: string;
+  authority?: string;
 }): string {
   if (bank.isListed === true) {
     return "Cotée à la Bourse de Tunis";
+  }
+  if (bank.authority === "CMF") {
+    // Banque Zitouna (EXT-185) : hors cote, mais ses états financiers sont publiés au CMF
+    return "Hors cote, états financiers publiés au CMF";
   }
   if (bank.currency === "EUR") {
     return "Stress test européen 2025";

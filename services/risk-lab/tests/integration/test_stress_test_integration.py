@@ -167,9 +167,9 @@ def test_the_explanations_add_up_to_what_the_run_stored(
     shares = [item["points"] for item in explained[0]["contributions"]]
     assert sum(shares) == pytest.approx(lost)
     assert explained[0]["driversAnswer"]
-    # Tout le panel : deux groupes de la BCT, onze banques cotées, trois islamiques synthétiques
-    # Deux groupes de la BCT et onze banques cotées : plus aucune banque fictive (EXT-181)
-    assert len(answer.json()["panel"]) == len(load_catalogue().banks) == 13
+    # Tout le panel : deux groupes de la BCT, onze banques cotées et la Banque Zitouna, sans
+    # banque fictive (EXT-181, EXT-185)
+    assert len(answer.json()["panel"]) == len(load_catalogue().banks) == 14
 
 
 def test_two_banks_can_be_compared_on_a_run_that_tested_only_one_of_them(

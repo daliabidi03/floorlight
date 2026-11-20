@@ -1,5 +1,6 @@
 """Le panel de banques à travers l'API : lecture, sources, droits."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import API_PREFIX
@@ -14,14 +15,15 @@ def bearer(factory: TokenFactory, *permissions: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def test_the_panel_has_the_bct_groups_and_eleven_listed_banks_and_no_fictive_one(
+def test_the_panel_has_the_bct_groups_twelve_published_banks_and_no_fictive_one(
     client: TestClient, token_factory: TokenFactory
 ) -> None:
     banks = client.get(ROUTE, headers=bearer(token_factory, PERMISSION)).json()
 
     origins = [bank["origin"] for bank in banks]
-    # Le groupe islamique de la BCT et les onze banques cotées stressées (EXT-171)
-    assert origins.count("REPORTED") == 12
+    # Le groupe islamique de la BCT, les onze banques cotées stressées (EXT-171) et la Banque
+    # Zitouna, hors cote, sur ses états financiers publiés au CMF (EXT-185)
+    assert origins.count("REPORTED") == 13
     assert origins.count("COMPUTED") == 1
     # Plus aucune banque fictive à lancer (EXT-181) : elles ne se relisent que dans l'historique
     assert origins.count("SYNTHETIC") == 0
@@ -148,3 +150,23 @@ def test_each_bank_says_who_publishes_it_and_whether_its_solvency_is_published(
     )
     assert banks["CONVENTIONAL-SECTOR"]["solvencyOrigin"] == "COMPUTED"
     assert {bank["authority"] for bank in european} == {"EBA"}
+
+
+def test_banque_zitouna_is_a_real_islamic_bank_published_but_not_quoted(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    detail = client.get(f"{ROUTE}/TN-ZITOUNA", headers=bearer(token_factory, PERMISSION)).json()
+
+    assert (detail["bankType"], detail["isListed"], detail["authority"]) == (
+        "ISLAMIC",
+        False,
+        "CMF",
+    )
+    solvency = next(item for item in detail["indicators"] if item["code"] == "SOLVENCY_RATIO")
+    # 12,12 % publié dans son rapport annuel 2024 (p. 42 du PDF)
+    assert solvency["value"] == pytest.approx(0.1212, abs=1e-4)
+    assert detail["solvencyOrigin"] == "REPORTED"
+    participatory = next(
+        item for item in detail["figures"] if item["label"] == "Dépôts participatifs"
+    )
+    assert (participatory["value"], participatory["pages"]) == (pytest.approx(416.447), [28])
