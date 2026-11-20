@@ -5788,6 +5788,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-097",
+   "kind": "DECISION",
+   "title": "ADR-097 — Stress testing : seulement de vraies banques, et des crises réelles prises dans des sources officielles",
+   "text": "Prolonge : ADR-095 (D4 : banques cotées ; D2 : crises rejouées ; D6 : la BTE montrée sans être stressée). D1 — Plus aucune banque fictive au lancement (EXT-181) Contexte. Après ADR-095 D4, le lancement proposait encore trois banques islamiques fictives (« Banque islamique A, B, C »). La demande veut de vraies banques seulement, sans perdre les tests déjà enregistrés. Options. (a) Supprimer les profils fictifs du code ; (b) les retirer du lancement, les garder lisibles ; (c) les renommer. Choix : (b). Les six banques fictives passent dans retired : GET /banks ne les propose plus, et POST …",
+   "link": "",
+   "source": "docs/decisions/ADR-097-banques-et-crises-reelles.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",
