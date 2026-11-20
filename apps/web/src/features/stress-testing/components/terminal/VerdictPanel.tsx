@@ -93,11 +93,13 @@ export function VerdictPanel({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <p className="flex items-center gap-1 rounded-full border border-info/50 px-3 py-1 text-sm text-text">
+          <p className="flex flex-wrap items-center gap-x-1 rounded-full border border-info/50 px-3 py-1 text-sm text-text">
             <span className="text-text-muted">Résilience</span>
-            <span className="font-numeric">{formatNumber(bank.resilienceScore, 0)} / 100</span>
+            <span className="font-numeric whitespace-nowrap">
+              {formatNumber(bank.resilienceScore, 0)} / 100
+            </span>
             {margin !== null && (
-              <span className="font-numeric text-text-muted">
+              <span className="font-numeric whitespace-nowrap text-text-muted">
                 · marge {formatPoints(margin, RATE_DIGITS)}
               </span>
             )}
@@ -136,31 +138,34 @@ export function VerdictPanel({
               : "Sous le minimum réglementaire de solvabilité"}
           </p>
         </div>
-        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <SubTile
-            label="Ratio de solvabilité"
-            value={solvencyPath === null ? "—" : formatRate(solvencyPath.final, RATE_DIGITS)}
-            context={
-              solvencyPath === null
-                ? ""
-                : `plus bas ${formatRate(solvencyPath.worst, RATE_DIGITS)}${solvency?.threshold == null ? "" : ` · minimum ${formatRate(solvency.threshold, RATE_DIGITS)}`}`
-            }
-          />
-          <SubTile
-            label={liquidity?.label ?? "Actifs liquides / dépôts"}
-            value={liquidityPath === null ? "—" : formatRate(liquidityPath.final, RATE_DIGITS)}
-            context={
-              liquidityPath === null
-                ? ""
-                : `plus bas ${formatRate(liquidityPath.worst, RATE_DIGITS)}`
-            }
-          />
-          <SubTile
-            label="Pertes cumulées"
-            value={millionsIn(losses.net, bank.currency)}
-            context={`de ${yearSpan(run.years)}`}
-          />
-        </dl>
+        {/* Trois sous-cases côte à côte quand la case est assez large, l'une sous l'autre sinon */}
+        <div className="@container">
+          <dl className="grid grid-cols-1 gap-3 @sm:grid-cols-3">
+            <SubTile
+              label="Ratio de solvabilité"
+              value={solvencyPath === null ? "—" : formatRate(solvencyPath.final, RATE_DIGITS)}
+              context={
+                solvencyPath === null
+                  ? ""
+                  : `plus bas ${formatRate(solvencyPath.worst, RATE_DIGITS)}${solvency?.threshold == null ? "" : ` · minimum ${formatRate(solvency.threshold, RATE_DIGITS)}`}`
+              }
+            />
+            <SubTile
+              label={liquidity?.label ?? "Actifs liquides / dépôts"}
+              value={liquidityPath === null ? "—" : formatRate(liquidityPath.final, RATE_DIGITS)}
+              context={
+                liquidityPath === null
+                  ? ""
+                  : `plus bas ${formatRate(liquidityPath.worst, RATE_DIGITS)}`
+              }
+            />
+            <SubTile
+              label="Pertes cumulées"
+              value={millionsIn(losses.net, bank.currency)}
+              context={`de ${yearSpan(run.years)}`}
+            />
+          </dl>
+        </div>
         {watch !== null && (
           <p className="flex items-start gap-2 rounded-field border border-warning/50 bg-warning/10 px-3 py-2 text-sm text-warning-text">
             <TriangleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />

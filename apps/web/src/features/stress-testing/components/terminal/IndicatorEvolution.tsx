@@ -54,9 +54,8 @@ export function IndicatorEvolution({
       headingLevel={2}
       title="Évolution des indicateurs"
       icon={<LineChartIcon size={18} />}
-      className="h-full"
+      className="flex h-full flex-col"
       description={`${bank.bankName} : solvabilité et liquidité en %, de fin ${String(run.baseYear)} à fin ${String(run.years.at(-1) ?? run.baseYear)}. Le minimum réglementaire de solvabilité est en tirets.`}
-      actions={<DataBadge kind="simulated" />}
     >
       <LineChart
         label={`Solvabilité et liquidité de ${bank.bankName} sous le scénario`}
@@ -79,6 +78,10 @@ export function IndicatorEvolution({
               },
             })}
       />
+      {/* Un résultat de scénario : « Simulé » (règle d'or 6), au pied de la case */}
+      <div className="mt-auto flex justify-end pt-3">
+        <DataBadge kind="simulated" />
+      </div>
     </Card>
   );
 }

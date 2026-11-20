@@ -2,6 +2,7 @@ import { BookOpen, ChevronRight, FileDown, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { formatDateTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
@@ -23,6 +24,7 @@ function ExportButton({ run, isPublished }: { run: HeaderRun; isPublished: boole
     <div className="flex flex-col items-start gap-1">
       <Button
         variant="secondary"
+        size="sm"
         icon={<FileDown size={16} aria-hidden="true" />}
         disabled={report.isPreparing}
         onClick={report.download}
@@ -64,6 +66,8 @@ export function TerminalHeader({
   badges?: ReactNode;
 }) {
   const timezone = usePreferencesStore((state) => state.timezone);
+  // Le lien vers le terminal, seulement pour un rôle qui peut l'ouvrir (le serveur décide, l'écran masque)
+  const canOpenTerminal = useCurrentUser().hasPermission("stress_test:run");
   return (
     <div className="flex flex-col gap-3">
       <nav aria-label="Fil d'Ariane">
@@ -87,9 +91,13 @@ export function TerminalHeader({
           ) : (
             <>
               <li>
-                <Link to="/stress-testing" className="hover:text-text hover:underline">
-                  Stress testing
-                </Link>
+                {canOpenTerminal ? (
+                  <Link to="/stress-testing" className="hover:text-text hover:underline">
+                    Stress testing
+                  </Link>
+                ) : (
+                  "Stress testing"
+                )}
               </li>
               <li aria-hidden="true">
                 <ChevronRight size={14} />
@@ -122,6 +130,7 @@ export function TerminalHeader({
               {onOpenGuide !== undefined && (
                 <Button
                   variant="secondary"
+                  size="sm"
                   icon={<BookOpen size={16} aria-hidden="true" />}
                   onClick={onOpenGuide}
                 >
@@ -131,6 +140,7 @@ export function TerminalHeader({
               {run === null ? (
                 <Button
                   variant="secondary"
+                  size="sm"
                   icon={<FileDown size={16} aria-hidden="true" />}
                   disabled
                   title="Aucun stress test encore : le rapport viendra avec le premier."

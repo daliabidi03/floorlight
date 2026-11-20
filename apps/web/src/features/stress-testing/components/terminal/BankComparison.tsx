@@ -64,7 +64,6 @@ export function BankComparison({
       <div className="flex flex-col gap-3">
         {filters.length > 1 && (
           <SegmentedControl<BankTypeFilter>
-            size="compact"
             label="Type de banque"
             value={filter}
             onChange={setFilter}

@@ -78,6 +78,7 @@ export function StressResultsPage() {
           <ButtonLink
             to={relaunchPath(run)}
             variant="secondary"
+            size="sm"
             icon={<RotateCcw size={16} aria-hidden="true" />}
           >
             Relancer avec ces paramètres
