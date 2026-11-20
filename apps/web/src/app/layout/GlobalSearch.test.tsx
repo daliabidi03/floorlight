@@ -220,7 +220,7 @@ describe("Recherche globale Ctrl+K (docs/02 §7, EXT-196)", () => {
     await renderAppAt("/dashboard");
     const user = userEvent.setup();
     const reads = () =>
-      fetchSpy.mock.calls.filter(([url]) => /risk-lab\/(banks|crises)$/.test(String(url)));
+      fetchSpy.mock.calls.filter(([url]) => /risk-lab\/(banks|crises)$/.test(url));
 
     await screen.findByRole("button", { name: /Rechercher dans Floorlight/ });
     expect(reads()).toHaveLength(0);
