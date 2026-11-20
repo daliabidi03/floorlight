@@ -6,7 +6,13 @@ from uuid import UUID
 
 from pydantic import ConfigDict, Field, computed_field, model_validator
 
-from app.domain.bank_panel import BASE_YEAR, BankType, indicator_label, projection_years
+from app.domain.bank_panel import (
+    BASE_YEAR,
+    BankType,
+    indicator_label,
+    profile_note,
+    projection_years,
+)
 from app.domain.scenario_ranking import RankedScenario
 from app.domain.stress_outcome import HeatRow, Zone
 from app.domain.stress_scenarios import (
@@ -252,6 +258,11 @@ class BankResultResponse(CamelModel):
     )
     worst_zone: Zone
     currency: str = Field(default="TND", description="Devise des montants : TND ou EUR")
+    profile_note: str | None = Field(
+        default=None,
+        description="Banque fictive : « Banque fictive — démonstration » ou « Profil pédagogique "
+        "(ancien) » (EXT-181) ; rien pour une vraie banque",
+    )
 
 
 class SeverityBankResponse(CamelModel):
@@ -363,6 +374,7 @@ class TestedBankResponse(CamelModel):
     solvency_start: float = Field(description="Ratio de solvabilité de départ : 0,134 pour 13,4 %")
     solvency_lowest: float = Field(description="Ratio de solvabilité au plus bas")
     worst_zone: str
+    profile_note: str | None = Field(default=None, description="Voir BankResultResponse")
 
 
 class StressRunSummaryResponse(CamelModel):
@@ -549,7 +561,11 @@ def to_ranked_response(ranked: RankedScenario) -> RankedScenarioResponse:
 
 
 def to_run_response(content: dict[str, Any]) -> StressRunResponse:
-    return StressRunResponse.model_validate(content, by_name=True)
+    response = StressRunResponse.model_validate(content, by_name=True)
+    # L'étiquette se lit au moment de l'affichage : les tests déjà enregistrés la reçoivent aussi
+    for bank in response.banks:
+        bank.profile_note = profile_note(bank.bank_code, bank.origin)
+    return response
 
 
 SOLVENCY_CODE = "SOLVENCY_RATIO"
@@ -570,6 +586,7 @@ def _tested_banks(content: dict[str, Any]) -> list[TestedBankResponse]:
                 solvency_start=solvency["start"],
                 solvency_lowest=min([solvency["start"], *solvency["values"]]),
                 worst_zone=bank["worst_zone"],
+                profile_note=profile_note(bank["bank_code"], bank.get("origin", "")),
             )
         )
     return tested

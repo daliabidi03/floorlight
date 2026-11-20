@@ -19,9 +19,11 @@ function bankOptions(banks: { code: string; name: string }[]) {
   return banks.map((bank) => ({ value: bank.code, label: bank.name }));
 }
 
-/** Deux banques de profils proches : celles dont le contraste apprend le plus par défaut. */
-function fictionalPair(banks: BankSummaryResponse[]): [string, string] {
-  const [first, second] = banks.filter((bank) => bank.origin === "SYNTHETIC");
+/** Deux vraies banques cotées du même type : leur contraste apprend le plus par défaut (EXT-181). */
+function listedPair(banks: BankSummaryResponse[]): [string, string] {
+  const [first, second] = banks.filter(
+    (bank) => bank.isListed === true && bank.bankType === "CONVENTIONAL",
+  );
   return [first?.code ?? CONVENTIONAL_SECTOR, second?.code ?? ISLAMIC_SECTOR];
 }
 
@@ -38,7 +40,7 @@ export function StressQuestions({
 }) {
   const { explanations, problem, retry } = useStressExplanations(run.id);
   const [chosenCode, setChosenCode] = useState(run.banks[0]?.bankCode ?? "");
-  const [defaultFirst, defaultSecond] = fictionalPair(banks);
+  const [defaultFirst, defaultSecond] = listedPair(banks);
   const [firstCode, setFirstCode] = useState(defaultFirst);
   const [secondCode, setSecondCode] = useState(defaultSecond);
   const chosen = explanations?.banks.find((bank) => bank.bankCode === chosenCode);

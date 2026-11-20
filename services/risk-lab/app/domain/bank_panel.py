@@ -286,6 +286,21 @@ SYNTHETIC_ASSUMPTIONS = (
 )
 
 
+# L'histoire de démonstration garde la banque fictive C (ADR-095 D4, ADR-097 D1) : aucune vraie
+# banque n'y est montrée fragile sur un chiffre estimé. Les autres banques fictives sont d'anciens
+# profils pédagogiques : lisibles dans l'historique, plus jamais lancés (EXT-181).
+DEMO_BANK_CODE = "CONVENTIONAL-C"
+DEMO_NOTE = "Banque fictive — démonstration"
+LEGACY_NOTE = "Profil pédagogique (ancien)"
+
+
+def profile_note(code: str, origin: str) -> str | None:
+    """L'étiquette d'une banque fictive, partout où elle paraît ; rien pour une vraie banque."""
+    if origin != DataOrigin.SYNTHETIC.value:
+        return None
+    return DEMO_NOTE if code == DEMO_BANK_CODE else LEGACY_NOTE
+
+
 def _synthetic(
     average: BankProfile, bank_type: BankType, traits: SyntheticTraits, label: str
 ) -> Bank:

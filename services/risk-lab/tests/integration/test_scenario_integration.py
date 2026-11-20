@@ -104,7 +104,7 @@ def test_scenarios_combine_in_a_stress_test(
     subject = str(uuid4())
     headers = authorization(subject=subject)
     code = api.post(ROUTE, json=CUSTOM, headers=headers).json()["code"]
-    request = {"bankCodes": ["ISLAMIC-A"], "scenarioCodes": ["RECESSION", code]}
+    request = {"bankCodes": ["TN-WIFAK"], "scenarioCodes": ["RECESSION", code]}
 
     assert api.post(TESTS, json=request, headers=headers).status_code == 202
     assert run_job(database_engine).status is JobStatus.SUCCEEDED
@@ -122,7 +122,7 @@ def test_a_stress_test_cannot_use_the_scenario_of_someone_else(
 
     refused = api.post(
         TESTS,
-        json={"bankCodes": ["ISLAMIC-A"], "scenarioCodes": [code]},
+        json={"bankCodes": ["TN-WIFAK"], "scenarioCodes": [code]},
         headers=authorization(subject=str(uuid4())),
     )
 

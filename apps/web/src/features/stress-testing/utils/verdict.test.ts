@@ -44,6 +44,7 @@ function bank(overrides: Partial<BankResultResponse> = {}): BankResultResponse {
     breachYear: 2027,
     worstZone: "RED",
     currency: "TND",
+    profileNote: null,
     ...overrides,
   };
 }

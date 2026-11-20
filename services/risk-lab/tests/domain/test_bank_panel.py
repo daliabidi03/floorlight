@@ -8,6 +8,7 @@ from app.domain.bank_panel import (
     IndicatorCode,
     deposits_of,
     indicators_of,
+    profile_note,
 )
 from app.services.bank_catalogue import load_catalogue
 
@@ -71,19 +72,37 @@ class TestConventionalBanks:
 
 
 class TestSyntheticBanks:
-    def test_only_islamic_synthetic_banks_remain_never_named_after_a_real_bank(self) -> None:
+    def test_no_synthetic_bank_is_offered_and_each_stays_readable_never_named_after_a_real_one(
+        self,
+    ) -> None:
         catalogue = load_catalogue()
         banks = [item for item in catalogue.banks if item.origin is DataOrigin.SYNTHETIC]
 
-        # Aucune banque islamique cotée ne publie ses états au CMF : les trois restent (EXT-171)
-        assert [item.code for item in banks] == ["ISLAMIC-A", "ISLAMIC-B", "ISLAMIC-C"]
-        assert all(item.name.startswith("Banque ") for item in banks)
-        # Les conventionnelles synthétiques cèdent la place aux banques cotées
+        # Les banques cotées, dont Wifak Bank (islamique), remplacent les six profils (EXT-181)
+        assert banks == []
         assert [item.code for item in catalogue.retired] == [
             "CONVENTIONAL-A",
             "CONVENTIONAL-B",
             "CONVENTIONAL-C",
+            "ISLAMIC-A",
+            "ISLAMIC-B",
+            "ISLAMIC-C",
         ]
+        assert all(item.name.startswith("Banque ") for item in catalogue.retired)
+        assert all(catalogue.find(item.code) is item for item in catalogue.retired)
+
+    def test_only_the_demonstration_bank_can_still_be_launched(self) -> None:
+        catalogue = load_catalogue()
+
+        assert catalogue.is_launchable("CONVENTIONAL-C")
+        assert not catalogue.is_launchable("CONVENTIONAL-A")
+        assert not catalogue.is_launchable("ISLAMIC-C")
+        assert catalogue.is_launchable("TN-WIFAK")
+
+    def test_each_fictive_bank_carries_its_label_and_a_real_bank_none(self) -> None:
+        assert profile_note("CONVENTIONAL-C", "SYNTHETIC") == "Banque fictive — démonstration"
+        assert profile_note("ISLAMIC-A", "SYNTHETIC") == "Profil pédagogique (ancien)"
+        assert profile_note("TN-BIAT", "REPORTED") is None
 
     def test_a_weaker_bank_has_less_capital_and_more_bad_loans(self) -> None:
         strong = indicators_of(bank("CONVENTIONAL-A").profile)

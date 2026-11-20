@@ -42,3 +42,21 @@ export function originKind(origin: string): DataKind {
   }
   return origin === "COMPUTED" ? "computed" : "synthetic";
 }
+
+/** « Banque conventionnelle C (Banque fictive — démonstration) » ; une vraie banque reste telle quelle. */
+export function labelledBankName(bank: { bankName: string; profileNote?: string | null }): string {
+  return bank.profileNote == null ? bank.bankName : `${bank.bankName} (${bank.profileNote})`;
+}
+
+/**
+ * Un stress test lu pour l'écran : chaque banque fictive porte son étiquette dans tous les blocs
+ * (verdict, trajectoires, pairs, tornade, export), pas seulement dans l'un d'eux (EXT-181).
+ */
+export function labelledRun<
+  Run extends { banks: { bankName: string; profileNote?: string | null }[] },
+>(run: Run): Run {
+  return {
+    ...run,
+    banks: run.banks.map((bank) => ({ ...bank, bankName: labelledBankName(bank) })),
+  };
+}

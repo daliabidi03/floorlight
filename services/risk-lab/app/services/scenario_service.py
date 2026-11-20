@@ -58,6 +58,28 @@ class BankNotFoundError(NotFoundError):
         super().__init__("BANK_NOT_FOUND", f"Banque inconnue : {code}.")
 
 
+class RetiredBankError(ServiceError):
+    """Un ancien profil pédagogique : il se relit dans l'historique, il ne se relance plus."""
+
+    status = 422
+    title = "Profil retiré"
+
+    def __init__(self, code: str) -> None:
+        super().__init__(
+            "BANK_RETIRED",
+            f"{code} est un ancien profil pédagogique : il reste lisible dans l'historique, mais "
+            "un stress test se lance désormais sur une vraie banque.",
+        )
+
+
+def launchable_bank_of(code: str) -> Bank:
+    """La banque d'un nouveau stress test : connue, et pas un profil fictif retiré (EXT-181)."""
+    bank = bank_of(code)
+    if not load_catalogue().is_launchable(code):
+        raise RetiredBankError(code)
+    return bank
+
+
 class ScenarioOutOfBoundsError(ServiceError):
     def __init__(self, variables: list[ShockVariable]) -> None:
         names = ", ".join(variable.value for variable in variables)

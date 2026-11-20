@@ -14,7 +14,7 @@ def bearer(factory: TokenFactory, *permissions: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def test_the_panel_has_the_bct_groups_eleven_listed_banks_and_three_synthetic_ones(
+def test_the_panel_has_the_bct_groups_and_eleven_listed_banks_and_no_fictive_one(
     client: TestClient, token_factory: TokenFactory
 ) -> None:
     banks = client.get(ROUTE, headers=bearer(token_factory, PERMISSION)).json()
@@ -23,7 +23,8 @@ def test_the_panel_has_the_bct_groups_eleven_listed_banks_and_three_synthetic_on
     # Le groupe islamique de la BCT et les onze banques cotées stressées (EXT-171)
     assert origins.count("REPORTED") == 12
     assert origins.count("COMPUTED") == 1
-    assert origins.count("SYNTHETIC") == 3
+    # Plus aucune banque fictive à lancer (EXT-181) : elles ne se relisent que dans l'historique
+    assert origins.count("SYNTHETIC") == 0
     assert len(banks[0]["indicators"]) == 7
 
 
@@ -125,3 +126,25 @@ def test_the_untested_banks_need_the_stress_test_permission(
 ) -> None:
     answer = client.get(f"{API_PREFIX}/untested-banks", headers=bearer(token_factory))
     assert answer.status_code == 403
+
+
+def test_each_bank_says_who_publishes_it_and_whether_its_solvency_is_published(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    headers = bearer(token_factory, PERMISSION)
+    banks = {bank["code"]: bank for bank in client.get(ROUTE, headers=headers).json()}
+    european = client.get("/api/v1/risk-lab/international-banks", headers=headers).json()
+
+    # EXT-182 : la BIAT publie sa solvabilité (rapport annuel) ; l'ATB non, elle est estimée
+    assert (banks["TN-BIAT"]["authority"], banks["TN-BIAT"]["solvencyOrigin"]) == (
+        "CMF",
+        "REPORTED",
+    )
+    assert banks["TN-ATB"]["solvencyOrigin"] == "ESTIMATED"
+    assert banks["TN-BIAT"]["sourceUrl"].startswith("https://www.cmf.tn/")
+    assert (banks["ISLAMIC-SECTOR"]["authority"], banks["ISLAMIC-SECTOR"]["solvencyOrigin"]) == (
+        "BCT",
+        "REPORTED",
+    )
+    assert banks["CONVENTIONAL-SECTOR"]["solvencyOrigin"] == "COMPUTED"
+    assert {bank["authority"] for bank in european} == {"EBA"}

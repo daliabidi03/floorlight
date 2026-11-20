@@ -7,6 +7,7 @@ from pathlib import Path
 
 from app.domain.bank_panel import (
     BASE_YEAR,
+    DEMO_BANK_CODE,
     Bank,
     BankType,
     DataOrigin,
@@ -80,6 +81,10 @@ class BankCatalogue:
     international: list[Bank] = field(default_factory=list)
     # Les banques cotées non stressées, chacune avec sa raison (ADR-095 D6)
     untested: list[UntestedListedBank] = field(default_factory=list)
+
+    def is_launchable(self, code: str) -> bool:
+        """Une vraie banque, un groupe de la BCT, ou la banque de la démonstration (EXT-181)."""
+        return code == DEMO_BANK_CODE or all(bank.code != code for bank in self.retired)
 
     def find(self, code: str) -> Bank | None:
         banks = [*self.banks, *self.retired, *self.international]
@@ -171,18 +176,12 @@ def load_catalogue(path: Path = DATA_FILE, listed_path: Path = LISTED_FILE) -> B
         for source in LISTED_BANKS
         if not source.is_tested
     ]
-    # Les banques cotées remplacent les banques conventionnelles synthétiques (EXT-171)
-    retired = [
-        bank
-        for bank in panel
-        if bank.origin is DataOrigin.SYNTHETIC and bank.bank_type is BankType.CONVENTIONAL
-    ]
+    # Seules de vraies banques et les groupes publiés par la BCT se lancent (EXT-171, EXT-181) :
+    # les six banques fictives restent lisibles pour les tests enregistrés et la démonstration
+    retired = [bank for bank in panel if bank.origin is DataOrigin.SYNTHETIC]
     groups = [bank for bank in panel if bank.origin is not DataOrigin.SYNTHETIC]
-    synthetic = [
-        bank for bank in panel if bank.origin is DataOrigin.SYNTHETIC and bank not in retired
-    ]
     return BankCatalogue(
-        banks=[*groups, *(bank for bank, _ in listed), *synthetic],
+        banks=[*groups, *(bank for bank, _ in listed)],
         reported=reported,
         listed={bank.code: record for bank, record in listed},
         retired=retired,

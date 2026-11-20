@@ -107,10 +107,11 @@ def worked_example(bank: Bank, sensitivity: CreditSensitivity) -> list[Calculati
 WHY_ANSWERS = (
     WhyAnswer(
         "Pourquoi ces banques ?",
-        "Deux groupes réels publiés par la BCT (les 19 banques conventionnelles, les 3 banques "
-        "islamiques), six banques fictives pour comparer des profils sans juger une banque réelle, "
-        "et, pour se situer, toutes les banques des derniers stress tests de l'EBA (64) et de la "
-        "Réserve fédérale (32) : aucune n'est choisie à la main.",
+        "De vraies banques seulement : les banques tunisiennes cotées, chiffre par chiffre depuis "
+        "leurs états financiers, les deux groupes publiés par la BCT (les 19 banques "
+        "conventionnelles, les 3 banques islamiques), les banques du stress test de l'EBA, et, "
+        "pour se situer, les résultats publiés par l'EBA, la Réserve fédérale et la Banque "
+        "d'Angleterre : aucune n'est choisie à la main.",
         ("BCT, rapport sur la supervision bancaire 2024", "EBA 2025", "Réserve fédérale 2026"),
     ),
     WhyAnswer(

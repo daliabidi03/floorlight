@@ -27,7 +27,7 @@ from app.domain.stress_severity import SEVERITY_LEVELS, Severity, with_severity
 from app.domain.supervisory_results import Authority, peer_position
 from app.ml.reference_satellite import reference_sensitivity
 from app.services.errors import NotFoundError
-from app.services.scenario_service import ScenarioService, bank_of
+from app.services.scenario_service import ScenarioService, bank_of, launchable_bank_of
 from app.services.stress_test_repository import StressTestRepository
 from app.services.supervisory_catalogue import results_of
 from floorlight_auth import AuthenticatedUser
@@ -227,7 +227,7 @@ class StressTestService:
         severity: Severity = Severity.MODERATE,
     ) -> Job:
         for code in bank_codes:
-            bank_of(code)
+            launchable_bank_of(code)
         self.scenarios.resolved_mix(author.user_id, scenario_codes)
         parameters = {
             "bank_codes": bank_codes,

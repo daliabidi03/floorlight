@@ -60,7 +60,9 @@ COMPETITOR_ORDERS = (
 BEGINNER_COMPETITION_ORDER = ("KO", "50", "BUY")
 
 RATE_SCENARIO = "RATE_SHOCK"
-FRAGILE_BANKS = ("CONVENTIONAL-A", "CONVENTIONAL-C", "ISLAMIC-A", "ISLAMIC-C")
+# La banque fictive C, seule banque de l'histoire (ADR-095 D4) : les autres profils fictifs ne se
+# lancent plus (EXT-181, ADR-097 D1), et aucune vraie banque n'y est montrée fragile
+FRAGILE_BANKS = ("CONVENTIONAL-C",)
 
 PRICING_MODEL_NAME = "Tarif par arbres de décision"
 PRICING_ALGORITHM = "GRADIENT_BOOSTING"

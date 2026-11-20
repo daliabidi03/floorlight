@@ -35,8 +35,9 @@ const MANAGE_PERMISSION = "stress_scenario:manage";
 const SCENARIOS_AND_THRESHOLDS = "/stress-testing/scenarios-and-thresholds";
 
 /**
- * Stress testing bancaire (ST-00) : le panel de banques. Deux profils viennent de la BCT ; les six
- * autres banques sont fictives, pour comparer des profils sans juger une banque réelle (ADR-003).
+ * Stress testing bancaire (ST-00) : de vraies banques seulement (EXT-181) : les banques cotées, les
+ * deux groupes publiés par la BCT et les banques de l'EBA. Les anciens profils fictifs ne se
+ * relisent que dans l'historique.
  */
 export function StressTestingPage() {
   const { banks, problem, retry } = useBanks();

@@ -47,7 +47,7 @@ BCT_SUPERVISION_REPORT = SourceRef(
     licence="Usage personnel ; donnée citée exactement, avec sa source",
     taken="Bilan et ratios du secteur et des 3 banques islamiques, tableau par tableau.",
     computed="Le groupe conventionnel (secteur moins islamiques), les fonds propres et les actifs "
-    "pondérés non publiés, les six banques fictives.",
+    "pondérés non publiés, les banques fictives des anciens tests.",
 )
 BCT_SUPERVISION_REPORT_2025 = SourceRef(
     "Banque centrale de Tunisie, Rapport annuel sur la supervision bancaire 2025",
@@ -678,6 +678,6 @@ LIMITS = (
     "Une projection à bilan statique, pas une prévision : la banque ne réagit pas au choc.",
     "Les sensibilités viennent de banques américaines : un ordre de grandeur, pas une mesure "
     "tunisienne.",
-    "Six banques du panel sont fictives ; les deux autres sont des groupes publiés par la BCT, "
-    "jamais une banque nommée.",
+    "Une partie des chiffres des banques cotées est estimée (badge « Estimé ») : leurs "
+    "états financiers ne publient pas tout ce que la chaîne demande.",
 )

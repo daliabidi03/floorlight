@@ -82,6 +82,16 @@ class BankSummaryResponse(CamelModel):
     )
     country: str = Field(default="TN", description="Code ISO 3166 à deux lettres")
     currency: str = Field(default="TND", description="Devise des montants : TND ou EUR")
+    authority: str = Field(
+        default="BCT",
+        description="Qui publie les chiffres : CMF (banque cotée), BCT (groupe), EBA, ou FICTIF",
+    )
+    source_url: str = Field(default="", description="Le document d'où viennent les chiffres")
+    solvency_origin: str = Field(
+        default="REPORTED",
+        description="Le ratio de solvabilité de départ : REPORTED (publié), COMPUTED (calculé "
+        "sur des chiffres publiés), ESTIMATED (non publié, estimé) ou SYNTHETIC (EXT-182)",
+    )
 
 
 class BalanceLineResponse(CamelModel):
@@ -218,7 +228,25 @@ def _indicators(bank: Bank) -> list[IndicatorResponse]:
     ]
 
 
+RWA_LABEL = "Actifs pondérés par les risques"
+
+
+def _provenance(bank: Bank, catalogue: BankCatalogue) -> tuple[str, str, str]:
+    """Qui publie, où, et si la solvabilité de départ est publiée ou estimée (EXT-182)."""
+    listed = catalogue.listed.get(bank.code)
+    if listed is not None:
+        weights = next((item for item in listed.figures if item.label == RWA_LABEL), None)
+        is_estimated = weights is not None and weights.origin is FigureOrigin.ESTIMATED
+        return "CMF", listed.source.url, "ESTIMATED" if is_estimated else "REPORTED"
+    if bank.currency == "EUR":
+        return "EBA", EBA_SOURCE.url, "REPORTED"
+    if bank.origin is DataOrigin.SYNTHETIC:
+        return "FICTIF", "", "SYNTHETIC"
+    return "BCT", SOURCE_URL, bank.origin.value
+
+
 def to_bank_summary(bank: Bank, catalogue: BankCatalogue) -> BankSummaryResponse:
+    authority, source_url, solvency_origin = _provenance(bank, catalogue)
     return BankSummaryResponse(
         code=bank.code,
         name=bank.name,
@@ -230,6 +258,9 @@ def to_bank_summary(bank: Bank, catalogue: BankCatalogue) -> BankSummaryResponse
         is_listed=bank.code in catalogue.listed,
         country=bank.country,
         currency=bank.currency,
+        authority=authority,
+        source_url=source_url,
+        solvency_origin=solvency_origin,
     )
 
 

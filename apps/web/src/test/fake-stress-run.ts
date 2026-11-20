@@ -102,6 +102,7 @@ export const FULL_RUN: StressRunResponse = {
       breachYear: 2026,
       worstZone: "RED",
       currency: "TND",
+      profileNote: null,
     },
   ],
   severityLevels: [

@@ -133,6 +133,7 @@ const RUN: StressRunResponse = {
       breachYear: 2027,
       worstZone: "RED",
       currency: "TND",
+      profileNote: null,
     },
   ],
 };

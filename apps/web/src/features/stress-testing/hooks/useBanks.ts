@@ -26,8 +26,8 @@ export function useBank(code: string, isEnabled: boolean) {
 }
 
 /** Les banques cotées que le simulateur ne stresse pas, chacune avec sa raison (EXT-171). */
-export function useUntestedBanks() {
-  const query = useListUntestedBanks();
+export function useUntestedBanks(isEnabled = true) {
+  const query = useListUntestedBanks({ query: { enabled: isEnabled } });
   return {
     banks: query.data?.status === 200 ? query.data.data : null,
     problem: query.error === null ? null : toProblem(query.error),

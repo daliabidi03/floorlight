@@ -102,7 +102,7 @@ def test_an_unknown_bank_or_scenario_is_refused(
     )
     scenario = api.post(
         ROUTE,
-        json={"bankCodes": ["ISLAMIC-A"], "scenarioCodes": ["INCONNU"]},
+        json={"bankCodes": ["TN-WIFAK"], "scenarioCodes": ["INCONNU"]},
         headers=authorization(),
     )
     empty = api.post(
@@ -168,7 +168,8 @@ def test_the_explanations_add_up_to_what_the_run_stored(
     assert sum(shares) == pytest.approx(lost)
     assert explained[0]["driversAnswer"]
     # Tout le panel : deux groupes de la BCT, onze banques cotées, trois islamiques synthétiques
-    assert len(answer.json()["panel"]) == len(load_catalogue().banks) == 16
+    # Deux groupes de la BCT et onze banques cotées : plus aucune banque fictive (EXT-181)
+    assert len(answer.json()["panel"]) == len(load_catalogue().banks) == 13
 
 
 def test_two_banks_can_be_compared_on_a_run_that_tested_only_one_of_them(
@@ -248,3 +249,26 @@ def test_the_list_says_which_banks_each_test_covered_and_their_lowest_solvency(
     assert tested["ISLAMIC-SECTOR"]["solvencyLowest"] == min(
         [solvency["start"], *solvency["values"]]
     )
+
+
+def test_an_old_teaching_profile_is_refused_at_launch_but_the_demo_bank_runs_labelled(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    headers = authorization(subject=subject)
+    refused = api.post(
+        ROUTE, json={"bankCodes": ["ISLAMIC-A"], "scenarioCodes": ["RECESSION"]}, headers=headers
+    )
+    demo = {"bankCodes": ["CONVENTIONAL-C", "TN-BIAT"], "scenarioCodes": ["RATE_SHOCK"]}
+
+    # EXT-181 : un profil fictif retiré se relit, il ne se relance plus
+    assert (refused.status_code, refused.json()["code"]) == (422, "BANK_RETIRED")
+    assert api.post(ROUTE, json=demo, headers=headers).status_code == 202
+    run_job(database_engine)
+    run_id = api.get(ROUTE, headers=headers).json()[0]["id"]
+    run = api.get(f"{ROUTE}/{run_id}", headers=headers).json()
+    notes = {bank["bankCode"]: bank["profileNote"] for bank in run["banks"]}
+    assert notes == {"CONVENTIONAL-C": "Banque fictive — démonstration", "TN-BIAT": None}
+    summary = api.get(ROUTE, headers=headers).json()[0]
+    tested = {bank["code"]: bank["profileNote"] for bank in summary["testedBanks"]}
+    assert tested["CONVENTIONAL-C"] == "Banque fictive — démonstration"

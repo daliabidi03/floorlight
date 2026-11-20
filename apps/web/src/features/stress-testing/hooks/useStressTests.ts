@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import {
   getListStressTestsQueryKey,
@@ -12,6 +12,7 @@ import {
 } from "@/shared/lib/api/generated/risk-lab";
 import { toProblem } from "@/shared/lib/api/problem";
 
+import { labelledRun } from "../utils/bank-format";
 import { STRESS_TEST_KIND } from "../utils/launch-steps";
 
 /** Les scénarios prédéfinis (ST-SCN-03 à 10). */
@@ -38,8 +39,10 @@ export function useStressRuns(isEnabled = true) {
 /** Un stress test, tel qu'il a été calculé. */
 export function useStressRun(runId: string | null) {
   const query = useGetStressTest(runId ?? "", { query: { enabled: runId !== null } });
+  const data = query.data?.status === 200 ? query.data.data : null;
+  const run = useMemo(() => (data === null ? null : labelledRun(data)), [data]);
   return {
-    run: query.data?.status === 200 ? query.data.data : null,
+    run,
     isLoading: runId !== null && query.isPending,
     problem: query.error === null ? null : toProblem(query.error),
     retry: () => void query.refetch(),

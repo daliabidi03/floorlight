@@ -13245,6 +13245,24 @@
             "description": "Devise des montants : TND ou EUR",
             "default": "TND"
           },
+          "authority": {
+            "type": "string",
+            "title": "Authority",
+            "description": "Qui publie les chiffres : CMF (banque cotée), BCT (groupe), EBA, ou FICTIF",
+            "default": "BCT"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "title": "Sourceurl",
+            "description": "Le document d'où viennent les chiffres",
+            "default": ""
+          },
+          "solvencyOrigin": {
+            "type": "string",
+            "title": "Solvencyorigin",
+            "description": "Le ratio de solvabilité de départ : REPORTED (publié), COMPUTED (calculé sur des chiffres publiés), ESTIMATED (non publié, estimé) ou SYNTHETIC (EXT-182)",
+            "default": "REPORTED"
+          },
           "fullName": {
             "type": "string",
             "title": "Fullname"
@@ -13607,6 +13625,18 @@
             "title": "Currency",
             "description": "Devise des montants : TND ou EUR",
             "default": "TND"
+          },
+          "profileNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profilenote",
+            "description": "Banque fictive : « Banque fictive — démonstration » ou « Profil pédagogique (ancien) » (EXT-181) ; rien pour une vraie banque"
           }
         },
         "type": "object",
@@ -13626,7 +13656,8 @@
           "yearsBeforeBreach",
           "breachYear",
           "worstZone",
-          "currency"
+          "currency",
+          "profileNote"
         ],
         "title": "BankResultResponse"
       },
@@ -13743,6 +13774,24 @@
             "title": "Currency",
             "description": "Devise des montants : TND ou EUR",
             "default": "TND"
+          },
+          "authority": {
+            "type": "string",
+            "title": "Authority",
+            "description": "Qui publie les chiffres : CMF (banque cotée), BCT (groupe), EBA, ou FICTIF",
+            "default": "BCT"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "title": "Sourceurl",
+            "description": "Le document d'où viennent les chiffres",
+            "default": ""
+          },
+          "solvencyOrigin": {
+            "type": "string",
+            "title": "Solvencyorigin",
+            "description": "Le ratio de solvabilité de départ : REPORTED (publié), COMPUTED (calculé sur des chiffres publiés), ESTIMATED (non publié, estimé) ou SYNTHETIC (EXT-182)",
+            "default": "REPORTED"
           }
         },
         "type": "object",
@@ -18796,6 +18845,18 @@
           "worstZone": {
             "type": "string",
             "title": "Worstzone"
+          },
+          "profileNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profilenote",
+            "description": "Voir BankResultResponse"
           }
         },
         "type": "object",
