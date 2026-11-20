@@ -37,7 +37,9 @@ describe("navigation d'un téléphone (décision du 04/11/2026)", () => {
       "page",
     );
 
-    expect(within(nav).getByRole("button", { name: "Rechercher un actif" })).toBeInTheDocument();
+    expect(
+      within(nav).getByRole("button", { name: "Rechercher dans Floorlight" }),
+    ).toBeInTheDocument();
     await user.click(within(nav).getByRole("button", { name: "Plus de rubriques" }));
     const sheet = await screen.findByRole("dialog", { name: "Toutes les rubriques" });
     const academy = within(sheet).getByRole("link", { name: "Académie" });

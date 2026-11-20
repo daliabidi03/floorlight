@@ -7,8 +7,8 @@ import {
 import { toProblem } from "@/shared/lib/api/problem";
 
 /** Le panel de banques du stress testing (ST-BNK-01). */
-export function useBanks() {
-  const query = useListBanks();
+export function useBanks(isEnabled = true) {
+  const query = useListBanks({ query: { enabled: isEnabled } });
   return {
     banks: query.data?.status === 200 ? query.data.data : null,
     problem: query.error === null ? null : toProblem(query.error),

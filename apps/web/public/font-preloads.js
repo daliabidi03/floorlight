@@ -5,25 +5,29 @@
 //   de leurs chiffres
 //   (sur Découvrir, les nombres des filtres d'activités sont au premier écran : sans elle, leur
 //   largeur réservée en « ch » changeait à l'arrivée de la police, 14/11/2026) ;
-// - l'application titre en Bodoni Moda et écrit en Atkinson Hyperlegible Next et Mono.
+// - l'application (design « Terminal institutionnel », ADR-096 D3) écrit en Inter et ses chiffres en
+//   JetBrains Mono, titres compris.
 // Mêmes adresses que public/space-init.js. Une police préchargée sans servir ferait perdre de la
 // bande passante au premier écran, et la console du navigateur le signalerait.
 (function preloadFirstScreenFonts() {
   var BODONI = "bodoni-moda-latin-normal.woff2";
   var BODONI_ITALIC = "bodoni-moda-latin-italic.woff2";
   var CAVEAT = "caveat-brush-french.woff2";
-  var TEXT = "atkinson-hyperlegible-next-latin-wght-normal.woff2";
   var MONO = "atkinson-hyperlegible-mono-latin-wght-normal.woff2";
+  var APP_TEXT = "inter-latin-wght-normal.woff2";
+  var APP_MONO = "jetbrains-mono-latin-wght-normal.woff2";
   var APP_PREFIXES = [
     "/dashboard",
     "/trade",
     "/portfolios",
     "/transactions",
     "/notifications",
+    "/dali",
     "/profile",
     "/strategies",
     "/ai-agent",
     "/my-analyses",
+    "/structuring",
     "/academy",
     "/game-room",
     "/arena",
@@ -45,7 +49,7 @@
   }
   var files = [BODONI];
   if (APP_PREFIXES.some(startsWith) || (hasSession && startsWith("/markets"))) {
-    files = [BODONI, TEXT, MONO];
+    files = [APP_TEXT, APP_MONO];
   } else if (path === "/") {
     files = [BODONI, CAVEAT];
   } else if (PUBLIC_FIGURE_PREFIXES.some(startsWith) || PUBLIC_FIGURE_PATHS.indexOf(path) >= 0) {

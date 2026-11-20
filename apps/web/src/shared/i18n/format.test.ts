@@ -1,20 +1,21 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  formatRelativeTime,
   formatClock,
   formatDate,
-  formatDayIn,
-  formatDayWithWeekday,
   formatDateTime,
   formatDateTimeSeconds,
+  formatDayIn,
+  formatDayWithWeekday,
   formatDuration,
   formatMoney,
   formatNumber,
   formatPercent,
-  formatPoints,
   formatPlainNumber,
+  formatPoints,
   formatRate,
+  formatRelativeTime,
+  formatZone,
 } from "./format";
 
 // Intl insère des espaces insécables (U+00A0 et U+202F) : on les normalise pour comparer.
@@ -122,5 +123,14 @@ describe("formatDuration", () => {
     expect(formatDuration(720)).toBe("12 min");
     expect(formatDuration(3_900)).toBe("1 h 05 min");
     expect(formatDuration(90_000)).toBe("25 h 00 min");
+  });
+});
+
+describe("fuseau d'une heure affichée (EXT-196)", () => {
+  it("donne le fuseau en abrégé, dans celui demandé", () => {
+    const noon = new Date("2026-11-20T11:00:00Z");
+
+    expect(formatZone(noon, "Africa/Tunis")).toBe("UTC+1");
+    expect(formatZone(noon, "UTC")).toBe("UTC");
   });
 });

@@ -25,6 +25,12 @@ export function UserMenu() {
       >
         <AccountAvatar name={account?.displayName ?? null} pictureUrl={pictureUrl} size={28} />
         <span className="hidden max-w-40 truncate xl:inline">{account?.displayName}</span>
+        {/* Le rôle en badge, à côté du nom (EXT-196) */}
+        {account?.roles[0] !== undefined && (
+          <span className="hidden rounded-full border border-border px-2 py-0.5 text-xs text-text-muted xl:inline">
+            {ROLE_LABELS[account.roles[0]] ?? account.roles[0]}
+          </span>
+        )}
         {account?.isExampleAccount === true && <DataBadge kind="example" isCompact />}
       </Popover.Trigger>
       <Popover.Portal>

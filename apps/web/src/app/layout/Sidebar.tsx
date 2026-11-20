@@ -3,7 +3,6 @@ import { useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
-import { InstrumentSearch } from "@/features/markets/components/InstrumentSearch";
 import { classNames } from "@/shared/lib/class-names";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
@@ -22,7 +21,7 @@ const MOTTO = "la lumière du trading floor";
 /**
  * Barre latérale de l'application (EXT-89, ADR-065 D1) : le logo et la devise, la recherche en
  * pilule, les entrées sous des groupes titrés, l'entrée active dans une
- * pilule claire marquée d'or, et la liste de suivi aux vrais cours. Icônes Lucide au trait, toutes
+ * fond élevé marqué d'un trait bleu (« Terminal institutionnel », ADR-096), et la liste de suivi aux vrais cours. Icônes Lucide au trait, toutes
  * de 18 px et de même épaisseur (EXT-133). Un seul bord intérieur pour
  * tout (24 px). Repliable à 76 px : les icônes seules, chaque libellé gardé pour le lecteur
  * d'écran. Seuls les écrans permis sont proposés ; le serveur refuse les autres (SEC-02).
@@ -48,7 +47,7 @@ export function Sidebar() {
     <nav
       aria-label="Navigation principale"
       className={classNames(
-        "sticky top-0 z-20 flex h-screen shrink-0 flex-col border-r border-border bg-surface-1 transition-[width] duration-200 motion-reduce:transition-none",
+        "sticky top-0 z-20 flex h-screen shrink-0 flex-col border-r border-border bg-surface-sidebar transition-[width] duration-200 motion-reduce:transition-none",
         isCollapsed ? "w-[var(--sidebar-width-collapsed)]" : "w-[var(--sidebar-width)]",
       )}
     >
@@ -65,12 +64,6 @@ export function Sidebar() {
         )}
       </Link>
 
-      {hasPermission("market:read") && (
-        <div className={classNames("px-3 pt-3", isCollapsed && "flex justify-center")}>
-          <InstrumentSearch variant={isCollapsed ? "icon" : "sidebar"} />
-        </div>
-      )}
-
       <div ref={entries} data-sidebar-menu="" className="flex-1 overflow-y-auto px-3 pb-4">
         {groups.map((group, index) => (
           <div
@@ -79,7 +72,7 @@ export function Sidebar() {
           >
             <h2
               className={classNames(
-                "px-3 pt-6 pb-2 font-sans text-xs text-text-muted",
+                "px-3 pt-5 pb-1.5 font-sans text-xs font-medium text-text-faint",
                 isCollapsed && "sr-only",
               )}
             >
@@ -93,10 +86,11 @@ export function Sidebar() {
                     title={isCollapsed ? label : undefined}
                     className={({ isActive }) =>
                       classNames(
-                        "group flex min-h-10 items-center gap-3 rounded-full px-3 text-sm font-medium",
+                        "group relative flex min-h-10 items-center gap-3 rounded-field px-3 text-sm font-medium",
                         isCollapsed && "justify-center",
+                        // L'entrée active : un fond élevé et un trait bleu à gauche (ADR-096)
                         isActive
-                          ? "bg-pill-active text-pill-active-text"
+                          ? "bg-pill-active text-pill-active-text before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-accent"
                           : "text-text-muted hover:bg-surface-2 hover:text-text",
                       )
                     }
@@ -105,14 +99,6 @@ export function Sidebar() {
                     <span className={classNames("min-w-0 flex-1", isCollapsed && "sr-only")}>
                       {label}
                     </span>
-                    {/* L'or marque l'entrée active, à côté de la pilule claire (critique) */}
-                    <span
-                      aria-hidden="true"
-                      className={classNames(
-                        "size-1.5 shrink-0 rounded-full bg-accent opacity-0 group-aria-[current=page]:opacity-100",
-                        isCollapsed && "hidden",
-                      )}
-                    />
                   </NavLink>
                 </li>
               ))}

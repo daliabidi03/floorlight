@@ -61,7 +61,7 @@ test.describe("places du monde sur la plateforme démarrée", () => {
     // La recherche est dans la barre du haut du simulateur : il faut être connecté
     await signIn(page, "trader@floorlight.test");
     await page.goto("/markets/places");
-    await expect(page.getByRole("button", { name: /Rechercher un actif/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Rechercher dans Floorlight/ })).toBeVisible();
     await page.keyboard.press("Control+K");
     await page.getByRole("combobox").fill("nouvelle-zélande");
 

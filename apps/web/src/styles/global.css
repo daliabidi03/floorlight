@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./terminal.css";
 
 /* Les utilitaires Tailwind lisent les tokens : bg-surface-1, text-gain-text, border-border… */
 @theme inline {
@@ -24,6 +25,11 @@
   --color-warning-text: var(--warning-text);
   --color-info: var(--info);
   --color-info-text: var(--info-text);
+  /* « Terminal institutionnel » (ADR-096) : définies dans la coque seulement, absentes ailleurs */
+  --color-surface-sidebar: var(--surface-sidebar, var(--surface-1));
+  --color-text-faint: var(--text-faint, var(--text-muted));
+  --color-ai: var(--ai, var(--info));
+  --color-ai-text: var(--ai-text, var(--info-text));
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

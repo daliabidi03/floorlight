@@ -9,7 +9,7 @@ import { useRiskAlertNotices } from "@/features/portfolios/hooks/useRiskAlertNot
 import { useStressJobNotices } from "@/features/stress-testing/hooks/useStressJobNotices";
 import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
 import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
-import { useSpace } from "@/shared/lib/space";
+import { TERMINAL_SHELL, useSpace, useTerminalShell } from "@/shared/lib/space";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
 import { PageAssistantContext } from "@/shared/ui/page-assistant";
@@ -35,6 +35,8 @@ export function AppShell() {
   const isPhone = useMediaQuery(PHONE_QUERY);
   // L'application, toujours en sombre (EXT-88), y compris pendant l'ouverture de l'espace
   useSpace("app");
+  // Le design « Terminal institutionnel », limité à la coque et à ses portails (ADR-096 D1)
+  useTerminalShell();
   useLightRenderingMark();
   // Exécutions en direct (TRD-03), où que l'on soit dans l'application
   useOrderUpdates(hasPermission("order:place"));
@@ -47,10 +49,14 @@ export function AppShell() {
   // elle : ensuite il reste en place (une erreur s'explique à l'écran, une relecture ne le démonte
   // pas, sinon chaque nouvel abonné relancerait la lecture, sans fin).
   if (isAwaitingFirstAnswer) {
-    return <SessionPending message="Ouverture de votre espace…" />;
+    return (
+      <div data-shell={TERMINAL_SHELL}>
+        <SessionPending message="Ouverture de votre espace…" />
+      </div>
+    );
   }
   return (
-    <div className="relative isolate flex min-h-screen bg-bg text-text">
+    <div data-shell={TERMINAL_SHELL} className="relative isolate flex min-h-screen bg-bg text-text">
       <GuidedTour />
       {/* La barre de progression des pages longues (EXT-109), au-dessus de tout */}
       <ReadingProgress />

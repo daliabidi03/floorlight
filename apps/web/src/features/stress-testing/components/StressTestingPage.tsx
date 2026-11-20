@@ -30,6 +30,12 @@ import { SupervisoryComparisonCard } from "./SupervisoryComparisonCard";
 import { UntestedBanks } from "./UntestedBanks";
 
 type StressTab = "understand" | "test" | "scenarios" | "crises" | "models" | "banks";
+const TABS: readonly StressTab[] = ["understand", "test", "scenarios", "crises", "models", "banks"];
+
+/** L'onglet demandé par l'adresse (« ?onglet=banks », depuis la recherche globale), sinon le lancement. */
+function tabOf(value: string | null): StressTab {
+  return TABS.find((tab) => tab === value) ?? "test";
+}
 
 const OWN_KINDS = ["CUSTOM", "MONTE_CARLO", "REVERSE"];
 const MANAGE_PERMISSION = "stress_scenario:manage";
@@ -47,7 +53,7 @@ export function StressTestingPage() {
   const [params] = useSearchParams();
   const chosen = params.get("run") ?? runs?.[0]?.id ?? null;
   const { run } = useStressRun(chosen);
-  const [tab, setTab] = useState<StressTab>("test");
+  const [tab, setTab] = useState<StressTab>(() => tabOf(params.get("onglet")));
   // La crise choisie dans sa fiche (EXT-188) : le formulaire repart avec elle
   const [replayed, setReplayed] = useState<string | null>(null);
   const canManageScenarios = useCurrentUser().hasPermission(MANAGE_PERMISSION);
