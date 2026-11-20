@@ -1,22 +1,31 @@
+import { useSupervisoryComparison } from "@/features/stress-testing/hooks/useInternationalBanks";
 import { useStressGuide } from "@/features/stress-testing/hooks/useStressGuide";
-import { useStressRun, useStressRuns } from "@/features/stress-testing/hooks/useStressTests";
-import { useListActuarialStudies } from "@/shared/lib/api/generated/risk-lab";
-import { toProblem } from "@/shared/lib/api/problem";
+import {
+  useStressRun,
+  useStressRuns,
+  useStressScenarios,
+} from "@/features/stress-testing/hooks/useStressTests";
 
 import { stressReadingOf } from "../utils/analyst-dashboard";
 
+/** Les scénarios publiés pour tous par l'administration (ADR-095 D1). */
+const PUBLISHED_KIND = "SHARED";
+
 /**
- * Les lectures du tableau de bord de l'analyste (EXT-127) : son dernier stress test, lu avec les
- * seuils en vigueur, et son dernier calcul actuariel. Les siens seulement : risk-lab les filtre
- * par titulaire.
+ * Les lectures du tableau de bord de l'analyste (EXT-127, EXT-204) : ses stress tests, le dernier
+ * lu avec les seuils en vigueur, les scénarios publiés, et la comparaison de notre chaîne à l'EBA.
+ * Les siens seulement : risk-lab les filtre par titulaire. Le dernier calcul actuariel est sur sa
+ * page, l'Actuariat, et dans Mes analyses.
  */
 export function useAnalystDashboard() {
   const { runs, problem: runsProblem, retry: retryRuns } = useStressRuns();
   const latest = runs?.[0] ?? null;
   const { run, problem: runProblem, retry: retryRun } = useStressRun(latest?.id ?? null);
   const { guide, problem: guideProblem, retry: retryGuide } = useStressGuide();
-  const studies = useListActuarialStudies();
+  const { scenarios } = useStressScenarios();
+  const { comparison } = useSupervisoryComparison();
   return {
+    runs,
     /** `undefined` pendant le chargement ; `null` sans aucun stress test. */
     stress:
       runs === null
@@ -32,13 +41,8 @@ export function useAnalystDashboard() {
       retryRun();
       retryGuide();
     },
-    study:
-      studies.data?.status === 200
-        ? (studies.data.data[0] ?? null)
-        : studies.error === null
-          ? undefined
-          : null,
-    studyProblem: studies.error === null ? null : toProblem(studies.error),
-    retryStudy: () => void studies.refetch(),
+    publishedScenarios:
+      scenarios === null ? null : scenarios.filter((item) => item.kind === PUBLISHED_KIND).length,
+    comparison,
   };
 }

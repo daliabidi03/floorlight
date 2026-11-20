@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { NavIcon } from "@/app/layout/NavIcon";
@@ -14,6 +15,8 @@ interface GlanceTileProps {
   detail: string;
   /** Un gain ou une perte : la couleur suit le signe, et le signe est toujours écrit. */
   tone?: "gain" | "loss" | "neutral";
+  /** Un petit graphique à côté du chiffre (la courbe du P&L, EXT-202), décoratif. */
+  visual?: ReactNode;
 }
 
 const TONE_CLASSES = {
@@ -33,6 +36,7 @@ export function GlanceTile({
   value,
   detail,
   tone = "neutral",
+  visual,
 }: GlanceTileProps) {
   return (
     <Link
@@ -46,7 +50,10 @@ export function GlanceTile({
       {value === null ? (
         <Skeleton className="h-8 w-24" />
       ) : (
-        <span className={classNames("font-numeric text-2xl", TONE_CLASSES[tone])}>{value}</span>
+        <span className="flex items-end justify-between gap-3">
+          <span className={classNames("font-numeric text-2xl", TONE_CLASSES[tone])}>{value}</span>
+          {visual}
+        </span>
       )}
       <span className="mt-auto text-sm text-text-muted">{detail}</span>
     </Link>

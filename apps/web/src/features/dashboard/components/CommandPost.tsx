@@ -1,0 +1,85 @@
+import { AllocationCard } from "@/features/portfolios/components/AllocationCard";
+import { usePortfolioPositions } from "@/features/portfolios/hooks/usePortfolios";
+import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
+
+import { AiSignalCard } from "./AiSignalCard";
+import { BriefingPanel } from "./BriefingPanel";
+import { DeferredSection } from "./DeferredSection";
+import { FoldedWidgets } from "./FoldedWidgets";
+import { LivePositionsWidget } from "./LivePositionsWidget";
+import { MarketHeatmapWidget } from "./MarketHeatmapWidget";
+import { PortfolioValueCard } from "./PortfolioValueCard";
+import { RiskSummaryWidget } from "./RiskSummaryWidget";
+import { TradeHistoryTable } from "./TradeHistoryTable";
+import { TraderKpis } from "./TraderKpis";
+import { WatchlistWidget } from "./WatchlistWidget";
+
+/** L'instrument le plus lourd du portefeuille, lu par le signal IA ; rien sans position. */
+function heaviestSymbol(
+  positions: { symbol: string; quantity: string; lastPrice: string | null; averagePrice: string }[],
+): string | null {
+  const weighed = positions.map((position) => ({
+    symbol: position.symbol,
+    value: Number(position.quantity) * Number(position.lastPrice ?? position.averagePrice),
+  }));
+  return weighed.sort((first, second) => second.value - first.value)[0]?.symbol ?? null;
+}
+
+/**
+ * Le Poste de commande du trader (EXT-202), sur une grille de 12 colonnes : quatre chiffres ; la
+ * performance, la répartition et le pouls du marché ; la liste de suivi, les positions et le signal
+ * IA ; le risque du portefeuille et les dernières transactions. Les deux dernières rangées sont lues
+ * à l'approche (ADR-094). Ce qui compte maintenant reste à un clic, replié.
+ */
+export function CommandPost({ portfolio }: { portfolio: PortfolioResponse }) {
+  const currency = portfolio.referenceCurrency;
+  const { positions } = usePortfolioPositions(portfolio.id, "OPEN");
+  return (
+    <div className="flex flex-col gap-6">
+      <TraderKpis portfolio={portfolio} />
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-7">
+          <PortfolioValueCard portfolio={portfolio} />
+        </div>
+        <div className="min-w-0 xl:col-span-2">
+          <AllocationCard portfolioId={portfolio.id} currency={currency} title="Répartition" />
+        </div>
+        <div className="min-w-0 xl:col-span-3">
+          <MarketHeatmapWidget title="Pouls du marché" />
+        </div>
+      </div>
+      <DeferredSection>
+        <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
+          <div className="min-w-0 xl:col-span-3">
+            <WatchlistWidget title="Liste de suivi" />
+          </div>
+          <div className="min-w-0 xl:col-span-6">
+            <LivePositionsWidget
+              portfolioId={portfolio.id}
+              currency={currency}
+              title="Positions ouvertes"
+            />
+          </div>
+          <div className="min-w-0 xl:col-span-3">
+            <AiSignalCard symbol={positions === null ? null : heaviestSymbol(positions)} />
+          </div>
+        </div>
+        <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
+          <div className="min-w-0 xl:col-span-5">
+            <RiskSummaryWidget
+              portfolioId={portfolio.id}
+              currency={currency}
+              title="Risque du portefeuille"
+            />
+          </div>
+          <div className="min-w-0 xl:col-span-7">
+            <TradeHistoryTable portfolioId={portfolio.id} currency={currency} />
+          </div>
+        </div>
+        <FoldedWidgets label="Ce qui compte maintenant">
+          <BriefingPanel portfolio={portfolio} />
+        </FoldedWidgets>
+      </DeferredSection>
+    </div>
+  );
+}

@@ -50,6 +50,8 @@ async function showDashboard(handlers: Record<string, FakeHandler>) {
     ...handlers,
   });
   await renderAppAt("/dashboard");
+  // EXT-201 : sans portefeuille, les widgets de marché sont repliés dans « Mes widgets »
+  await userEvent.setup().click(await screen.findByRole("button", { name: "Mes widgets" }));
   return fetchSpy;
 }
 

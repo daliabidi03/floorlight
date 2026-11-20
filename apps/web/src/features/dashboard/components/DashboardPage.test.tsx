@@ -318,7 +318,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(await screen.findByRole("heading", { level: 2, name: SUMMARY })).toBeInTheDocument();
   });
 
-  it("ouvre sur la vue d'ensemble : gain / perte, valeur, période, indicateurs, derniers ordres (EXT-89)", async () => {
+  it("ouvre sur le Poste de commande : quatre chiffres, valeur, période, risque, derniers ordres (EXT-89, EXT-202)", async () => {
     const user = userEvent.setup();
     const performance = fakePerformance();
     await showDashboard(
@@ -373,14 +373,19 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByRole("tab", { name: "Vue d'ensemble", selected: true }),
+      await screen.findByRole("tab", { name: "Poste de commande", selected: true }),
     ).toBeVisible();
-    // Gain / perte : deux séances, −1 900 puis +2 900 ; le feu de risque en pilule
-    const profit = await screen.findByRole("region", { name: /Gain \/ perte/ });
+    // EXT-202 : quatre chiffres ; le P&L avec sa courbe des trois points, le score de risque et son feu
+    const figures = await screen.findByRole("region", {
+      name: "Le portefeuille en quatre chiffres",
+    });
     expect(
-      await within(profit).findByRole("img", { name: "2 séances : 1 en hausse, 1 en baisse" }),
+      await within(figures).findByRole("img", {
+        name: /Valeur du portefeuille sur 3 jours ouvrés/,
+      }),
     ).toBeVisible();
-    expect(within(profit).getByText(/Feu orange · 70\/100/)).toBeVisible();
+    expect(within(figures).getByText("70 / 100")).toBeVisible();
+    expect(within(figures).getByText("Feu orange")).toBeVisible();
     // La valeur en très grand ; la variation du mois, calculée par le serveur
     const value = screen.getByRole("region", { name: /Valeur du portefeuille/ });
     expect(within(value).getByText(/^\+2\s900,00\sUSD/)).toBeInTheDocument();
@@ -393,8 +398,8 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(within(value).getByText(/depuis l'ouverture, le 26\/10\/2026/)).toBeInTheDocument();
     // Une période que le serveur ne calcule pas encore n'est pas proposée
     expect(within(value).getByRole("button", { name: "5A, 5 ans" })).toBeDisabled();
-    // Les indicateurs, puis les derniers ordres : la vente porte son résultat, signé
-    expect(await screen.findByRole("region", { name: "Indicateurs de risque" })).toBeVisible();
+    // Le risque du portefeuille, puis les derniers ordres : la vente porte son résultat, signé
+    expect(await screen.findByRole("heading", { name: "Risque du portefeuille" })).toBeVisible();
     const history = screen.getByRole("table", { name: "Derniers ordres exécutés du portefeuille" });
     const [, sale, purchase] = within(history).getAllByRole("row");
     if (sale === undefined || purchase === undefined) {
@@ -532,6 +537,8 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     ).toBeInTheDocument();
     // La séance est dans la pastille de la barre du haut (EXT-132) : le tableau de bord ne la répète plus
     expect(screen.queryByRole("region", { name: "Séance" })).not.toBeInTheDocument();
+    // EXT-201 : sans portefeuille, les widgets de marché sont repliés dans « Mes widgets »
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Mes widgets" }));
     expect(
       await screen.findByRole("heading", {
         level: 2,
@@ -561,6 +568,10 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       "/dashboard",
     );
 
+    // EXT-202 : sous le Poste de commande, repliée, à un clic
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: "Ce qui compte maintenant" }));
     const briefing = await screen.findByRole("region", { name: /Ce qui compte maintenant/ });
 
     expect(await within(briefing).findByText(/3 ordres exécutés/)).toBeVisible();
@@ -581,6 +592,8 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Ouvrir un portefeuille" })).toBeVisible();
+    // EXT-201 : les widgets sont repliés dans « Mes widgets »
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Mes widgets" }));
     await screen.findByRole("list", { name: "Widgets du tableau de bord" });
     expect(widgetTitles()).toEqual(["Où les marchés sont-ils ouverts en ce moment ?"]);
   });

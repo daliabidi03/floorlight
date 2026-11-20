@@ -149,7 +149,8 @@ const JOURNEYS: RoleJourney[] = [
       "/academy/learners",
       "/admin/users",
     ],
-    block: "Les banques résistent-elles au dernier scénario ?",
+    // EXT-204 : la carte banques × scénarios remplace la liste du dernier test
+    block: "Banques × scénarios",
     absent: "Où en est la classe ?",
   },
   {

@@ -77,9 +77,9 @@ export const ROLE_BLOCKS: Record<DashboardRole, string[]> = {
     "Qu'ai-je publié dernièrement ?",
   ],
   ANALYST: [
-    "Dernier stress test, banques fragiles, banques sous le seuil de solvabilité",
-    "Dernier calcul actuariel",
-    "Les banques résistent-elles au dernier scénario ?",
+    "Stress tests lancés, sous le seuil, scénarios publiés, dernier résultat",
+    "Banques × scénarios",
+    "Dernières simulations, face au superviseur",
   ],
   ADMIN: [
     "En un coup d'œil : services, sources, clients, ordres, erreurs",
