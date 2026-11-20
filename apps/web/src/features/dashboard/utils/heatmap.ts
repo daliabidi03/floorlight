@@ -32,3 +32,13 @@ export function heatFill(changeRatio: number): string {
   const level = heatLevel(changeRatio);
   return changeRatio < 0 ? LOSS_FILLS[level] : GAIN_FILLS[level];
 }
+
+/**
+ * Le pouls du marché (EXT-202) : les `count` plus fortes variations, dans un sens ou dans l'autre,
+ * de la plus forte à la plus faible. À égalité, l'ordre reçu est gardé.
+ */
+export function strongestMoves<T>(tiles: T[], ratioOf: (tile: T) => number, count: number): T[] {
+  return [...tiles]
+    .sort((first, second) => Math.abs(ratioOf(second)) - Math.abs(ratioOf(first)))
+    .slice(0, count);
+}

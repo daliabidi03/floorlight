@@ -5,6 +5,28 @@
 
 ---
 
+## 20/11/2026 (soir) — Parties D et E : tableaux de bord par rôle et modules (PR 3, EXT-201 à EXT-210)
+
+Branche `feat/ext201-dashboards`, partie de `main` 237730bd ; commit vérifié `e9702df4`. Décisions : ADR-098. Rapport : § 3 à § 6.
+
+### Fait
+
+- Barre commune des tableaux de bord : période dans l'adresse, « Mis à jour à », « Actualiser » ; widgets de marché des rôles sans portefeuille repliés dans « Mes widgets ».
+- Trader : « Poste de commande » sur 12 colonnes (quatre chiffres, performance, répartition, pouls du marché, liste de suivi, positions, signal IA sans indice de confiance, risque, derniers ordres).
+- Formateur : quatre chiffres et progression par parcours ; analyste : quatre chiffres, carte banques × scénarios aux vrais noms, face au superviseur ; administrateur : portefeuille d'exemple replié.
+- Premier essai de la série réelle arrêté (`dashboard.spec.ts` cherchait « Gain / perte ») : étapes de sortie refaites, retour aux images `retour-ext201`, parcours corrigé, remise en ligne `en-ligne-ext201`.
+- Corrigés après vérification, chacun avec un test qui reproduisait le défaut : tableau de bord muet quand les portefeuilles ne se chargent pas (retour de l'image web à `retour-ext201`) ; lien dans un `<dl>` (Lighthouse accessibilité 96 → 100) ; débordement de 108 px de l'analyste à 390 px ; pouls du marché resserré aux trois plus fortes variations par classe ; erreur existante : fin d'un job annoncée en direct sans relecture de la liste des stress tests.
+- Vérification sur `e9702df4` (ADR-032, sans CI) : Vitest 1 781 réussis, suite d'interface 464 réussis, infrastructure 54 ; série réelle **304 réussis, 0 échec**, `exit=0` (18 h 22 → 19 h 00) ; requêtes 14 / 7 / 9 / 11 ; Lighthouse 93 à 97, accessibilité 100, accueil 91 inchangé ; captures sans erreur de console ni débordement.
+- Écart à la règle : deux lancements de Vitest pendant le quatrième essai de la série (charge 18) ; série rejouée seule ensuite.
+
+### Problèmes ouverts
+
+- Règle du texte non appliquée page par page aux modules ; objectif de −50 % de mots non atteint pour le trader (+85 %) ni pour la prose de l'administrateur (−43 %) : voir rapport § 3 et § 5.
+- Docker : environ 5 Go libres sur 40 ; images `retour-ext161` et anciennes images sans étiquette à retirer avec accord.
+- CI à rejouer sur les trois PR dès le retour des minutes (ADR-032).
+
+---
+
 ## 20/11/2026 (midi) — Parties B et C : design « Terminal institutionnel » et coque (PR 2, EXT-191 à EXT-200)
 
 Branche `feat/ext191-design-system`, partie de `main` 71b54280. Décisions : ADR-096. Rapport : § 2.

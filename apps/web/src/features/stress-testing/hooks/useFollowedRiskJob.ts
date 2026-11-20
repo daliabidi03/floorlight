@@ -50,7 +50,11 @@ export function useFollowedRiskJob(jobId: string | null, onFinished: () => void)
     });
   }, [jobId, queryClient]);
   const fetched = query.data?.status === 200 ? query.data.data : null;
-  const isDone = fetched !== null && isFinished(fetched.status);
+  const current = live?.jobId === jobId ? live : null;
+  const job = followedJobOf(fetched, current);
+  // La fin se lit sur le job suivi, message en direct compris : l'écran qui part vers le résultat
+  // dès ce message a déjà prévenu `onFinished` (constaté le 20/11/2026 : liste non relue)
+  const isDone = job !== null && isFinished(job.status);
   useEffect(() => {
     if (isDone) {
       onFinished();
@@ -64,9 +68,8 @@ export function useFollowedRiskJob(jobId: string | null, onFinished: () => void)
           : queryClient.invalidateQueries({ queryKey: getGetRiskLabJobQueryKey(jobId) }),
     },
   });
-  const current = live?.jobId === jobId ? live : null;
   return {
-    job: followedJobOf(fetched, current),
+    job,
     error: query.error,
     cancel: () => {
       if (jobId !== null) {

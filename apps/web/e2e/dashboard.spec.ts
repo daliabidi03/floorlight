@@ -261,15 +261,18 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await openPortfolio(page, "Vitrine");
     await page.goto("/dashboard");
 
-    // Vue d'ensemble (EXT-89) : la valeur totale, telle que l'API la donne, 100 000 USD
+    // Poste de commande (EXT-89, EXT-202) : la valeur totale, telle que l'API la donne, 100 000 USD
     const hero = page.getByRole("region", { name: /Valeur du portefeuille/ });
     await expect(hero).toContainText(/100\s000,00\sUSD/);
     // Un portefeuille ouvert aujourd'hui : la variation part de son ouverture
     await expect(hero).toContainText("depuis l'ouverture, le");
-    await expect(page.getByRole("region", { name: /Gain \/ perte/ })).toBeVisible();
-    // Les indicateurs sont sous la ligne de flottaison : lus en devenant visibles (ADR-094)
+    // EXT-202 : le Poste de commande ouvre sur ses quatre chiffres
+    await expect(
+      page.getByRole("region", { name: "Le portefeuille en quatre chiffres" }),
+    ).toBeVisible();
+    // Le risque est sous la ligne de flottaison : lu en devenant visible (ADR-094)
     await revealDeferredSections(page);
-    await expect(page.getByRole("region", { name: "Indicateurs de risque" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Risque du portefeuille" })).toBeVisible();
     // La séance est dans la barre du haut, sur chaque écran : l'en-tête ne la répète plus (passe de
     // design 3). Le bouton des marchés y dit combien de places sont ouvertes
     await expect(hero).not.toContainText(/bourses? ouvertes?/);
@@ -327,8 +330,8 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await expect(risk).toContainText(/Feu (vert|orange|rouge) · score \d+ sur 100/);
     await expect(risk.getByRole("list", { name: "Raisons du feu de risque" })).toBeVisible();
     // La valeur suit les cours : liquidités et positions, frais déduits, sous les 100 000 USD ;
-    // elle est en très grand dans la vue d'ensemble (EXT-89)
-    await page.getByRole("tab", { name: "Vue d'ensemble" }).click();
+    // elle est en très grand dans le Poste de commande (EXT-89, EXT-202)
+    await page.getByRole("tab", { name: "Poste de commande" }).click();
     const value = page.getByRole("region", { name: "Valeur du portefeuille" });
     await expect(value).toContainText(/\d[\d\s]*,\d{2}\sUSD/);
     await expect(value).not.toContainText(/100\s000,00\sUSD/);

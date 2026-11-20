@@ -8,6 +8,7 @@ import { classNames } from "@/shared/lib/class-names";
 import { GLASS_CARD, QuietCardsContext } from "@/shared/lib/surface";
 import { useUrlTab } from "@/shared/lib/use-url-tab";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
+import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Tabs } from "@/shared/ui/Tabs";
 
@@ -18,23 +19,20 @@ import { quickActionsOf, ROLE_PURPOSES } from "../utils/role-dashboards";
 import { AdminBriefing } from "./AdminBriefing";
 import { AdminOverview } from "./AdminOverview";
 import { AnalystDashboard } from "./AnalystDashboard";
-import { BriefingPanel } from "./BriefingPanel";
+import { CommandPost } from "./CommandPost";
 import { DashboardContext } from "./DashboardContext";
 import { DashboardGuide } from "./DashboardGuide";
 import { DashboardHeroPlaceholder } from "./DashboardHeroPlaceholder";
 import { DashboardWidgets } from "./DashboardWidgets";
-import { DeferredSection } from "./DeferredSection";
+import { DashboardToolbar } from "./DashboardToolbar";
 import { DeferredWidgets } from "./DeferredWidgets";
+import { FoldedWidgets } from "./FoldedWidgets";
 import { DashboardWidgetView, type PortfolioStatus } from "./DashboardWidgetView";
-import { IndicatorStrip } from "./IndicatorStrip";
 import { InstructorDashboard } from "./InstructorDashboard";
 import { LearnerJourneyRow } from "./LearnerJourneyRow";
-import { PortfolioValueCard } from "./PortfolioValueCard";
-import { ProfitLossCard } from "./ProfitLossCard";
 import { QuickActions } from "./QuickActions";
 import { RoleBadge } from "./RoleBadge";
 import { RolePreviewLinks } from "./RolePreviewLinks";
-import { TradeHistoryTable } from "./TradeHistoryTable";
 
 /** Les actions rapides de l'apprenant : sa prochaine leçon et le concours qu'il peut rejoindre. */
 function LearnerQuickActions() {
@@ -156,21 +154,9 @@ export function DashboardPage() {
         items={[
           {
             value: "apercu",
-            label: "Vue d'ensemble",
-            content: (
-              <div className="flex flex-col gap-6">
-                <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-                  <ProfitLossCard portfolio={shown} />
-                  <PortfolioValueCard portfolio={shown} />
-                </div>
-                {/* Sous la ligne de flottaison : lus à l'approche seulement (NFR-01) */}
-                <DeferredSection>
-                  <IndicatorStrip portfolioId={shown.id} currency={shown.referenceCurrency} />
-                  <TradeHistoryTable portfolioId={shown.id} currency={shown.referenceCurrency} />
-                  <BriefingPanel portfolio={shown} />
-                </DeferredSection>
-              </div>
-            ),
+            label: "Poste de commande",
+            // Le Poste de commande (EXT-202) : quatre chiffres, puis trois rangées sur 12 colonnes
+            content: <CommandPost portfolio={shown} />,
           },
           {
             value: "positions",
@@ -221,6 +207,8 @@ export function DashboardPage() {
             )
           }
         />
+        {/* La période, l'heure de la dernière mise à jour et « Actualiser » (EXT-201) */}
+        <DashboardToolbar />
         {isSupervisor && (
           <>
             <AdminBriefing />
@@ -232,14 +220,25 @@ export function DashboardPage() {
         {role === "ANALYST" && <AnalystDashboard />}
         {role === "TRADER" && <LearnerJourneyRow />}
         {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
+        {/* La panne se dit hors du repli « Mes widgets » : jamais un tableau de bord muet (CLAUDE.md §12) */}
+        {portfolioStatus === "failed" && (
+          <ErrorState
+            message="Vos portefeuilles ne se sont pas chargés : le tableau de bord ne peut pas montrer leurs chiffres."
+            onRetry={portfolioList.retry}
+          />
+        )}
         {portfolio !== null &&
           (isSupervisor ? (
-            // L'administrateur supervise d'abord : son portefeuille d'exemple est sous la ligne de
-            // flottaison, lu à l'approche seulement (NFR-01), sauf si le lien nomme un onglet ou
-            // un portefeuille : il l'a demandé
-            <DeferredSection isRequested={search.has("onglet") || search.has("portfolio")}>
-              {portfolioSection(portfolio)}
-            </DeferredSection>
+            // L'administrateur supervise d'abord : son portefeuille d'exemple est replié, lu à
+            // l'ouverture seulement (NFR-01), sauf si le lien nomme un onglet ou un portefeuille
+            search.has("onglet") || search.has("portfolio") ? (
+              portfolioSection(portfolio)
+            ) : (
+              // Replié (EXT-205) : le tableau de bord de l'administrateur reste celui de la plateforme
+              <FoldedWidgets label="Portefeuille d'exemple">
+                {portfolioSection(portfolio)}
+              </FoldedWidgets>
+            )
           ) : (
             portfolioSection(portfolio)
           ))}
@@ -258,8 +257,11 @@ export function DashboardPage() {
         {/* L'invitation à la visite vient après l'essentiel (critique à 768 px, ADR-049 D6) */}
         <TourInvitation />
         <DashboardGuide isAdmin={isSupervisor} />
+        {/* Sans portefeuille, les widgets de marché sont repliés : ils sont sur Marchés (EXT-201) */}
         {portfolio === null && portfolioStatus !== "pending" && (
-          <DeferredWidgets>{widgets}</DeferredWidgets>
+          <FoldedWidgets>
+            <DeferredWidgets>{widgets}</DeferredWidgets>
+          </FoldedWidgets>
         )}
       </div>
     </QuietCardsContext.Provider>

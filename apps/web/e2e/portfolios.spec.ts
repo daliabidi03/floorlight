@@ -70,9 +70,10 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
     // L'administrateur supervise d'abord : son portefeuille est plus bas, lu à l'approche (ADR-094)
     await revealDeferredSections(page);
     await expect(page.getByRole("region", { name: /Valeur du portefeuille/ })).toBeVisible();
-    await expect(page.getByRole("region", { name: /Gain \/ perte/ })).toContainText(
-      /Feu rouge · 100\/100/,
-    );
+    // EXT-202 : le score de risque et son feu sont dans les quatre chiffres du Poste de commande
+    const figures = page.getByRole("region", { name: "Le portefeuille en quatre chiffres" });
+    await expect(figures).toContainText("100 / 100");
+    await expect(figures).toContainText("Feu rouge");
     await expectNoAccessibilityViolation(page);
     await page.getByRole("tab", { name: "Mes widgets" }).click();
     const widgets = page.getByRole("list", { name: "Widgets du tableau de bord" });

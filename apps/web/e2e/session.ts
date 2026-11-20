@@ -938,6 +938,12 @@ export async function openAdminSession(page: Page): Promise<void> {
  * le portefeuille arrivé : on l'attend d'abord. Un bloc montré peut en contenir un autre.
  */
 export async function revealDeferredSections(page: Page): Promise<void> {
+  // EXT-205 : le portefeuille d'exemple de l'administrateur est replié ; on l'ouvre comme lui
+  const fold = page.getByRole("button", { name: "Portefeuille d'exemple" });
+  await expect(page.locator("[data-deferred-section]").or(fold).first()).toBeAttached();
+  if ((await fold.count()) > 0 && (await fold.getAttribute("aria-expanded")) === "false") {
+    await fold.click();
+  }
   await expect(page.locator("[data-deferred-section]").first()).toBeAttached();
   const waiting = page.locator('[data-deferred-section="waiting"]');
   await expect(async () => {

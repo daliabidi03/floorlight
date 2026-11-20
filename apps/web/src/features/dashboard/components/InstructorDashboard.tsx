@@ -16,7 +16,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useInstructorDashboard } from "../hooks/useInstructorDashboard";
-import { weakestCourse } from "../utils/instructor-dashboard";
+import { classAverage, weakestCourse } from "../utils/instructor-dashboard";
 
 const STATUS_LABELS: Record<CompetitionResponse["status"], string> = {
   RUNNING: "En cours",
@@ -179,11 +179,13 @@ export function InstructorDashboard() {
   const dashboard = useInstructorDashboard();
   const { overview, competitions, lessons } = dashboard;
   const running = competitions?.filter((competition) => competition.status === "RUNNING").length;
+  const upcoming = competitions?.filter((competition) => competition.status === "UPCOMING").length;
+  const average = overview === null ? null : classAverage(overview.courses);
   return (
     <div className="flex flex-col gap-6">
       <section
-        aria-label="La classe en trois chiffres"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+        aria-label="La classe en quatre chiffres"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <GlanceTile
           module="/academy/learners"
@@ -203,6 +205,21 @@ export function InstructorDashboard() {
                 : UNAVAILABLE
               : `Actifs ces ${String(overview.activeWindowDays)} derniers jours`
           }
+        />
+        <GlanceTile
+          module="/academy"
+          label="Progression moyenne"
+          to="/academy/learners"
+          value={
+            overview === null
+              ? dashboard.overviewError === null
+                ? null
+                : "—"
+              : average === null
+                ? "—"
+                : formatRate(average, 0)
+          }
+          detail="Leçons validées, par parcours commencé"
         />
         <GlanceTile
           module="/academy/learners"
@@ -225,27 +242,27 @@ export function InstructorDashboard() {
         />
         <GlanceTile
           module="/arena"
-          label="Concours"
+          label="Sessions à venir"
           to="/arena"
           value={
             competitions === null
               ? dashboard.competitionsError === null
                 ? null
                 : "—"
-              : formatNumber(running ?? 0, 0)
+              : formatNumber(upcoming ?? 0, 0)
           }
           detail={
             competitions === null
               ? dashboard.competitionsError === null
                 ? ""
                 : UNAVAILABLE
-              : `En cours · ${formatNumber(competitions.length - (running ?? 0), 0)} à venir`
+              : `Concours de l'Arène · ${formatNumber(running ?? 0, 0)} en cours`
           }
         />
       </section>
       <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-2">
         <Card
-          title="Où en est la classe ?"
+          title="Progression par parcours"
           description="Part moyenne des leçons validées, parmi ceux qui ont commencé le parcours."
         >
           {overview !== null && <CourseProgress overview={overview} />}

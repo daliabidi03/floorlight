@@ -199,28 +199,37 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
     expect(screen.queryByText("Dernier stress test")).not.toBeInTheDocument();
   });
 
-  it("l'analyste : son dernier stress test, ses banques sous le seuil, son dernier calcul actuariel", async () => {
+  it("l'analyste : quatre chiffres, la carte banques × scénarios aux vrais noms, ses dernières simulations (EXT-204)", async () => {
+    // La période se compte depuis aujourd'hui : la date est figée, les minuteries restent vraies
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-20T12:00:00Z"));
     const analyst = fakeAccount({
       displayName: "Yassine",
       roles: ["ANALYST"],
       permissions: ANALYST_PERMISSIONS,
     });
+    const summary = {
+      ...RUN_SUMMARY,
+      testedBanks: [
+        {
+          code: "TN-SUD",
+          name: "Banque du Sud",
+          solvencyStart: 0.12,
+          solvencyLowest: 0.08,
+          worstZone: "RED",
+          profileNote: null,
+        },
+      ],
+    };
     stubPlatform({
       ...commonHandlers(),
       ...sessionHandlers(analyst),
-      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN_SUMMARY]),
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [summary]),
       "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
       "GET /api/v1/risk-lab/stress-guide": () => jsonResponse(200, FAKE_STRESS_GUIDE),
-      "GET /api/v1/risk-lab/actuarial/studies": () =>
-        jsonResponse(200, [
-          {
-            id: "s-1",
-            tab: "reserving",
-            kindLabel: "Provisionnement",
-            name: "Chain-ladder auto",
-            createdAt: "2026-11-12T08:00:00Z",
-          },
-        ]),
+      "GET /api/v1/risk-lab/scenarios": () => jsonResponse(200, []),
+      "GET /api/v1/risk-lab/supervisory-comparisons": () =>
+        jsonResponse(200, { medianEbaDepletion: 2.5, medianOurDepletion: 3.7, banks: [{}, {}] }),
     });
     await renderAppAt("/dashboard");
 
@@ -236,12 +245,28 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
         .getAllByRole("link")
         .map((link) => link.textContent),
     ).toEqual(["Lancer un stress test", "Ouvrir l'actuariat"]);
-    expect(await within(main()).findByText("1 / 2")).toBeVisible();
-    expect(screen.getByText("Feu rouge")).toBeVisible();
-    expect(screen.getByText("Sous 10,0 %, minimum de la BCT")).toBeVisible();
-    expect(screen.getByText("Au plus bas, Banque du Sud : 8,0 % de solvabilité.")).toBeVisible();
-    expect(await screen.findByText("Provisionnement · Chain-ladder auto")).toBeVisible();
+    const figures = screen.getByRole("region", { name: "Le stress testing en quatre chiffres" });
+    expect(await within(figures).findByText("1 / 2")).toBeVisible();
+    expect(within(figures).getByText("Rouge")).toBeVisible();
+    expect(within(figures).getByText("Solvabilité sous 10,0 %")).toBeVisible();
+    // La carte : la vraie banque, sa zone et sa solvabilité au plus bas, vers le test
+    const map = await screen.findByRole("table", { name: /par scénario/ });
+    const row = within(map).getByRole("row", { name: /Banque du Sud/ });
+    expect(
+      within(row).getByRole("link", { name: /Rouge, solvabilité au plus bas\s*8,0\s%/ }),
+    ).toHaveAttribute("href", "/stress-testing/results/run-1");
+    expect(screen.getByRole("link", { name: "Récession" })).toBeVisible();
     expect(screen.queryByRole("link", { name: /Créer un concours/ })).not.toBeInTheDocument();
+    // Face au superviseur : une liste de définitions faite de paires terme-valeur seulement (axe,
+    // « definition-list ») ; le lien vers les banques comparées vit hors de la liste
+    const supervisor = (await screen.findByText("Baisse médiane EBA")).closest("dl");
+    const groups = Array.from(supervisor?.children ?? []);
+    expect(groups.map((group) => Array.from(group.children, (child) => child.tagName))).toEqual([
+      ["DT", "DD"],
+      ["DT", "DD"],
+    ]);
+    expect(screen.getByRole("link", { name: "2 banques de l'EBA comparées" })).toBeVisible();
+    vi.useRealTimers();
   });
 
   it("l'analyste sans stress test est invité à en lancer un", async () => {
@@ -250,12 +275,15 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
       ...sessionHandlers(fakeAccount({ roles: ["ANALYST"], permissions: ANALYST_PERMISSIONS })),
       "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, []),
       "GET /api/v1/risk-lab/stress-guide": () => jsonResponse(200, FAKE_STRESS_GUIDE),
-      "GET /api/v1/risk-lab/actuarial/studies": () => jsonResponse(200, []),
+      "GET /api/v1/risk-lab/scenarios": () => jsonResponse(200, []),
     });
     await renderAppAt("/dashboard");
 
-    expect(await screen.findByText("Aucun stress test")).toBeVisible();
-    expect(screen.getByText("Aucun calcul enregistré")).toBeVisible();
+    // EXT-204 : la carte vide le dit, et propose de lancer un test
+    expect(await screen.findByText("Aucun test sur la période")).toBeVisible();
+    expect(screen.getAllByRole("link", { name: "Lancer un stress test" }).length).toBeGreaterThan(
+      0,
+    );
   });
 
   it("l'apprenant : l'Académie, la Salle des jeux et son rang dans l'Arène", async () => {

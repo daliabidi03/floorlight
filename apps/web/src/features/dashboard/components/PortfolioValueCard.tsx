@@ -27,8 +27,17 @@ const REFRESH_MS = 60_000;
  * fine de la période sur une grille pointillée, et les périodes 1J à Tout. La valeur suit les cours
  * (UI-03) ; variation et courbe viennent du calcul du serveur (F-PRF-01, F-PRF-02).
  */
-export function PortfolioValueCard({ portfolio }: { portfolio: PortfolioResponse }) {
-  const [period, setPeriod] = useState<PeriodPerformanceResponsePeriod>("ONE_MONTH");
+export function PortfolioValueCard({
+  portfolio,
+  initialPeriod = null,
+}: {
+  portfolio: PortfolioResponse;
+  /** La période de la barre commune quand le serveur la calcule (EXT-201) ; un mois sinon. */
+  initialPeriod?: PeriodPerformanceResponsePeriod | null;
+}) {
+  const [period, setPeriod] = useState<PeriodPerformanceResponsePeriod>(
+    initialPeriod ?? "ONE_MONTH",
+  );
   const live = usePortfolio(portfolio.id);
   const { performance, error, retry } = usePortfolioPerformance(portfolio.id, {
     refetchIntervalMs: REFRESH_MS,

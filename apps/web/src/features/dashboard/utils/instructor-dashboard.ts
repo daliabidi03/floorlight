@@ -36,3 +36,20 @@ export function weakestCourse(courses: CourseAverageResponse[]): CourseAverageRe
     (course.averagePassedShare ?? 0) < (weakest.averagePassedShare ?? 0) ? course : weakest,
   );
 }
+
+/**
+ * La progression moyenne de la classe (EXT-203) : la part moyenne des leçons validées de chaque
+ * parcours, pondérée par le nombre d'apprenants qui l'ont commencé. Rien si personne n'a commencé.
+ */
+export function classAverage(courses: CourseAverageResponse[]): number | null {
+  const started = courses.filter((course) => course.averagePassedShare !== null);
+  const learners = started.reduce((total, course) => total + course.startedCount, 0);
+  if (learners === 0) {
+    return null;
+  }
+  const weighted = started.reduce(
+    (total, course) => total + (course.averagePassedShare ?? 0) * course.startedCount,
+    0,
+  );
+  return weighted / learners;
+}

@@ -11,7 +11,7 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
-import { marketHandlers } from "@/test/fake-market";
+import { marketHandlers, quoteHandlers } from "@/test/fake-market";
 import {
   fakeJournalLine,
   fakePerformance,
@@ -70,6 +70,8 @@ function dashboard(
  * Le tableau de bord d'un client ; par défaut sur l'onglet « Mes widgets » (EXT-89), celui de la
  * grille personnalisable.
  */
+const PORTFOLIOS_FAILED = /Vos portefeuilles ne se sont pas chargés : le tableau de bord/;
+
 async function showDashboard(
   handlers: Record<string, FakeHandler>,
   path = "/dashboard?onglet=widgets",
@@ -318,7 +320,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(await screen.findByRole("heading", { level: 2, name: SUMMARY })).toBeInTheDocument();
   });
 
-  it("ouvre sur la vue d'ensemble : gain / perte, valeur, période, indicateurs, derniers ordres (EXT-89)", async () => {
+  it("ouvre sur le Poste de commande : quatre chiffres, valeur, période, risque, derniers ordres (EXT-89, EXT-202)", async () => {
     const user = userEvent.setup();
     const performance = fakePerformance();
     await showDashboard(
@@ -373,14 +375,19 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByRole("tab", { name: "Vue d'ensemble", selected: true }),
+      await screen.findByRole("tab", { name: "Poste de commande", selected: true }),
     ).toBeVisible();
-    // Gain / perte : deux séances, −1 900 puis +2 900 ; le feu de risque en pilule
-    const profit = await screen.findByRole("region", { name: /Gain \/ perte/ });
+    // EXT-202 : quatre chiffres ; le P&L avec sa courbe des trois points, le score de risque et son feu
+    const figures = await screen.findByRole("region", {
+      name: "Le portefeuille en quatre chiffres",
+    });
     expect(
-      await within(profit).findByRole("img", { name: "2 séances : 1 en hausse, 1 en baisse" }),
+      await within(figures).findByRole("img", {
+        name: /Valeur du portefeuille sur 3 jours ouvrés/,
+      }),
     ).toBeVisible();
-    expect(within(profit).getByText(/Feu orange · 70\/100/)).toBeVisible();
+    expect(within(figures).getByText("70 / 100")).toBeVisible();
+    expect(within(figures).getByText("Feu orange")).toBeVisible();
     // La valeur en très grand ; la variation du mois, calculée par le serveur
     const value = screen.getByRole("region", { name: /Valeur du portefeuille/ });
     expect(within(value).getByText(/^\+2\s900,00\sUSD/)).toBeInTheDocument();
@@ -393,8 +400,8 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(within(value).getByText(/depuis l'ouverture, le 26\/10\/2026/)).toBeInTheDocument();
     // Une période que le serveur ne calcule pas encore n'est pas proposée
     expect(within(value).getByRole("button", { name: "5A, 5 ans" })).toBeDisabled();
-    // Les indicateurs, puis les derniers ordres : la vente porte son résultat, signé
-    expect(await screen.findByRole("region", { name: "Indicateurs de risque" })).toBeVisible();
+    // Le risque du portefeuille, puis les derniers ordres : la vente porte son résultat, signé
+    expect(await screen.findByRole("heading", { name: "Risque du portefeuille" })).toBeVisible();
     const history = screen.getByRole("table", { name: "Derniers ordres exécutés du portefeuille" });
     const [, sale, purchase] = within(history).getAllByRole("row");
     if (sale === undefined || purchase === undefined) {
@@ -532,6 +539,8 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     ).toBeInTheDocument();
     // La séance est dans la pastille de la barre du haut (EXT-132) : le tableau de bord ne la répète plus
     expect(screen.queryByRole("region", { name: "Séance" })).not.toBeInTheDocument();
+    // EXT-201 : sans portefeuille, les widgets de marché sont repliés dans « Mes widgets »
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Mes widgets" }));
     expect(
       await screen.findByRole("heading", {
         level: 2,
@@ -561,6 +570,10 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       "/dashboard",
     );
 
+    // EXT-202 : sous le Poste de commande, repliée, à un clic
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: "Ce qui compte maintenant" }));
     const briefing = await screen.findByRole("region", { name: /Ce qui compte maintenant/ });
 
     expect(await within(briefing).findByText(/3 ordres exécutés/)).toBeVisible();
@@ -581,8 +594,55 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Ouvrir un portefeuille" })).toBeVisible();
+    // EXT-201 : les widgets sont repliés dans « Mes widgets »
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Mes widgets" }));
     await screen.findByRole("list", { name: "Widgets du tableau de bord" });
     expect(widgetTitles()).toEqual(["Où les marchés sont-ils ouverts en ce moment ?"]);
+  });
+
+  it("le pouls du Poste de commande garde les plus fortes variations de chaque classe (EXT-202)", async () => {
+    await showDashboard({ ...quoteHandlers() }, "/dashboard");
+
+    const pulse = await screen.findByRole("region", { name: "Pouls du marché" });
+    const equities = await within(pulse).findByRole("region", { name: "Actions" });
+    // AIR (-1,16 %) bouge plus que KO (+0,25 %) : il vient en premier (KO le précède au catalogue)
+    await within(equities).findByRole("link", { name: /^AIR/ });
+    expect(
+      within(equities)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/markets/AIR", "/markets/KO"]);
+    expect(within(pulse).getByRole("link", { name: "Tous les marchés" })).toHaveAttribute(
+      "href",
+      "/markets",
+    );
+  });
+
+  it("quand les portefeuilles ne se chargent pas, le dit hors du repli et propose de réessayer (EXT-201)", async () => {
+    const portfolios = vi
+      .fn<FakeHandler>()
+      .mockReturnValueOnce(
+        jsonResponse(503, {
+          title: "Service indisponible",
+          status: 503,
+          detail: "Le service est momentanément indisponible.",
+          code: "SERVICE_UNAVAILABLE",
+        }),
+      )
+      .mockReturnValue(jsonResponse(200, [PORTFOLIO]));
+    await showDashboard({ "GET /api/v1/portfolios": portfolios }, "/dashboard");
+
+    const message = await screen.findByText(PORTFOLIOS_FAILED, undefined, { timeout: 5000 });
+    const failure = message.closest<HTMLElement>("[role='alert']");
+    expect(failure).not.toBeNull();
+    // Visible sans rien ouvrir : la panne n'est pas cachée dans un repli
+    expect(failure).toBeVisible();
+    await userEvent
+      .setup()
+      .click(within(failure ?? document.body).getByRole("button", { name: "Réessayer" }));
+
+    expect(await screen.findByRole("tab", { name: "Poste de commande" })).toBeInTheDocument();
+    expect(screen.queryByText(PORTFOLIOS_FAILED)).not.toBeInTheDocument();
   });
 
   it("un superviseur voit la plateforme d'un coup d'œil, avec les écrans où agir", async () => {
