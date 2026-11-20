@@ -228,6 +228,8 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
       "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
       "GET /api/v1/risk-lab/stress-guide": () => jsonResponse(200, FAKE_STRESS_GUIDE),
       "GET /api/v1/risk-lab/scenarios": () => jsonResponse(200, []),
+      "GET /api/v1/risk-lab/supervisory-comparisons": () =>
+        jsonResponse(200, { medianEbaDepletion: 2.5, medianOurDepletion: 3.7, banks: [{}, {}] }),
     });
     await renderAppAt("/dashboard");
 
@@ -255,6 +257,15 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
     ).toHaveAttribute("href", "/stress-testing/results/run-1");
     expect(screen.getByRole("link", { name: "Récession" })).toBeVisible();
     expect(screen.queryByRole("link", { name: /Créer un concours/ })).not.toBeInTheDocument();
+    // Face au superviseur : une liste de définitions faite de paires terme-valeur seulement (axe,
+    // « definition-list ») ; le lien vers les banques comparées vit hors de la liste
+    const supervisor = (await screen.findByText("Baisse médiane EBA")).closest("dl");
+    const groups = Array.from(supervisor?.children ?? []);
+    expect(groups.map((group) => Array.from(group.children, (child) => child.tagName))).toEqual([
+      ["DT", "DD"],
+      ["DT", "DD"],
+    ]);
+    expect(screen.getByRole("link", { name: "2 banques de l'EBA comparées" })).toBeVisible();
     vi.useRealTimers();
   });
 

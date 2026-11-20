@@ -224,28 +224,29 @@ export function AnalystDashboard() {
               {comparison === null ? (
                 <Skeleton className="h-16 w-full" />
               ) : (
-                <dl className="grid grid-cols-2 gap-3">
-                  <div>
-                    <dt className="text-xs text-text-muted">Baisse médiane EBA</dt>
-                    <dd className="font-numeric text-lg text-text">
-                      {formatNumber(comparison.medianEbaDepletion, 1)} pt
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-text-muted">Floorlight</dt>
-                    <dd className="font-numeric text-lg text-text">
-                      {formatNumber(comparison.medianOurDepletion, 1)} pt
-                    </dd>
-                  </div>
-                  <div className="col-span-2">
-                    <Link
-                      to="/stress-testing?onglet=banks"
-                      className="text-sm text-accent-text underline"
-                    >
-                      {formatNumber(comparison.banks.length, 0)} banques de l'EBA comparées
-                    </Link>
-                  </div>
-                </dl>
+                <div className="flex flex-col gap-3">
+                  <dl className="grid grid-cols-2 gap-3">
+                    <div>
+                      <dt className="text-xs text-text-muted">Baisse médiane EBA</dt>
+                      <dd className="font-numeric text-lg text-text">
+                        {formatNumber(comparison.medianEbaDepletion, 1)} pt
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-text-muted">Floorlight</dt>
+                      <dd className="font-numeric text-lg text-text">
+                        {formatNumber(comparison.medianOurDepletion, 1)} pt
+                      </dd>
+                    </div>
+                  </dl>
+                  {/* Hors de la liste : un <dl> ne contient que des paires terme-valeur (axe) */}
+                  <Link
+                    to="/stress-testing?onglet=banks"
+                    className="text-sm text-accent-text underline"
+                  >
+                    {formatNumber(comparison.banks.length, 0)} banques de l'EBA comparées
+                  </Link>
+                </div>
               )}
             </Card>
           </div>
