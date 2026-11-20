@@ -733,7 +733,7 @@
    "id": "section:/stress-testing",
    "kind": "PAGE",
    "title": "Les onglets de la page Stress testing bancaire",
-   "text": "La page Stress testing bancaire se lit en onglets : « Comprendre », « Lancer un test », « Scénarios », « Crises », « Modèles », « Banques ».",
+   "text": "La page Stress testing bancaire se lit en onglets : « Scénarios », « Crises », « Modèles », « Banques ».",
    "link": "/stress-testing",
    "source": "La page Stress testing bancaire",
    "audience": "stress_test:run"
@@ -4369,7 +4369,7 @@
    "id": "formula:F-ST-11",
    "kind": "FORMULA",
    "title": "F-ST-11 — Le score de résilience",
-   "text": "Formule : 100 × (solvabilité au plus bas − minimum) / (départ − minimum), borné entre 0 et 100. Exemple calculé à la main : départ 14 %, plus bas 12 %, minimum 10 % : 50. Implémentation : stressoutcome.py (resiliencescore) Tests : teststressoutcome.py Affichage : Stress testing › Score de résilience.",
+   "text": "Formule : 100 × (solvabilité au plus bas − minimum) / (départ − minimum), borné entre 0 et 100. Exemple calculé à la main : départ 14 %, plus bas 12 %, minimum 10 % : 50. Implémentation : stressoutcome.py (resiliencescore) Tests : teststressoutcome.py Affichage : Stress testing › Verdict, pastille « Résilience » avec la marge au seuil, en couleur neutre : le score mesure une marge, le verdict suit la règle de la BCT (EXT-218, ADR-100 D1) ; Par type de banque.",
    "link": "",
    "source": "docs/formules.md, fiche F-ST-11",
    "audience": "ALL"
@@ -4558,7 +4558,7 @@
    "id": "formula:F-ST-18",
    "kind": "FORMULA",
    "title": "F-ST-18 — Les pertes par canal",
-   "text": "Définition. Crédit, marché et autres revenus sont la somme des pertes de chaque année. La marge est le reste : baisse des fonds propres − crédit − marché − autres revenus. Les quatre redonnent donc la baisse des fonds propres. Exemple à la main. Fonds propres de 1 000, puis 800. Crédit 120, marché 50, autres revenus 10 : marge = 200 − 120 − 50 − 10 = 20. Unité : millions de dinars. Test : testthechannelsadduptothefallofequity.",
+   "text": "Définition. Crédit, marché et autres revenus sont la somme des pertes de chaque année. La marge est le reste : baisse des fonds propres − crédit − marché − autres revenus. Les quatre redonnent donc la baisse des fonds propres. Exemple à la main. Fonds propres de 1 000, puis 800. Crédit 120, marché 50, autres revenus 10 : marge = 200 − 120 − 50 − 10 = 20. Parts. Chaque part se calcule sur les seuls canaux en perte : elles font 100 %, et un canal qui rapporte (une marge qui s'élargit) n'a pas de part. Pertes moins gains redonnent la baisse des fonds propres. Unité : millions de dinars. Tests : …",
    "link": "",
    "source": "docs/formules.md, fiche F-ST-18",
    "audience": "ALL"
@@ -5821,6 +5821,15 @@
    "text": "Exigence : EXT-211. Prolonge : EXT-87 (bulles ⓘ), ADR-094 (requêtes par page), ADR-098 (tableaux de bord par rôle). D1 — Un panneau « Activité » à trois onglets Contexte. La demande regroupe la liste de suivi, les positions et les dernières transactions. Choix. Une carte « Activité » et trois onglets : « Positions ouvertes » (ouvert d'office : c'est la question du trader), « Liste de suivi », « Derniers ordres ». Les onglets reprennent les titres des anciennes cases, pour que le trader les reconnaisse. Seul l'onglet ouvert est monté : la liste de suivi et le journal ne sont lus qu'à leur …",
    "link": "",
    "source": "docs/decisions/ADR-099-texte-du-poste-de-commande.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-100",
+   "kind": "DECISION",
+   "title": "ADR-100 — La page Stress testing en « terminal de risque bancaire »",
+   "text": "Prolonge : ADR-094 (requêtes par page), ADR-096 (design system), ADR-097 (banques réelles), ADR-099 (texte derrière ⓘ). D1 — Le score de résilience : celui qui existe, sans couleur de jugement Contexte. La maquette montre « Résiste » à côté de « Résilience 15/100 ». La demande interdit d'inventer un score et demande d'afficher celui qui existe déjà, sinon un indicateur réel. Constat. Le projet a une règle : F-ST-11 (stressoutcome.resiliencescore, testée), 100 × (solvabilité au plus bas − minimum) / (départ − minimum), bornée entre 0 et 100. Choix. Le score F-ST-11 est affiché, à côté de la …",
+   "link": "",
+   "source": "docs/decisions/ADR-100-terminal-de-risque-bancaire.md",
    "audience": "ALL"
   },
   {

@@ -2112,7 +2112,7 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Exemple calculé à la main :** départ 14 %, plus bas 12 %, minimum 10 % : **50**.
 - **Implémentation :** `stress_outcome.py` (`resilience_score`)
 - **Tests :** `test_stress_outcome.py`
-- **Affichage :** Stress testing › Score de résilience.
+- **Affichage :** Stress testing › Verdict, pastille « Résilience » avec la marge au seuil, en couleur neutre : le score mesure une marge, le verdict suit la règle de la BCT (EXT-218, ADR-100 D1) ; Par type de banque.
 
 ### F-ST-12 — La plausibilité d'un scénario
 
@@ -2342,7 +2342,11 @@ Ici, les joueurs sont les chocs du scénario, et v(S) est l'écart de solvabilit
 
 **Exemple à la main.** Fonds propres de 1 000, puis 800. Crédit 120, marché 50, autres revenus 10 : marge = 200 − 120 − 50 − 10 = 20.
 
-**Unité :** millions de dinars. **Test :** `test_the_channels_add_up_to_the_fall_of_equity`.
+**Parts.** Chaque part se calcule sur les seuls canaux en perte : elles font 100 %, et un canal qui rapporte (une marge qui s'élargit) n'a pas de part. Pertes moins gains redonnent la baisse des fonds propres.
+
+**Unité :** millions de dinars. **Tests :** `test_the_channels_add_up_to_the_fall_of_equity`, `test_the_channel_shares_make_100_percent_of_the_losses` (risk-lab) ; `terminal.test.ts` (« les canaux de pertes », web).
+
+**Affichage :** Stress testing › Pertes par canal (EXT-220, ADR-100 D3) : l'anneau des canaux en perte, la marge en gain dessous, la perte nette égale aux « Pertes cumulées » du verdict.
 
 ### F-ACT-01 — Fréquence, coût moyen et prime pure d'un portefeuille
 
