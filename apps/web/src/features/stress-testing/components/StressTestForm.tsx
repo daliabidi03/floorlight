@@ -12,15 +12,17 @@ import { JobProgress } from "@/shared/ui/JobProgress";
 import { Notice } from "@/shared/ui/Notice";
 import { TogglePill } from "@/shared/ui/TogglePill";
 
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+
 import { useFollowedRiskJob } from "../hooks/useFollowedRiskJob";
 import { useRunningStressJob, useStartStress } from "../hooks/useStressTests";
+import { defaultBanks, readRecentBanks, rememberBanks } from "../utils/bank-search";
 import { resultsPath } from "../utils/launch-steps";
 import { SCENARIO_SOURCES } from "../utils/scenario-sources";
-import { EuropeanBankPicker } from "./EuropeanBankPicker";
+import { BankSearchPanel } from "./BankSearchPanel";
 import { LaunchSteps } from "./LaunchSteps";
 import { SeveritySelector } from "./SeveritySelector";
 
-const DEFAULT_BANKS = ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"];
 const MAX_COMBINED = 4;
 // Le plus de banques qu'un test accepte (risk-lab, StressTestRequest)
 const MAX_BANKS = 8;
@@ -30,17 +32,27 @@ export function StressTestForm({
   banks,
   scenarios,
   onReloadBanks,
+  initialScenario = null,
 }: {
   banks: BankSummaryResponse[];
   scenarios: ScenarioResponse[];
   /** Relire le panel de banques, quand il est arrivé vide. */
   onReloadBanks: () => void;
+  /** Le scénario choisi ailleurs, par exemple « Rejouer sur une banque » d'une crise (EXT-188). */
+  initialScenario?: string | null;
 }) {
-  const [bankCodes, setBankCodes] = useState(DEFAULT_BANKS);
-  const [europeanCodes, setEuropeanCodes] = useState<string[]>([]);
-  const chosenBanks = [...bankCodes, ...europeanCodes];
+  const roles = useCurrentUser().account?.roles ?? [];
+  // Les banques du rôle cochées d'abord (ADR-097 D2), jusqu'au premier choix de l'utilisateur ;
+  // un panel arrivé après coup (Réessayer) reçoit donc aussi les siennes
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const chosenBanks = picked ?? defaultBanks(roles, banks);
+  const [recent] = useState(readRecentBanks);
   const [scenarioCodes, setScenarioCodes] = useState(
-    scenarios[0] === undefined ? [] : [scenarios[0].code],
+    initialScenario !== null && scenarios.some((item) => item.code === initialScenario)
+      ? [initialScenario]
+      : scenarios[0] === undefined
+        ? []
+        : [scenarios[0].code],
   );
   const [severity, setSeverity] = useState<Severity>("MODERATE");
   const stress = useStartStress();
@@ -66,6 +78,7 @@ export function StressTestForm({
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
+          rememberBanks(chosenBanks);
           stress.start(chosenBanks, scenarioCodes, severity);
         }}
       >
@@ -103,7 +116,8 @@ export function StressTestForm({
             : (chosen[0]?.description ?? "Choisissez au moins un scénario.")}
         </p>
         <SeveritySelector value={severity} onChange={setSeverity} scenarios={chosen} />
-        <fieldset className="flex flex-col gap-2">
+        {/* min-w-0 : un fieldset garde sinon la largeur de son tableau, plus large qu'un téléphone */}
+        <fieldset className="flex min-w-0 flex-col gap-2">
           <legend className="text-sm font-medium text-text">Banques à tester</legend>
           {banks.length === 0 && (
             // Jamais une liste vide sans explication (lot 9, critique à 768 px)
@@ -114,28 +128,17 @@ export function StressTestForm({
               </Button>
             </div>
           )}
-          <div className="flex flex-wrap gap-2">
-            {banks.map((bank) => (
-              <TogglePill
-                key={bank.code}
-                label={bank.name}
-                isPressed={bankCodes.includes(bank.code)}
-                onChange={(isPressed) => {
-                  setBankCodes(
-                    isPressed && chosenBanks.length < MAX_BANKS
-                      ? [...bankCodes, bank.code]
-                      : bankCodes.filter((code) => code !== bank.code),
-                  );
-                }}
-              />
-            ))}
-          </div>
-          {/* Les banques du stress test européen, stressables comme les autres (EXT-172) */}
-          <EuropeanBankPicker
-            values={europeanCodes}
-            onChange={setEuropeanCodes}
-            room={MAX_BANKS - bankCodes.length - europeanCodes.length}
-          />
+          {banks.length > 0 && (
+            <BankSearchPanel
+              banks={banks}
+              values={chosenBanks}
+              onChange={(values) => {
+                setPicked(values.slice(0, MAX_BANKS));
+              }}
+              maxBanks={MAX_BANKS}
+              recent={recent}
+            />
+          )}
         </fieldset>
         <div>
           <Button

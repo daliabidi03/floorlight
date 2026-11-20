@@ -51,6 +51,8 @@ class ListedBankSource:
     published: str
     # Pourquoi la banque n'est pas stressée, quand elle ne l'est pas (ADR-095 D6)
     untested_reason: str | None = None
+    # Faux pour une banque hors cote qui publie ses états au CMF (Banque Zitouna, EXT-185)
+    is_quoted: bool = True
 
     @property
     def is_tested(self) -> bool:
@@ -100,6 +102,7 @@ def _source(
     bank_type: BankType = BankType.CONVENTIONAL,
     report_file: str | None = None,
     untested_reason: str | None = None,
+    is_quoted: bool = True,
 ) -> ListedBankSource:
     """Les fichiers du CMF : `<banque>_efd311224.pdf`, et `rapport_<banque>_2024.pdf`, dont le
     nom diffère parfois (Wifak Bank)."""
@@ -113,6 +116,7 @@ def _source(
         report_url=f"{CMF_FOLDER}/rapport_{report_file or file}_2024.pdf",
         published=published,
         untested_reason=untested_reason,
+        is_quoted=is_quoted,
     )
 
 
@@ -144,6 +148,17 @@ LISTED_BANKS = (
         "2025-04-25",
         bank_type=BankType.ISLAMIC,
         report_file="wifak_bank",
+    ),
+    # Hors cote, mais ses états financiers sont publiés au CMF et à la BVMT comme ceux des
+    # banques cotées : la deuxième vraie banque islamique du simulateur (EXT-185, ADR-097 D3)
+    _source(
+        "TN-ZITOUNA",
+        "Banque Zitouna",
+        "Banque Zitouna",
+        "banque_zitouna",
+        "2025-04-25",
+        bank_type=BankType.ISLAMIC,
+        is_quoted=False,
     ),
     _source(
         "TN-BTE",

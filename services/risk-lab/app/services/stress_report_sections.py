@@ -387,7 +387,11 @@ def data_section(st: Styles, width: float) -> list[Flowable]:
             ]
         )
     banks.append(
-        ["Banques islamiques fictives", Paragraph(xml(SYNTHETIC_CHOICE), st["cell"]), "Aucun"]
+        [
+            "Banques fictives (anciens tests et démonstration)",
+            Paragraph(xml(SYNTHETIC_CHOICE), st["cell"]),
+            "Aucun",
+        ]
     )
     return [
         PageBreak(),

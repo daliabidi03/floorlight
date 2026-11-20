@@ -118,4 +118,65 @@ describe("la fiche d'une banque cotée (EXT-171, EXT-174)", () => {
       DETAIL.source.url,
     );
   });
+
+  it("donne le superviseur, la date des chiffres et, pour une banque de l'EBA, le résultat officiel face au nôtre (EXT-186)", async () => {
+    const user = userEvent.setup();
+    const bnp = {
+      ...DETAIL,
+      code: "EBA-R0MUWSFPU8MPRO8K5P83",
+      name: "BNP Paribas S.A.",
+      fullName: "BNP Paribas S.A.",
+      country: "FR",
+      currency: "EUR",
+      authority: "EBA",
+      isListed: false,
+      figures: [],
+    };
+    stubPlatform({
+      "GET /api/v1/risk-lab/banks/EBA-R0MUWSFPU8MPRO8K5P83": () => jsonResponse(200, bnp),
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, []),
+      "GET /api/v1/risk-lab/supervisory-comparisons": () =>
+        jsonResponse(200, {
+          answer: "",
+          closeCount: 1,
+          rankCorrelation: 1,
+          medianEbaDepletion: 2.3,
+          medianOurDepletion: 3.8,
+          method: "",
+          sources: [],
+          banks: [
+            {
+              bankCode: "EBA-R0MUWSFPU8MPRO8K5P83",
+              name: "BNP Paribas S.A.",
+              country: "FR",
+              ebaStart: 11,
+              ebaMinimum: 8.7,
+              ebaDepletion: 2.3,
+              ourStart: 12.9,
+              ourMinimum: 9.1,
+              ourDepletion: 3.8,
+              gap: 1.5,
+              mainDriver: "Taux d'intérêt",
+              reason: "Plus de baisse que l'EBA, surtout par les marchés et les taux.",
+            },
+          ],
+        }),
+    });
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BankDetailModal bank={{ code: bnp.code, name: bnp.name }} />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "BNP Paribas S.A." }));
+    const dialog = await screen.findByRole("dialog", { name: "BNP Paribas S.A." });
+    expect(await within(dialog).findByText("Transparence de l'EBA 2025")).toBeVisible();
+    expect(within(dialog).getByText("31/12/2024")).toBeVisible();
+    const official = await within(dialog).findByRole("region", {
+      name: "Résultat officiel face au nôtre",
+    });
+    expect(official).toHaveTextContent(/2,3\spt/);
+    expect(official).toHaveTextContent(/3,8\spt/);
+    expect(official).toHaveTextContent(/\+1,5\spt/);
+  });
 });

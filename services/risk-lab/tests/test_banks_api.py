@@ -1,5 +1,6 @@
 """Le panel de banques à travers l'API : lecture, sources, droits."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import API_PREFIX
@@ -14,16 +15,18 @@ def bearer(factory: TokenFactory, *permissions: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
-def test_the_panel_has_the_bct_groups_eleven_listed_banks_and_three_synthetic_ones(
+def test_the_panel_has_the_bct_groups_twelve_published_banks_and_no_fictive_one(
     client: TestClient, token_factory: TokenFactory
 ) -> None:
     banks = client.get(ROUTE, headers=bearer(token_factory, PERMISSION)).json()
 
     origins = [bank["origin"] for bank in banks]
-    # Le groupe islamique de la BCT et les onze banques cotées stressées (EXT-171)
-    assert origins.count("REPORTED") == 12
+    # Le groupe islamique de la BCT, les onze banques cotées stressées (EXT-171) et la Banque
+    # Zitouna, hors cote, sur ses états financiers publiés au CMF (EXT-185)
+    assert origins.count("REPORTED") == 13
     assert origins.count("COMPUTED") == 1
-    assert origins.count("SYNTHETIC") == 3
+    # Plus aucune banque fictive à lancer (EXT-181) : elles ne se relisent que dans l'historique
+    assert origins.count("SYNTHETIC") == 0
     assert len(banks[0]["indicators"]) == 7
 
 
@@ -125,3 +128,80 @@ def test_the_untested_banks_need_the_stress_test_permission(
 ) -> None:
     answer = client.get(f"{API_PREFIX}/untested-banks", headers=bearer(token_factory))
     assert answer.status_code == 403
+
+
+def test_each_bank_says_who_publishes_it_and_whether_its_solvency_is_published(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    headers = bearer(token_factory, PERMISSION)
+    banks = {bank["code"]: bank for bank in client.get(ROUTE, headers=headers).json()}
+    european = client.get("/api/v1/risk-lab/international-banks", headers=headers).json()
+
+    # EXT-182 : la BIAT publie sa solvabilité (rapport annuel) ; l'ATB non, elle est estimée
+    assert (banks["TN-BIAT"]["authority"], banks["TN-BIAT"]["solvencyOrigin"]) == (
+        "CMF",
+        "REPORTED",
+    )
+    assert banks["TN-ATB"]["solvencyOrigin"] == "ESTIMATED"
+    assert banks["TN-BIAT"]["sourceUrl"].startswith("https://www.cmf.tn/")
+    assert (banks["ISLAMIC-SECTOR"]["authority"], banks["ISLAMIC-SECTOR"]["solvencyOrigin"]) == (
+        "BCT",
+        "REPORTED",
+    )
+    assert banks["CONVENTIONAL-SECTOR"]["solvencyOrigin"] == "COMPUTED"
+    assert {bank["authority"] for bank in european} == {"EBA"}
+
+
+def test_banque_zitouna_is_a_real_islamic_bank_published_but_not_quoted(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    detail = client.get(f"{ROUTE}/TN-ZITOUNA", headers=bearer(token_factory, PERMISSION)).json()
+
+    assert (detail["bankType"], detail["isListed"], detail["authority"]) == (
+        "ISLAMIC",
+        False,
+        "CMF",
+    )
+    solvency = next(item for item in detail["indicators"] if item["code"] == "SOLVENCY_RATIO")
+    # 12,12 % publié dans son rapport annuel 2024 (p. 42 du PDF)
+    assert solvency["value"] == pytest.approx(0.1212, abs=1e-4)
+    assert detail["solvencyOrigin"] == "REPORTED"
+    participatory = next(
+        item for item in detail["figures"] if item["label"] == "Dépôts participatifs"
+    )
+    assert (participatory["value"], participatory["pages"]) == (pytest.approx(416.447), [28])
+
+
+def test_the_islamic_comparables_give_each_figure_with_its_page(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    comparables = client.get(
+        "/api/v1/risk-lab/islamic-comparables", headers=bearer(token_factory, PERMISSION)
+    ).json()
+
+    assert [item["code"] for item in comparables] == ["TN-WIFAK", "TN-ZITOUNA", "AE-DIB"]
+    dib = comparables[2]
+    assert (dib["isStressed"], dib["currency"], dib["country"]) == (False, "AED", "AE")
+    figures = {item["code"]: item for item in dib["figures"]}
+    # Tableau de la situation financière (p. 7) et note 48 sur le capital (p. 95)
+    assert (figures["TOTAL_ASSETS"]["value"], figures["TOTAL_ASSETS"]["page"]) == (
+        pytest.approx(344_686.818),
+        7,
+    )
+    assert (figures["SOLVENCY_RATIO"]["value"], figures["SOLVENCY_RATIO"]["page"]) == (18.3, 95)
+    # 8 165,038 / 52 852,879 = 15,45 %, calculé à la main
+    assert dib["returnOnEquity"] == pytest.approx(0.1545, abs=1e-4)
+    assert all(item["page"] is not None for item in dib["figures"])
+    zitouna = comparables[1]
+    assert zitouna["isStressed"] is True
+    assert {item["code"]: item["page"] for item in zitouna["figures"]}["SOLVENCY_RATIO"] == 42
+
+
+def test_the_islamic_comparables_need_the_stress_permission(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    response = client.get(
+        "/api/v1/risk-lab/islamic-comparables", headers=bearer(token_factory, "market:read")
+    )
+
+    assert response.status_code == 403

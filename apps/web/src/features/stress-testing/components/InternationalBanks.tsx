@@ -13,10 +13,11 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { useSupervisoryResults } from "../hooks/usePublications";
 import { ratio } from "../utils/analyses";
 
-type Authority = "EBA" | "FED";
+type Authority = "EBA" | "FED" | "BOE";
 const AUTHORITY_LABELS: Record<Authority, string> = {
   EBA: "EBA 2025",
   FED: "Réserve fédérale 2026",
+  BOE: "Banque d'Angleterre 2025",
 };
 const PAGE_SIZE = 12;
 
@@ -43,7 +44,7 @@ export function InternationalBanks() {
           label="Superviseur"
           value={authority}
           onChange={setAuthority}
-          options={(["EBA", "FED"] as const).map((value) => ({
+          options={(["EBA", "FED", "BOE"] as const).map((value) => ({
             value,
             label: AUTHORITY_LABELS[value],
           }))}

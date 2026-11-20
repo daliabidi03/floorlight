@@ -12,6 +12,7 @@ import { useStressGuide } from "../hooks/useStressGuide";
 import { useStressRun, useStressRuns } from "../hooks/useStressTests";
 import { SEVERITY_LABELS } from "../utils/analyses";
 import { runHeadline } from "../utils/launch-steps";
+import { verdictCounts } from "../utils/verdict";
 import { StressRunResult } from "./StressRunResult";
 
 const RATE_DIGITS = 1;
@@ -28,7 +29,7 @@ export function StressResultsPage() {
   const { runs } = useStressRuns();
   // Le verdict lit les seuils du guide : attendu ici, il arrive avec le test au lieu de
   // remplacer son squelette après coup et de pousser toute la page (Lighthouse, 19/11/2026)
-  const { hasAnswered: hasGuideAnswered } = useStressGuide();
+  const { guide, hasAnswered: hasGuideAnswered } = useStressGuide();
   if (problem !== null) {
     return (
       <div className="flex flex-col gap-6">
@@ -50,6 +51,9 @@ export function StressResultsPage() {
     return <Skeleton className="h-[60vh] w-full" />;
   }
   const headline = runHeadline(run.banks);
+  // Sans guide, pas de seuils : les deux comptes restent inconnus plutôt que devinés
+  const counts = guide === null ? null : verdictCounts(run.banks, guide.indicators);
+  const of = `sur ${String(run.banks.length)}`;
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -77,11 +81,9 @@ export function StressResultsPage() {
                 : formatRate(headline.lowestSolvency, RATE_DIGITS),
             of: null,
           },
-          {
-            label: "Dans le rouge",
-            value: String(headline.redCount),
-            of: `sur ${String(headline.count)}`,
-          },
+          // Deux chiffres distincts (EXT-181) : « Dans le rouge » comptait aussi une banque qui résiste
+          { label: "Fragiles", value: counts === null ? "—" : String(counts.fragile), of },
+          { label: "À surveiller", value: counts === null ? "—" : String(counts.watched), of },
         ]}
       />
       <StressRunResult

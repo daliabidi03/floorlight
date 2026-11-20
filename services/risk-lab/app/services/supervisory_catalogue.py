@@ -50,6 +50,21 @@ SUPERVISORY_SOURCES = {
         measure="Ratio CET1 réel, de fin et minimum publiés par la Réserve fédérale, scénario "
         "sévèrement adverse.",
     ),
+    Authority.BOE: SupervisorySource(
+        authority=Authority.BOE,
+        name="Banque d'Angleterre, Bank Capital Stress Test 2025 (rapport sur la stabilité "
+        "financière, décembre 2025, annexe 2)",
+        url="https://www.bankofengland.co.uk/financial-stability-report/2025/december-2025",
+        data_url="https://www.bankofengland.co.uk/-/media/boe/files/financial-stability-report/"
+        "2025/financial-stability-report-december-2025",
+        licence="Chiffres cités avec leur page ; la réutilisation des publications de la Banque "
+        "d'Angleterre se demande à la Banque (à confirmer avant toute diffusion publique)",
+        retrieved_on="2026-11-20",
+        selection="Les 7 banques de l'exercice, sans exception.",
+        measure="Ratio CET1 de fin 2024 hors mesures transitoires IFRS 9, et son minimum publié "
+        "après les mesures de gestion jugées crédibles (tableau A2.1, p. 146). Le ratio de fin "
+        "de scénario n'est pas publié.",
+    ),
 }
 
 
@@ -70,7 +85,7 @@ def supervisory_results() -> tuple[SupervisoryResult, ...]:
                 country=row["country"],
                 identifier=row["identifier"],
                 cet1_start=_ratio(row["cet1_start_percent"]),
-                cet1_end=_ratio(row["cet1_end_percent"]),
+                cet1_end=_ratio(row["cet1_end_percent"]) if row["cet1_end_percent"] else None,
                 cet1_min=_ratio(row["cet1_min_percent"]),
                 minimum_origin=MinimumOrigin(row["cet1_min_origin"]),
             )

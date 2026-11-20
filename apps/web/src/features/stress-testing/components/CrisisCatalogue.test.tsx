@@ -108,4 +108,20 @@ describe("les crises rejouées et leur fiche (EXT-163, EXT-164)", () => {
     expect(await screen.findByText("Le Risk Lab ne répond pas.")).toBeVisible();
     expect(screen.getByRole("button", { name: /Réessayer/ })).toBeEnabled();
   });
+
+  it("rejoue une crise sur une banque depuis sa fiche (EXT-188)", async () => {
+    const user = userEvent.setup();
+    const replay = vi.fn();
+    stubPlatform({
+      "GET /api/v1/risk-lab/crises": () => jsonResponse(200, [SUMMARY]),
+      "GET /api/v1/risk-lab/crises/TUNISIA_2011": () => jsonResponse(200, SHEET),
+    });
+    renderWithQueryClient(<CrisisCatalogue onReplay={replay} />);
+
+    await user.click(await screen.findByRole("button", { name: /Révolution tunisienne/ }));
+    await user.click(await screen.findByRole("button", { name: "Rejouer sur une banque" }));
+
+    expect(replay).toHaveBeenCalledWith("TUNISIA_2011");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });

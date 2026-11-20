@@ -135,6 +135,55 @@ BCBS_TURMOIL_2023 = Reference(
     "2023-10",
 )
 
+
+# Références des crises ajoutées le 20/11/2026 (EXT-187, ADR-097 D4), chacune lue avant d'être citée
+FRED_GS10 = Reference(
+    "10-Year Treasury Constant Maturity Rate (GS10)",
+    "Réserve fédérale de Saint-Louis, FRED",
+    "https://fred.stlouisfed.org/series/GS10",
+    "2026",
+)
+BERNANKE_2013 = Reference(
+    "The Economic Outlook, témoignage de Ben S. Bernanke devant le Joint Economic Committee",
+    "Board of Governors of the Federal Reserve System",
+    "https://www.federalreserve.gov/newsevents/testimony/bernanke20130522a.htm",
+    "2013-05",
+)
+SNB_2015 = Reference(
+    "Swiss National Bank discontinues minimum exchange rate and lowers interest rate to -0.75%",
+    "Banque nationale suisse",
+    "https://www.snb.ch/en/publications/communication/press-releases/2015/pre_20150115",
+    "2015-01",
+)
+BOE_FSR_2016 = Reference(
+    "Financial Stability Report, juillet 2016",
+    "Banque d'Angleterre",
+    "https://www.bankofengland.co.uk/financial-stability-report/2016/july-2016",
+    "2016-07",
+)
+BOE_IR_2016 = Reference(
+    "Inflation Report, août 2016",
+    "Banque d'Angleterre",
+    "https://www.bankofengland.co.uk/inflation-report/2016/august-2016",
+    "2016-08",
+)
+BOE_YIELDS = Reference(
+    "Rendement nominal à 10 ans des emprunts d'État britanniques, moyenne annuelle (IUAAMNPY)",
+    "Banque d'Angleterre, base de données statistique (Open Government Licence v3.0)",
+    "https://www.bankofengland.co.uk/boeapps/database/",
+    "2026",
+)
+
+
+def _wdi(country: str, code: str) -> Reference:
+    return Reference(
+        f"World Development Indicators : croissance du PIB, {country}",
+        "Banque mondiale",
+        f"https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG?locations={code}",
+        "2026",
+    )
+
+
 CRISIS_STORIES: tuple[CrisisStory, ...] = (
     CrisisStory(
         code="ASIA_1997",
@@ -584,6 +633,100 @@ CRISIS_STORIES: tuple[CrisisStory, ...] = (
             FDIC_FAILURES,
             BCBS_TURMOIL_2023,
         ),
+    ),
+    CrisisStory(
+        code="TAPER_2013",
+        country="Indonésie",
+        period="Mai 2013 à 2015",
+        summary="Le 22 mai 2013, la Réserve fédérale rappelle qu'elle peut réduire le rythme de "
+        "ses achats d'actifs ; les taux longs américains montent, et la roupie indonésienne "
+        "recule face au dollar.",
+        causes=(
+            "Le signal d'un possible ralentissement des achats d'actifs de la Réserve fédérale.",
+        ),
+        bank_effects=(
+            "Une monnaie plus faible renchérit les dettes en dollars des emprunteurs locaux : le "
+            "simulateur rejoue la dépréciation, les taux et les marchés publiés pour "
+            "l'Indonésie.",
+        ),
+        figures=(),
+        timeline=(
+            TimelineEvent(
+                "2013-05-22",
+                "Ben Bernanke dit que la Réserve fédérale est prête à augmenter ou à réduire le "
+                "rythme de ses achats d'actifs.",
+                0,
+            ),
+        ),
+        references=(BERNANKE_2013, FRED_GS10, _wdi("Indonésie", "ID")),
+    ),
+    CrisisStory(
+        code="CHF_2015",
+        country="Suisse",
+        period="Janvier 2015 à 2017",
+        summary="La Banque nationale suisse abandonne le cours plancher de 1,20 franc pour un "
+        "euro et abaisse son taux à \u22120,75 %. Le choc rejoué est celui des séries annuelles, "
+        "face au dollar.",
+        causes=(
+            "Les politiques monétaires des grandes zones divergent ; l'euro se déprécie face au "
+            "dollar, et le plancher n'est plus jugé justifié.",
+        ),
+        bank_effects=(
+            "Un taux de \u22120,75 % s'applique aux avoirs à vue des banques au-delà d'un seuil "
+            "d'exemption.",
+        ),
+        figures=(
+            CitedFigure("Cours plancher abandonné", "1,20 franc pour un euro", 0),
+            CitedFigure("Taux sur les avoirs à vue au-delà du seuil", "\u22120,75 %", 0),
+            CitedFigure("Marge de fluctuation du Libor à 3 mois", "\u22121,25 % à \u22120,25 %", 0),
+        ),
+        timeline=(
+            TimelineEvent("2015-01-15", "Fin du cours plancher ; taux abaissé à \u22120,75 %.", 0),
+        ),
+        references=(
+            SNB_2015,
+            _wdi("Suisse", "CH"),
+            Reference(
+                "World Development Indicators : taux de change officiel, Suisse",
+                "Banque mondiale",
+                "https://data.worldbank.org/indicator/PA.NUS.FCRF?locations=CH",
+                "2026",
+            ),
+        ),
+    ),
+    CrisisStory(
+        code="BREXIT_2016",
+        country="Royaume-Uni",
+        period="Juin 2016 à 2018",
+        summary="Le vote du 23 juin 2016 pour quitter l'Union européenne fait chuter la livre et "
+        "les actions des banques britanniques ; la Banque d'Angleterre libère du capital et "
+        "soutient l'économie.",
+        causes=("Le résultat du référendum sur l'appartenance à l'Union européenne.",),
+        bank_effects=(
+            "Les actions des banques britanniques perdent en moyenne 20 % entre le 23 juin et le "
+            "1er juillet 2016, surtout celles tournées vers le Royaume-Uni.",
+            "Le comité de politique financière ramène le coussin contracyclique de 0,5 % à 0 % : "
+            "5,7 milliards de livres de capital libérés, jusqu'à 150 milliards de prêts possibles.",
+        ),
+        figures=(
+            CitedFigure("Baisse de la livre (indice effectif), 23 juin au 1er juillet", "9 %", 0),
+            CitedFigure("Baisse moyenne des actions des banques britanniques", "20 %", 0),
+            CitedFigure(
+                "Capital libéré par la baisse du coussin contracyclique",
+                "5,7 milliards de livres",
+                0,
+            ),
+        ),
+        timeline=(
+            TimelineEvent("2016-06-23", "Référendum : vote pour quitter l'Union européenne.", 0),
+            TimelineEvent("2016-07-01", "Coussin contracyclique ramené de 0,5 % à 0 %.", 0),
+            TimelineEvent(
+                "2016-08-04",
+                "La Banque d'Angleterre annonce un ensemble de mesures de soutien.",
+                1,
+            ),
+        ),
+        references=(BOE_FSR_2016, BOE_IR_2016, BOE_YIELDS, _wdi("Royaume-Uni", "GB")),
     ),
 )
 

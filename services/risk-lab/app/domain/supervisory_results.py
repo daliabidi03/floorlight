@@ -20,6 +20,7 @@ PERCENT = 100.0
 class Authority(StrEnum):
     EBA = "EBA"
     FED = "FED"
+    BOE = "BOE"
 
 
 class MinimumOrigin(StrEnum):
@@ -39,7 +40,8 @@ class SupervisoryResult:
     country: str
     identifier: str
     cet1_start: float
-    cet1_end: float
+    # La Banque d'Angleterre ne publie pas le ratio de fin de scénario : `None`
+    cet1_end: float | None
     cet1_min: float
     minimum_origin: MinimumOrigin
 

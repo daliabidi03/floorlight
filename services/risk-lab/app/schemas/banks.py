@@ -24,6 +24,7 @@ from app.services.bank_catalogue import (
     ReportedFigure,
     UntestedListedBank,
 )
+from app.services.islamic_comparables import IslamicComparable
 
 # ADR-095 D4 : le site du CMF n'affiche pas de conditions ; les états financiers sont une
 # publication légale ; des chiffres repris avec leur page, le document reste sur le poste
@@ -82,6 +83,16 @@ class BankSummaryResponse(CamelModel):
     )
     country: str = Field(default="TN", description="Code ISO 3166 à deux lettres")
     currency: str = Field(default="TND", description="Devise des montants : TND ou EUR")
+    authority: str = Field(
+        default="BCT",
+        description="Qui publie les chiffres : CMF (banque cotée), BCT (groupe), EBA, ou FICTIF",
+    )
+    source_url: str = Field(default="", description="Le document d'où viennent les chiffres")
+    solvency_origin: str = Field(
+        default="REPORTED",
+        description="Le ratio de solvabilité de départ : REPORTED (publié), COMPUTED (calculé "
+        "sur des chiffres publiés), ESTIMATED (non publié, estimé) ou SYNTHETIC (EXT-182)",
+    )
 
 
 class BalanceLineResponse(CamelModel):
@@ -218,7 +229,25 @@ def _indicators(bank: Bank) -> list[IndicatorResponse]:
     ]
 
 
+RWA_LABEL = "Actifs pondérés par les risques"
+
+
+def _provenance(bank: Bank, catalogue: BankCatalogue) -> tuple[str, str, str]:
+    """Qui publie, où, et si la solvabilité de départ est publiée ou estimée (EXT-182)."""
+    listed = catalogue.listed.get(bank.code)
+    if listed is not None:
+        weights = next((item for item in listed.figures if item.label == RWA_LABEL), None)
+        is_estimated = weights is not None and weights.origin is FigureOrigin.ESTIMATED
+        return "CMF", listed.source.url, "ESTIMATED" if is_estimated else "REPORTED"
+    if bank.currency == "EUR":
+        return "EBA", EBA_SOURCE.url, "REPORTED"
+    if bank.origin is DataOrigin.SYNTHETIC:
+        return "FICTIF", "", "SYNTHETIC"
+    return "BCT", SOURCE_URL, bank.origin.value
+
+
 def to_bank_summary(bank: Bank, catalogue: BankCatalogue) -> BankSummaryResponse:
+    authority, source_url, solvency_origin = _provenance(bank, catalogue)
     return BankSummaryResponse(
         code=bank.code,
         name=bank.name,
@@ -227,9 +256,12 @@ def to_bank_summary(bank: Bank, catalogue: BankCatalogue) -> BankSummaryResponse
         total_assets=bank.profile.total_assets,
         base_year=BASE_YEAR,
         indicators=_indicators(bank),
-        is_listed=bank.code in catalogue.listed,
+        is_listed=bank.code in catalogue.listed and catalogue.listed[bank.code].source.is_quoted,
         country=bank.country,
         currency=bank.currency,
+        authority=authority,
+        source_url=source_url,
+        solvency_origin=solvency_origin,
     )
 
 
@@ -320,4 +352,70 @@ def to_bank_detail(bank: Bank, catalogue: BankCatalogue) -> BankDetailResponse:
         reported=_reported(catalogue.reported_of(bank)),
         figures=[] if listed is None else _figures(listed.figures),
         source=_source(bank, listed),
+    )
+
+
+COMPARABLE_LABELS = {
+    "TOTAL_ASSETS": "Total des actifs",
+    "FINANCING": "Financements nets",
+    "DEPOSITS": "Dépôts de la clientèle",
+    "EQUITY": "Capitaux propres",
+    "NET_INCOME": "Résultat net",
+    "SOLVENCY_RATIO": "Ratio de solvabilité",
+    "CET1_RATIO": "Ratio CET1",
+}
+
+
+class ComparableFigureResponse(CamelModel):
+    code: str
+    label: str
+    value: float
+    unit: str = Field(examples=["MDT", "M AED", "%"])
+    page: int | None = Field(description="La page du document ; rien si elle n'est pas connue")
+    origin: str = Field(
+        description="REPORTED : lu tel quel ; COMPUTED : calculé sur des lignes lues"
+    )
+    note: str
+
+
+class IslamicComparableResponse(CamelModel):
+    """Une banque islamique comparable au profil non conventionnel (EXT-185)."""
+
+    code: str
+    name: str
+    country: str
+    currency: str
+    authority: str
+    source_name: str
+    source_url: str
+    is_stressed: bool = Field(description="Vrai si le simulateur peut la stresser")
+    return_on_equity: float | None = Field(description="Calculé : résultat net ÷ capitaux propres")
+    financing_share: float | None = Field(description="Calculé : financements ÷ total des actifs")
+    figures: list[ComparableFigureResponse]
+
+
+def to_islamic_comparable(comparable: IslamicComparable) -> IslamicComparableResponse:
+    return IslamicComparableResponse(
+        code=comparable.code,
+        name=comparable.name,
+        country=comparable.country,
+        currency=comparable.currency,
+        authority=comparable.authority,
+        source_name=comparable.source_name,
+        source_url=comparable.source_url,
+        is_stressed=comparable.is_stressed,
+        return_on_equity=comparable.return_on_equity,
+        financing_share=comparable.financing_share,
+        figures=[
+            ComparableFigureResponse(
+                code=item.code,
+                label=COMPARABLE_LABELS.get(item.code, item.code),
+                value=item.value,
+                unit=item.unit,
+                page=item.page,
+                origin=item.origin,
+                note=item.note,
+            )
+            for item in comparable.figures
+        ],
     )

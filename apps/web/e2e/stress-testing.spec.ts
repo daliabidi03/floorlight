@@ -106,16 +106,14 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await page.waitForLoadState("networkidle");
 
     const result = page.getByRole("table", {
-      name: "Avant et après le scénario : Banques islamiques tunisiennes (3)",
+      name: "Avant et après le scénario : Wifak Bank",
     });
     await expect(result).toBeVisible({ timeout: RUN_TIMEOUT_MS });
     await expect(result).toContainText("Ratio de solvabilité");
     await expect(result).toContainText("Financements non performants");
     await expect(page.getByText(/dépôts participatifs absorbent/)).toBeVisible();
     await expect(
-      page.getByRole("table", {
-        name: "Avant et après le scénario : Banques conventionnelles tunisiennes (19)",
-      }),
+      page.getByRole("table", { name: "Avant et après le scénario : BIAT" }),
     ).toContainText("Créances classées");
 
     await expect(
@@ -135,11 +133,10 @@ test.describe("stress testing sur la plateforme démarrée", () => {
         name: "Qu'est-ce qui sépare une banque conventionnelle d'une banque islamique ?",
       }),
     ).toBeVisible();
-    await questions.getByLabel("Seconde banque").selectOption("ISLAMIC-C");
+    // EXT-181 : les banques par défaut de l'analyste sont la BIAT et Wifak Bank, deux vraies banques
+    await questions.getByLabel("Seconde banque").selectOption("TN-WIFAK");
     // Les facteurs de l'écart, relus pour la banque choisie (la phrase de la carte est derrière ⓘ)
-    await expect(
-      questions.getByRole("list", { name: /^Banque islamique C par rapport à / }),
-    ).toBeVisible();
+    await expect(questions.getByRole("list", { name: /^Wifak Bank par rapport à / })).toBeVisible();
 
     const report = page.waitForEvent("download");
     await page.getByRole("button", { name: /^Rapport PDF/ }).click();

@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
 
 import {
   getListPublishedStressTestsQueryKey,
@@ -10,6 +11,8 @@ import {
   useWithdrawStressTest,
 } from "@/shared/lib/api/generated/risk-lab";
 import { toProblem } from "@/shared/lib/api/problem";
+
+import { labelledRun } from "../utils/bank-format";
 
 /** Les résultats officiels de l'EBA et de la Réserve fédérale, banque par banque (EXT-136). */
 export function useSupervisoryResults() {
@@ -34,8 +37,13 @@ export function usePublishedStressTests() {
 /** Un stress test publié, tel qu'il a été calculé. */
 export function usePublishedStressTest(runId: string | null) {
   const query = useGetPublishedStressTest(runId ?? "", { query: { enabled: runId !== null } });
+  const data = query.data?.status === 200 ? query.data.data : null;
+  const published = useMemo(
+    () => (data === null ? null : { ...data, run: labelledRun(data.run) }),
+    [data],
+  );
   return {
-    published: query.data?.status === 200 ? query.data.data : null,
+    published,
     problem: query.error === null ? null : toProblem(query.error),
     retry: () => void query.refetch(),
   };

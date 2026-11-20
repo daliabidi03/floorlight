@@ -11,7 +11,7 @@ import type {
 import { stubPlatform } from "@/test/fake-api";
 import { jsonResponse, renderWithQueryClient } from "@/test/render";
 
-import { EuropeanBankPicker } from "./EuropeanBankPicker";
+import { BankSearchPanel } from "./BankSearchPanel";
 import { SupervisoryComparisonCard } from "./SupervisoryComparisonCard";
 
 const COMPARISON: SupervisoryComparisonResponse = {
@@ -72,15 +72,20 @@ const BANKS: BankSummaryResponse[] = [
     indicators: [],
     country: "FR",
     currency: "EUR",
+    authority: "EBA",
+    sourceUrl: "https://www.eba.europa.eu/assets/TE2025/Full_database/883401/tr_oth.csv",
+    solvencyOrigin: "REPORTED",
   },
 ];
 
 function PickerHarness({ onPicked }: { onPicked: (codes: string[]) => void }) {
   const [codes, setCodes] = useState<string[]>([]);
   return (
-    <EuropeanBankPicker
+    <BankSearchPanel
+      banks={[]}
       values={codes}
-      room={6}
+      maxBanks={8}
+      recent={[]}
       onChange={(next) => {
         setCodes(next);
         onPicked(next);
@@ -203,11 +208,10 @@ describe("les banques européennes (EXT-172, EXT-173)", () => {
     const listCalls = () =>
       fetchSpy.mock.calls.filter(([url]) => url.endsWith("/international-banks"));
     expect(listCalls()).toHaveLength(0);
-    await user.click(screen.getByRole("button", { name: "Ajouter une banque européenne" }));
-    const field = await screen.findByRole("combobox", { name: "Banques européennes" });
+    // EXT-182 : le panneau de recherche remplace le bouton « Ajouter une banque européenne »
+    await user.type(screen.getByRole("searchbox", { name: "Rechercher une banque" }), "BNP");
     expect(listCalls()).toHaveLength(1);
-    await user.type(field, "BNP");
-    await user.click(await screen.findByRole("option", { name: /BNP Paribas/ }));
+    await user.click(await screen.findByRole("checkbox", { name: /BNP Paribas/ }));
 
     await waitFor(() => {
       expect(picked).toHaveBeenLastCalledWith(["EBA-R0MUWSFPU8MPRO8K5P83"]);

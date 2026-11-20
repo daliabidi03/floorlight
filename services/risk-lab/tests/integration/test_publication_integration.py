@@ -45,7 +45,11 @@ def test_a_severe_run_compares_the_three_levels_and_adds_the_analyses(
     islamic = next(item for item in run["liquidity"] if item["bankCode"] == "ISLAMIC-SECTOR")
     assert sector["lcrStart"] == 2.528
     assert islamic["lcrStart"] is None
-    assert {position["authority"] for position in run["peers"][0]["positions"]} == {"EBA", "FED"}
+    assert {position["authority"] for position in run["peers"][0]["positions"]} == {
+        "EBA",
+        "FED",
+        "BOE",
+    }
 
 
 def test_the_author_publishes_every_role_reads_and_nothing_is_changed(
@@ -132,11 +136,12 @@ def test_the_official_results_come_with_their_sources(
 ) -> None:
     body = api.get(SUPERVISORY, headers=authorization(READ_PUBLISHED)).json()
 
-    assert {source["authority"] for source in body["sources"]} == {"EBA", "FED"}
+    assert {source["authority"] for source in body["sources"]} == {"EBA", "FED", "BOE"}
     assert all(source["licence"] and source["dataUrl"] for source in body["sources"])
-    assert len(body["results"]) == 96
+    # 64 banques de l'EBA, 32 de la Réserve fédérale, 7 de la Banque d'Angleterre (EXT-184)
+    assert len(body["results"]) == 103
     origins = {item["authority"]: item["minimumOrigin"] for item in body["results"]}
-    assert origins == {"EBA": "COMPUTED", "FED": "PUBLISHED"}
+    assert origins == {"EBA": "COMPUTED", "FED": "PUBLISHED", "BOE": "PUBLISHED"}
 
 
 def test_a_reader_gets_the_same_transparency_as_the_analyst(

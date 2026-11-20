@@ -104,7 +104,7 @@ def test_scenarios_combine_in_a_stress_test(
     subject = str(uuid4())
     headers = authorization(subject=subject)
     code = api.post(ROUTE, json=CUSTOM, headers=headers).json()["code"]
-    request = {"bankCodes": ["ISLAMIC-A"], "scenarioCodes": ["RECESSION", code]}
+    request = {"bankCodes": ["TN-WIFAK"], "scenarioCodes": ["RECESSION", code]}
 
     assert api.post(TESTS, json=request, headers=headers).status_code == 202
     assert run_job(database_engine).status is JobStatus.SUCCEEDED
@@ -122,7 +122,7 @@ def test_a_stress_test_cannot_use_the_scenario_of_someone_else(
 
     refused = api.post(
         TESTS,
-        json={"bankCodes": ["ISLAMIC-A"], "scenarioCodes": [code]},
+        json={"bankCodes": ["TN-WIFAK"], "scenarioCodes": [code]},
         headers=authorization(subject=str(uuid4())),
     )
 
@@ -165,7 +165,8 @@ def test_the_ranking_puts_what_matters_first_with_its_consequence(
     ranking = api.get(f"{ROUTE}/rankings/CONVENTIONAL-C", headers=authorization()).json()
 
     # 8 publiés, 5 hypothétiques liés, 4 épisodes américains, 7 crises rejouées ailleurs
-    assert len(ranking) == len(built_in_scenarios()) == 24
+    # 24 scénarios et crises, plus les trois crises ajoutées le 20/11/2026 (EXT-187)
+    assert len(ranking) == len(built_in_scenarios()) == 27
     weights = [item["weight"] for item in ranking]
     assert weights == sorted(weights, reverse=True)
     assert all(0 <= item["plausibility"] <= 100 for item in ranking)

@@ -13,6 +13,7 @@ import { useStressRun, useStressRuns, useStressScenarios } from "../hooks/useStr
 import { BankPanels } from "./BankPanels";
 import { CrisisCatalogue } from "./CrisisCatalogue";
 import { InternationalBanks } from "./InternationalBanks";
+import { IslamicComparables } from "./IslamicComparables";
 import { ModelComparisonPanel } from "./ModelComparisonPanel";
 import { ScenarioEditor } from "./ScenarioEditor";
 import { ScenarioGeneration } from "./ScenarioGeneration";
@@ -35,8 +36,9 @@ const MANAGE_PERMISSION = "stress_scenario:manage";
 const SCENARIOS_AND_THRESHOLDS = "/stress-testing/scenarios-and-thresholds";
 
 /**
- * Stress testing bancaire (ST-00) : le panel de banques. Deux profils viennent de la BCT ; les six
- * autres banques sont fictives, pour comparer des profils sans juger une banque réelle (ADR-003).
+ * Stress testing bancaire (ST-00) : de vraies banques seulement (EXT-181) : les banques cotées, les
+ * deux groupes publiés par la BCT et les banques de l'EBA. Les anciens profils fictifs ne se
+ * relisent que dans l'historique.
  */
 export function StressTestingPage() {
   const { banks, problem, retry } = useBanks();
@@ -46,6 +48,8 @@ export function StressTestingPage() {
   const chosen = params.get("run") ?? runs?.[0]?.id ?? null;
   const { run } = useStressRun(chosen);
   const [tab, setTab] = useState<StressTab>("test");
+  // La crise choisie dans sa fiche (EXT-188) : le formulaire repart avec elle
+  const [replayed, setReplayed] = useState<string | null>(null);
   const canManageScenarios = useCurrentUser().hasPermission(MANAGE_PERMISSION);
   return (
     <div className="flex flex-col gap-6">
@@ -68,7 +72,13 @@ export function StressTestingPage() {
               label: "Lancer un test",
               content: (
                 <div className="flex flex-col gap-6">
-                  <StressTestForm banks={banks} scenarios={scenarios} onReloadBanks={retry} />
+                  <StressTestForm
+                    key={replayed ?? "default"}
+                    banks={banks}
+                    scenarios={scenarios}
+                    onReloadBanks={retry}
+                    initialScenario={replayed}
+                  />
                   {run !== null && (
                     <StressRunResult
                       key={run.id}
@@ -111,7 +121,14 @@ export function StressTestingPage() {
               // Les crises rejouées et leur fiche (EXT-163, EXT-164)
               value: "crises",
               label: "Crises",
-              content: <CrisisCatalogue />,
+              content: (
+                <CrisisCatalogue
+                  onReplay={(code) => {
+                    setReplayed(code);
+                    setTab("test");
+                  }}
+                />
+              ),
             },
             {
               value: "models",
@@ -130,6 +147,7 @@ export function StressTestingPage() {
                 <div className="flex flex-col gap-6">
                   <BankPanels banks={banks} />
                   <UntestedBanks />
+                  <IslamicComparables />
                   <InternationalBanks />
                   <SupervisoryComparisonCard />
                 </div>

@@ -1,7 +1,8 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Play } from "lucide-react";
 
 import { formatNumber } from "@/shared/i18n/format";
 import type { CrisisSheetResponse } from "@/shared/lib/api/generated/risk-lab";
+import { Button } from "@/shared/ui/Button";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -170,13 +171,28 @@ function Loaded({ crisis }: { crisis: CrisisSheetResponse }) {
   );
 }
 
-/** La fiche d'une crise (EXT-164), lue à son ouverture. */
-export function CrisisSheet({ code }: { code: string }) {
+/** La fiche d'une crise (EXT-164), lue à son ouverture ; « Rejouer sur une banque » (EXT-188). */
+export function CrisisSheet({ code, onReplay }: { code: string; onReplay?: () => void }) {
   const { crisis, problem, retry } = useCrisis(code, true);
   if (problem !== null) {
     return (
       <ErrorState message={problem.detail} correlationId={problem.correlationId} onRetry={retry} />
     );
   }
-  return crisis === null ? <Skeleton className="h-96 w-full" /> : <Loaded crisis={crisis} />;
+  if (crisis === null) {
+    return <Skeleton className="h-96 w-full" />;
+  }
+  return (
+    <div className="flex flex-col gap-6">
+      {onReplay !== undefined && (
+        <div>
+          <Button onClick={onReplay}>
+            <Play size={16} aria-hidden="true" />
+            Rejouer sur une banque
+          </Button>
+        </div>
+      )}
+      <Loaded crisis={crisis} />
+    </div>
+  );
 }

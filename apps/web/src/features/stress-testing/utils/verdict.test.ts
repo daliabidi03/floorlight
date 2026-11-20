@@ -7,7 +7,14 @@ import type {
 } from "@/shared/lib/api/generated/risk-lab";
 import { FAKE_STRESS_GUIDE } from "@/test/fake-stress-guide";
 
-import { demoSteps, keyFigures, verdictOf, verdictReason, watchNote } from "./verdict";
+import {
+  demoSteps,
+  keyFigures,
+  verdictCounts,
+  verdictOf,
+  verdictReason,
+  watchNote,
+} from "./verdict";
 
 const GUIDE: IndicatorGuideResponse[] = FAKE_STRESS_GUIDE.indicators;
 
@@ -37,6 +44,7 @@ function bank(overrides: Partial<BankResultResponse> = {}): BankResultResponse {
     breachYear: 2027,
     worstZone: "RED",
     currency: "TND",
+    profileNote: null,
     ...overrides,
   };
 }
@@ -111,5 +119,70 @@ describe("verdict d'un stress test (EXT-91)", () => {
       "Sa solvabilité tombe à 9,5 % au plus bas (minimum 10,0 %).",
       "Fragile : la solvabilité passe sous 10,0 % en 2027.",
     ]);
+  });
+});
+
+describe("chiffres clés de l'espace de résultats (EXT-181)", () => {
+  it("compte à part les banques fragiles et celles qui résistent avec un point à surveiller", () => {
+    const fragile = bank({ bankCode: "BIAT" });
+    const watched = bank({
+      bankCode: "WIFAK",
+      breachYear: null,
+      worstZone: "RED",
+      indicators: [
+        {
+          code: "SOLVENCY_RATIO",
+          label: "Ratio de solvabilité",
+          start: 0.145,
+          values: [0.13, 0.12, 0.118],
+          zones: ["GREEN", "ORANGE", "ORANGE"],
+        },
+        {
+          code: "ROA",
+          label: "ROA",
+          start: 0.009,
+          values: [-0.012, -0.004, 0.002],
+          zones: ["RED", "RED", "ORANGE"],
+        },
+      ],
+    });
+    const calm = bank({
+      bankCode: "UIB",
+      breachYear: null,
+      worstZone: "GREEN",
+      indicators: [
+        {
+          code: "SOLVENCY_RATIO",
+          label: "Ratio de solvabilité",
+          start: 0.16,
+          values: [0.155, 0.15, 0.149],
+          zones: ["GREEN", "GREEN", "GREEN"],
+        },
+      ],
+    });
+
+    // Avant : « Dans le rouge, 2 sur 3 » comptait aussi la banque qui résiste
+    expect(verdictCounts([fragile, watched, calm], GUIDE)).toEqual({
+      count: 3,
+      fragile: 1,
+      watched: 1,
+    });
+  });
+
+  it("ne compte pas deux fois une banque fragile qui a aussi un autre indicateur rouge", () => {
+    const both = bank({
+      indicators: [
+        ...bank().indicators,
+        {
+          code: "ROA",
+          label: "ROA",
+          start: 0.009,
+          values: [-0.012, -0.004, 0.002],
+          zones: ["RED", "RED", "ORANGE"],
+        },
+      ],
+    });
+
+    expect(verdictCounts([both], GUIDE)).toEqual({ count: 1, fragile: 1, watched: 0 });
   });
 });

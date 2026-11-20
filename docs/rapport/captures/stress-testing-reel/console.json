@@ -1,0 +1,68 @@
+{
+  "console": [],
+  "checks": [
+    {
+      "width": 1440,
+      "defaults": [
+        "BIAT",
+        "Wifak Bank"
+      ]
+    },
+    {
+      "width": 1440,
+      "searchRows": 1
+    },
+    {
+      "width": 1440,
+      "replayed": 1
+    },
+    {
+      "width": 1440,
+      "demoLabel": 6,
+      "legacyLabel": 16,
+      "fragiles": 1
+    },
+    {
+      "width": 768,
+      "defaults": [
+        "BIAT",
+        "Wifak Bank"
+      ]
+    },
+    {
+      "width": 768,
+      "searchRows": 1
+    },
+    {
+      "width": 768,
+      "replayed": 1
+    },
+    {
+      "width": 768,
+      "demoLabel": 6,
+      "legacyLabel": 16,
+      "fragiles": 1
+    },
+    {
+      "width": 390,
+      "defaults": [
+        "BIAT",
+        "Wifak Bank"
+      ]
+    },
+    {
+      "width": 390,
+      "searchRows": 1
+    },
+    {
+      "width": 390,
+      "replayed": 1
+    },
+    {
+      "width": 390,
+      "demoLabel": 5,
+      "legacyLabel": 13,
+      "fragiles": 1
+    }
+  ]
+}

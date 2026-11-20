@@ -732,6 +732,195 @@
         ]
       }
     },
+    "/api/v1/risk-lab/islamic-comparables": {
+      "get": {
+        "tags": [
+          "Banques"
+        ],
+        "summary": "Les banques islamiques comparables : Tunisie et Golfe, chaque chiffre avec sa page",
+        "operationId": "listIslamicComparables",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IslamicComparableResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listislamiccomparables"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/risk-lab/banks/{code}": {
       "get": {
         "tags": [
@@ -13245,6 +13434,24 @@
             "description": "Devise des montants : TND ou EUR",
             "default": "TND"
           },
+          "authority": {
+            "type": "string",
+            "title": "Authority",
+            "description": "Qui publie les chiffres : CMF (banque cotée), BCT (groupe), EBA, ou FICTIF",
+            "default": "BCT"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "title": "Sourceurl",
+            "description": "Le document d'où viennent les chiffres",
+            "default": ""
+          },
+          "solvencyOrigin": {
+            "type": "string",
+            "title": "Solvencyorigin",
+            "description": "Le ratio de solvabilité de départ : REPORTED (publié), COMPUTED (calculé sur des chiffres publiés), ESTIMATED (non publié, estimé) ou SYNTHETIC (EXT-182)",
+            "default": "REPORTED"
+          },
           "fullName": {
             "type": "string",
             "title": "Fullname"
@@ -13607,6 +13814,18 @@
             "title": "Currency",
             "description": "Devise des montants : TND ou EUR",
             "default": "TND"
+          },
+          "profileNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profilenote",
+            "description": "Banque fictive : « Banque fictive — démonstration » ou « Profil pédagogique (ancien) » (EXT-181) ; rien pour une vraie banque"
           }
         },
         "type": "object",
@@ -13626,7 +13845,8 @@
           "yearsBeforeBreach",
           "breachYear",
           "worstZone",
-          "currency"
+          "currency",
+          "profileNote"
         ],
         "title": "BankResultResponse"
       },
@@ -13743,6 +13963,24 @@
             "title": "Currency",
             "description": "Devise des montants : TND ou EUR",
             "default": "TND"
+          },
+          "authority": {
+            "type": "string",
+            "title": "Authority",
+            "description": "Qui publie les chiffres : CMF (banque cotée), BCT (groupe), EBA, ou FICTIF",
+            "default": "BCT"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "title": "Sourceurl",
+            "description": "Le document d'où viennent les chiffres",
+            "default": ""
+          },
+          "solvencyOrigin": {
+            "type": "string",
+            "title": "Solvencyorigin",
+            "description": "Le ratio de solvabilité de départ : REPORTED (publié), COMPUTED (calculé sur des chiffres publiés), ESTIMATED (non publié, estimé) ou SYNTHETIC (EXT-182)",
+            "default": "REPORTED"
           }
         },
         "type": "object",
@@ -14216,6 +14454,63 @@
           "disclaimer"
         ],
         "title": "ClaimProbabilityResponse"
+      },
+      "ComparableFigureResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "examples": [
+              "MDT",
+              "M AED",
+              "%"
+            ]
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page",
+            "description": "La page du document ; rien si elle n'est pas connue"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin",
+            "description": "REPORTED : lu tel quel ; COMPUTED : calculé sur des lignes lues"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "label",
+          "value",
+          "unit",
+          "page",
+          "origin",
+          "note"
+        ],
+        "title": "ComparableFigureResponse"
       },
       "ContractRequest": {
         "properties": {
@@ -15239,6 +15534,90 @@
           "costVariation"
         ],
         "title": "InsuranceDatasetResponse"
+      },
+      "IslamicComparableResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "authority": {
+            "type": "string",
+            "title": "Authority"
+          },
+          "sourceName": {
+            "type": "string",
+            "title": "Sourcename"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "title": "Sourceurl"
+          },
+          "isStressed": {
+            "type": "boolean",
+            "title": "Isstressed",
+            "description": "Vrai si le simulateur peut la stresser"
+          },
+          "returnOnEquity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returnonequity",
+            "description": "Calculé : résultat net ÷ capitaux propres"
+          },
+          "financingShare": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Financingshare",
+            "description": "Calculé : financements ÷ total des actifs"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/ComparableFigureResponse"
+            },
+            "type": "array",
+            "title": "Figures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "country",
+          "currency",
+          "authority",
+          "sourceName",
+          "sourceUrl",
+          "isStressed",
+          "returnOnEquity",
+          "financingShare",
+          "figures"
+        ],
+        "title": "IslamicComparableResponse",
+        "description": "Une banque islamique comparable au profil non conventionnel (EXT-185)."
       },
       "JobResponse": {
         "properties": {
@@ -18604,8 +18983,16 @@
             "title": "Cet1Start"
           },
           "cet1End": {
-            "type": "number",
-            "title": "Cet1End"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cet1End",
+            "description": "Fin du scénario ; rien si le superviseur ne la publie pas"
           },
           "cet1Min": {
             "type": "number",
@@ -18796,6 +19183,18 @@
           "worstZone": {
             "type": "string",
             "title": "Worstzone"
+          },
+          "profileNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profilenote",
+            "description": "Voir BankResultResponse"
           }
         },
         "type": "object",
