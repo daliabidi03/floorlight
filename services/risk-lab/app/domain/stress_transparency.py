@@ -112,7 +112,13 @@ WHY_ANSWERS = (
         "conventionnelles, les 3 banques islamiques), les banques du stress test de l'EBA, et, "
         "pour se situer, les résultats publiés par l'EBA, la Réserve fédérale et la Banque "
         "d'Angleterre : aucune n'est choisie à la main.",
-        ("BCT, rapport sur la supervision bancaire 2024", "EBA 2025", "Réserve fédérale 2026"),
+        (
+            "BCT, rapport sur la supervision bancaire 2024",
+            "CMF, états financiers 2024 des banques cotées",
+            "EBA 2025",
+            "Réserve fédérale 2026",
+            "Banque d'Angleterre 2025",
+        ),
     ),
     WhyAnswer(
         "Pourquoi 10 % de solvabilité ?",

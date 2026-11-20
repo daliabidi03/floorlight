@@ -1,4 +1,5 @@
-"""Les résultats officiels publiés, banque par banque, par l'EBA et la Réserve fédérale (EXT-136).
+"""Les résultats officiels publiés, banque par banque, par l'EBA, la Réserve fédérale et la Banque
+d'Angleterre (EXT-136, EXT-184).
 
 Écrit `app/data/supervisory-results.csv`, un petit extrait versionné : les banques
 internationales s'affichent sans `data/`, en conteneur comme en CI. Rien n'est recalculé par
@@ -11,6 +12,12 @@ notre chaîne : ce sont les chiffres des superviseurs.
   trois années du scénario adverse), et marqué comme tel.
 - **Réserve fédérale, stress test 2026** (résultats du 24/06/2026) : toutes les banques de
   l'exercice, scénario sévèrement adverse. Le minimum est **publié** par la Réserve fédérale.
+- **Banque d'Angleterre, Bank Capital Stress Test 2025** (publié le 02/12/2025, dans le rapport
+  sur la stabilité financière de décembre 2025, annexe 2, tableau A2.1, p. 146) : les sept banques
+  de l'exercice. La Banque d'Angleterre ne publie ni fichier de données ni ratio de fin de
+  scénario : les chiffres sont **relevés à la main** dans le tableau (EXT-184) ; le départ est le
+  ratio de fin 2024 hors mesures transitoires IFRS 9, le minimum celui **publié** après les
+  mesures de gestion jugées crédibles.
 
     uv run --project ../../libs/datasets python -m app.commands.build_supervisory_results ../../data
 """
@@ -120,9 +127,55 @@ def _fed() -> pd.DataFrame:
     )
 
 
+BOE_EXERCISE = "Bank Capital Stress Test 2025 de la Banque d'Angleterre"
+BOE_PAGE = 146
+# Tableau A2.1, p. 146 : CET1 au 31/12/2024 hors transitoire IFRS 9, CET1 au plus bas après les
+# mesures de gestion, levier au 31/12/2024, levier au plus bas (en %). Relevé le 20/11/2026.
+BOE_RESULTS = (
+    ("Barclays", 13.5, 9.3, 5.0, 4.2),
+    ("HSBC", 14.9, 11.9, 5.6, 5.1),
+    ("Lloyds Banking Group", 14.2, 10.9, 5.5, 4.6),
+    ("Nationwide", 19.5, 14.5, 5.2, 4.8),
+    ("NatWest Group", 13.6, 11.1, 5.0, 4.7),
+    ("Santander UK", 14.8, 10.3, 4.9, 3.9),
+    ("Standard Chartered", 14.2, 9.8, 4.8, 4.6),
+)
+
+
+def _boe() -> pd.DataFrame:
+    """Les sept banques du stress test de la Banque d'Angleterre, telles que publiées."""
+    return pd.DataFrame(
+        [
+            {
+                "authority": "BOE",
+                "exercise": BOE_EXERCISE,
+                "published_on": "2025-12-02",
+                "scenario": "Scénario du stress test 2025",
+                "bank_name": name,
+                "country": "GB",
+                "identifier": f"BOE {name}",
+                "cet1_start_percent": start,
+                # Non publié : la Banque d'Angleterre ne donne que le départ et le plus bas
+                "cet1_end_percent": None,
+                "cet1_min_percent": minimum,
+                "cet1_min_origin": "PUBLISHED",
+                "leverage_start_percent": leverage_start,
+                "leverage_min_percent": leverage_min,
+                "rwa_start": None,
+                "rwa_unit": "",
+            }
+            for name, start, minimum, leverage_start, leverage_min in BOE_RESULTS
+        ]
+    )
+
+
 def main(data: Path) -> None:
-    table = pd.concat([_eba(data), _fed()], ignore_index=True)[COLUMNS]
+    table = pd.concat([_eba(data), _fed(), _boe()], ignore_index=True)[COLUMNS]
     table = table.sort_values(["authority", "bank_name"])
+    # Une case vide (fin de scénario non publiée par la Banque d'Angleterre) ne change pas le
+    # format des autres chiffres de la colonne
+    for column in ("cet1_end_percent", "rwa_start"):
+        table[column] = pd.to_numeric(table[column])
     table.to_csv(OUTPUT, index=False, float_format="%.4f")
     sys.stdout.write(f"{len(table)} banques écrites dans {OUTPUT.name}\n")
 

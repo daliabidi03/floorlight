@@ -12,6 +12,7 @@ import { peerSentence } from "../utils/analyses";
 const AUTHORITY_TITLES: Record<string, string> = {
   EBA: "EBA 2025, scénario adverse",
   FED: "Réserve fédérale 2026, sévèrement adverse",
+  BOE: "Banque d'Angleterre 2025",
 };
 const EXPLANATION =
   "La baisse de solvabilité de la banque, au plus bas du scénario, placée parmi les baisses de CET1 " +

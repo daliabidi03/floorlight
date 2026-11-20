@@ -18653,8 +18653,16 @@
             "title": "Cet1Start"
           },
           "cet1End": {
-            "type": "number",
-            "title": "Cet1End"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cet1End",
+            "description": "Fin du scénario ; rien si le superviseur ne la publie pas"
           },
           "cet1Min": {
             "type": "number",

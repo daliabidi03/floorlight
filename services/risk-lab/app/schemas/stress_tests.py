@@ -645,7 +645,9 @@ class SupervisoryResultResponse(CamelModel):
     country: str
     identifier: str
     cet1_start: float
-    cet1_end: float
+    cet1_end: float | None = Field(
+        description="Fin du scénario ; rien si le superviseur ne la publie pas"
+    )
     cet1_min: float
     minimum_origin: str = Field(description="PUBLISHED par le superviseur, ou COMPUTED ici")
     depletion: float = Field(description="Baisse du CET1 au plus bas, en points")

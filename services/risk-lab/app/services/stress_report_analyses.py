@@ -17,7 +17,11 @@ from app.services.stress_report_layout import paragraph, rate, table, xml
 
 Styles = Mapping[str, Any]
 TOP_TORNADO_BARS = 3
-AUTHORITY_LABELS = {"EBA": "EBA 2025 (adverse)", "FED": "Fed 2026 (sév. adverse)"}
+AUTHORITY_LABELS = {
+    "EBA": "EBA 2025 (adverse)",
+    "FED": "Fed 2026 (sév. adverse)",
+    "BOE": "Banque d'Angleterre 2025",
+}
 
 
 def _names(run: Mapping[str, Any]) -> dict[str, str]:
