@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, type FakeHandler, sessionHandlers, stubPlatform } from "@/test/fake-api";
@@ -73,5 +73,14 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
     await renderAppAt(RESULTS_PATH);
 
     expect(await screen.findByRole("region", { name: FULL_RUN.scenarioName })).toBeInTheDocument();
+  });
+  it("donne deux chiffres clairs : banques fragiles et banques à surveiller (EXT-181)", async () => {
+    stubAnalyst(() => jsonResponse(200, FAKE_STRESS_GUIDE));
+    await renderAppAt(RESULTS_PATH);
+
+    const figures = await screen.findByRole("region", { name: "Le test en chiffres" });
+    expect(within(figures).getByText("Fragiles")).toBeInTheDocument();
+    expect(within(figures).getByText("À surveiller")).toBeInTheDocument();
+    expect(within(figures).queryByText("Dans le rouge")).not.toBeInTheDocument();
   });
 });

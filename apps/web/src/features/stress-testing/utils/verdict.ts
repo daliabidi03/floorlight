@@ -151,6 +151,33 @@ export function watchNote(
   return `À surveiller : ${plainName(red)} en zone rouge${when} (${ratioText(figure.worst)}).`;
 }
 
+/** Combien de banques d'un test sont fragiles, et combien résistent avec un point à surveiller. */
+export interface VerdictCounts {
+  count: number;
+  fragile: number;
+  watched: number;
+}
+
+/**
+ * Les deux chiffres clés de l'espace de résultats (EXT-181) : « Fragiles » compte exactement les
+ * verdicts « Fragile » ; « À surveiller » compte les banques qui résistent avec un autre indicateur
+ * en zone rouge. Une banque n'est jamais comptée deux fois.
+ */
+export function verdictCounts(
+  banks: readonly BankResultResponse[],
+  guide: IndicatorGuideResponse[],
+): VerdictCounts {
+  const verdicts = banks.map((bank) => ({
+    verdict: verdictOf(bank, keyFigures(bank, guide)),
+    hasWatch: watchNote(bank, guide, []) !== null,
+  }));
+  return {
+    count: banks.length,
+    fragile: verdicts.filter((item) => item.verdict === "FRAGILE").length,
+    watched: verdicts.filter((item) => item.verdict === "RESISTS" && item.hasWatch).length,
+  };
+}
+
 /** « Banques conventionnelles tunisiennes (19) » → « Les 19 banques conventionnelles tunisiennes ». */
 function bankSubject(name: string): string {
   const group = /^(.*) \((\d+)\)$/.exec(name);
