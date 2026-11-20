@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import { UserMenu } from "@/features/auth/components/UserMenu";
+import { ROLE_LABELS } from "@/features/auth/utils/roles";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { DaliButton } from "@/features/dali/components/DaliButton";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
@@ -23,7 +24,9 @@ import { SessionClock } from "./SessionClock";
 const PHONE_QUERY = "(max-width: 767px)";
 
 export function TopBar() {
-  const { hasPermission } = useCurrentUser();
+  const { account, hasPermission } = useCurrentUser();
+  const [firstRole] = account?.roles ?? [];
+  const roleLabel = firstRole === undefined ? "" : (ROLE_LABELS[firstRole] ?? firstRole);
   const canReadMarkets = hasPermission("market:read");
   const canTrade = hasPermission("order:place");
   // Sur un téléphone, la recherche est dans le dock : une seule à la fois écoute ⌘K
@@ -59,6 +62,14 @@ export function TopBar() {
         <DaliButton />
         <NotificationBell />
         <UserMenu />
+        {/* Le rôle en badge, à côté du compte et hors de son bouton : le nom du bouton reste celui
+            de son texte visible (EXT-196, WCAG 2.5.3) */}
+        {roleLabel !== "" && (
+          <span className="hidden rounded-full border border-border px-2 py-0.5 text-xs text-text-muted xl:inline">
+            <span className="sr-only">Rôle : </span>
+            {roleLabel}
+          </span>
+        )}
       </div>
     </header>
   );

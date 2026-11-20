@@ -21,9 +21,7 @@ describe("Menu du compte (SEC-01)", () => {
     await renderAppAt("/profile");
     const user = userEvent.setup();
 
-    await user.click(
-      await screen.findByRole("button", { name: "Mon compte : Démo Actif 003 Trader" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Mon compte : Démo Actif 003" }));
 
     expect(screen.getByRole("dialog")).toHaveTextContent("Démonstration");
   });
@@ -33,9 +31,7 @@ describe("Menu du compte (SEC-01)", () => {
     await renderAppAt("/profile");
     const user = userEvent.setup();
 
-    await user.click(
-      await screen.findByRole("button", { name: "Mon compte : Admin (démo) Administrateur" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
 
     const menu = screen.getByRole("dialog");
     expect(menu).toHaveTextContent("Exemple");
@@ -48,9 +44,7 @@ describe("Menu du compte (SEC-01)", () => {
     const { router } = await renderAppAt("/profile");
     const user = userEvent.setup();
 
-    await user.click(
-      await screen.findByRole("button", { name: "Mon compte : Admin (démo) Administrateur" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
     await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
 
     expect(
@@ -71,9 +65,7 @@ describe("Menu du compte (SEC-01)", () => {
     });
     await renderAppAt("/profile");
     const user = userEvent.setup();
-    await user.click(
-      await screen.findByRole("button", { name: "Mon compte : Admin (démo) Administrateur" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
     await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
     await screen.findByRole("heading", { level: 1, name: "Se connecter" });
 
@@ -89,9 +81,7 @@ describe("Menu du compte (SEC-01)", () => {
     });
     const { router } = await renderAppAt("/profile");
     const user = userEvent.setup();
-    await user.click(
-      await screen.findByRole("button", { name: "Mon compte : Admin (démo) Administrateur" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
     await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
     await screen.findByRole("heading", { level: 1, name: "Se connecter" });
 
