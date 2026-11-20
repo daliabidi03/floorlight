@@ -13,6 +13,12 @@ import { ROLE_LABELS } from "../utils/roles";
 import { AccountAvatar } from "./AccountAvatar";
 
 /** Menu du compte (barre du haut) : photo, pseudonyme, rôles, accès au profil et déconnexion. */
+/** Le premier rôle du compte, en mots : celui du badge à côté du nom. */
+function roleLabelOf(roles: readonly string[]): string {
+  const [first] = roles;
+  return first === undefined ? "" : (ROLE_LABELS[first] ?? first);
+}
+
 export function UserMenu() {
   const { account } = useCurrentUser();
   const { logout, isPending } = useLogout();
@@ -20,15 +26,20 @@ export function UserMenu() {
   return (
     <Popover.Root>
       <Popover.Trigger
-        aria-label={account === null ? "Mon compte" : `Mon compte : ${account.displayName}`}
+        // Le nom dit tout le texte visible, rôle compris (WCAG 2.5.3)
+        aria-label={
+          account === null
+            ? "Mon compte"
+            : `Mon compte : ${account.displayName} ${roleLabelOf(account.roles)}`.trim()
+        }
         className="inline-flex min-h-10 items-center gap-2 rounded-field px-2 text-sm text-text-muted hover:bg-surface-2 hover:text-text"
       >
         <AccountAvatar name={account?.displayName ?? null} pictureUrl={pictureUrl} size={28} />
         <span className="hidden max-w-40 truncate xl:inline">{account?.displayName}</span>
         {/* Le rôle en badge, à côté du nom (EXT-196) */}
-        {account?.roles[0] !== undefined && (
+        {account !== null && roleLabelOf(account.roles) !== "" && (
           <span className="hidden rounded-full border border-border px-2 py-0.5 text-xs text-text-muted xl:inline">
-            {ROLE_LABELS[account.roles[0]] ?? account.roles[0]}
+            {roleLabelOf(account.roles)}
           </span>
         )}
         {account?.isExampleAccount === true && <DataBadge kind="example" isCompact />}

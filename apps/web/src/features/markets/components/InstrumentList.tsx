@@ -137,7 +137,7 @@ const InstrumentRow = memo(function InstrumentRow({
         </span>
         {market !== undefined && <SessionStateBadge state={market.sessionState} />}
       </span>
-      <span role="cell" className="hidden text-sm leading-tight text-text-muted lg:block">
+      <span role="cell" className="hidden text-sm leading-normal text-text-muted lg:block">
         {instrument.sectorLabel ?? ASSET_CLASS_LABELS[instrument.assetClass].singular}
       </span>
       <span role="cell" className="hidden font-numeric text-sm lg:block">

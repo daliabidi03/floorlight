@@ -53,7 +53,7 @@ export function PublishPanel({
           }}
         >
           <TextField
-            label="Titre de la publication"
+            label="Titre publié"
             value={title}
             maxLength={TITLE_MAX}
             onChange={(event) => {
