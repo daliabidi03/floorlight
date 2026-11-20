@@ -6,7 +6,12 @@ import type {
   LessonEntryResponse,
 } from "@/shared/lib/api/generated/core-api";
 
-import { currentCompetitions, latestPublished, weakestCourse } from "./instructor-dashboard";
+import {
+  classAverage,
+  currentCompetitions,
+  latestPublished,
+  weakestCourse,
+} from "./instructor-dashboard";
 
 describe("le tableau de bord du formateur (EXT-126)", () => {
   it("garde les concours en cours puis à venir, sans les finis ni les archivés", () => {
@@ -44,5 +49,21 @@ describe("le tableau de bord du formateur (EXT-126)", () => {
     expect(
       weakestCourse([{ title: "Avancé", averagePassedShare: null }] as CourseAverageResponse[]),
     ).toBeNull();
+  });
+});
+
+describe("progression moyenne de la classe (EXT-203)", () => {
+  it("pondère chaque parcours par ceux qui l'ont commencé", () => {
+    const course = (startedCount: number, averagePassedShare: number | null) => ({
+      level: "BEGINNER" as const,
+      title: "",
+      lessonCount: 10,
+      startedCount,
+      averagePassedShare,
+    });
+
+    // (0,5 × 6 + 0,2 × 4) / 10 = 0,38, calculé à la main ; un parcours non commencé ne compte pas
+    expect(classAverage([course(6, 0.5), course(4, 0.2), course(0, null)])).toBeCloseTo(0.38);
+    expect(classAverage([course(0, null)])).toBeNull();
   });
 });

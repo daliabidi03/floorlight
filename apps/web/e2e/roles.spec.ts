@@ -98,7 +98,7 @@ const JOURNEYS: RoleJourney[] = [
       "/admin/role-preview",
     ],
     block: "Où en suis-je ?",
-    absent: "Où en est la classe ?",
+    absent: "Progression par parcours",
   },
   {
     role: "formateur",
@@ -122,7 +122,7 @@ const JOURNEYS: RoleJourney[] = [
       "/stress-testing",
       "/admin/users",
     ],
-    block: "Où en est la classe ?",
+    block: "Progression par parcours",
     absent: "Où en suis-je ?",
   },
   {
@@ -151,7 +151,7 @@ const JOURNEYS: RoleJourney[] = [
     ],
     // EXT-204 : la carte banques × scénarios remplace la liste du dernier test
     block: "Banques × scénarios",
-    absent: "Où en est la classe ?",
+    absent: "Progression par parcours",
   },
   {
     role: "administrateur",
@@ -159,7 +159,7 @@ const JOURNEYS: RoleJourney[] = [
     menu: ADMIN_MENU,
     forbidden: [],
     block: "Qui utilise la plateforme ?",
-    absent: "Où en est la classe ?",
+    absent: "Progression par parcours",
   },
 ];
 

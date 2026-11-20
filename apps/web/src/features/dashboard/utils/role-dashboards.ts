@@ -70,8 +70,8 @@ export const ROLE_BLOCKS: Record<DashboardRole, string[]> = {
     "Positions, marchés et widgets personnalisables",
   ],
   INSTRUCTOR: [
-    "Apprenants actifs, en difficulté, concours en cours",
-    "Où en est la classe ? Progression moyenne par parcours",
+    "Apprenants actifs, progression moyenne, en difficulté, sessions à venir",
+    "Progression par parcours",
     "Qui a besoin d'aide ?",
     "Quels concours sont ouverts ?",
     "Qu'ai-je publié dernièrement ?",

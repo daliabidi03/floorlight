@@ -23,7 +23,6 @@ import { DashboardContext } from "./DashboardContext";
 import { DashboardGuide } from "./DashboardGuide";
 import { DashboardHeroPlaceholder } from "./DashboardHeroPlaceholder";
 import { DashboardWidgets } from "./DashboardWidgets";
-import { DeferredSection } from "./DeferredSection";
 import { DashboardToolbar } from "./DashboardToolbar";
 import { DeferredWidgets } from "./DeferredWidgets";
 import { FoldedWidgets } from "./FoldedWidgets";
@@ -222,12 +221,16 @@ export function DashboardPage() {
         {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
         {portfolio !== null &&
           (isSupervisor ? (
-            // L'administrateur supervise d'abord : son portefeuille d'exemple est sous la ligne de
-            // flottaison, lu à l'approche seulement (NFR-01), sauf si le lien nomme un onglet ou
-            // un portefeuille : il l'a demandé
-            <DeferredSection isRequested={search.has("onglet") || search.has("portfolio")}>
-              {portfolioSection(portfolio)}
-            </DeferredSection>
+            // L'administrateur supervise d'abord : son portefeuille d'exemple est replié, lu à
+            // l'ouverture seulement (NFR-01), sauf si le lien nomme un onglet ou un portefeuille
+            search.has("onglet") || search.has("portfolio") ? (
+              portfolioSection(portfolio)
+            ) : (
+              // Replié (EXT-205) : le tableau de bord de l'administrateur reste celui de la plateforme
+              <FoldedWidgets label="Portefeuille d'exemple">
+                {portfolioSection(portfolio)}
+              </FoldedWidgets>
+            )
           ) : (
             portfolioSection(portfolio)
           ))}
