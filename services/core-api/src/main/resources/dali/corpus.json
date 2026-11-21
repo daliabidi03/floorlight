@@ -579,10 +579,10 @@
   {
    "id": "page:/trade",
    "kind": "PAGE",
-   "title": "Passer un ordre",
+   "title": "Terminal de trading",
    "text": "Acheter ou vendre, après un contrôle du risque. Ticket d'ordre et feu de risque avant chaque transaction.",
    "link": "/trade",
-   "source": "La page Passer un ordre",
+   "source": "La page Terminal de trading",
    "audience": "order:place"
   },
   {

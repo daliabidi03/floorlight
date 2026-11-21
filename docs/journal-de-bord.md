@@ -5,6 +5,23 @@
 
 ---
 
+## 21/11/2026 — Trader en terminal de trading (EXT-227)
+
+Branche `feat/ext227-trader`, partie de `main` `cdc6f677`. Décisions : ADR-101 D10.
+
+### Fait
+
+- « Terminal de trading » (titre de `navigation.ts` aussi) : en-tête avec exécution simulée, portefeuille actif et état de la place ; bande de la liste de suivi (cours, variation, origine ; état vide honnête) ; ticket 5/12 collant à côté de l'analyse 7/12 dès 1 280 px, l'un sous l'autre avant ; ordres du portefeuille avec une colonne par donnée, pastille achat / vente et filtre par issue (tous, en cours, exécutés, arrêtés) ; explications derrière ⓘ.
+- Corrigés en vérification : nom accessible de la bande (axe-core `label-content-name-mismatch`), notification qui couvrait « Annuler » sur la dernière ligne (série réelle), analyse écrasée à 1 024 px, ticket à défilement interne caché, état vide sans action (critique de design, sous-agent 2 sur 3). Cartes des ordres sur téléphone essayées puis retirées : un parcours attend le tableau.
+- Une série lancée juste après le redémarrage de core-api a échoué sur la mesure de latence (95e centile de `/portfolios/{id}/risk` : 340 ms ; machine en swap, JVM froide) : relancée après chauffe.
+- Vérification sur `e9de2b02` (ADR-032, sans CI) : lint, `npm run typecheck`, Vitest 1 806 (complet), suite d'interface 462 + reprises ciblées 317, infrastructure 54, Dali core-api 119 ; images `en-ligne-ext227` (web `ada6a95a9fb9`, core-api `7a90d5b914b2` ; retour : `retour-ext227`) ; série réelle **304 réussis, 0 échec**, `exit=0` ; Lighthouse téléphone 97, accessibilité 100, CLS 0 ; 7 requêtes au premier affichage, aucune 429.
+
+### Problèmes ouverts
+
+- Composants communs non touchés : carnet d'ordres (deux bulles ⓘ, licence répétée), barre d'outils du graphique, libellé du portefeuille coupé dans la liste à 390 px.
+
+---
+
 ## 21/11/2026 — Marchés en terminal de consultation (EXT-226)
 
 Branche `feat/ext226-marches`, partie de `main` `9450cee9`. Décisions : ADR-101 D1 à D9. Demande : `docs/demandes/2026-11-21-pages-trading.md`.

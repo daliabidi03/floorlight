@@ -10,10 +10,11 @@ import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 
 import { useCancelOrderAction } from "../hooks/useOrders";
-import { ORDER_TYPE_LABELS, SIDE_LABELS, SOURCE_LABELS, isActive } from "../utils/labels";
+import { ORDER_TYPE_LABELS, SOURCE_LABELS, isActive } from "../utils/labels";
 import { ModifyOrderModal } from "./ModifyOrderModal";
 import { OrderAnalysisModal } from "./OrderAnalysisModal";
 import { OrderStatusBadge } from "./OrderStatusBadge";
+import { SidePill } from "./SidePill";
 
 function CancelOrderButton({ order }: { order: OrderResponse }) {
   const cancel = useCancelOrderAction();
@@ -62,19 +63,11 @@ function columns(
       sortValue: (order) => order.createdAt,
     },
     {
-      key: "order",
-      header: "Ordre",
+      key: "symbol",
+      header: "Instrument",
       render: (order) => (
         <span className="flex flex-col">
-          <span className="font-medium text-text">
-            {SIDE_LABELS[order.side]} de {formatPlainNumber(order.quantity, 8)}{" "}
-            <span className="font-numeric">{order.symbol}</span>
-          </span>
-          <span className="text-xs text-text-muted">
-            {[ORDER_TYPE_LABELS[order.orderType], prices(order, tickSizes[order.symbol])]
-              .filter((part) => part !== "")
-              .join(" · ")}
-          </span>
+          <span className="font-numeric font-medium text-text">{order.symbol}</span>
           {order.source !== "MANUAL" && (
             <span className="text-xs text-text-muted">{SOURCE_LABELS[order.source]}</span>
           )}
@@ -83,23 +76,51 @@ function columns(
       sortValue: (order) => order.symbol,
     },
     {
+      key: "side",
+      header: "Sens",
+      render: (order) => <SidePill side={order.side} />,
+      sortValue: (order) => order.side,
+    },
+    {
+      key: "type",
+      header: "Type d'ordre",
+      render: (order) => (
+        <span className="flex flex-col">
+          <span className="whitespace-nowrap text-text">{ORDER_TYPE_LABELS[order.orderType]}</span>
+          {prices(order, tickSizes[order.symbol]) !== "" && (
+            <span className="font-numeric text-xs text-text-muted">
+              {prices(order, tickSizes[order.symbol])}
+            </span>
+          )}
+        </span>
+      ),
+      sortValue: (order) => order.orderType,
+    },
+    {
       key: "quantity",
       header: "Exécuté / total",
       glossaryCode: "partial-fill",
       isNumeric: true,
       render: (order) => (
-        <span className="flex flex-col items-end">
-          <span className="whitespace-nowrap">
-            {formatPlainNumber(order.filledQuantity, 8)} / {formatPlainNumber(order.quantity, 8)}
-          </span>
-          {order.averageFillPrice !== null && (
-            <span className="text-xs whitespace-nowrap text-text-muted">
-              à {priceText(order.averageFillPrice, tickSizes[order.symbol])}
-            </span>
-          )}
+        <span className="whitespace-nowrap">
+          {formatPlainNumber(order.filledQuantity, 8)} / {formatPlainNumber(order.quantity, 8)}
         </span>
       ),
       sortValue: (order) => Number(order.quantity),
+    },
+    {
+      key: "fillPrice",
+      header: "Prix d'exécution",
+      isNumeric: true,
+      render: (order) =>
+        order.averageFillPrice === null ? (
+          <span className="text-text-muted">—</span>
+        ) : (
+          <span className="whitespace-nowrap">
+            {priceText(order.averageFillPrice, tickSizes[order.symbol])}
+          </span>
+        ),
+      sortValue: (order) => Number(order.averageFillPrice ?? "0"),
     },
     {
       key: "status",
@@ -137,8 +158,18 @@ function columns(
   ];
 }
 
-/** Ordres d'un portefeuille (TRD-01) : statut expliqué, modification et annulation des ordres actifs. */
-export function OrdersTable({ orders }: { orders: OrderResponse[] }) {
+/**
+ * Ordres d'un portefeuille (TRD-01) : une colonne par donnée (instrument, sens, type, quantité
+ * exécutée, prix d'exécution, EXT-227), statut expliqué, modification et annulation des ordres actifs.
+ */
+export function OrdersTable({
+  orders,
+  isFiltered = false,
+}: {
+  orders: OrderResponse[];
+  /** Un filtre de statut est choisi (EXT-227) : l'état vide le dit. */
+  isFiltered?: boolean;
+}) {
   const timezone = usePreferencesStore((state) => state.timezone);
   const tickSizes = useTickSizes();
   return (
@@ -148,10 +179,17 @@ export function OrdersTable({ orders }: { orders: OrderResponse[] }) {
       rows={orders}
       getRowId={(order) => order.id}
       emptyState={
-        <EmptyState
-          title="Aucun ordre pour l'instant"
-          description="Vos ordres apparaissent ici dès leur envoi : exécutés, en attente, refusés ou annulés."
-        />
+        isFiltered ? (
+          <EmptyState
+            title="Aucun ordre dans ce groupe"
+            description="Choisissez « Tous » pour revoir chaque ordre du portefeuille."
+          />
+        ) : (
+          <EmptyState
+            title="Aucun ordre pour l'instant"
+            description="Vos ordres apparaissent ici dès leur envoi : exécutés, en attente, refusés ou annulés."
+          />
+        )
       }
     />
   );

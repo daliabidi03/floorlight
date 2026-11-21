@@ -1,0 +1,24 @@
+{
+  "console": [],
+  "words": [
+    {
+      "page": "trader-trade",
+      "words": {
+        "words": 204,
+        "prose": 186,
+        "shownWords": 143,
+        "shownProse": 129
+      }
+    },
+    {
+      "page": "trader-trade-KO",
+      "words": {
+        "words": 595,
+        "prose": 421,
+        "shownWords": 532,
+        "shownProse": 364
+      }
+    }
+  ],
+  "overflow": []
+}
