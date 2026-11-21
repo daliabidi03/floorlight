@@ -13,7 +13,7 @@ const DOT_RADIUS = 3.5;
  * est symétrique autour de zéro, pour que la hausse et la baisse se lisent pareil. Décorative : les
  * chiffres sont écrits dessous.
  */
-function TrajectoryLine({ values, years }: { values: number[]; years: number[] }) {
+function TrajectoryLine({ values, years }: { values: number[]; years: readonly number[] }) {
   const path = [0, ...values];
   const reach = Math.max(...path.map(Math.abs)) || 1;
   const xOf = (index: number) => MARGIN + (index / (path.length - 1)) * (VIEW_WIDTH - 2 * MARGIN);
@@ -67,7 +67,8 @@ export function ShockTrajectories({
 }: {
   label: string;
   shocks: ShockResponse[];
-  years: number[];
+  /** Les années du scénario, lues seulement (EXT-70). */
+  years: readonly number[];
   derived?: readonly string[];
 }) {
   return (
