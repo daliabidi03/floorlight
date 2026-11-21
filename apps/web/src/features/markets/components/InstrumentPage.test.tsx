@@ -299,14 +299,15 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     await renderAppAt("/markets/EURUSD");
     await screen.findByRole("tab", { name: "Aperçu" });
 
+    // L'Aperçu lit désormais le graphique et les aperçus des onglets (EXT-230) ; le fil
+    // d'actualités, lui, n'est lu qu'à l'ouverture de son onglet
     const asked = () => fetchSpy.mock.calls.map(([input]) => input);
-    expect(asked().some((url) => url.includes("/fundamentals"))).toBe(false);
-    expect(asked().some((url) => url.includes("/candles"))).toBe(false);
+    expect(asked().some((url) => url.includes("/market/news"))).toBe(false);
 
-    await userEvent.setup().click(screen.getByRole("tab", { name: "Fondamentaux" }));
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Actualités et sentiment" }));
 
     await waitFor(() => {
-      expect(asked().some((url) => url.includes("/fundamentals"))).toBe(true);
+      expect(asked().some((url) => url.includes("/market/news"))).toBe(true);
     });
   });
 

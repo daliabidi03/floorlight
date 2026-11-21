@@ -419,6 +419,8 @@ export function marketHandlers(
       }),
   };
   for (const detail of details) {
+    // Le graphique est aussi dans l'Aperçu (EXT-230) : sans bougies, sauf si un test en fournit
+    Object.assign(handlers, candleHandlers(detail.symbol, {}));
     handlers[`GET /api/v1/market/instruments/${detail.symbol}`] = () => jsonResponse(200, detail);
     handlers[`GET /api/v1/market/instruments/${detail.symbol}/fundamentals`] = () =>
       jsonResponse(200, fakeFundamentals(detail));

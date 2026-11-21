@@ -597,6 +597,41 @@ test.describe("marchés sur la plateforme démarrée", () => {
     expect(consoleProblems).toEqual([]);
   });
 
+  test("la fiche ouvre ses huit onglets, d'un instrument réel et d'un instrument simulé (EXT-230)", async ({
+    page,
+  }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "trader@floorlight.test");
+    const tabs = [
+      ["Aperçu", "apercu"],
+      ["Graphique", "graphique"],
+      ["Technique", "technique"],
+      ["Fondamentaux", "fondamentaux"],
+      ["Actualités et sentiment", "actualites"],
+      ["Prédiction IA", "prediction"],
+      ["Données et provenance", "donnees"],
+      ["Liens officiels", "liens"],
+    ] as const;
+    // KO : cours réels différés et comptes publiés ; SIAME : Bourse de Tunis, toujours simulée
+    for (const symbol of ["KO", "SIAME"]) {
+      await page.goto(`/markets/${symbol}`);
+      const bar = page.getByRole("tablist", { name: "Parties de la fiche" });
+      await expect(bar.getByRole("tab")).toHaveCount(tabs.length);
+      // L'Aperçu : le graphique, les chiffres de la séance et la cotation, côte à côte
+      await expect(page.getByRole("region", { name: /^Cours de / })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Cotation", exact: true })).toBeVisible();
+      for (const [label, value] of tabs) {
+        await bar.getByRole("tab", { name: label }).click();
+        await expect(page).toHaveURL(new RegExp(`/markets/${symbol}\\?onglet=${value}$`));
+        await expect(page.getByRole("tabpanel")).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: "Erreur" })).toHaveCount(0);
+      }
+      // « Trader » reste à portée dans la barre collée, avec l'instrument
+      await expect(page.getByRole("link", { name: `Trader ${symbol}` })).toBeVisible();
+    }
+    expect(consoleProblems).toEqual([]);
+  });
+
   test("les écrans des marchés respectent WCAG 2.2 AA selon axe-core", async ({ page }) => {
     await signIn(page, "analyste@floorlight.test");
 

@@ -1,5 +1,7 @@
 # Inventaire de la fiche instrument (EXT-23)
 
+> Mis à jour le 21/11/2026 (EXT-230) : l'inventaire de la fiche « terminal hybride » est dans l'[ADR-102 D1](../decisions/ADR-102-fiche-instrument-et-finitions.md). Le relevé ci-dessous est celui d'EXT-23.
+
 Relevé le 07/11/2026 dans `InstrumentPage.tsx` et `PublicInstrumentPage.tsx`, avant la refonte. Chaque ligne dit où l'élément se trouve après. Vérifié par `InstrumentPage.test.tsx` (« rien de l'ancienne fiche ne disparaît ») et `PublicInstrumentPage.test.tsx`.
 
 ## Fiche connectée

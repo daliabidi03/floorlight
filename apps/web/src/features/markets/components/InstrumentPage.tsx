@@ -1,17 +1,14 @@
 import { ViewTransition } from "react";
-import { ArrowLeftRight } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { AssetScoreCard } from "@/features/predictions/components/AssetScoreCard";
 import { MarketSignalsCard } from "@/features/predictions/components/MarketSignalsCard";
 import { SentimentCard } from "@/features/predictions/components/SentimentCard";
-import { PriceAlertCard } from "@/features/notifications/components/PriceAlertCard";
 import { TrendPredictionCard } from "@/features/predictions/components/TrendPredictionCard";
 import { BackLink } from "@/shared/ui/BackLink";
 import type { AssetClass, InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
-import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -29,7 +26,6 @@ import {
   SESSION_STATE_LABELS,
 } from "../utils/labels";
 import { instrumentTransitionName } from "../utils/view-transition";
-import { WatchButton } from "./WatchButton";
 import { InstrumentBarQuote } from "./InstrumentBarQuote";
 import { InstrumentChartCard } from "./InstrumentChartCard";
 import { InstrumentFundamentalsCard } from "./InstrumentFundamentalsCard";
@@ -37,11 +33,10 @@ import { InstrumentHistoryCard } from "./InstrumentHistoryCard";
 import { OfficialLinksCard } from "./OfficialLinksCard";
 import { NewsCard } from "./NewsCard";
 import { NonTradableBadge } from "./NonTradableBadge";
-import { InstrumentQuoteCard } from "./InstrumentQuoteCard";
-import { InstrumentTermsCard } from "./InstrumentTermsCard";
+import { InstrumentOverview } from "./InstrumentOverview";
+import { InstrumentStickyBar } from "./InstrumentStickyBar";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { TechnicalReadingsCard } from "./TechnicalReadingsCard";
-import { TradingHoursCard } from "./TradingHoursCard";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PagePurpose } from "@/shared/ui/PagePurpose";
 import { InstrumentLogo } from "./InstrumentLogo";
@@ -89,16 +84,7 @@ function instrumentTabs(instrument: InstrumentDetail, canUseAi: boolean): TabIte
     {
       value: "apercu",
       label: "Aperçu",
-      content: (
-        <div className="flex flex-col gap-6">
-          <InstrumentQuoteCard instrument={instrument} />
-          <PriceAlertCard symbol={instrument.symbol} currency={instrument.currency} />
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <InstrumentTermsCard instrument={instrument} />
-            <TradingHoursCard market={instrument.market} />
-          </div>
-        </div>
-      ),
+      content: <InstrumentOverview instrument={instrument} canUseAi={canUseAi} />,
     },
     {
       value: "graphique",
@@ -239,24 +225,15 @@ export function InstrumentPage() {
                 )}
               </span>
             </div>
-            <div className="flex flex-wrap items-start gap-2">
-              <WatchButton symbol={sheet.instrument.symbol} />
-              {sheet.instrument.isTradable && hasPermission("order:place") && (
-                <ButtonLink
-                  to={`/trade?symbol=${encodeURIComponent(sheet.instrument.symbol)}`}
-                  icon={<ArrowLeftRight size={16} aria-hidden="true" />}
-                >
-                  Trader {sheet.instrument.symbol}
-                </ButtonLink>
-              )}
-            </div>
           </header>
           <Tabs
             label="Parties de la fiche"
             value={tab}
             onValueChange={selectTab}
             stickyTopClassName="top-2"
-            aside={<InstrumentBarQuote instrument={sheet.instrument} />}
+            // L'instrument, son cours et ses actions restent à portée pendant le défilement (EXT-230)
+            isAsideAlwaysShown
+            aside={<InstrumentStickyBar instrument={sheet.instrument} />}
             items={instrumentTabs(sheet.instrument, canUseAi)}
           />
         </>

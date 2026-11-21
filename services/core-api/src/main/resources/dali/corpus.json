@@ -5860,6 +5860,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-102",
+   "kind": "DECISION",
+   "title": "ADR-102 — La fiche instrument en « terminal hybride », et les finitions des pages de trading",
+   "text": "Prolonge : EXT-23 (fiche à onglets, docs/inventaires/fiche-instrument.md), ADR-094 (requêtes, blocs différés), ADR-096 (design system), ADR-101 (pages de trading). D1 — Inventaire : rien de l'ancienne fiche ne disparaît Relevé le 21/11/2026 dans InstrumentPage.tsx (fiche connectée). La fiche publique (PublicInstrumentPage.tsx) n'est pas touchée : identique au pixel près. Vérifié par InstrumentPage.test.tsx, MarketsLive.test.tsx (chiffres de la séance dans leur rangée) et le parcours markets.spec.ts qui ouvre les huit onglets de KO (réel) et de SIAME (simulé). D2 — La barre collée porte …",
+   "link": "",
+   "source": "docs/decisions/ADR-102-fiche-instrument-et-finitions.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",
