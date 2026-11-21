@@ -17,7 +17,9 @@ export function OverviewFigure({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1 px-4 py-3">
-      <dt className="flex items-center gap-1 text-xs text-text-muted">
+      {/* Les valeurs restent alignées : chaque libellé a au moins la hauteur de sa bulle ⓘ, et deux
+          lignes sur la rangée de huit (« Matières premières » y tient sur deux) */}
+      <dt className="flex min-h-6 items-start gap-1 text-xs text-text-muted xl:min-h-[2lh]">
         {label}
         {info}
       </dt>
