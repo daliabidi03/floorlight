@@ -48,11 +48,13 @@ const LOADING_ROWS = 8;
 const SUBSCRIPTION_DELAY_MS = 150;
 /**
  * Les colonnes suivent la largeur de la liste, pas celle de l'écran (EXT-226) : dans ses 8 colonnes
- * sur 12, la liste est plus étroite que l'écran. Deux colonnes sous 32rem, quatre ensuite, les six
- * dès 40rem ; la variation garde sa largeur, « ▲ +26,20 % » ne déborde plus.
+ * sur 12, la liste est plus étroite que l'écran. Deux colonnes sous 32rem, quatre ensuite, le
+ * secteur dès 40rem, la devise dans sa colonne dès 52rem (avant, elle suit le cours). Chaque
+ * en-tête garde la place de son libellé, de son tri et de sa bulle ⓘ : aucune cible de moins de
+ * 24 px (WCAG 2.5.8).
  */
 const COLUMNS =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] @lg:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_6.5rem_minmax(0,1.5fr)] @[40rem]:grid-cols-[minmax(0,1.7fr)_minmax(0,1.6fr)_6.5rem_minmax(0,1.4fr)_minmax(0,1.1fr)_3.25rem] items-center gap-3 px-4";
+  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] @lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1.5fr)_7rem_minmax(0,1.5fr)] @[40rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,1.5fr)_7rem_minmax(0,1.4fr)_minmax(0,1.3fr)] @[52rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,1.4fr)_7rem_minmax(0,1.4fr)_minmax(0,1.2fr)_6rem] items-center gap-3 px-4";
 const NO_QUOTE = <span className="text-text-muted">—</span>;
 /**
  * En-têtes, chacun avec sa bulle du glossaire central (EXT-08) ; 4 colonnes cachées sur mobile, le
@@ -129,7 +131,13 @@ const InstrumentRow = memo(function InstrumentRow({
           NO_QUOTE
         ) : (
           <>
-            <LivePrice live={live} tickSize={instrument.tickSize} />
+            <span className="whitespace-nowrap">
+              <LivePrice live={live} tickSize={instrument.tickSize} />
+              {/* Sans colonne « Devise » (liste étroite), la devise suit le cours */}
+              <span className="font-numeric text-xs text-text-muted @[52rem]:hidden">
+                {instrument.currency}
+              </span>
+            </span>
             <span className="flex max-w-full min-w-0 items-center gap-1 text-sm whitespace-nowrap text-text-muted">
               <QuoteSourceMark
                 source={live.quote.source}
@@ -162,7 +170,7 @@ const InstrumentRow = memo(function InstrumentRow({
       >
         {instrument.sectorLabel ?? ASSET_CLASS_LABELS[instrument.assetClass].singular}
       </span>
-      <span role="cell" className="hidden font-numeric text-sm @[40rem]:block">
+      <span role="cell" className="hidden font-numeric text-sm @[52rem]:block">
         {instrument.currency}
       </span>
     </>

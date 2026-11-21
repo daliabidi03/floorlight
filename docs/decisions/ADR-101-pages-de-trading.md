@@ -29,9 +29,9 @@
 - **Mini-graphiques de tendance :** non affichés dans la veille : chacun coûte un appel par instrument (15 lignes), au-delà du budget de 15 requêtes au premier affichage. Le graphique « Évolution du cours » est en dessous.
 - **Liste de suivi vide :** « Aucun instrument suivi. » et un bouton « Suivre un instrument » qui place le curseur dans la recherche du catalogue ; aucun instrument n'y est mis à la place de l'utilisateur.
 
-## D5 — Marchés : quatre chiffres sans nouvel appel
+## D5 — Marchés : quatre chiffres lus dans les totaux du serveur
 
-Instruments (et négociables), actions (et nombre de places), places **en séance** (`OPEN` seulement, la pré-ouverture n'est pas une séance) et la prochaine séance, part réelle du catalogue entier (EXT-60). Les trois premiers sont comptés sur le catalogue et les places déjà chargés (`markets-overview.ts`, testé) ; la part réelle est celle que le serveur joint à chaque page du catalogue (ici, celle de la liste des hausses).
+Instruments (dont indices), actions (et nombre de secteurs représentés : seules les actions en ont), places **en séance** (`OPEN` seulement, la pré-ouverture n'est pas une séance) et la prochaine séance, part réelle du catalogue entier (EXT-60). Les totaux viennent d'**une page d'une ligne** du catalogue, sans filtre : le serveur y joint le nombre d'instruments, les comptes par classe et par secteur et la part réelle. Les places viennent de la liste déjà chargée. Calcul : `markets-overview.ts`, testé. La première version comptait le catalogue entier (1 105 instruments, 380 Ko) : voir D8.
 
 ## D6 — Marchés : l'évolution d'un cours et les actualités, sous la ligne de flottaison
 
@@ -42,3 +42,15 @@ Instruments (et négociables), actions (et nombre de places), places **en séanc
 ## D7 — Marchés : la mesure des mots
 
 Avant : 341 mots visibles, dont 234 de prose (le catalogue seul était à l'écran ; actualités et économie dans leurs onglets). Après : la page montre en plus la veille (noms d'instruments), trois titres d'actualité et l'agenda. Les titres d'actualité et les intitulés de publications sont des **données** (titres d'éditeurs, publications officielles), comptés comme de la prose par la mesure : le rapport donne la mesure brute et la mesure sans ces données. Les phrases d'explication des cartes de la rangée d'analyse passent derrière ⓘ ; la ligne de part réelle (EXT-60) est devenue une case chiffrée.
+
+## D8 — Marchés : le premier affichage ne lit que ce qu'il montre
+
+**Constat.** Lighthouse téléphone de `/markets` : **87 avant la refonte** (déjà sous la cible de 90), 85 après la première version. Deux charges inutiles au premier affichage : le catalogue entier (380 Ko de JSON, analysé sur le fil principal), qui ne servait qu'au filtre des actualités et aux comptes ; la bibliothèque de graphiques (174 Ko), importée par le graphique pourtant différé.
+
+**Choix.** Les comptes viennent des totaux du serveur (D5) ; le catalogue entier n'est lu que par l'onglet Actualités, le graphique différé et la liste de suivi quand elle n'est pas vide ; le graphique et sa bibliothèque sont chargés à l'approche du bloc (`React.lazy`). Résultat : **94**, accessibilité 100, CLS 0 ; 10 à 11 requêtes au premier affichage, aucune réponse 429.
+
+## D9 — Marchés : une colonne « Devise » seulement quand la liste a la place
+
+**Constat (série réelle).** Dans 8 colonnes sur 12 (690 px à 1 440 px), la colonne « Devise » de 3,25rem ne tenait ni son libellé, ni son bouton de tri, ni sa bulle ⓘ : le bouton de tri faisait 16 px de large (axe-core `target-size`, WCAG 2.5.8 ; quatre parcours en échec). Six en-têtes avec tri et bulle demandent environ 750 px.
+
+**Choix.** Quatre colonnes dès 32rem, le secteur dès 40rem, la devise dans sa colonne dès 52rem ; avant, la devise est écrite à côté du cours (« 96,99 USD ») : la donnée reste visible, aucune cible n'est réduite. La variation a une largeur fixe de 7rem (libellé, tri et bulle). Le tri par devise reste dans sa colonne quand elle est là, et le filtre par devise dans « Filtres ».
