@@ -49,7 +49,7 @@ function FocusChart({ instrument }: { instrument: InstrumentSummary }) {
         onChange={setTimeframe}
       />
       <p className="text-sm text-text-muted">
-        Cours en {instrument.currency}, une bougie par {choice.name}
+        Clôtures en {instrument.currency}, unité de temps {choice.name}
         {period === "" ? "" : `, ${period}`}.
       </p>
       {chart.isLoading && (

@@ -44,6 +44,8 @@ interface KpiCardProps {
   iconTone?: CardIconTone;
   /** Une ligne de contexte sous la valeur (« sur 71 places »), jamais une phrase d'explication. */
   context?: ReactNode;
+  /** Une bulle ⓘ à côté du libellé, avec sa propre explication (à la place du glossaire). */
+  info?: ReactNode;
 }
 
 function ChangeLine({
@@ -90,6 +92,7 @@ export function KpiCard({
   icon,
   iconTone = "info",
   context,
+  info,
 }: KpiCardProps) {
   const surface = useSurfaceClasses();
   return (
@@ -110,6 +113,7 @@ export function KpiCard({
           )}
           {label}
           {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={label} />}
+          {info}
         </p>
         {badge}
       </div>

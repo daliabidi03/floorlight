@@ -20,12 +20,8 @@ export function RealShareKpi({ realShare }: { realShare: number | null }) {
       value={realShare === null ? "—" : formatRate(realShare, 1)}
       icon={<BadgeCheck size={18} />}
       iconTone="gain"
-      context={
-        <span className="inline-flex items-center gap-1">
-          Officielles, différées ou calculées
-          <InfoBubble code="data-mode" label="Valeurs réelles" context={REAL_EXPLANATION} />
-        </span>
-      }
+      info={<InfoBubble code="data-mode" label="Valeurs réelles" context={REAL_EXPLANATION} />}
+      context="Officielles, différées ou calculées"
     />
   );
 }

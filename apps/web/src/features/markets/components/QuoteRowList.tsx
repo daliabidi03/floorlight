@@ -6,6 +6,7 @@ import type { LiveQuote } from "../api/quote-store";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { InstrumentLogo } from "./InstrumentLogo";
 import { LivePrice } from "./LivePrice";
+import { NonTradableBadge } from "./NonTradableBadge";
 import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
 
@@ -17,6 +18,10 @@ export interface QuoteRow {
   tickSize: string;
   /** Fournisseur de ses cotations réelles ; vide : toujours simulé (règle d'or 19). */
   provider: QuoteProvider | null | undefined;
+  /** Devise de cotation, écrite à côté du cours : une liste mêle USD, INR, JPY… */
+  currency: string | undefined;
+  /** Faux pour un indice : suivi, jamais négociable (ADR-009), et dit comme tel. */
+  isTradable: boolean;
 }
 
 /**
@@ -52,7 +57,10 @@ export function QuoteRowList({
               className="flex min-w-0 flex-1 flex-col hover:text-accent-text"
             >
               <span className="truncate text-sm font-medium text-text">{row.name}</span>
-              <span className="font-numeric text-xs text-text-muted">{row.symbol}</span>
+              <span className="flex items-center gap-2">
+                <span className="font-numeric text-xs text-text-muted">{row.symbol}</span>
+                {!row.isTradable && <NonTradableBadge />}
+              </span>
             </Link>
             {live === undefined ? (
               <span className="text-sm text-text-muted">—</span>
@@ -65,6 +73,9 @@ export function QuoteRowList({
                     platformSource={platformSource}
                   />
                   <LivePrice live={live} tickSize={row.tickSize} />
+                  {row.currency !== undefined && (
+                    <span className="font-numeric text-xs text-text-muted">{row.currency}</span>
+                  )}
                 </span>
                 <PriceChange quote={live.quote} />
               </span>

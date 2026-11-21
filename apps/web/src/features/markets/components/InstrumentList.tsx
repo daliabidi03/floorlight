@@ -79,7 +79,7 @@ const HEADERS: { label: string; code: GlossaryCode; className: string; column: S
   {
     label: "Devise",
     code: "quote-currency",
-    className: "hidden @[40rem]:flex",
+    className: "hidden @[52rem]:flex",
     column: "CURRENCY",
   },
 ];
@@ -311,7 +311,11 @@ export function InstrumentList({
       <p className="border-t border-border px-4 py-2 text-xs text-text-muted" aria-live="polite">
         {isLoading
           ? "Chargement des instruments…"
-          : `${formatNumber(String(instruments.length), 0)} ${instruments.length > 1 ? "affichés" : "affiché"} sur ${formatNumber(String(totalCount), 0)}${isFetchingNextPage ? " · chargement de la suite…" : ""}`}
+          : // L'espace fine insécable de fr-FR n'a presque pas de largeur : l'espace insécable se voit
+            `${formatNumber(String(instruments.length), 0)} ${instruments.length > 1 ? "affichés" : "affiché"} sur ${formatNumber(String(totalCount), 0)}${isFetchingNextPage ? " · chargement de la suite…" : ""}`.replaceAll(
+              "\u202f",
+              "\u00a0",
+            )}
       </p>
     </div>
   );

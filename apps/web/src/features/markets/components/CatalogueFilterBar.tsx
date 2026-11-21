@@ -22,8 +22,8 @@ interface CatalogueFilterBarProps {
 }
 
 /**
- * Barre de filtres de l'écran Marchés (ADR-016 D9, refonte 2 ADR-022 D10, EXT-22), une seule
- * ligne dès la tablette (la liste défile dans son cadre, EXT-226) : la recherche intelligente, les classes
+ * Barre de filtres de l'écran Marchés (ADR-016 D9, refonte 2 ADR-022 D10, EXT-22) : la recherche
+ * et « Filtres » sur une ligne, les classes d'actifs dessous (EXT-226) ; la recherche intelligente, les classes
  * d'actifs en pilules, puis le bouton « Filtres » qui ouvre les autres (place, secteur, devise,
  * ouvert maintenant, variation du jour) en disant combien sont choisis. Les filtres actifs sont
  * des pastilles sous la barre ; tout vit dans l'adresse (un lien les partage).
@@ -42,49 +42,51 @@ export function CatalogueFilterBar({
       <div
         role="group"
         aria-label="Filtres des instruments"
-        className="glass-bar z-20 flex flex-col gap-2 rounded-card border border-border p-2 md:flex-row md:items-center"
+        className="glass-bar z-20 flex flex-col gap-2 rounded-card border border-border p-2"
       >
-        <TextField
-          label="Rechercher un instrument"
-          isLabelHidden
-          type="search"
-          value={query.text}
-          onChange={(event) => {
-            onChange({ ...query, text: event.target.value });
-          }}
-          placeholder="Symbole, nom, ISIN…"
-          maxLength={50}
-          data-catalogue-search=""
-          className="min-w-0 md:w-56 md:shrink-0"
-        />
-        <div className="min-w-0 flex-1">
-          <FilterPills
-            label="Classe d'actif"
-            layout="line"
-            value={query.assetClass}
-            allOption={{
-              label: "Toutes",
-              count:
-                assetClassCounts === null
-                  ? null
-                  : assetClassCounts.reduce((sum, item) => sum + item.count, 0),
+        {/* La recherche et « Filtres » sur une ligne ; les classes d'actifs dessous, toutes visibles
+            (dans 8 colonnes sur 12, une rangée défilante en cachait la moitié, EXT-226) */}
+        <div className="flex min-w-0 items-center gap-2">
+          <TextField
+            label="Rechercher un instrument"
+            isLabelHidden
+            type="search"
+            value={query.text}
+            onChange={(event) => {
+              onChange({ ...query, text: event.target.value });
             }}
-            options={ASSET_CLASSES.map((assetClass) => ({
-              value: assetClass,
-              label: ASSET_CLASS_LABELS[assetClass].plural,
-              count: countOf(assetClassCounts, assetClass),
-            }))}
-            onChange={(assetClass) => {
-              onChange({ ...query, assetClass });
-            }}
+            placeholder="Symbole, nom, ISIN…"
+            maxLength={50}
+            data-catalogue-search=""
+            className="min-w-0 flex-1"
+          />
+          <CatalogueFiltersDialog
+            query={query}
+            facets={facets}
+            marketsByCode={marketsByCode}
+            totalCount={totalCount}
+            onChange={onChange}
           />
         </div>
-        <CatalogueFiltersDialog
-          query={query}
-          facets={facets}
-          marketsByCode={marketsByCode}
-          totalCount={totalCount}
-          onChange={onChange}
+        <FilterPills
+          label="Classe d'actif"
+          layout="wrap"
+          value={query.assetClass}
+          allOption={{
+            label: "Toutes",
+            count:
+              assetClassCounts === null
+                ? null
+                : assetClassCounts.reduce((sum, item) => sum + item.count, 0),
+          }}
+          options={ASSET_CLASSES.map((assetClass) => ({
+            value: assetClass,
+            label: ASSET_CLASS_LABELS[assetClass].plural,
+            count: countOf(assetClassCounts, assetClass),
+          }))}
+          onChange={(assetClass) => {
+            onChange({ ...query, assetClass });
+          }}
         />
       </div>
       <ActiveFilterChips

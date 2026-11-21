@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import type { InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
+import { classNames } from "@/shared/lib/class-names";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -31,20 +32,24 @@ function rowOf(instrument: InstrumentSummary): QuoteRow {
     logoUrl: instrument.logoUrl,
     tickSize: instrument.tickSize,
     provider: instrument.quoteProvider,
+    currency: instrument.currency,
+    isTradable: instrument.isTradable,
   };
 }
 
 function Section({
   title,
   icon,
+  className,
   children,
 }: {
   title: string;
   icon: ReactNode;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-1">
+    <section aria-label={title} className={classNames("flex flex-col gap-1", className)}>
       <h3 className="flex items-center gap-2 text-sm font-medium text-text-muted">
         {icon}
         {title}
@@ -105,6 +110,8 @@ export function MarketIntelligence({
       logoUrl: instrument?.logoUrl,
       tickSize: instrument?.tickSize ?? "0.01",
       provider: instrument?.quoteProvider,
+      currency: instrument?.currency ?? item.currency ?? undefined,
+      isTradable: instrument?.isTradable ?? true,
     };
   });
   const symbols = [
@@ -120,8 +127,9 @@ export function MarketIntelligence({
       description={`Les ${String(MOVERS_COUNT)} plus fortes hausses et baisses depuis la clôture de la veille, classées par le serveur, puis les instruments que vous suivez.`}
       className="flex h-full flex-col"
     >
-      {/* Pleine largeur (tablette, 1 024 px) : les trois listes côte à côte ; à droite du catalogue, l'une sous l'autre */}
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1">
+      {/* Pleine largeur (768 et 1 024 px) : hausses et baisses côte à côte, la liste de suivi dessous ;
+          à droite du catalogue, l'une sous l'autre */}
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-1">
         <Section
           title="Plus fortes hausses"
           icon={<TrendingUp size={16} className="text-gain-text" aria-hidden="true" />}
