@@ -38,7 +38,10 @@ async function showHistory(executions: FakeHandler) {
     ...sessionHandlers(TRADER),
     ...marketHandlers(),
     "GET /api/v1/portfolios": () => jsonResponse(200, [PORTFOLIO]),
-    "GET /api/v1/executions": executions,
+    // Les chiffres de la page (EXT-229) demandent des pages d'une ligne : elles ont leur réponse,
+    // les demandes du tableau gardent celles du test
+    "GET /api/v1/executions": (init, url) =>
+      url.searchParams.get("size") === "1" ? page([], 0) : executions(init, url),
   });
   await renderAppAt("/transactions");
 }
@@ -193,7 +196,12 @@ describe("Historique des transactions (TRD-05)", () => {
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     expect(await blobs[0]?.text()).toContain("Total USD;2 exécutions");
 
+    // Le dictionnaire s'ouvre dans un panneau (EXT-229) ; son fichier reste téléchargeable
     await user.click(screen.getByRole("button", { name: "Dictionnaire des colonnes" }));
+    const dictionary = await screen.findByRole("dialog", { name: "Dictionnaire des colonnes" });
+    await user.click(
+      await within(dictionary).findByRole("button", { name: "Télécharger le fichier" }),
+    );
     await waitFor(() => {
       expect(blobs).toHaveLength(2);
     });

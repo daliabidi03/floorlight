@@ -1,7 +1,8 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { ORDER_TYPE_LABELS, SIDE_LABELS, SOURCE_LABELS } from "@/features/trading/utils/labels";
+import { SidePill } from "@/features/trading/components/SidePill";
+import { ORDER_TYPE_LABELS, SOURCE_LABELS } from "@/features/trading/utils/labels";
 import { formatDateTime, formatNumber, formatPlainNumber } from "@/shared/i18n/format";
 import type {
   ExecutionHistoryItemResponse,
@@ -58,12 +59,12 @@ export function HistoryTable({
     },
     { header: "Portefeuille", render: (item) => portfolioNames.get(item.portfolioId) ?? "—" },
     { header: "Instrument", sort: "SYMBOL", render: (item) => item.symbol },
-    { header: "Sens", render: (item) => SIDE_LABELS[item.side] },
+    { header: "Sens", render: (item) => <SidePill side={item.side} /> },
     {
       header: "Type d'ordre",
       render: (item) => (
         <>
-          <span className="block">{ORDER_TYPE_LABELS[item.orderType]}</span>
+          <span className="block whitespace-nowrap">{ORDER_TYPE_LABELS[item.orderType]}</span>
           {item.source !== "MANUAL" && (
             <span className="block text-xs text-text-muted">{SOURCE_LABELS[item.source]}</span>
           )}

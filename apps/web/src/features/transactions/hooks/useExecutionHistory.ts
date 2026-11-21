@@ -4,7 +4,6 @@ import { useSearchParams } from "react-router";
 
 import { usePortfolios } from "@/features/portfolios/hooks/usePortfolios";
 import {
-  getExportExecutionsDictionaryUrl,
   getExportExecutionsUrl,
   type ListExecutionsSort,
   useListExecutions,
@@ -30,7 +29,8 @@ const CSV_MEDIA_TYPE = "text/csv";
 /**
  * Historique des transactions (TRD-05) : la vue (filtres, tri, page) vit dans l'adresse ; le serveur
  * filtre, trie et découpe en pages. L'export détaillé (EXT-147) est écrit par le serveur : tous les
- * résultats des filtres, dates dans le fuseau de l'utilisateur, et son dictionnaire des colonnes.
+ * résultats des filtres, dates dans le fuseau de l'utilisateur ; son dictionnaire des colonnes est
+ * lu dans un panneau (`ColumnDictionaryPanel`, EXT-229).
  */
 export function useExecutionHistory() {
   const [search, setSearch] = useSearchParams();
@@ -72,15 +72,6 @@ export function useExecutionHistory() {
     }
   }
 
-  async function exportDictionary() {
-    try {
-      const file = await fetchFileWithHeaders(getExportExecutionsDictionaryUrl(), CSV_MEDIA_TYPE);
-      downloadBlob("dictionnaire-historique-floorlight.csv", file.file);
-    } catch (error) {
-      notify({ tone: "error", title: "Export impossible", description: toProblem(error).detail });
-    }
-  }
-
   return {
     view,
     items: data?.items ?? [],
@@ -108,7 +99,6 @@ export function useExecutionHistory() {
       setSearch(searchFromView({ ...view, page }));
     },
     exportCsv,
-    exportDictionary,
     isExporting,
   };
 }
