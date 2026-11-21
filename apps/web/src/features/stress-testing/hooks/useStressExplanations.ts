@@ -3,7 +3,8 @@ import { toProblem } from "@/shared/lib/api/problem";
 
 /** Quels chocs et quels canaux pèsent, pour chaque banque du test (XAI-ST-02, XAI-ST-04). */
 export function useStressExplanations(runId: string) {
-  const query = useGetStressExplanations(runId);
+  // Rien à lire sans test : jamais « /stress-tests//explanations » (400) pendant le chargement
+  const query = useGetStressExplanations(runId, { query: { enabled: runId !== "" } });
   return {
     explanations: query.data?.status === 200 ? query.data.data : null,
     problem: query.error === null ? null : toProblem(query.error),

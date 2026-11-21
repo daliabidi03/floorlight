@@ -1,189 +1,155 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { Play } from "lucide-react";
+import { useId } from "react";
 
-import type {
-  BankSummaryResponse,
-  ScenarioResponse,
-  Severity,
-} from "@/shared/lib/api/generated/risk-lab";
+import type { BankSummaryResponse, ScenarioResponse } from "@/shared/lib/api/generated/risk-lab";
 import { Button } from "@/shared/ui/Button";
-import { Card } from "@/shared/ui/Card";
 import { JobProgress } from "@/shared/ui/JobProgress";
 import { Notice } from "@/shared/ui/Notice";
-import { TogglePill } from "@/shared/ui/TogglePill";
 
-import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
-
-import { useFollowedRiskJob } from "../hooks/useFollowedRiskJob";
-import { useRunningStressJob, useStartStress } from "../hooks/useStressTests";
-import { defaultBanks, readRecentBanks, rememberBanks } from "../utils/bank-search";
-import { resultsPath } from "../utils/launch-steps";
-import { SCENARIO_SOURCES } from "../utils/scenario-sources";
-import { BankSearchPanel } from "./BankSearchPanel";
+import type { StressLaunch } from "../hooks/useStressLaunch";
+import { SEVERITY_LABELS } from "../utils/analyses";
+import { yearSpan } from "../utils/stress-results";
 import { LaunchSteps } from "./LaunchSteps";
-import { SeveritySelector } from "./SeveritySelector";
+import { BankTile } from "./terminal/BankTile";
+import { ScenarioTile } from "./terminal/ScenarioTile";
+import { SeverityTile } from "./terminal/SeverityTile";
 
-const MAX_COMBINED = 4;
-// Le plus de banques qu'un test accepte (risk-lab, StressTestRequest)
-const MAX_BANKS = 8;
+/** « BIAT +1 · Récession · Modéré · 2025–2027 » : ce que le bouton va lancer. */
+function launchSummary(launch: StressLaunch, banks: BankSummaryResponse[]): string {
+  const first = banks.find((bank) => bank.code === launch.chosenBanks[0]);
+  const others = launch.chosenBanks.length - 1;
+  const bank = first === undefined ? "" : `${first.name}${others > 0 ? ` +${String(others)}` : ""}`;
+  const scenario =
+    launch.chosenScenarios.length > 1
+      ? `${String(launch.chosenScenarios.length)} scénarios`
+      : (launch.chosenScenarios[0]?.name ?? "");
+  const years = launch.chosenScenarios[0]?.years ?? [];
+  return [bank, scenario, SEVERITY_LABELS[launch.severity], years.length > 0 ? yearSpan(years) : ""]
+    .filter((part) => part !== "")
+    .join(" · ");
+}
 
-/** Choisir les banques et le scénario, lancer le stress test (ST-00). */
+/** « Lancer le test » (EXT-217) : la grande case d'action, le vrai lancement, ou pourquoi pas. */
+function LaunchTile({ launch, summary }: { launch: StressLaunch; summary: string }) {
+  const summaryId = useId();
+  const reasonId = useId();
+  const isDisabled = launch.blockedReason !== null || launch.isStarting;
+  return (
+    <section
+      aria-label="Lancer le test"
+      className="flex h-full flex-col justify-center gap-2 rounded-card border border-gain/50 bg-gain/10 p-5"
+    >
+      <button
+        type="submit"
+        aria-label="Lancer le test"
+        aria-describedby={`${summaryId}${launch.blockedReason === null ? "" : ` ${reasonId}`}`}
+        disabled={isDisabled}
+        className="group flex flex-col items-center gap-2 rounded-card px-3 py-3 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent enabled:hover:bg-gain/10 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <Play size={36} aria-hidden="true" className="fill-gain text-gain" />
+        <span className="font-display text-xl text-gain-text">
+          {launch.isStarting ? "Envoi…" : "Lancer le test"}
+        </span>
+      </button>
+      <p id={summaryId} className="text-center text-sm text-text-muted">
+        {summary}
+      </p>
+      {launch.blockedReason !== null && (
+        <p id={reasonId} className="text-center text-xs text-text-muted">
+          {launch.blockedReason}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Lancer un stress test (ST-00) : la rangée de configuration du terminal (EXT-214 à EXT-217) : banque, scénario, sévérité, puis la
+ * case qui lance le vrai calcul. Sur un téléphone, « Lancer » vient juste après la banque. Le suivi
+ * du calcul, ses étapes et l'annulation s'affichent sous la rangée.
+ */
 export function StressTestForm({
+  launch,
   banks,
   scenarios,
   onReloadBanks,
-  initialScenario = null,
 }: {
+  launch: StressLaunch;
   banks: BankSummaryResponse[];
   scenarios: ScenarioResponse[];
-  /** Relire le panel de banques, quand il est arrivé vide. */
   onReloadBanks: () => void;
-  /** Le scénario choisi ailleurs, par exemple « Rejouer sur une banque » d'une crise (EXT-188). */
-  initialScenario?: string | null;
 }) {
-  const roles = useCurrentUser().account?.roles ?? [];
-  // Les banques du rôle cochées d'abord (ADR-097 D2), jusqu'au premier choix de l'utilisateur ;
-  // un panel arrivé après coup (Réessayer) reçoit donc aussi les siennes
-  const [picked, setPicked] = useState<string[] | null>(null);
-  const chosenBanks = picked ?? defaultBanks(roles, banks);
-  const [recent] = useState(readRecentBanks);
-  const [scenarioCodes, setScenarioCodes] = useState(
-    initialScenario !== null && scenarios.some((item) => item.code === initialScenario)
-      ? [initialScenario]
-      : scenarios[0] === undefined
-        ? []
-        : [scenarios[0].code],
-  );
-  const [severity, setSeverity] = useState<Severity>("MODERATE");
-  const stress = useStartStress();
-  // Un test lancé avant de quitter la page se suit à nouveau en revenant (EXT-175)
-  const runningJobId = useRunningStressJob();
-  const { job, cancel, isCancelling } = useFollowedRiskJob(
-    stress.jobId ?? runningJobId,
-    stress.refresh,
-  );
-  const isRunning = job !== null && (job.status === "QUEUED" || job.status === "RUNNING");
-  const navigate = useNavigate();
-  const readyRunId = job?.status === "SUCCEEDED" ? job.resultId : null;
-  useEffect(() => {
-    // Prêt : l'utilisateur est emmené dans l'espace de résultats de ce test (EXT-176)
-    if (readyRunId !== null) {
-      void navigate(resultsPath(readyRunId));
-    }
-  }, [readyRunId, navigate]);
-  const chosen = scenarios.filter((item) => scenarioCodes.includes(item.code));
+  const { job } = launch;
   return (
-    <Card title="Lancer un stress test">
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          rememberBanks(chosenBanks);
-          stress.start(chosenBanks, scenarioCodes, severity);
-        }}
-      >
-        {/* Les trois origines d'un scénario (EXT-162), chacune avec sa phrase */}
-        {SCENARIO_SOURCES.map((group) => {
-          const items = scenarios.filter((item) =>
-            (group.kinds as readonly string[]).includes(item.kind),
-          );
-          return items.length === 0 ? null : (
-            <fieldset key={group.title} className="flex flex-col gap-2">
-              <legend className="text-sm font-medium text-text">{group.title}</legend>
-              <p className="-mt-1 text-sm text-text-muted">{group.text}</p>
-              <div className="flex flex-wrap gap-2">
-                {items.map((item) => (
-                  <TogglePill
-                    key={item.code}
-                    label={item.name}
-                    isPressed={scenarioCodes.includes(item.code)}
-                    onChange={(isPressed) => {
-                      setScenarioCodes(
-                        isPressed
-                          ? [...scenarioCodes, item.code].slice(-MAX_COMBINED)
-                          : scenarioCodes.filter((code) => code !== item.code),
-                      );
-                    }}
-                  />
-                ))}
-              </div>
-            </fieldset>
-          );
-        })}
-        <p className="text-sm text-text-muted">
-          {chosen.length > 1
-            ? `${String(chosen.length)} scénarios combinés : leurs chocs s'additionnent.`
-            : (chosen[0]?.description ?? "Choisissez au moins un scénario.")}
-        </p>
-        <SeveritySelector value={severity} onChange={setSeverity} scenarios={chosen} />
-        {/* min-w-0 : un fieldset garde sinon la largeur de son tableau, plus large qu'un téléphone */}
-        <fieldset className="flex min-w-0 flex-col gap-2">
-          <legend className="text-sm font-medium text-text">Banques à tester</legend>
-          {banks.length === 0 && (
-            // Jamais une liste vide sans explication (lot 9, critique à 768 px)
-            <div className="flex flex-wrap items-center gap-3 text-sm text-text-muted">
-              <p>Aucune banque disponible pour l'instant : le panel arrive avec la plateforme.</p>
-              <Button variant="secondary" size="sm" onClick={onReloadBanks}>
-                Réessayer
-              </Button>
-            </div>
-          )}
-          {banks.length > 0 && (
-            <BankSearchPanel
-              banks={banks}
-              values={chosenBanks}
-              onChange={(values) => {
-                setPicked(values.slice(0, MAX_BANKS));
-              }}
-              maxBanks={MAX_BANKS}
-              recent={recent}
-            />
-          )}
-        </fieldset>
-        <div>
-          <Button
-            type="submit"
-            disabled={
-              chosenBanks.length === 0 ||
-              scenarioCodes.length === 0 ||
-              stress.isStarting ||
-              isRunning
-            }
-          >
-            {stress.isStarting ? "Envoi…" : "Lancer le test"}
-          </Button>
+    <form
+      aria-label="Lancer un stress test"
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        launch.launch();
+      }}
+    >
+      <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-[3fr_3.5fr_2.5fr_3fr]">
+        {/* Bureau : l'ordre du DOM. Téléphone et tablette : « Lancer » juste après la banque */}
+        <div className="order-1 min-w-0 xl:order-none">
+          <BankTile
+            banks={banks}
+            chosen={launch.chosenBanks}
+            recent={launch.recent}
+            onChange={launch.setBanks}
+            onReload={onReloadBanks}
+          />
         </div>
-      </form>
-      {stress.problem !== null && (
-        <div className="mt-4">
-          <Notice tone="error" title="Stress test refusé">
-            {stress.problem.detail}
-          </Notice>
+        <div className="order-3 min-w-0 xl:order-none">
+          <ScenarioTile
+            scenarios={scenarios}
+            chosenCodes={launch.scenarioCodes}
+            severity={launch.severity}
+            onToggle={launch.toggleScenario}
+          />
         </div>
+        <div className="order-4 min-w-0 xl:order-none">
+          <SeverityTile
+            value={launch.severity}
+            onChange={launch.setSeverity}
+            scenarios={launch.chosenScenarios}
+          />
+        </div>
+        <div className="order-2 min-w-0 xl:order-none">
+          <LaunchTile launch={launch} summary={launchSummary(launch, banks)} />
+        </div>
+      </div>
+      {launch.problem !== null && (
+        <Notice tone="error" title="Stress test refusé">
+          {launch.problem.detail}
+        </Notice>
       )}
-      {isRunning && (
-        <div className="mt-4 flex flex-col gap-3">
+      {launch.isRunning && job !== null && (
+        <div className="flex flex-col gap-3">
           <LaunchSteps progress={job.progress} status={job.status} message={job.message} />
           <div>
-            <Button variant="secondary" size="sm" onClick={cancel} disabled={isCancelling}>
-              {isCancelling ? "Annulation…" : "Annuler le test"}
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={launch.cancel}
+              disabled={launch.isCancelling}
+            >
+              {launch.isCancelling ? "Annulation…" : "Annuler le test"}
             </Button>
           </div>
         </div>
       )}
       {job !== null && (job.status === "FAILED" || job.status === "CANCELLED") && (
-        <div className="mt-4">
-          <JobProgress
-            title="Stress test"
-            status={job.status}
-            progress={job.progress}
-            message={job.message}
-            error={job.error}
-            onCancel={cancel}
-            isCancelling={isCancelling}
-          />
-        </div>
+        <JobProgress
+          title="Stress test"
+          status={job.status}
+          progress={job.progress}
+          message={job.message}
+          error={job.error}
+          onCancel={launch.cancel}
+          isCancelling={launch.isCancelling}
+        />
       )}
-    </Card>
+    </form>
   );
 }

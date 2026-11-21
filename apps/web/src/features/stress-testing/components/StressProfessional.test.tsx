@@ -51,8 +51,9 @@ describe("Risk Lab professionnel (EXT-135 à EXT-141)", () => {
 
     const levels = await screen.findByRole("radiogroup", { name: "Niveau de sévérité" });
     await user.click(within(levels).getByRole("radio", { name: "Sévère" }));
-    // Les trajectoires du niveau choisi, année par année (EXT-169)
-    const trajectories = screen.getByRole("list", { name: /Récession.*Sévère/ });
+    // Les trajectoires du niveau choisi, année par année (EXT-169), dans la bulle de la case (EXT-216)
+    await user.click(screen.getByRole("button", { name: "Chocs année par année" }));
+    const trajectories = await screen.findByRole("list", { name: /Récession.*Sévère/ });
     expect(flat(trajectories.textContent)).toContain("-8,0 pt");
     await user.click(screen.getByRole("button", { name: "Lancer le test" }));
 
@@ -68,6 +69,8 @@ describe("Risk Lab professionnel (EXT-135 à EXT-141)", () => {
     const user = userEvent.setup();
     stubAnalyst();
     await renderAppAt("/stress-testing");
+    // Un onglet des données détaillées (EXT-223)
+    await user.click(await screen.findByRole("tab", { name: "Analyses du superviseur" }));
 
     const card = await screen.findByRole("region", { name: "Ce qu'un superviseur regarde" });
     expect(within(card).getByText("Fragile")).toBeVisible();
@@ -99,6 +102,8 @@ describe("Risk Lab professionnel (EXT-135 à EXT-141)", () => {
         }),
     });
     await renderAppAt("/stress-testing");
+    // La publication est avec le scénario joué, dans « Résultats complets » (EXT-223)
+    await user.click(await screen.findByRole("tab", { name: "Résultats complets" }));
 
     await user.click(await screen.findByRole("button", { name: "Publier" }));
 
@@ -113,7 +118,9 @@ describe("Risk Lab professionnel (EXT-135 à EXT-141)", () => {
     stubAnalyst();
     await renderAppAt("/stress-testing");
 
-    await user.click(await screen.findByRole("tab", { name: "Banques" }));
+    // La bibliothèque est repliée sous le terminal (EXT-223)
+    await user.click(await screen.findByRole("button", { name: "Bibliothèque" }));
+    await user.click(screen.getByRole("tab", { name: "Banques" }));
     const card = await screen.findByRole("region", { name: "Banques internationales" });
     expect(within(card).getByText("BNP Paribas S.A.")).toBeVisible();
     expect(within(card).getByText("calculé")).toBeVisible();
@@ -141,6 +148,7 @@ describe("Stress tests publiés, en lecture seule (EXT-138)", () => {
   }
 
   it("liste les tests publiés et en lit un sans réglage ni lancement", async () => {
+    const user = userEvent.setup();
     stubTrader({
       "GET /api/v1/risk-lab/published-stress-tests": () =>
         jsonResponse(200, [
@@ -166,6 +174,8 @@ describe("Stress tests publiés, en lecture seule (EXT-138)", () => {
     await renderAppAt("/stress-testing/published");
 
     expect(await screen.findByText("1 sur 1 sous le minimum")).toBeVisible();
+    // Un onglet des données détaillées (EXT-223)
+    await user.click(await screen.findByRole("tab", { name: "Analyses du superviseur" }));
     expect(
       await screen.findByRole("region", { name: "Ce qu'un superviseur regarde" }),
     ).toBeVisible();

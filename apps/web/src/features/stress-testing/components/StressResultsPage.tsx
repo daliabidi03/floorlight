@@ -1,6 +1,8 @@
+import { RotateCcw } from "lucide-react";
 import { useParams } from "react-router";
 
 import { formatDateTime, formatRate } from "@/shared/i18n/format";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { KeyFigures } from "@/shared/ui/KeyFigures";
@@ -12,15 +14,18 @@ import { useStressGuide } from "../hooks/useStressGuide";
 import { useStressRun, useStressRuns } from "../hooks/useStressTests";
 import { SEVERITY_LABELS } from "../utils/analyses";
 import { runHeadline } from "../utils/launch-steps";
+import { relaunchPath } from "../utils/terminal";
 import { verdictCounts } from "../utils/verdict";
-import { StressRunResult } from "./StressRunResult";
+import { RunView } from "./terminal/RunView";
+import { TerminalHeader } from "./terminal/TerminalHeader";
 
 const RATE_DIGITS = 1;
 
 /**
- * L'espace de résultats d'un stress test (EXT-176) : où l'on arrive quand le calcul est prêt, et
- * où l'on revient depuis Mes analyses. Le test en deux chiffres, puis verdict, indicateurs,
- * trajectoires, banques, sensibilités, sévérités et sources.
+ * L'espace de résultats d'un stress test (EXT-176), dans la grammaire du terminal (EXT-223) : où
+ * l'on arrive quand le calcul est prêt, et où l'on revient depuis Mes analyses. Le test en trois
+ * chiffres, puis le verdict et l'évolution, les pertes, la comparaison et les questions clés, l'espace
+ * XAI et les données détaillées. Pas de configuration : « Relancer avec ces paramètres ».
  */
 export function StressResultsPage() {
   const { runId = "" } = useParams();
@@ -56,10 +61,11 @@ export function StressResultsPage() {
   const of = `sur ${String(run.banks.length)}`;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
+      <TerminalHeader
         title={run.scenarioName}
+        currentCrumb="Résultats"
         isEntityTitle
-        backLink={{ to: "/stress-testing", label: "Stress testing" }}
+        run={{ id: run.id, name: run.scenarioName, computedAt: run.computedAt }}
         badges={
           <>
             <DataBadge kind="simulated" />
@@ -68,6 +74,16 @@ export function StressResultsPage() {
               {formatDateTime(run.computedAt)}
             </span>
           </>
+        }
+        extraActions={
+          <ButtonLink
+            to={relaunchPath(run)}
+            variant="secondary"
+            size="sm"
+            icon={<RotateCcw size={16} aria-hidden="true" />}
+          >
+            Relancer avec ces paramètres
+          </ButtonLink>
         }
       />
       <KeyFigures
@@ -86,7 +102,8 @@ export function StressResultsPage() {
           { label: "À surveiller", value: counts === null ? "—" : String(counts.watched), of },
         ]}
       />
-      <StressRunResult
+      <RunView
+        key={run.id}
         run={run}
         banks={banks ?? []}
         isPublished={runs?.find((item) => item.id === run.id)?.isPublished === true}

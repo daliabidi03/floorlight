@@ -14,13 +14,17 @@ interface SegmentedControlProps<T extends string> {
   value: T;
   options: SegmentedOption<T>[];
   onChange: (value: T) => void;
-  /** Large : pleine largeur, pour un choix qui engage (acheter ou vendre). */
-  size?: "regular" | "large";
+  /**
+   * Large : pleine largeur, pour un choix qui engage (acheter ou vendre). Compact : pleine largeur
+   * en parts égales, dans une case étroite (sévérité du terminal de risque, EXT-216).
+   */
+  size?: "regular" | "large" | "compact";
 }
 
 const GROUP_CLASSES = {
   regular: "inline-flex max-w-full flex-wrap",
   large: "grid auto-cols-fr grid-flow-col",
+  compact: "grid w-full auto-cols-fr grid-flow-col",
 } as const;
 
 // Choix large : texte et fond inversés, net sans emprunter les couleurs de gain et de perte
@@ -29,6 +33,8 @@ const ITEM_CLASSES = {
     "min-h-10 min-w-10 px-3 text-sm hover:text-text data-[state=on]:bg-surface-1 data-[state=on]:font-medium data-[state=on]:text-text",
   large:
     "min-h-12 px-4 text-base font-semibold hover:text-text data-[state=on]:bg-text data-[state=on]:text-bg",
+  compact:
+    "min-h-10 min-w-0 px-1.5 text-xs hover:text-text data-[state=on]:bg-surface-1 data-[state=on]:font-medium data-[state=on]:text-text",
 } as const;
 
 /**

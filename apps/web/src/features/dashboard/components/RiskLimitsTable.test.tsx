@@ -49,13 +49,15 @@ describe("les limites du risque en chiffres (EXT-211)", () => {
     expect(equities).toHaveTextContent(/92,5\s%, au-delà du blocage80\s%90\s%/);
     // 0,4136 % arrondi au centième ; pas de seuil de blocage : un tiret
     expect(within(valueAtRisk).getByRole("rowheader")).toHaveTextContent("VaR 95 % à 1 jour");
+    // « 1 jour » insécable : jamais « 1 » seul en fin de ligne sur un téléphone
+    expect(within(valueAtRisk).getByRole("rowheader").textContent).toContain("1\u00a0jour");
     expect(valueAtRisk).toHaveTextContent(/0,41\s%3\s%—/);
   });
 
   it("montre les trois limites les plus sollicitées, et rien sans limite", () => {
     const { rerender } = render(<RiskLimitsTable usages={[VAR, ...SMALL_POSITIONS]} />);
     expect(screen.getAllByRole("rowheader").map((cell) => cell.textContent)).toEqual([
-      "VaR 95 % à 1 jour",
+      "VaR 95 % à 1\u00a0jour",
       "KO",
       "AIR",
     ]);

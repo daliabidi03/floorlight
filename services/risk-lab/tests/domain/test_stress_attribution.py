@@ -173,3 +173,30 @@ def test_under_two_points_the_answer_says_point_in_the_singular() -> None:
     shares = with_shares([Contribution("A", "Chômage", -1.5), Contribution("B", "Taux", -0.9)])
 
     assert drivers_answer(-2.4, shares).endswith(": 1,5 point sur les 2,4 perdus.")
+
+
+def test_the_shock_contributions_add_up_to_the_explained_change() -> None:
+    # Efficacité de Shapley (EXT-224) : la somme des contributions redonne la variation expliquée
+    explanation = explain_bank(bank(CONVENTIONAL), SIMULTANEOUS_SHOCKS, SENSITIVITY)
+
+    assert explanation.solvency_points < 0
+    assert sum(item.points for item in explanation.contributions) == pytest.approx(
+        explanation.solvency_points
+    )
+
+
+def test_the_channel_shares_make_100_percent_of_the_losses() -> None:
+    # Le donut de l'écran (EXT-220) : les parts des canaux en perte font 100 %, un canal en gain
+    # n'a pas de part, et pertes moins gains redonnent la baisse des fonds propres
+    projection = project(bank(ISLAMIC), SIMULTANEOUS_SHOCKS, SENSITIVITY)
+    fall = projection.bank.profile.equity - projection.years[-1].equity
+
+    channels = loss_channels(projection)
+    losses = [channel for channel in channels if channel.amount > 0]
+    gains = [channel for channel in channels if channel.amount <= 0]
+
+    assert sum(channel.share for channel in losses) == pytest.approx(1.0)
+    assert all(channel.share == 0.0 for channel in gains)
+    assert sum(channel.amount for channel in losses) + sum(
+        channel.amount for channel in gains
+    ) == pytest.approx(fall)

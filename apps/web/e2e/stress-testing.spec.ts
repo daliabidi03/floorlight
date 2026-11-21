@@ -1,7 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
-import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
+import {
+  ADMIN_ACCOUNT,
+  collectConsoleProblems,
+  isAgainstRunningStack,
+  revealDeferredSections,
+  signIn,
+} from "./session";
 
 const ANALYST_EMAIL = "analyste@floorlight.test";
 const RUN_TIMEOUT_MS = 30_000;
@@ -20,6 +26,8 @@ test.describe("stress testing sur la plateforme démarrée", () => {
   }) => {
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
+    // La bibliothèque est repliée sous le terminal (EXT-223)
+    await page.getByRole("button", { name: "Bibliothèque" }).click();
     await page.getByRole("tab", { name: "Modèles" }).click();
 
     const table = page.getByRole("table", { name: "Hypothèses du stress test et leurs sources" });
@@ -37,6 +45,8 @@ test.describe("stress testing sur la plateforme démarrée", () => {
       const consoleProblems = collectConsoleProblems(page);
       await signIn(page, "admin@floorlight.test");
       await page.goto("/stress-testing");
+      // Le guide et la démonstration s'ouvrent dans un panneau, depuis l'en-tête (EXT-212)
+      await page.getByRole("button", { name: "Guide & Documentation" }).click();
 
       const intro = page.locator("section[aria-labelledby='stress-en-bref']");
       await expect(
@@ -67,6 +77,8 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
+    // La bibliothèque est repliée sous le terminal (EXT-223)
+    await page.getByRole("button", { name: "Bibliothèque" }).click();
     await page.getByRole("tab", { name: "Banques" }).click();
 
     const islamic = page.getByRole("table", { name: "Banques islamiques du panel" });
@@ -91,8 +103,12 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
 
+    // Les scénarios sont dans le tiroir « Paramètres » de la case du scénario (EXT-215)
+    await page.getByRole("button", { name: "Paramètres" }).click();
+    await page.getByRole("tab", { name: "Scénarios publiés" }).click();
     await page.getByRole("button", { name: "Hausse des taux", exact: true }).click();
     await page.getByRole("button", { name: "Chocs simultanés", exact: true }).click();
+    await page.keyboard.press("Escape");
     // L'écran montre d'abord le dernier résultat ; le nouveau le remplace, et remet ses choix à zéro.
     // La liste n'est relue qu'à la fin du calcul : c'est elle qui dit que le nouveau résultat arrive.
     const listRefreshed = page.waitForResponse(
@@ -103,7 +119,13 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     );
     await page.getByRole("button", { name: "Lancer le test" }).click();
     await listRefreshed;
+    // Prêt : l'espace de résultats de ce test (EXT-176)
+    await page.waitForURL(/\/stress-testing\/results\//, { timeout: RUN_TIMEOUT_MS });
     await page.waitForLoadState("networkidle");
+    // EXT-223 : l'espace XAI et les données détaillées sont lus à l'approche ; chaque banque, avant
+    // et après, est dans l'onglet « Résultats complets »
+    await revealDeferredSections(page);
+    await page.getByRole("tab", { name: "Résultats complets" }).click();
 
     const result = page.getByRole("table", {
       name: "Avant et après le scénario : Wifak Bank",
@@ -116,14 +138,16 @@ test.describe("stress testing sur la plateforme démarrée", () => {
       page.getByRole("table", { name: "Avant et après le scénario : BIAT" }),
     ).toContainText("Créances classées");
 
+    await page.getByRole("tab", { name: "Valeurs annuelles" }).click();
     await expect(
       page.getByRole("heading", { name: "Comment chaque indicateur évolue" }),
     ).toBeVisible();
     await page.getByRole("combobox", { name: "Indicateur" }).selectOption("NPL_RATIO");
+    await page.getByRole("tab", { name: "Par type de banque" }).click();
     await expect(page.getByRole("table", { name: "Comparaison par type de banque" })).toContainText(
       "Islamiques",
     );
-    const questions = page.getByRole("region", { name: "Questions" });
+    const questions = page.getByRole("region", { name: "Explainable AI & vulnérabilité" });
     await expect(questions.getByText(/explique \d+\s% de la baisse de solvabilité/)).toBeVisible({
       timeout: 15_000,
     });
@@ -139,7 +163,8 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await expect(questions.getByRole("list", { name: /^Wifak Bank par rapport à / })).toBeVisible();
 
     const report = page.waitForEvent("download");
-    await page.getByRole("button", { name: /^Rapport PDF/ }).click();
+    // Le rapport PDF est dans l'en-tête du terminal (EXT-212)
+    await page.getByRole("button", { name: /^Exporter le rapport/ }).click();
     expect((await report).suggestedFilename()).toBe("stress-test-rapport.pdf");
 
     await page.goto("/my-analyses");
@@ -156,6 +181,8 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
+    // La bibliothèque est repliée sous le terminal (EXT-223)
+    await page.getByRole("button", { name: "Bibliothèque" }).click();
     await page.getByRole("tab", { name: "Scénarios" }).click();
 
     const heatmap = page.getByRole("table", { name: "Scénarios et indicateurs" });
@@ -190,6 +217,8 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
+    // La bibliothèque est repliée sous le terminal (EXT-223)
+    await page.getByRole("button", { name: "Bibliothèque" }).click();
     await page.getByRole("tab", { name: "Modèles" }).click();
 
     await page.getByRole("button", { name: "Comparer les modèles" }).click();

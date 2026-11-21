@@ -5,19 +5,20 @@ import { classNames } from "@/shared/lib/class-names";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
-import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePublishedStressTest, usePublishedStressTests } from "../hooks/usePublications";
 import { useStressGuide } from "../hooks/useStressGuide";
 import { SEVERITY_LABELS } from "../utils/analyses";
-import { StressRunResult } from "./StressRunResult";
+import { RunView } from "./terminal/RunView";
+import { TerminalHeader } from "./terminal/TerminalHeader";
 import { StressTransparency } from "./StressTransparency";
 
 /**
- * Les stress tests publiés (EXT-138, ADR-089) : la liste, puis le test choisi en lecture seule,
- * avec la même transparence que pour l'analyste. Aucun réglage, aucun lancement ; le choix est
- * dans l'adresse (`?test=`), qu'on peut partager.
+ * Les stress tests publiés (EXT-138, ADR-089) : la liste, puis le test choisi en lecture seule, dans
+ * la grammaire du terminal (EXT-223), avec la même transparence que pour l'analyste. Aucun réglage,
+ * aucun lancement, ni les explications propres à l'auteur ; le choix est dans l'adresse (`?test=`),
+ * qu'on peut partager. Le rapport PDF vient de la route en lecture seule.
  */
 export function PublishedStressTestsPage() {
   const { publications, problem, retry } = usePublishedStressTests();
@@ -28,7 +29,20 @@ export function PublishedStressTestsPage() {
   const { guide } = useStressGuide();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Stress tests publiés" />
+      <TerminalHeader
+        title="Stress tests publiés"
+        currentCrumb="Stress tests publiés"
+        isPublished
+        run={
+          published === null
+            ? null
+            : {
+                id: published.run.id,
+                name: published.run.scenarioName,
+                computedAt: published.run.computedAt,
+              }
+        }
+      />
       {problem !== null && <ErrorState message={problem.detail} onRetry={retry} />}
       {publications === null && problem === null && <Skeleton className="h-40 w-full" />}
       {publications !== null && publications.length === 0 && (
@@ -74,7 +88,7 @@ export function PublishedStressTestsPage() {
         </nav>
       )}
       {published !== null && (
-        <StressRunResult key={published.run.id} run={published.run} banks={[]} isReadOnly />
+        <RunView key={published.run.id} run={published.run} banks={[]} isReadOnly />
       )}
       {/* La même transparence que pour l'analyste (EXT-138) */}
       {guide !== null && <StressTransparency guide={guide} />}
