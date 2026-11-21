@@ -175,7 +175,6 @@ export function OrdersTable({
   return (
     <DataTable
       caption="Ordres du portefeuille"
-      hasCardsOnPhone
       columns={columns(timezone, tickSizes)}
       rows={orders}
       getRowId={(order) => order.id}
