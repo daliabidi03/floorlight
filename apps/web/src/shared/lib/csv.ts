@@ -53,3 +53,49 @@ export function csvDecimal(value: string | number | null | undefined): string {
 export function downloadCsv(fileName: string, content: string): void {
   downloadBlob(fileName, new Blob([content], { type: "text/csv;charset=utf-8" }));
 }
+
+/**
+ * Relit un CSV écrit avec ces règles (séparateur « ; », guillemets doublés, marque BOM) : le
+ * dictionnaire des colonnes de l'historique, montré dans un panneau (EXT-229). Une apostrophe de
+ * protection en tête de cellule reste telle quelle : c'est un texte, jamais une formule.
+ */
+export function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let isQuoted = false;
+  const content = text.startsWith(UTF8_BOM) ? text.slice(UTF8_BOM.length) : text;
+  for (let index = 0; index < content.length; index += 1) {
+    const character = content.charAt(index);
+    if (isQuoted) {
+      if (character === '"' && content.charAt(index + 1) === '"') {
+        cell += '"';
+        index += 1;
+      } else if (character === '"') {
+        isQuoted = false;
+      } else {
+        cell += character;
+      }
+    } else if (character === '"') {
+      isQuoted = true;
+    } else if (character === CSV_SEPARATOR) {
+      row.push(cell);
+      cell = "";
+    } else if (character === "\n" || character === "\r") {
+      if (character === "\r" && content.charAt(index + 1) === "\n") {
+        index += 1;
+      }
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += character;
+    }
+  }
+  if (cell !== "" || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}

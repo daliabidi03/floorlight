@@ -5,6 +5,25 @@
 
 ---
 
+## 21/11/2026 — Historique en registre (EXT-229) ; fin de la mission EXT-226 à EXT-229
+
+Branche `feat/ext229-historique`, partie de `main` `f7c3faf6`. Décisions : ADR-101 D12. Rapport : `docs/rapport/rapport-ext226-229.md`.
+
+### Fait
+
+- Quatre chiffres comptés par le serveur avec les filtres de la page (transactions, achats, ventes, dernière exécution), chacun disant sa portée ; export CSV et dictionnaire des colonnes dans l'en-tête, dictionnaire lu dans un panneau (`parseCsv`, testé) ; filtres sur une ligne dès 1 536 px ; registre avec pastille achat / vente. Aucun montant additionné : chaque transaction est dans la devise de son instrument.
+- Corrigé en vérification : le titre « Registre des transactions » rendait ambiguë la région « Transactions » d'un parcours → « Registre des exécutions ».
+- Vérification sur `ad48d722` (ADR-032, sans CI) : lint, `npm run typecheck`, Vitest 1 812 (complet), suite d'interface 464, infrastructure 54 (corpus régénéré), Dali core-api 119 ; images `en-ligne-ext229` (web `2224b921303a`, core-api ; retour : `retour-ext229`) ; série réelle **295 réussis**, 1 échec externe (DNS du routeur : `ENOTFOUND` sur `www.cboe.com`, après `cashmarket.deutsche-boerse.com` et `www.ins.tn` aux passages précédents, tous résolus juste après) ; fichier des liens rejoué : 3 réussis ; budget de requêtes (lancé seulement après un passage sans échec) lancé seul : 8 réussis. Lighthouse téléphone 99, accessibilité 100 ; 8 requêtes au premier affichage, aucune 429.
+- Lighthouse avant la mission (image `retour-ext226` remise en ligne le temps de la mesure) : `/trade` 98, `/portfolios` 99, `/transactions` 99 ; après : 97, 96, 99.
+
+### Problèmes ouverts
+
+- Prose plus longue sur Marchés et Portefeuilles (pistes au rapport, § 4).
+- CI à rejouer sur les PR #75 à #78 dès le retour des minutes (ADR-032).
+- DNS du réseau local intermittent pendant les séries du soir.
+
+---
+
 ## 21/11/2026 — Portefeuilles en gestion de portefeuille (EXT-228)
 
 Branche `feat/ext228-portefeuilles`, partie de `main` `f134f7ac`. Décisions : ADR-101 D11. Formule : F-PRF-04.

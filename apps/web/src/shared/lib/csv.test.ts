@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { csvDecimal, type CsvColumn, escapeCell, toCsv } from "./csv";
+import { csvDecimal, type CsvColumn, escapeCell, parseCsv, toCsv } from "./csv";
 
 interface Trade {
   symbol: string;
@@ -45,5 +45,23 @@ describe("export CSV", () => {
     expect(csvDecimal(-0.1534)).toBe("-0,1534");
     expect(csvDecimal("12")).toBe("12");
     expect(csvDecimal(null)).toBe("");
+  });
+});
+
+describe("lecture CSV (EXT-229)", () => {
+  it("relit un CSV du serveur : marque BOM, « ; », guillemets doublés et retours à la ligne", () => {
+    const text =
+      '\uFEFFColonne;Définition\r\nPrix;"Prix obtenu, ""moyen"" ; frais exclus"\r\nNote;"Deux\nlignes"\r\n';
+    expect(parseCsv(text)).toEqual([
+      ["Colonne", "Définition"],
+      ["Prix", 'Prix obtenu, "moyen" ; frais exclus'],
+      ["Note", "Deux\nlignes"],
+    ]);
+  });
+
+  it("relit ce qu'écrit toCsv", () => {
+    const columns: CsvColumn<{ name: string }>[] = [{ header: "Nom", value: (row) => row.name }];
+    const written = toCsv(columns, [{ name: 'A ; "B"' }]);
+    expect(parseCsv(written)).toEqual([["Nom"], ['A ; "B"']]);
   });
 });
