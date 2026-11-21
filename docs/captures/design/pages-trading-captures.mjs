@@ -17,6 +17,7 @@ const WIDTHS = (process.env.SHOTS_WIDTHS ?? "1440,1024,768,390").split(",").map(
 const ALL_PAGES = [
   { role: "trader", email: "trader@floorlight.test", path: "/markets" },
   { role: "trader", email: "trader@floorlight.test", path: "/trade" },
+  { role: "trader", email: "trader@floorlight.test", path: "/trade?symbol=KO" },
   { role: "trader", email: "trader@floorlight.test", path: "/portfolios" },
   { role: "trader", email: "trader@floorlight.test", path: "/transactions" },
   { role: "analyste", email: "analyste@floorlight.test", path: "/markets" },
@@ -71,7 +72,7 @@ for (const item of PAGES) {
     await page.waitForLoadState("networkidle").catch(() => undefined);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(1500);
-    const name = `${item.role}${path.replaceAll("/", "-")}`;
+    const name = `${item.role}${path.replaceAll("/", "-").replace("?symbol=", "-")}`;
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (overflow > 0) report.overflow.push({ name, width, overflow });
     await page.screenshot({ path: join(out, `${name}-${width}.png`), fullPage: true });
