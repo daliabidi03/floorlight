@@ -65,7 +65,7 @@ Ouverture, plus haut, plus bas, clôture précédente et volume sont lus dans la
 
 ## D7 — Marchés : une rangée de chiffres par classe d'actifs, la grille reste à 8/4
 
-La rangée de quatre indicateurs devient une seule rangée compacte de huit chiffres (`MarketsOverview`, `OverviewFigure`) : instruments (avec le nombre de secteurs), actions, obligations, matières premières, devises, indices (« Suivis, non négociables »), part réelle (avec sa bulle sur la source), places en séance. Chaque compte est lu dans le total du serveur (`countsByClass`, calculé sur le catalogue renvoyé par l'API, testé), aucun n'est estimé. Un clic sur une ligne du tableau ouvre toujours la fiche de l'instrument.
+La rangée de quatre indicateurs devient une seule rangée compacte de huit chiffres (`MarketsOverview`, `OverviewFigure`) : instruments (avec le nombre de secteurs), actions, obligations, matières premières, devises, indices (« Suivis, non négociables »), valeurs réelles (avec sa bulle sur la source), places en séance. Chaque compte est celui que le serveur joint à la page de totaux du catalogue (comptes par classe d'actifs, `countsByClass`, testé) : rien n'est compté ni estimé dans le navigateur. Chaque libellé réserve la hauteur de sa bulle ⓘ, et deux lignes sur la rangée de huit, pour que les valeurs restent alignées. Un clic sur une ligne du tableau ouvre toujours la fiche de l'instrument.
 
 La demande proposait l'exploration à 7/12 si le tableau restait lisible. Il ne l'est pas : ses colonnes « Place », « Secteur » et « Devise » n'apparaissent qu'à partir d'une largeur de conteneur de 40 et 52 rem (règle axe `target-size` d'EXT-226) ; à 7/12 d'une page de 1 440 px, le tableau perdait la colonne « Devise ». La grille reste donc à 8/4 (noté dans « Demandé mais sans donnée » du rapport).
 
@@ -73,7 +73,7 @@ La demande proposait l'exploration à 7/12 si le tableau restait lisible. Il ne 
 
 - **Marchés et Portefeuilles :** les descriptions de cartes passent derrière ⓘ (`QuietCardsContext`), et les phrases « À retenir » des cartes de Portefeuilles aussi (`HintedExplanationsContext`). Le texte existe toujours, à un clic, lu par les lecteurs d'écran à la demande.
 - **Sources sous les graphiques** (`SourcesLine isCompact`) : le nom de la source et sa date restent visibles, le texte de la licence passe derrière une bulle « Licence : {source} ». Graphique de Marchés, graphique de la fiche et minutes récentes du Trader.
-- **Carnet d'ordres :** sa bulle de glossaire et sa bulle de description étaient deux ⓘ côte à côte ; elles n'en font plus qu'une (option `hasSingleBubble` de `Card`, réservée à cette carte pour ne changer aucune autre page). La licence, répétée sous le carnet et sous les minutes, n'est plus dite qu'une fois par carte, derrière sa bulle.
+- **Carnet d'ordres, alerte de prix, agenda compact :** leur bulle de glossaire et leur bulle de description étaient deux ⓘ côte à côte ; elles n'en font plus qu'une (option `hasSingleBubble` de `Card`, choisie carte par carte pour ne changer aucune autre page). La licence, répétée sous le carnet et sous les minutes, n'est plus dite qu'une fois par carte, derrière sa bulle.
 
 ## D9 — Le pied du ticket n'est plus collé sur téléphone (revient sur ADR-049 D4)
 
