@@ -5,6 +5,26 @@
 
 ---
 
+## 21/11/2026 — Marchés en terminal de consultation (EXT-226)
+
+Branche `feat/ext226-marches`, partie de `main` `9450cee9`. Décisions : ADR-101 D1 à D9. Demande : `docs/demandes/2026-11-21-pages-trading.md`.
+
+### Fait
+
+- En-tête d'espace de travail partagé (`WorkspaceHeader` : fil d'Ariane, icône, sans image d'archive, exception à EXT-108), repris par le terminal de risque à l'identique.
+- Marchés : quatre chiffres (instruments, actions, places en séance, valeurs réelles) lus dans les totaux du serveur ; catalogue 8/12 qui défile dans son cadre, colonnes selon sa largeur ; veille des marchés 4/12 (5 plus fortes hausses et baisses triées par le serveur, liste de suivi) ; évolution d'un cours (F-ANA-12) et actualités + agenda, différés.
+- Logos : seau de jetons (10, puis 8 par seconde) : de **426 réponses 429** sur la page parcourue à **0**.
+- Lighthouse téléphone de `/markets` : 87 avant, **95** après, accessibilité 100, CLS 0 (le catalogue entier de 380 Ko et la bibliothèque de graphiques ne sont plus lus au premier affichage). Requêtes au premier affichage : 10 à 11.
+- Série réelle : premier passage 292 réussis, 4 échecs (axe-core `target-size` : l'en-tête « Devise » trop étroit) → colonne « Devise » dès 52rem ; puis critique de design (sous-agent 1 sur 3) : devise de chaque cours de la veille, indice signalé, barre de filtres sur deux lignes, séparateur de milliers ; un bogue trouvé (le remplacement d'une classe n'avait pas pris, Prettier avait coupé la ligne).
+- Vérification sur `db7751a4` (ADR-032, sans CI) : lint, `npm run typecheck`, Vitest (Marchés, partagés : 496), suite d'interface 461 + reprises ciblées 318 (comparaison au pixel des pages publiques comprise), infrastructure 54 (corpus de Dali régénéré), Dali core-api 108 ; images `en-ligne-ext226` (web `ef51449dec74`, core-api `f964ed32eac2` ; retour : `retour-ext226`) ; série réelle **304 réussis, 0 échec**, `exit=0`.
+
+### Problèmes ouverts
+
+- Prose explicative hors données de `/markets` : 45 → 181 mots (titres, chiffres de la période, sources sous le graphique, agenda). Les titres d'actualité et les intitulés de publications sont des données. Pistes : sources du graphique derrière ⓘ (composant partagé, autre PR).
+- Hors des quatre pages, vus par la critique : à 1 024 px, le bouton « Passer un ordre » de la barre du haut chevauche l'horloge ; dans l'agenda compact, la prochaine publication apparaît deux fois.
+
+---
+
 ## 21/11/2026 (nuit) — Page Stress testing en « terminal de risque bancaire » (EXT-212 à EXT-225)
 
 Branche `feat/ext212-stress-terminal`, partie de `main` `8cbc741b`. Décisions : ADR-100. Demande : `docs/demandes/2026-11-20-stress-terminal.md`. Rapport : `docs/rapport/rapport-ext212-225.md`.
