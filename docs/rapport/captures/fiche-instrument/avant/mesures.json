@@ -1,0 +1,150 @@
+{
+  "console": [],
+  "words": [
+    {
+      "page": "trader-markets-KO-apercu",
+      "words": {
+        "words": 330,
+        "prose": 251,
+        "shownWords": 330,
+        "shownProse": 251
+      }
+    },
+    {
+      "page": "trader-markets-KO-graphique",
+      "words": {
+        "words": 161,
+        "prose": 131,
+        "shownWords": 161,
+        "shownProse": 131
+      }
+    },
+    {
+      "page": "trader-markets-KO-technique",
+      "words": {
+        "words": 712,
+        "prose": 547,
+        "shownWords": 712,
+        "shownProse": 547
+      }
+    },
+    {
+      "page": "trader-markets-KO-fondamentaux",
+      "words": {
+        "words": 252,
+        "prose": 170,
+        "shownWords": 252,
+        "shownProse": 170
+      }
+    },
+    {
+      "page": "trader-markets-KO-actualites",
+      "words": {
+        "words": 583,
+        "prose": 456,
+        "shownWords": 583,
+        "shownProse": 456
+      }
+    },
+    {
+      "page": "trader-markets-KO-prediction",
+      "words": {
+        "words": 968,
+        "prose": 725,
+        "shownWords": 855,
+        "shownProse": 646
+      }
+    },
+    {
+      "page": "trader-markets-KO-donnees",
+      "words": {
+        "words": 84,
+        "prose": 69,
+        "shownWords": 84,
+        "shownProse": 69
+      }
+    },
+    {
+      "page": "trader-markets-KO-liens",
+      "words": {
+        "words": 60,
+        "prose": 52,
+        "shownWords": 60,
+        "shownProse": 52
+      }
+    },
+    {
+      "page": "trader-markets-SIAME-apercu",
+      "words": {
+        "words": 325,
+        "prose": 260,
+        "shownWords": 325,
+        "shownProse": 260
+      }
+    },
+    {
+      "page": "trader-markets-SIAME-graphique",
+      "words": {
+        "words": 132,
+        "prose": 104,
+        "shownWords": 132,
+        "shownProse": 104
+      }
+    },
+    {
+      "page": "trader-markets-SIAME-technique",
+      "words": {
+        "words": 683,
+        "prose": 511,
+        "shownWords": 683,
+        "shownProse": 511
+      }
+    },
+    {
+      "page": "trader-markets-SIAME-fondamentaux",
+      "words": {
+        "words": 76,
+        "prose": 64,
+        "shownWords": 76,
+        "shownProse": 64
+      }
+    },
+    {
+      "page": "trader-markets-SIAME-actualites",
+      "words": {
+        "words": 105,
+        "prose": 89,
+        "shownWords": 105,
+        "shownProse": 89
+      }
+    },
+    {
+      "page": "trader-markets-SIAME-prediction",
+      "words": {
+        "words": 495,
+        "prose": 386,
+        "shownWords": 495,
+        "shownProse": 386
+      }
+    },
+    {
+      "page": "trader-markets-SIAME-donnees",
+      "words": {
+        "words": 83,
+        "prose": 69,
+        "shownWords": 83,
+        "shownProse": 69
+      }
+    },
+    {
+      "page": "trader-markets-SIAME-liens",
+      "words": {
+        "words": 70,
+        "prose": 61,
+        "shownWords": 70,
+        "shownProse": 61
+      }
+    }
+  ],
+  "overflow": []
+}

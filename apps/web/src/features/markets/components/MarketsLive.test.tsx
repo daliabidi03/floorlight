@@ -39,11 +39,13 @@ describe("Cotations en direct (UI-06)", () => {
 
     const card = await screen.findByRole("region", { name: "Cotation" });
     expect(await within(card).findByText("1,11306")).toBeInTheDocument();
+    // Les chiffres de la séance forment une rangée sous le graphique de l'Aperçu (EXT-230)
+    const day = screen.getByRole("region", { name: "Chiffres de la séance" });
     expect(
-      within(card).getByText("Clôture précédente").closest("div")?.querySelector("dd"),
+      within(day).getByText("Clôture précédente").closest("div")?.querySelector("dd"),
     ).toHaveTextContent("1,11300");
     expect(
-      within(card).getByText("Volume de la séance").closest("div")?.querySelector("dd"),
+      within(day).getByText("Volume de la séance").closest("div")?.querySelector("dd"),
     ).toHaveTextContent("non disponible");
     expect(within(card).getByText("Simulé")).toBeInTheDocument();
   });
@@ -77,8 +79,10 @@ describe("Cotations en direct (UI-06)", () => {
     );
 
     expect(within(card).getByText("91,30")).toHaveClass("animate-flash-down");
+    // Le volume est dans la rangée des chiffres de la séance (EXT-230)
+    const day = screen.getByRole("region", { name: "Chiffres de la séance" });
     expect(
-      within(card).getByText("Volume de la séance").closest("div")?.querySelector("dd"),
+      within(day).getByText("Volume de la séance").closest("div")?.querySelector("dd"),
     ).toHaveTextContent("1 234 567");
   });
 

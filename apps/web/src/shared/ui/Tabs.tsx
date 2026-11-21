@@ -25,6 +25,11 @@ interface TabsProps<T extends string> {
   stickyTopClassName?: string;
   /** Ce qui reste à portée de vue à droite d'une barre collée, comme le dernier cours. */
   aside?: ReactNode;
+  /**
+   * L'aparté sur sa propre rangée, au-dessus des onglets, à toutes les largeurs (fiche d'un
+   * instrument, EXT-230) : il porte l'identité et les actions, toujours à portée, téléphone compris.
+   */
+  isAsideAlwaysShown?: boolean;
 }
 
 const TRIGGER =
@@ -44,6 +49,7 @@ export function Tabs<T extends string = string>({
   onValueChange,
   stickyTopClassName,
   aside,
+  isAsideAlwaysShown = false,
 }: TabsProps<T>) {
   const list = useRef<HTMLDivElement>(null);
   const edges = useScrollEdges(list, items.length);
@@ -94,7 +100,17 @@ export function Tabs<T extends string = string>({
           })}
       className="flex min-w-0 flex-col"
     >
-      {isSticky ? (
+      {isSticky && isAsideAlwaysShown ? (
+        <div
+          className={classNames(
+            "glass-bar sticky z-20 flex min-w-0 flex-col gap-1 rounded-card border border-border px-2 pt-2",
+            stickyTopClassName,
+          )}
+        >
+          {aside !== undefined && <div className="min-w-0 px-2">{aside}</div>}
+          {tabList}
+        </div>
+      ) : isSticky ? (
         <div
           className={classNames(
             "glass-bar sticky z-20 flex min-w-0 items-end justify-between gap-4 rounded-card border border-border px-2 pt-1",

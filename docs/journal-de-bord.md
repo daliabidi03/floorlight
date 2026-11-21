@@ -5,6 +5,24 @@
 
 ---
 
+## 21/11/2026 (soir) — Fiche instrument en « terminal hybride » (EXT-230)
+
+Branche `feat/ext230-fiche-instrument`, partie de `main` `98b506b6`. Décisions : ADR-102 D1 à D6. Demande : `docs/demandes/2026-11-21-fiche-instrument-et-finitions.md`.
+
+### Fait
+
+- Barre collée au-dessus des onglets, à toutes les largeurs : logo, symbole, nom, cours, variation, origine, « Suivre » et « Trader » (déplacés de l'en-tête, pas dupliqués).
+- Aperçu : graphique existant (8/12), chiffres de la séance, caractéristiques ; instantané, alertes de prix, horaires (4/12, descriptions derrière ⓘ) ; puis, lus à l'approche, quatre aperçus d'onglets (Technique, Fondamentaux, Prédiction IA avec le verdict face à la référence naïve, sentiment) et la bande « Données et provenance ». Les autres onglets gardent leur contenu.
+- Inventaire avant → après : ADR-102 D1 ; nouveau parcours réel qui ouvre les huit onglets de KO et de SIAME.
+- Requêtes : Aperçu 8 au premier affichage (12 page entière), onglets ouverts directement 6 à 8, aucune 429. Lighthouse téléphone de l'Aperçu : 94, accessibilité 100, CLS 0. Mots de l'Aperçu (KO) : 330 → 526 (prose 251 → 387), les autres onglets inchangés.
+- Vérification sur `abdb3676` + test corrigé : lint, `npm run typecheck`, Vitest 1 815, suite d'interface 464, infrastructure 54 (corpus régénéré), Dali 119 ; images `en-ligne-ext230` (retour `retour-ext230`) ; série réelle 295 réussis, 2 échecs : mon test attendait `?onglet=apercu` pour l'onglet par défaut (corrigé), et un délai de la Salle des jeux (machine en swap) ; fichiers rejoués : 11 réussis, puis le test des écrans d'administration (tâche longue sous swap, 489 ms de mur pour 64 ms de CPU) rejoué seul : réussi ; budget de requêtes : 8 réussis.
+
+### Problèmes ouverts
+
+- Aperçu plus long en mots (il porte désormais le graphique et les aperçus) ; Lighthouse 94 sous l'objectif de 95 (seuil de 90 tenu).
+
+---
+
 ## 21/11/2026 — Historique en registre (EXT-229) ; fin de la mission EXT-226 à EXT-229
 
 Branche `feat/ext229-historique`, partie de `main` `f7c3faf6`. Décisions : ADR-101 D12. Rapport : `docs/rapport/rapport-ext226-229.md`.

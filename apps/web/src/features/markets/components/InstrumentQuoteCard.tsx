@@ -1,21 +1,30 @@
 import type { InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
-import { formatNumber, formatTime } from "@/shared/i18n/format";
+import { formatTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
-import type { GlossaryCode } from "@/shared/lib/glossary";
 import { Card } from "@/shared/ui/Card";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
-import { formatPrice } from "../utils/price-format";
+import { dayFiguresOf } from "../utils/day-figures";
 import { quoteFreshness } from "../utils/quote-freshness";
 import { DataModeBadge } from "./DataModeBadge";
 import { LivePrice } from "./LivePrice";
 import { PriceChange } from "./PriceChange";
 
 /** Cotation en direct d'un instrument (UI-06) : dernier prix, variation, séance en cours. */
-export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDetail }) {
+export function InstrumentQuoteCard({
+  instrument,
+  hasDayFigures = true,
+}: {
+  instrument: InstrumentDetail;
+  /**
+   * Faux dans l'Aperçu (EXT-230) : les chiffres de la séance y forment une rangée sous le graphique
+   * (`DayStatsRow`) ; la carte garde le dernier cours, sa variation, son heure et sa fraîcheur.
+   */
+  hasDayFigures?: boolean;
+}) {
   const { quotes, isLoading } = useLiveQuotes([instrument.symbol]);
   const { status } = useMarketFeedStatus();
   const timezone = usePreferencesStore((state) => state.timezone);
@@ -34,21 +43,7 @@ export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDeta
   }
 
   const quote = live.quote;
-  const figures: { label: string; code: GlossaryCode; value: string }[] = [
-    { label: "Ouverture", code: "open-price", value: formatPrice(quote.open, instrument.tickSize) },
-    { label: "Plus haut", code: "day-high", value: formatPrice(quote.high, instrument.tickSize) },
-    { label: "Plus bas", code: "day-low", value: formatPrice(quote.low, instrument.tickSize) },
-    {
-      label: "Clôture précédente",
-      code: "previous-close",
-      value: formatPrice(quote.previousClose, instrument.tickSize),
-    },
-    {
-      label: "Volume de la séance",
-      code: "volume",
-      value: quote.volume > 0 ? formatNumber(quote.volume, 0) : "non disponible",
-    },
-  ];
+  const figures = dayFiguresOf(quote, instrument.tickSize);
 
   return (
     <Card
@@ -86,16 +81,18 @@ export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDeta
           {quoteFreshness(instrument, quote, status?.realDelayed, timezone).long}
         </p>
       </div>
-      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
-        {figures.map((figure) => (
-          <div key={figure.label} className="flex min-w-0 flex-col">
-            <dt className="text-sm text-text-muted">
-              <TermLabel label={figure.label} code={figure.code} />
-            </dt>
-            <dd className="font-numeric text-text">{figure.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {hasDayFigures && (
+        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
+          {figures.map((figure) => (
+            <div key={figure.label} className="flex min-w-0 flex-col">
+              <dt className="text-sm text-text-muted">
+                <TermLabel label={figure.label} code={figure.code} />
+              </dt>
+              <dd className="font-numeric text-text">{figure.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </Card>
   );
 }
