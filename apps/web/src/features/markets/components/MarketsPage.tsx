@@ -124,45 +124,55 @@ export function MarketsPage() {
         markets={markets.markets}
         isMarketsLoading={markets.isLoading}
       />
-      <div className="grid gap-6 xl:grid-cols-12">
-        <section
-          aria-label="Exploration des marchés"
-          className={classNames("min-w-0 rounded-card p-4 sm:p-6 xl:col-span-8", surface)}
-        >
-          <Tabs
-            label="Rubriques des marchés"
-            value={view}
-            onValueChange={(next) => {
-              void navigate({ search, hash: next === INSTRUMENTS ? "" : next }, { replace: true });
-            }}
-            items={[
-              {
-                value: INSTRUMENTS,
-                label: "Instruments",
-                content: <MarketsCatalogue marketsByCode={marketsByCode} feedStatus={status} />,
-              },
-              {
-                value: NEWS,
-                label: "Actualités",
-                content: <MarketsNewsTab />,
-              },
-              {
-                value: ECONOMY,
-                label: "Économie",
-                content: (
-                  <div className="flex flex-col gap-6">
-                    <EconomicCalendarCard />
-                    <MacroIndicatorsCard />
-                  </div>
-                ),
-              },
-            ]}
-          />
-        </section>
-        <div className="min-w-0 xl:col-span-4">
-          <MarketIntelligence gainers={gainers} losers={losers} onFindInstrument={findInstrument} />
+      {/* Les phrases d'explication des cartes passent derrière ⓘ (EXT-231 : moins de prose) */}
+      <QuietCardsContext value={true}>
+        <div className="grid gap-6 xl:grid-cols-12">
+          <section
+            aria-label="Exploration des marchés"
+            className={classNames("min-w-0 rounded-card p-4 sm:p-6 xl:col-span-8", surface)}
+          >
+            <Tabs
+              label="Rubriques des marchés"
+              value={view}
+              onValueChange={(next) => {
+                void navigate(
+                  { search, hash: next === INSTRUMENTS ? "" : next },
+                  { replace: true },
+                );
+              }}
+              items={[
+                {
+                  value: INSTRUMENTS,
+                  label: "Instruments",
+                  content: <MarketsCatalogue marketsByCode={marketsByCode} feedStatus={status} />,
+                },
+                {
+                  value: NEWS,
+                  label: "Actualités",
+                  content: <MarketsNewsTab />,
+                },
+                {
+                  value: ECONOMY,
+                  label: "Économie",
+                  content: (
+                    <div className="flex flex-col gap-6">
+                      <EconomicCalendarCard />
+                      <MacroIndicatorsCard />
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </section>
+          <div className="min-w-0 xl:col-span-4">
+            <MarketIntelligence
+              gainers={gainers}
+              losers={losers}
+              onFindInstrument={findInstrument}
+            />
+          </div>
         </div>
-      </div>
+      </QuietCardsContext>
       <DeferredSection>
         {/* Les phrases d'explication des cartes passent derrière ⓘ (EXT-226 : moins de prose) */}
         <QuietCardsContext value={true}>

@@ -269,4 +269,28 @@ describe("Historique des transactions (TRD-05)", () => {
       await screen.findByRole("table", { name: "Historique des transactions" }),
     ).toBeInTheDocument();
   });
+
+  it("ouvre le détail d'une exécution et masque une colonne au choix (EXT-231)", async () => {
+    await showHistory(vi.fn<FakeHandler>(() => page([fakeExecution()])));
+    const user = userEvent.setup();
+    const table = await screen.findByRole("table", { name: "Historique des transactions" });
+
+    // Chaque ligne s'ouvre sur tous les champs du serveur, identifiants compris
+    await user.click(
+      within(table).getByRole("button", { name: /^Ouvrir le détail de l'exécution AAPL du / }),
+    );
+    const detail = await screen.findByRole("dialog", { name: "Détail de l'exécution" });
+    expect(detail).toHaveTextContent("e0000000-0000-0000-0000-000000000001");
+    expect(detail).toHaveTextContent("o0000000-0000-0000-0000-000000000001");
+    expect(detail).toHaveTextContent("1,82 USD");
+    await user.keyboard("{Escape}");
+
+    // Une colonne masquée disparaît ; la date et l'instrument restent toujours
+    await user.click(screen.getByRole("button", { name: /^Colonnes/ }));
+    await user.click(screen.getByRole("checkbox", { name: "Frais" }));
+    await user.keyboard("{Escape}");
+    expect(within(table).queryByRole("columnheader", { name: /Frais/ })).not.toBeInTheDocument();
+    expect(within(table).getByRole("columnheader", { name: /Exécutée le/ })).toBeInTheDocument();
+    expect(within(table).getByRole("columnheader", { name: /Instrument/ })).toBeInTheDocument();
+  });
 });

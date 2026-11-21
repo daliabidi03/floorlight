@@ -1,4 +1,4 @@
-import type { InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
+import type { InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
 
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
@@ -15,7 +15,8 @@ export function InstrumentBarQuote({
   instrument,
   isLarge = false,
 }: {
-  instrument: InstrumentDetail;
+  /** Une fiche ou une ligne du catalogue : le symbole, le pas, la devise et la source suffisent. */
+  instrument: Pick<InstrumentSummary, "symbol" | "tickSize" | "currency" | "quoteProvider">;
   isLarge?: boolean;
 }) {
   const { quotes } = useLiveQuotes([instrument.symbol]);

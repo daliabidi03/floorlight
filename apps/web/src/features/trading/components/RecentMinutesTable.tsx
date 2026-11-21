@@ -69,7 +69,7 @@ export function RecentMinutesTable({ book }: { book: OrderBookResponse }) {
           </tbody>
         </table>
       </div>
-      <SourcesLine sources={book.minuteSources} timezone={timezone} />
+      <SourcesLine sources={book.minuteSources} timezone={timezone} isCompact />
     </section>
   );
 }

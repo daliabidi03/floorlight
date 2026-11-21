@@ -62,3 +62,56 @@ L'Aperçu lisait la cotation, les alertes et la fiche. Il lit désormais aussi l
 ## D6 — Chiffres de la séance
 
 Ouverture, plus haut, plus bas, clôture précédente et volume sont lus dans la cotation en direct (`dayFiguresOf`, partagée par la carte Cotation et la rangée). Un volume nul (devises) est dit « non disponible », jamais 0.
+
+## D7 — Marchés : une rangée de chiffres par classe d'actifs, la grille reste à 8/4
+
+La rangée de quatre indicateurs devient une seule rangée compacte de huit chiffres (`MarketsOverview`, `OverviewFigure`) : instruments (avec le nombre de secteurs), actions, obligations, matières premières, devises, indices (« Suivis, non négociables »), part réelle (avec sa bulle sur la source), places en séance. Chaque compte est lu dans le total du serveur (`countsByClass`, calculé sur le catalogue renvoyé par l'API, testé), aucun n'est estimé. Un clic sur une ligne du tableau ouvre toujours la fiche de l'instrument.
+
+La demande proposait l'exploration à 7/12 si le tableau restait lisible. Il ne l'est pas : ses colonnes « Place », « Secteur » et « Devise » n'apparaissent qu'à partir d'une largeur de conteneur de 40 et 52 rem (règle axe `target-size` d'EXT-226) ; à 7/12 d'une page de 1 440 px, le tableau perdait la colonne « Devise ». La grille reste donc à 8/4 (noté dans « Demandé mais sans donnée » du rapport).
+
+## D8 — Moins de prose, sans rien retirer
+
+- **Marchés et Portefeuilles :** les descriptions de cartes passent derrière ⓘ (`QuietCardsContext`), et les phrases « À retenir » des cartes de Portefeuilles aussi (`HintedExplanationsContext`). Le texte existe toujours, à un clic, lu par les lecteurs d'écran à la demande.
+- **Sources sous les graphiques** (`SourcesLine isCompact`) : le nom de la source et sa date restent visibles, le texte de la licence passe derrière une bulle « Licence : {source} ». Graphique de Marchés, graphique de la fiche et minutes récentes du Trader.
+- **Carnet d'ordres :** sa bulle de glossaire et sa bulle de description étaient deux ⓘ côte à côte ; elles n'en font plus qu'une (option `hasSingleBubble` de `Card`, réservée à cette carte pour ne changer aucune autre page). La licence, répétée sous le carnet et sous les minutes, n'est plus dite qu'une fois par carte, derrière sa bulle.
+
+## D9 — Le pied du ticket n'est plus collé sur téléphone (revient sur ADR-049 D4)
+
+Sur téléphone, le pied collant du ticket (coût, total, bouton) couvrait le tiers bas de l'écran pendant toute la saisie, y compris les champs de protection. Il reste collant sur tablette (`md:sticky`), où il ne masque rien, et redevient statique sur téléphone et sur ordinateur. Le bouton reste à sa place logique, sous le total.
+
+## D10 — En-têtes et barre du haut à 1 024 px
+
+- **Barre du haut :** le champ de recherche prend `w-44` jusqu'à 1 279 px et `w-64` au-delà ; à 1 024 px il chevauchait l'horloge.
+- **En-tête partagé (`WorkspaceHeader` → `PageHeader hasActionsBesideFromXl`) :** les actions passent sous le titre jusqu'à 1 279 px, à côté au-delà. À 1 024 px, un titre long et trois boutons se partageaient 700 px et le titre se coupait sur trois lignes.
+- **Agenda compact :** le prochain événement daté n'apparaît plus deux fois (en vedette et dans la liste) ; `nextTimedPublicationOf` le choisit (testé) et la liste compacte l'écarte.
+
+## D11 — Trader : l'instrument choisi dans l'en-tête, et chaque champ de l'ordre
+
+- L'en-tête du Trader montre l'instrument choisi : symbole, dernier cours, variation, état de la place et origine du cours (`InstrumentBarQuote`, le même composant que la barre collée de la fiche).
+- Le tableau des ordres gagne la colonne « Validité » (`timeInForce`), la mention « seuil franchi » (`isStopTriggered`) sous le type, et « modifié le … » sous la date quand l'ordre a changé plus d'une minute après son envoi (`updatedAt` ; en deçà, c'est l'exécution immédiate d'un ordre au marché, sans intérêt). Les autres champs de `OrderResponse` y étaient déjà, ou sont dans l'analyse de l'ordre (raison écrite, `note`). `remainingQuantity` se lit dans « Exécuté / total » ; `statusReason` est le code dont `statusDetail`, affiché, est l'explication en français.
+- **Frais :** `OrderResponse` n'en porte pas. Ils existent par exécution ; ils sont dans l'analyse de l'ordre (« ses coûts ») et dans l'Historique. Pas de colonne « Frais » dans le tableau des ordres, pas de changement d'API (ligne dans « Demandé mais sans donnée »).
+
+## D12 — Portefeuilles à 7/5
+
+Performance à 7 colonnes, colonne de droite (répartition, exposition par devise, transactions récentes) à 5. Le risque (VaR, Expected Shortfall) reste sur toute la largeur, sous les positions : dans 5 colonnes, la VaR était coupée (ADR-101 D11). Vérifié à 1 440 et 1 024 px : les montants de la répartition et des transactions tiennent sur leur ligne. Le sélecteur « Portefeuille affiché » prend la largeur du nom le plus long (« Concours : Concours de la promotion · USD » se coupait dans 320 px).
+
+## D13 — Historique : chaque champ d'une exécution, et le choix des colonnes
+
+- **Détail :** chaque ligne a un bouton « Ouvrir » (texte complet pour les lecteurs d'écran : « Ouvrir le détail de l'exécution AAPL du … »). Il ouvre un panneau latéral (`ExecutionDetailPanel`) avec tous les champs que renvoie le serveur pour une exécution, identifiants d'exécution, d'ordre et de portefeuille compris.
+- **Colonnes :** un sélecteur (`ColumnPicker`, déjà utilisé ailleurs) masque ou réaffiche les colonnes ; toutes sont visibles d'abord ; la date et l'instrument restent toujours (ils disent de quelle ligne il s'agit). Aucune colonne n'est retirée d'office.
+- **« Statut » :** l'Historique liste des exécutions, pas des ordres ; une exécution n'a pas de statut dans l'API. Pas de colonne « Statut » (ligne dans « Demandé mais sans donnée »).
+- Le cadre défilant du registre est `relative` : sans cela, le texte pour lecteur d'écran des boutons (positionné en absolu) échappait au défilement et élargissait la page de 437 px à 1 024 px.
+
+## Inventaire d'EXT-231 : ancien emplacement → nouvel emplacement
+
+| Élément | Avant | Après |
+|---|---|---|
+| Descriptions des cartes de Marchés et de Portefeuilles | sous chaque titre | derrière ⓘ du titre |
+| « À retenir » de Portefeuilles | phrase sous la carte | derrière ⓘ « À retenir » |
+| Licence sous les graphiques et les minutes | phrase visible | bulle « Licence : {source} », à côté de la source |
+| Deux ⓘ du carnet d'ordres | deux bulles | une bulle (glossaire et description) |
+| Quatre indicateurs de Marchés | quatre cartes | rangée de huit chiffres (les quatre d'avant y sont) |
+| Prochain événement de l'agenda compact | en vedette et dans la liste | en vedette seulement |
+| Actions de l'en-tête à 1 024 px | à côté du titre | sous le titre |
+| Validité, seuil franchi, dernier changement d'un ordre | absents du tableau | dans le tableau des ordres |
+| Identifiants d'une exécution, tous ses champs | absents de l'écran | panneau « Détail de l'exécution » |

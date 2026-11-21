@@ -52,6 +52,7 @@ export function WorkspaceHeader({
           </span>
         }
         isDataFirst
+        hasActionsBesideFromXl
         isEntityTitle={isEntityTitle}
         {...(badges === undefined ? {} : { badges })}
         {...(description === undefined ? {} : { description })}

@@ -36,6 +36,11 @@ interface PageHeaderProps {
    * chiffres montent d'autant.
    */
   isDataFirst?: boolean;
+  /**
+   * Les actions sous le titre jusqu'à 1 280 px, à côté ensuite (espaces de travail, EXT-231) : à
+   * 1 024 px, à côté du titre, elles le resserraient sur deux lignes.
+   */
+  hasActionsBesideFromXl?: boolean;
 }
 
 /**
@@ -56,6 +61,7 @@ export function PageHeader({
   purpose,
   headingLevel = 1,
   isDataFirst = false,
+  hasActionsBesideFromXl = false,
 }: PageHeaderProps) {
   const Heading = headingLevel === 1 ? "h1" : "h3";
   const [element, headerWidth] = useElementWidth<HTMLElement>(0);
@@ -69,9 +75,19 @@ export function PageHeader({
       data-page-header=""
       // Avec un bandeau (application, en-tête de 880 px et plus, EXT-108) : deux colonnes, le titre puis les
       // actions à gauche, l'image à droite ; sans bandeau, la mise en page ne change pas
-      className="group/header page-header flex flex-col gap-4 md:flex-row md:items-end md:justify-between has-[[data-page-banner]]:grid has-[[data-page-banner]]:grid-cols-[minmax(0,1fr)_auto] has-[[data-page-banner]]:items-start has-[[data-page-banner]]:gap-x-10"
+      className={classNames(
+        "group/header page-header flex flex-col gap-4 has-[[data-page-banner]]:grid has-[[data-page-banner]]:grid-cols-[minmax(0,1fr)_auto] has-[[data-page-banner]]:items-start has-[[data-page-banner]]:gap-x-10",
+        hasActionsBesideFromXl
+          ? "xl:flex-row xl:items-end xl:justify-between"
+          : "md:flex-row md:items-end md:justify-between",
+      )}
     >
-      <div className="min-w-0 md:flex-1 group-has-[[data-page-banner]]/header:col-start-1 group-has-[[data-page-banner]]/header:row-start-1">
+      <div
+        className={classNames(
+          "min-w-0 group-has-[[data-page-banner]]/header:col-start-1 group-has-[[data-page-banner]]/header:row-start-1",
+          hasActionsBesideFromXl ? "xl:flex-1" : "md:flex-1",
+        )}
+      >
         {backLink !== undefined && (
           <div className="mb-3">
             <BackLink to={backLink.to} label={backLink.label} />
@@ -125,7 +141,12 @@ export function PageHeader({
       {actions !== undefined && (
         <div
           data-page-actions=""
-          className="flex min-w-0 flex-wrap items-end gap-3 md:max-w-[60%] md:shrink-0 md:justify-end group-has-[[data-page-banner]]/header:col-start-1 group-has-[[data-page-banner]]/header:row-start-2 group-has-[[data-page-banner]]/header:max-w-none group-has-[[data-page-banner]]/header:justify-start"
+          className={classNames(
+            "flex min-w-0 flex-wrap items-end gap-3 group-has-[[data-page-banner]]/header:col-start-1 group-has-[[data-page-banner]]/header:row-start-2 group-has-[[data-page-banner]]/header:max-w-none group-has-[[data-page-banner]]/header:justify-start",
+            hasActionsBesideFromXl
+              ? "xl:max-w-[60%] xl:shrink-0 xl:justify-end"
+              : "md:max-w-[60%] md:shrink-0 md:justify-end",
+          )}
         >
           {actions}
         </div>

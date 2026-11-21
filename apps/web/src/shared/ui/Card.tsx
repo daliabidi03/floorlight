@@ -21,6 +21,11 @@ interface CardProps {
   description?: string;
   /** Actions placées à droite du titre (boutons, filtres). */
   actions?: ReactNode;
+  /**
+   * Une seule bulle ⓘ quand la carte a un terme du glossaire et une longue description (EXT-231) :
+   * la définition, puis la description dessous ; jamais deux ⓘ côte à côte.
+   */
+  hasSingleBubble?: boolean;
   headingLevel?: 2 | 3;
   /**
    * Un contenu pédagogique ou une donnée (récit, guide écrit par le serveur) : les limites de
@@ -50,6 +55,7 @@ export function Card({
   glossaryCode,
   description,
   actions,
+  hasSingleBubble = false,
   headingLevel,
   isContent = false,
   className,
@@ -103,8 +109,14 @@ export function Card({
               <div className="flex items-center gap-1">
                 {iconPill !== false && <span className="mr-2">{iconPill}</span>}
                 {heading}
-                {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={title} />}
-                {isHint && <CardHint title={title} text={description} />}
+                {glossaryCode !== undefined && isHint && hasSingleBubble ? (
+                  <InfoBubble code={glossaryCode} label={title} context={description} />
+                ) : (
+                  <>
+                    {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={title} />}
+                    {isHint && <CardHint title={title} text={description} />}
+                  </>
+                )}
               </div>
             ) : (
               heading

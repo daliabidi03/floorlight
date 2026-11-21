@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { SidePill } from "@/features/trading/components/SidePill";
+import { Button } from "@/shared/ui/Button";
 import { ORDER_TYPE_LABELS, SOURCE_LABELS } from "@/features/trading/utils/labels";
 import { formatDateTime, formatNumber, formatPlainNumber } from "@/shared/i18n/format";
 import type {
@@ -18,9 +19,14 @@ interface HistoryTableProps {
   sort: ListExecutionsSort;
   isAscending: boolean;
   onSort: (sort: ListExecutionsSort) => void;
+  /** Les colonnes choisies (EXT-231) ; la date et l'instrument restent toujours. */
+  visibleColumns: readonly string[];
+  /** Ouvre le détail d'une exécution : tous les champs qu'envoie le serveur. */
+  onOpen: (item: ExecutionHistoryItemResponse) => void;
 }
 
 interface Column {
+  key: string;
   header: string;
   sort?: ListExecutionsSort;
   /** Terme financier de l'en-tête : bulle « C'est quoi ? » (EXT-08). */
@@ -48,19 +54,27 @@ export function HistoryTable({
   sort,
   isAscending,
   onSort,
+  visibleColumns,
+  onOpen,
 }: HistoryTableProps) {
-  const columns: Column[] = [
+  const allColumns: Column[] = [
     {
+      key: "executedAt",
       header: "Exécutée le",
       sort: "EXECUTED_AT",
       render: (item) => (
         <span className="whitespace-nowrap">{formatDateTime(item.executedAt)}</span>
       ),
     },
-    { header: "Portefeuille", render: (item) => portfolioNames.get(item.portfolioId) ?? "—" },
-    { header: "Instrument", sort: "SYMBOL", render: (item) => item.symbol },
-    { header: "Sens", render: (item) => <SidePill side={item.side} /> },
     {
+      key: "portfolio",
+      header: "Portefeuille",
+      render: (item) => portfolioNames.get(item.portfolioId) ?? "—",
+    },
+    { key: "symbol", header: "Instrument", sort: "SYMBOL", render: (item) => item.symbol },
+    { key: "side", header: "Sens", render: (item) => <SidePill side={item.side} /> },
+    {
+      key: "orderType",
       header: "Type d'ordre",
       render: (item) => (
         <>
@@ -72,12 +86,14 @@ export function HistoryTable({
       ),
     },
     {
+      key: "quantity",
       header: "Quantité",
       sort: "QUANTITY",
       isNumeric: true,
       render: (item) => formatPlainNumber(item.quantity),
     },
     {
+      key: "price",
       header: "Prix",
       sort: "PRICE",
       isNumeric: true,
@@ -86,6 +102,7 @@ export function HistoryTable({
       ),
     },
     {
+      key: "notional",
       header: "Montant",
       sort: "NOTIONAL",
       isNumeric: true,
@@ -94,6 +111,7 @@ export function HistoryTable({
       ),
     },
     {
+      key: "commission",
       header: "Frais",
       glossaryCode: "brokerage-fee",
       isNumeric: true,
@@ -101,10 +119,33 @@ export function HistoryTable({
         <span className="whitespace-nowrap">{money(item.commission, item.currency)}</span>
       ),
     },
+    {
+      key: "detail",
+      header: "Détail",
+      render: (item) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            onOpen(item);
+          }}
+        >
+          Ouvrir{" "}
+          <span className="sr-only">
+            {`le détail de l'exécution ${item.symbol} du ${formatDateTime(item.executedAt)}`}
+          </span>
+        </Button>
+      ),
+    },
   ];
+  const columns = allColumns.filter(
+    (column) => column.key === "detail" || visibleColumns.includes(column.key),
+  );
 
+  // « relative » : le texte pour lecteur d'écran des boutons « Ouvrir » est positionné en absolu ;
+  // sans ancêtre positionné, il échapperait au défilement du tableau et élargirait la page.
   return (
-    <div className="max-h-[36rem] overflow-auto rounded-card border border-border">
+    <div className="relative max-h-[36rem] overflow-auto rounded-card border border-border">
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">Historique des transactions</caption>
         <thead>
@@ -114,7 +155,7 @@ export function HistoryTable({
               const Icon = isSorted ? (isAscending ? ArrowUp : ArrowDown) : ArrowUpDown;
               return (
                 <th
-                  key={column.header}
+                  key={column.key}
                   scope="col"
                   aria-sort={
                     column.sort === undefined
@@ -164,7 +205,7 @@ export function HistoryTable({
             >
               {columns.map((column) => (
                 <td
-                  key={column.header}
+                  key={column.key}
                   className={classNames(
                     "px-4 py-2 text-text",
                     column.isNumeric === true ? "text-right font-numeric" : "text-left",

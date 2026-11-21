@@ -107,3 +107,16 @@ export function formatDayCountdown(day: string, now: Date, timezone: string): st
     ? `dans ${String(difference)} jours`
     : `il y a ${String(-difference)} jours`;
 }
+
+/**
+ * La prochaine publication dont la source annonce l'heure (mise en avant avec son compte à
+ * rebours) ; undefined si aucune. L'agenda compact ne la répète pas dans sa liste (EXT-231).
+ */
+export function nextTimedPublicationOf(
+  events: readonly EconomicEventResponse[],
+  now: Date,
+): EconomicEventResponse | undefined {
+  return events.find(
+    (event) => event.startsAt !== null && Date.parse(event.startsAt) > now.getTime(),
+  );
+}

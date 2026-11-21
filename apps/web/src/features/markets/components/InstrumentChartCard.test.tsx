@@ -106,7 +106,12 @@ describe("Graphique de la fiche actif (UI-07)", () => {
     const sources = header.getByRole("list", { name: "Sources des données" });
     expect(sources).toHaveTextContent("Yahoo Finance (graphique journalier)");
     expect(sources).toHaveTextContent("récupéré le 27/10/2026 23:58"); // 22:58 UTC à Tunis (UTC+1)
-    expect(sources).toHaveTextContent("usage personnel");
+    // La licence de chaque source s'ouvre derrière ⓘ (EXT-231)
+    expect(
+      within(sources).getByRole("button", {
+        name: "C'est quoi : Licence : Yahoo Finance (graphique journalier)",
+      }),
+    ).toBeInTheDocument();
     expect(
       header.getByText(/En EUR, une bougie par 1 jour, du 22\/10\/2026 au 27\/10\/2026/),
     ).toBeInTheDocument();

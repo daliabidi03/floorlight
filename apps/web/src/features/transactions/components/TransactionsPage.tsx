@@ -1,11 +1,14 @@
 import { Download, History, ScrollText } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
 
+import type { ExecutionHistoryItemResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
 import { useSurfaceClasses } from "@/shared/lib/surface";
 import { classNames } from "@/shared/lib/class-names";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
+import { ColumnPicker } from "@/shared/ui/ColumnPicker";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -16,7 +19,9 @@ import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { useExecutionHistory } from "../hooks/useExecutionHistory";
 import { useHistoryKpis } from "../hooks/useHistoryKpis";
+import { ALL_HISTORY_COLUMNS, HISTORY_COLUMNS } from "../utils/history-columns";
 import { hasFilters, NO_FILTERS } from "../utils/history-view";
+import { ExecutionDetailPanel } from "./ExecutionDetailPanel";
 import { ColumnDictionaryPanel } from "./ColumnDictionaryPanel";
 import { HistoryFiltersBar } from "./HistoryFiltersBar";
 import { HistoryKpis } from "./HistoryKpis";
@@ -34,6 +39,8 @@ export function TransactionsPage() {
   const isFiltered = hasFilters(history.view.filters);
   const kpis = useHistoryKpis(history.view, history.totalCount, history.items);
   const surface = useSurfaceClasses();
+  const [visibleColumns, setVisibleColumns] = useState<string[]>([...ALL_HISTORY_COLUMNS]);
+  const [opened, setOpened] = useState<ExecutionHistoryItemResponse | null>(null);
   return (
     <div className="flex flex-col gap-6">
       <WorkspaceHeader
@@ -129,18 +136,28 @@ export function TransactionsPage() {
           ))}
         {!history.isLoading && problem === null && history.totalCount > 0 && (
           <section aria-label="Transactions" className="flex flex-col gap-3">
-            <p className="text-sm text-text-muted">
-              {history.totalCount === 1
-                ? "1 transaction"
-                : `${String(history.totalCount)} transactions`}
-              {isFiltered && " pour ces filtres"}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-text-muted">
+                {history.totalCount === 1
+                  ? "1 transaction"
+                  : `${String(history.totalCount)} transactions`}
+                {isFiltered && " pour ces filtres"}
+              </p>
+              {/* Le choix des colonnes visibles (EXT-231) : aucune n'est retirée d'office */}
+              <ColumnPicker
+                columns={[...HISTORY_COLUMNS]}
+                visibleColumns={visibleColumns}
+                onChange={setVisibleColumns}
+              />
+            </div>
             <HistoryTable
               items={history.items}
               portfolioNames={history.portfolioNames}
               sort={history.view.sort}
               isAscending={history.view.isAscending}
               onSort={history.sortBy}
+              visibleColumns={visibleColumns}
+              onOpen={setOpened}
             />
             <Pagination
               page={history.view.page}
@@ -152,6 +169,15 @@ export function TransactionsPage() {
           </section>
         )}
       </Card>
+      <ExecutionDetailPanel
+        item={opened}
+        portfolioName={
+          opened === null ? null : (history.portfolioNames.get(opened.portfolioId) ?? null)
+        }
+        onClose={() => {
+          setOpened(null);
+        }}
+      />
     </div>
   );
 }

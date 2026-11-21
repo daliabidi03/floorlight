@@ -62,6 +62,14 @@ describe("marketsOverviewOf (EXT-226)", () => {
       equityCount: 956,
       sectorCount: 2,
     });
+    // Une classe absente des totaux compte 0 (EXT-231)
+    expect(overview.countsByClass).toEqual({
+      EQUITY: 956,
+      BOND: 40,
+      COMMODITY: 0,
+      FOREX: 0,
+      INDEX: 49,
+    });
   });
 
   it("compte les places en séance et trouve la prochaine séance, pré-ouverture comprise", () => {

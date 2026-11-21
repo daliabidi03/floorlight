@@ -2,7 +2,7 @@ import type { EconomicEventResponse } from "@/shared/lib/api/generated/market-en
 import { formatDateTime } from "@/shared/i18n/format";
 import { useNow } from "@/shared/lib/use-now";
 
-import { eventLabel, formatCountdown } from "../utils/calendar";
+import { eventLabel, formatCountdown, nextTimedPublicationOf } from "../utils/calendar";
 import { ZONE_LABELS } from "../utils/macro";
 
 const COUNTDOWN_TICK_MS = 1_000;
@@ -19,9 +19,7 @@ export function NextTimedPublication({
   timezone: string;
 }) {
   const now = useNow(COUNTDOWN_TICK_MS);
-  const next = events.find(
-    (event) => event.startsAt !== null && Date.parse(event.startsAt) > now.getTime(),
-  );
+  const next = nextTimedPublicationOf(events, now);
   if (next === undefined || next.startsAt === null) {
     return null;
   }
