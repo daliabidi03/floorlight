@@ -99,8 +99,10 @@ test.describe("marchés sur la plateforme démarrée", () => {
     // suivante arrive quand la fin approche
     await expect(page.getByText(/^100 affichés sur 1\s105/)).toBeVisible();
     expect(await table.getByRole("row").count()).toBeLessThan(30);
-    await page.evaluate(() => {
-      window.scrollTo(0, document.documentElement.scrollHeight);
+    // La liste défile dans son cadre (EXT-226) : on fait défiler le cadre jusqu'à sa fin
+    await table.evaluate((element) => {
+      const frame = element.parentElement;
+      frame?.scrollTo(0, frame.scrollHeight);
     });
     await expect(page.getByText(/^200 affichés sur 1\s105/)).toBeVisible();
     expect(await table.getByRole("row").count()).toBeLessThan(30);

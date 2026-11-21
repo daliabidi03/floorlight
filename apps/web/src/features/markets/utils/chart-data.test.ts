@@ -4,6 +4,7 @@ import type { CandleResponse } from "@/shared/lib/api/generated/market-engine";
 import { fakeQuote } from "@/test/fake-market";
 
 import {
+  periodFiguresOf,
   type ChartBar,
   chartTakeaway,
   dataKindsOf,
@@ -195,5 +196,24 @@ describe("dataKindsOf", () => {
       "replay",
       "real-delayed",
     ]);
+  });
+});
+
+describe("periodFiguresOf (F-ANA-12, EXT-226)", () => {
+  it("donne l'ouverture, la clôture, les extrêmes et la variation simple de la période", () => {
+    const bar = (open: number, high: number, low: number, close: number) => ({
+      time: 0,
+      open,
+      high,
+      low,
+      close,
+      volume: 0,
+      source: "SIMULATED",
+    });
+    // Ouverture 100, clôture 110 : 110 / 100 − 1 = +10 % ; plus haut 115, plus bas 95
+    const figures = periodFiguresOf([bar(100, 105, 95, 102), bar(102, 115, 101, 110)]);
+    expect(figures).toMatchObject({ firstOpen: 100, lastClose: 110, highest: 115, lowest: 95 });
+    expect(figures?.simpleReturn).toBeCloseTo(0.1, 12);
+    expect(periodFiguresOf([])).toBeNull();
   });
 });

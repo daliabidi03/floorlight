@@ -6,8 +6,15 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 /** Les derniers titres des sources suivies, avec leur éditeur et leur date (lus toutes les 15 min). */
-export function LatestHeadlines({ count }: { count: number }) {
-  const news = useNews();
+export function LatestHeadlines({
+  count,
+  isCacheFirst = false,
+}: {
+  count: number;
+  /** À côté du fil complet (Marchés, EXT-226) : les titres déjà lus servent, sans nouvel appel. */
+  isCacheFirst?: boolean;
+}) {
+  const news = useNews(undefined, undefined, isCacheFirst);
   const timezone = usePreferencesStore((state) => state.timezone);
   if (news.isLoading) {
     return <Skeleton className="h-64 w-full" />;

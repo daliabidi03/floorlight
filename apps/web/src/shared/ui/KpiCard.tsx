@@ -5,6 +5,7 @@ import { classNames } from "@/shared/lib/class-names";
 import { useSurfaceClasses } from "@/shared/lib/surface";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
+import { type CardIconTone, ICON_TONES } from "./icon-tones";
 import { InfoBubble } from "./InfoBubble";
 import { trendOf } from "@/shared/lib/trend";
 
@@ -38,6 +39,13 @@ interface KpiCardProps {
    * la couleur seule, ni une perte en gris neutre (critique de design, passe 3).
    */
   valueTrend?: ReturnType<typeof trendOf>;
+  /** Une icône Lucide dans une pastille teintée, avant le libellé (grammaire des cases, EXT-226). */
+  icon?: ReactNode;
+  iconTone?: CardIconTone;
+  /** Une ligne de contexte sous la valeur (« sur 71 places »), jamais une phrase d'explication. */
+  context?: ReactNode;
+  /** Une bulle ⓘ à côté du libellé, avec sa propre explication (à la place du glossaire). */
+  info?: ReactNode;
 }
 
 function ChangeLine({
@@ -81,6 +89,10 @@ export function KpiCard({
   glossaryCode,
   badge,
   valueTrend,
+  icon,
+  iconTone = "info",
+  context,
+  info,
 }: KpiCardProps) {
   const surface = useSurfaceClasses();
   return (
@@ -88,8 +100,20 @@ export function KpiCard({
       {/* Le badge passe sous le libellé s'il manque de place : le libellé reste sur une ligne */}
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <p className="flex items-center gap-1 text-sm text-text-muted">
+          {icon !== undefined && (
+            <span
+              aria-hidden="true"
+              className={classNames(
+                "mr-2 flex size-9 shrink-0 items-center justify-center rounded-field",
+                ICON_TONES[iconTone],
+              )}
+            >
+              {icon}
+            </span>
+          )}
           {label}
           {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={label} />}
+          {info}
         </p>
         {badge}
       </div>
@@ -116,6 +140,7 @@ export function KpiCard({
           {...(period === undefined ? {} : { period })}
         />
       )}
+      {context !== undefined && <p className="mt-2 text-sm text-text-muted">{context}</p>}
     </div>
   );
 }

@@ -401,6 +401,8 @@ export function marketHandlers(
     "GET /api/v1/ai/sentiment/themes": () => jsonResponse(200, fakeSentimentThemes()),
     "GET /api/v1/ai/sentiment/market": () => jsonResponse(200, fakeMarketSentiment()),
     ...catalogueHandlers(),
+    // Veille des marchés (EXT-226) : aucune liste de suivi, sauf si un test en fournit une
+    "GET /api/v1/me/watchlist": () => jsonResponse(200, { items: [], limit: 20 }),
     "GET /api/v1/market/macro-indicators": () => jsonResponse(200, FAKE_MACRO_RESPONSE),
     "GET /api/v1/market/economic-calendar": () => jsonResponse(200, FAKE_ECONOMIC_CALENDAR),
     "GET /api/v1/market/news": (_init, url) => jsonResponse(200, fakeNews(url.searchParams)),

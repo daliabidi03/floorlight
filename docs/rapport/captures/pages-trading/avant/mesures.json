@@ -1,0 +1,51 @@
+{
+  "console": [],
+  "words": [
+    {
+      "page": "trader-markets",
+      "words": {
+        "words": 341,
+        "prose": 234,
+        "shownWords": 341,
+        "shownProse": 234
+      }
+    },
+    {
+      "page": "trader-trade",
+      "words": {
+        "words": 185,
+        "prose": 169,
+        "shownWords": 124,
+        "shownProse": 112
+      }
+    },
+    {
+      "page": "trader-portfolios",
+      "words": {
+        "words": 109,
+        "prose": 69,
+        "shownWords": 109,
+        "shownProse": 69
+      }
+    },
+    {
+      "page": "trader-transactions",
+      "words": {
+        "words": 268,
+        "prose": 104,
+        "shownWords": 268,
+        "shownProse": 104
+      }
+    },
+    {
+      "page": "analyste-markets",
+      "words": {
+        "words": 341,
+        "prose": 234,
+        "shownWords": 341,
+        "shownProse": 234
+      }
+    }
+  ],
+  "overflow": []
+}

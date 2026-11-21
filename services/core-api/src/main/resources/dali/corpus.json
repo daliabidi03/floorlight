@@ -3304,6 +3304,15 @@
    "audience": "ALL"
   },
   {
+   "id": "formula:F-ANA-12",
+   "kind": "FORMULA",
+   "title": "F-ANA-12 — Chiffres d'une période de bougies",
+   "text": "Définition : sur les bougies affichées 1..n : dernière clôture Cn ; plus haut max k Hk ; plus bas min k Lk ; variation simple r = Cn / O1 − 1 (0 si O1 = 0). Hypothèses et limites : des bougies d'une seule source et d'une seule devise (celles que sert le moteur de marché pour l'instrument) ; calcul d'affichage en number (float64), arrondi à l'écriture au pas de cotation de l'instrument. Exemple calculé à la main : bougies (O, H, L, C) = (100, 105, 95, 102) puis (102, 115, 101, 110) : dernière clôture 110, plus haut 115, plus bas 95, variation 110 / 100 − 1 = +10 %. Implémentation : …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-ANA-12",
+   "audience": "ALL"
+  },
+  {
    "id": "formula:F-MAC-01",
    "kind": "FORMULA",
    "title": "F-MAC-01 — Indicateur macroéconomique : taux décimal et écart avec le chiffre précédent",
@@ -5830,6 +5839,15 @@
    "text": "Prolonge : ADR-094 (requêtes par page), ADR-096 (design system), ADR-097 (banques réelles), ADR-099 (texte derrière ⓘ). D1 — Le score de résilience : celui qui existe, sans couleur de jugement Contexte. La maquette montre « Résiste » à côté de « Résilience 15/100 ». La demande interdit d'inventer un score et demande d'afficher celui qui existe déjà, sinon un indicateur réel. Constat. Le projet a une règle : F-ST-11 (stressoutcome.resiliencescore, testée), 100 × (solvabilité au plus bas − minimum) / (départ − minimum), bornée entre 0 et 100. Choix. Le score F-ST-11 est affiché, à côté de la …",
    "link": "",
    "source": "docs/decisions/ADR-100-terminal-de-risque-bancaire.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-101",
+   "kind": "DECISION",
+   "title": "ADR-101 — Les pages Marchés, Trader, Portefeuilles et Historique en terminal",
+   "text": "Prolonge : ADR-094 (requêtes par page, blocs différés), ADR-096 (design system), ADR-099 (texte derrière ⓘ), ADR-100 (terminal de risque bancaire). D1 — Une seule grammaire d'en-tête, sans image d'archive (exception à EXT-108) Contexte. EXT-64 et EXT-108 placent une vignette ou un bandeau d'archive dans l'en-tête de chaque page. La demande les retire de ces quatre pages : ce sont des pages de données. Choix. Un composant partagé, WorkspaceHeader : fil d'Ariane (Breadcrumb), grande icône Lucide dans une pastille, titre, nature des données, actions ; il passe isDataFirst à l'en-tête commun …",
+   "link": "",
+   "source": "docs/decisions/ADR-101-pages-de-trading.md",
    "audience": "ALL"
   },
   {

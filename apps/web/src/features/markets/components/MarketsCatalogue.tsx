@@ -20,7 +20,6 @@ import {
 } from "../utils/catalogue-query";
 import { CatalogueFilterBar } from "./CatalogueFilterBar";
 import { InstrumentList } from "./InstrumentList";
-import { RealShareLine } from "./RealShareLine";
 
 /** Le texte recherché part au serveur 250 ms après la dernière touche, pas à chaque lettre. */
 const TEXT_DELAY_MS = 250;
@@ -49,18 +48,11 @@ export function MarketsCatalogue({
     <section
       aria-labelledby="catalogue-title"
       aria-busy={pages.isRefreshing}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-3"
     >
       <h2 id="catalogue-title" className="sr-only">
         Instruments
       </h2>
-      <RealShareLine
-        realShare={pages.isLoading ? null : pages.realShare}
-        isShowingSimulated={query.priceNature === "SIMULATED"}
-        onShowSimulated={() => {
-          change({ ...query, priceNature: "SIMULATED" });
-        }}
-      />
       <CatalogueFilterBar
         query={query}
         facets={pages.facets}
@@ -97,7 +89,11 @@ export function MarketsCatalogue({
             {pages.isLoading ? (
               <Skeleton isInline className="h-4 w-28" />
             ) : (
-              `${formatNumber(String(pages.totalCount), 0)} ${pages.totalCount > 1 ? "instruments" : "instrument"}`
+              // L'espace fine insécable de fr-FR n'a presque pas de largeur : l'espace insécable se voit
+              `${formatNumber(String(pages.totalCount), 0)} ${pages.totalCount > 1 ? "instruments" : "instrument"}`.replaceAll(
+                "\u202f",
+                "\u00a0",
+              )
             )}
           </p>
           <InstrumentList

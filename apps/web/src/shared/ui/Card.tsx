@@ -7,20 +7,9 @@ import { QuietCardsContext, useSurfaceClasses } from "@/shared/lib/surface";
 import { CardHeadingLevelContext } from "./card-heading-level";
 import { FrenchText } from "./FrenchText";
 import { CardHint } from "./CardHint";
+import { type CardIconTone, ICON_TONES } from "./icon-tones";
 import { InfoBubble } from "./InfoBubble";
 import { useRevealBelowFold } from "./motion/use-reveal-below-fold";
-
-/** La teinte de la pastille d'icône d'une case (EXT-212) : bleu information, violet IA, etc. */
-export type CardIconTone = "info" | "ai" | "gain" | "loss" | "warning" | "neutral";
-
-const ICON_TONES: Record<CardIconTone, string> = {
-  info: "bg-info/15 text-info-text",
-  ai: "bg-ai/15 text-ai-text",
-  gain: "bg-gain/15 text-gain-text",
-  loss: "bg-loss/15 text-loss-text",
-  warning: "bg-warning/15 text-warning-text",
-  neutral: "bg-surface-2 text-text-muted",
-};
 
 interface CardProps {
   title?: string;

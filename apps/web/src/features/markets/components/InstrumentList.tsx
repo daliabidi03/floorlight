@@ -12,6 +12,7 @@ import type { GlossaryCode } from "@/shared/lib/glossary";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { useFixedRowWindow } from "@/shared/lib/use-fixed-row-window";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -29,8 +30,14 @@ import { SessionStateBadge } from "./SessionStateBadge";
 import { SortHeader } from "./SortHeader";
 import { InstrumentLogo } from "./InstrumentLogo";
 
-/** Hauteur fixe d'une ligne : la liste virtuelle place chaque ligne sans la mesurer. */
-const ROW_HEIGHT_PX = 76;
+/**
+ * Hauteur fixe d'une ligne : la liste virtuelle place chaque ligne sans la mesurer. Ligne compacte
+ * dès la tablette (EXT-226) : un nom de place sur deux lignes et son état ; sur un téléphone, la
+ * variation passe sous le cours : 76 px.
+ */
+const ROW_HEIGHT_PX = 68;
+const PHONE_ROW_HEIGHT_PX = 76;
+const TABLET_QUERY = "(min-width: 768px)";
 /** Lignes dessinées au-delà de l'écran, pour un défilement sans blanc. */
 const OVERSCAN = 8;
 /** La page suivante est demandée quand il reste moins de 20 lignes chargées sous l'écran. */
@@ -39,8 +46,15 @@ const LOAD_AHEAD_ROWS = 20;
 const LOADING_ROWS = 8;
 /** Les cotations suivent les lignes visibles 150 ms après la fin du défilement. */
 const SUBSCRIPTION_DELAY_MS = 150;
+/**
+ * Les colonnes suivent la largeur de la liste, pas celle de l'écran (EXT-226) : dans ses 8 colonnes
+ * sur 12, la liste est plus étroite que l'écran. Deux colonnes sous 32rem, quatre ensuite, le
+ * secteur dès 40rem, la devise dans sa colonne dès 52rem (avant, elle suit le cours). Chaque
+ * en-tête garde la place de son libellé, de son tri et de sa bulle ⓘ : aucune cible de moins de
+ * 24 px (WCAG 2.5.8).
+ */
 const COLUMNS =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] md:grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.5fr)] lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,0.6fr)] items-center gap-3 px-4";
+  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] @lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1.5fr)_7rem_minmax(0,1.5fr)] @[40rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,1.5fr)_7rem_minmax(0,1.4fr)_minmax(0,1.3fr)] @[52rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,1.4fr)_7rem_minmax(0,1.4fr)_minmax(0,1.2fr)_6rem] items-center gap-3 px-4";
 const NO_QUOTE = <span className="text-text-muted">—</span>;
 /**
  * En-têtes, chacun avec sa bulle du glossaire central (EXT-08) ; 4 colonnes cachées sur mobile, le
@@ -57,12 +71,17 @@ const HEADERS: { label: string; code: GlossaryCode; className: string; column: S
   {
     label: "Variation",
     code: "price-change",
-    className: "hidden justify-end md:flex",
+    className: "hidden justify-end @lg:flex",
     column: "DAY_CHANGE",
   },
-  { label: "Place de cotation", code: "exchange", className: "hidden md:flex", column: "MARKET" },
-  { label: "Secteur", code: "sector", className: "hidden lg:flex", column: "SECTOR" },
-  { label: "Devise", code: "quote-currency", className: "hidden lg:flex", column: "CURRENCY" },
+  { label: "Place de cotation", code: "exchange", className: "hidden @lg:flex", column: "MARKET" },
+  { label: "Secteur", code: "sector", className: "hidden @[40rem]:flex", column: "SECTOR" },
+  {
+    label: "Devise",
+    code: "quote-currency",
+    className: "hidden @[52rem]:flex",
+    column: "CURRENCY",
+  },
 ];
 
 interface RowProps {
@@ -89,6 +108,7 @@ const InstrumentRow = memo(function InstrumentRow({
           name={instrument.name}
           symbol={instrument.symbol}
           size="row"
+          isPaced
         />
         <span className="flex min-w-0 flex-col">
           <Link
@@ -111,7 +131,13 @@ const InstrumentRow = memo(function InstrumentRow({
           NO_QUOTE
         ) : (
           <>
-            <LivePrice live={live} tickSize={instrument.tickSize} />
+            <span className="whitespace-nowrap">
+              <LivePrice live={live} tickSize={instrument.tickSize} />
+              {/* Sans colonne « Devise » (liste étroite), la devise suit le cours */}
+              <span className="font-numeric text-xs text-text-muted @[52rem]:hidden">
+                {instrument.currency}
+              </span>
+            </span>
             <span className="flex max-w-full min-w-0 items-center gap-1 text-sm whitespace-nowrap text-text-muted">
               <QuoteSourceMark
                 source={live.quote.source}
@@ -122,25 +148,29 @@ const InstrumentRow = memo(function InstrumentRow({
                 {quoteFreshness(instrument, live.quote, feedStatus?.realDelayed, timezone).short}
               </span>
             </span>
-            <span className="md:hidden">
+            <span className="@lg:hidden">
               <PriceChange quote={live.quote} />
             </span>
           </>
         )}
       </span>
-      <span role="cell" className="hidden text-right md:block">
+      <span role="cell" className="hidden text-right text-sm @lg:block">
         {live === undefined ? NO_QUOTE : <PriceChange quote={live.quote} />}
       </span>
-      <span role="cell" className="hidden min-w-0 flex-col items-start gap-1 md:flex">
-        <span className="max-w-full text-sm break-words">
+      {/* Le nom de la place en entier, sur deux lignes au plus (jamais coupé, règle n° 1) */}
+      <span role="cell" className="hidden min-w-0 flex-col items-start gap-1 @lg:flex">
+        <span className="max-w-full text-sm leading-5 break-words">
           {market?.name ?? instrument.marketCode}
         </span>
         {market !== undefined && <SessionStateBadge state={market.sessionState} />}
       </span>
-      <span role="cell" className="hidden text-sm leading-normal text-text-muted lg:block">
+      <span
+        role="cell"
+        className="hidden min-w-0 text-sm leading-5 hyphens-auto text-text-muted @[40rem]:line-clamp-2"
+      >
         {instrument.sectorLabel ?? ASSET_CLASS_LABELS[instrument.assetClass].singular}
       </span>
-      <span role="cell" className="hidden font-numeric text-sm lg:block">
+      <span role="cell" className="hidden font-numeric text-sm @[52rem]:block">
         {instrument.currency}
       </span>
     </>
@@ -182,12 +212,15 @@ export function InstrumentList({
 }: InstrumentListProps) {
   const timezone = usePreferencesStore((state) => state.timezone);
   const listBody = useRef<HTMLDivElement>(null);
+  const scrollArea = useRef<HTMLDivElement>(null);
+  const rowHeight = useMediaQuery(TABLET_QUERY) ? ROW_HEIGHT_PX : PHONE_ROW_HEIGHT_PX;
   const rowCount = isLoading ? LOADING_ROWS : instruments.length + (hasNextPage ? 1 : 0);
   const { first, last, totalHeight } = useFixedRowWindow(
     listBody,
     rowCount,
-    ROW_HEIGHT_PX,
+    rowHeight,
     OVERSCAN,
+    scrollArea,
   );
   const rows = Array.from({ length: last - first }, (_, offset) => first + offset);
   useEffect(() => {
@@ -204,75 +237,85 @@ export function InstrumentList({
   // s'interrompait. Seules les ~16 lignes dessinées se mettent à jour, chacune mémoïsée.
   const { quotes } = useLiveQuotes(followed === "" ? [] : followed.split(","));
   return (
-    <div className="rounded-card surface-glass border">
-      {/* Un tableau ne contient que des lignes : le compte affiché vient après lui */}
+    <div className="@container rounded-card surface-glass border">
+      {/* La liste défile dans son cadre (EXT-226) : ce qui la suit dans la page reste à portée */}
       <div
-        role="table"
-        aria-label="Instruments"
-        aria-rowcount={totalCount + 1}
-        aria-busy={isLoading}
+        ref={scrollArea}
+        className="max-h-[55svh] overflow-y-auto rounded-t-card md:max-h-[min(37rem,70svh)]"
       >
+        {/* Un tableau ne contient que des lignes : le compte affiché vient après lui */}
         <div
-          role="row"
-          aria-rowindex={1}
-          // Les titres restent lisibles sous la barre de filtres, qui colle aussi sur grand écran
-          className={`${COLUMNS} sticky top-0 z-10 min-h-10 rounded-t-card border-b border-border bg-surface-1 text-sm font-medium text-text-muted xl:top-[4.25rem]`}
+          role="table"
+          aria-label="Instruments"
+          aria-rowcount={totalCount + 1}
+          aria-busy={isLoading}
         >
-          {HEADERS.map((header) => (
-            <span
-              key={header.code}
-              role="columnheader"
-              aria-sort={ariaSortOf(sort, header.column)}
-              className={`items-center gap-1 ${header.className}`}
-            >
-              <SortHeader
-                label={header.label}
-                column={header.column}
-                sort={sort}
-                onChange={onSortChange}
-              />
-              <InfoBubble code={header.code} label={header.label} />
-            </span>
-          ))}
-        </div>
-        <div ref={listBody} role="rowgroup">
-          <div className="relative w-full" style={{ height: totalHeight }}>
-            {rows.map((index) => {
-              const instrument = instruments[index];
-              return (
-                <div
-                  key={instrument?.symbol ?? `attente-${String(index)}`}
-                  role="row"
-                  aria-rowindex={index + 2}
-                  className={`${COLUMNS} absolute inset-x-0 top-0 border-b border-border`}
-                  style={{
-                    height: ROW_HEIGHT_PX,
-                    transform: `translateY(${String(index * ROW_HEIGHT_PX)}px)`,
-                  }}
-                >
-                  {instrument === undefined ? (
-                    <div role="cell" className="col-span-full">
-                      <Skeleton className="h-8 w-full" />
-                    </div>
-                  ) : (
-                    <InstrumentRow
-                      instrument={instrument}
-                      live={quotes[instrument.symbol]}
-                      market={marketsByCode.get(instrument.marketCode)}
-                      feedStatus={feedStatus}
-                      timezone={timezone}
-                    />
-                  )}
-                </div>
-              );
-            })}
+          <div
+            role="row"
+            aria-rowindex={1}
+            // Les titres restent en haut du cadre pendant le défilement
+            className={`${COLUMNS} sticky top-0 z-10 min-h-10 rounded-t-card border-b border-border bg-surface-1 text-sm font-medium text-text-muted`}
+          >
+            {HEADERS.map((header) => (
+              <span
+                key={header.code}
+                role="columnheader"
+                aria-sort={ariaSortOf(sort, header.column)}
+                className={`items-center gap-1 ${header.className}`}
+              >
+                <SortHeader
+                  label={header.label}
+                  column={header.column}
+                  sort={sort}
+                  onChange={onSortChange}
+                />
+                <InfoBubble code={header.code} label={header.label} />
+              </span>
+            ))}
+          </div>
+          <div ref={listBody} role="rowgroup">
+            <div className="relative w-full" style={{ height: totalHeight }}>
+              {rows.map((index) => {
+                const instrument = instruments[index];
+                return (
+                  <div
+                    key={instrument?.symbol ?? `attente-${String(index)}`}
+                    role="row"
+                    aria-rowindex={index + 2}
+                    className={`${COLUMNS} absolute inset-x-0 top-0 border-b border-border`}
+                    style={{
+                      height: rowHeight,
+                      transform: `translateY(${String(index * rowHeight)}px)`,
+                    }}
+                  >
+                    {instrument === undefined ? (
+                      <div role="cell" className="col-span-full">
+                        <Skeleton className="h-8 w-full" />
+                      </div>
+                    ) : (
+                      <InstrumentRow
+                        instrument={instrument}
+                        live={quotes[instrument.symbol]}
+                        market={marketsByCode.get(instrument.marketCode)}
+                        feedStatus={feedStatus}
+                        timezone={timezone}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
       <p className="border-t border-border px-4 py-2 text-xs text-text-muted" aria-live="polite">
         {isLoading
           ? "Chargement des instruments…"
-          : `${formatNumber(String(instruments.length), 0)} ${instruments.length > 1 ? "affichés" : "affiché"} sur ${formatNumber(String(totalCount), 0)}${isFetchingNextPage ? " · chargement de la suite…" : ""}`}
+          : // L'espace fine insécable de fr-FR n'a presque pas de largeur : l'espace insécable se voit
+            `${formatNumber(String(instruments.length), 0)} ${instruments.length > 1 ? "affichés" : "affiché"} sur ${formatNumber(String(totalCount), 0)}${isFetchingNextPage ? " · chargement de la suite…" : ""}`.replaceAll(
+              "\u202f",
+              "\u00a0",
+            )}
       </p>
     </div>
   );

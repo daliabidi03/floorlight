@@ -3,6 +3,7 @@ import { useState } from "react";
 import { classNames } from "@/shared/lib/class-names";
 import { Monogram } from "@/shared/ui/Monogram";
 
+import { useLogoTurn } from "../hooks/useLogoTurn";
 import { LOGO_SIZES, type LogoSize } from "../utils/logo-sizes";
 import { monogramOf } from "../utils/monogram";
 
@@ -18,17 +19,33 @@ export function InstrumentLogo({
   symbol,
   size: sizeName = "inline",
   className,
+  isPaced = false,
 }: {
   logoUrl: string | null | undefined;
   name: string;
   symbol: string;
   size?: LogoSize;
   className?: string;
+  /**
+   * Une liste de centaines de lignes (catalogue, EXT-226) : le logo attend son tour (`logo-pacer`),
+   * un rond vide de même taille le précède ; rien ne bouge à son arrivée.
+   */
+  isPaced?: boolean;
 }) {
   const [hasFailed, setHasFailed] = useState(false);
+  const isTurn = useLogoTurn(isPaced ? logoUrl : null);
   const size = LOGO_SIZES[sizeName];
   if (logoUrl == null || hasFailed) {
     return <Monogram symbol={symbol} letters={monogramOf(name, symbol)} size={size} />;
+  }
+  if (!isTurn) {
+    return (
+      <span
+        aria-hidden="true"
+        style={{ width: size, height: size }}
+        className="inline-flex shrink-0 rounded-full border border-border bg-surface-2"
+      />
+    );
   }
   return (
     <span
