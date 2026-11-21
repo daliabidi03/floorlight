@@ -152,17 +152,17 @@ Ce qui reste différent de la maquette :
 6. **Le contrôle de types.** J'avais vérifié les types avec une commande qui ne couvre pas le code de l'application (`tsc -p .`). La commande du projet (`npm run typecheck`) a trouvé une erreur : un tableau d'années en lecture seule passé à un composant qui l'attendait modifiable. Le composant accepte maintenant un tableau en lecture seule ; toute la chaîne a été rejouée sur le commit final (§ 7).
 7. **Héritée d'EXT-211.** « VaR 95 % à 1 jour » se coupait entre « 1 » et « jour » dans le tableau des limites à 390 px : l'espace est maintenant insécable, et un test le vérifie.
 
-## 7. Vérification (ADR-032, sans CI)
+## 7. Vérification (ADR-032, sans CI), sur le commit `60d1de5a`
 
 | Contrôle | Résultat |
 |---|---|
-| Lint, contrôle de types (`npm run typecheck`), Vitest | VERIF-VITEST |
+| Lint, contrôle de types (`npm run typecheck`), Vitest | lint 0 erreur, types 0 erreur, Vitest **1 796 / 1 796** (330 fichiers) |
 | risk-lab (pytest) | 491 réussis, dont les 2 nouveaux tests de cohérence |
-| core-api, tests de Dali (corpus avec ADR-100) | VERIF-DALI |
-| Infrastructure (`task test:ci`) | VERIF-CI |
-| Suite d'interface, comparaison au pixel près de l'accueil et de la connexion comprise | VERIF-INTERFACE |
-| Images `en-ligne-ext212` (web, core-api), retour `retour-ext212` | VERIF-IMAGES |
-| Série réelle complète | VERIF-SERIE |
+| core-api, tests de Dali (corpus avec ADR-100) | 105 réussis, 0 échec |
+| Infrastructure (`task test:ci`) | 54 / 54 |
+| Suite d'interface, comparaison au pixel près de l'accueil et de la connexion comprise | **464 / 464** |
+| Images `en-ligne-ext212` (web, core-api), retour `retour-ext212` | web 439c7584bb87, core-api fa07a7945231, en ligne et sains ; retour : web 73f3808fdad9, core-api 68a6bed6b4a0 |
+| Série réelle complète | **304 réussis, 0 échec**, `exit=0`, aucune reprise (02 h 27 → 03 h 04), sur le commit vérifié `60d1de5a` |
 | Rôles : matrice route × rôle, IDOR | Aucun fichier d'accès n'a changé sur la branche : ni `apps/web/src/app` (routes, `navigation.ts`), ni le code de core-api, du risk-lab ou du gateway (seuls le corpus de Dali et un test du risk-lab changent). Les tests des rôles passent : `navigation-roles.test.ts`, `access-control.test.tsx` et `routes.test.tsx` dans Vitest, `roles.spec.ts` dans la série réelle. `OwnershipIdorIntegrationTest` (core-api) porte sur du code inchangé. |
 
 ## 8. Tests existants modifiés, et pourquoi

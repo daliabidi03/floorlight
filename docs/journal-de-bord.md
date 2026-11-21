@@ -15,7 +15,7 @@ Branche `feat/ext212-stress-terminal`, partie de `main` `8cbc741b`. Décisions :
 - Incohérences de la maquette évitées : score F-ST-11 neutre à côté de la marge au seuil (il existe et il est testé), conformité dite à part ; canaux à 100 % réconciliés avec la baisse des fonds propres (ADR-100 D1 à D3).
 - Prose de `/stress-testing` (analyste) : 1 241 → 610 (−51 %) ; mesure corrigée 1 084 → 453 (−58 %). Requêtes 14 → 11. Lighthouse 93 → 97, résultats 95, publiés 99, accessibilité 100 ; accueil 91 inchangé.
 - Corrigés en vérification : requête en 400 (explications sans test), étiquette fictive écrite deux fois, lien du terminal montré au trader, débordement de 282 px à 390 px (textes pour lecteurs d'écran hors de leur zone qui défile), trois défauts de densité de texte, aide `story-runs.ts` (carte déplacée dans un onglet ; premier passage de la série : 295 réussis, 1 échec), erreur de types vue seulement par `npm run typecheck` (j'avais vérifié avec `tsc -p .`, qui ne couvre pas l'application).
-- VERIF-JOURNAL
+- Vérification sur `60d1de5a` (ADR-032, sans CI) : lint, types (`npm run typecheck`), Vitest 1 796 réussis ; risk-lab 491 ; tests de Dali (core-api) 105 ; infrastructure 54 ; suite d'interface 464 ; images `en-ligne-ext212` (web, core-api ; retour : `retour-ext212`) ; parcours ciblés 24, puis série réelle **304 réussis, 0 échec**, `exit=0` (02 h 27 → 03 h 04) ; Lighthouse 97 / 95 / 99, accessibilité 100 ; 11 requêtes au premier affichage, aucune 429 ; captures à quatre largeurs sans erreur de console ni débordement.
 
 ### Problèmes ouverts
 
