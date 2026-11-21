@@ -3,9 +3,15 @@ import { type QuoteProvider, useListInstruments } from "@/shared/lib/api/generat
 /** Le catalogue change rarement : il est gardé 5 minutes avant d'être relu. */
 const CATALOGUE_STALE_TIME_MS = 5 * 60_000;
 
-/** Tous les instruments actifs (OBJ-02), filtrés ensuite à l'écran sans nouvel appel. */
-export function useInstrumentCatalogue() {
-  const result = useListInstruments(undefined, { query: { staleTime: CATALOGUE_STALE_TIME_MS } });
+/**
+ * Tous les instruments actifs (OBJ-02), filtrés ensuite à l'écran sans nouvel appel. `isEnabled` :
+ * faux tant que l'écran n'en a pas besoin (plus de 1 000 instruments, 380 Ko : Marchés ne le lit
+ * qu'à l'ouverture d'un onglet ou d'un bloc qui s'en sert, EXT-226).
+ */
+export function useInstrumentCatalogue(isEnabled = true) {
+  const result = useListInstruments(undefined, {
+    query: { staleTime: CATALOGUE_STALE_TIME_MS, enabled: isEnabled },
+  });
   return {
     instruments: result.data?.status === 200 ? result.data.data : [],
     isLoading: result.isPending,

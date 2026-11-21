@@ -1,11 +1,9 @@
 import { ChartCandlestick, ChevronRight, Eye, Globe2, Newspaper } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
-import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { DeferredSection } from "@/features/dashboard/components/DeferredSection";
 import { LatestHeadlines } from "@/features/dashboard/components/LatestHeadlines";
-import { MarketSentimentCard } from "@/features/predictions/components/MarketSentimentCard";
-import { RisingThemesCard } from "@/features/predictions/components/RisingThemesCard";
 import { toProblem } from "@/shared/lib/api/problem";
 import { QuietCardsContext, useSurfaceClasses } from "@/shared/lib/surface";
 import { Button } from "@/shared/ui/Button";
@@ -16,24 +14,24 @@ import { Tabs } from "@/shared/ui/Tabs";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 import { classNames } from "@/shared/lib/class-names";
 
+import { useCatalogueTotals } from "../hooks/useCatalogueTotals";
 import { useDayMovers } from "../hooks/useDayMovers";
-import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { useMarketStatuses } from "../hooks/useMarketStatuses";
-import { useWatchlist } from "../hooks/useWatchlist";
 import { catalogueQueryOf, searchParamsOf } from "../utils/catalogue-query";
-import { focusChoicesOf } from "../utils/focus-choices";
 import { DataModeBadge } from "./DataModeBadge";
 import { EconomicCalendarCard } from "./EconomicCalendarCard";
 import { LastUpdateNote } from "./LastUpdateNote";
 import { MacroIndicatorsCard } from "./MacroIndicatorsCard";
-import { MarketFocusChart } from "./MarketFocusChart";
 import { MarketIntelligence } from "./MarketIntelligence";
 import { MarketsCatalogue } from "./MarketsCatalogue";
+import { MarketsNewsTab } from "./MarketsNewsTab";
 import { MarketsOverview } from "./MarketsOverview";
-import { NewsCard } from "./NewsCard";
+import { Skeleton } from "@/shared/ui/Skeleton";
 
-const AI_PERMISSION = "ai:use";
+/** Le graphique et sa bibliothèque, chargés à l'approche du bloc (ADR-101 D6). */
+const MarketFocusPanel = lazy(() => import("./MarketFocusPanel"));
+
 const INSTRUMENTS = "instruments";
 const NEWS = "actualites";
 const ECONOMY = "economie";
@@ -42,9 +40,6 @@ type MarketsView = typeof INSTRUMENTS | typeof NEWS | typeof ECONOMY;
 const HEADLINES_SHOWN = 3;
 /** La recherche du catalogue, que « Suivre un instrument » met sous le curseur. */
 const CATALOGUE_SEARCH = "[data-catalogue-search]";
-
-const NEWS_DESCRIPTION =
-  "Titres de 12 éditeurs en français et en anglais : banques centrales, BBC, Financial Times, BRI, AllAfrica, African Manager, et Yahoo Finance pour chaque instrument.";
 
 /** La rubrique vient de l'ancre de l'adresse : la page d'accueil mène à #actualites et #economie. */
 function viewOfHash(hash: string): MarketsView {
@@ -63,14 +58,11 @@ export function MarketsPage() {
   const { hash, search } = useLocation();
   const navigate = useNavigate();
   const view = viewOfHash(hash);
-  const { hasPermission } = useCurrentUser();
-  const canUseAi = hasPermission(AI_PERMISSION);
-  const catalogue = useInstrumentCatalogue();
+  const totals = useCatalogueTotals();
   const markets = useMarketStatuses();
   const { status } = useMarketFeedStatus();
   const gainers = useDayMovers("UP");
   const losers = useDayMovers("DOWN");
-  const watchlist = useWatchlist();
   const surface = useSurfaceClasses();
   const marketsByCode = new Map(markets.markets.map((market) => [market.code, market]));
   const query = catalogueQueryOf(new URLSearchParams(search));
@@ -83,7 +75,6 @@ export function MarketsPage() {
     void navigate({ search, hash: "" }, { replace: true });
     document.querySelector<HTMLInputElement>(CATALOGUE_SEARCH)?.focus();
   };
-  const watchedSymbols = (watchlist.watchlist?.items ?? []).map((item) => item.symbol);
   return (
     <div className="flex flex-col gap-6">
       <WorkspaceHeader
@@ -129,11 +120,9 @@ export function MarketsPage() {
         />
       )}
       <MarketsOverview
-        instruments={catalogue.instruments}
-        isCatalogueLoading={catalogue.isLoading}
+        totals={totals.totals}
         markets={markets.markets}
         isMarketsLoading={markets.isLoading}
-        realShare={gainers.realShare}
       />
       <div className="grid gap-6 xl:grid-cols-12">
         <section
@@ -155,21 +144,7 @@ export function MarketsPage() {
               {
                 value: NEWS,
                 label: "Actualités",
-                content: (
-                  <div className="flex flex-col gap-6">
-                    {canUseAi && (
-                      <div className="grid gap-6 2xl:grid-cols-2">
-                        <MarketSentimentCard />
-                        <RisingThemesCard />
-                      </div>
-                    )}
-                    <NewsCard
-                      title="Actualités financières"
-                      description={NEWS_DESCRIPTION}
-                      filterInstruments={catalogue.instruments}
-                    />
-                  </div>
-                ),
+                content: <MarketsNewsTab />,
               },
               {
                 value: ECONOMY,
@@ -193,7 +168,9 @@ export function MarketsPage() {
         <QuietCardsContext value={true}>
           <div className="grid gap-6 xl:grid-cols-12">
             <div className="min-w-0 xl:col-span-7">
-              <MarketFocusChart choices={focusChoicesOf(catalogue.instruments, watchedSymbols)} />
+              <Suspense fallback={<Skeleton className="h-[34rem] w-full" />}>
+                <MarketFocusPanel />
+              </Suspense>
             </div>
             <div className="grid min-w-0 gap-6 xl:col-span-5">
               <Card title="Dernières actualités" icon={<Newspaper size={18} />}>

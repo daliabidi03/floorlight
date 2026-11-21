@@ -8,8 +8,7 @@ const MOVERS_STALE_TIME_MS = 60_000;
 
 /**
  * Les plus fortes hausses (UP) ou baisses (DOWN) du jour (EXT-226), triées par le serveur sur la
- * variation depuis la clôture de la veille (EXT-22) : une page de 5, sans autre filtre. La réponse
- * donne aussi la part réelle du catalogue entier (EXT-60), lue par la vue d'ensemble.
+ * variation depuis la clôture de la veille (EXT-22) : une page de 5, sans autre filtre.
  */
 export function useDayMovers(dayMove: DayMove) {
   const result = usePageInstruments(
@@ -25,7 +24,6 @@ export function useDayMovers(dayMove: DayMove) {
   const response = result.data?.status === 200 ? result.data.data : null;
   return {
     instruments: response?.items ?? [],
-    realShare: response?.realShare ?? null,
     isLoading: result.isPending,
     error: result.error,
     retry: () => void result.refetch(),

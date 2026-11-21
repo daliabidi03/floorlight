@@ -92,9 +92,11 @@ export function MarketIntelligence({
   onFindInstrument: () => void;
 }) {
   const watchlist = useWatchlist();
-  const { instruments } = useInstrumentCatalogue();
-  const instrumentOf = new Map(instruments.map((instrument) => [instrument.symbol, instrument]));
   const watched = (watchlist.watchlist?.items ?? []).slice(0, WATCHED_SHOWN);
+  // Le logo, le pas de cotation et la source des instruments suivis : le catalogue entier, lu
+  // seulement s'il y en a (380 Ko, EXT-226)
+  const { instruments } = useInstrumentCatalogue(watched.length > 0);
+  const instrumentOf = new Map(instruments.map((instrument) => [instrument.symbol, instrument]));
   const watchedRows = watched.map((item) => {
     const instrument = instrumentOf.get(item.symbol);
     return {

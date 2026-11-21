@@ -1,11 +1,11 @@
 import { Building2, Clock3, Layers } from "lucide-react";
 
 import { formatDateTime, formatNumber } from "@/shared/i18n/format";
-import type { InstrumentSummary, MarketResponse } from "@/shared/lib/api/generated/market-engine";
+import type { MarketResponse } from "@/shared/lib/api/generated/market-engine";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { KpiCard } from "@/shared/ui/KpiCard";
 
-import { marketsOverviewOf } from "../utils/markets-overview";
+import { type CatalogueTotals, marketsOverviewOf } from "../utils/markets-overview";
 import { RealShareKpi } from "./RealShareKpi";
 
 const WAITING = "—";
@@ -15,24 +15,24 @@ function count(value: number, isLoading: boolean): string {
 }
 
 /**
- * Vue d'ensemble des marchés (EXT-226) : quatre cases de même taille, chacune lue dans une donnée
- * déjà chargée par la page (catalogue, places, part réelle) ; aucun nouvel appel.
+ * Vue d'ensemble des marchés (EXT-226) : quatre cases de même taille, lues dans les totaux du
+ * catalogue (une page d'une ligne) et la liste des places ; jamais dans les 1 105 instruments.
  */
 export function MarketsOverview({
-  instruments,
-  isCatalogueLoading,
+  totals,
   markets,
   isMarketsLoading,
-  realShare,
 }: {
-  instruments: readonly InstrumentSummary[];
-  isCatalogueLoading: boolean;
+  totals: CatalogueTotals | null;
   markets: readonly MarketResponse[];
   isMarketsLoading: boolean;
-  realShare: number | null;
 }) {
   const timezone = usePreferencesStore((state) => state.timezone);
-  const overview = marketsOverviewOf(instruments, markets);
+  const isCatalogueLoading = totals === null;
+  const overview = marketsOverviewOf(
+    totals ?? { instrumentCount: 0, assetClasses: [], sectors: [], realShare: null },
+    markets,
+  );
   return (
     <section aria-labelledby="vue-ensemble-marches">
       <h2 id="vue-ensemble-marches" className="sr-only">
@@ -46,7 +46,7 @@ export function MarketsOverview({
           context={
             isCatalogueLoading
               ? WAITING
-              : `${formatNumber(String(overview.tradableCount), 0)} négociables`
+              : `dont ${formatNumber(String(overview.indexCount), 0)} indices`
           }
         />
         <KpiCard
@@ -56,7 +56,7 @@ export function MarketsOverview({
           context={
             isCatalogueLoading
               ? WAITING
-              : `sur ${formatNumber(String(overview.equityPlaceCount), 0)} places`
+              : `${formatNumber(String(overview.sectorCount), 0)} secteurs`
           }
         />
         <KpiCard
@@ -76,7 +76,7 @@ export function MarketsOverview({
                 : `Prochaine : ${overview.nextSession.name}, ${formatDateTime(overview.nextSession.at, timezone)}`
           }
         />
-        <RealShareKpi realShare={realShare} />
+        <RealShareKpi realShare={totals?.realShare ?? null} />
       </div>
     </section>
   );

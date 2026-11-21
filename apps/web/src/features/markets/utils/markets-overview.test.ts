@@ -1,31 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import type { InstrumentSummary, MarketResponse } from "@/shared/lib/api/generated/market-engine";
+import type { MarketResponse } from "@/shared/lib/api/generated/market-engine";
 
-import { marketsOverviewOf } from "./markets-overview";
+import { type CatalogueTotals, marketsOverviewOf } from "./markets-overview";
 
-function instrument(
-  symbol: string,
-  assetClass: InstrumentSummary["assetClass"],
-  marketCode: string,
-  isTradable = true,
-): InstrumentSummary {
-  return {
-    symbol,
-    name: symbol,
-    assetClass,
-    marketCode,
-    currency: "USD",
-    tickSize: "0.01",
-    lotSize: "1",
-    isTradable,
-    quoteProvider: null,
-    quoteDelayMinutes: null,
-    sector: null,
-    sectorLabel: null,
-    isFeatured: false,
-  };
-}
+const NO_TOTALS: CatalogueTotals = {
+  instrumentCount: 0,
+  assetClasses: [],
+  sectors: [],
+  realShare: null,
+};
 
 function market(
   code: string,
@@ -53,36 +37,40 @@ function market(
 }
 
 describe("marketsOverviewOf (EXT-226)", () => {
-  it("compte les instruments, les négociables, les actions et leurs places, comme à la main", () => {
+  it("lit les instruments, les indices, les actions et leurs secteurs dans les totaux du serveur", () => {
     const overview = marketsOverviewOf(
-      [
-        instrument("KO", "EQUITY", "XNYS"),
-        instrument("MC", "EQUITY", "XPAR"),
-        instrument("IBM", "EQUITY", "XNYS"),
-        instrument("GC", "COMMODITY", "XCOM"),
-        instrument("SPX", "INDEX", "XNYS", false),
-      ],
+      {
+        instrumentCount: 1105,
+        assetClasses: [
+          { value: "EQUITY", count: 956 },
+          { value: "INDEX", count: 49 },
+          { value: "BOND", count: 40 },
+        ],
+        // Un secteur sans instrument avec les filtres du moment ne compte pas
+        sectors: [
+          { value: "ENERGY", count: 50 },
+          { value: "FINANCIALS", count: 120 },
+          { value: "UTILITIES", count: 0 },
+        ],
+        realShare: 0.933,
+      },
       [],
     );
-    // 5 instruments, dont 4 négociables (l'indice ne l'est pas) ; 3 actions sur 2 places
     expect(overview).toMatchObject({
-      instrumentCount: 5,
-      tradableCount: 4,
-      equityCount: 3,
-      equityPlaceCount: 2,
+      instrumentCount: 1105,
+      indexCount: 49,
+      equityCount: 956,
+      sectorCount: 2,
     });
   });
 
   it("compte les places en séance et trouve la prochaine séance, pré-ouverture comprise", () => {
-    const overview = marketsOverviewOf(
-      [],
-      [
-        market("XNYS", "OPEN", "CLOSED", "2026-11-23T21:00:00Z"),
-        market("XTKS", "CLOSED", "PRE_OPEN", "2026-11-23T23:00:00Z"),
-        market("XPAR", "PRE_OPEN", "OPEN", "2026-11-23T08:00:00Z"),
-        market("XLON", "CLOSED", "OPEN", "2026-11-24T08:00:00Z"),
-      ],
-    );
+    const overview = marketsOverviewOf(NO_TOTALS, [
+      market("XNYS", "OPEN", "CLOSED", "2026-11-23T21:00:00Z"),
+      market("XTKS", "CLOSED", "PRE_OPEN", "2026-11-23T23:00:00Z"),
+      market("XPAR", "PRE_OPEN", "OPEN", "2026-11-23T08:00:00Z"),
+      market("XLON", "CLOSED", "OPEN", "2026-11-24T08:00:00Z"),
+    ]);
     // Une seule place en séance ; la place de Paris passe en séance la première (08:00 UTC)
     expect(overview.openPlaceCount).toBe(1);
     expect(overview.placeCount).toBe(4);
@@ -90,10 +78,9 @@ describe("marketsOverviewOf (EXT-226)", () => {
   });
 
   it("ne donne aucune prochaine séance quand toutes les places sont ouvertes", () => {
-    const overview = marketsOverviewOf(
-      [],
-      [market("XNYS", "OPEN", "CLOSED", "2026-11-23T21:00:00Z")],
-    );
+    const overview = marketsOverviewOf(NO_TOTALS, [
+      market("XNYS", "OPEN", "CLOSED", "2026-11-23T21:00:00Z"),
+    ]);
     expect(overview.nextSession).toBeNull();
   });
 });
