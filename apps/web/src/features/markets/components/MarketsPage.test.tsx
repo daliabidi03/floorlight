@@ -45,8 +45,12 @@ const LONG_CATALOGUE: InstrumentSummary[] = Array.from({ length: 150 }, (_, inde
   isFeatured: false,
 }));
 
-/** Hauteur fixe d'une ligne de la liste (InstrumentList). */
-const ROW_HEIGHT_PX = 76;
+/** Hauteur fixe d'une ligne de la liste (InstrumentList), compacte sur écran large (EXT-226). */
+const ROW_HEIGHT_PX = 68;
+/** Les pages du catalogue (100 lignes), pas celles de la veille des marchés (5 lignes, EXT-226). */
+function isCataloguePage(url: URL): boolean {
+  return url.searchParams.get("size") === "100";
+}
 
 async function instrumentTable() {
   return screen.findByRole("table", { name: "Instruments" });
@@ -244,9 +248,9 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     const { router } = await renderAppAt("/markets");
     const user = userEvent.setup();
 
-    // 3 valeurs réelles sur 4, pour tout le catalogue
+    // 3 valeurs réelles sur 4, pour tout le catalogue : la case « Valeurs réelles » (EXT-226)
     expect(await screen.findByText(/75,0\s%/)).toBeInTheDocument();
-    expect(screen.getByText(/de valeurs réelles/)).toBeInTheDocument();
+    expect(screen.getByText("Valeurs réelles")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Voir les instruments simulés" }));
 
     const table = await instrumentTable();
@@ -353,7 +357,9 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
       ...sessionHandlers(TRADER),
       ...marketHandlers(),
       "GET /api/v1/market/instruments/page": (_init, url) => {
-        askedTexts.push(url.searchParams.get("query") ?? "");
+        if (isCataloguePage(url)) {
+          askedTexts.push(url.searchParams.get("query") ?? "");
+        }
         return jsonResponse(200, fakeInstrumentPage(FAKE_INSTRUMENTS, url.searchParams));
       },
     });
@@ -372,7 +378,11 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
       ...sessionHandlers(TRADER),
       ...marketHandlers(),
       "GET /api/v1/market/instruments/page": (_init, url) => {
-        asked.push(`${url.searchParams.get("sort") ?? ""} ${url.searchParams.get("order") ?? ""}`);
+        if (isCataloguePage(url)) {
+          asked.push(
+            `${url.searchParams.get("sort") ?? ""} ${url.searchParams.get("order") ?? ""}`,
+          );
+        }
         return jsonResponse(200, fakeInstrumentPage(FAKE_INSTRUMENTS, url.searchParams));
       },
     });
@@ -428,12 +438,16 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     if (body === undefined) {
       throw new Error("Le corps de la liste est introuvable.");
     }
-    // La liste défile avec la page : son haut est passé 90 lignes au-dessus de l'écran
+    // La liste défile dans son cadre (EXT-226) : son haut est passé 90 lignes au-dessus du cadre
     vi.spyOn(body, "getBoundingClientRect").mockReturnValue({
       top: -90 * ROW_HEIGHT_PX,
     } as DOMRect);
+    const frame = table.parentElement;
+    if (frame === null) {
+      throw new Error("Le cadre de la liste est introuvable.");
+    }
     await act(async () => {
-      fireEvent.scroll(window);
+      fireEvent.scroll(frame);
       await new Promise((resolve) => requestAnimationFrame(resolve));
     });
 
@@ -503,7 +517,10 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     await renderAppAt("/markets");
     const user = userEvent.setup();
 
-    const alert = await screen.findByRole("alert");
+    // Le service est arrêté : la veille des marchés le dit aussi (EXT-226) ; l'alerte lue est celle
+    // du catalogue
+    const catalogue = await screen.findByRole("region", { name: "Instruments" });
+    const alert = await within(catalogue).findByRole("alert");
     expect(alert).toHaveTextContent("Service indisponible.");
 
     isCatalogueDown = false;

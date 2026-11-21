@@ -92,6 +92,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ANA-09 | Levier d'une banque (actif / capitaux propres) | ANA-02 | `fundamentals.py::bank_leverage` | `TestDebt::test_a_bank_is_measured_by_its_leverage` | ✅ |
 | F-ANA-10 | Croissance sur un an (simpleReturn) | ANA-02 | `fundamentals.py::simple_growth` | `test_fundamentals.py::TestGrowth` | ✅ |
 | F-ANA-11 | Rendement actuariel d'une obligation | ANA-02 | `bond_pricing.py::yield_to_maturity` | `test_bond_pricing.py::TestYieldToMaturity` | ✅ |
+| F-ANA-12 | Chiffres d'une période de bougies (clôture, extrêmes, variation simple) | UI-07, EXT-226 | `chart-data.ts::periodFiguresOf` | `chart-data.test.ts` (« periodFiguresOf ») | ✅ |
 | F-MAC-01 | Indicateur macroéconomique : taux décimal et écart avec le chiffre précédent | UI-06, ANA-02 | `macro.py::rate_from_percent`, `MacroReading.change` ; interface `macro.ts::formatPointChange`, `macroTrend` | `test_macro.py`, `macro.test.ts` | ✅ |
 | F-MAC-02 | Écart de taux entre deux zones (taux directeur, inflation) | ANA-02 | `fundamentals_service.py::_differential` ; interface `fundamentals.ts::currencyTakeaway` | `test_fundamentals_integration.py::test_a_currency_pair_compares_the_two_zones`, `fundamentals.test.ts` | ✅ |
 | F-TRD-01 | Taux de change : paire directe, inverse ou croisée par le dollar | TRD-04 | `core-api market/domain/CurrencyCrossing.java#rate` | `CurrencyCrossingTest` | ✅ |
@@ -677,6 +678,16 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
   - coupon de 4,25 % payé en deux fois, au pair : $(1 + 0{,}0425/2)^2 - 1 = $ **4,2952 %** par an (les demi-coupons réinvestis rapportent).
 - **Lecture :** sous le pair, le rendement dépasse le coupon (le gain au remboursement s'ajoute) ; au-dessus du pair, il est plus faible.
 - **Test :** `TestYieldToMaturity` ; `test_fundamentals_integration.py` (date rejouée).
+
+### F-ANA-12 — Chiffres d'une période de bougies
+
+- **Exigences :** UI-07, EXT-226 (graphique « Évolution du cours » de Marchés) ; la même variation que la phrase « À retenir » du graphique de la fiche d'un instrument.
+- **Définition :** sur les bougies affichées $1..n$ : dernière clôture $C_n$ ; plus haut $\max_k H_k$ ; plus bas $\min_k L_k$ ; variation simple $r = C_n / O_1 - 1$ (0 si $O_1 = 0$).
+- **Hypothèses et limites :** des bougies d'une seule source et d'une seule devise (celles que sert le moteur de marché pour l'instrument) ; calcul d'affichage en `number` (float64), arrondi à l'écriture au pas de cotation de l'instrument.
+- **Exemple calculé à la main :** bougies $(O, H, L, C) = (100, 105, 95, 102)$ puis $(102, 115, 101, 110)$ : dernière clôture **110**, plus haut **115**, plus bas **95**, variation $110 / 100 - 1 = $ **+10 %**.
+- **Implémentation :** `apps/web/src/features/markets/utils/chart-data.ts::periodFiguresOf` (reprise par `chartTakeaway`).
+- **Test :** `chart-data.test.ts` (« periodFiguresOf (F-ANA-12, EXT-226) ») — reproduit l'exemple.
+- **Affichage :** « Dernière clôture », « Plus haut », « Plus bas » avec la devise ; « Variation » signée avec flèche, sous le graphique.
 
 ## Macroéconomie (F-MAC)
 

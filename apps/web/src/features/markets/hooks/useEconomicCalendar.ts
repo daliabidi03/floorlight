@@ -17,7 +17,9 @@ export function useEconomicCalendar(isEnabled = true) {
   const status = useSession();
   const isKnown = status !== "checking" && isEnabled;
   const isSignedIn = status === "authenticated";
-  const options = { refetchInterval: CALENDAR_REFRESH_MS };
+  // Frais jusqu'au prochain relevé : l'agenda court et le calendrier complet de Marchés (EXT-226)
+  // lisent le même cache
+  const options = { refetchInterval: CALENDAR_REFRESH_MS, staleTime: CALENDAR_REFRESH_MS };
   const signedIn = useGetEconomicCalendar(undefined, {
     query: { ...options, enabled: isKnown && isSignedIn },
   });

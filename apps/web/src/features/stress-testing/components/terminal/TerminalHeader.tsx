@@ -1,12 +1,11 @@
-import { BookOpen, ChevronRight, FileDown, ShieldCheck } from "lucide-react";
+import { BookOpen, FileDown, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { formatDateTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
-import { PageHeader } from "@/shared/ui/PageHeader";
+import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { useStressReport } from "../../hooks/useStressReport";
 
@@ -71,101 +70,62 @@ export function TerminalHeader({
   const timezone = usePreferencesStore((state) => state.timezone);
   // Le lien vers le terminal, seulement pour un rôle qui peut l'ouvrir (le serveur décide, l'écran masque)
   const canOpenTerminal = useCurrentUser().hasPermission("stress_test:run");
+  const trail =
+    currentCrumb === undefined
+      ? [{ label: "Risk & Quant Lab" }, { label: "Stress testing" }]
+      : [
+          { label: "Risk & Quant Lab" },
+          canOpenTerminal
+            ? { label: "Stress testing", to: "/stress-testing" }
+            : { label: "Stress testing" },
+          { label: currentCrumb },
+        ];
   return (
-    <div className="flex flex-col gap-3">
-      <nav aria-label="Fil d'Ariane">
-        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-text-muted">
-          <li>
-            <Link to="/dashboard" className="hover:text-text hover:underline">
-              Accueil
-            </Link>
-          </li>
-          <li aria-hidden="true">
-            <ChevronRight size={14} />
-          </li>
-          <li>Risk & Quant Lab</li>
-          <li aria-hidden="true">
-            <ChevronRight size={14} />
-          </li>
-          {currentCrumb === undefined ? (
-            <li aria-current="page" className="text-accent-text">
-              Stress testing
-            </li>
-          ) : (
-            <>
-              <li>
-                {canOpenTerminal ? (
-                  <Link to="/stress-testing" className="hover:text-text hover:underline">
-                    Stress testing
-                  </Link>
-                ) : (
-                  "Stress testing"
-                )}
-              </li>
-              <li aria-hidden="true">
-                <ChevronRight size={14} />
-              </li>
-              <li aria-current="page" className="text-accent-text">
-                {currentCrumb}
-              </li>
-            </>
-          )}
-        </ol>
-      </nav>
-      <PageHeader
-        title={
-          <span className="flex items-center gap-4">
-            <span
-              aria-hidden="true"
-              className="flex size-14 shrink-0 items-center justify-center rounded-card border border-border bg-surface-2 text-gain-text"
-            >
-              <ShieldCheck size={30} />
-            </span>
-            {title}
-          </span>
-        }
-        isDataFirst
-        isEntityTitle={isEntityTitle}
-        {...(badges === undefined ? {} : { badges })}
-        actions={
-          <div className="flex flex-col items-start gap-2 md:items-end">
-            <div className="flex flex-wrap items-start gap-3">
-              {extraActions}
-              {onOpenGuide !== undefined && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={<BookOpen size={16} aria-hidden="true" />}
-                  onClick={onOpenGuide}
-                >
-                  Guide & Documentation
-                </Button>
-              )}
-              {run === null ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={<FileDown size={16} aria-hidden="true" />}
-                  disabled
-                  title="Aucun stress test encore : le rapport viendra avec le premier."
-                >
-                  Exporter le rapport
-                </Button>
-              ) : (
-                <ExportButton run={run} isPublished={isPublished} />
-              )}
-            </div>
-            {run !== null && (
-              <p className="text-xs text-text-muted">
-                Dernier calcul :{" "}
-                <time className="font-numeric text-text" dateTime={run.computedAt}>
-                  {formatDateTime(run.computedAt, timezone)}
-                </time>
-              </p>
+    <WorkspaceHeader
+      trail={trail}
+      icon={<ShieldCheck size={30} />}
+      iconTone="gain"
+      title={title}
+      isEntityTitle={isEntityTitle}
+      {...(badges === undefined ? {} : { badges })}
+      actions={
+        <div className="flex flex-col items-start gap-2 md:items-end">
+          <div className="flex flex-wrap items-start gap-3">
+            {extraActions}
+            {onOpenGuide !== undefined && (
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<BookOpen size={16} aria-hidden="true" />}
+                onClick={onOpenGuide}
+              >
+                Guide & Documentation
+              </Button>
+            )}
+            {run === null ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<FileDown size={16} aria-hidden="true" />}
+                disabled
+                title="Aucun stress test encore : le rapport viendra avec le premier."
+              >
+                Exporter le rapport
+              </Button>
+            ) : (
+              <ExportButton run={run} isPublished={isPublished} />
             )}
           </div>
-        }
-      />
-    </div>
+          {run !== null && (
+            <p className="text-xs text-text-muted">
+              Dernier calcul :{" "}
+              <time className="font-numeric text-text" dateTime={run.computedAt}>
+                {formatDateTime(run.computedAt, timezone)}
+              </time>
+            </p>
+          )}
+        </div>
+      }
+    />
   );
 }

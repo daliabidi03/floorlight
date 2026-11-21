@@ -32,9 +32,18 @@ function newsParams(filters: NewsFilterValues, limit: number): GetNewsParams {
  * Actualités financières (UI-06, OBJ-03), filtrées par source, langue, classe, instrument,
  * période ou texte du titre ; les `limit` plus récentes.
  */
-export function useNews(filters: NewsFilterValues = NO_NEWS_FILTER, limit = NEWS_COUNT) {
+export function useNews(
+  filters: NewsFilterValues = NO_NEWS_FILTER,
+  limit = NEWS_COUNT,
+  isCacheFirst = false,
+) {
   const result = useGetNews(newsParams(filters, limit), {
-    query: { refetchInterval: NEWS_REFRESH_MS, placeholderData: keepPreviousData },
+    query: {
+      refetchInterval: NEWS_REFRESH_MS,
+      // Une liste de titres qui en accompagne une autre (Marchés, EXT-226) lit le cache, déjà frais
+      staleTime: isCacheFirst ? NEWS_REFRESH_MS : 0,
+      placeholderData: keepPreviousData,
+    },
   });
   const response = result.data?.status === 200 ? result.data.data : null;
   return {

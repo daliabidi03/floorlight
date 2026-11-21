@@ -20,7 +20,6 @@ import {
 } from "../utils/catalogue-query";
 import { CatalogueFilterBar } from "./CatalogueFilterBar";
 import { InstrumentList } from "./InstrumentList";
-import { RealShareLine } from "./RealShareLine";
 
 /** Le texte recherché part au serveur 250 ms après la dernière touche, pas à chaque lettre. */
 const TEXT_DELAY_MS = 250;
@@ -49,18 +48,11 @@ export function MarketsCatalogue({
     <section
       aria-labelledby="catalogue-title"
       aria-busy={pages.isRefreshing}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-3"
     >
       <h2 id="catalogue-title" className="sr-only">
         Instruments
       </h2>
-      <RealShareLine
-        realShare={pages.isLoading ? null : pages.realShare}
-        isShowingSimulated={query.priceNature === "SIMULATED"}
-        onShowSimulated={() => {
-          change({ ...query, priceNature: "SIMULATED" });
-        }}
-      />
       <CatalogueFilterBar
         query={query}
         facets={pages.facets}

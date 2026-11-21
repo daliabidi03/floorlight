@@ -120,6 +120,32 @@ export function formatBarTime(time: number, timeframe: Timeframe, timezone: stri
  * Ligne « À retenir » (docs/02 §4) : variation entre l'ouverture de la première bougie et la
  * clôture de la dernière, avec le plus haut et le plus bas de la période.
  */
+/** Les chiffres d'une période de bougies (F-ANA-12) : ouverture, clôture, extrêmes, variation. */
+export interface PeriodFigures {
+  firstOpen: number;
+  lastClose: number;
+  highest: number;
+  lowest: number;
+  /** Variation simple de la période : clôture de la dernière bougie / ouverture de la première − 1. */
+  simpleReturn: number;
+}
+
+/** Les chiffres des bougies affichées ; null sans bougie. */
+export function periodFiguresOf(bars: readonly ChartBar[]): PeriodFigures | null {
+  const first = bars[0];
+  const last = bars.at(-1);
+  if (first === undefined || last === undefined) {
+    return null;
+  }
+  return {
+    firstOpen: first.open,
+    lastClose: last.close,
+    highest: Math.max(...bars.map((bar) => bar.high)),
+    lowest: Math.min(...bars.map((bar) => bar.low)),
+    simpleReturn: first.open === 0 ? 0 : last.close / first.open - 1,
+  };
+}
+
 export function chartTakeaway(
   bars: ChartBar[],
   timeframe: Timeframe,
@@ -129,12 +155,13 @@ export function chartTakeaway(
 ): string {
   const first = bars[0];
   const last = bars.at(-1);
-  if (first === undefined || last === undefined) {
+  const figures = periodFiguresOf(bars);
+  if (first === undefined || last === undefined || figures === null) {
     return "";
   }
   const decimals = decimalsOf(tickSize);
   const price = (value: number) => formatNumber(value, decimals);
-  const change = first.open === 0 ? 0 : last.close / first.open - 1;
+  const change = figures.simpleReturn;
   // Deux décimales : une devise bouge souvent de moins de 0,1 % sur la période affichée.
   const movement =
     change > 0
@@ -142,8 +169,7 @@ export function chartTakeaway(
       : change < 0
         ? `a reculé de ${formatPercent(change, 2)}`
         : "n'a pas varié";
-  const highest = Math.max(...bars.map((bar) => bar.high));
-  const lowest = Math.min(...bars.map((bar) => bar.low));
+  const { highest, lowest } = figures;
   // Le mouvement d'abord, en une proposition courte ; la période et les extrêmes ensuite (EXT-87)
   return (
     `le cours ${movement}, de ${price(first.open)} à ${price(last.close)} ${currency} ; ` +

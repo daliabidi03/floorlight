@@ -23,7 +23,7 @@ interface CatalogueFilterBarProps {
 
 /**
  * Barre de filtres de l'écran Marchés (ADR-016 D9, refonte 2 ADR-022 D10, EXT-22), une seule
- * ligne dès la tablette, collante sur un écran large : la recherche intelligente, les classes
+ * ligne dès la tablette (la liste défile dans son cadre, EXT-226) : la recherche intelligente, les classes
  * d'actifs en pilules, puis le bouton « Filtres » qui ouvre les autres (place, secteur, devise,
  * ouvert maintenant, variation du jour) en disant combien sont choisis. Les filtres actifs sont
  * des pastilles sous la barre ; tout vit dans l'adresse (un lien les partage).
@@ -42,7 +42,7 @@ export function CatalogueFilterBar({
       <div
         role="group"
         aria-label="Filtres des instruments"
-        className="glass-bar z-20 flex flex-col gap-2 rounded-card border border-border p-2 md:flex-row md:items-center xl:sticky xl:top-2"
+        className="glass-bar z-20 flex flex-col gap-2 rounded-card border border-border p-2 md:flex-row md:items-center"
       >
         <TextField
           label="Rechercher un instrument"
@@ -54,6 +54,7 @@ export function CatalogueFilterBar({
           }}
           placeholder="Symbole, nom, ISIN…"
           maxLength={50}
+          data-catalogue-search=""
           className="min-w-0 md:w-56 md:shrink-0"
         />
         <div className="min-w-0 flex-1">
