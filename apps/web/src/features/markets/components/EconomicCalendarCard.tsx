@@ -76,6 +76,8 @@ export function EconomicCalendarCard({
     <Card
       title={title}
       glossaryCode="economic-calendar"
+      // Description derrière ⓘ : une seule bulle avec le glossaire, pas deux côte à côte (ADR-102 D8)
+      hasSingleBubble
       headingLevel={headingLevel}
       description={
         isCompact
