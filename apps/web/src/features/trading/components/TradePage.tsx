@@ -72,7 +72,9 @@ export function TradePage() {
 
   const isReady = portfolios !== null && portfolio !== null && !catalogue.isLoading;
   return (
-    <div className="flex flex-col gap-6">
+    // Sous les ordres, la hauteur d'une notification : la dernière ligne (et ses boutons Modifier,
+    // Annuler) remonte au-dessus de l'avis « Ordre modifié » qui s'affiche en bas à droite
+    <div className="flex flex-col gap-6 pb-32">
       <WorkspaceHeader
         trail={[{ label: "Salle de marché" }, { label: "Trader" }]}
         icon={<ArrowLeftRight size={30} />}
@@ -124,8 +126,11 @@ export function TradePage() {
             onPick={pick}
           />
           {/* Le ticket d'abord, au clavier et sur un téléphone : c'est l'objet de la page */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[23.75rem_minmax(0,1fr)] xl:grid-cols-12">
-            <div className="min-w-0 xl:col-span-5">
+          {/* Deux colonnes dès 1 280 px seulement : plus étroite, l'analyse du marché était écrasée
+              (critique de design). Le ticket reste à l'écran pendant qu'on parcourt le graphique et
+              le carnet : son bouton aussi */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
+            <div className="min-w-0 xl:sticky xl:top-4 xl:col-span-5">
               <OrderTicket
                 key={`${portfolio.id}-${String(picked?.count ?? 0)}`}
                 portfolios={portfolios}

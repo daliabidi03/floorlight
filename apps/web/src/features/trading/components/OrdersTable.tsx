@@ -86,7 +86,7 @@ function columns(
       header: "Type d'ordre",
       render: (order) => (
         <span className="flex flex-col">
-          <span className="text-text">{ORDER_TYPE_LABELS[order.orderType]}</span>
+          <span className="whitespace-nowrap text-text">{ORDER_TYPE_LABELS[order.orderType]}</span>
           {prices(order, tickSizes[order.symbol]) !== "" && (
             <span className="font-numeric text-xs text-text-muted">
               {prices(order, tickSizes[order.symbol])}
@@ -175,6 +175,7 @@ export function OrdersTable({
   return (
     <DataTable
       caption="Ordres du portefeuille"
+      hasCardsOnPhone
       columns={columns(timezone, tickSizes)}
       rows={orders}
       getRowId={(order) => order.id}

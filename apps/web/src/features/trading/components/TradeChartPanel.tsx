@@ -1,6 +1,7 @@
 import { InstrumentChartCard } from "@/features/markets/components/InstrumentChartCard";
 import { useInstrumentSheet } from "@/features/markets/hooks/useInstrumentSheet";
 import { toProblem } from "@/shared/lib/api/problem";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { CandleSkeleton } from "@/shared/ui/CandleSkeleton";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -35,6 +36,11 @@ export function TradeChartPanel({ symbol }: { symbol: string }) {
       <EmptyState
         title="Choisissez un instrument"
         description="Dans le ticket ou la bande de suivi : son graphique s'affiche ici."
+        action={
+          <ButtonLink to="/markets" variant="secondary" size="sm">
+            Parcourir les marchés
+          </ButtonLink>
+        }
       />
     );
   }
