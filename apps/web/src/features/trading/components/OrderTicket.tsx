@@ -485,11 +485,12 @@ export function OrderTicket({
           {place.isError && <ProblemNotice problem={toProblem(place.error)} />}
         </div>
         {/* Le bouton reste visible : sur grand écran, le détail du ticket défile au-dessus de lui ;
-        sur tablette et téléphone, le pied du ticket reste collé en bas de l'écran (au-dessus de la
-        barre de navigation du téléphone) tant que le ticket est à l'écran (lot 9, ADR-049 D4) */}
+        sur tablette, le pied du ticket reste collé en bas de l'écran tant que le ticket est à
+        l'écran (lot 9, ADR-049 D4). Sur un téléphone, il suit le formulaire : collé au-dessus de la
+        barre de navigation, il en cachait les champs (ADR-102 D9) */}
         <div
           data-ticket-footer
-          className="sticky bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 rounded-b-card border-t border-border bg-surface-1 px-5 py-4 md:bottom-0 lg:static lg:bg-transparent"
+          className="z-10 flex flex-col gap-2 rounded-b-card border-t border-border bg-surface-1 px-5 py-4 md:sticky md:bottom-0 lg:static lg:bg-transparent"
         >
           <p className="flex min-h-8 items-baseline justify-between gap-3" aria-live="polite">
             <span className="text-sm text-text-muted">Total estimé</span>

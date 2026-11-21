@@ -2,6 +2,7 @@ import { ArrowLeftRight, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
+import { InstrumentBarQuote } from "@/features/markets/components/InstrumentBarQuote";
 import { SessionStateBadge } from "@/features/markets/components/SessionStateBadge";
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
@@ -88,6 +89,15 @@ export function TradePage() {
                 <Wallet size={14} aria-hidden="true" />
                 <span className="sr-only">Portefeuille actif : </span>
                 {portfolio.name}
+              </span>
+            )}
+            {/* L'instrument choisi : son cours, sa variation et l'origine du cours (EXT-231) */}
+            {instrument !== undefined && (
+              <span className="inline-flex items-center gap-2 rounded-full border border-border px-2.5 py-0.5">
+                <span className="font-numeric text-xs font-medium text-text">
+                  {instrument.symbol}
+                </span>
+                <InstrumentBarQuote instrument={instrument} />
               </span>
             )}
             {market !== undefined && (

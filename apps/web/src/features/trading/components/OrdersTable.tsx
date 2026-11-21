@@ -10,7 +10,7 @@ import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 
 import { useCancelOrderAction } from "../hooks/useOrders";
-import { ORDER_TYPE_LABELS, SOURCE_LABELS, isActive } from "../utils/labels";
+import { ORDER_TYPE_LABELS, SOURCE_LABELS, TIME_IN_FORCE_LABELS, isActive } from "../utils/labels";
 import { ModifyOrderModal } from "./ModifyOrderModal";
 import { OrderAnalysisModal } from "./OrderAnalysisModal";
 import { OrderStatusBadge } from "./OrderStatusBadge";
@@ -47,6 +47,13 @@ function prices(order: OrderResponse, tickSize: string | undefined): string {
   return parts.join(" · ");
 }
 
+/** Au-delà d'une minute après l'envoi, la date du dernier changement de l'ordre est dite. */
+const UPDATE_NOTICE_MS = 60_000;
+
+function isChangedAfterCreation(order: OrderResponse): boolean {
+  return Date.parse(order.updatedAt) - Date.parse(order.createdAt) > UPDATE_NOTICE_MS;
+}
+
 function columns(
   timezone: string,
   tickSizes: Record<string, string>,
@@ -56,8 +63,16 @@ function columns(
       key: "createdAt",
       header: "Passé le",
       render: (order) => (
-        <span className="font-numeric whitespace-nowrap">
-          {formatDateTime(order.createdAt, timezone)}
+        <span className="flex flex-col">
+          <span className="font-numeric whitespace-nowrap">
+            {formatDateTime(order.createdAt, timezone)}
+          </span>
+          {/* Dernier changement (exécution, modification, annulation) : un champ de l'ordre (EXT-231) */}
+          {isChangedAfterCreation(order) && (
+            <span className="whitespace-nowrap text-xs text-text-muted">
+              modifié le {formatDateTime(order.updatedAt, timezone)}
+            </span>
+          )}
         </span>
       ),
       sortValue: (order) => order.createdAt,
@@ -92,9 +107,18 @@ function columns(
               {prices(order, tickSizes[order.symbol])}
             </span>
           )}
+          {order.isStopTriggered && <span className="text-xs text-text-muted">seuil franchi</span>}
         </span>
       ),
       sortValue: (order) => order.orderType,
+    },
+    {
+      key: "timeInForce",
+      header: "Validité",
+      render: (order) => (
+        <span className="whitespace-nowrap">{TIME_IN_FORCE_LABELS[order.timeInForce]}</span>
+      ),
+      sortValue: (order) => order.timeInForce,
     },
     {
       key: "quantity",

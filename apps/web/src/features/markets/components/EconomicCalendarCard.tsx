@@ -12,6 +12,7 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useEconomicCalendar } from "../hooks/useEconomicCalendar";
+import { nextTimedPublicationOf } from "../utils/calendar";
 import { ZONE_LABELS } from "../utils/macro";
 import { EconomicEventRow } from "./EconomicEventRow";
 import { NextTimedPublication } from "./NextTimedPublication";
@@ -62,8 +63,12 @@ export function EconomicCalendarCard({
   const timezone = usePreferencesStore((state) => state.timezone);
   const today = new Date().toISOString().slice(0, DAY_LENGTH);
   // « Prochaines publications » : sur l'accueil, la veille que l'API donne aussi n'a pas sa place
+  // Version courte : la publication mise en avant au-dessus n'est pas répétée dans la liste (EXT-231)
+  const highlighted = isCompact ? nextTimedPublicationOf(calendar.events, new Date()) : undefined;
   const events = isCompact
-    ? calendar.events.filter((event) => event.day >= today).slice(0, EVENTS_SHOWN_COMPACT)
+    ? calendar.events
+        .filter((event) => event.day >= today && event !== highlighted)
+        .slice(0, EVENTS_SHOWN_COMPACT)
     : calendar.events.slice(0, EVENTS_SHOWN);
   const urlOf = Object.fromEntries(calendar.sources.map((source) => [source.code, source.url]));
   const sourceOf = new Map(calendar.sources.map((source) => [source.code, source]));
@@ -71,6 +76,8 @@ export function EconomicCalendarCard({
     <Card
       title={title}
       glossaryCode="economic-calendar"
+      // Description derrière ⓘ : une seule bulle avec le glossaire, pas deux côte à côte (ADR-102 D8)
+      hasSingleBubble
       headingLevel={headingLevel}
       description={
         isCompact

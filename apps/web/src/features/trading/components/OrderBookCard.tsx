@@ -23,6 +23,7 @@ export function OrderBookCard({ symbol }: { symbol: string }) {
     <Card
       title="Carnet d'ordres"
       glossaryCode="order-book"
+      hasSingleBubble
       description="Simulé autour du dernier prix avec le modèle qui exécute vos ordres : chaque prix montre ce que vous pourriez échanger jusqu'à lui."
       actions={<DataBadge kind="simulated" />}
     >

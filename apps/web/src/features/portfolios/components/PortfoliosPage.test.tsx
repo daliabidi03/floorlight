@@ -174,7 +174,12 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
     );
     expect(yen).toContain("10 000 000 JPY");
     expect(yen).not.toContain("10 000 000,00");
-    expect(screen.getByText(/« Croissance » fait le meilleur parcours/)).toBeInTheDocument();
+    // La phrase « À retenir » s'ouvre derrière ⓘ (EXT-231)
+    const synthesis = screen.getByRole("region", { name: "Synthèse" });
+    await userEvent
+      .setup()
+      .click(within(synthesis).getByRole("button", { name: "C'est quoi : À retenir" }));
+    expect(await screen.findByText(/« Croissance » fait le meilleur parcours/)).toBeInTheDocument();
   });
 
   it("explique une panne et propose de réessayer", async () => {

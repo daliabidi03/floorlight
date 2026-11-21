@@ -606,6 +606,35 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(table).toHaveTextContent("Déclenché par le stop-loss");
   });
 
+  it("dit la validité, le seuil franchi et le dernier changement de chaque ordre (EXT-231)", async () => {
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/orders": () =>
+          jsonResponse(200, [
+            fakeOrder({
+              orderType: "STOP_LIMIT",
+              stopPrice: "90",
+              limitPrice: "89.5",
+              isStopTriggered: true,
+              timeInForce: "GTC",
+              status: "PENDING",
+              filledQuantity: "0",
+              remainingQuantity: "10",
+              averageFillPrice: null,
+              updatedAt: "2026-10-27T15:30:00Z",
+            }),
+          ]),
+      }),
+    );
+    await renderAppAt("/trade");
+
+    const table = await screen.findByRole("table", { name: "Ordres du portefeuille" });
+    expect(within(table).getByRole("columnheader", { name: /Validité/ })).toBeInTheDocument();
+    expect(table).toHaveTextContent("Jusqu'à annulation");
+    expect(table).toHaveTextContent("seuil franchi");
+    expect(table).toHaveTextContent("modifié le");
+  });
+
   it("montre le feu de risque avant de confirmer : score, avant → après, raisons", async () => {
     const check = vi.fn<FakeHandler>(() => jsonResponse(200, fakePreTradeCheck()));
     stubPlatform(tradingHandlers({ "POST /api/v1/pre-trade-checks": check }));

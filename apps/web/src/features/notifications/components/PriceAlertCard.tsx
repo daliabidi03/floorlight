@@ -60,6 +60,8 @@ export function PriceAlertCard({ symbol, currency }: PriceAlertCardProps) {
     <Card
       title="Alerte de prix"
       glossaryCode="price-alert"
+      // Description derrière ⓘ : une seule bulle avec le glossaire, pas deux côte à côte (ADR-102 D8)
+      hasSingleBubble
       description="Une notification quand le cours passe votre seuil. Elle sonne une fois."
     >
       <form

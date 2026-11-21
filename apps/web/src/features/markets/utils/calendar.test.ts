@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { FAKE_ECONOMIC_CALENDAR } from "@/test/fake-market";
 
-import { eventLabel, formatCountdown, formatDayCountdown } from "./calendar";
+import {
+  eventLabel,
+  formatCountdown,
+  formatDayCountdown,
+  nextTimedPublicationOf,
+} from "./calendar";
 
 const NOW = new Date("2026-10-29T10:26:56Z");
 
@@ -39,5 +44,21 @@ describe("calendrier économique : comptes à rebours", () => {
     const [gdp, fomc] = FAKE_ECONOMIC_CALENDAR.events;
     expect(gdp === undefined ? "" : eventLabel(gdp)).toBe("PIB des États-Unis");
     expect(fomc === undefined ? "" : eventLabel(fomc)).toBe("Décision de taux de la Fed (FOMC)");
+  });
+});
+
+describe("calendrier économique : la prochaine publication à l'heure annoncée (EXT-231)", () => {
+  const events = FAKE_ECONOMIC_CALENDAR.events;
+
+  it("choisit la première publication à venir dont l'heure est connue", () => {
+    // PIB américain annoncé le 29/10/2026 à 12 h 30 UTC ; il est 10 h 26 : il est à venir
+    expect(nextTimedPublicationOf(events, NOW)?.title).toBe(
+      "GDP (Advance Estimate), 3rd Quarter 2026",
+    );
+  });
+
+  it("n'en choisit aucune quand les seules à venir n'ont qu'un jour, sans heure", () => {
+    // Après 12 h 30 : il ne reste que la réunion du FOMC, annoncée au jour seulement
+    expect(nextTimedPublicationOf(events, after(3 * 3600))).toBeUndefined();
   });
 });

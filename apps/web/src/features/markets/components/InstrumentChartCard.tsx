@@ -158,7 +158,7 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
           </TakeawayLine>
         </>
       )}
-      <SourcesLine sources={chart.sources} timezone={timezone} />
+      <SourcesLine sources={chart.sources} timezone={timezone} isCompact />
     </Card>
   );
 }

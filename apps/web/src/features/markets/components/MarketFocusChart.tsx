@@ -105,7 +105,7 @@ function FocusChart({ instrument }: { instrument: InstrumentSummary }) {
           </div>
         </dl>
       )}
-      <SourcesLine sources={chart.sources} timezone={timezone} />
+      <SourcesLine sources={chart.sources} timezone={timezone} isCompact />
     </div>
   );
 }

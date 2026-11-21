@@ -5,6 +5,31 @@
 
 ---
 
+## 22/11/2026 (nuit) — Finitions de Marchés, Trader, Portefeuilles et Historique (EXT-231) ; fin de la mission EXT-230 et EXT-231
+
+Branche `feat/ext231-finitions-trading`, partie de `main` `ec47d34d`. Décisions : ADR-102 D7 à D13. Rapport : `docs/rapport/rapport-ext230-231.md`.
+
+### Fait
+
+- Marchés : rangée de huit chiffres par classe d'actifs (totaux du serveur) ; descriptions et licence des graphiques derrière ⓘ ; agenda compact sans doublon ; grille gardée à 8/4 (à 7/12, le tableau perdait sa colonne « Devise »).
+- Trader : instrument choisi dans l'en-tête (cours, variation, place, origine) ; « Validité », « seuil franchi » et « modifié le » dans les ordres (les frais n'existent pas sur un ordre : ils sont par exécution) ; une bulle au carnet ; pied du ticket non collé sur téléphone (revient sur ADR-049 D4).
+- Portefeuilles : performance 7/5, explications derrière ⓘ, sélecteur à la largeur du nom le plus long (il se coupait).
+- Historique : « Ouvrir » sur chaque ligne (tous les champs de l'exécution, identifiants compris), choix des colonnes ; pas de « Statut » (une exécution n'en a pas).
+- Communs : recherche de la barre du haut et actions de l'en-tête à 1 024 px.
+- Corrigés en vérification : débordement de 437 px à 1 024 px sur l'Historique (texte pour lecteur d'écran des boutons « Ouvrir », positionné en absolu hors du cadre défilant → cadre `relative`) ; `nextTimedPublicationOf` annoncé « testé » dans l'ADR sans test → deux tests unitaires et un test du composant.
+- Corrigés après la critique des captures : valeurs de la rangée de chiffres de Marchés désalignées (libellés sur deux lignes, bulle ⓘ) ; double ⓘ sur l'alerte de prix de la fiche et sur l'agenda compact.
+- Corrigé par la série réelle : `portfolios.spec.ts` lisait la phrase « À retenir » de la synthèse, passée derrière ⓘ (ma recherche dans `e2e/` l'avait manquée).
+- Vérification (ADR-032, sans CI) : code `1cc106ab` → lint, `npm run typecheck`, Vitest 1 817, suite d'interface 464, infrastructure 54 (corpus inchangé), Dali 119 ; image web `c94f5f13d49d` (retour `retour-ext231`) ; série réelle **296 réussis**, 1 échec (parcours ci-dessus, corrigé en `35ee5c6d`, fichier rejoué : 4 réussis), budget de requêtes seul : 8 réussis. Commit final `b187bed1` (corrections de mise en page) → Vitest 1 820, suite d'interface 464, image web `036cc46db310` (`en-ligne-ext231`), parcours réels de Marchés, notifications, responsive, portefeuilles, trading et historique : 51 réussis ; budget de requêtes : 8 réussis.
+- Mesures sur l'image finale : Lighthouse téléphone `/markets` 95, `/trade` 98, `/portfolios` 98, `/transactions` 98, `/markets/KO` 92 ; accessibilité 100 partout. Requêtes au premier affichage : 11, 7 (12 avec KO), 10, 8, 8 ; aucune 429. Prose à 1 440 px : Marchés 418 → 397, Trader (KO) 421 → 360, Portefeuilles 556 → 508, Aperçu de KO 387 → 349.
+
+### Problèmes ouverts
+
+- Prose : en baisse sur Marchés, Trader et Portefeuilles, mais pas encore au niveau d'avant EXT-226 sans retirer de données (rapport, § 5).
+- Lighthouse de la fiche instrument à 92 (objectif 95, seuil 90 tenu).
+- CI à rejouer sur les PR #75 à #80 dès le retour des minutes (ADR-032).
+
+---
+
 ## 21/11/2026 (soir) — Fiche instrument en « terminal hybride » (EXT-230)
 
 Branche `feat/ext230-fiche-instrument`, partie de `main` `98b506b6`. Décisions : ADR-102 D1 à D6. Demande : `docs/demandes/2026-11-21-fiche-instrument-et-finitions.md`.

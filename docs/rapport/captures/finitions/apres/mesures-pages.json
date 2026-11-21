@@ -1,0 +1,60 @@
+{
+  "console": [],
+  "words": [
+    {
+      "page": "trader-markets",
+      "words": {
+        "words": 598,
+        "prose": 397,
+        "shownWords": 598,
+        "shownProse": 397
+      }
+    },
+    {
+      "page": "trader-trade",
+      "words": {
+        "words": 206,
+        "prose": 188,
+        "shownWords": 145,
+        "shownProse": 131
+      }
+    },
+    {
+      "page": "trader-trade-KO",
+      "words": {
+        "words": 536,
+        "prose": 360,
+        "shownWords": 473,
+        "shownProse": 303
+      }
+    },
+    {
+      "page": "trader-portfolios",
+      "words": {
+        "words": 731,
+        "prose": 508,
+        "shownWords": 731,
+        "shownProse": 508
+      }
+    },
+    {
+      "page": "trader-transactions",
+      "words": {
+        "words": 312,
+        "prose": 140,
+        "shownWords": 312,
+        "shownProse": 140
+      }
+    },
+    {
+      "page": "analyste-markets",
+      "words": {
+        "words": 598,
+        "prose": 397,
+        "shownWords": 598,
+        "shownProse": 397
+      }
+    }
+  ],
+  "overflow": []
+}

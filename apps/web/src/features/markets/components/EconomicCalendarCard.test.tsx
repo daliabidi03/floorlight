@@ -1,10 +1,13 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
 import { marketHandlers } from "@/test/fake-market";
-import { jsonResponse, renderAppAt } from "@/test/render";
+import { jsonResponse, renderAppAt, renderWithQueryClient } from "@/test/render";
+
+import { EconomicCalendarCard } from "./EconomicCalendarCard";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 const CALENDAR_ROUTE = "GET /api/v1/market/economic-calendar";
@@ -61,6 +64,26 @@ describe("Calendrier économique sur la page Marchés (UI-06, étape 3d)", () =>
     expect(within(card).getByRole("list", { name: "Sources des données" })).toHaveTextContent(
       "Bureau of Economic Analysis",
     );
+  });
+
+  it("version courte : la publication mise en avant n'est pas répétée dans la liste (EXT-231)", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    renderWithQueryClient(
+      <MemoryRouter>
+        <EconomicCalendarCard title="Agenda économique" isCompact />
+      </MemoryRouter>,
+    );
+
+    const card = await screen.findByRole("region", { name: "Agenda économique" });
+    const next = await within(card).findByRole("region", {
+      name: "Prochaine publication à l'heure annoncée",
+    });
+    expect(normalizeSpaces(next.textContent)).toContain("PIB des États-Unis");
+    const events = within(card).getByRole("list", { name: "Prochaines publications" });
+    const items = within(events).getAllByRole("listitem");
+    expect(items).toHaveLength(1);
+    expect(normalizeSpaces(items[0]?.textContent ?? "")).not.toContain("PIB des États-Unis");
+    expect(normalizeSpaces(items[0]?.textContent ?? "")).toContain("27/01/2027");
   });
 
   it("explique un calendrier vide", async () => {

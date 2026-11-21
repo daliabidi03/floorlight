@@ -1,4 +1,8 @@
-import type { FacetCountResponse, MarketResponse } from "@/shared/lib/api/generated/market-engine";
+import type {
+  AssetClass,
+  FacetCountResponse,
+  MarketResponse,
+} from "@/shared/lib/api/generated/market-engine";
 
 /** Les totaux du catalogue entier, tels que le serveur les joint à une page sans filtre. */
 export interface CatalogueTotals {
@@ -13,6 +17,8 @@ export interface MarketsOverview {
   instrumentCount: number;
   /** Indices : suivis, jamais négociables (ADR-009). */
   indexCount: number;
+  /** Nombre d'instruments de chaque classe d'actifs (EXT-231), comptés par le serveur. */
+  countsByClass: Record<AssetClass, number>;
   equityCount: number;
   /** Secteurs représentés : seules les actions ont un secteur (GICS). */
   sectorCount: number;
@@ -42,6 +48,13 @@ export function marketsOverviewOf(
   return {
     instrumentCount: totals.instrumentCount,
     indexCount: countOf(totals.assetClasses, "INDEX"),
+    countsByClass: {
+      EQUITY: countOf(totals.assetClasses, "EQUITY"),
+      BOND: countOf(totals.assetClasses, "BOND"),
+      COMMODITY: countOf(totals.assetClasses, "COMMODITY"),
+      FOREX: countOf(totals.assetClasses, "FOREX"),
+      INDEX: countOf(totals.assetClasses, "INDEX"),
+    },
     equityCount: countOf(totals.assetClasses, "EQUITY"),
     sectorCount: totals.sectors.filter((sector) => sector.count > 0).length,
     openPlaceCount: markets.filter((market) => market.sessionState === "OPEN").length,

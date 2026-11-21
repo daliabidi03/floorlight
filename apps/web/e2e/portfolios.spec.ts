@@ -254,7 +254,13 @@ test.describe("portefeuilles sur la plateforme démarrée", () => {
     await page.getByRole("link", { name: "Tous mes portefeuilles" }).click();
     await expect(page.getByRole("link", { name: "Actions européennes" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Tunisie" })).toBeVisible();
-    await expect(page.getByText("tout est encore en liquidités")).toBeVisible();
+    // La phrase « À retenir » de la synthèse s'ouvre derrière ⓘ (EXT-231, ADR-102 D8)
+    await page
+      .getByRole("region", { name: "Synthèse" })
+      .getByRole("button", { name: "C'est quoi : À retenir" })
+      .click();
+    await expect(page.getByRole("dialog")).toContainText("Tout est encore en liquidités");
+    await page.keyboard.press("Escape");
     await page.screenshot({ path: testInfo.outputPath("portefeuilles.png"), fullPage: true });
 
     expect(consoleProblems).toEqual([]);

@@ -1,13 +1,20 @@
 import type { DataSourceResponse } from "@/shared/lib/api/generated/market-engine";
 import { formatDateTime } from "@/shared/i18n/format";
+import { CardHint } from "@/shared/ui/CardHint";
 
 /** Sources citées sous un graphique ou un tableau (règle d'or 6) : nom, date de récupération, licence. */
 export function SourcesLine({
   sources,
   timezone,
+  isCompact = false,
 }: {
   sources: DataSourceResponse[];
   timezone: string;
+  /**
+   * La licence de chaque source derrière ⓘ (EXT-231) : le nom, son lien et la date de récupération
+   * restent écrits ; les conditions d'utilisation, longues, s'ouvrent à la demande.
+   */
+  isCompact?: boolean;
 }) {
   if (sources.length === 0) {
     return null;
@@ -31,7 +38,11 @@ export function SourcesLine({
           </span>
           {source.retrievedAt !== null &&
             ` — récupéré le ${formatDateTime(source.retrievedAt, timezone)}`}
-          {` — ${source.licence}`}
+          {isCompact ? (
+            <CardHint title={`Licence : ${source.name}`} text={source.licence} />
+          ) : (
+            ` — ${source.licence}`
+          )}
         </li>
       ))}
     </ul>

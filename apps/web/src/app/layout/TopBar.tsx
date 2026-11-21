@@ -43,7 +43,7 @@ export function TopBar() {
       </Link>
       <div className="flex min-w-0 items-center gap-2">
         {canReadMarkets && !isPhone && (
-          <div className="w-44 shrink-0 lg:w-64">
+          <div className="w-44 shrink-0 xl:w-64">
             <GlobalSearch variant="header" />
           </div>
         )}
