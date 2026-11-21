@@ -85,7 +85,7 @@ export function TransactionsPage() {
           />
         </PhoneFolded>
       </div>
-      <Card title="Registre des transactions" icon={<ScrollText size={18} />}>
+      <Card title="Registre des exécutions" icon={<ScrollText size={18} />}>
         {history.isLoading && (
           <div aria-busy="true">
             <Skeleton className="h-64 w-full" />
