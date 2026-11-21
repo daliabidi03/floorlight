@@ -3637,6 +3637,15 @@
    "audience": "ALL"
   },
   {
+   "id": "formula:F-PRF-04",
+   "kind": "FORMULA",
+   "title": "F-PRF-04 — Poids d'une position dans son portefeuille",
+   "text": "Définition : wk = vk / V, avec vk la valeur de la position au dernier cours, déjà convertie dans la devise du portefeuille par le serveur, et V la valeur totale du portefeuille (liquidités comprises). Indéfini (« — ») sans cours, ou si V ≤ 0. Hypothèses et limites : les valeurs viennent de la même réponse du serveur ; ratio d'affichage en number, arrondi à 0,1 %. La somme des poids des positions plus la part des liquidités fait 100 % (aux arrondis près). Exemple calculé à la main : une position de 2 500 USD dans un portefeuille de 10 000 USD : 2 500 / 10 000 = 25 %. Implémentation : …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-PRF-04",
+   "audience": "ALL"
+  },
+  {
    "id": "formula:F-ADM-01",
    "kind": "FORMULA",
    "title": "F-ADM-01 — Performance d'un client, tous portefeuilles en dollars",

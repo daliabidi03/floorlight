@@ -1,17 +1,31 @@
+import { ChevronRight, Wallet } from "lucide-react";
+import { Link, useSearchParams } from "react-router";
+
+import { DeferredSection } from "@/features/dashboard/components/DeferredSection";
+import { RecentTransactionsWidget } from "@/features/dashboard/components/RecentTransactionsWidget";
 import { formatPercent } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
-import { DataBadge } from "@/shared/ui/DataBadge";
-import { PageHeader } from "@/shared/ui/PageHeader";
+import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { usePortfolios } from "../hooks/usePortfolios";
 import { profitRatio } from "../utils/performance";
+import { AllocationDonutCard } from "./AllocationDonutCard";
 import { OpenPortfolioModal } from "./OpenPortfolioModal";
+import { PerformanceCard } from "./PerformanceCard";
+import { PortfolioKpis } from "./PortfolioKpis";
 import { PortfolioCard } from "./PortfolioCard";
+import { PositionsCard } from "./PositionsCard";
+import { RiskCard } from "./RiskCard";
+
+/** Le portefeuille affiché vient de l'adresse : un lien le partage. */
+const SELECTED_PARAMETER = "portefeuille";
 
 /** Phrase « À retenir » : le portefeuille qui progresse le plus, ou l'invitation à investir. */
 function summarize(portfolios: PortfolioResponse[]): string {
@@ -23,14 +37,35 @@ function summarize(portfolios: PortfolioResponse[]): string {
   return `« ${best.name} » fait le meilleur parcours : ${formatPercent(profitRatio(best), 2)} depuis le début. Chaque portefeuille se compare à son propre capital, dans sa devise.`;
 }
 
-/** Mes portefeuilles (TRD-04, UI-03) : un portefeuille par stratégie, chacun dans sa devise. */
+/**
+ * Mes portefeuilles (TRD-04, UI-03), refondue en gestion de portefeuille (EXT-228) : la synthèse
+ * (une carte de même taille par portefeuille, chacun dans sa devise), puis le portefeuille affiché,
+ * et lui seul : ses quatre chiffres, sa performance (8 colonnes sur 12) et sa répartition (4), ses
+ * positions, ses transactions récentes et son risque. Rien n'est additionné entre portefeuilles.
+ */
 export function PortfoliosPage() {
   const { portfolios, isLoading, error, retry } = usePortfolios();
+  const [searchParams, setSearchParams] = useSearchParams();
   const problem = error === null ? null : toProblem(error);
+  const requested = searchParams.get(SELECTED_PARAMETER);
+  const selected =
+    portfolios?.find((portfolio) => portfolio.id === requested) ?? portfolios?.[0] ?? null;
+  const select = (portfolioId: string) => {
+    setSearchParams(
+      (current) => {
+        current.set(SELECTED_PARAMETER, portfolioId);
+        return current;
+      },
+      { replace: true },
+    );
+  };
+  const hasSeveral = portfolios !== null && portfolios.length > 1;
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
+      <WorkspaceHeader
+        trail={[{ label: "Mon capital" }, { label: "Portefeuilles" }]}
+        icon={<Wallet size={30} />}
         title="Mes portefeuilles"
         description={
           <>
@@ -41,14 +76,30 @@ export function PortfoliosPage() {
         badges={<DataBadge kind="simulated" />}
         actions={
           portfolios !== null && portfolios.length > 0 ? (
-            <OpenPortfolioModal triggerVariant="secondary" />
+            <div className="flex flex-wrap items-end gap-3">
+              {hasSeveral && selected !== null && (
+                <SelectField
+                  label="Portefeuille affiché"
+                  value={selected.id}
+                  options={portfolios.map((portfolio) => ({
+                    value: portfolio.id,
+                    label: `${portfolio.name} · ${portfolio.referenceCurrency}`,
+                  }))}
+                  onChange={(event) => {
+                    select(event.target.value);
+                  }}
+                  className="min-w-0 sm:w-80"
+                />
+              )}
+              <OpenPortfolioModal triggerVariant="secondary" />
+            </div>
           ) : undefined
         }
       />
 
       {isLoading && (
-        <div aria-busy="true" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Skeleton className="h-96 w-full" />
+        <div aria-busy="true" className="flex flex-col gap-4">
+          <Skeleton className="h-32 w-full" />
           <Skeleton className="h-96 w-full" />
         </div>
       )}
@@ -62,29 +113,89 @@ export function PortfoliosPage() {
       )}
       {portfolios !== null && portfolios.length === 0 && (
         <EmptyState
-          image="monnaies-romaines"
           title="Aucun portefeuille pour l'instant"
           description="Un portefeuille, c'est de l'argent virtuel pour s'entraîner : choisissez sa devise et son capital de départ, puis passez vos ordres."
           action={<OpenPortfolioModal triggerLabel="Ouvrir mon premier portefeuille" />}
         />
       )}
-      {portfolios !== null && portfolios.length > 0 && (
-        <>
-          <div aria-live="polite">
-            <TakeawayLine>{summarize(portfolios)}</TakeawayLine>
+      {portfolios !== null && hasSeveral && (
+        <section aria-labelledby="synthese-portefeuilles" className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id="synthese-portefeuilles" className="text-lg text-text">
+              Synthèse
+            </h2>
+            <div aria-live="polite">
+              <TakeawayLine>{summarize(portfolios)}</TakeawayLine>
+            </div>
           </div>
-          <ul
-            className={
-              portfolios.length === 1 ? "grid grid-cols-1" : "grid grid-cols-1 gap-4 lg:grid-cols-2"
-            }
-          >
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {portfolios.map((portfolio) => (
               <li key={portfolio.id}>
-                <PortfolioCard portfolio={portfolio} />
+                <PortfolioCard
+                  portfolio={portfolio}
+                  isSelected={portfolio.id === selected?.id}
+                  onSelect={() => {
+                    select(portfolio.id);
+                  }}
+                />
               </li>
             ))}
           </ul>
-        </>
+        </section>
+      )}
+      {selected !== null && (
+        <section aria-labelledby="portefeuille-affiche" className="mt-4 flex flex-col gap-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            {/* Seul, le portefeuille n'a pas de carte de synthèse : son nom mène alors à sa fiche */}
+            <h2 id="portefeuille-affiche" className="text-xl text-text hyphens-auto">
+              {hasSeveral ? (
+                selected.name
+              ) : (
+                <Link
+                  to={`/portfolios/${selected.id}`}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {selected.name}
+                </Link>
+              )}
+              <span className="ml-2 font-numeric text-sm text-text-muted">
+                {selected.referenceCurrency}
+              </span>
+            </h2>
+            <Link
+              to={`/portfolios/${selected.id}`}
+              className="inline-flex items-center gap-1 text-sm font-medium text-accent-text underline-offset-4 hover:underline"
+            >
+              Fiche complète
+              <ChevronRight aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
+          <PortfolioKpis key={`kpi-${selected.id}`} portfolio={selected} />
+          {/* Hauteurs naturelles : la répartition et les transactions récentes, l'une sous l'autre à
+              côté de la performance ; le risque, qui a besoin de largeur, sur toute la ligne */}
+          <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
+            <div className="min-w-0 xl:col-span-8">
+              <PerformanceCard portfolioId={selected.id} currency={selected.referenceCurrency} />
+            </div>
+            <div className="flex min-w-0 flex-col gap-6 xl:col-span-4">
+              <AllocationDonutCard
+                portfolioId={selected.id}
+                currency={selected.referenceCurrency}
+              />
+              <RecentTransactionsWidget portfolioId={selected.id} title="Transactions récentes" />
+            </div>
+          </div>
+          <DeferredSection>
+            <div className="flex flex-col gap-6">
+              <PositionsCard
+                portfolioId={selected.id}
+                currency={selected.referenceCurrency}
+                totalValue={selected.totalValue}
+              />
+              <RiskCard portfolioId={selected.id} currency={selected.referenceCurrency} />
+            </div>
+          </DeferredSection>
+        </section>
       )}
     </div>
   );

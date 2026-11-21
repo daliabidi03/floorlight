@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { Link } from "react-router";
 
 import { PortfolioSpectrum } from "@/features/dashboard/components/PortfolioSpectrum";
@@ -5,6 +6,8 @@ import { ValueSparkline } from "@/features/dashboard/components/ValueSparkline";
 import { formatAmount } from "@/shared/i18n/currencies";
 import { formatDate } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
+import { classNames } from "@/shared/lib/class-names";
+import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TermLabel } from "@/shared/ui/TermLabel";
@@ -16,11 +19,26 @@ import { ProfitLine } from "./ProfitLine";
  * Un portefeuille dans la liste : sa valeur totale, son gain depuis le début, sa courbe, sa
  * répartition en spectre et ses liquidités. Courbe indisponible : la carte garde ses chiffres.
  */
-export function PortfolioCard({ portfolio }: { portfolio: PortfolioResponse }) {
+export function PortfolioCard({
+  portfolio,
+  isSelected = false,
+  onSelect,
+}: {
+  portfolio: PortfolioResponse;
+  /** Dans la synthèse de « Mes portefeuilles » (EXT-228) : le portefeuille affiché en dessous. */
+  isSelected?: boolean;
+  /** Afficher ce portefeuille sous la synthèse ; sans elle, la carte n'a pas ce bouton. */
+  onSelect?: () => void;
+}) {
   const currency = portfolio.referenceCurrency;
   const { performance, isLoading } = usePortfolioPerformance(portfolio.id);
   return (
-    <article className="@container flex h-full flex-col gap-4 rounded-card surface-glass border p-6">
+    <article
+      className={classNames(
+        "@container flex h-full flex-col gap-4 rounded-card surface-glass border p-6",
+        isSelected && "outline-2 outline-accent outline-solid",
+      )}
+    >
       <header className="flex items-start justify-between gap-3">
         <h2 className="text-lg hyphens-auto">
           <Link
@@ -80,10 +98,25 @@ export function PortfolioCard({ portfolio }: { portfolio: PortfolioResponse }) {
           </dl>
         </div>
       </div>
-      <p className="text-xs text-text-muted">
-        Ouvert le {formatDate(portfolio.createdAt)}
-        {portfolio.resetAt !== null && ` · réinitialisé le ${formatDate(portfolio.resetAt)}`}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-text-muted">
+          Ouvert le {formatDate(portfolio.createdAt)}
+          {portfolio.resetAt !== null && ` · réinitialisé le ${formatDate(portfolio.resetAt)}`}
+        </p>
+        {onSelect !== undefined && (
+          <Button
+            variant={isSelected ? "ghost" : "secondary"}
+            size="sm"
+            aria-pressed={isSelected}
+            aria-label={`Afficher « ${portfolio.name} »`}
+            icon={isSelected ? <Check size={16} aria-hidden="true" /> : undefined}
+            onClick={onSelect}
+          >
+            {/* Le portefeuille déjà affiché le dit, sans second bouton plein à l'écran */}
+            {isSelected ? "Affiché" : "Afficher"}
+          </Button>
+        )}
+      </div>
     </article>
   );
 }

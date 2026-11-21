@@ -5,6 +5,24 @@
 
 ---
 
+## 21/11/2026 — Portefeuilles en gestion de portefeuille (EXT-228)
+
+Branche `feat/ext228-portefeuilles`, partie de `main` `f134f7ac`. Décisions : ADR-101 D11. Formule : F-PRF-04.
+
+### Fait
+
+- Synthèse : une carte par portefeuille (`PortfolioCard` réutilisé, « Afficher » / « Affiché »), chacun dans sa devise, jamais additionnés ; sélecteur « Portefeuille affiché » dans l'en-tête.
+- Le portefeuille affiché : quatre chiffres (valeur, performance, valeur investie et capital de départ, liquidités et leur part) ; performance 8/12 ; répartition en anneau (total au centre, parts du serveur qui redonnent la valeur totale), exposition par devise et transactions récentes 4/12 ; positions avec poids (F-PRF-04) et filtre par classe ; risque pleine largeur.
+- Corrigés en vérification : lien du nom en double avec la carte (test unitaire), débordement de 43 px à 390 px (montants des chiffres sur deux colonnes), total trop large pour l'anneau, VaR coupée dans 5 colonnes, cartes étirées vides (critique de design, sous-agent 3 sur 3).
+- Vérification sur `34cd184e` (ADR-032, sans CI) : lint, `npm run typecheck`, Vitest 1 810 (complet), suite d'interface 464 + reprises ciblées 317, infrastructure 54 (corpus de Dali régénéré), Dali core-api 119 ; images `en-ligne-ext228` (web `fdbc5bcedd48`, core-api `22a188b75f73` ; retour : `retour-ext228`) ; série réelle **304 réussis, 0 échec**, `exit=0` ; Lighthouse téléphone 96, accessibilité 100, CLS 0 ; 10 requêtes au premier affichage, aucune 429.
+
+### Problèmes ouverts
+
+- Prose de `/portfolios` : 69 → 556 mots, la page montrant désormais tout le portefeuille affiché (cartes existantes avec leurs descriptions et phrases « À retenir »). Piste : leurs descriptions derrière ⓘ (`QuietCardsContext`), comme au tableau de bord.
+- En-tête à 1 024 px (titre sur deux lignes à côté du sélecteur) : composant commun, non touché.
+
+---
+
 ## 21/11/2026 — Trader en terminal de trading (EXT-227)
 
 Branche `feat/ext227-trader`, partie de `main` `cdc6f677`. Décisions : ADR-101 D10.
