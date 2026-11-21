@@ -622,7 +622,12 @@ test.describe("marchés sur la plateforme démarrée", () => {
       await expect(page.getByRole("region", { name: "Cotation", exact: true })).toBeVisible();
       for (const [label, value] of tabs) {
         await bar.getByRole("tab", { name: label }).click();
-        await expect(page).toHaveURL(new RegExp(`/markets/${symbol}\\?onglet=${value}$`));
+        // L'Aperçu est l'onglet par défaut : l'adresse ne le nomme pas
+        await expect(page).toHaveURL(
+          new RegExp(
+            value === "apercu" ? `/markets/${symbol}$` : `/markets/${symbol}\\?onglet=${value}$`,
+          ),
+        );
         await expect(page.getByRole("tabpanel")).toBeVisible();
         await expect(page.getByRole("heading", { level: 1, name: "Erreur" })).toHaveCount(0);
       }
