@@ -1166,6 +1166,16 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 - **Implémentation :** `market-engine app/domain/portfolio_performance.py` (`rebased`).
 - **Test :** `test_portfolio_performance.py` ; `test_risk_integration.py::TestPerformance`.
 
+### F-PRF-04 — Poids d'une position dans son portefeuille
+
+- **Exigences :** UI-03, EXT-228 (colonne « Poids » des positions).
+- **Définition :** $w_k = v_k / V$, avec $v_k$ la valeur de la position au dernier cours, déjà convertie dans la devise du portefeuille par le serveur, et $V$ la valeur totale du portefeuille (liquidités comprises). Indéfini (« — ») sans cours, ou si $V \le 0$.
+- **Hypothèses et limites :** les valeurs viennent de la même réponse du serveur ; ratio d'affichage en `number`, arrondi à 0,1 %. La somme des poids des positions plus la part des liquidités fait 100 % (aux arrondis près).
+- **Exemple calculé à la main :** une position de 2 500 USD dans un portefeuille de 10 000 USD : $2\,500 / 10\,000 = $ **25 %**.
+- **Implémentation :** `apps/web/src/features/portfolios/utils/position-weight.ts::positionWeightOf`
+- **Test :** `position-weight.test.ts` — reproduit l'exemple.
+- **Affichage :** colonne « Poids » des positions ouvertes, bulle « C'est quoi ? » `position-weight`.
+
 ## Administration (F-ADM)
 
 ### F-ADM-01 — Performance d'un client, tous portefeuilles en dollars

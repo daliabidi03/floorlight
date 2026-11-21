@@ -152,7 +152,11 @@ export function PortfolioPage() {
             <TakeawayLine>{summarize(portfolio)}</TakeawayLine>
           </section>
           <PerformanceCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
-          <PositionsCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
+          <PositionsCard
+            portfolioId={portfolio.id}
+            currency={portfolio.referenceCurrency}
+            totalValue={portfolio.totalValue}
+          />
           <TradingHabitsCard portfolioId={portfolio.id} />
           <IslamicScreeningCard portfolioId={portfolio.id} />
           <WeeklyReportCard portfolioId={portfolio.id} />

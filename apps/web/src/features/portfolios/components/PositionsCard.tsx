@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { WeekCurve } from "@/features/markets/components/WeekCurve";
@@ -5,7 +6,13 @@ import { useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { ASSET_CLASS_LABELS, DATA_KIND_OF_SOURCE } from "@/features/markets/utils/labels";
 import { formatPrice } from "@/features/markets/utils/price-format";
 import { formatAmount, type ReferenceCurrency } from "@/shared/i18n/currencies";
-import { formatDateTime, formatPercent, formatPlainNumber, formatTime } from "@/shared/i18n/format";
+import {
+  formatDateTime,
+  formatPercent,
+  formatPlainNumber,
+  formatRate,
+  formatTime,
+} from "@/shared/i18n/format";
 import type { PositionResponse } from "@/shared/lib/api/generated/core-api";
 import type { AssetClass, DataSource } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -16,6 +23,7 @@ import { Card } from "@/shared/ui/Card";
 import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FilterPills } from "@/shared/ui/FilterPills";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
 
@@ -30,6 +38,7 @@ import type {
 import { usePortfolioDebrief } from "../hooks/usePortfolioDebrief";
 import { usePortfolioPositions } from "../hooks/usePortfolios";
 import { debriefKey } from "../utils/debrief";
+import { positionWeightOf } from "../utils/position-weight";
 import { formatHoldingDuration } from "../utils/holding";
 import { PositionDebriefButton } from "./PositionDebriefButton";
 import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
@@ -72,6 +81,11 @@ function instrumentCell(position: PositionResponse) {
   );
 }
 
+/** Les classes d'actifs des positions, chacune une fois, dans l'ordre de la liste. */
+function classesOf(positions: readonly PositionResponse[]): string[] {
+  return [...new Set(positions.map((position) => position.assetClass))];
+}
+
 /** Passer un ordre depuis une position : seulement pour un compte qui peut trader. */
 const TRADE_PERMISSION = "order:place";
 
@@ -82,7 +96,25 @@ function openColumns(
   tickSizes: Record<string, string>,
   protections: Record<string, ProtectionResponse>,
   canTrade: boolean,
+  totalValue: string | null,
 ): DataTableColumn<PositionResponse>[] {
+  // Le poids de chaque position (F-PRF-04), quand la valeur totale du portefeuille est connue
+  const weightColumn: DataTableColumn<PositionResponse>[] =
+    totalValue === null
+      ? []
+      : [
+          {
+            key: "weight",
+            header: "Poids",
+            glossaryCode: "position-weight",
+            isNumeric: true,
+            render: (row) => {
+              const weight = positionWeightOf(row.marketValue, totalValue);
+              return weight === null ? "—" : formatRate(weight, 1);
+            },
+            sortValue: (row) => positionWeightOf(row.marketValue, totalValue) ?? 0,
+          },
+        ];
   return [
     { key: "symbol", header: "Instrument", render: instrumentCell, sortValue: (row) => row.symbol },
     {
@@ -143,6 +175,7 @@ function openColumns(
       ),
       sortValue: (row) => Number(row.marketValue ?? row.costBasis),
     },
+    ...weightColumn,
     {
       key: "unrealizedPnl",
       header: "P&L latent",
@@ -287,10 +320,14 @@ function closedColumns(
 export function PositionsCard({
   portfolioId,
   currency,
+  totalValue = null,
 }: {
   portfolioId: string;
   currency: ReferenceCurrency;
+  /** La valeur totale du portefeuille : le tableau dit alors le poids de chaque position (EXT-228). */
+  totalValue?: string | null;
 }) {
+  const [assetClass, setAssetClass] = useState<string | null>(null);
   const { hasPermission } = useCurrentUser();
   const open = usePortfolioPositions(portfolioId, "OPEN");
   const closed = usePortfolioPositions(portfolioId, "CLOSED");
@@ -329,26 +366,45 @@ export function PositionsCard({
               value: "open",
               label: `Ouvertes (${String(open.positions.length)})`,
               content: (
-                <DataTable
-                  caption="Positions ouvertes"
-                  hasCardsOnPhone
-                  columns={openColumns(
-                    portfolioId,
-                    currency,
-                    timezone,
-                    tickSizes,
-                    protectionBySymbol,
-                    hasPermission(TRADE_PERMISSION),
-                  )}
-                  rows={open.positions}
-                  getRowId={(row) => row.symbol}
-                  emptyState={
-                    <EmptyState
-                      title="Aucune position ouverte"
-                      description="Achetez un instrument depuis l'écran Trader : il apparaîtra ici, au dernier cours."
+                <div className="flex flex-col gap-3">
+                  {/* Filtre par classe d'actifs (EXT-228) : seulement les classes détenues */}
+                  {classesOf(open.positions).length > 1 && (
+                    <FilterPills
+                      label="Classe d'actifs des positions"
+                      value={assetClass}
+                      allOption={{ label: "Toutes", count: open.positions.length }}
+                      options={classesOf(open.positions).map((key) => ({
+                        value: key,
+                        label: ASSET_CLASS_LABELS[key as AssetClass].plural,
+                        count: open.positions?.filter((row) => row.assetClass === key).length ?? 0,
+                      }))}
+                      onChange={setAssetClass}
                     />
-                  }
-                />
+                  )}
+                  <DataTable
+                    caption="Positions ouvertes"
+                    hasCardsOnPhone
+                    columns={openColumns(
+                      portfolioId,
+                      currency,
+                      timezone,
+                      tickSizes,
+                      protectionBySymbol,
+                      hasPermission(TRADE_PERMISSION),
+                      totalValue,
+                    )}
+                    rows={open.positions.filter(
+                      (row) => assetClass === null || row.assetClass === assetClass,
+                    )}
+                    getRowId={(row) => row.symbol}
+                    emptyState={
+                      <EmptyState
+                        title="Aucune position ouverte"
+                        description="Achetez un instrument depuis l'écran Trader : il apparaîtra ici, au dernier cours."
+                      />
+                    }
+                  />
+                </div>
               ),
             },
             {

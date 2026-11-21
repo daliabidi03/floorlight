@@ -10,6 +10,11 @@ export interface DonutSlice {
   shareText: string;
   /** Rang de la couleur dans la palette des graphiques : la couleur suit la part, pas son rang. */
   colorRank: number;
+  /**
+   * Une couleur propre à l'entité, quand elle en a déjà une ailleurs (les rayons des classes
+   * d'actifs d'un portefeuille, EXT-228) : elle remplace celle du rang.
+   */
+  color?: string;
 }
 
 interface DonutChartProps {
@@ -88,7 +93,7 @@ export function DonutChart({
                   cy={size / 2}
                   r={radius}
                   fill="none"
-                  stroke={colorOf(slice.colorRank)}
+                  stroke={slice.color ?? colorOf(slice.colorRank)}
                   strokeWidth={active === slice.key ? RING_WIDTH + 4 : RING_WIDTH}
                   strokeDasharray={`${String(visible)} ${String(circumference - visible)}`}
                   strokeDashoffset={-start}
@@ -132,7 +137,7 @@ export function DonutChart({
                 <span
                   aria-hidden="true"
                   className="size-3 rounded-[3px]"
-                  style={{ background: colorOf(slice.colorRank) }}
+                  style={{ background: slice.color ?? colorOf(slice.colorRank) }}
                 />
                 <span className="truncate text-text">{slice.label}</span>
                 <span className="font-numeric text-text">{slice.valueText}</span>
