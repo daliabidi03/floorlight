@@ -98,4 +98,47 @@ test.describe("structuration sur la plateforme démarrée", () => {
     await expect(approved.getByText("Politique adoptée")).toBeVisible();
     expect(clientProblems).toEqual([]);
   });
+
+  test("l'analyste lit un modèle en paramètres et anneau, la méthode, puis un produit validé (EXT-235)", async ({
+    page,
+  }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    const modelName = `Anneau ${String(Date.now())}`;
+    await signIn(page, "analyste@floorlight.test");
+    await openStructuring(page);
+    await page.getByRole("button", { name: "Construire un modèle" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Nom").fill(modelName);
+    await dialog.getByLabel("Symbole 1").fill("AAPL");
+    await dialog.getByLabel("Part 1 (%)").fill("70");
+    await dialog.getByLabel("Symbole 2").fill("MSFT");
+    await dialog.getByLabel("Part 2 (%)").fill("30");
+    await dialog.getByRole("button", { name: "Construire le modèle" }).click();
+    await page
+      .getByRole("region", { name: "Comparaison des modèles" })
+      .getByRole("button", { name: modelName })
+      .click();
+
+    // À gauche, le résumé du risque ; à droite, l'anneau par instrument et ses parts à 100 %
+    await expect(page.getByLabel("Résumé du risque")).toContainText("VaR 95 % à 1 jour");
+    await page.getByRole("radio", { name: "Instrument" }).click();
+    const ring = page.getByRole("img", { name: /^Répartition par instrument, en anneau/ });
+    await expect(ring).toContainText(/100,0\s%/);
+    await expect(page.getByRole("list", { name: "Légende" })).toContainText(/70,0\s%/);
+
+    // La méthode et ses fiches de formules
+    await page.getByRole("tab", { name: "Méthode" }).click();
+    await expect(page.getByRole("region", { name: "Méthode et formules" })).toContainText(
+      "F-OPT-06",
+    );
+
+    // Un produit structuré : paramètres à gauche, le vrai résultat des contrôles à droite
+    await page.getByRole("tab", { name: "Produits structurés" }).click();
+    await page.getByRole("button", { name: "Valoriser" }).click();
+    await expect(page.getByText("Paramètres validés par le serveur")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByRole("list", { name: "Décomposition du produit" })).toBeVisible();
+    expect(consoleProblems).toEqual([]);
+  });
 });

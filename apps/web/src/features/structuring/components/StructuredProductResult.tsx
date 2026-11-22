@@ -55,7 +55,7 @@ function stepsOf(result: StructuredValuationResponse) {
 }
 
 /**
- * Un produit structuré décomposé pas à pas (EXT-145, F-OPT-10 et 11) : le chiffre clé, les étapes
+ * Un produit structuré décomposé pas à pas (EXT-145, F-OPT-05 et F-OPT-06) : le chiffre clé, les étapes
  * de l'obligation et des options, ce qu'il rend à l'échéance selon le sous-jacent, et les données
  * du modèle avec leurs sources.
  */

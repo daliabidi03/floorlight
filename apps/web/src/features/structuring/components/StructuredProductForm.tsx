@@ -47,14 +47,14 @@ export function StructuredProductForm({
     });
   };
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={submit} className="@container flex flex-col gap-4" noValidate>
       <SegmentedControl<StructuredKind>
         label="Produit"
         value={kind}
         onChange={setKind}
         options={KINDS}
       />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @3xl:grid-cols-4">
         <TextField
           label="Sous-jacent"
           value={symbol}

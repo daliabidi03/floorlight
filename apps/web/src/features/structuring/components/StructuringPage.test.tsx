@@ -91,6 +91,45 @@ function stub(account: typeof ANALYST, handlers: Record<string, FakeHandler> = {
   });
 }
 
+/** Un capital garanti sur Apple, tel que market-engine le valorise. */
+function protectedValuation(): StructuredValuationResponse {
+  return {
+    kind: "CAPITAL_PROTECTED",
+    symbol: "AAPL",
+    name: "Apple Inc.",
+    currency: "USD",
+    days: 365,
+    spot: { value: "100", origin: "LIVE_QUOTE", quoteSource: null, at: "2026-11-17T10:00:00Z" },
+    volatility: {
+      value: 0.2,
+      isEntered: false,
+      historical: 0.2,
+      returnsCount: 251,
+      firstDay: "2025-11-17",
+      lastDay: "2026-11-16",
+      sources: [],
+      isSynthetic: false,
+    },
+    rate: {
+      annual: 0.0375,
+      continuous: 0.0368,
+      isEntered: false,
+      published: 0.0375,
+      zone: "US",
+      period: "2026-10",
+      sources: [],
+    },
+    notional: 10_000,
+    bondPrice: 9_638.6,
+    optionPrice: 9.75,
+    optionsCount: 37.1,
+    issuerMargin: 0,
+    participation: 0.371,
+    coupon: null,
+    payoff: [{ move: 0.2, product: 10_742, underlying: 12_000 }],
+  };
+}
+
 describe("Structuration (EXT-145, EXT-146)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -281,5 +320,48 @@ describe("Structuration (EXT-145, EXT-146)", () => {
       symbol: "AAPL",
       days: 365,
     });
+  });
+
+  it("résume le risque, montre la répartition en anneau, ses parts à 100 %, et la méthode (EXT-235)", async () => {
+    const user = userEvent.setup();
+    stub(ANALYST);
+    await renderAppAt("/structuring");
+
+    // À gauche, les pastilles du risque ; à droite, l'anneau, sa légende en % et leur somme
+    expect(await screen.findByRole("list", { name: "Répartition par secteur" })).toBeVisible();
+    expect(screen.getByLabelText("Résumé du risque")).toHaveTextContent("Volatilité annuelle");
+    const ring = screen.getByRole("img", { name: /^Répartition par secteur, en anneau/ });
+    expect(flat(ring.getAttribute("aria-label"))).toContain("Technologie 60,0 %");
+    expect(flat(ring.getAttribute("aria-label"))).toContain("Industrie 40,0 %");
+    const legend = screen.getByRole("list", { name: "Légende" });
+    const shares = within(legend)
+      .getAllByRole("listitem")
+      .map((item) => Number(/([\d,]+) %/.exec(flat(item.textContent))?.[1]?.replace(",", ".")));
+    expect(shares.reduce((sum, share) => sum + share, 0)).toBeCloseTo(100, 6);
+    expect(flat(ring.textContent)).toContain("100,0 %");
+
+    // La méthode : ce que mesure chaque chiffre, et sa fiche de docs/formules.md
+    await user.click(screen.getByRole("tab", { name: "Méthode" }));
+    const method = screen.getByRole("region", { name: "Méthode et formules" });
+    expect(method).toHaveTextContent("F-RSK-15");
+    expect(method).toHaveTextContent("F-OPT-05");
+  });
+
+  it("dit que le serveur a validé les paramètres d'un produit, à côté du formulaire (EXT-235)", async () => {
+    const user = userEvent.setup();
+    stub(ANALYST, {
+      "POST /api/v1/market/structured-products/valuations": () =>
+        jsonResponse(200, protectedValuation()),
+    });
+    await renderAppAt("/structuring");
+
+    await user.click(await screen.findByRole("tab", { name: "Produits structurés" }));
+    expect(screen.getByText("Aucun produit valorisé")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Valoriser" }));
+
+    expect(await screen.findByText("Paramètres validés par le serveur")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Paramètres du produit" })).toContainElement(
+      screen.getByRole("button", { name: "Valoriser" }),
+    );
   });
 });
