@@ -1,4 +1,5 @@
-import { PriceChart } from "@/features/markets/components/PriceChart";
+import { lazy, Suspense } from "react";
+
 import { SourcesLine } from "@/features/markets/components/SourcesLine";
 import { countOf, formatDate } from "@/shared/i18n/format";
 import type { AgentRunResponse } from "@/shared/lib/api/generated/ai-service";
@@ -10,6 +11,12 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 
 import { BUY_MARK, SELL_MARK, useAgentDecisionChart } from "../hooks/useAgentDecisionChart";
 import { positionChanges } from "../utils/agent-text";
+
+// Lightweight Charts à la demande (EXT-233) : dans le paquet de la page, il retardait tout son
+// premier affichage (Lighthouse téléphone : LCP 1,9 → 3,9 s)
+const PriceChart = lazy(async () => ({
+  default: (await import("@/features/markets/components/PriceChart")).PriceChart,
+}));
 
 /**
  * Le cours de l'instrument pendant le test de l'agent, et ses décisions (EXT-233, d'après la zone
@@ -49,16 +56,24 @@ export function AgentDecisionsChartCard({ run }: { run: AgentRunResponse }) {
         )}
         {chart.bars.length > 0 && chart.instrument !== null && (
           <>
-            <PriceChart
-              bars={chart.bars}
-              chartType="candles"
-              timeframe="D1"
-              tickSize={chart.instrument.tickSize}
-              timezone={timezone}
-              visibleBars={chart.bars.length}
-              markers={chart.markers}
-              description={`Graphique en chandeliers du cours de ${chart.instrument.name}, une bougie par jour, ${period}, avec les décisions de l'agent.`}
-            />
+            <Suspense
+              fallback={
+                <div aria-busy="true">
+                  <CandleSkeleton className="h-[360px] w-full" />
+                </div>
+              }
+            >
+              <PriceChart
+                bars={chart.bars}
+                chartType="candles"
+                timeframe="D1"
+                tickSize={chart.instrument.tickSize}
+                timezone={timezone}
+                visibleBars={chart.bars.length}
+                markers={chart.markers}
+                description={`Graphique en chandeliers du cours de ${chart.instrument.name}, une bougie par jour, ${period}, avec les décisions de l'agent.`}
+              />
+            </Suspense>
             <p className="text-xs text-text-muted">
               <span aria-hidden="true">▲</span> {BUY_MARK} : achat ·{" "}
               <span aria-hidden="true">▼</span> {SELL_MARK} : vente
