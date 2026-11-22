@@ -35,7 +35,9 @@ test.describe("mes analyses sur la plateforme démarrée", () => {
     await expect(page).toHaveURL(/apercu=BACKTEST-/);
 
     // L'entraînement de l'agent : une analyse IA, ses rendements face aux références
-    await page.getByLabel("Type").selectOption({ label: "Agent de trading" });
+    await page
+      .getByRole("combobox", { name: "Type", exact: true })
+      .selectOption({ label: "Agent de trading" });
     const agentButton = table.getByRole("button", { name: /^Voir l'aperçu de / }).first();
     await agentButton.click();
     const agentPreview = page.getByRole("region", { name: /^Agent entraîné sur / });
