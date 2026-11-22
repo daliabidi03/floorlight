@@ -122,3 +122,40 @@ Relevé le 22/11/2026 dans `AiAgentPage.tsx`, `AgentRunResult.tsx` et leurs cart
 1. Choisir un instrument et une méthode → entraîner → suivre le job → lire la comparaison, le verdict, le journal → expliquer une décision (SHAP, LIME, modèle en général) → juger une décision → la retrouver dans Mes analyses : `trading-agent.spec.ts` « de l'entraînement à l'avis sur une décision ».
 2. Rouvrir un entraînement → lire cours et décisions, verdict, suivi face aux références, fiche du modèle et limites : **nouveau** parcours « un trader rouvre son entraînement… (EXT-233) ».
 3. Un entraînement sans connexion est refusé par le serveur : « un entraînement sans connexion est refusé ».
+
+## D9 — Mes analyses (EXT-234) : inventaire avant → après
+
+Relevé le 22/11/2026 dans `MyAnalysesPage.tsx` et `AllAnalysesPanel.tsx`. Rien n'est retiré ; l'historique reste la fonction principale.
+
+| Élément avant | Où il était | Où il est maintenant | Condition |
+|---|---|---|---|
+| Titre, ⓘ (« Rouvrez, comparez, exportez en CSV ou en PDF »), objectif | en-tête | en-tête | |
+| « Pas de backtest pour votre rôle » | sous l'en-tête | sous l'en-tête | sans `strategy:run` |
+| Onglets par type (Toutes, Backtests, Robustesse, Paires, Prédictions, Signaux et notes, Rapports, Recommandations, Agent, Stress tests, Actuariat) | sous l'en-tête | sous l'en-tête, inchangés | permissions de chaque type |
+| « Toutes » : filtres type, statut, période, recherche par instrument (gardés dans l'adresse) | pleine largeur | **colonne de gauche** (7/12 dès 1 280 px, en haut sur téléphone) ; filtres sur deux ou quatre colonnes selon la largeur de la liste | |
+| « Toutes » : tableau (analyse, type, instrument, statut et raison d'un échec, date), tri, pages, CSV | pleine largeur | colonne de gauche ; une colonne **« Aperçu »** (bouton « Voir ») s'ajoute | |
+| Export détaillé et son dictionnaire | sous le tableau | sous le tableau | |
+| Liste partielle, « Réessayer » | au-dessus du tableau | au-dessus de la grille | une source indisponible |
+| Rouvrir (lien, ou fenêtre de la prédiction et des signaux) | titre de chaque ligne | titre de chaque ligne, **et** bouton « Rouvrir » de l'aperçu | |
+| Onglets par type : tables, comparaison de backtests (lettres A à D, base 100), rapports PDF, téléchargements | dans leur onglet | dans leur onglet, inchangés | |
+| Fenêtres « Prédiction gardée » et « Signaux gardés » | fenêtres | fenêtres, ouvertes aussi depuis l'aperçu | |
+| — | — | **nouveau** : aperçu de l'analyse choisie (`?apercu=`), à droite, collant : titre, type, badge **IA**, **Manuelle** ou **Automatique** avec son libellé, données synthétiques, instrument, date de calcul, statut ; « Rouvrir », « Rapport PDF » (backtest) ou téléchargement (rapport hebdomadaire), « Fiche de {symbole} » ; groupes de chiffres titrés lus dans les résumés | au moins une analyse |
+
+## D10 — Mes analyses : l'aperçu reste simple, et dit d'où vient l'analyse
+
+- **Origine** : IA = calculée par un modèle de l'ai-service (prédiction, signal ou note, recommandation, agent) ; Manuelle = lancée et réglée par l'utilisateur (backtest, robustesse, paires, stress test, étude actuarielle) ; Automatique = rapport hebdomadaire, produit chaque lundi. Un calcul sans résultat (« Autre calcul ») n'a pas de badge plutôt qu'un badge faux. Le stress test utilise des modèles satellites, mais ses scénarios et paramètres sont choisis par l'utilisateur : il est dit « Manuelle » (décision prudente, révisable).
+- **Chiffres** : seulement ceux des résumés déjà reçus par la page (aucune lecture de plus, aucun calcul) : réglages et rendement de chaque stratégie (backtest), paire et rendements (paires), dernier cours, séance, horizon, variation attendue, intervalle, référence naïve, méthode, version et date d'entraînement (prédiction), méthode, période de test, graine et rendements face aux références (agent). Les autres types n'ont que l'en-tête et « Rouvrir ».
+- **Trois colonnes** : les groupes titrés se mettent sur une, deux ou trois colonnes selon la largeur de l'aperçu. Le graphique central de l'image 3 n'est pas repris : les résumés ne portent aucune série ; le résultat complet, graphique compris, s'ouvre par « Rouvrir » dans sa page.
+- **Pas de fiche instrument** : l'aperçu ne montre ni cours en direct ni « Acheter », seulement le lien « Fiche de {symbole} » (EXT-230), pour un instrument unique (pas une paire).
+
+## D11 — Mes analyses : ce que l'image 3 montre et que l'API ne fournit pas
+
+Cours, variation, plus haut et plus bas « au moment de l'analyse » pour les backtests et l'agent ; objectifs d'analystes ; recommandation d'achat : absents des résumés (et, pour les deux derniers, contraires à la règle : aucun conseil). Seule la prédiction garde son dernier cours et sa séance : ils sont montrés.
+
+## Parcours métier de Mes analyses (preuve : rapport, § 6)
+
+1. Ouvrir « Toutes » → filtrer par type, statut, période, instrument → rouvrir un résultat : Vitest « filtre par type, statut et instrument » ; parcours réels `strategies.spec.ts` (« éprouve son résultat », lien depuis Mes analyses).
+2. Choisir une analyse → lire son aperçu (origine, chiffres, fiche, rouvrir) : **nouveau** parcours réel « un trader prévisualise une analyse… (EXT-234) ».
+3. Onglet Backtests → cocher deux backtests → comparer → rapport PDF → rouvrir : `strategies.spec.ts` « retrouve ses backtests dans Mes analyses ».
+4. Onglet Agent → rouvrir un entraînement : `trading-agent.spec.ts`.
+5. Exporter la liste et le détail en CSV : Vitest « exporte le détail… (EXT-79) », « exporte la liste en CSV ».

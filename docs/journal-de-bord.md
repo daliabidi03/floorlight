@@ -5,6 +5,19 @@
 
 ---
 
+## 22/11/2026 (soir, suite) — Mes analyses : historique et aperçu (EXT-234)
+
+Branche `feat/ext234-mes-analyses`, partie de `main` `f9b0fba9`. Décisions : ADR-103 D9 à D11.
+
+### Fait
+
+- « Toutes » : l'historique (filtres, recherche, tri, pages, CSV, export détaillé) à gauche, en haut sur téléphone, avec « Voir » par ligne ; l'aperçu de l'analyse choisie à droite (`?apercu=`) : type, badge IA, Manuelle ou Automatique, instrument et « Fiche de {symbole} », date, statut, « Rouvrir », rapport PDF, chiffres titrés lus dans les résumés. Les onglets par type ne changent pas.
+- Demandé mais sans donnée : cours au moment de l'analyse (sauf prédiction), graphique central, objectifs d'analystes (ADR-103 D11).
+- Vérification (ADR-032, sans CI) sur `f586a29b` : lint, `npm run typecheck`, Vitest 1 837, suite d'interface 464, infrastructure 54, Dali 119 (corpus inchangé) ; image web `43b6b3a59450` (`en-ligne-ext234`, retour `retour-ext234`) ; série réelle **308 réussis**, 0 échec.
+- Mesures : 7 requêtes au premier affichage, aucune 429 ; Lighthouse téléphone 98 et 98 (avant : 98), accessibilité 100, CLS 0 ; prose à 1 440 px 373 → 404 (visible : 60 → 91) : l'aperçu est un contenu nouveau, ses intitulés seuls font la différence (objectif de prose non tenu sur cette page, rapport § 10).
+
+---
+
 ## 22/11/2026 (soir) — Agent IA en espace de travail (EXT-233)
 
 Branche `feat/ext233-agent-ia`, partie de `main` `7e488cd7`. Décisions : ADR-103 D6 à D8.

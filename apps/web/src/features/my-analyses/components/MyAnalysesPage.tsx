@@ -27,9 +27,11 @@ import { useGroupedAnalysesReads } from "../hooks/useGroupedAnalysesReads";
 import { useMyJobs } from "../hooks/useMyJobs";
 import { useSavedBacktests } from "../hooks/useSavedBacktests";
 import { useSavedStrategyStudies } from "../hooks/useSavedStrategyStudies";
-import { indexAnalyses } from "../utils/analysis-index";
+import { type AnalysisSources, indexAnalyses } from "../utils/analysis-index";
+import { entryKeyOf } from "../utils/analysis-preview";
 import { compareParamOf, comparedIdsOf, MAX_COMPARED_BACKTESTS } from "../utils/comparison";
 import { AllAnalysesPanel } from "./AllAnalysesPanel";
+import { AnalysisPreview } from "./AnalysisPreview";
 import { BacktestComparison } from "./BacktestComparison";
 import { SavedActuarialStudiesTable } from "./SavedActuarialStudiesTable";
 import { SavedAgentRunsTable } from "./SavedAgentRunsTable";
@@ -52,6 +54,8 @@ const ACTUARIAL_PERMISSION = "actuarial:use";
 const MIN_COMPARED = 2;
 
 const COMPARE_PARAM = "compare";
+/** L'analyse dont l'aperçu est ouvert à côté de l'historique (EXT-234). */
+const PREVIEW_PARAM = "apercu";
 
 /**
  * Mes analyses (UI-09, EXT-30) : d'abord toutes les analyses sur une liste, filtrable par type,
@@ -96,7 +100,7 @@ export function MyAnalysesPage() {
     canUseRiskLab: canStressTest || canUseActuarial,
     areGroupedReadsDone: isReady,
   });
-  const entries = indexAnalyses({
+  const sources: AnalysisSources = {
     backtests: saved.backtests,
     strategyStudies: studies.studies,
     pairs: pairs.backtests,
@@ -108,7 +112,23 @@ export function MyAnalysesPage() {
     stressRuns: stressRuns.runs,
     actuarialStudies: actuarial.studies,
     jobs: myJobs.jobs,
-  });
+  };
+  const entries = indexAnalyses(sources);
+  // L'analyse dont l'aperçu est ouvert (`?apercu=`) ; d'abord la plus récente de la liste
+  const previewParam = params.get(PREVIEW_PARAM);
+  const previewed =
+    entries.find((entry) => entryKeyOf(entry) === previewParam) ?? entries[0] ?? null;
+
+  function previewEntry(key: string) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.set(PREVIEW_PARAM, key);
+        return next;
+      },
+      { replace: true },
+    );
+  }
   const hasUnavailableSource =
     myJobs.hasError ||
     [
@@ -230,11 +250,27 @@ export function MyAnalysesPage() {
               </span>
             </Notice>
           )}
-          <AllAnalysesPanel
-            entries={entries}
-            onOpenPrediction={setOpenedPredictionId}
-            onOpenAssetAnalysis={setOpenedAssetAnalysisId}
-          />
+          {/* L'historique, fonction principale, à gauche (en haut sur un téléphone) ; l'aperçu
+              de l'analyse choisie à droite, collant (EXT-234) */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
+            <div className="min-w-0 xl:col-span-7">
+              <AllAnalysesPanel
+                entries={entries}
+                onOpenPrediction={setOpenedPredictionId}
+                onOpenAssetAnalysis={setOpenedAssetAnalysisId}
+                previewedKey={previewed === null ? null : entryKeyOf(previewed)}
+                onPreview={previewEntry}
+              />
+            </div>
+            <div className="min-w-0 xl:sticky xl:top-4 xl:col-span-5">
+              <AnalysisPreview
+                entry={previewed}
+                sources={sources}
+                onOpenPrediction={setOpenedPredictionId}
+                onOpenAssetAnalysis={setOpenedAssetAnalysisId}
+              />
+            </div>
+          </div>
         </div>
       ),
     },
