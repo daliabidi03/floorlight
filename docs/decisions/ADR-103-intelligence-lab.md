@@ -77,3 +77,42 @@ Option ajoutée, désactivée par défaut : cellules à 8 px de marge au lieu de
 4. Éprouver le résultat (surapprentissage, 200 chemins) → le retrouver dans Mes analyses : « éprouve son résultat ».
 5. Faire tourner en direct → suivre ses décisions → l'arrêter : « une stratégie tourne en direct ».
 6. Retrouver ses backtests dans Mes analyses → les comparer → rapport PDF → rouvrir : « retrouve ses backtests dans « Mes analyses » ».
+
+## D6 — Agent IA (EXT-233) : inventaire avant → après
+
+Relevé le 22/11/2026 dans `AiAgentPage.tsx`, `AgentRunResult.tsx` et leurs cartes. Rien n'est retiré.
+
+| Élément avant | Où il était | Où il est maintenant | Condition |
+|---|---|---|---|
+| Titre, badge « Simulé », objectif, Dali | en-tête | en-tête, sans vignette d'archive (`isDataFirst`) | |
+| « Comprendre l'agent » (questions, étapes d'une décision, méthodes et réglages) | volet sous l'en-tête | volet sous l'en-tête | |
+| Entraîner : instrument, méthode, « Entraîner », historique trop court | carte pleine largeur | **colonne de gauche**, collante | |
+| La méthode choisie en bref (apprend, forces, limites, quand la choisir) | carte « Entraîner l'agent » | colonne de gauche, même carte (colonnes selon la largeur du bloc) | |
+| Entraînement refusé, suivi du job (progression, annulation) | carte « Entraîner l'agent » | colonne de gauche, même carte | |
+| Chargement, erreur de la liste ou de l'entraînement, « Pas encore d'entraînement » | pleine largeur | colonne centrale ; l'erreur de la liste reste dite à gauche quand un entraînement est ouvert par son adresse | |
+| Régime actuel, stratégie proposée, badge des données, avertissement (`role="note"`) | bandeau pleine largeur | **haut de la colonne centrale** ; s'y ajoutent le verdict en mots et « Aide à la décision, pas un ordre. » | |
+| L'agent face à ses références : courbes sur 100, « À retenir », tableau des mesures, CSV | pleine largeur | colonne centrale, sous le cours ; sa description reste écrite (« une période qu'il n'a jamais vue ») | |
+| Ce qu'il fait selon le marché (temps investi et stratégie par régime) | pleine largeur, deux colonnes | **colonne de droite**, une colonne | |
+| Fiche du modèle (méthode, données, découpage, récompense, coûts, version, graine) | pleine largeur, 2/3 | **colonne de droite** | |
+| Ses limites | pleine largeur, 1/3 | **colonne de droite**, sous la fiche | |
+| Journal des décisions (changements ou toutes les séances, confiance, pourquoi, avis, CSV) et son explication SHAP / LIME | pleine largeur | pleine largeur, sous la grille | |
+| Méthode et sources | volet en bas | volet en bas | |
+| Entraînements précédents | seulement dans « Mes analyses » (onglet Agent) | **nouveau** : liste dense à gauche (instrument, méthode, rendement, date, verdict), lien `?run=` ; « Mes analyses » inchangé | au moins un entraînement |
+| — | — | **nouveau** : « Cours et décisions », bougies d'un jour et volume du moteur de marché sur la période de test, un repère « Acheter » ou « Vendre » à chaque changement de position | bougies lisibles |
+| — | — | **nouveau** : « Face à ses références », rendement (barres divergentes) et baisse maximale (barres) de l'agent et de ses deux références | |
+
+## D7 — Agent IA : le verdict, toujours en mots
+
+« Bat ses références sur le test » ou « Ne bat pas sa référence sur le test » (pastille d'alerte) s'affiche en haut de la colonne centrale. La règle (`beatsReferences`) est celle de la phrase « À retenir » : l'agent est dit meilleur s'il fait au moins le rendement de la meilleure référence ; un test vérifie que les deux disent la même chose. Rien n'est caché derrière ⓘ : la carte de comparaison sort du mode discret (`QuietCardsContext` à faux).
+
+## D8 — Agent IA : ce que l'image 2 montre et que l'API ne fournit pas
+
+- **Courbes d'entraînement** (récompense, perte, par épisode) : l'ai-service ne les renvoie pas (`AgentRunResponse` n'a que le résultat du test) ; le suivi MLflow (`modelRunId`) n'est pas exposé à l'interface. Pas de bloc ; la colonne de droite montre à la place les deux mesures que l'ai-service calcule face aux références.
+- **Liste d'épisodes** : l'API ne garde pas les épisodes d'entraînement ; la navigation liste les entraînements.
+- **Volume dans le run** : absent du run ; le graphique lit les bougies et leur volume au moteur de marché (deux lectures de plus : instrument et bougies, pas de nouvelle API).
+
+## Parcours métier de l'Agent IA (preuve : rapport, § 6)
+
+1. Choisir un instrument et une méthode → entraîner → suivre le job → lire la comparaison, le verdict, le journal → expliquer une décision (SHAP, LIME, modèle en général) → juger une décision → la retrouver dans Mes analyses : `trading-agent.spec.ts` « de l'entraînement à l'avis sur une décision ».
+2. Rouvrir un entraînement → lire cours et décisions, verdict, suivi face aux références, fiche du modèle et limites : **nouveau** parcours « un trader rouvre son entraînement… (EXT-233) ».
+3. Un entraînement sans connexion est refusé par le serveur : « un entraînement sans connexion est refusé ».

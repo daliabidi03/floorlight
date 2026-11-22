@@ -63,6 +63,11 @@ const NO_MARKERS: ChartMarker[] = [];
 export interface ChartMarker {
   time: number;
   text: string;
+  /**
+   * « alert » (par défaut) : la couleur d'alerte, pour une séance inhabituelle ; « neutral » : la
+   * couleur du texte, pour un repère qui n'alerte de rien (décision de l'agent, EXT-233).
+   */
+  tone?: "alert" | "neutral";
 }
 
 export interface VisibleRange {
@@ -95,7 +100,7 @@ function drawMarkers(parts: ChartParts, markers: ChartMarker[], colors: ChartCol
       time: marker.time as UTCTimestamp,
       position: "aboveBar",
       shape: "circle",
-      color: colors.marker,
+      color: marker.tone === "neutral" ? colors.neutralMarker : colors.marker,
       text: marker.text,
     })),
   );

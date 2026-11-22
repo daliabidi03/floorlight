@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import type { ComparisonResponse, DecisionResponse } from "@/shared/lib/api/generated/ai-service";
 
-import { comparisonTakeaway, journalRows, reviewSummary, sessionsText } from "./agent-text";
+import {
+  beatsReferences,
+  comparisonTakeaway,
+  journalRows,
+  positionChanges,
+  reviewSummary,
+  sessionsText,
+} from "./agent-text";
 
 const normalized = (text: string | null) => text?.replace(/[\u202f\u00a0]/g, " ");
 
@@ -36,6 +43,31 @@ describe("à retenir de l'agent", () => {
 
   it("ne dit rien sans référence", () => {
     expect(comparisonTakeaway([line("AGENT", "Agent PPO", 0.1, 0.1)])).toBeNull();
+  });
+});
+
+describe("verdict face aux références (EXT-233)", () => {
+  it("dit que l'agent ne bat pas sa référence quand une seule fait mieux, comme « À retenir »", () => {
+    const comparison = [
+      line("AGENT", "Agent PPO", 0.08, 0.05),
+      line("BUY_AND_HOLD", "Achat conservé", 0.12, 0.2),
+      line("CROSSOVER", "Croisement de moyennes", 0.03, 0.1),
+    ];
+    expect(beatsReferences(comparison)).toBe(false);
+    expect(comparisonTakeaway(comparison)).toMatch(/^L'agent fait moins bien/);
+  });
+
+  it("dit qu'il les bat quand il fait au moins aussi bien que la meilleure", () => {
+    const comparison = [
+      line("AGENT", "Agent DQN", 0.12, 0.3),
+      line("BUY_AND_HOLD", "Achat conservé", 0.12, 0.2),
+    ];
+    expect(beatsReferences(comparison)).toBe(true);
+    expect(comparisonTakeaway(comparison)).toMatch(/^L'agent fait mieux/);
+  });
+
+  it("ne dit pas qu'il les bat sans référence", () => {
+    expect(beatsReferences([line("AGENT", "Agent PPO", 0.1, 0.1)])).toBe(false);
   });
 });
 
@@ -76,5 +108,9 @@ describe("lignes du journal", () => {
 
   it("garde toutes les séances à la demande", () => {
     expect(journalRows(decisions, "all")).toHaveLength(4);
+  });
+
+  it("donne les changements de position dans l'ordre, pour les repères du graphique (EXT-233)", () => {
+    expect(positionChanges(decisions).map((row) => row.day)).toEqual(["2026-01-02", "2026-01-04"]);
   });
 });

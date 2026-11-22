@@ -10,9 +10,9 @@ export function AgentMethodCard({ algorithm }: { algorithm: AgentAlgorithm }) {
       data-audit-content=""
       aria-label={`La méthode ${algorithm} en bref`}
       aria-live="polite"
-      className="rounded-card border border-border p-4 text-sm"
+      className="@container rounded-card border border-border p-4 text-sm"
     >
-      <dl className="grid gap-2 sm:grid-cols-[auto_1fr] sm:gap-x-4">
+      <dl className="grid gap-2 @md:grid-cols-[auto_1fr] @md:gap-x-4">
         <dt className="font-medium text-text">Ce qu'elle apprend</dt>
         <dd className="text-text-muted">{method.learns}</dd>
         <dt className="font-medium text-gain-text">Ses forces</dt>

@@ -6,8 +6,10 @@ export interface ChartColors {
   gain: string;
   loss: string;
   line: string;
-  /** Repère posé sur une bougie (séance inhabituelle) : ni gain ni perte */
+  /** Repère posé sur une bougie (séance inhabituelle) : ni gain ni perte, une alerte */
   marker: string;
+  /** Repère neutre (décision de l'agent, EXT-233) : ni gain, ni perte, ni alerte */
+  neutralMarker: string;
   font: string;
   /** Palette des séries (Okabe-Ito, lisible par les daltoniens, docs/02 §3) : 6 couleurs */
   palette: string[];
@@ -30,6 +32,7 @@ export function readChartColors(root: HTMLElement = document.documentElement): C
   const token = (name: string) => style.getPropertyValue(name).trim();
   return {
     marker: token("--warning"),
+    neutralMarker: token("--text"),
     background: token("--surface-1"),
     text: token("--text-muted"),
     grid: token("--border"),
