@@ -173,8 +173,8 @@ export function AgentRegimesCard({ run }: { run: AgentRunResponse }) {
 /**
  * Un entraînement de l'agent, figé tel qu'il a été calculé (IA-AGT-01 à 04), dans l'espace de
  * travail de la page (EXT-233) : trois cases de la grille d'`AiAgentPage`. Au centre, le résumé, le
- * cours avec ses décisions et la comparaison aux références ; à droite, le suivi face aux
- * références, ce qu'il fait selon le marché, la fiche du modèle et ses limites ; dessous, sur toute
+ * cours avec ses décisions, la comparaison aux références et ce qu'il fait selon le marché ; à
+ * droite, le suivi face aux références, la fiche du modèle et ses limites ; dessous, sur toute
  * la largeur, le journal des décisions (avec leurs explications SHAP et LIME), la méthode et les
  * sources.
  */
@@ -185,10 +185,10 @@ export function AgentRunResult({ run }: { run: AgentRunResponse }) {
         <AgentRunSummary run={run} />
         <AgentDecisionsChartCard run={run} />
         <AgentComparisonCard run={run} />
+        <AgentRegimesCard run={run} />
       </div>
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 lg:col-start-6 xl:col-span-1 xl:col-start-auto">
         <AgentScoreboard run={run} />
-        <AgentRegimesCard run={run} />
         <AgentModelCard run={run} />
       </div>
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-12 xl:col-span-3">

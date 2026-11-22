@@ -20,6 +20,9 @@ const SESSIONS_PER_CALENDAR_DAY = 5 / 7;
 const MS_PER_DAY = 86_400_000;
 const MS_PER_SECOND = 1_000;
 const MARGIN_SESSIONS = 30;
+/** La lettre du repère : A pour une entrée (achat), V pour une sortie (vente). */
+export const BUY_MARK = "A";
+export const SELL_MARK = "V";
 
 function dayOf(bar: ChartBar): string {
   return new Date(bar.time * MS_PER_SECOND).toISOString().slice(0, 10);
@@ -36,7 +39,7 @@ export function candlesToCover(firstDay: string, today: Date): number {
 
 /**
  * Le cours de l'instrument sur la période de test de l'agent (EXT-233), bougies et volume du moteur
- * de marché, avec un repère « Achat » ou « Vente » à chaque séance où l'agent change de position.
+ * de marché, avec un repère (flèche et lettre A ou V) à chaque séance où l'agent change de position.
  */
 export function useAgentDecisionChart(run: AgentRunResponse) {
   const instrument = useGetInstrument(run.symbol);
@@ -59,9 +62,19 @@ export function useAgentDecisionChart(run: AgentRunResponse) {
     const changes = new Map(positionChanges(run.decisions).map((item) => [item.day, item]));
     return bars.flatMap((bar) => {
       const decision = changes.get(dayOf(bar));
-      return decision === undefined
-        ? []
-        : [{ time: bar.time, text: decision.actionLabel, tone: "neutral" as const }];
+      if (decision === undefined) {
+        return [];
+      }
+      // Une lettre et une flèche : les mots entiers se chevauchaient sur une année de bougies
+      const isBuy = decision.isInvested;
+      return [
+        {
+          time: bar.time,
+          text: isBuy ? BUY_MARK : SELL_MARK,
+          tone: "neutral" as const,
+          direction: isBuy ? ("up" as const) : ("down" as const),
+        },
+      ];
     });
   }, [bars, run.decisions]);
   const details = instrument.data?.status === 200 ? instrument.data.data : null;

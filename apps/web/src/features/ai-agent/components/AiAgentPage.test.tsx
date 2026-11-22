@@ -52,6 +52,8 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     await renderAppAt("/ai-agent");
     const user = userEvent.setup();
 
+    // La méthode en bref s'ouvre dans son volet (EXT-233)
+    await user.click(await screen.findByRole("button", { name: "La méthode PPO en bref" }));
     const ppo = await screen.findByRole("region", { name: "La méthode PPO en bref" });
     for (const heading of ["Ce qu'elle apprend", "Ses forces", "Ses limites", "Quand la choisir"]) {
       expect(ppo).toHaveTextContent(heading);
@@ -121,9 +123,11 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
       "2 changements de position",
     );
     await waitFor(() => {
-      expect(currentChart().series[0]?.markers.map((marker) => marker.text)).toEqual([
-        "Acheter",
-        "Vendre",
+      expect(
+        currentChart().series[0]?.markers.map((marker) => [marker.text, marker.shape]),
+      ).toEqual([
+        ["A", "arrowUp"],
+        ["V", "arrowDown"],
       ]);
     });
     // Le verdict en mots, l'aide à la décision, et la navigation dans les entraînements

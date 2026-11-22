@@ -15,6 +15,7 @@ import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { JobProgress } from "@/shared/ui/JobProgress";
+import { MoreDetails } from "@/shared/ui/MoreDetails";
 import { Notice } from "@/shared/ui/Notice";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { SelectField } from "@/shared/ui/SelectField";
@@ -85,6 +86,7 @@ export function AiAgentPage() {
                     setAlgorithm(event.target.value as AgentAlgorithm);
                   }}
                   options={ALGORITHMS}
+                  className="w-full"
                 />
                 <Button
                   type="submit"
@@ -93,8 +95,12 @@ export function AiAgentPage() {
                   {training.isStarting ? "Envoi…" : "Entraîner"}
                 </Button>
               </form>
+              {/* La méthode en bref derrière un volet (EXT-233) : la colonne reste courte, la
+                  liste des entraînements visible */}
               <div className="mt-4">
-                <AgentMethodCard algorithm={algorithm} />
+                <MoreDetails label={`La méthode ${algorithm} en bref`}>
+                  <AgentMethodCard algorithm={algorithm} />
+                </MoreDetails>
               </div>
               {training.problem !== null && (
                 <div className="mt-4">

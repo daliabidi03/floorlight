@@ -8,14 +8,14 @@ import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 
-import { useAgentDecisionChart } from "../hooks/useAgentDecisionChart";
+import { BUY_MARK, SELL_MARK, useAgentDecisionChart } from "../hooks/useAgentDecisionChart";
 import { positionChanges } from "../utils/agent-text";
 
 /**
  * Le cours de l'instrument pendant le test de l'agent, et ses décisions (EXT-233, d'après la zone
- * centrale d'un terminal) : bougies d'un jour et volume du moteur de marché, un repère « Acheter »
- * ou « Vendre » à chaque séance où l'agent change de position. Le texte du repère dit la décision :
- * jamais la couleur seule.
+ * centrale d'un terminal) : bougies d'un jour et volume du moteur de marché, une flèche et une
+ * lettre (A sous la bougie, V au-dessus) à chaque séance où l'agent change de position. La lettre
+ * dit la décision : jamais la couleur seule.
  */
 export function AgentDecisionsChartCard({ run }: { run: AgentRunResponse }) {
   const chart = useAgentDecisionChart(run);
@@ -59,6 +59,10 @@ export function AgentDecisionsChartCard({ run }: { run: AgentRunResponse }) {
               markers={chart.markers}
               description={`Graphique en chandeliers du cours de ${chart.instrument.name}, une bougie par jour, ${period}, avec les décisions de l'agent.`}
             />
+            <p className="text-xs text-text-muted">
+              <span aria-hidden="true">▲</span> {BUY_MARK} : achat ·{" "}
+              <span aria-hidden="true">▼</span> {SELL_MARK} : vente
+            </p>
             <SourcesLine sources={chart.sources} timezone={timezone} isCompact />
           </>
         )}
