@@ -52,9 +52,11 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     await renderAppAt("/ai-agent");
     const user = userEvent.setup();
 
-    // La méthode en bref s'ouvre dans son volet (EXT-233)
-    await user.click(await screen.findByRole("button", { name: "La méthode PPO en bref" }));
     const ppo = await screen.findByRole("region", { name: "La méthode PPO en bref" });
+    // Forces, limites et quand la choisir s'ouvrent dans un volet de la fiche (EXT-233)
+    await user.click(
+      within(ppo).getByRole("button", { name: "Forces, limites, quand la choisir" }),
+    );
     for (const heading of ["Ce qu'elle apprend", "Ses forces", "Ses limites", "Quand la choisir"]) {
       expect(ppo).toHaveTextContent(heading);
     }

@@ -9,6 +9,7 @@ import {
 import type { AgentRunResponse } from "@/shared/lib/api/generated/ai-service";
 import { QuietCardsContext } from "@/shared/lib/surface";
 import { Card } from "@/shared/ui/Card";
+import { CardHint } from "@/shared/ui/CardHint";
 import { ChartCard } from "@/shared/ui/ChartCard";
 import { LineChart } from "@/shared/ui/charts/LineChart";
 import { DataBadge } from "@/shared/ui/DataBadge";
@@ -149,20 +150,27 @@ export function AgentComparisonCard({ run }: { run: AgentRunResponse }) {
   );
 }
 
-/** Ce que l'agent fait selon le régime du marché : part du temps investi et stratégie apprise. */
+/**
+ * Ce que l'agent fait selon le régime du marché : part du temps investi, et stratégie apprise
+ * derrière ⓘ.
+ */
 export function AgentRegimesCard({ run }: { run: AgentRunResponse }) {
   return (
     <Card title="Ce qu'il fait selon le marché">
       <ul className="flex flex-col gap-3">
         {run.regimes.map((line) => (
-          <li key={line.regime} className="flex flex-col gap-0.5">
+          <li key={line.regime}>
+            {/* La stratégie apprise derrière ⓘ (EXT-233) : celle du régime actuel est écrite en
+                haut de la colonne ; les chiffres restent visibles */}
             <p className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <span className="font-medium text-text">{line.label}</span>
+              <span className="inline-flex items-center font-medium text-text">
+                {line.label}
+                <CardHint title={line.label} text={line.strategy} />
+              </span>
               <span className="font-numeric text-sm text-text-muted">
                 investi {formatRate(line.exposure, 0)} de {sessionsText(line.sessions)}
               </span>
             </p>
-            <p className="text-sm text-text-muted">{line.strategy}</p>
           </li>
         ))}
       </ul>

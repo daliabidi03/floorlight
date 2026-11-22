@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useFollowedAiJob } from "@/features/admin/hooks/useFollowedAiJob";
@@ -15,7 +15,6 @@ import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { JobProgress } from "@/shared/ui/JobProgress";
-import { MoreDetails } from "@/shared/ui/MoreDetails";
 import { Notice } from "@/shared/ui/Notice";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { SelectField } from "@/shared/ui/SelectField";
@@ -26,8 +25,13 @@ import { useAgentRun, useAgentRuns, useStartAgentTraining } from "../hooks/useAg
 import { AGENT_METHODS } from "../utils/agent-methods";
 import { AgentGuide } from "./AgentGuide";
 import { AgentMethodCard } from "./AgentMethodCard";
-import { AgentRunResult } from "./AgentRunResult";
 import { AgentRunsNav } from "./AgentRunsNav";
+
+// Le résultat d'un entraînement à la demande (EXT-233) : il n'arrive qu'avec l'entraînement, lu
+// après le premier affichage ; ses graphiques ne retardent plus celui-ci (Lighthouse téléphone)
+const AgentRunResult = lazy(async () => ({
+  default: (await import("./AgentRunResult")).AgentRunResult,
+}));
 
 const ALGORITHMS: { value: AgentAlgorithm; label: string }[] = (
   Object.keys(AGENT_METHODS) as AgentAlgorithm[]
@@ -95,12 +99,8 @@ export function AiAgentPage() {
                   {training.isStarting ? "Envoi…" : "Entraîner"}
                 </Button>
               </form>
-              {/* La méthode en bref derrière un volet (EXT-233) : la colonne reste courte, la
-                  liste des entraînements visible */}
               <div className="mt-4">
-                <MoreDetails label={`La méthode ${algorithm} en bref`}>
-                  <AgentMethodCard algorithm={algorithm} />
-                </MoreDetails>
+                <AgentMethodCard algorithm={algorithm} />
               </div>
               {training.problem !== null && (
                 <div className="mt-4">
@@ -136,7 +136,15 @@ export function AiAgentPage() {
             )}
           </div>
           {run !== null ? (
-            <AgentRunResult key={run.id} run={run} />
+            <Suspense
+              fallback={
+                <div className="min-w-0 lg:col-span-7 xl:col-span-2">
+                  <Skeleton className="h-96 w-full" />
+                </div>
+              }
+            >
+              <AgentRunResult key={run.id} run={run} />
+            </Suspense>
           ) : (
             <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 xl:col-span-2">
               {(list.isLoading || isLoading) && <Skeleton className="h-96 w-full" />}

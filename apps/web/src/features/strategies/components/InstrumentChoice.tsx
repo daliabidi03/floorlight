@@ -9,6 +9,7 @@ import { rankInstruments } from "@/features/markets/utils/search";
 import { classNames } from "@/shared/lib/class-names";
 import { CommandPalette } from "@/shared/ui/CommandPalette";
 import { SelectField } from "@/shared/ui/SelectField";
+import { useHasPainted } from "@/shared/lib/use-has-painted";
 
 import {
   browse,
@@ -58,7 +59,9 @@ export function InstrumentChoice({
   const warningId = useId();
   const valueId = useId();
   const errorId = useId();
-  const catalogue = useInstrumentCatalogue();
+  // Le catalogue entier (380 Ko) après le premier affichage (EXT-233) : il ne le retarde plus
+  const hasPainted = useHasPainted();
+  const catalogue = useInstrumentCatalogue(hasPainted);
   const tradable = catalogue.instruments.filter((instrument) =>
     assetClasses.includes(instrument.assetClass),
   );
