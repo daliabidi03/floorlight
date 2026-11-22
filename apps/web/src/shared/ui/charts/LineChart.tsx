@@ -4,7 +4,13 @@ import type { Trend } from "@/shared/lib/trend";
 import { useElementWidth } from "@/shared/lib/use-element-width";
 
 import { ChartReveal } from "../motion/ChartReveal";
-import { axisLabelSpace, distinctAxisLabels, labelEvery, niceRangeTicks } from "./chart-scale";
+import {
+  axisLabelSpace,
+  distinctAxisLabels,
+  placeAxisLabels,
+  labelEvery,
+  niceRangeTicks,
+} from "./chart-scale";
 import {
   areaPath,
   indexAt,
@@ -314,18 +320,19 @@ export function LineChart({
                   </text>
                 </g>
               ))}
-              {distinctAxisLabels(dates, every, formatAxisDate).map(({ index, label }) => (
+              {/* Centrés, alignés sur le bord droit près de lui, jamais l'un sur l'autre (EXT-232) */}
+              {placeAxisLabels(
+                distinctAxisLabels(dates, every, formatAxisDate),
+                xOf,
+                left + plotWidth,
+                AXIS_LABEL_WIDTH,
+                count - 1,
+              ).map(({ index, label, x, anchor }) => (
                 <text
                   key={index}
-                  x={xOf(index)}
+                  x={x}
                   y={baseline + AXIS_LABEL_OFFSET}
-                  // Un libellé près du bord droit s'aligne sur lui : centré, il sortirait du graphique
-                  // (le dernier, ou un mois à quelques séances de la fin, vu le 22/11/2026)
-                  textAnchor={
-                    index === count - 1 || xOf(index) > left + plotWidth - AXIS_LABEL_WIDTH / 2
-                      ? "end"
-                      : "middle"
-                  }
+                  textAnchor={anchor}
                   className="fill-text-muted font-numeric text-[11px]"
                 >
                   {label}

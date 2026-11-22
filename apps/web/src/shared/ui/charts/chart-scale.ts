@@ -87,3 +87,37 @@ export function distinctAxisLabels(
   });
   return labels;
 }
+
+/** Un libellé de date placé sous l'axe : sa position et son ancrage. */
+export interface PlacedAxisLabel {
+  index: number;
+  label: string;
+  x: number;
+  anchor: "middle" | "end";
+}
+
+/**
+ * Place les libellés de dates sous l'axe : centrés sur leur séance, sauf près du bord droit (à
+ * moins d'une demi-largeur), où ils s'alignent sur lui pour ne pas sortir du graphique. Un libellé
+ * ainsi aligné qui chevaucherait le précédent est retiré : deux dates ne se superposent jamais.
+ */
+export function placeAxisLabels(
+  labels: { index: number; label: string }[],
+  xOf: (index: number) => number,
+  plotRight: number,
+  labelWidth: number,
+  lastIndex: number,
+): PlacedAxisLabel[] {
+  const placed = labels.map(({ index, label }): PlacedAxisLabel => {
+    const x = xOf(index);
+    const isNearEdge = index === lastIndex || x > plotRight - labelWidth / 2;
+    return { index, label, x, anchor: isNearEdge ? "end" : "middle" };
+  });
+  return placed.filter((item, position) => {
+    const previous = placed[position - 1];
+    if (item.anchor === "middle" || previous === undefined) {
+      return true;
+    }
+    return item.x - labelWidth >= previous.x + labelWidth / 2;
+  });
+}

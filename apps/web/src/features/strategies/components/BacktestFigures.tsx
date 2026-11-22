@@ -38,7 +38,7 @@ function FigureValue({ text, currency }: { text: string; currency: string }) {
   return (
     <>
       {amount[1]}
-      <span className="ml-1 text-sm text-text-muted">{currency}</span>
+      <span className="ml-1 inline-block text-sm text-text-muted">{currency}</span>
     </>
   );
 }
@@ -86,8 +86,9 @@ export function BacktestFigures({
             <dt className="flex min-h-[2lh] items-start text-xs text-text-muted">
               <FigureLabel measure={measure} />
             </dt>
-            {/* La taille suit la case (unités de conteneur) : « 10 310,15 USD » tient sans se couper */}
-            <dd className="font-numeric text-[clamp(1.125rem,11cqi,1.5rem)] leading-tight whitespace-nowrap text-text">
+            {/* La taille suit la case (unités de conteneur) ; la devise passe à la ligne s'il le faut, le
+                nombre jamais (ses espaces sont insécables) */}
+            <dd className="font-numeric text-[clamp(1.125rem,11cqi,1.5rem)] leading-tight text-text">
               <FigureValue text={measure.textOf(metrics, currency)} currency={currency} />
             </dd>
           </div>

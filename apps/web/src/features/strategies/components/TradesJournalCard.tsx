@@ -87,7 +87,7 @@ export function TradesJournalCard({
             render: (row) => (
               <span className="flex flex-col items-end gap-1">
                 {formatNumber(Number(row.trade.notional), 2)}
-                <span className="text-xs text-text-muted">
+                <span className="text-xs whitespace-nowrap text-text-muted">
                   {formatPlainNumber(row.trade.quantity)} ×{" "}
                   {formatNumber(Number(row.trade.price), 2)}
                 </span>
