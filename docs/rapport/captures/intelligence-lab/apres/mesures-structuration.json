@@ -1,0 +1,24 @@
+{
+  "console": [],
+  "words": [
+    {
+      "page": "trader-structuring",
+      "words": {
+        "words": 30,
+        "prose": 30,
+        "shownWords": 30,
+        "shownProse": 30
+      }
+    },
+    {
+      "page": "analyste-structuring",
+      "words": {
+        "words": 40,
+        "prose": 40,
+        "shownWords": 40,
+        "shownProse": 40
+      }
+    }
+  ],
+  "overflow": []
+}

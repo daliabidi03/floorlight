@@ -742,7 +742,7 @@
    "id": "section:/structuring",
    "kind": "PAGE",
    "title": "Les onglets de la page Structuration",
-   "text": "La page Structuration se lit en onglets : « Portefeuilles modèles », « Politiques », « Produits structurés ».",
+   "text": "La page Structuration se lit en onglets : « Portefeuilles modèles », « Politiques », « Produits structurés », « Méthode ».",
    "link": "/structuring",
    "source": "La page Structuration",
    "audience": "structuring:manage|structuring:read"
