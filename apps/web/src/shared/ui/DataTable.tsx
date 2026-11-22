@@ -48,6 +48,8 @@ interface DataTableProps<Row> {
    * colonne en titre, les autres en libellé et valeur (décision du 04/11/2026).
    */
   hasCardsOnPhone?: boolean;
+  /** Cellules resserrées, pour un tableau dans une colonne étroite (journal des ordres, EXT-232). */
+  isDense?: boolean;
 }
 
 type SortDirection = "ascending" | "descending";
@@ -85,6 +87,7 @@ export function DataTable<Row>({
   csvFileName,
   csvOnlyColumns = [],
   hasCardsOnPhone = false,
+  isDense = false,
 }: DataTableProps<Row>) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const [sort, setSort] = useState<SortState | null>(null);
@@ -173,7 +176,8 @@ export function DataTable<Row>({
                           column.sortValue === undefined ? undefined : (direction ?? "none")
                         }
                         className={classNames(
-                          "sticky top-0 border-b border-border bg-surface-2 px-4 py-2 font-medium text-text-muted",
+                          "sticky top-0 border-b border-border bg-surface-2 py-2 font-medium text-text-muted",
+                          isDense ? "px-2" : "px-4",
                           // Un titre de colonne de chiffres est court : il ne se coupe jamais
                           column.isNumeric === true ? "text-right whitespace-nowrap" : "text-left",
                         )}
@@ -212,7 +216,8 @@ export function DataTable<Row>({
                       <td
                         key={column.key}
                         className={classNames(
-                          "px-4 py-2 text-text",
+                          "py-2 text-text",
+                          isDense ? "px-2" : "px-4",
                           column.isNumeric === true ? "text-right font-numeric" : "text-left",
                         )}
                       >

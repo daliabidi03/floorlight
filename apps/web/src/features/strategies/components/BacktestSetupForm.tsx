@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Blocks, Play } from "lucide-react";
+import { Blocks, Library, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type FieldErrors, useFieldArray, useForm, useWatch } from "react-hook-form";
 
@@ -9,6 +9,7 @@ import { Button } from "@/shared/ui/Button";
 import { CollapsibleSection } from "@/shared/ui/CollapsibleSection";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { Notice } from "@/shared/ui/Notice";
+import { SidePanel } from "@/shared/ui/SidePanel";
 import { TextField } from "@/shared/ui/TextField";
 
 import { useHistoryRange } from "../hooks/useHistoryRange";
@@ -62,11 +63,12 @@ function protectionSummary(stopLoss: string, takeProfit: string): string {
 }
 
 /**
- * Le backtest à lancer (ANA-03 à ANA-05 ; B3, ADR-022 D14), en quatre sections repliables, sur
- * deux colonnes sur un grand écran : les stratégies (de 1 à 6, de la bibliothèque ou construites
- * sans code) ; l'instrument et la période (dans son historique) ; le capital et les frais ; les
- * protections communes. Des préréglages remplissent tout d'un clic ; le bouton « Lancer » reste
- * visible en bas de l'écran.
+ * Le backtest à lancer (ANA-03 à ANA-05 ; B3, ADR-022 D14), en quatre sections repliables : les
+ * stratégies (de 1 à 6, de la bibliothèque, ouverte dans un tiroir, ou construites sans code) ;
+ * l'instrument et la période (dans son historique) ; le capital et les frais ; les protections
+ * communes. Des préréglages remplissent tout d'un clic ; le bouton « Lancer » reste visible en bas.
+ * Les colonnes suivent la largeur du formulaire, pas celle de l'écran (EXT-232) : étroit dans la
+ * colonne des réglages, il garde ses deux colonnes quand il a la place.
  */
 export function BacktestSetupForm({
   templates,
@@ -92,6 +94,7 @@ export function BacktestSetupForm({
     rank: number | null;
     choice: BuiltChoice | null;
   } | null>(null);
+  const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [openSections, setOpenSections] = useState<Set<Section>>(
     () => new Set(["strategies", "instrument", "capital", "protections"]),
   );
@@ -160,11 +163,11 @@ export function BacktestSetupForm({
     <form
       noValidate
       onSubmit={(event) => void form.handleSubmit(onSubmit, openSectionsWithErrors)(event)}
-      className="flex flex-col gap-5"
+      className="@container flex flex-col gap-5"
     >
       <div role="group" aria-label="Préréglages" className="flex flex-col gap-2">
         <p className="text-sm font-medium text-text">Préréglages</p>
-        <ul className="grid grid-cols-1 gap-2 md:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2 @2xl:grid-cols-3">
           {BACKTEST_PRESETS.map((preset) => (
             <li key={preset.id}>
               <button
@@ -181,7 +184,7 @@ export function BacktestSetupForm({
           ))}
         </ul>
       </div>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
+      <div className="grid grid-cols-1 gap-5 @4xl:grid-cols-2 @4xl:items-start">
         <CollapsibleSection
           step={1}
           title="Stratégies"
@@ -231,16 +234,16 @@ export function BacktestSetupForm({
           {errors.strategies?.message !== undefined && (
             <p className="text-sm text-loss-text">{errors.strategies.message}</p>
           )}
-          <p className="text-sm text-text-muted">Ajouter une stratégie de la bibliothèque :</p>
-          <StrategyLibrary
-            templates={templates}
-            isFull={isFull}
-            chosenKeys={choices.map(strategyKeyOf)}
-            onAdd={(template) => {
-              strategies.append(choiceOf(template));
-            }}
-          />
-          <div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              icon={<Library size={16} aria-hidden="true" />}
+              onClick={() => {
+                setIsLibraryOpen(true);
+              }}
+            >
+              Bibliothèque
+            </Button>
             <Button
               variant="secondary"
               icon={<Blocks size={16} aria-hidden="true" />}
@@ -277,7 +280,7 @@ export function BacktestSetupForm({
                 <DataBadge kind={range.isSynthetic ? "synthetic" : "historical"} />
               </p>
             )}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2">
               <TextField
                 label="Début"
                 type="date"
@@ -334,7 +337,7 @@ export function BacktestSetupForm({
               Facultatives : appliquées à chaque stratégie qui n'a pas les siennes, sauf la
               référence achat-conservation, qui reste une référence pure.
             </p>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2">
               <TextField
                 label="Stop-loss (%)"
                 glossaryCode="stop-loss"
@@ -355,6 +358,22 @@ export function BacktestSetupForm({
           </CollapsibleSection>
         </div>
       </div>
+      {/* Le catalogue dans un tiroir (EXT-232) : la colonne des réglages reste courte */}
+      <SidePanel
+        open={isLibraryOpen}
+        onOpenChange={setIsLibraryOpen}
+        title="Bibliothèque de stratégies"
+        description={`${String(strategies.fields.length)} sur ${String(MAX_STRATEGIES)} stratégies choisies`}
+      >
+        <StrategyLibrary
+          templates={templates}
+          isFull={isFull}
+          chosenKeys={choices.map(strategyKeyOf)}
+          onAdd={(template) => {
+            strategies.append(choiceOf(template));
+          }}
+        />
+      </SidePanel>
       {editing !== null && (
         <StrategyBuilder
           templates={templates}

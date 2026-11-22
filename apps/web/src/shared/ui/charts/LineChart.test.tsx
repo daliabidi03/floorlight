@@ -85,4 +85,33 @@ describe("graphique en courbes", () => {
       ),
     ).toBeInTheDocument();
   });
+  it("aligne sur le bord droit un libellé de date qui en est trop près pour être centré", () => {
+    // 28 séances : un libellé tombe à quelques séances de la fin, sans être la dernière
+    const days = Array.from({ length: 28 }, (_, index) => {
+      const day = new Date(Date.UTC(2026, 9, 1 + index));
+      return day.toISOString().slice(0, 10);
+    });
+    const { container } = render(
+      <LineChart
+        label="Valeur"
+        dates={days}
+        series={[{ key: "s1", label: "Valeur", values: days.map((_, index) => 100 + index) }]}
+        formatValue={String}
+        formatAxisValue={String}
+        formatAxisDate={(day) => day.slice(8)}
+        formatDate={(day) => day}
+      />,
+    );
+    const grid = container.querySelector("line[x1][x2]:not([x1='0'])");
+    const plotRight = Number(grid?.getAttribute("x2"));
+    const dateLabels = [...container.querySelectorAll("text.text-\\[11px\\]")];
+    expect(dateLabels.length).toBeGreaterThan(2);
+    const halfLabel = 32;
+    for (const label of dateLabels) {
+      if (label.getAttribute("text-anchor") === "middle") {
+        expect(Number(label.getAttribute("x"))).toBeLessThanOrEqual(plotRight - halfLabel);
+      }
+    }
+    expect(dateLabels.at(-1)?.getAttribute("text-anchor")).toBe("end");
+  });
 });

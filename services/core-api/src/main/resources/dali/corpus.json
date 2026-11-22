@@ -5869,6 +5869,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-103",
+   "kind": "DECISION",
+   "title": "ADR-103 — L'Intelligence Lab en espaces de travail : Stratégies, Agent IA, Mes analyses, Structuration",
+   "text": "Prolonge : ANA-03 à ANA-05 (backtesting), EXT-14 à EXT-16 et EXT-32 à EXT-35 (robustesse, stratégies en direct, bibliothèque, explication), ADR-094 (requêtes), ADR-096 (design system), ADR-102 (fiche instrument, hasSingleBubble). Règle commune : les images de référence donnent une composition (proportions, densité, types de composants), jamais un contenu. Un chiffre, un graphique ou un tableau des images n'est repris que si le moteur ou l'API le calcule déjà ; sinon il est noté « Demandé mais sans donnée » (rapport docs/rapport/rapport-ext232-235.md, § 3), sans bloc et sans API modifiée. D1 — …",
+   "link": "",
+   "source": "docs/decisions/ADR-103-intelligence-lab.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",

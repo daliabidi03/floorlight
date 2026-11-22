@@ -54,9 +54,11 @@ export function RobustnessCard({ backtest, templates, canGoLive }: RobustnessCar
             }}
           />
         )}
-        <div className="flex flex-wrap gap-3">
+        {/* Petits boutons : dans la colonne de droite (EXT-232), chacun tient sur une ligne */}
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
+            size="sm"
             disabled={isBusy}
             onClick={() => {
               study.runPaths(backtest.id, strategyKey);
@@ -66,6 +68,7 @@ export function RobustnessCard({ backtest, templates, canGoLive }: RobustnessCar
           </Button>
           <Button
             variant="secondary"
+            size="sm"
             disabled={isBusy}
             onClick={() => {
               study.runUncertainty(backtest.id, strategyKey);
@@ -76,6 +79,7 @@ export function RobustnessCard({ backtest, templates, canGoLive }: RobustnessCar
           {canTune && (
             <Button
               variant="secondary"
+              size="sm"
               disabled={isBusy}
               onClick={() => {
                 study.runTuning({

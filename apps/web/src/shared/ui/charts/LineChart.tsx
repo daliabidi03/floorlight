@@ -319,8 +319,13 @@ export function LineChart({
                   key={index}
                   x={xOf(index)}
                   y={baseline + AXIS_LABEL_OFFSET}
-                  // Le dernier libellé s'aligne sur le bord : centré, il sortirait du graphique
-                  textAnchor={index === count - 1 ? "end" : "middle"}
+                  // Un libellé près du bord droit s'aligne sur lui : centré, il sortirait du graphique
+                  // (le dernier, ou un mois à quelques séances de la fin, vu le 22/11/2026)
+                  textAnchor={
+                    index === count - 1 || xOf(index) > left + plotWidth - AXIS_LABEL_WIDTH / 2
+                      ? "end"
+                      : "middle"
+                  }
                   className="fill-text-muted font-numeric text-[11px]"
                 >
                   {label}
