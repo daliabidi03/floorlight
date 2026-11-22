@@ -11,6 +11,7 @@ import {
   useReviewAgentDecision,
   useStartAgentRun,
 } from "@/shared/lib/api/generated/ai-service";
+import { useHasPainted } from "@/shared/lib/use-has-painted";
 import { toProblem } from "@/shared/lib/api/problem";
 
 /** Mes entraînements de l'agent (IA-AGT-01), du plus récent au plus ancien. */
@@ -24,9 +25,15 @@ export function useAgentRuns(isEnabled = true) {
   };
 }
 
-/** Un entraînement : comparaison, régimes, explications et journal des décisions. */
+/**
+ * Un entraînement : comparaison, régimes, explications et journal des décisions. Lu après le
+ * premier affichage de la page (EXT-233) : près de 500 Ko qui ne doivent pas le retarder.
+ */
 export function useAgentRun(runId: string | null) {
-  const query = useGetAgentRun(runId ?? "", { query: { enabled: runId !== null } });
+  const hasPainted = useHasPainted();
+  const query = useGetAgentRun(runId ?? "", {
+    query: { enabled: runId !== null && hasPainted },
+  });
   return {
     run: query.data?.status === 200 ? query.data.data : null,
     isLoading: runId !== null && query.isPending,

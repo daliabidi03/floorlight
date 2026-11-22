@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-import { collectConsoleProblems, isAgainstRunningStack, signInAsNewClient } from "./session";
+import { analyzeAccessibility } from "./accessibility";
+import {
+  collectConsoleProblems,
+  isAgainstRunningStack,
+  signIn,
+  signInAsNewClient,
+} from "./session";
 
 /** Le temps d'un entraînement réel, sur la plateforme démarrée, machine chargée comprise. */
 const TRAINING_TIMEOUT_MS = 3 * 60_000;
@@ -55,6 +61,42 @@ test.describe("agent de trading sur la plateforme démarrée", () => {
       .click();
     await expect(page).toHaveURL(/\/ai-agent\?run=/);
     await expect(journal).toBeVisible();
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("un trader rouvre son entraînement : cours et décisions, verdict, suivi et fiche du modèle (EXT-233)", async ({
+    page,
+  }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "trader@floorlight.test");
+    await page.goto("/ai-agent");
+
+    // À gauche, les entraînements ; l'ouvert est marqué comme la page courante
+    const runs = page.getByRole("navigation", { name: "Entraînements de l'agent" });
+    await expect(runs.getByRole("link").first()).toBeVisible();
+    await expect(runs.locator("[aria-current='page']")).toHaveCount(1);
+    // Au centre : le cours de la période de test, ses décisions, le verdict en mots
+    const chart = page.getByRole("region", { name: "Cours et décisions" });
+    await expect(chart).toContainText(/changements? de position/);
+    await expect(chart.getByRole("list", { name: "Sources des données" })).toBeVisible();
+    await expect(
+      page.getByText(/^(Bat ses références|Ne bat pas sa référence) sur le test$/),
+    ).toBeVisible();
+    await expect(page.getByText("Aide à la décision, pas un ordre.")).toBeVisible();
+    // À droite : le suivi face aux références, puis la fiche du modèle et ses limites
+    await expect(
+      page.getByRole("list", { name: "Rendement de l'agent et de ses références" }),
+    ).toBeVisible();
+    await expect(page.getByRole("region", { name: "Fiche du modèle" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Ses limites" })).toBeVisible();
+    await expect(
+      page.getByRole("table", { name: "Journal des décisions de l'agent" }),
+    ).toBeVisible();
+
+    const accessibility = await analyzeAccessibility(page);
+    expect(accessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
+      [],
+    );
     expect(consoleProblems).toEqual([]);
   });
 

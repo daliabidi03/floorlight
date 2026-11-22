@@ -63,6 +63,16 @@ const NO_MARKERS: ChartMarker[] = [];
 export interface ChartMarker {
   time: number;
   text: string;
+  /**
+   * « alert » (par défaut) : la couleur d'alerte, pour une séance inhabituelle ; « neutral » : la
+   * couleur du texte, pour un repère qui n'alerte de rien (décision de l'agent, EXT-233).
+   */
+  tone?: "alert" | "neutral";
+  /**
+   * Une flèche plutôt qu'un point (décisions de l'agent, EXT-233) : « up » sous la bougie, « down »
+   * au-dessus. Sans sens, un point au-dessus de la bougie.
+   */
+  direction?: "up" | "down";
 }
 
 export interface VisibleRange {
@@ -93,9 +103,14 @@ function drawMarkers(parts: ChartParts, markers: ChartMarker[], colors: ChartCol
   parts.markers.setMarkers(
     markers.map((marker) => ({
       time: marker.time as UTCTimestamp,
-      position: "aboveBar",
-      shape: "circle",
-      color: colors.marker,
+      position: marker.direction === "up" ? "belowBar" : "aboveBar",
+      shape:
+        marker.direction === "up"
+          ? "arrowUp"
+          : marker.direction === "down"
+            ? "arrowDown"
+            : "circle",
+      color: marker.tone === "neutral" ? colors.neutralMarker : colors.marker,
       text: marker.text,
     })),
   );

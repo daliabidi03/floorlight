@@ -5,6 +5,20 @@
 
 ---
 
+## 22/11/2026 (soir) — Agent IA en espace de travail (EXT-233)
+
+Branche `feat/ext233-agent-ia`, partie de `main` `7e488cd7`. Décisions : ADR-103 D6 à D8.
+
+### Fait
+
+- À gauche : l'entraînement (« Ce qu'elle apprend » écrit, forces, limites et « quand la choisir » dans un volet) et la liste des entraînements (`?run=`). Au centre : régime, stratégie proposée, verdict en mots (« Ne bat pas sa référence sur le test »), « Aide à la décision, pas un ordre. », cours en bougies et volume du moteur de marché avec une flèche et une lettre A ou V à chaque changement de position, comparaison aux références, régimes (stratégie de chaque régime derrière ⓘ). À droite : rendement et baisse maximale face aux références, fiche du modèle et limites. Dessous : journal des décisions, SHAP et LIME.
+- Demandé mais sans donnée : courbes d'entraînement (récompense, perte), liste d'épisodes (ADR-103 D8).
+- Corrigés en vérification : mots « Acheter » et « Vendre » superposés (flèches et lettres) ; prose 845 (782 avant) → 766 ; Lighthouse téléphone bimodal (97 ou 86) : le catalogue entier et l'entraînement complet sont lus après le premier affichage (`useHasPainted`), graphique et résultat chargés à la demande → 92, 98, 96 (avant : 97, 98, 97) ; Stratégies passe à 98.
+- Vérification (ADR-032, sans CI) sur `75c1171e` : lint, `npm run typecheck`, Vitest 1 831, suite d'interface 464, infrastructure 54, Dali 119 (corpus inchangé) ; image web `bbe334a462b1` (`en-ligne-ext233`, retour `retour-ext233`) ; série réelle **297 réussis**, 2 échecs environnementaux (machine en swap, 8,3 Go) : une réponse 504 dans `trading.spec.ts` et le lien de vérification d'adresse lu à la place de celui du mot de passe dans `identity.spec.ts` ; fichiers rejoués : 5 réussis ; budget de requêtes seul : 8 réussis.
+- Mesures : 9 requêtes au premier affichage, aucune 429 ; accessibilité 100, CLS 0 ; prose à 1 440 px 782 → 766.
+
+---
+
 ## 22/11/2026 (après-midi) — Stratégies en espace de travail (EXT-232)
 
 Branche `feat/ext232-strategies`, partie de `main` `bbefd173`. Décisions : ADR-103 D1 à D5. Demande : `docs/demandes/2026-11-22-intelligence-lab.md`.

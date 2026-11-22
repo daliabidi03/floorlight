@@ -53,6 +53,7 @@ describe("couleurs", () => {
       loss: "#d64545",
       line: "",
       marker: "#ffaa00",
+      neutralMarker: "#ffffff",
       font: "",
       palette: [],
     };

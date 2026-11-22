@@ -6,6 +6,17 @@ const REFERENCE_NAMES: Record<string, string> = {
   CROSSOVER: "le croisement de moyennes",
 };
 
+/**
+ * L'agent fait-il au moins aussi bien que la meilleure de ses références, en rendement sur la
+ * période de test ? La même règle que la phrase « À retenir » (« fait mieux que » ou « fait moins
+ * bien que ») : un écran ne dit jamais l'un quand l'autre dit le contraire.
+ */
+export function beatsReferences(comparison: ComparisonResponse[]): boolean {
+  const [agent, ...references] = comparison;
+  const best = Math.max(...references.map((line) => line.totalReturn));
+  return agent !== undefined && references.length > 0 && agent.totalReturn >= best;
+}
+
 /** « À retenir » : l'agent face à ses deux références, sur le risque comme sur le rendement. */
 export function comparisonTakeaway(comparison: ComparisonResponse[]): string | null {
   const [agent, ...references] = comparison;
@@ -43,11 +54,16 @@ export type JournalView = "changes" | "all";
  * position change : acheter quand on est déjà investi ne change rien.
  */
 export function journalRows(decisions: DecisionResponse[], view: JournalView): DecisionResponse[] {
-  const shown =
-    view === "all"
-      ? decisions
-      : decisions.filter(
-          (decision, index) => decision.isInvested !== (decisions[index - 1]?.isInvested ?? false),
-        );
+  const shown = view === "all" ? decisions : positionChanges(decisions);
   return [...shown].reverse();
+}
+
+/**
+ * Les séances où la position change, dans l'ordre : le journal par défaut et les repères du
+ * graphique (EXT-233). Acheter quand on est déjà investi ne change rien.
+ */
+export function positionChanges(decisions: DecisionResponse[]): DecisionResponse[] {
+  return decisions.filter(
+    (decision, index) => decision.isInvested !== (decisions[index - 1]?.isInvested ?? false),
+  );
 }

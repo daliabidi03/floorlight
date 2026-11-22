@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { fakeAgentRun, fakeAgentRunSummary } from "@/test/fake-agent";
 import { fakeAiGuide } from "@/test/fake-ai";
+import { currentChart } from "@/test/fake-chart";
 import {
   fakeAccount,
   type FakeHandler,
@@ -12,6 +13,7 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
+import { candleHandlers, fakeInstrumentDetail } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -51,6 +53,10 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     const user = userEvent.setup();
 
     const ppo = await screen.findByRole("region", { name: "La méthode PPO en bref" });
+    // Forces, limites et quand la choisir s'ouvrent dans un volet de la fiche (EXT-233)
+    await user.click(
+      within(ppo).getByRole("button", { name: "Forces, limites, quand la choisir" }),
+    );
     for (const heading of ["Ce qu'elle apprend", "Ses forces", "Ses limites", "Quand la choisir"]) {
       expect(ppo).toHaveTextContent(heading);
     }
@@ -89,6 +95,55 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     expect(screen.getByText(/pas un conseil en investissement/)).toHaveAttribute("role", "note");
     expect(screen.getByText(/investi 100\s%\sde 1 séance$/)).toBeInTheDocument();
     expect(screen.getByText(/investi 20\s%\sde 120 séances$/)).toBeInTheDocument();
+  });
+
+  it("marque ses décisions sur le cours, liste ses entraînements et dit qu'il ne bat pas sa référence (EXT-233)", async () => {
+    const candle = (day: string, close: string) => ({
+      time: `${day}T00:00:00Z`,
+      open: close,
+      high: close,
+      low: close,
+      close,
+      volume: 1_000,
+      source: "YAHOO",
+    });
+    stubAgent({
+      "GET /api/v1/market/instruments/KO": () => jsonResponse(200, fakeInstrumentDetail()),
+      ...candleHandlers("KO", {
+        D1: [
+          candle("2026-11-02", "70.10"),
+          candle("2026-11-03", "70.50"),
+          candle("2026-11-04", "70.70"),
+          candle("2026-11-05", "70.20"),
+        ],
+      }),
+    });
+    await renderAppAt("/ai-agent");
+
+    // Au centre : le cours de la période de test, un repère à chaque changement de position
+    expect(await screen.findByRole("region", { name: "Cours et décisions" })).toHaveTextContent(
+      "2 changements de position",
+    );
+    await waitFor(() => {
+      expect(
+        currentChart().series[0]?.markers.map((marker) => [marker.text, marker.shape]),
+      ).toEqual([
+        ["A", "arrowUp"],
+        ["V", "arrowDown"],
+      ]);
+    });
+    // Le verdict en mots, l'aide à la décision, et la navigation dans les entraînements
+    expect(screen.getByText("Ne bat pas sa référence sur le test")).toBeInTheDocument();
+    expect(screen.getByText("Aide à la décision, pas un ordre.")).toBeInTheDocument();
+    const runs = screen.getByRole("navigation", { name: "Entraînements de l'agent" });
+    expect(within(runs).getByRole("link", { current: "page" })).toHaveAttribute(
+      "href",
+      "/ai-agent?run=run-1",
+    );
+    // À droite : rendement et baisse maximale face aux références
+    expect(
+      screen.getByRole("list", { name: "Rendement de l'agent et de ses références" }),
+    ).toHaveTextContent("Achat conservé");
   });
 
   it("montre la fiche du modèle et ses limites (EXT-148)", async () => {
