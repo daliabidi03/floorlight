@@ -159,3 +159,42 @@ Cours, variation, plus haut et plus bas « au moment de l'analyse » pour les ba
 3. Onglet Backtests → cocher deux backtests → comparer → rapport PDF → rouvrir : `strategies.spec.ts` « retrouve ses backtests dans Mes analyses ».
 4. Onglet Agent → rouvrir un entraînement : `trading-agent.spec.ts`.
 5. Exporter la liste et le détail en CSV : Vitest « exporte le détail… (EXT-79) », « exporte la liste en CSV ».
+
+## D12 — Structuration (EXT-235) : inventaire avant → après
+
+Relevé le 22/11/2026 dans `StructuringPage.tsx` et ses onglets. Rien n'est retiré.
+
+| Élément avant | Où il était | Où il est maintenant | Condition |
+|---|---|---|---|
+| Titre, objectif, Dali | en-tête avec vignette d'archive | en-tête, sans vignette (`isDataFirst`) | |
+| Onglets Portefeuilles modèles, Politiques, Produits structurés | sous l'en-tête | sous l'en-tête, même style ; **« Méthode »** s'ajoute | Produits : `structuring:manage` |
+| « Construire un modèle » (fenêtre du formulaire, parts à 100 %) | haut de l'onglet | haut de l'onglet | `structuring:manage` |
+| Comparaison des modèles (volatilité, VaR 95 % à 1 jour, perte maximale, lignes effectives, ratio de diversification ; choix d'un modèle) | pleine largeur | pleine largeur | |
+| Modèle ouvert : nom, description, « Publier » / « Retirer la publication », refus | carte pleine largeur | **carte de gauche** (5/12 dès 1 280 px) | le mien |
+| « Mesuré sur … séances d'historique » | carte du modèle | carte de gauche | |
+| Choix « Répartition par » (secteur, zone, classe, devise, instrument) | carte du modèle | carte de gauche | |
+| Répartition ligne par ligne (8 lignes, barres) | carte du modèle | **carte de droite** (7/12), sous l'anneau | |
+| — | — | **nouveau** : pastilles « Résumé du risque » (les cinq mesures de la comparaison, pour le modèle ouvert) | mesure lisible |
+| — | — | **nouveau** : anneau, barre empilée et légende en % (cinq plus grandes parts et « Autres », somme au centre) | |
+| Politiques : « Proposer une politique », cartes (valider, adopter, refus, succès) | onglet | onglet, inchangé | rôles |
+| Produits : avertissement « Simulation éducative », formulaire (produit, sous-jacent, durée, nominal, marge) | pleine largeur | **colonne de gauche**, carte « Paramètres du produit » | `structuring:manage` |
+| Produits : « Calcul en cours… », refus du serveur, chiffres clés, décomposition, à l'échéance, données du modèle et sources | pleine largeur | **colonne de droite** ; s'ajoute « Paramètres validés par le serveur » quand le serveur a valorisé | |
+| — | — | **nouveau** : onglet « Méthode » (risque d'un modèle, diversification, politiques, produits), avec les fiches de `docs/formules.md` | |
+
+## D13 — Structuration : un seul style d'onglets, un bandeau de validation qui ne dit que le vrai
+
+- L'image 4 montre des onglets segmentés. ADR-049 D1 impose un seul composant et un seul style d'onglets (barre soulignée) dans toute l'application : décision prudente, le style ne change pas ; seul l'ordre et l'onglet « Méthode » s'ajoutent. Pas d'onglet « Comparer » : la comparaison des modèles existe déjà, en tête de l'onglet des portefeuilles modèles.
+- Le bandeau « Paramètres validés par le serveur » ne s'affiche que lorsque market-engine a accepté et valorisé le produit ; un refus garde son message d'erreur. Aucune validation n'est ajoutée dans l'interface.
+- Les parts de l'anneau sont celles que market-engine renvoie, triées ; au-delà de six, les plus petites sont réunies dans « Autres (n lignes) », leur poids additionné. La somme des parts est testée (100 % pour un modèle complet). La répartition ligne par ligne d'avant reste dessous.
+- Pas d'« enregistrer / charger / envoyer vers Expliquer » de l'image : enregistrer est « Construire le modèle », charger est le choix dans la comparaison ; aucune autre action n'existe.
+
+## D14 — Structuration : ce que l'image 4 montre et que l'API ne fournit pas
+
+- **Grecques d'un produit structuré** (delta, gamma, vega…) : `StructuredValuationResponse` donne le prix de l'obligation et de l'option, la participation ou le coupon, et le profil à l'échéance, pas de sensibilités. Le profil de gain reste un tableau (« À l'échéance »).
+- **Profil d'investisseur** (pastilles « prudent », « horizon »…) : la structuration n'a pas de profil ; les pastilles résument le risque mesuré du modèle.
+- **PDF de l'allocation** : aucun rapport PDF n'existe pour un modèle ou un produit.
+
+## Parcours métier de la Structuration (preuve : rapport, § 6)
+
+1. L'analyste construit un modèle (parts à 100 %) → market-engine le mesure → il le publie ; il propose une politique → l'administration la valide → un client voit le modèle publié et adopte la politique : `structuring.spec.ts` « l'analyste construit et publie, l'administration valide, le client adopte ».
+2. L'analyste ouvre un modèle → lit son risque, son anneau par instrument (100 %) → la méthode → valorise un produit et lit le vrai résultat des contrôles : **nouveau** parcours « l'analyste lit un modèle en paramètres et anneau… (EXT-235) ».
