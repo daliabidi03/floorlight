@@ -18,6 +18,12 @@ const REASON_LABELS: Record<TradeReason, string> = {
   TAKE_PROFIT: "take-profit",
 };
 
+/**
+ * Vingt ordres par page : le cadre défile sur une page, et le premier affichage ne rend pas des
+ * centaines de lignes (Lighthouse : 240 → 320 ms de blocage avec toutes les lignes, ADR-103 D2).
+ */
+const JOURNAL_PAGE_SIZE = 20;
+
 /** Un ordre du journal : sa place dans la liste du moteur sert d'identifiant (deux ordres le même jour). */
 interface JournalRow {
   rank: number;
@@ -49,7 +55,7 @@ export function TradesJournalCard({
         caption={`Journal des ordres : ${strategy.name}`}
         rows={rows}
         getRowId={(row) => String(row.rank)}
-        pageSize={Math.max(rows.length, 1)}
+        pageSize={JOURNAL_PAGE_SIZE}
         isDense
         csvFileName={`backtest-${symbol}-${strategy.key}-ordres.csv`}
         emptyState={
