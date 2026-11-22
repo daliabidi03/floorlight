@@ -16,8 +16,9 @@ interface CurveRow {
 
 /**
  * Les courbes de valeur des stratégies, superposées (ANA-05) : elles se dessinent de gauche à
- * droite à leur apparition ; « À retenir » compare la meilleure à l'achat-conservation ; le tableau
- * des valeurs, séance par séance, s'exporte en CSV.
+ * droite à leur apparition ; la légende masque ou remontre chaque courbe, référence comprise
+ * (EXT-232) ; « À retenir » compare la meilleure à l'achat-conservation ; le tableau des valeurs,
+ * séance par séance, s'exporte en CSV.
  */
 export function EquityCurvesCard({ backtest }: { backtest: BacktestResponse }) {
   const first = backtest.strategies[0];
@@ -73,6 +74,7 @@ export function EquityCurvesCard({ backtest }: { backtest: BacktestResponse }) {
         formatAxisValue={axisAmount}
         formatAxisDate={axisMonth}
         formatDate={formatDayWithWeekday}
+        isToggleable
       />
     </ChartCard>
   );

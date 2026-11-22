@@ -85,4 +85,45 @@ describe("graphique en courbes", () => {
       ),
     ).toBeInTheDocument();
   });
+  it("garde chaque date dans le tracé, et une date alignée sur le bord loin de la précédente", () => {
+    // 28 séances : un libellé tombe à quelques séances de la fin, sans être la dernière
+    const days = Array.from({ length: 28 }, (_, index) => {
+      const day = new Date(Date.UTC(2026, 9, 1 + index));
+      return day.toISOString().slice(0, 10);
+    });
+    const { container } = render(
+      <LineChart
+        label="Valeur"
+        dates={days}
+        series={[{ key: "s1", label: "Valeur", values: days.map((_, index) => 100 + index) }]}
+        formatValue={String}
+        formatAxisValue={String}
+        formatAxisDate={(day) => day.slice(8)}
+        formatDate={(day) => day}
+      />,
+    );
+    const grid = container.querySelector("line[x1][x2]:not([x1='0'])");
+    const plotRight = Number(grid?.getAttribute("x2"));
+    // Les dates sont les libellés posés le plus bas, sous l'axe (les valeurs sont à gauche)
+    const smallTexts = [...container.querySelectorAll("text.text-\\[11px\\]")];
+    const axisY = Math.max(...smallTexts.map((text) => Number(text.getAttribute("y"))));
+    const dateLabels = smallTexts.filter((text) => Number(text.getAttribute("y")) === axisY);
+    expect(dateLabels.length).toBeGreaterThan(2);
+    // Chaque date tient dans le tracé ; une date alignée sur le bord ne chevauche pas la précédente
+    const labelWidth = 64;
+    const extents = dateLabels.map((label) => {
+      const x = Number(label.getAttribute("x"));
+      const isEnd = label.getAttribute("text-anchor") === "end";
+      return isEnd
+        ? { isEnd, start: x - labelWidth, end: x }
+        : { isEnd, start: x - labelWidth / 2, end: x + labelWidth / 2 };
+    });
+    for (const [position, extent] of extents.entries()) {
+      expect(extent.end).toBeLessThanOrEqual(plotRight);
+      const previous = extents[position - 1];
+      if (extent.isEnd && previous !== undefined) {
+        expect(extent.start).toBeGreaterThanOrEqual(previous.end);
+      }
+    }
+  });
 });

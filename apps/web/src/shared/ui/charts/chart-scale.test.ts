@@ -6,6 +6,7 @@ import {
   labelEvery,
   niceRangeTicks,
   niceTicks,
+  placeAxisLabels,
 } from "./chart-scale";
 
 describe("graduations des graphiques", () => {
@@ -61,5 +62,57 @@ describe("axisLabelSpace (lot E)", () => {
     expect(axisLabelSpace(["18 600,00", "18 750,00"], 8, 64)).toBe(71);
     expect(axisLabelSpace(["4,0 %", "5,0 %"], 8, 64)).toBe(64);
     expect(axisLabelSpace([], 8, 64)).toBe(64);
+  });
+});
+
+describe("placement des dates sous l'axe (EXT-232)", () => {
+  const xOf = (index: number) => index * 10;
+
+  it("centre les dates, et aligne sur le bord droit celle qui en est trop près", () => {
+    const placed = placeAxisLabels(
+      [
+        { index: 0, label: "01/2026" },
+        { index: 30, label: "02/2026" },
+        { index: 57, label: "03/2026" },
+      ],
+      xOf,
+      590,
+      64,
+      59,
+    );
+    expect(placed.map((item) => item.anchor)).toEqual(["middle", "middle", "end"]);
+  });
+
+  it("retire une date alignée sur le bord qui chevaucherait la précédente", () => {
+    // 04/2026 centrée à 540 finit à 572 ; 09/2026 alignée à 580 commencerait à 516
+    const placed = placeAxisLabels(
+      [
+        { index: 0, label: "11/2025" },
+        { index: 54, label: "04/2026" },
+        { index: 58, label: "09/2026" },
+      ],
+      xOf,
+      590,
+      64,
+      59,
+    );
+    expect(placed.map((item) => item.label)).toEqual(["11/2025", "04/2026"]);
+  });
+
+  it("garde la dernière date quand elle a la place", () => {
+    const placed = placeAxisLabels(
+      [
+        { index: 0, label: "A" },
+        { index: 59, label: "B" },
+      ],
+      xOf,
+      590,
+      64,
+      59,
+    );
+    expect(placed).toEqual([
+      { index: 0, label: "A", x: 0, anchor: "middle" },
+      { index: 59, label: "B", x: 590, anchor: "end" },
+    ]);
   });
 });

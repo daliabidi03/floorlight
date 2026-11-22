@@ -5,6 +5,25 @@
 
 ---
 
+## 22/11/2026 (après-midi) — Stratégies en espace de travail (EXT-232)
+
+Branche `feat/ext232-strategies`, partie de `main` `bbefd173`. Décisions : ADR-103 D1 à D5. Demande : `docs/demandes/2026-11-22-intelligence-lab.md`.
+
+### Fait
+
+- Réglages à gauche (24 %), collants, qui défilent dans leur cadre ; bibliothèque de stratégies dans un tiroir ; colonnes du formulaire selon sa largeur (`@container`).
+- Centre (48 %) : stratégie détaillée, six grands chiffres et chiffres secondaires du moteur, courbes dont la légende masque ou remontre chaque courbe (référence comprise). Droite (28 %) : journal des ordres (renvoyé par l'API, jamais affiché jusque-là ; 20 par page, CSV complet), tests de robustesse. Barre d'état : instrument, période, séances, durée du calcul lue sur le job, date, données et licence derrière ⓘ, moteur.
+- Demandé mais sans donnée : taux de réussite, facteur de profit, Calmar, facteur de récupération, P&L mensuel, courbe de drawdown, anneau gains / pertes, tableau par scénario (ADR-103 D3).
+- Corrigés en vérification : valeur finale coupée (taille selon la case, devise à la ligne), boutons de robustesse sur deux lignes (petits boutons, colonne de droite à 28 %), mois de l'axe coupé puis deux mois superposés (`placeAxisLabels`, testé), Lighthouse 92 avec toutes les lignes du journal (pages de 20 : 95 et 93).
+- Vérification (ADR-032, sans CI) sur `d7a94254` : lint, `npm run typecheck`, Vitest 1 825, suite d'interface 464, infrastructure 54 et Dali 119 (corpus inchangé depuis `b363d5d0`) ; image web `f458538ff751` (`en-ligne-ext232`, retour `retour-ext232`) ; série réelle **306 réussis**, 0 échec. Une première série sur `b363d5d0` (306 réussis) avait été lancée avec un argument qui a fait tourner latence et budget de requêtes sans leur ordre ; le budget relancé seul : 8 réussis.
+- Mesures : requêtes au premier affichage 7 (`/strategies`), 10 (avec un résultat), aucune 429 ; Lighthouse téléphone 96 et 95 (avant : 98 et 95), accessibilité 100, CLS 0 ; prose à 1 440 px 651 → 309 (sans résultat), 1 069 → 795 (avec un résultat).
+
+### Problèmes ouverts
+
+- CI à rejouer sur les PR #75 à #81 dès le retour des minutes (ADR-032).
+
+---
+
 ## 22/11/2026 (nuit) — Finitions de Marchés, Trader, Portefeuilles et Historique (EXT-231) ; fin de la mission EXT-230 et EXT-231
 
 Branche `feat/ext231-finitions-trading`, partie de `main` `ec47d34d`. Décisions : ADR-102 D7 à D13. Rapport : `docs/rapport/rapport-ext230-231.md`.

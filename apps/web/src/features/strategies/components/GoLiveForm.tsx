@@ -35,7 +35,7 @@ export function GoLiveForm({ backtest, strategyKey }: GoLiveFormProps) {
   }
   return (
     <form
-      className="flex flex-col gap-3"
+      className="@container flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         setIsStarted(false);
@@ -47,7 +47,7 @@ export function GoLiveForm({ backtest, strategyKey }: GoLiveFormProps) {
         });
       }}
     >
-      <div className="grid grid-cols-1 gap-3 sm:max-w-2xl sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 @md:max-w-2xl @md:grid-cols-2">
         <SelectField
           label="Portefeuille"
           value={chosenPortfolioId}

@@ -79,7 +79,10 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
   it("chaque stratégie de la bibliothèque est expliquée, et une copie identique n'est pas proposée (EXT-32)", async () => {
     stubStrategies();
     await renderAppAt("/strategies");
+    const user = userEvent.setup();
 
+    // Le catalogue s'ouvre dans un tiroir (EXT-232)
+    await user.click(await screen.findByRole("button", { name: "Bibliothèque" }));
     const library = await screen.findByRole("list", { name: "Bibliothèque de stratégies" });
     const cards = within(library).getAllByRole("listitem");
     for (const card of cards) {
@@ -244,12 +247,93 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     ]);
     const finalValues = within(metrics).getByRole("row", { name: /Valeur finale/ });
     expect(finalValues).toHaveTextContent("12 340,00 USD (la meilleure)");
-    expect(screen.getByText(/Yahoo Finance — usage personnel/)).toBeInTheDocument();
+    // La source et sa licence : dans la barre d'état, la licence derrière ⓘ (EXT-232)
+    await user.click(screen.getByRole("button", { name: "C'est quoi : Source et licence" }));
+    expect(await screen.findByText(/Yahoo Finance — usage personnel/)).toBeInTheDocument();
     const rules = screen.getByRole("region", { name: "Règles de chaque stratégie" });
     expect(rules).toHaveTextContent("Garder jusqu'à la fin de la période.");
     expect(rules).toHaveTextContent(
       "Acheter quand la moyenne mobile simple sur 20 séances est au-dessus de la moyenne mobile simple sur 50 séances.",
     );
+  });
+
+  it("détaille une stratégie : chiffres clés, journal des ordres et barre d'état (EXT-232)", async () => {
+    const backtest = fakeBacktest();
+    const detailed = backtest.strategies.at(-1);
+    if (detailed === undefined) {
+      throw new Error("Le backtest de test a des stratégies.");
+    }
+    detailed.trades = [
+      {
+        day: "2026-10-23",
+        side: "BUY",
+        reason: "ENTRY",
+        quantity: "100",
+        price: "61.25",
+        notional: "6125.00",
+        commission: "6.13",
+        spreadCost: "3.06",
+        impactCost: "0.00",
+      },
+      {
+        day: "2026-10-26",
+        side: "SELL",
+        reason: "STOP_LOSS",
+        quantity: "100",
+        price: "58.10",
+        notional: "5810.00",
+        commission: "5.81",
+        spreadCost: "2.90",
+        impactCost: "0.00",
+      },
+    ];
+    stubStrategies({
+      [`GET /api/v1/market/backtests/${BACKTEST_ID}`]: () => jsonResponse(200, backtest),
+      [`GET /api/v1/market/jobs/${backtest.jobId}`]: () =>
+        jsonResponse(
+          200,
+          fakeJob({
+            status: "SUCCEEDED",
+            startedAt: "2026-10-31T09:00:08.000Z",
+            finishedAt: "2026-10-31T09:00:11.200Z",
+          }),
+        ),
+    });
+    await renderAppAt(`/strategies?backtest=${BACKTEST_ID}`);
+    const user = userEvent.setup();
+
+    // La dernière stratégie est détaillée d'abord : ses six chiffres en grand, calculés par le moteur
+    const keyFigures = await screen.findByLabelText(
+      "Chiffres clés : Croisement de moyennes mobiles",
+    );
+    expect(keyFigures).toHaveTextContent("+23,4 %");
+    expect(keyFigures).toHaveTextContent("0,83");
+    expect(keyFigures).toHaveTextContent("-9,9 %");
+    // Le journal des ordres : le sens, le motif, le montant, la quantité et le prix
+    const journal = screen.getByRole("table", {
+      name: "Journal des ordres : Croisement de moyennes mobiles",
+    });
+    expect(within(journal).getAllByRole("row")).toHaveLength(3);
+    expect(journal).toHaveTextContent("Achat");
+    expect(journal).toHaveTextContent("signal d'entrée");
+    expect(journal).toHaveTextContent("stop-loss");
+    expect(journal).toHaveTextContent("6 125,00");
+    expect(journal).toHaveTextContent("100 × 58,10");
+    // La barre d'état : les vraies valeurs, dont la durée lue sur le job
+    const status = screen.getByLabelText("État du backtest");
+    await waitFor(() => {
+      expect(status).toHaveTextContent("3,2 s");
+    });
+    expect(status).toHaveTextContent("Séances3");
+    expect(status).toHaveTextContent("exécution 1.0.0 · paramètres v3");
+
+    // Une autre stratégie détaillée : ses chiffres et son journal
+    await user.selectOptions(screen.getByLabelText("Stratégie détaillée"), "Achat-conservation");
+    expect(screen.getByLabelText("Chiffres clés : Achat-conservation")).toHaveTextContent(
+      "+12,1 %",
+    );
+    expect(screen.getByText("Achat-conservation · 0 ordre · montants en USD")).toBeInTheDocument();
+    expect(screen.getByText("Aucun ordre")).toBeInTheDocument();
   });
 
   it("explique un backtest refusé par le serveur", async () => {

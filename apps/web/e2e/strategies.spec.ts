@@ -286,4 +286,53 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     await expect(page.getByRole("heading", { level: 2, name: fiveYears })).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
+
+  test("un client ajoute une stratégie de la bibliothèque, lit ses chiffres, son journal des ordres et la barre d'état (EXT-232)", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "espace-backtest");
+    await page.goto("/strategies");
+    await expect(page.getByLabel("Début")).not.toHaveValue("");
+
+    // Le catalogue s'ouvre dans un tiroir ; la stratégie ajoutée rejoint les quatre de départ
+    await page.getByRole("button", { name: "Bibliothèque" }).click();
+    const library = page.getByRole("dialog", { name: "Bibliothèque de stratégies" });
+    await library.getByRole("button", { name: "Ajouter Retour à la moyenne" }).click();
+    await page.keyboard.press("Escape");
+    await expect(library).toBeHidden();
+    await expect(
+      page.getByRole("list", { name: "Stratégies choisies" }).locator(":scope > li"),
+    ).toHaveCount(5);
+    await runBacktest(page);
+
+    // Au centre : les chiffres de la stratégie détaillée, d'abord la dernière ajoutée
+    await expect(page.getByLabel("Chiffres clés : Retour à la moyenne")).toBeVisible();
+    await page.getByLabel("Stratégie détaillée").selectOption({ label: "Momentum" });
+    await expect(page.getByLabel("Chiffres clés : Momentum")).toContainText("Transactions");
+    // À droite : le journal des ordres que le moteur a passés pour elle
+    const journal = page.getByRole("table", { name: "Journal des ordres : Momentum" });
+    await expect(journal).toBeVisible();
+    await expect(journal.getByRole("row").nth(1)).toContainText(/Achat|Vente/);
+    // La référence se masque et se remontre dans la légende des courbes
+    const reference = page
+      .getByRole("region", { name: "Valeur de chaque stratégie" })
+      .getByRole("button", { name: "Achat-conservation" });
+    await reference.click();
+    await expect(reference).toHaveAttribute("aria-pressed", "false");
+    await reference.click();
+    await expect(reference).toHaveAttribute("aria-pressed", "true");
+    // Dessous : la barre d'état et ses vraies valeurs, dont la durée du calcul lue sur son job
+    const status = page.getByLabel("État du backtest");
+    await expect(status).toContainText("Séances");
+    await expect(status).toContainText(/Calcul\s*[\d,]+ s/);
+    await expect(status).toContainText("Historique réel");
+
+    const accessibility = await analyzeAccessibility(page);
+    expect(accessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
+      [],
+    );
+    expect(consoleProblems).toEqual([]);
+  });
 });

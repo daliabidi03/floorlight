@@ -1,12 +1,13 @@
-import { formatDate, formatDateTime } from "@/shared/i18n/format";
-import type { BacktestResponse } from "@/shared/lib/api/generated/market-engine";
+import type {
+  BacktestResponse,
+  StrategyResultResponse,
+} from "@/shared/lib/api/generated/market-engine";
 import { Card } from "@/shared/ui/Card";
-import { DataBadge } from "@/shared/ui/DataBadge";
 import { MoreDetails } from "@/shared/ui/MoreDetails";
 import { Notice } from "@/shared/ui/Notice";
-import { TermLabel } from "@/shared/ui/TermLabel";
+import { SelectField } from "@/shared/ui/SelectField";
 
-import { money } from "../utils/backtest-format";
+import { BacktestFigures } from "./BacktestFigures";
 import { BacktestGuide } from "./BacktestGuide";
 import { BacktestMetricsTable } from "./BacktestMetricsTable";
 import { BacktestReportButton } from "./BacktestReportButton";
@@ -14,47 +15,44 @@ import { EquityCurvesCard } from "./EquityCurvesCard";
 import { StrategyExplanationCard } from "./StrategyExplanationCard";
 import { StrategyRulesCard } from "./StrategyRulesCard";
 
+interface BacktestResultViewProps {
+  backtest: BacktestResponse;
+  /** La stratégie dont la bande de chiffres et le journal des ordres disent le détail. */
+  detailed: StrategyResultResponse;
+  onDetailedChange: (key: string) => void;
+}
+
 /**
- * Le résultat d'un backtest : ce qui a été testé et comment (sources, modèle d'exécution, garde
- * contre le biais d'anticipation), puis les courbes superposées. Les mesures sont à part
- * (`BacktestMeasures`), sur toute la largeur.
+ * Le résultat d'un backtest, au centre de l'espace de travail (EXT-232) : son nom et son rapport,
+ * la stratégie détaillée et ses chiffres, puis les courbes superposées (la légende masque ou
+ * remontre chaque courbe, dont la référence achat-conservation). Ce qui a été rejoué et comment est
+ * dans la barre d'état ; les mesures comparées sont à part (`BacktestMeasures`), sur toute la largeur.
  */
-export function BacktestResultView({ backtest }: { backtest: BacktestResponse }) {
+export function BacktestResultView({
+  backtest,
+  detailed,
+  onDetailedChange,
+}: BacktestResultViewProps) {
   return (
     <div className="flex flex-col gap-6">
-      <Card
-        title={backtest.name}
-        description={`Calculé le ${formatDateTime(backtest.createdAt)}`}
-        actions={<BacktestReportButton backtest={backtest} />}
-      >
-        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
-          <div>
-            <dt className="text-text-muted">Instrument</dt>
-            <dd className="font-numeric text-text">{backtest.symbol}</dd>
-          </div>
-          <div>
-            <dt className="text-text-muted">Période</dt>
-            <dd className="text-text">
-              du {formatDate(backtest.firstDay)} au {formatDate(backtest.lastDay)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-text-muted">Capital de départ</dt>
-            <dd className="font-numeric text-text">
-              {money(backtest.initialCapital, backtest.currency)}
-            </dd>
-          </div>
-        </dl>
-        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-text-muted">
-          <DataBadge kind={backtest.isSynthetic ? "synthetic" : "historical"} />
-          Source :{" "}
-          {backtest.sources.map((source) => `${source.name} — ${source.licence}`).join(" · ")}
-        </p>
-        <p className="mt-3 text-sm text-text-muted">
-          Sans <TermLabel label="biais d'anticipation" code="look-ahead-bias" /> : la stratégie ne
-          voit que les cours déjà connus.
-        </p>
-        <div className="mt-2">
+      <Card title={backtest.name} actions={<BacktestReportButton backtest={backtest} />}>
+        <div className="flex flex-col gap-4">
+          {backtest.strategies.length > 1 && (
+            <SelectField
+              label="Stratégie détaillée"
+              value={detailed.key}
+              onChange={(event) => {
+                onDetailedChange(event.target.value);
+              }}
+              options={backtest.strategies.map((item) => ({ value: item.key, label: item.name }))}
+              className="sm:w-80"
+            />
+          )}
+          <BacktestFigures
+            strategy={detailed}
+            currency={backtest.currency}
+            initialCapital={backtest.initialCapital}
+          />
           <MoreDetails label="Comment c'est calculé">
             <p className="text-sm text-text-muted">
               Chaque jour, la stratégie décide à la clôture. Son ordre passe le lendemain à
