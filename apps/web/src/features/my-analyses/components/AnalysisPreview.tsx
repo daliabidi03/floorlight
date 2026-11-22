@@ -76,24 +76,22 @@ export function AnalysisPreview({
               <span className="sr-only"> : {ORIGIN_LABELS[origin].label}</span>
             </span>
           )}
-          {origin !== null && (
-            <span aria-hidden="true" className="text-text-muted">
-              {ORIGIN_LABELS[origin].label}
-            </span>
-          )}
+
           {entry.isSynthetic && <DataBadge kind="synthetic" />}
         </div>
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-          <div className="flex flex-col">
-            <dt className="text-xs text-text-muted">Instrument</dt>
+        {/* L'en-tête de l'objet, sur une ligne : les intitulés sont lus, pas écrits (la ligne de
+            l'historique les porte déjà) */}
+        <dl className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+          <div>
+            <dt className="sr-only">Instrument</dt>
             <dd className="font-numeric text-text">{entry.instrument ?? "—"}</dd>
           </div>
-          <div className="flex flex-col">
-            <dt className="text-xs text-text-muted">Calculée le</dt>
+          <div>
+            <dt className="sr-only">Calculée le</dt>
             <dd className="font-numeric text-text">{formatDateTime(entry.at)}</dd>
           </div>
-          <div className="flex flex-col">
-            <dt className="text-xs text-text-muted">Statut</dt>
+          <div>
+            <dt className="sr-only">Statut</dt>
             <dd className="text-text">
               {ANALYSIS_STATUSES[entry.status]}
               {entry.detail !== null && entry.status !== "DONE" && (

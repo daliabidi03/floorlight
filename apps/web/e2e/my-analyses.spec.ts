@@ -38,8 +38,9 @@ test.describe("mes analyses sur la plateforme démarrée", () => {
     await page.getByLabel("Type").selectOption({ label: "Agent de trading" });
     const agentButton = table.getByRole("button", { name: /^Voir l'aperçu de / }).first();
     await agentButton.click();
-    await expect(page.getByText("Calculée par un modèle d'IA").first()).toBeVisible();
-    await expect(page.getByRole("region", { name: "Rendement sur le test" })).toBeVisible();
+    const agentPreview = page.getByRole("region", { name: /^Agent entraîné sur / });
+    await expect(agentPreview).toContainText("IA : Calculée par un modèle d'IA");
+    await expect(agentPreview.getByRole("region", { name: "Rendement sur le test" })).toBeVisible();
 
     const accessibility = await analyzeAccessibility(page);
     expect(accessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
