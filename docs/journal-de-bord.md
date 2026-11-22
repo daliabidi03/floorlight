@@ -5,6 +5,26 @@
 
 ---
 
+## 22/11/2026 (nuit) — Structuration (EXT-235) ; fin de la mission EXT-232 à EXT-235
+
+Branche `feat/ext235-structuration`, partie de `main` `85a56e73`. Décisions : ADR-103 D12 à D14. Rapport : `docs/rapport/rapport-ext232-235.md`.
+
+### Fait
+
+- Portefeuilles modèles : comparaison en tête ; modèle ouvert en paramètres (publication, pastilles du risque, choix de la répartition) et répartition (anneau, barre empilée, légende en %, « Autres » au-delà de six parts, somme testée à 100 %, puis le détail ligne par ligne). Produits structurés : paramètres à gauche, « Paramètres validés par le serveur » et résultat à droite. Onglet « Méthode » avec les fiches de `docs/formules.md`. Style d'onglets inchangé (ADR-049 D1).
+- Demandé mais sans donnée : grecques, profil d'investisseur, PDF de l'allocation (ADR-103 D14).
+- Corrigé en passant : le commentaire de `StructuredProductResult` citait F-OPT-10 et 11, les fiches sont F-OPT-05 et F-OPT-06.
+- Corpus de Dali régénéré avec l'ADR-103 et core-api reconstruit (il n'avait pas été remis en ligne depuis la PR #81 : Dali ne connaissait pas encore l'ADR-103).
+- Vérification (ADR-032, sans CI) sur `3912546a` : lint, `npm run typecheck`, Vitest 1 842, suite d'interface 464, infrastructure 54, Dali 119 ; images web `d655ff038707` et core-api `e6e5ee8e8830` (`en-ligne-ext235`, retour `retour-ext235`) ; série réelle **309 réussis**, 0 échec.
+- Mesures : 6 requêtes au premier affichage (analyste), aucune 429 ; Lighthouse téléphone 99 (trader et analyste ; avant : 99), accessibilité 100, CLS 0 ; prose 39 → 40 (le libellé « Méthode »).
+
+### Problèmes ouverts
+
+- Prose au-dessus de l'objectif sur Mes analyses (60 → 91) et la Structuration (39 → 40) ; Lighthouse à 92 et 93 sur deux passages (Agent IA, résultat d'un backtest), machine en swap.
+- CI à rejouer sur les PR #75 à #84 dès le retour des minutes (ADR-032).
+
+---
+
 ## 22/11/2026 (soir, suite) — Mes analyses : historique et aperçu (EXT-234)
 
 Branche `feat/ext234-mes-analyses`, partie de `main` `f9b0fba9`. Décisions : ADR-103 D9 à D11.
