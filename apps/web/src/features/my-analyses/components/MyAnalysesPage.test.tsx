@@ -92,6 +92,52 @@ describe("Mes analyses : toutes sur une liste (EXT-30)", () => {
     expect(screen.getByRole("button", { name: /Exporter en CSV/ })).toBeInTheDocument();
   });
 
+  it("montre à côté de l'historique l'aperçu de l'analyse choisie, IA ou manuelle (EXT-234)", async () => {
+    stubAnalyses({
+      "GET /api/v1/ai/prediction-analyses": () =>
+        jsonResponse(200, [fakePredictionAnalysis({ id: "p1", symbol: "AAPL" })]),
+    });
+    await renderAppAt("/my-analyses");
+    const user = userEvent.setup();
+
+    const table = await screen.findByRole("table", { name: "Toutes mes analyses" });
+    // Un backtest : analyse manuelle, ses réglages, le rendement de chaque stratégie, sa fiche
+    await user.click(within(table).getByRole("button", { name: `Voir l'aperçu de ${FIRST.name}` }));
+    expect(
+      within(table).getByRole("button", { name: `Voir l'aperçu de ${FIRST.name}` }),
+    ).toHaveAttribute("aria-pressed", "true");
+    const preview = screen.getByRole("region", { name: FIRST.name });
+    expect(preview).toHaveTextContent("Manuelle");
+    expect(within(preview).getByRole("region", { name: "Réglages" })).toHaveTextContent(
+      "10 000,00 USD",
+    );
+    expect(
+      within(preview).getByRole("region", { name: "Rendement de chaque stratégie" }),
+    ).toHaveTextContent("Croisement de moyennes mobiles+23,4 %");
+    expect(within(preview).getByRole("link", { name: "Fiche de KO" })).toHaveAttribute(
+      "href",
+      "/markets/KO",
+    );
+    expect(within(preview).getByRole("link", { name: "Rouvrir" })).toHaveAttribute(
+      "href",
+      "/strategies?backtest=b1",
+    );
+
+    // Une prédiction : analyse IA, cours au moment de l'analyse, intervalle et référence naïve
+    await user.click(
+      within(table).getByRole("button", { name: "Voir l'aperçu de Tendance prévue de AAPL" }),
+    );
+    const prediction = screen.getByRole("region", { name: "Tendance prévue de AAPL" });
+    expect(prediction).toHaveTextContent("IA");
+    expect(
+      within(prediction).getByRole("region", { name: "Au moment de l'analyse" }),
+    ).toHaveTextContent("Dernier cours");
+    expect(within(prediction).getByRole("region", { name: "Prévision" })).toHaveTextContent(
+      "Référence naïve",
+    );
+    expect(prediction).not.toHaveTextContent(/Acheter|Vendre|cible/i);
+  });
+
   it("exporte le détail des analyses affichées, une ligne par valeur, et son dictionnaire (EXT-79)", async () => {
     const downloads = captureDownloads();
     stubAnalyses({

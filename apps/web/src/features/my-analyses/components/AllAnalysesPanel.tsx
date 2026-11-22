@@ -18,6 +18,7 @@ import {
   type AnalysisType,
   filterAnalyses,
 } from "../utils/analysis-index";
+import { entryKeyOf } from "../utils/analysis-preview";
 import { DetailedExport } from "./DetailedExport";
 
 const STATUS_ICONS: Record<AnalysisStatus, { Icon: typeof Clock; className: string }> = {
@@ -44,6 +45,9 @@ interface AllAnalysesPanelProps {
   entries: AnalysisEntry[];
   onOpenPrediction: (id: string) => void;
   onOpenAssetAnalysis: (id: string) => void;
+  /** La ligne dont l'aperçu est ouvert à côté de la liste (EXT-234), ou null. */
+  previewedKey?: string | null;
+  onPreview?: (key: string) => void;
 }
 
 /**
@@ -54,6 +58,8 @@ export function AllAnalysesPanel({
   entries,
   onOpenPrediction,
   onOpenAssetAnalysis,
+  previewedKey = null,
+  onPreview,
 }: AllAnalysesPanelProps) {
   const [params, setParams] = useSearchParams();
   const filters: AnalysisFilters = {
@@ -128,11 +134,12 @@ export function AllAnalysesPanel({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    // Les filtres suivent la largeur de la liste (EXT-234) : quatre de front quand elle a la place
+    <div className="@container flex flex-col gap-4">
       <div
         role="group"
         aria-label="Filtres des analyses"
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid gap-3 @md:grid-cols-2 @4xl:grid-cols-4"
       >
         <SelectField
           label="Type"
@@ -181,7 +188,7 @@ export function AllAnalysesPanel({
       <DataTable
         caption="Toutes mes analyses"
         rows={shown}
-        getRowId={(entry) => `${entry.type}-${entry.id}`}
+        getRowId={entryKeyOf}
         csvFileName="mes-analyses"
         hasCardsOnPhone
         emptyState={
@@ -262,6 +269,29 @@ export function AllAnalysesPanel({
             sortValue: (entry) => entry.at,
             csvValue: (entry) => entry.at,
           },
+          ...(onPreview === undefined
+            ? []
+            : [
+                {
+                  key: "preview",
+                  header: "Aperçu",
+                  render: (entry: AnalysisEntry) => {
+                    const key = entryKeyOf(entry);
+                    return (
+                      <Button
+                        variant={key === previewedKey ? "secondary" : "ghost"}
+                        size="sm"
+                        aria-pressed={key === previewedKey}
+                        onClick={() => {
+                          onPreview(key);
+                        }}
+                      >
+                        Voir <span className="sr-only">l'aperçu de {entry.title}</span>
+                      </Button>
+                    );
+                  },
+                },
+              ]),
         ]}
       />
       <DetailedExport entries={shown} />
