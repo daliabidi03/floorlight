@@ -1,0 +1,60 @@
+{
+  "console": [],
+  "words": [
+    {
+      "page": "trader-strategies",
+      "words": {
+        "words": 721,
+        "prose": 651,
+        "shownWords": 721,
+        "shownProse": 651
+      }
+    },
+    {
+      "page": "trader-strategies-backtest-22228b1a-4ebc-47e1-bd14-bb40823eea6e",
+      "words": {
+        "words": 1431,
+        "prose": 1083,
+        "shownWords": 1283,
+        "shownProse": 1069
+      }
+    },
+    {
+      "page": "trader-ai-agent",
+      "words": {
+        "words": 979,
+        "prose": 782,
+        "shownWords": 979,
+        "shownProse": 782
+      }
+    },
+    {
+      "page": "trader-my-analyses",
+      "words": {
+        "words": 422,
+        "prose": 373,
+        "shownWords": 71,
+        "shownProse": 60
+      }
+    },
+    {
+      "page": "trader-structuring",
+      "words": {
+        "words": 29,
+        "prose": 29,
+        "shownWords": 29,
+        "shownProse": 29
+      }
+    },
+    {
+      "page": "analyste-structuring",
+      "words": {
+        "words": 39,
+        "prose": 39,
+        "shownWords": 39,
+        "shownProse": 39
+      }
+    }
+  ],
+  "overflow": []
+}

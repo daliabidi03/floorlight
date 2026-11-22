@@ -52,7 +52,8 @@ Historique des backtests et comparaison de plusieurs backtests : ils sont dans �
 - De 1 024 à 1 280 px : réglages sur 5 douzièmes, résultat sur 7 ; la colonne de droite passe sous le résultat. Sous 1 024 px, tout s'empile, réglages d'abord, comme avant.
 - Les réglages défilent dans leur cadre (`sticky`, hauteur de l'écran) ; le bouton « Lancer le backtest » reste collé au bas de ce cadre.
 - Les colonnes internes du formulaire suivent sa propre largeur (requêtes de conteneur `@container`), plus celle de l'écran : étroit dans la colonne, il s'empile ; plein écran, il garde ses deux colonnes. Même chose pour les deux champs de « Faire tourner en direct ».
-- Les grands chiffres prennent une taille qui suit leur case (`11cqi`, entre 18 et 24 px), la devise en petit après le nombre : « 10 310,15 USD » tient dans une case de 150 px.
+- Les grands chiffres prennent une taille qui suit leur case (`11cqi`, entre 18 et 24 px), la devise en petit après le nombre, et qui passe à la ligne s'il le faut (le nombre jamais : ses espaces sont insécables) : « 10 310,15 USD » tient dans une case de 115 px (1 024 px).
+- Le journal des ordres montre 20 ordres par page, qui défilent dans leur cadre. Avec toutes les lignes, Lighthouse téléphone de la page avec un résultat passait de 95 (avant la refonte) à 92, avec un temps de blocage de 240 → 320 ms ; par pages de 20 : 95 et 93.
 
 ## D3 — Stratégies : ce que l'image 1 montre et que le moteur ne calcule pas
 
@@ -62,7 +63,7 @@ La « référence à cocher » existe : c'est l'achat-conservation, une des stra
 
 ## D4 — Correction commune : libellé de date au bord d'un graphique en courbes
 
-Dans la colonne centrale, le dernier mois de l'axe (« 10/2026 ») était coupé : il n'était pas la dernière séance, donc centré, et dépassait du tracé. `LineChart` aligne désormais sur le bord droit tout libellé à moins d'une demi-largeur de libellé du bord (test ajouté, qui échoue sans la correction). `LineChart` ne sert sur aucune page publique : la comparaison au pixel près n'est pas concernée.
+Dans la colonne centrale, le dernier mois de l'axe (« 10/2026 ») était coupé : il n'était pas la dernière séance, donc centré, et dépassait du tracé. `LineChart` place désormais ses dates avec `placeAxisLabels` : centrées, sauf à moins d'une demi-largeur du bord droit, où elles s'alignent sur lui ; une date ainsi alignée qui chevaucherait la précédente est retirée (vu à 1 024 px : « 04/2026 » et « 09/2026 » superposées). Trois tests de la fonction, et un test du graphique qui échoue sans la correction. `LineChart` ne sert sur aucune page publique : la comparaison au pixel près n'est pas concernée.
 
 ## D5 — `DataTable isDense`
 
