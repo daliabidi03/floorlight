@@ -79,10 +79,10 @@ export function StructuredProductResult({ result }: { result: StructuredValuatio
           value={formatMoney(result.optionPrice, currency)}
         />
       </div>
-      <Card title={`${result.name} : la décomposition`} headingLevel={3}>
+      <Card isPanel title={`${result.name} : la décomposition`} headingLevel={3}>
         <StepChain label="Décomposition du produit" steps={stepsOf(result)} />
       </Card>
-      <Card title="À l'échéance" headingLevel={3}>
+      <Card isPanel title="À l'échéance" headingLevel={3}>
         <div
           className="relative overflow-x-auto"
           tabIndex={0}

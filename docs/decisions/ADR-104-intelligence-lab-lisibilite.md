@@ -122,3 +122,25 @@ Inventaire ADR-103 D9 rejoué : rien n'est retiré.
 | Onglets par type | inchangés | inchangés |
 
 Demandé mais sans donnée (ADR-103 D11, inchangé) : onglets « Résultats » et « Données et détails » distincts : les résumés n'ont pas d'autre contenu que les groupes déjà montrés ; graphique dans le détail : les résumés ne portent aucune série, le résultat complet s'ouvre par « Rouvrir ».
+
+## D12 — Structuration (EXT-236) : onglets métier agrandis, la construction en onglet
+
+Inventaire ADR-103 D12 rejoué : rien n'est retiré.
+
+| Élément | Avant (EXT-235) | Après (EXT-236) |
+|---|---|---|
+| En-tête | titre 44 px « Structuration » | fil d'Ariane, pictogramme, titre demandé **« Structuration financière »** à 28 px (navigation comprise : le titre de la page est celui du menu), objectif demandé (« Construisez et consultez des modèles de portefeuille et des produits structurés. ») ; évaluation de Dali vérifiée avec ce titre : 97,0 / 80,0 / 80,0 %, identique à `main` |
+| Onglets | style unique, taille normale | **même style** (ADR-049 D1), variante documentée `Tabs isLarge` : 16 px, 48 px de haut, soulignement de 3 px ; onglet gardé dans l'adresse (`?onglet=`) |
+| Construire un modèle | bouton qui ouvre une fenêtre | **onglet « Construire un modèle »** (gestion seulement) : la chaîne « Actifs → Pondérations → Validation → Visualisation → Enregistrement », les paramètres à gauche (40 %), l'**aperçu de la répartition** à droite (60 %) : total à 100 % en clair, anneau et barre empilée des parts saisies (rien n'est complété ni réparti ; le risque est mesuré par le serveur après l'enregistrement). Le bouton de l'onglet des portefeuilles mène à cet onglet ; l'enregistrement ramène à la liste |
+| Portefeuilles, politiques, produits, méthode | onglets | inchangés dans leur contenu |
+| Panneaux | cartes à titre de 20 à 24 px | modèle ouvert, répartition, politiques, paramètres et résultat d'un produit, méthode : panneaux à bandeau (`Card isPanel`) |
+| Validation du total | « Total » sous les lignes | gardé sous les lignes, et redit en tête de l'aperçu : « Total de 100 % : le modèle peut être construit. » en vert, sinon le total saisi « sur 100 % », ou « Saisissez les parts » quand rien n'est saisi |
+
+Tests déplacés : `StructuringPage.test.tsx` et `e2e/structuring.spec.ts` lisaient le formulaire dans une fenêtre ; ils le lisent dans la région « Paramètres du modèle » (contenu déplacé), le premier vérifie aussi l'aperçu. `useStartupReads.test.tsx` attend le nouveau titre. Nouveau : `draft-allocation.test.ts`.
+
+## Conséquences
+
+- Les quatre pages partagent une grammaire (titre de 28 px, fil d'Ariane, panneaux à bandeau, zones titrées) sans toucher aux autres pages ni aux pages publiques : chaque pièce est une option, désactivée par défaut.
+- Les mesures du backtest viennent du moteur et ont leur fiche ; un ancien backtest dit « non calculé ».
+- Deux titres ont été changés (Agent IA inchangé, Mes analyses inchangé, « Structuration financière »), un gardé (Stratégies, D9) : chaque changement de titre ou d'objectif a été vérifié par l'évaluation de Dali, sans baisse de seuil.
+- Le seuil de 8 sur 10 de la critique n'est pas atteint partout : les écarts et leurs causes sont au rapport (`docs/rapport/rapport-ext236.md` § 3.5, 4.5, 5.5, 6.5, 7.7). Les pistes suivantes touchent des composants communs (journal, SHAP, filtres, étapier, tableaux sur téléphone) et feraient l'objet d'une demande à part.

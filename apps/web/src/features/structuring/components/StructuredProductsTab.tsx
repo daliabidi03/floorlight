@@ -19,7 +19,7 @@ export function StructuredProductsTab() {
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
       <div className="flex min-w-0 flex-col gap-6 xl:col-span-5">
         <Notice tone="info" title="Simulation éducative — pas un conseil en investissement" />
-        <Card title="Paramètres du produit" headingLevel={2}>
+        <Card isPanel title="Paramètres du produit" headingLevel={2}>
           <StructuredProductForm isValuing={valuation.isValuing} onValue={valuation.value} />
         </Card>
       </div>

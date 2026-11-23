@@ -250,3 +250,156 @@ Aucun test supprimé, affaibli ou sauté.
 | Mots visibles à 1 440 px (prose) | 467 (404) | 472 (414) |
 
 Vérification (ADR-032, sans CI) : lint, `npm run typecheck`, Vitest 1 850 (un passage groupé : `LoginPage.test.tsx` en échec sous charge, 5 réussis seul), suite d'interface 464, infrastructure 54, Dali 97,0 / 80,0 / 80,0 % avec le nouvel objectif ; images web et core-api (`en-ligne-ext236m`, retour `retour-ext236m`) ; série réelle **300 réussis**, 1 échec environnemental (`ERR_NETWORK_CHANGED`, `stress-testing.spec.ts`), fichier rejoué : 7 réussis ; budget de requêtes seul : 8 réussis.
+
+---
+
+## 6. Structuration (`/structuring`, PR `feat/ext236-structuration`)
+
+### 6.1 Audit initial (captures de fin d'EXT-235, état en ligne jusqu'à cette PR)
+
+| Constat | Où |
+|---|---|
+| Titre de 44 px, onglets de taille normale, discrets | en-tête |
+| La construction d'un modèle est une fenêtre modale : pas d'espace de travail, pas d'aperçu | portefeuilles |
+| Carte du modèle : grand vide sous les pastilles, le choix de la répartition loin du graphique qu'il pilote | portefeuilles |
+| Cartes à titres de 20 à 24 px, même poids que la page | partout |
+
+### 6.2 Architecture finale
+
+En-tête à fil d'Ariane, titre demandé « Structuration financière » (Dali vérifié). Onglets métier agrandis (`Tabs isLarge`, même style) : Portefeuilles modèles, Politiques, Produits structurés, **Construire un modèle** (gestion seulement), Méthode ; l'onglet ouvert dans l'adresse. Portefeuilles : comparaison des modèles, puis modèle ouvert (paramètres, publication, pastilles du risque) et répartition (choix de la dimension, anneau, barre empilée, lignes). Construire un modèle : étapier qui marque l'étape en cours, paramètres à gauche (40 %), aperçu à droite (60 %, collant) avec la validation du total et l'anneau des parts saisies ; l'enregistrement ramène aux portefeuilles. Détail : ADR-104 D12.
+
+### 6.3 Cinq différences visibles à l'œil nu
+
+1. **En-tête** : fil d'Ariane, pictogramme, « Structuration financière » à 28 px et la phrase « Construisez et consultez des modèles de portefeuille et des produits structurés. »
+2. **Onglets** agrandis (16 px, soulignement épais) et un onglet nouveau, « Construire un modèle ».
+3. **Construire un modèle** : à la place d'une fenêtre, un espace en deux colonnes, les cinq étapes en tête (l'étape en cours marquée), les paramètres à gauche et l'aperçu à droite.
+4. **Aperçu de la répartition** : bandeau vert « Total de 100 % : le modèle peut être construit. », anneau et barre empilée des parts saisies, mis à jour pendant la saisie.
+5. **Modèle ouvert** : panneaux à bandeau ; le choix « Secteur, Zone, Classe… » est passé dans le panneau de répartition, qu'il pilote.
+
+### 6.4 Captures avant/après
+
+`docs/rapport/captures/ext236/structuration/` : `avant-apres-portefeuilles-1440.webp` et `-390.webp` (un modèle ouvert ; l'« avant » est la capture de fin d'EXT-235, avec le modèle d'exemple de l'époque, effacé depuis par le nettoyage des séries : un modèle d'exemple a été recréé par l'API pour l'« après »), `avant-apres-construction-1440.webp` et `-390.webp` (avant : l'onglet des portefeuilles, la construction n'étant qu'une fenêtre ; après : l'onglet « Construire un modèle » rempli, AAPL 40 %, KO 35 %, XOM 25 %), `apres-portefeuilles-1024.webp`, `-768.webp`. Aucun débordement horizontal, console sans erreur ni avertissement. Un trait bleu sur la capture pleine page à 390 px est un élément fixe de l'en-tête déplacé par la capture : absent de la capture de l'écran visible.
+
+### 6.5 Critique de design (sous-agent n° 3, captures et référence seulement)
+
+| Critère | Passage 1 | Passage 2 | Passage 3 |
+|---|---|---|---|
+| Hiérarchie | 6 | 7 | 7 |
+| Séparation des sections | 7 | 7 | **8** |
+| Lisibilité | 7 | 7 | 7 |
+| Proportions | 5 | 5 | 6 |
+| Ressemblance avec la référence | 6 | 6 | 6 |
+
+Corrigé après le passage 1 : bouton de construction secondaire, choix de la répartition dans son panneau, étapier qui marque l'étape en cours, message du total vide. Après le passage 2 : carte du modèle à sa hauteur naturelle (elle s'étirait), sélecteur à la largeur de son contenu, titre « Modèles », « Détail » sous un filet.
+
+**Écart noté (§ 0.1) :** l'étapier ne distingue pas les étapes franchies (composant commun `StepChain`), la validation est dite à deux endroits (près des champs et en tête de l'aperçu), un vide reste sous l'aperçu et sous la carte du modèle, les pastilles du risque s'alignent mal, et le téléphone garde ses troncatures (tableau, onglets, légende).
+
+### 6.6 Demandé mais sans donnée
+
+- Grecques, payoff dessiné, PDF de l'allocation, profil d'investisseur : non calculés (ADR-103 D14).
+- « Conditions » des politiques : les politiques ont des cibles par dimension (montrées telles quelles), aucune règle n'est inventée.
+- « Enregistrer / charger / envoyer » de l'image : l'enregistrement est « Construire le modèle », le chargement est le choix dans la comparaison ; aucune autre action n'existe.
+
+### 6.7 Tests modifiés, et pourquoi
+
+| Test | Raison |
+|---|---|
+| `StructuringPage.test.tsx` « construit un modèle… » | contenu déplacé : le formulaire est dans l'onglet (région « Paramètres du modèle ») et plus dans une fenêtre ; le test vérifie aussi l'aperçu |
+| `e2e/structuring.spec.ts` | même déplacement (région au lieu de fenêtre) |
+| `useStartupReads.test.tsx` | libellé changé : titre « Structuration financière » |
+
+Ajouté : `draft-allocation.test.ts`. Aucun test supprimé, affaibli ou sauté.
+
+### 6.8 Mesures et vérification
+
+| Mesure | Avant (EXT-235) | Après |
+|---|---|---|
+| Requêtes au premier affichage (`/structuring`, analyste) | 6 | 6, aucune 429 |
+| Lighthouse téléphone | 99 (trader et analyste) | 99 (analyste, passages 78, 99, 99), 98 (trader), accessibilité 100, CLS 0 |
+| Mots visibles à 1 440 px, portefeuilles (prose) | — (autre modèle d'exemple) | 138 (104) |
+
+Vérification (ADR-032, sans CI) : lint, `npm run typecheck`, Vitest 1 851, suite d'interface 464, infrastructure 54 (corpus régénéré), Dali 97,0 / 80,0 / 80,0 % avec le titre « Structuration financière » ; images web et core-api (`en-ligne-ext236t`, retour `retour-ext236t`) ; série réelle **300 réussis**, 1 échec : le second parcours de `structuring.spec.ts` ouvrait encore la fenêtre de construction (ma recherche dans `e2e/` s'était arrêtée à la première occurrence) ; corrigé (contenu déplacé), fichier rejoué : 2 réussis ; budget de requêtes seul : 8 réussis.
+
+---
+
+## 7. Synthèse
+
+### 7.1 Composants réutilisés et modifiés
+
+| Composant | Changement | Pages | Ailleurs |
+|---|---|---|---|
+| `styles/global.css` | token `--text-page` (28 px) | les quatre | aucun |
+| `PageHeader` / `WorkspaceHeader` | `isCompactTitle` / `isCompact` (28 px, pictogramme masqué sur téléphone) | les quatre | inchangé sans l'option |
+| `Card` / `ChartCard` | `isPanel` (bandeau titré, filet), `hasLargeTitle`, `hasSingleBubble` sur `ChartCard` | les quatre | inchangé sans l'option |
+| `WorkspaceSection` (nouveau) | zone titrée à 24 px au-dessus de plusieurs panneaux | Stratégies, Agent IA | — |
+| `Tabs` | `isLarge` (variante agrandie, même style, ADR-049 D1) | Structuration | classes par défaut identiques |
+| `ColumnChart` | `isSigned`, marge gauche à la taille des graduations | Stratégies | marge plus juste partout (les graduations positives ne changent pas) |
+| `LineChart` | `area.fillsTo` | Stratégies | inchangé sans l'option |
+| `PriceChart` | `priceHeight` | Agent IA | 360 px par défaut |
+| `CollapsibleSection` | étapes à filets, numéro en cercle | Stratégies (seul usage) | — |
+| `DataTable`, `DonutChart`, `StepChain`, `SegmentedControl`, `InfoBubble`, `TermLabel`, `MoreDetails`, `DataBadge` | réutilisés tels quels | les quatre | — |
+
+### 7.2 Réactivité (1 440, 1 024, 768, 390 px)
+
+| Page | 1 440 | 1 024 | 768 | 390 |
+|---|---|---|---|---|
+| Stratégies | 23 / 52 / 25 | réglages 5/12, résultats 7/12, droite dessous | une colonne | une colonne, résultat d'abord, « Modifier les réglages » |
+| Agent IA | 22 / 52 / 26 | gauche 5/12, centre 7/12, droite dessous | une colonne | une colonne, formulaire d'abord (CLS) ; comparaison en cartes |
+| Mes analyses | 34 / 66 | historique puis détail | idem | idem |
+| Structuration | portefeuilles 5/12 – 7/12 ; construction 40 / 60 | empilé | empilé | empilé |
+
+Aucun débordement horizontal à 390 px sur les quatre pages (mesuré par le script de captures), console sans erreur ni avertissement aux quatre largeurs. Les tableaux larges défilent dans leur cadre.
+
+### 7.3 Accessibilité
+
+- Lighthouse accessibilité **100** sur les quatre pages.
+- Suite d'interface (464 tests, dont les audits axe et l'audit de texte : phrases ≤ 15 mots, libellés ≤ 3 mots, textes ≥ 12 px, interlignes ≥ 1,4, aucun chevauchement) verte à chaque PR.
+- Couleur jamais seule : signes et flèches sur les rendements, mots sur le verdict, lettres A/V sur les décisions, filet et semi-gras sur l'analyse ouverte.
+- Graphiques nommés (`aria-label`) avec leurs données en tableau et leur CSV ; colonnes et graphique en drawdown navigables au clavier ; focus visible inchangé.
+
+### 7.4 Lighthouse téléphone et requêtes (plateforme réelle, compte trader ou analyste)
+
+| Page | Lighthouse avant | après | requêtes au premier affichage, 429 |
+|---|---|---|---|
+| Stratégies (sans résultat) | 96 | 97 | 8, 0 |
+| Stratégies (résultat) | 95 | 97 | — |
+| Agent IA | 92 à 98 | 97 | 9, 0 |
+| Mes analyses | 98 | 97 | 7, 0 |
+| Structuration | 99 | 99 (analyste), 98 (trader) | 6, 0 |
+
+### 7.5 Fonctionnalités conservées
+
+Les inventaires de l'ADR-103 (D1, D6, D9, D12) ont été rejoués page par page : rien n'est retiré. Les parcours métier de l'ADR-103 passent sur la plateforme réelle à chaque série (`strategies.spec.ts`, `trading-agent.spec.ts`, `my-analyses.spec.ts`, `structuring.spec.ts` compris). RBAC inchangé : aucune permission ajoutée ni retirée ; l'onglet « Construire un modèle » n'existe que pour `structuring:manage`, comme l'ancien bouton. Pages publiques identiques au pixel près (`public-pixels.spec.ts` vert dans chaque suite d'interface).
+
+### 7.6 Demandé mais sans donnée (récapitulatif)
+
+| Demandé | Pourquoi absent |
+|---|---|
+| Ratio de Calmar, facteur de récupération | aucune définition fixée dans le projet (EXT-237, ADR-104 D4) |
+| Tableau par scénario de marché (backtest) | le moteur ne découpe pas un backtest en scénarios |
+| Unité de temps du backtest | le backtest est journalier, aucun choix n'existe |
+| Courbes d'entraînement, épisodes (agent) | l'API ne les fournit pas (ADR-103 D8) |
+| Plusieurs graines, validation glissante | absentes du modèle réel : dites par ses limites, lues dans l'entraînement |
+| Onglets « Résultats » et « Données » distincts, graphique au détail (Mes analyses) | les résumés n'ont pas d'autre contenu ni de série |
+| Grecques, payoff dessiné, PDF d'allocation (Structuration) | non calculés (ADR-103 D14) |
+| « Conditions » des politiques | les politiques ont des cibles par dimension, montrées telles quelles ; aucune règle inventée |
+
+### 7.7 Limites et écarts notés
+
+- **Seuil de 8 non atteint partout** (§ 0.1) : Stratégies 8/8/7/7/7, Agent IA 7,5/7,5/5,5/7/7,5 (régression corrigée après le dernier passage), Mes analyses 6/7/7/6/7, Structuration 7/8/7/6/6. Les défauts restants touchent surtout des composants communs (journal, SHAP, filtres, tableaux, étapier, barres), dont la modification sortait du périmètre de chaque PR, et le téléphone.
+- **Titre de Stratégies** : « Stratégies et backtesting » gardé (évaluation de Dali), ADR-104 D9.
+- **Glossaire** : « courbe de drawdown » non ajouté ; SHAP et LIME sans bulle dans le panneau « Explicabilité » (fiches incomplètes au regard du test EXT-77).
+- **Mots visibles** : en hausse sur Stratégies (nouvelles mesures) et en baisse sur l'Agent IA.
+- **Captures de rôles** committées par erreur dans deux commits de documentation (journal du 23/11).
+- **CI** à rejouer sur les PR #85 à #89 dès le retour des minutes (ADR-032).
+- **Instabilités sous charge** (pas de la mission) : `GlobalSearch.test.tsx` et `LoginPage.test.tsx` ont échoué une fois chacun dans un passage groupé de Vitest, et réussi seuls ; dans les séries réelles, une coupure DNS (`www.ecb.europa.eu`), une coupure réseau (`ERR_NETWORK_CHANGED`) et une page de connexion trop lente (swap) ont été rejouées avec succès.
+
+### 7.8 Questions probables du jury
+
+1. **« Pourquoi le taux de réussite n'est-il pas calculé dans le navigateur ? »** Une formule côté interface échapperait aux fiches de `docs/formules.md` et aux tests du moteur ; elle est calculée une fois, dans market-engine, à partir du journal des ordres, et testée sur un exemple fait à la main (F-STR-13).
+2. **« Comment comptez-vous une opération quand une vente est fractionnée ? »** Une position va d'un achat à la vente qui ramène la quantité à zéro : les ventes fractionnées forment une seule position ; une position ouverte à la fin n'est pas comptée, et l'écran le dit.
+3. **« Vous avez modifié un calcul existant (F-STR-09) : pourquoi ? »** Il retirait deux fois la fourchette et l'impact ; un test le prouve (somme des résultats ≠ variation de la valeur) et échoue sans la correction.
+4. **« Pourquoi l'agent est-il présenté comme battu par sa référence ? »** Parce qu'il l'est sur la période de test : le verdict suit la même règle que la phrase « À retenir », il n'est jamais caché.
+5. **« Pourquoi ne pas avoir pris le titre demandé pour Stratégies ? »** Il faisait passer l'évaluation de Dali sous son seuil ; baisser un seuil pour faire passer une page est interdit (règle 12).
+6. **« Comment prouvez-vous que la refonte n'a rien cassé ? »** Inventaire avant/après rejoué, quatre séries réelles complètes (≈ 300 parcours chacune), suite d'interface, Vitest, Dali, Lighthouse et requêtes mesurés avant et après.
+7. **« Pourquoi un sous-agent pour juger le design ? »** Pour un regard qui ne voit que les captures et la référence, pas le code : ses notes sont rapportées telles quelles, écarts compris.

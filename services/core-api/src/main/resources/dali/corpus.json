@@ -570,10 +570,10 @@
   {
    "id": "page:/structuring",
    "kind": "PAGE",
-   "title": "Structuration",
-   "text": "Comparer des portefeuilles modèles et adopter une politique de répartition. Portefeuilles modèles, politiques de diversification et produits structurés simples.",
+   "title": "Structuration financière",
+   "text": "Construisez et consultez des modèles de portefeuille et des produits structurés. Portefeuilles modèles, politiques de diversification et produits structurés simples.",
    "link": "/structuring",
-   "source": "La page Structuration",
+   "source": "La page Structuration financière",
    "audience": "structuring:manage|structuring:read"
   },
   {
@@ -741,10 +741,10 @@
   {
    "id": "section:/structuring",
    "kind": "PAGE",
-   "title": "Les onglets de la page Structuration",
-   "text": "La page Structuration se lit en onglets : « Portefeuilles modèles », « Politiques », « Produits structurés », « Méthode ».",
+   "title": "Les onglets de la page Structuration financière",
+   "text": "La page Structuration financière se lit en onglets : « Portefeuilles modèles », « Politiques », « Produits structurés », « Construire un modèle », « Méthode ».",
    "link": "/structuring",
-   "source": "La page Structuration",
+   "source": "La page Structuration financière",
    "audience": "structuring:manage|structuring:read"
   },
   {

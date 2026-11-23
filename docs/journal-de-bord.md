@@ -5,6 +5,24 @@
 
 ---
 
+## 23/11/2026 (soir) — Structuration lisible (EXT-236, quatrième page) ; fin de la mission EXT-236 et EXT-237
+
+Branche `feat/ext236-structuration`, partie de `main` `b18cca0a`. Décisions : ADR-104 D12. Rapport final : `docs/rapport/rapport-ext236.md`.
+
+### Fait
+
+- Titre « Structuration financière » (Dali vérifié), onglets métier agrandis (`Tabs isLarge`), onglet « Construire un modèle » : étapier, paramètres 40 %, aperçu 60 % (total, anneau, barre des parts saisies) ; modèle ouvert en panneaux, choix de la répartition dans son panneau.
+- Critique (sous-agent n° 3, trois passages) : 6/7/7/5/6 → 7/8/7/6/6 ; écart noté.
+- Vérification : lint, typecheck, Vitest 1 851, interface 464, infrastructure 54, Dali 97,0 / 80,0 / 80,0 % ; série réelle 300 réussis + 1 échec (parcours de la fenêtre de construction oublié, corrigé, 2 réussis), budget 8 ; Lighthouse 99 et 98, accessibilité 100 ; 6 requêtes, aucune 429.
+- Mission EXT-236 et EXT-237 terminée : PR #85 à #89 ; sous-agents : 3 (un par page pour Stratégies, Agent IA, Mes analyses ; le troisième a aussi relu la Structuration).
+
+### Problèmes ouverts
+
+- Seuil de 8 sur 10 de la critique non atteint partout (rapport § 7.7) ; pistes dans des composants communs.
+- CI à rejouer sur les PR #75 à #89 dès le retour des minutes (ADR-032).
+
+---
+
 ## 23/11/2026 (fin d'après-midi) — Mes analyses lisible (EXT-236, troisième page)
 
 Branche `feat/ext236-mes-analyses`, partie de `main` `516ac678`. Décisions : ADR-104 D11. Rapport : § 5.

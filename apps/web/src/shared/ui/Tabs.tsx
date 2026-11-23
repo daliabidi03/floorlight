@@ -30,10 +30,21 @@ interface TabsProps<T extends string> {
    * instrument, EXT-230) : il porte l'identité et les actions, toujours à portée, téléphone compris.
    */
   isAsideAlwaysShown?: boolean;
+  /**
+   * Des onglets métier, en tête d'un espace de travail (Structuration, ADR-104) : même barre
+   * soulignée (ADR-049 D1), en plus grand (16 px, 48 px de haut, soulignement de 3 px).
+   */
+  isLarge?: boolean;
 }
 
+/** Ce qui ne change pas d'une taille à l'autre : couleurs, soulignement, focus. */
 const TRIGGER =
-  "-mb-px min-h-10 shrink-0 border-b-2 border-transparent px-4 text-sm whitespace-nowrap text-text-muted transition-colors duration-[var(--duration-fast)] hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent data-[state=active]:border-accent data-[state=active]:font-medium data-[state=active]:text-text motion-reduce:transition-none";
+  "-mb-px shrink-0 border-transparent whitespace-nowrap text-text-muted transition-colors duration-[var(--duration-fast)] hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent data-[state=active]:border-accent data-[state=active]:font-medium data-[state=active]:text-text motion-reduce:transition-none";
+const TRIGGER_SIZES = {
+  default: "min-h-10 border-b-2 px-4 text-sm",
+  /** La variante agrandie (`isLarge`) : seules la taille, la hauteur et l'épaisseur changent. */
+  large: "min-h-12 border-b-[3px] px-5 text-base",
+};
 
 /**
  * Les onglets de toute l'application (lot 9, ADR-049 D1) : un seul composant, un seul style, une
@@ -50,6 +61,7 @@ export function Tabs<T extends string = string>({
   stickyTopClassName,
   aside,
   isAsideAlwaysShown = false,
+  isLarge = false,
 }: TabsProps<T>) {
   const list = useRef<HTMLDivElement>(null);
   const edges = useScrollEdges(list, items.length);
@@ -81,7 +93,11 @@ export function Tabs<T extends string = string>({
       )}
     >
       {items.map((item) => (
-        <RadixTabs.Trigger key={item.value} value={item.value} className={TRIGGER}>
+        <RadixTabs.Trigger
+          key={item.value}
+          value={item.value}
+          className={classNames(TRIGGER, TRIGGER_SIZES[isLarge ? "large" : "default"])}
+        >
           {item.label}
         </RadixTabs.Trigger>
       ))}

@@ -37,7 +37,7 @@ const ITEMS: MethodItem[] = [
  */
 export function StructuringMethodTab() {
   return (
-    <Card title="Méthode et formules" headingLevel={2}>
+    <Card isPanel title="Méthode et formules" headingLevel={2}>
       <dl className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {ITEMS.map((item) => (
           <div key={item.title} className="flex flex-col gap-1">
