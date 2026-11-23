@@ -139,7 +139,7 @@ Mêmes polices, aucune nouvelle.
 ## 4. Éléments signature
 
 1. **Bandeau des cotations** (ticker) en haut : défile, se met en pause au survol, désactivé si `prefers-reduced-motion`.
-2. **Horloge de séance** dans la barre du haut : une seule pastille (EXT-132) avec l'heure, les places en séance et le mode des données (Simulé / Rejeu / Réel différé), toujours visibles ; un clic ouvre le détail (heure et jour, séance, mode expliqué, chaque place avec son état).
+2. **Horloge de séance** dans la barre du haut : une pastille (EXT-132) avec les places en séance (« 14/71 » sur « marchés ouverts ») et l'heure, toujours visibles ; à côté, le badge de provenance des données (Simulé / Rejeu / Réel différé, tel que le moteur le dit, jamais « temps réel » s'il ne l'est pas) ; un clic sur la pastille ouvre le détail (heure et jour, séance, mode expliqué, chaque place avec son état). Disposition de l'image 5 d'EXT-236-R2 (ADR-105 D2).
 3. **Feu de risque** (RSK-01) : avant la confirmation d'un ordre, carte avec jauge 0–100, couleur verte / orange / rouge, 3 raisons en une ligne chacune, VaR et exposition « avant → après ». Si un ordre est bloqué : message clair + bouton « Pourquoi ? ».
 4. **Bulle « C'est quoi ? »** (ⓘ) sur chaque indicateur et chaque terme financier : définition en une phrase et exemple chiffré, lus dans le **glossaire central** (un seul endroit, réutilisé par l'Académie), lien vers la leçon de l'Académie.
 5. **Ligne « À retenir »** sous chaque graphique : une phrase calculée à partir des données. Exemple : « Votre portefeuille a perdu 3,2 % cette semaine, surtout à cause du pétrole. »
@@ -261,7 +261,7 @@ Relevée écran par écran sur les captures `docs/captures/design/avant-etape-bc
   - recherche dans les titres et période (24 h, 7 jours, 30 jours) ;
   - chaque titre mène aux fiches des instruments qu'il cite ;
   - « Voir plus de titres ».
-- **Barre du haut sur téléphone** (ADR-022 D12) : rien ne se chevauche de 320 à 1 280 px. Sous 640 px, l'heure sans les secondes, les places en icône, des espacements resserrés ; sous 768 px, le thème dans le menu du compte (640 px avant la cloche des notifications) ; sous 420 px, le mode des données en icône (380 px avant la cloche des notifications, EXT-53, qui a ajouté un bouton de 40 px) ; sous 1 280 px, la recherche en icône. Ce qui devient icône garde son nom pour les lecteurs d'écran.
+- **Barre du haut sur téléphone** (ADR-022 D12, ADR-105 D2) : rien ne se chevauche de 320 à 1 920 px. Les libellés apparaissent selon la place réellement laissée par la barre latérale (requêtes de conteneur) : la page courante dès 704 px de barre, la rubrique en plus dès 1 120 px ; « Passer un ordre » en toutes lettres dès 736 px (« Ordre » et son icône en dessous) ; la pastille de séance complète dès 832 px (le point et l'heure en dessous) ; nom et rôle du compte dès 1 296 px ; « Demander à Dali » dès 1 408 px. Sous 1 280 px de fenêtre, la recherche en loupe encadrée ; sur un téléphone, dans le dock. La provenance des données est toujours écrite (« Différé » sous 360 px). Ce qui devient icône garde son nom pour les lecteurs d'écran.
 - **Tableaux d'administration** (refonte 2, ADR-022 D11 : comptes, journal d'audit, données de marché) :
   - **Barre** : la recherche globale à gauche ; à droite « Vues », « Colonnes » et « Exporter en CSV » ;
   - **Filtres** : dans la fenêtre « Filtres » pour les données de marché (B3, ADR-022 D14) ; repliés derrière « Filtres avancés » (`FilterPanel`) pour les comptes et le journal ; filtres actifs en pastilles dessous ; un tableau filtré dans le navigateur dit combien de lignes il montre (« 12 flux affichés sur 74 ») ;
@@ -521,7 +521,7 @@ Les références données le 10/11/2026 servent de **principes**, jamais de mod�
 
 | Principe | Où il est appliqué |
 |---|---|
-| Barre du haut : recherche en pilule avec son raccourci, l'action principale en pilule | `TopBar` : « Rechercher un actif » et « Ctrl K » ; « Passer un ordre » dès 1 280 px (plus étroit, elle chevauchait l'horloge de séance), pour qui peut trader |
+| Barre du haut : recherche en pilule avec son raccourci, l'action principale en pilule | `TopBar` : « Rechercher » et « Ctrl K » ; « Passer un ordre » pour qui peut trader, en icône quand la barre manque de place (composition de l'image 5 d'EXT-236-R2 depuis le 23/11/2026, ADR-105 D2) |
 | Rangée de cartes défilante : logo, nom, place, classe, dernier chiffre en gras, flèches | liste de suivi du tableau de bord (`CardRow`) ; les flèches s'effacent quand tout tient |
 | Grille de quatre cartes : titre en gras et chevron, onglets en pilules, aperçu, une ligne, information discrète | « Ce que l'on fait dans la salle » (Découvrir) : image d'archive en aperçu, filtre par thème ; sur téléphone, l'image passe en vignette à gauche |
 | Pied de page à colonnes : marque, langue, sources, titres en petites capitales grises, bannière finale | `SiteFooter` : « Français · formats fr-FR », sources officielles lues dans l'API, bannière « En pleine lumière » sur une ligne |
@@ -543,7 +543,7 @@ D'après les principes d'une capture de référence décrite dans la demande (no
 |---|---|
 | Surfaces | fond `--bg` presque noir, cartes `--surface-1` à peine plus claires, bordure d'un pixel, rayon de carte 18 px, de boîte de dialogue 20 px, aucune ombre lourde ; un seul accent or ; vert et rouge seulement pour un gain, une perte ou le sens d'un ordre |
 | Barre latérale | logo et devise courte, recherche en pilule, groupes titrés, entrées en minuscules (14 px) avec une icône Lucide au trait (18 px, trait 1,75, une seule famille, EXT-133), entrée active en pilule claire (`--pill-active`), liste de suivi compacte aux vraies cotations, repliable |
-| Barre du haut | une pastille de séance (heure, places en séance, mode des données ; détail au clic), la puce des alertes de prix, un seul bouton principal blanc (`--button-primary`), puis Dali, la cloche (« 9+ » au plus) et le compte avec son avatar rond (EXT-132) |
+| Barre du haut | refaite par EXT-236-R2 (image 5, ADR-105 D2) : trois zones sur 64 px — l'emplacement (rubrique / page) à gauche ; la recherche avec « ⌘K » ; puis la pastille de séance (places ouvertes et heure, détail au clic), le badge de provenance, la puce des alertes de prix, « Passer un ordre » (seul bouton plein, émeraude `--gain`), Dali (contour et étincelle violets, couleur de l'IA), la cloche (pastille rouge, « 9+ » au plus) et le profil (avatar, nom et rôle, chevron) ; cases de 40 px, coins de 8 px |
 | Téléphone | dock flottant opaque : cinq entrées à images et la recherche |
 | Grands chiffres | décimales atténuées (`MutedDecimals`) ; chiffres de tableau en police mono, alignés à droite |
 | Tableau de bord | ligne de contexte (portefeuille, badges, onglets soulignés Vue d'ensemble · Positions · Marchés · Mes widgets) ; rangée principale « Gain / perte » (barres verticales or et gris, feu de risque en pilule, quatre valeurs clés) et valeur du portefeuille (très grande, courbe fine sur grille pointillée, réticule, périodes 1J à Tout) ; bande de sept indicateurs avec ⓘ et mini-barres ; derniers ordres avec recherche |
