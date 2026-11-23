@@ -14,6 +14,9 @@ import { positionChanges } from "../utils/agent-text";
 
 // Lightweight Charts à la demande (EXT-233) : dans le paquet de la page, il retardait tout son
 // premier affichage (Lighthouse téléphone : LCP 1,9 → 3,9 s)
+/** Le graphique au centre du terminal (EXT-236) : plus haut que les 360 px d'une fiche instrument. */
+const DECISIONS_CHART_HEIGHT = 460;
+
 const PriceChart = lazy(async () => ({
   default: (await import("@/features/markets/components/PriceChart")).PriceChart,
 }));
@@ -30,7 +33,7 @@ export function AgentDecisionsChartCard({ run }: { run: AgentRunResponse }) {
   const period = `du ${formatDate(run.testFirstDay)} au ${formatDate(run.testLastDay)}`;
   const changes = positionChanges(run.decisions).length;
   return (
-    <Card title="Cours et décisions" headingLevel={2}>
+    <Card isPanel title="Cours et décisions" headingLevel={2}>
       <div className="flex flex-col gap-3">
         <p className="text-sm text-text-muted">
           {run.symbol}, {period} ·{" "}
@@ -38,7 +41,7 @@ export function AgentDecisionsChartCard({ run }: { run: AgentRunResponse }) {
         </p>
         {chart.isLoading && (
           <div aria-busy="true">
-            <CandleSkeleton className="h-[360px] w-full" />
+            <CandleSkeleton className="h-[460px] w-full" />
           </div>
         )}
         {!chart.isLoading && chart.hasError && (
@@ -59,7 +62,7 @@ export function AgentDecisionsChartCard({ run }: { run: AgentRunResponse }) {
             <Suspense
               fallback={
                 <div aria-busy="true">
-                  <CandleSkeleton className="h-[360px] w-full" />
+                  <CandleSkeleton className="h-[460px] w-full" />
                 </div>
               }
             >
@@ -71,6 +74,7 @@ export function AgentDecisionsChartCard({ run }: { run: AgentRunResponse }) {
                 timezone={timezone}
                 visibleBars={chart.bars.length}
                 markers={chart.markers}
+                priceHeight={DECISIONS_CHART_HEIGHT}
                 description={`Graphique en chandeliers du cours de ${chart.instrument.name}, une bougie par jour, ${period}, avec les décisions de l'agent.`}
               />
             </Suspense>

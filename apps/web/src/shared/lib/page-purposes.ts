@@ -40,7 +40,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/profile": "Votre identité, vos résultats, votre sécurité et vos données.",
   // Laboratoire
   "/strategies": "Concevez, testez et comparez vos stratégies sur des données historiques.",
-  "/ai-agent": "Entraîner un agent qui trade seul, et lire ses décisions.",
+  "/ai-agent": "Entraînez et évaluez un agent de trading sur des données historiques.",
   "/my-analyses": "Retrouver vos calculs : backtests, stress tests, analyses.",
   // Apprendre
   "/academy": "Apprendre la finance de marché, leçon par leçon.",

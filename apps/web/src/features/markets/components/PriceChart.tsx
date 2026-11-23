@@ -54,6 +54,8 @@ interface PriceChartProps {
   markers?: ChartMarker[];
   /** Première et dernière bougies visibles (indices dans `bars`), à chaque zoom ou défilement */
   onVisibleRangeChange?: (range: VisibleRange) => void;
+  /** Hauteur du panneau des prix, 360 px par défaut ; plus haute dans un espace de travail (EXT-236). */
+  priceHeight?: number;
 }
 
 const NO_INDICATORS: ChartIndicator[] = [];
@@ -245,7 +247,8 @@ export function PriceChart(props: PriceChartProps) {
   const indicators = props.indicators ?? NO_INDICATORS;
   const markers = props.markers ?? NO_MARKERS;
   const layout = indicatorLayout(indicators);
-  const height = CHART_HEIGHT + ownPaneCount(indicators) * INDICATOR_PANE_HEIGHT;
+  const height =
+    (props.priceHeight ?? CHART_HEIGHT) + ownPaneCount(indicators) * INDICATOR_PANE_HEIGHT;
   const containerRef = useRef<HTMLDivElement>(null);
   const partsRef = useRef<ChartParts | null>(null);
   const drawnRef = useRef<ChartBar[]>([]);

@@ -265,7 +265,7 @@
    "id": "page:/ai-agent",
    "kind": "PAGE",
    "title": "Agent de trading IA",
-   "text": "Entraîner un agent qui trade seul, et lire ses décisions. Configuration de l'agent, journal de ses décisions et explications.",
+   "text": "Entraînez et évaluez un agent de trading sur des données historiques. Configuration de l'agent, journal de ses décisions et explications.",
    "link": "/ai-agent",
    "source": "La page Agent de trading IA",
    "audience": "ai:use"

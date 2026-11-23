@@ -12,7 +12,7 @@ import { HorizontalBars } from "@/shared/ui/charts/HorizontalBars";
  */
 export function AgentScoreboard({ run }: { run: AgentRunResponse }) {
   return (
-    <Card title="Face à ses références" headingLevel={2}>
+    <Card isPanel title="Face à ses références" headingLevel={2}>
       <div className="flex flex-col gap-5">
         <section aria-labelledby="agent-rendements" className="flex flex-col gap-2">
           <h3 id="agent-rendements" className="text-sm font-medium text-text">

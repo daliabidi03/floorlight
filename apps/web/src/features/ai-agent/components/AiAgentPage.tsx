@@ -1,3 +1,4 @@
+import { Bot, SlidersHorizontal } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { useSearchParams } from "react-router";
 
@@ -10,15 +11,18 @@ import {
 } from "@/features/strategies/utils/instrument-filter";
 import type { AgentAlgorithm } from "@/shared/lib/api/generated/ai-service";
 import { Button } from "@/shared/ui/Button";
+import { buttonClassNames } from "@/shared/ui/button-styles";
 import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { JobProgress } from "@/shared/ui/JobProgress";
 import { Notice } from "@/shared/ui/Notice";
-import { PageHeader } from "@/shared/ui/PageHeader";
+import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
+import { WorkspaceSection } from "@/shared/ui/WorkspaceSection";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { classNames } from "@/shared/lib/class-names";
 import { QuietCardsContext } from "@/shared/lib/surface";
 
 import { useAgentRun, useAgentRuns, useStartAgentTraining } from "../hooks/useAgentRuns";
@@ -32,10 +36,13 @@ import { AgentRunsNav } from "./AgentRunsNav";
 const AgentRunResult = lazy(async () => ({
   default: (await import("./AgentRunResult")).AgentRunResult,
 }));
+const AgentRunSources = lazy(async () => ({
+  default: (await import("./AgentRunResult")).AgentRunSources,
+}));
 
 const ALGORITHMS: { value: AgentAlgorithm; label: string }[] = (
   Object.keys(AGENT_METHODS) as AgentAlgorithm[]
-).map((value) => ({ value, label: AGENT_METHODS[value].label }));
+).map((value) => ({ value, label: value }));
 
 /**
  * L'agent de trading (IA-AGT-01 à 04) : il apprend sur le passé d'un instrument, puis décide seul
@@ -57,21 +64,52 @@ export function AiAgentPage() {
     range === null ? null : historyShortfall(range, AGENT_MIN_SESSIONS, "entraîner l'agent");
   return (
     <QuietCardsContext value={true}>
-      <div className="flex flex-col gap-6">
-        <PageHeader
-          title="Agent de trading IA"
-          badges={<DataBadge kind="simulated" />}
-          isDataFirst
-        />
-        <AgentGuide />
-        {/* L'espace de travail (EXT-233) : à gauche, l'entraînement et la navigation dans les
-            entraînements, collants ; au centre et à droite, l'entraînement ouvert ; dessous, son
-            journal. Mêmes proportions que Stratégies (ADR-103 D2). */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,6fr)_minmax(0,12fr)_minmax(0,7fr)]">
-          <div className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain xl:col-span-1">
-            <Card title="Entraîner l'agent" headingLevel={2}>
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-3">
+          <WorkspaceHeader
+            trail={[{ label: "Intelligence Lab" }, { label: "Agent IA" }]}
+            icon={<Bot size={22} />}
+            isCompact
+            title="Agent de trading IA"
+            purpose="Entraînez et évaluez un agent de trading sur des données historiques."
+            badges={<DataBadge kind="simulated" />}
+            actions={
+              run !== null ? (
+                <a
+                  href="#entrainer-l-agent"
+                  className={buttonClassNames("secondary", "md", "lg:hidden")}
+                >
+                  <SlidersHorizontal size={16} aria-hidden="true" />
+                  Nouvel entraînement
+                </a>
+              ) : undefined
+            }
+          />
+          {/* Ce que l'agent est, et n'est pas, dit dès l'en-tête (§ 5.A de la demande) */}
+          <p className="flex w-full max-w-none flex-wrap items-center gap-x-2 gap-y-1 rounded-field border border-border bg-surface-1 px-4 py-2.5 text-sm text-text-muted">
+            <span className="font-medium text-text">
+              Simulation : capital virtuel, aucune exécution réelle.
+            </span>
+            <span>Aide à la décision et à l'analyse — ne constitue pas un ordre de trading.</span>
+          </p>
+        </div>
+        {/* L'espace de travail (EXT-233, EXT-236) : à gauche, l'entraînement et les entraînements
+            précédents, collants (22 %) ; au centre (52 %), le verdict, les résultats comparatifs, le cours
+            et le comportement ; à droite (26 %), la performance, la fiche, l'explicabilité et les
+            limites ; dessous, le journal puis l'explication de la décision choisie. */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,22fr)_minmax(0,52fr)_minmax(0,26fr)]">
+          {/* Sur un écran étroit, un entraînement ouvert passe avant le formulaire : l'essentiel
+              d'abord ; le bouton de l'en-tête y mène */}
+          <div
+            id="entrainer-l-agent"
+            className={classNames(
+              "flex min-w-0 scroll-mt-4 flex-col gap-6 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain xl:col-span-1",
+              run !== null && "order-last lg:order-none",
+            )}
+          >
+            <Card isPanel title="Entraîner l'agent" headingLevel={2}>
               <form
-                className="flex flex-wrap items-end gap-4"
+                className="flex flex-col gap-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   training.start(symbol, algorithm);
@@ -92,16 +130,15 @@ export function AiAgentPage() {
                   options={ALGORITHMS}
                   className="w-full"
                 />
+                <AgentMethodCard algorithm={algorithm} />
                 <Button
                   type="submit"
+                  className="w-full justify-center"
                   disabled={training.isStarting || isRunning || shortfall !== null}
                 >
                   {training.isStarting ? "Envoi…" : "Entraîner"}
                 </Button>
               </form>
-              <div className="mt-4">
-                <AgentMethodCard algorithm={algorithm} />
-              </div>
               {training.problem !== null && (
                 <div className="mt-4">
                   <Notice tone="error" title="Entraînement refusé">
@@ -164,6 +201,18 @@ export function AiAgentPage() {
             </div>
           )}
         </div>
+        {/* Le guide de l'agent, en complément, sous l'espace de travail (EXT-236) */}
+        <WorkspaceSection
+          title="Pour aller plus loin"
+          subtitle="Ce qu'est l'agent, comment il apprend et décide."
+        >
+          <AgentGuide />
+          {run !== null && (
+            <Suspense fallback={null}>
+              <AgentRunSources run={run} />
+            </Suspense>
+          )}
+        </WorkspaceSection>
       </div>
     </QuietCardsContext>
   );
