@@ -108,8 +108,9 @@ test.describe("structuration sur la plateforme démarrée", () => {
     const modelName = `Anneau ${String(Date.now())}`;
     await signIn(page, "analyste@floorlight.test");
     await openStructuring(page);
+    // La construction est un onglet (EXT-236) : le bouton des portefeuilles y mène
     await page.getByRole("button", { name: "Construire un modèle" }).click();
-    const dialog = page.getByRole("dialog");
+    const dialog = page.getByRole("region", { name: "Paramètres du modèle" });
     await dialog.getByLabel("Nom").fill(modelName);
     await dialog.getByLabel("Symbole 1").fill("AAPL");
     await dialog.getByLabel("Part 1 (%)").fill("70");
