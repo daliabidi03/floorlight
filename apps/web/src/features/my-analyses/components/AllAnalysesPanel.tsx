@@ -1,7 +1,7 @@
 import { Ban, CircleCheck, CircleX, Clock, LoaderCircle } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 
-import { formatDateTime } from "@/shared/i18n/format";
+import { formatDate } from "@/shared/i18n/format";
 import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
@@ -13,13 +13,12 @@ import {
   ANALYSIS_STATUSES,
   ANALYSIS_TYPES,
   type AnalysisEntry,
-  type AnalysisFilters,
   type AnalysisStatus,
   type AnalysisType,
   filterAnalyses,
 } from "../utils/analysis-index";
+import { ANALYSIS_URL_PARAMS, filtersOf, PERIODS } from "../utils/analysis-url-filters";
 import { entryKeyOf } from "../utils/analysis-preview";
-import { DetailedExport } from "./DetailedExport";
 
 const STATUS_ICONS: Record<AnalysisStatus, { Icon: typeof Clock; className: string }> = {
   DONE: { Icon: CircleCheck, className: "text-gain-text" },
@@ -28,19 +27,6 @@ const STATUS_ICONS: Record<AnalysisStatus, { Icon: typeof Clock; className: stri
   FAILED: { Icon: CircleX, className: "text-loss-text" },
   CANCELLED: { Icon: Ban, className: "text-text-muted" },
 };
-const PERIODS = [
-  { value: "", label: "Toute la période" },
-  { value: "7", label: "7 derniers jours" },
-  { value: "30", label: "30 derniers jours" },
-  { value: "90", label: "90 derniers jours" },
-];
-/** Paramètres de l'adresse : un filtre choisi survit au rechargement et se partage. */
-const PARAMS = { type: "type", status: "statut", days: "periode", text: "q" } as const;
-
-function known<Key extends string>(values: Record<Key, string>, value: string | null): Key | "" {
-  return value !== null && value in values ? (value as Key) : "";
-}
-
 interface AllAnalysesPanelProps {
   entries: AnalysisEntry[];
   onOpenPrediction: (id: string) => void;
@@ -62,28 +48,21 @@ export function AllAnalysesPanel({
   onPreview,
 }: AllAnalysesPanelProps) {
   const [params, setParams] = useSearchParams();
-  const filters: AnalysisFilters = {
-    type: known<AnalysisType>(ANALYSIS_TYPES, params.get(PARAMS.type)),
-    status: known<AnalysisStatus>(ANALYSIS_STATUSES, params.get(PARAMS.status)),
-    days: PERIODS.some((period) => period.value === params.get(PARAMS.days))
-      ? (params.get(PARAMS.days) ?? "")
-      : "",
-    text: params.get(PARAMS.text) ?? "",
-  };
+  const filters = filtersOf(params);
   const shown = filterAnalyses(entries, filters, new Date());
   const presentTypes = (Object.keys(ANALYSIS_TYPES) as AnalysisType[]).filter((type) =>
     entries.some((entry) => entry.type === type),
   );
   const isFiltered = Object.values(filters).some((value) => value !== "");
 
-  function setFilter(key: keyof typeof PARAMS, value: string) {
+  function setFilter(key: keyof typeof ANALYSIS_URL_PARAMS, value: string) {
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
         if (value === "") {
-          next.delete(PARAMS[key]);
+          next.delete(ANALYSIS_URL_PARAMS[key]);
         } else {
-          next.set(PARAMS[key], value);
+          next.set(ANALYSIS_URL_PARAMS[key], value);
         }
         return next;
       },
@@ -95,7 +74,7 @@ export function AllAnalysesPanel({
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
-        Object.values(PARAMS).forEach((param) => {
+        Object.values(ANALYSIS_URL_PARAMS).forEach((param) => {
           next.delete(param);
         });
         return next;
@@ -136,11 +115,25 @@ export function AllAnalysesPanel({
   return (
     // Les filtres suivent la largeur de la liste (EXT-234) : quatre de front quand elle a la place
     <div className="@container flex flex-col gap-4">
+      {/* La recherche d'abord, puis les filtres (EXT-236) : deux de front dans la colonne,
+          trois quand elle a la place */}
       <div
         role="group"
         aria-label="Filtres des analyses"
-        className="grid gap-3 @md:grid-cols-2 @4xl:grid-cols-4"
+        className="grid gap-3 @xs:grid-cols-2 @3xl:grid-cols-3"
       >
+        <div className="@xs:col-span-2 @3xl:col-span-3">
+          <TextField
+            label="Instrument ou titre"
+            type="search"
+            value={filters.text}
+            maxLength={60}
+            placeholder="KO, Hausse des taux…"
+            onChange={(event) => {
+              setFilter("text", event.target.value);
+            }}
+          />
+        </div>
         <SelectField
           label="Type"
           value={filters.type}
@@ -168,21 +161,12 @@ export function AllAnalysesPanel({
         />
         <SelectField
           label="Période"
+          className="@xs:col-span-2 @3xl:col-span-1"
           value={filters.days}
           onChange={(event) => {
             setFilter("days", event.target.value);
           }}
           options={PERIODS}
-        />
-        <TextField
-          label="Instrument ou titre"
-          type="search"
-          value={filters.text}
-          maxLength={60}
-          placeholder="KO, Hausse des taux…"
-          onChange={(event) => {
-            setFilter("text", event.target.value);
-          }}
         />
       </div>
       <DataTable
@@ -191,6 +175,12 @@ export function AllAnalysesPanel({
         getRowId={entryKeyOf}
         csvFileName="mes-analyses"
         hasCardsOnPhone
+        csvOnlyColumns={[
+          { header: "Date", value: (entry) => entry.at },
+          { header: "Type", value: (entry) => ANALYSIS_TYPES[entry.type] },
+          { header: "Instrument", value: (entry) => entry.instrument ?? "" },
+          { header: "Statut", value: (entry) => ANALYSIS_STATUSES[entry.status] },
+        ]}
         emptyState={
           isFiltered ? (
             <EmptyState
@@ -218,39 +208,36 @@ export function AllAnalysesPanel({
           {
             key: "title",
             header: "Analyse",
-            render: (entry) => (
-              <span className="flex flex-col gap-1">
-                {title(entry)}
-                {entry.isSynthetic && <DataBadge kind="synthetic" />}
-              </span>
-            ),
-            sortValue: (entry) => entry.title,
-            csvValue: (entry) => entry.title,
-          },
-          {
-            key: "type",
-            header: "Type",
-            render: (entry) => ANALYSIS_TYPES[entry.type],
-            sortValue: (entry) => ANALYSIS_TYPES[entry.type],
-            csvValue: (entry) => ANALYSIS_TYPES[entry.type],
-          },
-          {
-            key: "instrument",
-            header: "Instrument",
-            render: (entry) => <span className="font-numeric">{entry.instrument ?? "—"}</span>,
-            sortValue: (entry) => entry.instrument ?? "",
-            csvValue: (entry) => entry.instrument ?? "",
-          },
-          {
-            key: "status",
-            header: "Statut",
+            // Une ligne dense (EXT-236) : le titre, puis le type et l'instrument, puis le statut ;
+            // dans le CSV, chacun reste une colonne à part
             render: (entry) => {
               const { Icon, className } = STATUS_ICONS[entry.status];
+              // L'analyse ouverte à droite : un filet émeraude à gauche de sa ligne (EXT-236)
+              const isOpen = entryKeyOf(entry) === previewedKey;
               return (
-                <span className="flex flex-col">
-                  <span className={`inline-flex items-center gap-1 ${className}`}>
-                    <Icon size={14} aria-hidden="true" />
+                <span
+                  className={
+                    isOpen
+                      ? "-ml-2 flex flex-col gap-0.5 border-l-2 border-gain py-1 pl-2 font-semibold"
+                      : "-ml-2 flex flex-col gap-0.5 border-l-2 border-transparent py-1 pl-2"
+                  }
+                >
+                  {title(entry)}
+                  <span className="text-xs text-text-muted">
+                    {ANALYSIS_TYPES[entry.type]}
+                    {entry.instrument !== null && (
+                      <>
+                        {" · "}
+                        <span className="font-numeric">{entry.instrument}</span>
+                      </>
+                    )}
+                    {" · "}
+                    <span className="font-numeric">{formatDate(entry.at)}</span>
+                  </span>
+                  <span className={`inline-flex items-center gap-1 text-xs ${className}`}>
+                    <Icon size={12} aria-hidden="true" />
                     {ANALYSIS_STATUSES[entry.status]}
+                    {entry.isSynthetic && <DataBadge kind="synthetic" />}
                   </span>
                   {entry.detail !== null && entry.status !== "DONE" && (
                     <span className="text-xs text-text-muted">{entry.detail}</span>
@@ -258,16 +245,8 @@ export function AllAnalysesPanel({
                 </span>
               );
             },
-            sortValue: (entry) => ANALYSIS_STATUSES[entry.status],
-            csvValue: (entry) => ANALYSIS_STATUSES[entry.status],
-          },
-          {
-            key: "at",
-            header: "Date",
-            isNumeric: true,
-            render: (entry) => formatDateTime(entry.at),
-            sortValue: (entry) => entry.at,
-            csvValue: (entry) => entry.at,
+            sortValue: (entry) => entry.title,
+            csvValue: (entry) => entry.title,
           },
           ...(onPreview === undefined
             ? []
@@ -279,7 +258,7 @@ export function AllAnalysesPanel({
                     const key = entryKeyOf(entry);
                     return (
                       <Button
-                        variant={key === previewedKey ? "secondary" : "ghost"}
+                        variant="ghost"
                         size="sm"
                         aria-pressed={key === previewedKey}
                         onClick={() => {
@@ -294,7 +273,6 @@ export function AllAnalysesPanel({
               ]),
         ]}
       />
-      <DetailedExport entries={shown} />
     </div>
   );
 }

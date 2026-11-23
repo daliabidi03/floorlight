@@ -41,7 +41,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   // Laboratoire
   "/strategies": "Concevez, testez et comparez vos stratégies sur des données historiques.",
   "/ai-agent": "Entraînez et évaluez un agent de trading sur des données historiques.",
-  "/my-analyses": "Retrouver vos calculs : backtests, stress tests, analyses.",
+  "/my-analyses": "Retrouvez, consultez et exportez vos travaux d'analyse.",
   // Apprendre
   "/academy": "Apprendre la finance de marché, leçon par leçon.",
   "/academy/lessons/:slug": "Lire, manipuler, puis répondre au quiz.",

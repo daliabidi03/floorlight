@@ -108,12 +108,14 @@ describe("Mes analyses : toutes sur une liste (EXT-30)", () => {
     ).toHaveAttribute("aria-pressed", "true");
     const preview = screen.getByRole("region", { name: FIRST.name });
     expect(preview).toHaveTextContent("Manuelle");
-    expect(within(preview).getByRole("region", { name: "Réglages" })).toHaveTextContent(
-      "10 000,00 USD",
-    );
     expect(
       within(preview).getByRole("region", { name: "Rendement de chaque stratégie" }),
     ).toHaveTextContent("Croisement de moyennes mobiles+23,4 %");
+    // Les réglages sont dans l'onglet « Paramètres » du détail (EXT-236)
+    await user.click(within(preview).getByRole("tab", { name: "Paramètres" }));
+    expect(within(preview).getByRole("region", { name: "Réglages" })).toHaveTextContent(
+      "10 000,00 USD",
+    );
     expect(within(preview).getByRole("link", { name: "Fiche de KO" })).toHaveAttribute(
       "href",
       "/markets/KO",

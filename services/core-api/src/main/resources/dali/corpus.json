@@ -454,7 +454,7 @@
    "id": "page:/my-analyses",
    "kind": "PAGE",
    "title": "Mes analyses",
-   "text": "Retrouver vos calculs : backtests, stress tests, analyses. Backtests, prédictions, décisions de l'agent, stress tests et études actuarielles.",
+   "text": "Retrouvez, consultez et exportez vos travaux d'analyse. Backtests, prédictions, décisions de l'agent, stress tests et études actuarielles.",
    "link": "/my-analyses",
    "source": "La page Mes analyses",
    "audience": "strategy:run|ai:use|stress_test:run|actuarial:use"

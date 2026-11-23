@@ -106,3 +106,19 @@ Inventaire ADR-103 D6 rejoué : rien n'est retiré.
 | Journal et explication | carte pleine largeur, explication dessous | inchangé dans son ordre (côte à côte essayé : à 1 440 px, la colonne « Pourquoi » passait à un mot par ligne), en panneau |
 
 Demandé mais sans donnée (ADR-103 D8, inchangé) : courbes d'entraînement (récompense, perte), liste d'épisodes ; « nombre de seeds » : une seule graine, dite par la fiche et les limites ; validation glissante : absente, dite par les limites.
+
+## D11 — Mes analyses (EXT-236) : l'historique compact, le détail en onglets
+
+Inventaire ADR-103 D9 rejoué : rien n'est retiré.
+
+| Élément | Avant (EXT-234) | Après (EXT-236) |
+|---|---|---|
+| En-tête | titre 44 px, vignette d'archive, ⓘ | fil d'Ariane, pictogramme, titre à 28 px, objectif demandé (« Retrouvez, consultez et exportez vos travaux d'analyse. », Dali vérifié : 97,0 / 80,0 / 80,0 %), nombre d'analyses en pastille ; ⓘ gardé |
+| Grille de « Toutes » | 7/12 et 5/12 dès 1 280 px | **34 / 66 %** : l'historique compact à gauche, le détail à droite, collant |
+| Historique | filtres sur deux ou quatre colonnes, puis un tableau de six colonnes | panneau « Historique » : la recherche « Instrument ou titre » d'abord, puis type et statut côte à côte, période sur toute la largeur ; tableau de **deux colonnes** : l'analyse (titre sur toute la largeur ; « type · instrument · date » et le statut, avec la raison d'un échec, dessous ; un filet émeraude marque l'analyse ouverte) et « Voir », au même style sur chaque ligne. Le CSV garde chaque champ (date, type, instrument, statut en colonnes à part) |
+| Tri | par analyse, type, instrument, statut, date | par analyse ; la liste reste du plus récent au plus ancien ; type, statut, période et instrument restent des **filtres** (le tri par ces colonnes disparaît avec elles, décision notée) |
+| Détail | carte : type, badge d'origine, une ligne sans intitulés, actions, groupes de chiffres | panneau au titre de 20 px (`Card hasLargeTitle`), actions dans le bandeau (rouvrir, rapport PDF, téléchargement) ; **en-tête d'objet étiqueté** (type, instrument et lien vers sa fiche, date et heure, statut, origine en clair) ; puis les groupes en **onglets** « Vue d'ensemble », « Paramètres » (réglages), « Méthodologie » (modèle), seulement quand ils ont un contenu (une seule partie : pas d'onglets) ; dans la vue d'ensemble, le premier groupe en **grands chiffres**, la première valeur (le résultat) plus grande que ses références ; les onglets reviennent à « Vue d'ensemble » à chaque analyse (défaut trouvé par le test : un onglet absent de la suivante laissait le détail vide) |
+| Exports | CSV, export détaillé, dictionnaire, sous la liste | l'export CSV de la liste sous elle (il appartient au composant de tableau commun) ; **l'export détaillé, le dictionnaire et sa légende sous les deux colonnes**, sur les analyses affichées (filtres lus dans l'adresse, `analysis-url-filters.ts`) ; un menu déroulant demanderait de sortir l'export CSV du composant commun : décision prudente |
+| Onglets par type | inchangés | inchangés |
+
+Demandé mais sans donnée (ADR-103 D11, inchangé) : onglets « Résultats » et « Données et détails » distincts : les résumés n'ont pas d'autre contenu que les groupes déjà montrés ; graphique dans le détail : les résumés ne portent aucune série, le résultat complet s'ouvre par « Rouvrir ».

@@ -5,6 +5,19 @@
 
 ---
 
+## 23/11/2026 (fin d'après-midi) — Mes analyses lisible (EXT-236, troisième page)
+
+Branche `feat/ext236-mes-analyses`, partie de `main` `516ac678`. Décisions : ADR-104 D11. Rapport : § 5.
+
+### Fait
+
+- 34/66 : historique en panneau (recherche d'abord, liste à deux colonnes, analyse ouverte marquée) ; détail au titre de 20 px, en-tête d'objet étiqueté, onglets selon le contenu, résultat principal en grands chiffres ; exports détaillés sous les deux colonnes.
+- Défaut trouvé par le test et corrigé : un onglet absent de l'analyse suivante laissait le détail vide.
+- Critique (sous-agent n° 3, trois passages) : 6/6/5/4/6 → 6/7/7/6/7 ; corrections après le dernier passage ; écart noté.
+- Vérification : lint, typecheck, Vitest 1 850, interface 464, infrastructure 54, Dali 97,0 / 80,0 / 80,0 % ; série réelle 300 réussis + 1 échec réseau rejoué (7 réussis), budget 8 ; Lighthouse 97, accessibilité 100, CLS 0 ; 7 requêtes, aucune 429.
+
+---
+
 ## 23/11/2026 (après-midi) — Agent IA lisible (EXT-236, deuxième page)
 
 Branche `feat/ext236-agent-ia`, partie de `main` `caef956b`. Décisions : ADR-104 D10. Rapport : § 4.
