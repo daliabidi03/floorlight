@@ -221,14 +221,15 @@ test.describe("stratégies sur la plateforme démarrée", () => {
 
     await page.getByRole("button", { name: "Lancer le backtest" }).click();
     await expect(page).toHaveURL(/\?backtest=/, { timeout: BACKTEST_TIMEOUT_MS });
-    // Les règles : dans l'onglet « Explication » de l'analyse (EXT-236-R2, image 1)
+    // Les mesures dans l'onglet ouvert d'abord (« Vue d'ensemble »), puis les règles dans
+    // l'onglet « Explication » de l'analyse (EXT-236-R2, image 1)
+    await expect(
+      page.getByRole("table", { name: "Mesures de chaque stratégie" }).getByRole("columnheader"),
+    ).toHaveCount(6);
     await page.getByRole("tab", { name: "Explication" }).click();
     const rules = page.getByRole("region", { name: "Règles de chaque stratégie" });
     await expect(rules).toContainText("Tendance sur 50 séances");
     await expect(rules).toContainText("construite sans code");
-    await expect(
-      page.getByRole("table", { name: "Mesures de chaque stratégie" }).getByRole("columnheader"),
-    ).toHaveCount(6);
     expect(consoleProblems).toEqual([]);
   });
 
