@@ -5,6 +5,24 @@
 
 ---
 
+## 23/11/2026 (matin) — Métriques du backtest calculées par le moteur (EXT-237)
+
+Branche `feat/ext237-metriques-backtest`, partie de `main` `a6dbb173`. Décisions : ADR-104 D1 à D5. Demande : `docs/demandes/2026-11-23-intelligence-lab-lisibilite.md`. Formules : F-STR-09 (corrigée), F-STR-10, F-STR-13, F-STR-14.
+
+### Fait
+
+- market-engine : taux de réussite, positions gagnantes et perdantes, gain et perte moyens, meilleure et pire position, facteur de profit, rendement de chaque mois et série de drawdown, tirés du journal des ordres et de la courbe (`domain/backtest/performance.py`), gardés avec le backtest (`strategies[].performance`), null pour un backtest calculé avant. Aucun champ existant ne change (test de contrat).
+- Erreur trouvée et corrigée : `round_trips` (F-STR-09) retirait deux fois la fourchette et l'impact, déjà dans le prix exécuté ; test qui la reproduit (une vraie simulation finie en liquidités : somme des résultats = valeur finale − capital) ; exemple de `test_explanation.py` recalculé (+96 → +98, −54 → −52).
+- Non ajoutés : Calmar, facteur de récupération, tableau par scénario (aucune définition dans le projet, ADR-104 D4).
+- Vérification réelle : un backtest KO 2023 → 2026 par le gateway : 23 ordres = 11 positions refermées + 1 ouverte ; maximum de la série = drawdown maximal (0,124301) ; facteur de profit 1,63 = 5 × 603,59 / (6 × 307,65).
+- Vérification (ADR-032, sans CI) sur `741273a5` : lint, `npm run typecheck`, Vitest 1 842, suite d'interface 464, infrastructure 54 (corpus régénéré), Dali (core-api) sans échec, market-engine 1 471 (dont intégration) ; images market-engine, market-jobs et core-api (`en-ligne-ext237`, retour `retour-ext237`) ; série réelle 300 réussis, 1 échec environnemental (page de connexion non chargée en 2 min, machine en swap à 8,3 Go, `scenarios.spec.ts`) ; fichier rejoué : 2 réussis ; budget de requêtes seul : 8 réussis.
+
+### Prochaine étape
+
+- EXT-236, page par page : Stratégies (affiche les mesures d'EXT-237), Agent IA, Mes analyses, Structuration.
+
+---
+
 ## 22/11/2026 (nuit) — Structuration (EXT-235) ; fin de la mission EXT-232 à EXT-235
 
 Branche `feat/ext235-structuration`, partie de `main` `85a56e73`. Décisions : ADR-103 D12 à D14. Rapport : `docs/rapport/rapport-ext232-235.md`.
