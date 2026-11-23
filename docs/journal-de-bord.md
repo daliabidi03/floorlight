@@ -5,6 +5,21 @@
 
 ---
 
+## 24/11/2026 (nuit) — Stratégies d'après l'image 1 (EXT-236-R2, deuxième PR)
+
+Branche `feat/ext236r2-strategies`, partie de `main` `80f4b6be` (après la PR #90). Décisions : ADR-105 D3. Rapport : § 3.
+
+### Fait
+
+- Grille 24 / 51 / 25 ; gauche dans l'ordre de l'image (instrument, stratégies, paramètres, gestion du risque) ; centre : panneau de résultat (courbe puis chiffres) et onglets d'analyse ; droite : journal de stratégie (ce backtest, autres chiffres, frise des derniers backtests, avertissement) puis « Éprouver puis faire tourner ».
+- Composants communs, options facultatives : `Card isTitleOnOneLine`, `DataTable hasStickyFirstColumn` et `isHeaderWrapped`, `CollapsibleSection` (résumé replié seulement).
+- Critique (sous-agent n° 1, trois passages) : 7/7,5/7/7/7,5 → 8/8/7,5/8/8 → **8/8,5/8/8/8**.
+- Défaut existant corrigé : Marchés débordait de 11 px à 390 px (grille sans colonne explicite) ; parcours réel qui le reproduit.
+- Erreurs trouvées par la vérification et corrigées : un parcours réécrit lisait le tableau après avoir changé d'onglet ; Lighthouse 74 et CLS 0,515 sur un résultat ouvert (mise en page décidée à l'arrivée du résultat), corrigé par l'adresse : 95, CLS 0.
+- Vérification : lint, typecheck, Vitest 1 856, infrastructure 54, interface 464 ; série réelle 301 + rejeux (6, 8) ; après le correctif CLS, parcours ciblés 42 et budget 8 ; images `en-ligne-ext236r2s` (retour `retour-ext236r2s`) ; aucune 429.
+
+---
+
 ## 23/11/2026 (nuit) — En-tête global refait d'après l'image 5 (EXT-236-R2, première PR)
 
 Branche `feat/ext236r2-entete`, partie de `main` `cb92d513`. Demande : `docs/demandes/2026-11-23-ext236-r2.md`. Décisions : ADR-105 D1 (les cinq images décrites) et D2. Rapport : `docs/rapport/rapport-ext236-r2.md` § 2.

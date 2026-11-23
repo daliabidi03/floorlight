@@ -127,3 +127,89 @@ L'en-tête n'ajoute aucune lecture (emplacement calculé à partir de la carte d
 | Utilisateurs et rôles (admin) | 80, 98, 99 | 98 | 100 | 0 |
 
 Le premier passage de chaque page est froid (cache vide, machine en swap) ; la médiane est au-dessus du seuil de 90 partout, sous l'objectif de 95 sur le tableau de bord (91, puis 94 remesuré machine moins chargée) et Marchés (94). Avant la PR, ces deux pages n'ont pas été remesurées dans les mêmes conditions (non vérifié) : les rapports précédents donnaient 96 (tableau de bord, EXT-110) et 94 à 98 (Marchés, EXT-226).
+
+## 3. Stratégies (`/strategies`, PR `feat/ext236r2-strategies`)
+
+### 3.1 Actuel → référence
+
+| Zone | Actuel (après EXT-236, PR #86) | Référence (image 1) | Après |
+|---|---|---|---|
+| Grille | 23 / 52 / 25 % | ≈ 24 / 51 / 25 % | 24 / 51 / 25 % |
+| Gauche | préréglages en trois cartes, puis stratégies, instrument et période, protections, capital et frais | instrument, sélection des stratégies (catalogue et stratégie personnalisée en lignes à chevron), paramètres, gestion du risque, bouton pleine largeur | même ordre ; bibliothèque et constructeur en lignes à chevron ; préréglages en rangées serrées ; résumé de section seulement replié ; bouton pleine largeur |
+| Centre | six chiffres d'abord, courbe dans une carte à part, « analyse complémentaire » dessous | un panneau : symbole, période, état ; grande courbe ; rangée de chiffres ; onglets dessous | un panneau : nom (une ligne), « Terminé », rapport ; symbole et période ; « À retenir » puis la courbe ; résumé des performances avec le choix de la stratégie ; onglets Vue d'ensemble, Transactions, Risque, Explication |
+| Droite | gagnantes et perdantes, journal des ordres sur trois niveaux, robustesse | « Journal de stratégie » : paramètres, état, frise des derniers backtests, avertissement | « Journal de stratégie » : ce backtest, autres chiffres, frise, avertissement ; puis « Éprouver puis faire tourner » |
+| Sous la grille | « Comparer et comprendre », barre d'état, stratégies en direct | rien | les stratégies en direct seulement (le reste est dans les onglets et le journal) |
+
+### 3.2 Cinq différences visibles à l'œil nu
+
+1. **La courbe au centre du résultat** (1 440 px, premier écran) : « À retenir » puis la grande courbe dans le même panneau que le nom du backtest ; avant, six chiffres venaient d'abord et la courbe était une carte à part.
+2. **Des onglets sous le résultat** : « Vue d'ensemble », « Transactions », « Risque », « Explication » ; le tableau des mesures garde ses libellés en place quand il défile de côté.
+3. **Un « Journal de stratégie » à droite** : ce backtest (instrument, période, séances, durée, données, moteur), les autres chiffres, la frise des derniers backtests avec le backtest ouvert en bleu, l'avertissement.
+4. **La colonne de gauche dans l'ordre de l'image** : instrument d'abord, puis stratégies avec « Bibliothèque » et « Construire une stratégie » en lignes à chevron, puis paramètres et gestion du risque, bouton de lancement sur toute la largeur.
+5. **Le badge « Exécution simulée »** à côté du titre, et, sans résultat, un état vide qui reprend les quatre sections de gauche puis le lancement.
+
+### 3.3 Critique de design (sous-agent n° 1, image 1 et captures seulement)
+
+| Critère | Passage 1 | Passage 2 | Passage 3 |
+|---|---|---|---|
+| Hiérarchie | 7 | 8 | **8** |
+| Séparation des sections | 7,5 | 8 | **8,5** |
+| Lisibilité | 7 | 7,5 | **8** |
+| Proportions | 7 | 8 | **8** |
+| Ressemblance avec la référence | 7,5 | 8 | **8** |
+
+Corrigé après le passage 1 : titre du panneau sur une ligne (filets des trois colonnes alignés), instrument et période sur une ligne, « À retenir » au-dessus de la courbe, courbe à 300 px (presque entière dans le premier écran), choix de la stratégie dans l'en-tête du résumé, tuiles allégées et « Non calculé » en texte discret, journal en libellés lisibles, préréglages en rangées décrites, résumé de section caché quand elle est ouverte, ombre sur le pied collant, état vide calé sur les quatre sections, carte « Éprouver puis faire tourner ». Après le passage 2 : tableau des mesures à libellés figés et noms de stratégie sur deux lignes (plus de nombre coupé au milieu, plus de double défilement), « Ce backtest » en lignes courtes et longues, « Chiffres » en une colonne. Après le passage 3 (finitions, sans nouvelle note) : « Terminé » sur la ligne de l'instrument (le nom entier du backtest tient), titre du résumé aligné sur le libellé de la liste.
+
+**Défauts restants, notés par la critique :** un fragment de la troisième colonne du tableau reste visible sous l'ombre de bord (ombre commune à tous les tableaux, non modifiée) ; des libellés des « Chiffres » passent sur deux lignes à cause de leur bulle ; l'en-tête du tableau monte à trois lignes pour « Croisement de moyennes mobiles ».
+
+### 3.4 Demandé mais sans donnée (Stratégies)
+
+| Sur l'image | Pourquoi absent |
+|---|---|
+| Zone « Notes / Observations » | aucune note de backtest n'est enregistrée par l'API ; une zone qui ne garde rien serait un faux contrôle |
+| Bouton « Nouvelle stratégie » dans l'en-tête | le constructeur s'ouvre depuis la colonne de gauche (« Construire une stratégie ») ; aucun second chemin vers le même tiroir |
+| « Fréquence » | le backtest est journalier (F-STR-03) : aucun choix n'existe |
+| Rouages par stratégie | les paramètres de chaque stratégie sont dépliés sous elle |
+| Rangée de six chiffres sur une ligne | gardée en trois par rangée sous 48 rem de panneau : chaque chiffre porte sa ligne en mots simples, demandée par EXT-236 |
+| Bouton principal émeraude | la charte réserve le vert au gain, à la perte et au sens d'un ordre (docs/02 §17) ; le bouton reste bleu |
+
+### 3.5 Tests modifiés, et pourquoi
+
+| Test | Raison |
+|---|---|
+| `StrategiesPage.test.tsx` « propose quatre stratégies… » | libellé changé : la section des stratégies est la 2ᵉ (instrument d'abord, image 1) : `/^1 Stratégies/` → `/^2 Stratégies/` |
+| `StrategiesPage.test.tsx` « une erreur dans une section repliée… » | libellé changé : le capital est dans « 3 Paramètres du backtest » (au lieu de « 4 Capital et frais ») |
+| `StrategiesPage.test.tsx` « lance le backtest… », « détaille une stratégie… », « montre le taux de réussite… », « explique le résultat… » | contenu déplacé : règles, journal des ordres, positions, mois, drawdown et explication sont dans les onglets « Explication », « Transactions » et « Risque » ; un clic sur l'onglet est ajouté avant de lire |
+| `e2e/strategies.spec.ts` (deux parcours) | contenu déplacé : clic sur l'onglet « Explication » avant les règles, sur « Transactions » avant le journal des ordres |
+
+Ajouté : `e2e/responsive.spec.ts` « Marchés, sur la plateforme réelle : la veille des hausses et baisses tient dans 390 px » (a échoué, 11 px, contre l'image d'avant la correction). Aucun test supprimé, affaibli ou sauté.
+
+### 3.6 Composants communs modifiés (§ 0.5 de la demande)
+
+| Composant | Changement | Pages qui l'utilisent | Vérification |
+|---|---|---|---|
+| `Card` | option `isTitleOnOneLine` (facultative) | Stratégies seulement l'active | sans l'option, rendu inchangé (suite d'interface, Vitest) |
+| `DataTable` | options `hasStickyFirstColumn` et colonne `isHeaderWrapped` (facultatives) | 84 fichiers utilisent `DataTable` ; seul `MetricsComparisonTable` les active | sans les options, classes identiques |
+| `MetricsComparisonTable` | libellés sur une ligne, colonne figée, en-têtes sur deux lignes | Stratégies, Stratégies avancées (paires : deux colonnes, qui tiennent) | parcours `advanced-strategies.spec.ts` (interface et plateforme réelle) |
+| `CollapsibleSection` | résumé visible seulement replié (gardé dans le nom lu) | Stratégies seulement | tests de Stratégies |
+| `MarketIntelligence` (Marchés) | `grid-cols-1` sur téléphone | Marchés | parcours réel ajouté ; captures avant/après à 390 px |
+
+### 3.7 Captures avant / après
+
+`docs/rapport/captures/ext236-r2/strategies/` : `avant-apres-reference-resultat-1440.webp` (avant, après, image 1), `avant-apres-vide-1440.webp`, `avant-apres-resultat-390.webp`, `apres-resultat-1024.webp`, `apres-resultat-768.webp`, et `marches-avant-apres-390.webp` (le débordement corrigé). Aucun débordement horizontal aux quatre largeurs, console sans erreur ni avertissement.
+
+### 3.8 Mesures et vérification (vérifié)
+
+| Mesure | Résultat |
+|---|---|
+| Lint, formatage, types | verts |
+| Vitest | 1 856 réussis (dont 62 de Stratégies) |
+| Infrastructure | 54 réussis |
+| Suite d'interface | 464 réussis (sur le code final) |
+| Série réelle complète sur `456eefbe` | 301 réussis, 1 échec, 8 non lancés : le parcours « un client construit une stratégie… » lisait le tableau des mesures après avoir ouvert l'onglet « Explication » (erreur de ma réécriture du test, l'onglet ouvert seul est dessiné) ; test corrigé (`7b063c3d`), fichier rejoué : 6 réussis ; `request-budget.spec.ts` seul : 8 réussis |
+| Lighthouse téléphone (avant correction) | Stratégies vide 97 ; Marchés 94 ; **résultat ouvert 74, CLS 0,515** : à l'arrivée du résultat, les réglages passaient en fin de page et un bouton apparaissait dans l'en-tête |
+| Correction (`fix(strategies)`, image redéployée) | l'ordre suit l'adresse (`?backtest=`) dès le premier affichage : CLS mesuré 0,0001 ; **Lighthouse 70, 95, 96 → médiane 95**, accessibilité 100, CLS 0 |
+| Après la correction | parcours réels ciblés (stratégies, responsive, états d'écran, densité de texte) 42 réussis ; budget de requêtes 8 réussis ; suite d'interface 464 réussis. La série complète n'a pas été relancée pour ce correctif d'une ligne (non vérifié au-delà de ces parcours) |
+| Images | web `cfc29d62bde5` (`en-ligne-ext236r2s`), retour `retour-ext236r2s` (`04fc5d61bd5d`, l'en-tête seul) |
+| Requêtes au premier affichage (trader), aucune 429 | `/strategies` 8 ; avec un résultat 11 (10 avant : la frise des derniers backtests, comme prévu) ; `/markets` 11 (page entière 15) |
+| Marchés à 390 px | débordement 11 → 0 px (parcours réel ajouté, rouge contre l'image d'avant) |
