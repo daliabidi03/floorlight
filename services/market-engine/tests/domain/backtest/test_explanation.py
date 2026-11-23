@@ -1,9 +1,10 @@
 """Le rapport expliqué d'un backtest (EXT-34), sur un exemple calculé à la main.
 
-Capital 10 000 USD. Deux positions de 10 titres, chaque ordre coûtant 1 de courtage et 1 de
-fourchette et d'impact :
-- achat à 100 le 05/01 (coût 1 002), vente à 110 le 10/02 (1 100 - 2) : 1 098 - 1 002 = +96 ;
-- achat à 105 le 02/03 (coût 1 052), vente à 100 le 20/03 (1 000 - 2) : 998 - 1 052 = -54.
+Capital 10 000 USD. Deux positions de 10 titres, chaque ordre payant 1 de courtage ; les prix
+sont les prix exécutés, fourchette et impact (1 par ordre) déjà compris, comme dans le moteur :
+seul le courtage s'ajoute (EXT-237 : ils étaient comptés une seconde fois).
+- achat à 100 le 05/01 (coût 1 001), vente à 110 le 10/02 (1 100 - 1) : 1 099 - 1 001 = +98 ;
+- achat à 105 le 02/03 (coût 1 051), vente à 100 le 20/03 (1 000 - 1) : 999 - 1 051 = -52.
 Fins de mois : 10 050 (janvier : +0,5 %), 10 096 (février : +0,46 %), 10 042 (mars : -0,53 %).
 Plus forte baisse : 1 - 10 042 / 10 096 = 0,53 %, du 27/02 au 31/03, jamais reprise.
 Coûts : 4 + 4 = 8 USD, 0,08 % du capital ; sans eux : (10 042 + 8) / 10 000 - 1 = +0,5 %.
@@ -83,8 +84,9 @@ REFERENCE = Run("Achat-conservation", metrics(0.08, 0.12, "10800"), EQUITY, ())
 def test_closed_positions_are_matched_at_average_cost_net_of_every_cost() -> None:
     trips = round_trips(TRADES)
 
-    assert [trip.result for trip in trips] == [Decimal("96.0"), Decimal("-54.0")]
-    assert trips[0].entry_price == Decimal("100.2")
+    assert [trip.result for trip in trips] == [Decimal("98"), Decimal("-52")]
+    assert trips[0].entry_price == Decimal("100.1")
+    assert [trip.is_closing for trip in trips] == [True, True]
     assert (trips[1].entry_day, trips[1].exit_day) == (date(2026, 3, 2), date(2026, 3, 20))
 
 
@@ -115,10 +117,10 @@ def test_every_sentence_comes_from_the_numbers() -> None:
     )
     assert sections["Meilleure et pire opération"] == (
         "2 positions refermées, dont 1 gagnante.",
-        "Meilleure opération : achetée le 05/01/2026 à 100,20, revendue le 10/02/2026 à 110,00, "
-        "+96,00 USD après frais.",
-        "Pire opération : achetée le 02/03/2026 à 105,20, revendue le 20/03/2026 à 100,00, "
-        "\u221254,00 USD après frais.",
+        "Meilleure opération : achetée le 05/01/2026 à 100,10, revendue le 10/02/2026 à 110,00, "
+        "+98,00 USD après frais.",
+        "Pire opération : achetée le 02/03/2026 à 105,10, revendue le 20/03/2026 à 100,00, "
+        "\u221252,00 USD après frais.",
     )
     assert sections["Périodes décisives"] == (
         "Le mois le plus favorable : janvier 2026 (+0,5 %) ; le plus défavorable : mars 2026 "

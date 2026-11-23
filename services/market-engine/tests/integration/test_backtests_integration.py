@@ -15,7 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pypdf import PdfReader
 from redis import Redis
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from app.domain.candles import Candle
 from app.domain.synthetic_history import business_days_before
@@ -384,6 +384,56 @@ def test_each_strategy_of_a_reopened_backtest_comes_with_its_explained_report(
     ]
     reference = strategies[0]["explanation"][0]["sentences"][0]
     assert reference.startswith("C'est la référence de la comparaison")
+
+
+def test_win_rate_months_and_drawdown_come_with_each_strategy_and_older_ones_say_none(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+    database_engine: Engine,
+) -> None:
+    """EXT-237 : les mesures déduites du journal et de la courbe ; un backtest enregistré avant
+    elles (sans la clé « performance ») se relit, ses mesures valent null."""
+    owner = uuid4()
+    job = api.post("/api/v1/market/backtests", json=backtest_body(), headers=trader(owner)).json()
+    worker.run_once()
+    result_id = api.get(f"/api/v1/market/jobs/{job['jobId']}", headers=trader(owner)).json()[
+        "resultId"
+    ]
+
+    strategies = api.get(f"/api/v1/market/backtests/{result_id}", headers=trader(owner)).json()[
+        "strategies"
+    ]
+
+    hold, crossover = strategies[0], strategies[1]
+    performance = hold["performance"]
+    assert len(performance["drawdown"]) == len(hold["equity"])
+    assert max(performance["drawdown"]) == pytest.approx(hold["metrics"]["maxDrawdown"], abs=1e-6)
+    # Achat-conservation : une position, jamais refermée
+    assert performance["positions"]["closedPositions"] == 0
+    assert performance["positions"]["hasOpenPosition"] is True
+    assert performance["positions"]["winRate"] is None
+    months = [month["month"] for month in performance["monthlyReturns"]]
+    assert months == sorted(set(months))
+    assert months[0] == hold["equity"][0]["day"][:7]
+    positions = crossover["performance"]["positions"]
+    assert positions["closedPositions"] >= (
+        positions["winningPositions"] + positions["losingPositions"]
+    )
+
+    with database_engine.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE backtests SET strategies = ("
+                "SELECT jsonb_agg(strategy - 'performance') FROM jsonb_array_elements(strategies)"
+                " AS strategy) WHERE id = :id"
+            ),
+            {"id": result_id},
+        )
+    older = api.get(f"/api/v1/market/backtests/{result_id}", headers=trader(owner)).json()
+    assert [strategy["performance"] for strategy in older["strategies"]] == [None] * 4
+    assert older["strategies"][0]["metrics"] == hold["metrics"]
 
 
 def test_two_identical_strategies_are_refused_before_queueing(

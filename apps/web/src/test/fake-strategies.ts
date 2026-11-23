@@ -297,6 +297,8 @@ function fakeStrategy(
       value,
     })),
     trades: [],
+    // Backtest calculé avant EXT-237 : mesures du journal et de la courbe non calculées
+    performance: null,
     explanation: [
       { title: "Face à l'achat-conservation", sentences: [`${name} finit à +12,1 %.`] },
       {

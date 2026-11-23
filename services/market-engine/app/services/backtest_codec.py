@@ -7,6 +7,7 @@ from typing import Any
 
 from app.domain.backtest.engine import EquityPoint, Trade, TradeReason
 from app.domain.backtest.metrics import BacktestMetrics
+from app.domain.backtest.performance import BacktestPerformance, MonthlyReturn, PositionStatistics
 from app.domain.backtest.rules import (
     Comparison,
     Condition,
@@ -85,6 +86,54 @@ def metrics_from_json(data: dict[str, Any]) -> BacktestMetrics:
         fees_paid=Decimal(data["feesPaid"]),
         execution_costs=Decimal(data["executionCosts"]),
         trading_days=data["tradingDays"],
+    )
+
+
+def performance_to_json(performance: BacktestPerformance) -> dict[str, Any]:
+    """Les mesures d'EXT-237 ; un backtest calculé avant n'a pas cette clé."""
+    positions = performance.positions
+    return {
+        "positions": {
+            "closedPositions": positions.closed_positions,
+            "winningPositions": positions.winning_positions,
+            "losingPositions": positions.losing_positions,
+            "winRate": positions.win_rate,
+            "averageGain": _text(positions.average_gain),
+            "averageLoss": _text(positions.average_loss),
+            "bestPosition": _text(positions.best_position),
+            "worstPosition": _text(positions.worst_position),
+            "profitFactor": positions.profit_factor,
+            "hasOpenPosition": positions.has_open_position,
+        },
+        "monthlyReturns": [
+            [month.last_day.isoformat(), month.simple_return]
+            for month in performance.monthly_returns
+        ],
+        "drawdown": list(performance.drawdown),
+    }
+
+
+def performance_from_json(data: dict[str, Any] | None) -> BacktestPerformance | None:
+    if data is None:
+        return None
+    positions = data["positions"]
+    return BacktestPerformance(
+        positions=PositionStatistics(
+            closed_positions=positions["closedPositions"],
+            winning_positions=positions["winningPositions"],
+            losing_positions=positions["losingPositions"],
+            win_rate=positions["winRate"],
+            average_gain=_decimal(positions["averageGain"]),
+            average_loss=_decimal(positions["averageLoss"]),
+            best_position=_decimal(positions["bestPosition"]),
+            worst_position=_decimal(positions["worstPosition"]),
+            profit_factor=positions["profitFactor"],
+            has_open_position=positions["hasOpenPosition"],
+        ),
+        monthly_returns=tuple(
+            MonthlyReturn(date.fromisoformat(day), change) for day, change in data["monthlyReturns"]
+        ),
+        drawdown=tuple(data["drawdown"]),
     )
 
 

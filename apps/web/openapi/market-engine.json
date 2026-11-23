@@ -23070,6 +23070,37 @@
         ],
         "title": "BacktestMetricsResponse"
       },
+      "BacktestPerformanceResponse": {
+        "properties": {
+          "positions": {
+            "$ref": "#/components/schemas/PositionStatisticsResponse"
+          },
+          "monthlyReturns": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyReturnResponse"
+            },
+            "type": "array",
+            "title": "Monthlyreturns",
+            "description": "Le premier et le dernier mois peuvent être partiels (bornes de la période)"
+          },
+          "drawdown": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Drawdown",
+            "description": "Une valeur par point de `equity`, dans le même ordre : 1 - valeur / plus haut atteint (capital de départ compris), arrondie au millionième (F-STR-14) ; son maximum est `metrics.maxDrawdown`"
+          }
+        },
+        "type": "object",
+        "required": [
+          "positions",
+          "monthlyReturns",
+          "drawdown"
+        ],
+        "title": "BacktestPerformanceResponse",
+        "description": "Mesures tirées du journal des ordres et de la courbe de valeur (EXT-237)."
+      },
       "BacktestResponse": {
         "properties": {
           "id": {
@@ -28803,6 +28834,36 @@
         ],
         "title": "ModelParametersResponse"
       },
+      "MonthlyReturnResponse": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$",
+            "title": "Month",
+            "examples": [
+              "2024-03"
+            ]
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Lastday",
+            "description": "Dernière séance du mois dans la période"
+          },
+          "simpleReturn": {
+            "type": "number",
+            "title": "Simplereturn",
+            "description": "De la valeur de fin du mois précédent (ou du capital) à la sienne (F-STR-10)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "lastDay",
+          "simpleReturn"
+        ],
+        "title": "MonthlyReturnResponse"
+      },
       "MoveArticleResponse": {
         "properties": {
           "title": {
@@ -31897,6 +31958,117 @@
           "value"
         ],
         "title": "PositionResponse"
+      },
+      "PositionStatisticsResponse": {
+        "properties": {
+          "closedPositions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Closedpositions"
+          },
+          "winningPositions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Winningpositions",
+            "description": "Résultat net strictement positif"
+          },
+          "losingPositions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Losingpositions",
+            "description": "Résultat net strictement négatif"
+          },
+          "winRate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winrate",
+            "description": "Fraction gagnantes / refermées (0,6 = 60 %) ; aucune si rien n'est refermé"
+          },
+          "averageGain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averagegain",
+            "description": "Moyenne des positions gagnantes"
+          },
+          "averageLoss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Averageloss",
+            "description": "Moyenne des positions perdantes (nombre négatif)"
+          },
+          "bestPosition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestposition"
+          },
+          "worstPosition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worstposition"
+          },
+          "profitFactor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profitfactor",
+            "description": "Somme des gains / somme des pertes ; aucun sans position perdante"
+          },
+          "hasOpenPosition": {
+            "type": "boolean",
+            "title": "Hasopenposition",
+            "description": "Vrai si une position reste ouverte à la fin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "closedPositions",
+          "winningPositions",
+          "losingPositions",
+          "winRate",
+          "averageGain",
+          "averageLoss",
+          "bestPosition",
+          "worstPosition",
+          "profitFactor",
+          "hasOpenPosition"
+        ],
+        "title": "PositionStatisticsResponse",
+        "description": "Positions refermées (F-STR-13) : un achat, puis la ou les ventes qui ramènent la quantité à\nzéro ; résultats nets de tous les coûts, dans la devise de cotation. Une position encore\nouverte à la dernière séance n'est pas comptée (`hasOpenPosition`)."
       },
       "PriceMoveContextResponse": {
         "properties": {
@@ -35212,6 +35384,17 @@
             "type": "array",
             "title": "Explanation",
             "description": "Pourquoi ce résultat : comparaison, opérations, mois décisifs, frais, plus forte baisse et conclusion, calculés à partir des chiffres (EXT-34)"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BacktestPerformanceResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absent (null) pour un backtest calculé avant EXT-237 : mesures non calculées pour ce backtest"
           }
         },
         "type": "object",
@@ -35225,7 +35408,8 @@
           "metrics",
           "equity",
           "trades",
-          "explanation"
+          "explanation",
+          "performance"
         ],
         "title": "StrategyResultResponse"
       },

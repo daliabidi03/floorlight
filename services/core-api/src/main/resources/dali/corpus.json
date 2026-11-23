@@ -3757,7 +3757,7 @@
    "id": "formula:F-STR-09",
    "kind": "FORMULA",
    "title": "F-STR-09 — Positions refermées au coût moyen",
-   "text": "Définition : les exécutions d'une stratégie sont lues dans l'ordre. Un achat ajoute q titres et son coût C mathrel+= N + f (montant N, frais f : courtage, fourchette et impact). Une vente de qv ≤ Q titres referme une position au coût moyen c̄ = C / Q : résultat R = Nv − fv − c̄ qv ; puis Q mathrel−= qv, C mathrel−= c̄ qv. La position est refermée quand Q = 0 ; la meilleure et la pire opération sont celles de plus grand et de plus petit R. Unité : devise de cotation de l'instrument. Exemple calculé à la main : 10 titres achetés à 100 (frais 2 : coût 1 002, c̄ = 100,20), vendus à 110 (frais 2) …",
+   "text": "Définition : les exécutions d'une stratégie sont lues dans l'ordre. Un achat ajoute q titres et son coût C mathrel+= N + f (montant N = q × prix exécuté, fourchette et impact déjà compris ; courtage f). Une vente de qv ≤ Q titres referme une position au coût moyen c̄ = C / Q : résultat R = Nv − fv − c̄ qv ; puis Q mathrel−= qv, C mathrel−= c̄ qv. La position est refermée quand Q = 0 ; la meilleure et la pire opération sont celles de plus grand et de plus petit R. Correction (EXT-237, 23/11/2026) : jusque-là, f comptait aussi la fourchette et l'impact, déjà dans N : ils étaient retirés deux …",
    "link": "",
    "source": "docs/formules.md, fiche F-STR-09",
    "audience": "ALL"
@@ -3766,7 +3766,7 @@
    "id": "formula:F-STR-10",
    "kind": "FORMULA",
    "title": "F-STR-10 — Variation mensuelle de la valeur",
-   "text": "Définition : Vm la valeur à la dernière séance du mois m, V0 = K le capital de départ : rm = Vm / V m−1 − 1. Les mois décisifs sont ceux de plus grand et de plus petit rm ; il en faut au moins deux. Unité : fraction (affichée en %, à une décimale, avec son signe). Exemple calculé à la main : K = 10 000 ; fins de mois 10 050, 10 096, 10 042 : r = +0,5 %, +0,46 %, −0,53 % ; le plus favorable : janvier ; le plus défavorable : mars. Implémentation : explanation.py::monthlychanges Test : testexplanation.py",
+   "text": "Définition : Vm la valeur à la dernière séance du mois m, V0 = K le capital de départ : rm = Vm / V m−1 − 1. Les mois décisifs sont ceux de plus grand et de plus petit rm ; il en faut au moins deux. Convention (EXT-237) : le premier et le dernier mois de la période peuvent être partiels (ils commencent ou finissent avec elle) ; ils sont donnés tels quels, avec leur dernière séance. Unité : fraction (affichée en %, à une décimale, avec son signe). Exemple calculé à la main : K = 10 000 ; fins de mois 10 050, 10 096, 10 042 : r = +0,5 %, +0,46 %, −0,53 % ; le plus favorable : janvier ; le plus …",
    "link": "",
    "source": "docs/formules.md, fiche F-STR-10",
    "audience": "ALL"
@@ -3787,6 +3787,24 @@
    "text": "Définition : avec Δ = 100 (Rs − R ref) l'écart de rendement en points avec l'achat-conservation du même backtest, et Ds < D ref (baisse maximale plus faible) : - |Δ| < 1 : « à peu près autant » (avec ou sans meilleure protection) ; - Δ ≥ 1 : « mieux, avec des baisses moins fortes » si Ds < D ref, sinon « plus, au prix de baisses plus fortes » ; - Δ ≤ −1 : « moins, mais a mieux protégé » si Ds < D ref, sinon « moins bien sur les deux ». Toujours suivie de « Sur le passé seulement : ce n'est pas une promesse pour l'avenir. » Exemple calculé à la main : Rs = +0,42 %, R ref = +8 % : Δ = −7,6 ; Ds …",
    "link": "",
    "source": "docs/formules.md, fiche F-STR-12",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-STR-13",
+   "kind": "FORMULA",
+   "title": "F-STR-13 — Positions refermées : taux de réussite, gains et pertes moyens, facteur de profit",
+   "text": "Définition : une position va d'un achat à la vente qui ramène la quantité détenue à zéro ; le moteur n'achète qu'en liquidités et ne vend qu'en totalité, sauf quand le volume du jour limite la vente : elle se fait alors en plusieurs séances, et ces ventes forment une position. Son résultat Ri est la somme des R de ses ventes (F-STR-09), net du courtage, de la fourchette et de l'impact. Avec n positions refermées, G l'ensemble des gagnantes (Ri > 0) et P celui des perdantes (Ri < 0) : - taux de réussite = |G| / n ; un résultat nul n'est ni gagnant ni perdant mais compte dans n ; - gain moyen = …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-STR-13",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-STR-14",
+   "kind": "FORMULA",
+   "title": "F-STR-14 — Série de drawdown",
+   "text": "Définition : K le capital de départ, Vt la valeur à la clôture de la séance t (F-STR-03), Pt = max (K, max s ≤ t Vs) : dt = 1 − Vt / Pt, une valeur par point de la courbe. Son maximum est le drawdown maximal déjà publié (F-RSK-06, calculé sur K, V1, …, Vn) ; aucun champ nouveau pour ce maximum. Différence avec F-STR-11 : F-STR-11 (rapport expliqué) part de la première valeur de la courbe, F-STR-14 du capital de départ, comme F-RSK-06 : c'est la série dont le maximum est le chiffre affiché. Unité : fraction positive (0,25 = 25 % sous le plus haut), arrondie au millionième dans la réponse. …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-STR-14",
    "audience": "ALL"
   },
   {
@@ -5875,6 +5893,15 @@
    "text": "Prolonge : ANA-03 à ANA-05 (backtesting), EXT-14 à EXT-16 et EXT-32 à EXT-35 (robustesse, stratégies en direct, bibliothèque, explication), ADR-094 (requêtes), ADR-096 (design system), ADR-102 (fiche instrument, hasSingleBubble). Règle commune : les images de référence donnent une composition (proportions, densité, types de composants), jamais un contenu. Un chiffre, un graphique ou un tableau des images n'est repris que si le moteur ou l'API le calcule déjà ; sinon il est noté « Demandé mais sans donnée » (rapport docs/rapport/rapport-ext232-235.md, § 3), sans bloc et sans API modifiée. D1 — …",
    "link": "",
    "source": "docs/decisions/ADR-103-intelligence-lab.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-104",
+   "kind": "DECISION",
+   "title": "ADR-104 — Intelligence Lab lisible : métriques du backtest (EXT-237) et hiérarchie visuelle des quatre pages (EXT-236)",
+   "text": "Prolonge : ADR-103 (Intelligence Lab en espaces de travail), ADR-096 (design system), ADR-049 D1 (un seul style d'onglets), ADR-021 (backtests), ADR-032 (vérification locale). D1 — EXT-237 : les mesures sont calculées par le moteur, une fois, et gardées avec le backtest Contexte. Le rapport EXT-232 à 235 listait comme « demandé mais sans donnée » : taux de réussite, facteur de profit, P&L mensuel, courbe de drawdown, répartition gagnants / perdants. Tout se déduit du journal des ordres et de la courbe de valeur que le moteur produit déjà. Options. (a) Calcul dans le navigateur : refusé …",
+   "link": "",
+   "source": "docs/decisions/ADR-104-intelligence-lab-lisibilite.md",
    "audience": "ALL"
   },
   {

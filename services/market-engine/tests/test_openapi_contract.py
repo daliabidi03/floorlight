@@ -48,3 +48,47 @@ def test_every_schema_has_a_short_name_for_the_generated_client(app: FastAPI) ->
     names = list(app.openapi()["components"]["schemas"])
 
     assert [name for name in names if "__" in name] == []
+
+
+def test_backtest_strategies_announce_their_performance_or_null_for_older_ones(
+    app: FastAPI,
+) -> None:
+    """EXT-237 : un ajout seulement ; null pour un backtest calculé avant (« non calculé »)."""
+    schemas = app.openapi()["components"]["schemas"]
+
+    strategy = schemas["StrategyResultResponse"]
+    assert "performance" in strategy["required"]
+    assert strategy["properties"]["performance"]["anyOf"] == [
+        {"$ref": "#/components/schemas/BacktestPerformanceResponse"},
+        {"type": "null"},
+    ]
+    assert set(schemas["BacktestPerformanceResponse"]["properties"]) == {
+        "positions",
+        "monthlyReturns",
+        "drawdown",
+    }
+    assert set(schemas["PositionStatisticsResponse"]["properties"]) == {
+        "closedPositions",
+        "winningPositions",
+        "losingPositions",
+        "winRate",
+        "averageGain",
+        "averageLoss",
+        "bestPosition",
+        "worstPosition",
+        "profitFactor",
+        "hasOpenPosition",
+    }
+    # Les mesures d'avant restent telles quelles
+    assert set(schemas["BacktestMetricsResponse"]["properties"]) == {
+        "finalValue",
+        "totalReturn",
+        "annualizedReturn",
+        "annualizedVolatility",
+        "sharpeRatio",
+        "maxDrawdown",
+        "tradeCount",
+        "feesPaid",
+        "executionCosts",
+        "tradingDays",
+    }

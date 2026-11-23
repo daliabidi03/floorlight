@@ -12,6 +12,7 @@ from app.domain.backtest.engine import EquityPoint, Trade, TradeReason
 from app.domain.backtest.explanation import ExplanationSection, explain_backtest
 from app.domain.backtest.library import StrategyTemplate
 from app.domain.backtest.metrics import RISK_FREE_RATE, BacktestMetrics
+from app.domain.backtest.performance import BacktestPerformance
 from app.domain.backtest.rules import MAX_PROTECTION, MIN_PROTECTION
 from app.schemas.candles import DataSourceResponse, to_source_response
 from app.schemas.catalogue import CamelModel
@@ -28,6 +29,8 @@ MIN_CAPITAL = Decimal(100)
 MAX_CAPITAL = Decimal(100_000_000)
 # Valeurs des courbes rendues au centime : l'écran et l'export n'en montrent pas plus
 CURVE_QUANTUM = Decimal("0.01")
+# Série de drawdown arrondie au millionième (0,0001 %) : assez pour l'écran, et une réponse légère
+DRAWDOWN_DECIMALS = 6
 
 
 class TemplateParameterResponse(CamelModel):
@@ -164,6 +167,51 @@ class TradeResponse(CamelModel):
     impact_cost: Decimal
 
 
+class PositionStatisticsResponse(CamelModel):
+    """Positions refermées (F-STR-13) : un achat, puis la ou les ventes qui ramènent la quantité à
+    zéro ; résultats nets de tous les coûts, dans la devise de cotation. Une position encore
+    ouverte à la dernière séance n'est pas comptée (`hasOpenPosition`)."""
+
+    closed_positions: int = Field(ge=0)
+    winning_positions: int = Field(ge=0, description="Résultat net strictement positif")
+    losing_positions: int = Field(ge=0, description="Résultat net strictement négatif")
+    win_rate: float | None = Field(
+        description="Fraction gagnantes / refermées (0,6 = 60 %) ; aucune si rien n'est refermé"
+    )
+    average_gain: Decimal | None = Field(description="Moyenne des positions gagnantes")
+    average_loss: Decimal | None = Field(
+        description="Moyenne des positions perdantes (nombre négatif)"
+    )
+    best_position: Decimal | None
+    worst_position: Decimal | None
+    profit_factor: float | None = Field(
+        description="Somme des gains / somme des pertes ; aucun sans position perdante"
+    )
+    has_open_position: bool = Field(description="Vrai si une position reste ouverte à la fin")
+
+
+class MonthlyReturnResponse(CamelModel):
+    month: str = Field(pattern=r"^\d{4}-\d{2}$", examples=["2024-03"])
+    last_day: date = Field(description="Dernière séance du mois dans la période")
+    simple_return: float = Field(
+        description="De la valeur de fin du mois précédent (ou du capital) à la sienne (F-STR-10)"
+    )
+
+
+class BacktestPerformanceResponse(CamelModel):
+    """Mesures tirées du journal des ordres et de la courbe de valeur (EXT-237)."""
+
+    positions: PositionStatisticsResponse
+    monthly_returns: list[MonthlyReturnResponse] = Field(
+        description="Le premier et le dernier mois peuvent être partiels (bornes de la période)"
+    )
+    drawdown: list[float] = Field(
+        description="Une valeur par point de `equity`, dans le même ordre : 1 - valeur / plus "
+        "haut atteint (capital de départ compris), arrondie au millionième (F-STR-14) ; son "
+        "maximum est `metrics.maxDrawdown`"
+    )
+
+
 class ExplanationSectionResponse(CamelModel):
     """Une partie du rapport expliqué (EXT-34) : chaque phrase est calculée à partir du résultat."""
 
@@ -184,6 +232,10 @@ class StrategyResultResponse(CamelModel):
     explanation: list[ExplanationSectionResponse] = Field(
         description="Pourquoi ce résultat : comparaison, opérations, mois décisifs, frais, plus "
         "forte baisse et conclusion, calculés à partir des chiffres (EXT-34)"
+    )
+    performance: BacktestPerformanceResponse | None = Field(
+        description="Absent (null) pour un backtest calculé avant EXT-237 : mesures non "
+        "calculées pour ce backtest"
     )
 
 
@@ -323,7 +375,41 @@ def _strategy_response(
             ExplanationSectionResponse(title=section.title, sentences=list(section.sentences))
             for section in explanation
         ],
+        performance=(
+            None if strategy.performance is None else _performance_response(strategy.performance)
+        ),
     )
+
+
+def _performance_response(performance: BacktestPerformance) -> BacktestPerformanceResponse:
+    positions = performance.positions
+    return BacktestPerformanceResponse(
+        positions=PositionStatisticsResponse(
+            closed_positions=positions.closed_positions,
+            winning_positions=positions.winning_positions,
+            losing_positions=positions.losing_positions,
+            win_rate=positions.win_rate,
+            average_gain=_cents(positions.average_gain),
+            average_loss=_cents(positions.average_loss),
+            best_position=_cents(positions.best_position),
+            worst_position=_cents(positions.worst_position),
+            profit_factor=positions.profit_factor,
+            has_open_position=positions.has_open_position,
+        ),
+        monthly_returns=[
+            MonthlyReturnResponse(
+                month=month.last_day.strftime("%Y-%m"),
+                last_day=month.last_day,
+                simple_return=month.simple_return,
+            )
+            for month in performance.monthly_returns
+        ],
+        drawdown=[round(value, DRAWDOWN_DECIMALS) for value in performance.drawdown],
+    )
+
+
+def _cents(amount: Decimal | None) -> Decimal | None:
+    return None if amount is None else amount.quantize(CURVE_QUANTUM)
 
 
 def to_metrics_response(metrics: BacktestMetrics) -> BacktestMetricsResponse:
