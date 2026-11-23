@@ -1,0 +1,103 @@
+# Rapport EXT-237 et EXT-236 — Métriques du backtest, puis l'Intelligence Lab lisible
+
+Demande : [`docs/demandes/2026-11-23-intelligence-lab-lisibilite.md`](../demandes/2026-11-23-intelligence-lab-lisibilite.md). Décisions : [ADR-104](../decisions/ADR-104-intelligence-lab-lisibilite.md). Vérification locale (ADR-032 : minutes de GitHub Actions épuisées).
+
+- **Images de référence :** elles n'étaient pas lisibles dans la session ; le tableau qui les décrit (demande du 22/11/2026) fait foi, comme la demande le prévoit. Chaque critique s'est faite sur cette description.
+- **Sous-agents :** un seul, « critique de design », relancé pour chaque passage d'une page (Stratégies : trois passages). Il ne voit que les captures avant/après et la description de la référence, jamais le code.
+
+---
+
+## 1. EXT-237 — Les métriques manquantes du backtest (PR #85, mergée)
+
+| Mesure | Fiche | Où | Convention |
+|---|---|---|---|
+| Taux de réussite, positions gagnantes et perdantes | F-STR-13 | `market-engine/app/domain/backtest/performance.py` | une position = d'un achat à la vente qui ramène la quantité à zéro (ventes fractionnées comprises) ; une position ouverte à la fin n'est pas comptée (`hasOpenPosition`) ; un résultat nul n'est ni gagnant ni perdant |
+| Gain moyen, perte moyenne, meilleure et pire position | F-STR-13 | idem | nets de tous les coûts, devise de cotation, au centime |
+| Facteur de profit | F-STR-13 | idem | non défini (null) sans position perdante, jamais un grand nombre |
+| Rendement de chaque mois | F-STR-10 (déjà utilisée par le rapport expliqué) | idem | de la fin du mois précédent (ou du capital) à la fin du mois ; premier et dernier mois éventuellement partiels |
+| Série de drawdown | F-STR-14 | idem | une valeur par point de la courbe ; plus haut compté depuis le capital ; son maximum est `maxDrawdown` |
+| Drawdown maximal | F-RSK-06 | existait | aucun champ en double |
+
+- **Ajouts seulement.** Les mesures sont calculées au moment du backtest et gardées avec lui (`strategies[].performance`). Un backtest calculé avant porte `performance: null` : l'écran dit « Non calculé pour ce backtest ». Aucun champ existant ne change (test de contrat `test_backtest_strategies_announce_their_performance_or_null_for_older_ones`) ; client TypeScript régénéré.
+- **Erreur trouvée et corrigée (ADR-104 D2).** `round_trips` (F-STR-09) retirait deux fois la fourchette et l'impact, déjà compris dans le prix exécuté. Le test `test_closed_results_add_up_to_the_change_in_value_of_a_real_run` le reproduit (il échoue sans la correction) : pour une stratégie qui finit en liquidités, la somme des résultats égale désormais valeur finale − capital. Les phrases « Meilleure et pire opération » de tous les backtests s'en trouvent un peu meilleures, et cohérentes avec la courbe.
+- **Non ajoutés :** ratio de Calmar et facteur de récupération (aucune définition fixée dans le projet) ; tableau par scénario de marché (le moteur ne découpe pas un backtest en scénarios) ; P&L mensuel en devise (seul le rendement est publié).
+- **Preuve sur la plateforme réelle :** un backtest KO du 02/01/2023 au 03/11/2026, par le gateway : 23 ordres = 11 positions refermées + 1 ouverte ; maximum de la série = drawdown maximal (0,124301) ; facteur de profit 1,63 = 5 × 603,59 / (6 × 307,65).
+- **Vérification :** market-engine 1 471 tests (dont intégration), ruff, mypy ; lint, `npm run typecheck`, Vitest 1 842, suite d'interface 464, infrastructure 54, Dali ; images market-engine, market-jobs et core-api (`en-ligne-ext237`, retour `retour-ext237`) ; série réelle 300 réussis, 1 échec environnemental (page de connexion non chargée en 2 minutes, machine en swap, `scenarios.spec.ts`), fichier rejoué : 2 réussis ; budget de requêtes seul : 8 réussis.
+
+---
+
+## 2. EXT-236 — Grammaire commune (ADR-104 D6)
+
+Les quatre pages partagent quatre pièces, sans nouveau composant de carte :
+
+1. un **token de titre** à 28 px (`text-page`), 24 px sur téléphone ;
+2. un **en-tête d'espace de travail** avec fil d'Ariane « Accueil › Intelligence Lab › page », pictogramme, titre, ligne d'objectif visible, actions à droite ;
+3. des **panneaux** (`Card isPanel`) : titre à 16 px dans un bandeau séparé par un filet ;
+4. des **zones** (`WorkspaceSection`) : titre à 24 px et une ligne de sous-titre au-dessus de plusieurs panneaux.
+
+Échelle : page 28 → zone 24 → panneau 16 → libellé 12–14 px ; valeurs 20–24 px en JetBrains Mono. Aucun texte utile sous 12 px. Les autres pages et les pages publiques ne changent pas (`Card` sans `isPanel` est intact).
+
+---
+
+## 3. Stratégies (`/strategies`, PR `feat/ext236-strategies`)
+
+### 3.1 Audit initial (captures du 23/11/2026, image `en-ligne-ext237`)
+
+| Constat | Où |
+|---|---|
+| Titre de 44 px, aucun fil d'Ariane, page sans repère dans l'Intelligence Lab | en-tête |
+| Colonne de réglages à 256 px : préréglages en trois cartes (400 px avant la première étape), étapes en boîtes imbriquées, texte des stratégies choisies coupé mot à mot | gauche |
+| Colonne de robustesse très longue, qui laisse un vide de 400 px au centre | droite |
+| Après la grille, cinq cartes pleine largeur à la file : la page se lit comme un document | bas |
+| Titre de carte (20 px) aussi gros qu'un titre de section ; descriptions et chiffres secondaires au même poids | partout |
+| État vide : un grand cadre et une image d'archive, rien à droite | sans résultat |
+
+### 3.2 Architecture finale
+
+Trois zones dès 1 280 px, **23 / 52 / 25 %** : réglages collants à gauche ; résultats au centre (résumé des performances, courbe de valeur, analyse complémentaire) ; à droite, gagnantes et perdantes, journal des ordres, tests de robustesse. Dessous : « Comparer et comprendre » (mesures côte à côte, puis explication et règles en deux colonnes), la barre d'état, les stratégies en direct. De 1 024 à 1 280 px : réglages 5/12, résultats 7/12, la droite sous les résultats. Sous 1 024 px : une colonne ; avec un résultat, le résultat d'abord et un bouton « Modifier les réglages ». Détail : ADR-104 D7.
+
+### 3.3 Cinq différences visibles à l'œil nu
+
+1. **En-tête** (toutes largeurs) : fil d'Ariane « Accueil › Intelligence Lab › Stratégies », pictogramme, titre à 28 px au lieu de 44, phrase « Concevez, testez et comparez vos stratégies sur des données historiques. », bouton « Mes backtests » à droite.
+2. **Résumé des performances** (centre, 1 440) : six grands chiffres avec une ligne en mots simples (« Rendement ajusté au risque », « Perte maximale depuis un sommet »…), dont le **taux de réussite** nouveau.
+3. **Analyse complémentaire** (centre, sous la courbe) : un graphique de **rendement mensuel** vert et rouge et une **courbe de drawdown** rouge sous zéro, jusque-là absents.
+4. **Gagnantes et perdantes** (droite, en tête) : un anneau vert et rouge « 11 refermées », le facteur de profit, les moyennes et les extrêmes.
+5. **Réglages** (gauche) : préréglages en lignes serrées, étapes numérotées dans un cercle et séparées d'un filet, plus aucune boîte imbriquée ; à vide, trois étapes au centre et « Derniers backtests » à droite.
+
+### 3.4 Captures avant/après
+
+`docs/rapport/captures/ext236/strategies/` : `avant-apres-vide-1440.webp`, `avant-apres-vide-390.webp`, `avant-apres-resultat-1440.webp`, `avant-apres-resultat-390.webp` (avant à gauche, après à droite, une image par largeur), `apres-resultat-1024.webp`, `apres-resultat-768.webp`, et les mots visibles (`mesures-*.json`). Aucun débordement horizontal, console sans erreur ni avertissement, aux quatre largeurs.
+
+### 3.5 Critique de design (sous-agent, captures et référence seulement)
+
+| Critère | Passage 1 | Passage 2 | Passage 3 |
+|---|---|---|---|
+| Hiérarchie | 7 | 7 | **8** |
+| Séparation des sections | 7 | 7 | **8** |
+| Lisibilité | 6 | 6 | 7 |
+| Proportions | 6 | 6 | 7 |
+| Ressemblance avec la référence | 7 | 7 | 7 |
+
+Corrigé après le passage 1 : grille élargie au centre, barre d'état en bas, sélecteur en pleine largeur, titres de zone à 24 px, descriptions des stratégies sur deux lignes, bouton de lancement sur une ligne, titre et accès aux réglages sur téléphone. Après le passage 2 : pied de formulaire qui recouvrait les préréglages sur téléphone (régression du passage 1), graphiques complémentaires trop petits côte à côte à 1 440 (pleine largeur jusqu'à 1 536 px), bulles ⓘ des grands chiffres dans le fil du libellé. Après le passage 3, sans nouvelle note (limite de trois passages) : valeurs des grands chiffres alignées (zone de libellé de hauteur fixe), colonne de droite à 25 %.
+
+**Écart noté (§ 0.1) :** lisibilité, proportions et ressemblance restent à 7 au dernier passage noté. Ce qui les retient, selon la critique : le journal des ordres sur trois niveaux à 1 440 px, les curseurs de la colonne de gauche dont libellé et valeur passent à la ligne (`RangeField`, composant commun), mensuel et drawdown empilés à 1 440 px au lieu d'être côte à côte (choix fait après le passage 2, où côte à côte les rendait illisibles), barre d'état sur deux lignes.
+
+### 3.6 Demandé mais sans donnée
+
+- **Calmar, facteur de récupération, tableau par scénario** : pas de définition ou pas de calcul dans le moteur (§ 1).
+- **Unité de temps (« timeframe »)** : le backtest est journalier (F-STR-03) ; aucun choix n'existe, donc aucun sélecteur.
+- **Export depuis la colonne de réglages** : les exports existent là où sont les données (CSV des courbes, des mesures, du journal, des mois, du drawdown ; rapport PDF) ; rien de plus n'est inventé.
+- **Comparaison multi-backtests** : elle est dans Mes analyses (onglet Backtests), où mène le bouton « Mes backtests ».
+
+**Écart à la demande :** le titre reste « Stratégies et backtesting » au lieu de « Stratégies de trading ». Avec le nouveau titre, Dali ne trouvait plus la page pour « où sont mes résultats de backtest » : l'évaluation passait sous ses seuils (97 % et 75 à 80 %, que rien n'autorise à baisser), et le titre de navigation doit rester celui de la page (`routes.test.tsx`). Détail : ADR-104 D9. Même raison pour le terme « courbe de drawdown », retiré du glossaire : le panneau porte la bulle du drawdown maximal.
+
+### 3.7 Tests modifiés, et pourquoi
+
+| Test | Raison |
+|---|---|
+| `market-engine/tests/domain/backtest/test_explanation.py` | calcul corrigé (F-STR-09, ADR-104 D2) : +96 → +98, −54 → −52, prix moyens 100,20 → 100,10 et 105,20 → 105,10 ; l'exemple est réécrit au prix exécuté |
+| `StrategiesPage.test.tsx` « une erreur dans une section repliée » | libellé changé : l'étape « Capital et frais » est passée de 3 à 4 (ordre demandé) |
+| `StrategiesPage.test.tsx`, `stubStrategies` | une réponse simulée ajoutée pour la nouvelle lecture des derniers backtests (état vide) |
+| `src/test/fake-strategies.ts` | `performance: null` : un backtest d'exemple calculé avant EXT-237 |
+
+Ajoutés : `test_performance.py` (7), test de contrat, test d'intégration (ancien backtest → null) ; Vitest « montre le taux de réussite, les mois, le drawdown et les positions… », `signedTicks` (3), aire remplie vers zéro (1). Aucun test supprimé, affaibli ou sauté.

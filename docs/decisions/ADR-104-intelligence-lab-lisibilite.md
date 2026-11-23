@@ -38,3 +38,52 @@
 ## D5 — Poids de la réponse
 
 La série de drawdown est un tableau de nombres aligné sur `equity` (pas d'objets répétant la date), arrondi au millionième : environ 9 octets par séance, soit ~11 Ko pour 1 250 séances et une stratégie. Les montants des positions sont rendus au centime, comme la courbe.
+
+## D6 — EXT-236 : une grammaire commune aux quatre pages, sans nouveau composant de carte
+
+Les missions EXT-232 à EXT-235 ont été jugées trop peu visibles : même taille de titre pour une section et une carte, cartes empilées, en-tête de 44 px sans fil d'Ariane. La grammaire ajoutée tient en quatre pièces, toutes réutilisables, documentées ici plutôt que des valeurs isolées (§ 0.4 de la demande) :
+
+| Pièce | Ce qu'elle fait | Où |
+|---|---|---|
+| Token `--text-page` (28 px, interligne 1,2) | titre d'un espace de travail, entre `text-xl` (24) et `text-2xl` (32), absents de l'échelle ; 24 px sur téléphone | `styles/global.css` |
+| `WorkspaceHeader isCompact` | fil d'Ariane « Accueil › Intelligence Lab › page », pictogramme de 44 px (masqué sur téléphone), titre `text-page`, ligne d'objectif visible, actions à droite | `shared/ui/WorkspaceHeader.tsx`, `PageHeader isCompactTitle` |
+| `Card isPanel` (et `ChartCard isPanel`) | un panneau : titre à 16 px semi-gras dans un bandeau séparé du contenu par un filet, contenu à 20 px de marge | `shared/ui/Card.tsx` |
+| `WorkspaceSection` | une zone qui regroupe plusieurs panneaux : titre à 24 px, une ligne de sous-titre, panneaux en titres de niveau 3 | `shared/ui/WorkspaceSection.tsx` |
+
+Échelle qui en résulte : page 28 px → zone 24 px → panneau 16 px → libellé 12 à 14 px ; valeurs financières 20 à 24 px en JetBrains Mono. Aucun texte utile sous 12 px (les graduations des graphiques restent à 11 px, comme partout depuis ADR-096, hors audit de texte). `Card` sans `isPanel` ne change pas : les autres pages de l'application et les pages publiques sont intactes.
+
+Le style d'onglets reste unique (ADR-049 D1) ; une éventuelle variante est décidée avec la page qui en a besoin (Structuration, D-suivantes).
+
+## D7 — Stratégies (EXT-236) : composition et ses arbitrages
+
+Inventaire ADR-103 D1 rejoué : rien n'est retiré. Ce qui change de place ou d'aspect :
+
+| Élément | Avant (EXT-232) | Après (EXT-236) |
+|---|---|---|
+| En-tête | titre 44 px « Stratégies et backtesting », ⓘ, objectif | fil d'Ariane, pictogramme, titre à 28 px (« Stratégies et backtesting » gardé, D9), objectif demandé visible, bouton « Mes backtests » (onglet Backtests de Mes analyses) |
+| Grille | 24 / 48 / 28 % | 23 / 52 / 25 % dès 1 280 px (le centre domine) ; 22 / 53 / 25 a été essayé : à 236 px le bouton « Lancer le backtest » passait sur deux lignes |
+| Réglages | carte « Backtest à lancer », préréglages en trois cartes (400 px), étapes en boîtes imbriquées qui coupaient le texte mot à mot | panneau « Réglages du backtest » ; préréglages en lignes serrées ; étapes séparées d'un filet, numéro dans un cercle ; ordre demandé : 1 stratégies, 2 instrument et période, 3 protections, 4 capital et frais (le modèle d'exécution en une ligne, son explication derrière ⓘ) ; descriptions des stratégies sur deux lignes au plus |
+| Pied « Lancer le backtest » | collé partout | collé dès 1 024 px seulement : sur téléphone il recouvrait les préréglages |
+| Résultat | carte du nom, 6 chiffres (dont la valeur finale) | panneau du nom et du rapport PDF, « Résumé des performances » : rendement, rendement annualisé, Sharpe, drawdown maximal, **taux de réussite** (EXT-237), transactions, chacun avec une ligne en mots simples (§ 8.1) ; la valeur finale passe dans les chiffres secondaires |
+| Analyse complémentaire | absente (pas de donnée, ADR-103 D3) | zone de deux panneaux : **rendement mensuel** (colonnes signées) et **courbe de drawdown** (aire sous zéro), l'un sous l'autre jusqu'à 1 536 px, côte à côte au-delà (à 1 440 px, côte à côte, chacun n'avait que 270 px : critique n° 2) |
+| Droite | journal, robustesse | **gagnantes et perdantes** (anneau, facteur de profit, gain et perte moyens, meilleure et pire position, position ouverte signalée), journal resserré, « Tests de robustesse » (titre plus court que « Peut-on croire ce résultat ? », explication repliée dans « Méthode des tests ») |
+| Barre d'état | sous la grille, au milieu de la page | tout en bas de l'espace de travail, comme dans un terminal |
+| Mesures, guide, explication, règles | cinq cartes pleine largeur à la file | zone « Comparer et comprendre » : le tableau des mesures, puis l'explication (7/12) et, collés à côté, règles, guide et avertissement (5/12) |
+| État vide | carte et image d'archive | trois étapes numérotées (une suite réelle : le formulaire de gauche) et, à droite, les cinq derniers backtests (liste existante de Mes analyses, 1 requête de plus) |
+| Téléphone | réglages d'abord, résultat ensuite | avec un résultat, le résultat d'abord ; bouton « Modifier les réglages » dans l'en-tête, qui mène aux réglages |
+
+Arbitrages non résolus (critique n° 3, notés au rapport) : le journal garde trois niveaux par ligne à 1 440 px (sa colonne « Séance » ne tient pas la date et la pastille sur une ligne) ; la barre d'état tient sur deux lignes ; les libellés des curseurs passent à la ligne dans la colonne de gauche (composant `RangeField` commun) ; les sélecteurs natifs tronquent un long nom de portefeuille.
+
+## D8 — Graphiques : deux options ajoutées aux composants existants
+
+- `ColumnChart isSigned` : colonnes vers le haut (couleur de gain) ou vers le bas (couleur de perte) depuis une ligne de zéro marquée ; graduations `signedTicks` d'un seul pas rond de part et d'autre de zéro (testées) ; la marge gauche suit la plus longue graduation (`axisLabelSpace`, « +10,0 % » était rognée à 40 px). Le signe reste écrit dans l'infobulle et le tableau : la couleur n'est jamais seule (skill dataviz).
+- `LineChart area.fillsTo` : l'aire se remplit vers une valeur (zéro) plutôt que vers le bas du tracé, plus dense loin d'elle ; testée. Sans l'option, rien ne change.
+- Aucune bibliothèque ajoutée ; l'anneau est `DonutChart` (couleurs de gain et de perte, libellés et parts écrits).
+
+## D9 — Glossaire : trois termes ajoutés
+
+`win-rate` (taux de réussite), `profit-factor` (facteur de profit), `monthly-return` (rendement mensuel) : migration core-api `V96__glossaire_mesures_du_backtest.sql`, codes dans `GLOSSARY_CODES`, export de test `glossary.json` ; le test « chaque code existe dans le glossaire, et réciproquement » les couvre. Les autres termes demandés existaient déjà (`sharpe-ratio`, `max-drawdown`, `backtest`, `benchmark-index`, `slippage`).
+
+Un quatrième terme, « courbe de drawdown », a été retiré avant le commit : l'évaluation de Dali (`DaliEvaluationIntegrationTest`, jeu inédit n° 2) passait de 80,0 à 76,7 %, sous son seuil de 80 %. À la question « explain the drawdown », Dali hésitait entre deux termes et demandait une précision, au lieu de définir le drawdown maximal. Le panneau « Courbe de drawdown » porte donc la bulle du drawdown maximal, et son sous-titre dit ce que montre la courbe. Le seuil n'a pas été touché.
+
+**Le titre de Stratégies reste « Stratégies et backtesting » (écart à la demande, décision prudente).** Avec « Stratégies de trading », la question « où sont mes résultats de backtest » (et sa version anglaise) ne trouvait plus la page : l'évaluation principale de Dali passait de 97,0 à 96,0 % (seuil 97 %) et le jeu inédit n° 3 de 80,0 à 75,0 %. Mettre « backtesting » dans la description de navigation n'a pas suffi : le titre du passage pèse plus. Garder l'ancien titre seulement dans la navigation est impossible, puisqu'un test exige que le titre de la page soit celui de la navigation (`routes.test.tsx`). Aucun seuil n'a été touché. Le fil d'Ariane, la phrase d'objectif demandée et la composition ne changent pas. Sur `main`, ces deux jeux étaient exactement à leur seuil.
