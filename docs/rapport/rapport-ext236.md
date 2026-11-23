@@ -183,3 +183,70 @@ Vérification (ADR-032, sans CI) : lint, `npm run typecheck`, Vitest 1 850, suit
 | `AiAgentPage.test.tsx` « explique la dernière décision… » | « LIME » est aussi écrit dans le nouveau panneau « Explicabilité » : la recherche se fait dans la région de l'explication |
 
 Aucun test supprimé, affaibli ou sauté.
+
+---
+
+## 5. Mes analyses (`/my-analyses`, PR `feat/ext236-mes-analyses`)
+
+### 5.1 Audit initial (captures de fin d'EXT-234, état en ligne jusqu'à cette PR)
+
+| Constat | Où |
+|---|---|
+| Titre de 44 px et grande vignette d'archive : l'en-tête prend de la place sans rien dire | en-tête |
+| Historique en tableau de six colonnes dans 7/12 : titres sur quatre lignes, colonnes serrées | gauche |
+| Trois boutons d'export, une légende et un repli empilés sous la liste | gauche |
+| Aperçu : une ligne de faits sans intitulés, petits groupes encadrés, même poids partout | droite |
+
+### 5.2 Architecture finale
+
+« Toutes » en **34 / 66 %** dès 1 280 px : panneau « Historique » (recherche d'abord, type et statut, période ; liste à deux colonnes, analyse ouverte marquée ; export CSV de la liste) et détail de l'analyse choisie, collant (titre à 20 px, actions dans le bandeau, en-tête d'objet étiqueté, onglets selon le contenu, résultat principal en grands chiffres). Sous les deux colonnes, « Exports détaillés » (export, dictionnaire). Les onglets de catégories ne changent pas. Sur téléphone : une colonne, l'historique puis le détail. Détail : ADR-104 D11.
+
+### 5.3 Cinq différences visibles à l'œil nu
+
+1. **En-tête** : fil d'Ariane, pictogramme, titre à 28 px, phrase « Retrouvez, consultez et exportez vos travaux d'analyse. », pastille « 2 analyses » ; la vignette d'archive a disparu.
+2. **Historique** (gauche, 1 440) : un panneau titré, la recherche en premier, une liste de deux colonnes où chaque titre tient sur une ou deux lignes, avec « type · instrument · date » et le statut dessous.
+3. **Analyse ouverte** (liste) : un filet émeraude et un titre en semi-gras la désignent.
+4. **Détail** (droite) : le titre de l'analyse à 20 px, un en-tête d'objet à intitulés (type, instrument et fiche, calculée le, statut, origine), puis les onglets « Vue d'ensemble » et « Paramètres ».
+5. **Résultat principal** : en grand chiffre sur fond clair (« Agent PPO +22,9 % »), ses références plus petites à côté ; les exports détaillés sont descendus sous les deux colonnes, dans une zone titrée.
+
+### 5.4 Captures avant/après
+
+`docs/rapport/captures/ext236/mes-analyses/` : `avant-apres-1440.webp`, `avant-apres-390.webp`, `apres-1024.webp`, `apres-768.webp`, mots visibles. L'« avant » est la capture de fin d'EXT-234 (`docs/rapport/captures/intelligence-lab/apres/`), état en ligne jusqu'à cette PR. Aucun débordement horizontal, console sans erreur ni avertissement.
+
+### 5.5 Critique de design (sous-agent n° 3, captures et référence seulement)
+
+| Critère | Passage 1 | Passage 2 | Passage 3 |
+|---|---|---|---|
+| Hiérarchie | 6 | 7 | 6 |
+| Séparation des sections | 6 | 6 | 7 |
+| Lisibilité | 5 | 7 | 7 |
+| Proportions | 4 | 6 | 6 |
+| Ressemblance avec la référence | 6 | 7 | 7 |
+
+Corrigé après le passage 1 : liste à deux colonnes, analyse ouverte marquée, exports détaillés sous les deux colonnes, période en pleine largeur, titre du détail à 20 px, résultat principal mis en avant. Après le passage 2 : hauteurs alignées, zone « Exports détaillés », sélection renforcée. Le passage 3 a jugé ces deux derniers choix contre-productifs (titre d'exports plus fort que le détail, vide dans la carte étirée, fond de sélection mal découpé) : corrigés après lui, sans nouvelle note (titre de 16 px sous un filet, détail à sa hauteur et collant, sélection par filet et semi-gras, sous-titre en double retiré).
+
+**Écart noté (§ 0.1) :** aucun critère n'atteint 8. Restent, selon la critique : filtres hauts et forts (champs communs à toute l'application), bordure du tableau dans le panneau (composant commun), pagination absente (la liste du compte de démonstration tient sur une page ; le composant pagine au-delà de 10 lignes), exports non regroupés dans l'en-tête du détail, téléphone (filtres au premier écran, rangée « Aperçu » des cartes, onglets de catégories coupés sans fondu).
+
+### 5.6 Demandé mais sans donnée
+
+- Onglets « Résultats » et « Données et détails » distincts de la vue d'ensemble : les résumés n'ont pas d'autre contenu que les groupes déjà montrés.
+- Graphique dans le détail : les résumés ne portent aucune série ; le résultat complet, graphique compris, s'ouvre par « Rouvrir » (ADR-103 D11).
+- Menu d'exports dans l'en-tête : l'export de la liste appartient au composant de tableau commun.
+
+### 5.7 Tests modifiés, et pourquoi
+
+| Test | Raison |
+|---|---|
+| `MyAnalysesPage.test.tsx` « montre à côté de l'historique l'aperçu… » | contenu déplacé : les réglages sont dans l'onglet « Paramètres » du détail (on l'ouvre). Le test a aussi révélé un défaut, corrigé : l'onglet choisi restait actif pour l'analyse suivante, qui ne l'avait pas, et le détail s'affichait vide |
+
+Aucun test supprimé, affaibli ou sauté.
+
+### 5.8 Mesures et vérification
+
+| Mesure | Avant (EXT-234) | Après |
+|---|---|---|
+| Requêtes au premier affichage (`/my-analyses`, trader) | 7 | 7, aucune 429 |
+| Lighthouse téléphone | 98 | 97 (passages 73, 98, 97), accessibilité 100, CLS 0 |
+| Mots visibles à 1 440 px (prose) | 467 (404) | 472 (414) |
+
+Vérification (ADR-032, sans CI) : lint, `npm run typecheck`, Vitest 1 850 (un passage groupé : `LoginPage.test.tsx` en échec sous charge, 5 réussis seul), suite d'interface 464, infrastructure 54, Dali 97,0 / 80,0 / 80,0 % avec le nouvel objectif ; images web et core-api (`en-ligne-ext236m`, retour `retour-ext236m`) ; série réelle **300 réussis**, 1 échec environnemental (`ERR_NETWORK_CHANGED`, `stress-testing.spec.ts`), fichier rejoué : 7 réussis ; budget de requêtes seul : 8 réussis.
