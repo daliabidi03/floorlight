@@ -23,6 +23,10 @@ interface ChartCardProps {
   children: ReactNode;
   /** Un graphique de données nommées (instruments d'une partie) : voir `Card` (ADR-065 D4). */
   isContent?: boolean;
+  /** Un panneau d'espace de travail (`Card isPanel`, ADR-104 D6). */
+  isPanel?: boolean;
+  /** Une seule bulle ⓘ pour le terme et le sous-titre (voir `Card`). */
+  hasSingleBubble?: boolean;
 }
 
 /**
@@ -38,11 +42,15 @@ export function ChartCard({
   isDataOpen = false,
   actions,
   isContent = false,
+  isPanel = false,
+  hasSingleBubble = false,
   children,
 }: ChartCardProps) {
   return (
     <Card
       isContent={isContent}
+      isPanel={isPanel}
+      hasSingleBubble={hasSingleBubble}
       title={title}
       glossaryCode={glossaryCode}
       description={subtitle}

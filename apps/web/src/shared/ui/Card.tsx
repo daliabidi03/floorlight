@@ -32,6 +32,12 @@ interface CardProps {
    * phrases et de libellés de la règle n° 1 ne s'y appliquent pas (ADR-065 D4).
    */
   isContent?: boolean;
+  /**
+   * Un panneau d'espace de travail (ADR-104 D6) : le titre à 16 px dans un bandeau séparé du contenu
+   * par un filet, le contenu dessous avec ses propres marges. Il se distingue d'un titre de zone
+   * (20 px) : un panneau n'a jamais l'importance d'une section.
+   */
+  isPanel?: boolean;
   className?: string;
   children: ReactNode;
 }
@@ -58,6 +64,7 @@ export function Card({
   hasSingleBubble = false,
   headingLevel,
   isContent = false,
+  isPanel = false,
   className,
   children,
 }: CardProps) {
@@ -75,7 +82,13 @@ export function Card({
     description !== undefined &&
     (isQuiet || wordCount(description) > MAX_VISIBLE_DESCRIPTION_WORDS);
   const heading = title !== undefined && (
-    <Heading id={titleId} className="text-lg text-text text-balance [overflow-wrap:anywhere]">
+    <Heading
+      id={titleId}
+      className={classNames(
+        "text-text text-balance [overflow-wrap:anywhere]",
+        isPanel ? "text-base font-semibold" : "text-lg",
+      )}
+    >
       {typeof title === "string" ? <FrenchText>{title}</FrenchText> : title}
     </Heading>
   );
@@ -97,13 +110,18 @@ export function Card({
       ref={element}
       aria-labelledby={title === undefined ? undefined : titleId}
       data-audit-content={isContent ? "" : undefined}
-      className={classNames("rounded-card p-6", surface, className)}
+      className={classNames("rounded-card", isPanel ? "min-w-0" : "p-6", surface, className)}
     >
       {(title !== undefined || actions !== undefined) && (
         // Actions sur la ligne du titre ; la description garde toute la largeur dessous (passe de
         // design 3) : un badge ne la resserre plus en colonne étroite. Sur un petit écran, tout
         // s'empile
-        <header className="mb-4 grid grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4">
+        <header
+          className={classNames(
+            "grid grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4",
+            isPanel ? "items-center border-b border-border px-5 py-3.5" : "mb-4",
+          )}
+        >
           {title !== undefined &&
             (hasBubbles ? (
               <div className="flex items-center gap-1">
@@ -131,7 +149,7 @@ export function Card({
           )}
         </header>
       )}
-      {children}
+      {isPanel ? <div className="p-5">{children}</div> : children}
     </section>
   );
 }

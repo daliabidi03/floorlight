@@ -21,9 +21,10 @@ export function WorkspaceHeader({
   actions,
   isEntityTitle = false,
   purpose,
+  isCompact = false,
 }: {
   trail: readonly Crumb[];
-  /** Une icône Lucide de 30 px. */
+  /** Une icône Lucide de 30 px (22 px pour un en-tête resserré). */
   icon: ReactNode;
   iconTone?: CardIconTone;
   title: string;
@@ -32,6 +33,11 @@ export function WorkspaceHeader({
   actions?: ReactNode;
   isEntityTitle?: boolean;
   purpose?: string;
+  /**
+   * L'en-tête resserré des espaces de travail de l'Intelligence Lab (ADR-104 D6) : titre à 28 px,
+   * pastille d'icône de 44 px (icône de 22 px).
+   */
+  isCompact?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -42,7 +48,9 @@ export function WorkspaceHeader({
             <span
               aria-hidden="true"
               className={classNames(
-                "flex size-14 shrink-0 items-center justify-center rounded-card border border-border bg-surface-2",
+                "shrink-0 items-center justify-center rounded-card border border-border bg-surface-2",
+                // Sur téléphone, l'en-tête resserré laisse toute la ligne au titre
+                isCompact ? "hidden size-11 sm:flex" : "flex size-14",
                 ICON_TEXT_TONES[iconTone],
               )}
             >
@@ -54,6 +62,7 @@ export function WorkspaceHeader({
         isDataFirst
         hasActionsBesideFromXl
         isEntityTitle={isEntityTitle}
+        isCompactTitle={isCompact}
         {...(badges === undefined ? {} : { badges })}
         {...(description === undefined ? {} : { description })}
         {...(actions === undefined ? {} : { actions })}

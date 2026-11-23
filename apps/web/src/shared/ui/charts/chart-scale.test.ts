@@ -7,6 +7,7 @@ import {
   niceRangeTicks,
   niceTicks,
   placeAxisLabels,
+  signedTicks,
 } from "./chart-scale";
 
 describe("graduations des graphiques", () => {
@@ -34,6 +35,22 @@ describe("graduations des graphiques", () => {
 
   it("donne de l'air à une courbe plate", () => {
     expect(niceRangeTicks(100, 100)).toEqual([99, 99.5, 100, 100.5, 101]);
+  });
+});
+
+describe("graduations de part et d'autre de zéro (ADR-104 D8)", () => {
+  it("encadre des rendements des deux signes, zéro compris, d'un seul pas rond", () => {
+    // Étendue 0,16 sur 4 graduations : pas de 0,05 ; -0,07 → -0,10 ; +0,09 → +0,10
+    expect(signedTicks(-0.07, 0.09)).toEqual([-0.1, -0.05, 0, 0.05, 0.1]);
+  });
+
+  it("garde zéro en bas quand tout est positif, en haut quand tout est négatif", () => {
+    expect(signedTicks(0, 8)).toEqual([0, 2, 4, 6, 8]);
+    expect(signedTicks(-8, 0)).toEqual([-8, -6, -4, -2, 0]);
+  });
+
+  it("garde un axe lisible quand il n'y a rien à montrer", () => {
+    expect(signedTicks(0, 0)).toEqual([0, 1]);
   });
 });
 

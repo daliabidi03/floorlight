@@ -526,7 +526,7 @@
    "id": "page:/strategies",
    "kind": "PAGE",
    "title": "Stratégies et backtesting",
-   "text": "Tester une stratégie sur le passé et la comparer à d'autres. Bibliothèque de stratégies, constructeur sans code, comparaison des performances.",
+   "text": "Concevez, testez et comparez vos stratégies sur des données historiques. Bibliothèque de stratégies, constructeur sans code, comparaison des performances.",
    "link": "/strategies",
    "source": "La page Stratégies et backtesting",
    "audience": "strategy:run"

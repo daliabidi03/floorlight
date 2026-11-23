@@ -24,6 +24,7 @@ export function LiveStrategiesCard() {
   const { strategies, error, retry } = useLiveStrategies();
   return (
     <Card
+      isPanel
       title="Mes stratégies en direct"
       description="Elles décident à chaque clôture, avec les règles de leur backtest, et passent des ordres virtuels."
       headingLevel={3}

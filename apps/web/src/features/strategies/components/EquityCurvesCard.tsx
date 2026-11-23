@@ -29,6 +29,7 @@ export function EquityCurvesCard({ backtest }: { backtest: BacktestResponse }) {
   }));
   return (
     <ChartCard
+      isPanel
       title="Valeur de chaque stratégie"
       subtitle={`En ${backtest.currency}, à la clôture de chaque séance, du ${formatDate(backtest.firstDay)} au ${formatDate(backtest.lastDay)}, frais compris`}
       takeaway={comparisonTakeaway(backtest.strategies)}
@@ -75,6 +76,7 @@ export function EquityCurvesCard({ backtest }: { backtest: BacktestResponse }) {
         formatAxisDate={axisMonth}
         formatDate={formatDayWithWeekday}
         isToggleable
+        height={320}
       />
     </ChartCard>
   );

@@ -2,7 +2,7 @@ import { type KeyboardEvent, useId, useState } from "react";
 
 import { useElementWidth } from "@/shared/lib/use-element-width";
 
-import { labelEvery, niceTicks } from "./chart-scale";
+import { axisLabelSpace, labelEvery, niceTicks, signedTicks } from "./chart-scale";
 
 export interface Column {
   key: string;
@@ -21,6 +21,12 @@ interface ColumnChartProps {
   columns: Column[];
   formatValue: (value: number) => string;
   height?: number;
+  /**
+   * Des valeurs des deux signes (rendements mensuels, ADR-104 D8) : les colonnes partent de zéro,
+   * vers le haut en couleur de gain, vers le bas en couleur de perte ; le signe reste écrit dans
+   * l'infobulle et le tableau, la couleur n'est jamais seule.
+   */
+  isSigned?: boolean;
 }
 
 const FALLBACK_WIDTH = 640;
@@ -51,6 +57,20 @@ function columnPath(x: number, top: number, width: number, baseline: number): st
   ].join(" ");
 }
 
+/** Une colonne négative : carrée sur la ligne de zéro, au bout arrondi de 4 px en bas. */
+function negativeColumnPath(x: number, bottom: number, width: number, zero: number): string {
+  const radius = Math.min(CORNER_RADIUS, width / 2, bottom - zero);
+  return [
+    `M ${String(x)} ${String(zero)}`,
+    `V ${String(bottom - radius)}`,
+    `Q ${String(x)} ${String(bottom)} ${String(x + radius)} ${String(bottom)}`,
+    `H ${String(x + width - radius)}`,
+    `Q ${String(x + width)} ${String(bottom)} ${String(x + width)} ${String(bottom - radius)}`,
+    `V ${String(zero)}`,
+    "Z",
+  ].join(" ");
+}
+
 /**
  * Colonnes d'une seule série dans le temps (docs/02 §6 : l'évolution, les barres partent de 0).
  * Une seule teinte, des graduations rondes. Chaque colonne a son infobulle au survol et au
@@ -62,19 +82,27 @@ export function ColumnChart({
   columns,
   formatValue,
   height = DEFAULT_HEIGHT,
+  isSigned = false,
 }: ColumnChartProps) {
   const [containerRef, width] = useElementWidth<HTMLDivElement>(FALLBACK_WIDTH);
   const [active, setActive] = useState<number | null>(null);
   const hintId = useId();
-  const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
+  const values = columns.map((column) => column.value);
+  const ticks = isSigned
+    ? signedTicks(Math.min(0, ...values), Math.max(0, ...values))
+    : niceTicks(Math.max(0, ...values));
+  // La plus longue graduation tient entière (« +10,0 % » était rognée à 40 px, ADR-104 D8)
+  const left = axisLabelSpace(ticks.map(formatValue), TICK_LABEL_GAP, MARGIN.left);
+  const plotWidth = Math.max(0, width - left - MARGIN.right);
   const plotHeight = height - MARGIN.top - MARGIN.bottom;
   const baseline = MARGIN.top + plotHeight;
-  const ticks = niceTicks(Math.max(0, ...columns.map((column) => column.value)));
   const top = ticks.at(-1) ?? 1;
+  const bottom = Math.min(0, ticks[0] ?? 0);
   const band = columns.length === 0 ? 0 : plotWidth / columns.length;
   const barWidth = Math.min(MAX_BAR_WIDTH, band * BAR_SHARE_OF_BAND);
   const every = labelEvery(columns.length, plotWidth);
-  const yOf = (value: number) => baseline - (value / top) * plotHeight;
+  const yOf = (value: number) => baseline - ((value - bottom) / (top - bottom)) * plotHeight;
+  const zero = yOf(0);
   const activeColumn = active === null ? undefined : columns[active];
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -116,15 +144,15 @@ export function ColumnChart({
           {ticks.map((tick) => (
             <g key={tick}>
               <line
-                x1={MARGIN.left}
-                x2={MARGIN.left + plotWidth}
+                x1={left}
+                x2={left + plotWidth}
                 y1={yOf(tick)}
                 y2={yOf(tick)}
                 stroke="var(--grid-line)"
                 strokeWidth={1}
               />
               <text
-                x={MARGIN.left - TICK_LABEL_GAP}
+                x={left - TICK_LABEL_GAP}
                 y={yOf(tick)}
                 textAnchor="end"
                 dominantBaseline="middle"
@@ -134,8 +162,19 @@ export function ColumnChart({
               </text>
             </g>
           ))}
+          {isSigned && (
+            // La ligne de zéro, plus marquée que la grille : le sens d'une colonne se lit contre elle
+            <line
+              x1={left}
+              x2={left + plotWidth}
+              y1={zero}
+              y2={zero}
+              stroke="var(--text-faint)"
+              strokeWidth={1}
+            />
+          )}
           {columns.map((column, index) => {
-            const x = MARGIN.left + index * band;
+            const x = left + index * band;
             return (
               <g key={column.key}>
                 {index === active && (
@@ -149,8 +188,19 @@ export function ColumnChart({
                 )}
                 {column.value > 0 && (
                   <path
-                    d={columnPath(x + (band - barWidth) / 2, yOf(column.value), barWidth, baseline)}
-                    fill="var(--chart-5)"
+                    d={columnPath(x + (band - barWidth) / 2, yOf(column.value), barWidth, zero)}
+                    fill={isSigned ? "var(--gain)" : "var(--chart-5)"}
+                  />
+                )}
+                {column.value < 0 && (
+                  <path
+                    d={negativeColumnPath(
+                      x + (band - barWidth) / 2,
+                      yOf(column.value),
+                      barWidth,
+                      zero,
+                    )}
+                    fill="var(--loss)"
                   />
                 )}
                 {index % every === 0 && (
@@ -187,10 +237,10 @@ export function ColumnChart({
           className="pointer-events-none absolute z-10 min-w-36 -translate-x-1/2 -translate-y-full rounded-field border border-border bg-surface-1 px-3 py-2 text-sm shadow-sm"
           style={{
             left: Math.min(
-              Math.max(MARGIN.left + (active + 0.5) * band, TOOLTIP_HALF_WIDTH),
+              Math.max(left + (active + 0.5) * band, TOOLTIP_HALF_WIDTH),
               Math.max(TOOLTIP_HALF_WIDTH, width - TOOLTIP_HALF_WIDTH),
             ),
-            top: Math.max(yOf(activeColumn.value) - TOOLTIP_GAP, TOOLTIP_MIN_TOP),
+            top: Math.max(yOf(Math.max(0, activeColumn.value)) - TOOLTIP_GAP, TOOLTIP_MIN_TOP),
           }}
         >
           <p className="font-numeric font-semibold text-text">{formatValue(activeColumn.value)}</p>

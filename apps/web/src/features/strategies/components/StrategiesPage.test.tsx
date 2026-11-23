@@ -28,6 +28,8 @@ function stubStrategies(handlers: Record<string, FakeHandler> = {}) {
     [`GET /api/v1/market/backtests/${BACKTEST_ID}`]: () => jsonResponse(200, fakeBacktest()),
     "GET /api/v1/live-strategies": () => jsonResponse(200, []),
     "GET /api/v1/portfolios": () => jsonResponse(200, []),
+    // Les derniers backtests de l'état vide (EXT-236)
+    "GET /api/v1/market/backtests": () => jsonResponse(200, []),
     ...handlers,
   });
 }
@@ -148,7 +150,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     const capital = await screen.findByLabelText("Capital de départ");
     await user.clear(capital);
     await user.type(capital, "50");
-    const section = screen.getByRole("button", { name: /^3 Capital et frais/ });
+    const section = screen.getByRole("button", { name: /^4 Capital et frais/ });
     await user.click(section);
     expect(section).toHaveAttribute("aria-expanded", "false");
 
@@ -334,6 +336,77 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     );
     expect(screen.getByText("Achat-conservation · 0 ordre · montants en USD")).toBeInTheDocument();
     expect(screen.getByText("Aucun ordre")).toBeInTheDocument();
+  });
+
+  it("montre le taux de réussite, les mois, le drawdown et les positions calculés par le moteur (EXT-236, EXT-237)", async () => {
+    const base = fakeBacktest();
+    const [hold, crossover] = base.strategies;
+    if (hold === undefined || crossover === undefined) {
+      throw new Error("deux stratégies attendues");
+    }
+    const backtest = {
+      ...base,
+      strategies: [
+        hold,
+        {
+          ...crossover,
+          performance: {
+            positions: {
+              closedPositions: 3,
+              winningPositions: 2,
+              losingPositions: 1,
+              winRate: 2 / 3,
+              averageGain: "68.00",
+              averageLoss: "-53.00",
+              bestPosition: "98.00",
+              worstPosition: "-53.00",
+              profitFactor: 136 / 53,
+              hasOpenPosition: true,
+            },
+            monthlyReturns: [
+              { month: "2026-09", lastDay: "2026-09-30", simpleReturn: 0.05 },
+              { month: "2026-10", lastDay: "2026-10-26", simpleReturn: -0.02 },
+            ],
+            drawdown: [0, 0.031, 0],
+          },
+        },
+      ],
+    };
+    stubStrategies({
+      [`GET /api/v1/market/backtests/${BACKTEST_ID}`]: () => jsonResponse(200, backtest),
+    });
+    await renderAppAt(`/strategies?backtest=${BACKTEST_ID}`);
+    const user = userEvent.setup();
+
+    // La dernière stratégie, détaillée d'abord : son taux de réussite parmi les grands chiffres
+    const keyFigures = await screen.findByLabelText(
+      "Chiffres clés : Croisement de moyennes mobiles",
+    );
+    expect(keyFigures).toHaveTextContent("66,7 %");
+    expect(keyFigures).toHaveTextContent("2 gagnantes sur 3 refermées");
+    // Les positions : facteur de profit, moyennes, extrêmes ; la position ouverte est signalée
+    const outcome = screen.getByLabelText(
+      "Résultat des positions : Croisement de moyennes mobiles",
+    );
+    expect(outcome).toHaveTextContent("2,57");
+    expect(outcome).toHaveTextContent("-53,00");
+    expect(
+      screen.getByText("Une position restée ouverte à la fin n'est pas comptée."),
+    ).toBeVisible();
+    // Les mois et le drawdown, en tableau
+    expect(
+      screen.getByRole("table", { name: "Rendement mensuel : Croisement de moyennes mobiles" }),
+    ).toHaveTextContent("septembre 2026");
+    expect(
+      screen.getByRole("table", { name: "Courbe de drawdown : Croisement de moyennes mobiles" }),
+    ).toHaveTextContent("-3,1 %");
+
+    // Achat-conservation, calculé avant ces mesures : « non calculé », jamais 0
+    await user.selectOptions(screen.getByLabelText("Stratégie détaillée"), "Achat-conservation");
+    expect(screen.getByLabelText("Chiffres clés : Achat-conservation")).toHaveTextContent(
+      "Non calculé",
+    );
+    expect(screen.getAllByText("Non calculé pour ce backtest").length).toBeGreaterThanOrEqual(2);
   });
 
   it("explique un backtest refusé par le serveur", async () => {

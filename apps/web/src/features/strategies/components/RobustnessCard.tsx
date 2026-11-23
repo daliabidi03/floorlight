@@ -8,6 +8,7 @@ import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { JobProgress } from "@/shared/ui/JobProgress";
+import { MoreDetails } from "@/shared/ui/MoreDetails";
 import { Notice } from "@/shared/ui/Notice";
 import { SelectField } from "@/shared/ui/SelectField";
 import { TermLabel } from "@/shared/ui/TermLabel";
@@ -38,7 +39,8 @@ export function RobustnessCard({ backtest, templates, canGoLive }: RobustnessCar
 
   return (
     <Card
-      title="Peut-on croire ce résultat ?"
+      isPanel
+      title="Tests de robustesse"
       description="Un backtest n'est qu'une histoire parmi d'autres : ces tests disent quelle confiance lui accorder."
       headingLevel={3}
     >
@@ -95,12 +97,16 @@ export function RobustnessCard({ backtest, templates, canGoLive }: RobustnessCar
             </Button>
           )}
         </div>
-        <p className="text-sm text-text-muted">
-          <TermLabel label="Le bootstrap par blocs" code="block-bootstrap" /> refait l'historique ;
-          le <TermLabel label="surapprentissage" code="overfitting" /> se voit sur des séances
-          gardées de côté.{" "}
-          {!canTune && "Cette stratégie n'a aucun réglage à vérifier : seul l'éventail s'applique."}
-        </p>
+        {/* L'explication des tests repliée (ADR-104 D7) : la colonne garde ses boutons en tête */}
+        <MoreDetails label="Méthode des tests">
+          <p className="text-sm text-text-muted">
+            <TermLabel label="Le bootstrap par blocs" code="block-bootstrap" /> refait l'historique
+            ; le <TermLabel label="surapprentissage" code="overfitting" /> se voit sur des séances
+            gardées de côté.{" "}
+            {!canTune &&
+              "Cette stratégie n'a aucun réglage à vérifier : seul l'éventail s'applique."}
+          </p>
+        </MoreDetails>
         {study.problem !== null && (
           <Notice tone="error" title="Test refusé">
             {study.problem}
@@ -122,8 +128,9 @@ export function RobustnessCard({ backtest, templates, canGoLive }: RobustnessCar
         )}
         {canGoLive && (
           <div className="flex flex-col gap-2 border-t border-border pt-4">
-            <p className="text-sm text-text-muted">
-              Envie de la voir tourner ? Branchez-la sur les cotations en direct, en argent virtuel.
+            <p className="text-sm font-medium text-text">En direct</p>
+            <p className="text-xs text-text-muted">
+              Branchez-la sur les cotations en direct, en argent virtuel.
             </p>
             <GoLiveForm backtest={backtest} strategyKey={strategyKey} />
           </div>

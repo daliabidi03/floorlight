@@ -200,6 +200,10 @@ export const GLOSSARY_CODES = [
   "momentum",
   "mean-reversion-strategy",
   "annualized-return",
+  // Mesures tirées du journal des ordres et de la courbe (EXT-237, ADR-104)
+  "win-rate",
+  "profit-factor",
+  "monthly-return",
   // Produits dérivés : leçons sur les options et la couverture (Phase 6, ADR-023)
   "call-option",
   "put-option",

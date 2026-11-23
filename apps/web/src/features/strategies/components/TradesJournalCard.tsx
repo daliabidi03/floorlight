@@ -47,8 +47,8 @@ export function TradesJournalCard({
 }) {
   const rows: JournalRow[] = strategy.trades.map((trade, rank) => ({ rank, trade }));
   return (
-    <Card title="Journal des ordres" headingLevel={3}>
-      <p className="mb-3 text-sm text-text-muted">
+    <Card isPanel title="Journal des ordres" headingLevel={3}>
+      <p className="mb-3 text-xs text-text-muted">
         {strategy.name} · {countOf(rows.length, "ordre", "ordres")} · montants en {currency}
       </p>
       <DataTable<JournalRow>
@@ -69,12 +69,14 @@ export function TradesJournalCard({
             key: "day",
             header: "Séance",
             render: (row) => (
-              <span className="flex flex-col items-start gap-1">
-                <span className="font-numeric">{formatDate(row.trade.day)}</span>
-                <span className="flex flex-wrap items-center gap-1 text-xs text-text-muted">
+              // Deux lignes par ordre, plus trois (critique du 23/11/2026) : la séance et le sens,
+              // puis le motif ; huit ordres tiennent dans le cadre
+              <span className="flex flex-col items-start gap-0.5">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="font-numeric">{formatDate(row.trade.day)}</span>
                   <SidePill side={row.trade.side} />
-                  {REASON_LABELS[row.trade.reason]}
                 </span>
+                <span className="text-xs text-text-muted">{REASON_LABELS[row.trade.reason]}</span>
               </span>
             ),
             sortValue: (row) => `${row.trade.day}-${String(row.rank).padStart(6, "0")}`,
@@ -85,7 +87,7 @@ export function TradesJournalCard({
             header: "Montant",
             isNumeric: true,
             render: (row) => (
-              <span className="flex flex-col items-end gap-1">
+              <span className="flex flex-col items-end gap-0.5">
                 {formatNumber(Number(row.trade.notional), 2)}
                 <span className="text-xs whitespace-nowrap text-text-muted">
                   {formatPlainNumber(row.trade.quantity)} ×{" "}

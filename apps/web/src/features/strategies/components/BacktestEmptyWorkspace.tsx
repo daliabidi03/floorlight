@@ -1,0 +1,59 @@
+import { RecentBacktestsCard } from "./RecentBacktestsCard";
+
+const STEPS = [
+  {
+    title: "Choisissez des stratégies",
+    text: "Un préréglage, la bibliothèque, ou la vôtre, construite sans code.",
+  },
+  {
+    title: "Réglez l'instrument et la période",
+    text: "Avec des protections et un capital, si vous le souhaitez.",
+  },
+  {
+    title: "Lancez le backtest",
+    text: "Les performances, la courbe et les ordres s'affichent ici.",
+  },
+];
+
+/**
+ * Le centre et la droite de l'espace de travail avant tout résultat (EXT-236) : ni chiffres vides ni
+ * graphique artificiel ; les trois étapes du formulaire de gauche, puis, à droite, les derniers
+ * backtests.
+ */
+export function BacktestEmptyWorkspace() {
+  return (
+    <>
+      <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 xl:col-span-1">
+        <section
+          aria-labelledby="backtest-vide"
+          className="flex flex-col gap-6 rounded-card border border-dashed border-border px-6 py-10 sm:px-10"
+        >
+          <div className="flex flex-col gap-2">
+            <h2 id="backtest-vide" className="text-lg font-semibold text-text">
+              Aucun backtest affiché
+            </h2>
+            <p className="max-w-prose text-sm text-text-muted">
+              Un backtest rejoue une stratégie sur le passé d'un instrument, frais compris.
+            </p>
+          </div>
+          <ol className="flex flex-col gap-4">
+            {STEPS.map((step, index) => (
+              <li key={step.title} className="flex gap-4">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-accent font-numeric text-sm text-accent-text">
+                  {index + 1}
+                </span>
+                <span className="flex flex-col gap-0.5 pt-0.5">
+                  <span className="text-sm font-medium text-text">{step.title}</span>
+                  <span className="text-sm text-text-muted">{step.text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+      <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 lg:col-start-6 xl:col-span-1 xl:col-start-auto">
+        <RecentBacktestsCard />
+      </div>
+    </>
+  );
+}

@@ -44,7 +44,7 @@
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
 
-  /* Échelle typographique imposée : 12 · 14 · 16 · 20 · 24 · 32 · 44 px. Interlignes (ADR-054) :
+  /* Échelle typographique imposée : 12 · 14 · 16 · 20 · 24 · 32 · 44 px (et 28 px, `text-page`). Interlignes (ADR-054) :
      de l'air pour le texte courant, plus serrés pour les titres */
   --text-*: initial;
   --text-xs: 0.75rem;
@@ -61,6 +61,10 @@
   --text-2xl--line-height: 1.2;
   --text-3xl: 2.75rem;
   --text-3xl--line-height: 1.12;
+  /* Titre d'un espace de travail de l'Intelligence Lab (ADR-104 D6) : 28 px, entre 24 et 32 ; le
+     titre se lit d'abord, sans repousser les chiffres sous la ligne de flottaison */
+  --text-page: 1.75rem;
+  --text-page--line-height: 1.2;
 
   /* Rayons : champs et boutons, cartes, fenêtres */
   --radius-field: 6px;

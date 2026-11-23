@@ -126,4 +126,28 @@ describe("graphique en courbes", () => {
       }
     }
   });
+
+  it("remplit une courbe de drawdown entre zéro et la courbe, pas jusqu'au bas du tracé (ADR-104)", () => {
+    const { container } = render(
+      <LineChart
+        label="Courbe de drawdown"
+        dates={DATES}
+        series={[{ key: "dd", label: "Sous le plus haut", values: [0, -0.05, -0.2, 0] }]}
+        formatValue={String}
+        formatAxisValue={String}
+        formatAxisDate={(day) => day.slice(5)}
+        formatDate={(day) => day}
+        area={{ trend: "down", reference: 0, fillsTo: 0 }}
+      />,
+    );
+    const area = container.querySelector("path[fill^='url(']");
+    const zeroLine = container.querySelector("line[stroke-dasharray='3 4']");
+    const zeroY = Number(zeroLine?.getAttribute("y1"));
+    // L'aire se referme sur la ligne de zéro : ses deux derniers points sont à sa hauteur
+    const closing = (area?.getAttribute("d") ?? "").split(" L").slice(-2);
+    expect(closing.map((point) => Number(point.split(",")[1]?.replace(" Z", "")))).toEqual([
+      zeroY,
+      zeroY,
+    ]);
+  });
 });

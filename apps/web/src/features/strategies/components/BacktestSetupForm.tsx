@@ -6,6 +6,7 @@ import { type FieldErrors, useFieldArray, useForm, useWatch } from "react-hook-f
 import { formatDate } from "@/shared/i18n/format";
 import type { StrategyTemplateResponse } from "@/shared/lib/api/generated/market-engine";
 import { Button } from "@/shared/ui/Button";
+import { CardHint } from "@/shared/ui/CardHint";
 import { CollapsibleSection } from "@/shared/ui/CollapsibleSection";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { Notice } from "@/shared/ui/Notice";
@@ -165,9 +166,11 @@ export function BacktestSetupForm({
       onSubmit={(event) => void form.handleSubmit(onSubmit, openSectionsWithErrors)(event)}
       className="@container flex flex-col gap-5"
     >
+      {/* Les préréglages en lignes serrées (ADR-104 D7) : trois cartes prenaient 400 px avant la
+          première étape */}
       <div role="group" aria-label="Préréglages" className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-text">Préréglages</p>
-        <ul className="grid grid-cols-1 gap-2 @2xl:grid-cols-3">
+        <p className="text-xs font-medium text-text-muted">Partir d'un préréglage</p>
+        <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-field border border-border">
           {BACKTEST_PRESETS.map((preset) => (
             <li key={preset.id}>
               <button
@@ -175,16 +178,16 @@ export function BacktestSetupForm({
                 onClick={() => {
                   applyPreset(preset);
                 }}
-                className="flex h-full w-full flex-col items-start gap-1 rounded-card border border-border p-3 text-left hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               >
-                <span className="font-medium text-text">{preset.label}</span>
-                <span className="text-sm text-text-muted">{preset.description}</span>
+                <span className="text-sm font-medium text-text">{preset.label}</span>
+                <span className="text-xs text-text-muted">{preset.description}</span>
               </button>
             </li>
           ))}
         </ul>
       </div>
-      <div className="grid grid-cols-1 gap-5 @4xl:grid-cols-2 @4xl:items-start">
+      <div className="flex flex-col">
         <CollapsibleSection
           step={1}
           title="Stratégies"
@@ -256,107 +259,108 @@ export function BacktestSetupForm({
             </Button>
           </div>
         </CollapsibleSection>
-        <div className="flex flex-col gap-5">
-          <CollapsibleSection
-            step={2}
-            title="Instrument et période"
-            summary={`${symbol} · ${periodText}`}
-            isOpen={openSections.has("instrument")}
-            onOpenChange={(isOpen) => {
-              toggle("instrument", isOpen);
+        <CollapsibleSection
+          step={2}
+          title="Instrument et période"
+          summary={`${symbol} · ${periodText}`}
+          isOpen={openSections.has("instrument")}
+          onOpenChange={(isOpen) => {
+            toggle("instrument", isOpen);
+          }}
+        >
+          <InstrumentChoice
+            symbol={symbol}
+            onChoose={(chosen) => {
+              setValue("symbol", chosen, { shouldValidate: true });
             }}
-          >
-            <InstrumentChoice
-              symbol={symbol}
-              onChoose={(chosen) => {
-                setValue("symbol", chosen, { shouldValidate: true });
-              }}
-              error={errors.symbol?.message}
-              warning={shortfall}
-            />
-            {range !== null && (
-              <p className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
-                Historique du {formatDate(range.firstDay)} au {formatDate(range.lastDay)}
-                <DataBadge kind={range.isSynthetic ? "synthetic" : "historical"} />
-              </p>
-            )}
-            <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2">
-              <TextField
-                label="Début"
-                type="date"
-                min={range?.firstDay}
-                max={range?.lastDay}
-                disabled={isRangeLoading}
-                error={errors.firstDay?.message}
-                {...form.register("firstDay")}
-              />
-              <TextField
-                label="Fin"
-                type="date"
-                min={range?.firstDay}
-                max={range?.lastDay}
-                disabled={isRangeLoading}
-                error={errors.lastDay?.message}
-                {...form.register("lastDay")}
-              />
-            </div>
-          </CollapsibleSection>
-          <CollapsibleSection
-            step={3}
-            title="Capital et frais"
-            summary={`${capital} de capital · frais du modèle d'exécution`}
-            isOpen={openSections.has("capital")}
-            onOpenChange={(isOpen) => {
-              toggle("capital", isOpen);
-            }}
-          >
+            error={errors.symbol?.message}
+            warning={shortfall}
+          />
+          {range !== null && (
+            <p className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
+              Historique du {formatDate(range.firstDay)} au {formatDate(range.lastDay)}
+              <DataBadge kind={range.isSynthetic ? "synthetic" : "historical"} />
+            </p>
+          )}
+          <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2">
             <TextField
-              label="Capital de départ"
-              glossaryCode="initial-capital"
-              inputMode="decimal"
-              hint="Dans la devise de cotation de l'instrument, de 100 à 100 000 000."
-              error={errors.initialCapital?.message}
-              {...form.register("initialCapital")}
+              label="Début"
+              type="date"
+              min={range?.firstDay}
+              max={range?.lastDay}
+              disabled={isRangeLoading}
+              error={errors.firstDay?.message}
+              {...form.register("firstDay")}
             />
-            <p className="text-sm text-text-muted">
-              Les frais ne se règlent pas ici : chaque ordre du backtest paie la fourchette, les
-              frais de courtage et le glissement du modèle d'exécution, les mêmes que vos vrais
-              ordres.
-            </p>
-          </CollapsibleSection>
-          <CollapsibleSection
-            step={4}
-            title="Protections"
-            summary={protectionSummary(stopLoss, takeProfit)}
-            isOpen={openSections.has("protections")}
-            onOpenChange={(isOpen) => {
-              toggle("protections", isOpen);
-            }}
-          >
-            <p className="text-sm text-text-muted">
-              Facultatives : appliquées à chaque stratégie qui n'a pas les siennes, sauf la
-              référence achat-conservation, qui reste une référence pure.
-            </p>
-            <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2">
-              <TextField
-                label="Stop-loss (%)"
-                glossaryCode="stop-loss"
-                inputMode="decimal"
-                hint="Vendre si le cours clôture ce pourcentage sous le prix d'entrée : de 0,5 à 90."
-                error={errors.stopLoss?.message}
-                {...form.register("stopLoss")}
-              />
-              <TextField
-                label="Take-profit (%)"
-                glossaryCode="take-profit"
-                inputMode="decimal"
-                hint="Vendre si le cours clôture ce pourcentage au-dessus : de 0,5 à 90."
-                error={errors.takeProfit?.message}
-                {...form.register("takeProfit")}
-              />
-            </div>
-          </CollapsibleSection>
-        </div>
+            <TextField
+              label="Fin"
+              type="date"
+              min={range?.firstDay}
+              max={range?.lastDay}
+              disabled={isRangeLoading}
+              error={errors.lastDay?.message}
+              {...form.register("lastDay")}
+            />
+          </div>
+        </CollapsibleSection>
+        <CollapsibleSection
+          step={3}
+          title="Protections"
+          summary={protectionSummary(stopLoss, takeProfit)}
+          isOpen={openSections.has("protections")}
+          onOpenChange={(isOpen) => {
+            toggle("protections", isOpen);
+          }}
+        >
+          <p className="text-sm text-text-muted">
+            Facultatives : appliquées à chaque stratégie qui n'a pas les siennes, sauf la référence
+            achat-conservation, qui reste une référence pure.
+          </p>
+          <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2">
+            <TextField
+              label="Stop-loss (%)"
+              glossaryCode="stop-loss"
+              inputMode="decimal"
+              hint="Vendre si le cours clôture ce pourcentage sous le prix d'entrée : de 0,5 à 90."
+              error={errors.stopLoss?.message}
+              {...form.register("stopLoss")}
+            />
+            <TextField
+              label="Take-profit (%)"
+              glossaryCode="take-profit"
+              inputMode="decimal"
+              hint="Vendre si le cours clôture ce pourcentage au-dessus : de 0,5 à 90."
+              error={errors.takeProfit?.message}
+              {...form.register("takeProfit")}
+            />
+          </div>
+        </CollapsibleSection>
+        <CollapsibleSection
+          step={4}
+          title="Capital et frais"
+          summary={`${capital} de capital · frais du modèle d'exécution`}
+          isOpen={openSections.has("capital")}
+          onOpenChange={(isOpen) => {
+            toggle("capital", isOpen);
+          }}
+        >
+          <TextField
+            label="Capital de départ"
+            glossaryCode="initial-capital"
+            inputMode="decimal"
+            hint="Dans la devise de cotation de l'instrument, de 100 à 100 000 000."
+            error={errors.initialCapital?.message}
+            {...form.register("initialCapital")}
+          />
+          {/* Le modèle d'exécution en une ligne, son explication derrière ⓘ (ADR-104 D7) */}
+          <p className="flex items-center gap-1 text-sm text-text">
+            Frais : fourchette, courtage et glissement du modèle d'exécution
+            <CardHint
+              title="Modèle d'exécution"
+              text="Les frais ne se règlent pas ici : chaque ordre du backtest paie la fourchette, les frais de courtage et le glissement du modèle d'exécution, les mêmes que vos vrais ordres."
+            />
+          </p>
+        </CollapsibleSection>
       </div>
       {/* Le catalogue dans un tiroir (EXT-232) : la colonne des réglages reste courte */}
       <SidePanel
@@ -399,8 +403,10 @@ export function BacktestSetupForm({
           {problem}
         </Notice>
       )}
-      {/* Toujours visible : le bouton reste en bas de l'écran pendant qu'on remplit le formulaire */}
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-1/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
+      {/* Dès 1 024 px, le bouton reste en bas du cadre des réglages pendant qu'on le remplit ; sur un
+          écran étroit, il suit le formulaire : collé, il recouvrait les préréglages (critique du
+          23/11/2026). Marges du panneau (20 px) reprises de part et d'autre */}
+      <div className="-mx-5 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-1 px-5 py-3 lg:sticky lg:bottom-0 lg:z-10 lg:bg-surface-1/95 lg:backdrop-blur">
         <p className="text-sm text-text-muted">
           {String(strategies.fields.length)}{" "}
           {strategies.fields.length > 1 ? "stratégies" : "stratégie"} · {symbol} · {periodText}
@@ -409,6 +415,7 @@ export function BacktestSetupForm({
           type="submit"
           icon={<Play size={16} aria-hidden="true" />}
           disabled={isStarting || shortfall !== null}
+          className="whitespace-nowrap"
         >
           {isStarting ? "Lancement…" : "Lancer le backtest"}
         </Button>
