@@ -101,7 +101,7 @@ Corrigé après le passage 1 : grille élargie au centre, barre d'état en bas, 
 | Mots visibles à 1 440 px, sans résultat (prose) | 372 (309) | 417 (339) : les trois étapes de l'état vide et la liste des derniers backtests |
 | Mots visibles à 1 440 px, avec un résultat (prose) | 1 124 (760) | 1 283 (852) : les lignes en mots simples des grands chiffres et les trois nouveaux panneaux |
 
-Vérification (ADR-032, sans CI) sur `b2c49f84` : lint, `npm run typecheck`, Vitest 1 851 (complet), suite d'interface 464, infrastructure 54 (corpus régénéré), core-api Glossaire et Dali (évaluation 97,0 / 80,0 / 80,0 %, identique à `main`) ; images web et core-api (`en-ligne-ext236s`, retour `retour-ext236s`) ; série réelle **309 réussis**, 0 échec. Console sans erreur ni avertissement, aucun débordement à 390 px.
+Vérification (ADR-032, sans CI) sur `b2c49f84` : lint, `npm run typecheck`, Vitest 1 850 (complet), suite d'interface 464, infrastructure 54 (corpus régénéré), core-api Glossaire et Dali (évaluation 97,0 / 80,0 / 80,0 %, identique à `main`) ; images web et core-api (`en-ligne-ext236s`, retour `retour-ext236s`) ; série réelle **309 réussis**, 0 échec. Console sans erreur ni avertissement, aucun débordement à 390 px.
 
 ### 3.7 Tests modifiés, et pourquoi
 

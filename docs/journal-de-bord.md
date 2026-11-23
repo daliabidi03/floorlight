@@ -15,7 +15,7 @@ Branche `feat/ext236-strategies`, partie de `main` `4f88acd8`. Décisions : ADR-
 - Stratégies : 23/52/25, résumé des performances avec le taux de réussite (EXT-237), rendement mensuel, courbe de drawdown, gagnantes et perdantes, réglages en étapes à filets, état vide en étapes et derniers backtests, résultat d'abord sur téléphone ; glossaire V96 (taux de réussite, facteur de profit, rendement mensuel).
 - Critique par sous-agent (trois passages) : 7/7/6/6/7 → 8/8/7/7/7 ; écart noté au rapport.
 - Décisions prudentes : titre gardé « Stratégies et backtesting » et terme « courbe de drawdown » retiré, sans quoi l'évaluation de Dali passait sous ses seuils (ADR-104 D9).
-- Vérification (ADR-032, sans CI) : lint, typecheck, Vitest 1 851, suite d'interface 464, infrastructure 54, Dali (97,0 / 80,0 / 80,0 %) ; images `en-ligne-ext236s` ; série réelle 309 réussis, 0 échec ; Lighthouse téléphone 97 et 97, accessibilité 100 ; 8 requêtes, aucune 429.
+- Vérification (ADR-032, sans CI) : lint, typecheck, Vitest 1 850, suite d'interface 464, infrastructure 54, Dali (97,0 / 80,0 / 80,0 %) ; images `en-ligne-ext236s` ; série réelle 309 réussis, 0 échec ; Lighthouse téléphone 97 et 97, accessibilité 100 ; 8 requêtes, aucune 429.
 
 ### Prochaine étape
 
