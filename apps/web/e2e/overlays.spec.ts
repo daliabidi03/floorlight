@@ -30,7 +30,7 @@ test.describe("le défilement reste dans le panneau", () => {
     await page.setViewportSize({ width: 1280, height: 480 });
     await page.goto("/profile");
     await page.waitForLoadState("networkidle");
-    const trigger = page.getByRole("button", { name: /marchés :/ });
+    const trigger = page.getByRole("button", { name: /marchés ouverts|marchés :/ });
     await expect(trigger).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight),

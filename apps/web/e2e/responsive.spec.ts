@@ -230,16 +230,48 @@ test("la barre du haut tient sans chevauchement, du petit mobile au bureau", asy
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/dashboard");
     const clock = page.getByRole("group", { name: "Horloge de séance" });
-    await expect(clock.getByRole("button", { name: /marchés :/ })).toBeVisible();
-    // Le bord droit de l'horloge (heure, places, mode des données) avant les boutons de droite
-    const gap = await clock.evaluate((group) => {
-      const right = group.closest("header")?.lastElementChild;
-      const leftEnd = Math.max(
-        ...[...group.children].map((child) => child.getBoundingClientRect().right),
-      );
-      return (right?.getBoundingClientRect().left ?? 0) - leftEnd;
+    await expect(clock.getByRole("button", { name: /marchés ouverts|marchés :/ })).toBeVisible();
+    // Depuis EXT-236-R2 (image 5), l'horloge est dans la zone de droite, avec les actions : chaque
+    // élément visible de la barre, de gauche à droite (logo ou emplacement, recherche, pastille de
+    // séance, provenance, actions, compte), commence après la fin du précédent et reste dans l'écran
+    const overlaps = await clock.evaluate((group) => {
+      const header = group.closest("header");
+      if (header === null) {
+        return ["barre du haut absente"];
+      }
+      const zones = [...header.children];
+      const items = zones.flatMap((zone, index) => {
+        if (index === 0) {
+          return [...zone.children];
+        }
+        if (index < zones.length - 1) {
+          return [zone];
+        }
+        // La zone de droite est faite de groupes (séance, actions, soi) : leurs éléments, un par un
+        return [...zone.querySelectorAll(":scope > * > *")];
+      });
+      const boxes = items
+        .map((item) => item.getBoundingClientRect())
+        .filter((box) => box.width > 0 && box.height > 0);
+      const problems: string[] = [];
+      for (let index = 1; index < boxes.length; index += 1) {
+        const previous = boxes[index - 1];
+        const current = boxes[index];
+        if (
+          previous !== undefined &&
+          current !== undefined &&
+          current.left < previous.right - 0.5
+        ) {
+          problems.push(`élément ${String(index)} sur le précédent`);
+        }
+      }
+      const last = boxes.at(-1);
+      if (last !== undefined && last.right > window.innerWidth + 0.5) {
+        problems.push("dernier élément hors de l'écran");
+      }
+      return problems;
     });
-    expect(gap, `${String(width)} px`).toBeGreaterThanOrEqual(0);
+    expect(overlaps, `${String(width)} px`).toEqual([]);
   }
 });
 

@@ -185,7 +185,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
 
     // Les places de cotation dans la barre du haut : les 30 du catalogue et les 41 places du monde
     // dont les horaires sont connus (ADR-043 D2)
-    await page.getByRole("button", { name: /marchés : \d+\/71 ouverts/ }).click();
+    await page.getByRole("button", { name: /\d+\/71 marchés ouverts/ }).click();
     await expect(page.getByText("CME Globex (NYMEX, COMEX)")).toBeVisible();
     await page.keyboard.press("Escape");
 

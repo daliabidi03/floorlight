@@ -1,4 +1,4 @@
-import { MessageCircleQuestion } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useEffect } from "react";
 
@@ -24,9 +24,11 @@ export function DaliButton() {
   );
   return (
     <Popover.Root open={isOpen} onOpenChange={setOpen}>
-      <Popover.Trigger className="inline-flex size-9 items-center sm:size-10 justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text">
-        <span className="sr-only">Demander à Dali</span>
-        <MessageCircleQuestion size={18} aria-hidden="true" />
+      {/* L'action IA, distincte du bouton principal (image 5) : contour et étincelle violets, la
+          couleur de l'IA dans tout le terminal (ADR-096) ; le libellé quand la place le permet */}
+      <Popover.Trigger className="inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-field border border-ai/45 bg-ai/10 text-sm font-medium text-text hover:border-ai/70 hover:bg-ai/15 sm:h-10 sm:min-w-10 @min-[88rem]:px-3">
+        <Sparkles size={16} aria-hidden="true" className="shrink-0 text-ai-text" />
+        <span className="sr-only @min-[88rem]:not-sr-only">Demander à Dali</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

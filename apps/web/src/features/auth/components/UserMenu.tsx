@@ -1,4 +1,4 @@
-import { LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { Popover } from "radix-ui";
 import { Link } from "react-router";
 
@@ -12,20 +12,40 @@ import { useMyAvatar } from "../hooks/useMyAvatar";
 import { ROLE_LABELS } from "../utils/roles";
 import { AccountAvatar } from "./AccountAvatar";
 
-/** Menu du compte (barre du haut) : photo, pseudonyme, rôles, accès au profil et déconnexion. */
-export function UserMenu() {
+/**
+ * Menu du compte (barre du haut ; composant de profil refait par EXT-236-R2, image 5) : l'avatar
+ * (la photo choisie par l'utilisateur, sinon ses initiales), le nom et le rôle sur deux lignes quand
+ * la place le permet, un chevron ; le menu donne le profil et la déconnexion. Le nom du bouton
+ * contient tout son texte visible, dans l'ordre (WCAG 2.5.3) : « Mon compte : nom, rôle ».
+ */
+export function UserMenu({ roleLabel = null }: { roleLabel?: string | null }) {
   const { account } = useCurrentUser();
   const { logout, isPending } = useLogout();
   const { pictureUrl } = useMyAvatar();
+  const accountName =
+    account === null
+      ? "Mon compte"
+      : `Mon compte : ${account.displayName}${roleLabel === null ? "" : `, ${roleLabel}`}`;
   return (
     <Popover.Root>
       <Popover.Trigger
-        aria-label={account === null ? "Mon compte" : `Mon compte : ${account.displayName}`}
-        className="inline-flex min-h-10 items-center gap-2 rounded-field px-2 text-sm text-text-muted hover:bg-surface-2 hover:text-text"
+        aria-label={accountName}
+        className="group inline-flex h-10 min-w-0 items-center gap-2 rounded-field px-1 text-left text-text-muted hover:bg-surface-2 hover:text-text @min-[81rem]:pr-2"
       >
-        <AccountAvatar name={account?.displayName ?? null} pictureUrl={pictureUrl} size={28} />
-        <span className="hidden max-w-40 truncate xl:inline">{account?.displayName}</span>
-        {account?.isExampleAccount === true && <DataBadge kind="example" isCompact />}
+        <AccountAvatar name={account?.displayName ?? null} pictureUrl={pictureUrl} size={30} />
+        <span className="hidden min-w-0 flex-col leading-4 @min-[81rem]:flex">
+          <span className="max-w-36 truncate text-[0.8125rem] font-semibold text-text">
+            {account?.displayName}
+          </span>
+          {roleLabel !== null && (
+            <span className="max-w-36 truncate text-xs text-text-muted">{roleLabel}</span>
+          )}
+        </span>
+        <ChevronDown
+          size={14}
+          aria-hidden="true"
+          className="hidden shrink-0 transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none @min-[81rem]:block"
+        />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

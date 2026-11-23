@@ -45,7 +45,7 @@ export function NotificationBell() {
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute top-1 right-1 inline-flex min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[0.625rem] leading-4 font-semibold text-accent-contrast"
+            className="absolute top-0.5 right-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-loss px-1 font-mono text-[0.625rem] leading-4 font-semibold text-bg ring-2 ring-bg"
           >
             {badgeOf(unreadCount)}
           </span>

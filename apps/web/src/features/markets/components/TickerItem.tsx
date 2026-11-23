@@ -26,17 +26,21 @@ export const TickerItem = memo(function TickerItem({
       <Link
         to={`/markets/${instrument.symbol}`}
         tabIndex={isRepeat ? -1 : undefined}
-        className="flex min-h-10 items-center gap-2 px-4 whitespace-nowrap hover:bg-surface-2"
+        className="flex min-h-9 items-center gap-2 px-4 text-[0.8125rem] whitespace-nowrap hover:bg-surface-2"
       >
-        <InstrumentLogo
-          logoUrl={instrument.logoUrl}
-          name={instrument.name}
-          symbol={instrument.symbol}
-          size="inline"
-        />
+        {/* Les logos (EXT-65), adoucis : leur disque blanc ne doit pas être le point le plus clair */}
+        <span className="inline-flex brightness-[0.82]">
+          <InstrumentLogo
+            logoUrl={instrument.logoUrl}
+            name={instrument.name}
+            symbol={instrument.symbol}
+            size="inline"
+          />
+        </span>
         <span className="font-numeric font-medium text-text">{instrument.symbol}</span>{" "}
-        {/* Places fixes, calées à gauche : un signe ou un chiffre de plus ne décale rien */}
-        <span className="inline-flex min-w-[9ch] font-numeric">
+        {/* Places fixes : un signe ou un chiffre de plus ne décale rien. Le prix en gris, dans une
+            place serrée, reste près de son symbole et de sa variation (bandeau calme, EXT-236-R2) */}
+        <span className="inline-flex min-w-[7ch] font-numeric text-text-muted">
           <LivePrice live={live} tickSize={instrument.tickSize} />
         </span>{" "}
         <span className="inline-flex min-w-[10ch] font-numeric">

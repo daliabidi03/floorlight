@@ -5,6 +5,24 @@
 
 ---
 
+## 23/11/2026 (nuit) — En-tête global refait d'après l'image 5 (EXT-236-R2, première PR)
+
+Branche `feat/ext236r2-entete`, partie de `main` `cb92d513`. Demande : `docs/demandes/2026-11-23-ext236-r2.md`. Décisions : ADR-105 D1 (les cinq images décrites) et D2. Rapport : `docs/rapport/rapport-ext236-r2.md` § 2.
+
+### Fait
+
+- Barre du haut en trois zones (emplacement, recherche, puis séance et provenance / ordre et Dali / cloche et profil), libellés selon la largeur réelle de la barre (requêtes de conteneur) ; pastille de séance à deux lignes ; provenance toujours écrite, statut du moteur ; bandeau de cotations calmé ; sur-titre de rubrique dans les espaces de travail.
+- Critique (sous-agent n° 1, trois passages) : 7/6/7/7/7 → 8/8/7,5/7,5/7,5 → **8,5/8,5/8/8/8,5** (seuil atteint).
+- Défaut existant corrigé : `page-purposes.ts` non formaté depuis la PR #89 (`task lint:web` rouge sur `main`).
+- Vérification (ADR-032, sans CI) sur `c7708848` : lint, typecheck, Vitest 1 856, infrastructure 54, Dali 97,0 / 80,0 / 80,0 %, suite d'interface 464 (après correction d'un nom accessible signalé par axe) ; images web et core-api (`en-ligne-ext236r2e`, retour `retour-ext236r2e`) ; série réelle **309 réussis, 0 échec** ; Lighthouse téléphone 91 à 99 (tableau de bord 91 puis 94), accessibilité 100, CLS ≤ 0,02 ; aucune 429.
+
+### Problèmes ouverts
+
+- Marchés à 390 px : 11 px de débordement (section « Plus fortes hausses »), présent avant cette PR ; corrigé dans la PR Stratégies.
+- CI à rejouer sur les PR de la mission dès le retour des minutes (ADR-032).
+
+---
+
 ## 23/11/2026 (soir) — Structuration lisible (EXT-236, quatrième page) ; fin de la mission EXT-236 et EXT-237
 
 Branche `feat/ext236-structuration`, partie de `main` `b18cca0a`. Décisions : ADR-104 D12. Rapport final : `docs/rapport/rapport-ext236.md`.
