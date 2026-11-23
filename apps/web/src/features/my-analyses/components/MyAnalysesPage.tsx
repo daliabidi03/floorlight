@@ -1,16 +1,18 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { FolderSearch } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useActuarialStudies } from "@/features/actuarial/hooks/useStudies";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { countOf } from "@/shared/i18n/format";
 import { useUrlTab } from "@/shared/lib/use-url-tab";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
-import { PageHeader } from "@/shared/ui/PageHeader";
+import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
 
@@ -31,7 +33,9 @@ import { type AnalysisSources, indexAnalyses } from "../utils/analysis-index";
 import { entryKeyOf } from "../utils/analysis-preview";
 import { compareParamOf, comparedIdsOf, MAX_COMPARED_BACKTESTS } from "../utils/comparison";
 import { AllAnalysesPanel } from "./AllAnalysesPanel";
+import { shownAnalyses } from "../utils/analysis-url-filters";
 import { AnalysisPreview } from "./AnalysisPreview";
+import { DetailedExport } from "./DetailedExport";
 import { BacktestComparison } from "./BacktestComparison";
 import { SavedActuarialStudiesTable } from "./SavedActuarialStudiesTable";
 import { SavedAgentRunsTable } from "./SavedAgentRunsTable";
@@ -252,17 +256,22 @@ export function MyAnalysesPage() {
           )}
           {/* L'historique, fonction principale, à gauche (en haut sur un téléphone) ; l'aperçu
               de l'analyse choisie à droite, collant (EXT-234) */}
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
-            <div className="min-w-0 xl:col-span-7">
-              <AllAnalysesPanel
-                entries={entries}
-                onOpenPrediction={setOpenedPredictionId}
-                onOpenAssetAnalysis={setOpenedAssetAnalysisId}
-                previewedKey={previewed === null ? null : entryKeyOf(previewed)}
-                onPreview={previewEntry}
-              />
+          {/* EXT-236 : l'historique compact à gauche (34 %), le détail de l'analyse choisie à
+              droite (66 %), collant ; sur un écran étroit, l'historique d'abord */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,34fr)_minmax(0,66fr)] xl:items-start">
+            <div className="min-w-0">
+              <Card isPanel title="Historique" headingLevel={2}>
+                <AllAnalysesPanel
+                  entries={entries}
+                  onOpenPrediction={setOpenedPredictionId}
+                  onOpenAssetAnalysis={setOpenedAssetAnalysisId}
+                  previewedKey={previewed === null ? null : entryKeyOf(previewed)}
+                  onPreview={previewEntry}
+                />
+              </Card>
             </div>
-            <div className="min-w-0 xl:sticky xl:top-4 xl:col-span-5">
+            {/* Le détail à sa hauteur naturelle, collant : étiré, il laissait un vide en lui */}
+            <div className="min-w-0 xl:sticky xl:top-4">
               <AnalysisPreview
                 entry={previewed}
                 sources={sources}
@@ -271,6 +280,18 @@ export function MyAnalysesPage() {
               />
             </div>
           </div>
+          {/* L'export détaillé et son dictionnaire sous les deux colonnes (EXT-236) : la liste
+              reste courte ; il porte sur les analyses affichées, filtres compris */}
+          {/* Une zone annexe : titre de panneau (16 px) sous un filet, jamais plus fort que le détail */}
+          <section
+            aria-labelledby="exports-detailles"
+            className="mt-4 flex flex-col gap-3 border-t border-border pt-6"
+          >
+            <h2 id="exports-detailles" className="text-base font-semibold text-text">
+              Exports détaillés
+            </h2>
+            <DetailedExport entries={shownAnalyses(entries, params)} />
+          </section>
         </div>
       ),
     },
@@ -494,10 +515,20 @@ export function MyAnalysesPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
+    <div className="flex flex-col gap-8">
+      <WorkspaceHeader
+        trail={[{ label: "Intelligence Lab" }, { label: "Mes analyses" }]}
+        icon={<FolderSearch size={22} />}
+        isCompact
         title="Mes analyses"
         description="Rouvrez, comparez, exportez en CSV ou en PDF."
+        badges={
+          entries.length > 0 ? (
+            <span className="rounded-full border border-border px-2.5 py-0.5 font-numeric text-xs text-text-muted">
+              {countOf(entries.length, "analyse", "analyses")}
+            </span>
+          ) : undefined
+        }
       />
       {!canBacktest && (
         <Notice tone="info" title="Pas de backtest pour votre rôle">

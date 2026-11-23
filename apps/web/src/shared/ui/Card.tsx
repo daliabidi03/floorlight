@@ -38,6 +38,8 @@ interface CardProps {
    * (20 px) : un panneau n'a jamais l'importance d'une section.
    */
   isPanel?: boolean;
+  /** Le titre d'un panneau qui présente un objet consulté (une analyse) : 20 px au lieu de 16. */
+  hasLargeTitle?: boolean;
   className?: string;
   children: ReactNode;
 }
@@ -65,6 +67,7 @@ export function Card({
   headingLevel,
   isContent = false,
   isPanel = false,
+  hasLargeTitle = false,
   className,
   children,
 }: CardProps) {
@@ -86,7 +89,7 @@ export function Card({
       id={titleId}
       className={classNames(
         "text-text text-balance [overflow-wrap:anywhere]",
-        isPanel ? "text-base font-semibold" : "text-lg",
+        isPanel ? (hasLargeTitle ? "text-lg font-semibold" : "text-base font-semibold") : "text-lg",
       )}
     >
       {typeof title === "string" ? <FrenchText>{title}</FrenchText> : title}
