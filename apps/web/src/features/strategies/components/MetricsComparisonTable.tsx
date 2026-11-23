@@ -54,24 +54,33 @@ export function MetricsComparisonTable({
       rows={[...BACKTEST_MEASURES]}
       getRowId={(measure) => measure.key}
       pageSize={BACKTEST_MEASURES.length}
+      // Les libellés restent en place quand le tableau défile de côté (EXT-236-R2)
+      hasStickyFirstColumn
       csvFileName={csvFileName}
       emptyState={<EmptyState title="Aucune mesure" description="Aucune stratégie à comparer." />}
       columns={[
         {
           key: "measure",
           header: "Mesure",
-          render: (measure) =>
-            measure.glossaryCode === undefined ? (
-              measure.label
-            ) : (
-              <TermLabel label={measure.label} code={measure.glossaryCode} />
-            ),
+          // Sur une ligne : des rangées de même hauteur ; un tableau large défile de côté dans son
+          // cadre (EXT-236-R2)
+          render: (measure) => (
+            <span className="whitespace-nowrap">
+              {measure.glossaryCode === undefined ? (
+                measure.label
+              ) : (
+                <TermLabel label={measure.label} code={measure.glossaryCode} />
+              )}
+            </span>
+          ),
           csvValue: (measure) => measure.label,
         },
         ...columns.map((column, rank) => ({
           key: column.key,
           header: column.header,
           isNumeric: true,
+          // Le nom d'une stratégie passe sur deux lignes au lieu d'élargir la colonne
+          isHeaderWrapped: true,
           render: (measure: Measure) => {
             const isComparable = areAmountsComparable || !measure.isAmount;
             const best = isComparable

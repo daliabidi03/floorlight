@@ -38,9 +38,11 @@ export function RobustnessCard({ backtest, templates, canGoLive }: RobustnessCar
   const isBusy = study.isStarting || (study.job !== null && !isFinished(study.job.status));
 
   return (
+    // Les tests et la marche en direct partagent la stratégie choisie : le titre dit les deux
+    // quand le compte peut faire tourner une stratégie (critique du 23/11/2026)
     <Card
       isPanel
-      title="Tests de robustesse"
+      title={canGoLive ? "Éprouver puis faire tourner" : "Tests de robustesse"}
       description="Un backtest n'est qu'une histoire parmi d'autres : ces tests disent quelle confiance lui accorder."
       headingLevel={3}
     >

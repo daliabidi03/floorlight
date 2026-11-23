@@ -10,6 +10,7 @@ import { QuietCardsContext } from "@/shared/lib/surface";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { buttonClassNames } from "@/shared/ui/button-styles";
 import { Card } from "@/shared/ui/Card";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { JobProgress } from "@/shared/ui/JobProgress";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -25,10 +26,8 @@ import {
 } from "../hooks/useRobustnessStudy";
 import { useStartBacktest } from "../hooks/useStartBacktest";
 import { useStrategyTemplates } from "../hooks/useStrategyTemplates";
-import { BacktestMeasures } from "./BacktestResultView";
 import { BacktestEmptyWorkspace } from "./BacktestEmptyWorkspace";
 import { BacktestSetupForm } from "./BacktestSetupForm";
-import { BacktestStatusBar } from "./BacktestStatusBar";
 import { BacktestWorkspace } from "./BacktestWorkspace";
 import { LiveStrategiesCard } from "./LiveStrategiesCard";
 import { StrategyStudyResults } from "./StrategyStudyResults";
@@ -64,6 +63,10 @@ export function StrategiesPage() {
   const result = useBacktest(backtestId);
   const isEmpty = jobId === null && backtestId === null && !isStudyOpen;
   const hasResult = backtestId !== null && result.backtest !== null;
+  // Un résultat demandé par l'adresse : la mise en page du résultat est posée dès le premier
+  // affichage, avant son arrivée. Sinon, sur téléphone, les réglages partaient en fin de page et un
+  // bouton apparaissait dans l'en-tête quand il arrivait (Lighthouse : CLS 0,515, EXT-236-R2)
+  const isResultRequested = backtestId !== null;
   const finishedResultId = followed.job?.status === "SUCCEEDED" ? followed.job.resultId : null;
 
   // Le calcul fini : l'adresse passe au résultat, qui reste rouvrable, et « Mes analyses » le liste
@@ -82,6 +85,7 @@ export function StrategiesPage() {
           icon={<FlaskConical size={22} />}
           isCompact
           title="Stratégies et backtesting"
+          badges={<DataBadge kind="simulated-execution" />}
           purpose="Concevez, testez et comparez vos stratégies sur des données historiques."
           description={
             <>
@@ -93,7 +97,7 @@ export function StrategiesPage() {
           actions={
             <>
               {/* Sur un écran étroit, les réglages sont sous le résultat : un bouton y mène */}
-              {hasResult && (
+              {isResultRequested && (
                 <a
                   href="#reglages-du-backtest"
                   className={buttonClassNames("secondary", "md", "lg:hidden")}
@@ -112,19 +116,20 @@ export function StrategiesPage() {
             </>
           }
         />
-        {/* L'espace de travail (EXT-232, EXT-236) : la configuration à gauche, collante, qui défile
-            dans son cadre ; les résultats au centre, qui dominent ; l'analyse des ordres et la
-            robustesse à droite. Dès 1 280 px, 23, 52 et 25 % (ADR-104 D7) ; de 1 024 à 1 280 px
+        {/* L'espace de travail (EXT-232, EXT-236 ; composition de l'image 1, EXT-236-R2) : la
+            configuration à gauche, collante, qui défile dans son cadre ; les résultats au centre,
+            qui dominent (courbe, chiffres, onglets d'analyse) ; le journal de stratégie et la
+            robustesse à droite. Dès 1 280 px, 24, 51 et 25 % (ADR-105 D3) ; de 1 024 à 1 280 px
             (5 et 7 douzièmes), la droite passe sous les résultats ; plus étroit, tout s'empile,
             configuration d'abord. */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,23fr)_minmax(0,52fr)_minmax(0,25fr)]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,24fr)_minmax(0,51fr)_minmax(0,25fr)]">
           {/* Sur un écran étroit, un résultat ouvert passe avant la configuration : l'essentiel
               d'abord (EXT-236) ; sans résultat, la configuration reste en tête */}
           <div
             id="reglages-du-backtest"
             className={classNames(
               "min-w-0 scroll-mt-4 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain xl:col-span-1",
-              hasResult && "order-last lg:order-none",
+              isResultRequested && "order-last lg:order-none",
             )}
           >
             <Card isPanel title="Réglages du backtest" headingLevel={2}>
@@ -184,13 +189,6 @@ export function StrategiesPage() {
             </div>
           )}
         </div>
-        {backtestId !== null && result.backtest !== null && (
-          <BacktestMeasures backtest={result.backtest} />
-        )}
-        {/* La barre d'état ferme l'espace de travail, comme dans un terminal (critique du 23/11) */}
-        {backtestId !== null && result.backtest !== null && (
-          <BacktestStatusBar backtest={result.backtest} />
-        )}
         {isStudyOpen && (
           <StrategyStudyResults
             pathsId={pathsStudyId}

@@ -221,12 +221,15 @@ test.describe("stratégies sur la plateforme démarrée", () => {
 
     await page.getByRole("button", { name: "Lancer le backtest" }).click();
     await expect(page).toHaveURL(/\?backtest=/, { timeout: BACKTEST_TIMEOUT_MS });
-    const rules = page.getByRole("region", { name: "Règles de chaque stratégie" });
-    await expect(rules).toContainText("Tendance sur 50 séances");
-    await expect(rules).toContainText("construite sans code");
+    // Les mesures dans l'onglet ouvert d'abord (« Vue d'ensemble »), puis les règles dans
+    // l'onglet « Explication » de l'analyse (EXT-236-R2, image 1)
     await expect(
       page.getByRole("table", { name: "Mesures de chaque stratégie" }).getByRole("columnheader"),
     ).toHaveCount(6);
+    await page.getByRole("tab", { name: "Explication" }).click();
+    const rules = page.getByRole("region", { name: "Règles de chaque stratégie" });
+    await expect(rules).toContainText("Tendance sur 50 séances");
+    await expect(rules).toContainText("construite sans code");
     expect(consoleProblems).toEqual([]);
   });
 
@@ -311,7 +314,9 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     await expect(page.getByLabel("Chiffres clés : Retour à la moyenne")).toBeVisible();
     await page.getByLabel("Stratégie détaillée").selectOption({ label: "Momentum" });
     await expect(page.getByLabel("Chiffres clés : Momentum")).toContainText("Transactions");
-    // À droite : le journal des ordres que le moteur a passés pour elle
+    // Le journal des ordres que le moteur a passés pour elle, dans l'onglet « Transactions »
+    // de l'analyse (EXT-236-R2, image 1)
+    await page.getByRole("tab", { name: "Transactions" }).click();
     const journal = page.getByRole("table", { name: "Journal des ordres : Momentum" });
     await expect(journal).toBeVisible();
     await expect(journal.getByRole("row").nth(1)).toContainText(/Achat|Vente/);

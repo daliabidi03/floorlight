@@ -176,6 +176,25 @@ test("avec moins d'animations, le bandeau des cotations à l'arrêt ne fait pas 
   expect(overflow).toBe(0);
 });
 
+test("Marchés, sur la plateforme réelle : la veille des hausses et baisses tient dans 390 px", async ({
+  page,
+}) => {
+  test.skip(!isAgainstRunningStack, "Les vrais noms des hausses et baisses du jour.");
+  // Défaut trouvé le 23/11/2026 (EXT-236-R2) : un nom en tête des hausses (« Dell Technologies »)
+  // élargissait la grille de la veille (piste implicite « auto ») de 11 px ; les réponses simulées
+  // de l'interface, aux noms courts, ne le montraient pas
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, "trader@floorlight.test");
+  await page.goto("/markets");
+  const gainers = page.getByRole("region", { name: "Plus fortes hausses" });
+  await gainers.scrollIntoViewIfNeeded();
+  await expect(gainers.getByRole("listitem").first()).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
+
 test("sur tablette, la barre latérale est repliée en icônes et reste utilisable", async ({
   page,
 }) => {

@@ -1,4 +1,3 @@
-import { formatNumber } from "@/shared/i18n/format";
 import type { StrategyResultResponse } from "@/shared/lib/api/generated/market-engine";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
@@ -72,18 +71,16 @@ interface Figure {
 }
 
 /**
- * Les chiffres de la stratégie détaillée : six en grand, sur trois colonnes, chacun avec une ligne en
- * mots simples, puis les secondaires (valeur finale, volatilité, frais, coûts, capital, séances).
- * Des cases séparées d'un filet : la grille passe de deux à trois colonnes sans bordure en trop.
+ * Les six grands chiffres de la stratégie détaillée, sous la courbe (EXT-236-R2, image 1), chacun
+ * avec une ligne en mots simples. Des cases séparées d'un filet : trois colonnes, six sur une seule
+ * rangée quand le panneau a la place (requête de conteneur).
  */
 export function BacktestFigures({
   strategy,
   currency,
-  initialCapital,
 }: {
   strategy: StrategyResultResponse;
   currency: string;
-  initialCapital: string;
 }) {
   const metrics = strategy.metrics;
   const primary: Figure[] = PRIMARY.flatMap(({ key, plain }) =>
@@ -103,55 +100,77 @@ export function BacktestFigures({
     value: winRate.value,
     plain: winRate.note,
   });
+  return (
+    <div className="@container">
+      <dl
+        aria-label={`Chiffres clés : ${strategy.name}`}
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-3 @3xl:grid-cols-6"
+      >
+        {primary.map((figure) => (
+          <div key={figure.key} className="@container flex min-w-0 flex-col gap-1 bg-surface-1 p-3">
+            {/* Hauteur fixe de deux lignes serrées, bulle comprise (32 px) : les valeurs d'une
+                rangée restent alignées, même quand la bulle passe à la ligne */}
+            <dt className="h-8 text-xs leading-4 font-medium text-text">
+              <KeyFigureLabel label={figure.label} glossaryCode={figure.glossaryCode} />
+            </dt>
+            {/* La taille suit la case (unités de conteneur) ; le nombre ne se coupe jamais (ses
+                espaces sont insécables). Sans chiffre (« Non calculé »), un texte discret */}
+            {/\d/.test(figure.value) ? (
+              <dd className="font-numeric text-[clamp(1.125rem,11cqi,1.375rem)] leading-tight text-text">
+                <FigureValue text={figure.value} currency={currency} />
+              </dd>
+            ) : (
+              <dd className="py-0.5 text-sm text-text-muted">{figure.value}</dd>
+            )}
+            <dd className="text-xs leading-4 text-text-muted">{figure.plain}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/**
+ * Les autres chiffres de la stratégie détaillée (valeur finale, volatilité, frais, coûts, capital,
+ * séances), en lignes libellé / valeur dans le journal de stratégie (image 1, colonne de droite).
+ */
+export function BacktestSecondaryFigures({
+  strategy,
+  currency,
+  initialCapital,
+}: {
+  strategy: StrategyResultResponse;
+  currency: string;
+  initialCapital: string;
+}) {
+  const metrics = strategy.metrics;
   const secondary = [
-    ...measuresOf(SECONDARY_KEYS).map((measure) => ({
-      key: measure.key,
-      label: <FigureLabel label={measure.label} glossaryCode={measure.glossaryCode} />,
-      value: measure.textOf(metrics, currency),
-    })),
     {
       key: "initialCapital",
       label: <TermLabel label="Capital de départ" code="initial-capital" />,
       value: money(initialCapital, currency),
     },
-    { key: "tradingDays", label: "Séances", value: formatNumber(metrics.tradingDays, 0) },
+    ...measuresOf(SECONDARY_KEYS).map((measure) => ({
+      key: measure.key,
+      label: <FigureLabel label={measure.label} glossaryCode={measure.glossaryCode} />,
+      value: measure.textOf(metrics, currency),
+    })),
   ];
   return (
-    <div className="flex flex-col gap-4">
-      <dl
-        aria-label={`Chiffres clés : ${strategy.name}`}
-        className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-3"
-      >
-        {primary.map((figure) => (
-          <div
-            key={figure.key}
-            className="@container flex min-w-0 flex-col gap-1.5 bg-surface-1 px-3.5 py-3.5"
-          >
-            {/* Hauteur fixe de deux lignes, bulle comprise (44 px) : les valeurs d'une rangée restent
-                sur la même ligne, même quand la bulle passe à la ligne */}
-            <dt className="h-11 text-xs font-medium text-text">
-              <KeyFigureLabel label={figure.label} glossaryCode={figure.glossaryCode} />
-            </dt>
-            {/* La taille suit la case (unités de conteneur) ; le nombre ne se coupe jamais (ses
-                espaces sont insécables) */}
-            <dd className="font-numeric text-[clamp(1.25rem,13cqi,1.5rem)] leading-tight text-text">
-              <FigureValue text={figure.value} currency={currency} />
-            </dd>
-            <dd className="text-xs text-text-muted">{figure.plain}</dd>
-          </div>
-        ))}
-      </dl>
-      <dl
-        aria-label={`Autres chiffres : ${strategy.name}`}
-        className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3"
-      >
-        {secondary.map((figure) => (
-          <div key={figure.key} className="flex min-w-0 flex-col gap-0.5">
-            <dt className="text-xs text-text-muted">{figure.label}</dt>
-            <dd className="font-numeric text-sm text-text">{figure.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    // Une colonne : le libellé à gauche, sa bulle collée au dernier mot, la valeur à droite
+    // (critique du 23/11/2026 : sur deux colonnes, les valeurs n'étaient pas alignées)
+    <dl
+      aria-label={`Autres chiffres : ${strategy.name}`}
+      className="flex flex-col divide-y divide-border"
+    >
+      {secondary.map((figure) => (
+        <div key={figure.key} className="flex items-baseline justify-between gap-3 py-1.5">
+          <dt className="min-w-0 text-sm text-text-muted">{figure.label}</dt>
+          <dd className="shrink-0 font-numeric text-sm whitespace-nowrap text-text">
+            {figure.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

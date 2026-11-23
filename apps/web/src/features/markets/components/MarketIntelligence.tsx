@@ -128,8 +128,9 @@ export function MarketIntelligence({
       className="flex h-full flex-col"
     >
       {/* Pleine largeur (768 et 1 024 px) : hausses et baisses côte à côte, la liste de suivi dessous ;
-          à droite du catalogue, l'une sous l'autre */}
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-1">
+          à droite du catalogue, l'une sous l'autre. Une colonne explicite sur téléphone : la piste
+          implicite (« auto ») prenait la largeur d'un nom non coupé et débordait de 11 px à 390 px */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-1">
         <Section
           title="Plus fortes hausses"
           icon={<TrendingUp size={16} className="text-gain-text" aria-hidden="true" />}

@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Blocks, Library, Play } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Blocks, ChevronRight, Library, Play } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
 import { type FieldErrors, useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import { formatDate } from "@/shared/i18n/format";
@@ -42,17 +42,17 @@ interface BacktestSetupFormProps {
   problem: string | null;
 }
 
-type Section = "strategies" | "instrument" | "capital" | "protections";
+type Section = "instrument" | "strategies" | "parameters" | "risk";
 
 /** La section de chaque champ : une erreur rouvre la section qui la porte. */
 const SECTION_OF_FIELD: Record<keyof BacktestValues, Section> = {
   strategies: "strategies",
   symbol: "instrument",
-  firstDay: "instrument",
-  lastDay: "instrument",
-  initialCapital: "capital",
-  stopLoss: "protections",
-  takeProfit: "protections",
+  firstDay: "parameters",
+  lastDay: "parameters",
+  initialCapital: "parameters",
+  stopLoss: "risk",
+  takeProfit: "risk",
 };
 
 function protectionSummary(stopLoss: string, takeProfit: string): string {
@@ -64,13 +64,40 @@ function protectionSummary(stopLoss: string, takeProfit: string): string {
 }
 
 /**
- * Le backtest à lancer (ANA-03 à ANA-05 ; B3, ADR-022 D14), en quatre sections repliables : les
- * stratégies (de 1 à 6, de la bibliothèque, ouverte dans un tiroir, ou construites sans code) ;
- * l'instrument et la période (dans son historique) ; le capital et les frais ; les protections
- * communes. Des préréglages remplissent tout d'un clic ; le bouton « Lancer » reste visible en bas.
+ * Le backtest à lancer (ANA-03 à ANA-05 ; B3, ADR-022 D14), en quatre sections repliables, dans
+ * l'ordre de la référence (EXT-236-R2, image 1) : l'instrument ; les stratégies (de 1 à 6, de la
+ * bibliothèque, ouverte dans un tiroir, ou construites sans code) ; les paramètres du backtest
+ * (période dans l'historique, capital, frais) ; la gestion du risque (protections communes). Des
+ * préréglages, en pastilles, remplissent tout d'un clic ; le bouton « Lancer » reste visible en bas.
  * Les colonnes suivent la largeur du formulaire, pas celle de l'écran (EXT-232) : étroit dans la
  * colonne des réglages, il garde ses deux colonnes quand il a la place.
  */
+/** Une ligne d'ajout de la section des stratégies : icône, libellé, chevron (image 1). */
+function AddRow({
+  icon,
+  label,
+  disabled = false,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="flex min-h-10 w-full items-center gap-3 px-1 text-left text-sm text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:text-text-faint"
+    >
+      <span className="shrink-0 text-text-muted">{icon}</span>
+      <span className="min-w-0 flex-1">{label}</span>
+      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-text-muted" />
+    </button>
+  );
+}
+
 export function BacktestSetupForm({
   templates,
   initialSymbol,
@@ -97,7 +124,7 @@ export function BacktestSetupForm({
   } | null>(null);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [openSections, setOpenSections] = useState<Set<Section>>(
-    () => new Set(["strategies", "instrument", "capital", "protections"]),
+    () => new Set(["instrument", "strategies", "parameters", "risk"]),
   );
   const isFull = strategies.fields.length >= MAX_STRATEGIES;
   const shortfall =
@@ -166,8 +193,8 @@ export function BacktestSetupForm({
       onSubmit={(event) => void form.handleSubmit(onSubmit, openSectionsWithErrors)(event)}
       className="@container flex flex-col gap-5"
     >
-      {/* Les préréglages en lignes serrées (ADR-104 D7) : trois cartes prenaient 400 px avant la
-          première étape */}
+      {/* Les préréglages en rangées serrées, leur description sur deux lignes au plus (critique
+          du 23/11/2026 : en pastilles, ils perdaient leur description) */}
       <div role="group" aria-label="Préréglages" className="flex flex-col gap-2">
         <p className="text-xs font-medium text-text-muted">Partir d'un préréglage</p>
         <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-field border border-border">
@@ -175,13 +202,14 @@ export function BacktestSetupForm({
             <li key={preset.id}>
               <button
                 type="button"
+                title={preset.description}
                 onClick={() => {
                   applyPreset(preset);
                 }}
-                className="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                className="flex w-full min-w-0 flex-col items-start px-3 py-1.5 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               >
                 <span className="text-sm font-medium text-text">{preset.label}</span>
-                <span className="text-xs text-text-muted">{preset.description}</span>
+                <span className="line-clamp-2 text-xs text-text-muted">{preset.description}</span>
               </button>
             </li>
           ))}
@@ -190,6 +218,30 @@ export function BacktestSetupForm({
       <div className="flex flex-col">
         <CollapsibleSection
           step={1}
+          title="Instrument"
+          summary={symbol}
+          isOpen={openSections.has("instrument")}
+          onOpenChange={(isOpen) => {
+            toggle("instrument", isOpen);
+          }}
+        >
+          <InstrumentChoice
+            symbol={symbol}
+            onChoose={(chosen) => {
+              setValue("symbol", chosen, { shouldValidate: true });
+            }}
+            error={errors.symbol?.message}
+            warning={shortfall}
+          />
+          {range !== null && (
+            <p className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+              Historique du {formatDate(range.firstDay)} au {formatDate(range.lastDay)}
+              <DataBadge kind={range.isSynthetic ? "synthetic" : "historical"} />
+            </p>
+          )}
+        </CollapsibleSection>
+        <CollapsibleSection
+          step={2}
           title="Stratégies"
           summary={`${String(strategies.fields.length)} sur ${String(MAX_STRATEGIES)} : ${strategyNames.join(", ")}`}
           isOpen={openSections.has("strategies")}
@@ -237,51 +289,34 @@ export function BacktestSetupForm({
           {errors.strategies?.message !== undefined && (
             <p className="text-sm text-loss-text">{errors.strategies.message}</p>
           )}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="secondary"
+          {/* Ajouter : le catalogue et le constructeur en lignes à chevron, comme la référence */}
+          <div className="flex flex-col divide-y divide-border border-y border-border">
+            <AddRow
               icon={<Library size={16} aria-hidden="true" />}
+              label="Bibliothèque"
               onClick={() => {
                 setIsLibraryOpen(true);
               }}
-            >
-              Bibliothèque
-            </Button>
-            <Button
-              variant="secondary"
+            />
+            <AddRow
               icon={<Blocks size={16} aria-hidden="true" />}
+              label="Construire une stratégie"
               disabled={isFull}
               onClick={() => {
                 setEditing({ rank: null, choice: null });
               }}
-            >
-              Construire une stratégie
-            </Button>
+            />
           </div>
         </CollapsibleSection>
         <CollapsibleSection
-          step={2}
-          title="Instrument et période"
-          summary={`${symbol} · ${periodText}`}
-          isOpen={openSections.has("instrument")}
+          step={3}
+          title="Paramètres du backtest"
+          summary={`${periodText} · ${capital} de capital`}
+          isOpen={openSections.has("parameters")}
           onOpenChange={(isOpen) => {
-            toggle("instrument", isOpen);
+            toggle("parameters", isOpen);
           }}
         >
-          <InstrumentChoice
-            symbol={symbol}
-            onChoose={(chosen) => {
-              setValue("symbol", chosen, { shouldValidate: true });
-            }}
-            error={errors.symbol?.message}
-            warning={shortfall}
-          />
-          {range !== null && (
-            <p className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
-              Historique du {formatDate(range.firstDay)} au {formatDate(range.lastDay)}
-              <DataBadge kind={range.isSynthetic ? "synthetic" : "historical"} />
-            </p>
-          )}
           <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2">
             <TextField
               label="Début"
@@ -302,14 +337,30 @@ export function BacktestSetupForm({
               {...form.register("lastDay")}
             />
           </div>
+          <TextField
+            label="Capital de départ"
+            glossaryCode="initial-capital"
+            inputMode="decimal"
+            hint="Dans la devise de cotation de l'instrument, de 100 à 100 000 000."
+            error={errors.initialCapital?.message}
+            {...form.register("initialCapital")}
+          />
+          {/* Le modèle d'exécution en une ligne, son explication derrière ⓘ (ADR-104 D7) */}
+          <p className="flex items-center gap-1 text-sm text-text">
+            Frais : fourchette, courtage et glissement du modèle d'exécution
+            <CardHint
+              title="Modèle d'exécution"
+              text="Les frais ne se règlent pas ici : chaque ordre du backtest paie la fourchette, les frais de courtage et le glissement du modèle d'exécution, les mêmes que vos vrais ordres."
+            />
+          </p>
         </CollapsibleSection>
         <CollapsibleSection
-          step={3}
-          title="Protections"
+          step={4}
+          title="Gestion du risque"
           summary={protectionSummary(stopLoss, takeProfit)}
-          isOpen={openSections.has("protections")}
+          isOpen={openSections.has("risk")}
           onOpenChange={(isOpen) => {
-            toggle("protections", isOpen);
+            toggle("risk", isOpen);
           }}
         >
           <p className="text-sm text-text-muted">
@@ -334,32 +385,6 @@ export function BacktestSetupForm({
               {...form.register("takeProfit")}
             />
           </div>
-        </CollapsibleSection>
-        <CollapsibleSection
-          step={4}
-          title="Capital et frais"
-          summary={`${capital} de capital · frais du modèle d'exécution`}
-          isOpen={openSections.has("capital")}
-          onOpenChange={(isOpen) => {
-            toggle("capital", isOpen);
-          }}
-        >
-          <TextField
-            label="Capital de départ"
-            glossaryCode="initial-capital"
-            inputMode="decimal"
-            hint="Dans la devise de cotation de l'instrument, de 100 à 100 000 000."
-            error={errors.initialCapital?.message}
-            {...form.register("initialCapital")}
-          />
-          {/* Le modèle d'exécution en une ligne, son explication derrière ⓘ (ADR-104 D7) */}
-          <p className="flex items-center gap-1 text-sm text-text">
-            Frais : fourchette, courtage et glissement du modèle d'exécution
-            <CardHint
-              title="Modèle d'exécution"
-              text="Les frais ne se règlent pas ici : chaque ordre du backtest paie la fourchette, les frais de courtage et le glissement du modèle d'exécution, les mêmes que vos vrais ordres."
-            />
-          </p>
         </CollapsibleSection>
       </div>
       {/* Le catalogue dans un tiroir (EXT-232) : la colonne des réglages reste courte */}
@@ -406,16 +431,18 @@ export function BacktestSetupForm({
       {/* Dès 1 024 px, le bouton reste en bas du cadre des réglages pendant qu'on le remplit ; sur un
           écran étroit, il suit le formulaire : collé, il recouvrait les préréglages (critique du
           23/11/2026). Marges du panneau (20 px) reprises de part et d'autre */}
-      <div className="-mx-5 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-1 px-5 py-3 lg:sticky lg:bottom-0 lg:z-10 lg:bg-surface-1/95 lg:backdrop-blur">
-        <p className="text-sm text-text-muted">
+      {/* Collé en bas du cadre, une ombre dit que le formulaire continue dessous */}
+      <div className="-mx-5 flex flex-col gap-2 border-t border-border bg-surface-1 px-5 py-3 lg:sticky lg:bottom-0 lg:z-10 lg:bg-surface-1/95 lg:shadow-[0_-10px_14px_-10px_rgb(0_0_0/0.6)] lg:backdrop-blur">
+        <p className="text-xs text-text-muted">
           {String(strategies.fields.length)}{" "}
           {strategies.fields.length > 1 ? "stratégies" : "stratégie"} · {symbol} · {periodText}
         </p>
+        {/* L'action de la colonne, sur toute sa largeur (image 1) */}
         <Button
           type="submit"
           icon={<Play size={16} aria-hidden="true" />}
           disabled={isStarting || shortfall !== null}
-          className="whitespace-nowrap"
+          className="w-full justify-center whitespace-nowrap"
         >
           {isStarting ? "Lancement…" : "Lancer le backtest"}
         </Button>

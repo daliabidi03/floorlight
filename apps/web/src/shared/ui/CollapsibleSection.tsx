@@ -42,7 +42,10 @@ export function CollapsibleSection({
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="font-semibold text-text">{title}</span>
             <span className="sr-only">,</span>{" "}
-            <span className="truncate text-sm font-normal text-text-muted">{summary}</span>
+            {/* Ouverte, la section montre ses champs : le résumé ne reste que dans le nom lu */}
+            <span className={isOpen ? "sr-only" : "truncate text-sm font-normal text-text-muted"}>
+              {summary}
+            </span>
           </span>
           <ChevronDown
             size={18}

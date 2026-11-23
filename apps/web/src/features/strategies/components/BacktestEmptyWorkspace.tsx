@@ -1,24 +1,24 @@
-import { RecentBacktestsCard } from "./RecentBacktestsCard";
+import { StrategyJournalCard } from "./StrategyJournalCard";
 
+/** Les étapes de l'état vide : les quatre sections numérotées de la colonne de gauche, puis le lancement. */
 const STEPS = [
+  { title: "Instrument", text: "L'actif à rejouer, dans son historique." },
   {
-    title: "Choisissez des stratégies",
+    title: "Stratégies",
     text: "Un préréglage, la bibliothèque, ou la vôtre, construite sans code.",
   },
+  { title: "Paramètres du backtest", text: "La période et le capital de départ." },
+  { title: "Gestion du risque", text: "Des protections communes, si vous le souhaitez." },
   {
-    title: "Réglez l'instrument et la période",
-    text: "Avec des protections et un capital, si vous le souhaitez.",
-  },
-  {
-    title: "Lancez le backtest",
+    title: "Lancer le backtest",
     text: "Les performances, la courbe et les ordres s'affichent ici.",
   },
 ];
 
 /**
  * Le centre et la droite de l'espace de travail avant tout résultat (EXT-236) : ni chiffres vides ni
- * graphique artificiel ; les trois étapes du formulaire de gauche, puis, à droite, les derniers
- * backtests.
+ * graphique artificiel ; les trois étapes du formulaire de gauche, puis, à droite, le journal de
+ * stratégie avec la frise des derniers backtests (EXT-236-R2).
  */
 export function BacktestEmptyWorkspace() {
   return (
@@ -52,7 +52,7 @@ export function BacktestEmptyWorkspace() {
         </section>
       </div>
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 lg:col-start-6 xl:col-span-1 xl:col-start-auto">
-        <RecentBacktestsCard />
+        <StrategyJournalCard />
       </div>
     </>
   );
