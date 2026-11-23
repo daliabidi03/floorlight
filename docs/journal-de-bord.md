@@ -5,6 +5,20 @@
 
 ---
 
+## 23/11/2026 (après-midi) — Agent IA lisible (EXT-236, deuxième page)
+
+Branche `feat/ext236-agent-ia`, partie de `main` `caef956b`. Décisions : ADR-104 D10. Rapport : § 4.
+
+### Fait
+
+- En-tête à fil d'Ariane, bandeau Simulation pleine largeur ; 22/52/26 ; verdict en ligne pleine largeur ; tableau comparatif inversé avant les courbes ; bougies à 460 px ; barres de temps investi ; fiche courte, configuration technique repliée, explicabilité et limites en panneaux ; « Pour aller plus loin » en bas.
+- Critique (trois passages) : 7/7/6/6/7 → 7,5/7,5/5,5/7/7,5 (régression du dernier passage corrigée après lui) ; écart noté.
+- Corrigé par Lighthouse : formulaire déplacé sur téléphone à l'arrivée de l'entraînement (CLS 0,338, 80) → 97, CLS 0.
+- Vérification : lint, typecheck, Vitest 1 850, interface 464, infrastructure 54, Dali 97,0 / 80,0 / 80,0 % ; série réelle 300 réussis + 1 échec DNS rejoué (3 réussis), budget 8 ; après le correctif, 42 parcours ciblés et budget 8 réussis ; 9 requêtes, aucune 429.
+- Incident : les captures de rôles (`docs/rapport/captures/roles/`), réécrites par chaque série réelle, ont été committées par un `git add` trop large dans `bb30ab09` (EXT-237) et `c52439c5` (Stratégies). Ce sont des captures de la plateforme du jour, sans effet sur le code ; elles sont désormais restaurées avant chaque commit.
+
+---
+
 ## 23/11/2026 (midi) — Stratégies lisible (EXT-236, première page)
 
 Branche `feat/ext236-strategies`, partie de `main` `4f88acd8`. Décisions : ADR-104 D6 à D9. Rapport : `docs/rapport/rapport-ext236.md` § 2 et 3.

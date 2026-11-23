@@ -21,7 +21,7 @@ export function AgentRunsNav({
   chosenId: string | null;
 }) {
   return (
-    <Card title="Entraînements" headingLevel={2}>
+    <Card isPanel title="Entraînements" headingLevel={2}>
       {runs.length === 0 ? (
         <EmptyState isCompact title="Aucun entraînement" description="Le premier apparaîtra ici." />
       ) : (

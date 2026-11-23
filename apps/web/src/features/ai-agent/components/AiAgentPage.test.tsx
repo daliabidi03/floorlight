@@ -151,13 +151,16 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     await renderAppAt("/ai-agent");
 
     const card = await screen.findByRole("region", { name: "Fiche du modèle" });
+    // La récompense et les coûts sont repliés sous « Configuration technique » (EXT-236)
+    await userEvent.click(within(card).getByText("Configuration technique"));
     expect(within(card).getByText("Récompense")).toBeVisible();
     expect(within(card).getByText(/λ = 1/)).toBeVisible();
     expect(within(card).getByText("a1b2c3")).toBeVisible();
     expect(screen.getByRole("region", { name: "Ses limites" })).toHaveTextContent(
       "Une seule graine",
     );
-    expect(screen.getByRole("columnheader", { name: /Temps investi/ })).toBeInTheDocument();
+    // Le tableau comparatif est inversé (EXT-236) : « Temps investi » est une ligne, plus une colonne
+    expect(screen.getByRole("row", { name: /Temps investi/ })).toBeInTheDocument();
   });
 
   it("ouvre le journal sur les changements de position, le plus récent d'abord", async () => {
@@ -184,7 +187,12 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     expect(
       await screen.findByRole("heading", { name: "Pourquoi « Vendre » le 05/11/2026 ?" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/LIME/)).toBeInTheDocument();
+    // LIME est aussi défini dans le panneau « Explicabilité » (EXT-236) : on le lit dans l'explication
+    expect(
+      within(screen.getByRole("region", { name: "Pourquoi « Vendre » le 05/11/2026 ?" })).getByText(
+        /LIME/,
+      ),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Expliquer la décision du 03/11/2026" }));
 

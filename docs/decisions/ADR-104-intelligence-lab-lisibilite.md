@@ -87,3 +87,22 @@ Arbitrages non résolus (critique n° 3, notés au rapport) : le journal garde t
 Un quatrième terme, « courbe de drawdown », a été retiré avant le commit : l'évaluation de Dali (`DaliEvaluationIntegrationTest`, jeu inédit n° 2) passait de 80,0 à 76,7 %, sous son seuil de 80 %. À la question « explain the drawdown », Dali hésitait entre deux termes et demandait une précision, au lieu de définir le drawdown maximal. Le panneau « Courbe de drawdown » porte donc la bulle du drawdown maximal, et son sous-titre dit ce que montre la courbe. Le seuil n'a pas été touché.
 
 **Le titre de Stratégies reste « Stratégies et backtesting » (écart à la demande, décision prudente).** Avec « Stratégies de trading », la question « où sont mes résultats de backtest » (et sa version anglaise) ne trouvait plus la page : l'évaluation principale de Dali passait de 97,0 à 96,0 % (seuil 97 %) et le jeu inédit n° 3 de 80,0 à 75,0 %. Mettre « backtesting » dans la description de navigation n'a pas suffi : le titre du passage pèse plus. Garder l'ancien titre seulement dans la navigation est impossible, puisqu'un test exige que le titre de la page soit celui de la navigation (`routes.test.tsx`). Aucun seuil n'a été touché. Le fil d'Ariane, la phrase d'objectif demandée et la composition ne changent pas. Sur `main`, ces deux jeux étaient exactement à leur seuil.
+
+## D10 — Agent IA (EXT-236) : composition et ses arbitrages
+
+Inventaire ADR-103 D6 rejoué : rien n'est retiré.
+
+| Élément | Avant (EXT-233) | Après (EXT-236) |
+|---|---|---|
+| En-tête | titre 44 px, badge « Simulé », ⓘ | fil d'Ariane, pictogramme, titre à 28 px, objectif demandé (« Entraînez et évaluez… »), badge « Simulé », bandeau pleine largeur « Simulation : capital virtuel, aucune exécution réelle. Aide à la décision et à l'analyse — ne constitue pas un ordre de trading. » ; le titre ne change pas, l'objectif ne fait pas bouger l'évaluation de Dali (97,0 / 80,0 / 80,0 %, vérifié) |
+| « Comprendre l'agent » | bande pleine largeur avant l'espace de travail | zone « Pour aller plus loin », sous l'espace de travail |
+| Grille | 24 / 48 / 28 | 22 / 52 / 26 dès 1 280 px (20 % essayé : instrument et méthode coupés) |
+| Gauche | carte « Entraîner l'agent » en ligne, méthode au long nom (« PPO : apprend une f… ») | panneau en colonne : instrument, méthode au nom court (code), ce qu'elle apprend, bouton pleine largeur ; liste des entraînements en panneau ; sur téléphone, toujours en tête : le placer après l'entraînement, lu après le premier affichage, faisait sauter la page (CLS 0,338, Lighthouse 80 → 97 une fois retiré) |
+| Verdict | petite pastille à côté de la phrase | **ligne pleine largeur** sous le titre (16 px, icône, fond teinté), jamais derrière ⓘ, même règle `beatsReferences` |
+| Résultats comparatifs | courbes, puis le tableau dans « Voir les données » (sept colonnes) | tableau d'abord, **inversé** (mesures en lignes, l'agent et ses deux références en colonnes : il tient dans la zone centrale), puis les courbes, puis « À retenir » |
+| Cours et décisions | 360 px | 460 px (`PriceChart priceHeight`, facultatif : la fiche instrument garde 360 px) |
+| Comportement selon le marché | liste de textes | même liste et une barre de temps investi par régime (les chiffres de l'ai-service, `exposure`, vérifiés : 33 % de 120 séances, etc.) |
+| Droite | « Face à ses références », fiche du modèle (neuf lignes de texte), limites | « Face à ses références » ; **fiche du modèle** : méthode, données, entraînement, test, version écrits, le reste replié sous « Configuration technique » ; **Explicabilité** : SHAP et LIME en une phrase chacun, sans bulle (les termes `shap-value` et `lime` n'ont pas encore méthode, données, source et norme, qu'exige le test EXT-77 pour les écrans de l'agent ; leurs bulles restent dans l'explication de chaque décision) ; **Ses limites** (lues dans l'entraînement, `limits_of` d'ai-service : graine, une année de test sans validation glissante, tout ou rien, synthétique ou ton écarté selon le cas) |
+| Journal et explication | carte pleine largeur, explication dessous | inchangé dans son ordre (côte à côte essayé : à 1 440 px, la colonne « Pourquoi » passait à un mot par ligne), en panneau |
+
+Demandé mais sans donnée (ADR-103 D8, inchangé) : courbes d'entraînement (récompense, perte), liste d'épisodes ; « nombre de seeds » : une seule graine, dite par la fiche et les limites ; validation glissante : absente, dite par les limites.

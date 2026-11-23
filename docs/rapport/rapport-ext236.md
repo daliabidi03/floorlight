@@ -113,3 +113,73 @@ Vérification (ADR-032, sans CI) sur `b2c49f84` : lint, `npm run typecheck`, Vit
 | `src/test/fake-strategies.ts` | `performance: null` : un backtest d'exemple calculé avant EXT-237 |
 
 Ajoutés : `test_performance.py` (7), test de contrat, test d'intégration (ancien backtest → null) ; Vitest « montre le taux de réussite, les mois, le drawdown et les positions… », `signedTicks` (3), aire remplie vers zéro (1). Aucun test supprimé, affaibli ou sauté.
+
+---
+
+## 4. Agent IA (`/ai-agent`, PR `feat/ext236-agent-ia`)
+
+### 4.1 Audit initial (captures du 23/11/2026, image `en-ligne-ext236s`)
+
+| Constat | Où |
+|---|---|
+| Titre de 44 px ; « Comprendre l'agent » prend une bande pleine largeur avant le travail | en-tête |
+| Colonne de gauche : méthode tronquée (« PPO : apprend une f… »), grand vide sous la liste | gauche |
+| Verdict en petite pastille à côté d'une phrase : il ne domine pas | centre |
+| Tableau comparatif caché sous la courbe (« Voir les données »), sept colonnes | centre |
+| Fiche du modèle : neuf blocs de texte à la file dans une colonne de 300 px | droite |
+| Journal puis explication : longue page | bas |
+
+### 4.2 Architecture finale
+
+Trois zones dès 1 280 px, **22 / 52 / 26 %** (20 % essayé : instrument et méthode coupés) : entraînement et entraînements précédents à gauche ; au centre, le verdict, les résultats comparatifs (tableau inversé puis courbes), le cours et les décisions (460 px), le comportement par régime ; à droite, performance face aux références, fiche du modèle (configuration technique repliée), explicabilité, limites. Dessous : journal des décisions puis explication de la décision choisie, et « Pour aller plus loin » (comprendre l'agent, méthode et sources). Sur téléphone : une colonne, formulaire en tête (le déplacer après l'entraînement, lu après le premier affichage, faisait sauter la page : CLS 0,338, Lighthouse 80), comparaison en une carte par mesure. Détail : ADR-104 D10.
+
+### 4.3 Cinq différences visibles à l'œil nu
+
+1. **En-tête** (toutes largeurs) : fil d'Ariane, pictogramme, titre à 28 px, phrase « Entraînez et évaluez un agent de trading sur des données historiques. » et bandeau pleine largeur « Simulation : capital virtuel, aucune exécution réelle. Aide à la décision et à l'analyse — ne constitue pas un ordre de trading. »
+2. **Verdict** (haut du centre) : « Ne bat pas sa référence sur le test » en bandeau orange pleine largeur, 16 px, avec icône, à la place d'une petite pastille.
+3. **Résultats comparatifs** (centre) : le tableau vient d'abord, mesures en lignes et l'agent et ses deux références en colonnes, entier sans défilement ; les courbes dessous.
+4. **Droite** : fiche du modèle courte (méthode, données, entraînement, test, version), « Configuration technique » repliée, nouveaux panneaux « Explicabilité » (SHAP, LIME en une phrase) et « Ses limites ».
+5. **Cours et décisions** plus grand (460 px au lieu de 360) ; barres de temps investi par régime ; « Comprendre l'agent » passé en bas de page.
+
+### 4.4 Captures avant/après
+
+`docs/rapport/captures/ext236/agent-ia/` : `avant-apres-1440.webp`, `avant-apres-390.webp` (avant à gauche, après à droite), `apres-1024.webp`, `apres-768.webp`, mots visibles (`mesures-*.json`). Aucun débordement horizontal, console sans erreur ni avertissement, aux quatre largeurs.
+
+### 4.5 Critique de design (sous-agent, captures et référence seulement)
+
+| Critère | Passage 1 | Passage 2 | Passage 3 |
+|---|---|---|---|
+| Hiérarchie | 7 | 7,5 | 7,5 |
+| Séparation des sections | 7 | 7 | 7,5 |
+| Lisibilité | 6 | 6,5 | 5,5 |
+| Proportions | 6 | 7 | 7 |
+| Ressemblance avec la référence | 7 | 7,5 | 7,5 |
+
+Corrigé après le passage 1 : tableau comparatif inversé (il débordait), verdict en ligne pleine largeur, bougies à 460 px, méthode au nom court, bandeau pleine largeur, « Pour aller plus loin ». Après le passage 2 : comparaison en cartes sur téléphone (régression), libellés de mesures, avertissement de la carte du verdict réduit, « Méthode et sources » rangé. Le passage 3 a relevé une régression de ma correction (libellés sur une ligne : la troisième colonne débordait à 1 440 px, d'où le 5,5) : corrigée après lui (libellés qui passent à la ligne, bulle dans le fil du texte), vérifiée sur capture, sans nouvelle note.
+
+**Écart noté (§ 0.1) :** aucun critère n'atteint 8. Ce qui reste, selon la critique : libellés sur trois lignes dans « Face à ses références » (barres du composant commun), instrument sur deux lignes et repli centré dans la colonne de gauche (composants communs), vide du graphique SHAP et ligne coupée du journal (composants communs à d'autres pages), centre jugé pas assez dominant. Les modifier aurait touché d'autres pages hors de cette PR.
+
+### 4.6 Demandé mais sans donnée
+
+- Courbes d'entraînement (récompense, perte), liste d'épisodes : l'API ne les fournit pas (ADR-103 D8).
+- « Nombre de seeds » : une seule graine, dite par la fiche (« graine … ») et les limites ; validation glissante : absente, dite par les limites (lues dans l'entraînement réel, `limits_of`).
+- Volume dans l'entraînement : lu au moteur de marché, comme avant.
+
+### 4.7 Mesures et vérification
+
+| Mesure | Avant | Après |
+|---|---|---|
+| Requêtes au premier affichage (`/ai-agent`, trader) | 9 | 9, aucune 429 |
+| Lighthouse téléphone | 92 à 98 (EXT-233) | 97 (passages 75, 98, 97), accessibilité 100, CLS 0 |
+| Mots visibles à 1 440 px (prose) | 985 (766) | 920 (714) |
+
+Vérification (ADR-032, sans CI) : lint, `npm run typecheck`, Vitest 1 850, suite d'interface 464, infrastructure 54 (corpus régénéré), Dali 97,0 / 80,0 / 80,0 % avec le nouvel objectif (identique à `main`) ; images web et core-api (`en-ligne-ext236a`, retour `retour-ext236a`) ; série réelle **300 réussis**, 1 échec externe (`ENOTFOUND www.ecb.europa.eu`, DNS local : `dig` répond juste après), fichier rejoué : 3 réussis, budget de requêtes seul : 8 réussis. Après le correctif du téléphone (image web reconstruite) : parcours de l'agent, réactivité, états d'écran et audit du site 42 réussis, budget de requêtes 8 réussis.
+
+### 4.8 Tests modifiés, et pourquoi
+
+| Test | Raison |
+|---|---|
+| `AiAgentPage.test.tsx` « montre la fiche du modèle et ses limites » | contenu déplacé : récompense et coûts repliés sous « Configuration technique » (on l'ouvre) ; « Temps investi » devient une ligne du tableau inversé, plus une colonne |
+| `AiAgentPage.test.tsx` « explique la dernière décision… » | « LIME » est aussi écrit dans le nouveau panneau « Explicabilité » : la recherche se fait dans la région de l'explication |
+
+Aucun test supprimé, affaibli ou sauté.
