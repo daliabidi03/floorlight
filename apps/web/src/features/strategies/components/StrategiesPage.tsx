@@ -63,6 +63,10 @@ export function StrategiesPage() {
   const result = useBacktest(backtestId);
   const isEmpty = jobId === null && backtestId === null && !isStudyOpen;
   const hasResult = backtestId !== null && result.backtest !== null;
+  // Un résultat demandé par l'adresse : la mise en page du résultat est posée dès le premier
+  // affichage, avant son arrivée. Sinon, sur téléphone, les réglages partaient en fin de page et un
+  // bouton apparaissait dans l'en-tête quand il arrivait (Lighthouse : CLS 0,515, EXT-236-R2)
+  const isResultRequested = backtestId !== null;
   const finishedResultId = followed.job?.status === "SUCCEEDED" ? followed.job.resultId : null;
 
   // Le calcul fini : l'adresse passe au résultat, qui reste rouvrable, et « Mes analyses » le liste
@@ -93,7 +97,7 @@ export function StrategiesPage() {
           actions={
             <>
               {/* Sur un écran étroit, les réglages sont sous le résultat : un bouton y mène */}
-              {hasResult && (
+              {isResultRequested && (
                 <a
                   href="#reglages-du-backtest"
                   className={buttonClassNames("secondary", "md", "lg:hidden")}
@@ -125,7 +129,7 @@ export function StrategiesPage() {
             id="reglages-du-backtest"
             className={classNames(
               "min-w-0 scroll-mt-4 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain xl:col-span-1",
-              hasResult && "order-last lg:order-none",
+              isResultRequested && "order-last lg:order-none",
             )}
           >
             <Card isPanel title="Réglages du backtest" headingLevel={2}>
