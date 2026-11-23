@@ -137,3 +137,10 @@ Inventaire ADR-103 D12 rejoué : rien n'est retiré.
 | Validation du total | « Total » sous les lignes | gardé sous les lignes, et redit en tête de l'aperçu : « Total de 100 % : le modèle peut être construit. » en vert, sinon le total saisi « sur 100 % », ou « Saisissez les parts » quand rien n'est saisi |
 
 Tests déplacés : `StructuringPage.test.tsx` et `e2e/structuring.spec.ts` lisaient le formulaire dans une fenêtre ; ils le lisent dans la région « Paramètres du modèle » (contenu déplacé), le premier vérifie aussi l'aperçu. `useStartupReads.test.tsx` attend le nouveau titre. Nouveau : `draft-allocation.test.ts`.
+
+## Conséquences
+
+- Les quatre pages partagent une grammaire (titre de 28 px, fil d'Ariane, panneaux à bandeau, zones titrées) sans toucher aux autres pages ni aux pages publiques : chaque pièce est une option, désactivée par défaut.
+- Les mesures du backtest viennent du moteur et ont leur fiche ; un ancien backtest dit « non calculé ».
+- Deux titres ont été changés (Agent IA inchangé, Mes analyses inchangé, « Structuration financière »), un gardé (Stratégies, D9) : chaque changement de titre ou d'objectif a été vérifié par l'évaluation de Dali, sans baisse de seuil.
+- Le seuil de 8 sur 10 de la critique n'est pas atteint partout : les écarts et leurs causes sont au rapport (`docs/rapport/rapport-ext236.md` § 3.5, 4.5, 5.5, 6.5, 7.7). Les pistes suivantes touchent des composants communs (journal, SHAP, filtres, étapier, tableaux sur téléphone) et feraient l'objet d'une demande à part.
