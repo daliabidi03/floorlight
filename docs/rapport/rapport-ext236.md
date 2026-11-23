@@ -91,6 +91,18 @@ Corrigé après le passage 1 : grille élargie au centre, barre d'état en bas, 
 
 **Écart à la demande :** le titre reste « Stratégies et backtesting » au lieu de « Stratégies de trading ». Avec le nouveau titre, Dali ne trouvait plus la page pour « où sont mes résultats de backtest » : l'évaluation passait sous ses seuils (97 % et 75 à 80 %, que rien n'autorise à baisser), et le titre de navigation doit rester celui de la page (`routes.test.tsx`). Détail : ADR-104 D9. Même raison pour le terme « courbe de drawdown », retiré du glossaire : le panneau porte la bulle du drawdown maximal.
 
+### 3.6 bis Mesures et vérification
+
+| Mesure | Avant (EXT-232) | Après |
+|---|---|---|
+| Requêtes au premier affichage (`/strategies`, trader) | 7 | 8 (les derniers backtests de l'état vide), aucune 429 |
+| Lighthouse téléphone, sans résultat | 96 | 97 (passages 74, 97, 98), accessibilité 100, CLS 0 |
+| Lighthouse téléphone, avec un résultat | 95 | 97 (passages 73, 97, 97), accessibilité 100, CLS 0 |
+| Mots visibles à 1 440 px, sans résultat (prose) | 372 (309) | 417 (339) : les trois étapes de l'état vide et la liste des derniers backtests |
+| Mots visibles à 1 440 px, avec un résultat (prose) | 1 124 (760) | 1 283 (852) : les lignes en mots simples des grands chiffres et les trois nouveaux panneaux |
+
+Vérification (ADR-032, sans CI) sur `b2c49f84` : lint, `npm run typecheck`, Vitest 1 851 (complet), suite d'interface 464, infrastructure 54 (corpus régénéré), core-api Glossaire et Dali (évaluation 97,0 / 80,0 / 80,0 %, identique à `main`) ; images web et core-api (`en-ligne-ext236s`, retour `retour-ext236s`) ; série réelle **309 réussis**, 0 échec. Console sans erreur ni avertissement, aucun débordement à 390 px.
+
 ### 3.7 Tests modifiés, et pourquoi
 
 | Test | Raison |
