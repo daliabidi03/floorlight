@@ -18,6 +18,11 @@ export interface DataTableColumn<Row> {
   glossaryCode?: GlossaryCode;
   /** Chiffres : alignés à droite, en police mono (docs/02 §6, règle 7). */
   isNumeric?: boolean;
+  /**
+   * Un titre de colonne de chiffres long (le nom d'une stratégie) : il passe sur deux lignes, dans
+   * une colonne d'au moins 8 rem, au lieu d'élargir le tableau (EXT-236-R2).
+   */
+  isHeaderWrapped?: boolean;
   /** Une phrase : sur téléphone, elle passe sous son libellé, alignée à gauche. */
   isSentence?: boolean;
   render: (row: Row) => ReactNode;
@@ -50,6 +55,11 @@ interface DataTableProps<Row> {
   hasCardsOnPhone?: boolean;
   /** Cellules resserrées, pour un tableau dans une colonne étroite (journal des ordres, EXT-232). */
   isDense?: boolean;
+  /**
+   * La première colonne (les libellés) reste en place quand le tableau défile de côté : chaque
+   * chiffre visible garde son libellé (EXT-236-R2).
+   */
+  hasStickyFirstColumn?: boolean;
 }
 
 type SortDirection = "ascending" | "descending";
@@ -88,6 +98,7 @@ export function DataTable<Row>({
   csvOnlyColumns = [],
   hasCardsOnPhone = false,
   isDense = false,
+  hasStickyFirstColumn = false,
 }: DataTableProps<Row>) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const [sort, setSort] = useState<SortState | null>(null);
@@ -166,7 +177,7 @@ export function DataTable<Row>({
               <caption className="sr-only">{caption}</caption>
               <thead>
                 <tr>
-                  {columns.map((column) => {
+                  {columns.map((column, columnIndex) => {
                     const direction = sort?.key === column.key ? sort.direction : undefined;
                     return (
                       <th
@@ -178,8 +189,14 @@ export function DataTable<Row>({
                         className={classNames(
                           "sticky top-0 border-b border-border bg-surface-2 py-2 font-medium text-text-muted",
                           isDense ? "px-2" : "px-4",
-                          // Un titre de colonne de chiffres est court : il ne se coupe jamais
-                          column.isNumeric === true ? "text-right whitespace-nowrap" : "text-left",
+                          // Un titre de colonne de chiffres est court : il ne se coupe jamais, sauf
+                          // s'il est long par nature (le nom d'une stratégie)
+                          column.isNumeric === true
+                            ? column.isHeaderWrapped === true
+                              ? "min-w-32 text-right"
+                              : "text-right whitespace-nowrap"
+                            : "text-left",
+                          hasStickyFirstColumn && columnIndex === 0 && "left-0 z-20",
                         )}
                       >
                         <span className="inline-flex items-center gap-1">
@@ -212,13 +229,16 @@ export function DataTable<Row>({
                     key={getRowId(row)}
                     className="border-b border-border last:border-b-0 hover:bg-surface-2"
                   >
-                    {columns.map((column) => (
+                    {columns.map((column, columnIndex) => (
                       <td
                         key={column.key}
                         className={classNames(
                           "py-2 text-text",
                           isDense ? "px-2" : "px-4",
                           column.isNumeric === true ? "text-right font-numeric" : "text-left",
+                          hasStickyFirstColumn &&
+                            columnIndex === 0 &&
+                            "sticky left-0 z-10 bg-surface-1 shadow-[1px_0_0_var(--border)]",
                         )}
                       >
                         {column.render(row)}

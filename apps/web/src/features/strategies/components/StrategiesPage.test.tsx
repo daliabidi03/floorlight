@@ -59,9 +59,10 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     stubStrategies();
     await renderAppAt("/strategies");
 
-    // Quatre sections repliables ; repliée, chacune résume ce qui est choisi (B3)
+    // Quatre sections repliables, dans l'ordre de l'image 1 (instrument d'abord, EXT-236-R2) ;
+    // repliée, chacune résume ce qui est choisi (B3)
     expect(
-      await screen.findByRole("button", { name: /^1 Stratégies, 4 sur 6 : Achat-conservation/ }),
+      await screen.findByRole("button", { name: /^2 Stratégies, 4 sur 6 : Achat-conservation/ }),
     ).toHaveAttribute("aria-expanded", "true");
     const chosen = screen.getByRole("list", { name: "Stratégies choisies" });
     const names = within(chosen)
@@ -150,7 +151,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     const capital = await screen.findByLabelText("Capital de départ");
     await user.clear(capital);
     await user.type(capital, "50");
-    const section = screen.getByRole("button", { name: /^4 Capital et frais/ });
+    const section = screen.getByRole("button", { name: /^3 Paramètres du backtest/ });
     await user.click(section);
     expect(section).toHaveAttribute("aria-expanded", "false");
 
@@ -252,6 +253,8 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     // La source et sa licence : dans la barre d'état, la licence derrière ⓘ (EXT-232)
     await user.click(screen.getByRole("button", { name: "C'est quoi : Source et licence" }));
     expect(await screen.findByText(/Yahoo Finance — usage personnel/)).toBeInTheDocument();
+    // Les règles : dans l'onglet « Explication » de l'analyse (EXT-236-R2, image 1)
+    await user.click(screen.getByRole("tab", { name: "Explication" }));
     const rules = screen.getByRole("region", { name: "Règles de chaque stratégie" });
     expect(rules).toHaveTextContent("Garder jusqu'à la fin de la période.");
     expect(rules).toHaveTextContent(
@@ -311,7 +314,9 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     expect(keyFigures).toHaveTextContent("+23,4 %");
     expect(keyFigures).toHaveTextContent("0,83");
     expect(keyFigures).toHaveTextContent("-9,9 %");
-    // Le journal des ordres : le sens, le motif, le montant, la quantité et le prix
+    // Le journal des ordres, dans l'onglet « Transactions » (EXT-236-R2) : le sens, le motif, le
+    // montant, la quantité et le prix
+    await user.click(screen.getByRole("tab", { name: "Transactions" }));
     const journal = screen.getByRole("table", {
       name: "Journal des ordres : Croisement de moyennes mobiles",
     });
@@ -384,7 +389,9 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     );
     expect(keyFigures).toHaveTextContent("66,7 %");
     expect(keyFigures).toHaveTextContent("2 gagnantes sur 3 refermées");
-    // Les positions : facteur de profit, moyennes, extrêmes ; la position ouverte est signalée
+    // Les positions, dans l'onglet « Transactions » (EXT-236-R2) : facteur de profit, moyennes,
+    // extrêmes ; la position ouverte est signalée
+    await user.click(screen.getByRole("tab", { name: "Transactions" }));
     const outcome = screen.getByLabelText(
       "Résultat des positions : Croisement de moyennes mobiles",
     );
@@ -393,7 +400,8 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     expect(
       screen.getByText("Une position restée ouverte à la fin n'est pas comptée."),
     ).toBeVisible();
-    // Les mois et le drawdown, en tableau
+    // Les mois et le drawdown, en tableau, dans l'onglet « Risque » (EXT-236-R2)
+    await user.click(screen.getByRole("tab", { name: "Risque" }));
     expect(
       screen.getByRole("table", { name: "Rendement mensuel : Croisement de moyennes mobiles" }),
     ).toHaveTextContent("septembre 2026");
@@ -514,6 +522,8 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     await renderAppAt(`/strategies?backtest=${BACKTEST_ID}`);
     const user = userEvent.setup();
 
+    // L'explication, dans l'onglet « Explication » de l'analyse (EXT-236-R2, image 1)
+    await user.click(await screen.findByRole("tab", { name: "Explication" }));
     expect(await screen.findByRole("heading", { name: "Pourquoi ce résultat" })).toBeVisible();
     await user.selectOptions(screen.getByLabelText("Stratégie expliquée"), "Achat-conservation");
     const report = screen.getByLabelText("Rapport expliqué : Achat-conservation");

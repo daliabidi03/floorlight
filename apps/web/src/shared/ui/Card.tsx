@@ -38,6 +38,11 @@ interface CardProps {
    * (20 px) : un panneau n'a jamais l'importance d'une section.
    */
   isPanel?: boolean;
+  /**
+   * Un titre sur une seule ligne, coupé par des points de suspension (EXT-236-R2) : les en-têtes
+   * des panneaux voisins restent alignés ; le titre entier reste lu et s'affiche au survol.
+   */
+  isTitleOnOneLine?: boolean;
   /** Le titre d'un panneau qui présente un objet consulté (une analyse) : 20 px au lieu de 16. */
   hasLargeTitle?: boolean;
   className?: string;
@@ -67,6 +72,7 @@ export function Card({
   headingLevel,
   isContent = false,
   isPanel = false,
+  isTitleOnOneLine = false,
   hasLargeTitle = false,
   className,
   children,
@@ -87,8 +93,10 @@ export function Card({
   const heading = title !== undefined && (
     <Heading
       id={titleId}
+      title={isTitleOnOneLine ? title : undefined}
       className={classNames(
-        "text-text text-balance [overflow-wrap:anywhere]",
+        "text-text",
+        isTitleOnOneLine ? "truncate" : "text-balance [overflow-wrap:anywhere]",
         isPanel ? (hasLargeTitle ? "text-lg font-semibold" : "text-base font-semibold") : "text-lg",
       )}
     >
