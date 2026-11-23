@@ -159,10 +159,12 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-STR-06 | Efficacité d'une couverture vérifiée hors échantillon | FOR-04 | `hedging.py::verify_hedge`, `split_sessions` | `test_hedging.py`, `test_hedge_lab_integration.py` | ✅ |
 | F-STR-07 | Modèle d'une paire et écart réduit | FOR-04 | `market-engine/app/domain/pairs/model.py::estimate_pair`, `PairModel.z_score` | `test_pairs.py` | ✅ |
 | F-STR-08 | Backtest de trading de paires | FOR-04, ANA-03, UI-09 | `pairs/engine.py::run_pairs`, `run_reference`, `services/pairs_backtest_service.py` | `test_pairs.py`, `test_pairs_backtests_integration.py` | ✅ |
-| F-STR-09 | Positions refermées au coût moyen | EXT-34 | `backtest/explanation.py::round_trips` | `test_explanation.py` | ✅ |
-| F-STR-10 | Variation mensuelle de la valeur | EXT-34 | `backtest/explanation.py::monthly_changes` | `test_explanation.py` | ✅ |
+| F-STR-09 | Positions refermées au coût moyen | EXT-34, EXT-237 | `backtest/explanation.py::round_trips` | `test_explanation.py`, `test_performance.py` | ✅ |
+| F-STR-10 | Variation mensuelle de la valeur | EXT-34, EXT-237 | `backtest/explanation.py::monthly_changes`, `performance.py::measure_performance` | `test_explanation.py`, `test_performance.py` | ✅ |
 | F-STR-11 | Plus forte baisse : sommet, creux, reprise | EXT-34 | `backtest/explanation.py::deepest_drawdown` | `test_explanation.py` | ✅ |
 | F-STR-12 | Conclusion du rapport expliqué | EXT-34 | `backtest/explanation.py::conclusion_of` | `test_explanation.py`, `test_backtest_report.py` | ✅ |
+| F-STR-13 | Positions refermées : taux de réussite, gains et pertes moyens, facteur de profit | EXT-237 | `backtest/performance.py::position_statistics` | `test_performance.py`, `test_backtests_integration.py` | ✅ |
+| F-STR-14 | Série de drawdown | EXT-237 | `backtest/performance.py::drawdown_series` | `test_performance.py`, `test_backtests_integration.py` | ✅ |
 | F-SCN-01 | Cours d'un scénario (phases, bruit centré) | FOR-05 | `market-engine/app/domain/scenarios/paths.py::generate_closes` | `test_scenarios.py` | ✅ |
 | F-SCN-02 | Partie de scénario (ordres, coûts selon la liquidité) | FOR-05 | `scenarios/game.py` (`advance`, `phase_costs`) | `test_scenarios.py`, `test_scenarios_integration.py` | ✅ |
 | F-SCN-03 | Débriefing (investisseur passif, objectif) | FOR-05 | `scenarios/debrief.py::debrief_of` | `test_scenarios.py`, `test_scenarios_integration.py` | ✅ |
@@ -1361,20 +1363,22 @@ Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appli
 ### F-STR-09 — Positions refermées au coût moyen
 
 - **Exigences :** EXT-34.
-- **Définition :** les exécutions d'une stratégie sont lues dans l'ordre. Un achat ajoute $q$ titres et son coût $C \mathrel{+}= N + f$ (montant $N$, frais $f$ : courtage, fourchette et impact). Une vente de $q_v \le Q$ titres referme une position au coût moyen $\bar c = C / Q$ : résultat $R = N_v - f_v - \bar c\,q_v$ ; puis $Q \mathrel{-}= q_v$, $C \mathrel{-}= \bar c\,q_v$. La position est refermée quand $Q = 0$ ; la meilleure et la pire opération sont celles de plus grand et de plus petit $R$.
+- **Définition :** les exécutions d'une stratégie sont lues dans l'ordre. Un achat ajoute $q$ titres et son coût $C \mathrel{+}= N + f$ (montant $N = q \times$ prix exécuté, **fourchette et impact déjà compris** ; courtage $f$). Une vente de $q_v \le Q$ titres referme une position au coût moyen $\bar c = C / Q$ : résultat $R = N_v - f_v - \bar c\,q_v$ ; puis $Q \mathrel{-}= q_v$, $C \mathrel{-}= \bar c\,q_v$. La position est refermée quand $Q = 0$ ; la meilleure et la pire opération sont celles de plus grand et de plus petit $R$.
+- **Correction (EXT-237, 23/11/2026) :** jusque-là, $f$ comptait aussi la fourchette et l'impact, déjà dans $N$ : ils étaient retirés deux fois. Les liquidités du backtest (F-STR-03) ne retirent que le courtage ; désormais, pour une stratégie qui finit en liquidités, $\sum R$ = valeur finale − capital (test `test_closed_results_add_up_to_the_change_in_value_of_a_real_run`, qui échoue sans la correction).
 - **Unité :** devise de cotation de l'instrument.
-- **Exemple calculé à la main :** 10 titres achetés à 100 (frais 2 : coût 1 002, $\bar c = 100{,}20$), vendus à 110 (frais 2) : $R = 1\,100 - 2 - 1\,002 =$ **+96** ; 10 achetés à 105 (coût 1 052), vendus à 100 : $R = 1\,000 - 2 - 1\,052 =$ **−54**.
+- **Exemple calculé à la main :** 10 titres achetés au prix exécuté 100 (courtage 1 : coût 1 001, $\bar c = 100{,}10$), vendus à 110 (courtage 1) : $R = 1\,100 - 1 - 1\,001 =$ **+98** ; 10 achetés à 105 (coût 1 051), vendus à 100 : $R = 1\,000 - 1 - 1\,051 =$ **−52**.
 - **Implémentation :** `market-engine/app/domain/backtest/explanation.py::round_trips`
 - **Test :** `tests/domain/backtest/test_explanation.py`
 
 ### F-STR-10 — Variation mensuelle de la valeur
 
-- **Exigences :** EXT-34.
+- **Exigences :** EXT-34, EXT-237 (rendement par mois publié dans la réponse du backtest).
 - **Définition :** $V_m$ la valeur à la dernière séance du mois $m$, $V_0 = K$ le capital de départ : $r_m = V_m / V_{m-1} - 1$. Les mois décisifs sont ceux de plus grand et de plus petit $r_m$ ; il en faut au moins deux.
+- **Convention (EXT-237) :** le premier et le dernier mois de la période peuvent être partiels (ils commencent ou finissent avec elle) ; ils sont donnés tels quels, avec leur dernière séance.
 - **Unité :** fraction (affichée en %, à une décimale, avec son signe).
 - **Exemple calculé à la main :** $K = 10\,000$ ; fins de mois 10 050, 10 096, 10 042 : $r = $ **+0,5 %**, **+0,46 %**, **−0,53 %** ; le plus favorable : janvier ; le plus défavorable : mars.
-- **Implémentation :** `explanation.py::monthly_changes`
-- **Test :** `test_explanation.py`
+- **Implémentation :** `explanation.py::monthly_changes` ; publiée par `performance.py::measure_performance`
+- **Test :** `test_explanation.py`, `test_performance.py`
 
 ### F-STR-11 — Plus forte baisse : sommet, creux, reprise
 
@@ -1397,6 +1401,31 @@ Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appli
 - **Implémentation :** `explanation.py::conclusion_of`
 - **Test :** `test_explanation.py`, `tests/test_backtest_report.py` (phrases dans le PDF)
 
+
+### F-STR-13 — Positions refermées : taux de réussite, gains et pertes moyens, facteur de profit
+
+- **Exigences :** EXT-237 (métriques demandées pour la page Stratégies, EXT-236).
+- **Définition :** une **position** va d'un achat à la vente qui ramène la quantité détenue à zéro ; le moteur n'achète qu'en liquidités et ne vend qu'en totalité, sauf quand le volume du jour limite la vente : elle se fait alors en plusieurs séances, et ces ventes forment **une** position. Son résultat $R_i$ est la somme des $R$ de ses ventes (F-STR-09), net du courtage, de la fourchette et de l'impact. Avec $n$ positions refermées, $G$ l'ensemble des gagnantes ($R_i > 0$) et $P$ celui des perdantes ($R_i < 0$) :
+  - taux de réussite $= |G| / n$ ; un résultat nul n'est ni gagnant ni perdant mais compte dans $n$ ;
+  - gain moyen $= \sum_{G} R_i / |G|$ ; perte moyenne $= \sum_{P} R_i / |P|$ (nombre négatif) ;
+  - meilleure et pire position : $\max R_i$, $\min R_i$ ;
+  - facteur de profit $= \sum_{G} R_i \,/\, \left|\sum_{P} R_i\right|$.
+- **Conventions :** une position **encore ouverte** à la dernière séance n'est pas comptée (son résultat n'est pas réalisé ; sa valeur est dans la courbe) : la réponse le signale (`hasOpenPosition`). Sans position refermée, aucune de ces mesures n'est définie (null, « aucune position refermée ») ; sans position perdante, le facteur de profit n'est pas défini (division par zéro), il n'est pas remplacé par un grand nombre. L'achat-conservation n'a jamais de position refermée.
+- **Non calculés :** ratio de Calmar et facteur de récupération, faute de définition fixée dans le projet (période de mesure du rendement, annualisation) ; tableau par scénario de marché : le moteur ne découpe pas un backtest en scénarios.
+- **Unité :** devise de cotation (montants, au centime dans la réponse) ; fraction (taux de réussite) ; nombre sans unité (facteur de profit).
+- **Exemple calculé à la main :** 10 titres par position, courtage 1 par ordre, prix exécutés. P1 : achat 100 (coût 1 001), vente 110 (1 099) : **+98**. P2 : achat 105 (coût 1 051, $\bar c = 105{,}10$), vendue en deux fois à 100 : 4 titres ($400 - 1 - 420{,}40 = -21{,}40$) puis 6 ($600 - 1 - 630{,}60 = -31{,}60$) : **−53**, une seule position. P3 : achat 50 (501), vente 54 (539) : **+38**. P4 : achat 60, ouverte à la fin, non comptée. Donc $n = 3$, taux de réussite $2/3 =$ **66,7 %**, gain moyen $(98 + 38)/2 =$ **68**, perte moyenne **−53**, meilleure **+98**, pire **−53**, facteur de profit $136 / 53 =$ **2,57**.
+- **Implémentation :** `market-engine/app/domain/backtest/performance.py::position_statistics`, `closed_position_results`
+- **Test :** `tests/domain/backtest/test_performance.py`, `tests/integration/test_backtests_integration.py`
+
+### F-STR-14 — Série de drawdown
+
+- **Exigences :** EXT-237.
+- **Définition :** $K$ le capital de départ, $V_t$ la valeur à la clôture de la séance $t$ (F-STR-03), $P_t = \max(K, \max_{s \le t} V_s)$ : $d_t = 1 - V_t / P_t$, une valeur par point de la courbe. Son maximum est le drawdown maximal déjà publié (F-RSK-06, calculé sur $K, V_1, \dots, V_n$) ; aucun champ nouveau pour ce maximum.
+- **Différence avec F-STR-11 :** F-STR-11 (rapport expliqué) part de la première valeur de la courbe, F-STR-14 du capital de départ, comme F-RSK-06 : c'est la série dont le maximum est le chiffre affiché.
+- **Unité :** fraction positive (0,25 = 25 % sous le plus haut), arrondie au millionième dans la réponse.
+- **Exemple calculé à la main :** $K = 100$ ; valeurs 95, 105, 84, 105, 110 ; plus hauts 100, 105, 105, 105, 110 : $d = $ **0,05 ; 0 ; 0,20 ; 0 ; 0** ; maximum 0,20 = drawdown maximal de (100, 95, 105, 84, 105, 110).
+- **Implémentation :** `market-engine/app/domain/backtest/performance.py::drawdown_series`
+- **Test :** `tests/domain/backtest/test_performance.py`
 ## Académie (F-EDU)
 
 Schémas interactifs des leçons (ADR-023 D4) : des formules d'une ligne recalculées dans l'interface à chaque mouvement de curseur, pour illustrer. Nombres à virgule flottante, affichage seulement (CLAUDE.md §9) ; les pourcentages arrivent comme dans la leçon (5 pour 5 %). Chaque exemple est celui de la leçon, calculé à la main.
