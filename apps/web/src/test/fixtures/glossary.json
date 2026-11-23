@@ -985,6 +985,18 @@
       "standard": null
     },
     {
+      "code": "profit-factor",
+      "term": "Facteur de profit",
+      "definition": "La somme des gains des positions gagnantes divisée par la somme des pertes des perdantes. Au-dessus de 1, les gains l'emportent.",
+      "example": "Gains de 3 018 USD, pertes de 1 846 USD : facteur de profit de 1,63. Sans aucune position perdante, il n'est pas défini.",
+      "category": "SIMULATION",
+      "lessonSlug": null,
+      "method": "Somme des résultats positifs ÷ valeur absolue de la somme des résultats négatifs, nets de tous les coûts.",
+      "data": "Les positions refermées du backtest.",
+      "source": "market-engine, moteur de backtest (domain/backtest/performance.py).",
+      "standard": "F-STR-13."
+    },
+    {
       "code": "risk-light",
       "term": "Feu de risque",
       "definition": "Un score de 0 à 100 pour la limite la plus sollicitée, avant chaque ordre et pour le portefeuille tel qu'il est : 60 au seuil d'avertissement, 100 au seuil de blocage. Vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué. Trois raisons disent pourquoi.",
@@ -2437,6 +2449,18 @@
       "standard": "Convention des modèles de Floorlight : rendements logarithmiques pour calculer, simples pour afficher (CLAUDE.md §9)."
     },
     {
+      "code": "monthly-return",
+      "term": "Rendement mensuel",
+      "definition": "La variation de la valeur de la stratégie sur un mois, de la fin du mois précédent à la fin de celui-ci. Il montre si le résultat vient de quelques mois ou de tous.",
+      "example": "Fin février 10 096 USD, fin mars 10 042 USD : rendement de mars de −0,5 %.",
+      "category": "SIMULATION",
+      "lessonSlug": null,
+      "method": "Valeur à la dernière séance du mois ÷ valeur à la dernière séance du mois précédent − 1 ; le premier mois part du capital de départ.",
+      "data": "La courbe de valeur, une valeur par séance.",
+      "source": "market-engine, moteur de backtest (domain/backtest/explanation.py).",
+      "standard": "F-STR-10 ; premier et dernier mois éventuellement partiels."
+    },
+    {
       "code": "period-return",
       "term": "Rendement sur la période",
       "definition": "Variation de la valeur entre le début et la fin de la période, en pourcentage de la valeur de départ.",
@@ -2807,6 +2831,18 @@
       "data": "Les cotations des paires de devises.",
       "source": "Yahoo Finance en différé, la Banque centrale de Tunisie pour le dinar ; le moteur en mode Simulé.",
       "standard": "F-TRD-01 ; chaque conversion est tracée (CLAUDE.md §9)."
+    },
+    {
+      "code": "win-rate",
+      "term": "Taux de réussite",
+      "definition": "La part des positions refermées qui ont rapporté de l'argent, une fois tous les coûts payés. Une position encore ouverte à la fin n'est pas comptée.",
+      "example": "11 positions refermées, dont 5 gagnantes : taux de réussite de 45,5 %. Une stratégie peut gagner moins souvent qu'elle ne perd et finir positive, si ses gains sont plus grands.",
+      "category": "SIMULATION",
+      "lessonSlug": null,
+      "method": "Positions gagnantes ÷ positions refermées. Une position va d'un achat à la vente qui ramène la quantité à zéro.",
+      "data": "Le journal des ordres du backtest (prix exécutés, courtage).",
+      "source": "market-engine, moteur de backtest (domain/backtest/performance.py).",
+      "standard": "F-STR-13 ; appariement au coût moyen F-STR-09."
     },
     {
       "code": "policy-rate",

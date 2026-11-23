@@ -53,7 +53,16 @@ interface LineChartProps {
    * Une seule série en courbe remplie (résumé des marchés) : couleur du sens de la variation, et
    * ligne pointillée de la valeur de départ de la période.
    */
-  area?: { trend: Trend; reference?: number; referenceLabel?: string };
+  area?: {
+    trend: Trend;
+    reference?: number;
+    referenceLabel?: string;
+    /**
+     * La valeur vers laquelle l'aire se remplit, au lieu du bas du tracé (courbe de drawdown sous
+     * zéro, ADR-104 D8) : l'aire va de cette ligne à la courbe, plus dense loin d'elle.
+     */
+    fillsTo?: number;
+  };
   /** Message d'aide lu au clavier, si les points ne sont pas des séances. */
   keyboardHint?: string;
   /** Un seuil commun à toutes les séries (le minimum réglementaire), en tirets, nommé au bout. */
@@ -342,12 +351,25 @@ export function LineChart({
                 <>
                   <defs>
                     <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor={AREA_COLORS[area.trend]} stopOpacity={0.3} />
-                      <stop offset="100%" stopColor={AREA_COLORS[area.trend]} stopOpacity={0} />
+                      <stop
+                        offset="0%"
+                        stopColor={AREA_COLORS[area.trend]}
+                        stopOpacity={area.fillsTo === undefined ? 0.3 : 0.05}
+                      />
+                      <stop
+                        offset="100%"
+                        stopColor={AREA_COLORS[area.trend]}
+                        stopOpacity={area.fillsTo === undefined ? 0 : 0.35}
+                      />
                     </linearGradient>
                   </defs>
                   <path
-                    d={areaPath(series[0].values, xOf, yOf, baseline)}
+                    d={areaPath(
+                      series[0].values,
+                      xOf,
+                      yOf,
+                      area.fillsTo === undefined ? baseline : yOf(area.fillsTo),
+                    )}
                     fill={`url(#${gradientId})`}
                   />
                   {area.reference !== undefined && (

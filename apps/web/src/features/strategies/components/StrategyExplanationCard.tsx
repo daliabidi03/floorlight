@@ -17,6 +17,7 @@ export function StrategyExplanationCard({ backtest }: { backtest: BacktestRespon
   }
   return (
     <Card
+      isPanel
       title="Pourquoi ce résultat"
       description="Chaque phrase est calculée à partir des résultats, jamais écrite à l'avance."
       headingLevel={3}

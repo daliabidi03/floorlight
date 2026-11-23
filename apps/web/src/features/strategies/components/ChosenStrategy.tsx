@@ -28,13 +28,17 @@ export function ChosenStrategy({
   canRemove,
 }: ChosenStrategyProps) {
   return (
-    <li className="flex flex-col gap-3 rounded-card border border-border p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="font-medium text-text">
+    // Une ligne de la liste, sans cadre (ADR-104 D7) : toute la largeur de la colonne pour le texte
+    <li className="flex flex-col gap-3 border-t border-border pt-3 first:border-t-0 first:pt-0">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-text">
             {rank + 1}. {template.name}
           </p>
-          <p className="text-sm text-text-muted">{template.description}</p>
+          {/* Deux lignes au plus dans la colonne : le principe entier est dans la bibliothèque */}
+          <p title={template.description} className="line-clamp-2 text-xs text-text-muted">
+            {template.description}
+          </p>
         </div>
         {canRemove && (
           <Button

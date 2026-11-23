@@ -41,6 +41,11 @@ interface PageHeaderProps {
    * 1 024 px, à côté du titre, elles le resserraient sur deux lignes.
    */
   hasActionsBesideFromXl?: boolean;
+  /**
+   * Un titre d'espace de travail, à 28 px (`text-page`, ADR-104 D6) au lieu de 30 à 44 px : la
+   * hiérarchie vient du poids et de l'espace, et les chiffres montent d'autant.
+   */
+  isCompactTitle?: boolean;
 }
 
 /**
@@ -62,6 +67,7 @@ export function PageHeader({
   headingLevel = 1,
   isDataFirst = false,
   hasActionsBesideFromXl = false,
+  isCompactTitle = false,
 }: PageHeaderProps) {
   const Heading = headingLevel === 1 ? "h1" : "h3";
   const [element, headerWidth] = useElementWidth<HTMLElement>(0);
@@ -100,7 +106,12 @@ export function PageHeader({
           <div className="flex min-w-0 items-center gap-1">
             <Heading
               data-entity-title={isEntityTitle ? "" : undefined}
-              className="min-w-0 text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.015em] text-balance"
+              className={classNames(
+                "min-w-0 text-balance",
+                isCompactTitle
+                  ? "text-xl font-semibold tracking-[-0.01em] sm:text-page"
+                  : "text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.015em]",
+              )}
             >
               {typeof title === "string" ? <FrenchText>{title}</FrenchText> : title}
             </Heading>

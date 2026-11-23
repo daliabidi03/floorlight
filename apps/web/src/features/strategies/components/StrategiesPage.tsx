@@ -1,17 +1,20 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { FlaskConical, History, SlidersHorizontal } from "lucide-react";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { getListBacktestsQueryKey } from "@/shared/lib/api/generated/market-engine";
+import { classNames } from "@/shared/lib/class-names";
 import { QuietCardsContext } from "@/shared/lib/surface";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
+import { buttonClassNames } from "@/shared/ui/button-styles";
 import { Card } from "@/shared/ui/Card";
-import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { JobProgress } from "@/shared/ui/JobProgress";
-import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TermLabel } from "@/shared/ui/TermLabel";
+import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { useBacktest } from "../hooks/useBacktest";
 import { useFollowedJob } from "../hooks/useFollowedJob";
@@ -23,7 +26,9 @@ import {
 import { useStartBacktest } from "../hooks/useStartBacktest";
 import { useStrategyTemplates } from "../hooks/useStrategyTemplates";
 import { BacktestMeasures } from "./BacktestResultView";
+import { BacktestEmptyWorkspace } from "./BacktestEmptyWorkspace";
 import { BacktestSetupForm } from "./BacktestSetupForm";
+import { BacktestStatusBar } from "./BacktestStatusBar";
 import { BacktestWorkspace } from "./BacktestWorkspace";
 import { LiveStrategiesCard } from "./LiveStrategiesCard";
 import { StrategyStudyResults } from "./StrategyStudyResults";
@@ -57,6 +62,8 @@ export function StrategiesPage() {
   });
   const followed = useFollowedJob(jobId);
   const result = useBacktest(backtestId);
+  const isEmpty = jobId === null && backtestId === null && !isStudyOpen;
+  const hasResult = backtestId !== null && result.backtest !== null;
   const finishedResultId = followed.job?.status === "SUCCEEDED" ? followed.job.resultId : null;
 
   // Le calcul fini : l'adresse passe au résultat, qui reste rouvrable, et « Mes analyses » le liste
@@ -69,10 +76,13 @@ export function StrategiesPage() {
 
   return (
     <QuietCardsContext value={true}>
-      <div className="flex flex-col gap-6">
-        <PageHeader
+      <div className="flex flex-col gap-8">
+        <WorkspaceHeader
+          trail={[{ label: "Intelligence Lab" }, { label: "Stratégies" }]}
+          icon={<FlaskConical size={22} />}
+          isCompact
           title="Stratégies et backtesting"
-          isDataFirst
+          purpose="Concevez, testez et comparez vos stratégies sur des données historiques."
           description={
             <>
               Comparez des stratégies sur l'historique d'un actif, frais compris : un{" "}
@@ -80,14 +90,44 @@ export function StrategiesPage() {
               cours connus ce jour-là.
             </>
           }
+          actions={
+            <>
+              {/* Sur un écran étroit, les réglages sont sous le résultat : un bouton y mène */}
+              {hasResult && (
+                <a
+                  href="#reglages-du-backtest"
+                  className={buttonClassNames("secondary", "md", "lg:hidden")}
+                >
+                  <SlidersHorizontal size={16} aria-hidden="true" />
+                  Modifier les réglages
+                </a>
+              )}
+              <ButtonLink
+                to="/my-analyses?onglet=backtests"
+                variant="secondary"
+                icon={<History size={16} aria-hidden="true" />}
+              >
+                Mes backtests
+              </ButtonLink>
+            </>
+          }
         />
-        {/* L'espace de travail (EXT-232) : les réglages à gauche, collants, qui défilent dans leur
-            cadre ; le résultat au centre ; le journal des ordres et la robustesse à droite ; la barre
-            d'état dessous. Dès 1 280 px, trois colonnes de 24, 48 et 28 % ; de 1 024 à 1 280 px (5 et 7 douzièmes), la
-            colonne de droite passe sous le résultat ; plus étroit, tout s'empile, réglages d'abord. */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,6fr)_minmax(0,12fr)_minmax(0,7fr)]">
-          <div className="min-w-0 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain xl:col-span-1">
-            <Card title="Backtest à lancer" headingLevel={2}>
+        {/* L'espace de travail (EXT-232, EXT-236) : la configuration à gauche, collante, qui défile
+            dans son cadre ; les résultats au centre, qui dominent ; l'analyse des ordres et la
+            robustesse à droite. Dès 1 280 px, 23, 52 et 25 % (ADR-104 D7) ; de 1 024 à 1 280 px
+            (5 et 7 douzièmes), la droite passe sous les résultats ; plus étroit, tout s'empile,
+            configuration d'abord. */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,23fr)_minmax(0,52fr)_minmax(0,25fr)]">
+          {/* Sur un écran étroit, un résultat ouvert passe avant la configuration : l'essentiel
+              d'abord (EXT-236) ; sans résultat, la configuration reste en tête */}
+          <div
+            id="reglages-du-backtest"
+            className={classNames(
+              "min-w-0 scroll-mt-4 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain xl:col-span-1",
+              hasResult && "order-last lg:order-none",
+            )}
+          >
+            <Card isPanel title="Réglages du backtest" headingLevel={2}>
               {templates.templates !== null ? (
                 <BacktestSetupForm
                   templates={templates.templates}
@@ -107,13 +147,15 @@ export function StrategiesPage() {
               )}
             </Card>
           </div>
-          {backtestId !== null && result.backtest !== null ? (
+          {hasResult && result.backtest !== null ? (
             <BacktestWorkspace
               key={result.backtest.id}
               backtest={result.backtest}
               templates={templates.templates}
               canGoLive={canTrade}
             />
+          ) : isEmpty ? (
+            templates.templates !== null && <BacktestEmptyWorkspace />
           ) : (
             <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 xl:col-span-2">
               {jobId !== null && followed.job !== null && (
@@ -139,23 +181,15 @@ export function StrategiesPage() {
                   onRetry={result.retry}
                 />
               )}
-              {jobId === null &&
-                backtestId === null &&
-                !isStudyOpen &&
-                templates.templates !== null && (
-                  <Card>
-                    <EmptyState
-                      image="joueurs-d-echecs"
-                      title="Aucun backtest affiché"
-                      description="Choisissez un instrument, une période et des stratégies, puis lancez le backtest : les courbes et les mesures s'afficheront ici."
-                    />
-                  </Card>
-                )}
             </div>
           )}
         </div>
         {backtestId !== null && result.backtest !== null && (
           <BacktestMeasures backtest={result.backtest} />
+        )}
+        {/* La barre d'état ferme l'espace de travail, comme dans un terminal (critique du 23/11) */}
+        {backtestId !== null && result.backtest !== null && (
+          <BacktestStatusBar backtest={result.backtest} />
         )}
         {isStudyOpen && (
           <StrategyStudyResults
@@ -164,6 +198,7 @@ export function StrategiesPage() {
             uncertaintyId={uncertaintyStudyId}
           />
         )}
+        {/* Les stratégies en direct, en pleine largeur : leur tableau a six colonnes */}
         {canTrade && <LiveStrategiesCard />}
       </div>
     </QuietCardsContext>

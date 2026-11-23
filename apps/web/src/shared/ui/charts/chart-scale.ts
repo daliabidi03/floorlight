@@ -20,6 +20,31 @@ export function niceTicks(maximum: number, tickCount = DEFAULT_TICK_COUNT): numb
   return ticks;
 }
 
+/**
+ * Des graduations rondes de part et d'autre de zéro (rendements mensuels, ADR-104 D8) : un seul
+ * pas, choisi sur la plus grande des deux étendues, pour que zéro tombe toujours sur une graduation.
+ */
+export function signedTicks(
+  minimum: number,
+  maximum: number,
+  tickCount = DEFAULT_TICK_COUNT,
+): number[] {
+  const low = Math.min(0, minimum);
+  const high = Math.max(0, maximum);
+  if (high - low <= 0) {
+    return [0, 1];
+  }
+  const step = niceStep((high - low) / tickCount);
+  const ticks: number[] = [];
+  for (let tick = Math.floor(low / step); tick * step < high + step; tick += 1) {
+    ticks.push(Number((tick * step).toPrecision(12)));
+    if (tick * step >= high) {
+      break;
+    }
+  }
+  return ticks;
+}
+
 /** Le premier pas rond (1, 2, 2,5 ou 5 fois une puissance de dix) au moins égal à `rawStep`. */
 function niceStep(rawStep: number): number {
   const magnitude = 10 ** Math.floor(Math.log10(rawStep));

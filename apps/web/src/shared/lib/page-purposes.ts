@@ -39,7 +39,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/dali": "Poser vos questions au site, avec ses sources.",
   "/profile": "Votre identité, vos résultats, votre sécurité et vos données.",
   // Laboratoire
-  "/strategies": "Tester une stratégie sur le passé et la comparer à d'autres.",
+  "/strategies": "Concevez, testez et comparez vos stratégies sur des données historiques.",
   "/ai-agent": "Entraîner un agent qui trade seul, et lire ses décisions.",
   "/my-analyses": "Retrouver vos calculs : backtests, stress tests, analyses.",
   // Apprendre

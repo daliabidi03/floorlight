@@ -29,12 +29,16 @@ export function CollapsibleSection({
     <Collapsible.Root
       open={isOpen}
       onOpenChange={onOpenChange}
-      className="rounded-card surface-glass border"
+      // Des étapes séparées d'un filet, sans boîte (ADR-104 D7) : dans une colonne étroite, deux cadres
+      // imbriqués coupaient le texte mot à mot
+      className="border-t border-border first:border-t-0"
     >
       <h3 className="text-base">
-        <Collapsible.Trigger className="flex w-full items-start gap-3 rounded-card p-4 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <Collapsible.Trigger className="flex w-full items-start gap-3 rounded-field px-1 py-3.5 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
           {/* Les espaces entre les parties : le nom lu est « 1 Stratégies, 4 sur 6 : … » */}
-          <span className="font-numeric text-sm text-accent-text">{step}</span>{" "}
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-accent font-numeric text-xs text-accent-text">
+            {step}
+          </span>{" "}
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="font-semibold text-text">{title}</span>
             <span className="sr-only">,</span>{" "}
@@ -49,7 +53,7 @@ export function CollapsibleSection({
           />
         </Collapsible.Trigger>
       </h3>
-      <Collapsible.Content className="flex flex-col gap-4 px-4 pb-4">
+      <Collapsible.Content className="flex flex-col gap-4 px-1 pb-5">
         {children}
       </Collapsible.Content>
     </Collapsible.Root>
