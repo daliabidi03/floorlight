@@ -11,12 +11,15 @@ from sqlalchemy import Engine, RowMapping, text
 
 from app.domain.backtest.engine import EquityPoint, Trade
 from app.domain.backtest.metrics import BacktestMetrics
+from app.domain.backtest.performance import BacktestPerformance
 from app.domain.backtest.rules import StrategyRules
 from app.services.backtest_codec import (
     equity_from_json,
     equity_to_json,
     metrics_from_json,
     metrics_to_json,
+    performance_from_json,
+    performance_to_json,
     rules_from_json,
     rules_to_json,
     trades_from_json,
@@ -39,6 +42,8 @@ class StoredStrategy:
     metrics: BacktestMetrics
     equity: tuple[EquityPoint, ...]
     trades: tuple[Trade, ...]
+    # Mesures d'EXT-237 ; None pour un backtest calculé avant elles
+    performance: BacktestPerformance | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,6 +171,11 @@ def _strategy_to_json(strategy: StoredStrategy) -> dict[str, Any]:
         "metrics": metrics_to_json(strategy.metrics),
         "equity": equity_to_json(strategy.equity),
         "trades": trades_to_json(strategy.trades),
+        **(
+            {"performance": performance_to_json(strategy.performance)}
+            if strategy.performance is not None
+            else {}
+        ),
     }
 
 
@@ -179,6 +189,7 @@ def _strategy_from_json(data: dict[str, Any]) -> StoredStrategy:
         metrics=metrics_from_json(data["metrics"]),
         equity=equity_from_json(data["equity"]),
         trades=trades_from_json(data["trades"]),
+        performance=performance_from_json(data.get("performance")),
     )
 
 

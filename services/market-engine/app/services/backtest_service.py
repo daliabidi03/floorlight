@@ -16,6 +16,7 @@ from uuid import UUID, uuid4
 from app.domain.backtest.engine import DailyBar, InstrumentCosts, run_strategy
 from app.domain.backtest.library import BUY_AND_HOLD, TEMPLATES, StrategyTemplate, find_template
 from app.domain.backtest.metrics import compute_metrics
+from app.domain.backtest.performance import measure_performance
 from app.domain.backtest.rules import StrategyRules, first_duplicate, with_common_protections
 from app.domain.candles import CandleSeries, Timeframe
 from app.services.backtest_codec import rules_from_json, rules_to_json
@@ -218,6 +219,9 @@ class BacktestService:
                     metrics=compute_metrics(request.initial_capital, run),
                     equity=run.equity,
                     trades=run.trades,
+                    performance=measure_performance(
+                        request.initial_capital, run.equity, run.trades
+                    ),
                 )
             )
         used_sources = sources[first_index:]

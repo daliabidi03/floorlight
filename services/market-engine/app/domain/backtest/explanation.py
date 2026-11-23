@@ -81,6 +81,8 @@ class RoundTrip:
     entry_price: Decimal
     exit_price: Decimal
     result: Decimal
+    # Vrai si cette vente ramène la position à zéro (une position peut se vendre en plusieurs fois)
+    is_closing: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,29 +132,34 @@ def explain_strategy(
 
 def round_trips(trades: Sequence[Trade]) -> list[RoundTrip]:
     """Les positions refermées, au coût moyen : achats et ventes appariés dans l'ordre
-    (F-STR-09)."""
+    (F-STR-09).
+
+    Le montant d'une exécution est au prix exécuté, fourchette et impact déjà compris : seul le
+    courtage s'y ajoute, comme dans les liquidités du backtest (EXT-237 : la fourchette et
+    l'impact étaient comptés une seconde fois)."""
     closed: list[RoundTrip] = []
     quantity = Decimal(0)
     cost = Decimal(0)
     opened: date | None = None
     for trade in trades:
-        charges = trade.commission + trade.spread_cost + trade.impact_cost
         if trade.side is OrderSide.BUY:
             opened = opened or trade.day
             quantity += trade.quantity
-            cost += trade.notional + charges
+            cost += trade.notional + trade.commission
             continue
         if quantity <= 0 or opened is None:
             continue
         sold = min(trade.quantity, quantity)
         average = cost / quantity
+        share = sold / trade.quantity
         closed.append(
             RoundTrip(
                 entry_day=opened,
                 exit_day=trade.day,
                 entry_price=average,
                 exit_price=trade.price,
-                result=trade.notional * sold / trade.quantity - charges - average * sold,
+                result=(trade.notional - trade.commission) * share - average * sold,
+                is_closing=sold == quantity,
             )
         )
         quantity -= sold
