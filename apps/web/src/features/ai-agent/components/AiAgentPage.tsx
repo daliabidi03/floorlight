@@ -1,4 +1,4 @@
-import { Bot, SlidersHorizontal } from "lucide-react";
+import { Bot } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { useSearchParams } from "react-router";
 
@@ -11,7 +11,6 @@ import {
 } from "@/features/strategies/utils/instrument-filter";
 import type { AgentAlgorithm } from "@/shared/lib/api/generated/ai-service";
 import { Button } from "@/shared/ui/Button";
-import { buttonClassNames } from "@/shared/ui/button-styles";
 import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -22,7 +21,6 @@ import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 import { WorkspaceSection } from "@/shared/ui/WorkspaceSection";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
-import { classNames } from "@/shared/lib/class-names";
 import { QuietCardsContext } from "@/shared/lib/surface";
 
 import { useAgentRun, useAgentRuns, useStartAgentTraining } from "../hooks/useAgentRuns";
@@ -73,17 +71,6 @@ export function AiAgentPage() {
             title="Agent de trading IA"
             purpose="Entraînez et évaluez un agent de trading sur des données historiques."
             badges={<DataBadge kind="simulated" />}
-            actions={
-              run !== null ? (
-                <a
-                  href="#entrainer-l-agent"
-                  className={buttonClassNames("secondary", "md", "lg:hidden")}
-                >
-                  <SlidersHorizontal size={16} aria-hidden="true" />
-                  Nouvel entraînement
-                </a>
-              ) : undefined
-            }
           />
           {/* Ce que l'agent est, et n'est pas, dit dès l'en-tête (§ 5.A de la demande) */}
           <p className="flex w-full max-w-none flex-wrap items-center gap-x-2 gap-y-1 rounded-field border border-border bg-surface-1 px-4 py-2.5 text-sm text-text-muted">
@@ -98,14 +85,11 @@ export function AiAgentPage() {
             et le comportement ; à droite (26 %), la performance, la fiche, l'explicabilité et les
             limites ; dessous, le journal puis l'explication de la décision choisie. */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,22fr)_minmax(0,52fr)_minmax(0,26fr)]">
-          {/* Sur un écran étroit, un entraînement ouvert passe avant le formulaire : l'essentiel
-              d'abord ; le bouton de l'en-tête y mène */}
+          {/* Le formulaire reste en tête sur téléphone : l'entraînement n'est lu qu'après le premier
+              affichage, et le déplacer à son arrivée faisait sauter toute la page (CLS 0,338) */}
           <div
             id="entrainer-l-agent"
-            className={classNames(
-              "flex min-w-0 scroll-mt-4 flex-col gap-6 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain xl:col-span-1",
-              run !== null && "order-last lg:order-none",
-            )}
+            className="flex min-w-0 scroll-mt-4 flex-col gap-6 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain xl:col-span-1"
           >
             <Card isPanel title="Entraîner l'agent" headingLevel={2}>
               <form
