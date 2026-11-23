@@ -40,6 +40,7 @@ export function PolicyCard({
   const adoptedName = portfolios?.find((item) => item.id === actions.adoptedPortfolioId)?.name;
   return (
     <Card
+      isPanel
       title={policy.name}
       headingLevel={3}
       actions={

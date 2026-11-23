@@ -179,7 +179,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/structuring",
         label: "Structuration",
-        title: "Structuration",
+        title: "Structuration financière",
         description:
           "Portefeuilles modèles, politiques de diversification et produits structurés simples.",
         requirements: ["EXT-145", "EXT-146"],

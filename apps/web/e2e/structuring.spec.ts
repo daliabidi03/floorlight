@@ -41,14 +41,16 @@ test.describe("structuration sur la plateforme démarrée", () => {
     const analystProblems = collectConsoleProblems(analyst);
     await signIn(analyst, "analyste@floorlight.test");
     await openStructuring(analyst);
+    // La construction est un onglet (EXT-236) : le bouton des portefeuilles y mène
     await analyst.getByRole("button", { name: "Construire un modèle" }).click();
-    const dialog = analyst.getByRole("dialog");
+    const dialog = analyst.getByRole("region", { name: "Paramètres du modèle" });
     await dialog.getByLabel("Nom").fill(modelName);
     await dialog.getByLabel("Symbole 1").fill("AAPL");
     await dialog.getByLabel("Part 1 (%)").fill("60");
     await dialog.getByLabel("Symbole 2").fill("MSFT");
     await dialog.getByLabel("Part 2 (%)").fill("40");
     await dialog.getByRole("button", { name: "Construire le modèle" }).click();
+    // Enregistré, le modèle ramène à l'onglet des portefeuilles modèles
     await expect(dialog).toBeHidden();
     const comparison = analyst.getByRole("region", { name: "Comparaison des modèles" });
     await comparison.getByRole("button", { name: modelName }).click();

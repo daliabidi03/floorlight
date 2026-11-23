@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from "lucide-react";
-import { type SyntheticEvent, useState } from "react";
+import { type SyntheticEvent, useEffect, useState } from "react";
 
 import { formatNumber } from "@/shared/i18n/format";
 import { Button } from "@/shared/ui/Button";
@@ -24,6 +24,12 @@ const MIN_LINES = 2;
 const MAX_LINES = 20;
 const BASIS_POINTS_PER_PERCENT = 100;
 
+/** Une ligne saisie, telle quelle : symbole et part en % (texte). */
+export interface DraftShare {
+  symbol: string;
+  percent: string;
+}
+
 interface DraftLine {
   key: number;
   symbol: string;
@@ -34,7 +40,14 @@ interface DraftLine {
  * Construire un portefeuille modèle (EXT-145) : un nom, une devise, des instruments et leur part.
  * Le total doit faire 100 % ; le serveur vérifie que chaque symbole est négociable.
  */
-export function ModelPortfolioForm({ onDone }: { onDone: () => void }) {
+export function ModelPortfolioForm({
+  onDone,
+  onDraftChange,
+}: {
+  onDone: () => void;
+  /** Les lignes saisies, à chaque changement : l'aperçu de la répartition les dessine (EXT-236). */
+  onDraftChange?: (lines: DraftShare[]) => void;
+}) {
   const actions = useModelPortfolioActions();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -44,6 +57,9 @@ export function ModelPortfolioForm({ onDone }: { onDone: () => void }) {
     { key: 2, symbol: "", percent: "" },
   ]);
   const total = totalBasisPoints(lines.map((line) => line.percent));
+  useEffect(() => {
+    onDraftChange?.(lines.map((line) => ({ symbol: line.symbol, percent: line.percent })));
+  }, [lines, onDraftChange]);
   const isWhole = total === WHOLE_BASIS_POINTS;
 
   const update = (key: number, change: Partial<DraftLine>) => {

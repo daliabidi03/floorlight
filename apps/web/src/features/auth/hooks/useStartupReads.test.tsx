@@ -55,7 +55,9 @@ describe("l'ouverture de l'application en une lecture groupée (NFR-01, ADR-094)
 
     // Le cache de l'application : la fraîcheur des données compte ici
     await renderAppAt("/structuring", createAppQueryClient());
-    expect(await screen.findByRole("heading", { level: 1, name: "Structuration" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Structuration financière" }),
+    ).toBeVisible();
 
     const paths = requestedPaths(fetchSpy);
     expect(paths.filter((path) => path === "/api/v1/me/startup")).toHaveLength(1);
@@ -75,7 +77,9 @@ describe("l'ouverture de l'application en une lecture groupée (NFR-01, ADR-094)
 
     await renderAppAt("/structuring");
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Structuration" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Structuration financière" }),
+    ).toBeVisible();
     expect(requestedPaths(fetchSpy)).toContain("/api/v1/me");
     expect(requestedPaths(fetchSpy)).toContain("/api/v1/me/preferences");
   });

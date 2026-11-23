@@ -169,8 +169,9 @@ describe("Structuration (EXT-145, EXT-146)", () => {
     });
     await renderAppAt("/structuring");
 
+    // La construction est un onglet (EXT-236) : le bouton des portefeuilles y mène
     await user.click(await screen.findByRole("button", { name: "Construire un modèle" }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("region", { name: "Paramètres du modèle" });
     await user.type(within(dialog).getByLabelText("Nom"), "Cœur mondial");
     await user.type(within(dialog).getByLabelText("Symbole 1"), "aapl");
     await user.type(within(dialog).getByLabelText("Part 1 (%)"), "60");
@@ -179,6 +180,10 @@ describe("Structuration (EXT-145, EXT-146)", () => {
     expect(submit).toBeDisabled();
     await user.type(within(dialog).getByLabelText("Part 2 (%)"), "40");
     expect(within(dialog).getByRole("status")).toHaveTextContent("100");
+    // L'aperçu dessine les parts saisies et dit que le total est juste
+    const preview = screen.getByRole("region", { name: "Aperçu de la répartition" });
+    expect(preview).toHaveTextContent("Total de 100 %");
+    expect(preview).toHaveTextContent("AAPL");
     await user.click(submit);
 
     await waitFor(() => {
