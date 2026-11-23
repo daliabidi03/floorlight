@@ -13,17 +13,18 @@ describe("pastille de séance : heure, marchés et mode des données (docs/02 §
     vi.unstubAllGlobals();
   });
 
-  it("réunit l'heure, les places ouvertes et le mode dans une seule commande", async () => {
+  it("réunit les places ouvertes et l'heure dans une seule commande, la provenance à côté", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers() });
     await renderAppAt("/dashboard");
 
     const clock = await screen.findByRole("group", { name: "Horloge de séance" });
-    const pill = await within(clock).findByRole("button", { name: /marchés : 2\/3 ouverts/ });
-    // Une seule commande dans l'horloge : plus de puce du mode à côté
+    const pill = await within(clock).findByRole("button", { name: /2\/3 marchés ouverts/ });
+    // Une seule commande dans l'horloge : le badge de provenance n'est pas un bouton (image 5)
     expect(within(clock).getAllByRole("button")).toHaveLength(1);
-    expect(await within(pill).findByText("Simulé")).toBeInTheDocument();
+    expect(await within(clock).findByText("Simulé")).toBeInTheDocument();
+    expect(within(pill).queryByText("Simulé")).not.toBeInTheDocument();
     // jsdom n'applique pas les classes d'écran : l'heure longue et l'heure courte y sont toutes deux lues
-    expect(pill).toHaveAccessibleName(/^\d{2}:\d{2}.*, marchés : 2\/3 ouverts, Simulé$/);
+    expect(pill).toHaveAccessibleName(/^2\/3 marchés ouverts, \d{2}:\d{2}.*$/);
   });
 
   it("détaille les places, ouvertes d'abord, et le mode des données dans le fuseau de l'utilisateur", async () => {
@@ -31,7 +32,7 @@ describe("pastille de séance : heure, marchés et mode des données (docs/02 §
     await renderAppAt("/dashboard");
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("button", { name: /marchés : 2\/3 ouverts/ }));
+    await user.click(await screen.findByRole("button", { name: /2\/3 marchés ouverts/ }));
 
     const panel = screen.getByRole("dialog", { name: "Séance et marchés" });
     expect(within(panel).getByText("Euronext Paris")).toBeInTheDocument();

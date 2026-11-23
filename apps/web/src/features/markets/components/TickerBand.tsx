@@ -88,9 +88,9 @@ export function TickerBand() {
       <section
         aria-label="Bandeau des cotations"
         aria-busy="true"
-        className="border-b border-border bg-surface-1 text-sm text-text-muted"
+        className="border-b border-border bg-bg text-sm text-text-muted"
       >
-        <p className="flex min-h-10 items-center px-4">En attente des premières cotations…</p>
+        <p className="flex min-h-9 items-center px-4">En attente des premières cotations…</p>
       </section>
     );
   }
@@ -102,7 +102,7 @@ export function TickerBand() {
   return (
     <section
       aria-label="Bandeau des cotations"
-      className="group flex min-w-0 items-stretch border-b border-border bg-surface-1 text-sm"
+      className="group flex min-w-0 items-stretch border-b border-border bg-bg text-sm"
     >
       {!prefersReducedMotion && (
         // Au-dessus de la piste : les cotations qui sortent à gauche passent sous le bouton (rognées
@@ -117,7 +117,7 @@ export function TickerBand() {
               ? "Reprendre le défilement des cotations"
               : "Mettre en pause le défilement des cotations"
           }
-          className="relative z-10 flex size-10 shrink-0 items-center justify-center border-r border-border bg-surface-1 text-text-muted hover:text-text"
+          className="relative z-10 flex size-9 shrink-0 items-center justify-center border-r border-border bg-bg text-text-muted hover:text-text"
         >
           {isPaused ? (
             <Play size={14} aria-hidden="true" />
@@ -133,7 +133,11 @@ export function TickerBand() {
         ref={viewport}
         className={classNames(
           "relative min-w-0 flex-1",
-          isMoving ? "overflow-hidden" : "overflow-x-auto",
+          // En mouvement, les cotations entrent et sortent en fondu (44 px) : une valeur à moitié
+          // sortie est invisible, jamais tronquée en une autre valeur (critique du 23/11/2026)
+          isMoving
+            ? "overflow-hidden [mask-image:linear-gradient(90deg,transparent,transparent_0.75rem,#000_2.75rem,#000_calc(100%-2.75rem),transparent_calc(100%-0.75rem),transparent)]"
+            : "overflow-x-auto",
         )}
       >
         <div

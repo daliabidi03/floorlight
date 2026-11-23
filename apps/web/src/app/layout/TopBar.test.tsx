@@ -32,6 +32,14 @@ describe("barre du haut (docs/02 §7, EXT-68)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("dit où l'on est : la rubrique, puis la page, marquée comme courante (EXT-236-R2)", async () => {
+    const header = await topBar(TRADER_PERMISSIONS);
+
+    const location = within(header).getByRole("navigation", { name: "Emplacement" });
+    expect(location).toHaveTextContent("Mon capital/Historique");
+    expect(within(location).getByText("Historique")).toHaveAttribute("aria-current", "page");
+  });
+
   it("propose « Passer un ordre » en pilule à qui peut passer un ordre", async () => {
     const header = await topBar(TRADER_PERMISSIONS);
 
@@ -49,13 +57,14 @@ describe("barre du haut (docs/02 §7, EXT-68)", () => {
     expect(within(header).queryByRole("link", { name: "Passer un ordre" })).not.toBeInTheDocument();
   });
 
-  it("montre le rôle à côté du compte, hors de son bouton, et la recherche globale (EXT-196)", async () => {
+  it("montre le nom et le rôle dans le composant du compte, et la recherche globale (EXT-196, EXT-236-R2)", async () => {
     const header = await topBar(TRADER_PERMISSIONS);
 
     const account = within(header).getByRole("button", { name: /^Mon compte/ });
-    // Le nom du bouton reste son texte visible : le badge du rôle n'y entre pas (WCAG 2.5.3)
-    expect(account).not.toHaveTextContent("Trader");
-    expect(within(header).getByText("Trader", { selector: "span" })).toBeInTheDocument();
+    // Le rôle est dans le composant du profil (image 5) : le nom du bouton contient tout son texte
+    // visible, dans l'ordre (WCAG 2.5.3)
+    expect(account).toHaveTextContent("Trader");
+    expect(account).toHaveAccessibleName(/^Mon compte : .+, Trader$/);
     expect(
       within(header).getByRole("button", { name: "Rechercher dans Floorlight" }),
     ).toBeVisible();

@@ -5905,6 +5905,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-105",
+   "kind": "DECISION",
+   "title": "ADR-105 — Intelligence Lab au plus près des références, et nouvel en-tête global (EXT-236-R2)",
+   "text": "Cinq maquettes de référence fixent la composition de la barre du haut de l'application connectée et de quatre pages de l'Intelligence Lab. On reprend leurs zones, leurs proportions et leurs composants, jamais leurs textes ni leurs chiffres : chaque valeur affichée vient de l'API, aucune API, aucun calcul et aucune permission ne changent.",
+   "link": "",
+   "source": "docs/decisions/ADR-105-intelligence-lab-references-et-en-tete.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",

@@ -49,12 +49,17 @@ function matches(text: string, query: string): boolean {
   return words.length > 0 && words.every((word) => target.includes(word));
 }
 
-/** Où le bouton est posé : la pilule de l'en-tête, ou l'icône seule (dock d'un téléphone). */
-export type GlobalSearchVariant = "header" | "icon";
+/**
+ * Où le bouton est posé : le champ de l'en-tête, le bouton carré encadré de l'en-tête quand la
+ * place manque (EXT-236-R2), ou l'icône seule (dock d'un téléphone).
+ */
+export type GlobalSearchVariant = "header" | "square" | "icon";
 
 const TRIGGER_CLASSES: Record<GlobalSearchVariant, string> = {
   header:
-    "flex min-h-9 w-full items-center gap-2 rounded-field border border-border bg-surface-1 pr-14 pl-3 text-sm text-text-muted hover:text-text",
+    "flex h-10 w-full items-center gap-2.5 rounded-field border border-border bg-surface-1 pr-14 pl-3 text-sm text-text-muted hover:border-text-faint hover:text-text",
+  square:
+    "inline-flex size-10 items-center justify-center rounded-field border border-border bg-surface-1 text-text-muted hover:bg-surface-2 hover:text-text",
   icon: "inline-flex size-10 items-center justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text",
 };
 
@@ -175,16 +180,18 @@ export function GlobalSearch({ variant }: { variant: GlobalSearchVariant }) {
           }}
           aria-keyshortcuts="Control+K Meta+K"
           aria-label="Rechercher dans Floorlight"
-          title={variant === "icon" ? `Rechercher dans Floorlight (${shortcutText()})` : undefined}
+          title={
+            variant === "header" ? undefined : `Rechercher dans Floorlight (${shortcutText()})`
+          }
           className={TRIGGER_CLASSES[variant]}
         >
-          <Search size={16} aria-hidden="true" />
-          {variant === "header" && <span>Rechercher</span>}
+          <Search size={16} aria-hidden="true" className="shrink-0" />
+          {variant === "header" && <span className="truncate">Rechercher</span>}
         </button>
         {variant === "header" && (
           <kbd
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-border px-1.5 font-numeric text-xs whitespace-nowrap text-text-muted"
+            className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-border bg-surface-2 px-1.5 py-px font-numeric text-xs whitespace-nowrap text-text-muted"
           >
             {shortcutText()}
           </kbd>

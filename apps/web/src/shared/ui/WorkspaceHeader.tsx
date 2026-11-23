@@ -8,8 +8,9 @@ import { PageHeader } from "./PageHeader";
 
 /**
  * L'en-tête d'un espace de travail (terminal de risque EXT-212, pages de trading EXT-226 à
- * EXT-229) : le fil d'Ariane, la grande icône de la page à côté du titre, puis l'en-tête commun
- * (EXT-87) sans image d'archive : une page de données commence par ses chiffres (ADR-101).
+ * EXT-229) : la rubrique en sur-titre (ou le fil d'Ariane d'une fiche), la grande icône de la page
+ * à côté du titre, puis l'en-tête commun (EXT-87) sans image d'archive : une page de données
+ * commence par ses chiffres (ADR-101).
  */
 export function WorkspaceHeader({
   trail,
@@ -39,9 +40,18 @@ export function WorkspaceHeader({
    */
   isCompact?: boolean;
 }) {
+  // La barre du haut dit déjà « rubrique / page » (EXT-236-R2, ADR-105 D2) : la page garde son
+  // fil d'Ariane seulement s'il apporte plus (un lien vers la page parente, une fiche) ; sinon, la
+  // rubrique en sur-titre au-dessus du titre, comme sur les références, mais en casse de phrase
+  // (docs/02 §11 : pas de capitales espacées au-dessus d'un titre)
+  const isSectionOnly = trail.length <= 2 && trail.every((crumb) => crumb.to === undefined);
   return (
-    <div className="flex flex-col gap-3">
-      <Breadcrumb trail={trail} />
+    <div className={classNames("flex flex-col", isSectionOnly ? "gap-1.5" : "gap-3")}>
+      {isSectionOnly ? (
+        <p className="text-xs font-semibold text-text-faint">{trail[0]?.label}</p>
+      ) : (
+        <Breadcrumb trail={trail} />
+      )}
       <PageHeader
         title={
           <span className="flex items-center gap-4">
