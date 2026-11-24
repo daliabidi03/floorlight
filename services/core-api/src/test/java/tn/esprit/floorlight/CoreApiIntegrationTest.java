@@ -117,6 +117,16 @@ class CoreApiIntegrationTest {
         contract.extractingPath("$.components.schemas.LoginResponse.properties.challengeToken.type")
                 .asArray()
                 .containsExactly("string", "null");
+        // AUD-25 : chez qui part une question de Dali, ajouté sans rien retirer
+        contract.extractingPath("$.components.schemas.DaliSuggestionsResponse.required")
+                .asArray()
+                .containsExactlyInAnyOrder("questions", "writer");
+        contract.extractingPath("$.components.schemas.DaliSuggestionsResponse.properties.writer.type")
+                .asArray()
+                .containsExactly("object", "null");
+        contract.extractingPath("$.components.schemas.DaliWriterResponse.required")
+                .asArray()
+                .containsExactlyInAnyOrder("provider", "isExternal");
     }
 
     @Test

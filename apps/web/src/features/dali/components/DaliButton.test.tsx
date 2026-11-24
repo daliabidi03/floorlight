@@ -368,6 +368,7 @@ describe("Dali mis en valeur (EXT-119)", () => {
     const suggested = vi.fn<FakeHandler>((_init, url) =>
       jsonResponse(200, {
         questions: url.searchParams.get("page") === "/portfolios" ? QUESTIONS : [],
+        writer: { provider: "Groq", isExternal: true },
       }),
     );
     stubPlatform({
@@ -398,6 +399,37 @@ describe("Dali mis en valeur (EXT-119)", () => {
     );
     expect(
       await within(panel).findByText("La perte qu'on ne dépasse qu'une fois sur vingt."),
+    ).toBeVisible();
+  });
+
+  it("nomme chez qui part une question avant la première, et dit quoi ne pas y écrire (AUD-25)", async () => {
+    const { asked } = stubSuggestions();
+    const { panel } = await openDali("/portfolios");
+
+    expect(
+      await within(panel).findByText(
+        /votre question est envoyée à Groq, fournisseur de modèle de langue externe\. N'y écrivez pas de données personnelles\./,
+      ),
+    ).toBeVisible();
+    expect(within(panel).getByRole("link", { name: "Ce qui est envoyé" })).toHaveAttribute(
+      "href",
+      "/sources#methode-dali",
+    );
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("dit qu'une question ne quitte pas la plateforme quand le moteur du site répond seul (AUD-25)", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "GET /api/v1/dali/suggestions": () =>
+        jsonResponse(200, { questions: QUESTIONS, writer: null }),
+    });
+    const { panel } = await openDali("/portfolios");
+
+    expect(
+      await within(panel).findByText(
+        /sans modèle de langue : votre question ne quitte pas la plateforme/,
+      ),
     ).toBeVisible();
   });
 
@@ -458,6 +490,10 @@ describe("Dali sans suggestions (EXT-119)", () => {
     await waitFor(() => {
       expect(within(panel).queryByText("Sur cette page")).toBeNull();
     });
+    // Sans réponse, on ne sait pas chez qui part une question : la phrase prudente (AUD-25)
+    expect(
+      within(panel).getByText(/peut être envoyée à un fournisseur de modèle de langue externe/),
+    ).toBeVisible();
     expect(within(panel).getByLabelText("Votre question à Dali")).toBeEnabled();
   });
 });

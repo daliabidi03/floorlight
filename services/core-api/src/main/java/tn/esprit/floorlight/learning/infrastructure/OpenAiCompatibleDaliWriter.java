@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import tn.esprit.floorlight.learning.domain.DaliModelProvider;
 import tn.esprit.floorlight.learning.domain.DaliPrompt;
 import tn.esprit.floorlight.learning.domain.DaliWriter;
 
@@ -53,6 +54,7 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
     private final DaliModelRecording recording;
 
     private final RestClient client;
+    private final Optional<DaliModelProvider> provider;
     private final CircuitBreaker circuitBreaker = CircuitBreaker.of(
             "dali-writer",
             CircuitBreakerConfig.custom()
@@ -82,6 +84,7 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
         this.client = baseUrl.isBlank()
                 ? null
                 : RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
+        this.provider = DaliModelProvider.ofBaseUrl(baseUrl);
     }
 
     record Message(String role, String content) {}
@@ -109,6 +112,11 @@ class OpenAiCompatibleDaliWriter implements DaliWriter {
     @Override
     public boolean isEnabled() {
         return client != null && !models.isEmpty();
+    }
+
+    @Override
+    public Optional<DaliModelProvider> provider() {
+        return isEnabled() ? provider : Optional.empty();
     }
 
     @Override
