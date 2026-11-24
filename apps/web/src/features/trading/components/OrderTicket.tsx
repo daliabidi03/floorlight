@@ -390,6 +390,32 @@ export function OrderTicket({
               {...form.register("limitPrice")}
             />
           )}
+          {/* Le feu de risque juste après la quantité, avant les champs facultatifs : visible sans
+          faire défiler le ticket à 1 440 × 900, au-dessus du pied fixe (AUD-31) */}
+          <section aria-label="Feu de risque" className={RESULT_PANEL}>
+            <h3 className="mb-2 text-sm font-medium text-text-muted">
+              <TermLabel label="Feu de risque" code="risk-light" />
+            </h3>
+            <RiskLight
+              check={risk.check}
+              problem={risk.problem}
+              isLoading={risk.isLoading}
+              symbol={instrument?.symbol ?? ""}
+            />
+          </section>
+          <section aria-label="Coût estimé" className={RESULT_PANEL}>
+            <h3 className="mb-2 text-sm font-medium text-text-muted">
+              Coût estimé, au prix du moment
+            </h3>
+            <OrderEstimate
+              preview={currentEstimate?.preview ?? null}
+              problem={currentEstimate?.problem ?? null}
+              isLoading={isEstimating || (requestText !== "" && currentEstimate === null)}
+              currency={instrument?.currency ?? ""}
+              tickSize={instrument?.tickSize ?? "0.01"}
+            />
+            {instrument !== undefined && <EstimateSources symbol={instrument.symbol} />}
+          </section>
           {values.side === "BUY" && (
             <details
               open={isProtectionOpen || hasProtection}
@@ -458,30 +484,6 @@ export function OrderTicket({
               />
             </div>
           </details>
-          <section aria-label="Coût estimé" className={RESULT_PANEL}>
-            <h3 className="mb-2 text-sm font-medium text-text-muted">
-              Coût estimé, au prix du moment
-            </h3>
-            <OrderEstimate
-              preview={currentEstimate?.preview ?? null}
-              problem={currentEstimate?.problem ?? null}
-              isLoading={isEstimating || (requestText !== "" && currentEstimate === null)}
-              currency={instrument?.currency ?? ""}
-              tickSize={instrument?.tickSize ?? "0.01"}
-            />
-            {instrument !== undefined && <EstimateSources symbol={instrument.symbol} />}
-          </section>
-          <section aria-label="Feu de risque" className={RESULT_PANEL}>
-            <h3 className="mb-2 text-sm font-medium text-text-muted">
-              <TermLabel label="Feu de risque" code="risk-light" />
-            </h3>
-            <RiskLight
-              check={risk.check}
-              problem={risk.problem}
-              isLoading={risk.isLoading}
-              symbol={instrument?.symbol ?? ""}
-            />
-          </section>
           {place.isError && <ProblemNotice problem={toProblem(place.error)} />}
         </div>
         {/* Le bouton reste visible : sur grand écran, le détail du ticket défile au-dessus de lui ;

@@ -635,6 +635,21 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(table).toHaveTextContent("modifié le");
   });
 
+  it("place le feu de risque juste après la quantité, avant les champs facultatifs (AUD-31)", async () => {
+    stubPlatform(tradingHandlers());
+    await renderAppAt("/trade?symbol=KO");
+
+    const quantity = await screen.findByLabelText("Quantité");
+    const light = screen.getByRole("region", { name: "Feu de risque" });
+    const cost = screen.getByRole("region", { name: "Coût estimé" });
+    const reason = screen.getByText("Raison (facultatif)");
+    const follows = (first: Node, second: Node) =>
+      (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(follows(quantity, light)).toBe(true);
+    expect(follows(light, cost)).toBe(true);
+    expect(follows(cost, reason)).toBe(true);
+  });
+
   it("montre le feu de risque avant de confirmer : score, avant → après, raisons", async () => {
     const check = vi.fn<FakeHandler>(() => jsonResponse(200, fakePreTradeCheck()));
     stubPlatform(tradingHandlers({ "POST /api/v1/pre-trade-checks": check }));
