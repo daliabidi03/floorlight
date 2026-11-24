@@ -11,4 +11,10 @@ import java.util.UUID;
  *     agissent par l'API, sans connexion)
  */
 public record ClientAccountSummary(
-        UUID id, String displayName, boolean isDemo, AccountStatus status, Instant createdAt, Instant lastLoginAt) {}
+        UUID id,
+        String displayName,
+        boolean isDemo,
+        boolean isTestAccount,
+        AccountStatus status,
+        Instant createdAt,
+        Instant lastLoginAt) {}

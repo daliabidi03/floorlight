@@ -11,9 +11,16 @@ public interface ClientAccounts {
     List<ClientAccount> all();
 
     /**
+     * @param isTestAccount compte d'un parcours automatique (AUD-28)
      * @param status {@code ACTIVE}, {@code DISABLED}, {@code PENDING_VERIFICATION}…
      * @param lastLoginAt nul si le client ne s'est jamais connecté
      */
     record ClientAccount(
-            UUID id, String displayName, boolean isDemo, String status, Instant createdAt, Instant lastLoginAt) {}
+            UUID id,
+            String displayName,
+            boolean isDemo,
+            boolean isTestAccount,
+            String status,
+            Instant createdAt,
+            Instant lastLoginAt) {}
 }

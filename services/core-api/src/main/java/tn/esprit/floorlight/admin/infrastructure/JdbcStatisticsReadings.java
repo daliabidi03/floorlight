@@ -18,6 +18,7 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import tn.esprit.floorlight.admin.domain.ActiveClients;
 import tn.esprit.floorlight.admin.domain.AlertCount;
+import tn.esprit.floorlight.admin.domain.ClientPopulation;
 import tn.esprit.floorlight.admin.domain.DayVolume;
 import tn.esprit.floorlight.admin.domain.InstrumentActivity;
 import tn.esprit.floorlight.admin.domain.OrderDay;
@@ -42,8 +43,9 @@ class JdbcStatisticsReadings implements StatisticsReadings {
 
     private static final int ACTIVE_WINDOW_SHORT_DAYS = 7;
     private static final int ACTIVE_WINDOW_LONG_DAYS = 30;
-    /** Filtre commun : tous les clients, ou les seuls clients de démonstration, ou les seuls vrais. */
-    private static final String POPULATION = "(CAST(:isDemo AS boolean) IS NULL OR is_demo = CAST(:isDemo AS boolean))";
+    /** Filtre commun : tous les clients, les vrais, ceux de démonstration ou ceux des parcours (AUD-28). */
+    private static final String POPULATION = "(CAST(:isDemo AS boolean) IS NULL OR is_demo = CAST(:isDemo AS boolean))"
+            + " AND (CAST(:isTest AS boolean) IS NULL OR is_test_account = CAST(:isTest AS boolean))";
     /** Jours clos de la période, puis la suite à partir de la limite (ou du début de la période). */
     private static final String SINCE_LIMIT =
             "greatest((SELECT closed_until FROM core.statistics_refreshes WHERE id = 1), :from)";
@@ -61,12 +63,13 @@ class JdbcStatisticsReadings implements StatisticsReadings {
     }
 
     @Override
-    public Snapshot read(Instant from, Instant now, Boolean isDemo, int topInstrumentCount) {
+    public Snapshot read(Instant from, Instant now, ClientPopulation population, int topInstrumentCount) {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("from", utc(from));
         parameters.put("fromDay", LocalDate.ofInstant(from, ZoneOffset.UTC));
         parameters.put("now", utc(now));
-        parameters.put("isDemo", isDemo);
+        parameters.put("isDemo", population.demoFilter());
+        parameters.put("isTest", population.testFilter());
         parameters.put("limit", topInstrumentCount);
         return snapshot.execute(status -> new Snapshot(
                 activeClientsByDay(parameters),
@@ -75,7 +78,7 @@ class JdbcStatisticsReadings implements StatisticsReadings {
                 topInstruments(parameters),
                 riskAlerts(parameters),
                 auditedActions(parameters),
-                activeClients(now, isDemo),
+                activeClients(now, population),
                 jdbc.sql("SELECT closed_until FROM core.statistics_refreshes WHERE id = 1")
                         .query(OffsetDateTime.class)
                         .single()
@@ -185,23 +188,26 @@ class JdbcStatisticsReadings implements StatisticsReadings {
     }
 
     /** Clients distincts sur chaque fenêtre : compté sur le journal lui-même, pas additionné par jour. */
-    private ActiveClients activeClients(Instant now, Boolean isDemo) {
+    private ActiveClients activeClients(Instant now, ClientPopulation population) {
         LocalDate today = LocalDate.ofInstant(now, ZoneOffset.UTC);
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("today", utc(startOf(today)));
         parameters.put("shortWindow", utc(startOf(today.minusDays(ACTIVE_WINDOW_SHORT_DAYS - 1))));
         parameters.put("longWindow", utc(startOf(today.minusDays(ACTIVE_WINDOW_LONG_DAYS - 1))));
         parameters.put("now", utc(now));
-        parameters.put("isDemo", isDemo);
-        return jdbc.sql("SELECT count(DISTINCT log.actor_id) FILTER (WHERE log.occurred_at >= :today) AS today,"
-                        + " count(DISTINCT log.actor_id) FILTER (WHERE log.occurred_at >= :shortWindow) AS short_window,"
-                        + " count(DISTINCT log.actor_id) AS long_window"
-                        + " FROM core.audit_logs log JOIN core.users account ON account.id = log.actor_id"
-                        + " AND account.account_type = 'CLIENT'"
-                        + " WHERE log.occurred_at >= :longWindow AND log.occurred_at < :now"
-                        // Actions faites par une personne : pas ce que la plateforme fait en son nom
-                        + " AND log.actor_roles <> ''"
-                        + " AND (CAST(:isDemo AS boolean) IS NULL OR account.is_demo = CAST(:isDemo AS boolean))")
+        parameters.put("isDemo", population.demoFilter());
+        parameters.put("isTest", population.testFilter());
+        return jdbc.sql(
+                        "SELECT count(DISTINCT log.actor_id) FILTER (WHERE log.occurred_at >= :today) AS today,"
+                                + " count(DISTINCT log.actor_id) FILTER (WHERE log.occurred_at >= :shortWindow) AS short_window,"
+                                + " count(DISTINCT log.actor_id) AS long_window"
+                                + " FROM core.audit_logs log JOIN core.users account ON account.id = log.actor_id"
+                                + " AND account.account_type = 'CLIENT'"
+                                + " WHERE log.occurred_at >= :longWindow AND log.occurred_at < :now"
+                                // Actions faites par une personne : pas ce que la plateforme fait en son nom
+                                + " AND log.actor_roles <> ''"
+                                + " AND (CAST(:isDemo AS boolean) IS NULL OR account.is_demo = CAST(:isDemo AS boolean))"
+                                + " AND (CAST(:isTest AS boolean) IS NULL OR account.is_test_account = CAST(:isTest AS boolean))")
                 .params(parameters)
                 .query((row, number) -> new ActiveClients(
                         row.getLong("today"), row.getLong("short_window"), row.getLong("long_window")))

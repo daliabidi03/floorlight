@@ -94,6 +94,13 @@ public class UserAccount {
     @Column(name = "is_demo")
     private boolean isDemo;
 
+    /**
+     * Compte d'un parcours automatique (AUD-28) : inscrit avec une adresse d'un domaine réservé aux
+     * essais ; jamais compté parmi les « Clients réels » des statistiques.
+     */
+    @Column(name = "is_test_account")
+    private boolean isTestAccount;
+
     /** Numéro du rejeu qui a créé ce client de démonstration ; aucun pour un vrai compte. */
     @Column(name = "demo_cohort")
     private Integer demoCohort;
@@ -132,6 +139,7 @@ public class UserAccount {
                 id, emailIdentity, displayName, AccountType.CLIENT, AccountStatus.PENDING_VERIFICATION, now);
         account.passwordHash = passwordHash;
         account.roleGrants.add(new RoleGrant(Role.TRADER, null, now));
+        account.isTestAccount = emailIdentity.isReservedForTests();
         return account;
     }
 
@@ -449,6 +457,10 @@ public class UserAccount {
 
     public boolean isDemo() {
         return isDemo;
+    }
+
+    public boolean isTestAccount() {
+        return isTestAccount;
     }
 
     public boolean isTotpEnabled() {

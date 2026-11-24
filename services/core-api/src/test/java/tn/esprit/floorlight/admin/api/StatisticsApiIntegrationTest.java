@@ -91,7 +91,11 @@ class StatisticsApiIntegrationTest {
 
     /** Un nouveau client ouvre un portefeuille et achète une Apple, à l'heure de l'horloge. */
     private void aNewClientBuysOneApple() {
-        String trader = api.login(api.registerVerifiedClient("statistiques", "Statistiques"), ApiClient.STRONG_PASSWORD)
+        aClientBuysOneApple(ApiClient.uniqueEmail("statistiques"));
+    }
+
+    private void aClientBuysOneApple(String email) {
+        String trader = api.login(api.registerVerifiedClientAt(email, "Statistiques"), ApiClient.STRONG_PASSWORD)
                 .accessToken();
         String portfolioId = api.body(api.post(
                         "/api/v1/portfolios",
@@ -134,6 +138,33 @@ class StatisticsApiIntegrationTest {
 
     private static LocalDate today() {
         return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    /**
+     * AUD-28 : un compte inscrit comme ceux des parcours automatiques (adresse en « .test ») n'est
+     * jamais un client réel ; il compte dans la population des tests, et dans « tous ».
+     */
+    @Test
+    void aJourneyAccountIsATestAccountNeverARealClient() {
+        JsonNode realBefore = statistics(1, "REAL");
+        JsonNode testBefore = statistics(1, "TEST");
+        JsonNode allBefore = statistics(1, "ALL");
+
+        aClientBuysOneApple(ApiClient.uniqueJourneyEmail("parcours"));
+
+        JsonNode realAfter = statistics(1, "REAL");
+        JsonNode testAfter = statistics(1, "TEST");
+        JsonNode allAfter = statistics(1, "ALL");
+        assertThat(day(realAfter, today()).get("ordersPlaced").asLong())
+                .isEqualTo(day(realBefore, today()).get("ordersPlaced").asLong());
+        assertThat(realAfter.get("activeClients").get("today").asLong())
+                .isEqualTo(realBefore.get("activeClients").get("today").asLong());
+        assertThat(day(testAfter, today()).get("ordersPlaced").asLong())
+                .isEqualTo(day(testBefore, today()).get("ordersPlaced").asLong() + 1);
+        assertThat(testAfter.get("activeClients").get("today").asLong())
+                .isEqualTo(testBefore.get("activeClients").get("today").asLong() + 1);
+        assertThat(allAfter.get("activeClients").get("today").asLong())
+                .isEqualTo(allBefore.get("activeClients").get("today").asLong() + 1);
     }
 
     @Test

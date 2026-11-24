@@ -47,8 +47,8 @@ public class PlatformStatisticsService {
         Instant now = clock.instant();
         LocalDate lastDay = LocalDate.ofInstant(now, ZoneOffset.UTC);
         LocalDate firstDay = lastDay.minusDays(period - 1L);
-        Snapshot snapshot = readings.read(
-                firstDay.atStartOfDay(ZoneOffset.UTC).toInstant(), now, population.demoFilter(), TOP_INSTRUMENTS);
+        Snapshot snapshot =
+                readings.read(firstDay.atStartOfDay(ZoneOffset.UTC).toInstant(), now, population, TOP_INSTRUMENTS);
         List<ClientPerformance> clients = performances.clients(population);
         return new PlatformStatistics(
                 firstDay,

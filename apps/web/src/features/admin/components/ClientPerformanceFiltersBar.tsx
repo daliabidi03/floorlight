@@ -17,6 +17,8 @@ const POPULATION_OPTIONS: { value: ListClientPerformancesPopulation; label: stri
   { value: "ALL", label: "Tous les clients" },
   { value: "REAL", label: "Clients réels" },
   { value: "DEMO", label: "Clients de démonstration" },
+  // Les comptes des parcours automatiques, jamais comptés parmi les clients réels (AUD-28)
+  { value: "TEST", label: "Comptes de test" },
 ];
 
 const SORT_OPTIONS: { value: ListClientPerformancesSort; label: string }[] = [

@@ -15,6 +15,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import tn.esprit.floorlight.admin.domain.ArenaReadings;
+import tn.esprit.floorlight.admin.domain.ClientPopulation;
 
 /**
  * Statistiques de l'Arène en SQL (ADR-019 D3, ADR-026 D8) : concours, inscriptions et défis
@@ -24,9 +25,10 @@ import tn.esprit.floorlight.admin.domain.ArenaReadings;
 @Component
 class JdbcArenaReadings implements ArenaReadings {
 
-    /** Comptes clients de la population choisie (tous, démonstration, vrais), alias {@code account}. */
+    /** Comptes clients de la population choisie (tous, vrais, démonstration, parcours), alias {@code account}. */
     private static final String CLIENTS = "account.account_type = 'CLIENT'"
-            + " AND (CAST(:isDemo AS boolean) IS NULL OR account.is_demo = CAST(:isDemo AS boolean))";
+            + " AND (CAST(:isDemo AS boolean) IS NULL OR account.is_demo = CAST(:isDemo AS boolean))"
+            + " AND (CAST(:isTest AS boolean) IS NULL OR account.is_test_account = CAST(:isTest AS boolean))";
 
     /**
      * Chaque concours qui finit pendant la période ou après, avec ses inscrits de la population :
@@ -71,11 +73,12 @@ class JdbcArenaReadings implements ArenaReadings {
     }
 
     @Override
-    public Snapshot read(Instant from, Instant now, Boolean isDemo) {
+    public Snapshot read(Instant from, Instant now, ClientPopulation population) {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("from", utc(from));
         parameters.put("now", utc(now));
-        parameters.put("isDemo", isDemo);
+        parameters.put("isDemo", population.demoFilter());
+        parameters.put("isTest", population.testFilter());
         return snapshot.execute(status -> new Snapshot(
                 jdbc.sql(COMPETITIONS)
                         .params(parameters)

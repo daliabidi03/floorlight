@@ -76,7 +76,7 @@ public interface SpringDataUserAccounts
 
     @Override
     @Query("select new tn.esprit.floorlight.identity.domain.ClientAccountSummary("
-            + "u.id, u.displayName, u.isDemo, u.status, u.createdAt, u.lastLoginAt)"
+            + "u.id, u.displayName, u.isDemo, u.isTestAccount, u.status, u.createdAt, u.lastLoginAt)"
             + " from UserAccount u where u.accountType = tn.esprit.floorlight.identity.domain.AccountType.CLIENT"
             + " order by u.displayName, u.id")
     List<ClientAccountSummary> findClientAccounts();

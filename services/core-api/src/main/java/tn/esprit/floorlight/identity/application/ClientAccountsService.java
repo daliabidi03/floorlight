@@ -23,6 +23,7 @@ class ClientAccountsService implements ClientAccounts {
                         client.id(),
                         client.displayName(),
                         client.isDemo(),
+                        client.isTestAccount(),
                         client.status().name(),
                         client.createdAt(),
                         client.lastLoginAt()))

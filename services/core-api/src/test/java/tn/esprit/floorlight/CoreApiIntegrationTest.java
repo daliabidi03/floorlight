@@ -127,6 +127,10 @@ class CoreApiIntegrationTest {
         contract.extractingPath("$.components.schemas.DaliWriterResponse.required")
                 .asArray()
                 .containsExactlyInAnyOrder("provider", "isExternal");
+        // AUD-28 : la population des comptes de parcours, ajoutée sans rien retirer
+        contract.extractingPath("$.components.schemas.StatisticsResponse.properties.population.enum")
+                .asArray()
+                .containsExactly("ALL", "REAL", "DEMO", "TEST");
     }
 
     @Test

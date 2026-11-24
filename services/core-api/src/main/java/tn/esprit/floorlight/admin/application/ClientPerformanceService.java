@@ -68,7 +68,7 @@ public class ClientPerformanceService {
     /** Les clients d'une population, chacun avec ses performances du moment (ADM-11). */
     public List<ClientPerformance> clients(ClientPopulation population) {
         return all().stream()
-                .filter(client -> population.includes(client.isDemo()))
+                .filter(client -> population.includes(client.isDemo(), client.isTestAccount()))
                 .toList();
     }
 
@@ -107,7 +107,8 @@ public class ClientPerformanceService {
                 account.lastLoginAt(),
                 activity == null ? 0 : activity.recentOrders(),
                 activity == null ? null : activity.lastOrderAt(),
-                openAlerts);
+                openAlerts,
+                account.isTestAccount());
     }
 
     private static ClientPortfolio toClientPortfolio(PortfolioValue value) {

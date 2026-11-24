@@ -20,6 +20,7 @@ import java.util.stream.Stream;
  *     sans taux vers le dollar laissé de côté)
  * @param recentOrders ordres des 30 derniers jours
  * @param lastActivityAt dernière connexion ou dernier ordre, nul s'il n'y en a jamais eu
+ * @param isTestAccount compte d'un parcours automatique (AUD-28)
  */
 public record ClientPerformance(
         UUID clientId,
@@ -34,13 +35,46 @@ public record ClientPerformance(
         boolean isValuationComplete,
         long recentOrders,
         Instant lastActivityAt,
-        long openRiskAlerts) {
+        long openRiskAlerts,
+        boolean isTestAccount) {
 
     /** Cents de dollar. */
     static final int USD_SCALE = 2;
 
     public ClientPerformance {
         portfolios = List.copyOf(portfolios);
+    }
+
+    /** Un client qui n'est pas un compte de parcours. */
+    public ClientPerformance(
+            UUID clientId,
+            String displayName,
+            boolean isDemo,
+            String status,
+            List<ClientPortfolio> portfolios,
+            BigDecimal totalValueUsd,
+            BigDecimal capitalUsd,
+            BigDecimal profitUsd,
+            BigDecimal returnRatio,
+            boolean isValuationComplete,
+            long recentOrders,
+            Instant lastActivityAt,
+            long openRiskAlerts) {
+        this(
+                clientId,
+                displayName,
+                isDemo,
+                status,
+                portfolios,
+                totalValueUsd,
+                capitalUsd,
+                profitUsd,
+                returnRatio,
+                isValuationComplete,
+                recentOrders,
+                lastActivityAt,
+                openRiskAlerts,
+                false);
     }
 
     /** Ce que le calcul sait du client, en plus de ses portefeuilles. */
@@ -52,7 +86,22 @@ public record ClientPerformance(
             Instant lastLoginAt,
             long recentOrders,
             Instant lastOrderAt,
-            long openRiskAlerts) {}
+            long openRiskAlerts,
+            boolean isTestAccount) {
+
+        /** Un client qui n'est pas un compte de parcours. */
+        public Client(
+                UUID id,
+                String displayName,
+                boolean isDemo,
+                String status,
+                Instant lastLoginAt,
+                long recentOrders,
+                Instant lastOrderAt,
+                long openRiskAlerts) {
+            this(id, displayName, isDemo, status, lastLoginAt, recentOrders, lastOrderAt, openRiskAlerts, false);
+        }
+    }
 
     public static ClientPerformance of(Client client, List<ClientPortfolio> portfolios, UsdRates rates) {
         BigDecimal value = BigDecimal.ZERO;
@@ -91,7 +140,8 @@ public record ClientPerformance(
                 isComplete,
                 client.recentOrders(),
                 lastActivity,
-                client.openRiskAlerts());
+                client.openRiskAlerts(),
+                client.isTestAccount());
     }
 
     public Optional<BigDecimal> returnRatioIfKnown() {

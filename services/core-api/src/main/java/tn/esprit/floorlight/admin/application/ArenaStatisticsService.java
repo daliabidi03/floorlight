@@ -41,8 +41,7 @@ public class ArenaStatisticsService {
         Instant now = clock.instant();
         LocalDate lastDay = LocalDate.ofInstant(now, ZoneOffset.UTC);
         LocalDate firstDay = lastDay.minusDays(period - 1L);
-        Snapshot snapshot =
-                readings.read(firstDay.atStartOfDay(ZoneOffset.UTC).toInstant(), now, population.demoFilter());
+        Snapshot snapshot = readings.read(firstDay.atStartOfDay(ZoneOffset.UTC).toInstant(), now, population);
         List<CompetitionActivity> competitions = snapshot.competitions().stream()
                 .map(row -> new CompetitionActivity(
                         row.id(),
