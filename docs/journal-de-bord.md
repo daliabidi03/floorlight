@@ -5,6 +5,35 @@
 
 ---
 
+## 24/11/2026 (nuit) — Qualité et chaîne de vérification (EXT-240, lot 2, en cours)
+
+Branche `fix/ext240-lot2-qualite` (11 commits, poussée, **pas encore fusionnée**), partie de `main` `c4f2a3e4`. Décisions : ADR-107 D10 à D13. Rapport : § 4.
+
+### Fait
+
+- AUD-08 : marge de Dali sans seuil baissé (principal 101/101, contrôle 30/30, inédit-2 26/30, inédit-3 18/20) ; inédit (15/15) et rôles (100 %) ne peuvent pas avoir deux questions de marge sans baisser leur seuil (écrit).
+- AUD-09 : V98 complète les 129 fiches (0 incomplète sur 266, en ligne) ; V99 (relecture n° 3) les réécrit en langage clair, sans nom de fichier ni de fonction ; bulles SHAP et LIME.
+- AUD-25 : fournisseur du modèle nommé avant la première question (Groq), méthode « Dali » sur Sources ; contrat : ajout seul.
+- AUD-14 : 403 avant la lecture du corps (intercepteur) ; matrice durcie. AUD-20 : export d'un autre portefeuille → 404. AUD-19, AUD-22 (constante), AUD-26 (outil réparé : 15,7 min), AUD-37 (vert trois fois), AUD-35 (cause : test `new Function` de zod ; `jitless`).
+- Vérification de la première mise en ligne (`en-ligne-ext240d`, V98) : core-api 1 159 tests, Vitest 1 882, lint, typecheck verts ; série réelle **311 réussis, 0 échec** (42,0 min), garde 0, `request-budget` vert ; requêtes au premier écran ≤ 14, 0 × 429 ; preuves API d'AUD-14, AUD-20, AUD-25.
+- Relecture n° 3 (UX) : notes 7, 7, 6 ; avis justifiés corrigés (V99, phrase, chargement, modèle local), deux gardés ou notés (rapport § 4).
+
+### En cours
+
+- Mise en ligne des trois derniers commits (V99, zod, corrections de la relecture) : **bloquée par le disque**. 12,5 Go libres pendant une heure (deux attentes de 30 min), sous la règle des 15 Go avant chaque famille ; aucun instantané local à purger, cache de construction déjà vide. Ni construction sous le seuil, ni suppression sans accord (règle d'or 10).
+
+### Prochaine étape
+
+- Dès 15 Go libres : construire core-api puis web (une famille à la fois, `docker builder prune -f` entre les deux), mettre en ligne (`retour-ext240e` / `en-ligne-ext240e`), refaire le relevé CSP (AUD-35), la vérification des fiches (V99), la série réelle ; puis PR, fusion, et lot 4.
+
+### Problèmes ouverts
+
+- Disque du Mac à 12,5 Go libres (Docker.raw 32 Go sur 40, volume Prometheus 6,4 Go).
+- Sur `/dali`, la zone de saisie sort du premier écran (défaut antérieur, noté par la relecture n° 3).
+- CI toujours bloquée par la facturation (AUD-07) : vérification locale (ADR-032).
+
+---
+
 ## 24/11/2026 (soir) — Données de marché justes (EXT-240, lot 1)
 
 Branche `fix/ext240-lot1-donnees-marche`, partie de `main` `a55dd627` (après la PR #97, vérifiée : série réelle 311/0 après la rotation). Décisions : ADR-107 D9. Rapport : § 3.
