@@ -384,3 +384,223 @@ Une colonne au titre caché (`isHeaderVisuallyHidden`), ajoutée pour la flèche
 | Requêtes au premier affichage (`/my-analyses`, trader) | 7, comme avant ; aucune 429 (tableau de bord : 14) |
 | Lighthouse téléphone (`/my-analyses`) | passages 77, 98, 98 → **98** ; accessibilité 100 ; CLS 0 (mesuré aussi au navigateur : 0) |
 | Corpus de Dali | inchangé (aucun titre, objet ni terme du glossaire modifié) |
+
+## 6. Structuration (`/structuring`, onglet « Construire un modèle », PR `feat/ext236r2-structuration`)
+
+L'image 4 montre la construction d'un modèle : c'est l'onglet « Construire un modèle » (réservé aux rôles qui ont `structuring:manage` : analyste, administrateur ; RBAC inchangé). Titre « Structuration financière », phrase et onglets gardés : corpus de Dali inchangé.
+
+### 6.1 Actuel → référence
+
+| Zone | Actuel (après EXT-236) | Référence (image 4) | Après |
+|---|---|---|---|
+| Haut de l'onglet | chaîne des cinq étapes, dépliée (≈ 150 px) | onglets, puis directement les deux panneaux | les deux panneaux d'abord ; les étapes repliées dessous (« Les cinq étapes de la construction ») |
+| Grille | 40 / 60 % | ≈ 40 / 60 % | 40 / 60 % |
+| Gauche | formulaire empilé : nom, description, devise, puis des paires « Symbole n » / « Part n (%) » avec leurs libellés | « Identité du modèle » ; « Configuration de l'allocation » : une ligne par composant (couleur, nom, %, mini-barre) ; total avec pastille ; bouton plein et « réinitialiser » | « Identité du modèle » (nom et devise côte à côte, description à la demande) ; « Configuration de l'allocation » : pastille de couleur, symbole, part alignée à droite avec « % », mini-barre, corbeille ; total toujours écrit avec son état ; « Construire le modèle » sur toute la largeur, sa raison quand il attend, « Réinitialiser » |
+| Droite | « Aperçu de la répartition » : phrase du total, anneau avec légende chiffrée, barre | « Vue d'ensemble du modèle » : résumé avec badge de validation, anneau et légende, barre empilée, tableau des composants avec statut | « Vue d'ensemble du modèle » : résumé du brouillon (nom, état, devise, lignes prêtes, réparti) ; anneau de 208 px **sur 100 %** et légende des noms ; barre de 14 px ; tableau « État des lignes saisies » (ligne, part, état) |
+
+### 6.2 Cinq différences visibles à l'œil nu
+
+1. **Les deux panneaux en premier** : la chaîne des étapes, qui ouvrait l'onglet, est repliée dessous.
+2. **Une ligne d'allocation par instrument**, avec la pastille de sa couleur dans l'anneau, la part alignée à droite avec « % » et une mini-barre de sa part.
+3. **« Vue d'ensemble du modèle »** : un résumé du brouillon avec son état (« Brouillon », « À ajuster », « Nom à saisir », « Prêt à construire »).
+4. **Un anneau honnête** : sur une échelle fixe de 100 %, avec une part grise « Non réparti » tant que le total n'y est pas.
+5. **Le tableau « État des lignes saisies »** : chaque ligne, sa part et son état (« Prête », « Part à revoir », « Symbole à saisir », « Vide »).
+
+### 6.3 Critique de design (sous-agent n° 3, image 4 et captures seulement)
+
+| Critère | Passage 1 | Passage 2 | Passage 3 |
+|---|---|---|---|
+| Hiérarchie | 7 | 8 | **8** |
+| Séparation des sections | 8 | 8,5 | **8,5** |
+| Lisibilité | 7 | 8 | **8** |
+| Proportions | 6,5 | 7,5 | **8** |
+| Ressemblance avec la référence | 7,5 | 8 | **8** |
+
+**Seuil de 8 atteint sur les cinq critères au passage 3.**
+
+Corrigé après le passage 1 : **un défaut d'honnêteté** — à 90 %, l'anneau et la barre se remplissaient entièrement alors que le centre disait « 90,0 % » ; ils sont tracés sur une échelle fixe de 100 % avec une part « Non réparti » (et, au-delà de 100 %, une phrase au lieu d'un anneau) ; le total de gauche disait « — » au même moment : il écrit toujours la somme saisie, avec un état assorti à celui de la vue d'ensemble ; une seule précision (deux décimales) ; légende réduite aux noms (les parts dans le tableau) ; phrase redondante retirée du résumé ; raison écrite sous le bouton qui attend ; anneau de 208 px, barre de 14 px ; parts alignées à droite avec « % » ; étapes repliées. Après le passage 2 : plus de série verte (ordre des couleurs des répartitions, ci-dessous) ; « Non réparti » en gris clair bien visible ; description à la demande ; ronds en pointillés pour une ligne sans couleur ; légende en rangée et méta par groupes sur téléphone.
+
+**Après le passage 3, sans nouvelle note** : le seul défaut introduit par le passage (deux bleus voisins dans l'anneau, AAPL et JNJ) est corrigé par un nouvel ordre de la même palette (bleu, or, rose, vermillon, puis vert-bleu et bleu foncé à partir de cinq et six parts) ; la colonne « État » a une largeur fixe (la colonne des parts ne saute plus) ; la méta du résumé tient en deux lignes voulues ; la raison sous le bouton prend sa largeur. **Écarts notés** : le bouton désactivé garde le style du composant commun `Button` (il se lit encore « actif assombri », à régler dans le système de design pour toute l'application) ; « Construire le modèle » reste sous le pli à 1 440 × 900 avec quatre lignes saisies (champs de 44 px et libellés au-dessus des champs, choix communs à toute l'application) ; avec six parts ou plus, le bleu foncé (6ᵉ) touche encore le premier bleu dans l'anneau.
+
+### 6.4 Demandé mais sans donnée (Structuration)
+
+| Sur l'image | Pourquoi absent |
+|---|---|
+| Boutons d'en-tête « Nouveau modèle » et « Mes modèles » | ils doubleraient les onglets « Construire un modèle » et « Portefeuilles modèles » |
+| Champ « Catégorie » | l'API d'un modèle n'a pas de catégorie (nom, description, devise, lignes) |
+| Case à cocher et deux icônes par ligne ; groupe de boutons-icônes | aucune action derrière (une ligne se retire par sa corbeille) |
+| Date et badge « Validation » du résumé | un brouillon n'a pas de date ; l'état du brouillon tient lieu de validation, la vraie validation est celle du serveur à l'enregistrement |
+| Colonne « Détail » du tableau | aucune information de plus par ligne avant l'enregistrement |
+| Pourcentages écrits autour de l'anneau | le tableau les donne, la légende nomme les parts |
+| Liste « Model objective / Configuration summary / Validation messages / Data provenance / Available analysis outputs » sous les panneaux | annotations de maquette ; l'objectif et la provenance d'un modèle n'existent qu'une fois enregistré (fiche du modèle) |
+
+### 6.5 Tests modifiés et ajoutés
+
+- `StructuringPage.test.tsx`, « construit un modèle dont les parts font 100 % » : le panneau de droite s'appelle « Vue d'ensemble du modèle » (au lieu d'« Aperçu de la répartition ») et sa phrase « Total de 100 % » est remplacée par l'état « Prêt à construire » ; le test cherche ces nouveaux libellés, il vérifie toujours le même comportement (aperçu juste, envoi des parts).
+- Ajoutés, dans `draft-allocation.test.ts` : la couleur de chaque ligne d'après son rang dans l'anneau (deux exemples calculés à la main, dont sept parts réunies dans « Autres »), l'état de chaque ligne saisie, la somme des parts lisibles (90 % = 9 000 points de base).
+- Ajouté : `DraftAllocationRing.test.tsx` (trois tests), qui reproduit le défaut d'EXT-236 décrit après le § 6.6.
+- Aucun parcours de bout en bout modifié : la région « Paramètres du modèle », les libellés « Nom », « Symbole n », « Part n (%) » et le bouton « Construire le modèle » sont gardés (`e2e/structuring.spec.ts` ; recherche faite dans `apps/web/e2e`, aides comprises).
+
+### 6.6 Composants communs modifiés
+
+| Composant | Changement | Pages | Vérification |
+|---|---|---|---|
+| `DonutChart` | option `hasLegendValues` (légende des seuls noms, en rangée sur une case étroite) | seule la construction d'un modèle l'active ; 4 autres usages (pertes du stress test, positions d'un backtest, répartition d'un portefeuille, fiche d'un modèle) gardent le rendu par défaut | mêmes classes sans l'option ; suites d'interface et série réelle |
+| `AllocationRing` (Structuration) | couleurs données par `allocationColorOf` : le même ordre que la construction | fiche d'un modèle, onglet « Portefeuilles modèles » | avant / après : `anneau-modele-avant-apres.webp` (capture faite sur une réponse d'API simulée pour la capture seulement : aucun modèle n'existe sur la plateforme de démonstration) |
+
+**Défaut existant trouvé et corrigé** (en comparant l'avant et l'après, règle du projet : signaler, reproduire, corriger) : avant cette PR, l'aperçu de la répartition d'EXT-236 dessinait un anneau plein et une barre pleine pour des parts de 90 %, avec « 90,0 % du modèle » au centre. `DraftAllocationRing.test.tsx` le reproduit (trois tests : part « Non réparti » à 90 %, phrase au-delà de 100 %, aucune part vide à 100 %) ; ils échoueraient sur l'ancien aperçu.
+
+### 6.7 Captures avant / après
+
+`docs/rapport/captures/ext236-r2/structuration/` : `avant-apres-reference-1440.webp` (avant rempli, après rempli sur la plateforme réelle, puis l'image 4), `etats-avant-apres-1440.webp` (total à 90 % avant puis après, puis l'état vide), `avant-apres-390.webp`, `apres-1024.webp`, `apres-768.webp`, et `anneau-modele-avant-apres.webp` (l'anneau de la fiche d'un modèle, même ordre de couleurs ; réponse d'API simulée pour la seule capture, sur le serveur de développement, car aucun modèle n'existe sur la plateforme de démonstration et aucun n'a été créé pour une capture). Les captures de la construction sont faites en saisissant un brouillon, jamais envoyé. Aucun débordement horizontal aux quatre largeurs, aucun texte utile sous 12 px, console sans erreur ni avertissement.
+
+### 6.8 Mesures et vérification (vérifié)
+
+| Mesure | Résultat |
+|---|---|
+| Lint, formatage, types | verts |
+| Vitest | 1 863 réussis (4 tests ajoutés), puis les 3 tests du défaut reproduit : réussis |
+| Infrastructure (`task test:ci`) | 54 réussis |
+| Suite d'interface | 464 réussis, sans relance |
+| Série réelle complète (`task test:e2e:stack`, sans argument), image `0a0d1cd8d57d` | **310 réussis, 0 échec** (39,0 min) |
+| Images | web `0a0d1cd8d57d` (`en-ligne-ext236r2t`) ; retour `retour-ext236r2t` (`a7eb236e7f1f`, Mes analyses) |
+| Requêtes au premier affichage | `/structuring` (trader) 5, comme avant ; construction (`/structuring?onglet=builder`, analyste) 4 ; aucune 429 |
+| Lighthouse téléphone | `/structuring` (trader) 82, 99, 99 → **99** ; construction (analyste) 81, 99, 99 → **99** ; accessibilité 100 ; CLS 0 |
+| Corpus de Dali | inchangé |
+
+## 7. Synthèse
+
+### 7.1 Les cinq PR
+
+| PR | Page | Fusion | Image web en ligne | Image de retour | Critique finale (hiérarchie / séparation / lisibilité / proportions / ressemblance) | Série réelle |
+|---|---|---|---|---|---|---|
+| #90 | en-tête global | `80f4b6be` | `04fc5d61bd5d` `en-ligne-ext236r2e` (et core-api `c6c96f7dc9b5`) | `f1c9a5f3d014` `retour-ext236r2e` (core-api `bf7b0fae66b0`) | 8,5 / 8,5 / 8 / 8 / 8,5 | 309 réussis, 0 échec |
+| #91 | Stratégies | `504b51c2` | `cfc29d62bde5` `en-ligne-ext236r2s` | `04fc5d61bd5d` `retour-ext236r2s` | 8 / 8,5 / 8 / 8 / 8 | 301 + rejeux (6, 8) ; après le correctif du CLS, ciblés 42 et budget 8 |
+| #92 | Agent IA | `5b7a66c9` | `8e9a908f56c4` `en-ligne-ext236r2a` | `cfc29d62bde5` `retour-ext236r2a` | 8 / 8,5 / 7,5 / 7,5 / 8 | 310 réussis, 0 échec |
+| #93 | Mes analyses | `052f7669` | `a7eb236e7f1f` `en-ligne-ext236r2m` | `8e9a908f56c4` `retour-ext236r2m` | 8 / 8 / 8 / 7,5 / 8 | 310 réussis, 0 échec ; après le correctif de la flèche, ciblés 56 et budget 8 |
+| #94 | Structuration | cette PR | `0a0d1cd8d57d` `en-ligne-ext236r2t` | `a7eb236e7f1f` `retour-ext236r2t` | 8 / 8,5 / 8 / 8 / 8 | 310 réussis, 0 échec |
+
+Seuil de 8 atteint partout pour l'en-tête, Stratégies et Structuration. **Écarts notés** : Agent IA, 7,5 en lisibilité et en proportions ; Mes analyses, 7,5 en proportions — dans les deux cas, les défauts nommés au dernier passage ont été corrigés, sans quatrième note (limite de trois passages).
+
+### 7.2 Composants communs modifiés (récapitulatif)
+
+Toutes les modifications sont des options facultatives : sans elles, le rendu est identique. Chaque fois, les pages qui utilisent le composant ont été recherchées, et l'avant / après capturé quand le rendu changeait.
+
+| Composant | Changement | PR | Détail |
+|---|---|---|---|
+| `WorkspaceHeader` | sur-titre de rubrique au lieu d'un fil d'Ariane sans lien | #90 | § 2 |
+| `Card` | `isTitleOnOneLine` | #91 | § 3.6 |
+| `CollapsibleSection` | résumé visible seulement replié | #91 | § 3.6 |
+| `DataTable` | `hasStickyFirstColumn`, colonne `isHeaderWrapped` (#91, 6 rem en #92), `selectedRowId` (#93) | #91 à #93 | § 3.6, § 4.7, § 5.6 |
+| `DataTableCards` | pas de liste de valeurs vide | #93 | § 5.6 |
+| `HorizontalBars` | `isStacked` | #92 | § 4.7 |
+| `DivergingBars` | `scaleMaximum` | #92 | § 4.7 |
+| `ExplainCard` | plus de double point après la méthode | #92 | § 4.7 |
+| `WorkspaceSection` | titre 16 px | #92 | § 4.7 |
+| `DonutChart` | `hasLegendValues` | #94 | § 6.6 |
+| `MarketIntelligence` (Marchés) | défaut corrigé : débordement de 11 px à 390 px | #91 | § 3.6 |
+
+### 7.3 Largeurs, console et texte
+
+Aux largeurs 1 440, 1 024, 768 et 390 px, sur les pages refaites : aucun débordement horizontal, aucun texte utile sous 12 px, console sans erreur ni avertissement (script de capture `docs/captures/design/ext236r2-captures.mjs`). L'accueil et les pages publiques sont identiques au pixel près (`public-pixels.spec.ts`, vert dans la suite d'interface de chaque PR ; il ne tourne pas sur la plateforme réelle, où les données changent). Un seul style d'onglets (ADR-049 D1). Le thème sombre de l'application est gardé partout (ADR-096), y compris pour Mes analyses dont la maquette était claire.
+
+### 7.4 Remettre l'image précédente en ligne
+
+Chaque mise en ligne a gardé l'image d'avant sous l'étiquette `retour-ext236r2X` (une lettre par PR : e, s, a, m, t). Pour revenir en arrière d'une PR, par exemple la dernière :
+
+```sh
+docker tag floorlight-web:retour-ext236r2t floorlight-web:latest
+docker compose up -d --no-build --wait web
+```
+
+Pour la PR de l'en-tête, faire de même avec `floorlight-core-api:retour-ext236r2e` (le corpus de Dali avait été reconstruit). Les volumes ne sont jamais touchés.
+
+### 7.5 Mesures finales, après la cinquième PR (vérifié, plateforme réelle)
+
+**Requêtes au premier affichage** (`task requests:measure`), aucune 429 :
+
+| Page (compte) | Premier écran | Page entière |
+|---|---|---|
+| Tableau de bord (trader) | 14 | 17 |
+| Marchés (trader) | 11 | 15 |
+| Trader (trader) | 7 | 7 |
+| Stratégies (trader) | 8 | 8 |
+| Agent IA (trader) | 9 | 9 |
+| Mes analyses (trader) | 7 | 7 |
+| Structuration (trader) | 5 | 5 |
+| Construire un modèle (analyste) | 4 | 4 |
+| Tableau de bord (administrateur) | 11 | 11 |
+| Utilisateurs et rôles (administrateur) | 6 | 6 |
+
+**Lighthouse téléphone** (`task lighthouse:session`, médiane de trois passages ; le premier est froid) :
+
+| Page | Passages | Médiane | Accessibilité | CLS |
+|---|---|---|---|---|
+| Tableau de bord | 72, 94, 93 | 93 | 100 | 0,002 |
+| Marchés | 75, 97, 93 | 93 | 100 | 0 |
+| Trader | 70, 93, 98 | 93 | 100 | 0,020 |
+| Stratégies | 74, 98, 98 | 98 | 100 | 0 |
+| Agent IA | 75, 94, 94 | 94 | 100 | 0 |
+| Mes analyses | 79, 98, 97 | 97 | 100 | 0 |
+| Structuration | 82, 99, 99 | 99 | 100 | 0 |
+| Construire un modèle (analyste) | 81, 99, 99 | 99 | 100 | 0 |
+| Utilisateurs et rôles (administrateur) | 79, 98, 99 | 98 | 100 | 0 |
+
+Seuil de 90 tenu partout, accessibilité 100, CLS ≤ 0,02. **Sous l'objectif de 95** : tableau de bord, Marchés et Trader (93), Agent IA (94, temps de blocage au rendu de l'entraînement, § 4.8). Ces trois premières pages n'ont été touchées que par l'en-tête ; leurs scores varient d'une mesure à l'autre sur cette machine chargée (Trader 97 au § 2.8). Non corrigé dans EXT-236-R2.
+
+## 8. Demandé mais sans donnée (récapitulatif)
+
+Règle suivie (demande § 0.2, règle d'or 19) : un contrôle sans fonction réelle ou une valeur sans source n'est pas dessiné ; il est nommé ici, page par page, avec sa raison. Le détail est dans chaque section (§ 3.4, § 4.5, § 5.4, § 6.4).
+
+| Page | Absent de l'écran | Raison en une ligne |
+|---|---|---|
+| En-tête | photo de visage ; tout libellé « temps réel » ; annotations de la maquette (zones, polices, espacements) | avatar en initiales ; la provenance affichée est le statut renvoyé par le moteur (« Réel différé ») ; annotations non reprises (ADR-105 D1) |
+| Stratégies | zone « Notes / Observations », « Nouvelle stratégie » d'en-tête, « Fréquence », rouages par stratégie, bouton émeraude | aucune note enregistrée par l'API ; un seul chemin vers le constructeur ; backtest journalier seulement ; paramètres dépliés sous chaque stratégie ; le vert reste au gain et au sens d'ordre |
+| Agent IA | bascule SHAP / LIME globale, « Comparer les modèles », « Journal d'entraînement », « Réinitialiser », paramètres chiffrés de l'entraînement, courbes d'apprentissage | l'API ne calcule pas de LIME global ; ni route ni action derrière ces boutons ; seules les lignes de la fiche renvoyées par l'ai-service sont montrées ; courbes non renvoyées (ADR-103 D8) |
+| Mes analyses | graphique principal du détail, « constats détaillés » avec interprétation, provenance par source, « Nouvelle analyse », « Exporter » d'en-tête, fond clair | les résumés n'ont ni série, ni interprétation, ni provenance par source ; une analyse se crée dans sa page ; trois points d'export suffisent ; page sombre (ADR-096) |
+| Structuration | « Nouveau modèle » et « Mes modèles », « Catégorie », cases à cocher et icônes par ligne, date et badge du résumé, colonne « Détail », pourcentages autour de l'anneau | doublons des onglets ; pas de catégorie dans l'API ; aucune action ; un brouillon n'a pas de date ; rien de plus par ligne avant l'enregistrement ; le tableau donne les parts |
+
+Les annotations de maquette (« 64px », « 32% », « 40% », « Left Zone », listes de couleurs et de polices dessinées sur les images) et les photos de visage n'ont jamais été reprises : l'avatar est fait d'initiales.
+
+## 9. Questions probables du jury
+
+**Pourquoi ne pas avoir copié les maquettes au pixel près ?**
+Les images fixent une composition, pas des données. Leurs textes et chiffres sont inventés (« Global market », « Validation », pourcentages autour de l'anneau). La règle d'or 19 interdit d'afficher une valeur sans source, et la demande (§ 0.2) interdit de reprendre les annotations. On a donc repris les zones, les proportions, la hiérarchie et le style des composants, et chaque écart est nommé (§ 8).
+
+**Comment savez-vous que le résultat ressemble aux références ?**
+Un sous-agent « critique de design » ne voyait que l'image de référence et des captures avant / après, jamais le code. Il notait cinq critères sur 10, avec un seuil de 8 et trois passages au plus. Résultat : seuil atteint pour l'en-tête, Stratégies et Structuration ; pour l'Agent IA et Mes analyses, il manque un demi-point sur un ou deux critères. Ces écarts sont notés tels quels (§ 4.4, § 5.3) ; les défauts nommés au dernier passage ont été corrigés sans nouvelle note.
+
+**L'agent disait « 100 % investi en marché baissier » alors que le texte conseillait d'alléger : qui avait raison ?**
+Les deux disaient vrai, sur deux choses différentes. La phrase vient d'une règle fixe de l'ai-service (`STRATEGY_OF_REGIME`) ; l'exposition est ce que l'agent a appris. La réponse réelle de l'API le prouve (§ 4.2). L'écran nomme maintenant la phrase « Règle prudente » et signale quand l'agent ne l'a pas suivie. Le modèle n'a pas été changé : ce n'était pas l'objet de la demande, et le cacher aurait été malhonnête.
+
+**Pourquoi l'anneau de la construction d'un modèle garde-t-il une part grise ?**
+Avec un total de 90 %, un anneau redessiné « au prorata » remplissait tout le cercle : il montrait un modèle complet qui n'existe pas. L'anneau est maintenant tracé sur une échelle fixe de 100 %, et ce qui manque reste visible (« Non réparti »). Au-delà de 100 %, aucun anneau ne peut le montrer : une phrase le dit.
+
+**Avez-vous touché aux calculs, à l'API ou aux droits ?**
+Non. Aucun changement d'API, de DTO, de calcul, de base ni de RBAC. Les écrans relisent les réponses existantes. Le nombre de requêtes au premier affichage est resté sous 15 partout, sans aucune 429 (§ 7.5).
+
+**Des composants communs ont changé : comment éviter les régressions ailleurs ?**
+Chaque changement est une option facultative : sans elle, le rendu est identique. Les pages qui utilisent le composant ont été recherchées, et l'avant / après capturé quand le rendu changeait. Les suites complètes ont tourné à chaque PR : Vitest, la suite d'interface et la série réelle (§ 7.2). Une option devenue inutile (`isHeaderVisuallyHidden`) a été retirée avant la fusion.
+
+**Pourquoi le bouton principal reste-t-il bleu alors que les maquettes le font vert ?**
+Dans Floorlight, le vert signifie gain, hausse ou sens d'achat (docs/02 §17). Un bouton vert « Valider » brouillerait ce code. Seul « Passer un ordre », dans l'en-tête, est émeraude, parce qu'il s'agit justement d'un ordre. Pour la même raison, le vert-bleu de la palette ne colore plus les premières parts d'une répartition.
+
+**Pourquoi pas de CI verte ?**
+Les minutes de GitHub Actions sont épuisées depuis le 05/11/2026. La règle temporaire (ADR-032) s'applique : chaque PR a été vérifiée en local sur le commit fusionné (lint, types, Vitest, suite d'interface, série réelle complète), et les résultats sont notés. La CI sera rejouée sur `main` dès le retour des minutes.
+
+**Que se passe-t-il si une mise en ligne casse quelque chose ?**
+Chaque PR a son image de retour (`retour-ext236r2X`) : une commande remet l'image précédente en ligne (§ 7.4).
+
+## 10. Vérifié et non vérifié
+
+**Vérifié** (mesuré, observé sur la plateforme réelle, ou couvert par un test qui passe) : les cinq compositions aux quatre largeurs ; la console propre ; les notes de la critique (images seules) ; la source de la phrase des régimes (réponse de l'API, § 4.2) ; l'anneau de la construction sur 100 % (tests) ; les requêtes et l'absence de 429 ; Lighthouse ; les séries réelles complètes de chaque PR ; le corpus de Dali (régénéré une fois, à la première PR, pour le contexte de l'ADR-105 : évaluation 97,0 / 80,0 / 80,0 %, identique à `main`, § 2.8 ; inchangé ensuite, vérifié à chaque PR) ; les images de retour présentes.
+
+**Non vérifié** : la CI de GitHub (minutes épuisées, ADR-032 : vérification locale à la place, à rejouer sur `main` et sur chaque PR fusionnée dès le retour des minutes) ; le rendu dans Safari et Firefox (captures faites avec Chromium) ; la lecture par un vrai lecteur d'écran (vérifiée par axe et par les noms lus des tests, pas à l'oreille) ; l'anneau de la fiche d'un modèle sur la plateforme réelle (aucun modèle de démonstration : capture sur une réponse simulée, et parcours réel « Anneau » vert).
+
+## 11. Ce qui reste
+
+- Agent IA : lisibilité et proportions à 7,5 ; Lighthouse 94 (temps de blocage au rendu de l'entraînement).
+- Mes analyses : proportions à 7,5 ; filet de sélection posé dans la cellule ; triangle natif du dictionnaire des colonnes.
+- Composants communs signalés par les critiques, non modifiés : style du bouton désactivé (`Button`), listes déroulantes en 16 px (`SelectField`), thème du graphique des bougies, graphique d'explication d'une décision.
+- Lighthouse sous 95 sur le tableau de bord, Marchés et Trader (93).
+- Rejouer la CI dès le retour des minutes (ADR-032). EXT-238 et EXT-239 ne sont pas commencés, comme demandé.

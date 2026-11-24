@@ -181,8 +181,8 @@ describe("Structuration (EXT-145, EXT-146)", () => {
     await user.type(within(dialog).getByLabelText("Part 2 (%)"), "40");
     expect(within(dialog).getByRole("status")).toHaveTextContent("100");
     // L'aperçu dessine les parts saisies et dit que le total est juste
-    const preview = screen.getByRole("region", { name: "Aperçu de la répartition" });
-    expect(preview).toHaveTextContent("Total de 100 %");
+    const preview = screen.getByRole("region", { name: "Vue d'ensemble du modèle" });
+    expect(preview).toHaveTextContent("Prêt à construire");
     expect(preview).toHaveTextContent("AAPL");
     await user.click(submit);
 
