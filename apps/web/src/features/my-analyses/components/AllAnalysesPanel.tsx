@@ -1,7 +1,17 @@
-import { Ban, CircleCheck, CircleX, Clock, LoaderCircle } from "lucide-react";
+import {
+  Ban,
+  ChevronDown,
+  ChevronRight,
+  CircleCheck,
+  CircleX,
+  Clock,
+  LoaderCircle,
+} from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 
-import { formatDate } from "@/shared/i18n/format";
+import { countOf, formatDate } from "@/shared/i18n/format";
+import { classNames } from "@/shared/lib/class-names";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
@@ -19,6 +29,9 @@ import {
 } from "../utils/analysis-index";
 import { ANALYSIS_URL_PARAMS, filtersOf, PERIODS } from "../utils/analysis-url-filters";
 import { entryKeyOf } from "../utils/analysis-preview";
+
+/** Un téléphone : les filtres se replient sous la recherche. */
+const PHONE_QUERY = "(max-width: 639px)";
 
 const STATUS_ICONS: Record<AnalysisStatus, { Icon: typeof Clock; className: string }> = {
   DONE: { Icon: CircleCheck, className: "text-gain-text" },
@@ -54,6 +67,11 @@ export function AllAnalysesPanel({
     entries.some((entry) => entry.type === type),
   );
   const isFiltered = Object.values(filters).some((value) => value !== "");
+  // Les listes déroulantes actives (la recherche, toujours visible, n'en fait pas partie)
+  const activeCount = [filters.type, filters.status, filters.days].filter(
+    (value) => value !== "",
+  ).length;
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   function setFilter(key: keyof typeof ANALYSIS_URL_PARAMS, value: string) {
     setParams(
@@ -112,6 +130,44 @@ export function AllAnalysesPanel({
     );
   }
 
+  const selects = (
+    <>
+      <SelectField
+        label="Type"
+        value={filters.type}
+        onChange={(event) => {
+          setFilter("type", event.target.value);
+        }}
+        options={[
+          { value: "", label: "Tous les types" },
+          ...presentTypes.map((type) => ({ value: type, label: ANALYSIS_TYPES[type] })),
+        ]}
+      />
+      <SelectField
+        label="Statut"
+        value={filters.status}
+        onChange={(event) => {
+          setFilter("status", event.target.value);
+        }}
+        options={[
+          { value: "", label: "Tous les statuts" },
+          ...(Object.keys(ANALYSIS_STATUSES) as AnalysisStatus[]).map((status) => ({
+            value: status,
+            label: ANALYSIS_STATUSES[status],
+          })),
+        ]}
+      />
+      <SelectField
+        label="Période"
+        className="@xs:col-span-2 @3xl:col-span-1"
+        value={filters.days}
+        onChange={(event) => {
+          setFilter("days", event.target.value);
+        }}
+        options={PERIODS}
+      />
+    </>
+  );
   return (
     // Les filtres suivent la largeur de la liste (EXT-234) : quatre de front quand elle a la place
     <div className="@container flex flex-col gap-4">
@@ -134,47 +190,43 @@ export function AllAnalysesPanel({
             }}
           />
         </div>
-        <SelectField
-          label="Type"
-          value={filters.type}
-          onChange={(event) => {
-            setFilter("type", event.target.value);
-          }}
-          options={[
-            { value: "", label: "Tous les types" },
-            ...presentTypes.map((type) => ({ value: type, label: ANALYSIS_TYPES[type] })),
-          ]}
-        />
-        <SelectField
-          label="Statut"
-          value={filters.status}
-          onChange={(event) => {
-            setFilter("status", event.target.value);
-          }}
-          options={[
-            { value: "", label: "Tous les statuts" },
-            ...(Object.keys(ANALYSIS_STATUSES) as AnalysisStatus[]).map((status) => ({
-              value: status,
-              label: ANALYSIS_STATUSES[status],
-            })),
-          ]}
-        />
-        <SelectField
-          label="Période"
-          className="@xs:col-span-2 @3xl:col-span-1"
-          value={filters.days}
-          onChange={(event) => {
-            setFilter("days", event.target.value);
-          }}
-          options={PERIODS}
-        />
+        {isPhone ? (
+          // Sur un téléphone, les trois listes repliées sous « Filtres » : la première analyse
+          // reste dans le premier écran (critique du 24/11/2026) ; leurs libellés restent visibles
+          <details className="group rounded-field border border-border">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-text">
+              <span>
+                Filtres
+                {activeCount > 0 && (
+                  <span className="font-normal text-text-muted">
+                    {" "}
+                    · {activeCount} actif{activeCount > 1 ? "s" : ""}
+                  </span>
+                )}
+              </span>
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                className="text-text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              />
+            </summary>
+            <div className="grid gap-3 border-t border-border p-3">{selects}</div>
+          </details>
+        ) : (
+          selects
+        )}
       </div>
+      <p className="-mb-2 text-xs text-text-muted">
+        {countOf(shown.length, "résultat", "résultats")}
+        {isFiltered ? ` sur ${String(entries.length)}` : ""}
+      </p>
       <DataTable
         caption="Toutes mes analyses"
         rows={shown}
         getRowId={entryKeyOf}
         csvFileName="mes-analyses"
         hasCardsOnPhone
+        selectedRowId={previewedKey ?? null}
         csvOnlyColumns={[
           { header: "Date", value: (entry) => entry.at },
           { header: "Type", value: (entry) => ANALYSIS_TYPES[entry.type] },
@@ -215,30 +267,44 @@ export function AllAnalysesPanel({
               // L'analyse ouverte à droite : un filet émeraude à gauche de sa ligne (EXT-236)
               const isOpen = entryKeyOf(entry) === previewedKey;
               return (
+                // Une carte compacte (image 3) : le titre et la date sur la première ligne, le type,
+                // l'instrument et la pastille d'état sur la seconde ; l'analyse ouverte, un filet
+                // émeraude et un fond plus clair
                 <span
-                  className={
-                    isOpen
-                      ? "-ml-2 flex flex-col gap-0.5 border-l-2 border-gain py-1 pl-2 font-semibold"
-                      : "-ml-2 flex flex-col gap-0.5 border-l-2 border-transparent py-1 pl-2"
-                  }
+                  className={classNames(
+                    "-my-1 -ml-2 flex flex-col gap-1 rounded-r-field border-l-2 py-1.5 pr-1 pl-2",
+                    isOpen ? "border-gain" : "border-transparent",
+                  )}
                 >
-                  {title(entry)}
-                  <span className="text-xs text-text-muted">
-                    {ANALYSIS_TYPES[entry.type]}
-                    {entry.instrument !== null && (
-                      <>
-                        {" · "}
-                        <span className="font-numeric">{entry.instrument}</span>
-                      </>
-                    )}
-                    {" · "}
-                    <span className="font-numeric">{formatDate(entry.at)}</span>
+                  {/* Le titre seul sur sa ligne ; la date passe dans la méta (critique du 24/11/2026 :
+                      à côté du titre, elle le coupait en deux lignes) */}
+                  <span className={classNames("min-w-0", isOpen && "font-semibold")}>
+                    {title(entry)}
                   </span>
-                  <span className={`inline-flex items-center gap-1 text-xs ${className}`}>
-                    <Icon size={12} aria-hidden="true" />
-                    {ANALYSIS_STATUSES[entry.status]}
-                    {entry.isSynthetic && <DataBadge kind="synthetic" />}
+                  <span className="flex items-center justify-between gap-3 text-xs text-text-muted">
+                    <span className="min-w-0 truncate">
+                      {ANALYSIS_TYPES[entry.type]}
+                      {entry.instrument !== null && (
+                        <>
+                          {" · "}
+                          <span className="font-numeric">{entry.instrument}</span>
+                        </>
+                      )}
+                      {" · "}
+                      <span className="font-numeric">{formatDate(entry.at)}</span>
+                    </span>
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-current/40 px-2 py-px ${className}`}
+                    >
+                      <Icon size={12} aria-hidden="true" />
+                      {ANALYSIS_STATUSES[entry.status]}
+                    </span>
                   </span>
+                  {entry.isSynthetic && (
+                    <span>
+                      <DataBadge kind="synthetic" />
+                    </span>
+                  )}
                   {entry.detail !== null && entry.status !== "DONE" && (
                     <span className="text-xs text-text-muted">{entry.detail}</span>
                   )}
@@ -254,19 +320,23 @@ export function AllAnalysesPanel({
                 {
                   key: "preview",
                   header: "Aperçu",
+                  isHeaderVisuallyHidden: true,
                   render: (entry: AnalysisEntry) => {
                     const key = entryKeyOf(entry);
                     return (
-                      <Button
-                        variant="ghost"
-                        size="sm"
+                      // Une flèche plutôt qu'un mot (critique du 24/11/2026) : la colonne reste
+                      // étroite et le titre tient sur une ligne ; le nom lu reste « Voir l'aperçu de… »
+                      <button
+                        type="button"
                         aria-pressed={key === previewedKey}
                         onClick={() => {
                           onPreview(key);
                         }}
+                        className="inline-flex size-8 items-center justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:text-gain-text"
                       >
-                        Voir <span className="sr-only">l'aperçu de {entry.title}</span>
-                      </Button>
+                        <ChevronRight size={16} aria-hidden="true" />
+                        <span className="sr-only">Voir l'aperçu de {entry.title}</span>
+                      </button>
                     );
                   },
                 },
