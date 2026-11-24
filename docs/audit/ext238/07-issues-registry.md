@@ -43,7 +43,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 | AUD-32 | P3 | UX | Interface (cohérence) | Petites incohérences du langage visuel : action en vert, fil d'Ariane différent | Confirmé |
 | AUD-33 | P3 | UX | Historique | La colonne « Frais » de l'historique mélange 2, 4 et 5 décimales | Confirmé |
 | AUD-34 | P3 | TECH DEBT | Nginx (web) | `/robots.txt` n'existe pas : Nginx renvoie la page de l'application avec un code 200 | Confirmé |
-| AUD-35 | P3 | SECURITY | Interface (CSP) | Chrome signale des problèmes de politique de sécurité du contenu sur 7 pages | Suspecté |
+| AUD-35 | P3 | SECURITY | Interface (CSP) | Chrome signale des problèmes de politique de sécurité du contenu sur 7 pages | Corrigé (commit « aucune violation de CSP » de la PR du lot 2 ; preuve : relevé securitypolicyviolation sur les sept pages après la mise en ligne : 0 violation, avant : 1 par page ; rapport EXT-240 § 4) |
 | AUD-36 | P3 | UX | Administration (statistiques) | Ordre des titres sauté sur « Usage de la plateforme » (accessibilité 99) | Confirmé |
 | AUD-37 | P3 | TECH DEBT | Outillage de test (parcours réels) | Le parcours « mot de passe oublié » lit le mauvais e-mail quand le bon arrive une seconde trop tard | Corrigé (686bf2cd ; preuve : le parcours « mot de passe oublié » vert trois fois de suite sur la plateforme réelle ; rapport EXT-240 § 4) |
 | AUD-38 | P3 | UX | Portefeuilles | Le bouton « Affiché » d'un portefeuille s'appelle « Afficher … » pour les aides techniques (WCAG 2.5.3) | Confirmé |
@@ -565,7 +565,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Interface (CSP)
 - **Route** : /portfolios, /strategies, /arena, /actuarial, /admin/users, /admin/audit-log, /trade
 - **Catégorie** : SECURITY
-- **Statut** : Suspecté
+- **Statut** : Corrigé (commit « aucune violation de CSP » de la PR du lot 2 ; preuve : relevé securitypolicyviolation sur les sept pages après la mise en ligne : 0 violation, avant : 1 par page ; rapport EXT-240 § 4)
 - **Comportement observé** : Lighthouse « Bonnes pratiques » 96 : audit inspector-issues, type « Content security policy », sans détail dans le rapport ; aucune erreur de console relevée par les captures sur ces pages.
 - **Comportement attendu** : Aucune violation de la CSP.
 - **Étapes pour reproduire** : Ouvrir la page avec les outils de développement, onglet Issues.

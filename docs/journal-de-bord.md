@@ -5,7 +5,15 @@
 
 ---
 
-## 24/11/2026 (nuit) — Qualité et chaîne de vérification (EXT-240, lot 2, en cours)
+## 25/11/2026 (nuit) — Lot 2 d'EXT-240 mis en ligne et vérifié, fusionné
+
+- Disque : 82 étiquettes d'images de lots fusionnés et deux dossiers générés retirés avec l'accord de la demande (11,4 → 14,2 puis 15,2 Go). Tunnel des enseignants : 200 sur `/`, `/login`, `/api/v1/health`.
+- Mise en ligne `en-ligne-ext240e` (V99, zod, relecture n° 3) : 0 nom technique dans le glossaire ; 0 violation de CSP sur les neuf pages ; série réelle **311 réussis, 0 échec** (41,7 min), `request-budget` vert, garde 0.
+- Prochaine étape : lot 4 (`fix/ext240-lot4-demonstration`).
+
+---
+
+## 24/11/2026 (nuit) — Qualité et chaîne de vérification (EXT-240, lot 2)
 
 Branche `fix/ext240-lot2-qualite` (11 commits, poussée, **pas encore fusionnée**), partie de `main` `c4f2a3e4`. Décisions : ADR-107 D10 à D13. Rapport : § 4.
 

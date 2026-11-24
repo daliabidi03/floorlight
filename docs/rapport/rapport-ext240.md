@@ -199,7 +199,7 @@ Logique des volumes, obligations et notation fixe **justes** ; données du 24/11
 - **Identification.** Un script de relevé (Playwright, mot de passe lu dans `.env` sans l'afficher) écoute l'événement `securitypolicyviolation` sur les sept pages de l'audit, plus le tableau de bord et Marchés : **une seule violation**, `script-src` « eval », depuis le fichier `schemas-*.js`, sur exactement les sept pages qui ont un formulaire. Cause lue dans zod 4 : au premier schéma d'objet, zod essaie `new Function("")` pour savoir s'il peut générer du code ; l'erreur est rattrapée, mais la CSP la signale (le code de zod le dit lui-même).
 - **Correction (ADR-107 D13).** `z.config({ jitless: true })`, posé avant tout schéma (`shared/lib/zod-config.ts`, importé en premier) ; la CSP n'est pas assouplie.
 - **Test.** `zod-config.test.ts` : aucun appel à `Function` au premier schéma, validation toujours juste ; **échoue sans la configuration**.
-- **Preuve.** Relevé refait après la mise en ligne (ci-dessous).
+- **Preuve.** Après la mise en ligne `en-ligne-ext240e` (24/11 22:05 UTC), même relevé : **0 violation** sur les neuf pages (sept de l'audit, tableau de bord, Marchés).
 
 ### Audit du site (AUD-26)
 
@@ -222,6 +222,22 @@ Le relecteur n'a vu que les captures (1 440, 768, 390 px, thème de chaque espac
 | Un hôte inconnu est affiché en clair | **gardé** : nommer l'hôte est la transparence demandée ; l'avis du relecteur est noté |
 | Le repli de reformulation envoie la question non masquée | **noté** : aucun texte ne promet de masquage ; ne pas l'écrire avant d'harmoniser (ADR-107 D11) |
 | Sur `/dali`, la zone de saisie sort du premier écran ; à 390 px, la barre du bas la recouvre en partie | **non corrigé dans ce lot** : défaut antérieur, hors des anomalies de l'audit ; inscrit dans « ce qui reste » |
+
+### Seconde mise en ligne (V99, zod, corrections de la relecture n° 3)
+
+- Images `en-ligne-ext240e` (retour : `retour-ext240e`), core-api puis web, conteneur par conteneur ; Flyway : V99 appliquée.
+- `GET /api/v1/glossary` : 266 fiches, **0 nom de fichier ni de fonction**, 0 fiche incomplète.
+- Série réelle complète **sans argument**, 24/11 22:20 → 23:02 UTC (41,7 min) : **311 réussis, 0 échec**, 321 sautés ; `request-budget` vert ; garde de provenance **0**. Tableau de bord du trader : 14 requêtes au premier écran, 0 × 429.
+
+### Disque (demande du 24/11, nuit, § A.1)
+
+- Avant : **11,4 Go** libres (« Container Free Space »), `Docker.raw` 32 Go.
+- Supprimés, avec l'accord écrit de la demande : 82 étiquettes d'images des lots fusionnés et vérifiés (`retour-ext23*`, `en-ligne-ext23*`, `retour-` et `en-ligne-ext237`, `-ext240a`, `-ext240b`), une par une avec `docker image rm` ; les dossiers générés `apps/web/playwright-report-audit/` (270 Mo) et `apps/web/test-results/` (683 Mo). Gardés : les images en service, `ext240c`, `ext240d`, les étiquettes plus anciennes (hors de l'autorisation), tous les volumes, `backups/ext240/`.
+- Après : **14,2 Go** tout de suite (`Docker.raw` 30 Go), **15,2 Go** au relevé suivant (23:14) : seuil atteint, constructions faites (core-api, puis `docker builder prune -f`, puis web).
+
+### Tunnel des enseignants (§ A.3)
+
+`https://3c3cp945-5443.eun1.devtunnels.ms`, 24/11 22:15 UTC : `/` **200** (0,85 s), `/login` **200** (0,80 s), `/api/v1/health` **200** (`{"status":"UP", … "database":"UP"}`). Le tunnel passe par la machine elle-même : limiter les ports à `127.0.0.1` (lot 0) ne le coupe pas. Rien à changer.
 
 ### Requêtes au premier affichage (invariant)
 
