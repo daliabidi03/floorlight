@@ -5,6 +5,32 @@
 
 ---
 
+## 24/11/2026 (matin) — Structuration d'après l'image 4 (EXT-236-R2, cinquième et dernière PR)
+
+Branche `feat/ext236r2-structuration`, partie de `main` `052f7669` (après la PR #93). Décisions : ADR-105 D6. Rapport : § 6, puis la synthèse (§ 7 à § 11).
+
+### Fait
+
+- Onglet « Construire un modèle » en deux panneaux 40 / 60 : paramètres (identité, description à la demande, une ligne par instrument avec pastille de couleur, part alignée à droite avec « % » et mini-barre, total toujours écrit avec son état, raison du bouton qui attend, « Réinitialiser ») ; vue d'ensemble (résumé et état du brouillon, anneau et barre **sur une échelle fixe de 100 %**, tableau de l'état de chaque ligne) ; chaîne des étapes repliée dessous.
+- Défaut existant trouvé et corrigé : l'aperçu d'EXT-236 remplissait tout l'anneau pour des parts de 90 % ; reproduit par `DraftAllocationRing.test.tsx`.
+- Couleurs des répartitions dans un ordre propre (vert-bleu et bleu foncé en dernier), le même pour la fiche d'un modèle ; `DonutChart` : option `hasLegendValues`.
+- Critique (sous-agent n° 3, trois passages) : 7/8/7/6,5/7,5 → 8/8,5/8/7,5/8 → **8/8,5/8/8/8** (seuil atteint), puis le défaut introduit au passage 3 (deux bleus voisins) corrigé.
+- Vérification : lint, typecheck, Vitest 1 863 (+ 3 du défaut reproduit), infrastructure 54, interface 464 ; série réelle **310 réussis, 0 échec** ; images `en-ligne-ext236r2t` (retour `retour-ext236r2t`).
+- Mesures finales sur toutes les pages exigées : premier écran ≤ 14 requêtes, aucune 429 ; Lighthouse médiane 93 à 99, accessibilité 100, CLS ≤ 0,02.
+
+### Problèmes ouverts
+
+- Lighthouse sous 95 : tableau de bord, Marchés, Trader (93), Agent IA (94).
+- Écarts de critique notés : Agent IA (7,5 en lisibilité et proportions), Mes analyses (7,5 en proportions).
+- Composants communs signalés, non modifiés : bouton désactivé, listes déroulantes en 16 px, graphique des bougies, graphique d'explication.
+- CI à rejouer sur `main` et sur les PR #90 à #94 dès le retour des minutes (ADR-032).
+
+### Prochaine étape
+
+- EXT-236-R2 terminé (5 PR). EXT-238 et EXT-239 ne sont pas commencés : attendre l'accord.
+
+---
+
 ## 24/11/2026 (nuit, fin) — Mes analyses d'après l'image 3 (EXT-236-R2, quatrième PR)
 
 Branche `feat/ext236r2-mes-analyses`, partie de `main` `5b7a66c9` (après la PR #92). Décisions : ADR-105 D5. Rapport : § 5.
