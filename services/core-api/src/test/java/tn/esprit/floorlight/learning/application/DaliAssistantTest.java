@@ -384,7 +384,9 @@ class DaliAssistantTest {
 
         assertThat(reply.answer().best().id()).isEqualTo("page:/discover");
         String answerRequest = writer.received.get(1).user();
-        assertThat(answerRequest).contains("[1] Voir ce qu'est Floorlight", "[2] Le projet, son auteur");
+        // Le nom de la page dans la barre publique, puis son objectif (AUD-08)
+        assertThat(answerRequest)
+                .contains("[1] Découvrir — Voir ce qu'est Floorlight", "[2] À propos — Le projet, son auteur");
         assertThat(answerRequest).doesNotContain("Stress testing bancaire —");
     }
 }

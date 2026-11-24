@@ -125,6 +125,12 @@ public final class DaliEngine {
     private static final String DECISION = "DECISION";
     private static final double DEFINITION_DECISION_PENALTY = 3.0;
 
+    /**
+     * Les mots d'une suite qui demande une variante du sujet précédent : « et la version Monte
+     * Carlo ? » après la VaR paramétrique demande la VaR Monte Carlo, pas un autre Monte Carlo (AUD-08).
+     */
+    private static final Set<String> VARIANT_WORDS = Set.of("version", "variante", "variant");
+
     private static final Pattern WHERE =
             Pattern.compile("^ou |\\bou (se trouve|sont|est|je|trouver|voir)\\b|\\bwhere\\b|\\bwin\\b|nal9a|nalka");
 
@@ -319,10 +325,20 @@ public final class DaliEngine {
         if (reading.isFollowUp() && asked.size() == 1) {
             remembered.addAll(historyStems(question.history(), index));
         }
-        List<Scored> ranked = ranked(asked, remembered, reading, question.page(), index);
+        Set<String> subject = Set.of();
+        if (isVariant(reading) && !question.history().isEmpty()) {
+            Set<String> variant = new LinkedHashSet<>(asked);
+            variant.removeAll(index.stemsOfQuestion(List.copyOf(VARIANT_WORDS)));
+            if (!variant.isEmpty()) {
+                asked = variant;
+                subject = previousSubject(question, index);
+                remembered.addAll(subject);
+            }
+        }
+        List<Scored> ranked = ranked(asked, remembered, subject, reading, question.page(), index);
         if (ranked.isEmpty() && !question.history().isEmpty()) {
             remembered.addAll(historyStems(question.history(), index));
-            ranked = ranked(asked, remembered, reading, question.page(), index);
+            ranked = ranked(asked, remembered, subject, reading, question.page(), index);
         }
         if (ranked.isEmpty()) {
             return restrictedOrUnknown(reading, question.page(), passages, readable, language);
@@ -527,6 +543,25 @@ public final class DaliEngine {
 
     private static List<Scored> ranked(
             Set<String> asked, Set<String> remembered, DaliReading reading, String page, Index index) {
+        return ranked(asked, remembered, Set.of(), reading, page, index);
+    }
+
+    /** Une suite « et la version … ? » : ses mots, plus le sujet de la question précédente. */
+    private static boolean isVariant(DaliReading reading) {
+        return reading.isFollowUp() && reading.frenchWords().stream().anyMatch(VARIANT_WORDS::contains);
+    }
+
+    /**
+     * @param subject le sujet de la question précédente, pour une suite « et la version … ? » ; vide
+     *     sinon
+     */
+    private static List<Scored> ranked(
+            Set<String> asked,
+            Set<String> remembered,
+            Set<String> subject,
+            DaliReading reading,
+            String page,
+            Index index) {
         String askedKey = String.join(" ", asked.stream().sorted().toList());
         double minCoverage = asked.stream().allMatch(index::isKnown) ? MIN_COVERAGE : MIN_COVERAGE_WITH_UNKNOWN_WORD;
         List<Scored> scored = new ArrayList<>();
@@ -546,7 +581,7 @@ public final class DaliEngine {
                     score += HISTORY_WEIGHT * index.weightIn(passage, stem);
                 }
             }
-            scored.add(new Scored(passage, score + bonus(passage, asked, askedKey, reading, page, index)));
+            scored.add(new Scored(passage, score + bonus(passage, asked, askedKey, subject, reading, page, index)));
         }
         return scored.stream()
                 .sorted(Comparator.comparingDouble(Scored::score).reversed())
@@ -554,13 +589,24 @@ public final class DaliEngine {
     }
 
     private static double bonus(
-            Passage passage, Set<String> asked, String askedKey, DaliReading reading, String page, Index index) {
+            Passage passage,
+            Set<String> asked,
+            String askedKey,
+            Set<String> subject,
+            DaliReading reading,
+            String page,
+            Index index) {
         List<String> title = index.orderedTitleStems(passage);
         double bonus = 0;
-        if (String.join(" ", new java.util.TreeSet<>(title)).equals(askedKey)) {
+        // Une question de calcul veut la formule : le titre exact d'une définition ne l'emporte pas (AUD-08)
+        boolean isDefinitionOfACalculation = reading.isCalculation() && GLOSSARY.equals(passage.kind());
+        boolean isExactTitle = subject.isEmpty()
+                ? String.join(" ", new java.util.TreeSet<>(title)).equals(askedKey)
+                : isVariantTitle(title, asked, subject);
+        if (isExactTitle && !isDefinitionOfACalculation) {
             bonus += EXACT_TITLE_BONUS;
         }
-        if (!title.isEmpty() && asked.contains(title.getFirst())) {
+        if (!title.isEmpty() && (asked.contains(title.getFirst()) || subject.contains(title.getFirst()))) {
             bonus += TITLE_START_BONUS;
         }
         // Un terme seul (« rsi », « obligasion ») se lit comme « c'est quoi … »
@@ -582,6 +628,19 @@ public final class DaliEngine {
             bonus += CURRENT_PAGE_BONUS;
         }
         return bonus;
+    }
+
+    /**
+     * Le titre exact d'une variante : les mots demandés, plus au moins un mot du sujet précédent, et
+     * rien d'autre (« VaR Monte Carlo » pour « et la version Monte Carlo ? » après la VaR).
+     */
+    private static boolean isVariantTitle(List<String> title, Set<String> asked, Set<String> subject) {
+        Set<String> rest = new HashSet<>(title);
+        if (!rest.containsAll(asked)) {
+            return false;
+        }
+        rest.removeAll(asked);
+        return !rest.isEmpty() && subject.containsAll(rest);
     }
 
     /** La racine d'un mot : sans sa terminaison la plus courante, coupée à six lettres. */

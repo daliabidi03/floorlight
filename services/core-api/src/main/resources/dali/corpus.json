@@ -12,10 +12,10 @@
   {
    "id": "page:/about",
    "kind": "PAGE",
-   "title": "Le projet, son auteur, ses encadrants et ses technologies.",
+   "title": "À propos",
    "text": "Le projet, son auteur, ses encadrants et ses technologies. Une salle de marché simulée, sur le web, pour apprendre sans risquer d'argent réel. Trading floor, la salle de marché ; light, la lumière. Rendre la finance de marché compréhensible. Le projet intégré de l'option Fintech d'ESPRIT, école d'ingénieurs à El Ghazala (Tunisie), année 2026-2027.",
    "link": "/about",
-   "source": "La page Le projet, son auteur, ses encadrants et ses technologies.",
+   "source": "La page À propos",
    "audience": "ALL"
   },
   {
@@ -336,10 +336,10 @@
   {
    "id": "page:/discover",
    "kind": "PAGE",
-   "title": "Voir ce qu'est Floorlight et ce qu'on y fait.",
+   "title": "Découvrir",
    "text": "Voir ce qu'est Floorlight et ce qu'on y fait. Ce qu'on fait dans Floorlight : Passer des ordres : Au marché, à cours limité ou stop, avec écart, frais et glissement; Suivre un portefeuille : Valeur, gains réalisés et latents, recalculés à chaque cours; Mesurer le risque : Valeur à risque, exposition et limites ; un feu avant chaque ordre; Tester une stratégie : Rejouez une idée sur l'historique ; un détecteur signale le surapprentissage; Comprendre avec l'IA : Prédictions, sentiment des actualités et agent de trading, expliqués; Éprouver une banque : Stress tests de banques conventionnelles et islamiques; Tarifer une assurance : Tarification, marges, sinistralité et provisionnement; Apprendre et se mesurer : Leçons de l'Académie, scénarios de marché, défis et concours.",
    "link": "/discover",
-   "source": "La page Voir ce qu'est Floorlight et ce qu'on y fait.",
+   "source": "La page Découvrir",
    "audience": "ALL"
   },
   {
@@ -381,11 +381,11 @@
   {
    "id": "page:/learn",
    "kind": "PAGE",
-   "title": "Voir les parcours de l'Académie et lire une première leçon.",
+   "title": "Apprendre",
    "text": "Voir les parcours de l'Académie et lire une première leçon.",
    "link": "/learn",
-   "source": "La page Voir les parcours de l'Académie et lire une première leçon.",
-   "audience": "ALL"
+   "source": "La page Apprendre",
+   "audience": "VISITOR"
   },
   {
    "id": "page:/learn/lecon-exemple",
@@ -394,7 +394,7 @@
    "text": "Lire une vraie leçon de l'Académie, sans compte.",
    "link": "/learn/lecon-exemple",
    "source": "La page Lire une vraie leçon de l'Académie, sans compte.",
-   "audience": "ALL"
+   "audience": "VISITOR"
   },
   {
    "id": "page:/link-account",
@@ -516,10 +516,10 @@
   {
    "id": "page:/sources",
    "kind": "PAGE",
-   "title": "Savoir d'où vient chaque chiffre, et s'il est réel, calculé ou simulé.",
+   "title": "Sources",
    "text": "Savoir d'où vient chaque chiffre, et s'il est réel, calculé ou simulé.",
    "link": "/sources",
-   "source": "La page Savoir d'où vient chaque chiffre, et s'il est réel, calculé ou simulé.",
+   "source": "La page Sources",
    "audience": "ALL"
   },
   {
@@ -3007,6 +3007,15 @@
    "audience": "ALL"
   },
   {
+   "id": "method:dali",
+   "kind": "METHOD",
+   "title": "Dali, l'assistant",
+   "text": "Dali cherche la réponse dans les contenus du site (pages, guide, glossaire, formules, décisions) et cite sa source. Quand un modèle de langue est configuré, la question et les précédentes de la conversation, la page ouverte, le rôle et les passages trouvés sont envoyés à son fournisseur, nommé dans le panneau avant la première question, pour comprendre et rédiger la réponse. Les chiffres de votre compte (portefeuille, ordres) sont lus sans modèle et ne lui sont jamais envoyés. N'écrivez pas de données personnelles dans une question.",
+   "link": "/sources",
+   "source": "Sources et méthodologie, « Dali, l'assistant »",
+   "audience": "ALL"
+  },
+  {
    "id": "formula:F-MKT-01",
    "kind": "FORMULA",
    "title": "F-MKT-01 — Mouvement brownien géométrique (GBM)",
@@ -4098,7 +4107,7 @@
   {
    "id": "formula:F-ARN-01",
    "kind": "FORMULA",
-   "title": "F-ARN-01 — Score ajusté au risque d'un concours",
+   "title": "F-ARN-01 — Score de l'Arène : score ajusté au risque d'un concours",
    "text": "Définition : pour un portefeuille de concours de capital C et de valeurs relevées V1, …, Vn dans l'ordre du temps (à l'inscription, chaque heure, puis la valeur du moment ou finale) : rendement R = Vn / C − 1 ; drawdown maximal DD max = max t (Pt − Vt)/Pt avec Pt = max (C, V1, …, Vt), positif ; score = R − 1/2 DD max. Classement : score décroissant, puis rendement décroissant, puis inscription la plus ancienne. Sans valeur relevée, R = DD max = 0. Pourquoi ce score (ADR-026 D2) : il existe toujours (le ratio de Sharpe n'existe pas pour un portefeuille resté en liquidités, d'écart-type nul) et …",
    "link": "",
    "source": "docs/formules.md, fiche F-ARN-01",
