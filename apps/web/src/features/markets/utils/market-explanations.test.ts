@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { modelTermOf } from "@/features/predictions/utils/model-terms";
-import glossary from "@/test/fixtures/glossary.json";
+import { GLOSSARY as glossary } from "@/test/fake-glossary";
 
 /** Les dossiers de l'écran Marchés et de la fiche d'un instrument. */
 const MARKET_FOLDERS = ["src/features/markets", "src/features/predictions"];

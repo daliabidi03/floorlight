@@ -22,6 +22,10 @@ class GlossaryIntegrationTest {
 
     private static final int MINIMUM_TERMS = 80;
 
+    /** Un fichier de code ou une fonction (« value_at_risk.py::historical_loss »). */
+    private static final java.util.regex.Pattern TECHNICAL_NAME =
+            java.util.regex.Pattern.compile("\\.(py|java|ts|tsx)\\b|::[a-z_]+");
+
     @Autowired
     private MockMvcTester mockMvc;
 
@@ -104,6 +108,16 @@ class GlossaryIntegrationTest {
         }
 
         assertThat(incomplete).isEmpty();
+        // Une bulle ne montre jamais un nom de fichier ni de fonction du code (relecture n° 3)
+        List<String> technical = new ArrayList<>();
+        for (JsonNode term : terms()) {
+            for (String answer : List.of("definition", "example", "method", "data", "source", "standard")) {
+                if (TECHNICAL_NAME.matcher(term.get(answer).asString()).find()) {
+                    technical.add(term.get("code").asString() + "." + answer);
+                }
+            }
+        }
+        assertThat(technical).isEmpty();
         assertThat(shap).isNotNull();
         assertThat(shap.get("standard").asString()).contains("Lundberg", "NeurIPS", "F-AI-05");
         assertThat(lime).isNotNull();

@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import glossary from "@/test/fixtures/glossary.json";
+import { GLOSSARY as glossary } from "@/test/fake-glossary";
 
 import { ORDER_TYPE_GLOSSARY_CODES, TIME_IN_FORCE_GLOSSARY_CODES } from "./labels";
 

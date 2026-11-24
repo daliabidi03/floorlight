@@ -21,7 +21,7 @@
       "lessonSlug": "fiche-actions",
       "method": "En mode Simulé, prix suivant un mouvement brownien géométrique (avec sauts de Merton en krach) ; en mode Réel différé, cours de la place de cotation.",
       "data": "Les paramètres réglés par l'administrateur ; les cotations différées de Yahoo Finance, avec le lien de la place.",
-      "source": "market-engine, price_models.py et real_delayed_feed.py.",
+      "source": "market-engine (le moteur de marché) : modèles de prix en mode Simulé, fil de cotations en mode Réel différé.",
       "standard": "F-MKT-01 et F-MKT-02 ; règle d'or 19 (cotation différée ou simulée, toujours dite)."
     },
     {
@@ -45,7 +45,7 @@
       "lessonSlug": null,
       "method": "À chaque séance, l'agent choisit acheter, vendre ou conserver ; sa récompense est ln(V1/V0) moins une pénalité sur toute nouvelle baisse maximale ; il apprend une politique (PPO ou DQN).",
       "data": "L'historique de l'instrument (années d'entraînement, puis une année de test) et le modèle d'exécution unique.",
-      "source": "ai-service, trading_environment.py et trading_agent.py (Gymnasium, Stable-Baselines3).",
+      "source": "Entraîné par ai-service (le service d'IA), agent de trading (bibliothèques libres Gymnasium et Stable-Baselines3).",
       "standard": "F-AI-17 ; R. S. Sutton et A. G. Barto, Reinforcement Learning: An Introduction, 2e éd., MIT Press, 2018."
     },
     {
@@ -93,7 +93,7 @@
       "lessonSlug": null,
       "method": "Somme des montants payés et des frais d'achat de la quantité détenue ; une vente libère une part proportionnelle de la base (coût moyen pondéré).",
       "data": "Les exécutions de la position (montant, frais, taux de change du moment).",
-      "source": "core-api, Position.java.",
+      "source": "Tenu par core-api (le cœur de la plateforme) pour chaque position.",
       "standard": "F-TRD-09 ; méthode du coût moyen pondéré."
     },
     {
@@ -117,7 +117,7 @@
       "lessonSlug": "sharpe-et-sortino",
       "method": "Covariance des rendements journaliers du portefeuille et de l'indice de référence, divisée par la variance des rendements de l'indice (estimateurs n − 1).",
       "data": "Les rendements journaliers simples du portefeuille d'aujourd'hui (simulation historique, F-RSK-01) et de son indice de référence sur 252 séances.",
-      "source": "market-engine, risk_metrics.py::beta.",
+      "source": "Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.",
       "standard": "F-RSK-07 ; W. F. Sharpe, « A Simplified Model for Portfolio Analysis », Management Science 9(2), 1963."
     },
     {
@@ -130,7 +130,7 @@
       "method": "Le moteur ne donne à la stratégie que les cours déjà connus à la clôture ; sa décision s'exécute le lendemain. Un test vérifie qu'un cours futur changé ne change aucune décision passée.",
       "data": "Les bougies d'un jour, lues jusqu'à la séance en cours seulement.",
       "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
-      "standard": "F-STR-03 ; test test_look_ahead.py."
+      "standard": "F-STR-03 ; vérifié par un test automatique qui change l'avenir sans changer le passé."
     },
     {
       "code": "block-bootstrap",
@@ -153,7 +153,7 @@
       "lessonSlug": null,
       "method": "Provision d'une année = charge a priori × (1 − 1 / rapport total restant de Chain-Ladder).",
       "data": "Les triangles livrés avec le paquet chainladder (RAA, GenIns, UK Motor) ou le triangle synthétique signalé. Charge a priori : primes × ratio de sinistres attendu.",
-      "source": "risk-lab, provisionnement (domain/reserving.py, paquet chainladder).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.",
       "standard": "F-ACT-12 ; R. L. Bornhuetter et R. E. Ferguson, « The Actuary and IBNR », Proceedings of the Casualty Actuarial Society 59, 1972."
     },
     {
@@ -201,7 +201,7 @@
       "lessonSlug": "strategies-d-options",
       "method": "Gain à l'échéance = (S − S0) + prime reçue − max(S − K, 0) : la baisse est amortie de la prime, le gain plafonné à K − S0 + prime.",
       "data": "Le cours de l'action, le prix d'exercice, l'échéance, la volatilité historique et le taux de la devise (prime de Black et Scholes).",
-      "source": "market-engine, Option Lab (options/strategies.py).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
       "standard": "F-OPT-04 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 12."
     },
     {
@@ -261,7 +261,7 @@
       "lessonSlug": null,
       "method": "Rapport d'un âge au suivant f = Σ C(i, k+1) / Σ C(i, k) ; charge finale = dernier montant connu × produit des rapports restants ; provision = charge finale − dernier montant connu.",
       "data": "Les triangles livrés avec le paquet chainladder (RAA, GenIns, UK Motor) ou le triangle synthétique signalé.",
-      "source": "risk-lab, provisionnement (domain/reserving.py, paquet chainladder).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.",
       "standard": "F-ACT-10 ; M. V. Wüthrich et M. Merz, Stochastic Claims Reserving Methods in Insurance, Wiley, 2008, chap. 2."
     },
     {
@@ -273,7 +273,7 @@
       "lessonSlug": null,
       "method": "Chargement = prime commerciale − prime pure, soit prime commerciale × (frais + bénéfice).",
       "data": "La prime pure et les chargements réglés à l'écran.",
-      "source": "risk-lab, tarification actuarielle (pricing_models.py, domain/pricing.py).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
       "standard": "F-ACT-04 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019."
     },
     {
@@ -321,7 +321,7 @@
       "lessonSlug": null,
       "method": "Compte des comptes clients distincts qui ont fait eux-mêmes au moins une action inscrite au journal d'audit (connexion, ordre, leçon…), aujourd'hui, sur 7 jours et sur 30 jours (jours UTC) ; ce que la plateforme fait en leur nom ne compte pas.",
       "data": "Le journal d'audit (acteur, rôles, instant) et le type de compte de chaque acteur, lus dans la base de core-api.",
-      "source": "core-api, statistiques de l'administration (JdbcStatisticsReadings.java).",
+      "source": "Compté par core-api (le cœur de la plateforme) pour les statistiques de l'administration.",
       "standard": "Définition interne de Floorlight (ADM-09) ; population choisie à l'écran (clients réels ou démonstration)."
     },
     {
@@ -369,7 +369,7 @@
       "lessonSlug": "diversifier",
       "method": "Indice de Herfindahl-Hirschman : somme des carrés des parts de chaque position dans la valeur investie ; 1/n pour n positions égales, 1 pour une seule.",
       "data": "Les valeurs des positions ouvertes au dernier cours, converties dans la devise de référence.",
-      "source": "market-engine, risk_metrics.py::herfindahl_index.",
+      "source": "Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.",
       "standard": "F-RSK-08 ; U.S. Department of Justice et FTC, Merger Guidelines, 2023 (usage de l'indice HHI)."
     },
     {
@@ -381,7 +381,7 @@
       "lessonSlug": null,
       "method": "Avec PPO, probabilité que la politique donne à l'action retenue ; avec DQN, softmax des valeurs Q (température 0,01) ; les trois probabilités (acheter, vendre, conserver) font 1.",
       "data": "L'état du marché vu par l'agent ce jour-là (rendements récents, volatilité, position détenue).",
-      "source": "ai-service, agent de trading (trading_agent.py, Stable-Baselines3).",
+      "source": "Calculé par ai-service (le service d'IA), agent de trading (bibliothèque libre Stable-Baselines3).",
       "standard": "F-AI-19 ; J. Schulman et al., « Proximal Policy Optimization Algorithms », arXiv:1707.06347, 2017 ; V. Mnih et al., Nature 518, 2015 (DQN)."
     },
     {
@@ -417,7 +417,7 @@
       "lessonSlug": null,
       "method": "Valeur de Shapley de chaque variable dans la prévision : sa contribution moyenne sur toutes les coalitions de variables ; base + somme des contributions = prévision.",
       "data": "La prévision expliquée, ses variables et le jeu de référence du modèle (TreeExplainer pour les arbres, KernelExplainer sinon).",
-      "source": "ai-service, trend_explanations.py et explication des décisions de l'agent (bibliothèque shap).",
+      "source": "Calculé par ai-service (le service d'IA), explications des prévisions et des décisions de l'agent (bibliothèque libre shap).",
       "standard": "F-AI-05 et F-AI-19 ; S. M. Lundberg et S.-I. Lee, NeurIPS 30, 2017 ; L. S. Shapley, « A Value for n-Person Games », 1953."
     },
     {
@@ -429,7 +429,7 @@
       "lessonSlug": null,
       "method": "Avant chaque ordre, le serveur recalcule les parts après l'ordre, les compare aux limites et donne un score de 0 à 100 ; l'aperçu de l'écran n'autorise rien.",
       "data": "La composition du portefeuille, l'ordre envisagé, les limites en vigueur et la VaR.",
-      "source": "core-api, module risk (PreTradeEvaluation.java).",
+      "source": "Calculé par core-api (le cœur de la plateforme), contrôle du risque avant l'ordre.",
       "standard": "F-RSK-11 ; RSK-01."
     },
     {
@@ -441,7 +441,7 @@
       "lessonSlug": "diversifier",
       "method": "Coefficient de Pearson des rendements journaliers simples de deux instruments, sur les séances communes de la fenêtre.",
       "data": "Les rendements journaliers des positions du portefeuille sur 252 séances (simulation historique).",
-      "source": "market-engine, risk_metrics.py::correlation_matrix.",
+      "source": "Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.",
       "standard": "F-RSK-09 ; ISO 3534-1:2006, Statistique — Vocabulaire et symboles (coefficient de corrélation)."
     },
     {
@@ -465,7 +465,7 @@
       "lessonSlug": null,
       "method": "Les contrats de test sont rangés en groupes par probabilité annoncée ; pour chaque groupe, la probabilité moyenne annoncée est comparée à la part observée de contrats sinistrés.",
       "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Contrats de test mis de côté.",
-      "source": "risk-lab, domain/calibration.py.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), contrôle des probabilités annoncées.",
       "standard": "F-ACT-09 ; A. Niculescu-Mizil et R. Caruana, « Predicting Good Probabilities with Supervised Learning », ICML, 2005."
     },
     {
@@ -477,7 +477,7 @@
       "lessonSlug": null,
       "method": "Contrats classés du moins au plus risqué selon le tarif ; la courbe porte, pour chaque part de l'exposition, la part de la charge observée.",
       "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Contrats de test.",
-      "source": "risk-lab, tarification actuarielle (pricing_models.py, domain/pricing.py).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
       "standard": "F-ACT-05 ; E. W. Frees, G. Meyers et A. D. Cummings, JASA 106(495), 2011."
     },
     {
@@ -501,7 +501,7 @@
       "lessonSlug": "taux-inflation-et-marches",
       "method": "Taux zéro de chaque échéance ajustés par la forme de Nelson-Siegel (niveau, pente, courbure) sur les taux officiels publiés du jour.",
       "data": "Les courbes publiées par le Trésor américain, la BCE et la Bundesbank, avec leur date.",
-      "source": "market-engine, official_curve_provider.py.",
+      "source": "Calculé par market-engine (le moteur de marché) sur les courbes officielles enregistrées.",
       "standard": "F-MKT-04 ; C. R. Nelson et A. F. Siegel, « Parsimonious Modeling of Yield Curves », Journal of Business 60(4), 1987."
     },
     {
@@ -513,7 +513,7 @@
       "lessonSlug": "backtester-sans-se-tromper",
       "method": "Valeur à la clôture de chaque séance = liquidités + quantités détenues × clôture du jour ; l'ordre décidé la veille s'exécute à l'ouverture, coûts compris.",
       "data": "Les clôtures journalières de la période et les ordres de la stratégie, exécutés par le modèle d'exécution unique.",
-      "source": "market-engine, moteur de backtest (domain/backtest/engine.py).",
+      "source": "Calculé par le moteur de backtest de market-engine (le moteur de marché).",
       "standard": "F-STR-03 et F-STR-04 ; M. López de Prado, Advances in Financial Machine Learning, Wiley, 2018, chap. 11."
     },
     {
@@ -525,7 +525,7 @@
       "lessonSlug": null,
       "method": "Dotations nettes aux provisions pour pertes de crédit de l'exercice, divisées par l'encours moyen des crédits.",
       "data": "Les comptes publiés de la banque (dotations, encours) ou, sous scénario, les pertes de crédit projetées (F-ST-04).",
-      "source": "risk-lab, stress testing bancaire (stress_chain.py).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), stress testing bancaire.",
       "standard": "F-ST-01 et F-ST-04 ; IFRS 9, Instruments financiers (dépréciation au titre des pertes de crédit attendues), IASB, 2014."
     },
     {
@@ -537,7 +537,7 @@
       "lessonSlug": "couverture-et-paires",
       "method": "Position B vendue en quantité h* × valeur de A / cours de B, avec h* le ratio de variance minimale ; l'efficacité est vérifiée hors échantillon.",
       "data": "Les rendements journaliers de la position et de l'instrument de couverture.",
-      "source": "market-engine, hedging.py (Académie › Couverture).",
+      "source": "Calculé par market-engine (le moteur de marché), module de couverture (Académie › Couverture).",
       "standard": "F-STR-05 et F-STR-06 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 3."
     },
     {
@@ -561,7 +561,7 @@
       "lessonSlug": "couverture-et-paires",
       "method": "Vente (ou achat) de delta × quantité d'actif pour annuler la sensibilité de la position au premier ordre ; le delta change avec le cours et le temps, la couverture se refait.",
       "data": "Le delta de Black et Scholes de chaque jambe et la quantité de la stratégie.",
-      "source": "market-engine, Option Lab (options/strategies.py).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
       "standard": "F-OPT-02 et F-OPT-04 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 19."
     },
     {
@@ -573,7 +573,7 @@
       "lessonSlug": null,
       "method": "Encours des créances classées (impayés de plus de 90 jours ou douteux) divisé par l'encours brut des crédits ; sous scénario, projeté par le modèle satellite.",
       "data": "Les comptes publiés de la banque (BCT, EBA, Banque d'Angleterre) et, sous scénario, les variables macroéconomiques choquées.",
-      "source": "risk-lab, bank_panel.py et stress_chain.py.",
+      "source": "Calculé par risk-lab (le laboratoire de risque) : indicateurs des comptes publiés, puis chaîne du stress test.",
       "standard": "F-ST-01 et F-ST-03 ; Banque centrale de Tunisie, circulaire 91-24 (classification des créances) ; FMI, Financial Soundness Indicators Compilation Guide, 2019."
     },
     {
@@ -585,7 +585,7 @@
       "lessonSlug": "moyennes-mobiles",
       "method": "Achat quand la moyenne mobile simple courte passe au-dessus de la longue, vente quand elle repasse en dessous ; l'ordre s'exécute à l'ouverture de la séance suivante.",
       "data": "Les clôtures journalières de l'instrument ; périodes courte et longue réglées.",
-      "source": "market-engine, bibliothèque de stratégies (backtest/library.py).",
+      "source": "Bibliothèque de stratégies de market-engine (le moteur de marché), jouée par son moteur de backtest.",
       "standard": "F-ANA-01 et F-STR-03 ; J. J. Murphy, Technical Analysis of the Financial Markets, NYIF, 1999, chap. 9."
     },
     {
@@ -621,7 +621,7 @@
       "lessonSlug": null,
       "method": "Part financée = dépôts participatifs / financements ; ces dépôts absorbent perte × part financée × (1 − α), le reste va à la banque.",
       "data": "Les comptes publiés des banques islamiques (comptes d'investissement).",
-      "source": "risk-lab, stress_chain.py (shared_loss).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), chaîne du stress test (partage des pertes).",
       "standard": "F-ST-07 ; IFSB-15, Revised Capital Adequacy Standard, 2013 (comptes d'investissement à partage des profits)."
     },
     {
@@ -633,7 +633,7 @@
       "lessonSlug": null,
       "method": "Paramètre μ du mouvement brownien géométrique : le rendement logarithmique moyen annuel du prix, hors bruit.",
       "data": "Réglé par l'administrateur dans les paramètres des modèles de prix ; sinon la valeur par défaut de l'instrument.",
-      "source": "market-engine, modèles de prix du mode Simulé (price_models.py).",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé.",
       "standard": "F-MKT-01 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 15."
     },
     {
@@ -681,7 +681,7 @@
       "lessonSlug": null,
       "method": "Déviance de Poisson pour le nombre de sinistres, déviance gamma pour le coût, déviance de Tweedie pour la prime, calculées sur les contrats mis de côté.",
       "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Contrats de test.",
-      "source": "risk-lab, pricing_models.py (scikit-learn).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), modèles de tarification (bibliothèque scikit-learn).",
       "standard": "P. McCullagh et J. A. Nelder, Generalized Linear Models, 2e éd., Chapman & Hall, 1989."
     },
     {
@@ -705,7 +705,7 @@
       "lessonSlug": null,
       "method": "Chaque montant d'une autre devise est converti au taux du moment (paire directe, inverse ou croisée par le dollar), et la conversion est tracée.",
       "data": "Les taux de change du fil (Yahoo Finance, BCT pour le dinar).",
-      "source": "core-api, CurrencyCrossing.java et PortfolioValuation.java.",
+      "source": "Calculé par core-api (le cœur de la plateforme), conversion des devises et valorisation.",
       "standard": "F-TRD-01 ; ISO 4217 (codes des devises) ; CLAUDE.md § 9."
     },
     {
@@ -717,7 +717,7 @@
       "lessonSlug": null,
       "method": "Écart-type de la taille logarithmique d'un saut du modèle de Merton.",
       "data": "Réglé par l'administrateur ; valeur par défaut documentée.",
-      "source": "market-engine, price_models.py::merton_step.",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (modèle de Merton).",
       "standard": "F-MKT-02 ; R. C. Merton, Journal of Financial Economics 3(1-2), 1976."
     },
     {
@@ -753,7 +753,7 @@
       "lessonSlug": "taux-inflation-et-marches",
       "method": "Duration de Macaulay : moyenne des dates des flux pondérée par leur valeur actuelle ; duration modifiée = Macaulay / (1 + rendement actuariel).",
       "data": "Les flux de l'obligation (coupons, remboursement) et son rendement actuariel au prix du jour.",
-      "source": "market-engine, bond_pricing.py.",
+      "source": "Calculé par market-engine (le moteur de marché), prix des obligations.",
       "standard": "F-RSK-10 ; F. R. Macaulay, Some Theoretical Problems Suggested by the Movements of Interest Rates…, NBER, 1938."
     },
     {
@@ -801,7 +801,7 @@
       "lessonSlug": null,
       "method": "Durée moyenne de détention, en heures, des positions refermées en gain et de celles refermées en perte ; l'effet est signalé quand les pertes sont gardées nettement plus longtemps.",
       "data": "Les positions refermées du compte, leurs dates d'ouverture et de fermeture et leur résultat réalisé.",
-      "source": "core-api, habitudes de trading (TradingHabits.java).",
+      "source": "Calculé par core-api (le cœur de la plateforme), bilan des habitudes de trading.",
       "standard": "H. Shefrin et M. Statman, Journal of Finance 40(3), 1985 ; T. Odean, « Are Investors Reluctant to Realize Their Losses? », Journal of Finance 53(5), 1998."
     },
     {
@@ -824,7 +824,7 @@
       "category": "DATA",
       "lessonSlug": null,
       "method": "HMAC-SHA-256 de la ligne du journal (action, acteur, cible, détails, date) concaténée à l'empreinte de la ligne précédente : une chaîne, que la vérification recalcule de bout en bout.",
-      "data": "Les lignes du journal d'audit, dans leur ordre d'écriture, et la clé de chaîne propre au poste (AUDIT_CHAIN_KEY).",
+      "data": "Les lignes du journal d'audit, dans leur ordre d'écriture, et une clé secrète propre à l'installation, jamais affichée.",
       "source": "core-api, module audit (journal en ajout seul, SEC-07).",
       "standard": "NIST FIPS 180-4 (SHA-256) et RFC 2104 (HMAC) ; principe de la chaîne : S. Haber et W. S. Stornetta, « How to Time-Stamp a Digital Document », Journal of Cryptology, 1991."
     },
@@ -873,7 +873,7 @@
       "lessonSlug": null,
       "method": "Écart-type de la provision Chain-Ladder, tiré de la dispersion des rapports de développement autour de leur moyenne, sans supposer de loi ; calculé par le paquet chainladder.",
       "data": "Les triangles livrés avec le paquet chainladder (RAA, GenIns, UK Motor) ou le triangle synthétique signalé.",
-      "source": "risk-lab, provisionnement (domain/reserving.py, paquet chainladder).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.",
       "standard": "F-ACT-11 ; T. Mack, « Distribution-free Calculation of the Standard Error of Chain Ladder Reserve Estimates », ASTIN Bulletin 23(2), 1993."
     },
     {
@@ -885,7 +885,7 @@
       "lessonSlug": null,
       "method": "À jour si la dernière collecte réussie date de moins que la cadence annoncée de la source ; en retard au-delà ; jamais relevée sans collecte. Import ponctuel et calcul interne : sans retard.",
       "data": "La date de la dernière collecte réussie de chaque source et sa cadence déclarée.",
-      "source": "market-engine, registre des sources (data_sources).",
+      "source": "Tenu par market-engine (le moteur de marché), registre des sources de données.",
       "standard": "Règle d'or 19 (ADR-034) ; W3C, PROV-O: The PROV Ontology, recommandation, 2013 (provenance d'une donnée)."
     },
     {
@@ -933,7 +933,7 @@
       "lessonSlug": null,
       "method": "Portefeuille, backtest ou analyse créés par task seed au nom du compte, avec les mêmes règles que vos ordres (argent virtuel, modèle d'exécution unique) ; étiquetés « Exemple ».",
       "data": "Les cours du fil au moment de la création et le modèle d'exécution unique.",
-      "source": "core-api et market-engine (task seed, seed_story.py).",
+      "source": "Créé par la préparation de la plateforme (core-api (le cœur de la plateforme) et market-engine (le moteur de marché)).",
       "standard": "ADR-045 ; ADR-107 D4 (un exemple exécuté hors du mode réel est retiré et remplacé)."
     },
     {
@@ -957,7 +957,7 @@
       "lessonSlug": "value-at-risk",
       "method": "Moyenne des pertes des journées au-delà de la VaR au même niveau de confiance ; à 95 % sur 252 rendements, moyenne des 13 pires pertes. Un nombre positif est une perte.",
       "data": "Les rendements journaliers du portefeuille d'aujourd'hui sur 252 séances (simulation historique).",
-      "source": "market-engine, value_at_risk.py.",
+      "source": "Calculé par market-engine (le moteur de marché), module de VaR.",
       "standard": "F-RSK-02 ; P. Artzner et al., « Coherent Measures of Risk », Mathematical Finance 9(3), 1999 ; Comité de Bâle, Minimum capital requirements for market risk (BCBS d457), 2019."
     },
     {
@@ -981,7 +981,7 @@
       "lessonSlug": null,
       "method": "Somme des durées de couverture des contrats, en années (un contrat suivi six mois compte 0,5) ; elle divise les sinistres pour donner la fréquence.",
       "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres.",
-      "source": "risk-lab, tarification actuarielle (pricing_models.py, domain/pricing.py).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
       "standard": "F-ACT-01 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019."
     },
     {
@@ -993,7 +993,7 @@
       "lessonSlug": null,
       "method": "Somme des résultats positifs ÷ valeur absolue de la somme des résultats négatifs, nets de tous les coûts.",
       "data": "Les positions refermées du backtest.",
-      "source": "market-engine, moteur de backtest (domain/backtest/performance.py).",
+      "source": "Calculé par le moteur de backtest de market-engine (le moteur de marché).",
       "standard": "F-STR-13."
     },
     {
@@ -1053,7 +1053,7 @@
       "lessonSlug": null,
       "method": "Le coût pris en charge est min(sinistre, plafond) − franchise s'il est positif ; un sinistre sous la franchise ne coûte rien à l'assureur.",
       "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Franchise réglée à l'écran.",
-      "source": "risk-lab, tarification actuarielle (pricing_models.py, domain/pricing.py).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
       "standard": "F-ACT-03 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019, chap. 8."
     },
     {
@@ -1077,7 +1077,7 @@
       "lessonSlug": null,
       "method": "Paramètre λ du processus de Poisson des sauts du modèle de Merton : nombre moyen de sauts par an.",
       "data": "Réglé par l'administrateur ; valeurs par défaut documentées dans les paramètres des modèles de prix.",
-      "source": "market-engine, price_models.py::merton_step (mode Simulé).",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (modèle de Merton).",
       "standard": "F-MKT-02 ; R. C. Merton, « Option Pricing When Underlying Stock Returns Are Discontinuous », Journal of Financial Economics 3(1-2), 1976."
     },
     {
@@ -1089,7 +1089,7 @@
       "lessonSlug": null,
       "method": "Fréquence = nombre de sinistres / années d'exposition, sur le portefeuille ou par groupe de contrats ; prévue contrat par contrat par un modèle de Poisson.",
       "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres.",
-      "source": "risk-lab, tarification actuarielle (pricing_models.py, domain/pricing.py).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
       "standard": "F-ACT-01 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019."
     },
     {
@@ -1101,7 +1101,7 @@
       "lessonSlug": null,
       "method": "Valeur totale (liquidités + valeur investie) moins capital initial ; repart de zéro à une réinitialisation.",
       "data": "Les liquidités, les positions au dernier cours et le capital initial du portefeuille.",
-      "source": "core-api, PortfolioSummary.java.",
+      "source": "Calculé par core-api (le cœur de la plateforme), résumé du portefeuille.",
       "standard": "F-TRD-02."
     },
     {
@@ -1125,7 +1125,7 @@
       "lessonSlug": "les-options",
       "method": "Dérivées du prix de Black et Scholes : delta = ∂V/∂S, gamma = ∂²V/∂S², vega = ∂V/∂σ, theta = ∂V/∂t, rho = ∂V/∂r.",
       "data": "Les mêmes entrées que le prix : cours, prix d'exercice, échéance, volatilité historique, taux continu.",
-      "source": "market-engine, black_scholes.py::option_greeks.",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab (dérivées du modèle de Black et Scholes).",
       "standard": "F-OPT-02 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 19."
     },
     {
@@ -1149,7 +1149,7 @@
       "lessonSlug": null,
       "method": "Clôtures et volumes journaliers téléchargés chez la source citée, contrôlés (erreurs des devises corrigées, F-MKT-14), puis importés tels quels.",
       "data": "Les fichiers de task data:download (Yahoo Finance, Trésor américain, BCE, Bundesbank), avec leur manifeste et leur date de récupération.",
-      "source": "market-engine, history_import.py.",
+      "source": "Importé par market-engine (le moteur de marché) depuis les fichiers téléchargés.",
       "standard": "ADR-007 D9 ; règle d'or 19 (source, date, licence) ; data/raw/README.md."
     },
     {
@@ -1161,7 +1161,7 @@
       "lessonSlug": null,
       "method": "Clôtures reconstruites à rebours depuis le prix de référence par le modèle de l'instrument, avec une graine fixe ; volume nul ; étiquetées « Synthétique ».",
       "data": "Le prix de référence de l'instrument, sa volatilité et ses corrélations par défaut.",
-      "source": "market-engine, synthetic_history.py.",
+      "source": "Construit par market-engine (le moteur de marché) quand l'historique réel manque.",
       "standard": "F-MKT-12 ; règle d'or 6 (étiquette « Synthétique »)."
     },
     {
@@ -1173,7 +1173,7 @@
       "lessonSlug": null,
       "method": "Provision IBNR = charge finale estimée (Chain-Ladder ou Bornhuetter-Ferguson) − montants déjà connus, par année de survenance.",
       "data": "Les triangles livrés avec le paquet chainladder (RAA, GenIns, UK Motor) ou le triangle synthétique signalé.",
-      "source": "risk-lab, provisionnement (domain/reserving.py, paquet chainladder).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.",
       "standard": "F-ACT-10 et F-ACT-12 ; M. V. Wüthrich et M. Merz, Stochastic Claims Reserving Methods in Insurance, Wiley, 2008."
     },
     {
@@ -1185,7 +1185,7 @@
       "lessonSlug": null,
       "method": "Le portefeuille Ijara est repris du bilan publié de la banque islamique et compté parmi ses financements (avec Mourabaha et les autres financements).",
       "data": "Les comptes publiés des banques islamiques (rapports annuels, poste « Ijara »).",
-      "source": "risk-lab, bank_panel.py.",
+      "source": "Repris des comptes publiés par risk-lab (le laboratoire de risque).",
       "standard": "AAOIFI, Shari'ah Standard No. 9, Ijarah and Ijarah Muntahia Bittamleek ; F-ST-01."
     },
     {
@@ -1197,7 +1197,7 @@
       "lessonSlug": null,
       "method": "Moyenne, sur toutes les prévisions de la période de test, de la valeur absolue de la contribution SHAP de chaque variable.",
       "data": "Les contributions SHAP calculées sur chaque prévision hors échantillon du modèle retenu.",
-      "source": "ai-service, trend_explanations.py.",
+      "source": "Calculé par ai-service (le service d'IA), explications des prévisions.",
       "standard": "F-AI-05 ; S. M. Lundberg et S.-I. Lee, « A Unified Approach to Interpreting Model Predictions », NeurIPS 30, 2017."
     },
     {
@@ -1233,7 +1233,7 @@
       "lessonSlug": null,
       "method": "Gini = 1 − 2 × aire sous la courbe de Lorenz du tarif ; 0 pour un tarif qui ne classe rien.",
       "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Contrats de test, classés selon la prime prédite.",
-      "source": "risk-lab, tarification actuarielle (pricing_models.py, domain/pricing.py).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
       "standard": "F-ACT-05 ; E. W. Frees, G. Meyers et A. D. Cummings, « Summarizing Insurance Scores Using a Gini Index », JASA 106(495), 2011."
     },
     {
@@ -1245,7 +1245,7 @@
       "lessonSlug": "sharpe-et-sortino",
       "method": "Choix par la devise de référence du portefeuille : S&P 500 (USD), Euro Stoxx 50 (EUR), TUNINDEX (TND) ; pour une autre devise, l'indice le plus proche, signalé à l'écran.",
       "data": "Les clôtures journalières réelles de l'indice (historique Yahoo Finance, puis fil Réel différé).",
-      "source": "market-engine, risk_service.py (BENCHMARK_OF_CURRENCY).",
+      "source": "Choisi par market-engine (le moteur de marché) selon la devise du portefeuille.",
       "standard": "F-PRF-03 et F-RSK-07 ; CFA Institute, Global Investment Performance Standards (GIPS) 2020, comparaison à un indice de référence."
     },
     {
@@ -1317,7 +1317,7 @@
       "lessonSlug": null,
       "method": "Une ligne par mouvement de liquidités (capital, achat, vente, frais, réinitialisation), avec les liquidités après ; une base refuse toute modification ou suppression (déclencheur).",
       "data": "Les mouvements du portefeuille, dans leur ordre d'écriture.",
-      "source": "core-api, PortfolioTransactions (table en ajout seul).",
+      "source": "Tenu par core-api (le cœur de la plateforme), journal en ajout seul du portefeuille.",
       "standard": "SEC-04 ; ADR-012 D7 ; principe comptable du journal à entrées non effaçables."
     },
     {
@@ -1365,7 +1365,7 @@
       "lessonSlug": null,
       "method": "Autour d'une prévision, des exemples voisins sont tirés, le modèle les prédit, et une régression linéaire pondérée par la proximité les imite ; ses coefficients sont les poids de LIME.",
       "data": "La prévision expliquée, ses variables et un échantillon de voisins tirés avec une graine fixe.",
-      "source": "ai-service, trend_explanations.py et explication des décisions de l'agent (bibliothèque lime).",
+      "source": "Calculé par ai-service (le service d'IA), explications des prévisions et des décisions de l'agent (bibliothèque libre lime).",
       "standard": "F-AI-05 ; M. T. Ribeiro, S. Singh et C. Guestrin, « \"Why Should I Trust You?\" Explaining the Predictions of Any Classifier », ACM KDD, 2016."
     },
     {
@@ -1377,7 +1377,7 @@
       "lessonSlug": null,
       "method": "Part du portefeuille après l'ordre comparée à deux seuils par limite : avertissement (feu orange, ordre possible) et blocage (ordre qui alourdit la part refusé).",
       "data": "Les limites en vigueur (plateforme et compte), la composition avant et après l'ordre, la VaR.",
-      "source": "core-api, module risk (PreTradeEvaluation).",
+      "source": "Contrôlé par core-api (le cœur de la plateforme), contrôle du risque avant l'ordre.",
       "standard": "F-RSK-11 ; Comité de Bâle, Principles for effective risk data aggregation and risk reporting (BCBS 239), 2013."
     },
     {
@@ -1437,7 +1437,7 @@
       "lessonSlug": null,
       "method": "Marge = primes collectées − sinistres attendus, sur le portefeuille de contrats.",
       "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Primes du tarif retenu.",
-      "source": "risk-lab, tarification actuarielle (pricing_models.py, domain/pricing.py).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
       "standard": "F-ACT-08."
     },
     {
@@ -1449,7 +1449,7 @@
       "lessonSlug": null,
       "method": "Marge nette = marge d'intérêt (ou de financement) / total actif, sur le bilan de fin d'année ; sous scénario, recalculée après le choc de taux.",
       "data": "Les comptes publiés de la banque (BCT, EBA, rapports annuels).",
-      "source": "risk-lab, bank_panel.py et stress_chain.py.",
+      "source": "Calculé par risk-lab (le laboratoire de risque) : indicateurs des comptes publiés, puis chaîne du stress test.",
       "standard": "F-ST-01 et F-ST-06 ; FMI, Financial Soundness Indicators Compilation Guide, 2019."
     },
     {
@@ -1461,7 +1461,7 @@
       "lessonSlug": "fiche-matieres-premieres",
       "method": "En mode Simulé, prix suivant un processus d'Ornstein-Uhlenbeck (retour vers un prix de long terme) ; en mode Réel différé, cours du contrat à terme le plus proche.",
       "data": "Les paramètres réglés par l'administrateur ; les cotations différées de Yahoo Finance (contrats à terme du CME, de l'ICE).",
-      "source": "market-engine, price_models.py et real_delayed_feed.py.",
+      "source": "market-engine (le moteur de marché) : modèles de prix en mode Simulé, fil de cotations en mode Réel différé.",
       "standard": "F-MKT-03 ; E. S. Schwartz, « The Stochastic Behavior of Commodity Prices », Journal of Finance 52(3), 1997."
     },
     {
@@ -1497,7 +1497,7 @@
       "lessonSlug": "les-options",
       "method": "C = S·N(d1) − K·e^(−rT)·N(d2) pour un call, P = K·e^(−rT)·N(−d2) − S·N(−d1) pour un put, avec d1 = (ln(S/K) + (r + σ²/2)T)/(σ√T) et d2 = d1 − σ√T.",
       "data": "Le dernier cours de l'actif, le prix d'exercice, l'échéance en années, la volatilité historique annualisée et le taux continu de la devise (F-OPT-03).",
-      "source": "market-engine, options/black_scholes.py (Option Lab).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab (modèle de Black et Scholes).",
       "standard": "F-OPT-01 ; F. Black et M. Scholes, Journal of Political Economy 81(3), 1973 ; R. C. Merton, Bell Journal of Economics 4(1), 1973."
     },
     {
@@ -1557,7 +1557,7 @@
       "lessonSlug": "moyennes-mobiles",
       "method": "Momentum(t) = clôture(t) / clôture(t − n) − 1 ; la stratégie reste investie tant qu'il est positif.",
       "data": "Les clôtures journalières de l'instrument.",
-      "source": "market-engine, backtest/rules.py::momentum.",
+      "source": "Calculé par le moteur de backtest de market-engine (le moteur de marché).",
       "standard": "F-STR-01 ; N. Jegadeesh et S. Titman, « Returns to Buying Winners and Selling Losers », Journal of Finance 48(1), 1993."
     },
     {
@@ -1581,7 +1581,7 @@
       "lessonSlug": null,
       "method": "Le portefeuille Mourabaha est repris du bilan publié ; sous un choc de taux, sa marge, fixée au contrat, ne bouge pas.",
       "data": "Les comptes publiés des banques islamiques (poste « Mourabaha »).",
-      "source": "risk-lab, bank_panel.py et stress_chain.py (_margin_change).",
+      "source": "Repris des comptes publiés par risk-lab (le laboratoire de risque), puis recalculé par la chaîne du stress test (choc de taux).",
       "standard": "F-ST-06 ; AAOIFI, Shari'ah Standard No. 8, Murabahah."
     },
     {
@@ -1617,7 +1617,7 @@
       "lessonSlug": "value-at-risk",
       "method": "Niveau α de la VaR et de l'ES : la queue compte ⌈n × (1 − α)⌉ séances ; Floorlight affiche 95 % à 1 jour.",
       "data": "Les rendements journaliers du portefeuille d'aujourd'hui sur 252 séances.",
-      "source": "market-engine, value_at_risk.py::tail_size.",
+      "source": "Calculé par market-engine (le moteur de marché), module de VaR.",
       "standard": "F-RSK-02 ; P. Jorion, Value at Risk, 3e éd., McGraw-Hill, 2007 ; CLAUDE.md § 9 (niveau et horizon toujours affichés)."
     },
     {
@@ -1665,7 +1665,7 @@
       "lessonSlug": "fiche-obligations",
       "method": "Prix = somme des coupons et du remboursement actualisés ; en mode Réel différé, actualisés aux taux de la courbe officielle plus l'écart de crédit de l'émetteur.",
       "data": "Le coupon, l'échéance, la valeur de remboursement et l'écart de crédit de chaque obligation du catalogue ; la courbe officielle du jour.",
-      "source": "market-engine, bond_pricing.py et official_curve_provider.py.",
+      "source": "Calculé par market-engine (le moteur de marché), prix des obligations sur la courbe officielle.",
       "standard": "F-MKT-06 et F-ANA-11 ; F. J. Fabozzi, Bond Markets, Analysis, and Strategies, 10e éd., 2021."
     },
     {
@@ -1689,7 +1689,7 @@
       "lessonSlug": null,
       "method": "Parts w qui maximisent μ·w − (λ/2) wᵀΣw, avec Σw = 1, 0 ≤ w ≤ plafond, λ = 4 ; résolu par SLSQP.",
       "data": "Les rendements attendus du score des actifs et la covariance annuelle (Ledoit-Wolf sur 252 séances).",
-      "source": "ai-service, portfolio_optimisation.py.",
+      "source": "Calculé par ai-service (le service d'IA), module d'optimisation de portefeuille.",
       "standard": "F-AI-15 ; H. Markowitz, « Portfolio Selection », Journal of Finance 7(1), 1952."
     },
     {
@@ -1701,7 +1701,7 @@
       "lessonSlug": "les-options",
       "method": "À l'échéance, le call vaut max(S − K, 0) ; avant, son prix est celui de Black et Scholes ; le gain net retire la prime payée.",
       "data": "Le cours de l'actif, le prix d'exercice choisi, l'échéance, la volatilité historique et le taux de la devise.",
-      "source": "market-engine, Option Lab (options/black_scholes.py, options/strategies.py).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
       "standard": "F-OPT-01 et F-EDU-19 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 10."
     },
     {
@@ -1713,7 +1713,7 @@
       "lessonSlug": "les-options",
       "method": "À l'échéance, le put vaut max(K − S, 0) ; avant, son prix est celui de Black et Scholes ; le gain net retire la prime payée.",
       "data": "Le cours de l'actif, le prix d'exercice choisi, l'échéance, la volatilité historique et le taux de la devise.",
-      "source": "market-engine, Option Lab (options/black_scholes.py).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab (modèle de Black et Scholes).",
       "standard": "F-OPT-01 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 10."
     },
     {
@@ -1749,7 +1749,7 @@
       "lessonSlug": "passer-son-premier-ordre",
       "method": "Un ordre accepté reste en attente tant que la place est fermée ou que sa limite ou son seuil n'est pas atteint ; chaque nouveau cours le réexamine.",
       "data": "Les ordres du compte, les derniers cours et les calendriers des places.",
-      "source": "core-api, module trading (OrderExecution).",
+      "source": "Tenu par core-api (le cœur de la plateforme), exécution des ordres.",
       "standard": "F-TRD-07 ; ADR-012 ; ADR-107 D2 (un ordre posé dans un autre mode est suspendu)."
     },
     {
@@ -1821,7 +1821,7 @@
       "lessonSlug": "suivre-son-portefeuille",
       "method": "Valeur au dernier cours, convertie au taux du moment, moins la base de coût de la quantité ouverte (frais d'achat compris), en montant et en pourcentage de la base.",
       "data": "Les positions ouvertes, leurs bases de coût, les derniers cours et les taux de change.",
-      "source": "core-api, PortfolioValuation.java (PositionView).",
+      "source": "Calculé par core-api (le cœur de la plateforme), valorisation de chaque position.",
       "standard": "F-TRD-11 ; F-TRD-09 (base de coût)."
     },
     {
@@ -1833,7 +1833,7 @@
       "lessonSlug": "suivre-son-portefeuille",
       "method": "À chaque vente : part du flux de la vente (montant moins frais, en devise du portefeuille) moins la part de la base de coût libérée (coût moyen pondéré) ; comprend les frais et l'effet de change.",
       "data": "Les exécutions de vente, la base de coût de la position et les taux de change du moment.",
-      "source": "core-api, Position.java et PortfolioLedgerService.",
+      "source": "Calculé par core-api (le cœur de la plateforme) à chaque vente, dans le journal du portefeuille.",
       "standard": "F-TRD-09 ; méthode du coût moyen pondéré."
     },
     {
@@ -1857,7 +1857,7 @@
       "lessonSlug": null,
       "method": "Parts telles que chaque ligne porte 1/n du risque total, trouvées par descente cyclique sur les coordonnées.",
       "data": "La covariance annuelle des lignes (Ledoit-Wolf sur 252 rendements logarithmiques).",
-      "source": "ai-service, portfolio_optimisation.py.",
+      "source": "Calculé par ai-service (le service d'IA), module d'optimisation de portefeuille.",
       "standard": "F-AI-14 ; S. Maillard, T. Roncalli et J. Teïletche, Journal of Portfolio Management 36(4), 2010."
     },
     {
@@ -1881,7 +1881,7 @@
       "lessonSlug": null,
       "method": "Contribution de chaque ligne au risque du portefeuille : poids × (covariance × poids) de la ligne / variance du portefeuille ; les parts font 100 %.",
       "data": "Les poids des positions et la covariance annuelle (Ledoit-Wolf sur 252 rendements logarithmiques).",
-      "source": "ai-service, portfolio_optimisation.py (parité de risque) et décomposition d'une proposition.",
+      "source": "Calculé par ai-service (le service d'IA), optimisation de portefeuille (parité de risque) et décomposition d'une proposition.",
       "standard": "F-AI-14 et F-AI-20 ; S. Maillard, T. Roncalli et J. Teïletche, « The Properties of Equally Weighted Risk Contribution Portfolios », Journal of Portfolio Management 36(4), 2010."
     },
     {
@@ -1929,7 +1929,7 @@
       "lessonSlug": "couverture-et-paires",
       "method": "Les premières séances de la période réservées à l'estimation (moyenne et écart de la paire, ratio de couverture) ; la stratégie n'agit qu'ensuite, sur des séances que le modèle n'a pas vues.",
       "data": "Les clôtures journalières des deux instruments sur la période de formation.",
-      "source": "market-engine, pairs/model.py et hedging.py.",
+      "source": "Calculé par market-engine (le moteur de marché), trading de paires et couverture.",
       "standard": "F-STR-07 et F-STR-06 ; E. Gatev, W. N. Goetzmann et K. G. Rouwenhorst, « Pairs Trading », Review of Financial Studies 19(3), 2006."
     },
     {
@@ -1965,7 +1965,7 @@
       "lessonSlug": null,
       "method": "Le coût pris en charge est min(sinistre, plafond) − franchise s'il est positif ; la part couverte est la moyenne de ce coût sur les sinistres observés, rapportée à leur coût moyen.",
       "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Plafond et franchise réglés à l'écran.",
-      "source": "risk-lab, tarification actuarielle (pricing_models.py, domain/pricing.py).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
       "standard": "F-ACT-03 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019, chap. 8."
     },
     {
@@ -2001,7 +2001,7 @@
       "lessonSlug": "lire-un-prix",
       "method": "1 point de base = 0,01 % = 0,0001 ; un écart de taux ou de prix en points de base est la différence × 10 000.",
       "data": "Les taux, écarts de crédit et sensibilités affichés (DV01, écart de crédit d'une obligation).",
-      "source": "market-engine, bond_pricing.py (BASIS_POINT = 0,0001).",
+      "source": "Convention des calculs d'obligations de market-engine (le moteur de marché) : 1 point de base = 0,0001.",
       "standard": "F-RSK-10 ; F. J. Fabozzi, Bond Markets, Analysis, and Strategies, 10e éd., Pearson, 2021."
     },
     {
@@ -2061,7 +2061,7 @@
       "lessonSlug": null,
       "method": "Prime commerciale = prime pure / (1 − part des frais − part du bénéfice).",
       "data": "La prime pure du contrat et les chargements réglés à l'écran (frais, bénéfice).",
-      "source": "risk-lab, tarification actuarielle (pricing_models.py, domain/pricing.py).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
       "standard": "F-ACT-04 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019."
     },
     {
@@ -2073,7 +2073,7 @@
       "lessonSlug": "les-options",
       "method": "Prix de l'option au moment de l'achat, donné par Black et Scholes pour un call ou un put européen ; multiplié par la quantité, il est la perte maximale de l'acheteur.",
       "data": "Le cours de l'actif, le prix d'exercice, l'échéance, la volatilité historique et le taux de la devise.",
-      "source": "market-engine, Option Lab (options/black_scholes.py).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab (modèle de Black et Scholes).",
       "standard": "F-OPT-01 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 10 et 15."
     },
     {
@@ -2109,7 +2109,7 @@
       "lessonSlug": null,
       "method": "Prix d'une obligation : ses flux (coupons, remboursement) actualisés aux taux zéro de la courbe officielle du jour, plus l'écart de crédit de l'émetteur ; daté de midi UTC du jour de la courbe.",
       "data": "La dernière courbe officielle publiée (Trésor américain, BCE, Bundesbank), ajustée par Nelson-Siegel, et les caractéristiques de l'obligation.",
-      "source": "market-engine, official_curve_provider.py (mode Réel différé).",
+      "source": "Calculé par market-engine (le moteur de marché) sur la courbe officielle du jour (mode Réel différé).",
       "standard": "F-MKT-04 et F-MKT-06 ; C. R. Nelson et A. F. Siegel, Journal of Business 60(4), 1987 ; règle d'or 19 (ADR-034)."
     },
     {
@@ -2121,7 +2121,7 @@
       "lessonSlug": null,
       "method": "Niveau θ vers lequel le processus d'Ornstein-Uhlenbeck ramène le prix (ou son logarithme) d'une matière première.",
       "data": "Réglé par l'administrateur ; par défaut le prix de référence de l'instrument.",
-      "source": "market-engine, price_models.py::ornstein_uhlenbeck_step.",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (processus d'Ornstein-Uhlenbeck).",
       "standard": "F-MKT-03 ; E. S. Schwartz, « The Stochastic Behavior of Commodity Prices », Journal of Finance 52(3), 1997."
     },
     {
@@ -2133,7 +2133,7 @@
       "lessonSlug": "les-options",
       "method": "Choisi par l'utilisateur dans l'Option Lab ; il entre dans le prix (Black et Scholes) et dans le gain à l'échéance.",
       "data": "Le prix d'exercice saisi et le cours de l'actif.",
-      "source": "market-engine, Option Lab (options/black_scholes.py).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab (modèle de Black et Scholes).",
       "standard": "F-OPT-01 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 10."
     },
     {
@@ -2205,7 +2205,7 @@
       "lessonSlug": null,
       "method": "Prix produit à chaque pas par le modèle de l'instrument : GBM, Merton à sauts, Ornstein-Uhlenbeck ou Nelson-Siegel pour les taux, chocs corrélés par Cholesky.",
       "data": "Les paramètres réglés par l'administrateur et le dernier prix ; aucune cotation.",
-      "source": "market-engine, price_models.py (mode Simulé).",
+      "source": "Produit par les modèles de prix de market-engine (le moteur de marché), mode Simulé.",
       "standard": "F-MKT-01 à F-MKT-05 ; règle d'or 19 (catégorie « simulée », étiquette « Simulé »)."
     },
     {
@@ -2217,7 +2217,7 @@
       "lessonSlug": null,
       "method": "Capital(t) = capital de départ + t × primes nettes − charge cumulée ; part des simulations où il touche zéro une fin d'année, avec son intervalle de Wilson.",
       "data": "Le nombre de contrats, la fréquence, la loi lognormale des coûts, la franchise, le plafond et le capital réglés.",
-      "source": "risk-lab, domain/ruin.py (Monte Carlo, graine fixée).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), simulation de Monte Carlo à graine fixée.",
       "standard": "F-ACT-14 et F-ACT-15 ; S. Asmussen et H. Albrecher, Ruin Probabilities, 2e éd., World Scientific, 2010."
     },
     {
@@ -2241,7 +2241,7 @@
       "lessonSlug": null,
       "method": "Longueur moyenne du chemin qui isole la séance dans 100 arbres d'isolement construits par coupes aléatoires (graine 42) ; plus elle est courte, plus la séance est inhabituelle.",
       "data": "Les variables journalières de l'instrument (celles de F-AI-01), sur au moins 252 séances passées ; forêt réentraînée chaque trimestre.",
-      "source": "ai-service, anomaly_detection.py (scikit-learn IsolationForest).",
+      "source": "Calculé par ai-service (le service d'IA), détection d'anomalies (Isolation Forest de la bibliothèque scikit-learn).",
       "standard": "F-AI-08 ; F. T. Liu, K. M. Ting et Z.-H. Zhou, « Isolation Forest », IEEE ICDM, 2008."
     },
     {
@@ -2289,7 +2289,7 @@
       "lessonSlug": "couverture-et-paires",
       "method": "h* = covariance(rendements de la position, rendements de la couverture) / variance(rendements de la couverture), estimé sur la période de formation.",
       "data": "Les rendements journaliers simples de la position et de l'instrument de couverture sur la période de formation.",
-      "source": "market-engine, hedging.py::estimate_hedge.",
+      "source": "Calculé par market-engine (le moteur de marché), module de couverture.",
       "standard": "F-STR-05 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 3 (ratio de couverture de variance minimale)."
     },
     {
@@ -2313,7 +2313,7 @@
       "lessonSlug": null,
       "method": "Fonds propres réglementaires divisés par les actifs pondérés par les risques (crédit, marché, opérationnel) ; seuil de 10 % en Tunisie.",
       "data": "Les comptes publiés de la banque et, sous scénario, les pertes et actifs pondérés projetés.",
-      "source": "risk-lab, bank_panel.py et stress_chain.py.",
+      "source": "Calculé par risk-lab (le laboratoire de risque) : indicateurs des comptes publiés, puis chaîne du stress test.",
       "standard": "F-ST-01 ; Banque centrale de Tunisie, circulaire 2018-06 (normes d'adéquation des fonds propres) ; Comité de Bâle, Bâle III, 2010 (révisé 2011)."
     },
     {
@@ -2325,7 +2325,7 @@
       "lessonSlug": "sharpe-et-sortino",
       "method": "(252 × rendement journalier moyen − taux sans risque) ÷ semi-écart à la baisse annualisé : racine de la moyenne des carrés des écarts négatifs au taux sans risque journalier, × √252.",
       "data": "Les rendements journaliers du portefeuille d'aujourd'hui sur 252 séances et le taux directeur de sa devise (0 sans taux suivi, dit à l'écran).",
-      "source": "market-engine, risk_metrics.py::sortino_ratio.",
+      "source": "Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.",
       "standard": "F-RSK-05 ; F. A. Sortino et L. N. Price, « Performance Measurement in a Downside Risk Framework », Journal of Investing 3(3), 1994."
     },
     {
@@ -2337,7 +2337,7 @@
       "lessonSlug": null,
       "method": "Ratio = sinistres / primes collectées, sur le portefeuille ou un groupe de contrats.",
       "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Primes du tarif retenu.",
-      "source": "risk-lab, tarification actuarielle (pricing_models.py, domain/pricing.py).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
       "standard": "F-ACT-08 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019."
     },
     {
@@ -2349,7 +2349,7 @@
       "lessonSlug": null,
       "method": "Cours relevé chez le fournisseur par intervalles et publié avec l'heure du cours chez lui ; le délai propre de la place est affiché quand il est publié.",
       "data": "Les cotations de Yahoo Finance (actions, indices, devises, matières premières) et de la BCT (dinar).",
-      "source": "market-engine, real_delayed_feed.py (mode Réel différé).",
+      "source": "Relevé par market-engine (le moteur de marché), mode Réel différé.",
       "standard": "ADR-010 et ADR-034 (catégorie « cotation différée ») ; règle d'or 19."
     },
     {
@@ -2385,7 +2385,7 @@
       "lessonSlug": null,
       "method": "Les ordres en attente sont annulés, les positions retirées sans être vendues et les liquidités remises au capital initial ; le journal garde tout.",
       "data": "Le portefeuille, ses ordres et ses positions.",
-      "source": "core-api, module portfolio (PortfolioReset).",
+      "source": "Fait par core-api (le cœur de la plateforme), à la demande du titulaire du portefeuille.",
       "standard": "ADR-012 D7."
     },
     {
@@ -2397,7 +2397,7 @@
       "lessonSlug": null,
       "method": "Horloge virtuelle partant d'une date passée, avancée à la vitesse réglée ; dans la journée, le prix suit un chemin contraint par l'ouverture, les extrêmes et la clôture réels.",
       "data": "Les bougies journalières réelles de l'historique importé.",
-      "source": "market-engine, replay.py et replay_feed.py (mode Rejeu historique).",
+      "source": "Produit par market-engine (le moteur de marché), mode Rejeu historique.",
       "standard": "F-MKT-15 et F-MKT-16 ; ADR-107 D2 (un ordre posé dans un autre mode n'y est jamais exécuté)."
     },
     {
@@ -2457,7 +2457,7 @@
       "lessonSlug": null,
       "method": "Valeur à la dernière séance du mois ÷ valeur à la dernière séance du mois précédent − 1 ; le premier mois part du capital de départ.",
       "data": "La courbe de valeur, une valeur par séance.",
-      "source": "market-engine, moteur de backtest (domain/backtest/explanation.py).",
+      "source": "Calculé par le moteur de backtest de market-engine (le moteur de marché).",
       "standard": "F-STR-10 ; premier et dernier mois éventuellement partiels."
     },
     {
@@ -2505,7 +2505,7 @@
       "lessonSlug": "rsi-macd-bollinger",
       "method": "Achat quand la clôture passe sous la bande basse de Bollinger (moyenne − k écarts-types), vente quand elle repasse au-dessus de sa moyenne mobile simple.",
       "data": "Les clôtures journalières de l'instrument ; période et largeur des bandes réglées.",
-      "source": "market-engine, bibliothèque de stratégies (backtest/library.py).",
+      "source": "Bibliothèque de stratégies de market-engine (le moteur de marché), jouée par son moteur de backtest.",
       "standard": "F-ANA-04 et F-STR-03 ; J. Bollinger, Bollinger on Bollinger Bands, McGraw-Hill, 2001."
     },
     {
@@ -2517,7 +2517,7 @@
       "lessonSlug": null,
       "method": "Moyenne de la taille logarithmique d'un saut du modèle de Merton (loi normale des sauts).",
       "data": "Réglé par l'administrateur ; valeur par défaut documentée.",
-      "source": "market-engine, price_models.py::merton_step.",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (modèle de Merton).",
       "standard": "F-MKT-02 ; R. C. Merton, Journal of Financial Economics 3(1-2), 1976."
     },
     {
@@ -2541,7 +2541,7 @@
       "lessonSlug": "diversifier",
       "method": "Sur 100 : 50 points pour le nombre effectif de positions (1 ÷ HHI, jusqu'à 10), 25 pour les classes d'actifs détenues, 25 pour des corrélations faibles.",
       "data": "Les parts des positions, leurs classes d'actifs et les corrélations de leurs rendements.",
-      "source": "market-engine (domain/diversification.py).",
+      "source": "Calculé par market-engine (le moteur de marché), analyse de diversification.",
       "standard": "F-RSK-12 ; indice de Herfindahl-Hirschman (F-RSK-08)."
     },
     {
@@ -2613,7 +2613,7 @@
       "lessonSlug": "taux-inflation-et-marches",
       "method": "DV01 = duration modifiée × prix × 0,0001 × quantité : la perte pour une hausse de 1 point de base de tous les taux.",
       "data": "Les obligations détenues, leur prix, leur duration modifiée et leur quantité.",
-      "source": "market-engine, risk_service.py::_bond_risk.",
+      "source": "Calculé par market-engine (le moteur de marché), analyse de risque des obligations du portefeuille.",
       "standard": "F-RSK-10 ; F. J. Fabozzi, Bond Markets, Analysis, and Strategies, 10e éd., Pearson, 2021."
     },
     {
@@ -2637,7 +2637,7 @@
       "lessonSlug": null,
       "method": "Compte des services dont la dernière sonde Prometheus (up) répond, sur le nombre de services surveillés ; la disponibilité sur 24 h est la part des relevés où le service répondait.",
       "data": "Les relevés up de Prometheus pour chaque service.",
-      "source": "Prometheus et core-api (PrometheusPlatformMetrics.java).",
+      "source": "Mesuré par Prometheus, lu par core-api (le cœur de la plateforme) pour l'écran de supervision.",
       "standard": "Google, Site Reliability Engineering, O'Reilly, 2016, chap. 4 (objectifs de disponibilité)."
     },
     {
@@ -2649,7 +2649,7 @@
       "lessonSlug": "strategies-d-options",
       "method": "Cours de l'actif à l'échéance où le gain de la stratégie, primes payées et reçues comprises, vaut zéro ; lu sur la courbe de gain à l'échéance de la stratégie.",
       "data": "Les jambes de la stratégie (sens, type, prix d'exercice, quantité) et les primes calculées par Black et Scholes.",
-      "source": "market-engine, options/strategies.py (Option Lab).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
       "standard": "F-OPT-04 et F-EDU-20 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 12."
     },
     {
@@ -2673,7 +2673,7 @@
       "lessonSlug": null,
       "method": "Valeur du portefeuille d'aujourd'hui (mêmes quantités) recalculée à chaque séance passée, convertie au taux du jour ; ses rendements journaliers servent à la VaR, l'ES et la volatilité.",
       "data": "Les clôtures des 252 dernières séances de chaque position et les taux de change du jour.",
-      "source": "market-engine, portfolio_history.py.",
+      "source": "Calculé par market-engine (le moteur de marché), historique du portefeuille d'aujourd'hui.",
       "standard": "F-RSK-01 ; P. Jorion, Value at Risk, 3e éd., McGraw-Hill, 2007, chap. 10."
     },
     {
@@ -2685,7 +2685,7 @@
       "lessonSlug": "strategies-d-options",
       "method": "Gain à l'échéance = gain de l'option achetée − gain de l'option vendue − prime nette ; gain et perte plafonnés par l'écart entre les deux prix d'exercice.",
       "data": "Les deux prix d'exercice, l'échéance, le cours, la volatilité historique et le taux (primes de Black et Scholes).",
-      "source": "market-engine, Option Lab (options/strategies.py).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
       "standard": "F-OPT-04 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 12."
     },
     {
@@ -2733,7 +2733,7 @@
       "lessonSlug": "strategies-d-options",
       "method": "Gain à l'échéance = |S − K| − primes du call et du put ; deux seuils de rentabilité : K ± somme des primes.",
       "data": "Le cours, le prix d'exercice, l'échéance, la volatilité historique et le taux (primes de Black et Scholes).",
-      "source": "market-engine, Option Lab (options/strategies.py).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
       "standard": "F-OPT-04 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 12."
     },
     {
@@ -2769,7 +2769,7 @@
       "lessonSlug": null,
       "method": "Chaque instrument du catalogue reçoit un code unique, repris du symbole de sa place quand il existe.",
       "data": "Le catalogue des instruments de Floorlight.",
-      "source": "market-engine, catalogue (CatalogueRepository).",
+      "source": "Catalogue des instruments de market-engine (le moteur de marché).",
       "standard": "ADR-009 (catalogue élargi) ; convention interne de Floorlight."
     },
     {
@@ -2793,7 +2793,7 @@
       "lessonSlug": "fiche-devises",
       "method": "Taux A/B = taux A/USD × taux USD/B, quand ni A/B ni B/A n'est dans le catalogue ; la conversion est tracée.",
       "data": "Les taux de change du fil (Yahoo Finance, BCT pour le dinar).",
-      "source": "core-api, CurrencyCrossing.java.",
+      "source": "Calculé par core-api (le cœur de la plateforme), conversion des devises.",
       "standard": "F-TRD-01 ; ISO 4217 (codes des devises)."
     },
     {
@@ -2804,8 +2804,8 @@
       "category": "DATA",
       "lessonSlug": null,
       "method": "Réponses 5xx divisées par toutes les réponses du service sur les 5 dernières minutes (débits Prometheus), hors santé et collecte des métriques.",
-      "data": "Les compteurs de requêtes HTTP de chaque service (http_server_requests_seconds_count).",
-      "source": "Prometheus et core-api (PrometheusPlatformMetrics.java).",
+      "data": "Les compteurs de requêtes HTTP de chaque service, relevés par Prometheus.",
+      "source": "Mesuré par Prometheus, lu par core-api (le cœur de la plateforme) pour l'écran de supervision.",
       "standard": "Google, Site Reliability Engineering, O'Reilly, 2016, chap. 6 (les quatre signaux : erreurs)."
     },
     {
@@ -2841,7 +2841,7 @@
       "lessonSlug": null,
       "method": "Positions gagnantes ÷ positions refermées. Une position va d'un achat à la vente qui ramène la quantité à zéro.",
       "data": "Le journal des ordres du backtest (prix exécutés, courtage).",
-      "source": "market-engine, moteur de backtest (domain/backtest/performance.py).",
+      "source": "Calculé par le moteur de backtest de market-engine (le moteur de marché).",
       "standard": "F-STR-13 ; appariement au coût moyen F-STR-09."
     },
     {
@@ -2901,7 +2901,7 @@
       "lessonSlug": "couverture-et-paires",
       "method": "Écart réduit z = (écart du jour − moyenne) / écart-type, estimés sur la formation ; entrée au-delà du seuil, sortie au retour vers 0, frais du modèle d'exécution compris.",
       "data": "Les clôtures journalières des deux instruments (formation puis période de trading).",
-      "source": "market-engine, pairs/model.py et pairs/engine.py.",
+      "source": "Calculé par market-engine (le moteur de marché), trading de paires (modèle puis backtest).",
       "standard": "F-STR-07 et F-STR-08 ; E. Gatev, W. N. Goetzmann et K. G. Rouwenhorst, Review of Financial Studies 19(3), 2006."
     },
     {
@@ -2925,7 +2925,7 @@
       "lessonSlug": null,
       "method": "Les montants cumulés C(i, k) sont rangés par année de survenance i (lignes) et par âge de développement k (colonnes) ; les cases futures sont celles que Chain-Ladder complète.",
       "data": "Les triangles livrés avec le paquet chainladder (RAA, GenIns, UK Motor) ou le triangle synthétique signalé.",
-      "source": "risk-lab, provisionnement (domain/reserving.py, paquet chainladder).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.",
       "standard": "F-ACT-10 ; M. V. Wüthrich et M. Merz, Stochastic Claims Reserving Methods in Insurance, Wiley, 2008."
     },
     {
@@ -2961,7 +2961,7 @@
       "lessonSlug": null,
       "method": "Somme, pour chaque position ouverte, de quantité × dernier cours × taux de change vers la devise de référence ; base de coût si un cours ou un taux manque (valeur dite estimée).",
       "data": "Les positions ouvertes, les derniers cours reçus et les taux de change du moment.",
-      "source": "core-api, PortfolioValuation.java.",
+      "source": "Calculé par core-api (le cœur de la plateforme), valorisation du portefeuille.",
       "standard": "F-TRD-02 ; F-TRD-01 (conversion)."
     },
     {
@@ -3009,7 +3009,7 @@
       "lessonSlug": "value-at-risk",
       "method": "Rangement des 252 rendements journaliers du pire au meilleur ; la VaR à 95 % est la perte du 13e pire (⌈5 % × 252⌉) ; un nombre positif est une perte.",
       "data": "Les rendements journaliers du portefeuille d'aujourd'hui sur 252 séances (simulation historique).",
-      "source": "market-engine, value_at_risk.py::historical_loss.",
+      "source": "Calculé par market-engine (le moteur de marché), module de VaR (simulation historique).",
       "standard": "F-RSK-02 ; P. Jorion, Value at Risk, 3e éd., 2007 ; Comité de Bâle, Amendment to the Capital Accord to Incorporate Market Risks, 1996."
     },
     {
@@ -3045,7 +3045,7 @@
       "lessonSlug": null,
       "method": "Valeur totale au dernier cours moins valeur totale à la clôture de la veille, en montant et en part de la valeur de la veille.",
       "data": "Les positions, les derniers cours, les clôtures de la veille et les taux de change.",
-      "source": "core-api, PortfolioValuation.java et interface (tableau de bord).",
+      "source": "Calculé par core-api (le cœur de la plateforme), valorisation du portefeuille, affiché sur le tableau de bord.",
       "standard": "F-TRD-02 ; F-MKT-10 (variation depuis la clôture)."
     },
     {
@@ -3069,7 +3069,7 @@
       "lessonSlug": "value-at-risk",
       "method": "10 000 journées tirées d'une loi normale multivariée (volatilités et corrélations estimées, décomposition de Cholesky, graine fixe) ; la VaR est le quantile de perte du portefeuille.",
       "data": "Les rendements journaliers des positions sur 252 séances (volatilités, corrélations) et les valeurs du jour.",
-      "source": "market-engine, value_at_risk.py::monte_carlo_loss.",
+      "source": "Calculé par market-engine (le moteur de marché), module de VaR (simulation de Monte Carlo).",
       "standard": "F-RSK-04 ; P. Glasserman, Monte Carlo Methods in Financial Engineering, Springer, 2003, chap. 9."
     },
     {
@@ -3081,7 +3081,7 @@
       "lessonSlug": "value-at-risk",
       "method": "VaR = −(μ + z·σ) × valeur, avec μ et σ la moyenne et l'écart-type des rendements journaliers et z le quantile de la loi normale (−1,645 à 95 %).",
       "data": "Les rendements journaliers du portefeuille d'aujourd'hui sur 252 séances.",
-      "source": "market-engine, value_at_risk.py::parametric_loss.",
+      "source": "Calculé par market-engine (le moteur de marché), module de VaR (méthode paramétrique).",
       "standard": "F-RSK-03 ; J.P. Morgan/Reuters, RiskMetrics — Technical Document, 4e éd., 1996."
     },
     {
@@ -3105,7 +3105,7 @@
       "lessonSlug": "backtester-sans-se-tromper",
       "method": "Séparation dans le temps : réglage sur les premières séances, jugement sur les suivantes seulement (walk-forward, avec purge de l'horizon de prévision).",
       "data": "Les séances de l'historique, découpées en fenêtres successives d'apprentissage et de test.",
-      "source": "ai-service (walk_forward.py) et market-engine (couverture, paires).",
+      "source": "Appliqué par ai-service (le service d'IA) (validation walk-forward) et par market-engine (le moteur de marché) (couverture, paires).",
       "standard": "F-AI-02 ; M. López de Prado, Advances in Financial Machine Learning, Wiley, 2018, chap. 7."
     },
     {
@@ -3117,7 +3117,7 @@
       "lessonSlug": null,
       "method": "Paramètre κ des processus d'Ornstein-Uhlenbeck et de Vasicek : l'écart à l'équilibre se réduit de moitié en ln(2)/κ années.",
       "data": "Réglé par l'administrateur ; par défaut estimé ou documenté par instrument.",
-      "source": "market-engine, price_models.py::ornstein_uhlenbeck_step.",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (processus d'Ornstein-Uhlenbeck).",
       "standard": "F-MKT-03 ; O. Vasicek, « An Equilibrium Characterization of the Term Structure », Journal of Financial Economics 5(2), 1977."
     },
     {
@@ -3129,7 +3129,7 @@
       "lessonSlug": null,
       "method": "Secondes rejouées par seconde réelle, de 1 à 1 000 ; une séance de New York (6 h 30) dure 23,4 s à ×1 000.",
       "data": "Le réglage de l'administrateur.",
-      "source": "market-engine, ReplayClock (mode Rejeu historique).",
+      "source": "Horloge du rejeu de market-engine (le moteur de marché), mode Rejeu historique.",
       "standard": "F-MKT-16 et F-ADM-04."
     },
     {
