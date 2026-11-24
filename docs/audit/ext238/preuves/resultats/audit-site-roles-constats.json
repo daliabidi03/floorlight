@@ -1,0 +1,106 @@
+{
+ "client": [
+  {
+   "excerpt": "1 : .bg-transparent",
+   "kind": "axe dark label-content-name-mismatch",
+   "page": "/portfolios"
+  },
+  {
+   "excerpt": "1 : .bg-transparent",
+   "kind": "axe light label-content-name-mismatch",
+   "page": "/portfolios"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.min-h-10[href$=\\\"markets\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/sources"
+  },
+  {
+   "excerpt": "1 : .px-2\\\\.5 > span",
+   "kind": "axe dark color-contrast",
+   "page": "/"
+  },
+  {
+   "excerpt": "6 px",
+   "kind": "débordement à 320 px",
+   "page": "/markets/places"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.whitespace-nowrap[href$=\\\"markets\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/about"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text[href$=\\\"markets\\\"][data-state=\\\"closed\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/discover"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.whitespace-nowrap[href$=\\\"markets\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/discover/trading-floor"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text[href$=\\\"markets\\\"][data-state=\\\"closed\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/learn"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.min-h-10[href$=\\\"markets\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/sources#credits"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.min-h-10[href$=\\\"markets\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/learn/lecon-exemple"
+  }
+ ],
+ "administrateur": [
+  {
+   "excerpt": "1 : .px-2\\\\.5 > span",
+   "kind": "axe dark color-contrast",
+   "page": "/"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.whitespace-nowrap[href$=\\\"markets\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/about"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text[href$=\\\"markets\\\"][data-state=\\\"closed\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/discover"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.whitespace-nowrap[href$=\\\"markets\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/discover/trading-floor"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text[href$=\\\"markets\\\"][data-state=\\\"closed\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/learn"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.min-h-10[href$=\\\"markets\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/sources"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.min-h-10[href$=\\\"markets\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/sources#credits"
+  },
+  {
+   "excerpt": "6 px",
+   "kind": "débordement à 320 px",
+   "page": "/markets/places"
+  },
+  {
+   "excerpt": "5 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.min-h-10[href$=\\\"markets\\\"]",
+   "kind": "axe dark color-contrast",
+   "page": "/learn/lecon-exemple"
+  }
+ ]
+}

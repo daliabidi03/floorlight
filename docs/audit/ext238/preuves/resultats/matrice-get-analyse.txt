@@ -1,0 +1,31 @@
+statuts : {200: 545, 204: 3, 400: 47, 401: 219, 403: 277, 404: 135, 406: 20, 422: 4}
+écarts : 24
+   ('INSTRUCTOR', 400, ('core-api', 'GET', '/api/v1/protections'), 'perm', ['order:place'])
+   ('ANALYST', 400, ('core-api', 'GET', '/api/v1/protections'), 'perm', ['order:place'])
+   ('INSTRUCTOR', 400, ('core-api', 'GET', '/api/v1/orders'), 'perm', ['order:place'])
+   ('ANALYST', 400, ('core-api', 'GET', '/api/v1/orders'), 'perm', ['order:place'])
+   ('ANONYMOUS', 200, ('core-api', 'GET', '/api/v1/public/academy'), 'rule', '')
+   ('ANONYMOUS', 200, ('core-api', 'GET', '/api/v1/public/academy/sample-lesson'), 'rule', '')
+   ('ANONYMOUS', 200, ('core-api', 'GET', '/api/v1/platform/info'), 'rule', '')
+   ('ANONYMOUS', 200, ('core-api', 'GET', '/api/v1/glossary'), 'rule', '')
+   ('INSTRUCTOR', 406, ('core-api', 'GET', '/api/v1/executions/export'), 'perm', ['portfolio:manage'])
+   ('ANALYST', 406, ('core-api', 'GET', '/api/v1/executions/export'), 'perm', ['portfolio:manage'])
+   ('INSTRUCTOR', 406, ('core-api', 'GET', '/api/v1/executions/export/dictionary'), 'perm', ['portfolio:manage'])
+   ('ANALYST', 406, ('core-api', 'GET', '/api/v1/executions/export/dictionary'), 'perm', ['portfolio:manage'])
+   ('ANONYMOUS', 200, ('core-api', 'GET', '/api/v1/auth/oidc/providers'), 'rule', '')
+   ('TRADER', 400, ('core-api', 'GET', '/api/v1/admin/users/export'), 'perm', ['user:read'])
+   ('INSTRUCTOR', 400, ('core-api', 'GET', '/api/v1/admin/users/export'), 'perm', ['user:read'])
+   ('ANALYST', 400, ('core-api', 'GET', '/api/v1/admin/users/export'), 'perm', ['user:read'])
+   ('TRADER', 406, ('core-api', 'GET', '/api/v1/admin/audit-logs/export'), 'perm', ['audit:read'])
+   ('INSTRUCTOR', 406, ('core-api', 'GET', '/api/v1/admin/audit-logs/export'), 'perm', ['audit:read'])
+   ('ANALYST', 406, ('core-api', 'GET', '/api/v1/admin/audit-logs/export'), 'perm', ['audit:read'])
+   ('ANONYMOUS', 403, ('market-engine', 'GET', '/api/v1/market/public/instruments/{symbol}/candles'), 'public', None)
+   ('TRADER', 403, ('market-engine', 'GET', '/api/v1/market/public/instruments/{symbol}/candles'), 'public', None)
+   ('INSTRUCTOR', 403, ('market-engine', 'GET', '/api/v1/market/public/instruments/{symbol}/candles'), 'public', None)
+   ('ANALYST', 403, ('market-engine', 'GET', '/api/v1/market/public/instruments/{symbol}/candles'), 'public', None)
+   ('ADMIN', 403, ('market-engine', 'GET', '/api/v1/market/public/instruments/{symbol}/candles'), 'public', None)
+sans attendu connu : 2
+   ('core-api', 'GET', '/api/v1/health')
+   ('core-api', 'GET', '/api/v1/weekly-reports/{reportId}/report.pdf')
+réponses 5xx : 0
+10 plus lentes : [('/api/v1/me/export', 'TRADER', 200, 5142), ('/api/v1/market/overview/movers', 'TRADER', 200, 2214), ('/api/v1/me/export', 'ADMIN', 200, 1986), ('/api/v1/ai/sentiment/themes', 'TRADER', 200, 1757), ('/api/v1/ai/market-signals/{symbol}', 'TRADER', 200, 1479), ('/api/v1/learners/overview', 'INSTRUCTOR', 200, 783), ('/api/v1/ai/sentiment/themes', 'ANALYST', 200, 706), ('/api/v1/learners/overview', 'ADMIN', 200, 611), ('/api/v1/ai/sentiment/themes', 'ADMIN', 200, 568), ('/api/v1/ai/predictions/{symbol}', 'TRADER', 200, 523)]

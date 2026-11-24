@@ -1,0 +1,10002 @@
+[
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/auth/oidc/{provider}/callback",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 374
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/auth/oidc/{provider}/callback",
+"identity": "TRADER",
+"status": 200,
+"ms": 426
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/auth/oidc/{provider}/callback",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 298
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/auth/oidc/{provider}/callback",
+"identity": "ANALYST",
+"status": 200,
+"ms": 245
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/auth/oidc/{provider}/callback",
+"identity": "ADMIN",
+"status": 200,
+"ms": 298
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/protections",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 173
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/protections",
+"identity": "TRADER",
+"status": 400,
+"ms": 249
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/protections",
+"identity": "INSTRUCTOR",
+"status": 400,
+"ms": 186
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/protections",
+"identity": "ANALYST",
+"status": 400,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/protections",
+"identity": "ADMIN",
+"status": 400,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-limits",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-limits",
+"identity": "TRADER",
+"status": 404,
+"ms": 171
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-limits",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 207
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-limits",
+"identity": "ANALYST",
+"status": 403,
+"ms": 169
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-limits",
+"identity": "ADMIN",
+"status": 404,
+"ms": 172
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/preferences",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 151
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/preferences",
+"identity": "TRADER",
+"status": 200,
+"ms": 201
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/preferences",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 182
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/preferences",
+"identity": "ANALYST",
+"status": 200,
+"ms": 165
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/preferences",
+"identity": "ADMIN",
+"status": 200,
+"ms": 176
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notification-preferences",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 159
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notification-preferences",
+"identity": "TRADER",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notification-preferences",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notification-preferences",
+"identity": "ANALYST",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notification-preferences",
+"identity": "ADMIN",
+"status": 200,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/dashboard",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/dashboard",
+"identity": "TRADER",
+"status": 200,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/dashboard",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/dashboard",
+"identity": "ANALYST",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/dashboard",
+"identity": "ADMIN",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar",
+"identity": "TRADER",
+"status": 204,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar",
+"identity": "INSTRUCTOR",
+"status": 204,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar",
+"identity": "ANALYST",
+"status": 204,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar",
+"identity": "ADMIN",
+"status": 200,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar/gallery",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar/gallery",
+"identity": "TRADER",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar/gallery",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar/gallery",
+"identity": "ANALYST",
+"status": 200,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar/gallery",
+"identity": "ADMIN",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions/{competitionId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions/{competitionId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 164
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions/{competitionId}",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions/{competitionId}",
+"identity": "ANALYST",
+"status": 403,
+"ms": 165
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions/{competitionId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/lessons/{slug}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/lessons/{slug}",
+"identity": "TRADER",
+"status": 403,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/lessons/{slug}",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/lessons/{slug}",
+"identity": "ANALYST",
+"status": 403,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/lessons/{slug}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/model-portfolios",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/model-portfolios",
+"identity": "TRADER",
+"status": 200,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/model-portfolios",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/model-portfolios",
+"identity": "ANALYST",
+"status": 200,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/model-portfolios",
+"identity": "ADMIN",
+"status": 200,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/diversification-policies",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/diversification-policies",
+"identity": "TRADER",
+"status": 200,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/diversification-policies",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/diversification-policies",
+"identity": "ANALYST",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/diversification-policies",
+"identity": "ADMIN",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios",
+"identity": "TRADER",
+"status": 200,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios",
+"identity": "ANALYST",
+"status": 403,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios",
+"identity": "ADMIN",
+"status": 200,
+"ms": 190
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 153
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders",
+"identity": "TRADER",
+"status": 400,
+"ms": 157
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders",
+"identity": "INSTRUCTOR",
+"status": 400,
+"ms": 149
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders",
+"identity": "ANALYST",
+"status": 400,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders",
+"identity": "ADMIN",
+"status": 400,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/saved-views",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/saved-views",
+"identity": "TRADER",
+"status": 400,
+"ms": 165
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/saved-views",
+"identity": "INSTRUCTOR",
+"status": 400,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/saved-views",
+"identity": "ANALYST",
+"status": 400,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/saved-views",
+"identity": "ADMIN",
+"status": 400,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/price-alerts",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/price-alerts",
+"identity": "TRADER",
+"status": 200,
+"ms": 154
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/price-alerts",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/price-alerts",
+"identity": "ANALYST",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/price-alerts",
+"identity": "ADMIN",
+"status": 200,
+"ms": 151
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/live-strategies",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/live-strategies",
+"identity": "TRADER",
+"status": 200,
+"ms": 153
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/live-strategies",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/live-strategies",
+"identity": "ANALYST",
+"status": 403,
+"ms": 151
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/live-strategies",
+"identity": "ADMIN",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions",
+"identity": "TRADER",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions",
+"identity": "ANALYST",
+"status": 403,
+"ms": 165
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions",
+"identity": "ADMIN",
+"status": 200,
+"ms": 153
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 129
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users",
+"identity": "TRADER",
+"status": 403,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users",
+"identity": "ANALYST",
+"status": 403,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users",
+"identity": "ADMIN",
+"status": 200,
+"ms": 179
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/lessons",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/lessons",
+"identity": "TRADER",
+"status": 403,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/lessons",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/lessons",
+"identity": "ANALYST",
+"status": 403,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/lessons",
+"identity": "ADMIN",
+"status": 200,
+"ms": 197
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/announcements",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/announcements",
+"identity": "TRADER",
+"status": 403,
+"ms": 188
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/announcements",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 167
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/announcements",
+"identity": "ANALYST",
+"status": 403,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/announcements",
+"identity": "ADMIN",
+"status": 200,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}",
+"identity": "ANALYST",
+"status": 403,
+"ms": 153
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 151
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 156
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}",
+"identity": "ANALYST",
+"status": 403,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 153
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me",
+"identity": "TRADER",
+"status": 200,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me",
+"identity": "ANALYST",
+"status": 200,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me",
+"identity": "ADMIN",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/conversations/{conversationId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/conversations/{conversationId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 246
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/conversations/{conversationId}",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 156
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/conversations/{conversationId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 153
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/conversations/{conversationId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/weekly-reports",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/weekly-reports",
+"identity": "TRADER",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/weekly-reports",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/weekly-reports",
+"identity": "ANALYST",
+"status": 403,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/weekly-reports",
+"identity": "ADMIN",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/weekly-reports/{reportId}/report.pdf",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/weekly-reports/{reportId}/report.pdf",
+"identity": "TRADER",
+"status": 406,
+"ms": 156
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/weekly-reports/{reportId}/report.pdf",
+"identity": "INSTRUCTOR",
+"status": 406,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/weekly-reports/{reportId}/report.pdf",
+"identity": "ANALYST",
+"status": 406,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/weekly-reports/{reportId}/report.pdf",
+"identity": "ADMIN",
+"status": 406,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/model-portfolios/{modelId}/risk",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/model-portfolios/{modelId}/risk",
+"identity": "TRADER",
+"status": 404,
+"ms": 156
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/model-portfolios/{modelId}/risk",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/model-portfolios/{modelId}/risk",
+"identity": "ANALYST",
+"status": 404,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/structuring/model-portfolios/{modelId}/risk",
+"identity": "ADMIN",
+"status": 404,
+"ms": 134
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes",
+"identity": "TRADER",
+"status": 200,
+"ms": 162
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes",
+"identity": "ANALYST",
+"status": 200,
+"ms": 158
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes",
+"identity": "ADMIN",
+"status": 200,
+"ms": 168
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes/{symbol}",
+"identity": "TRADER",
+"status": 200,
+"ms": 177
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes/{symbol}",
+"identity": "ANALYST",
+"status": 200,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes/{symbol}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes/movers",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes/movers",
+"identity": "TRADER",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes/movers",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes/movers",
+"identity": "ANALYST",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/quotes/movers",
+"identity": "ADMIN",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/public/academy",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/public/academy",
+"identity": "TRADER",
+"status": 200,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/public/academy",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 134
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/public/academy",
+"identity": "ANALYST",
+"status": 200,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/public/academy",
+"identity": "ADMIN",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/public/academy/sample-lesson",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 153
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/public/academy/sample-lesson",
+"identity": "TRADER",
+"status": 200,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/public/academy/sample-lesson",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/public/academy/sample-lesson",
+"identity": "ANALYST",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/public/academy/sample-lesson",
+"identity": "ADMIN",
+"status": 200,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/transactions",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/transactions",
+"identity": "TRADER",
+"status": 404,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/transactions",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/transactions",
+"identity": "ANALYST",
+"status": 403,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/transactions",
+"identity": "ADMIN",
+"status": 404,
+"ms": 243
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk",
+"identity": "TRADER",
+"status": 404,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 188
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk",
+"identity": "ANALYST",
+"status": 403,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk",
+"identity": "ADMIN",
+"status": 404,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-snapshots",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-snapshots",
+"identity": "TRADER",
+"status": 404,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-snapshots",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-snapshots",
+"identity": "ANALYST",
+"status": 403,
+"ms": 155
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-snapshots",
+"identity": "ADMIN",
+"status": 404,
+"ms": 183
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-light",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-light",
+"identity": "TRADER",
+"status": 404,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-light",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 176
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-light",
+"identity": "ANALYST",
+"status": 403,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-light",
+"identity": "ADMIN",
+"status": 404,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-alerts",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-alerts",
+"identity": "TRADER",
+"status": 404,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-alerts",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-alerts",
+"identity": "ANALYST",
+"status": 403,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/risk-alerts",
+"identity": "ADMIN",
+"status": 404,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/positions",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/positions",
+"identity": "TRADER",
+"status": 404,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/positions",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/positions",
+"identity": "ANALYST",
+"status": 403,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/positions",
+"identity": "ADMIN",
+"status": 404,
+"ms": 157
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/performance",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/performance",
+"identity": "TRADER",
+"status": 404,
+"ms": 150
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/performance",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 153
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/performance",
+"identity": "ANALYST",
+"status": 403,
+"ms": 150
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/performance",
+"identity": "ADMIN",
+"status": 404,
+"ms": 201
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/debrief",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/debrief",
+"identity": "TRADER",
+"status": 404,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/debrief",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 166
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/debrief",
+"identity": "ANALYST",
+"status": 403,
+"ms": 158
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/debrief",
+"identity": "ADMIN",
+"status": 404,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/allocation",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/allocation",
+"identity": "TRADER",
+"status": 404,
+"ms": 186
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/allocation",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 194
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/allocation",
+"identity": "ANALYST",
+"status": 403,
+"ms": 171
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/portfolios/{portfolioId}/allocation",
+"identity": "ADMIN",
+"status": 404,
+"ms": 154
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/platform/info",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/platform/info",
+"identity": "TRADER",
+"status": 200,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/platform/info",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/platform/info",
+"identity": "ANALYST",
+"status": 200,
+"ms": 131
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/platform/info",
+"identity": "ADMIN",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}/executions",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}/executions",
+"identity": "TRADER",
+"status": 404,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}/executions",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 149
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}/executions",
+"identity": "ANALYST",
+"status": 403,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}/executions",
+"identity": "ADMIN",
+"status": 404,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}/analysis",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}/analysis",
+"identity": "TRADER",
+"status": 404,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}/analysis",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}/analysis",
+"identity": "ANALYST",
+"status": 403,
+"ms": 155
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/orders/{orderId}/analysis",
+"identity": "ADMIN",
+"status": 404,
+"ms": 154
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/watchlist",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/watchlist",
+"identity": "TRADER",
+"status": 200,
+"ms": 165
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/watchlist",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/watchlist",
+"identity": "ANALYST",
+"status": 200,
+"ms": 133
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/watchlist",
+"identity": "ADMIN",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/startup",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/startup",
+"identity": "TRADER",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/startup",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/startup",
+"identity": "ANALYST",
+"status": 200,
+"ms": 302
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/startup",
+"identity": "ADMIN",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/sessions",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/sessions",
+"identity": "TRADER",
+"status": 200,
+"ms": 405
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/sessions",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 189
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/sessions",
+"identity": "ANALYST",
+"status": 200,
+"ms": 191
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/sessions",
+"identity": "ADMIN",
+"status": 200,
+"ms": 414
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/permissions",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/permissions",
+"identity": "TRADER",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/permissions",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/permissions",
+"identity": "ANALYST",
+"status": 200,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/permissions",
+"identity": "ADMIN",
+"status": 200,
+"ms": 149
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications",
+"identity": "TRADER",
+"status": 200,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications",
+"identity": "ANALYST",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications",
+"identity": "ADMIN",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications/unread-count",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications/unread-count",
+"identity": "TRADER",
+"status": 200,
+"ms": 133
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications/unread-count",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications/unread-count",
+"identity": "ANALYST",
+"status": 200,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications/unread-count",
+"identity": "ADMIN",
+"status": 200,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications/summary",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 130
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications/summary",
+"identity": "TRADER",
+"status": 200,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications/summary",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 134
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications/summary",
+"identity": "ANALYST",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/notifications/summary",
+"identity": "ADMIN",
+"status": 200,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/learning-progress",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/learning-progress",
+"identity": "TRADER",
+"status": 200,
+"ms": 156
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/learning-progress",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 151
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/learning-progress",
+"identity": "ANALYST",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/learning-progress",
+"identity": "ADMIN",
+"status": 200,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/external-identities",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/external-identities",
+"identity": "TRADER",
+"status": 200,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/external-identities",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/external-identities",
+"identity": "ANALYST",
+"status": 200,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/external-identities",
+"identity": "ADMIN",
+"status": 200,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/export",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/export",
+"identity": "TRADER",
+"status": 200,
+"ms": 5142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/export",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 363
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/export",
+"identity": "ANALYST",
+"status": 200,
+"ms": 334
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/export",
+"identity": "ADMIN",
+"status": 200,
+"ms": 1986
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/challenges",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 156
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/challenges",
+"identity": "TRADER",
+"status": 200,
+"ms": 190
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/challenges",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 169
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/challenges",
+"identity": "ANALYST",
+"status": 403,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/challenges",
+"identity": "ADMIN",
+"status": 200,
+"ms": 188
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar/image",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 178
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar/image",
+"identity": "TRADER",
+"status": 406,
+"ms": 155
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar/image",
+"identity": "INSTRUCTOR",
+"status": 406,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar/image",
+"identity": "ANALYST",
+"status": 406,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/me/avatar/image",
+"identity": "ADMIN",
+"status": 406,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/live-strategies/{strategyId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/live-strategies/{strategyId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 156
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/live-strategies/{strategyId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 153
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/live-strategies/{strategyId}",
+"identity": "ANALYST",
+"status": 403,
+"ms": 150
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/live-strategies/{strategyId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 194
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}",
+"identity": "TRADER",
+"status": 404,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}/quiz",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 130
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}/quiz",
+"identity": "TRADER",
+"status": 404,
+"ms": 150
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}/quiz",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}/quiz",
+"identity": "ANALYST",
+"status": 404,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}/quiz",
+"identity": "ADMIN",
+"status": 404,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}/exercises",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}/exercises",
+"identity": "TRADER",
+"status": 200,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}/exercises",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}/exercises",
+"identity": "ANALYST",
+"status": 200,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/lessons/{slug}/exercises",
+"identity": "ADMIN",
+"status": 200,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners",
+"identity": "TRADER",
+"status": 403,
+"ms": 156
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 189
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners",
+"identity": "ANALYST",
+"status": 403,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners",
+"identity": "ADMIN",
+"status": 200,
+"ms": 170
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners/{userId}/learning-progress",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners/{userId}/learning-progress",
+"identity": "TRADER",
+"status": 403,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners/{userId}/learning-progress",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 172
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners/{userId}/learning-progress",
+"identity": "ANALYST",
+"status": 403,
+"ms": 154
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners/{userId}/learning-progress",
+"identity": "ADMIN",
+"status": 404,
+"ms": 177
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners/overview",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners/overview",
+"identity": "TRADER",
+"status": 403,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners/overview",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 783
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners/overview",
+"identity": "ANALYST",
+"status": 403,
+"ms": 177
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/learners/overview",
+"identity": "ADMIN",
+"status": 200,
+"ms": 611
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/health",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 150
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/health",
+"identity": "TRADER",
+"status": 200,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/health",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 155
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/health",
+"identity": "ANALYST",
+"status": 200,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/health",
+"identity": "ADMIN",
+"status": 200,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/glossary",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 162
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/glossary",
+"identity": "TRADER",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/glossary",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/glossary",
+"identity": "ANALYST",
+"status": 200,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/glossary",
+"identity": "ADMIN",
+"status": 200,
+"ms": 156
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 163
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions",
+"identity": "TRADER",
+"status": 200,
+"ms": 233
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions",
+"identity": "ANALYST",
+"status": 403,
+"ms": 153
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions",
+"identity": "ADMIN",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions/export",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 128
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions/export",
+"identity": "TRADER",
+"status": 406,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions/export",
+"identity": "INSTRUCTOR",
+"status": 406,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions/export",
+"identity": "ANALYST",
+"status": 406,
+"ms": 134
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions/export",
+"identity": "ADMIN",
+"status": 406,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions/export/dictionary",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions/export/dictionary",
+"identity": "TRADER",
+"status": 406,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions/export/dictionary",
+"identity": "INSTRUCTOR",
+"status": 406,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions/export/dictionary",
+"identity": "ANALYST",
+"status": 406,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/executions/export/dictionary",
+"identity": "ADMIN",
+"status": 406,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/suggestions",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/suggestions",
+"identity": "TRADER",
+"status": 200,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/suggestions",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/suggestions",
+"identity": "ANALYST",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/suggestions",
+"identity": "ADMIN",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/conversations",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/conversations",
+"identity": "TRADER",
+"status": 200,
+"ms": 190
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/conversations",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/conversations",
+"identity": "ANALYST",
+"status": 200,
+"ms": 159
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/dali/conversations",
+"identity": "ADMIN",
+"status": 200,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/courses",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/courses",
+"identity": "TRADER",
+"status": 200,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/courses",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/courses",
+"identity": "ANALYST",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/courses",
+"identity": "ADMIN",
+"status": 200,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions/{competitionId}/leaderboard",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 130
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions/{competitionId}/leaderboard",
+"identity": "TRADER",
+"status": 404,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions/{competitionId}/leaderboard",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions/{competitionId}/leaderboard",
+"identity": "ANALYST",
+"status": 403,
+"ms": 159
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/competitions/{competitionId}/leaderboard",
+"identity": "ADMIN",
+"status": 404,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/auth/oidc/providers",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/auth/oidc/providers",
+"identity": "TRADER",
+"status": 200,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/auth/oidc/providers",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/auth/oidc/providers",
+"identity": "ANALYST",
+"status": 200,
+"ms": 133
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/auth/oidc/providers",
+"identity": "ADMIN",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/arena/guide",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/arena/guide",
+"identity": "TRADER",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/arena/guide",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/arena/guide",
+"identity": "ANALYST",
+"status": 403,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/arena/guide",
+"identity": "ADMIN",
+"status": 200,
+"ms": 135
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/arena/game-room/leaderboard",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/arena/game-room/leaderboard",
+"identity": "TRADER",
+"status": 200,
+"ms": 165
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/arena/game-room/leaderboard",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/arena/game-room/leaderboard",
+"identity": "ANALYST",
+"status": 403,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/arena/game-room/leaderboard",
+"identity": "ADMIN",
+"status": 200,
+"ms": 161
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/{userId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 154
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/{userId}",
+"identity": "TRADER",
+"status": 403,
+"ms": 162
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/{userId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/{userId}",
+"identity": "ANALYST",
+"status": 403,
+"ms": 154
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/{userId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/summary",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/summary",
+"identity": "TRADER",
+"status": 403,
+"ms": 157
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/summary",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/summary",
+"identity": "ANALYST",
+"status": 403,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/summary",
+"identity": "ADMIN",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/export",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/export",
+"identity": "TRADER",
+"status": 400,
+"ms": 210
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/export",
+"identity": "INSTRUCTOR",
+"status": 400,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/export",
+"identity": "ANALYST",
+"status": 400,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/users/export",
+"identity": "ADMIN",
+"status": 400,
+"ms": 188
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/supervision",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/supervision",
+"identity": "TRADER",
+"status": 403,
+"ms": 150
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/supervision",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 149
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/supervision",
+"identity": "ANALYST",
+"status": 403,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/supervision",
+"identity": "ADMIN",
+"status": 200,
+"ms": 377
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 137
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics",
+"identity": "TRADER",
+"status": 403,
+"ms": 166
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics",
+"identity": "ANALYST",
+"status": 403,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics",
+"identity": "ADMIN",
+"status": 200,
+"ms": 358
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics/dali",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics/dali",
+"identity": "TRADER",
+"status": 403,
+"ms": 160
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics/dali",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 149
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics/dali",
+"identity": "ANALYST",
+"status": 403,
+"ms": 149
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics/dali",
+"identity": "ADMIN",
+"status": 200,
+"ms": 149
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics/arena",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics/arena",
+"identity": "TRADER",
+"status": 403,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics/arena",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 138
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics/arena",
+"identity": "ANALYST",
+"status": 403,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/statistics/arena",
+"identity": "ADMIN",
+"status": 200,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/roles",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 136
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/roles",
+"identity": "TRADER",
+"status": 403,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/roles",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 151
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/roles",
+"identity": "ANALYST",
+"status": 403,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/roles",
+"identity": "ADMIN",
+"status": 200,
+"ms": 175
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/permissions",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/permissions",
+"identity": "TRADER",
+"status": 403,
+"ms": 158
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/permissions",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 149
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/permissions",
+"identity": "ANALYST",
+"status": 403,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/permissions",
+"identity": "ADMIN",
+"status": 200,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/catalogue",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/catalogue",
+"identity": "TRADER",
+"status": 403,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/catalogue",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/catalogue",
+"identity": "ANALYST",
+"status": 403,
+"ms": 150
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/learning-content/catalogue",
+"identity": "ADMIN",
+"status": 200,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/game-room/players",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/game-room/players",
+"identity": "TRADER",
+"status": 403,
+"ms": 152
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/game-room/players",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 144
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/game-room/players",
+"identity": "ANALYST",
+"status": 403,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/game-room/players",
+"identity": "ADMIN",
+"status": 200,
+"ms": 172
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/client-performances",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/client-performances",
+"identity": "TRADER",
+"status": 403,
+"ms": 150
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/client-performances",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/client-performances",
+"identity": "ANALYST",
+"status": 403,
+"ms": 169
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/client-performances",
+"identity": "ADMIN",
+"status": 200,
+"ms": 281
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/client-performances/{clientId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/client-performances/{clientId}",
+"identity": "TRADER",
+"status": 403,
+"ms": 157
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/client-performances/{clientId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/client-performances/{clientId}",
+"identity": "ANALYST",
+"status": 403,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/client-performances/{clientId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 210
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs",
+"identity": "TRADER",
+"status": 403,
+"ms": 165
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs",
+"identity": "ANALYST",
+"status": 403,
+"ms": 150
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs",
+"identity": "ADMIN",
+"status": 200,
+"ms": 182
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs/export",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs/export",
+"identity": "TRADER",
+"status": 406,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs/export",
+"identity": "INSTRUCTOR",
+"status": 406,
+"ms": 142
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs/export",
+"identity": "ANALYST",
+"status": 406,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs/export",
+"identity": "ADMIN",
+"status": 406,
+"ms": 139
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs/actions",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs/actions",
+"identity": "TRADER",
+"status": 403,
+"ms": 148
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs/actions",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 156
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs/actions",
+"identity": "ANALYST",
+"status": 403,
+"ms": 143
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/admin/audit-logs/actions",
+"identity": "ADMIN",
+"status": 200,
+"ms": 146
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/academy/assistant",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 130
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/academy/assistant",
+"identity": "TRADER",
+"status": 200,
+"ms": 140
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/academy/assistant",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 147
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/academy/assistant",
+"identity": "ANALYST",
+"status": 200,
+"ms": 145
+},
+{
+"service": "core-api",
+"verb": "GET",
+"path": "/api/v1/academy/assistant",
+"identity": "ADMIN",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/health",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 163
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/health",
+"identity": "TRADER",
+"status": 200,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/health",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/health",
+"identity": "ANALYST",
+"status": 200,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/health",
+"identity": "ADMIN",
+"status": 200,
+"ms": 306
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/places",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 185
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/places",
+"identity": "TRADER",
+"status": 200,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/places",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/places",
+"identity": "ANALYST",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/places",
+"identity": "ADMIN",
+"status": 200,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/place-registry",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 262
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/place-registry",
+"identity": "TRADER",
+"status": 200,
+"ms": 185
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/place-registry",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 177
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/place-registry",
+"identity": "ANALYST",
+"status": 200,
+"ms": 186
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/place-registry",
+"identity": "ADMIN",
+"status": 200,
+"ms": 184
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/place-registry/{mic}",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 159
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/place-registry/{mic}",
+"identity": "TRADER",
+"status": 200,
+"ms": 166
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/place-registry/{mic}",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 210
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/place-registry/{mic}",
+"identity": "ANALYST",
+"status": 200,
+"ms": 215
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/place-registry/{mic}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 163
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/demo/price-path",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 156
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/demo/price-path",
+"identity": "TRADER",
+"status": 200,
+"ms": 154
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/demo/price-path",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/demo/price-path",
+"identity": "ANALYST",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/demo/price-path",
+"identity": "ADMIN",
+"status": 200,
+"ms": 151
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/pulse",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 153
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/pulse",
+"identity": "TRADER",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/pulse",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/pulse",
+"identity": "ANALYST",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/pulse",
+"identity": "ADMIN",
+"status": 200,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/sources",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 149
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/sources",
+"identity": "TRADER",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/sources",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/sources",
+"identity": "ANALYST",
+"status": 200,
+"ms": 150
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/sources",
+"identity": "ADMIN",
+"status": 200,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/summary",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/summary",
+"identity": "TRADER",
+"status": 200,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/summary",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/summary",
+"identity": "ANALYST",
+"status": 200,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/summary",
+"identity": "ADMIN",
+"status": 200,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/movers",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 234
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/movers",
+"identity": "TRADER",
+"status": 200,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/movers",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/movers",
+"identity": "ANALYST",
+"status": 200,
+"ms": 149
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/movers",
+"identity": "ADMIN",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/series/{symbol}",
+"identity": "ANONYMOUS",
+"status": 404,
+"ms": 152
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/series/{symbol}",
+"identity": "TRADER",
+"status": 404,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/series/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/series/{symbol}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/series/{symbol}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/strategies",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 162
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/strategies",
+"identity": "TRADER",
+"status": 200,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/strategies",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/strategies",
+"identity": "ANALYST",
+"status": 200,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/overview/strategies",
+"identity": "ADMIN",
+"status": 200,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/figures",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 166
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/figures",
+"identity": "TRADER",
+"status": 200,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/figures",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/figures",
+"identity": "ANALYST",
+"status": 200,
+"ms": 149
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/figures",
+"identity": "ADMIN",
+"status": 200,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/search",
+"identity": "ANONYMOUS",
+"status": 400,
+"ms": 153
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/search",
+"identity": "TRADER",
+"status": 400,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/search",
+"identity": "INSTRUCTOR",
+"status": 400,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/search",
+"identity": "ANALYST",
+"status": 400,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/search",
+"identity": "ADMIN",
+"status": 400,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/news",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 159
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/news",
+"identity": "TRADER",
+"status": 200,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/news",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/news",
+"identity": "ANALYST",
+"status": 200,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/news",
+"identity": "ADMIN",
+"status": 200,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/world-inflation",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 154
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/world-inflation",
+"identity": "TRADER",
+"status": 200,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/world-inflation",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/world-inflation",
+"identity": "ANALYST",
+"status": 200,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/world-inflation",
+"identity": "ADMIN",
+"status": 200,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/economic-calendar",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/economic-calendar",
+"identity": "TRADER",
+"status": 200,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/economic-calendar",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/economic-calendar",
+"identity": "ANALYST",
+"status": 200,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/economic-calendar",
+"identity": "ADMIN",
+"status": 200,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/macro-indicators",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/macro-indicators",
+"identity": "TRADER",
+"status": 200,
+"ms": 149
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/macro-indicators",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/macro-indicators",
+"identity": "ANALYST",
+"status": 200,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/macro-indicators",
+"identity": "ADMIN",
+"status": 200,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/game-room/figures",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/game-room/figures",
+"identity": "TRADER",
+"status": 200,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/game-room/figures",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/game-room/figures",
+"identity": "ANALYST",
+"status": 200,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/game-room/figures",
+"identity": "ADMIN",
+"status": 200,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/page",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 174
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/page",
+"identity": "TRADER",
+"status": 200,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/page",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/page",
+"identity": "ANALYST",
+"status": 200,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/page",
+"identity": "ADMIN",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/{symbol}",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 160
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/{symbol}",
+"identity": "TRADER",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/{symbol}",
+"identity": "ANALYST",
+"status": 200,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/{symbol}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/{symbol}/candles",
+"identity": "ANONYMOUS",
+"status": 403,
+"ms": 163
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/{symbol}/candles",
+"identity": "TRADER",
+"status": 403,
+"ms": 161
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/{symbol}/candles",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 153
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/{symbol}/candles",
+"identity": "ANALYST",
+"status": 403,
+"ms": 161
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/instruments/{symbol}/candles",
+"identity": "ADMIN",
+"status": 403,
+"ms": 162
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/logos/{symbol}",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/logos/{symbol}",
+"identity": "TRADER",
+"status": 200,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/logos/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/logos/{symbol}",
+"identity": "ANALYST",
+"status": 200,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/public/logos/{symbol}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/access",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/access",
+"identity": "TRADER",
+"status": 200,
+"ms": 164
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/access",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/access",
+"identity": "ANALYST",
+"status": 200,
+"ms": 152
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/access",
+"identity": "ADMIN",
+"status": 200,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/markets",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/markets",
+"identity": "TRADER",
+"status": 200,
+"ms": 174
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/markets",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 168
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/markets",
+"identity": "ANALYST",
+"status": 200,
+"ms": 179
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/markets",
+"identity": "ADMIN",
+"status": 200,
+"ms": 175
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/session-summary",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/session-summary",
+"identity": "TRADER",
+"status": 200,
+"ms": 175
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/session-summary",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 167
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/session-summary",
+"identity": "ANALYST",
+"status": 200,
+"ms": 177
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/session-summary",
+"identity": "ADMIN",
+"status": 200,
+"ms": 178
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments",
+"identity": "TRADER",
+"status": 200,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 154
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments",
+"identity": "ANALYST",
+"status": 200,
+"ms": 152
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments",
+"identity": "ADMIN",
+"status": 200,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/page",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/page",
+"identity": "TRADER",
+"status": 200,
+"ms": 204
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/page",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 190
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/page",
+"identity": "ANALYST",
+"status": 200,
+"ms": 198
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/page",
+"identity": "ADMIN",
+"status": 200,
+"ms": 187
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}",
+"identity": "TRADER",
+"status": 200,
+"ms": 167
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 159
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}",
+"identity": "ANALYST",
+"status": 200,
+"ms": 161
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 161
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/status",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/status",
+"identity": "TRADER",
+"status": 200,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/status",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 183
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/status",
+"identity": "ANALYST",
+"status": 200,
+"ms": 249
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/status",
+"identity": "ADMIN",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/opening",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/opening",
+"identity": "TRADER",
+"status": 200,
+"ms": 506
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/opening",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 174
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/opening",
+"identity": "ANALYST",
+"status": 200,
+"ms": 172
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/opening",
+"identity": "ADMIN",
+"status": 200,
+"ms": 162
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/my-analyses",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/my-analyses",
+"identity": "TRADER",
+"status": 200,
+"ms": 164
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/my-analyses",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 149
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/my-analyses",
+"identity": "ANALYST",
+"status": 200,
+"ms": 158
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/my-analyses",
+"identity": "ADMIN",
+"status": 200,
+"ms": 163
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies",
+"identity": "TRADER",
+"status": 200,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies",
+"identity": "ANALYST",
+"status": 200,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies",
+"identity": "ADMIN",
+"status": 200,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/tunings/{studyId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/tunings/{studyId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/tunings/{studyId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/tunings/{studyId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 149
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/tunings/{studyId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 149
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/paths/{studyId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/paths/{studyId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/paths/{studyId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/paths/{studyId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/paths/{studyId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/uncertainty/{studyId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/uncertainty/{studyId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 151
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/uncertainty/{studyId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 149
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/uncertainty/{studyId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-studies/uncertainty/{studyId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/curve-lab",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 152
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/curve-lab",
+"identity": "TRADER",
+"status": 422,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/curve-lab",
+"identity": "INSTRUCTOR",
+"status": 422,
+"ms": 152
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/curve-lab",
+"identity": "ANALYST",
+"status": 422,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/curve-lab",
+"identity": "ADMIN",
+"status": 422,
+"ms": 152
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/islamic-screening/thresholds",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/islamic-screening/thresholds",
+"identity": "TRADER",
+"status": 403,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/islamic-screening/thresholds",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/islamic-screening/thresholds",
+"identity": "ANALYST",
+"status": 403,
+"ms": 154
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/islamic-screening/thresholds",
+"identity": "ADMIN",
+"status": 200,
+"ms": 163
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/summary",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/summary",
+"identity": "TRADER",
+"status": 200,
+"ms": 150
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/summary",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/summary",
+"identity": "ANALYST",
+"status": 200,
+"ms": 151
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/summary",
+"identity": "ADMIN",
+"status": 200,
+"ms": 150
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/movers",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 198
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/movers",
+"identity": "TRADER",
+"status": 200,
+"ms": 2214
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/movers",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/movers",
+"identity": "ANALYST",
+"status": 200,
+"ms": 154
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/movers",
+"identity": "ADMIN",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/series/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/series/{symbol}",
+"identity": "TRADER",
+"status": 200,
+"ms": 264
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/series/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 169
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/series/{symbol}",
+"identity": "ANALYST",
+"status": 200,
+"ms": 200
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/series/{symbol}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 199
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/strategies",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/strategies",
+"identity": "TRADER",
+"status": 200,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/strategies",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/strategies",
+"identity": "ANALYST",
+"status": 200,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/overview/strategies",
+"identity": "ADMIN",
+"status": 200,
+"ms": 158
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/candles",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 129
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/candles",
+"identity": "TRADER",
+"status": 200,
+"ms": 190
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/candles",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 159
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/candles",
+"identity": "ANALYST",
+"status": 200,
+"ms": 175
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/candles",
+"identity": "ADMIN",
+"status": 200,
+"ms": 162
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/order-book",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/order-book",
+"identity": "TRADER",
+"status": 200,
+"ms": 188
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/order-book",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 163
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/order-book",
+"identity": "ANALYST",
+"status": 200,
+"ms": 160
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/order-book",
+"identity": "ADMIN",
+"status": 200,
+"ms": 164
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/trading-guide",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 129
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/trading-guide",
+"identity": "TRADER",
+"status": 200,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/trading-guide",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/trading-guide",
+"identity": "ANALYST",
+"status": 200,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/trading-guide",
+"identity": "ADMIN",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtest-guide",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtest-guide",
+"identity": "TRADER",
+"status": 200,
+"ms": 201
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtest-guide",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 180
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtest-guide",
+"identity": "ANALYST",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtest-guide",
+"identity": "ADMIN",
+"status": 200,
+"ms": 154
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/engine-settings",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/engine-settings",
+"identity": "TRADER",
+"status": 403,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/engine-settings",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/engine-settings",
+"identity": "ANALYST",
+"status": 403,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/engine-settings",
+"identity": "ADMIN",
+"status": 200,
+"ms": 169
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/model-parameters",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 149
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/model-parameters",
+"identity": "TRADER",
+"status": 403,
+"ms": 151
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/model-parameters",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/model-parameters",
+"identity": "ANALYST",
+"status": 403,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/model-parameters",
+"identity": "ADMIN",
+"status": 200,
+"ms": 216
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/execution-parameters",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 130
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/execution-parameters",
+"identity": "TRADER",
+"status": 403,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/execution-parameters",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/execution-parameters",
+"identity": "ANALYST",
+"status": 403,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/execution-parameters",
+"identity": "ADMIN",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/indicators",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/indicators",
+"identity": "TRADER",
+"status": 400,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/indicators",
+"identity": "INSTRUCTOR",
+"status": 400,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/indicators",
+"identity": "ANALYST",
+"status": 400,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/indicators",
+"identity": "ADMIN",
+"status": 400,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/macro-indicators",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/macro-indicators",
+"identity": "TRADER",
+"status": 200,
+"ms": 153
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/macro-indicators",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 153
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/macro-indicators",
+"identity": "ANALYST",
+"status": 200,
+"ms": 151
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/macro-indicators",
+"identity": "ADMIN",
+"status": 200,
+"ms": 151
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/economic-calendar",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 130
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/economic-calendar",
+"identity": "TRADER",
+"status": 200,
+"ms": 160
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/economic-calendar",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/economic-calendar",
+"identity": "ANALYST",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/economic-calendar",
+"identity": "ADMIN",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-templates",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 233
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-templates",
+"identity": "TRADER",
+"status": 200,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-templates",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-templates",
+"identity": "ANALYST",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/strategy-templates",
+"identity": "ADMIN",
+"status": 200,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/history-range",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/history-range",
+"identity": "TRADER",
+"status": 200,
+"ms": 156
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/history-range",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/history-range",
+"identity": "ANALYST",
+"status": 200,
+"ms": 152
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/history-range",
+"identity": "ADMIN",
+"status": 200,
+"ms": 180
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests",
+"identity": "TRADER",
+"status": 200,
+"ms": 149
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests",
+"identity": "ANALYST",
+"status": 200,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests",
+"identity": "ADMIN",
+"status": 200,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests/{backtestId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests/{backtestId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests/{backtestId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests/{backtestId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests/{backtestId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests/{backtestId}/report.pdf",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests/{backtestId}/report.pdf",
+"identity": "TRADER",
+"status": 404,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests/{backtestId}/report.pdf",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests/{backtestId}/report.pdf",
+"identity": "ANALYST",
+"status": 404,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/backtests/{backtestId}/report.pdf",
+"identity": "ADMIN",
+"status": 404,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/option-strategies",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/option-strategies",
+"identity": "TRADER",
+"status": 200,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/option-strategies",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/option-strategies",
+"identity": "ANALYST",
+"status": 200,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/option-strategies",
+"identity": "ADMIN",
+"status": 200,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/pairs-backtests",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/pairs-backtests",
+"identity": "TRADER",
+"status": 200,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/pairs-backtests",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/pairs-backtests",
+"identity": "ANALYST",
+"status": 200,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/pairs-backtests",
+"identity": "ADMIN",
+"status": 200,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/pairs-backtests/{pairsBacktestId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/pairs-backtests/{pairsBacktestId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/pairs-backtests/{pairsBacktestId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/pairs-backtests/{pairsBacktestId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/pairs-backtests/{pairsBacktestId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenarios",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenarios",
+"identity": "TRADER",
+"status": 200,
+"ms": 157
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenarios",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenarios",
+"identity": "ANALYST",
+"status": 200,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenarios",
+"identity": "ADMIN",
+"status": 200,
+"ms": 158
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 155
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs",
+"identity": "TRADER",
+"status": 200,
+"ms": 166
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 167
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs",
+"identity": "ANALYST",
+"status": 200,
+"ms": 158
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs",
+"identity": "ADMIN",
+"status": 200,
+"ms": 169
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs/{runId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs/{runId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 155
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs/{runId}",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 162
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs/{runId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs/{runId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 152
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs/{runId}/candles",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs/{runId}/candles",
+"identity": "TRADER",
+"status": 404,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs/{runId}/candles",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs/{runId}/candles",
+"identity": "ANALYST",
+"status": 404,
+"ms": 150
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/scenario-runs/{runId}/candles",
+"identity": "ADMIN",
+"status": 404,
+"ms": 477
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room",
+"identity": "TRADER",
+"status": 200,
+"ms": 152
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room",
+"identity": "ANALYST",
+"status": 403,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room",
+"identity": "ADMIN",
+"status": 200,
+"ms": 157
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room/runs/{runId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room/runs/{runId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 158
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room/runs/{runId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room/runs/{runId}",
+"identity": "ANALYST",
+"status": 403,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room/runs/{runId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 150
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room/runs/{runId}/tools",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room/runs/{runId}/tools",
+"identity": "TRADER",
+"status": 400,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room/runs/{runId}/tools",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room/runs/{runId}/tools",
+"identity": "ANALYST",
+"status": 403,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/game-room/runs/{runId}/tools",
+"identity": "ADMIN",
+"status": 400,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/game-room/levels",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/game-room/levels",
+"identity": "TRADER",
+"status": 403,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/game-room/levels",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/game-room/levels",
+"identity": "ANALYST",
+"status": 403,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/game-room/levels",
+"identity": "ADMIN",
+"status": 200,
+"ms": 155
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/game-room/players/{playerId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/game-room/players/{playerId}",
+"identity": "TRADER",
+"status": 403,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/game-room/players/{playerId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/game-room/players/{playerId}",
+"identity": "ANALYST",
+"status": 403,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/game-room/players/{playerId}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 160
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/market-scenarios",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/market-scenarios",
+"identity": "TRADER",
+"status": 403,
+"ms": 150
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/market-scenarios",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/market-scenarios",
+"identity": "ANALYST",
+"status": 403,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/market-scenarios",
+"identity": "ADMIN",
+"status": 200,
+"ms": 150
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/market-scenarios/{code}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/market-scenarios/{code}",
+"identity": "TRADER",
+"status": 403,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/market-scenarios/{code}",
+"identity": "INSTRUCTOR",
+"status": 400,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/market-scenarios/{code}",
+"identity": "ANALYST",
+"status": 403,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/market-scenarios/{code}",
+"identity": "ADMIN",
+"status": 400,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/jobs/{jobId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/jobs/{jobId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/jobs/{jobId}",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/jobs/{jobId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/jobs/{jobId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 153
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/jobs",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/jobs",
+"identity": "TRADER",
+"status": 200,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/jobs",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/jobs",
+"identity": "ANALYST",
+"status": 200,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/jobs",
+"identity": "ADMIN",
+"status": 200,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/fundamentals",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/fundamentals",
+"identity": "TRADER",
+"status": 200,
+"ms": 154
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/fundamentals",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 150
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/fundamentals",
+"identity": "ANALYST",
+"status": 200,
+"ms": 150
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/fundamentals",
+"identity": "ADMIN",
+"status": 200,
+"ms": 153
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news",
+"identity": "TRADER",
+"status": 200,
+"ms": 165
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 153
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news",
+"identity": "ANALYST",
+"status": 200,
+"ms": 154
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news",
+"identity": "ADMIN",
+"status": 200,
+"ms": 151
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news/filters",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news/filters",
+"identity": "TRADER",
+"status": 200,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news/filters",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news/filters",
+"identity": "ANALYST",
+"status": 200,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news/filters",
+"identity": "ADMIN",
+"status": 200,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news-feeds",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news-feeds",
+"identity": "TRADER",
+"status": 403,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news-feeds",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news-feeds",
+"identity": "ANALYST",
+"status": 403,
+"ms": 152
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/news-feeds",
+"identity": "ADMIN",
+"status": 200,
+"ms": 169
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments",
+"identity": "TRADER",
+"status": 403,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 146
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments",
+"identity": "ANALYST",
+"status": 403,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments",
+"identity": "ADMIN",
+"status": 200,
+"ms": 155
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/choices",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/choices",
+"identity": "TRADER",
+"status": 403,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/choices",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/choices",
+"identity": "ANALYST",
+"status": 403,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/choices",
+"identity": "ADMIN",
+"status": 200,
+"ms": 154
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/export",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/export",
+"identity": "TRADER",
+"status": 403,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/export",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 136
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/export",
+"identity": "ANALYST",
+"status": 403,
+"ms": 153
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/export",
+"identity": "ADMIN",
+"status": 200,
+"ms": 191
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/{symbol}",
+"identity": "TRADER",
+"status": 403,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/{symbol}",
+"identity": "ANALYST",
+"status": 403,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/instruments/{symbol}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/data-sources",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/data-sources",
+"identity": "TRADER",
+"status": 403,
+"ms": 149
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/data-sources",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 144
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/data-sources",
+"identity": "ANALYST",
+"status": 403,
+"ms": 139
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/data-sources",
+"identity": "ADMIN",
+"status": 200,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/data-refreshes",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/data-refreshes",
+"identity": "TRADER",
+"status": 403,
+"ms": 142
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/data-refreshes",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/data-refreshes",
+"identity": "ANALYST",
+"status": 403,
+"ms": 151
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/data-refreshes",
+"identity": "ADMIN",
+"status": 200,
+"ms": 145
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/place-registry",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/place-registry",
+"identity": "TRADER",
+"status": 403,
+"ms": 137
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/place-registry",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/place-registry",
+"identity": "ANALYST",
+"status": 403,
+"ms": 148
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/place-registry",
+"identity": "ADMIN",
+"status": 200,
+"ms": 174
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/results",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/results",
+"identity": "TRADER",
+"status": 403,
+"ms": 143
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/results",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 135
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/results",
+"identity": "ANALYST",
+"status": 403,
+"ms": 134
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/admin/results",
+"identity": "ADMIN",
+"status": 200,
+"ms": 208
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/moves/{day}/context",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/moves/{day}/context",
+"identity": "TRADER",
+"status": 400,
+"ms": 138
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/moves/{day}/context",
+"identity": "INSTRUCTOR",
+"status": 400,
+"ms": 140
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/moves/{day}/context",
+"identity": "ANALYST",
+"status": 400,
+"ms": 147
+},
+{
+"service": "market-engine",
+"verb": "GET",
+"path": "/api/v1/market/instruments/{symbol}/moves/{day}/context",
+"identity": "ADMIN",
+"status": 400,
+"ms": 143
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/health",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 145
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/health",
+"identity": "TRADER",
+"status": 200,
+"ms": 146
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/health",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 147
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/health",
+"identity": "ANALYST",
+"status": 200,
+"ms": 147
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/health",
+"identity": "ADMIN",
+"status": 200,
+"ms": 141
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/access",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/access",
+"identity": "TRADER",
+"status": 200,
+"ms": 174
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/access",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 143
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/access",
+"identity": "ANALYST",
+"status": 200,
+"ms": 148
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/access",
+"identity": "ADMIN",
+"status": 200,
+"ms": 143
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/predictions/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 137
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/predictions/{symbol}",
+"identity": "TRADER",
+"status": 200,
+"ms": 523
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/predictions/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 152
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/predictions/{symbol}",
+"identity": "ANALYST",
+"status": 200,
+"ms": 139
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/predictions/{symbol}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 152
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/prediction-analyses",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 146
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/prediction-analyses",
+"identity": "TRADER",
+"status": 200,
+"ms": 156
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/prediction-analyses",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 146
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/prediction-analyses",
+"identity": "ANALYST",
+"status": 200,
+"ms": 149
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/prediction-analyses",
+"identity": "ADMIN",
+"status": 200,
+"ms": 145
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/prediction-analyses/{analysisId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/prediction-analyses/{analysisId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 155
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/prediction-analyses/{analysisId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 150
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/prediction-analyses/{analysisId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 148
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/prediction-analyses/{analysisId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 144
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/market-signals/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/market-signals/{symbol}",
+"identity": "TRADER",
+"status": 200,
+"ms": 1479
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/market-signals/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 137
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/market-signals/{symbol}",
+"identity": "ANALYST",
+"status": 200,
+"ms": 148
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/market-signals/{symbol}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 152
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/guide",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 135
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/guide",
+"identity": "TRADER",
+"status": 200,
+"ms": 141
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/guide",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 145
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/guide",
+"identity": "ANALYST",
+"status": 200,
+"ms": 145
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/guide",
+"identity": "ADMIN",
+"status": 200,
+"ms": 143
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/models-guide",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/models-guide",
+"identity": "TRADER",
+"status": 403,
+"ms": 140
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/models-guide",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 145
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/models-guide",
+"identity": "ANALYST",
+"status": 403,
+"ms": 145
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/models-guide",
+"identity": "ADMIN",
+"status": 200,
+"ms": 141
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-scores/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-scores/{symbol}",
+"identity": "TRADER",
+"status": 200,
+"ms": 224
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-scores/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 141
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-scores/{symbol}",
+"identity": "ANALYST",
+"status": 200,
+"ms": 149
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-scores/{symbol}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 140
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-analyses",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 144
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-analyses",
+"identity": "TRADER",
+"status": 200,
+"ms": 149
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-analyses",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 144
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-analyses",
+"identity": "ANALYST",
+"status": 200,
+"ms": 146
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-analyses",
+"identity": "ADMIN",
+"status": 200,
+"ms": 145
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-analyses/{analysisId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-analyses/{analysisId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 139
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-analyses/{analysisId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 144
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-analyses/{analysisId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 139
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-analyses/{analysisId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 144
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/portfolio-recommendations",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/portfolio-recommendations",
+"identity": "TRADER",
+"status": 400,
+"ms": 152
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/portfolio-recommendations",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 143
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/portfolio-recommendations",
+"identity": "ANALYST",
+"status": 400,
+"ms": 147
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/portfolio-recommendations",
+"identity": "ADMIN",
+"status": 400,
+"ms": 148
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/portfolio-recommendations/mine",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 143
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/portfolio-recommendations/mine",
+"identity": "TRADER",
+"status": 200,
+"ms": 147
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/portfolio-recommendations/mine",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 142
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/portfolio-recommendations/mine",
+"identity": "ANALYST",
+"status": 200,
+"ms": 145
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/portfolio-recommendations/mine",
+"identity": "ADMIN",
+"status": 200,
+"ms": 149
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-runs",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 139
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-runs",
+"identity": "TRADER",
+"status": 200,
+"ms": 152
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-runs",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 142
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-runs",
+"identity": "ANALYST",
+"status": 200,
+"ms": 142
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-runs",
+"identity": "ADMIN",
+"status": 200,
+"ms": 143
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-runs/{run_id}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-runs/{run_id}",
+"identity": "TRADER",
+"status": 404,
+"ms": 161
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-runs/{run_id}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 138
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-runs/{run_id}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 174
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-runs/{run_id}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 142
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/scenario-duels/{runId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/scenario-duels/{runId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 159
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/scenario-duels/{runId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 144
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/scenario-duels/{runId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 153
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/scenario-duels/{runId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 151
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-models/runs",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-models/runs",
+"identity": "TRADER",
+"status": 403,
+"ms": 147
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-models/runs",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 141
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-models/runs",
+"identity": "ANALYST",
+"status": 403,
+"ms": 137
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/agent-models/runs",
+"identity": "ADMIN",
+"status": 200,
+"ms": 155
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/instruments/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 136
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/instruments/{symbol}",
+"identity": "TRADER",
+"status": 200,
+"ms": 158
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/instruments/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 137
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/instruments/{symbol}",
+"identity": "ANALYST",
+"status": 200,
+"ms": 157
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/instruments/{symbol}",
+"identity": "ADMIN",
+"status": 200,
+"ms": 155
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/articles/{articleId}/explanation",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 139
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/articles/{articleId}/explanation",
+"identity": "TRADER",
+"status": 400,
+"ms": 143
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/articles/{articleId}/explanation",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 160
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/articles/{articleId}/explanation",
+"identity": "ANALYST",
+"status": 400,
+"ms": 140
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/articles/{articleId}/explanation",
+"identity": "ADMIN",
+"status": 400,
+"ms": 139
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/market",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/market",
+"identity": "TRADER",
+"status": 200,
+"ms": 161
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/market",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 148
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/market",
+"identity": "ANALYST",
+"status": 200,
+"ms": 161
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/market",
+"identity": "ADMIN",
+"status": 200,
+"ms": 148
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/themes",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 139
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/themes",
+"identity": "TRADER",
+"status": 200,
+"ms": 1757
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/themes",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 154
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/themes",
+"identity": "ANALYST",
+"status": 200,
+"ms": 706
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/themes",
+"identity": "ADMIN",
+"status": 200,
+"ms": 568
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/status",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 144
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/status",
+"identity": "TRADER",
+"status": 403,
+"ms": 140
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/status",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 139
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/status",
+"identity": "ANALYST",
+"status": 403,
+"ms": 138
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/sentiment/status",
+"identity": "ADMIN",
+"status": 200,
+"ms": 157
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-score-models",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-score-models",
+"identity": "TRADER",
+"status": 403,
+"ms": 136
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-score-models",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 146
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-score-models",
+"identity": "ANALYST",
+"status": 403,
+"ms": 146
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/asset-score-models",
+"identity": "ADMIN",
+"status": 200,
+"ms": 167
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/trend-models",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/trend-models",
+"identity": "TRADER",
+"status": 403,
+"ms": 146
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/trend-models",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 139
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/trend-models",
+"identity": "ANALYST",
+"status": 403,
+"ms": 147
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/trend-models",
+"identity": "ADMIN",
+"status": 200,
+"ms": 172
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/datasets",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/datasets",
+"identity": "TRADER",
+"status": 403,
+"ms": 147
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/datasets",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 139
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/datasets",
+"identity": "ANALYST",
+"status": 403,
+"ms": 142
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/datasets",
+"identity": "ADMIN",
+"status": 200,
+"ms": 189
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/jobs/{jobId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 136
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/jobs/{jobId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 299
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/jobs/{jobId}",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 142
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/jobs/{jobId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 146
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/jobs/{jobId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 155
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/jobs",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 138
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/jobs",
+"identity": "TRADER",
+"status": 200,
+"ms": 140
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/jobs",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 135
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/jobs",
+"identity": "ANALYST",
+"status": 200,
+"ms": 141
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/jobs",
+"identity": "ADMIN",
+"status": 200,
+"ms": 141
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/my-analyses",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/my-analyses",
+"identity": "TRADER",
+"status": 200,
+"ms": 170
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/my-analyses",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 144
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/my-analyses",
+"identity": "ANALYST",
+"status": 200,
+"ms": 153
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/my-analyses",
+"identity": "ADMIN",
+"status": 200,
+"ms": 160
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/admin/results",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/admin/results",
+"identity": "TRADER",
+"status": 403,
+"ms": 156
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/admin/results",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 148
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/admin/results",
+"identity": "ANALYST",
+"status": 403,
+"ms": 148
+},
+{
+"service": "ai-service",
+"verb": "GET",
+"path": "/api/v1/ai/admin/results",
+"identity": "ADMIN",
+"status": 200,
+"ms": 155
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/health",
+"identity": "ANONYMOUS",
+"status": 200,
+"ms": 161
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/health",
+"identity": "TRADER",
+"status": 200,
+"ms": 145
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/health",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 146
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/health",
+"identity": "ANALYST",
+"status": 200,
+"ms": 140
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/health",
+"identity": "ADMIN",
+"status": 200,
+"ms": 138
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/access",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/access",
+"identity": "TRADER",
+"status": 200,
+"ms": 161
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/access",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/access",
+"identity": "ANALYST",
+"status": 200,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/access",
+"identity": "ADMIN",
+"status": 200,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-assumptions",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-assumptions",
+"identity": "TRADER",
+"status": 403,
+"ms": 162
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-assumptions",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 147
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-assumptions",
+"identity": "ANALYST",
+"status": 200,
+"ms": 145
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-assumptions",
+"identity": "ADMIN",
+"status": 200,
+"ms": 140
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/banks",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/banks",
+"identity": "TRADER",
+"status": 403,
+"ms": 138
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/banks",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 143
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/banks",
+"identity": "ANALYST",
+"status": 200,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/banks",
+"identity": "ADMIN",
+"status": 200,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/untested-banks",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/untested-banks",
+"identity": "TRADER",
+"status": 403,
+"ms": 144
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/untested-banks",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/untested-banks",
+"identity": "ANALYST",
+"status": 200,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/untested-banks",
+"identity": "ADMIN",
+"status": 200,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/islamic-comparables",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/islamic-comparables",
+"identity": "TRADER",
+"status": 403,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/islamic-comparables",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 143
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/islamic-comparables",
+"identity": "ANALYST",
+"status": 200,
+"ms": 147
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/islamic-comparables",
+"identity": "ADMIN",
+"status": 200,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/banks/{code}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/banks/{code}",
+"identity": "TRADER",
+"status": 403,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/banks/{code}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/banks/{code}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/banks/{code}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios",
+"identity": "TRADER",
+"status": 403,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 138
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios",
+"identity": "ANALYST",
+"status": 200,
+"ms": 187
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios",
+"identity": "ADMIN",
+"status": 200,
+"ms": 185
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/bounds",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/bounds",
+"identity": "TRADER",
+"status": 403,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/bounds",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 143
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/bounds",
+"identity": "ANALYST",
+"status": 200,
+"ms": 147
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/bounds",
+"identity": "ADMIN",
+"status": 200,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/links",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/links",
+"identity": "TRADER",
+"status": 403,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/links",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/links",
+"identity": "ANALYST",
+"status": 200,
+"ms": 144
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/links",
+"identity": "ADMIN",
+"status": 200,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/rankings/{bankCode}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 130
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/rankings/{bankCode}",
+"identity": "TRADER",
+"status": 403,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/rankings/{bankCode}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 140
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/rankings/{bankCode}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/rankings/{bankCode}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/heatmaps/{bankCode}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/heatmaps/{bankCode}",
+"identity": "TRADER",
+"status": 403,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/heatmaps/{bankCode}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/heatmaps/{bankCode}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/scenarios/heatmaps/{bankCode}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 143
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/model-comparisons/latest",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/model-comparisons/latest",
+"identity": "TRADER",
+"status": 403,
+"ms": 163
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/model-comparisons/latest",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/model-comparisons/latest",
+"identity": "ANALYST",
+"status": 200,
+"ms": 149
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/model-comparisons/latest",
+"identity": "ADMIN",
+"status": 200,
+"ms": 140
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests",
+"identity": "TRADER",
+"status": 403,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests",
+"identity": "ANALYST",
+"status": 200,
+"ms": 153
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests",
+"identity": "ADMIN",
+"status": 200,
+"ms": 193
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/report.pdf",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/report.pdf",
+"identity": "TRADER",
+"status": 403,
+"ms": 143
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/report.pdf",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/report.pdf",
+"identity": "ANALYST",
+"status": 404,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/report.pdf",
+"identity": "ADMIN",
+"status": 404,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/explanations",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/explanations",
+"identity": "TRADER",
+"status": 403,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/explanations",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/explanations",
+"identity": "ANALYST",
+"status": 404,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/explanations",
+"identity": "ADMIN",
+"status": 404,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/bank-gaps",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 129
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/bank-gaps",
+"identity": "TRADER",
+"status": 403,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/bank-gaps",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/bank-gaps",
+"identity": "ANALYST",
+"status": 400,
+"ms": 191
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/bank-gaps",
+"identity": "ADMIN",
+"status": 400,
+"ms": 144
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 130
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}",
+"identity": "TRADER",
+"status": 403,
+"ms": 143
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 144
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-tests/{runId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 145
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/crises",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 128
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/crises",
+"identity": "TRADER",
+"status": 200,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/crises",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/crises",
+"identity": "ANALYST",
+"status": 200,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/crises",
+"identity": "ADMIN",
+"status": 200,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/crises/{code}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/crises/{code}",
+"identity": "TRADER",
+"status": 400,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/crises/{code}",
+"identity": "INSTRUCTOR",
+"status": 400,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/crises/{code}",
+"identity": "ANALYST",
+"status": 400,
+"ms": 138
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/crises/{code}",
+"identity": "ADMIN",
+"status": 400,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/international-banks",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/international-banks",
+"identity": "TRADER",
+"status": 403,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/international-banks",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/international-banks",
+"identity": "ANALYST",
+"status": 200,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/international-banks",
+"identity": "ADMIN",
+"status": 200,
+"ms": 143
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/supervisory-comparisons",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/supervisory-comparisons",
+"identity": "TRADER",
+"status": 403,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/supervisory-comparisons",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 142
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/supervisory-comparisons",
+"identity": "ANALYST",
+"status": 200,
+"ms": 168
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/supervisory-comparisons",
+"identity": "ADMIN",
+"status": 200,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests",
+"identity": "TRADER",
+"status": 200,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests",
+"identity": "ANALYST",
+"status": 200,
+"ms": 147
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests",
+"identity": "ADMIN",
+"status": 200,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests/{runId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 138
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests/{runId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests/{runId}",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests/{runId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests/{runId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 142
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests/{runId}/report.pdf",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests/{runId}/report.pdf",
+"identity": "TRADER",
+"status": 404,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests/{runId}/report.pdf",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 142
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests/{runId}/report.pdf",
+"identity": "ANALYST",
+"status": 404,
+"ms": 138
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/published-stress-tests/{runId}/report.pdf",
+"identity": "ADMIN",
+"status": 404,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-guide",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-guide",
+"identity": "TRADER",
+"status": 200,
+"ms": 154
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-guide",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 155
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-guide",
+"identity": "ANALYST",
+"status": 200,
+"ms": 145
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/stress-guide",
+"identity": "ADMIN",
+"status": 200,
+"ms": 147
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/supervisory-results",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/supervisory-results",
+"identity": "TRADER",
+"status": 200,
+"ms": 138
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/supervisory-results",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 143
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/supervisory-results",
+"identity": "ANALYST",
+"status": 200,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/supervisory-results",
+"identity": "ADMIN",
+"status": 200,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/stress-scenarios",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/stress-scenarios",
+"identity": "TRADER",
+"status": 403,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/stress-scenarios",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/stress-scenarios",
+"identity": "ANALYST",
+"status": 200,
+"ms": 148
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/stress-scenarios",
+"identity": "ADMIN",
+"status": 200,
+"ms": 145
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/stress-thresholds",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/stress-thresholds",
+"identity": "TRADER",
+"status": 403,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/stress-thresholds",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/stress-thresholds",
+"identity": "ANALYST",
+"status": 200,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/stress-thresholds",
+"identity": "ADMIN",
+"status": 200,
+"ms": 142
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/dataset",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 128
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/dataset",
+"identity": "TRADER",
+"status": 403,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/dataset",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/dataset",
+"identity": "ANALYST",
+"status": 200,
+"ms": 155
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/dataset",
+"identity": "ADMIN",
+"status": 200,
+"ms": 140
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/guided-path",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/guided-path",
+"identity": "TRADER",
+"status": 403,
+"ms": 145
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/guided-path",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/guided-path",
+"identity": "ANALYST",
+"status": 200,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/guided-path",
+"identity": "ADMIN",
+"status": 200,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/products",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/products",
+"identity": "TRADER",
+"status": 403,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/products",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/products",
+"identity": "ANALYST",
+"status": 200,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/products",
+"identity": "ADMIN",
+"status": 200,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/pricing-variables",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 129
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/pricing-variables",
+"identity": "TRADER",
+"status": 403,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/pricing-variables",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/pricing-variables",
+"identity": "ANALYST",
+"status": 200,
+"ms": 155
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/pricing-variables",
+"identity": "ADMIN",
+"status": 200,
+"ms": 148
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/pricing-models",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/pricing-models",
+"identity": "TRADER",
+"status": 403,
+"ms": 138
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/pricing-models",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/pricing-models",
+"identity": "ANALYST",
+"status": 200,
+"ms": 151
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/pricing-models",
+"identity": "ADMIN",
+"status": 200,
+"ms": 153
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/margins",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/margins",
+"identity": "TRADER",
+"status": 403,
+"ms": 140
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/margins",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 145
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/margins",
+"identity": "ANALYST",
+"status": 400,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/margins",
+"identity": "ADMIN",
+"status": 400,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/claim-models",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 130
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/claim-models",
+"identity": "TRADER",
+"status": 403,
+"ms": 138
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/claim-models",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/claim-models",
+"identity": "ANALYST",
+"status": 200,
+"ms": 139
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/claim-models",
+"identity": "ADMIN",
+"status": 200,
+"ms": 148
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/triangles",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 132
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/triangles",
+"identity": "TRADER",
+"status": 403,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/triangles",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/triangles",
+"identity": "ANALYST",
+"status": 200,
+"ms": 146
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/triangles",
+"identity": "ADMIN",
+"status": 200,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/reserving-studies",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 131
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/reserving-studies",
+"identity": "TRADER",
+"status": 403,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/reserving-studies",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/reserving-studies",
+"identity": "ANALYST",
+"status": 200,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/reserving-studies",
+"identity": "ADMIN",
+"status": 200,
+"ms": 146
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/ruin-simulations",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 141
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/ruin-simulations",
+"identity": "TRADER",
+"status": 403,
+"ms": 134
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/ruin-simulations",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/ruin-simulations",
+"identity": "ANALYST",
+"status": 200,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/ruin-simulations",
+"identity": "ADMIN",
+"status": 200,
+"ms": 142
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/studies",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 129
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/studies",
+"identity": "TRADER",
+"status": 403,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/studies",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/studies",
+"identity": "ANALYST",
+"status": 200,
+"ms": 146
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/actuarial/studies",
+"identity": "ADMIN",
+"status": 200,
+"ms": 144
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/jobs/{jobId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 140
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/jobs/{jobId}",
+"identity": "TRADER",
+"status": 404,
+"ms": 147
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/jobs/{jobId}",
+"identity": "INSTRUCTOR",
+"status": 404,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/jobs/{jobId}",
+"identity": "ANALYST",
+"status": 404,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/jobs/{jobId}",
+"identity": "ADMIN",
+"status": 404,
+"ms": 145
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/jobs",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/jobs",
+"identity": "TRADER",
+"status": 200,
+"ms": 144
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/jobs",
+"identity": "INSTRUCTOR",
+"status": 200,
+"ms": 144
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/jobs",
+"identity": "ANALYST",
+"status": 200,
+"ms": 140
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/jobs",
+"identity": "ADMIN",
+"status": 200,
+"ms": 137
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/results",
+"identity": "ANONYMOUS",
+"status": 401,
+"ms": 133
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/results",
+"identity": "TRADER",
+"status": 403,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/results",
+"identity": "INSTRUCTOR",
+"status": 403,
+"ms": 136
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/results",
+"identity": "ANALYST",
+"status": 403,
+"ms": 135
+},
+{
+"service": "risk-lab",
+"verb": "GET",
+"path": "/api/v1/risk-lab/admin/results",
+"identity": "ADMIN",
+"status": 200,
+"ms": 151
+}
+]

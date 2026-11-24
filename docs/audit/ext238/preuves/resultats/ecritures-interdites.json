@@ -1,0 +1,3394 @@
+[
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/structuring/model-portfolios/{modelId}/publication",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/structuring/model-portfolios/{modelId}/publication",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/structuring/model-portfolios/{modelId}/publication",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/structuring/model-portfolios/{modelId}/publication",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/structuring/model-portfolios/{modelId}/publication",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/structuring/model-portfolios/{modelId}/publication",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/protections",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/protections",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/protections",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/portfolios/{portfolioId}/risk-limits",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/portfolios/{portfolioId}/risk-limits",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/portfolios/{portfolioId}/risk-limits",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/me/watchlist/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/me/watchlist/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/me/preferences",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/me/password",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/me/notification-preferences",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/me/dashboard",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/me/dashboard",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/me/avatar",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/me/avatar",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/me/avatar/gallery",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/competitions/{competitionId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/competitions/{competitionId}",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/competitions/{competitionId}",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/status",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/status",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/status",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/status",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/roles",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/roles",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/roles",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/roles",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/display-name",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/display-name",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/display-name",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/users/{userId}/display-name",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/lessons/{slug}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/lessons/{slug}",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/lessons/{slug}",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/questions/{position}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/questions/{position}",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/questions/{position}",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/exercises/{code}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/exercises/{code}",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/exercises/{code}",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/courses/{level}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/courses/{level}",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PUT",
+"path": "/api/v1/admin/learning-content/courses/{level}",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/structuring/model-portfolios",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/structuring/model-portfolios",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/structuring/model-portfolios",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/structuring/diversification-policies",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/structuring/diversification-policies",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/structuring/diversification-policies",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/structuring/diversification-policies/{policyId}/review",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/structuring/diversification-policies/{policyId}/review",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/structuring/diversification-policies/{policyId}/review",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/structuring/diversification-policies/{policyId}/review",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/structuring/diversification-policies/{policyId}/adoptions",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/pre-trade-checks",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/pre-trade-checks",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/pre-trade-checks",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/weekly-report",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/weekly-report",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/weekly-report",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/visits",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/visits",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/visits",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/risk-alerts/{alertId}/acknowledgement",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/risk-alerts/{alertId}/acknowledgement",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/risk-alerts/{alertId}/acknowledgement",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/reset",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/reset",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/reset",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/rebalances",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/rebalances",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/rebalances",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/rebalance-previews",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/rebalance-previews",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/portfolios/{portfolioId}/rebalance-previews",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/orders",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/orders",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/orders",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/orders/{orderId}/cancel",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/orders/{orderId}/cancel",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/orders/{orderId}/cancel",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/orders/preview",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/orders/preview",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/orders/preview",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/me/totp/setup",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/me/totp/enable",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/me/totp/disable",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/me/saved-views",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/me/price-alerts",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/me/notifications/{notificationId}/read",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/me/notifications/read-all",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/me/external-identities/{provider}/start",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/me/deletion",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/live-strategies",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/live-strategies",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/live-strategies",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/live-strategies/{strategyId}/stop",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/live-strategies/{strategyId}/stop",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/live-strategies/{strategyId}/stop",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/lessons/{slug}/read",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/lessons/{slug}/quiz/attempts",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/exercises/{code}/checks",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/evaluations/{attemptId}/answers",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/dali/questions",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/dali/questions/stream",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/courses/{level}/evaluations",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions/{competitionId}/publication",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions/{competitionId}/publication",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions/{competitionId}/publication",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions/{competitionId}/entries",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions/{competitionId}/archive",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions/{competitionId}/archive",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions/{competitionId}/archive",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions/{competitionId}/announcements",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions/{competitionId}/announcements",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/competitions/{competitionId}/announcements",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/unlock",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/unlock",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/unlock",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/unlock",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/totp-reset",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/totp-reset",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/totp-reset",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/totp-reset",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/password-reset",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/password-reset",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/password-reset",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/password-reset",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/invitation",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/invitation",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/invitation",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/invitation",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/deletion",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/deletion",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/deletion",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/{userId}/deletion",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/bulk-actions",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/bulk-actions",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/bulk-actions",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/users/bulk-actions",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/role-previews/{role}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/role-previews/{role}",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/role-previews/{role}",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/role-previews/{role}",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/result-owners",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/result-owners",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/result-owners",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/result-owners",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/questions",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/questions",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/questions",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/questions/{position}/archive",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/questions/{position}/archive",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/questions/{position}/archive",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/publish",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/publish",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/publish",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/move",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/move",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/move",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/exercises",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/exercises",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/exercises",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/archive",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/archive",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/lessons/{slug}/archive",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/exercises/{code}/restore",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/exercises/{code}/restore",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/exercises/{code}/restore",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/exercises/{code}/archive",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/exercises/{code}/archive",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/learning-content/exercises/{code}/archive",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/audit-logs/verification",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/audit-logs/verification",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/audit-logs/verification",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/audit-logs/verification",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/announcements",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/announcements",
+"identity": "TRADER",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/announcements",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/admin/announcements",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "POST",
+"path": "/api/v1/academy/assistant/questions",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PATCH",
+"path": "/api/v1/portfolios/{portfolioId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PATCH",
+"path": "/api/v1/portfolios/{portfolioId}",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PATCH",
+"path": "/api/v1/portfolios/{portfolioId}",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PATCH",
+"path": "/api/v1/orders/{orderId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PATCH",
+"path": "/api/v1/orders/{orderId}",
+"identity": "INSTRUCTOR",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PATCH",
+"path": "/api/v1/orders/{orderId}",
+"identity": "ANALYST",
+"status": 400,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "PATCH",
+"path": "/api/v1/me",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/dali/conversations/{conversationId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "PATCH",
+"path": "/api/v1/dali/conversations/{conversationId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/me/sessions",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/protections/{protectionId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/protections/{protectionId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/protections/{protectionId}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/me/sessions/{sessionId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/me/saved-views/{viewId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/me/price-alerts/{alertId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/me/external-identities/{linkId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/admin/users/{userId}/sessions",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/admin/users/{userId}/sessions",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/admin/users/{userId}/sessions",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "core-api",
+"verb": "DELETE",
+"path": "/api/v1/admin/users/{userId}/sessions",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/strategy-studies/tunings",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/strategy-studies/tunings",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/strategy-studies/paths",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/strategy-studies/paths",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/strategy-studies/uncertainty",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/strategy-studies/uncertainty",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/instruments/{symbol}/curve-lab",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/islamic-screening",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/islamic-screening/thresholds",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/islamic-screening/thresholds",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/islamic-screening/thresholds",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/islamic-screening/thresholds",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/engine-settings",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/engine-settings",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/engine-settings",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/engine-settings",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/model-parameters/instruments/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/model-parameters/instruments/{symbol}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/model-parameters/instruments/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/model-parameters/instruments/{symbol}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/model-parameters/curves/{currency}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/model-parameters/curves/{currency}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/model-parameters/curves/{currency}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/model-parameters/curves/{currency}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/execution-parameters/{asset_class}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/execution-parameters/{asset_class}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/execution-parameters/{asset_class}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/execution-parameters/{asset_class}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/backtests",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/backtests",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/strategy-rules/check",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/strategy-rules/check",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/option-strategies/evaluate",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/hedges/evaluate",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/structured-products/valuations",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/structured-products/valuations",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/structured-products/valuations",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/pairs-backtests",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/pairs-backtests",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/scenario-runs",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/scenario-runs/{runId}/orders",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "DELETE",
+"path": "/api/v1/market/scenario-runs/{runId}/orders",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/scenario-runs/{runId}/advance",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/game-room/levels/{levelCode}/runs",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/game-room/levels/{levelCode}/runs",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/game-room/levels/{levelCode}/runs",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/game-room/levels/{levelCode}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/game-room/levels/{levelCode}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/game-room/levels/{levelCode}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/game-room/levels/{levelCode}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/game-room/players/{playerId}/levels/{levelCode}/access",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/game-room/players/{playerId}/levels/{levelCode}/access",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/game-room/players/{playerId}/levels/{levelCode}/access",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/game-room/players/{playerId}/levels/{levelCode}/access",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/admin/game-room/players/{playerId}/progress-resets",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/admin/game-room/players/{playerId}/progress-resets",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/admin/game-room/players/{playerId}/progress-resets",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/admin/game-room/players/{playerId}/progress-resets",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/admin/market-scenarios",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/admin/market-scenarios",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/admin/market-scenarios",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/market-scenarios/{code}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/market-scenarios/{code}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/market-scenarios/{code}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PATCH",
+"path": "/api/v1/market/admin/market-scenarios/{code}/status",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PATCH",
+"path": "/api/v1/market/admin/market-scenarios/{code}/status",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PATCH",
+"path": "/api/v1/market/admin/market-scenarios/{code}/status",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/jobs/{jobId}/cancel",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/news-feeds",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/news-feeds",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/news-feeds",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/news-feeds",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/news-feeds/{code}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/news-feeds/{code}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/news-feeds/{code}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/news-feeds/{code}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/news-feeds/{code}/status",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/news-feeds/{code}/status",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/news-feeds/{code}/status",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/news-feeds/{code}/status",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/instruments/{symbol}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/instruments/{symbol}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/instruments/{symbol}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/instruments/{symbol}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/instruments/{symbol}/status",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/instruments/{symbol}/status",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/instruments/{symbol}/status",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/admin/instruments/{symbol}/status",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/data-sources/{code}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/data-sources/{code}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/data-sources/{code}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "PUT",
+"path": "/api/v1/market/data-sources/{code}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/admin/data-refreshes/{feed}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/admin/data-refreshes/{feed}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/admin/data-refreshes/{feed}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "market-engine",
+"verb": "POST",
+"path": "/api/v1/market/admin/data-refreshes/{feed}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/prediction-analyses",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/prediction-analyses",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/asset-analyses",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/asset-analyses",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/portfolio-recommendations",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/portfolio-recommendations",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/agent-runs",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/agent-runs",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "PUT",
+"path": "/api/v1/ai/agent-runs/{run_id}/decisions/{day}/review",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "PUT",
+"path": "/api/v1/ai/agent-runs/{run_id}/decisions/{day}/review",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/scenario-duels",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/scenario-duels",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/sentiment/articles/{articleId}/explanations",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/sentiment/articles/{articleId}/explanations",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/sentiment/analyses",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/sentiment/analyses",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/sentiment/analyses",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/sentiment/analyses",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/asset-score-models/trainings",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/asset-score-models/trainings",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/asset-score-models/trainings",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/asset-score-models/trainings",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/asset-score-models/{modelId}/activate",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/asset-score-models/{modelId}/activate",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/asset-score-models/{modelId}/activate",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/asset-score-models/{modelId}/activate",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/trend-models/trainings",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/trend-models/trainings",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/trend-models/trainings",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/trend-models/trainings",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/trend-models/{modelId}/activate",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/trend-models/{modelId}/activate",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/trend-models/{modelId}/activate",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/trend-models/{modelId}/activate",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "PUT",
+"path": "/api/v1/ai/datasets/{code}/usage",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "ai-service",
+"verb": "PUT",
+"path": "/api/v1/ai/datasets/{code}/usage",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "PUT",
+"path": "/api/v1/ai/datasets/{code}/usage",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "PUT",
+"path": "/api/v1/ai/datasets/{code}/usage",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "ai-service",
+"verb": "POST",
+"path": "/api/v1/ai/jobs/{jobId}/cancel",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/scenarios",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/scenarios",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/scenarios",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/scenarios/derive",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/scenarios/derive",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/scenarios/derive",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "DELETE",
+"path": "/api/v1/risk-lab/scenarios/{scenarioId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "DELETE",
+"path": "/api/v1/risk-lab/scenarios/{scenarioId}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "DELETE",
+"path": "/api/v1/risk-lab/scenarios/{scenarioId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/scenarios/generations",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/scenarios/generations",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/scenarios/generations",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/model-comparisons",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/model-comparisons",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/model-comparisons",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/stress-tests",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/stress-tests",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/stress-tests",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/publication",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/publication",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/publication",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "DELETE",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/publication",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "DELETE",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/publication",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "DELETE",
+"path": "/api/v1/risk-lab/stress-tests/{runId}/publication",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/admin/stress-scenarios",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/admin/stress-scenarios",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/admin/stress-scenarios",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/admin/stress-scenarios",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-scenarios/{code}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-scenarios/{code}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-scenarios/{code}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-scenarios/{code}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-scenarios/{code}/status",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-scenarios/{code}/status",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-scenarios/{code}/status",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-scenarios/{code}/status",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-thresholds/{code}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-thresholds/{code}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-thresholds/{code}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/admin/stress-thresholds/{code}",
+"identity": "ANALYST",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/products",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/products",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/products",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/actuarial/products/{productId}",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/actuarial/products/{productId}",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/actuarial/products/{productId}",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/actuarial/products/{productId}/status",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/actuarial/products/{productId}/status",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "PUT",
+"path": "/api/v1/risk-lab/actuarial/products/{productId}/status",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/pricing-models",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/pricing-models",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/pricing-models",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/pricing-models/{modelId}/quotes",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/pricing-models/{modelId}/quotes",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/pricing-models/{modelId}/quotes",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/claim-models",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/claim-models",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/claim-models",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/claim-models/{modelId}/probabilities",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/claim-models/{modelId}/probabilities",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/claim-models/{modelId}/probabilities",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/reserving-studies",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/reserving-studies",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/reserving-studies",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/ruin-simulations",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/ruin-simulations",
+"identity": "TRADER",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/actuarial/ruin-simulations",
+"identity": "INSTRUCTOR",
+"status": 403,
+"expected": 403
+},
+{
+"service": "risk-lab",
+"verb": "POST",
+"path": "/api/v1/risk-lab/jobs/{jobId}/cancel",
+"identity": "ANONYMOUS",
+"status": 401,
+"expected": 401
+}
+]

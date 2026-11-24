@@ -1,0 +1,43 @@
+valeur MC (q × cours × taux) | 1695.63 | 1695.63 | OK
+P&L latent MC (v − C) | -128.61 | -128.61 | OK
+P&L latent % MC (U / |C|) | -0.070501 | -0.070501 | OK
+valeur EURUSD (q × cours × taux) | 10903.00 | 10903.00 | OK
+P&L latent EURUSD (v − C) | -241.20 | -241.20 | OK
+P&L latent % EURUSD (U / |C|) | -0.021644 | -0.021644 | OK
+valeur GC (q × cours × taux) | 3617.60 | 3617.60 | OK
+P&L latent GC (v − C) | -460.44 | -460.44 | OK
+P&L latent % GC (U / |C|) | -0.112907 | -0.112907 | OK
+valeur UST-2031 (q × cours × taux) | 4813.05 | 4813.05 | OK
+P&L latent UST-2031 (v − C) | -23.37 | -23.37 | OK
+P&L latent % UST-2031 (U / |C|) | -0.004832 | -0.004832 | OK
+valeur XOM (q × cours × taux) | 2353.50 | 2353.50 | OK
+P&L latent XOM (v − C) | -137.79 | -137.79 | OK
+P&L latent % XOM (U / |C|) | -0.055309 | -0.055309 | OK
+valeur KO (q × cours × taux) | 10067.40 | 10067.40 | OK
+P&L latent KO (v − C) | 8.85 | 8.85 | OK
+P&L latent % KO (U / |C|) | 0.000880 | 0.000880 | OK
+valeur JPM (q × cours × taux) | 3166.60 | 3166.60 | OK
+P&L latent JPM (v − C) | 1077.01 | 1077.01 | OK
+P&L latent % JPM (U / |C|) | 0.515417 | 0.515417 | OK
+valeur investie Σ v | 36616.78 | 36616.78 | OK
+valeur totale L + I | 98254.90 | 98254.90 | OK
+gain depuis le début V − K | -1745.10 | -1745.10 | OK
+P&L latent du portefeuille Σ U | 94.45 | 94.45 | OK
+P&L réalisé Σ positions | -1839.55 | -6.48 | ÉCART 1833.07
+réalisé + latent = gain | -1745.10 | -1745.10 | OK
+part CASH | 0.6273 | 0.6273 | OK
+part EQUITY | 0.1759 | 0.1759 | OK
+part FOREX | 0.1110 | 0.1110 | OK
+part BOND | 0.0490 | 0.0490 | OK
+part COMMODITY | 0.0368 | 0.0368 | OK
+Σ parts par classe | 1.0000 | 1 | OK
+dernier point = valeur totale | 98254.90 | 98254.90 | OK
+rendement ONE_DAY (V fin / V début − 1) | -0.00019446686780144606 | -0.0001945580327333714444570396 | OK
+rendement ONE_WEEK (V fin / V début − 1) | -0.009304309185907855 | -0.0093043112119581744602212917 | OK
+rendement ONE_MONTH (V fin / V début − 1) | -0.017450954399999885 | -0.017451 | OK
+rendement THREE_MONTHS (V fin / V début − 1) | -0.017450954399999885 | -0.017451 | OK
+rendement YEAR_TO_DATE (V fin / V début − 1) | -0.017450954399999885 | -0.017451 | OK
+rendement ONE_YEAR (V fin / V début − 1) | -0.017450954399999885 | -0.017451 | OK
+rendement FIVE_YEARS (V fin / V début − 1) | -0.017450954399999885 | -0.017451 | OK
+rendement SINCE_START (V fin / V début − 1) | -0.017450954399999885 | -0.017451 | OK
+écarts : 1 sur 42

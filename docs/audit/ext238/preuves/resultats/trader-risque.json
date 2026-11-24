@@ -1,0 +1,490 @@
+{
+ "path": "/api/v1/portfolios/6aeea4e3-1ace-4d8c-be38-57cab0d4e240/risk",
+ "role": "TRADER",
+ "status": 200,
+ "ms": 230,
+ "fetched_at_utc": "2026-11-24T07:43:22+00:00",
+ "body": {
+  "portfolioId": "6aeea4e3-1ace-4d8c-be38-57cab0d4e240",
+  "referenceCurrency": "USD",
+  "status": "COMPLETE",
+  "confidence": 0.95,
+  "horizonDays": 1,
+  "observations": 252,
+  "firstDay": "2025-11-06",
+  "lastDay": "2026-11-19",
+  "totalValue": "98254.90",
+  "isValuationComplete": true,
+  "exposure": {
+   "grossExposure": 0.3726712866228555,
+   "netExposure": 0.3726712866228555,
+   "herfindahlIndex": 0.20504493797820628,
+   "effectivePositions": 4.876979699475866
+  },
+  "periodReturn": 0.013992747805327221,
+  "annualizedVolatility": 0.028076173474278945,
+  "sharpeRatio": -0.8712484109550609,
+  "sortinoRatio": -1.1855697157322698,
+  "maxDrawdown": 0.024277393408146886,
+  "beta": 0.04062142831720669,
+  "losses": [
+   {
+    "method": "HISTORICAL",
+    "valueAtRisk": "266.31",
+    "valueAtRiskRatio": 0.002710384952151368,
+    "expectedShortfall": "363.56",
+    "expectedShortfallRatio": 0.00370016581238971
+   },
+   {
+    "method": "PARAMETRIC",
+    "valueAtRisk": "280.27",
+    "valueAtRiskRatio": 0.002852440781970572,
+    "expectedShortfall": "352.88",
+    "expectedShortfallRatio": 0.0035914801865211867
+   },
+   {
+    "method": "MONTE_CARLO",
+    "valueAtRisk": "272.88",
+    "valueAtRiskRatio": 0.002777238621514079,
+    "expectedShortfall": "350.06",
+    "expectedShortfallRatio": 0.0035628205833973694
+   }
+  ],
+  "positions": [
+   {
+    "symbol": "MC",
+    "assetClass": "EQUITY",
+    "value": "1695.63",
+    "weight": 0.01725745993329595,
+    "annualizedVolatility": 0.2971741131157088,
+    "valueAtRisk": "51.15",
+    "beta": 0.4875809965374066,
+    "yieldToMaturity": null,
+    "macaulayDuration": null,
+    "modifiedDuration": null,
+    "dv01": null,
+    "rateShockLoss": null
+   },
+   {
+    "symbol": "EURUSD",
+    "assetClass": "FOREX",
+    "value": "10903.00",
+    "weight": 0.11096647597219071,
+    "annualizedVolatility": 0.05578065765740286,
+    "valueAtRisk": "62.86",
+    "beta": 0.008925052061578412,
+    "yieldToMaturity": null,
+    "macaulayDuration": null,
+    "modifiedDuration": null,
+    "dv01": null,
+    "rateShockLoss": null
+   },
+   {
+    "symbol": "GC",
+    "assetClass": "COMMODITY",
+    "value": "3617.60",
+    "weight": 0.03681851999238715,
+    "annualizedVolatility": 0.28538920237891224,
+    "valueAtRisk": "112.18",
+    "beta": 0.6376982458392995,
+    "yieldToMaturity": null,
+    "macaulayDuration": null,
+    "modifiedDuration": null,
+    "dv01": null,
+    "rateShockLoss": null
+   },
+   {
+    "symbol": "UST-2031",
+    "assetClass": "BOND",
+    "value": "4813.05",
+    "weight": 0.04898534322461272,
+    "annualizedVolatility": 0.04069234028534571,
+    "valueAtRisk": "22.25",
+    "beta": 0.05531427390190736,
+    "yieldToMaturity": 0.0491449261,
+    "macaulayDuration": 4.507638102468403,
+    "modifiedDuration": 4.296487539833704,
+    "dv01": "2.07",
+    "rateShockLoss": "206.79"
+   },
+   {
+    "symbol": "XOM",
+    "assetClass": "EQUITY",
+    "value": "2353.50",
+    "weight": 0.02395300387054488,
+    "annualizedVolatility": 0.27572890440046255,
+    "valueAtRisk": "77.63",
+    "beta": -0.5035943077335414,
+    "yieldToMaturity": null,
+    "macaulayDuration": null,
+    "modifiedDuration": null,
+    "dv01": null,
+    "rateShockLoss": null
+   },
+   {
+    "symbol": "KO",
+    "assetClass": "EQUITY",
+    "value": "10067.40",
+    "weight": 0.10246206550513003,
+    "annualizedVolatility": 0.19354956661095646,
+    "valueAtRisk": "165.07",
+    "beta": -0.19307317822629352,
+    "yieldToMaturity": null,
+    "macaulayDuration": null,
+    "modifiedDuration": null,
+    "dv01": null,
+    "rateShockLoss": null
+   },
+   {
+    "symbol": "JPM",
+    "assetClass": "EQUITY",
+    "value": "3166.60",
+    "weight": 0.032228418124694035,
+    "annualizedVolatility": 0.23139708533053926,
+    "valueAtRisk": "78.25",
+    "beta": 0.7834774218865165,
+    "yieldToMaturity": null,
+    "macaulayDuration": null,
+    "modifiedDuration": null,
+    "dv01": null,
+    "rateShockLoss": null
+   }
+  ],
+  "correlations": [
+   {
+    "first": "MC",
+    "second": "EURUSD",
+    "coefficient": 0.28064353849523466
+   },
+   {
+    "first": "MC",
+    "second": "GC",
+    "coefficient": 0.10208195181294613
+   },
+   {
+    "first": "MC",
+    "second": "UST-2031",
+    "coefficient": 0.25918637642648074
+   },
+   {
+    "first": "MC",
+    "second": "XOM",
+    "coefficient": -0.2950250463295263
+   },
+   {
+    "first": "MC",
+    "second": "KO",
+    "coefficient": 0.1823332743980642
+   },
+   {
+    "first": "MC",
+    "second": "JPM",
+    "coefficient": 0.20657541216948402
+   },
+   {
+    "first": "EURUSD",
+    "second": "GC",
+    "coefficient": 0.24446921197223845
+   },
+   {
+    "first": "EURUSD",
+    "second": "UST-2031",
+    "coefficient": -0.03929377426487731
+   },
+   {
+    "first": "EURUSD",
+    "second": "XOM",
+    "coefficient": -0.09491145231888017
+   },
+   {
+    "first": "EURUSD",
+    "second": "KO",
+    "coefficient": -0.064387561172843
+   },
+   {
+    "first": "EURUSD",
+    "second": "JPM",
+    "coefficient": 0.014232845813268674
+   },
+   {
+    "first": "GC",
+    "second": "UST-2031",
+    "coefficient": 0.1490768173445574
+   },
+   {
+    "first": "GC",
+    "second": "XOM",
+    "coefficient": -0.09679451029770526
+   },
+   {
+    "first": "GC",
+    "second": "KO",
+    "coefficient": -0.04066714168381513
+   },
+   {
+    "first": "GC",
+    "second": "JPM",
+    "coefficient": 0.2358934657830872
+   },
+   {
+    "first": "UST-2031",
+    "second": "XOM",
+    "coefficient": -0.31163969308354017
+   },
+   {
+    "first": "UST-2031",
+    "second": "KO",
+    "coefficient": 0.10694327109998848
+   },
+   {
+    "first": "UST-2031",
+    "second": "JPM",
+    "coefficient": 0.1130215308798151
+   },
+   {
+    "first": "XOM",
+    "second": "KO",
+    "coefficient": 0.14328853077599596
+   },
+   {
+    "first": "XOM",
+    "second": "JPM",
+    "coefficient": -0.08506115053062195
+   },
+   {
+    "first": "KO",
+    "second": "JPM",
+    "coefficient": -0.022135832701782703
+   }
+  ],
+  "bondValue": "4813.05",
+  "bondModifiedDuration": 4.296487539833704,
+  "bondDv01": "2.07",
+  "bondRateShockLoss": "206.79",
+  "diversificationScore": 73,
+  "diversificationLevel": "HIGH",
+  "diversificationAssetClasses": 4,
+  "diversificationAverageCorrelation": 0.047039526885122335,
+  "diversificationPositionsPoints": 24.384898497379332,
+  "diversificationClassesPoints": 25.0,
+  "diversificationCorrelationPoints": 23.824011827871942,
+  "largestPositionSymbol": "EURUSD",
+  "largestPositionShare": 0.2977596610078767,
+  "diversificationAdvice": [
+   "EURUSD pèse 30 % de vos positions : allégez-la, ou ajoutez d'autres positions."
+  ],
+  "benchmark": {
+   "symbol": "SPX",
+   "name": "S&P 500",
+   "isClosestAvailable": false
+  },
+  "riskFreeRate": 0.03875,
+  "riskFreeRateZone": "US",
+  "riskFreeRatePeriod": "2026-11",
+  "riskFreeRateSource": "NY_FED_RATES",
+  "marketMode": "REAL_DELAYED",
+  "hasSyntheticHistory": false,
+  "sources": [
+   {
+    "code": "COMPUTED_FROM_CURVE",
+    "name": "Prix calculé sur la courbe des taux réelle (Nelson-Siegel)",
+    "url": null,
+    "licence": "Prix d'une émission type, calculé par Floorlight à partir des taux réels du jour",
+    "retrievedAt": "2026-11-04T13:07:02.441219Z"
+   },
+   {
+    "code": "NY_FED_RATES",
+    "name": "Federal Reserve Bank of New York : taux effectif des fonds fédéraux (EFFR) et fourchette cible du FOMC, chaque jour ouvré",
+    "url": "https://www.newyorkfed.org/markets/reference-rates/effr",
+    "licence": "The Effective Federal Funds Rate is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the Effective Federal Funds Rate by Floorlight, does not sanction or endorse any particular republication, and has no liability for your use.",
+    "retrievedAt": "2026-11-24T06:49:31.436362Z"
+   },
+   {
+    "code": "REAL_DELAYED",
+    "name": "Yahoo Finance et Banque centrale de Tunisie (mode Réel différé)",
+    "url": "https://finance.yahoo.com",
+    "licence": "Yahoo : conditions d'utilisation restrictives (collecte automatisée et rediffusion interdites sans accord) ; usage pédagogique, cotations différées selon la place, jamais redistribuées. BCT : donnée publique officielle, source citée",
+    "retrievedAt": null
+   },
+   {
+    "code": "YAHOO_FINANCE",
+    "name": "Yahoo Finance (graphique journalier)",
+    "url": "https://finance.yahoo.com",
+    "licence": "Conditions d'utilisation de Yahoo : usage personnel ; données importées localement, jamais publiées ni redistribuées",
+    "retrievedAt": "2026-11-04T13:07:02.441219Z"
+   }
+  ],
+  "simulations": 10000,
+  "seed": 20261028,
+  "allocations": [
+   {
+    "dimension": "INSTRUMENT",
+    "lines": [
+     {
+      "key": "CASH",
+      "label": "Liquidités",
+      "weight": 0.6273287133771446
+     },
+     {
+      "key": "EURUSD",
+      "label": "EURUSD",
+      "weight": 0.11096647597219071
+     },
+     {
+      "key": "KO",
+      "label": "KO",
+      "weight": 0.10246206550513003
+     },
+     {
+      "key": "UST-2031",
+      "label": "UST-2031",
+      "weight": 0.04898534322461272
+     },
+     {
+      "key": "GC",
+      "label": "GC",
+      "weight": 0.03681851999238715
+     },
+     {
+      "key": "JPM",
+      "label": "JPM",
+      "weight": 0.032228418124694035
+     },
+     {
+      "key": "XOM",
+      "label": "XOM",
+      "weight": 0.02395300387054488
+     },
+     {
+      "key": "MC",
+      "label": "MC",
+      "weight": 0.01725745993329595
+     }
+    ]
+   },
+   {
+    "dimension": "ASSET_CLASS",
+    "lines": [
+     {
+      "key": "CASH",
+      "label": "Liquidités",
+      "weight": 0.6273287133771446
+     },
+     {
+      "key": "EQUITY",
+      "label": "Actions",
+      "weight": 0.17590094743366486
+     },
+     {
+      "key": "FOREX",
+      "label": "Devises",
+      "weight": 0.11096647597219071
+     },
+     {
+      "key": "BOND",
+      "label": "Obligations",
+      "weight": 0.04898534322461272
+     },
+     {
+      "key": "COMMODITY",
+      "label": "Matières premières",
+      "weight": 0.03681851999238715
+     }
+    ]
+   },
+   {
+    "dimension": "SECTOR",
+    "lines": [
+     {
+      "key": "CASH",
+      "label": "Liquidités",
+      "weight": 0.6273287133771446
+     },
+     {
+      "key": "NOT_EQUITY",
+      "label": "Hors actions",
+      "weight": 0.1967703391891906
+     },
+     {
+      "key": "CONSUMER_STAPLES",
+      "label": "Consommation de base",
+      "weight": 0.10246206550513003
+     },
+     {
+      "key": "FINANCIALS",
+      "label": "Finance",
+      "weight": 0.032228418124694035
+     },
+     {
+      "key": "ENERGY",
+      "label": "Énergie",
+      "weight": 0.02395300387054488
+     },
+     {
+      "key": "CONSUMER_DISCRETIONARY",
+      "label": "Consommation discrétionnaire",
+      "weight": 0.01725745993329595
+     }
+    ]
+   },
+   {
+    "dimension": "ZONE",
+    "lines": [
+     {
+      "key": "CASH",
+      "label": "Liquidités",
+      "weight": 0.6273287133771446
+     },
+     {
+      "key": "NORTH_AMERICA",
+      "label": "Amérique du Nord",
+      "weight": 0.20762883072498167
+     },
+     {
+      "key": "GLOBAL",
+      "label": "Mondial (devises, matières premières)",
+      "weight": 0.14778499596457786
+     },
+     {
+      "key": "EUROPE",
+      "label": "Europe",
+      "weight": 0.01725745993329595
+     }
+    ]
+   },
+   {
+    "dimension": "CURRENCY",
+    "lines": [
+     {
+      "key": "USD",
+      "label": "USD",
+      "weight": 0.8717760640945135
+     },
+     {
+      "key": "EUR",
+      "label": "EUR",
+      "weight": 0.12822393590548667
+     }
+    ]
+   }
+  ],
+  "diversificationRatio": 2.0583230385092968,
+  "topCorrelations": [
+   {
+    "first": "MC",
+    "second": "EURUSD",
+    "correlation": 0.28064353849523466
+   },
+   {
+    "first": "MC",
+    "second": "UST-2031",
+    "correlation": 0.25918637642648074
+   },
+   {
+    "first": "EURUSD",
+    "second": "GC",
+    "correlation": 0.24446921197223845
+   }
+  ]
+ }
+}
