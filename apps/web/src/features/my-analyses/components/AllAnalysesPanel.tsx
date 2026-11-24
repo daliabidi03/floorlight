@@ -276,13 +276,32 @@ export function AllAnalysesPanel({
                     isOpen ? "border-gain" : "border-transparent",
                   )}
                 >
-                  {/* Le titre seul sur sa ligne ; la date passe dans la méta (critique du 24/11/2026 :
-                      à côté du titre, elle le coupait en deux lignes) */}
-                  <span className={classNames("min-w-0", isOpen && "font-semibold")}>
-                    {title(entry)}
+                  {/* Le titre, et la flèche de l'aperçu à sa droite : dans la carte, pas dans une
+                      colonne à part qui faisait défiler le tableau de côté ; la date passe dans la
+                      méta (critique du 24/11/2026 : à côté du titre, elle le coupait en deux lignes) */}
+                  <span className="flex items-start justify-between gap-2">
+                    <span className={classNames("min-w-0 py-0.5", isOpen && "font-semibold")}>
+                      {title(entry)}
+                    </span>
+                    {onPreview !== undefined && (
+                      // Une flèche plutôt qu'un mot ; le nom lu reste « Voir l'aperçu de… »
+                      <button
+                        type="button"
+                        aria-pressed={isOpen}
+                        onClick={() => {
+                          onPreview(entryKeyOf(entry));
+                        }}
+                        className="-my-1 inline-flex size-8 shrink-0 items-center justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:text-gain-text"
+                      >
+                        <ChevronRight size={16} aria-hidden="true" />
+                        <span className="sr-only">Voir l'aperçu de {entry.title}</span>
+                      </button>
+                    )}
                   </span>
-                  <span className="flex items-center justify-between gap-3 text-xs text-text-muted">
-                    <span className="min-w-0 truncate">
+                  {/* Largeur nulle mais au moins celle de la cellule : la méta ne force jamais la
+                      largeur du tableau ; trop longue, elle passe à la ligne (une date n'est pas coupée) */}
+                  <span className="flex w-0 min-w-full items-center justify-between gap-2 text-xs text-text-muted">
+                    <span className="min-w-0">
                       {ANALYSIS_TYPES[entry.type]}
                       {entry.instrument !== null && (
                         <>
@@ -314,33 +333,6 @@ export function AllAnalysesPanel({
             sortValue: (entry) => entry.title,
             csvValue: (entry) => entry.title,
           },
-          ...(onPreview === undefined
-            ? []
-            : [
-                {
-                  key: "preview",
-                  header: "Aperçu",
-                  isHeaderVisuallyHidden: true,
-                  render: (entry: AnalysisEntry) => {
-                    const key = entryKeyOf(entry);
-                    return (
-                      // Une flèche plutôt qu'un mot (critique du 24/11/2026) : la colonne reste
-                      // étroite et le titre tient sur une ligne ; le nom lu reste « Voir l'aperçu de… »
-                      <button
-                        type="button"
-                        aria-pressed={key === previewedKey}
-                        onClick={() => {
-                          onPreview(key);
-                        }}
-                        className="inline-flex size-8 items-center justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:text-gain-text"
-                      >
-                        <ChevronRight size={16} aria-hidden="true" />
-                        <span className="sr-only">Voir l'aperçu de {entry.title}</span>
-                      </button>
-                    );
-                  },
-                },
-              ]),
         ]}
       />
     </div>

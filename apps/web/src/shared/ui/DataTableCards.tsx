@@ -19,25 +19,13 @@ export function DataTableCards<Row>({
   rows,
   getRowId,
 }: DataTableCardsProps<Row>) {
-  const [titleColumn, ...restColumns] = columns;
-  // Une colonne d'action au titre caché (une flèche « voir ») se place à droite du titre
-  const actionColumns = restColumns.filter((column) => column.isHeaderVisuallyHidden === true);
-  const otherColumns = restColumns.filter((column) => column.isHeaderVisuallyHidden !== true);
+  const [titleColumn, ...otherColumns] = columns;
   return (
     <ul aria-label={caption} className="flex flex-col gap-3">
       {rows.map((row) => (
         <li key={getRowId(row)} className="rounded-card surface-glass border p-4">
           {titleColumn !== undefined && (
-            <div className="flex items-start gap-3">
-              <div className="min-w-0 flex-1 text-sm font-medium text-text">
-                {titleColumn.render(row)}
-              </div>
-              {actionColumns.map((column) => (
-                <div key={column.key} className="shrink-0">
-                  {column.render(row)}
-                </div>
-              ))}
-            </div>
+            <div className="text-sm font-medium text-text">{titleColumn.render(row)}</div>
           )}
           {otherColumns.length > 0 && (
             <dl className="mt-3 flex flex-col gap-2 border-t border-border pt-3 text-sm">

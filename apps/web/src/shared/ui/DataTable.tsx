@@ -23,11 +23,6 @@ export interface DataTableColumn<Row> {
    * colonne d'au moins 6 rem, au lieu d'élargir le tableau (EXT-236-R2).
    */
   isHeaderWrapped?: boolean;
-  /**
-   * Une colonne d'action (une flèche « voir ») : son titre est lu par les lecteurs d'écran mais
-   * caché, la colonne reste étroite ; en cartes, l'action se place à droite du titre (EXT-236-R2).
-   */
-  isHeaderVisuallyHidden?: boolean;
   /** Une phrase : sur téléphone, elle passe sous son libellé, alignée à gauche. */
   isSentence?: boolean;
   render: (row: Row) => ReactNode;
@@ -211,9 +206,7 @@ export function DataTable<Row>({
                         )}
                       >
                         <span className="inline-flex items-center gap-1">
-                          {column.isHeaderVisuallyHidden === true ? (
-                            <span className="sr-only">{column.header}</span>
-                          ) : column.sortValue === undefined ? (
+                          {column.sortValue === undefined ? (
                             column.header
                           ) : (
                             <button
