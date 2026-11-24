@@ -12,6 +12,7 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import tn.esprit.floorlight.market.PriceMode;
 
 /**
  * Ordre d'achat ou de vente (TRD-01) et sa vie : en attente, exécuté en une ou plusieurs fois,
@@ -88,6 +89,14 @@ public class Order {
     /** Le feu des limites revérifiées au passage (EXT-147) ; vide pour une protection. */
     @Column(name = "risk_light")
     private String riskLight;
+
+    /**
+     * Le mode du prix au passage de l'ordre (ADR-107 D2) : l'ordre ne s'exécute qu'avec un prix de ce
+     * mode. Vide pour un ordre passé avant l'ADR-107 : il attend alors un prix réel.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "price_mode")
+    private PriceMode priceMode;
 
     @Column(name = "expires_at")
     private Instant expiresAt;
@@ -330,6 +339,24 @@ public class Order {
 
     public Optional<String> riskLight() {
         return Optional.ofNullable(riskLight);
+    }
+
+    /** Le mode du prix vu au passage de l'ordre (ADR-107 D2). */
+    public void recordPriceMode(PriceMode mode) {
+        priceMode = mode;
+    }
+
+    /** Le mode enregistré au passage ; vide avant l'ADR-107. */
+    public Optional<PriceMode> priceMode() {
+        return Optional.ofNullable(priceMode);
+    }
+
+    /**
+     * Le seul mode de prix avec lequel l'ordre peut s'exécuter (ADR-107 D2) : celui de son passage,
+     * ou le Réel différé pour un ordre plus ancien.
+     */
+    public PriceMode requiredPriceMode() {
+        return priceMode == null ? PriceMode.BEFORE_RECORDING : priceMode;
     }
 
     public Optional<String> note() {

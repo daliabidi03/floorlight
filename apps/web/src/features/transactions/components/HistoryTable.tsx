@@ -10,6 +10,9 @@ import type {
   ListExecutionsSort,
 } from "@/shared/lib/api/generated/core-api";
 import { classNames } from "@/shared/lib/class-names";
+import { DataBadge } from "@/shared/ui/DataBadge";
+
+import { priceProvenanceOf } from "../utils/price-provenance";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 
@@ -100,6 +103,21 @@ export function HistoryTable({
       render: (item) => (
         <span className="whitespace-nowrap">{money(item.price, item.currency)}</span>
       ),
+    },
+    {
+      // ADR-107 D1 (AUD-04) : la source du prix de chaque exécution, jamais devinée après coup
+      key: "priceSource",
+      header: "Source du prix",
+      render: (item) => {
+        const provenance = priceProvenanceOf(item.priceSource, item.priceMode);
+        return provenance.isRecorded ? (
+          <DataBadge kind={provenance.kind} />
+        ) : (
+          <span className="text-xs whitespace-nowrap text-text-muted" title={provenance.label}>
+            Non enregistrée
+          </span>
+        );
+      },
     },
     {
       key: "notional",

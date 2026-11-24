@@ -7,3 +7,5 @@ src/shared/lib/api/generated
 playwright-report
 playwright-report-gateway
 test-results
+playwright-report-audit
+playwright-report-restore

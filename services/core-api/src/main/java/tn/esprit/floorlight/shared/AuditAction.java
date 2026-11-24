@@ -81,6 +81,7 @@ public enum AuditAction {
     AI_DATASET_USED("Jeu de données d'IA repris dans les entraînements"),
     PORTFOLIO_OPENED("Portefeuille ouvert"),
     PORTFOLIO_RESET("Portefeuille réinitialisé"),
+    PORTFOLIO_RETIRED("Portefeuille d'exemple retiré"),
     ORDER_PLACED("Ordre passé"),
     ORDER_EXECUTED("Ordre exécuté"),
     ORDER_REJECTED("Ordre refusé"),

@@ -10,6 +10,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import tn.esprit.floorlight.market.LatestPrice;
+import tn.esprit.floorlight.market.PriceMode;
+import tn.esprit.floorlight.portfolio.ExecutionProvenance.PriceModes;
 import tn.esprit.floorlight.portfolio.application.Allocation;
 import tn.esprit.floorlight.portfolio.application.AllocationSlice;
 import tn.esprit.floorlight.portfolio.application.PortfolioSummary;
@@ -120,9 +122,12 @@ final class PortfolioContracts {
                     description = "Fin de la fenêtre de trading d'un portefeuille de concours",
                     types = {"string", "null"},
                     format = "date-time")
-            Instant tradingClosesAt) {
+            Instant tradingClosesAt,
 
-        static PortfolioResponse from(PortfolioSummary summary) {
+            @Schema(description = "Modes des prix de ses exécutions (ADR-107 D3)")
+            ExecutionProvenanceResponse executionProvenance) {
+
+        static PortfolioResponse from(PortfolioSummary summary, PriceModes provenance) {
             return new PortfolioResponse(
                     summary.id(),
                     summary.name(),
@@ -138,7 +143,36 @@ final class PortfolioContracts {
                     summary.resetAt(),
                     summary.kind(),
                     summary.tradingOpensAt(),
-                    summary.tradingClosesAt());
+                    summary.tradingClosesAt(),
+                    ExecutionProvenanceResponse.from(provenance));
+        }
+    }
+
+    record ExecutionProvenanceResponse(
+            @Schema(
+                    description = "Modes des prix enregistrés de ses exécutions, dans l'ordre Réel différé,"
+                            + " Rejeu historique, Simulé ; vide sans exécution enregistrée",
+                    example = "[\"REAL_DELAYED\"]")
+            List<PriceMode> modes,
+
+            @Schema(
+                    description =
+                            "Exécutions dont la source du prix n'a pas été enregistrée (avant le" + " 18/11/2026)",
+                    example = "0")
+            long unrecordedCount,
+
+            @Schema(description = "Vrai si ses exécutions mêlent plusieurs modes : provenance mixte")
+            boolean isMixed) {
+
+        /** Le réel d'abord : c'est le mode attendu d'un portefeuille. */
+        private static final List<PriceMode> DISPLAY_ORDER =
+                List.of(PriceMode.REAL_DELAYED, PriceMode.HISTORICAL_REPLAY, PriceMode.SIMULATED);
+
+        static ExecutionProvenanceResponse from(PriceModes provenance) {
+            return new ExecutionProvenanceResponse(
+                    DISPLAY_ORDER.stream().filter(provenance.modes()::contains).toList(),
+                    provenance.unrecordedCount(),
+                    provenance.isMixed());
         }
     }
 

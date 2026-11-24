@@ -18,6 +18,7 @@ export const HISTORY_COLUMNS: readonly HistoryColumn[] = [
   { key: "orderType", header: "Type d'ordre" },
   { key: "quantity", header: "Quantité" },
   { key: "price", header: "Prix" },
+  { key: "priceSource", header: "Source du prix" },
   { key: "notional", header: "Montant" },
   { key: "commission", header: "Frais" },
 ];

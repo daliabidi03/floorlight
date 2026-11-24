@@ -29,6 +29,7 @@ export function fakePortfolio(overrides: Partial<PortfolioResponse> = {}): Portf
     kind: "PERSONAL",
     tradingOpensAt: null,
     tradingClosesAt: null,
+    executionProvenance: { modes: [], unrecordedCount: 0, isMixed: false },
     ...overrides,
   };
 }

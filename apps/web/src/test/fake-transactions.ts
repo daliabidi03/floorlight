@@ -18,6 +18,12 @@ export function fakeExecution(
     currency: "USD",
     notional: "1823.5",
     commission: "1.82",
+    priceSource: "REAL_DELAYED",
+    priceMode: "REAL_DELAYED",
+    priceQuotedAt: "2026-10-28T14:04:58Z",
+    referencePrice: "182.2",
+    spreadCost: "0.9",
+    impactCost: "0.12",
     ...overrides,
   };
 }

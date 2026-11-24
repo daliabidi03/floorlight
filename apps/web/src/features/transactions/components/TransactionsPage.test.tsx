@@ -270,6 +270,39 @@ describe("Historique des transactions (TRD-05)", () => {
     ).toBeInTheDocument();
   });
 
+  it("montre la source du prix de chaque exécution, sans deviner celles qui ne l'ont pas (ADR-107, AUD-04)", async () => {
+    const replayed = fakeExecution({
+      executionId: "e0000000-0000-0000-0000-000000000003",
+      symbol: "JPM",
+      priceSource: "HISTORICAL_REPLAY",
+      priceMode: "HISTORICAL_REPLAY",
+    });
+    const unrecorded = fakeExecution({
+      executionId: "e0000000-0000-0000-0000-000000000004",
+      symbol: "XOM",
+      priceSource: null,
+      priceMode: null,
+      priceQuotedAt: null,
+    });
+    await showHistory(() => page([fakeExecution(), replayed, unrecorded]));
+    const user = userEvent.setup();
+
+    const table = await screen.findByRole("table", { name: "Historique des transactions" });
+    expect(within(table).getByRole("columnheader", { name: "Source du prix" })).toBeInTheDocument();
+    const rows = within(table).getAllByRole("row");
+    expect(rows[1]).toHaveTextContent("Réel différé");
+    expect(rows[2]).toHaveTextContent("Rejeu");
+    expect(rows[3]).toHaveTextContent("Non enregistrée");
+
+    await user.click(
+      within(table).getByRole("button", { name: /^Ouvrir le détail de l'exécution JPM du / }),
+    );
+    const detail = await screen.findByRole("dialog", { name: "Détail de l'exécution" });
+    expect(detail).toHaveTextContent("Mode du moteurRejeu historique");
+    expect(detail).toHaveTextContent("Cours de référence182,20 USD");
+    expect(detail).toHaveTextContent("Coût de la fourchette0,90 USD");
+  });
+
   it("ouvre le détail d'une exécution et masque une colonne au choix (EXT-231)", async () => {
     await showHistory(vi.fn<FakeHandler>(() => page([fakeExecution()])));
     const user = userEvent.setup();

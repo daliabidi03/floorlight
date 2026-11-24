@@ -17,6 +17,7 @@ import tn.esprit.floorlight.market.InstrumentCatalogue;
 import tn.esprit.floorlight.market.InstrumentTerms;
 import tn.esprit.floorlight.market.LatestPrice;
 import tn.esprit.floorlight.market.LatestPrices;
+import tn.esprit.floorlight.market.PriceMode;
 import tn.esprit.floorlight.portfolio.ExecutedTrade;
 import tn.esprit.floorlight.portfolio.LedgerOutcome;
 import tn.esprit.floorlight.portfolio.PortfolioLedger;
@@ -147,8 +148,10 @@ class OrderExecution {
             // Écrite avant la nouvelle : Hibernate écrirait sinon l'insertion avant la mise à jour
             protections.saveAndFlush(previous);
         });
-        protections.save(Protection.withOrder(
-                UUID.randomUUID(), order.portfolioId(), order.ownerId(), order.symbol(), levels, order.id(), now));
+        Protection protection = Protection.withOrder(
+                UUID.randomUUID(), order.portfolioId(), order.ownerId(), order.symbol(), levels, order.id(), now);
+        protection.recordPriceMode(order.requiredPriceMode());
+        protections.save(protection);
     }
 
     /**
@@ -178,9 +181,19 @@ class OrderExecution {
         }
         Optional<InstrumentTerms> terms = catalogue.find(order.symbol());
         Optional<LatestPrice> price = latestPrices.latest(order.symbol());
-        if (terms.isEmpty()
-                || price.isEmpty()
-                || order.keepsWaitingAt(price.get().price())) {
+        if (terms.isEmpty() || price.isEmpty()) {
+            return;
+        }
+        if (price.get().mode() != order.requiredPriceMode()) {
+            // Déjà suspendu pour ce mode : rien à écrire, aucun verrou à chaque prix du rejeu
+            String detail = WaitingReasons.marketModeChanged(
+                    order.requiredPriceMode(), price.get().mode());
+            if (!order.statusDetail().filter(detail::equals).isPresent()) {
+                suspendForMode(orderId, price.get().mode());
+            }
+            return;
+        }
+        if (order.keepsWaitingAt(price.get().price())) {
             return;
         }
         SimulationOutcome outcome = model.simulate(ExecutionQuery.of(
@@ -196,6 +209,37 @@ class OrderExecution {
                     .filter(current -> current.remainingQuantity().compareTo(order.remainingQuantity()) == 0)
                     .ifPresent(current -> apply(current, account, terms.get(), price.get(), outcome, Set.of()));
         });
+    }
+
+    /**
+     * Le prix reçu vient d'un autre mode que celui de l'ordre (ADR-107 D2) : l'ordre n'est jamais
+     * exécuté à ce prix ; il attend, et son propriétaire en est prévenu une fois, au changement.
+     */
+    private void suspendForMode(UUID orderId, PriceMode current) {
+        transaction.executeWithoutResult(status -> orders.findById(orderId)
+                .filter(Order::isActive)
+                .ifPresent(order -> {
+                    lock(order);
+                    boolean isChanged = order.waitFor(
+                            WaitingReasons.MARKET_MODE_CHANGED,
+                            WaitingReasons.marketModeChanged(order.requiredPriceMode(), current),
+                            order.isStopTriggered(),
+                            clock.instant());
+                    if (isChanged) {
+                        finish(order);
+                        events.publishEvent(new OrderNotice(
+                                order.ownerId(),
+                                order.portfolioId(),
+                                order.symbol(),
+                                OrderNotice.Kind.SUSPENDED,
+                                order.side() == OrderSide.BUY,
+                                order.remainingQuantity(),
+                                null,
+                                null,
+                                order.statusDetail().orElse(null),
+                                clock.instant()));
+                    }
+                }));
     }
 
     /** Ordre « jour » dont la séance est terminée (ADR-012 D4). */
@@ -323,8 +367,7 @@ class OrderExecution {
                 now));
         switch (recorded) {
             case LedgerOutcome.Recorded entry -> {
-                executions.append(Execution.of(
-                        executionId, order, terms.currency(), fill, price.price(), price.source(), outcome, now));
+                executions.append(Execution.of(executionId, order, terms.currency(), fill, price, outcome, now));
                 order.recordFill(fill.quantity(), fill.price(), outcome.isStopTriggered(), now);
                 audit(order, roles, AuditAction.ORDER_EXECUTED, executionDetails(fill, terms, entry));
                 if (order.side() == OrderSide.BUY) {

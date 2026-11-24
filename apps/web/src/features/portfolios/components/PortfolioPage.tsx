@@ -19,6 +19,7 @@ import { usePortfolio, usePortfolioPositions } from "../hooks/usePortfolios";
 import { cashShare, profitRatio } from "../utils/performance";
 import { AllocationCard } from "./AllocationCard";
 import { DiversificationCard } from "./DiversificationCard";
+import { ExecutionProvenanceLine } from "./ExecutionProvenanceLine";
 import { CompetitionWindowLine } from "./CompetitionWindowLine";
 import { IslamicScreeningCard } from "./IslamicScreeningCard";
 import { PerformanceCard } from "./PerformanceCard";
@@ -109,6 +110,7 @@ export function PortfolioPage() {
                   ` · réinitialisé le ${formatDate(portfolio.resetAt)}`}
               </p>
               <CompetitionWindowLine portfolio={portfolio} />
+              <ExecutionProvenanceLine portfolio={portfolio} />
             </div>
             <div className="flex flex-wrap gap-3">
               <RenamePortfolioModal portfolio={portfolio} />

@@ -370,6 +370,67 @@ def fill_example_portfolio(email: str, password: str) -> str:
     return f"{len(lines)} ordres"
 
 
+# Remplacement des exemples exécutés hors du mode réel (EXT-240, ADR-107 D4, AUD-01) :
+# `task demo:examples:replace` lit les portefeuilles à retirer en SQL et les passe ici
+REPLACE_EXAMPLES_COMMAND = "replace-examples"
+RETIRED_EXAMPLES_VARIABLE = "RETIRED_EXAMPLES"
+EXAMPLE_RETIREMENT_REASON = (
+    "Exécutions faites aux prix d'un rejeu ou d'une simulation pendant un changement de mode du "
+    "moteur (audit EXT-238, AUD-01) : remplacé par un nouvel exemple exécuté en Réel différé."
+)
+REAL_DELAYED_MODE = "REAL_DELAYED"
+
+
+def retire_example_portfolio(portfolio_id: str) -> None:
+    """Route interne de développement : l'exemple reste en base, invisible, avec sa raison."""
+    prepared = urllib.request.Request(
+        f"{CORE_API_INTERNAL_URL}/internal/v1/example-portfolios/{portfolio_id}/retirement",
+        data=json.dumps({"reason": EXAMPLE_RETIREMENT_REASON}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(prepared, timeout=REQUEST_TIMEOUT_SECONDS):
+            return
+    except urllib.error.HTTPError as error:
+        raise StoryError(f"retrait de l'exemple : {error.code} {error.read()[:300]!r}") from error
+
+
+def retired_examples(listing: str) -> list[tuple[str, str]]:
+    """« portefeuille:titulaire », un par ligne, comme les rend la requête SQL du remplacement."""
+    pairs = []
+    for line in listing.split():
+        portfolio_id, separator, owner_id = line.partition(":")
+        if separator != ":" or not portfolio_id or not owner_id:
+            raise StoryError(f"ligne illisible : {line!r}")
+        pairs.append((portfolio_id, owner_id))
+    return pairs
+
+
+def replace_examples(password: str, retired: list[tuple[str, str]]) -> str:
+    """Chaque exemple exécuté hors du mode réel est retiré, puis rouvert et rempli au prix réel."""
+    if not retired:
+        return "aucun portefeuille d'exemple à remplacer"
+    mode = sign_in(ADMIN_EMAIL, password).get("/api/v1/market/engine-settings")["mode"]
+    if mode != REAL_DELAYED_MODE:
+        raise StoryError(f"le moteur est en {mode} : le nouvel exemple doit naître en Réel différé")
+    owners = {
+        sign_in(email, password).get("/api/v1/me")["id"]: email for email in EXAMPLE_OWNER_EMAILS
+    }
+    replaced = []
+    for portfolio_id, owner_id in retired:
+        email = owners.get(owner_id)
+        if email is None:
+            raise StoryError(f"le titulaire de {portfolio_id} n'est pas un compte de task seed")
+        retire_example_portfolio(portfolio_id)
+        filled = fill_example_portfolio(email, password)
+        if email in EXAMPLE_LIVE_OWNERS:
+            session = sign_in(email, password)
+            example_live_strategy(session, example_backtest(session))
+        replaced.append(f"{email.split('@')[0]} {filled}")
+    return ", ".join(replaced)
+
+
 def tell_example_story(password: str) -> str:
     filled = [
         f"{email.split('@')[0]} {fill_example_portfolio(email, password)}"
@@ -407,11 +468,18 @@ def example_backtest(session: Session) -> str:
 
 
 def example_live_strategy(session: Session, backtest_id: str) -> None:
-    """Le croisement de moyennes du backtest d'exemple, branché sur le portefeuille d'exemple."""
-    if session.get("/api/v1/live-strategies"):
-        return
+    """Le croisement de moyennes du backtest d'exemple, branché sur le portefeuille d'exemple.
+
+    Une fois par exemple : une stratégie arrêtée avec un exemple retiré (ADR-107 D4) n'empêche pas
+    d'en brancher une sur le nouvel exemple.
+    """
     owner_id = session.get("/api/v1/me")["id"]
     portfolio_id = open_example_portfolio(owner_id)["portfolioId"]
+    if any(
+        strategy["portfolioId"] == portfolio_id
+        for strategy in session.get("/api/v1/live-strategies")
+    ):
+        return
     backtest = session.get(f"/api/v1/market/backtests/{backtest_id}")
     strategy_key = backtest["strategies"][EXAMPLE_LIVE_TEMPLATE_INDEX]["key"]
     session.post(
@@ -635,6 +703,14 @@ def main() -> int:
     if not password:
         print("DEMO_ACCOUNTS_PASSWORD manquant : voir .env.example")
         return 1
+    if sys.argv[1:] == [REPLACE_EXAMPLES_COMMAND]:
+        try:
+            retired = retired_examples(os.environ.get(RETIRED_EXAMPLES_VARIABLE, ""))
+            print(f"Portefeuilles d'exemple remplacés : {replace_examples(password, retired)}")
+        except StoryError as error:
+            print(f"Remplacement incomplet : {error}")
+            return 1
+        return 0
     stories = (
         ("Un débutant qui progresse", tell_beginner_story),
         ("Un concours en cours", tell_competition_story),

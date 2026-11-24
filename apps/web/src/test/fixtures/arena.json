@@ -295,7 +295,8 @@
     "resetAt": null,
     "kind": "COMPETITION",
     "tradingOpensAt": "2026-11-03T02:46:31.729Z",
-    "tradingClosesAt": "2026-11-10T02:56:31.729Z"
+    "tradingClosesAt": "2026-11-10T02:56:31.729Z",
+    "executionProvenance": { "modes": [], "unrecordedCount": 1, "isMixed": false }
   },
   "alreadyJoined": {
     "detail": "Vous êtes déjà inscrit à ce concours.",

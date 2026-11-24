@@ -70,13 +70,13 @@ public class ProtectionService {
                     "Aucune position ouverte sur " + symbol
                             + " : une protection s'attache à une position, ou à un ordre d'achat.");
         }
-        BigDecimal price = latestPrices
+        LatestPrice latest = latestPrices
                 .latest(symbol)
-                .map(LatestPrice::price)
                 .orElseThrow(() -> new BusinessException(
                         Kind.RULE_VIOLATION,
                         "PRICE_UNAVAILABLE",
                         "Aucun prix n'a encore été reçu pour " + symbol + " : réessayez dans un instant."));
+        BigDecimal price = latest.price();
         levels.check(price).ifPresent(problem -> {
             throw new BusinessException(Kind.RULE_VIOLATION, problem.code(), problem.detail());
         });
@@ -90,6 +90,7 @@ public class ProtectionService {
                     })
                     .orElseGet(() -> Protection.onPosition(
                             UUID.randomUUID(), portfolioId, owner.id(), symbol, levels, price, now));
+            protection.recordPriceMode(latest.mode());
             Protection stored = protections.save(protection);
             audit(owner, stored, AuditAction.PROTECTION_SET, details(levels, symbol));
             return stored;

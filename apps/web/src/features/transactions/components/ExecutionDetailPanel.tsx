@@ -2,6 +2,8 @@ import { ORDER_TYPE_LABELS, SIDE_LABELS, SOURCE_LABELS } from "@/features/tradin
 import { formatDateTime, formatNumber, formatPlainNumber } from "@/shared/i18n/format";
 import type { ExecutionHistoryItemResponse } from "@/shared/lib/api/generated/core-api";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
+
+import { priceProvenanceOf } from "../utils/price-provenance";
 import { SidePanel } from "@/shared/ui/SidePanel";
 
 /** Au plus de décimales d'un prix ou de frais, comme dans le registre. */
@@ -23,6 +25,23 @@ export function ExecutionDetailPanel({
   const timezone = usePreferencesStore((state) => state.timezone);
   const money = (value: string) =>
     item === null ? "" : `${formatNumber(value, 2, MAX_DECIMALS)} ${item.currency}`;
+  const provenance = item === null ? null : priceProvenanceOf(item.priceSource, item.priceMode);
+  const provenanceFields =
+    item === null || provenance === null
+      ? []
+      : provenance.isRecorded
+        ? [
+            { label: "Source du prix", value: provenance.source },
+            { label: "Mode du moteur", value: provenance.mode },
+            {
+              label: "Heure du prix",
+              value:
+                item.priceQuotedAt === null
+                  ? "non enregistrée"
+                  : formatDateTime(item.priceQuotedAt, timezone),
+            },
+          ]
+        : [{ label: "Source du prix", value: provenance.label }];
   const fields =
     item === null
       ? []
@@ -34,6 +53,10 @@ export function ExecutionDetailPanel({
           { label: "Origine", value: SOURCE_LABELS[item.source] },
           { label: "Quantité", value: formatPlainNumber(item.quantity, 8) },
           { label: "Prix", value: money(item.price) },
+          ...provenanceFields,
+          { label: "Cours de référence", value: money(item.referencePrice) },
+          { label: "Coût de la fourchette", value: money(item.spreadCost) },
+          { label: "Coût de l'impact", value: money(item.impactCost) },
           { label: "Montant", value: money(item.notional) },
           { label: "Frais", value: money(item.commission) },
           { label: "Devise de cotation", value: item.currency },

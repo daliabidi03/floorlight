@@ -1,0 +1,72 @@
+# ADR-107 — Corriger ce que l'audit EXT-238 a trouvé (EXT-240)
+
+- **Statut :** accepté le 24/11/2026, décisions prises en autonomie (demande [`docs/demandes/2026-11-24-ext240.md`](../demandes/2026-11-24-ext240.md) : « prends la décision la plus prudente, note-la dans l'ADR et continue »).
+- **Exigence :** EXT-240 (corrections des lots 0, 1, 2 et 4 de [`docs/audit/ext238/08-remediation-roadmap.md`](../audit/ext238/08-remediation-roadmap.md)).
+- **Prolonge :** ADR-034 (valeurs de marché, règle d'or 19), ADR-091 (historique détaillé, V94), ADR-045 (portefeuilles d'exemple), ADR-016 D10 (un module fournit un port déclaré par un autre), ADR-017 (clients de démonstration), ADR-032 (vérification locale).
+- **Numéro :** ADR-107 est le premier numéro libre (ADR-105 est le dernier ; ADR-106 est réservé à la Formation).
+
+## Contexte
+
+L'audit EXT-238 a trouvé une anomalie P0 (AUD-01) : le 08/11/2026, un parcours de test a fait passer le moteur de marché de Réel différé à Rejeu historique puis à Simulé ; pendant ces 8 secondes, les ordres en attente des six portefeuilles d'exemple se sont exécutés aux prix d'une séance de 2024 (AAPL vendu 221,49 USD, JPM acheté 208,75 USD), et ces exécutions sont comptées dans des portefeuilles présentés comme « Réel différé ». La source du prix d'une exécution n'était ni exposée par l'API ni, avant le 18/11, enregistrée (AUD-04).
+
+La demande fixe l'ordre des PR (provenance, puis secrets, puis données de marché, qualité et démonstration), donne l'autorisation de corriger AUD-01 et AUD-02, et demande la règle la plus prudente pour les ordres en attente pendant un changement de mode.
+
+## D1 — Chaque exécution dit la source et le mode de son prix (AUD-04)
+
+- **Enregistré.** `executions.price_source` (V94, depuis le 18/11) garde la nature du prix donné au modèle : `SIMULATED`, `HISTORICAL_REPLAY`, `REAL_DELAYED` ou `COMPUTED_FROM_CURVE`. V97 ajoute `price_quoted_at`, l'instant de ce prix sur sa place.
+- **Le mode se déduit de la source, sans ambiguïté.** Un prix calculé sur la courbe officielle n'existe qu'en Réel différé (`real_delayed_feed.py`, seul producteur de `COMPUTED_FROM_CURVE`) ; les trois autres sources nomment leur mode. Le mode n'est donc pas une colonne de plus : c'est une fonction pure de la source (`PriceMode.ofSource`), testée.
+- **Exposé, de façon additive.** `GET /api/v1/executions` rend `priceSource`, `priceMode`, `priceQuotedAt`, `referencePrice`, `spreadCost`, `impactCost` ; `GET /api/v1/orders/{id}/executions` rend `priceSource`, `priceMode`, `priceQuotedAt`. Les champs vides disent « non enregistré ».
+- **À l'écran.** L'historique a une colonne « Source du prix » (badge Réel différé, Rejeu, Simulé, Calculé), et le détail d'une exécution dit la source, le mode, l'heure du prix, le cours de référence et les coûts de fourchette et d'impact. Une exécution d'avant le 18/11 affiche « Source non enregistrée (avant le 18/11/2026) » : **rien n'est reconstitué après coup**, même quand le journal d'audit permettrait de le deviner (V94, règle d'or 19).
+
+## D2 — Un ordre ne s'exécute qu'avec un prix de son mode (AUD-01) : règle retenue
+
+Options étudiées :
+
+1. exécuter quand même et marquer le portefeuille « mixte » ;
+2. annuler les ordres en attente à chaque changement de mode ;
+3. **suspendre** : l'ordre garde son mode de passage et n'est jugé qu'avec un prix de ce mode.
+
+**Choix : 3, la plus prudente.** Elle n'exécute jamais un ordre à un prix d'une autre nature que celui sur lequel son auteur l'a posé, et elle ne détruit rien (l'annulation obligerait l'utilisateur à tout reposer après un simple rejeu de démonstration).
+
+- `orders.price_mode` et `protections.price_mode` (V97) gardent le mode du prix au passage de l'ordre, à la pose ou au dernier changement d'une protection.
+- Un prix d'un autre mode : l'ordre reste `PENDING` avec la raison `MARKET_MODE_CHANGED` (« Ordre passé en Réel différé : il est suspendu tant que le moteur est en Rejeu historique, et reprend au retour du mode Réel différé. »). Il reprend seul au retour de son mode.
+- **Le dire** : une notification « Ordre suspendu » (nouveau type `ORDER_SUSPENDED`, réglable comme les autres) part une seule fois, au moment où l'ordre passe en suspension.
+- Une protection (stop-loss, take-profit, stop suiveur) n'est pas jugée sur un prix d'un autre mode : ni seuil, ni plus haut du stop suiveur.
+- Une stratégie en direct décide sur les clôtures réelles : elle ne passe aucun ordre tant que le dernier prix de son instrument n'est pas réel ; la décision est reportée, jamais inscrite.
+- **Ordres et protections d'avant V97** (mode non enregistré) : ils attendent un prix **réel** (`PriceMode.BEFORE_RECORDING`). Le moteur tourne en Réel différé depuis le 03/11 et c'est le seul mode où un portefeuille garde une valeur « réelle » : c'est l'hypothèse la plus prudente, écrite dans le code, jamais dans la base.
+- Une source inconnue n'est jamais prise pour un prix réel (elle compte comme Simulé).
+- Symétrie : un ordre passé pendant un rejeu attend un prix de rejeu ; il n'est pas exécuté au retour du réel.
+
+Conséquence : un nouvel ordre au marché passé pendant un rejeu ou une simulation s'exécute à ce prix-là (l'utilisateur agit en voyant le badge du mode) et l'exécution porte sa source. C'est ce que D3 rend visible.
+
+## D3 — Un portefeuille dit « provenance mixte »
+
+`GET /api/v1/portfolios` et `GET /api/v1/portfolios/{id}` rendent `executionProvenance` : les modes des prix enregistrés de ses exécutions (dans l'ordre Réel différé, Rejeu historique, Simulé), le nombre d'exécutions sans source enregistrée et `isMixed` (plus d'un mode). Le trading fournit ce résumé par un port du module Portefeuilles (`ExecutionProvenance`, comme `WatchedSymbolSource`, ADR-016 D10) : Portefeuilles ne dépend pas du trading. Une seule lecture SQL pour toute une liste. L'écran d'un portefeuille l'écrit sous son titre (« Provenance mixte : des exécutions en Réel différé et Simulé. Voir l'historique »).
+
+## D4 — Les six portefeuilles d'exemple : retirés, puis remplacés (§ 0.5)
+
+Les exécutions et le journal des portefeuilles sont en ajout seul (déclencheurs, SEC-04) : « annuler » une exécution n'est pas possible, et une réinitialisation garde le journal et les positions fermées (ADR-012 D7), donc la vente AAPL à 221,49 resterait visible. Choix :
+
+- **Retrait d'un portefeuille d'exemple** (V97 : `retired_at`, `retirement_reason`, contrainte : seulement `EXAMPLE`). Il reste en base, avec ses exécutions et son journal, pour l'audit ; l'entité `Portfolio` porte `@SQLRestriction("retired_at IS NULL")` : aucune lecture de l'application ne le voit plus (titulaire, statistiques, trading). Ses exécutions sortent de l'historique et de l'export de son titulaire (`RetiredPortfolios`). Ses ordres actifs et protections sont annulés et ses stratégies en direct arrêtées dans la transaction du retrait ; le retrait est inscrit au journal d'audit chaîné (`PORTFOLIO_RETIRED`), sans acteur, comme l'ouverture d'un exemple.
+- **Jamais un portefeuille personnel ni de concours** : ils appartiennent à leur titulaire (refus 422, testé).
+- **Route interne de développement** (`POST /internal/v1/example-portfolios/{id}/retirement`), absente en production comme celle qui ouvre un exemple (testé), jamais routée par le gateway.
+- **Script versionné et rejouable** : `task demo:examples:replace`. La requête `infra/scripts/example_portfolios_off_real.sql` choisit les exemples qui ont au moins une exécution hors du mode réel — par la source enregistrée, ou, sans source, par les périodes de mode du journal d'audit chaîné (la méthode de l'audit) ; `seed_story.py replace-examples` vérifie que le moteur est en Réel différé, retire chaque exemple, en rouvre un et le remplit aux prix du moment, puis rebranche la stratégie en direct d'exemple. Relancé, il ne trouve plus rien : le nouvel exemple n'a que des exécutions réelles.
+- Les index uniques « un exemple par compte » et « un nom par compte » ignorent les portefeuilles retirés : le nouvel exemple reprend son nom.
+- Les 115 exécutions hors mode réel des clients synthétiques (ADR-017) et les 18 des comptes de test supprimés restent : ce sont des comptes « Synthétique » ou anonymisés, pas des comptes montrés au jury ; leurs exécutions affichent « Source non enregistrée ».
+
+## D5 — Les parcours qui changent le mode ne touchent plus les comptes de démonstration (§ 0.4)
+
+- Avec D2, un changement de mode n'exécute plus aucun ordre en attente ni aucune protection d'un autre mode, pour aucun compte.
+- Le parcours qui prouve D2 sur la plateforme réelle trade avec un **client de parcours** neuf (« Parcours provenance »), jamais avec un compte de démonstration.
+- **Garde de série** : `task test:e2e:stack` relève l'heure de début, puis, après Playwright et avant le nettoyage, `task db:provenance-guard` compte les exécutions `SIMULATED` ou `HISTORICAL_REPLAY` des comptes qui ne sont pas de parcours depuis ce début ; la tâche échoue si ce n'est pas 0 (critère de `08` § 0.4).
+- Les avis « Ordre suspendu » que les changements de mode des parcours laissent sur les comptes de `task seed` partent au nettoyage (`clean_test_data.sql`, règle 3) : une fois la série finie, ils ne disent rien de vrai.
+
+## D6 — AUD-06 corrigé dès la première PR
+
+`task typecheck` était rouge sur `main` depuis le 20/11 (mypy, `test_boe_results.py:23`, AUD-06 du lot 2). Une PR qui ne peut pas être verte n'est pas fusionnée (demande § 8) : laissé tel quel, ce défaut aurait bloqué les deux PR du lot 0 et celle du lot 1. Il est corrigé dans la première PR, par deux assertions séparées qui vérifient les deux mêmes valeurs à la même précision (rien n'est affaibli). Son statut dans le registre cite cette PR ; le lot 2 garde le reste de la vérification (AUD-07).
+
+## Conséquences
+
+- Contrat d'API : champs ajoutés seulement (exécutions, ordres, protections, portefeuilles), deux valeurs d'énumération ajoutées (`ORDER_SUSPENDED`, `PORTFOLIO_RETIRED`). Client TypeScript régénéré.
+- Base : V97, colonnes ajoutées, aucune ligne en ajout seul modifiée ; seuls les six portefeuilles d'exemple reçoivent `retired_at`, par le script, après une sauvegarde `pg_dump` vérifiée par `pg_restore --list` (`backups/ext240/`, hors de la rotation des 7 sauvegardes).
+- Limite connue : un ordre posé avant V97 pendant un rejeu (mode non enregistré) attend désormais un prix réel. Au moment de la migration, les 14 ordres actifs appartiennent tous à des clients synthétiques (ADR-017) et ont été posés avant le premier changement de mode inscrit au journal ; les 30 protections vivantes sont jugées sur les prix réels.

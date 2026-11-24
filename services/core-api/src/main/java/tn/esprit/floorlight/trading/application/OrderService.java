@@ -221,6 +221,7 @@ public class OrderService {
                 now);
         note.ifPresent(draft::describe);
         riskLight.ifPresent(draft::recordRiskLight);
+        draft.recordPriceMode(price.mode());
         Order placed;
         try {
             placed = execution.recordNew(draft, terms, price, outcome, owner.roles(), protection, protectionSale);

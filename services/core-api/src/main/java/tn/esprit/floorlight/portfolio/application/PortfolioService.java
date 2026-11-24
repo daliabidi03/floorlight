@@ -12,7 +12,10 @@ import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.portfolio.ExecutionProvenance;
+import tn.esprit.floorlight.portfolio.ExecutionProvenance.PriceModes;
 import tn.esprit.floorlight.portfolio.PortfolioReset;
+import tn.esprit.floorlight.portfolio.PortfolioRetired;
 import tn.esprit.floorlight.portfolio.domain.Portfolio;
 import tn.esprit.floorlight.portfolio.domain.PortfolioKind;
 import tn.esprit.floorlight.portfolio.domain.PortfolioRules;
@@ -42,6 +45,7 @@ public class PortfolioService {
     private final PortfolioValuation valuation;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final ExecutionProvenance provenance;
 
     PortfolioService(
             Portfolios portfolios,
@@ -49,13 +53,24 @@ public class PortfolioService {
             Positions positions,
             PortfolioValuation valuation,
             ApplicationEventPublisher events,
-            Clock clock) {
+            Clock clock,
+            ExecutionProvenance provenance) {
         this.portfolios = portfolios;
         this.transactions = transactions;
         this.positions = positions;
         this.valuation = valuation;
         this.events = events;
         this.clock = clock;
+        this.provenance = provenance;
+    }
+
+    /**
+     * Les modes des prix des exécutions de ces portefeuilles (ADR-107 D3), déjà lus par l'appelant pour
+     * leur titulaire : une seule lecture pour toute la liste.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, PriceModes> provenanceOf(List<PortfolioSummary> summaries) {
+        return provenance.of(summaries.stream().map(PortfolioSummary::id).toList());
     }
 
     @Transactional
@@ -110,6 +125,33 @@ public class PortfolioService {
                 portfolio.id().toString(),
                 Map.of("origin", "task seed", "kind", PortfolioKind.EXAMPLE.name(), "ownerId", ownerId.toString())));
         return new ExamplePortfolio(valuation.summarize(portfolio), true);
+    }
+
+    /**
+     * Retire un portefeuille d'exemple (ADR-107 D4) : gardé en base avec sa raison, invisible ensuite ;
+     * ses ordres actifs, protections et stratégies en direct s'arrêtent dans la même transaction
+     * (événement {@link PortfolioRetired}). Un nouvel exemple s'ouvre ensuite par {@link #openExample}.
+     * Inscrit au journal sans acteur, comme l'ouverture : ce n'est pas le titulaire qui l'a fait.
+     */
+    @Transactional
+    public void retireExample(UUID portfolioId, String reason) {
+        Portfolio portfolio = portfolios
+                .lockById(portfolioId)
+                .orElseThrow(() -> new BusinessException(
+                        Kind.NOT_FOUND,
+                        "PORTFOLIO_NOT_FOUND",
+                        "Aucun portefeuille visible ne porte l'identifiant " + portfolioId + "."));
+        Instant now = clock.instant();
+        portfolio.retire(reason, now);
+        portfolios.save(portfolio);
+        events.publishEvent(new PortfolioRetired(portfolio.id(), portfolio.ownerId(), now));
+        events.publishEvent(new AuditableAction(
+                null,
+                Set.of(),
+                AuditAction.PORTFOLIO_RETIRED,
+                PORTFOLIO_TARGET,
+                portfolio.id().toString(),
+                Map.of("ownerId", portfolio.ownerId().toString(), "reason", reason.strip())));
     }
 
     @Transactional(readOnly = true)

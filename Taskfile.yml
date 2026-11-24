@@ -136,6 +136,18 @@ tasks:
         docker compose exec -T postgres sh -c
         'psql -Xq -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < infra/scripts/clean_test_data.sql
 
+  db:provenance-guard:
+    desc: "Aucune exécution hors mode réel pour un compte qui n'est pas de parcours depuis SINCE (task db:provenance-guard SINCE=2026-11-24T14:00:00Z)"
+    requires:
+      vars: [SINCE]
+    cmds:
+      - >-
+        count="$(docker compose exec -T postgres sh -c
+        'psql -X -q -t -A -v ON_ERROR_STOP=1 -v since="$1" -U "$POSTGRES_USER" -d "$POSTGRES_DB"' sh '{{.SINCE}}'
+        < infra/scripts/provenance_guard.sql)" &&
+        echo "Garde de provenance depuis {{.SINCE}} : ${count} exécution(s) hors mode réel sur un compte qui n'est pas de parcours" &&
+        test "${count}" = 0
+
   db:restore:
     desc: "Restaurer une sauvegarde : task db:restore NAME=<nom> (voir task db:backups) ; une sauvegarde de sécurité est prise avant"
     requires:
@@ -245,6 +257,25 @@ tasks:
       - echo ""
       - echo "Histoire de démonstration :"
       - docker compose exec -T -e DEMO_ACCOUNTS_PASSWORD market-engine python - < infra/scripts/seed_story.py
+
+  demo:examples:replace:
+    desc: "Retirer puis remplacer les portefeuilles d'exemple exécutés hors du mode réel (ADR-107 D4, AUD-01) ; rejouable, moteur en Réel différé"
+    silent: true
+    # Mot de passe des comptes de démonstration (DEMO_ACCOUNTS_PASSWORD), lu dans .env, jamais affiché
+    dotenv: [".env"]
+    preconditions:
+      - sh: grep -q '^APP_ENV=development' .env
+        msg: Réservé au développement (APP_ENV=development dans .env)
+    cmds:
+      # 1. Les portefeuilles à remplacer, lus en SQL (source enregistrée ou journal des changements de
+      #    mode) ; 2. retrait par la route interne, nouvel exemple rempli aux prix réels (seed_story.py)
+      - >-
+        retired="$(docker compose exec -T postgres sh -c
+        'psql -X -q -t -A -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+        < infra/scripts/example_portfolios_off_real.sql)" &&
+        echo "Portefeuilles d'exemple exécutés hors du mode réel : $(printf '%s\n' "$retired" | grep -c . || true)" &&
+        docker compose exec -T -e DEMO_ACCOUNTS_PASSWORD -e RETIRED_EXAMPLES="$retired"
+        market-engine python - replace-examples < infra/scripts/seed_story.py
 
   seed:demo:
     desc: "Clients de démonstration : 200 clients TRADER, 6 mois rejoués aux prix réels, en développement seulement (environ 20 min ; ADR-017)"
@@ -518,6 +549,9 @@ tasks:
   test:e2e:stack:
     desc: Tests de bout en bout sur la plateforme démarrée (après task up et task seed)
     dir: "{{.WEB_DIR}}"
+    vars:
+      # Début de la série, en UTC : la garde de provenance ne regarde que ce qui a suivi
+      SERIES_START: { sh: date -u +%Y-%m-%dT%H:%M:%SZ }
     # Mot de passe des comptes de démonstration (DEMO_ACCOUNTS_PASSWORD), lu dans .env
     dotenv: ["../../.env"]
     env:
@@ -535,6 +569,11 @@ tasks:
       # Un fichier précis : task test:e2e:stack -- e2e/risk-limits.spec.ts. La mesure des temps de
       # réponse, lancée seule avant les autres (playwright.config.ts), n'est alors pas rejouée.
       - npx playwright test {{if .CLI_ARGS}}--no-deps {{.CLI_ARGS}}{{end}}
+      # Garde de provenance (ADR-107 D5, AUD-01) : les parcours changent le mode du moteur ; aucun
+      # compte qui n'est pas de parcours ne doit avoir été exécuté au prix d'un rejeu ou d'une
+      # simulation pendant la série. Avant le nettoyage (defer), qui renomme les comptes de parcours.
+      - task: db:provenance-guard
+        vars: { SINCE: "{{.SERIES_START}}" }
 
   test:e2e:gateway:
     desc: Reconstruire le gateway et vérifier que l'interface le retrouve sans 502 (plateforme démarrée ; l'interrompt une trentaine de secondes)

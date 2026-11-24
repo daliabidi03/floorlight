@@ -1,6 +1,5 @@
 package tn.esprit.floorlight.trading.application;
 
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
@@ -123,7 +122,7 @@ class PendingOrders implements DayOrderExpiry {
                         .log("Ordre modifié pendant son évaluation : réévalué au prochain prix");
             }
         }
-        Optional<BigDecimal> price = latestPrices.latest(symbol).map(LatestPrice::price);
+        Optional<LatestPrice> price = latestPrices.latest(symbol);
         if (price.isEmpty()) {
             return;
         }

@@ -8,8 +8,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.annotations.Immutable;
+import tn.esprit.floorlight.market.LatestPrice;
 
 /**
  * Une exécution (TRD-02) : prix, quantité, frais et horodatage, avec ce qui a servi à la calculer
@@ -66,6 +68,10 @@ public class Execution {
     @Column(name = "price_source")
     private String priceSource;
 
+    /** L'instant de ce prix sur sa place (ADR-107 D1) ; vide avant EXT-240. */
+    @Column(name = "price_quoted_at")
+    private Instant priceQuotedAt;
+
     /** Réservé à JPA. */
     protected Execution() {}
 
@@ -74,8 +80,7 @@ public class Execution {
             Order order,
             String currency,
             SimulatedFill fill,
-            BigDecimal referencePrice,
-            String priceSource,
+            LatestPrice latest,
             SimulationOutcome outcome,
             Instant executedAt) {
         Execution execution = new Execution();
@@ -91,11 +96,12 @@ public class Execution {
         execution.commission = fill.commission();
         execution.spreadCost = fill.spreadCost();
         execution.impactCost = fill.impactCost();
-        execution.referencePrice = referencePrice;
+        execution.referencePrice = latest.price();
         execution.modelVersion = outcome.modelVersion();
         execution.parametersVersion = outcome.parametersVersion();
         execution.executedAt = executedAt;
-        execution.priceSource = priceSource;
+        execution.priceSource = latest.source();
+        execution.priceQuotedAt = latest.quotedAt();
         return execution;
     }
 
@@ -161,5 +167,14 @@ public class Execution {
 
     public Instant executedAt() {
         return executedAt;
+    }
+
+    /** {@code SIMULATED}, {@code HISTORICAL_REPLAY}, {@code REAL_DELAYED}, {@code COMPUTED_FROM_CURVE} ; vide avant EXT-147. */
+    public Optional<String> priceSource() {
+        return Optional.ofNullable(priceSource);
+    }
+
+    public Optional<Instant> priceQuotedAt() {
+        return Optional.ofNullable(priceQuotedAt);
     }
 }

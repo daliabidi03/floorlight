@@ -5914,6 +5914,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-107",
+   "kind": "DECISION",
+   "title": "ADR-107 — Corriger ce que l'audit EXT-238 a trouvé (EXT-240)",
+   "text": "L'audit EXT-238 a trouvé une anomalie P0 (AUD-01) : le 08/11/2026, un parcours de test a fait passer le moteur de marché de Réel différé à Rejeu historique puis à Simulé ; pendant ces 8 secondes, les ordres en attente des six portefeuilles d'exemple se sont exécutés aux prix d'une séance de 2024 (AAPL vendu 221,49 USD, JPM acheté 208,75 USD), et ces exécutions sont comptées dans des portefeuilles présentés comme « Réel différé ». La source du prix d'une exécution n'était ni exposée par l'API ni, avant le 18/11, enregistrée (AUD-04). La demande fixe l'ordre des PR (provenance, puis secrets, …",
+   "link": "",
+   "source": "docs/decisions/ADR-107-corrections-audit-ext238.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",

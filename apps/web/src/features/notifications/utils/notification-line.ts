@@ -8,6 +8,7 @@ import { formatClock, isoDayIn } from "@/shared/i18n/format";
 const MODULES: Record<NotificationResponseType, { label: string; path: string }> = {
   ORDER_EXECUTED: { label: "Trader", path: "/trade" },
   ORDER_REJECTED: { label: "Trader", path: "/trade" },
+  ORDER_SUSPENDED: { label: "Trader", path: "/trade" },
   STOP_TRIGGERED: { label: "Trader", path: "/trade" },
   PRICE_ALERT: { label: "Marchés", path: "/markets" },
   JOB_FINISHED: { label: "Mes analyses", path: "/my-analyses" },

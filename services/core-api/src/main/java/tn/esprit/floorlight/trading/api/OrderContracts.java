@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import tn.esprit.floorlight.market.PriceMode;
 import tn.esprit.floorlight.trading.application.OrderPreview;
 import tn.esprit.floorlight.trading.domain.Execution;
 import tn.esprit.floorlight.trading.domain.Order;
@@ -171,7 +172,15 @@ final class OrderContracts {
 
             Instant createdAt,
             Instant updatedAt,
-            long version) {
+            long version,
+
+            @Schema(
+                    description = "Mode du prix au passage (ADR-107 D2) : l'ordre ne s'exécute qu'avec un prix"
+                            + " de ce mode (SIMULATED, HISTORICAL_REPLAY ou REAL_DELAYED) ; vide pour un ordre"
+                            + " passé avant le 24/11/2026, qui attend un prix réel",
+                    types = {"string", "null"},
+                    example = "REAL_DELAYED")
+            String priceMode) {
 
         static OrderResponse from(Order order) {
             return new OrderResponse(
@@ -196,7 +205,8 @@ final class OrderContracts {
                     order.expiresAt().orElse(null),
                     order.createdAt(),
                     order.updatedAt(),
-                    order.version());
+                    order.version(),
+                    order.priceMode().map(PriceMode::name).orElse(null));
         }
     }
 
@@ -222,7 +232,24 @@ final class OrderContracts {
 
             @Schema(example = "1.0.0") String modelVersion,
             int parametersVersion,
-            Instant executedAt) {
+            Instant executedAt,
+
+            @Schema(
+                    description = "Nature du prix donné au modèle (ADR-107 D1) : SIMULATED, HISTORICAL_REPLAY,"
+                            + " REAL_DELAYED ou COMPUTED_FROM_CURVE ; vide avant le 18/11/2026",
+                    types = {"string", "null"})
+            String priceSource,
+
+            @Schema(
+                    description = "Mode du moteur qui a produit ce prix ; vide si la source n'est pas enregistrée",
+                    types = {"string", "null"})
+            String priceMode,
+
+            @Schema(
+                    description = "Instant de ce prix sur sa place ; vide avant le 24/11/2026",
+                    types = {"string", "null"},
+                    format = "date-time")
+            Instant priceQuotedAt) {
 
         static ExecutionResponse from(Execution execution) {
             return new ExecutionResponse(
@@ -237,7 +264,14 @@ final class OrderContracts {
                     plain(execution.referencePrice()),
                     execution.modelVersion(),
                     execution.parametersVersion(),
-                    execution.executedAt());
+                    execution.executedAt(),
+                    execution.priceSource().orElse(null),
+                    execution
+                            .priceSource()
+                            .flatMap(PriceMode::ofSource)
+                            .map(PriceMode::name)
+                            .orElse(null),
+                    execution.priceQuotedAt().orElse(null));
         }
     }
 
@@ -398,7 +432,15 @@ final class OrderContracts {
 
             @Schema(types = {"string", "null"}) String statusDetail,
             Instant updatedAt,
-            long version) {
+            long version,
+
+            @Schema(
+                    description = "Mode du prix à la pose (ADR-107 D2) : la protection n'est jugée qu'avec un"
+                            + " prix de ce mode ; vide pour une protection posée avant le 24/11/2026, jugée"
+                            + " seulement sur un prix réel",
+                    types = {"string", "null"},
+                    example = "REAL_DELAYED")
+            String priceMode) {
 
         static ProtectionResponse from(Protection protection) {
             ProtectionLevels levels = protection.levels();
@@ -416,7 +458,8 @@ final class OrderContracts {
                     protection.closingOrderId().orElse(null),
                     protection.statusDetail().orElse(null),
                     protection.updatedAt(),
-                    protection.version());
+                    protection.version(),
+                    protection.priceMode().map(PriceMode::name).orElse(null));
         }
 
         private static String nullablePlain(BigDecimal value) {

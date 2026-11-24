@@ -15,21 +15,16 @@ public final class MarketQuotes {
     private MarketQuotes() {}
 
     public static void publish(QuoteCache cache, String symbol, String price) {
+        publish(cache, symbol, price, QuoteSource.REAL_DELAYED);
+    }
+
+    /** Une cotation d'un mode donné : Simulé, Rejeu historique ou Réel différé (ADR-107). */
+    public static void publish(QuoteCache cache, String symbol, String price, QuoteSource source) {
         BigDecimal value = new BigDecimal(price);
         long sequence = SEQUENCE.incrementAndGet();
         // Toujours plus récente que la précédente : le cache garde la dernière (Quote#isNewerThan)
         Instant generatedAt = Instant.now().plusNanos(sequence * 1_000);
-        cache.update(new Quote(
-                symbol,
-                value,
-                value,
-                value,
-                value,
-                value,
-                0,
-                sequence,
-                generatedAt,
-                generatedAt,
-                QuoteSource.REAL_DELAYED));
+        cache.update(
+                new Quote(symbol, value, value, value, value, value, 0, sequence, generatedAt, generatedAt, source));
     }
 }

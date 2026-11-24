@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import tn.esprit.floorlight.market.LatestPrice;
 
 /** Résultat d'un ordre (EXT-76, F-TRD-15) : exemples calculés à la main. */
 class OrderResultTest {
@@ -35,7 +36,8 @@ class OrderResultTest {
         SimulatedFill fill = new SimulatedFill(
                 size, at, size.multiply(at), new BigDecimal(commission), BigDecimal.ZERO, BigDecimal.ZERO);
         SimulationOutcome outcome = new SimulationOutcome(Optional.of(fill), Optional.empty(), false, "1.0.0", 1, NOW);
-        return Execution.of(UUID.randomUUID(), order, "USD", fill, at, "SIMULATED", outcome, NOW);
+        LatestPrice latest = new LatestPrice("KO", at, at, "SIMULATED", NOW);
+        return Execution.of(UUID.randomUUID(), order, "USD", fill, latest, outcome, NOW);
     }
 
     @Test

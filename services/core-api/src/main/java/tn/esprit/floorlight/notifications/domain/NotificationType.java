@@ -4,6 +4,7 @@ package tn.esprit.floorlight.notifications.domain;
 public enum NotificationType {
     ORDER_EXECUTED("Ordre exécuté"),
     ORDER_REJECTED("Ordre rejeté"),
+    ORDER_SUSPENDED("Ordre suspendu"),
     STOP_TRIGGERED("Stop déclenché"),
     PRICE_ALERT("Alerte de prix"),
     JOB_FINISHED("Calcul terminé"),
