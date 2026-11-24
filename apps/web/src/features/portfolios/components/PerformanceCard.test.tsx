@@ -97,9 +97,8 @@ describe("Performance du portefeuille (UI-05)", () => {
     const table = await within(card).findByRole("table", {
       name: "Rendement du portefeuille et de l'indice par période",
     });
-    expect(normalizeSpaces(within(table).getAllByRole("row")[1]?.textContent)).toBe(
-      "1 jour+2,9 %pas encore de cours",
-    );
+    const oneDay = within(table).getAllByRole("row")[1];
+    expect(normalizeSpaces(oneDay?.textContent ?? null)).toBe("1 jour+2,9 %pas encore de cours");
   });
 
   it("explique l'absence de courbe tant qu'aucune clôture n'est connue", async () => {
