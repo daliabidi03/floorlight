@@ -481,6 +481,18 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     );
   });
 
+  it("habille « Lancer le test » de la couleur de l'action principale, jamais du vert des gains (AUD-32)", async () => {
+    stubBanks({});
+    await renderAppAt("/stress-testing");
+
+    const tile = await screen.findByRole("region", { name: "Lancer le test" });
+    const classes = [tile, ...tile.querySelectorAll("*")].map(
+      (element) => element.getAttribute("class") ?? "",
+    );
+    expect(classes.join(" ")).not.toMatch(/\b[a-z:-]*gain\b/);
+    expect(tile.getAttribute("class")).toMatch(/\bbg-accent\/10\b/);
+  });
+
   it("lance un stress test sur les deux profils réels, par défaut", async () => {
     const user = userEvent.setup();
     const fetchSpy = stubBanks({
