@@ -213,3 +213,96 @@ Ajouté : `e2e/responsive.spec.ts` « Marchés, sur la plateforme réelle : la v
 | Images | web `cfc29d62bde5` (`en-ligne-ext236r2s`), retour `retour-ext236r2s` (`04fc5d61bd5d`, l'en-tête seul) |
 | Requêtes au premier affichage (trader), aucune 429 | `/strategies` 8 ; avec un résultat 11 (10 avant : la frise des derniers backtests, comme prévu) ; `/markets` 11 (page entière 15) |
 | Marchés à 390 px | débordement 11 → 0 px (parcours réel ajouté, rouge contre l'image d'avant) |
+
+## 4. Agent IA (`/ai-agent`, PR `feat/ext236r2-agent-ia`)
+
+### 4.1 Actuel → référence
+
+| Zone | Actuel (après EXT-236, PR #87) | Référence (image 2) | Après |
+|---|---|---|---|
+| Grille | 22 / 52 / 26 % | ≈ 22 / 53 / 25 % | 22 / 53 / 25 % |
+| Bandeau d'avertissement | pleine largeur sous l'en-tête | pleine largeur, icône ⓘ | inchangé (déjà conforme) |
+| Gauche | « Entraîner l'agent » : instrument, méthode, ce qu'elle apprend, bouton ; entraînements | « Configuration du modèle » : identité du modèle, paramètres, état, boutons | « Configuration du modèle » : identité (pictogramme, « Agent PPO », « Apprentissage par renforcement »), puis le formulaire et les entraînements |
+| Centre | résumé (régime, verdict, « stratégie proposée »), tableau, puis courbe | « Performance comparée » : la courbe domine, chiffres dessous | « Performance comparée » : régime et verdict, règle du régime confrontée aux données, grande courbe, « À retenir », barres de rendement et de baisse, tableau, avertissement ; puis cours et décisions, régimes |
+| Droite | quatre cartes : références en barres, fiche, explicabilité en texte, limites | « Analyse du modèle » : état du modèle ; explicabilité en barres ; limites dans un cadre d'alerte | « Analyse du modèle » : fiche ; SHAP en barres (poids moyen sur l'année de test) et LIME à part ; limites dans un cadre rouge pâle |
+| Bas | journal, puis « Pour aller plus loin » | bande de provenance | bande de provenance (type, agent, environnement, références, données), puis journal et explication, puis « Pour aller plus loin » |
+
+### 4.2 L'incohérence des régimes (§ 0.7) : source prouvée, texte corrigé
+
+**Réponse réelle de l'API** (`GET /api/v1/ai/agent-runs/1edd359a-d84f-4ad7-b87f-18425ac52d51`, 200, compte trader, 24/11/2026, entraînement PPO sur KO du 08/11/2026) :
+
+| `regime` | `label` | `sessions` | `exposure` | `strategy` |
+|---|---|---|---|---|
+| `CALM_RISE` | Hausse calme | 120 | 0,333 | « Rester investi : la tendance monte et le marché est calme. » |
+| `AGITATED_RISE` | Hausse agitée | 81 | 0,198 | « Rester investi avec un stop suiveur : la hausse reste agitée. » |
+| `CALM_FALL` | Baisse calme | 50 | **1** | « **Alléger et attendre** : la tendance baisse sans panique. » |
+| `AGITATED_FALL` | Baisse agitée | 1 | **1** | « **Rester en liquidités** : le marché baisse et s'agite. » |
+
+`currentRegime = AGITATED_RISE`, `proposedStrategy` = la phrase de `AGITATED_RISE`.
+
+**Source.** `exposure` est calculé sur les décisions de l'agent (`_regime_lines`, `services/ai-service/app/services/trading_agent_service.py` : part des séances investies dans chaque régime). `strategy` et `proposedStrategy` viennent d'une table fixe, `STRATEGY_OF_REGIME` (`app/domain/trading_agent.py`) : une phrase par régime, la même pour tous les entraînements. Ce n'est donc ni une erreur de calcul ni un défaut du modèle : l'agent a appris autre chose que cette règle (ici, il est même à l'opposé dans les quatre régimes). **C'est l'interface qui ne suivait pas les données** : elle présentait la phrase comme « la stratégie apprise » (bulle ⓘ) et, en tête, comme la stratégie proposée par l'agent.
+
+**Correction (interface seulement, aucune API ni modèle modifiés).** La phrase s'appelle « Règle prudente » (« Règle prudente pour ce régime : … » en tête) ; à côté, ce que l'agent a fait (« Sur le test, l'agent a été investi 20 % des 81 séances de ce régime », « investi 100 % de 50 séances ») ; et quand les deux divergent, « L'agent n'a pas suivi cette règle : il a appris seul, sans elle » (en tête) ou « Il ne l'a pas suivie » (par régime). Règle de divergence : `contradictsRegimeRule` (en baisse, investi plus de la moitié des séances ; en hausse, moins de la moitié), testée à l'unité et à l'écran avec cette réponse.
+
+**Ce qui reste à décider (non fait, hors périmètre).** Si l'on veut une phrase qui décrive ce que l'agent a appris, il faudrait que l'ai-service la calcule à partir de ses décisions : c'est une évolution du service et de son contrat, que la demande interdit ici.
+
+### 4.3 Cinq différences visibles à l'œil nu
+
+1. **« Performance comparée » au centre** : le verdict en bande ambrée, puis tout de suite la grande courbe de l'agent et de ses deux références (premier écran à 1 440 px) ; avant, un résumé puis un tableau venaient d'abord.
+2. **« Analyse du modèle » à droite** : les barres SHAP (poids moyen de chaque variable), LIME à part, et les limites dans un cadre rouge pâle ; avant, quatre cartes dont une explicabilité en deux phrases.
+3. **La fiche du modèle à gauche**, sous la configuration et les entraînements, avec l'identité du modèle en tête (« Agent PPO », « Apprentissage par renforcement »).
+4. **Une bande de provenance** sous les trois colonnes (type, agent, environnement, références, données), puis « Cours et décisions » et « Ce qu'il fait selon le marché » côte à côte.
+5. **Les régimes dits honnêtement** : « Règle prudente : … », « investi 100 % de 50 séances », « Il ne l'a pas suivie », le régime « En cours » marqué ; rendement et baisse maximale sur la même échelle de barres.
+
+### 4.4 Critique de design (sous-agent n° 2, image 2 et captures seulement)
+
+| Critère | Passage 1 | Passage 2 | Passage 3 |
+|---|---|---|---|
+| Hiérarchie | 6,5 | 7,5 | **8** |
+| Séparation des sections | 7 | 8 | **8,5** |
+| Lisibilité | 6,5 | 7 | **7,5** |
+| Proportions | 5,5 | 6,5 | **7,5** |
+| Ressemblance avec la référence | 6 | 7,5 | **8** |
+
+Corrigé après le passage 1 : rangée à trois colonnes limitée à configuration, performance et analyse ; bande de provenance dessous, puis cours et régimes côte à côte ; plus de défilement interne à gauche ; colonnes 23 / 52 / 25 et en-têtes sur une ligne ; courbe remontée (verdict en bande, régime en légende, règle plus répétée) ; fiche lisible ; liste SHAP empilée (`HorizontalBars isStacked`) ; « PPO » en police de texte ; titre « Pour aller plus loin » réduit ; double point de la méthode supprimé (`ExplainCard`). Après le passage 2 : fiche du modèle à gauche (rangée équilibrée), barres de rendement et de baisse sur la même grille, carte des régimes à la hauteur du graphique, provenance sur deux parts, tableau à libellés figés.
+
+**Après le passage 3, sans nouvelle note (limite de trois passages)** : les deux défauts que le critique jugeait suffisants pour 8 en lisibilité et en proportions sont corrigés — la dernière colonne du tableau était coupée (en-têtes de 6 rem au lieu de 8, libellés à la ligne : le tableau tient entier à 1 440 px, vérifié sur capture) et les deux groupes de barres avaient deux échelles (une seule échelle partagée, option `scaleMaximum` de `DivergingBars`) ; sur téléphone, la fiche passe après l'analyse, le verdict avant elle. **Écart noté** : les notes finales restent 7,5 en lisibilité et en proportions, faute de quatrième passage. Défauts restants nommés par la critique, dans des composants communs à d'autres pages et non modifiés ici : le thème du graphique des bougies (`PriceChart` : fond gris, police de repli, format des dates), le graphique d'explication d'une décision (`ExplainCard` : couleurs des contributions, axe zéro, signes), l'échelle de la courbe (80 à 140 pour des valeurs de 96 à 145) ; « 40000 » écrit tel quel par le service.
+
+### 4.5 Demandé mais sans donnée (Agent IA)
+
+| Sur l'image | Pourquoi absent |
+|---|---|
+| Bascule « SHAP \| LIME » sur un graphique global | l'API ne calcule pas de LIME global (LIME contrôle chaque changement de position) : SHAP global en barres, LIME décision par décision dans le journal, jamais mélangés |
+| Curseur « Progress indicator », boutons « Comparer les modèles », « Journal d'entraînement », « Réinitialiser » | aucune action ni route correspondante ; la comparaison des modèles est dans l'administration (« Modèles IA »), la progression d'un entraînement s'affiche pendant qu'il tourne |
+| Paramètres d'entraînement chiffrés (épisodes, fenêtre d'observation, espace d'actions, fonction de récompense) | seules les lignes de la fiche que l'ai-service renvoie sont montrées (configuration technique repliée) |
+| Ligne de cinq KPI de l'agent sous la courbe | remplacée par les barres et le tableau, qui disent les mêmes mesures pour l'agent et ses deux références |
+| Courbes d'apprentissage (récompense, perte) | non renvoyées par l'API (ADR-103 D8) |
+
+### 4.6 Tests modifiés et ajoutés
+
+Aucun test existant n'a eu besoin d'être modifié : les régions, tableaux, listes et textes cités par les tests (« Fiche du modèle », « Ses limites », « Cours et décisions », « Rendement de l'agent et de ses références », le verdict, la note « pas un conseil », le journal) sont gardés avec leurs noms. Ajoutés : `agent-text.test.ts` (deux cas : la règle prudente d'un régime face à ce que l'agent a fait) et `AiAgentPage.test.tsx` « dit la règle de chaque régime comme une règle fixe, et quand l'agent ne l'a pas suivie » (données de la réponse réelle du 24/11/2026).
+
+### 4.7 Composants communs modifiés
+
+| Composant | Changement | Pages | Vérification |
+|---|---|---|---|
+| `HorizontalBars` | option `isStacked` | seule la liste SHAP de l'agent l'active (16 fichiers l'utilisent) | rendu par défaut identique |
+| `DivergingBars` | option `scaleMaximum` | seul le tableau de bord de l'agent l'active (`ExplainCard` aussi utilise le composant, sans l'option) | rendu par défaut identique |
+| `DataTable` | colonne `isHeaderWrapped` : largeur minimale 6 rem au lieu de 8 | tableaux des mesures (Stratégies, paires) et comparaison de l'agent | suite d'interface et captures de Stratégies |
+| `ExplainCard` | plus de double point après la phrase de méthode | toutes les explications SHAP / LIME (agent, prédiction, sentiment…) | texte seulement |
+| `WorkspaceSection` | titre 16 px au lieu de 20 | Agent IA seulement | — |
+
+### 4.8 Captures et mesures (vérifié)
+
+Captures : `docs/rapport/captures/ext236-r2/agent-ia/` (`avant-apres-reference-1440.webp` avec l'image 2, `avant-apres-390.webp`, `apres-1024.webp`, `apres-768.webp`). Aucun débordement horizontal aux quatre largeurs, console sans erreur ni avertissement.
+
+| Mesure | Résultat |
+|---|---|
+| Lint, formatage, types | verts |
+| Vitest | 1 859 réussis (3 tests ajoutés) |
+| Infrastructure | 54 réussis |
+| Suite d'interface | 464 réussis |
+| Série réelle complète (`task test:e2e:stack`, sans argument) | **310 réussis, 0 échec** (38,9 min) |
+| Images | web `8e9a908f56c4` (`en-ligne-ext236r2a`) ; retour `retour-ext236r2a` (`cfc29d62bde5`, Stratégies) |
+| Requêtes au premier affichage (`/ai-agent`, trader) | 9, comme avant ; aucune 429 |
+| Lighthouse téléphone | passages 71, 93, 95 → **93** ; remesuré 73, 94, 94 → **94** ; accessibilité 100, CLS 0 (mesuré aussi au navigateur : 0) ; FCP 0,8 s, LCP 1,9 s, **TBT 270 ms**. Au-dessus du seuil de 90, sous l'objectif de 95 et sous les 97 d'EXT-236 : le temps de blocage vient du rendu de l'entraînement (courbe, barres, tableau, fiche) à son arrivée ; non corrigé dans cette PR |

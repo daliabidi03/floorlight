@@ -19,8 +19,8 @@ export interface DataTableColumn<Row> {
   /** Chiffres : alignés à droite, en police mono (docs/02 §6, règle 7). */
   isNumeric?: boolean;
   /**
-   * Un titre de colonne de chiffres long (le nom d'une stratégie) : il passe sur deux lignes, dans
-   * une colonne d'au moins 8 rem, au lieu d'élargir le tableau (EXT-236-R2).
+   * Un titre de colonne de chiffres long (le nom d'une stratégie) : il passe à la ligne, dans une
+   * colonne d'au moins 6 rem, au lieu d'élargir le tableau (EXT-236-R2).
    */
   isHeaderWrapped?: boolean;
   /** Une phrase : sur téléphone, elle passe sous son libellé, alignée à gauche. */
@@ -193,7 +193,7 @@ export function DataTable<Row>({
                           // s'il est long par nature (le nom d'une stratégie)
                           column.isNumeric === true
                             ? column.isHeaderWrapped === true
-                              ? "min-w-32 text-right"
+                              ? "min-w-24 text-right"
                               : "text-right whitespace-nowrap"
                             : "text-left",
                           hasStickyFirstColumn && columnIndex === 0 && "left-0 z-20",

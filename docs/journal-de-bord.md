@@ -5,6 +5,24 @@
 
 ---
 
+## 24/11/2026 (nuit, suite) — Agent IA d'après l'image 2 (EXT-236-R2, troisième PR)
+
+Branche `feat/ext236r2-agent-ia`, partie de `main` `504b51c2` (après la PR #91). Décisions : ADR-105 D4. Rapport : § 4.
+
+### Fait
+
+- 23 / 52 / 25 : configuration du modèle (identité, formulaire, entraînements, fiche) | performance comparée (verdict, courbe, barres sur une seule échelle, mesures) | analyse du modèle (SHAP en barres, LIME à part, limites) ; dessous la bande de provenance, puis cours et régimes, puis le journal.
+- § 0.7 : l'incohérence « 100 % investi en baisse » face à « alléger » vient d'une table fixe de l'ai-service (`STRATEGY_OF_REGIME`), prouvée par la réponse de l'API ; le texte de l'interface la nomme « Règle prudente » et signale quand l'agent ne l'a pas suivie (`contradictsRegimeRule`, testé). Modèle et API inchangés.
+- Critique (sous-agent n° 2, trois passages) : 6,5/7/6,5/5,5/6 → 7,5/8/7/6,5/7,5 → **8/8,5/7,5/7,5/8**, puis les deux défauts nommés corrigés sans nouvelle note (écart noté).
+- Vérification : lint, typecheck, Vitest 1 859, infrastructure 54, interface 464 ; série réelle **310 réussis, 0 échec** ; images `en-ligne-ext236r2a` (retour `retour-ext236r2a`) ; 9 requêtes, aucune 429 ; Lighthouse 93 puis 94 (TBT 270 ms), accessibilité 100, CLS 0.
+
+### Problèmes ouverts
+
+- Lighthouse de l'Agent IA à 93–94, sous l'objectif de 95 (TBT au rendu de l'entraînement).
+- Composants communs signalés par la critique, non modifiés : thème du graphique des bougies, graphique d'explication d'une décision, échelle des courbes.
+
+---
+
 ## 24/11/2026 (nuit) — Stratégies d'après l'image 1 (EXT-236-R2, deuxième PR)
 
 Branche `feat/ext236r2-strategies`, partie de `main` `80f4b6be` (après la PR #90). Décisions : ADR-105 D3. Rapport : § 3.

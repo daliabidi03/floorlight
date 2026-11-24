@@ -1,5 +1,9 @@
+import { type ReactNode, useId } from "react";
+
+import { formatRate } from "@/shared/i18n/format";
 import type { AgentRunResponse } from "@/shared/lib/api/generated/ai-service";
 import { Card } from "@/shared/ui/Card";
+import { HorizontalBars } from "@/shared/ui/charts/HorizontalBars";
 import { MoreDetails } from "@/shared/ui/MoreDetails";
 
 /**
@@ -9,68 +13,115 @@ import { MoreDetails } from "@/shared/ui/MoreDetails";
  */
 const VISIBLE_FACTS = new Set(["Méthode", "Données", "Entraînement", "Test", "Version"]);
 
+/** Une section titrée du panneau « Analyse du modèle », séparée de la précédente par un filet. */
+function AnalysisPart({ title, children }: { title: string; children: ReactNode }) {
+  const titleId = useId();
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="flex flex-col gap-3 border-t border-border pt-4 first:border-t-0 first:pt-0"
+    >
+      <h3 id={titleId} className="text-sm font-semibold text-text">
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
 /**
- * La fiche du modèle (EXT-148, EXT-236), son explicabilité et ses limites, dans la colonne de
- * droite : trois panneaux. Tout vient de l'ai-service, pour cet entraînement-là, sauf la phrase qui
- * dit à quoi servent SHAP et LIME (leurs bulles du glossaire sont dans l'explication des décisions).
+ * La fiche du modèle (EXT-148, EXT-236), sous les entraînements dans la colonne de gauche
+ * (EXT-236-R2 : la « configuration d'entraînement » de l'image 2) : méthode, données, périodes et
+ * version écrites, la configuration technique repliée. Les phrases viennent telles quelles de
+ * l'ai-service, pour cet entraînement-là.
  */
-export function AgentModelCard({ run }: { run: AgentRunResponse }) {
+export function AgentModelFacts({ run }: { run: AgentRunResponse }) {
   const facts = run.modelCard ?? [];
-  const limits = run.limits ?? [];
   const visible = facts.filter((fact) => VISIBLE_FACTS.has(fact.label));
   const technical = facts.filter((fact) => !VISIBLE_FACTS.has(fact.label));
   return (
-    <>
-      <Card isPanel title="Fiche du modèle" headingLevel={2}>
-        <div className="flex flex-col gap-4">
-          <dl className="flex flex-col gap-3">
-            {visible.map((fact) => (
-              <div key={fact.label} className="flex flex-col gap-0.5">
-                <dt className="text-xs font-medium text-text">{fact.label}</dt>
-                <dd className="text-sm text-text-muted">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-          {technical.length > 0 && (
-            <MoreDetails label="Configuration technique">
-              <dl className="flex flex-col gap-3">
-                {technical.map((fact) => (
-                  <div key={fact.label} className="flex flex-col gap-0.5">
-                    <dt className="text-xs font-medium text-text">{fact.label}</dt>
-                    <dd className="text-sm text-text-muted">{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </MoreDetails>
-          )}
-        </div>
-      </Card>
-      <Card isPanel title="Explicabilité" headingLevel={2}>
-        <div className="flex flex-col gap-3">
-          <dl className="flex flex-col gap-3 text-sm">
-            <div className="flex flex-col gap-0.5">
-              <dt className="font-medium text-text">SHAP</dt>
-              <dd className="text-text-muted">
-                Les variables qui ont poussé une décision, et de combien.
-              </dd>
+    <Card isPanel title="Fiche du modèle" headingLevel={2}>
+      <div className="flex flex-col gap-4">
+        <dl className="flex flex-col gap-3">
+          {visible.map((fact) => (
+            <div key={fact.label} className="flex flex-col gap-0.5">
+              <dt className="text-xs text-text-muted">{fact.label}</dt>
+              <dd className="text-sm text-text">{fact.value}</dd>
             </div>
-            <div className="flex flex-col gap-0.5">
-              <dt className="font-medium text-text">LIME</dt>
-              <dd className="text-text-muted">Un second avis, local, qui contrôle le premier.</dd>
-            </div>
-          </dl>
-          <p className="text-xs text-text-muted">
-            Choisissez une décision dans le journal pour lire les deux.
-          </p>
-        </div>
-      </Card>
-      <Card isPanel title="Ses limites" headingLevel={2}>
-        <ul className="flex list-disc flex-col gap-2 pl-5 text-sm text-text-muted">
-          {limits.map((limit) => (
-            <li key={limit}>{limit}</li>
           ))}
-        </ul>
-      </Card>
-    </>
+        </dl>
+        {technical.length > 0 && (
+          <MoreDetails label="Configuration technique">
+            <dl className="flex flex-col gap-3">
+              {technical.map((fact) => (
+                <div key={fact.label} className="flex flex-col gap-0.5">
+                  <dt className="text-xs text-text-muted">{fact.label}</dt>
+                  <dd className="text-sm text-text">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </MoreDetails>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+/**
+ * L'analyse du modèle (EXT-148, EXT-236 ; composition de l'image 2, EXT-236-R2) : à droite,
+ * l'explicabilité, avec SHAP et LIME séparés (SHAP en barres, le poids moyen de chaque variable sur
+ * l'année de test calculé par l'ai-service ; LIME décision par décision dans le journal), puis les
+ * limites dans un cadre d'alerte. Tout vient de l'ai-service, pour cet entraînement-là.
+ */
+export function AgentModelCard({ run }: { run: AgentRunResponse }) {
+  const limits = run.limits ?? [];
+  return (
+    <Card isPanel title="Analyse du modèle" headingLevel={2}>
+      <div className="flex flex-col gap-4">
+        <AnalysisPart title="Explicabilité">
+          {/* SHAP et LIME jamais mélangés : deux blocs, deux méthodes, deux échelles */}
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium text-text">
+              SHAP : le poids moyen de chaque variable
+            </p>
+            <p className="text-xs text-text-muted">
+              Sur toute l'année de test, de combien chaque variable a déplacé la confiance de
+              l'agent, en moyenne.
+            </p>
+            {run.importance.length > 0 ? (
+              <HorizontalBars
+                isStacked
+                label="Poids moyen de chaque variable (SHAP)"
+                bars={run.importance.map((line) => ({
+                  key: line.feature,
+                  label: line.label,
+                  value: line.effect,
+                  valueText: formatRate(line.effect, 1),
+                }))}
+              />
+            ) : (
+              <p className="text-sm text-text-muted">Aucun poids calculé pour cet entraînement.</p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1 border-t border-border pt-3">
+            <p className="text-sm font-medium text-text">
+              LIME : un second avis, décision par décision
+            </p>
+            <p className="text-xs text-text-muted">
+              Il contrôle SHAP sur chaque changement de position : choisissez une décision dans le
+              journal pour lire les deux.
+            </p>
+          </div>
+        </AnalysisPart>
+        <AnalysisPart title="Ses limites">
+          {/* Le cadre d'alerte de la référence : ce que l'agent n'est pas */}
+          <ul className="flex list-disc flex-col gap-2 rounded-field border border-loss/40 bg-loss/5 py-3 pr-3 pl-8 text-sm text-text-muted">
+            {limits.map((limit) => (
+              <li key={limit}>{limit}</li>
+            ))}
+          </ul>
+        </AnalysisPart>
+      </div>
+    </Card>
   );
 }
