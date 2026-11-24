@@ -15,6 +15,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import Flowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from app.domain.decimals import without_trailing_zeros
 from app.schemas.weekly_report import (
     WeeklyAlertBody,
     WeeklyOrdersBody,
@@ -325,7 +326,7 @@ def _signed_money(value: str | None, currency: str) -> str:
 
 def _number(value: str, digits: int) -> str:
     """Sans zéros inutiles : 10 titres plutôt que 10,0000."""
-    exact = Decimal(value).normalize()
+    exact = without_trailing_zeros(Decimal(value))
     decimals = max(0, -int(exact.as_tuple().exponent))
     return decimal_text(exact, min(decimals, digits))
 

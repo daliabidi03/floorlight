@@ -12,6 +12,7 @@ from decimal import Decimal
 from pydantic.alias_generators import to_camel
 from sqlalchemy import Engine, RowMapping, text
 
+from app.domain.decimals import without_trailing_zeros
 from app.services.audit_outbox import Author, record_action
 from app.services.errors import ConflictError
 from floorlight_execution_model import AssetClass, ExecutionParameters
@@ -117,4 +118,4 @@ def _changes(before: ExecutionParameters, after: ExecutionParameters) -> dict[st
 
 def _plain(value: Decimal) -> str:
     """5.0000 → « 5 », 0.0500 → « 0.05 » : lisible dans le journal d'audit."""
-    return format(value.normalize(), "f")
+    return format(without_trailing_zeros(value), "f")

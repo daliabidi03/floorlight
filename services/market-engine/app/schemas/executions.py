@@ -10,6 +10,7 @@ from typing import Annotated
 
 from pydantic import Field, PlainSerializer
 
+from app.domain.decimals import without_trailing_zeros
 from app.schemas.catalogue import CamelModel
 from app.services.execution_parameters_service import ExecutionParametersView
 from app.services.execution_service import SimulatedExecution
@@ -116,10 +117,10 @@ def to_simulation_response(result: SimulatedExecution) -> ExecutionSimulationRes
         session_closes_at=result.session_closes_at,
         inputs=ExecutionInputsResponse(
             price=result.market.price,
-            spread_bps=result.parameters.spread_bps.normalize(),
-            commission_bps=result.parameters.commission_bps.normalize(),
-            annual_volatility=result.market.annual_volatility.normalize(),
-            average_daily_volume=result.market.average_daily_volume.normalize(),
+            spread_bps=without_trailing_zeros(result.parameters.spread_bps),
+            commission_bps=without_trailing_zeros(result.parameters.commission_bps),
+            annual_volatility=without_trailing_zeros(result.market.annual_volatility),
+            average_daily_volume=without_trailing_zeros(result.market.average_daily_volume),
             is_session_open=result.market.is_session_open,
         ),
     )
@@ -199,12 +200,12 @@ class ExecutionModelResponse(CamelModel):
 def to_parameters_defaults(asset_class: AssetClass) -> ExecutionParametersDefaults:
     values = DEFAULT_PARAMETERS[asset_class]
     return ExecutionParametersDefaults(
-        spread_bps=values.spread_bps.normalize(),
-        commission_bps=values.commission_bps.normalize(),
-        impact_coefficient=values.impact_coefficient.normalize(),
-        max_participation=values.max_participation.normalize(),
-        default_annual_volatility=values.default_annual_volatility.normalize(),
-        default_daily_volume=values.default_daily_volume.normalize(),
+        spread_bps=without_trailing_zeros(values.spread_bps),
+        commission_bps=without_trailing_zeros(values.commission_bps),
+        impact_coefficient=without_trailing_zeros(values.impact_coefficient),
+        max_participation=without_trailing_zeros(values.max_participation),
+        default_annual_volatility=without_trailing_zeros(values.default_annual_volatility),
+        default_daily_volume=without_trailing_zeros(values.default_daily_volume),
     )
 
 
@@ -212,12 +213,12 @@ def to_parameters_response(view: ExecutionParametersView) -> ExecutionParameters
     values = view.parameters
     return ExecutionParametersResponse(
         asset_class=ExecutionAssetClass(view.asset_class.value),
-        spread_bps=values.spread_bps.normalize(),
-        commission_bps=values.commission_bps.normalize(),
-        impact_coefficient=values.impact_coefficient.normalize(),
-        max_participation=values.max_participation.normalize(),
-        default_annual_volatility=values.default_annual_volatility.normalize(),
-        default_daily_volume=values.default_daily_volume.normalize(),
+        spread_bps=without_trailing_zeros(values.spread_bps),
+        commission_bps=without_trailing_zeros(values.commission_bps),
+        impact_coefficient=without_trailing_zeros(values.impact_coefficient),
+        max_participation=without_trailing_zeros(values.max_participation),
+        default_annual_volatility=without_trailing_zeros(values.default_annual_volatility),
+        default_daily_volume=without_trailing_zeros(values.default_daily_volume),
         defaults=to_parameters_defaults(view.asset_class),
         version=view.version,
         updated_at=view.updated_at,

@@ -13,6 +13,7 @@ from app.domain.backtest.engine import EquityPoint, Trade
 from app.domain.backtest.metrics import BacktestMetrics
 from app.domain.backtest.performance import BacktestPerformance
 from app.domain.backtest.rules import StrategyRules
+from app.domain.decimals import without_trailing_zeros
 from app.services.backtest_codec import (
     equity_from_json,
     equity_to_json,
@@ -203,7 +204,7 @@ def _backtest(row: RowMapping) -> StoredBacktest:
         currency=row["currency"],
         first_day=row["first_day"],
         last_day=row["last_day"],
-        initial_capital=Decimal(row["initial_capital"]).normalize(),
+        initial_capital=without_trailing_zeros(Decimal(row["initial_capital"])),
         sources=tuple(row["sources"]),
         is_synthetic=row["is_synthetic"],
         execution_model_version=row["execution_model_version"],
@@ -221,7 +222,7 @@ def _summary(row: RowMapping) -> BacktestSummary:
         currency=row["currency"],
         first_day=row["first_day"],
         last_day=row["last_day"],
-        initial_capital=Decimal(row["initial_capital"]).normalize(),
+        initial_capital=without_trailing_zeros(Decimal(row["initial_capital"])),
         is_synthetic=row["is_synthetic"],
         created_at=row["created_at"],
         outcomes=tuple(

@@ -12,6 +12,7 @@ from uuid import UUID
 
 from sqlalchemy import Connection, Engine, RowMapping, text
 
+from app.domain.decimals import without_trailing_zeros
 from app.domain.scenarios.definition import Scenario
 from app.domain.scenarios.game import RunState, ScenarioOrder, ScenarioTrade
 from app.services.scenario_codec import scenario_from_json, scenario_to_json
@@ -326,7 +327,7 @@ def _run(row: RowMapping) -> StoredRun:
         ),
         state=RunState(
             step=row["step"],
-            cash=Decimal(row["cash"]).normalize(),
+            cash=without_trailing_zeros(Decimal(row["cash"])),
             quantities={code: Decimal(value) for code, value in row["quantities"].items()},
             pending=tuple(
                 ScenarioOrder(item["asset"], OrderSide(item["side"]), Decimal(item["quantity"]))
