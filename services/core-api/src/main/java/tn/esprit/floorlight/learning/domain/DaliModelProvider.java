@@ -27,7 +27,10 @@ public record DaliModelProvider(String name, boolean isExternal) {
 
     private static final Set<String> LOCAL_HOSTS = Set.of("localhost", "127.0.0.1", "[::1]", "host.docker.internal");
 
-    /** Le fournisseur d'une adresse configurée ; vide si elle est vide ou illisible. */
+    /** Une adresse configurée mais illisible : on ne sait pas où part la question, on la dit externe. */
+    static final DaliModelProvider UNREADABLE = new DaliModelProvider("un fournisseur non reconnu", true);
+
+    /** Le fournisseur d'une adresse configurée ; vide seulement si aucune adresse n'est configurée. */
     public static Optional<DaliModelProvider> ofBaseUrl(String baseUrl) {
         if (baseUrl == null || baseUrl.isBlank()) {
             return Optional.empty();
@@ -36,10 +39,10 @@ public record DaliModelProvider(String name, boolean isExternal) {
         try {
             host = URI.create(baseUrl.strip()).getHost();
         } catch (IllegalArgumentException unreadable) {
-            return Optional.empty();
+            return Optional.of(UNREADABLE);
         }
         if (host == null) {
-            return Optional.empty();
+            return Optional.of(UNREADABLE);
         }
         String lowerHost = host.toLowerCase(Locale.ROOT);
         boolean isLocal = LOCAL_HOSTS.contains(lowerHost) || lowerHost.endsWith(".local");

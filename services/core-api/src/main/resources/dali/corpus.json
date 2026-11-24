@@ -3010,7 +3010,7 @@
    "id": "method:dali",
    "kind": "METHOD",
    "title": "Dali, l'assistant",
-   "text": "Dali cherche la réponse dans les contenus du site (pages, guide, glossaire, formules, décisions) et cite sa source. Quand un modèle de langue est configuré, la question et les précédentes de la conversation, la page ouverte, le rôle et les passages trouvés sont envoyés à son fournisseur, nommé dans le panneau avant la première question, pour comprendre et rédiger la réponse. Les chiffres de votre compte (portefeuille, ordres) sont lus sans modèle et ne lui sont jamais envoyés. N'écrivez pas de données personnelles dans une question.",
+   "text": "Dali cherche la réponse dans les contenus du site et cite sa source ; une question de finance générale que le site ne couvre pas reçoit une réponse marquée « sans source du site ». Pour rédiger, il envoie au fournisseur de modèle nommé dans son panneau la question, les précédentes, la page ouverte, le rôle et les passages trouvés. Les chiffres de votre compte (portefeuille, ordres) ne lui sont jamais envoyés : n'écrivez pas de données personnelles dans une question.",
    "link": "/sources",
    "source": "Sources et méthodologie, « Dali, l'assistant »",
    "audience": "ALL"
@@ -3703,7 +3703,7 @@
    "id": "formula:F-STR-02",
    "kind": "FORMULA",
    "title": "F-STR-02 — Rendement annualisé composé",
-   "text": "Définition : pour un rendement R sur n séances (simpleReturn de la courbe de valeur) : R an = (1 + R)^(252/n) − 1 Aucun si n = 0 ou si la valeur finale est nulle (R = −1). Hypothèses et limites : 252 séances par an (TRADINGDAYSPERYEAR) ; sur une période courte, l'annualisation amplifie fortement le rendement : il est toujours montré à côté du rendement de la période. Source : CFA Institute, GIPS (2020), rendement annualisé géométrique. Exemple calculé à la main : +21 % en 126 séances (une demi-année) : 1,21^2 − 1 = +46,41 % par an ; −19 % en 504 séances (deux ans) : 0,81^(1/2) − 1 = −10 % par …",
+   "text": "Définition : pour un rendement R sur n séances (simpleReturn de la courbe de valeur) : R an = (1 + R)^(252/n) − 1 Aucun si n = 0 ou si la valeur finale est nulle (R = −1). Convention de comptage (AUD-19, ADR-107 D13) : la courbe commence au capital de départ K, puis une valeur par séance V1, …, Vn (clôture) ; n est le nombre de séances, soit le nombre de rendements V1/K − 1, V2/V1 − 1, … ; le premier se mesure depuis le capital (souvent nul : rien n'est encore investi à la première clôture). Les mêmes n rendements servent à la volatilité et au ratio de Sharpe. Sur 501 séances, compter 500 …",
    "link": "",
    "source": "docs/formules.md, fiche F-STR-02",
    "audience": "ALL"

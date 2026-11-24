@@ -61,7 +61,7 @@ export const METHODS: Method[] = [
   {
     key: "dali",
     title: "Dali, l'assistant",
-    text: "Dali cherche la réponse dans les contenus du site (pages, guide, glossaire, formules, décisions) et cite sa source. Quand un modèle de langue est configuré, la question et les précédentes de la conversation, la page ouverte, le rôle et les passages trouvés sont envoyés à son fournisseur, nommé dans le panneau avant la première question, pour comprendre et rédiger la réponse. Les chiffres de votre compte (portefeuille, ordres) sont lus sans modèle et ne lui sont jamais envoyés. N'écrivez pas de données personnelles dans une question.",
+    text: "Dali cherche la réponse dans les contenus du site et cite sa source ; une question de finance générale que le site ne couvre pas reçoit une réponse marquée « sans source du site ». Pour rédiger, il envoie au fournisseur de modèle nommé dans son panneau la question, les précédentes, la page ouverte, le rôle et les passages trouvés. Les chiffres de votre compte (portefeuille, ordres) ne lui sont jamais envoyés : n'écrivez pas de données personnelles dans une question.",
   },
 ];
 

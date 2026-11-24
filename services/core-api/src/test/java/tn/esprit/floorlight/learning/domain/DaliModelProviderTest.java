@@ -32,6 +32,13 @@ class DaliModelProviderTest {
         assertThat(DaliModelProvider.ofBaseUrl("")).isEmpty();
         assertThat(DaliModelProvider.ofBaseUrl("   ")).isEmpty();
         assertThat(DaliModelProvider.ofBaseUrl(null)).isEmpty();
-        assertThat(DaliModelProvider.ofBaseUrl("pas une adresse")).isEmpty();
+    }
+
+    /** Relecture n° 3 : une adresse configurée mais illisible ne fait jamais dire « rien ne sort ». */
+    @Test
+    void anUnreadableAddressIsAnUnknownExternalProvider() {
+        assertThat(DaliModelProvider.ofBaseUrl("pas une adresse")).contains(DaliModelProvider.UNREADABLE);
+        assertThat(DaliModelProvider.ofBaseUrl("http://[mal formée")).contains(DaliModelProvider.UNREADABLE);
+        assertThat(DaliModelProvider.UNREADABLE.isExternal()).isTrue();
     }
 }

@@ -408,7 +408,7 @@ describe("Dali mis en valeur (EXT-119)", () => {
 
     expect(
       await within(panel).findByText(
-        /votre question est envoyée à Groq, fournisseur de modèle de langue externe\. N'y écrivez pas de données personnelles\./,
+        /Votre question part chez Groq, fournisseur de modèle de langue externe\. N'y mettez aucune donnée personnelle\./,
       ),
     ).toBeVisible();
     expect(within(panel).getByRole("link", { name: "Ce qui est envoyé" })).toHaveAttribute(
@@ -431,6 +431,45 @@ describe("Dali mis en valeur (EXT-119)", () => {
         /sans modèle de langue : votre question ne quitte pas la plateforme/,
       ),
     ).toBeVisible();
+  });
+
+  it("dit qu'un modèle installé sur le serveur garde la question dans la plateforme (AUD-25)", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "GET /api/v1/dali/suggestions": () =>
+        jsonResponse(200, {
+          questions: QUESTIONS,
+          writer: { provider: "host.docker.internal", isExternal: false },
+        }),
+    });
+    const { panel } = await openDali("/portfolios");
+
+    expect(
+      await within(panel).findByText(
+        /modèle installé sur le serveur de Floorlight \(host\.docker\.internal\) : votre question ne sort pas de la plateforme/,
+      ),
+    ).toBeVisible();
+  });
+
+  it("ne change pas de phrase sous les yeux : une ligne d'attente tant qu'on ne sait pas (AUD-25)", async () => {
+    let answer: ((response: Response) => void) | undefined;
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      "GET /api/v1/dali/suggestions": () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    });
+    const { panel } = await openDali("/portfolios");
+
+    expect(await within(panel).findByText(/^En français, en anglais ou en derja/)).toBeVisible();
+    expect(within(panel).queryByText(/fournisseur de modèle de langue/)).toBeNull();
+    expect(within(panel).queryByRole("link", { name: "Ce qui est envoyé" })).toBeNull();
+
+    answer?.(
+      jsonResponse(200, { questions: QUESTIONS, writer: { provider: "Groq", isExternal: true } }),
+    );
+    expect(await within(panel).findByText(/Votre question part chez Groq/)).toBeVisible();
   });
 
   it("dit comment lire la page ouverte, sans rien demander au modèle (EXT-150)", async () => {
@@ -492,7 +531,7 @@ describe("Dali sans suggestions (EXT-119)", () => {
     });
     // Sans réponse, on ne sait pas chez qui part une question : la phrase prudente (AUD-25)
     expect(
-      within(panel).getByText(/peut être envoyée à un fournisseur de modèle de langue externe/),
+      within(panel).getByText(/peut partir chez un fournisseur de modèle de langue externe/),
     ).toBeVisible();
     expect(within(panel).getByLabelText("Votre question à Dali")).toBeEnabled();
   });

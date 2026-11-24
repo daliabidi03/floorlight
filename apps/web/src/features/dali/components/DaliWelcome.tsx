@@ -50,7 +50,7 @@ export function DaliWelcome({ onAsk }: { onAsk: (question: string) => void }) {
       <p className="text-xs text-text-muted">
         En français, en anglais ou en derja : « kifech n3adi ordre ».
       </p>
-      <DaliWriterNotice writer={writer} />
+      <DaliWriterNotice writer={writer} isUnavailable={isUnavailable} />
     </li>
   );
 }
