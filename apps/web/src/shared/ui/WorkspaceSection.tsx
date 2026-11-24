@@ -32,7 +32,7 @@ export function WorkspaceSection({
     >
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id={titleId} className="text-xl font-semibold text-text text-balance">
+          <h2 id={titleId} className="text-base font-semibold text-text text-balance">
             {title}
           </h2>
           {subtitle !== undefined && <p className="text-sm text-text-muted">{subtitle}</p>}

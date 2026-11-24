@@ -9,6 +9,7 @@ import {
   positionChanges,
   reviewSummary,
   sessionsText,
+  contradictsRegimeRule,
 } from "./agent-text";
 
 const normalized = (text: string | null) => text?.replace(/[\u202f\u00a0]/g, " ");
@@ -112,5 +113,21 @@ describe("lignes du journal", () => {
 
   it("donne les changements de position dans l'ordre, pour les repères du graphique (EXT-233)", () => {
     expect(positionChanges(decisions).map((row) => row.day)).toEqual(["2026-01-02", "2026-01-04"]);
+  });
+});
+
+describe("la règle prudente d'un régime face à ce que l'agent a fait (EXT-236-R2)", () => {
+  it("en baisse, rester investi plus de la moitié des séances contredit « alléger »", () => {
+    expect(contradictsRegimeRule("CALM_FALL", 1)).toBe(true);
+    expect(contradictsRegimeRule("AGITATED_FALL", 0.6)).toBe(true);
+    expect(contradictsRegimeRule("CALM_FALL", 0.5)).toBe(false);
+    expect(contradictsRegimeRule("AGITATED_FALL", 0)).toBe(false);
+  });
+
+  it("en hausse, être investi moins de la moitié des séances contredit « rester investi »", () => {
+    expect(contradictsRegimeRule("CALM_RISE", 0.33)).toBe(true);
+    expect(contradictsRegimeRule("AGITATED_RISE", 0.2)).toBe(true);
+    expect(contradictsRegimeRule("CALM_RISE", 0.5)).toBe(false);
+    expect(contradictsRegimeRule("AGITATED_RISE", 1)).toBe(false);
   });
 });

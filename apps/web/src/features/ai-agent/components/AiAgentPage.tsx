@@ -22,11 +22,13 @@ import { WorkspaceSection } from "@/shared/ui/WorkspaceSection";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { QuietCardsContext } from "@/shared/lib/surface";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 
 import { useAgentRun, useAgentRuns, useStartAgentTraining } from "../hooks/useAgentRuns";
 import { AGENT_METHODS } from "../utils/agent-methods";
 import { AgentGuide } from "./AgentGuide";
 import { AgentMethodCard } from "./AgentMethodCard";
+import { AgentModelFacts } from "./AgentModelCard";
 import { AgentRunsNav } from "./AgentRunsNav";
 
 // Le résultat d'un entraînement à la demande (EXT-233) : il n'arrive qu'avec l'entraînement, lu
@@ -37,6 +39,9 @@ const AgentRunResult = lazy(async () => ({
 const AgentRunSources = lazy(async () => ({
   default: (await import("./AgentRunResult")).AgentRunSources,
 }));
+
+/** Dès 1 024 px, la fiche du modèle est à gauche ; plus étroit, après l'analyse du modèle. */
+const WIDE_QUERY = "(min-width: 1024px)";
 
 const ALGORITHMS: { value: AgentAlgorithm; label: string }[] = (
   Object.keys(AGENT_METHODS) as AgentAlgorithm[]
@@ -51,6 +56,7 @@ export function AiAgentPage() {
   const [symbol, setSymbol] = useState("KO");
   const [algorithm, setAlgorithm] = useState<AgentAlgorithm>("PPO");
   const [params] = useSearchParams();
+  const isWide = useMediaQuery(WIDE_QUERY);
   const training = useStartAgentTraining();
   const { job, cancel, isCancelling } = useFollowedAiJob(training.jobId, training.refresh);
   const list = useAgentRuns();
@@ -80,18 +86,33 @@ export function AiAgentPage() {
             <span>Aide à la décision et à l'analyse — ne constitue pas un ordre de trading.</span>
           </p>
         </div>
-        {/* L'espace de travail (EXT-233, EXT-236) : à gauche, l'entraînement et les entraînements
-            précédents, collants (22 %) ; au centre (52 %), le verdict, les résultats comparatifs, le cours
-            et le comportement ; à droite (26 %), la performance, la fiche, l'explicabilité et les
-            limites ; dessous, le journal puis l'explication de la décision choisie. */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,22fr)_minmax(0,52fr)_minmax(0,26fr)]">
+        {/* L'espace de travail (EXT-233, EXT-236 ; composition de l'image 2, EXT-236-R2) : à gauche,
+            la configuration du modèle et les entraînements précédents, collants (22 %) ; au centre
+            (53 %), la performance comparée (verdict, règle du régime, courbe, barres, mesures), le
+            cours et le comportement selon le marché ; à droite (25 %), l'analyse du modèle (fiche,
+            explicabilité, limites) ; dessous, la provenance, puis le journal et l'explication de la
+            décision choisie. */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,23fr)_minmax(0,52fr)_minmax(0,25fr)]">
           {/* Le formulaire reste en tête sur téléphone : l'entraînement n'est lu qu'après le premier
               affichage, et le déplacer à son arrivée faisait sauter toute la page (CLS 0,338) */}
           <div
             id="entrainer-l-agent"
-            className="flex min-w-0 scroll-mt-4 flex-col gap-6 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain xl:col-span-1"
+            className="flex min-w-0 scroll-mt-4 flex-col gap-6 lg:col-span-5 xl:col-span-1"
           >
-            <Card isPanel title="Entraîner l'agent" headingLevel={2}>
+            <Card isPanel title="Configuration du modèle" headingLevel={2}>
+              {/* L'identité du modèle configuré, en tête (image 2) */}
+              <div className="mb-4 flex items-center gap-3 rounded-field border border-border bg-surface-2 px-3 py-2.5">
+                <span
+                  aria-hidden="true"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-field bg-ai/15 text-ai-text"
+                >
+                  <Bot size={18} />
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-sm font-semibold text-text">Agent {algorithm}</span>
+                  <span className="text-xs text-text-muted">Apprentissage par renforcement</span>
+                </span>
+              </div>
               <form
                 className="flex flex-col gap-4"
                 onSubmit={(event) => {
@@ -147,6 +168,9 @@ export function AiAgentPage() {
             {list.runs !== null && list.runs.length > 0 && (
               <AgentRunsNav runs={list.runs} chosenId={chosen} />
             )}
+            {/* La fiche du modèle à gauche, sous ses entraînements (critique du 24/11/2026 : la
+                colonne de droite fixait seule la hauteur de la rangée), sur un écran large */}
+            {run !== null && isWide && <AgentModelFacts run={run} />}
             {/* Un entraînement rouvert par son adresse reste lisible quand la liste ne répond pas */}
             {run !== null && list.problem !== null && (
               <ErrorState
@@ -164,7 +188,8 @@ export function AiAgentPage() {
                 </div>
               }
             >
-              <AgentRunResult key={run.id} run={run} />
+              {/* Sur un écran étroit, la fiche suit l'analyse : le verdict passe avant elle */}
+              <AgentRunResult key={run.id} run={run} hasModelFacts={!isWide} />
             </Suspense>
           ) : (
             <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 xl:col-span-2">

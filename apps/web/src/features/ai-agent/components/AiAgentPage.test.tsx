@@ -97,6 +97,40 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     expect(screen.getByText(/investi 20\s%\sde 120 séances$/)).toBeInTheDocument();
   });
 
+  it("dit la règle de chaque régime comme une règle fixe, et quand l'agent ne l'a pas suivie (EXT-236-R2, § 0.7)", async () => {
+    // La réponse réelle du 24/11/2026 : 100 % investi en baisse calme, la règle disait d'alléger
+    const contradicted = fakeAgentRun({
+      currentRegime: "CALM_FALL",
+      currentRegimeLabel: "Baisse calme",
+      proposedStrategy: "Alléger et attendre : la tendance baisse sans panique.",
+      regimes: [
+        {
+          regime: "CALM_FALL",
+          label: "Baisse calme",
+          strategy: "Alléger et attendre : la tendance baisse sans panique.",
+          sessions: 50,
+          exposure: 1,
+        },
+        {
+          regime: "CALM_RISE",
+          label: "Hausse calme",
+          strategy: "Rester investi : la tendance monte et le marché est calme.",
+          sessions: 120,
+          exposure: 0.9,
+        },
+      ],
+    });
+    stubAgent({ "GET /api/v1/ai/agent-runs/run-1": () => jsonResponse(200, contradicted) });
+    await renderAppAt("/ai-agent");
+
+    // Le régime en cours est marqué ; sa phrase est une règle, à côté de ce que l'agent a fait
+    expect(await screen.findByText("En cours")).toBeInTheDocument();
+    expect(screen.getByText(/investi 100\s%\sde 50 séances$/)).toBeInTheDocument();
+    // Par régime : la règle écrite, l'écart signalé seulement là où il existe
+    expect(screen.getAllByText(/^Règle prudente : /)).toHaveLength(2);
+    expect(screen.getAllByText("Il ne l'a pas suivie.")).toHaveLength(1);
+  });
+
   it("marque ses décisions sur le cours, liste ses entraînements et dit qu'il ne bat pas sa référence (EXT-233)", async () => {
     const candle = (day: string, close: string) => ({
       time: `${day}T00:00:00Z`,

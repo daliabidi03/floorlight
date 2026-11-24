@@ -242,7 +242,8 @@ export function ExplainCard({
             Ce modèle n'utilise pas de variables : il n'a pas d'importance à montrer.
           </p>
         )}
-        <p className="text-xs text-text-muted">Méthode : {method}.</p>
+        {/* La phrase de la méthode vient du service : son point final n'est pas doublé */}
+        <p className="text-xs text-text-muted">Méthode : {method.replace(/\.$/, "")}.</p>
       </div>
     </Card>
   );

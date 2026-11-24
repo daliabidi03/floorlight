@@ -34,14 +34,20 @@ export function DivergingBars({
   label,
   bars,
   tone = "gainLoss",
+  scaleMaximum,
 }: {
   label: string;
   bars: DivergingBar[];
   /** Neutre quand le signe n'est ni un gain ni une perte (une séance plus ou moins inhabituelle). */
   tone?: DivergingTone;
+  /**
+   * La valeur absolue qui remplit une moitié : deux listes posées l'une sous l'autre partagent ainsi
+   * la même échelle (EXT-236-R2) ; absente, la plus grande valeur absolue de la liste.
+   */
+  scaleMaximum?: number;
 }) {
   const colors = TONES[tone];
-  const maximum = Math.max(0, ...bars.map((bar) => Math.abs(bar.value)));
+  const maximum = scaleMaximum ?? Math.max(0, ...bars.map((bar) => Math.abs(bar.value)));
   return (
     <ol aria-label={label} className="flex flex-col gap-2">
       {bars.map((bar) => {

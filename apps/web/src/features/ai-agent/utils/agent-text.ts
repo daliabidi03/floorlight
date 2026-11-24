@@ -67,3 +67,18 @@ export function positionChanges(decisions: DecisionResponse[]): DecisionResponse
     (decision, index) => decision.isInvested !== (decisions[index - 1]?.isInvested ?? false),
   );
 }
+
+/** Les régimes de baisse : leur règle prudente conseille d'alléger ou de rester en liquidités. */
+const FALLING_REGIMES = new Set(["CALM_FALL", "AGITATED_FALL"]);
+/** La moitié des séances : au-delà, l'agent est resté investi ; en deçà, il est resté dehors. */
+const MOST_SESSIONS = 0.5;
+
+/**
+ * Vrai quand ce que l'agent a fait dans un régime contredit la règle prudente de ce régime
+ * (EXT-236-R2, § 0.7) : la règle est un texte fixe de l'ai-service, pas ce que l'agent a appris.
+ * En baisse, la règle dit d'alléger : la contredire, c'est rester investi plus de la moitié des
+ * séances. En hausse, elle dit de rester investi : la contredire, c'est l'être moins de la moitié.
+ */
+export function contradictsRegimeRule(regime: string, exposure: number): boolean {
+  return FALLING_REGIMES.has(regime) ? exposure > MOST_SESSIONS : exposure < MOST_SESSIONS;
+}
