@@ -21,13 +21,20 @@ async function ask(panel: Locator, question: string): Promise<Locator> {
  * conversation, et le refus de conseiller. La qualité mesurée sur 146 questions est vérifiée par
  * DaliEvaluationIntegrationTest ; ce parcours prouve que l'écran la rend.
  */
+/** Largeur du bouton de Dali réduit à son étincelle (40 px) : au-delà, il porte un libellé. */
+const DALI_ICON_ONLY_WIDTH = 48;
+
 test.describe("Dali comprend la question, la page et la conversation", () => {
   test.skip(!isAgainstRunningStack, "Plateforme démarrée seulement : task test:e2e:stack.");
 
   test("derja, page ouverte, suite, conseil refusé", async ({ page }) => {
     await signInAsNewClient(page, "dali");
     await page.goto("/markets");
-    await page.getByRole("button", { name: "Demander à Dali" }).click();
+    // À 1 440 px, le bouton se lit « Dali », pas une étincelle seule (AUD-17)
+    const daliButton = page.getByRole("button", { name: "Demander à Dali" });
+    await expect(daliButton).toBeVisible();
+    expect((await daliButton.boundingBox())?.width ?? 0).toBeGreaterThan(DALI_ICON_ONLY_WIDTH);
+    await daliButton.click();
     const panel = page.getByRole("dialog", { name: "Dali, l'assistant du site" });
 
     const derja = await ask(panel, "chnowa el spread");
@@ -74,5 +81,39 @@ test.describe("Dali garde mes conversations", () => {
     await list.getByRole("button", { name: "Supprimer « Mon stop-loss »" }).click();
     await list.getByRole("button", { name: "Supprimer", exact: true }).click();
     await expect(panel.getByText(/^Aucune conversation pour l'instant/)).toBeVisible();
+  });
+});
+
+/** Les écrans du parcours : un portable courant, puis un téléphone avec sa barre de navigation. */
+const FIRST_SCREENS = [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+] as const;
+
+test.describe("Dali plein écran se lit sans défiler", () => {
+  test.skip(!isAgainstRunningStack, "Plateforme démarrée seulement : task test:e2e:stack.");
+
+  test("la zone de saisie est dans le premier écran, jamais sous la barre du bas", async ({
+    page,
+  }) => {
+    await signInAsNewClient(page, "dali-ecran");
+    for (const size of FIRST_SCREENS) {
+      await page.setViewportSize(size);
+      await page.goto("/dali");
+      const field = page.getByLabel("Votre question à Dali");
+      await expect(field).toBeVisible();
+      // Relecture n° 3 d'EXT-240 : le champ sortait du premier écran, ou la barre du bas le couvrait
+      const isReachable = await field.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const topmost = document.elementFromPoint(
+          box.left + box.width / 2,
+          box.top + box.height / 2,
+        );
+        return (
+          box.bottom <= window.innerHeight && (topmost === element || element.contains(topmost))
+        );
+      });
+      expect(isReachable, `${String(size.width)} × ${String(size.height)}`).toBe(true);
+    }
   });
 });

@@ -25,10 +25,17 @@ export function DaliButton() {
   return (
     <Popover.Root open={isOpen} onOpenChange={setOpen}>
       {/* L'action IA, distincte du bouton principal (image 5) : contour et étincelle violets, la
-          couleur de l'IA dans tout le terminal (ADR-096) ; le libellé quand la place le permet */}
-      <Popover.Trigger className="inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-field border border-ai/45 bg-ai/10 text-sm font-medium text-text hover:border-ai/70 hover:bg-ai/15 sm:h-10 sm:min-w-10 @min-[88rem]:px-3">
+          couleur de l'IA dans tout le terminal (ADR-096). Le nom « Dali » se lit dès que la barre
+          du haut a 64 rem (un écran de 1 280 px, AUD-17), la phrase entière dès 88 rem ; le nom
+          accessible reste « Demander à Dali », qui contient le mot visible (WCAG 2.5.3) */}
+      <Popover.Trigger
+        aria-label="Demander à Dali"
+        className="inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-field border border-ai/45 bg-ai/10 text-sm font-medium text-text hover:border-ai/70 hover:bg-ai/15 sm:h-10 sm:min-w-10 @min-[64rem]:px-3"
+      >
         <Sparkles size={16} aria-hidden="true" className="shrink-0 text-ai-text" />
-        <span className="sr-only @min-[88rem]:not-sr-only">Demander à Dali</span>
+        <span aria-hidden="true" className="hidden @min-[64rem]:inline">
+          <span className="hidden @min-[88rem]:inline">Demander à </span>Dali
+        </span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
