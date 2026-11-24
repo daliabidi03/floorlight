@@ -17,9 +17,11 @@ import logging.config
 import signal
 import threading
 import time
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from types import FrameType
 
+import httpx2
+from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import Settings, get_settings
@@ -47,6 +49,7 @@ from app.services.official_links import all_links
 from app.services.official_report_repository import OfficialReportRepository
 from app.services.period_statistics_repository import PeriodStatisticsRepository
 from app.services.period_statistics_service import PeriodStatisticsRefresh
+from app.services.real_volume_reconciliation import reconcile_daily_volumes
 from app.services.simulation_repository import SimulationRepository
 from app.services.strategy_showcase import (
     SHOWCASE_SYMBOLS,
@@ -74,6 +77,10 @@ LINK_CHECK_BATCH = 120
 # Mesures de période du résumé des marchés : tous les quarts d'heure ; tant qu'aucun historique
 # n'existe (base neuve, le fil des prix le construit), un nouvel essai chaque minute
 STATISTICS_INTERVAL_SECONDS = 900.0
+# Le volume journalier des séances terminées, remis au volume publié par Yahoo une fois par jour,
+# après la clôture de New York et avant la séance du soir du CME (AUD-03, ADR-107 D9)
+VOLUME_RECONCILIATION_HOUR_UTC = 22
+VOLUME_RECONCILIATION_DAYS = 7
 STATISTICS_RETRY_SECONDS = 60.0
 
 
@@ -132,6 +139,7 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
                 lambda: datetime.now(UTC),
             )
             refreshes = DataRefreshService(engine)
+            volumes_reconciled_on: date | None = None
             next_calendar_run = time.monotonic()
             next_statistics_run = time.monotonic()
             next_showcase_run = time.monotonic()
@@ -147,6 +155,9 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
                         world_inflation.collect()
                         next_calendar_run = time.monotonic() + CALENDAR_INTERVAL_SECONDS
                     _check_links_weekly(checker, link_checks, CatalogueRepository(engine), settings)
+                    volumes_reconciled_on = _reconcile_volumes_daily(
+                        engine, settings, volumes_reconciled_on
+                    )
                 except SQLAlchemyError:
                     # Base momentanément indisponible : nouvel essai à la prochaine collecte
                     _logger.exception("relevé des données officielles interrompu")
@@ -164,6 +175,30 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
     finally:
         engine.dispose()
         _logger.info("relevé des données officielles arrêté")
+
+
+def _reconcile_volumes_daily(
+    engine: Engine, settings: Settings, done_on: date | None
+) -> date | None:
+    """Une fois par jour après 22:00 UTC : les séances terminées des 7 derniers jours reprennent le
+    volume journalier publié par Yahoo (le fil ne le connaît qu'aux lectures détaillées)."""
+    now = datetime.now(UTC)
+    if now.hour < VOLUME_RECONCILIATION_HOUR_UTC or done_on == now.date():
+        return done_on
+    try:
+        report = reconcile_daily_volumes(
+            engine,
+            now.date() - timedelta(days=VOLUME_RECONCILIATION_DAYS),
+            now,
+            on_progress=lambda: beat(settings.heartbeat_file),
+        )
+    except httpx2.HTTPError:
+        _logger.exception(
+            "volumes journaliers non rapprochés : nouvel essai à la prochaine collecte"
+        )
+        return done_on
+    _logger.info("volumes journaliers rapprochés", extra={"report": report})
+    return now.date()
 
 
 def _refresh_statistics_when_due(statistics: PeriodStatisticsRefresh, due: float) -> float:

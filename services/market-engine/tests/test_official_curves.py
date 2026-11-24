@@ -14,7 +14,7 @@ from app.domain.instrument import AssetClass, Instrument
 from app.domain.official_curve import OfficialCurve, bond_clean_price, spread_source_text
 from app.services.market_data_provider import ProviderUnavailableError
 from app.services.official_curve_collector import OfficialCurveCollector
-from app.services.official_curve_provider import OfficialCurveProvider
+from app.services.official_curve_provider import CURVE_PRICE_TIME, OfficialCurveProvider
 from app.services.official_curve_repository import OfficialCurveRepository
 
 FIXTURES = Path(__file__).parent / "fixtures" / "history"
@@ -162,7 +162,8 @@ def test_a_bond_is_priced_on_the_latest_official_curve_and_the_day_before_closes
     # Taux plus haut la veille : prix plus bas la veille
     assert quote.previous_close < quote.price
     # Une courbe vaut pour sa journée : le prix est daté de ce jour-là, sans volume
-    assert quote.quoted_at == datetime(2026, 10, 28, tzinfo=UTC)
+    # Midi UTC : le jour de la courbe sur toutes les places (AUD-05)
+    assert quote.quoted_at == datetime(2026, 10, 28, 12, tzinfo=UTC)
     assert quote.volume == 0
 
 
@@ -184,3 +185,20 @@ def test_the_spread_source_is_written_in_french() -> None:
         "taux à 10 ans de 4,44 % moins celui de l'Allemagne, 3,473 %, "
         "BCE, statistiques de convergence, 09/2026"
     )
+
+
+def test_a_monday_curve_dates_the_bond_on_monday_in_new_york_and_never_on_a_weekend() -> None:
+    # AUD-05 : à minuit UTC, la courbe du lundi 23/11/2026 donnait une bougie du dimanche 22/11
+    from datetime import date as calendar_day
+    from datetime import time as day_time
+    from zoneinfo import ZoneInfo
+
+    from app.domain.candles import trading_date
+
+    monday = calendar_day(2026, 11, 23)
+    for day in (monday, calendar_day(2026, 11, 20)):
+        quoted_at = datetime.combine(day, CURVE_PRICE_TIME, tzinfo=UTC)
+        for place in ("America/New_York", "Europe/Paris", "Africa/Tunis", "Asia/Tokyo"):
+            dated = trading_date(quoted_at, ZoneInfo(place), day_time(0))
+            assert dated == day
+            assert dated.weekday() < 5

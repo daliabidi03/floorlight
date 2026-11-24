@@ -295,9 +295,48 @@ def test_only_real_quotes_make_candles_dated_at_the_provider_time() -> None:
     )
     assert minute.open_time == datetime(2026, 10, 27, 14, 0, tzinfo=UTC)
     assert (minute.open, minute.close) == (Decimal("91.18"), Decimal("91.40"))
-    # Première cotation de la séance : volume inconnu (0) ; ensuite l'écart du volume cumulé
-    assert minute.volume == 250_000
+    # Première cotation de la séance : tout le volume cumulé publié (1 000 000), puis l'écart du
+    # volume cumulé (250 000) : la bougie du jour vaut le volume de la séance (AUD-03, EXT-240)
+    assert minute.volume == 1_250_000
     assert feed.candle_source("KO") == "REAL_DELAYED"
+
+
+def daily_volume(feed: RealDelayedFeed, symbol: str) -> int:
+    return next(
+        candle.volume
+        for candle_symbol, timeframe, candle, _ in feed.pending_candles()
+        if candle_symbol == symbol and timeframe is Timeframe.D1
+    )
+
+
+def test_a_reading_without_volume_never_makes_the_next_one_count_the_day_twice() -> None:
+    # AUD-03 : réponse détaillée (1 000), réponse groupée sans volume (0), détaillée (1 500).
+    # Avant EXT-240, la lecture sans volume affichait 0 et l'écart suivant repartait de 0 : la
+    # réponse détaillée recomptait tout le volume du jour à chaque alternance
+    feed = real_feed()
+    chart_first = replace(KO_AT_10, volume=1_000)
+    spark = replace(
+        KO_AT_10,
+        price=Decimal("91.30"),
+        volume=0,
+        quoted_at=KO_AT_10.quoted_at + timedelta(seconds=30),
+    )
+    chart_next = replace(
+        KO_AT_10,
+        price=Decimal("91.40"),
+        volume=1_500,
+        quoted_at=KO_AT_10.quoted_at + timedelta(seconds=60),
+    )
+    provider = FakeProvider(chart_first, spark, chart_next)
+    for step in range(3):
+        poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION + timedelta(seconds=40 * step))
+        quotes = {
+            q.symbol: q for q in feed.tick(TUESDAY_SESSION + timedelta(seconds=40 * step + 1))
+        }
+        # Un seul volume de séance : la cotation garde le dernier volume publié
+        assert quotes["KO"].session.volume == (1_000, 1_000, 1_500)[step]
+
+    assert daily_volume(feed, "KO") == 1_500
 
 
 def test_an_instrument_without_provider_keeps_its_simulated_candles_labelled_so() -> None:

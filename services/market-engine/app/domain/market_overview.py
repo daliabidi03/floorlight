@@ -35,6 +35,9 @@ SESSIONS_IN_PERIOD: dict[OverviewPeriod, int | None] = {
 }
 # Activité habituelle d'un instrument : les 60 séances qui précèdent la période (environ 3 mois)
 VOLUME_BASELINE_SESSIONS = 60
+# Au moins 20 séances avec un volume publié pour dire ce qui est habituel (EXT-240) : un historique
+# synthétique (volume 0) ne compte pas comme une habitude
+MIN_BASELINE_SESSIONS = 20
 # Une courbe miniature n'a pas besoin de plus de points pour garder sa forme
 SPARKLINE_POINTS = 60
 
@@ -67,12 +70,15 @@ class PeriodStatistics:
     is_shorter_than_period: bool
 
 
-def period_statistics(bars: Sequence[DailyBar], period: OverviewPeriod) -> PeriodStatistics | None:
+def period_statistics(
+    bars: Sequence[DailyBar], period: OverviewPeriod, session_in_progress: date | None = None
+) -> PeriodStatistics | None:
     """Mesures de la période qui finit à la dernière séance de `bars` (triées dans le temps).
 
     La période de n séances part de la clôture de la séance qui la précède : une variation sur un
     jour compare la dernière clôture à la veille. Aucune mesure sans au moins deux séances, ou si le
-    cours de départ n'est pas positif.
+    cours de départ n'est pas positif. `session_in_progress` : la journée de bourse en cours, dont
+    le volume n'est pas encore complet (voir `relative_volume`).
     """
     if len(bars) < 2:
         return None
@@ -94,20 +100,36 @@ def period_statistics(bars: Sequence[DailyBar], period: OverviewPeriod) -> Perio
         change_ratio=end.close / start.close - 1,
         volatility=volatility,
         relative_volume=(
-            None if sessions is None else relative_volume(bars, period_sessions=len(window) - 1)
+            None
+            if sessions is None
+            else relative_volume(bars, len(window) - 1, session_in_progress)
         ),
         is_shorter_than_period=sessions is not None and len(bars) < sessions + 1,
     )
 
 
-def relative_volume(bars: Sequence[DailyBar], period_sessions: int) -> float | None:
+def relative_volume(
+    bars: Sequence[DailyBar], period_sessions: int, session_in_progress: date | None = None
+) -> float | None:
     """Volume moyen des `period_sessions` dernières séances, rapporté au volume moyen des 60 séances
     d'avant (F-MKT-22). 1,0 : une activité habituelle ; 2,0 : deux fois plus d'échanges que
-    d'habitude. Aucun si l'instrument ne publie pas de volume ou si l'habitude manque."""
-    recent = [bar.volume for bar in bars[-period_sessions:]] if period_sessions > 0 else []
+    d'habitude. Aucun si l'instrument ne publie pas de volume ou si l'habitude manque.
+
+    Séances terminées seulement (EXT-240, AUD-03) : le volume de la séance en cours est partiel, et
+    connu seulement aux lectures détaillées du fournisseur ; il n'est jamais comparé à des séances
+    entières. Sur un jour, pendant la séance, il n'y a donc pas de mesure."""
+    if session_in_progress is not None and bars and bars[-1].day == session_in_progress:
+        bars = bars[:-1]
+        period_sessions -= 1
+    recent = (
+        [bar.volume for bar in bars[-period_sessions:] if bar.volume > 0]
+        if period_sessions > 0
+        else []
+    )
     before = bars[: len(bars) - period_sessions][-VOLUME_BASELINE_SESSIONS:]
-    baseline = [bar.volume for bar in before]
-    if not recent or not baseline:
+    # Seules les séances au volume publié : un historique synthétique (0) n'est pas une habitude
+    baseline = [bar.volume for bar in before if bar.volume > 0]
+    if not recent or len(baseline) < MIN_BASELINE_SESSIONS:
         return None
     usual = float(np.mean(baseline))
     if usual <= 0:
