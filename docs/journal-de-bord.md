@@ -5,6 +5,28 @@
 
 ---
 
+## 24/11/2026 (fin d'après-midi) — Secrets et réseau (EXT-240, lot 0, deuxième PR)
+
+Branche `fix/ext240-lot0-secrets`, partie de `main` `5381beaa` (après la PR #96, vérifiée : lint, typecheck, Vitest, pytest, Java, interface, série réelle 312/0 sur le même contenu). Décisions : ADR-107 D8. Rapport : § 2.
+
+### Fait
+
+- AUD-02 : `task env:rotate` lancé le 24/11 à 15:36 UTC ; les 8 secrets d'exemple remplacés (0 identique), rôles PostgreSQL changés par `ALTER ROLE`, nouvelle paire de clés des jetons (tout le monde déconnecté, attendu), conteneurs redémarrés un par un sans toucher aucun volume, Grafana remis, comptes de démonstration et 200 clients synthétiques sur le nouveau mot de passe (dans `.env` seulement). Copie chiffrée de l'ancien `.env` : `~/Floorlight-retour/` (phrase dans le trousseau). Tags `retour-ext240b`.
+- `web` lié à `127.0.0.1` (`WEB_BIND`) ; tunnel des enseignants 200 avant et après ; adresse du réseau local refusée.
+- Relecture indépendante n° 2 (sécurité) : 6 défauts, 4 corrigés, 2 limites écrites.
+- Vérification : lint vert, scripts de CI 57, `docker compose config` valide ; série réelle **311 réussis, 0 échec** (42,8 min), garde 0. Pas de changement de code applicatif dans cette PR (scripts, Compose, Taskfile, documentation).
+
+### Problèmes ouverts
+
+- Une commande de vérification a relancé `task env:rotate` par erreur ; arrêtée avant le script (une seule copie chiffrée). Noté.
+- Coupure d'environ cinq minutes pendant la rotation (connexions refusées aux services pas encore redémarrés).
+
+### Prochaine étape
+
+- Lot 1, données de marché (`fix/ext240-lot1-donnees-marche`) : AUD-03, AUD-05.
+
+---
+
 ## 24/11/2026 (après-midi) — Provenance des exécutions (EXT-240, lot 0, première PR)
 
 Branche `fix/ext240-lot0-provenance`, partie de `main` `336a64ec` (après la PR #95, audit EXT-238). Décisions : ADR-107 D1 à D7. Rapport : `docs/rapport/rapport-ext240.md` § 1.

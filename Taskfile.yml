@@ -44,6 +44,16 @@ tasks:
     cmds:
       - docker run --rm -i -v "{{.ROOT_DIR}}/infra/env:/secrets:ro" {{.JDK_IMAGE}} java /secrets/GenerateSecrets.java < .env >> .env
 
+  env:rotate:
+    desc: "Remplacer les secrets restés à leur valeur d'exemple et la paire de clés des jetons (ADR-107 D8, AUD-02) ; déconnecte tout le monde, redémarre les conteneurs un par un"
+    preconditions:
+      - sh: grep -q '^APP_ENV=development' .env
+        msg: Réservé au développement (APP_ENV=development dans .env)
+      - sh: command -v security
+        msg: Le trousseau de macOS garde la phrase de passe de la copie chiffrée de l'ancien .env
+    cmds:
+      - infra/env/rotate-example-secrets.sh
+
   cert:
     desc: Créer le certificat HTTPS de localhost reconnu par le système (mkcert), seulement s'il manque
     status:

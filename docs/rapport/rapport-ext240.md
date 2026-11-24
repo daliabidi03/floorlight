@@ -69,3 +69,24 @@ Sous-agent qui n'a vu que le code modifié, les tests et la base (lecture seule)
 | `simulation-settings.spec.ts` | un parcours ajouté | prouve AUD-01 sur la plateforme réelle avec un client de parcours |
 
 Hors tests, deux réglages d'outillage : `playwright-report-audit` et `playwright-report-restore` ajoutés aux dossiers ignorés par Prettier et ESLint (rapports générés : `task lint` était rouge après un `task audit:site`).
+
+## 2. Lot 0 — Secrets et réseau (PR `fix/ext240-lot0-secrets`)
+
+### AUD-02 (P1) — Huit secrets à leur valeur d'exemple publiée, interface ouverte au réseau local
+
+- **Avant.** `.env` et `.env.example` avaient la même valeur pour les mots de passe PostgreSQL (superutilisateur et quatre rôles), Redis, Grafana et des comptes de démonstration ; `web` écoutait sur `0.0.0.0:5173` et `0.0.0.0:5443`.
+- **Correction (ADR-107 D8).** `task env:rotate` : copie chiffrée de l'ancien `.env` hors du dépôt (phrase de passe dans le trousseau de macOS), valeurs aléatoires de 32 octets, `ALTER ROLE` en une transaction sans trace dans le journal ni `pg_stat_statements`, nouvelle paire de clés des jetons, conteneurs redémarrés un par un sans toucher aucun volume, mot de passe de Grafana remis, mot de passe des comptes de démonstration changé par l'API (et recopié sur les 200 clients synthétiques). `web` publié sur `127.0.0.1` par défaut (`WEB_BIND`). Rien n'a été affiché ; le mot de passe des comptes de démonstration est dans `.env` seulement.
+- **À savoir.** La nouvelle paire de clés des jetons a **déconnecté tout le monde** le 24/11 vers 15:36 UTC (attendu) ; pendant environ cinq minutes, les services pas encore redémarrés ont vu leurs connexions refusées (471 refus d'authentification dans le journal de PostgreSQL entre 15:36 et 15:41 UTC).
+- **Preuves (vérifié le 24/11).**
+  - Comparaison `.env` / `.env.example` par un script qui n'affiche que des noms : **0 des 8 valeurs identiques**, toutes de 43 caractères.
+  - `docker ps` : **aucun port sur 0.0.0.0 ni ::** ; `https://localhost:5443` : 200 ; l'adresse du réseau local du Mac, port 5443 : connexion refusée (code 000).
+  - Tunnel des enseignants (transfert de port de VS Code, par localhost) : 200 sur `/`, `/login`, `/api/v1/health` avant **et** après.
+  - Anciens mots de passe refusés : PostgreSQL depuis le réseau Docker (superutilisateur et rôles), Redis (`WRONGPASS`), Grafana (401), connexions `admin`, `trader` et un client synthétique (401) ; les nouveaux acceptés (200).
+  - `task env:rotate` relancé : « Aucun secret à sa valeur d'exemple : rien à changer », aucune nouvelle copie, aucune nouvelle paire de clés.
+  - Série réelle complète **après** la rotation : **311 réussis, 0 échec** (42,8 min), garde de provenance 0.
+- **Test qui la reproduit.** Le script de comparaison (noms seulement) qui trouvait les 8 noms au début de la session et n'en trouve plus aucun ; les refus des anciens mots de passe ci-dessus.
+- **Erreur de ma part, sans conséquence.** Une commande de vérification a relancé `task env:rotate` par mégarde (redirection mal écrite) ; elle s'est arrêtée avant d'exécuter le script (une seule copie chiffrée existe, celle de 15:36:03 UTC, et aucune autre paire de clés n'a été créée).
+
+### Relecture indépendante n° 2 (sécurité)
+
+Sous-agent en lecture seule (4 connexions à l'API, une par compte), sans affichage d'aucune valeur. Verdicts : valeurs, refus des anciens mots de passe, ports, absence de secret dans le dépôt, les images et le bundle **justes** ; fuites possibles **défaut faible** ; retour arrière **défaut moyen**. Six défauts : quatre corrigés (transaction unique et rien au journal en cas d'échec, vrai script de retour arrière, fichier temporaire en 600, arrêt sans action quand il n'y a rien à faire), deux notés comme limites (phrase de passe et mot de passe de Grafana un instant dans les arguments d'un processus ; frontière de confiance = groupe Docker). Détail : ADR-107 D8.

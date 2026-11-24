@@ -81,6 +81,33 @@ Un sous-agent « intégrité financière », qui n'a vu que le code modifié, le
 | D8 — les bornes des périodes du journal sont l'heure du changement, le fil suit 3 à 4 s plus tard | **corrigé** : période hors réel prolongée de 10 s (retirer un exemple de trop est sans risque) ; sur les données réelles, les 12 exécutions hors mode sont retrouvées, aucune manquée |
 | D9 — `task seed:demo` (core-api au profil de rejeu) suspendrait les ordres réels en attente | **noté, non corrigé** : c'est le comportement voulu (avant, il les aurait exécutés aux prix rejoués) ; les ordres reprennent au retour du core-api normal. Les avis « Ordre suspendu » qu'il enverrait sont un effet connu, écrit dans le rapport |
 
+## D8 — Secrets propres au poste et interface liée à localhost (AUD-02)
+
+- **Quoi.** Les huit secrets restés à leur valeur d'exemple publiée (superutilisateur PostgreSQL, rôles `core_app`, `market_app`, `ai_app`, `risklab_app`, Redis, Grafana, comptes de démonstration) reçoivent une valeur aléatoire de 32 octets (`secrets.token_urlsafe`). La paire de clés des jetons est aussi régénérée (demande § 3 : la déconnexion de tout le monde est attendue). Les clés de chiffrement des champs, de recherche des e-mails et de chaîne d'audit **ne changent pas** : les changer rendrait illisibles les données chiffrées et invérifiable la chaîne d'audit ; elles étaient déjà propres au poste (`task env`).
+- **Comment** (`task env:rotate`, `infra/env/rotate-example-secrets.sh`, rejouable) :
+  1. copie chiffrée de l'ancien `.env` hors du dépôt (`~/Floorlight-retour/env-avant-<instant>.enc`, AES-256, PBKDF2 200 000 tours, droits 600, dossier 700), relue avant de continuer ; sa phrase de passe va dans le trousseau de macOS, jamais sur le disque en clair ;
+  2. `ALTER ROLE … PASSWORD` dans PostgreSQL **avant** d'écrire `.env` (si PostgreSQL refuse, `.env` garde ce qui marche), dans une session où ni `pg_stat_statements` ni le journal ne gardent le texte ; le texte passe par l'entrée standard, jamais par la ligne de commande ;
+  3. conteneurs redémarrés **un par un** (base et Redis d'abord), sans toucher aucun volume ;
+  4. Grafana : son mot de passe d'administrateur vit dans son volume, il est remis à celui de `.env` (`grafana cli admin reset-admin-password`) ;
+  5. les huit comptes de `task seed` changent leur mot de passe **par l'API**, comme un titulaire (`PUT /api/v1/me/password`) ; les 200 clients synthétiques partagent un hachage : le premier le change par l'API, son hachage est recopié sur les autres (SQL versionné, restreint à ceux qui ont encore l'ancien).
+- **Rien n'est affiché** : seuls les noms des variables changées et l'état de chaque compte sortent. Le mot de passe des comptes de démonstration est dans `.env` seulement.
+- **Réseau.** `web` est publié sur `127.0.0.1` par défaut (`WEB_BIND`, documenté dans `.env.example` : `0.0.0.0` seulement pour une démonstration en réseau voulue, après des secrets propres). Les autres ports l'étaient déjà. Le tunnel des enseignants (transfert de port de VS Code) passe par localhost : vérifié avant et après (200).
+- **Retour arrière.** Tags `retour-ext240b` de chaque image ; `infra/env/restore-previous-secrets.sh ~/Floorlight-retour/env-avant-<instant>.enc` déchiffre la copie (phrase du trousseau) dans un fichier 600 effacé à la fin, remet les rôles et les huit secrets en une transaction, l'ancienne paire de clés, redémarre les conteneurs un par un, et rend leur ancien mot de passe aux comptes de démonstration par l'API. Vérifié en syntaxe seulement : le lancer annulerait la correction (il remet des valeurs publiques), il est réservé à une panne.
+- **Rejouable.** Sans secret à sa valeur d'exemple, `task env:rotate` s'arrête avant toute action (vérifié : aucune copie, aucune nouvelle paire de clés).
+
+### Relecture indépendante n° 2 (sécurité)
+
+Verdicts : valeurs fortes et distinctes **juste** ; anciens mots de passe refusés (PostgreSQL depuis le réseau Docker, Redis, Grafana, connexions web) **juste** ; aucun port publié hors de 127.0.0.1 **juste** ; aucun secret dans le dépôt, l'historique récent, les images ni le bundle servi **juste** ; fuites possibles **défaut faible** ; retour arrière **défaut moyen**. Suite :
+
+| Défaut | Suite |
+|---|---|
+| D1 `ALTER ROLE` non atomique ; une commande en échec part au journal avec son texte | corrigé : `psql -1`, `log_min_error_statement = panic` dans la session |
+| D2 le retour arrière décrit n'était pas faisable | corrigé : `restore-previous-secrets.sh` et mode `restore` |
+| D3 phrase de passe dans les arguments de `security` un instant ; trousseau lisible par la session | noté (limite écrite dans le script) : la copie vaut la protection du `.env` en clair, pas moins |
+| D4 `.env.rotation` créé en 644 avant le `chmod` | corrigé : créé en 600 |
+| D5 mot de passe de Grafana dans les arguments de `grafana cli` ; `--requirepass` de Redis (existant) | noté : frontière de confiance = le groupe Docker, qui lit déjà l'environnement |
+| D6 pas idempotent ; coupure sous-estimée (471 refus d'authentification entre 15:36 et 15:41 UTC, surtout `market_app`) | corrigé : arrêt sans action s'il n'y a rien à changer ; la coupure d'environ cinq minutes est écrite dans le script et dans le rapport |
+
 ## Conséquences
 
 - Contrat d'API : champs ajoutés seulement (exécutions, ordres, protections, portefeuilles), deux valeurs d'énumération ajoutées (`ORDER_SUSPENDED`, `PORTFOLIO_RETIRED`). Client TypeScript régénéré.

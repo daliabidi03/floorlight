@@ -10,7 +10,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 | ID | Priorité | Catégorie | Module | Titre | Statut |
 |---|---|---|---|---|---|
 | AUD-01 | P0 | DATA | Trading, Portefeuilles, Moteur de marché | Des exécutions faites à des prix de rejeu ou de simulation sont comptées dans des portefeuilles « Réel différé » | Corrigé (19110964, 0ad72077 ; preuve : `ExecutionProvenanceIntegrationTest`, parcours réel `simulation-settings.spec.ts`, `task demo:examples:replace` le 24/11, rapport EXT-240 § 1) |
-| AUD-02 | P1 | SECURITY | Déploiement, Identité | Huit secrets en service gardent la valeur d'exemple publiée dans le dépôt, et l'interface est publiée sur toutes les interfaces réseau | Confirmé |
+| AUD-02 | P1 | SECURITY | Déploiement, Identité | Huit secrets en service gardent la valeur d'exemple publiée dans le dépôt, et l'interface est publiée sur toutes les interfaces réseau | Corrigé (fix/ext240-lot0-secrets ; preuve : 0 valeur d'exemple dans `.env`, `docker ps` sans 0.0.0.0, anciens mots de passe refusés, tunnel 200, série réelle 311/0, rapport EXT-240 § 2) |
 | AUD-03 | P1 | DATA | Moteur de marché, Marchés | Les volumes des bougies « Réel différé » sont gonflés, et le volume relatif affiché sur Marchés est faux | Confirmé (symptôme) ; cause Suspectée |
 | AUD-04 | P2 | DATA | Trading, Historique | La provenance du prix d'une exécution n'est pas exposée, et elle est vide pour 82 % des exécutions | Corrigé (19110964, 0ad72077 ; preuve : `GET /api/v1/executions` rend `priceSource`, `priceMode`, `priceQuotedAt`, coûts ; colonne « Source du prix » ; rapport EXT-240 § 1) |
 | AUD-05 | P2 | DATA | Moteur de marché (obligations), Risque | Les bougies de l'obligation sont datées le dimanche ; la fenêtre de risque perd les dernières séances | Confirmé |
@@ -70,7 +70,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Déploiement, Identité
 - **Route** : toutes (connexion)
 - **Catégorie** : SECURITY
-- **Statut** : Confirmé
+- **Statut** : Corrigé (fix/ext240-lot0-secrets ; preuve : 0 valeur d'exemple dans `.env`, `docker ps` sans 0.0.0.0, anciens mots de passe refusés, tunnel 200, série réelle 311/0, rapport EXT-240 § 2) (audit : Confirmé)
 - **Comportement observé** : Comparaison .env / .env.example sans affichage : POSTGRES_SUPERUSER_PASSWORD, CORE/MARKET/AI/RISKLAB_DB_PASSWORD, REDIS_PASSWORD, GRAFANA_ADMIN_PASSWORD et DEMO_ACCOUNTS_PASSWORD sont identiques à la valeur d'exemple. Le conteneur web écoute sur 0.0.0.0:5173 et 0.0.0.0:5443.
 - **Comportement attendu** : Des secrets propres à la machine ; un mot de passe de démonstration non publié ; l'interface liée à 127.0.0.1 sauf démonstration en réseau voulue.
 - **Étapes pour reproduire** : 1. docker ps → web 0.0.0.0:5443. 2. Comparer les valeurs des deux fichiers par un script qui n'affiche que les noms. 3. Depuis une autre machine du réseau, ouvrir https://<ip-du-mac>:5443 et se connecter avec le compte de démonstration administrateur (non fait pendant l'audit).
