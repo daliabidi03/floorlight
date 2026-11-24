@@ -4,6 +4,7 @@ import { formatRate } from "@/shared/i18n/format";
 import type { AgentRunResponse } from "@/shared/lib/api/generated/ai-service";
 import { Card } from "@/shared/ui/Card";
 import { HorizontalBars } from "@/shared/ui/charts/HorizontalBars";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { MoreDetails } from "@/shared/ui/MoreDetails";
 
 /**
@@ -81,8 +82,13 @@ export function AgentModelCard({ run }: { run: AgentRunResponse }) {
         <AnalysisPart title="Explicabilité">
           {/* SHAP et LIME jamais mélangés : deux blocs, deux méthodes, deux échelles */}
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-text">
-              SHAP : le poids moyen de chaque variable
+            <p className="flex items-center gap-1 text-sm font-medium text-text">
+              <span>SHAP : le poids moyen de chaque variable</span>
+              <InfoBubble
+                code="shap-value"
+                label="Contribution SHAP"
+                context="Ici : sur l'année de test, l'effet moyen de chaque variable sur la confiance de l'agent dans l'action qu'il choisit."
+              />
             </p>
             <p className="text-xs text-text-muted">
               Sur toute l'année de test, de combien chaque variable a déplacé la confiance de
@@ -104,8 +110,13 @@ export function AgentModelCard({ run }: { run: AgentRunResponse }) {
             )}
           </div>
           <div className="flex flex-col gap-1 border-t border-border pt-3">
-            <p className="text-sm font-medium text-text">
-              LIME : un second avis, décision par décision
+            <p className="flex items-center gap-1 text-sm font-medium text-text">
+              <span>LIME : un second avis, décision par décision</span>
+              <InfoBubble
+                code="lime"
+                label="LIME"
+                context="Ici : refait sur chaque changement de position de l'agent, pour contrôler ce que dit SHAP."
+              />
             </p>
             <p className="text-xs text-text-muted">
               Il contrôle SHAP sur chaque changement de position : choisissez une décision dans le

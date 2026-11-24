@@ -1,0 +1,127 @@
+-- Fiches du glossaire en langage clair (EXT-240, ADR-107 D10, relecture n° 3) : une bulle ne montre
+-- jamais un nom de fichier, de fonction ni de constante (« value_at_risk.py::historical_loss ») ;
+-- le service et ce qu'il calcule suffisent. V98, déjà appliquée, n'est pas modifiée.
+
+UPDATE glossary_terms SET source = 'Compté par core-api (le cœur de la plateforme) pour les statistiques de l''administration.', updated_at = now() WHERE code = 'active-clients';
+UPDATE glossary_terms SET source = 'Calculé par ai-service (le service d''IA), agent de trading (bibliothèque libre Stable-Baselines3).', updated_at = now() WHERE code = 'agent-confidence';
+UPDATE glossary_terms SET source = 'Convention des calculs d''obligations de market-engine (le moteur de marché) : 1 point de base = 0,0001.', updated_at = now() WHERE code = 'basis-point';
+UPDATE glossary_terms SET source = 'Choisi par market-engine (le moteur de marché) selon la devise du portefeuille.', updated_at = now() WHERE code = 'benchmark-index';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.', updated_at = now() WHERE code = 'beta';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), dans l''Option Lab (modèle de Black et Scholes).', updated_at = now() WHERE code = 'black-scholes';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), prix des obligations sur la courbe officielle.', updated_at = now() WHERE code = 'bond';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.', updated_at = now() WHERE code = 'bornhuetter-ferguson';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), dans l''Option Lab.', updated_at = now() WHERE code = 'breakeven-price';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), contrôle des probabilités annoncées.', updated_at = now() WHERE code = 'calibration-curve';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), dans l''Option Lab.', updated_at = now() WHERE code = 'call-option';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.', updated_at = now() WHERE code = 'chain-ladder';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.', updated_at = now() WHERE code = 'claim-frequency';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.', updated_at = now() WHERE code = 'commercial-premium';
+UPDATE glossary_terms SET source = 'market-engine (le moteur de marché) : modèles de prix en mode Simulé, fil de cotations en mode Réel différé.', updated_at = now() WHERE code = 'commodity';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché) sur la courbe officielle du jour (mode Réel différé).', updated_at = now() WHERE code = 'computed-price';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.', updated_at = now() WHERE code = 'concentration-index';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), module de VaR.', updated_at = now() WHERE code = 'confidence-level';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.', updated_at = now() WHERE code = 'correlation';
+UPDATE glossary_terms SET source = 'Tenu par core-api (le cœur de la plateforme) pour chaque position.', updated_at = now() WHERE code = 'cost-basis';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), stress testing bancaire.', updated_at = now() WHERE code = 'cost-of-risk';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.', updated_at = now() WHERE code = 'coverage-limit';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), dans l''Option Lab.', updated_at = now() WHERE code = 'covered-call';
+UPDATE glossary_terms SET source = 'Calculé par core-api (le cœur de la plateforme), conversion des devises.', updated_at = now() WHERE code = 'cross-rate';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), dans l''Option Lab.', updated_at = now() WHERE code = 'delta-hedging';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.', updated_at = now() WHERE code = 'development-triangle';
+UPDATE glossary_terms SET source = 'Calculé par core-api (le cœur de la plateforme), bilan des habitudes de trading.', updated_at = now() WHERE code = 'disposition-effect';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), analyse de diversification.', updated_at = now() WHERE code = 'diversification-score';
+UPDATE glossary_terms SET source = 'Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé.', updated_at = now() WHERE code = 'drift';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), prix des obligations.', updated_at = now() WHERE code = 'duration';
+UPDATE glossary_terms SET source = 'market-engine (le moteur de marché) : modèles de prix en mode Simulé, fil de cotations en mode Réel différé.', updated_at = now() WHERE code = 'equity';
+UPDATE glossary_terms SET source = 'Calculé par le moteur de backtest de market-engine (le moteur de marché).', updated_at = now() WHERE code = 'equity-curve';
+UPDATE glossary_terms SET source = 'Mesuré par Prometheus, lu par core-api (le cœur de la plateforme) pour l''écran de supervision.', updated_at = now() WHERE code = 'error-ratio';
+UPDATE glossary_terms SET source = 'Créé par la préparation de la plateforme (core-api (le cœur de la plateforme) et market-engine (le moteur de marché)).', updated_at = now() WHERE code = 'example-data';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), module de VaR.', updated_at = now() WHERE code = 'expected-shortfall';
+UPDATE glossary_terms SET source = 'Calculé par ai-service (le service d''IA), explications des prévisions.', updated_at = now() WHERE code = 'feature-importance';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), trading de paires et couverture.', updated_at = now() WHERE code = 'formation-period';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.', updated_at = now() WHERE code = 'gini-index';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), module de couverture.', updated_at = now() WHERE code = 'hedge-ratio';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), module de couverture (Académie › Couverture).', updated_at = now() WHERE code = 'hedging';
+UPDATE glossary_terms SET source = 'Importé par market-engine (le moteur de marché) depuis les fichiers téléchargés.', updated_at = now() WHERE code = 'historical-data';
+UPDATE glossary_terms SET source = 'Produit par market-engine (le moteur de marché), mode Rejeu historique.', updated_at = now() WHERE code = 'historical-replay';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), historique du portefeuille d''aujourd''hui.', updated_at = now() WHERE code = 'historical-simulation';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), module de VaR (simulation historique).', updated_at = now() WHERE code = 'historical-var';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.', updated_at = now() WHERE code = 'ibnr-reserve';
+UPDATE glossary_terms SET source = 'Repris des comptes publiés par risk-lab (le laboratoire de risque).', updated_at = now() WHERE code = 'ijara';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.', updated_at = now() WHERE code = 'insurance-deductible';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.', updated_at = now() WHERE code = 'insurance-exposure';
+UPDATE glossary_terms SET source = 'Calculé par core-api (le cœur de la plateforme), valorisation du portefeuille.', updated_at = now() WHERE code = 'invested-value';
+UPDATE glossary_terms SET source = 'Calculé par ai-service (le service d''IA), détection d''anomalies (Isolation Forest de la bibliothèque scikit-learn).', updated_at = now() WHERE code = 'isolation-depth';
+UPDATE glossary_terms SET source = 'Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (modèle de Merton).', updated_at = now() WHERE code = 'jump-intensity';
+UPDATE glossary_terms SET source = 'Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (modèle de Merton).', updated_at = now() WHERE code = 'jump-mean';
+UPDATE glossary_terms SET source = 'Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (modèle de Merton).', updated_at = now() WHERE code = 'jump-volatility';
+UPDATE glossary_terms SET source = 'Calculé par ai-service (le service d''IA), explications des prévisions et des décisions de l''agent (bibliothèque libre lime).', updated_at = now() WHERE code = 'lime';
+UPDATE glossary_terms SET source = 'Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (processus d''Ornstein-Uhlenbeck).', updated_at = now() WHERE code = 'long-term-price';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.', updated_at = now() WHERE code = 'lorenz-curve';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.', updated_at = now() WHERE code = 'loss-ratio';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.', updated_at = now() WHERE code = 'mack-standard-error';
+UPDATE glossary_terms SET source = 'Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (processus d''Ornstein-Uhlenbeck).', updated_at = now() WHERE code = 'mean-reversion';
+UPDATE glossary_terms SET source = 'Bibliothèque de stratégies de market-engine (le moteur de marché), jouée par son moteur de backtest.', updated_at = now() WHERE code = 'mean-reversion-strategy';
+UPDATE glossary_terms SET source = 'Calculé par ai-service (le service d''IA), module d''optimisation de portefeuille.', updated_at = now() WHERE code = 'mean-variance';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), modèles de tarification (bibliothèque scikit-learn).', updated_at = now() WHERE code = 'model-deviance';
+UPDATE glossary_terms SET source = 'Calculé par le moteur de backtest de market-engine (le moteur de marché).', updated_at = now() WHERE code = 'momentum';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), module de VaR (simulation de Monte Carlo).', updated_at = now() WHERE code = 'monte-carlo-var';
+UPDATE glossary_terms SET source = 'Calculé par le moteur de backtest de market-engine (le moteur de marché).', updated_at = now() WHERE code = 'monthly-return';
+UPDATE glossary_terms SET source = 'Bibliothèque de stratégies de market-engine (le moteur de marché), jouée par son moteur de backtest.', updated_at = now() WHERE code = 'moving-average-crossover';
+UPDATE glossary_terms SET source = 'Repris des comptes publiés par risk-lab (le laboratoire de risque), puis recalculé par la chaîne du stress test (choc de taux).', updated_at = now() WHERE code = 'murabaha';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque) : indicateurs des comptes publiés, puis chaîne du stress test.', updated_at = now() WHERE code = 'net-margin';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque) : indicateurs des comptes publiés, puis chaîne du stress test.', updated_at = now() WHERE code = 'npl-ratio';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), dans l''Option Lab (dérivées du modèle de Black et Scholes).', updated_at = now() WHERE code = 'option-greeks';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), dans l''Option Lab (modèle de Black et Scholes).', updated_at = now() WHERE code = 'option-premium';
+UPDATE glossary_terms SET source = 'Appliqué par ai-service (le service d''IA) (validation walk-forward) et par market-engine (le moteur de marché) (couverture, paires).', updated_at = now() WHERE code = 'out-of-sample';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), trading de paires (modèle puis backtest).', updated_at = now() WHERE code = 'pairs-trading';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), module de VaR (méthode paramétrique).', updated_at = now() WHERE code = 'parametric-var';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), chaîne du stress test (partage des pertes).', updated_at = now() WHERE code = 'participatory-deposits';
+UPDATE glossary_terms SET source = 'Calculé par core-api (le cœur de la plateforme), valorisation du portefeuille, affiché sur le tableau de bord.', updated_at = now() WHERE code = 'portfolio-day-change';
+UPDATE glossary_terms SET source = 'Calculé par core-api (le cœur de la plateforme), contrôle du risque avant l''ordre.', updated_at = now() WHERE code = 'pre-trade-check';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.', updated_at = now() WHERE code = 'premium-loading';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.', updated_at = now() WHERE code = 'premium-margin';
+UPDATE glossary_terms SET source = 'Calculé par le moteur de backtest de market-engine (le moteur de marché).', updated_at = now() WHERE code = 'profit-factor';
+UPDATE glossary_terms SET source = 'Calculé par core-api (le cœur de la plateforme), résumé du portefeuille.', updated_at = now() WHERE code = 'profit-since-start';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), dans l''Option Lab (modèle de Black et Scholes).', updated_at = now() WHERE code = 'put-option';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), analyse de risque des obligations du portefeuille.', updated_at = now() WHERE code = 'rate-sensitivity';
+UPDATE glossary_terms SET source = 'Relevé par market-engine (le moteur de marché), mode Réel différé.', updated_at = now() WHERE code = 'real-delayed';
+UPDATE glossary_terms SET source = 'Calculé par core-api (le cœur de la plateforme) à chaque vente, dans le journal du portefeuille.', updated_at = now() WHERE code = 'realized-pnl';
+UPDATE glossary_terms SET source = 'Calculé par core-api (le cœur de la plateforme), conversion des devises et valorisation.', updated_at = now() WHERE code = 'reference-currency';
+UPDATE glossary_terms SET source = 'Entraîné par ai-service (le service d''IA), agent de trading (bibliothèques libres Gymnasium et Stable-Baselines3).', updated_at = now() WHERE code = 'reinforcement-learning';
+UPDATE glossary_terms SET source = 'Calculé par ai-service (le service d''IA), module d''optimisation de portefeuille.', updated_at = now() WHERE code = 'risk-parity';
+UPDATE glossary_terms SET source = 'Calculé par ai-service (le service d''IA), optimisation de portefeuille (parité de risque) et décomposition d''une proposition.', updated_at = now() WHERE code = 'risk-share';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque), simulation de Monte Carlo à graine fixée.', updated_at = now() WHERE code = 'ruin-probability';
+UPDATE glossary_terms SET source = 'Mesuré par Prometheus, lu par core-api (le cœur de la plateforme) pour l''écran de supervision.', updated_at = now() WHERE code = 'service-availability';
+UPDATE glossary_terms SET source = 'Calculé par ai-service (le service d''IA), explications des prévisions et des décisions de l''agent (bibliothèque libre shap).', updated_at = now() WHERE code = 'shap-value';
+UPDATE glossary_terms SET source = 'Produit par les modèles de prix de market-engine (le moteur de marché), mode Simulé.', updated_at = now() WHERE code = 'simulated-price';
+UPDATE glossary_terms SET source = 'Calculé par risk-lab (le laboratoire de risque) : indicateurs des comptes publiés, puis chaîne du stress test.', updated_at = now() WHERE code = 'solvency-ratio';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.', updated_at = now() WHERE code = 'sortino-ratio';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), dans l''Option Lab.', updated_at = now() WHERE code = 'straddle';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), dans l''Option Lab (modèle de Black et Scholes).', updated_at = now() WHERE code = 'strike-price';
+UPDATE glossary_terms SET source = 'Construit par market-engine (le moteur de marché) quand l''historique réel manque.', updated_at = now() WHERE code = 'synthetic-history';
+UPDATE glossary_terms SET source = 'Calculé par core-api (le cœur de la plateforme), valorisation de chaque position.', updated_at = now() WHERE code = 'unrealized-pnl';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché), dans l''Option Lab.', updated_at = now() WHERE code = 'vertical-spread';
+UPDATE glossary_terms SET source = 'Calculé par le moteur de backtest de market-engine (le moteur de marché).', updated_at = now() WHERE code = 'win-rate';
+UPDATE glossary_terms SET source = 'Calculé par market-engine (le moteur de marché) sur les courbes officielles enregistrées.', updated_at = now() WHERE code = 'yield-curve';
+UPDATE glossary_terms SET source = 'Tenu par market-engine (le moteur de marché), registre des sources de données.', updated_at = now() WHERE code = 'data-source-state';
+UPDATE glossary_terms SET source = 'Tenu par core-api (le cœur de la plateforme), exécution des ordres.', updated_at = now() WHERE code = 'pending-order';
+UPDATE glossary_terms SET source = 'Fait par core-api (le cœur de la plateforme), à la demande du titulaire du portefeuille.', updated_at = now() WHERE code = 'portfolio-reset';
+UPDATE glossary_terms SET source = 'Horloge du rejeu de market-engine (le moteur de marché), mode Rejeu historique.', updated_at = now() WHERE code = 'replay-speed';
+UPDATE glossary_terms SET source = 'Contrôlé par core-api (le cœur de la plateforme), contrôle du risque avant l''ordre.', updated_at = now() WHERE code = 'risk-limit';
+UPDATE glossary_terms SET source = 'Catalogue des instruments de market-engine (le moteur de marché).', updated_at = now() WHERE code = 'symbol';
+UPDATE glossary_terms SET source = 'Tenu par core-api (le cœur de la plateforme), journal en ajout seul du portefeuille.', updated_at = now() WHERE code = 'transaction-journal';
+UPDATE glossary_terms SET data_used = 'Les compteurs de requêtes HTTP de chaque service, relevés par Prometheus.', updated_at = now() WHERE code = 'error-ratio';
+UPDATE glossary_terms SET data_used = 'Les lignes du journal d''audit, dans leur ordre d''écriture, et une clé secrète propre à l''installation, jamais affichée.', updated_at = now() WHERE code = 'audit-fingerprint';
+UPDATE glossary_terms SET standard = regexp_replace(standard, ' ; test test_look_ahead\.py\.$', ' ; vérifié par un test automatique qui change l''avenir sans changer le passé.'), updated_at = now() WHERE code = 'look-ahead-bias';
+
+-- Plus aucun nom de fichier ni de fonction dans le texte d'une fiche (un code de jeu de données public,
+-- comme WS_LONG_CPI de la BRI, reste : il sert à vérifier la source)
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM glossary_terms, LATERAL (VALUES (definition), (example), (method), (data_used),
+            (source), (standard)) AS answer(text)
+        WHERE text ~ '(\.(py|java|ts)\M|::[a-z_]+)') THEN
+        RAISE EXCEPTION 'Une fiche du glossaire montre encore un nom technique après V99';
+    END IF;
+END $$;

@@ -26,4 +26,9 @@ public interface DaliWriter {
     default List<ModelState> modelStates() {
         return List.of();
     }
+
+    /** Chez qui part une question (AUD-25) ; vide sans modèle configuré. */
+    default Optional<DaliModelProvider> provider() {
+        return Optional.empty();
+    }
 }

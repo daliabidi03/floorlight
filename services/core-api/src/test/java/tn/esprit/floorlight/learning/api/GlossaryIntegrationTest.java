@@ -22,6 +22,10 @@ class GlossaryIntegrationTest {
 
     private static final int MINIMUM_TERMS = 80;
 
+    /** Un fichier de code ou une fonction (« value_at_risk.py::historical_loss »). */
+    private static final java.util.regex.Pattern TECHNICAL_NAME =
+            java.util.regex.Pattern.compile("\\.(py|java|ts|tsx)\\b|::[a-z_]+");
+
     @Autowired
     private MockMvcTester mockMvc;
 
@@ -77,6 +81,47 @@ class GlossaryIntegrationTest {
         assertThat(zScore.get("standard").asString()).contains("F-AI-07");
         assertThat(sector).isNotNull();
         assertThat(sector.get("standard").asString()).contains("ISO 6166");
+    }
+
+    /**
+     * AUD-09 (EXT-240, ADR-107 D10) : chaque fiche répond à ses quatre questions, et les deux
+     * méthodes d'explication de l'IA citent leur publication d'origine.
+     */
+    @Test
+    void everyTermSaysHowWhatFromWhereAndAgainstWhichStandard() {
+        List<String> incomplete = new ArrayList<>();
+        JsonNode shap = null;
+        JsonNode lime = null;
+        for (JsonNode term : terms()) {
+            String code = term.get("code").asString();
+            for (String answer : List.of("method", "data", "source", "standard")) {
+                if (term.get(answer).isNull() || term.get(answer).asString().isBlank()) {
+                    incomplete.add(code + "." + answer);
+                }
+            }
+            if (code.equals("shap-value")) {
+                shap = term;
+            }
+            if (code.equals("lime")) {
+                lime = term;
+            }
+        }
+
+        assertThat(incomplete).isEmpty();
+        // Une bulle ne montre jamais un nom de fichier ni de fonction du code (relecture n° 3)
+        List<String> technical = new ArrayList<>();
+        for (JsonNode term : terms()) {
+            for (String answer : List.of("definition", "example", "method", "data", "source", "standard")) {
+                if (TECHNICAL_NAME.matcher(term.get(answer).asString()).find()) {
+                    technical.add(term.get("code").asString() + "." + answer);
+                }
+            }
+        }
+        assertThat(technical).isEmpty();
+        assertThat(shap).isNotNull();
+        assertThat(shap.get("standard").asString()).contains("Lundberg", "NeurIPS", "F-AI-05");
+        assertThat(lime).isNotNull();
+        assertThat(lime.get("standard").asString()).contains("Ribeiro", "KDD", "F-AI-05");
     }
 
     @Test

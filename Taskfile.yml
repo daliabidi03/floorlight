@@ -605,8 +605,10 @@ tasks:
       - npx playwright test e2e/gateway-rebuild.spec.ts --project chromium --no-deps
 
   audit:site:
-    desc: "Audit complet sur la plateforme démarrée : chaque page de chaque rôle, liens, textes, axe en sombre et en clair, 4 largeurs (une quinzaine de minutes)"
+    desc: "Audit complet sur la plateforme démarrée : chaque page de chaque rôle, liens, textes, axe dans le thème réel de chaque espace, 4 largeurs (une quinzaine de minutes)"
     dir: "{{.WEB_DIR}}"
+    # Le mot de passe des comptes de démonstration, pour les parties client et administrateur (AUD-26)
+    dotenv: ["../../.env"]
     env:
       E2E_BASE_URL: https://localhost:5443
       E2E_SITE_AUDIT: "1"

@@ -174,6 +174,9 @@ class EndpointRoleMatrixIntegrationTest {
             int status = status(route, token);
             if (status >= FIRST_SUCCESS && status < FIRST_REDIRECT) {
                 failures.add(route.label() + " : " + role + " sans la permission a réussi (" + status + ")");
+            } else if (status != FORBIDDEN) {
+                // AUD-14 : la permission avant le corps, jamais 400 avec les noms des champs attendus
+                failures.add(route.label() + " : " + role + " sans la permission reçoit " + status + " au lieu de 403");
             }
             return String.valueOf(status);
         }

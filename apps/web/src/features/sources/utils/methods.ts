@@ -11,6 +11,7 @@ export const METHOD_ANCHORS = {
   bondPrices: "methode-prix-des-obligations",
   inflation: "methode-inflation",
   strategies: "methode-strategies",
+  dali: "methode-dali",
 } as const;
 
 export type MethodKey = keyof typeof METHOD_ANCHORS;
@@ -56,6 +57,11 @@ export const METHODS: Method[] = [
     key: "strategies",
     title: "Stratégies de la bibliothèque",
     text: "Chaque stratégie est testée sur l'historique des cinq dernières années d'un même instrument, avec le même capital de départ et le même modèle d'exécution que les ordres : frais, fourchette et glissement compris. Un rendement passé ne promet rien.",
+  },
+  {
+    key: "dali",
+    title: "Dali, l'assistant",
+    text: "Dali cherche la réponse dans les contenus du site et cite sa source ; une question de finance générale que le site ne couvre pas reçoit une réponse marquée « sans source du site ». Pour rédiger, il envoie au fournisseur de modèle nommé dans son panneau la question, les précédentes, la page ouverte, le rôle et les passages trouvés. Les chiffres de votre compte (portefeuille, ordres) ne lui sont jamais envoyés : n'écrivez pas de données personnelles dans une question.",
   },
 ];
 

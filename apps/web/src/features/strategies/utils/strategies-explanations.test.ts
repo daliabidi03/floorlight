@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { isGlossaryCode } from "@/shared/lib/glossary";
-import glossary from "@/test/fixtures/glossary.json";
+import { GLOSSARY as glossary } from "@/test/fake-glossary";
 
 /** Stratégies et Agent IA (EXT-77, EXT-78) : chaque terme de ces écrans a ses quatre réponses. */
 const FOLDERS = ["src/features/strategies", "src/features/ai-agent"];

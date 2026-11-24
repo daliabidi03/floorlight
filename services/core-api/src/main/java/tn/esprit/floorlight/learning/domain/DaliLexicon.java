@@ -377,6 +377,9 @@ public final class DaliLexicon {
             Map.entry(List.of("limit", "order"), List.of("ordre", "limite")),
             Map.entry(List.of("stop", "order"), List.of("ordre", "stop")),
             Map.entry(List.of("stop", "limit"), List.of("stop", "limite")),
+            // Des mots que le français garde tels quels : « loss » n'y devient pas « perte » (AUD-08)
+            Map.entry(List.of("stop", "loss"), List.of("stop", "loss")),
+            Map.entry(List.of("take", "profit"), List.of("take", "profit")),
             Map.entry(List.of("pending", "order"), List.of("ordre", "attente")),
             Map.entry(List.of("exchange", "rate"), List.of("taux", "change")),
             Map.entry(List.of("stock", "exchange"), List.of("place", "cotation")),

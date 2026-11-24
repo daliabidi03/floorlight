@@ -4,13 +4,14 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useDaliSuggestions } from "../hooks/useDaliSuggestions";
 import { DaliPageReading } from "./DaliPageReading";
+import { DaliWriterNotice } from "./DaliWriterNotice";
 
 /**
  * L'accueil du panneau vide (EXT-119) : trois questions sur cette page, puis les langues que Dali
- * comprend. Une question choisie part tout de suite.
+ * comprend et chez qui part une question (AUD-25). Une question choisie part tout de suite.
  */
 export function DaliWelcome({ onAsk }: { onAsk: (question: string) => void }) {
-  const { questions, isUnavailable } = useDaliSuggestions({ isEnabled: true });
+  const { questions, writer, isUnavailable } = useDaliSuggestions({ isEnabled: true });
   // En plein écran (EXT-151), il n'y a pas d'autre page : les questions servent à commencer
   const isFullPage = useLocation().pathname === "/dali";
   return (
@@ -49,6 +50,7 @@ export function DaliWelcome({ onAsk }: { onAsk: (question: string) => void }) {
       <p className="text-xs text-text-muted">
         En français, en anglais ou en derja : « kifech n3adi ordre ».
       </p>
+      <DaliWriterNotice writer={writer} isUnavailable={isUnavailable} />
     </li>
   );
 }

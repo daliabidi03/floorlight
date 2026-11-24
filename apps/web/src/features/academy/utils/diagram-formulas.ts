@@ -1,3 +1,5 @@
+import { TRADING_DAYS_PER_YEAR } from "@/shared/lib/trading-calendar";
+
 /**
  * Formules des schémas interactifs de l'Académie (F-EDU-01 à F-EDU-21, docs/formules.md ;
  * ADR-023 D4). Des calculs d'une ligne, refaits à chaque mouvement de curseur pour illustrer une
@@ -7,8 +9,6 @@
 
 const PERCENT = 100;
 const BASIS_POINTS = 10_000;
-/** Séances de Bourse dans une année (CLAUDE.md §9). */
-export const TRADING_DAYS_PER_YEAR = 252;
 /** Quantile de la loi normale pour 95 % des séances, des deux côtés. */
 const TWO_SIDED_Z_95 = 1.96;
 /** Quantiles de la loi normale (une queue) des niveaux de confiance proposés, arrondis comme dans la leçon. */

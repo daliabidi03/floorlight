@@ -111,7 +111,7 @@ test.describe("parcours réel sur la plateforme démarrée (task up, task seed)"
         () => other.getByRole("button", { name: "Recevoir le lien" }).click(),
         other.getByText("Vérifiez votre boîte aux lettres"),
       );
-      const link = await linkFromMailpit(other, email);
+      const link = await linkFromMailpit(other, email, /réinitialisation du mot de passe/);
       expect(link).toContain("/reset-password#token=");
       await other.goto(link);
 

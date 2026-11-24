@@ -1,11 +1,12 @@
 import type { ParameterName } from "@/shared/lib/api/generated/market-engine";
 import { formatNumber, formatPercent } from "@/shared/i18n/format";
+import { TRADING_DAYS_PER_YEAR } from "@/shared/lib/trading-calendar";
 
 /**
  * Aperçu de l'effet d'un réglage (refonte 2, ADR-022 D11 ; docs/formules.md F-ADM-02 à 04) :
  * ce que la valeur saisie change concrètement, en une phrase, avant de l'appliquer.
  */
-export const TRADING_DAYS_PER_YEAR = 252;
+
 /** Une séance de New York, de 9 h 30 à 16 h : 6 h 30. */
 const NEW_YORK_SESSION_SECONDS = 23_400;
 /** L'ordre type de l'aperçu des coûts : 1 % du volume quotidien. */

@@ -16,26 +16,26 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 | AUD-05 | P2 | DATA | Moteur de marché (obligations), Risque | Les bougies de l'obligation sont datées le dimanche ; la fenêtre de risque perd les dernières séances | Corrigé (dba39439 ; preuve : 0 bougie d'obligation le week-end, 462 prix recalculés, fenêtre de risque au 23/11 ; rapport EXT-240 § 3) |
 | AUD-06 | P2 | TECH DEBT | Qualité (risk-lab) | `task typecheck` est rouge sur main depuis le 20/11 | Corrigé (deb1dd4f ; preuve : `task typecheck` vert le 24/11, rapport EXT-240 § 1) |
 | AUD-07 | P2 | TECH DEBT | Processus (CI) | Vingt PR (#75 à #94) fusionnées sans CI, avec une vérification locale incomplète | Confirmé |
-| AUD-08 | P2 | TECH DEBT | Dali (assistant) | L'évaluation de Dali est exactement à son seuil sur trois jeux de questions | Confirmé |
-| AUD-09 | P2 | DATA | Glossaire (pédagogie) | 129 fiches du glossaire sur 266 n'ont ni méthode, ni données, ni source, ni norme | Confirmé |
+| AUD-08 | P2 | TECH DEBT | Dali (assistant) | L'évaluation de Dali est exactement à son seuil sur trois jeux de questions | Corrigé (c375baca ; preuve : principal 101/101, contrôle 30/30, inédit-2 26/30, inédit-3 18/20, seuils inchangés ; reste : inédit 15/15 et rôles 100 % ne peuvent pas avoir deux questions de marge sans baisser leur seuil ; rapport EXT-240 § 4) |
+| AUD-09 | P2 | DATA | Glossaire (pédagogie) | 129 fiches du glossaire sur 266 n'ont ni méthode, ni données, ni source, ni norme | Corrigé (03fc691b ; preuve : V98 appliquée, 0 fiche incomplète sur 266, bulles SHAP et LIME rendues ; rapport EXT-240 § 4) |
 | AUD-10 | P2 | WORKFLOW | Données de démonstration | Les comptes de démonstration montrent des pages vides ou des données d'essai à la place d'un parcours de démonstration | Confirmé |
 | AUD-11 | P2 | PERFORMANCE | Gateway, Marchés | Les logos des instruments passent par le quota par adresse IP du gateway | Suspecté |
 | AUD-21 | P2 | PERFORMANCE | Portefeuilles (performance), IA (signaux) | La performance d'un portefeuille et les signaux de l'IA dépassent le délai du gateway sous charge (504) | Confirmé |
 | AUD-28 | P2 | DATA | Administration (statistiques) | Les statistiques d'usage comptent les comptes de test des parcours automatiques comme des « clients réels » | Confirmé |
 | AUD-12 | P3 | PERFORMANCE | Interface | Lighthouse téléphone sous l'objectif de 95 sur quatre pages de l'application (au-dessus du seuil de 90) | Confirmé |
 | AUD-13 | P3 | PERFORMANCE | Tableau de bord | Le tableau de bord du trader est à 14 requêtes au premier écran pour un budget de 15 | Confirmé |
-| AUD-14 | P3 | SECURITY | core-api (sécurité) | La validation des champs passe avant le contrôle de permission (400 au lieu de 403) | Confirmé |
+| AUD-14 | P3 | SECURITY | core-api (sécurité) | La validation des champs passe avant le contrôle de permission (400 au lieu de 403) | Corrigé (e99f17ba ; preuve : trader POST /admin/announcements {} → 403 sans nom de champ ; matrice des rôles exige 403 ; rapport EXT-240 § 4) |
 | AUD-15 | P3 | SECURITY | Déploiement | HSTS désactivé et APP_ENV=development en service | Confirmé |
 | AUD-16 | P3 | DATA | Moteur de marché (API) | Des montants sont sérialisés en notation scientifique | Corrigé (88930359 ; preuve : `test_decimals.py`, 0 valeur en « E » sur 9 réponses ; rapport EXT-240 § 3) |
 | AUD-17 | P3 | UX | En-tête | « Demander à Dali » n'est qu'un pictogramme sous ≈ 1 650 px de large | Confirmé |
 | AUD-18 | P3 | DATA | IA (prédiction) | L'intervalle de prédiction annoncé à 80 % ne couvre que 69 % des cas en test | Confirmé |
-| AUD-19 | P3 | TECH DEBT | Backtest (documentation) | La convention d'annualisation du backtest n'est pas écrite dans sa fiche | Confirmé |
-| AUD-20 | P3 | BUG | Historique (API) | L'export CSV d'un portefeuille qui n'est pas le sien répond 200 avec un fichier vide | Confirmé |
-| AUD-22 | P3 | TECH DEBT | Interface (code) | Petite dette de lisibilité : constante dupliquée et composants de plus de 450 lignes | Confirmé |
+| AUD-19 | P3 | TECH DEBT | Backtest (documentation) | La convention d'annualisation du backtest n'est pas écrite dans sa fiche | Corrigé (fiche F-STR-02 : convention du code écrite ; rapport EXT-240 § 4) |
+| AUD-20 | P3 | BUG | Historique (API) | L'export CSV d'un portefeuille qui n'est pas le sien répond 200 avec un fichier vide | Corrigé (37605c72 ; preuve : export du portefeuille d'un autre compte → 404 PORTFOLIO_NOT_FOUND ; rapport EXT-240 § 4) |
+| AUD-22 | P3 | TECH DEBT | Interface (code) | Petite dette de lisibilité : constante dupliquée et composants de plus de 450 lignes | Corrigé en partie (05429c24 : une seule définition de TRADING_DAYS_PER_YEAR ; découpage des fichiers longs à leur prochaine modification, comme le prévoit la feuille de route) |
 | AUD-23 | P3 | DATA | Portefeuilles (performance) | Le rendement 1 jour de l'indice vaut 0,00 % tant que New York n'a pas coté | Corrigé (4b9c8cdc ; preuve : « pas encore de cours », tests ; rapport EXT-240 § 3) |
 | AUD-24 | P3 | DATA | Marchés (provenance) | « Temps réel » est écrit quand Yahoo publie un délai de 0 minute, alors que Floorlight interroge le fournisseur par intervalles | Corrigé (4b9c8cdc ; preuve : « sans délai chez Yahoo », tests ; rapport EXT-240 § 3) |
-| AUD-25 | P3 | UX | Dali | Les questions posées à Dali partent chez un fournisseur de modèle externe sans que l'écran le dise | Confirmé |
-| AUD-26 | P3 | TECH DEBT | Outillage de test | `task audit:site` ne peut pas aboutir : il ne charge pas `.env` et contrôle un thème que personne ne voit | Confirmé |
+| AUD-25 | P3 | UX | Dali | Les questions posées à Dali partent chez un fournisseur de modèle externe sans que l'écran le dise | Corrigé (07a61ef4 ; preuve : suggestions → writer Groq, phrase et lien avant la première question ; rapport EXT-240 § 4) |
+| AUD-26 | P3 | TECH DEBT | Outillage de test | `task audit:site` ne peut pas aboutir : il ne charge pas `.env` et contrôle un thème que personne ne voit | Corrigé (686bf2cd ; preuve : task audit:site va au bout en 15,7 min, thème réel seulement ; restent deux vrais constats, AUD-27 et AUD-38, corrigés au lot 4 ; rapport EXT-240 § 4) |
 | AUD-27 | P3 | UX | Marchés (places) | La liste des places déborde de 8 px à 320 px de large | Confirmé |
 | AUD-29 | P3 | DATA | Données de marché (sources officielles) | Trois sources officielles (BCE, BRI, OCDE) ne sont plus réimportées depuis le 04/11 | Confirmé |
 | AUD-30 | P3 | UX | Tableau de bord | Deux précisions différentes pour la même variation sur le même écran (« 0,0 % » et « +0,03 % ») | Confirmé |
@@ -43,9 +43,9 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 | AUD-32 | P3 | UX | Interface (cohérence) | Petites incohérences du langage visuel : action en vert, fil d'Ariane différent | Confirmé |
 | AUD-33 | P3 | UX | Historique | La colonne « Frais » de l'historique mélange 2, 4 et 5 décimales | Confirmé |
 | AUD-34 | P3 | TECH DEBT | Nginx (web) | `/robots.txt` n'existe pas : Nginx renvoie la page de l'application avec un code 200 | Confirmé |
-| AUD-35 | P3 | SECURITY | Interface (CSP) | Chrome signale des problèmes de politique de sécurité du contenu sur 7 pages | Suspecté |
+| AUD-35 | P3 | SECURITY | Interface (CSP) | Chrome signale des problèmes de politique de sécurité du contenu sur 7 pages | Corrigé (commit « aucune violation de CSP » de la PR du lot 2 ; preuve : relevé securitypolicyviolation sur les sept pages après la mise en ligne : 0 violation, avant : 1 par page ; rapport EXT-240 § 4) |
 | AUD-36 | P3 | UX | Administration (statistiques) | Ordre des titres sauté sur « Usage de la plateforme » (accessibilité 99) | Confirmé |
-| AUD-37 | P3 | TECH DEBT | Outillage de test (parcours réels) | Le parcours « mot de passe oublié » lit le mauvais e-mail quand le bon arrive une seconde trop tard | Confirmé |
+| AUD-37 | P3 | TECH DEBT | Outillage de test (parcours réels) | Le parcours « mot de passe oublié » lit le mauvais e-mail quand le bon arrive une seconde trop tard | Corrigé (686bf2cd ; preuve : le parcours « mot de passe oublié » vert trois fois de suite sur la plateforme réelle ; rapport EXT-240 § 4) |
 | AUD-38 | P3 | UX | Portefeuilles | Le bouton « Affiché » d'un portefeuille s'appelle « Afficher … » pour les aides techniques (WCAG 2.5.3) | Confirmé |
 
 ## Fiches
@@ -160,7 +160,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Dali (assistant)
 - **Route** : /dali, panneau Dali
 - **Catégorie** : TECH DEBT
-- **Statut** : Confirmé
+- **Statut** : Corrigé (c375baca ; preuve : principal 101/101, contrôle 30/30, inédit-2 26/30, inédit-3 18/20, seuils inchangés ; reste : inédit 15/15 et rôles 100 % ne peuvent pas avoir deux questions de marge sans baisser leur seuil ; rapport EXT-240 § 4)
 - **Comportement observé** : Principal 97,0 % (98/101) pour 97 % ; inédit-2 80,0 % (24/30) pour 80 % ; rôles 100 % pour 100 %. Les 3 échecs du jeu principal sont une seule question en trois langues (« comment est calculé le score de l'Arène ») : Dali répond avec le guide § 4.2 au lieu de F-ARN-01.
 - **Comportement attendu** : Une marge d'au moins deux questions par jeu, sans baisser de seuil.
 - **Étapes pour reproduire** : task test:java ; lire services/core-api/target/dali-evaluation*.md.
@@ -175,7 +175,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Glossaire (pédagogie)
 - **Route** : bulles « C'est quoi ? » de tout le site
 - **Catégorie** : DATA
-- **Statut** : Confirmé
+- **Statut** : Corrigé (03fc691b ; preuve : V98 appliquée, 0 fiche incomplète sur 266, bulles SHAP et LIME rendues ; rapport EXT-240 § 4)
 - **Comportement observé** : core.glossary_terms : 129 fiches sans les quatre champs (IA 9, données 19, dérivés 14, risque 45, simulation 13, trading 14…), dont shap-value, lime, expected-shortfall, historical-var, sortino-ratio, realized-pnl, unrealized-pnl ; 155 sans leçon liée.
 - **Comportement attendu** : Chaque terme montré à l'écran a sa méthode, ses données, sa source et sa norme (EXT-77).
 - **Étapes pour reproduire** : SELECT code FROM core.glossary_terms WHERE coalesce(method,'')='' …
@@ -280,7 +280,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : core-api (sécurité)
 - **Route** : 78 routes d'écriture
 - **Catégorie** : SECURITY
-- **Statut** : Confirmé
+- **Statut** : Corrigé (e99f17ba ; preuve : trader POST /admin/announcements {} → 403 sans nom de champ ; matrice des rôles exige 403 ; rapport EXT-240 § 4)
 - **Comportement observé** : Un rôle interdit qui envoie un corps vide reçoit 400 VALIDATION_FAILED avec les noms des champs (ex. TRADER POST /api/v1/admin/announcements → audience, title, body). Rien ne s'exécute.
 - **Comportement attendu** : 403 avant toute lecture du corps.
 - **Étapes pour reproduire** : POST /api/v1/admin/announcements {} avec le jeton du trader.
@@ -355,7 +355,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Backtest (documentation)
 - **Route** : /strategies
 - **Catégorie** : TECH DEBT
-- **Statut** : Confirmé
+- **Statut** : Corrigé (fiche F-STR-02 : convention du code écrite ; rapport EXT-240 § 4)
 - **Comportement observé** : metrics.py ajoute le capital comme point de départ : 501 rendements dont un nul pour 501 séances ; F-STR-02 dit « n séances ». Écart de 0,05 point sur un rendement annualisé de 21 %.
 - **Comportement attendu** : Fiche et code disent la même chose.
 - **Étapes pour reproduire** : recompute_backtest.py sur le backtest 22228b1a…
@@ -370,7 +370,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Historique (API)
 - **Route** : /transactions (export)
 - **Catégorie** : BUG
-- **Statut** : Confirmé
+- **Statut** : Corrigé (37605c72 ; preuve : export du portefeuille d'un autre compte → 404 PORTFOLIO_NOT_FOUND ; rapport EXT-240 § 4)
 - **Comportement observé** : GET /api/v1/executions/export?portfolioId=<autre compte> → 200, en-tête seul ; aucune fuite (0 ligne alors que le portefeuille a une exécution).
 - **Comportement attendu** : 404, comme les autres routes d'un portefeuille.
 - **Étapes pour reproduire** : Voir 06 § 2.2.
@@ -385,7 +385,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Interface (code)
 - **Route** : —
 - **Catégorie** : TECH DEBT
-- **Statut** : Confirmé
+- **Statut** : Corrigé en partie (05429c24 : une seule définition de TRADING_DAYS_PER_YEAR ; découpage des fichiers longs à leur prochaine modification, comme le prévoit la feuille de route)
 - **Comportement observé** : TRADING_DAYS_PER_YEAR = 252 dans academy/utils/diagram-formulas.ts et admin/utils/parameter-effects.ts ; MyAnalysesPage.tsx 554 lignes, OrderTicket.tsx 519, LineChart.tsx 517, BacktestSetupForm.tsx 452.
 - **Comportement attendu** : Une constante partagée ; des fichiers courts (règle d'or 4).
 - **Étapes pour reproduire** : git grep -n TRADING_DAYS_PER_YEAR apps/web/src ; wc -l.
@@ -430,7 +430,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Dali
 - **Route** : /dali, panneau Dali
 - **Catégorie** : UX
-- **Statut** : Confirmé
+- **Statut** : Corrigé (07a61ef4 ; preuve : suggestions → writer Groq, phrase et lien avant la première question ; rapport EXT-240 § 4)
 - **Comportement observé** : core-api en service : DALI_MODEL_BASE_URL = api.groq.com, modèles qwen/qwen3.8-27b, openai/gpt-oss-120b, openai/gpt-oss-20b, clé définie. L'écran écrit « Reformulé par un modèle de langue, à partir de la source citée » ou « Écrit par un modèle de langue » (DaliAnswer.tsx:76-80), sans nommer le fournisseur ni dire que la question lui est transmise.
 - **Comportement attendu** : Une phrase claire avant la première question : « vos questions sont envoyées à <fournisseur> pour reformuler la réponse ; n'y écrivez pas de données personnelles ».
 - **Étapes pour reproduire** : docker exec floorlight-core-api-1 printenv DALI_MODEL_BASE_URL ; ouvrir /dali.
@@ -445,7 +445,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Outillage de test
 - **Route** : —
 - **Catégorie** : TECH DEBT
-- **Statut** : Confirmé
+- **Statut** : Corrigé (686bf2cd ; preuve : task audit:site va au bout en 15,7 min, thème réel seulement ; restent deux vrais constats, AUD-27 et AUD-38, corrigés au lot 4 ; rapport EXT-240 § 4)
 - **Comportement observé** : Le 24/11 (1 h) : parties client et administrateur arrêtées par le délai de 30 min dans la connexion (session.ts:861 attend une réponse qui ne vient jamais : mot de passe vide, la tâche n'a pas de `dotenv`) ; partie visiteur : 15 constats de contraste en thème sombre forcé sur des pages publiques, dont le thème est fixe et clair depuis EXT-88.
 - **Comportement attendu** : La tâche charge `.env` comme `test:e2e:stack`, et axe ne contrôle que le thème réel de chaque espace.
 - **Étapes pour reproduire** : task audit:site ; lire la sortie (signIn timeout ; « axe dark color-contrast » sur /, /discover, /learn…).
@@ -565,7 +565,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Interface (CSP)
 - **Route** : /portfolios, /strategies, /arena, /actuarial, /admin/users, /admin/audit-log, /trade
 - **Catégorie** : SECURITY
-- **Statut** : Suspecté
+- **Statut** : Corrigé (commit « aucune violation de CSP » de la PR du lot 2 ; preuve : relevé securitypolicyviolation sur les sept pages après la mise en ligne : 0 violation, avant : 1 par page ; rapport EXT-240 § 4)
 - **Comportement observé** : Lighthouse « Bonnes pratiques » 96 : audit inspector-issues, type « Content security policy », sans détail dans le rapport ; aucune erreur de console relevée par les captures sur ces pages.
 - **Comportement attendu** : Aucune violation de la CSP.
 - **Étapes pour reproduire** : Ouvrir la page avec les outils de développement, onglet Issues.
@@ -595,7 +595,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Outillage de test (parcours réels)
 - **Route** : /forgot-password, /reset-password
 - **Catégorie** : TECH DEBT
-- **Statut** : Confirmé
+- **Statut** : Corrigé (686bf2cd ; preuve : le parcours « mot de passe oublié » vert trois fois de suite sur la plateforme réelle ; rapport EXT-240 § 4)
 - **Comportement observé** : identity.spec.ts:94 échoue deux fois le 24/11 (série et nouveau passage) : le lien lu est celui de « confirmez votre adresse e-mail ». Mailpit montre que l'application a bien envoyé « réinitialisation du mot de passe » 1 s après la demande (202) : linkFromMailpit (session.ts) prend le message le plus récent dès qu'il en existe un, sans filtrer l'objet ni attendre un message postérieur à la demande.
 - **Comportement attendu** : Le test attend l'e-mail de réinitialisation (filtre sur l'objet ou sur l'heure).
 - **Étapes pour reproduire** : task test:e2e:stack -- e2e/identity.spec.ts ; puis GET http://127.0.0.1:8025/api/v1/search?query=to:oubli-…

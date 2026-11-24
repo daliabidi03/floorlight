@@ -49,6 +49,7 @@ class ExecutionExportIntegrationTest {
 
     private ApiClient api;
     private String trader;
+    private String portfolioId;
 
     @BeforeEach
     void buyThenSellApple() {
@@ -57,7 +58,7 @@ class ExecutionExportIntegrationTest {
                 .accessToken();
         model.reset();
         MarketQuotes.publish(quotes, "AAPL", "100");
-        String portfolioId = api.body(api.post(
+        portfolioId = api.body(api.post(
                         "/api/v1/portfolios",
                         Map.of("name", "Principal", "referenceCurrency", "USD", "initialCapital", "10000"),
                         trader))
@@ -148,6 +149,19 @@ class ExecutionExportIntegrationTest {
                 .accessToken();
 
         assertThat(rows(text(api.get(EXPORT, other)))).hasSize(1);
+    }
+
+    /** AUD-20 : le portefeuille d'un autre compte n'existe pas pour lui, comme ailleurs (404). */
+    @Test
+    void anotherAccountsPortfolioIsNotFoundNotAnEmptyFile() {
+        String other = api.login(api.registerVerifiedClient("export-intrus", "Intrus"), ApiClient.STRONG_PASSWORD)
+                .accessToken();
+
+        var refused = api.get(EXPORT + "?portfolioId=" + portfolioId, other);
+
+        assertThat(refused).hasStatus(404);
+        assertThat(api.body(refused).get("code").asString()).isEqualTo("PORTFOLIO_NOT_FOUND");
+        assertThat(api.get(EXPORT + "?portfolioId=" + portfolioId, trader)).hasStatusOk();
     }
 
     @Test

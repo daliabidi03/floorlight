@@ -26,6 +26,7 @@ COMPREHENSION = ROOT / "docs/rapport/guide-comprehension.md"
 METHODS = ROOT / "apps/web/src/features/sources/utils/methods.ts"
 DISCOVER = ROOT / "apps/web/src/features/discover/utils/discover-content.ts"
 ABOUT = ROOT / "apps/web/src/features/about/components/AboutPage.tsx"
+PUBLIC_LAYOUT = ROOT / "apps/web/src/app/layout/PublicLayout.tsx"
 CORPUS = ROOT / "services/core-api/src/main/resources/dali/corpus.json"
 ROUTES = ROOT / "apps/web/src/app/routes.tsx"
 WEB_SOURCE = ROOT / "apps/web/src"
@@ -229,6 +230,12 @@ def purpose_entries() -> dict[str, str]:
     return purposes
 
 
+def public_labels() -> dict[str, str]:
+    """Le nom court de chaque page publique, tel que la barre publique l'affiche (« Apprendre »)."""
+    content = PUBLIC_LAYOUT.read_text(encoding="utf-8")
+    return dict(re.findall(r'to: "(/[^"]*)",\s*label: "([^"]+)"', content))
+
+
 def discover_activities() -> str:
     """Ce qu'on fait dans Floorlight, tel que le dit la page Découvrir : ses activités, une ligne."""
     content = DISCOVER.read_text(encoding="utf-8")
@@ -264,11 +271,15 @@ PAGE_CONTENTS = {"/discover": discover_activities, "/about": about_project}
 def page_entries() -> list[dict[str, str]]:
     screens = navigation_entries()
     purposes = purpose_entries()
+    labels = public_labels()
     entries = []
     for path in sorted(set(screens) | set(purposes)):
         screen = screens.get(path, {})
-        # Une page sans écran déclaré (publique) prend pour titre son objectif
-        title = screen.get("title") or screen.get("label") or purposes.get(path, path)
+        # Une page sans écran déclaré (publique) prend le nom de la barre publique, sinon son
+        # objectif : une phrase entière en titre l'emportait sur l'Académie pour « les leçons » (AUD-08)
+        title = (
+            screen.get("title") or screen.get("label") or labels.get(path) or purposes.get(path, path)
+        )
         content = PAGE_CONTENTS[path]() if path in PAGE_CONTENTS else ""
         text = " ".join(
             part
@@ -309,6 +320,10 @@ VISITOR_PAGES = {
     "/link-account",
     "/confirm-email-change",
     "/auth/social",
+    # L'aperçu de l'Académie « sans compte » : un compte connecté lit ses leçons dans l'Académie,
+    # où « where are the lessons » doit le mener (AUD-08)
+    "/learn",
+    "/learn/lecon-exemple",
 }
 
 # L'écran que décrit chaque section du guide, et la permission qui l'ouvre (ADR-074)

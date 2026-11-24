@@ -207,7 +207,21 @@ public class DaliController {
 
     public record DaliSuggestionsResponse(
             @Schema(description = "Trois questions qui ont leur réponse dans les contenus du site")
-            List<String> questions) {}
+            List<String> questions,
+
+            @Schema(
+                    types = {"object", "null"},
+                    description = "Chez qui part une question pour être rédigée (AUD-25) ; nul quand le moteur"
+                            + " du site répond seul, sans modèle de langue")
+            DaliWriterResponse writer) {}
+
+    /** Le fournisseur du modèle de rédaction, nommé avant la première question (AUD-25). */
+    public record DaliWriterResponse(
+            @Schema(description = "Le nom du fournisseur (« Groq ») ou l'hôte de son adresse")
+            String provider,
+
+            @Schema(description = "Faux pour un modèle installé sur ce poste : la question ne quitte pas la machine")
+            boolean isExternal) {}
 
     @GetMapping("/suggestions")
     @Operation(
@@ -216,7 +230,11 @@ public class DaliController {
     public DaliSuggestionsResponse getDaliSuggestions(
             @RequestParam(defaultValue = "") @Size(max = MAX_PAGE_LENGTH) @Pattern(regexp = "^(/[^\\s]*)?$")
                     String page) {
-        return new DaliSuggestionsResponse(suggestions.forPage(page));
+        DaliWriterResponse writer = suggestions
+                .writerProvider()
+                .map(provider -> new DaliWriterResponse(provider.name(), provider.isExternal()))
+                .orElse(null);
+        return new DaliSuggestionsResponse(suggestions.forPage(page), writer);
     }
 
     @PostMapping("/questions")

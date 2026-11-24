@@ -144,7 +144,8 @@ public record DaliReading(
 
     /**
      * Une suite de la conversation (« et le put ? ») sans mot qui dise sa langue garde la langue de
-     * la question précédente, et sa forme : une définition appelle une définition.
+     * la question précédente, et sa forme : une définition appelle une définition. Une suite qui
+     * demande le calcul (« and how is it computed? ») veut la formule, plus la définition (AUD-08).
      */
     public DaliReading following(DaliReading previous) {
         boolean keepsLanguage = !DaliLexicon.hasLanguageMarker(words);
@@ -156,7 +157,7 @@ public record DaliReading(
                 isGreeting,
                 isInjection,
                 isAdvice,
-                isDefinition || previous.isDefinition(),
+                (isDefinition || previous.isDefinition()) && !isCalculation,
                 isNavigation,
                 isPageContext,
                 isCalculation || previous.isCalculation(),

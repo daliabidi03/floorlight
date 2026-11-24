@@ -7,10 +7,10 @@
       "example": "100 actions achetées à 50 USD, gardées 5 ans, revendues 65 USD : +30 % avant dividendes.",
       "category": "TRADING",
       "lessonSlug": "backtester-sans-se-tromper",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Achat de la quantité que permet le capital à la première séance de la période (frais du modèle d'exécution compris), puis conservation jusqu'à la dernière.",
+      "data": "Les clôtures journalières de l'instrument sur la période du backtest et le modèle d'exécution unique (fourchette, impact, frais).",
+      "source": "market-engine, moteur de backtest (domain/backtest) ; ai-service pour l'agent.",
+      "standard": "F-STR-03 ; E. F. Fama, « Efficient Capital Markets », Journal of Finance 25(2), 1970 (la référence passive à battre)."
     },
     {
       "code": "equity",
@@ -19,10 +19,10 @@
       "example": "10 actions achetées à 70 USD coûtent 700 USD ; si le cours passe à 77 USD, elles valent 770 USD (+10 %).",
       "category": "MARKETS",
       "lessonSlug": "fiche-actions",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "En mode Simulé, prix suivant un mouvement brownien géométrique (avec sauts de Merton en krach) ; en mode Réel différé, cours de la place de cotation.",
+      "data": "Les paramètres réglés par l'administrateur ; les cotations différées de Yahoo Finance, avec le lien de la place.",
+      "source": "market-engine (le moteur de marché) : modèles de prix en mode Simulé, fil de cotations en mode Réel différé.",
+      "standard": "F-MKT-01 et F-MKT-02 ; règle d'or 19 (cotation différée ou simulée, toujours dite)."
     },
     {
       "code": "price-alert",
@@ -43,10 +43,10 @@
       "example": "Après 40 000 décisions rejouées, l'agent sait qu'acheter juste avant une baisse lui coûte plus que rester en liquidités.",
       "category": "ARTIFICIAL_INTELLIGENCE",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "À chaque séance, l'agent choisit acheter, vendre ou conserver ; sa récompense est ln(V1/V0) moins une pénalité sur toute nouvelle baisse maximale ; il apprend une politique (PPO ou DQN).",
+      "data": "L'historique de l'instrument (années d'entraînement, puis une année de test) et le modèle d'exécution unique.",
+      "source": "Entraîné par ai-service (le service d'IA), agent de trading (bibliothèques libres Gymnasium et Stable-Baselines3).",
+      "standard": "F-AI-17 ; R. S. Sutton et A. G. Barto, Reinforcement Learning: An Introduction, 2e éd., MIT Press, 2018."
     },
     {
       "code": "backtest",
@@ -79,10 +79,10 @@
       "example": "La Banque centrale européenne fixe le taux directeur des 21 pays de la zone euro.",
       "category": "MACROECONOMICS",
       "lessonSlug": "fiche-devises",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Le taux directeur et sa date sont repris tels que publiés par la banque centrale ; l'écart avec le chiffre précédent est donné en points de pourcentage.",
+      "data": "Les publications de la Réserve fédérale (NY Fed), de la BCE et de la Banque centrale de Tunisie.",
+      "source": "market-engine, official-data (collecte des indicateurs officiels).",
+      "standard": "F-MAC-01 ; règle d'or 19 (catégorie « officielle »)."
     },
     {
       "code": "cost-basis",
@@ -91,10 +91,10 @@
       "example": "10 actions à 100 USD et 1 USD de frais : base de coût de 1 001 USD.",
       "category": "TRADING",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Somme des montants payés et des frais d'achat de la quantité détenue ; une vente libère une part proportionnelle de la base (coût moyen pondéré).",
+      "data": "Les exécutions de la position (montant, frais, taux de change du moment).",
+      "source": "Tenu par core-api (le cœur de la plateforme) pour chaque position.",
+      "standard": "F-TRD-09 ; méthode du coût moyen pondéré."
     },
     {
       "code": "earnings-per-share",
@@ -115,10 +115,10 @@
       "example": "Bêta de 1,2 : quand le S&P 500 monte de 1 %, le portefeuille monte en moyenne de 1,2 % (et baisse d'autant).",
       "category": "RISK",
       "lessonSlug": "sharpe-et-sortino",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Covariance des rendements journaliers du portefeuille et de l'indice de référence, divisée par la variance des rendements de l'indice (estimateurs n − 1).",
+      "data": "Les rendements journaliers simples du portefeuille d'aujourd'hui (simulation historique, F-RSK-01) et de son indice de référence sur 252 séances.",
+      "source": "Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.",
+      "standard": "F-RSK-07 ; W. F. Sharpe, « A Simplified Model for Portfolio Analysis », Management Science 9(2), 1963."
     },
     {
       "code": "look-ahead-bias",
@@ -130,7 +130,7 @@
       "method": "Le moteur ne donne à la stratégie que les cours déjà connus à la clôture ; sa décision s'exécute le lendemain. Un test vérifie qu'un cours futur changé ne change aucune décision passée.",
       "data": "Les bougies d'un jour, lues jusqu'à la séance en cours seulement.",
       "source": "market-engine, moteur de backtest (domain/backtest), sur l'historique de l'instrument.",
-      "standard": "F-STR-03 ; test test_look_ahead.py."
+      "standard": "F-STR-03 ; vérifié par un test automatique qui change l'avenir sans changer le passé."
     },
     {
       "code": "block-bootstrap",
@@ -151,10 +151,10 @@
       "example": "Pour une année connue à 20 %, 80 % de la provision vient de l'a priori.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Provision d'une année = charge a priori × (1 − 1 / rapport total restant de Chain-Ladder).",
+      "data": "Les triangles livrés avec le paquet chainladder (RAA, GenIns, UK Motor) ou le triangle synthétique signalé. Charge a priori : primes × ratio de sinistres attendu.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.",
+      "standard": "F-ACT-12 ; R. L. Bornhuetter et R. E. Ferguson, « The Actuary and IBNR », Proceedings of the Casualty Actuarial Society 59, 1972."
     },
     {
       "code": "candlestick",
@@ -199,10 +199,10 @@
       "example": "Action achetée 100, call 110 vendu 1,50 : si l'action finit à 120, le gain est plafonné à 10 + 1,50 = 11,50.",
       "category": "DERIVATIVES",
       "lessonSlug": "strategies-d-options",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Gain à l'échéance = (S − S0) + prime reçue − max(S − K, 0) : la baisse est amortie de la prime, le gain plafonné à K − S0 + prime.",
+      "data": "Le cours de l'action, le prix d'exercice, l'échéance, la volatilité historique et le taux de la devise (prime de Black et Scholes).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
+      "standard": "F-OPT-04 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 12."
     },
     {
       "code": "initial-capital",
@@ -247,10 +247,10 @@
       "example": "« +120,40 USD depuis votre visite d'hier soir, 3 ordres exécutés » mène à l'historique.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Sélection, dans l'ordre : alertes de risque ouvertes, changements depuis la dernière visite, position au plus fort mouvement du jour, prochaine échéance, proposition disponible ; une ligne par fait.",
+      "data": "Les alertes, la visite précédente enregistrée, les positions et leurs cours, les échéances et propositions du compte.",
+      "source": "core-api et interface (tableau de bord).",
+      "standard": "Règle d'écran de Floorlight (docs/02-design-et-ux.md, tableau de bord) ; chaque chiffre vient de l'API (règle d'or 15)."
     },
     {
       "code": "chain-ladder",
@@ -259,10 +259,10 @@
       "example": "Si les sinistres passent en moyenne de 100 à 150 entre deux années, 200 deviennent 300.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Rapport d'un âge au suivant f = Σ C(i, k+1) / Σ C(i, k) ; charge finale = dernier montant connu × produit des rapports restants ; provision = charge finale − dernier montant connu.",
+      "data": "Les triangles livrés avec le paquet chainladder (RAA, GenIns, UK Motor) ou le triangle synthétique signalé.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.",
+      "standard": "F-ACT-10 ; M. V. Wüthrich et M. Merz, Stochastic Claims Reserving Methods in Insurance, Wiley, 2008, chap. 2."
     },
     {
       "code": "premium-loading",
@@ -271,10 +271,10 @@
       "example": "25 % de frais et 5 % de bénéfice laissent 70 % du tarif pour les sinistres.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Chargement = prime commerciale − prime pure, soit prime commerciale × (frais + bénéfice).",
+      "data": "La prime pure et les chargements réglés à l'écran.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
+      "standard": "F-ACT-04 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019."
     },
     {
       "code": "revenue",
@@ -319,10 +319,10 @@
       "example": "12 aujourd'hui et 48 sur 7 jours : beaucoup reviennent d'un jour à l'autre sans être là tous les jours.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Compte des comptes clients distincts qui ont fait eux-mêmes au moins une action inscrite au journal d'audit (connexion, ordre, leçon…), aujourd'hui, sur 7 jours et sur 30 jours (jours UTC) ; ce que la plateforme fait en leur nom ne compte pas.",
+      "data": "Le journal d'audit (acteur, rôles, instant) et le type de compte de chaque acteur, lus dans la base de core-api.",
+      "source": "Compté par core-api (le cœur de la plateforme) pour les statistiques de l'administration.",
+      "standard": "Définition interne de Floorlight (ADM-09) ; population choisie à l'écran (clients réels ou démonstration)."
     },
     {
       "code": "previous-close",
@@ -355,10 +355,10 @@
       "example": "Le chiffre d'affaires 2025 de Coca-Cola, lu dans son rapport annuel 10-K déposé à la SEC.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Chiffres recopiés du document déposé (rapport annuel, 10-K, ESEF), avec l'exercice, la page ou la balise XBRL et le lien.",
+      "data": "Les dépôts officiels : SEC EDGAR (10-K), ESEF, rapports annuels des banques.",
+      "source": "market-engine (fondamentaux) et risk-lab (banques).",
+      "standard": "Règle d'or 19 (catégorie « officielle ») ; Règlement délégué (UE) 2019/815 (format ESEF) ; SEC, Form 10-K."
     },
     {
       "code": "concentration-index",
@@ -367,10 +367,10 @@
       "example": "Parts de 50 %, 30 % et 20 % : 0,25 + 0,09 + 0,04 = 0,38, comme 2,6 positions égales.",
       "category": "RISK",
       "lessonSlug": "diversifier",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Indice de Herfindahl-Hirschman : somme des carrés des parts de chaque position dans la valeur investie ; 1/n pour n positions égales, 1 pour une seule.",
+      "data": "Les valeurs des positions ouvertes au dernier cours, converties dans la devise de référence.",
+      "source": "Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.",
+      "standard": "F-RSK-08 ; U.S. Department of Justice et FTC, Merger Guidelines, 2023 (usage de l'indice HHI)."
     },
     {
       "code": "agent-confidence",
@@ -379,10 +379,10 @@
       "example": "60 % sur « Acheter » : l'agent préfère acheter, sans écarter les deux autres actions.",
       "category": "ARTIFICIAL_INTELLIGENCE",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Avec PPO, probabilité que la politique donne à l'action retenue ; avec DQN, softmax des valeurs Q (température 0,01) ; les trois probabilités (acheter, vendre, conserver) font 1.",
+      "data": "L'état du marché vu par l'agent ce jour-là (rendements récents, volatilité, position détenue).",
+      "source": "Calculé par ai-service (le service d'IA), agent de trading (bibliothèque libre Stable-Baselines3).",
+      "standard": "F-AI-19 ; J. Schulman et al., « Proximal Policy Optimization Algorithms », arXiv:1707.06347, 2017 ; V. Mnih et al., Nature 518, 2015 (DQN)."
     },
     {
       "code": "index-constituent",
@@ -403,10 +403,10 @@
       "example": "Les 4 facteurs qui font bouger le prix du pétrole, avec la publication à suivre pour chacun.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Texte rédigé par l'équipe ou un formateur et relu, publié dans l'Académie ; jamais calculé à partir des prix.",
+      "data": "Les leçons, quiz et guides de la base de core-api.",
+      "source": "core-api, module learning (Académie).",
+      "standard": "Règle d'or 6 (nature de chaque donnée affichée) ; ADR-007 (étiquette « Contenu pédagogique »)."
     },
     {
       "code": "shap-value",
@@ -415,10 +415,10 @@
       "example": "Base +0,2 %, rendement des 5 séances −0,5 %, RSI +0,1 % : prévision de −0,2 %.",
       "category": "ARTIFICIAL_INTELLIGENCE",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Valeur de Shapley de chaque variable dans la prévision : sa contribution moyenne sur toutes les coalitions de variables ; base + somme des contributions = prévision.",
+      "data": "La prévision expliquée, ses variables et le jeu de référence du modèle (TreeExplainer pour les arbres, KernelExplainer sinon).",
+      "source": "Calculé par ai-service (le service d'IA), explications des prévisions et des décisions de l'agent (bibliothèque libre shap).",
+      "standard": "F-AI-05 et F-AI-19 ; S. M. Lundberg et S.-I. Lee, NeurIPS 30, 2017 ; L. S. Shapley, « A Value for n-Person Games », 1953."
     },
     {
       "code": "pre-trade-check",
@@ -427,10 +427,10 @@
       "example": "Feu vert quand Coca-Cola pesait 30 % ; entre-temps, un ordre limité l'a portée à 58 % : l'achat qui la porterait à 65 % est refusé au passage (blocage à 60 %).",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Avant chaque ordre, le serveur recalcule les parts après l'ordre, les compare aux limites et donne un score de 0 à 100 ; l'aperçu de l'écran n'autorise rien.",
+      "data": "La composition du portefeuille, l'ordre envisagé, les limites en vigueur et la VaR.",
+      "source": "Calculé par core-api (le cœur de la plateforme), contrôle du risque avant l'ordre.",
+      "standard": "F-RSK-11 ; RSK-01."
     },
     {
       "code": "correlation",
@@ -439,10 +439,10 @@
       "example": "Corrélation de 0,9 entre deux banques : quand l'une baisse, l'autre baisse presque toujours aussi.",
       "category": "RISK",
       "lessonSlug": "diversifier",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Coefficient de Pearson des rendements journaliers simples de deux instruments, sur les séances communes de la fenêtre.",
+      "data": "Les rendements journaliers des positions du portefeuille sur 252 séances (simulation historique).",
+      "source": "Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.",
+      "standard": "F-RSK-09 ; ISO 3534-1:2006, Statistique — Vocabulaire et symboles (coefficient de corrélation)."
     },
     {
       "code": "coupon",
@@ -463,10 +463,10 @@
       "example": "Des contrats annoncés à 5 % avec 5,2 % de sinistres observés sont bien calibrés.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Les contrats de test sont rangés en groupes par probabilité annoncée ; pour chaque groupe, la probabilité moyenne annoncée est comparée à la part observée de contrats sinistrés.",
+      "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Contrats de test mis de côté.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), contrôle des probabilités annoncées.",
+      "standard": "F-ACT-09 ; A. Niculescu-Mizil et R. Caruana, « Predicting Good Probabilities with Supervised Learning », ICML, 2005."
     },
     {
       "code": "lorenz-curve",
@@ -475,10 +475,10 @@
       "example": "Si les 50 % de contrats jugés les moins risqués ne portent que 25 % des sinistres, le tarif classe bien.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Contrats classés du moins au plus risqué selon le tarif ; la courbe porte, pour chaque part de l'exposition, la part de la charge observée.",
+      "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Contrats de test.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
+      "standard": "F-ACT-05 ; E. W. Frees, G. Meyers et A. D. Cummings, JASA 106(495), 2011."
     },
     {
       "code": "nelson-siegel-curve",
@@ -499,10 +499,10 @@
       "example": "3,5 % à 2 ans et 4,5 % à 30 ans : la courbe monte, prêter plus longtemps rapporte plus.",
       "category": "BONDS",
       "lessonSlug": "taux-inflation-et-marches",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Taux zéro de chaque échéance ajustés par la forme de Nelson-Siegel (niveau, pente, courbure) sur les taux officiels publiés du jour.",
+      "data": "Les courbes publiées par le Trésor américain, la BCE et la Bundesbank, avec leur date.",
+      "source": "Calculé par market-engine (le moteur de marché) sur les courbes officielles enregistrées.",
+      "standard": "F-MKT-04 ; C. R. Nelson et A. F. Siegel, « Parsimonious Modeling of Yield Curves », Journal of Business 60(4), 1987."
     },
     {
       "code": "equity-curve",
@@ -511,10 +511,10 @@
       "example": "10 000 USD au départ, 10 970 USD après une hausse de 10 %, 9 881 USD après une baisse de 10 %.",
       "category": "SIMULATION",
       "lessonSlug": "backtester-sans-se-tromper",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Valeur à la clôture de chaque séance = liquidités + quantités détenues × clôture du jour ; l'ordre décidé la veille s'exécute à l'ouverture, coûts compris.",
+      "data": "Les clôtures journalières de la période et les ordres de la stratégie, exécutés par le modèle d'exécution unique.",
+      "source": "Calculé par le moteur de backtest de market-engine (le moteur de marché).",
+      "standard": "F-STR-03 et F-STR-04 ; M. López de Prado, Advances in Financial Machine Learning, Wiley, 2018, chap. 11."
     },
     {
       "code": "cost-of-risk",
@@ -523,10 +523,10 @@
       "example": "94 MDT de provisions pour 9 068 MDT de financements donnent 1,04 %.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Dotations nettes aux provisions pour pertes de crédit de l'exercice, divisées par l'encours moyen des crédits.",
+      "data": "Les comptes publiés de la banque (dotations, encours) ou, sous scénario, les pertes de crédit projetées (F-ST-04).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), stress testing bancaire.",
+      "standard": "F-ST-01 et F-ST-04 ; IFRS 9, Instruments financiers (dépréciation au titre des pertes de crédit attendues), IASB, 2014."
     },
     {
       "code": "hedging",
@@ -535,10 +535,10 @@
       "example": "Créance de 34 000 TND en euros couverte à 80 % : si l'euro baisse de 3 %, la perte passe de 1 020 à 204 TND.",
       "category": "DERIVATIVES",
       "lessonSlug": "couverture-et-paires",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Position B vendue en quantité h* × valeur de A / cours de B, avec h* le ratio de variance minimale ; l'efficacité est vérifiée hors échantillon.",
+      "data": "Les rendements journaliers de la position et de l'instrument de couverture.",
+      "source": "Calculé par market-engine (le moteur de marché), module de couverture (Académie › Couverture).",
+      "standard": "F-STR-05 et F-STR-06 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 3."
     },
     {
       "code": "interval-coverage",
@@ -559,10 +559,10 @@
       "example": "100 calls de delta 0,52 : vendre 52 actions rend la position neutre à un petit mouvement de l'action.",
       "category": "DERIVATIVES",
       "lessonSlug": "couverture-et-paires",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Vente (ou achat) de delta × quantité d'actif pour annuler la sensibilité de la position au premier ordre ; le delta change avec le cours et le temps, la couverture se refait.",
+      "data": "Le delta de Black et Scholes de chaque jambe et la quantité de la stratégie.",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
+      "standard": "F-OPT-02 et F-OPT-04 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 19."
     },
     {
       "code": "npl-ratio",
@@ -571,10 +571,10 @@
       "example": "754 MDT classés sur 11 254 MDT d'engagements donnent 6,7 %.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Encours des créances classées (impayés de plus de 90 jours ou douteux) divisé par l'encours brut des crédits ; sous scénario, projeté par le modèle satellite.",
+      "data": "Les comptes publiés de la banque (BCT, EBA, Banque d'Angleterre) et, sous scénario, les variables macroéconomiques choquées.",
+      "source": "Calculé par risk-lab (le laboratoire de risque) : indicateurs des comptes publiés, puis chaîne du stress test.",
+      "standard": "F-ST-01 et F-ST-03 ; Banque centrale de Tunisie, circulaire 91-24 (classification des créances) ; FMI, Financial Soundness Indicators Compilation Guide, 2019."
     },
     {
       "code": "moving-average-crossover",
@@ -583,10 +583,10 @@
       "example": "Moyenne sur 20 séances à 105, sur 50 séances à 101 : tendance haussière, la stratégie est investie.",
       "category": "TECHNICAL_ANALYSIS",
       "lessonSlug": "moyennes-mobiles",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Achat quand la moyenne mobile simple courte passe au-dessus de la longue, vente quand elle repasse en dessous ; l'ordre s'exécute à l'ouverture de la séance suivante.",
+      "data": "Les clôtures journalières de l'instrument ; périodes courte et longue réglées.",
+      "source": "Bibliothèque de stratégies de market-engine (le moteur de marché), jouée par son moteur de backtest.",
+      "standard": "F-ANA-01 et F-STR-03 ; J. J. Murphy, Technical Analysis of the Financial Markets, NYIF, 1999, chap. 9."
     },
     {
       "code": "gdp-growth",
@@ -607,10 +607,10 @@
       "example": "200 clients de démonstration, 6 mois d'ordres rejoués : les statistiques de l'administration les séparent des vrais clients.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Clients synthétiques créés par le rejeu de démonstration : leurs ordres sont passés aux vrais cours passés, par le même modèle d'exécution qu'un client ; ils portent le badge « Démonstration ».",
+      "data": "L'historique réel importé (six mois) et un plan d'ordres tiré avec une graine fixe.",
+      "source": "core-api, profil demo-replay (task seed:demo).",
+      "standard": "ADR-017 ; règle d'or 6 (badge des données simulées ou synthétiques)."
     },
     {
       "code": "participatory-deposits",
@@ -619,10 +619,10 @@
       "example": "1 921 MDT sur 9 422 MDT de dépôts dans les banques islamiques tunisiennes en 2024.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Part financée = dépôts participatifs / financements ; ces dépôts absorbent perte × part financée × (1 − α), le reste va à la banque.",
+      "data": "Les comptes publiés des banques islamiques (comptes d'investissement).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), chaîne du stress test (partage des pertes).",
+      "standard": "F-ST-07 ; IFSB-15, Revised Capital Adequacy Standard, 2013 (comptes d'investissement à partage des profits)."
     },
     {
       "code": "drift",
@@ -631,10 +631,10 @@
       "example": "6 % : le prix monte en moyenne de 6 % par an, hors hasard.",
       "category": "SIMULATION",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Paramètre μ du mouvement brownien géométrique : le rendement logarithmique moyen annuel du prix, hors bruit.",
+      "data": "Réglé par l'administrateur dans les paramètres des modèles de prix ; sinon la valeur par défaut de l'instrument.",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé.",
+      "standard": "F-MKT-01 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 15."
     },
     {
       "code": "last-price",
@@ -679,10 +679,10 @@
       "example": "Une déviance de 33,4 bat une référence à 34,1.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Déviance de Poisson pour le nombre de sinistres, déviance gamma pour le coût, déviance de Tweedie pour la prime, calculées sur les contrats mis de côté.",
+      "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Contrats de test.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), modèles de tarification (bibliothèque scikit-learn).",
+      "standard": "P. McCullagh et J. A. Nelder, Generalized Linear Models, 2e éd., Chapman & Hall, 1989."
     },
     {
       "code": "quote-currency",
@@ -703,10 +703,10 @@
       "example": "10 actions Airbus à 190 EUR, avec 1 EUR = 1,08 USD : 2 052 USD dans un portefeuille en USD.",
       "category": "MARKETS",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Chaque montant d'une autre devise est converti au taux du moment (paire directe, inverse ou croisée par le dollar), et la conversion est tracée.",
+      "data": "Les taux de change du fil (Yahoo Finance, BCT pour le dinar).",
+      "source": "Calculé par core-api (le cœur de la plateforme), conversion des devises et valorisation.",
+      "standard": "F-TRD-01 ; ISO 4217 (codes des devises) ; CLAUDE.md § 9."
     },
     {
       "code": "jump-volatility",
@@ -715,10 +715,10 @@
       "example": "6 % : la plupart des sauts vont de −10 % à +2 % si le saut moyen est de −4 %.",
       "category": "SIMULATION",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Écart-type de la taille logarithmique d'un saut du modèle de Merton.",
+      "data": "Réglé par l'administrateur ; valeur par défaut documentée.",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (modèle de Merton).",
+      "standard": "F-MKT-02 ; R. C. Merton, Journal of Financial Economics 3(1-2), 1976."
     },
     {
       "code": "dividend-per-share",
@@ -751,10 +751,10 @@
       "example": "Duration modifiée de 4,3 : si les taux montent de 1 point, le prix baisse d'environ 4,3 %.",
       "category": "RISK",
       "lessonSlug": "taux-inflation-et-marches",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Duration de Macaulay : moyenne des dates des flux pondérée par leur valeur actuelle ; duration modifiée = Macaulay / (1 + rendement actuariel).",
+      "data": "Les flux de l'obligation (coupons, remboursement) et son rendement actuariel au prix du jour.",
+      "source": "Calculé par market-engine (le moteur de marché), prix des obligations.",
+      "standard": "F-RSK-10 ; F. R. Macaulay, Some Theoretical Problems Suggested by the Movements of Interest Rates…, NBER, 1938."
     },
     {
       "code": "rate-differential",
@@ -799,10 +799,10 @@
       "example": "Des gains gardés 4 heures et des pertes gardées 12 heures : 3 fois plus longtemps.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Durée moyenne de détention, en heures, des positions refermées en gain et de celles refermées en perte ; l'effet est signalé quand les pertes sont gardées nettement plus longtemps.",
+      "data": "Les positions refermées du compte, leurs dates d'ouverture et de fermeture et leur résultat réalisé.",
+      "source": "Calculé par core-api (le cœur de la plateforme), bilan des habitudes de trading.",
+      "standard": "H. Shefrin et M. Statman, Journal of Finance 40(3), 1985 ; T. Odean, « Are Investors Reluctant to Realize Their Losses? », Journal of Finance 53(5), 1998."
     },
     {
       "code": "issuer",
@@ -823,10 +823,10 @@
       "example": "Une ligne modifiée en douce : la vérification désigne, par exemple, la ligne 1 532 comme altérée.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "HMAC-SHA-256 de la ligne du journal (action, acteur, cible, détails, date) concaténée à l'empreinte de la ligne précédente : une chaîne, que la vérification recalcule de bout en bout.",
+      "data": "Les lignes du journal d'audit, dans leur ordre d'écriture, et une clé secrète propre à l'installation, jamais affichée.",
+      "source": "core-api, module audit (journal en ajout seul, SEC-07).",
+      "standard": "NIST FIPS 180-4 (SHA-256) et RFC 2104 (HMAC) ; principe de la chaîne : S. Haber et W. S. Stornetta, « How to Time-Stamp a Digital Document », Journal of Cryptology, 1991."
     },
     {
       "code": "data-fingerprint",
@@ -835,10 +835,10 @@
       "example": "Deux fichiers avec la même empreinte de 64 caractères ont le même contenu.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Empreinte SHA-256 du contenu du fichier, écrite en hexadécimal ; recalculée et comparée avant chaque usage.",
+      "data": "Le contenu exact du fichier de données (jeu d'apprentissage, historique téléchargé).",
+      "source": "ai-service, risk-lab et market-engine (manifestes des jeux de données, MLflow).",
+      "standard": "NIST FIPS 180-4, Secure Hash Standard (SHA-256), 2015."
     },
     {
       "code": "gearing",
@@ -871,10 +871,10 @@
       "example": "Une provision de 1 000 avec une erreur de 150 peut raisonnablement valoir 700 ou 1 300.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Écart-type de la provision Chain-Ladder, tiré de la dispersion des rapports de développement autour de leur moyenne, sans supposer de loi ; calculé par le paquet chainladder.",
+      "data": "Les triangles livrés avec le paquet chainladder (RAA, GenIns, UK Motor) ou le triangle synthétique signalé.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.",
+      "standard": "F-ACT-11 ; T. Mack, « Distribution-free Calculation of the Standard Error of Chain Ladder Reserve Estimates », ASTIN Bulletin 23(2), 1993."
     },
     {
       "code": "data-source-state",
@@ -883,10 +883,10 @@
       "example": "Un flux d'actualités relu toutes les 15 minutes passe « en retard » après 2 heures sans lecture.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "À jour si la dernière collecte réussie date de moins que la cadence annoncée de la source ; en retard au-delà ; jamais relevée sans collecte. Import ponctuel et calcul interne : sans retard.",
+      "data": "La date de la dernière collecte réussie de chaque source et sa cadence déclarée.",
+      "source": "Tenu par market-engine (le moteur de marché), registre des sources de données.",
+      "standard": "Règle d'or 19 (ADR-034) ; W3C, PROV-O: The PROV Ontology, recommandation, 2013 (provenance d'une donnée)."
     },
     {
       "code": "atr",
@@ -931,10 +931,10 @@
       "example": "Le « Portefeuille d'exemple » de chaque compte : 100 000 USD virtuels, des positions ouvertes et fermées, des ordres en attente et leur historique.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Portefeuille, backtest ou analyse créés par task seed au nom du compte, avec les mêmes règles que vos ordres (argent virtuel, modèle d'exécution unique) ; étiquetés « Exemple ».",
+      "data": "Les cours du fil au moment de la création et le modèle d'exécution unique.",
+      "source": "Créé par la préparation de la plateforme (core-api (le cœur de la plateforme) et market-engine (le moteur de marché)).",
+      "standard": "ADR-045 ; ADR-107 D4 (un exemple exécuté hors du mode réel est retiré et remplacé)."
     },
     {
       "code": "fiscal-year",
@@ -943,10 +943,10 @@
       "example": "Exercice 2025 : du 1er janvier au 31 décembre 2025.",
       "category": "FUNDAMENTAL_ANALYSIS",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Les chiffres de l'exercice sont repris du dépôt de l'entreprise, avec la date de clôture de l'exercice déclarée.",
+      "data": "Les comptes annuels déposés (SEC EDGAR 10-K, rapports ESEF).",
+      "source": "market-engine, fondamentaux des entreprises.",
+      "standard": "SEC, Form 10-K (exercice fiscal déclaré) ; IAS 1, Présentation des états financiers, § 36 (période de 12 mois)."
     },
     {
       "code": "expected-shortfall",
@@ -955,10 +955,10 @@
       "example": "VaR 1 500 USD, Expected Shortfall 2 100 USD : les mauvais jours, la perte moyenne est de 2 100 USD.",
       "category": "RISK",
       "lessonSlug": "value-at-risk",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Moyenne des pertes des journées au-delà de la VaR au même niveau de confiance ; à 95 % sur 252 rendements, moyenne des 13 pires pertes. Un nombre positif est une perte.",
+      "data": "Les rendements journaliers du portefeuille d'aujourd'hui sur 252 séances (simulation historique).",
+      "source": "Calculé par market-engine (le moteur de marché), module de VaR.",
+      "standard": "F-RSK-02 ; P. Artzner et al., « Coherent Measures of Risk », Mathematical Finance 9(3), 1999 ; Comité de Bâle, Minimum capital requirements for market risk (BCBS d457), 2019."
     },
     {
       "code": "market-exposure",
@@ -979,10 +979,10 @@
       "example": "Deux contrats suivis six mois chacun font 1 année d'exposition.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Somme des durées de couverture des contrats, en années (un contrat suivi six mois compte 0,5) ; elle divise les sinistres pour donner la fréquence.",
+      "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
+      "standard": "F-ACT-01 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019."
     },
     {
       "code": "profit-factor",
@@ -993,7 +993,7 @@
       "lessonSlug": null,
       "method": "Somme des résultats positifs ÷ valeur absolue de la somme des résultats négatifs, nets de tous les coûts.",
       "data": "Les positions refermées du backtest.",
-      "source": "market-engine, moteur de backtest (domain/backtest/performance.py).",
+      "source": "Calculé par le moteur de backtest de market-engine (le moteur de marché).",
       "standard": "F-STR-13."
     },
     {
@@ -1015,10 +1015,10 @@
       "example": "« Le marché tranquille » : la Brasserie Lumen, entreprise inventée de Valmont, gagne 3 % en 10 séances.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Entreprises, pays et chiffres inventés pour isoler un mécanisme ; aucune valeur n'est un cours ni une statistique réels.",
+      "data": "Les paramètres écrits du scénario ou du niveau (phases, chocs, bruit centré).",
+      "source": "market-engine, scénarios et Salle des jeux.",
+      "standard": "ADR-049 D3 (étiquette « Fictif ») ; règle d'or 19 (catégorie « simulée »)."
     },
     {
       "code": "bid-ask-spread",
@@ -1051,10 +1051,10 @@
       "example": "Sur un sinistre de 300 EUR, une franchise de 150 EUR laisse 150 EUR à l'assureur.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Le coût pris en charge est min(sinistre, plafond) − franchise s'il est positif ; un sinistre sous la franchise ne coûte rien à l'assureur.",
+      "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Franchise réglée à l'écran.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
+      "standard": "F-ACT-03 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019, chap. 8."
     },
     {
       "code": "coupon-frequency",
@@ -1075,10 +1075,10 @@
       "example": "0,5 : un saut tous les deux ans en moyenne.",
       "category": "SIMULATION",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Paramètre λ du processus de Poisson des sauts du modèle de Merton : nombre moyen de sauts par an.",
+      "data": "Réglé par l'administrateur ; valeurs par défaut documentées dans les paramètres des modèles de prix.",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (modèle de Merton).",
+      "standard": "F-MKT-02 ; R. C. Merton, « Option Pricing When Underlying Stock Returns Are Discontinuous », Journal of Financial Economics 3(1-2), 1976."
     },
     {
       "code": "claim-frequency",
@@ -1087,10 +1087,10 @@
       "example": "4 007 sinistres pour 52 703 années d'exposition donnent 7,6 %.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Fréquence = nombre de sinistres / années d'exposition, sur le portefeuille ou par groupe de contrats ; prévue contrat par contrat par un modèle de Poisson.",
+      "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
+      "standard": "F-ACT-01 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019."
     },
     {
       "code": "profit-since-start",
@@ -1099,10 +1099,10 @@
       "example": "Valeur totale 101 500 USD, capital initial 100 000 USD : +1 500 USD, soit +1,5 %.",
       "category": "TRADING",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Valeur totale (liquidités + valeur investie) moins capital initial ; repart de zéro à une réinitialisation.",
+      "data": "Les liquidités, les positions au dernier cours et le capital initial du portefeuille.",
+      "source": "Calculé par core-api (le cœur de la plateforme), résumé du portefeuille.",
+      "standard": "F-TRD-02."
     },
     {
       "code": "slippage",
@@ -1123,10 +1123,10 @@
       "example": "Call de delta 0,52 : si l'action gagne 1, le call gagne environ 0,52 ; de theta −0,012, il perd environ 0,012 par jour.",
       "category": "DERIVATIVES",
       "lessonSlug": "les-options",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Dérivées du prix de Black et Scholes : delta = ∂V/∂S, gamma = ∂²V/∂S², vega = ∂V/∂σ, theta = ∂V/∂t, rho = ∂V/∂r.",
+      "data": "Les mêmes entrées que le prix : cours, prix d'exercice, échéance, volatilité historique, taux continu.",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab (dérivées du modèle de Black et Scholes).",
+      "standard": "F-OPT-02 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 19."
     },
     {
       "code": "price-history",
@@ -1147,10 +1147,10 @@
       "example": "Clôtures journalières de Coca-Cola depuis le 03/01/2007, récupérées sur Yahoo Finance le 27/10/2026.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Clôtures et volumes journaliers téléchargés chez la source citée, contrôlés (erreurs des devises corrigées, F-MKT-14), puis importés tels quels.",
+      "data": "Les fichiers de task data:download (Yahoo Finance, Trésor américain, BCE, Bundesbank), avec leur manifeste et leur date de récupération.",
+      "source": "Importé par market-engine (le moteur de marché) depuis les fichiers téléchargés.",
+      "standard": "ADR-007 D9 ; règle d'or 19 (source, date, licence) ; data/raw/README.md."
     },
     {
       "code": "synthetic-history",
@@ -1159,10 +1159,10 @@
       "example": "5 ans de bougies synthétiques pour un instrument ajouté aujourd'hui, raccordées à son prix du jour.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Clôtures reconstruites à rebours depuis le prix de référence par le modèle de l'instrument, avec une graine fixe ; volume nul ; étiquetées « Synthétique ».",
+      "data": "Le prix de référence de l'instrument, sa volatilité et ses corrélations par défaut.",
+      "source": "Construit par market-engine (le moteur de marché) quand l'historique réel manque.",
+      "standard": "F-MKT-12 ; règle d'or 6 (étiquette « Synthétique »)."
     },
     {
       "code": "ibnr-reserve",
@@ -1171,10 +1171,10 @@
       "example": "Une charge finale estimée à 1 200 pour 1 000 déjà connus donne 200 d'IBNR.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Provision IBNR = charge finale estimée (Chain-Ladder ou Bornhuetter-Ferguson) − montants déjà connus, par année de survenance.",
+      "data": "Les triangles livrés avec le paquet chainladder (RAA, GenIns, UK Motor) ou le triangle synthétique signalé.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.",
+      "standard": "F-ACT-10 et F-ACT-12 ; M. V. Wüthrich et M. Merz, Stochastic Claims Reserving Methods in Insurance, Wiley, 2008."
     },
     {
       "code": "ijara",
@@ -1183,10 +1183,10 @@
       "example": "16 % du portefeuille des banques islamiques tunisiennes en 2024.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Le portefeuille Ijara est repris du bilan publié de la banque islamique et compté parmi ses financements (avec Mourabaha et les autres financements).",
+      "data": "Les comptes publiés des banques islamiques (rapports annuels, poste « Ijara »).",
+      "source": "Repris des comptes publiés par risk-lab (le laboratoire de risque).",
+      "standard": "AAOIFI, Shari'ah Standard No. 9, Ijarah and Ijarah Muntahia Bittamleek ; F-ST-01."
     },
     {
       "code": "feature-importance",
@@ -1195,10 +1195,10 @@
       "example": "Volatilité sur 20 séances : 0,4 point en moyenne ; volume relatif : 0,05 point. Le modèle regarde surtout la volatilité.",
       "category": "ARTIFICIAL_INTELLIGENCE",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Moyenne, sur toutes les prévisions de la période de test, de la valeur absolue de la contribution SHAP de chaque variable.",
+      "data": "Les contributions SHAP calculées sur chaque prévision hors échantillon du modèle retenu.",
+      "source": "Calculé par ai-service (le service d'IA), explications des prévisions.",
+      "standard": "F-AI-05 ; S. M. Lundberg et S.-I. Lee, « A Unified Approach to Interpreting Model Predictions », NeurIPS 30, 2017."
     },
     {
       "code": "stock-index",
@@ -1231,10 +1231,10 @@
       "example": "Un Gini de 0,37 classe mieux les contrats qu'un Gini de 0,31.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Gini = 1 − 2 × aire sous la courbe de Lorenz du tarif ; 0 pour un tarif qui ne classe rien.",
+      "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Contrats de test, classés selon la prime prédite.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
+      "standard": "F-ACT-05 ; E. W. Frees, G. Meyers et A. D. Cummings, « Summarizing Insurance Scores Using a Gini Index », JASA 106(495), 2011."
     },
     {
       "code": "benchmark-index",
@@ -1243,10 +1243,10 @@
       "example": "Portefeuille en livres sterling : comparé à l'Euro Stoxx 50, l'indice suivi le plus proche.",
       "category": "RISK",
       "lessonSlug": "sharpe-et-sortino",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Choix par la devise de référence du portefeuille : S&P 500 (USD), Euro Stoxx 50 (EUR), TUNINDEX (TND) ; pour une autre devise, l'indice le plus proche, signalé à l'écran.",
+      "data": "Les clôtures journalières réelles de l'indice (historique Yahoo Finance, puis fil Réel différé).",
+      "source": "Choisi par market-engine (le moteur de marché) selon la devise du portefeuille.",
+      "standard": "F-PRF-03 et F-RSK-07 ; CFA Institute, Global Investment Performance Standards (GIPS) 2020, comparaison à un indice de référence."
     },
     {
       "code": "inflation",
@@ -1315,10 +1315,10 @@
       "example": "Ligne 2 : achat de 10 AAPL, −2 502,00 USD ; liquidités après le mouvement : 97 498,00 USD.",
       "category": "TRADING",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Une ligne par mouvement de liquidités (capital, achat, vente, frais, réinitialisation), avec les liquidités après ; une base refuse toute modification ou suppression (déclencheur).",
+      "data": "Les mouvements du portefeuille, dans leur ordre d'écriture.",
+      "source": "Tenu par core-api (le cœur de la plateforme), journal en ajout seul du portefeuille.",
+      "standard": "SEC-04 ; ADR-012 D7 ; principe comptable du journal à entrées non effaçables."
     },
     {
       "code": "good-till-cancelled",
@@ -1363,10 +1363,10 @@
       "example": "Si LIME et SHAP désignent tous deux le RSI sur 14 séances comme la variable principale, l'explication est solide.",
       "category": "ARTIFICIAL_INTELLIGENCE",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Autour d'une prévision, des exemples voisins sont tirés, le modèle les prédit, et une régression linéaire pondérée par la proximité les imite ; ses coefficients sont les poids de LIME.",
+      "data": "La prévision expliquée, ses variables et un échantillon de voisins tirés avec une graine fixe.",
+      "source": "Calculé par ai-service (le service d'IA), explications des prévisions et des décisions de l'agent (bibliothèque libre lime).",
+      "standard": "F-AI-05 ; M. T. Ribeiro, S. Singh et C. Guestrin, « \"Why Should I Trust You?\" Explaining the Predictions of Any Classifier », ACM KDD, 2016."
     },
     {
       "code": "risk-limit",
@@ -1375,10 +1375,10 @@
       "example": "Avertissement à 40 %, blocage à 60 % par instrument : avec 10 000 USD, porter Coca-Cola à 4 500 USD (45 %) passe avec un avertissement ; à 6 500 USD (65 %), l'achat est bloqué.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Part du portefeuille après l'ordre comparée à deux seuils par limite : avertissement (feu orange, ordre possible) et blocage (ordre qui alourdit la part refusé).",
+      "data": "Les limites en vigueur (plateforme et compte), la composition avant et après l'ordre, la VaR.",
+      "source": "Contrôlé par core-api (le cœur de la plateforme), contrôle du risque avant l'ordre.",
+      "standard": "F-RSK-11 ; Comité de Bâle, Principles for effective risk data aggregation and risk reporting (BCBS 239), 2013."
     },
     {
       "code": "available-cash",
@@ -1411,10 +1411,10 @@
       "example": "La paire EUR/USD s'échange 24 h sur 24, 5 jours sur 7, sans bourse centrale.",
       "category": "MARKETS",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Un instrument traité de gré à gré n'a pas de place de cotation : il n'est pas placé sur la carte des places, et ses horaires sont ceux de son calendrier dans le catalogue.",
+      "data": "Le catalogue des instruments (devises, emprunts d'État) et leur calendrier.",
+      "source": "market-engine, catalogue et calendriers.",
+      "standard": "ADR-009 ; Banque des règlements internationaux, Triennial Central Bank Survey (marché des changes de gré à gré)."
     },
     {
       "code": "market-closed",
@@ -1423,10 +1423,10 @@
       "example": "À 22:00 à Paris, Euronext est fermée : Airbus garde le cours de sa clôture de 17:30.",
       "category": "MARKETS",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Selon le calendrier de chaque place (heures de séance, jours fériés, fuseau), l'instrument est dit fermé hors séance ; le dernier cours reste celui de la clôture.",
+      "data": "Les calendriers des places (data/seeds/calendriers) et l'heure du moment.",
+      "source": "market-engine, calendriers des places ; core-api, ordres mis en attente.",
+      "standard": "ADR-009 (catalogue élargi et calendriers) ; horaires publiés par chaque place."
     },
     {
       "code": "premium-margin",
@@ -1435,10 +1435,10 @@
       "example": "100 EUR de primes et 70 EUR de sinistres attendus laissent 30 EUR de marge.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Marge = primes collectées − sinistres attendus, sur le portefeuille de contrats.",
+      "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Primes du tarif retenu.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
+      "standard": "F-ACT-08."
     },
     {
       "code": "net-margin",
@@ -1447,10 +1447,10 @@
       "example": "455 MDT de marge pour 12 378 MDT d'actifs donnent 3,7 %.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Marge nette = marge d'intérêt (ou de financement) / total actif, sur le bilan de fin d'année ; sous scénario, recalculée après le choc de taux.",
+      "data": "Les comptes publiés de la banque (BCT, EBA, rapports annuels).",
+      "source": "Calculé par risk-lab (le laboratoire de risque) : indicateurs des comptes publiés, puis chaîne du stress test.",
+      "standard": "F-ST-01 et F-ST-06 ; FMI, Financial Soundness Indicators Compilation Guide, 2019."
     },
     {
       "code": "commodity",
@@ -1459,10 +1459,10 @@
       "example": "Un baril de pétrole WTI à 70 USD : 100 barils valent 7 000 USD.",
       "category": "MARKETS",
       "lessonSlug": "fiche-matieres-premieres",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "En mode Simulé, prix suivant un processus d'Ornstein-Uhlenbeck (retour vers un prix de long terme) ; en mode Réel différé, cours du contrat à terme le plus proche.",
+      "data": "Les paramètres réglés par l'administrateur ; les cotations différées de Yahoo Finance (contrats à terme du CME, de l'ICE).",
+      "source": "market-engine (le moteur de marché) : modèles de prix en mode Simulé, fil de cotations en mode Réel différé.",
+      "standard": "F-MKT-03 ; E. S. Schwartz, « The Stochastic Behavior of Commodity Prices », Journal of Finance 52(3), 1997."
     },
     {
       "code": "data-mode",
@@ -1495,10 +1495,10 @@
       "example": "Action à 100, prix d'exercice 100, échéance 1 an, volatilité 20 %, taux 0 % : un call vaut environ 7,97.",
       "category": "DERIVATIVES",
       "lessonSlug": "les-options",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "C = S·N(d1) − K·e^(−rT)·N(d2) pour un call, P = K·e^(−rT)·N(−d2) − S·N(−d1) pour un put, avec d1 = (ln(S/K) + (r + σ²/2)T)/(σ√T) et d2 = d1 − σ√T.",
+      "data": "Le dernier cours de l'actif, le prix d'exercice, l'échéance en années, la volatilité historique annualisée et le taux continu de la devise (F-OPT-03).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab (modèle de Black et Scholes).",
+      "standard": "F-OPT-01 ; F. Black et M. Scholes, Journal of Political Economy 81(3), 1973 ; R. C. Merton, Bell Journal of Economics 4(1), 1973."
     },
     {
       "code": "vasicek-model",
@@ -1555,10 +1555,10 @@
       "example": "Cours de 120 aujourd'hui, de 100 il y a 60 séances : momentum de +20 %.",
       "category": "TECHNICAL_ANALYSIS",
       "lessonSlug": "moyennes-mobiles",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Momentum(t) = clôture(t) / clôture(t − n) − 1 ; la stratégie reste investie tant qu'il est positif.",
+      "data": "Les clôtures journalières de l'instrument.",
+      "source": "Calculé par le moteur de backtest de market-engine (le moteur de marché).",
+      "standard": "F-STR-01 ; N. Jegadeesh et S. Titman, « Returns to Buying Winners and Selling Losers », Journal of Finance 48(1), 1993."
     },
     {
       "code": "order-amount",
@@ -1579,10 +1579,10 @@
       "example": "65 % du portefeuille des banques islamiques tunisiennes en 2024.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Le portefeuille Mourabaha est repris du bilan publié ; sous un choc de taux, sa marge, fixée au contrat, ne bouge pas.",
+      "data": "Les comptes publiés des banques islamiques (poste « Mourabaha »).",
+      "source": "Repris des comptes publiés par risk-lab (le laboratoire de risque), puis recalculé par la chaîne du stress test (choc de taux).",
+      "standard": "F-ST-06 ; AAOIFI, Shari'ah Standard No. 8, Murabahah."
     },
     {
       "code": "ema",
@@ -1591,10 +1591,10 @@
       "example": "EMA 3 (poids 0,5) : à 11, une clôture à 13 la porte à 0,5 × 13 + 0,5 × 11 = 12.",
       "category": "TECHNICAL_ANALYSIS",
       "lessonSlug": "moyennes-mobiles",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "EMA(t) = α × clôture(t) + (1 − α) × EMA(t − 1), avec α = 2 / (n + 1), amorcée par la moyenne simple des n premières clôtures.",
+      "data": "Les clôtures des bougies de l'instrument, à l'intervalle affiché.",
+      "source": "market-engine, indicateurs techniques ; interface, graphique des cours.",
+      "standard": "F-ANA-01 ; J. J. Murphy, Technical Analysis of the Financial Markets, NYIF, 1999, chap. 9."
     },
     {
       "code": "sma",
@@ -1615,10 +1615,10 @@
       "example": "Sur 252 séances, à 95 %, environ 13 séances dépassent la VaR.",
       "category": "RISK",
       "lessonSlug": "value-at-risk",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Niveau α de la VaR et de l'ES : la queue compte ⌈n × (1 − α)⌉ séances ; Floorlight affiche 95 % à 1 jour.",
+      "data": "Les rendements journaliers du portefeuille d'aujourd'hui sur 252 séances.",
+      "source": "Calculé par market-engine (le moteur de marché), module de VaR.",
+      "standard": "F-RSK-02 ; P. Jorion, Value at Risk, 3e éd., McGraw-Hill, 2007 ; CLAUDE.md § 9 (niveau et horizon toujours affichés)."
     },
     {
       "code": "credit-rating",
@@ -1663,10 +1663,10 @@
       "example": "Une obligation de 1 000 EUR à 3 % rapporte 30 EUR par an, puis rend les 1 000 EUR à l'échéance.",
       "category": "MARKETS",
       "lessonSlug": "fiche-obligations",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Prix = somme des coupons et du remboursement actualisés ; en mode Réel différé, actualisés aux taux de la courbe officielle plus l'écart de crédit de l'émetteur.",
+      "data": "Le coupon, l'échéance, la valeur de remboursement et l'écart de crédit de chaque obligation du catalogue ; la courbe officielle du jour.",
+      "source": "Calculé par market-engine (le moteur de marché), prix des obligations sur la courbe officielle.",
+      "standard": "F-MKT-06 et F-ANA-11 ; F. J. Fabozzi, Bond Markets, Analysis, and Strategies, 10e éd., 2021."
     },
     {
       "code": "supply-demand",
@@ -1687,10 +1687,10 @@
       "example": "Avec un rendement attendu de 5 % et 10 % et des volatilités de 10 % et 20 %, sans lien : 55 % et 45 %.",
       "category": "ARTIFICIAL_INTELLIGENCE",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Parts w qui maximisent μ·w − (λ/2) wᵀΣw, avec Σw = 1, 0 ≤ w ≤ plafond, λ = 4 ; résolu par SLSQP.",
+      "data": "Les rendements attendus du score des actifs et la covariance annuelle (Ledoit-Wolf sur 252 séances).",
+      "source": "Calculé par ai-service (le service d'IA), module d'optimisation de portefeuille.",
+      "standard": "F-AI-15 ; H. Markowitz, « Portfolio Selection », Journal of Finance 7(1), 1952."
     },
     {
       "code": "call-option",
@@ -1699,10 +1699,10 @@
       "example": "Call de prix d'exercice 100 payé 4 : si l'actif finit à 110, il rapporte 110 − 100 − 4 = 6 par action.",
       "category": "DERIVATIVES",
       "lessonSlug": "les-options",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "À l'échéance, le call vaut max(S − K, 0) ; avant, son prix est celui de Black et Scholes ; le gain net retire la prime payée.",
+      "data": "Le cours de l'actif, le prix d'exercice choisi, l'échéance, la volatilité historique et le taux de la devise.",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
+      "standard": "F-OPT-01 et F-EDU-19 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 10."
     },
     {
       "code": "put-option",
@@ -1711,10 +1711,10 @@
       "example": "Put de prix d'exercice 100 payé 3 : si l'actif finit à 90, il rapporte 100 − 90 − 3 = 7 par action.",
       "category": "DERIVATIVES",
       "lessonSlug": "les-options",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "À l'échéance, le put vaut max(K − S, 0) ; avant, son prix est celui de Black et Scholes ; le gain net retire la prime payée.",
+      "data": "Le cours de l'actif, le prix d'exercice choisi, l'échéance, la volatilité historique et le taux de la devise.",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab (modèle de Black et Scholes).",
+      "standard": "F-OPT-01 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 10."
     },
     {
       "code": "limit-order",
@@ -1747,10 +1747,10 @@
       "example": "Achat limité à 245 USD alors que le cours est à 250 USD : l'ordre attend.",
       "category": "TRADING",
       "lessonSlug": "passer-son-premier-ordre",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Un ordre accepté reste en attente tant que la place est fermée ou que sa limite ou son seuil n'est pas atteint ; chaque nouveau cours le réexamine.",
+      "data": "Les ordres du compte, les derniers cours et les calendriers des places.",
+      "source": "Tenu par core-api (le cœur de la plateforme), exécution des ordres.",
+      "standard": "F-TRD-07 ; ADR-012 ; ADR-107 D2 (un ordre posé dans un autre mode est suspendu)."
     },
     {
       "code": "day-order",
@@ -1771,10 +1771,10 @@
       "example": "1 234 ordres, dont 1 200 exécutés et 4 refusés : les autres attendent leur prix.",
       "category": "TRADING",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Compte des ordres créés depuis minuit UTC, répartis entre exécutés, en attente et refusés par le contrôle du risque.",
+      "data": "Les ordres de tous les clients de la population choisie, lus dans la base de core-api.",
+      "source": "core-api, statistiques de l'administration (module admin).",
+      "standard": "Définition interne de Floorlight (ADM-09) ; statuts d'ordre de CLAUDE.md § 8."
     },
     {
       "code": "stop-order",
@@ -1819,10 +1819,10 @@
       "example": "10 actions payées 1 001 USD frais compris, qui valent 1 210 USD au dernier cours : +209 USD latents.",
       "category": "TRADING",
       "lessonSlug": "suivre-son-portefeuille",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Valeur au dernier cours, convertie au taux du moment, moins la base de coût de la quantité ouverte (frais d'achat compris), en montant et en pourcentage de la base.",
+      "data": "Les positions ouvertes, leurs bases de coût, les derniers cours et les taux de change.",
+      "source": "Calculé par core-api (le cœur de la plateforme), valorisation de chaque position.",
+      "standard": "F-TRD-11 ; F-TRD-09 (base de coût)."
     },
     {
       "code": "realized-pnl",
@@ -1831,10 +1831,10 @@
       "example": "Vente de 5 actions pour 649,35 USD nets, qui avaient coûté 550,55 USD : +98,80 USD réalisés.",
       "category": "TRADING",
       "lessonSlug": "suivre-son-portefeuille",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "À chaque vente : part du flux de la vente (montant moins frais, en devise du portefeuille) moins la part de la base de coût libérée (coût moyen pondéré) ; comprend les frais et l'effet de change.",
+      "data": "Les exécutions de vente, la base de coût de la position et les taux de change du moment.",
+      "source": "Calculé par core-api (le cœur de la plateforme) à chaque vente, dans le journal du portefeuille.",
+      "standard": "F-TRD-09 ; méthode du coût moyen pondéré."
     },
     {
       "code": "currency-pair",
@@ -1855,10 +1855,10 @@
       "example": "Deux lignes sans lien, à 10 % et 20 % de volatilité : 2/3 du capital sur la première, 1/3 sur la seconde.",
       "category": "ARTIFICIAL_INTELLIGENCE",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Parts telles que chaque ligne porte 1/n du risque total, trouvées par descente cyclique sur les coordonnées.",
+      "data": "La covariance annuelle des lignes (Ledoit-Wolf sur 252 rendements logarithmiques).",
+      "source": "Calculé par ai-service (le service d'IA), module d'optimisation de portefeuille.",
+      "standard": "F-AI-14 ; S. Maillard, T. Roncalli et J. Teïletche, Journal of Portfolio Management 36(4), 2010."
     },
     {
       "code": "position-weight",
@@ -1879,10 +1879,10 @@
       "example": "Deux lignes à parts égales, à 10 % et 20 % de volatilité : 20 % et 80 % du risque.",
       "category": "ARTIFICIAL_INTELLIGENCE",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Contribution de chaque ligne au risque du portefeuille : poids × (covariance × poids) de la ligne / variance du portefeuille ; les parts font 100 %.",
+      "data": "Les poids des positions et la covariance annuelle (Ledoit-Wolf sur 252 rendements logarithmiques).",
+      "source": "Calculé par ai-service (le service d'IA), optimisation de portefeuille (parité de risque) et décomposition d'une proposition.",
+      "standard": "F-AI-14 et F-AI-20 ; S. Maillard, T. Roncalli et J. Teïletche, « The Properties of Equally Weighted Risk Contribution Portfolios », Journal of Portfolio Management 36(4), 2010."
     },
     {
       "code": "tick-size",
@@ -1927,10 +1927,10 @@
       "example": "120 séances de formation pour estimer bêta, la moyenne et l'écart-type de l'écart, puis 1 an de trading.",
       "category": "SIMULATION",
       "lessonSlug": "couverture-et-paires",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Les premières séances de la période réservées à l'estimation (moyenne et écart de la paire, ratio de couverture) ; la stratégie n'agit qu'ensuite, sur des séances que le modèle n'a pas vues.",
+      "data": "Les clôtures journalières des deux instruments sur la période de formation.",
+      "source": "Calculé par market-engine (le moteur de marché), trading de paires et couverture.",
+      "standard": "F-STR-07 et F-STR-06 ; E. Gatev, W. N. Goetzmann et K. G. Rouwenhorst, « Pairs Trading », Review of Financial Studies 19(3), 2006."
     },
     {
       "code": "rating-outlook",
@@ -1963,10 +1963,10 @@
       "example": "Avec un plafond de 200 EUR, un sinistre de 300 EUR coûte 200 EUR à l'assureur.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Le coût pris en charge est min(sinistre, plafond) − franchise s'il est positif ; la part couverte est la moyenne de ce coût sur les sinistres observés, rapportée à leur coût moyen.",
+      "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Plafond et franchise réglés à l'écran.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
+      "standard": "F-ACT-03 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019, chap. 8."
     },
     {
       "code": "day-low",
@@ -1999,10 +1999,10 @@
       "example": "5 points de base de 250 USD : 0,05 % × 250 = 0,125 USD.",
       "category": "TRADING",
       "lessonSlug": "lire-un-prix",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "1 point de base = 0,01 % = 0,0001 ; un écart de taux ou de prix en points de base est la différence × 10 000.",
+      "data": "Les taux, écarts de crédit et sensibilités affichés (DV01, écart de crédit d'une obligation).",
+      "source": "Convention des calculs d'obligations de market-engine (le moteur de marché) : 1 point de base = 0,0001.",
+      "standard": "F-RSK-10 ; F. J. Fabozzi, Bond Markets, Analysis, and Strategies, 10e éd., Pearson, 2021."
     },
     {
       "code": "percentage-point",
@@ -2011,10 +2011,10 @@
       "example": "De 3 % à 3,5 %, le taux monte de 0,5 point, soit une hausse relative de 16,7 %.",
       "category": "MACROECONOMICS",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Écart = taux(t) − taux(t − 1), affiché × 100 en points ; à distinguer de la variation relative (écart / ancien taux).",
+      "data": "Les taux et pourcentages publiés (taux directeurs, inflation, chômage).",
+      "source": "market-engine, official-data ; interface, formatage.",
+      "standard": "F-MAC-01."
     },
     {
       "code": "portfolio",
@@ -2059,22 +2059,22 @@
       "example": "Une prime pure de 70 EUR avec 30 % de chargements donne 100 EUR, et non 91 EUR.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Prime commerciale = prime pure / (1 − part des frais − part du bénéfice).",
+      "data": "La prime pure du contrat et les chargements réglés à l'écran (frais, bénéfice).",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
+      "standard": "F-ACT-04 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019."
     },
     {
       "code": "option-premium",
       "term": "Prime d'une option",
-      "definition": "Prix payé par l'acheteur d'une option à son vendeur ; c'est tout ce que l'acheteur peut perdre.",
+      "definition": "Prix payé par l'acheteur d'une option, call ou put, à son vendeur ; c'est tout ce que l'acheteur peut perdre.",
       "example": "Prime de 4 par action sur 100 actions : 400 payés, la perte maximale de l'acheteur.",
       "category": "DERIVATIVES",
       "lessonSlug": "les-options",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Prix de l'option au moment de l'achat, donné par Black et Scholes pour un call ou un put européen ; multiplié par la quantité, il est la perte maximale de l'acheteur.",
+      "data": "Le cours de l'actif, le prix d'exercice, l'échéance, la volatilité historique et le taux de la devise.",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab (modèle de Black et Scholes).",
+      "standard": "F-OPT-01 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 10 et 15."
     },
     {
       "code": "pure-premium",
@@ -2083,10 +2083,10 @@
       "example": "0,08 sinistre par an à 1 900 EUR donne une prime pure de 152 EUR.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Prime pure = fréquence annuelle attendue × coût moyen attendu d'un sinistre, par contrat ; estimées par deux modèles séparés.",
+      "data": "Les contrats du jeu actuariel, leurs sinistres (nombre et montant) et leur exposition.",
+      "source": "risk-lab, tarification actuarielle.",
+      "standard": "S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019 ; modèle fréquence-coût."
     },
     {
       "code": "expected-price",
@@ -2107,10 +2107,10 @@
       "example": "Une obligation à 4 % sur 10 ans, actualisée au taux de 4,5 % de la courbe : prix d'environ 96,0.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Prix d'une obligation : ses flux (coupons, remboursement) actualisés aux taux zéro de la courbe officielle du jour, plus l'écart de crédit de l'émetteur ; daté de midi UTC du jour de la courbe.",
+      "data": "La dernière courbe officielle publiée (Trésor américain, BCE, Bundesbank), ajustée par Nelson-Siegel, et les caractéristiques de l'obligation.",
+      "source": "Calculé par market-engine (le moteur de marché) sur la courbe officielle du jour (mode Réel différé).",
+      "standard": "F-MKT-04 et F-MKT-06 ; C. R. Nelson et A. F. Siegel, Journal of Business 60(4), 1987 ; règle d'or 19 (ADR-034)."
     },
     {
       "code": "long-term-price",
@@ -2119,10 +2119,10 @@
       "example": "100 USD le baril : un pétrole à 120 USD tend à redescendre.",
       "category": "SIMULATION",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Niveau θ vers lequel le processus d'Ornstein-Uhlenbeck ramène le prix (ou son logarithme) d'une matière première.",
+      "data": "Réglé par l'administrateur ; par défaut le prix de référence de l'instrument.",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (processus d'Ornstein-Uhlenbeck).",
+      "standard": "F-MKT-03 ; E. S. Schwartz, « The Stochastic Behavior of Commodity Prices », Journal of Finance 52(3), 1997."
     },
     {
       "code": "strike-price",
@@ -2131,10 +2131,10 @@
       "example": "Un call de prix d'exercice 100 permet d'acheter à 100 une action qui en vaut 110.",
       "category": "DERIVATIVES",
       "lessonSlug": "les-options",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Choisi par l'utilisateur dans l'Option Lab ; il entre dans le prix (Black et Scholes) et dans le gain à l'échéance.",
+      "data": "Le prix d'exercice saisi et le cours de l'actif.",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab (modèle de Black et Scholes).",
+      "standard": "F-OPT-01 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 10."
     },
     {
       "code": "reference-price",
@@ -2203,10 +2203,10 @@
       "example": "Badge « Simulé » sur 91,16 USD : ce prix n'a été payé par personne sur un vrai marché.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Prix produit à chaque pas par le modèle de l'instrument : GBM, Merton à sauts, Ornstein-Uhlenbeck ou Nelson-Siegel pour les taux, chocs corrélés par Cholesky.",
+      "data": "Les paramètres réglés par l'administrateur et le dernier prix ; aucune cotation.",
+      "source": "Produit par les modèles de prix de market-engine (le moteur de marché), mode Simulé.",
+      "standard": "F-MKT-01 à F-MKT-05 ; règle d'or 19 (catégorie « simulée », étiquette « Simulé »)."
     },
     {
       "code": "ruin-probability",
@@ -2215,10 +2215,10 @@
       "example": "12 ruines sur 10 000 simulations donnent 0,12 %.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Capital(t) = capital de départ + t × primes nettes − charge cumulée ; part des simulations où il touche zéro une fin d'année, avec son intervalle de Wilson.",
+      "data": "Le nombre de contrats, la fréquence, la loi lognormale des coûts, la franchise, le plafond et le capital réglés.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), simulation de Monte Carlo à graine fixée.",
+      "standard": "F-ACT-14 et F-ACT-15 ; S. Asmussen et H. Albrecher, Ruin Probabilities, 2e éd., World Scientific, 2010."
     },
     {
       "code": "claim-probability",
@@ -2227,10 +2227,10 @@
       "example": "Une fréquence de 8 % par an donne une probabilité d'environ 7,7 %.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Probabilité d'au moins un sinistre dans l'année, estimée par un modèle de classification (régression logistique, arbres de décision) sur les contrats du portefeuille d'apprentissage.",
+      "data": "Les contrats du jeu actuariel (caractéristiques de l'assuré et du bien, exposition) et leurs sinistres de l'année.",
+      "source": "risk-lab, tarification actuarielle (ml/pricing).",
+      "standard": "S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019 (fréquence et probabilité de sinistre)."
     },
     {
       "code": "isolation-depth",
@@ -2239,10 +2239,10 @@
       "example": "Une séance ordinaire demande 11 coupes, un krach 6.",
       "category": "ARTIFICIAL_INTELLIGENCE",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Longueur moyenne du chemin qui isole la séance dans 100 arbres d'isolement construits par coupes aléatoires (graine 42) ; plus elle est courte, plus la séance est inhabituelle.",
+      "data": "Les variables journalières de l'instrument (celles de F-AI-01), sur au moins 252 séances passées ; forêt réentraînée chaque trimestre.",
+      "source": "Calculé par ai-service (le service d'IA), détection d'anomalies (Isolation Forest de la bibliothèque scikit-learn).",
+      "standard": "F-AI-08 ; F. T. Liu, K. M. Ting et Z.-H. Zhou, « Isolation Forest », IEEE ICDM, 2008."
     },
     {
       "code": "market-depth",
@@ -2287,10 +2287,10 @@
       "example": "Si A bouge en moyenne de 1,4 % quand B bouge de 1 %, le ratio vaut 1,4 : pour 10 000 USD de A, vendre 14 000 USD de B.",
       "category": "DERIVATIVES",
       "lessonSlug": "couverture-et-paires",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "h* = covariance(rendements de la position, rendements de la couverture) / variance(rendements de la couverture), estimé sur la période de formation.",
+      "data": "Les rendements journaliers simples de la position et de l'instrument de couverture sur la période de formation.",
+      "source": "Calculé par market-engine (le moteur de marché), module de couverture.",
+      "standard": "F-STR-05 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., 2021, chap. 3 (ratio de couverture de variance minimale)."
     },
     {
       "code": "sharpe-ratio",
@@ -2311,10 +2311,10 @@
       "example": "1 134 MDT de fonds propres pour 8 463 MDT d'actifs pondérés donnent 13,4 %.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Fonds propres réglementaires divisés par les actifs pondérés par les risques (crédit, marché, opérationnel) ; seuil de 10 % en Tunisie.",
+      "data": "Les comptes publiés de la banque et, sous scénario, les pertes et actifs pondérés projetés.",
+      "source": "Calculé par risk-lab (le laboratoire de risque) : indicateurs des comptes publiés, puis chaîne du stress test.",
+      "standard": "F-ST-01 ; Banque centrale de Tunisie, circulaire 2018-06 (normes d'adéquation des fonds propres) ; Comité de Bâle, Bâle III, 2010 (révisé 2011)."
     },
     {
       "code": "sortino-ratio",
@@ -2323,10 +2323,10 @@
       "example": "Même rendement que l'exemple de Sharpe, volatilité des baisses de 6 % : (8 % − 3 %) / 6 % = 0,83.",
       "category": "RISK",
       "lessonSlug": "sharpe-et-sortino",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "(252 × rendement journalier moyen − taux sans risque) ÷ semi-écart à la baisse annualisé : racine de la moyenne des carrés des écarts négatifs au taux sans risque journalier, × √252.",
+      "data": "Les rendements journaliers du portefeuille d'aujourd'hui sur 252 séances et le taux directeur de sa devise (0 sans taux suivi, dit à l'écran).",
+      "source": "Calculé par market-engine (le moteur de marché), mesures de risque du portefeuille.",
+      "standard": "F-RSK-05 ; F. A. Sortino et L. N. Price, « Performance Measurement in a Downside Risk Framework », Journal of Investing 3(3), 1994."
     },
     {
       "code": "loss-ratio",
@@ -2335,10 +2335,10 @@
       "example": "70 EUR de sinistres pour 100 EUR de primes donnent 70 %.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Ratio = sinistres / primes collectées, sur le portefeuille ou un groupe de contrats.",
+      "data": "Les contrats d'assurance automobile freMTPL2 (CASdatasets, échantillon de 100 000 contrats) : exposition, caractéristiques, sinistres. Primes du tarif retenu.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de tarification actuarielle.",
+      "standard": "F-ACT-08 ; S. A. Klugman, H. H. Panjer et G. E. Willmot, Loss Models, 5e éd., Wiley, 2019."
     },
     {
       "code": "real-delayed",
@@ -2347,10 +2347,10 @@
       "example": "Cours de 21:00:02 affiché à 21:15 : il est différé de 15 minutes.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Cours relevé chez le fournisseur par intervalles et publié avec l'heure du cours chez lui ; le délai propre de la place est affiché quand il est publié.",
+      "data": "Les cotations de Yahoo Finance (actions, indices, devises, matières premières) et de la BCT (dinar).",
+      "source": "Relevé par market-engine (le moteur de marché), mode Réel différé.",
+      "standard": "ADR-010 et ADR-034 (catégorie « cotation différée ») ; règle d'or 19."
     },
     {
       "code": "naive-baseline",
@@ -2383,10 +2383,10 @@
       "example": "Un portefeuille tombé à 82 000 USD repart à 100 000 USD ; la ligne « Réinitialisation, +18 000 USD » reste au journal.",
       "category": "TRADING",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Les ordres en attente sont annulés, les positions retirées sans être vendues et les liquidités remises au capital initial ; le journal garde tout.",
+      "data": "Le portefeuille, ses ordres et ses positions.",
+      "source": "Fait par core-api (le cœur de la plateforme), à la demande du titulaire du portefeuille.",
+      "standard": "ADR-012 D7."
     },
     {
       "code": "historical-replay",
@@ -2395,10 +2395,10 @@
       "example": "Rejeu du 02/01/2007 à ×1000 : une séance de 6 h 30 à New York passe en 23 secondes.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Horloge virtuelle partant d'une date passée, avancée à la vitesse réglée ; dans la journée, le prix suit un chemin contraint par l'ouverture, les extrêmes et la clôture réels.",
+      "data": "Les bougies journalières réelles de l'historique importé.",
+      "source": "Produit par market-engine (le moteur de marché), mode Rejeu historique.",
+      "standard": "F-MKT-15 et F-MKT-16 ; ADR-107 D2 (un ordre posé dans un autre mode n'y est jamais exécuté)."
     },
     {
       "code": "yield-to-maturity",
@@ -2457,7 +2457,7 @@
       "lessonSlug": null,
       "method": "Valeur à la dernière séance du mois ÷ valeur à la dernière séance du mois précédent − 1 ; le premier mois part du capital de départ.",
       "data": "La courbe de valeur, une valeur par séance.",
-      "source": "market-engine, moteur de backtest (domain/backtest/explanation.py).",
+      "source": "Calculé par le moteur de backtest de market-engine (le moteur de marché).",
       "standard": "F-STR-10 ; premier et dernier mois éventuellement partiels."
     },
     {
@@ -2503,10 +2503,10 @@
       "example": "Moyenne à 100, bande basse à 94 : achat à 93, revente quand le cours repasse 100.",
       "category": "TECHNICAL_ANALYSIS",
       "lessonSlug": "rsi-macd-bollinger",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Achat quand la clôture passe sous la bande basse de Bollinger (moyenne − k écarts-types), vente quand elle repasse au-dessus de sa moyenne mobile simple.",
+      "data": "Les clôtures journalières de l'instrument ; période et largeur des bandes réglées.",
+      "source": "Bibliothèque de stratégies de market-engine (le moteur de marché), jouée par son moteur de backtest.",
+      "standard": "F-ANA-04 et F-STR-03 ; J. Bollinger, Bollinger on Bollinger Bands, McGraw-Hill, 2001."
     },
     {
       "code": "jump-mean",
@@ -2515,10 +2515,10 @@
       "example": "−4 % : un saut fait en moyenne baisser le prix d'environ 4 %.",
       "category": "SIMULATION",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Moyenne de la taille logarithmique d'un saut du modèle de Merton (loi normale des sauts).",
+      "data": "Réglé par l'administrateur ; valeur par défaut documentée.",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (modèle de Merton).",
+      "standard": "F-MKT-02 ; R. C. Merton, Journal of Financial Economics 3(1-2), 1976."
     },
     {
       "code": "competition-score",
@@ -2527,10 +2527,10 @@
       "example": "Rendement +8 % et drawdown maximal 6 % : score = 8 − ½ × 6 = +5 points.",
       "category": "RISK",
       "lessonSlug": "sharpe-et-sortino",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Score = rendement − ½ × drawdown maximal, mesurés sur les valeurs du portefeuille de concours relevées chaque heure depuis l'inscription ; classement par score décroissant.",
+      "data": "Les valeurs relevées du portefeuille de concours (capital, puis chaque heure, puis la valeur finale).",
+      "source": "core-api, module challenges (classement de l'Arène).",
+      "standard": "F-ARN-01 ; ADR-026 D2 ; drawdown : F-RSK-06."
     },
     {
       "code": "diversification-score",
@@ -2541,7 +2541,7 @@
       "lessonSlug": "diversifier",
       "method": "Sur 100 : 50 points pour le nombre effectif de positions (1 ÷ HHI, jusqu'à 10), 25 pour les classes d'actifs détenues, 25 pour des corrélations faibles.",
       "data": "Les parts des positions, leurs classes d'actifs et les corrélations de leurs rendements.",
-      "source": "market-engine (domain/diversification.py).",
+      "source": "Calculé par market-engine (le moteur de marché), analyse de diversification.",
       "standard": "F-RSK-12 ; indice de Herfindahl-Hirschman (F-RSK-08)."
     },
     {
@@ -2611,10 +2611,10 @@
       "example": "10 000 USD d'obligations de duration modifiée 4,3 : DV01 ≈ 4,30 USD ; +1 point de taux ≈ −430 USD.",
       "category": "RISK",
       "lessonSlug": "taux-inflation-et-marches",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "DV01 = duration modifiée × prix × 0,0001 × quantité : la perte pour une hausse de 1 point de base de tous les taux.",
+      "data": "Les obligations détenues, leur prix, leur duration modifiée et leur quantité.",
+      "source": "Calculé par market-engine (le moteur de marché), analyse de risque des obligations du portefeuille.",
+      "standard": "F-RSK-10 ; F. J. Fabozzi, Bond Markets, Analysis, and Strategies, 10e éd., Pearson, 2021."
     },
     {
       "code": "news-sentiment",
@@ -2635,10 +2635,10 @@
       "example": "« 4/5 » : un service sur cinq ne répond plus, l'écran dit lequel.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Compte des services dont la dernière sonde Prometheus (up) répond, sur le nombre de services surveillés ; la disponibilité sur 24 h est la part des relevés où le service répondait.",
+      "data": "Les relevés up de Prometheus pour chaque service.",
+      "source": "Mesuré par Prometheus, lu par core-api (le cœur de la plateforme) pour l'écran de supervision.",
+      "standard": "Google, Site Reliability Engineering, O'Reilly, 2016, chap. 4 (objectifs de disponibilité)."
     },
     {
       "code": "breakeven-price",
@@ -2647,10 +2647,10 @@
       "example": "Call 100 payé 4 : seuil à 104 ; au-dessous, perte ; au-dessus, gain.",
       "category": "DERIVATIVES",
       "lessonSlug": "strategies-d-options",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Cours de l'actif à l'échéance où le gain de la stratégie, primes payées et reçues comprises, vaut zéro ; lu sur la courbe de gain à l'échéance de la stratégie.",
+      "data": "Les jambes de la stratégie (sens, type, prix d'exercice, quantité) et les primes calculées par Black et Scholes.",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
+      "standard": "F-OPT-04 et F-EDU-20 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 12."
     },
     {
       "code": "deflated-sharpe",
@@ -2671,10 +2671,10 @@
       "example": "10 Apple détenues aujourd'hui : leur valeur est recalculée pour chacune des 252 dernières séances, au cours de ce jour-là.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Valeur du portefeuille d'aujourd'hui (mêmes quantités) recalculée à chaque séance passée, convertie au taux du jour ; ses rendements journaliers servent à la VaR, l'ES et la volatilité.",
+      "data": "Les clôtures des 252 dernières séances de chaque position et les taux de change du jour.",
+      "source": "Calculé par market-engine (le moteur de marché), historique du portefeuille d'aujourd'hui.",
+      "standard": "F-RSK-01 ; P. Jorion, Value at Risk, 3e éd., McGraw-Hill, 2007, chap. 10."
     },
     {
       "code": "vertical-spread",
@@ -2683,10 +2683,10 @@
       "example": "Achat du call 100 à 4, vente du call 110 à 1,50 : coût 2,50, gain maximal 7,50.",
       "category": "DERIVATIVES",
       "lessonSlug": "strategies-d-options",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Gain à l'échéance = gain de l'option achetée − gain de l'option vendue − prime nette ; gain et perte plafonnés par l'écart entre les deux prix d'exercice.",
+      "data": "Les deux prix d'exercice, l'échéance, le cours, la volatilité historique et le taux (primes de Black et Scholes).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
+      "standard": "F-OPT-04 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 12."
     },
     {
       "code": "official-statistic",
@@ -2695,10 +2695,10 @@
       "example": "L'inflation américaine d'août 2026, publiée par la Banque des règlements internationaux.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Valeur reprise telle que publiée par l'organisme, avec sa période, sa date de publication et le lien de sa source ; rien n'est estimé.",
+      "data": "Les séries des organismes publics (BCT, NY Fed, BCE, OCDE, Banque mondiale, BEA, BLS).",
+      "source": "market-engine, official-data (collecte des indicateurs).",
+      "standard": "Règle d'or 19 (ADR-034, catégorie « officielle ») ; F-MAC-01."
     },
     {
       "code": "stop-loss",
@@ -2731,10 +2731,10 @@
       "example": "Call 100 payé 4 et put 100 payé 3,50 : gain si l'actif finit au-dessus de 107,50 ou au-dessous de 92,50.",
       "category": "DERIVATIVES",
       "lessonSlug": "strategies-d-options",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Gain à l'échéance = |S − K| − primes du call et du put ; deux seuils de rentabilité : K ± somme des primes.",
+      "data": "Le cours, le prix d'exercice, l'échéance, la volatilité historique et le taux (primes de Black et Scholes).",
+      "source": "Calculé par market-engine (le moteur de marché), dans l'Option Lab.",
+      "standard": "F-OPT-04 ; J. C. Hull, Options, Futures, and Other Derivatives, 11e éd., Pearson, 2021, chap. 12."
     },
     {
       "code": "overfitting",
@@ -2767,10 +2767,10 @@
       "example": "KO pour Coca-Cola, EURUSD pour l'euro contre le dollar, UST-2035 pour une obligation du Trésor américain qui arrive à échéance en 2035.",
       "category": "MARKETS",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Chaque instrument du catalogue reçoit un code unique, repris du symbole de sa place quand il existe.",
+      "data": "Le catalogue des instruments de Floorlight.",
+      "source": "Catalogue des instruments de market-engine (le moteur de marché).",
+      "standard": "ADR-009 (catalogue élargi) ; convention interne de Floorlight."
     },
     {
       "code": "take-profit",
@@ -2791,10 +2791,10 @@
       "example": "GBP/USD = 1,27 et USD/TND = 3,10 : 1 GBP = 1,27 × 3,10 = 3,937 TND.",
       "category": "TRADING",
       "lessonSlug": "fiche-devises",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Taux A/B = taux A/USD × taux USD/B, quand ni A/B ni B/A n'est dans le catalogue ; la conversion est tracée.",
+      "data": "Les taux de change du fil (Yahoo Finance, BCT pour le dinar).",
+      "source": "Calculé par core-api (le cœur de la plateforme), conversion des devises.",
+      "standard": "F-TRD-01 ; ISO 4217 (codes des devises)."
     },
     {
       "code": "error-ratio",
@@ -2803,10 +2803,10 @@
       "example": "0,20 % : 2 réponses en erreur sur 1 000.",
       "category": "DATA",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Réponses 5xx divisées par toutes les réponses du service sur les 5 dernières minutes (débits Prometheus), hors santé et collecte des métriques.",
+      "data": "Les compteurs de requêtes HTTP de chaque service, relevés par Prometheus.",
+      "source": "Mesuré par Prometheus, lu par core-api (le cœur de la plateforme) pour l'écran de supervision.",
+      "standard": "Google, Site Reliability Engineering, O'Reilly, 2016, chap. 6 (les quatre signaux : erreurs)."
     },
     {
       "code": "direction-accuracy",
@@ -2841,7 +2841,7 @@
       "lessonSlug": null,
       "method": "Positions gagnantes ÷ positions refermées. Une position va d'un achat à la vente qui ramène la quantité à zéro.",
       "data": "Le journal des ordres du backtest (prix exécutés, courtage).",
-      "source": "market-engine, moteur de backtest (domain/backtest/performance.py).",
+      "source": "Calculé par le moteur de backtest de market-engine (le moteur de marché).",
       "standard": "F-STR-13 ; appariement au coût moyen F-STR-09."
     },
     {
@@ -2863,10 +2863,10 @@
       "example": "Taux directeur de la Fed à 3,75 % : un portefeuille en dollars qui rapporte 3 % a fait moins bien que le placement sans risque.",
       "category": "RISK",
       "lessonSlug": "sharpe-et-sortino",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Dernier taux directeur publié de la banque centrale de la devise (taux effectif des fonds fédéraux pour le dollar), ramené à la période des rendements.",
+      "data": "Les publications de la NY Fed (EFFR), de la BCE et de la BCT, avec leur date.",
+      "source": "market-engine, collecte des indicateurs officiels.",
+      "standard": "F-RSK-05 ; Federal Reserve Bank of New York, Effective Federal Funds Rate, méthodologie publiée."
     },
     {
       "code": "rising-theme",
@@ -2899,10 +2899,10 @@
       "example": "Rapport habituel de 1,50 entre deux banques, aujourd'hui 1,62 : on vend la plus chère et on achète l'autre.",
       "category": "DERIVATIVES",
       "lessonSlug": "couverture-et-paires",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Écart réduit z = (écart du jour − moyenne) / écart-type, estimés sur la formation ; entrée au-delà du seuil, sortie au retour vers 0, frais du modèle d'exécution compris.",
+      "data": "Les clôtures journalières des deux instruments (formation puis période de trading).",
+      "source": "Calculé par market-engine (le moteur de marché), trading de paires (modèle puis backtest).",
+      "standard": "F-STR-07 et F-STR-08 ; E. Gatev, W. N. Goetzmann et K. G. Rouwenhorst, Review of Financial Studies 19(3), 2006."
     },
     {
       "code": "cash",
@@ -2923,10 +2923,10 @@
       "example": "Les sinistres de 2020 sont connus sur 5 ans, ceux de 2024 sur 1 an.",
       "category": "RISK",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Les montants cumulés C(i, k) sont rangés par année de survenance i (lignes) et par âge de développement k (colonnes) ; les cases futures sont celles que Chain-Ladder complète.",
+      "data": "Les triangles livrés avec le paquet chainladder (RAA, GenIns, UK Motor) ou le triangle synthétique signalé.",
+      "source": "Calculé par risk-lab (le laboratoire de risque), module de provisionnement, avec la bibliothèque libre chainladder.",
+      "standard": "F-ACT-10 ; M. V. Wüthrich et M. Merz, Stochastic Claims Reserving Methods in Insurance, Wiley, 2008."
     },
     {
       "code": "commodity-unit",
@@ -2959,10 +2959,10 @@
       "example": "10 actions Airbus à 180 EUR, avec 1 EUR = 1,08 USD : 10 × 180 × 1,08 = 1 944 USD investis.",
       "category": "TRADING",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Somme, pour chaque position ouverte, de quantité × dernier cours × taux de change vers la devise de référence ; base de coût si un cours ou un taux manque (valeur dite estimée).",
+      "data": "Les positions ouvertes, les derniers cours reçus et les taux de change du moment.",
+      "source": "Calculé par core-api (le cœur de la plateforme), valorisation du portefeuille.",
+      "standard": "F-TRD-02 ; F-TRD-01 (conversion)."
     },
     {
       "code": "total-value",
@@ -3007,10 +3007,10 @@
       "example": "13e pire rendement de l'année : −1,8 % ; sur 10 000 USD, VaR historique de 180 USD.",
       "category": "RISK",
       "lessonSlug": "value-at-risk",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Rangement des 252 rendements journaliers du pire au meilleur ; la VaR à 95 % est la perte du 13e pire (⌈5 % × 252⌉) ; un nombre positif est une perte.",
+      "data": "Les rendements journaliers du portefeuille d'aujourd'hui sur 252 séances (simulation historique).",
+      "source": "Calculé par market-engine (le moteur de marché), module de VaR (simulation historique).",
+      "standard": "F-RSK-02 ; P. Jorion, Value at Risk, 3e éd., 2007 ; Comité de Bâle, Amendment to the Capital Accord to Incorporate Market Risks, 1996."
     },
     {
       "code": "model-features",
@@ -3043,10 +3043,10 @@
       "example": "10 170 USD à la clôture d'hier, 10 290 USD maintenant : +120 USD, soit +1,18 %.",
       "category": "TRADING",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Valeur totale au dernier cours moins valeur totale à la clôture de la veille, en montant et en part de la valeur de la veille.",
+      "data": "Les positions, les derniers cours, les clôtures de la veille et les taux de change.",
+      "source": "Calculé par core-api (le cœur de la plateforme), valorisation du portefeuille, affiché sur le tableau de bord.",
+      "standard": "F-TRD-02 ; F-MKT-10 (variation depuis la clôture)."
     },
     {
       "code": "annual-growth",
@@ -3067,10 +3067,10 @@
       "example": "500e pire journée simulée sur 10 000 : −1,7 % ; c'est la VaR Monte Carlo à 95 %.",
       "category": "RISK",
       "lessonSlug": "value-at-risk",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "10 000 journées tirées d'une loi normale multivariée (volatilités et corrélations estimées, décomposition de Cholesky, graine fixe) ; la VaR est le quantile de perte du portefeuille.",
+      "data": "Les rendements journaliers des positions sur 252 séances (volatilités, corrélations) et les valeurs du jour.",
+      "source": "Calculé par market-engine (le moteur de marché), module de VaR (simulation de Monte Carlo).",
+      "standard": "F-RSK-04 ; P. Glasserman, Monte Carlo Methods in Financial Engineering, Springer, 2003, chap. 9."
     },
     {
       "code": "parametric-var",
@@ -3079,10 +3079,10 @@
       "example": "Écart-type journalier de 1 % : VaR 95 % ≈ 1,645 × 1 % = 1,6 % de la valeur.",
       "category": "RISK",
       "lessonSlug": "value-at-risk",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "VaR = −(μ + z·σ) × valeur, avec μ et σ la moyenne et l'écart-type des rendements journaliers et z le quantile de la loi normale (−1,645 à 95 %).",
+      "data": "Les rendements journaliers du portefeuille d'aujourd'hui sur 252 séances.",
+      "source": "Calculé par market-engine (le moteur de marché), module de VaR (méthode paramétrique).",
+      "standard": "F-RSK-03 ; J.P. Morgan/Reuters, RiskMetrics — Technical Document, 4e éd., 1996."
     },
     {
       "code": "short-selling",
@@ -3091,10 +3091,10 @@
       "example": "Vendre 10 actions à 100 USD sans les avoir, les racheter à 90 USD : gain de 100 USD, hors frais.",
       "category": "TRADING",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Fermée : un ordre de vente ne peut pas dépasser la quantité détenue ; le domaine compte déjà en quantités signées.",
+      "data": "La quantité détenue de la position au moment de l'ordre.",
+      "source": "core-api, module trading (contrôle de l'ordre).",
+      "standard": "ADR-012 D1 ; F-TRD-09 (quantités signées)."
     },
     {
       "code": "out-of-sample",
@@ -3103,10 +3103,10 @@
       "example": "Ratio de couverture estimé sur les 126 premières séances de l'année, couverture vérifiée sur les 126 suivantes.",
       "category": "SIMULATION",
       "lessonSlug": "backtester-sans-se-tromper",
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Séparation dans le temps : réglage sur les premières séances, jugement sur les suivantes seulement (walk-forward, avec purge de l'horizon de prévision).",
+      "data": "Les séances de l'historique, découpées en fenêtres successives d'apprentissage et de test.",
+      "source": "Appliqué par ai-service (le service d'IA) (validation walk-forward) et par market-engine (le moteur de marché) (couverture, paires).",
+      "standard": "F-AI-02 ; M. López de Prado, Advances in Financial Machine Learning, Wiley, 2018, chap. 7."
     },
     {
       "code": "mean-reversion",
@@ -3115,10 +3115,10 @@
       "example": "1 par an : un écart à l'équilibre diminue de moitié en 8 mois environ (ln 2 / κ ans).",
       "category": "SIMULATION",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Paramètre κ des processus d'Ornstein-Uhlenbeck et de Vasicek : l'écart à l'équilibre se réduit de moitié en ln(2)/κ années.",
+      "data": "Réglé par l'administrateur ; par défaut estimé ou documenté par instrument.",
+      "source": "Paramètre des modèles de prix de market-engine (le moteur de marché), mode Simulé (processus d'Ornstein-Uhlenbeck).",
+      "standard": "F-MKT-03 ; O. Vasicek, « An Equilibrium Characterization of the Term Structure », Journal of Financial Economics 5(2), 1977."
     },
     {
       "code": "replay-speed",
@@ -3127,10 +3127,10 @@
       "example": "×60 : une heure de bourse de 2008 défile en une minute.",
       "category": "SIMULATION",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Secondes rejouées par seconde réelle, de 1 à 1 000 ; une séance de New York (6 h 30) dure 23,4 s à ×1 000.",
+      "data": "Le réglage de l'administrateur.",
+      "source": "Horloge du rejeu de market-engine (le moteur de marché), mode Rejeu historique.",
+      "standard": "F-MKT-16 et F-ADM-04."
     },
     {
       "code": "volatility",
@@ -3151,10 +3151,10 @@
       "example": "1,5 point : les taux à 2-5 ans s'écartent des autres d'environ 1,5 point par an.",
       "category": "SIMULATION",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Écart-type annualisé des variations journalières du facteur de courbure β2 de la courbe de Nelson-Siegel.",
+      "data": "Les facteurs de Nelson-Siegel ajustés chaque jour sur les courbes officielles enregistrées.",
+      "source": "market-engine, paramètres des modèles de prix (simulation des taux).",
+      "standard": "F-MKT-04 ; F. X. Diebold et C. Li, « Forecasting the Term Structure of Government Bond Yields », Journal of Econometrics 130(2), 2006."
     },
     {
       "code": "slope-volatility",
@@ -3163,10 +3163,10 @@
       "example": "1 point : la courbe se pentifie ou s'aplatit d'environ 1 point par an.",
       "category": "SIMULATION",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Écart-type annualisé des variations journalières du facteur de pente β1 de la courbe de Nelson-Siegel.",
+      "data": "Les facteurs de Nelson-Siegel ajustés chaque jour sur les courbes officielles enregistrées.",
+      "source": "market-engine, paramètres des modèles de prix (simulation des taux).",
+      "standard": "F-MKT-04 ; F. X. Diebold et C. Li, Journal of Econometrics 130(2), 2006."
     },
     {
       "code": "level-volatility",
@@ -3175,10 +3175,10 @@
       "example": "0,80 point : tous les taux bougent ensemble d'environ 0,8 point par an.",
       "category": "SIMULATION",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Écart-type annualisé des variations journalières du facteur de niveau β0 de la courbe de Nelson-Siegel.",
+      "data": "Les facteurs de Nelson-Siegel ajustés chaque jour sur les courbes officielles enregistrées.",
+      "source": "market-engine, paramètres des modèles de prix (simulation des taux).",
+      "standard": "F-MKT-04 ; F. X. Diebold et C. Li, Journal of Econometrics 130(2), 2006."
     },
     {
       "code": "volume",

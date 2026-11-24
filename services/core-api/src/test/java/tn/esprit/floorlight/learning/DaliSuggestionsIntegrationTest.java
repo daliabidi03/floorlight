@@ -78,6 +78,19 @@ class DaliSuggestionsIntegrationTest {
         assertThat(elsewhere.get("questions").get(0).asString()).isEqualTo("À quoi sert cette page ?");
     }
 
+    /**
+     * AUD-25 : la réponse dit chez qui part une question avant la première ; sans modèle configuré
+     * (le cas des tests), le moteur du site répond seul et le champ est présent, nul.
+     */
+    @Test
+    void theSuggestionsSayWhereAQuestionGoesAndNothingLeavesWithoutAModel() {
+        JsonNode reply = api.body(api.get("/api/v1/dali/suggestions?page=/dashboard", client));
+
+        assertThat(reply.has("writer")).isTrue();
+        assertThat(reply.get("writer").isNull()).isTrue();
+        assertThat(suggestions.writerProvider()).isEmpty();
+    }
+
     @Test
     void everySuggestedQuestionIsAnsweredFromTheSiteContents() {
         DaliSuggestions all = suggestions.all();
