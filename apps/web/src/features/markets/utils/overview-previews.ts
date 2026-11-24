@@ -1,4 +1,4 @@
-import { formatNumber, formatPercent, formatPoints, formatRate } from "@/shared/i18n/format";
+import { formatNumber, formatPercent, formatPoints } from "@/shared/i18n/format";
 import type {
   InstrumentSentimentResponse,
   TrendPredictionResponse,
@@ -6,7 +6,11 @@ import type {
 } from "@/shared/lib/api/generated/ai-service";
 import type { FundamentalsResponse } from "@/shared/lib/api/generated/market-engine";
 
-import { chosenScores, intervalText } from "@/features/predictions/utils/prediction-text";
+import {
+  chosenScores,
+  intervalLabelOf,
+  intervalText,
+} from "@/features/predictions/utils/prediction-text";
 import { formatSentiment } from "@/features/predictions/utils/sentiment-text";
 
 import { formatMultiple, formatRatioPercent } from "./fundamentals";
@@ -127,7 +131,7 @@ export function predictionPreviewOf(prediction: TrendPredictionResponse): Previe
         value: formatPercent(prediction.expectedChange, 2),
       },
       {
-        label: `Intervalle à ${formatRate(prediction.intervalLevel, 0)}`,
+        label: intervalLabelOf(prediction),
         value: intervalText(prediction),
       },
       {

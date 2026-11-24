@@ -52,6 +52,19 @@ export function chosenScores(model: TrendModelResponse): AlgorithmScoresResponse
   return model.scores.find((scores) => scores.algorithm === model.chosenAlgorithm);
 }
 
+/**
+ * Le nom de l'intervalle d'une prévision (AUD-18) : la part des séances de test où la vraie
+ * variation y est tombée, puis le niveau visé. Les erreurs passées sous-estiment celles d'un marché
+ * plus agité : un intervalle visé à 80 % a couvert 69 % des cas ; l'écran dit la mesure, pas la cible.
+ */
+export function intervalLabelOf(prediction: TrendPredictionResponse): string {
+  const coverage = chosenScores(prediction.model)?.intervalCoverage;
+  const target = formatRate(prediction.intervalLevel, 0);
+  return coverage === undefined
+    ? `Intervalle visé à ${target}`
+    : `Intervalle mesuré à ${formatRate(coverage, 0)} (${target} visés)`;
+}
+
 /** Deux décimales d'abord ; plus, jusqu'à quatre, quand les deux erreurs s'écriraient pareil. */
 const MIN_ERROR_DIGITS = 2;
 const MAX_ERROR_DIGITS = 4;

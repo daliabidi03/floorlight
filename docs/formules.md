@@ -1853,7 +1853,7 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Exemple calculé à la main :** réels $(0{,}02 ; -0{,}01 ; 0 ; 0{,}03)$, prédictions $0{,}01$ partout. Erreurs $(+0{,}01 ; -0{,}02 ; -0{,}01 ; +0{,}02)$ ; intervalle à 50 % (25e et 75e centiles) : $[-0{,}0125 ; +0{,}0125]$. Erreur absolue moyenne $(0{,}01 + 0{,}02 + 0{,}01 + 0{,}02)/4 = $ **0,015** ; directions : 3 mouvements non nuls, 2 bons : **2/3** ; avec la fourchette $\hat{y} \pm 0{,}015$ : 0,02 et 0 dedans, −0,01 et 0,03 dehors : couverture **50 %**.
 - **Implémentation :** `ai-service/app/domain/forecast_metrics.py`
 - **Test :** `test_walk_forward_and_metrics.py::test_interval_and_scores_by_hand`
-- **Affichage :** « Intervalle à 80 % », niveau de confiance de l'ExplainCard (couverture mesurée), tableau de comparaison des modèles.
+- **Affichage (AUD-18, EXT-240) :** l'intervalle porte sa **couverture mesurée** hors échantillon, puis le niveau visé : « Intervalle mesuré à 69 % (80 % visés) » ; le niveau de confiance dit la mesure d'abord, jamais « devrait tomber 80 % des fois ». Raison : les erreurs des blocs passés sous-estiment celles d'un marché plus agité (KO, modèle v116 : 0,686 sur 885 prédictions, les cinq modèles entre 0,686 et 0,719). Une calibration adaptative demanderait un nouvel entraînement de chaque modèle : non faite, écrite comme limite. Tableau de comparaison des modèles inchangé.
 
 ### F-AI-04 — Modèles comparés, modèle retenu et prévision affichée
 

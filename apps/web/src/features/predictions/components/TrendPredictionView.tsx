@@ -17,6 +17,7 @@ import {
   DIRECTION_LABELS,
   formatFeatureValue,
   formatModelOutput,
+  intervalLabelOf,
   intervalText,
   verdictOf,
 } from "../utils/prediction-text";
@@ -62,12 +63,7 @@ export function TrendPredictionView({ prediction }: { prediction: TrendPredictio
           <ChangeValue ratio={prediction.expectedChange} />
         </Figure>
         <Figure
-          label={
-            <TermLabel
-              label={`Intervalle à ${formatRate(prediction.intervalLevel, 0)}`}
-              code="prediction-interval"
-            />
-          }
+          label={<TermLabel label={intervalLabelOf(prediction)} code="prediction-interval" />}
         >
           {intervalText(prediction)}
         </Figure>
@@ -113,11 +109,10 @@ export function TrendPredictionView({ prediction }: { prediction: TrendPredictio
         }))}
         confidence={
           <p className="text-sm text-text-muted">
-            Niveau de confiance : la vraie variation devrait tomber {intervalText(prediction)}{" "}
-            {formatRate(prediction.intervalLevel, 0)} des fois
+            {/* La mesure d'abord, la cible ensuite : l'intervalle n'a pas tenu sa cible (AUD-18) */}
             {coverage === undefined
-              ? "."
-              : ` ; sur les séances de test, elle y est tombée ${formatRate(coverage, 0)} des fois.`}
+              ? `Niveau de confiance : intervalle visé à ${formatRate(prediction.intervalLevel, 0)} des fois, ${intervalText(prediction)} ; sa couverture n'est pas encore mesurée.`
+              : `Niveau de confiance : sur les séances de test, la vraie variation est tombée dans son intervalle ${formatRate(coverage, 0)} des fois, pour ${formatRate(prediction.intervalLevel, 0)} visés ; ici, ${intervalText(prediction)}.`}
           </p>
         }
       />
