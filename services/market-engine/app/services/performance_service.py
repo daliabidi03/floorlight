@@ -4,7 +4,7 @@ core-api rejoue le journal du portefeuille en états de fin de journée (liquidi
 ce service les valorise aux clôtures historiques converties, et y compare l'indice de référence.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
@@ -69,7 +69,8 @@ class PerformanceService:
         benchmark = benchmark_for(request.reference_currency, self.catalogue)
         self._preload(request, benchmark)
         points = value_curve(request.states, today, self._prices_in(request.reference_currency))
-        benchmark_points = rebased(points, self.histories.closes_of(benchmark.symbol))
+        closes = self.histories.closes_of(benchmark.symbol)
+        benchmark_points = rebased(points, closes)
         sources = self.histories.sources()
         return PerformanceReport(
             reference_currency=request.reference_currency,
@@ -77,7 +78,9 @@ class PerformanceService:
             benchmark=benchmark,
             benchmark_points=benchmark_points,
             returns=_returns(points, request.opening_value),
-            benchmark_returns=_returns(benchmark_points, None),
+            benchmark_returns=without_unquoted_day(
+                _returns(benchmark_points, None), points, closes
+            ),
             market_mode=self.simulation.engine_settings().mode,
             sources=sources,
             has_synthetic_history=any(source.code == SYNTHETIC_SOURCE for source in sources),
@@ -126,6 +129,16 @@ class PerformanceService:
             return None if rate is None else close * rate
 
         return price
+
+
+def without_unquoted_day(
+    returns: list[PeriodReturn], points: Sequence[ValuePoint], closes: Mapping[date, float]
+) -> list[PeriodReturn]:
+    """Sans clôture de l'indice le dernier jour (New York n'a pas encore coté), son rendement d'un
+    jour serait 0,00 % : il est retiré, l'écran dit « pas encore de cours » (AUD-23, EXT-240)."""
+    if points and points[-1].day not in closes:
+        return [found for found in returns if found.period is not Period.ONE_DAY]
+    return returns
 
 
 def _returns(points: list[ValuePoint], opening_value: float | None) -> list[PeriodReturn]:

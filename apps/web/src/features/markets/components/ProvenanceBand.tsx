@@ -21,7 +21,7 @@ export function ProvenanceBand({ instrument }: { instrument: InstrumentDetail })
       : instrument.quoteDelayMinutes === null
         ? "Source réelle, délai non publié"
         : instrument.quoteDelayMinutes === 0
-          ? "Source réelle en temps réel"
+          ? "Source réelle, sans délai chez le fournisseur"
           : `Source réelle, différée de ${String(instrument.quoteDelayMinutes)} min`;
   return (
     <section

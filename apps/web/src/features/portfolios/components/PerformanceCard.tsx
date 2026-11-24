@@ -146,7 +146,12 @@ export function PerformanceCard({
                       {signedRate(result.portfolioReturn)}
                     </td>
                     <td className="p-2 text-right font-numeric">
-                      {result.benchmarkReturn === null ? "—" : signedRate(result.benchmarkReturn)}
+                      {/* Sans clôture de l'indice aujourd'hui, pas de 0,00 % trompeur (AUD-23) */}
+                      {result.benchmarkReturn === null
+                        ? result.period === "ONE_DAY"
+                          ? "pas encore de cours"
+                          : "—"
+                        : signedRate(result.benchmarkReturn)}
                     </td>
                   </tr>
                 ))}

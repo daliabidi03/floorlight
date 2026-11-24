@@ -192,7 +192,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     const row = async (price: string) =>
       (await within(table).findByText(price)).closest('[role="row"]');
     expect(await row("192,74")).toHaveTextContent("différé 15 min");
-    expect(await row("1,11300")).toHaveTextContent("temps réel");
+    expect(await row("1,11300")).toHaveTextContent("sans délai chez Yahoo");
     // Yahoo ne publie pas le délai du NYSE : la ligne le dit, la fiche donne l'heure du cours
     expect(await row("91,62")).toHaveTextContent("délai non publié");
     expect(await row("98,512")).toHaveTextContent("Simulé");
