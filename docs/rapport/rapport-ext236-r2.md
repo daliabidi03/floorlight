@@ -306,3 +306,81 @@ Captures : `docs/rapport/captures/ext236-r2/agent-ia/` (`avant-apres-reference-1
 | Images | web `8e9a908f56c4` (`en-ligne-ext236r2a`) ; retour `retour-ext236r2a` (`cfc29d62bde5`, Stratégies) |
 | Requêtes au premier affichage (`/ai-agent`, trader) | 9, comme avant ; aucune 429 |
 | Lighthouse téléphone | passages 71, 93, 95 → **93** ; remesuré 73, 94, 94 → **94** ; accessibilité 100, CLS 0 (mesuré aussi au navigateur : 0) ; FCP 0,8 s, LCP 1,9 s, **TBT 270 ms**. Au-dessus du seuil de 90, sous l'objectif de 95 et sous les 97 d'EXT-236 : le temps de blocage vient du rendu de l'entraînement (courbe, barres, tableau, fiche) à son arrivée ; non corrigé dans cette PR |
+
+## 5. Mes analyses (`/my-analyses`, PR `feat/ext236r2-mes-analyses`)
+
+### 5.1 Actuel → référence
+
+| Zone | Actuel (après EXT-236, PR #88) | Référence (image 3) | Après |
+|---|---|---|---|
+| Thème | sombre | clair (maquette) | sombre, gardé (ADR-096) |
+| Grille | 34 / 66 % | ≈ 32 / 68 % | 34 / 66 % (à 32 %, les titres se coupaient) |
+| En-tête | titre, compte d'analyses, description | titre, phrase ; « Nouvelle analyse » et « Exporter » | inchangé : « Exporter » essayé puis retiré (un troisième point d'export), « Nouvelle analyse » sans destination unique (§ 5.4) |
+| Historique | « Historique » : recherche, filtres, tableau dense (titre, type, date, statut empilés) | recherche, filtres en listes, cartes compactes (titre et date ; instrument, catégorie, pastille d'état) ; sélection marquée en vert | « Historique des analyses » : recherche, filtres (repliés sous « Filtres · n actifs » sur téléphone), « n résultats », cartes compactes (titre seul ; type, instrument et date, pastille d'état cerclée à droite) ; flèche d'aperçu de 32 px ; analyse ouverte : filet émeraude, ligne entière éclairée |
+| Détail | titre, quatre faits en grille, onglets, grands chiffres | bandeau de titre, sections : résumé en lignes, graphique, indicateurs soulignés, constats, provenance | titre, « Rouvrir » (seul bouton plein) et rapport ; « Résumé » en lignes libellé / valeur (type, instrument, date, statut en pastille, origine) ; onglets existants ; le résultat principal souligné d'un trait vert ou rouge selon son signe, ses références d'un trait neutre |
+
+### 5.2 Cinq différences visibles à l'œil nu
+
+1. **L'historique en cartes** (à gauche) : le titre seul sur sa ligne ; type, instrument et date dessous, et la pastille d'état cerclée à droite ; une flèche de 32 px ouvre l'aperçu.
+2. **L'analyse ouverte marquée sur toute sa ligne** : filet émeraude et fond éclairci (option `selectedRowId` de `DataTable`).
+3. **« Résumé » en lignes libellé / valeur** dans le détail, au lieu de quatre faits dispersés ; le statut en pastille, l'origine (IA, manuelle, automatique) sur une ligne.
+4. **Le résultat principal souligné** : un trait vert sous « +22,9 % », rouge sous une valeur négative ; ses références ont un trait neutre.
+5. **Sur téléphone, les filtres repliés** sous « Filtres · n actifs » : la première analyse est dans le premier écran.
+
+### 5.3 Critique de design (sous-agent n° 3, image 3 et captures seulement)
+
+| Critère | Passage 1 | Passage 2 | Passage 3 |
+|---|---|---|---|
+| Hiérarchie | 6,5 | 7,5 | **8** |
+| Séparation des sections | 7 | 7,5 | **8** |
+| Lisibilité | 7 | 7,5 | **8** |
+| Proportions | 6,5 | 7 | **7,5** |
+| Ressemblance avec la référence | 7 | 7,5 | **8** |
+
+Corrigé après le passage 1 : le fond de la ligne choisie couvre toute la ligne (`selectedRowId`), la pastille d'état a une place fixe (à droite de la ligne de méta), « Rouvrir » est le seul bouton plein, le résumé met chaque valeur près de son libellé (colonne fixe de 6 à 7 rem), le trait coloré seulement sous le résultat principal, et le bouton « Exporter » d'en-tête, trop gros et redondant, est retiré. Après le passage 2 : la colonne d'aperçu réduite à une flèche de 32 px (nom lu « Voir l'aperçu de … ») ; les filtres repliés sous « Filtres · n actifs » sur téléphone ; « n résultats » au-dessus de la liste ; « Résumé » et le titre du résultat en 16 px.
+
+**Après le passage 3, sans nouvelle note (limite de trois passages)** : le défaut que le critique jugeait suffisant pour 8 en proportions est corrigé — la date passe dans la ligne de méta (« Agent de trading · KO · 08/11/2026 ») et le titre tient seul sur sa ligne ; la ligne « Origine » garde sa pastille et son texte sur une ligne. **Défaut trouvé ensuite sur la plateforme réelle** (après la série complète, sur la capture à 1 440 px) : la méta plus longue élargissait la première colonne, le tableau défilait de côté et la flèche d'aperçu sortait du cadre (invisible sans défiler ; les parcours la trouvaient quand même, Playwright fait défiler). Corrigé : la flèche passe dans la carte, à droite du titre ; la méta ne force plus la largeur (largeur nulle, au moins celle de la cellule) et passe à la ligne plutôt que de couper la date. Vérifié aux quatre largeurs, puis par les parcours ciblés sur la plateforme réelle (§ 5.8). **Écart noté** : la note finale reste 7,5 en proportions, faute de quatrième passage. Défauts restants nommés par la critique et non corrigés : le filet de la ligne choisie est posé dans la cellule, à environ 8 px du bord (le coller au bord demanderait un filet de ligne dans `DataTable`, utilisé par 38 composants) ; le triangle natif de « Dictionnaire des colonnes » et le retrait du bouton « Dictionnaire (CSV) » (exports détaillés, partagés avec d'autres pages) ; les valeurs des listes déroulantes en 16 px (`SelectField`, commun : 16 px évite le zoom automatique de Safari sur téléphone) ; à 1 440 px, la colonne du détail finit plus haut que la liste en vue statique (le détail reste collant au défilement).
+
+### 5.4 Demandé mais sans donnée (Mes analyses)
+
+| Sur l'image | Pourquoi absent |
+|---|---|
+| Graphique principal dans le détail | les résumés d'analyses n'ont pas de série (ADR-103 D11) ; le graphique est dans la page de l'analyse, ouverte par « Rouvrir » |
+| Tableau « constats détaillés » (indicateur, valeur, interprétation, statut) | aucune interprétation par indicateur n'est calculée : rien à écrire sans l'inventer |
+| Provenance par source et date de mise à jour | les résumés ne la portent pas (sauf la nature synthétique, affichée par le badge « Synthétique ») |
+| Bouton « Nouvelle analyse » | une analyse se crée dans sa page (Stratégies, Agent IA, Stress testing, Actuariat…) : pas de destination unique |
+| Bouton « Exporter » d'en-tête | essayé puis retiré : troisième point d'export à côté d'« Exporter en CSV » (la liste) et des exports détaillés |
+| Filtres « Catégorie » et « État d'analyse » en puces | le type et le statut existent déjà, en listes déroulantes accessibles (libellés visibles) |
+| Fond clair | la page reste sombre (ADR-096, demande § 0.2) |
+
+### 5.5 Tests modifiés et ajoutés
+
+Aucun test modifié ni ajouté : les noms cités par les tests sont gardés (tableau « Toutes mes analyses », boutons « Voir l'aperçu de … », région du détail, onglets « Vue d'ensemble », « Paramètres », « Méthodologie »). Recherche faite dans `apps/web/e2e` (aides comprises) pour « Historique », « Exporter » et « aperçu de » : aucune occurrence liée à cette page.
+
+### 5.6 Composants communs modifiés
+
+| Composant | Changement | Pages | Vérification |
+|---|---|---|---|
+| `DataTable` | option `selectedRowId` (fond de la ligne choisie) | seul l'historique de Mes analyses l'active (38 composants utilisent `DataTable`) | rendu par défaut identique ; suite d'interface et série réelle |
+| `DataTableCards` | la liste de valeurs sous le titre n'est plus dessinée si elle est vide (un tableau d'une seule colonne) | cartes de téléphone des tableaux `hasCardsOnPhone` (28 composants) ; seul l'historique n'a qu'une colonne | ailleurs, rendu identique (la liste a toujours au moins une ligne) |
+
+Une colonne au titre caché (`isHeaderVisuallyHidden`), ajoutée pour la flèche puis devenue inutile quand la flèche est passée dans la carte, a été retirée de `DataTable` et `DataTableCards` avant la fusion.
+
+### 5.7 Captures avant / après
+
+`docs/rapport/captures/ext236-r2/mes-analyses/` : `avant-apres-reference-1440.webp` (avant, après sur la plateforme réelle, puis l'image 3), `avant-apres-390.webp`, `apres-1024.webp`, `apres-768.webp`. Aucun débordement horizontal aux quatre largeurs, aucun texte utile sous 12 px, console sans erreur ni avertissement.
+
+### 5.8 Mesures et vérification (vérifié)
+
+| Mesure | Résultat |
+|---|---|
+| Lint, formatage, types | verts |
+| Vitest | 1 859 réussis |
+| Infrastructure (`task test:ci`) | 54 réussis |
+| Suite d'interface | 464 réussis, sans relance |
+| Série réelle complète (`task test:e2e:stack`, sans argument), image `14a1f53454a0` | **310 réussis, 0 échec** (38,7 min) |
+| Après le correctif de la flèche, image `a7eb236e7f1f` : chaîne complète (lint, types, Vitest 1 859, infrastructure 54, interface 464), puis parcours ciblés sur la plateforme réelle (Mes analyses, écrans, états, densité, largeurs, audit du site, notes d'actifs, agent, prédiction, stratégies avancées, histoire de démonstration) | **56 réussis, 0 échec** ; budget de requêtes seul : **8 réussis** |
+| Images | web `a7eb236e7f1f` (`en-ligne-ext236r2m`) ; retour `retour-ext236r2m` (`8e9a908f56c4`, Agent IA) |
+| Requêtes au premier affichage (`/my-analyses`, trader) | 7, comme avant ; aucune 429 (tableau de bord : 14) |
+| Lighthouse téléphone (`/my-analyses`) | passages 77, 98, 98 → **98** ; accessibilité 100 ; CLS 0 (mesuré aussi au navigateur : 0) |
+| Corpus de Dali | inchangé (aucun titre, objet ni terme du glossaire modifié) |

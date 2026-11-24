@@ -27,29 +27,31 @@ export function DataTableCards<Row>({
           {titleColumn !== undefined && (
             <div className="text-sm font-medium text-text">{titleColumn.render(row)}</div>
           )}
-          <dl className="mt-3 flex flex-col gap-2 border-t border-border pt-3 text-sm">
-            {otherColumns.map((column) => (
-              <div
-                key={column.key}
-                className={
-                  column.isSentence === true
-                    ? "flex flex-col gap-1"
-                    : "flex items-baseline justify-between gap-4"
-                }
-              >
-                <dt className="text-text-muted">{column.header}</dt>
-                <dd
-                  className={classNames(
-                    "min-w-0 text-text",
-                    column.isSentence !== true && "text-right",
-                    column.isNumeric === true && "font-numeric",
-                  )}
+          {otherColumns.length > 0 && (
+            <dl className="mt-3 flex flex-col gap-2 border-t border-border pt-3 text-sm">
+              {otherColumns.map((column) => (
+                <div
+                  key={column.key}
+                  className={
+                    column.isSentence === true
+                      ? "flex flex-col gap-1"
+                      : "flex items-baseline justify-between gap-4"
+                  }
                 >
-                  {column.render(row)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+                  <dt className="text-text-muted">{column.header}</dt>
+                  <dd
+                    className={classNames(
+                      "min-w-0 text-text",
+                      column.isSentence !== true && "text-right",
+                      column.isNumeric === true && "font-numeric",
+                    )}
+                  >
+                    {column.render(row)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </li>
       ))}
     </ul>

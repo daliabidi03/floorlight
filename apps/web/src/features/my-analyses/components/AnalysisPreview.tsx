@@ -1,12 +1,15 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { BacktestReportButton } from "@/features/strategies/components/BacktestReportButton";
 import { formatDateTime } from "@/shared/i18n/format";
+import { classNames } from "@/shared/lib/class-names";
 import { Button } from "@/shared/ui/Button";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { StatusPill, type StatusTone } from "@/shared/ui/StatusPill";
 import { Tabs } from "@/shared/ui/Tabs";
 
 import {
@@ -74,13 +77,13 @@ export function AnalysisPreview({
   const actions = (
     <div className="flex flex-wrap items-center gap-2">
       {reopen.kind === "link" && (
-        <ButtonLink to={reopen.to} variant="secondary" size="sm">
+        <ButtonLink to={reopen.to} variant="primary" size="sm">
           Rouvrir
         </ButtonLink>
       )}
       {(reopen.kind === "prediction" || reopen.kind === "asset") && (
         <Button
-          variant="secondary"
+          variant="primary"
           size="sm"
           onClick={() => {
             if (reopen.kind === "prediction") {
@@ -100,18 +103,17 @@ export function AnalysisPreview({
   return (
     <Card isPanel hasLargeTitle title={entry.title} headingLevel={2} actions={actions}>
       <div className="flex flex-col gap-5">
-        {/* L'en-tête de l'objet (EXT-236) : chaque fait avec son intitulé, en grille */}
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-b border-border pb-4 sm:grid-cols-4">
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-xs text-text-muted">Type</dt>
-            <dd className="flex flex-wrap items-center gap-2 text-sm text-text">
+        {/* Le résumé de l'objet en lignes libellé / valeur (image 3, section « Résumé ») */}
+        <section aria-labelledby={`resume-${entryKeyOf(entry)}`} className="flex flex-col gap-2">
+          <h3 id={`resume-${entryKeyOf(entry)}`} className="text-base font-semibold text-text">
+            Résumé
+          </h3>
+          <dl className="grid grid-cols-1 overflow-hidden rounded-card border border-border text-sm sm:grid-cols-2">
+            <SummaryRow label="Type">
               {ANALYSIS_TYPES[entry.type]}
               {entry.isSynthetic && <DataBadge kind="synthetic" />}
-            </dd>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-xs text-text-muted">Instrument</dt>
-            <dd className="text-sm text-text">
+            </SummaryRow>
+            <SummaryRow label="Instrument">
               {symbol === null ? (
                 <span className="font-numeric">{entry.instrument ?? "—"}</span>
               ) : (
@@ -122,25 +124,20 @@ export function AnalysisPreview({
                   Fiche de {symbol}
                 </Link>
               )}
-            </dd>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-xs text-text-muted">Calculée le</dt>
-            <dd className="font-numeric text-sm text-text">{formatDateTime(entry.at)}</dd>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-xs text-text-muted">Statut</dt>
-            <dd className="text-sm text-text">
-              {ANALYSIS_STATUSES[entry.status]}
+            </SummaryRow>
+            <SummaryRow label="Calculée le">
+              <span className="font-numeric">{formatDateTime(entry.at)}</span>
+            </SummaryRow>
+            <SummaryRow label="Statut">
+              <StatusPill tone={STATUS_TONES[entry.status]}>
+                {ANALYSIS_STATUSES[entry.status]}
+              </StatusPill>
               {entry.detail !== null && entry.status !== "DONE" && (
-                <span className="block text-xs text-text-muted">{entry.detail}</span>
+                <span className="block w-full text-xs text-text-muted">{entry.detail}</span>
               )}
-            </dd>
-          </div>
-          {origin !== null && (
-            <div className="col-span-2 flex flex-col gap-0.5 sm:col-span-4">
-              <dt className="text-xs text-text-muted">Origine</dt>
-              <dd className="flex flex-wrap items-center gap-2 text-sm text-text">
+            </SummaryRow>
+            {origin !== null && (
+              <SummaryRow label="Origine" isWide>
                 <span
                   className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text"
                   title={ORIGIN_LABELS[origin].label}
@@ -148,11 +145,13 @@ export function AnalysisPreview({
                   {ORIGIN_LABELS[origin].badge}
                   <span className="sr-only"> : {ORIGIN_LABELS[origin].label}</span>
                 </span>
-                <span className="text-text-muted">{ORIGIN_LABELS[origin].label}</span>
-              </dd>
-            </div>
-          )}
-        </dl>
+                <span className="min-w-0 flex-1 text-text-muted">
+                  {ORIGIN_LABELS[origin].label}
+                </span>
+              </SummaryRow>
+            )}
+          </dl>
+        </section>
         {parts.length === 1 && parts[0] !== undefined && (
           <GroupGrid groups={parts[0].groups} isHeadlined={parts[0].value === "overview"} />
         )}
@@ -171,6 +170,38 @@ export function AnalysisPreview({
         )}
       </div>
     </Card>
+  );
+}
+
+/** Le ton de la pastille de chaque statut : jamais la couleur seule, le mot est écrit. */
+const STATUS_TONES: Record<AnalysisEntry["status"], StatusTone> = {
+  DONE: "positive",
+  QUEUED: "neutral",
+  RUNNING: "info",
+  FAILED: "negative",
+  CANCELLED: "neutral",
+};
+
+/** Une ligne du résumé : le libellé pâle dans une colonne fixe, la valeur juste à côté (image 3). */
+function SummaryRow({
+  label,
+  isWide = false,
+  children,
+}: {
+  label: string;
+  isWide?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={classNames(
+        "grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-3 border-b border-border px-3 py-2 last:border-b-0 sm:grid-cols-[7rem_minmax(0,1fr)]",
+        isWide && "sm:col-span-2",
+      )}
+    >
+      <dt className="text-text-muted">{label}</dt>
+      <dd className="flex min-w-0 items-center gap-2 text-text">{children}</dd>
+    </div>
   );
 }
 
@@ -202,6 +233,18 @@ function partsOf(
   return parts.filter((part) => part.groups.length > 0);
 }
 
+/** La couleur du trait sous un grand chiffre, d'après le signe écrit en tête de sa valeur. */
+function underlineOf(value: string): string {
+  const sign = value.trim().charAt(0);
+  if (sign === "+") {
+    return "bg-gain";
+  }
+  if (sign === "-" || sign === "−") {
+    return "bg-loss";
+  }
+  return "bg-border";
+}
+
 /** Au-delà, un groupe n'est plus montré en grands chiffres : il resterait illisible. */
 const MAX_HEADLINE_FIGURES = 6;
 
@@ -227,7 +270,7 @@ function GroupGrid({
     <div className="@container flex flex-col gap-4">
       {headline !== undefined && (
         <section aria-label={headline.title} className="flex flex-col gap-3">
-          <h3 className="text-sm font-semibold text-text">{headline.title}</h3>
+          <h3 className="text-base font-semibold text-text">{headline.title}</h3>
           <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border @md:grid-cols-2 @2xl:grid-cols-3">
             {headline.figures.map((figure, rank) => (
               // La première valeur est le résultat de l'analyse, plus grande ; les suivantes, ses
@@ -236,8 +279,8 @@ function GroupGrid({
                 key={figure.label}
                 className={
                   rank === 0
-                    ? "flex min-w-0 flex-col gap-1 bg-surface-2 px-4 py-3.5"
-                    : "flex min-w-0 flex-col gap-1 bg-surface-1 px-4 py-3.5"
+                    ? "flex min-w-0 flex-col gap-1 bg-surface-2 px-4 pt-3.5 pb-3"
+                    : "flex min-w-0 flex-col gap-1 bg-surface-1 px-4 pt-3.5 pb-3"
                 }
               >
                 <dt className="text-xs text-text-muted">{figure.label}</dt>
@@ -250,6 +293,16 @@ function GroupGrid({
                 >
                   {figure.value}
                 </dd>
+                {/* Le trait sous le chiffre (image 3) : sous le résultat principal, vert s'il
+                    commence par « + », rouge par « − » ; neutre sous ses références (critique du
+                    24/11/2026 : du vert partout se lisait « bon » partout) ; le signe reste écrit */}
+                <span
+                  aria-hidden="true"
+                  className={classNames(
+                    "mt-1 h-0.5 w-10 rounded-full",
+                    rank === 0 ? underlineOf(figure.value) : "bg-border",
+                  )}
+                />
               </div>
             ))}
           </dl>

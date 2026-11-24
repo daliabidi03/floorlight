@@ -60,6 +60,11 @@ interface DataTableProps<Row> {
    * chiffre visible garde son libellé (EXT-236-R2).
    */
   hasStickyFirstColumn?: boolean;
+  /**
+   * La ligne choisie (l'analyse ouverte à côté, EXT-236-R2) : un fond plus clair sur toute la
+   * ligne ; le filet et le gras de sa première cellule restent le signal qui ne dépend pas de la couleur.
+   */
+  selectedRowId?: string | null;
 }
 
 type SortDirection = "ascending" | "descending";
@@ -99,6 +104,7 @@ export function DataTable<Row>({
   hasCardsOnPhone = false,
   isDense = false,
   hasStickyFirstColumn = false,
+  selectedRowId = null,
 }: DataTableProps<Row>) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const [sort, setSort] = useState<SortState | null>(null);
@@ -227,7 +233,10 @@ export function DataTable<Row>({
                 {visibleRows.map((row) => (
                   <tr
                     key={getRowId(row)}
-                    className="border-b border-border last:border-b-0 hover:bg-surface-2"
+                    className={classNames(
+                      "border-b border-border last:border-b-0 hover:bg-surface-2",
+                      selectedRowId !== null && getRowId(row) === selectedRowId && "bg-surface-2",
+                    )}
                   >
                     {columns.map((column, columnIndex) => (
                       <td

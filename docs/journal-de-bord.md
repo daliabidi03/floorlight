@@ -5,6 +5,29 @@
 
 ---
 
+## 24/11/2026 (nuit, fin) — Mes analyses d'après l'image 3 (EXT-236-R2, quatrième PR)
+
+Branche `feat/ext236r2-mes-analyses`, partie de `main` `5b7a66c9` (après la PR #92). Décisions : ADR-105 D5. Rapport : § 5.
+
+### Fait
+
+- Page gardée en sombre (le fond clair de l'image n'est pas repris), grille 34 / 66 %.
+- « Historique des analyses » : filtres repliés sous « Filtres · n actifs » sur téléphone, « n résultats », cartes compactes (titre seul ; type, instrument et date ; pastille d'état à droite), flèche d'aperçu à droite du titre, ligne ouverte éclairée en entier (`DataTable selectedRowId`).
+- Détail : « Rouvrir » seul bouton plein, « Résumé » en lignes libellé / valeur (type, instrument, date, statut, origine), trait coloré sous le seul résultat principal.
+- Critique (sous-agent n° 3, trois passages) : 6,5/7/7/6,5/7 → 7,5/7,5/7,5/7/7,5 → **8/8/8/7,5/8**, puis le défaut nommé pour les proportions corrigé sans nouvelle note (écart noté).
+- Défaut trouvé sur la plateforme réelle après la série : la flèche d'aperçu sortait du cadre à 1 440 px (tableau élargi par la méta). Corrigé (flèche dans la carte, méta qui ne force plus la largeur) ; l'option `isHeaderVisuallyHidden`, devenue inutile, retirée des composants communs.
+- Vérification : lint, typecheck, Vitest 1 859, infrastructure 54, interface 464 ; série réelle **310 réussis, 0 échec** ; après le correctif, chaîne complète verte, parcours ciblés **56** et budget **8** sans échec ; images `en-ligne-ext236r2m` (retour `retour-ext236r2m`) ; 7 requêtes, aucune 429 ; Lighthouse **98**, accessibilité 100, CLS 0.
+
+### Problèmes ouverts
+
+- Défauts nommés par la critique dans des composants communs, non modifiés : filet de sélection posé dans la cellule (à 8 px du bord), triangle natif du dictionnaire des colonnes, listes déroulantes en 16 px.
+
+### Prochaine étape
+
+- Cinquième PR : Structuration d'après l'image 4 (`feat/ext236r2-structuration`), puis la synthèse du rapport.
+
+---
+
 ## 24/11/2026 (nuit, suite) — Agent IA d'après l'image 2 (EXT-236-R2, troisième PR)
 
 Branche `feat/ext236r2-agent-ia`, partie de `main` `504b51c2` (après la PR #91). Décisions : ADR-105 D4. Rapport : § 4.

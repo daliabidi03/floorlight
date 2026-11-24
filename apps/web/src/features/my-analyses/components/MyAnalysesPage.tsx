@@ -260,7 +260,7 @@ export function MyAnalysesPage() {
               droite (66 %), collant ; sur un écran étroit, l'historique d'abord */}
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,34fr)_minmax(0,66fr)] xl:items-start">
             <div className="min-w-0">
-              <Card isPanel title="Historique" headingLevel={2}>
+              <Card isPanel title="Historique des analyses" headingLevel={2}>
                 <AllAnalysesPanel
                   entries={entries}
                   onOpenPrediction={setOpenedPredictionId}
