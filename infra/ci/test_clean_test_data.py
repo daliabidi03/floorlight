@@ -30,6 +30,20 @@ class CleanTestDataTest(unittest.TestCase):
         game_runs = SQL.index("DELETE FROM market.game_runs")
         self.assertLess(game_runs, SQL.index("DELETE FROM market.scenario_runs"))
 
+    def test_demonstration_data_made_before_the_series_is_kept(self) -> None:
+        # AUD-10 (EXT-240, ADR-107 D15) : sur un compte de `task seed`, seul ce qui est né depuis le
+        # début de la série part ; chaque suppression qui atteint ces comptes est bornée par `since`
+        self.assertIn("\\set since '-infinity'", SCRIPT)
+        statements = [part for part in SQL.split(";") if "DELETE FROM" in part]
+        reaching_seed = [
+            part
+            for part in statements
+            if "seed_accounts" in part and "type = " not in part and "seed_scenario_runs" not in part
+        ]
+        self.assertGreater(len(reaching_seed), 10)
+        for statement in reaching_seed:
+            self.assertIn(":'since'", statement, statement.strip().splitlines()[0])
+
     def test_what_the_seed_creates_is_kept(self) -> None:
         self.assertIn("name <> 'Tarif par arbres de décision'", SQL)
         self.assertIn("name <> 'Auto sans chargement'", SQL)

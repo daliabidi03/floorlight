@@ -142,9 +142,11 @@ tasks:
       - sh: grep -q '^APP_ENV=development' .env
         msg: Réservé au développement (APP_ENV=development dans .env)
     cmds:
+      # SINCE (facultatif) : sur un compte de `task seed`, seul ce qui est né depuis part
       - >-
         docker compose exec -T postgres sh -c
-        'psql -Xq -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < infra/scripts/clean_test_data.sql
+        'psql -Xq ${1:+-v since="$1"} -U "$POSTGRES_USER" -d "$POSTGRES_DB"' sh '{{.SINCE}}'
+        < infra/scripts/clean_test_data.sql
 
   db:provenance-guard:
     desc: "Aucune exécution à un prix d'un autre mode que son ordre depuis SINCE (task db:provenance-guard SINCE=2026-11-24T14:00:00Z, ADR-107 D5)"
@@ -573,8 +575,10 @@ tasks:
     env:
       E2E_BASE_URL: https://localhost:5443
     cmds:
-      # Comptes et analyses des parcours retirés même après un échec (EXT-18)
-      - defer: { task: db:clean-test:run }
+      # Comptes et analyses des parcours retirés même après un échec (EXT-18) ; sur les comptes de
+      # démonstration, seulement ce qui est né pendant la série (ADR-107 D15) : les données de
+      # démonstration créées avant, par l'interface, restent
+      - defer: { task: db:clean-test:run, vars: { SINCE: "{{.SERIES_START}}" } }
       # Lu avant le nettoyage, même si un parcours échoue (un defer déclaré après passe avant)
       - defer: { task: db:provenance-guard, vars: { SINCE: "{{.SERIES_START}}" } }
       # Les parcours achètent et lisent des prix générés à toute heure : market-feed, seul à lire

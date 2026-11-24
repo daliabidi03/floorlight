@@ -7,12 +7,19 @@
 --    aux déclencheurs (ADR-017 D6, décision du 31/10/2026). Sinon il est supprimé ;
 -- 3. un compte de `task seed` s'appelle « … (démo) » : il ne garde que ce que `seed_story.py` crée,
 --    et ses notifications de calcul terminé partent avec les analyses des parcours ;
--- 4. un nom horodaté (« Tarif 1794… », « essai-1794… ») vient d'un parcours, quel que soit son auteur.
+-- 4. un nom horodaté (« Tarif 1794… », « essai-1794… ») vient d'un parcours, quel que soit son auteur ;
+-- 5. sur un compte de `task seed`, seul ce qui est né depuis `since` part (le début de la série, passé
+--    par `task test:e2e:stack`) : les données de démonstration créées avant, par l'interface, restent
+--    (EXT-240, ADR-107 D15, AUD-10). Sans `since` (`task db:clean-test` à la main), tout part.
 --
 -- Les clients de démonstration (ADR-017) ne sont pas touchés, ni le journal d'audit (SEC-07). Lancé
 -- par `task db:clean-test`, en développement seulement, et rejouable sans erreur.
 
 \set ON_ERROR_STOP on
+\if :{?since}
+\else
+\set since '-infinity'
+\endif
 
 BEGIN;
 
@@ -96,9 +103,11 @@ DELETE FROM core.announcements WHERE title LIKE 'Parcours %';
 -- La structuration (EXT-145) : `seed_story.py` n'y crée rien. Ce qu'un parcours construit avec un
 -- compte de démonstration part ; lignes et règles partent avec leur modèle ou leur politique
 DELETE FROM core.model_portfolios
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since');
 DELETE FROM core.diversification_policies
-WHERE author_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE author_id IN (SELECT id FROM test_accounts)
+   OR (author_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since');
 
 DELETE FROM core.challenge_completions WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.dashboard_layouts WHERE user_id IN (SELECT id FROM removed_accounts);
@@ -127,32 +136,42 @@ CREATE TEMP TABLE seed_scenario_runs ON COMMIT DROP AS
     WHERE owner_id IN (SELECT id FROM seed_accounts)
     ORDER BY owner_id, started_at;
 DELETE FROM market.game_runs
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND started_at >= :'since');
 -- Les choix de l'administration pour ces joueurs (EXT-49) : niveaux ouverts ou fermés, remises à
 -- zéro ; les réglages des niveaux eux-mêmes restent
 DELETE FROM market.game_level_access
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND updated_at >= :'since');
 DELETE FROM market.game_progress_resets
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND reset_at >= :'since');
 DELETE FROM market.scenario_runs
 WHERE owner_id IN (SELECT id FROM test_accounts)
    OR scenario_code ~ '^essai-[0-9]{13}$'
    OR (owner_id IN (SELECT id FROM seed_accounts)
-       AND id NOT IN (SELECT id FROM seed_scenario_runs));
+       AND id NOT IN (SELECT id FROM seed_scenario_runs)
+       AND id NOT IN (SELECT scenario_run_id FROM market.game_runs WHERE scenario_run_id IS NOT NULL)
+       AND started_at >= :'since');
 DELETE FROM market.market_scenarios WHERE code ~ '^essai-[0-9]{13}$';
 DELETE FROM market.backtests
 WHERE owner_id IN (SELECT id FROM test_accounts)
-   OR (owner_id IN (SELECT id FROM seed_accounts) AND name NOT LIKE 'Exemple — %');
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND name NOT LIKE 'Exemple — %'
+       AND created_at >= :'since');
 DELETE FROM market.pairs_backtests
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since');
 DELETE FROM market.strategy_studies
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since');
 DELETE FROM market.tuning_trials
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since');
 -- Un calcul dont le résultat reste (un backtest d'exemple) reste avec lui : sa clé étrangère le tient
 DELETE FROM market.jobs
 WHERE status IN ('SUCCEEDED', 'FAILED', 'CANCELLED')
-  AND owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts)
+  AND (owner_id IN (SELECT id FROM test_accounts)
+       OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since'))
   AND id NOT IN (SELECT job_id FROM market.backtests WHERE job_id IS NOT NULL);
 
 -- L'IA : les modèles de la plateforme restent, seules les analyses par personne partent ; le premier
@@ -163,39 +182,48 @@ CREATE TEMP TABLE seed_agent_runs ON COMMIT DROP AS
     ORDER BY owner_id, created_at;
 DELETE FROM ai.agent_runs
 WHERE owner_id IN (SELECT id FROM test_accounts)
-   OR (owner_id IN (SELECT id FROM seed_accounts) AND id NOT IN (SELECT id FROM seed_agent_runs));
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND id NOT IN (SELECT id FROM seed_agent_runs)
+       AND created_at >= :'since');
 DELETE FROM ai.asset_analyses
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since');
 DELETE FROM ai.prediction_analyses
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since');
 DELETE FROM ai.portfolio_recommendations
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since');
 DELETE FROM ai.jobs
 WHERE status IN ('SUCCEEDED', 'FAILED', 'CANCELLED')
-  AND owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+  AND (owner_id IN (SELECT id FROM test_accounts)
+       OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since'));
 
 -- Le Risk Lab : `seed_story.py` y crée un stress test, un tarif et un produit
 DELETE FROM risklab.stress_test_runs
 WHERE owner_id IN (SELECT id FROM test_accounts)
-   OR (owner_id IN (SELECT id FROM seed_accounts) AND scenario <> 'RATE_SHOCK');
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND scenario <> 'RATE_SHOCK' AND created_at >= :'since');
 DELETE FROM risklab.stress_scenarios
 WHERE owner_id IN (SELECT id FROM test_accounts)
    OR name ~ '^(Partagé|Essai) [0-9]{13}$'
    OR name LIKE 'Inversé : %';
 DELETE FROM risklab.pricing_models
 WHERE owner_id IN (SELECT id FROM test_accounts)
-   OR (owner_id IN (SELECT id FROM seed_accounts) AND name <> 'Tarif par arbres de décision');
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND name <> 'Tarif par arbres de décision'
+       AND created_at >= :'since');
 DELETE FROM risklab.insurance_products
 WHERE owner_id IN (SELECT id FROM test_accounts)
    OR (owner_id IN (SELECT id FROM seed_accounts)
-       AND name <> 'Auto sans chargement' AND name NOT LIKE 'Exemple — %');
+       AND name <> 'Auto sans chargement' AND name NOT LIKE 'Exemple — %' AND created_at >= :'since');
 DELETE FROM risklab.actuarial_studies
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since');
 DELETE FROM risklab.claim_models
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since');
 DELETE FROM risklab.jobs
 WHERE status IN ('SUCCEEDED', 'FAILED', 'CANCELLED')
-  AND owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+  AND (owner_id IN (SELECT id FROM test_accounts)
+       OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since'));
 
 COMMIT;
 
