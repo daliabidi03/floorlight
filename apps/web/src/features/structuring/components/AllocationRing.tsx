@@ -2,9 +2,7 @@ import { formatRate } from "@/shared/i18n/format";
 import type { ModelAllocationLineResponse } from "@/shared/lib/api/generated/core-api";
 import { DonutChart } from "@/shared/ui/charts/DonutChart";
 
-import { allocationSlices, totalWeight } from "../utils/allocation-slices";
-
-const COLORS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
+import { allocationColorOf, allocationSlices, totalWeight } from "../utils/allocation-slices";
 
 /**
  * La répartition d'un modèle en anneau, puis en barre empilée (EXT-235) : les mêmes parts, dans le
@@ -34,6 +32,8 @@ export function AllocationRing({
           // La part du modèle est déjà la part de l'anneau : une seule colonne de %
           shareText: "",
           colorRank: rank,
+          // L'ordre des couleurs des répartitions, le même que dans la construction (EXT-236-R2)
+          color: allocationColorOf(rank),
         }))}
       />
       <div aria-hidden="true" className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
@@ -43,7 +43,7 @@ export function AllocationRing({
             className="block h-3 first:rounded-l-full last:rounded-r-full"
             style={{
               width: `${String(total > 0 ? (slice.weight / total) * 100 : 0)}%`,
-              background: `var(${COLORS[rank % COLORS.length] ?? "--chart-5"})`,
+              background: allocationColorOf(rank),
             }}
           />
         ))}

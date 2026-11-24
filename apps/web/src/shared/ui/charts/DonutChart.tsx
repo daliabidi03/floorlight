@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { classNames } from "@/shared/lib/class-names";
+
 export interface DonutSlice {
   key: string;
   label: string;
@@ -25,6 +27,12 @@ interface DonutChartProps {
   totalText: string;
   totalLabel: string;
   size?: number;
+  /**
+   * La légende écrit le montant et la part de chacune (par défaut). Sans : seulement la couleur et
+   * le nom, quand un tableau à côté donne déjà les chiffres (EXT-236-R2) ; survoler une ligne écrit
+   * toujours sa valeur au centre, et le nom lu de l'anneau les garde.
+   */
+  hasLegendValues?: boolean;
 }
 
 const DEFAULT_SIZE = 168;
@@ -49,6 +57,7 @@ export function DonutChart({
   totalText,
   totalLabel,
   size = DEFAULT_SIZE,
+  hasLegendValues = true,
 }: DonutChartProps) {
   const [active, setActive] = useState<string | null>(null);
   const radius = (size - RING_WIDTH) / 2;
@@ -67,7 +76,12 @@ export function DonutChart({
   return (
     // L'anneau et sa légende côte à côte quand la case est large, l'un sous l'autre sinon
     <div className="@container">
-      <div className="flex flex-col items-center gap-4 @md:flex-row">
+      <div
+        className={classNames(
+          "flex flex-col items-center gap-4 @md:flex-row",
+          !hasLegendValues && "@md:justify-center @md:gap-10",
+        )}
+      >
         <div
           className="relative shrink-0"
           style={{ width: size, height: size }}
@@ -115,7 +129,16 @@ export function DonutChart({
             </span>
           </div>
         </div>
-        <ul aria-label="Légende" className="flex w-full min-w-0 flex-col gap-1 text-sm">
+        <ul
+          aria-label="Légende"
+          className={classNames(
+            "flex w-full min-w-0 gap-1 text-sm",
+            // Sans valeurs, sur une case étroite : les noms en rangée qui passe à la ligne
+            hasLegendValues
+              ? "flex-col"
+              : "flex-row flex-wrap justify-center gap-x-4 @md:w-auto @md:min-w-40 @md:flex-col @md:justify-start",
+          )}
+        >
           {slices.map((slice) => (
             <li key={slice.key}>
               <button
@@ -132,7 +155,12 @@ export function DonutChart({
                 onBlur={() => {
                   setActive(null);
                 }}
-                className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-2 rounded-field px-1 py-1 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
+                className={classNames(
+                  "grid items-center gap-x-2 rounded-field px-1 py-1 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent",
+                  hasLegendValues
+                    ? "w-full grid-cols-[auto_minmax(0,1fr)_auto_auto]"
+                    : "w-auto grid-cols-[auto_minmax(0,1fr)] @md:w-full",
+                )}
               >
                 <span
                   aria-hidden="true"
@@ -140,10 +168,14 @@ export function DonutChart({
                   style={{ background: slice.color ?? colorOf(slice.colorRank) }}
                 />
                 <span className="truncate text-text">{slice.label}</span>
-                <span className="font-numeric text-text">{slice.valueText}</span>
-                <span className="w-14 text-right font-numeric text-text-muted">
-                  {slice.shareText}
-                </span>
+                {hasLegendValues && (
+                  <>
+                    <span className="font-numeric text-text">{slice.valueText}</span>
+                    <span className="w-14 text-right font-numeric text-text-muted">
+                      {slice.shareText}
+                    </span>
+                  </>
+                )}
               </button>
             </li>
           ))}
