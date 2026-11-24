@@ -108,12 +108,13 @@ export function PortfolioCard({
             variant={isSelected ? "ghost" : "secondary"}
             size="sm"
             aria-pressed={isSelected}
-            aria-label={`Afficher « ${portfolio.name} »`}
             icon={isSelected ? <Check size={16} aria-hidden="true" /> : undefined}
             onClick={onSelect}
           >
-            {/* Le portefeuille déjà affiché le dit, sans second bouton plein à l'écran */}
-            {isSelected ? "Affiché" : "Afficher"}
+            {/* Le portefeuille déjà affiché le dit, sans second bouton plein à l'écran ; le nom
+            accessible commence par le texte visible (WCAG 2.5.3, AUD-38) */}
+            {isSelected ? "Affiché" : "Afficher"}{" "}
+            <span className="sr-only">« {portfolio.name} »</span>
           </Button>
         )}
       </div>

@@ -182,6 +182,25 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
     expect(await screen.findByText(/« Croissance » fait le meilleur parcours/)).toBeInTheDocument();
   });
 
+  it("nomme le bouton d'un portefeuille par son texte visible, puis son nom (AUD-38)", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      [LIST_ROUTE]: () =>
+        jsonResponse(200, [
+          fakePortfolio(),
+          fakePortfolio({ id: "aaaaaaaa-0000-0000-0000-000000000003", name: "Yens" }),
+        ]),
+    });
+    await renderAppAt("/portfolios");
+
+    await screen.findByRole("link", { name: "Yens" });
+    const shown = await screen.findByRole("button", { name: /^Affiché « Croissance »$/ });
+    expect(shown).toHaveAttribute("aria-pressed", "true");
+    expect(shown).toHaveTextContent(/^Affiché/);
+    const other = screen.getByRole("button", { name: /^Afficher « Yens »$/ });
+    expect(other).toHaveAttribute("aria-pressed", "false");
+  });
+
   it("explique une panne et propose de réessayer", async () => {
     stubPlatform({
       ...sessionHandlers(TRADER),
