@@ -1,0 +1,296 @@
+[
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/health",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/access",
+  "perms": []
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/predictions/{symbol}",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/prediction-analyses",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/prediction-analyses",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/prediction-analyses/{analysisId}",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/market-signals/{symbol}",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/guide",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/models-guide",
+  "perms": [
+   "ai_model:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/asset-scores/{symbol}",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/asset-analyses",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/asset-analyses",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/asset-analyses/{analysisId}",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/portfolio-recommendations",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/portfolio-recommendations/mine",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/portfolio-recommendations",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/agent-runs",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/agent-runs",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/agent-runs/{run_id}",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/ai/agent-runs/{run_id}/decisions/{day}/review",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/scenario-duels",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/scenario-duels/{runId}",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/agent-models/runs",
+  "perms": [
+   "ai_model:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/sentiment/instruments/{symbol}",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/sentiment/articles/{articleId}/explanations",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/sentiment/articles/{articleId}/explanation",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/sentiment/market",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/sentiment/themes",
+  "perms": [
+   "ai:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/sentiment/status",
+  "perms": [
+   "ai_model:manage"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/sentiment/analyses",
+  "perms": [
+   "ai_model:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/asset-score-models",
+  "perms": [
+   "ai_model:manage"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/asset-score-models/trainings",
+  "perms": [
+   "ai_model:manage"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/asset-score-models/{modelId}/activate",
+  "perms": [
+   "ai_model:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/trend-models",
+  "perms": [
+   "ai_model:manage"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/trend-models/trainings",
+  "perms": [
+   "ai_model:manage"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/trend-models/{modelId}/activate",
+  "perms": [
+   "ai_model:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/datasets",
+  "perms": [
+   "ai_data:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/ai/datasets/{code}/usage",
+  "perms": [
+   "ai_data:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/jobs/{jobId}",
+  "perms": []
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/ai/jobs/{jobId}/cancel",
+  "perms": []
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/jobs",
+  "perms": []
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/my-analyses",
+  "perms": []
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/ai/admin/results",
+  "perms": [
+   "results:read"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/internal/v1/embeddings",
+  "perms": null
+ }
+]

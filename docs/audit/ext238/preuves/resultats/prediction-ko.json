@@ -1,0 +1,311 @@
+{
+ "path": "/api/v1/ai/predictions/KO",
+ "role": "TRADER",
+ "status": 200,
+ "ms": 419,
+ "fetched_at_utc": "2026-11-24T08:04:16+00:00",
+ "body": {
+  "symbol": "KO",
+  "prediction": {
+   "symbol": "KO",
+   "lastDay": "2026-11-23",
+   "lastClose": "95.88",
+   "currency": "USD",
+   "horizonSessions": 5,
+   "direction": "UP",
+   "expectedChange": 0.0023477949162910897,
+   "lowerChange": -0.022625460382256844,
+   "upperChange": 0.03285498152126107,
+   "intervalLevel": 0.8,
+   "expectedPrice": "96.105107",
+   "baselineChange": 0.0019307477687244548,
+   "model": {
+    "id": "6d220b46-8eb2-44fb-ad96-09146d085952",
+    "symbol": "KO",
+    "version": 116,
+    "isActive": true,
+    "chosenAlgorithm": "ARIMA",
+    "chosenLabel": "ARIMA(1,0,0)",
+    "scores": [
+     {
+      "algorithm": "NAIVE",
+      "label": "Référence naïve (tendance moyenne)",
+      "meanAbsoluteError": 0.01769813589077536,
+      "directionAccuracy": 0.48072562358276644,
+      "intervalCoverage": 0.6870056497175141,
+      "predictions": 885,
+      "isBaseline": true,
+      "beatsBaseline": false
+     },
+     {
+      "algorithm": "ARIMA",
+      "label": "ARIMA(1,0,0)",
+      "meanAbsoluteError": 0.017710234323986277,
+      "directionAccuracy": 0.48639455782312924,
+      "intervalCoverage": 0.6858757062146893,
+      "predictions": 885,
+      "isBaseline": false,
+      "beatsBaseline": false
+     },
+     {
+      "algorithm": "XGBOOST",
+      "label": "XGBoost",
+      "meanAbsoluteError": 0.018646745637416973,
+      "directionAccuracy": 0.49206349206349204,
+      "intervalCoverage": 0.7186440677966102,
+      "predictions": 885,
+      "isBaseline": false,
+      "beatsBaseline": false
+     },
+     {
+      "algorithm": "XGBOOST_SENTIMENT",
+      "label": "XGBoost avec sentiment",
+      "meanAbsoluteError": 0.018658890155974037,
+      "directionAccuracy": 0.4909297052154195,
+      "intervalCoverage": 0.7186440677966102,
+      "predictions": 885,
+      "isBaseline": false,
+      "beatsBaseline": false
+     },
+     {
+      "algorithm": "LSTM",
+      "label": "LSTM",
+      "meanAbsoluteError": 0.02555261826424017,
+      "directionAccuracy": 0.4875283446712018,
+      "intervalCoverage": 0.6994350282485876,
+      "predictions": 885,
+      "isBaseline": false,
+      "beatsBaseline": false
+     }
+    ],
+    "globalImportance": [
+     {
+      "feature": "rendement_1j",
+      "label": "Le rendement de la dernière séance",
+      "importance": 0.00015911924861601877
+     },
+     {
+      "feature": "rsi_14",
+      "label": "Le RSI sur 14 séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "rendement_5j",
+      "label": "Le rendement des 5 dernières séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "rendement_20j",
+      "label": "Le rendement des 20 dernières séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "volatilite_20j",
+      "label": "La volatilité des 20 dernières séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "ecart_moyenne_20j",
+      "label": "L'écart à la moyenne des 20 séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "ecart_moyenne_50j",
+      "label": "L'écart à la moyenne des 50 séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "volume_relatif_20j",
+      "label": "Le volume par rapport aux 20 dernières séances",
+      "importance": 0.0
+     }
+    ],
+    "dataSources": [
+     {
+      "code": "REAL_DELAYED",
+      "name": "Yahoo Finance et Banque centrale de Tunisie (mode Réel différé)",
+      "url": "https://finance.yahoo.com",
+      "licence": "Yahoo : conditions d'utilisation restrictives (collecte automatisée et rediffusion interdites sans accord) ; usage pédagogique, cotations différées selon la place, jamais redistribuées. BCT : donnée publique officielle, source citée",
+      "retrievedAt": null
+     },
+     {
+      "code": "YAHOO_FINANCE",
+      "name": "Yahoo Finance (graphique journalier)",
+      "url": "https://finance.yahoo.com",
+      "licence": "Conditions d'utilisation de Yahoo : usage personnel ; données importées localement, jamais publiées ni redistribuées",
+      "retrievedAt": "2026-11-04T13:07:02.441219Z"
+     }
+    ],
+    "hasSyntheticDays": false,
+    "firstDay": "2021-11-16",
+    "lastDay": "2026-11-23",
+    "firstTestDay": "2023-02-07",
+    "lastTestDay": "2026-11-16",
+    "seed": 20261103,
+    "mlflowRunId": "a9e08c73b03f4e858ee61233b076c666",
+    "trainedAt": "2026-11-24T03:37:06.621361Z",
+    "sentimentComparison": {
+     "sessions": 59,
+     "trainingSessions": 52,
+     "errorWithout": 0.022428288545965337,
+     "errorWith": 0.022610456324321276,
+     "directionWithout": 0.4576271186440678,
+     "directionWith": 0.4406779661016949,
+     "isConclusive": false
+    }
+   },
+   "explanation": {
+    "method": "Forme fermée de l'ARIMA(1,0,0), exacte : le dernier rendement porte toute la variation ; LIME en complément",
+    "outputLabel": "Rendement logarithmique prévu sur 5 séances",
+    "baseValue": 0.0021038073730103198,
+    "prediction": 0.002345043152017105,
+    "contributions": [
+     {
+      "feature": "rendement_1j",
+      "label": "Le rendement de la dernière séance",
+      "value": -0.011510470839267749,
+      "unit": "PERCENT",
+      "contribution": 0.00024123577900678515
+     },
+     {
+      "feature": "rendement_5j",
+      "label": "Le rendement des 5 dernières séances",
+      "value": -0.03685920936902034,
+      "unit": "PERCENT",
+      "contribution": 0.0
+     },
+     {
+      "feature": "rendement_20j",
+      "label": "Le rendement des 20 dernières séances",
+      "value": 0.03372893699437407,
+      "unit": "PERCENT",
+      "contribution": 0.0
+     },
+     {
+      "feature": "volatilite_20j",
+      "label": "La volatilité des 20 dernières séances",
+      "value": 0.01117681363399428,
+      "unit": "RATE",
+      "contribution": 0.0
+     },
+     {
+      "feature": "rsi_14",
+      "label": "Le RSI sur 14 séances",
+      "value": 55.09433962264151,
+      "unit": "INDEX",
+      "contribution": 0.0
+     },
+     {
+      "feature": "ecart_moyenne_20j",
+      "label": "L'écart à la moyenne des 20 séances",
+      "value": -0.0013332222314806907,
+      "unit": "PERCENT",
+      "contribution": 0.0
+     },
+     {
+      "feature": "ecart_moyenne_50j",
+      "label": "L'écart à la moyenne des 50 séances",
+      "value": 0.042883527269642174,
+      "unit": "PERCENT",
+      "contribution": 0.0
+     },
+     {
+      "feature": "volume_relatif_20j",
+      "label": "Le volume par rapport aux 20 dernières séances",
+      "value": 2.4680063340095617,
+      "unit": "MULTIPLE",
+      "contribution": 0.0
+     }
+    ],
+    "globalImportance": [
+     {
+      "feature": "rendement_1j",
+      "label": "Le rendement de la dernière séance",
+      "importance": 0.00015911924861601877
+     },
+     {
+      "feature": "rsi_14",
+      "label": "Le RSI sur 14 séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "rendement_5j",
+      "label": "Le rendement des 5 dernières séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "rendement_20j",
+      "label": "Le rendement des 20 dernières séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "volatilite_20j",
+      "label": "La volatilité des 20 dernières séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "ecart_moyenne_20j",
+      "label": "L'écart à la moyenne des 20 séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "ecart_moyenne_50j",
+      "label": "L'écart à la moyenne des 50 séances",
+      "importance": 0.0
+     },
+     {
+      "feature": "volume_relatif_20j",
+      "label": "Le volume par rapport aux 20 dernières séances",
+      "importance": 0.0
+     }
+    ],
+    "limeWeights": [
+     {
+      "feature": "rendement_1j",
+      "label": "Le rendement de la dernière séance",
+      "weight": -0.00023704036769890634
+     },
+     {
+      "feature": "ecart_moyenne_20j",
+      "label": "L'écart à la moyenne des 20 séances",
+      "weight": -3.6098426707577246e-07
+     },
+     {
+      "feature": "rendement_20j",
+      "label": "Le rendement des 20 dernières séances",
+      "weight": 1.903972690502825e-07
+     },
+     {
+      "feature": "ecart_moyenne_50j",
+      "label": "L'écart à la moyenne des 50 séances",
+      "weight": 1.442010443814656e-07
+     },
+     {
+      "feature": "rsi_14",
+      "label": "Le RSI sur 14 séances",
+      "weight": -1.1210367788305091e-07
+     },
+     {
+      "feature": "volatilite_20j",
+      "label": "La volatilité des 20 dernières séances",
+      "weight": 9.748253521061062e-08
+     },
+     {
+      "feature": "rendement_5j",
+      "label": "Le rendement des 5 dernières séances",
+      "weight": 4.940542004391592e-08
+     },
+     {
+      "feature": "volume_relatif_20j",
+      "label": "Le volume par rapport aux 20 dernières séances",
+      "weight": 4.9193736581082044e-08
+     }
+    ],
+    "sentence": "Le rendement de la dernière séance tire la prévision vers le haut."
+   },
+   "hasSyntheticDays": false,
+   "computedAt": "2026-11-24T08:04:16.214496Z",
+   "disclaimer": "Simulation éducative — pas un conseil en investissement."
+  }
+ }
+}

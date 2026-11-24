@@ -1,0 +1,24 @@
+{
+ "path": "/api/v1/portfolios/6aeea4e3-1ace-4d8c-be38-57cab0d4e240",
+ "role": "TRADER",
+ "status": 200,
+ "ms": 155,
+ "fetched_at_utc": "2026-11-24T07:43:21+00:00",
+ "body": {
+  "id": "6aeea4e3-1ace-4d8c-be38-57cab0d4e240",
+  "name": "Portefeuille d'exemple",
+  "referenceCurrency": "USD",
+  "initialCapital": "100000.00",
+  "cash": "61638.12",
+  "investedValue": "36616.78",
+  "totalValue": "98254.90",
+  "profitSinceStart": "-1745.10",
+  "isValuationComplete": true,
+  "openPositionCount": 7,
+  "createdAt": "2026-11-08T18:18:33.521717Z",
+  "resetAt": null,
+  "kind": "EXAMPLE",
+  "tradingOpensAt": null,
+  "tradingClosesAt": null
+ }
+}

@@ -1,0 +1,1 @@
+revendications du jeton (noms seulement) : accountType, aud, exp, iat, iss, jti, permissions, roles, sid, sub

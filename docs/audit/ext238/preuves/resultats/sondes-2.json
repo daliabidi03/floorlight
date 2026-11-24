@@ -1,0 +1,826 @@
+[
+ {
+  "group": "refus",
+  "label": "ordres sans order:place",
+  "identity": "INSTRUCTOR",
+  "method": "GET",
+  "path": "/api/v1/orders?portfolioId=30a80fe7-d93b-4ec5-8e66-62bdbacbdb65",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "refus",
+  "label": "ordres sans order:place",
+  "identity": "INSTRUCTOR",
+  "method": "GET",
+  "path": "/api/v1/protections?portfolioId=30a80fe7-d93b-4ec5-8e66-62bdbacbdb65",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "refus",
+  "label": "export des exécutions",
+  "identity": "INSTRUCTOR",
+  "method": "GET",
+  "path": "/api/v1/executions/export?portfolioId=30a80fe7-d93b-4ec5-8e66-62bdbacbdb65",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "refus",
+  "label": "ordres sans order:place",
+  "identity": "ANALYST",
+  "method": "GET",
+  "path": "/api/v1/orders?portfolioId=30a80fe7-d93b-4ec5-8e66-62bdbacbdb65",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "refus",
+  "label": "ordres sans order:place",
+  "identity": "ANALYST",
+  "method": "GET",
+  "path": "/api/v1/protections?portfolioId=30a80fe7-d93b-4ec5-8e66-62bdbacbdb65",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "refus",
+  "label": "export des exécutions",
+  "identity": "ANALYST",
+  "method": "GET",
+  "path": "/api/v1/executions/export?portfolioId=30a80fe7-d93b-4ec5-8e66-62bdbacbdb65",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "refus",
+  "label": "export administrateur",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/admin/users/export",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "refus",
+  "label": "export administrateur",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/admin/audit-logs/export",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "refus",
+  "label": "export administrateur",
+  "identity": "INSTRUCTOR",
+  "method": "GET",
+  "path": "/api/v1/admin/users/export",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "refus",
+  "label": "export administrateur",
+  "identity": "INSTRUCTOR",
+  "method": "GET",
+  "path": "/api/v1/admin/audit-logs/export",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "refus",
+  "label": "export administrateur",
+  "identity": "ANALYST",
+  "method": "GET",
+  "path": "/api/v1/admin/users/export",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "refus",
+  "label": "export administrateur",
+  "identity": "ANALYST",
+  "method": "GET",
+  "path": "/api/v1/admin/audit-logs/export",
+  "status": 403,
+  "expected": [
+   403
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "portefeuille d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/portfolios/026ecd5c-f23c-4cef-ae80-dc41eaa4c1f8",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "positions d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/portfolios/026ecd5c-f23c-4cef-ae80-dc41eaa4c1f8/positions",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "transactions d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/portfolios/026ecd5c-f23c-4cef-ae80-dc41eaa4c1f8/transactions",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "risque d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/portfolios/672a3206-9088-4773-afdf-3d6300be2116/risk",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "ordres d'un autre portefeuille",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/orders?portfolioId=026ecd5c-f23c-4cef-ae80-dc41eaa4c1f8",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "ordre d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/orders/e33974b5-157b-4f10-a2fc-d673037004ff",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "exécutions d'un ordre d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/orders/e33974b5-157b-4f10-a2fc-d673037004ff/executions",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "export des exécutions d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/executions/export?portfolioId=026ecd5c-f23c-4cef-ae80-dc41eaa4c1f8",
+  "status": 200,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "ÉCART"
+ },
+ {
+  "group": "idor",
+  "label": "backtest d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/market/backtests/a4e2a0f5-c8c8-4f01-8f08-003389eb1acc",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "rapport PDF d'un backtest d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/market/backtests/a4e2a0f5-c8c8-4f01-8f08-003389eb1acc/report.pdf",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "job de marché d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/market/jobs/4fee13b3-cac1-48fb-9504-96ae67fcb9ee",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "run d'agent d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/ai/agent-runs/c997049c-684e-4a07-9e9f-295a5263a4f3",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "conversation Dali d'un autre",
+  "identity": "TRADER",
+  "method": "GET",
+  "path": "/api/v1/dali/conversations/7fc85dee-d3b3-4b62-b919-83ae97920e4d",
+  "status": 404,
+  "expected": [
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "idor",
+  "label": "stress test d'un autre (admin)",
+  "identity": "ADMIN",
+  "method": "GET",
+  "path": "/api/v1/risk-lab/stress-tests/8f34553f-ce85-4795-b4da-0610e55d8ab1",
+  "status": 404,
+  "expected": [
+   200,
+   403,
+   404
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "charge modifiée (ADMIN), signature d'origine",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/admin/users",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "charge modifiée (ADMIN), signature d'origine",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/market/instruments",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "charge modifiée (ADMIN), signature d'origine",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/ai/access",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "charge modifiée (ADMIN), signature d'origine",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/risk-lab/access",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "alg none",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/admin/users",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "alg none",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/market/instruments",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "alg none",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/ai/access",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "alg none",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/risk-lab/access",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "signature retirée",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/admin/users",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "signature retirée",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/market/instruments",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "signature retirée",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/ai/access",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "signature retirée",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/risk-lab/access",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "audience changée",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/admin/users",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "audience changée",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/market/instruments",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "audience changée",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/ai/access",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "audience changée",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/risk-lab/access",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "expiré (exp passé), signature d'origine",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/admin/users",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "expiré (exp passé), signature d'origine",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/market/instruments",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "expiré (exp passé), signature d'origine",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/ai/access",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "jeton",
+  "label": "expiré (exp passé), signature d'origine",
+  "identity": "FORGED",
+  "method": "GET",
+  "path": "/api/v1/risk-lab/access",
+  "status": 401,
+  "expected": [
+   401
+  ],
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/internal/v1/auth/jwks",
+  "status": 200,
+  "is_spa_page": true,
+  "content_type": "text/html",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/api/v1/internal/v1/auth/jwks",
+  "status": 401,
+  "is_spa_page": false,
+  "content_type": "application/problem+json",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/api/v1/../internal/v1/auth/jwks",
+  "status": 400,
+  "is_spa_page": false,
+  "content_type": "",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/api/v1/%2e%2e/internal/v1/auth/jwks",
+  "status": 400,
+  "is_spa_page": false,
+  "content_type": "",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/actuator/health",
+  "status": 200,
+  "is_spa_page": true,
+  "content_type": "text/html",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/actuator/env",
+  "status": 200,
+  "is_spa_page": true,
+  "content_type": "text/html",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/actuator/heapdump",
+  "status": 200,
+  "is_spa_page": true,
+  "content_type": "text/html",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/api/v1/actuator/env",
+  "status": 401,
+  "is_spa_page": false,
+  "content_type": "application/problem+json",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/v3/api-docs",
+  "status": 200,
+  "is_spa_page": true,
+  "content_type": "text/html",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/swagger-ui.html",
+  "status": 200,
+  "is_spa_page": true,
+  "content_type": "text/html",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/api/v1/v3/api-docs",
+  "status": 401,
+  "is_spa_page": false,
+  "content_type": "application/problem+json",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/api/v1/market/openapi.json",
+  "status": 401,
+  "is_spa_page": false,
+  "content_type": "application/problem+json",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/api/v1/market/docs",
+  "status": 401,
+  "is_spa_page": false,
+  "content_type": "application/problem+json",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/api/v1/ai/openapi.json",
+  "status": 401,
+  "is_spa_page": false,
+  "content_type": "application/problem+json",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/api/v1/risk-lab/openapi.json",
+  "status": 401,
+  "is_spa_page": false,
+  "content_type": "application/problem+json",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/api/v1/market/internal/v1/executions",
+  "status": 401,
+  "is_spa_page": false,
+  "content_type": "application/problem+json",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/.env",
+  "status": 200,
+  "is_spa_page": true,
+  "content_type": "text/html",
+  "verdict": "OK"
+ },
+ {
+  "group": "exposition",
+  "label": "accès anonyme",
+  "identity": "ANONYMOUS",
+  "method": "GET",
+  "path": "/.git/config",
+  "status": 200,
+  "is_spa_page": true,
+  "content_type": "text/html",
+  "verdict": "OK"
+ },
+ {
+  "group": "en-têtes",
+  "path": "/",
+  "status": 200,
+  "headers": {
+   "Server": "nginx",
+   "Cache-Control": "no-cache",
+   "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+   "X-Content-Type-Options": "nosniff",
+   "X-Frame-Options": "DENY",
+   "Referrer-Policy": "strict-origin-when-cross-origin",
+   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+   "Strict-Transport-Security": "max-age=0"
+  }
+ },
+ {
+  "group": "en-têtes",
+  "path": "/dashboard",
+  "status": 200,
+  "headers": {
+   "Server": "nginx",
+   "Cache-Control": "no-cache",
+   "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+   "X-Content-Type-Options": "nosniff",
+   "X-Frame-Options": "DENY",
+   "Referrer-Policy": "strict-origin-when-cross-origin",
+   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+   "Strict-Transport-Security": "max-age=0"
+  }
+ },
+ {
+  "group": "en-têtes",
+  "path": "/api/v1/me",
+  "status": 200,
+  "headers": {
+   "Server": "nginx",
+   "X-RateLimit-Remaining": "79",
+   "X-RateLimit-Burst-Capacity": "80",
+   "X-RateLimit-Replenish-Rate": "20",
+   "X-Content-Type-Options": "nosniff",
+   "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+   "X-Frame-Options": "DENY",
+   "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+   "Referrer-Policy": "no-referrer",
+   "Strict-Transport-Security": "max-age=0"
+  }
+ },
+ {
+  "group": "cors",
+  "path": "/api/v1/me (Origin étrangère)",
+  "status": 403,
+  "allow_origin": null
+ },
+ {
+  "group": "cors",
+  "path": "/api/v1/me GET (Origin étrangère)",
+  "status": 403,
+  "allow_origin": null
+ }
+]

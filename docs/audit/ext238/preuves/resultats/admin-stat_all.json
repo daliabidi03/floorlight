@@ -1,0 +1,1191 @@
+{
+ "path": "/api/v1/admin/statistics?days=30&population=ALL",
+ "role": "ADMIN",
+ "status": 200,
+ "ms": 423,
+ "fetched_at_utc": "2026-11-24T10:30:41+00:00",
+ "body": {
+  "firstDay": "2026-10-26",
+  "lastDay": "2026-11-24",
+  "population": "ALL",
+  "activeClients": {
+   "today": 124,
+   "last7Days": 1367,
+   "last30Days": 3367
+  },
+  "days": [
+   {
+    "day": "2026-10-26",
+    "activeClients": 54,
+    "ordersPlaced": 56,
+    "ordersFilled": 45,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 0,
+    "ordersRejected": 0,
+    "ordersExpired": 11
+   },
+   {
+    "day": "2026-10-27",
+    "activeClients": 34,
+    "ordersPlaced": 37,
+    "ordersFilled": 29,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 1,
+    "ordersCancelled": 0,
+    "ordersRejected": 0,
+    "ordersExpired": 7
+   },
+   {
+    "day": "2026-10-28",
+    "activeClients": 40,
+    "ordersPlaced": 45,
+    "ordersFilled": 38,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 0,
+    "ordersRejected": 0,
+    "ordersExpired": 7
+   },
+   {
+    "day": "2026-10-29",
+    "activeClients": 39,
+    "ordersPlaced": 44,
+    "ordersFilled": 33,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 1,
+    "ordersCancelled": 0,
+    "ordersRejected": 0,
+    "ordersExpired": 10
+   },
+   {
+    "day": "2026-10-30",
+    "activeClients": 42,
+    "ordersPlaced": 48,
+    "ordersFilled": 35,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 1,
+    "ordersCancelled": 0,
+    "ordersRejected": 1,
+    "ordersExpired": 11
+   },
+   {
+    "day": "2026-10-31",
+    "activeClients": 0,
+    "ordersPlaced": 0,
+    "ordersFilled": 0,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 0,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-01",
+    "activeClients": 0,
+    "ordersPlaced": 0,
+    "ordersFilled": 0,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 0,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-02",
+    "activeClients": 43,
+    "ordersPlaced": 50,
+    "ordersFilled": 40,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 1,
+    "ordersCancelled": 0,
+    "ordersRejected": 0,
+    "ordersExpired": 9
+   },
+   {
+    "day": "2026-11-03",
+    "activeClients": 43,
+    "ordersPlaced": 46,
+    "ordersFilled": 37,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 1,
+    "ordersCancelled": 0,
+    "ordersRejected": 0,
+    "ordersExpired": 8
+   },
+   {
+    "day": "2026-11-04",
+    "activeClients": 116,
+    "ordersPlaced": 276,
+    "ordersFilled": 270,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 6,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-05",
+    "activeClients": 185,
+    "ordersPlaced": 256,
+    "ordersFilled": 248,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 8,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-06",
+    "activeClients": 364,
+    "ordersPlaced": 503,
+    "ordersFilled": 488,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 15,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-07",
+    "activeClients": 292,
+    "ordersPlaced": 400,
+    "ordersFilled": 390,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 10,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-08",
+    "activeClients": 93,
+    "ordersPlaced": 169,
+    "ordersFilled": 167,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 2,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-09",
+    "activeClients": 66,
+    "ordersPlaced": 83,
+    "ordersFilled": 78,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 5,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-10",
+    "activeClients": 129,
+    "ordersPlaced": 160,
+    "ordersFilled": 156,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 4,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-11",
+    "activeClients": 213,
+    "ordersPlaced": 265,
+    "ordersFilled": 258,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 7,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-12",
+    "activeClients": 36,
+    "ordersPlaced": 44,
+    "ordersFilled": 42,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 2,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-13",
+    "activeClients": 110,
+    "ordersPlaced": 132,
+    "ordersFilled": 129,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 3,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-14",
+    "activeClients": 123,
+    "ordersPlaced": 156,
+    "ordersFilled": 152,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 4,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-15",
+    "activeClients": 33,
+    "ordersPlaced": 39,
+    "ordersFilled": 37,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 2,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-16",
+    "activeClients": 102,
+    "ordersPlaced": 118,
+    "ordersFilled": 110,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 8,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-17",
+    "activeClients": 60,
+    "ordersPlaced": 71,
+    "ordersFilled": 69,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 2,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-18",
+    "activeClients": 64,
+    "ordersPlaced": 73,
+    "ordersFilled": 71,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 2,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-19",
+    "activeClients": 170,
+    "ordersPlaced": 202,
+    "ordersFilled": 197,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 5,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-20",
+    "activeClients": 290,
+    "ordersPlaced": 342,
+    "ordersFilled": 335,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 7,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-21",
+    "activeClients": 376,
+    "ordersPlaced": 445,
+    "ordersFilled": 431,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 14,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-22",
+    "activeClients": 154,
+    "ordersPlaced": 180,
+    "ordersFilled": 174,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 6,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-23",
+    "activeClients": 213,
+    "ordersPlaced": 251,
+    "ordersFilled": 244,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 0,
+    "ordersCancelled": 7,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   },
+   {
+    "day": "2026-11-24",
+    "activeClients": 124,
+    "ordersPlaced": 147,
+    "ordersFilled": 142,
+    "ordersPartiallyFilled": 0,
+    "ordersPending": 1,
+    "ordersCancelled": 4,
+    "ordersRejected": 0,
+    "ordersExpired": 0
+   }
+  ],
+  "volumes": [
+   {
+    "day": "2026-10-26",
+    "currency": "AUD",
+    "executions": 1,
+    "notional": "936.91070000"
+   },
+   {
+    "day": "2026-10-26",
+    "currency": "CHF",
+    "executions": 3,
+    "notional": "3341.42000000"
+   },
+   {
+    "day": "2026-10-26",
+    "currency": "EUR",
+    "executions": 1,
+    "notional": "7418.32000000"
+   },
+   {
+    "day": "2026-10-26",
+    "currency": "GBP",
+    "executions": 4,
+    "notional": "8926.30200000"
+   },
+   {
+    "day": "2026-10-26",
+    "currency": "HKD",
+    "executions": 2,
+    "notional": "60020.86900000"
+   },
+   {
+    "day": "2026-10-26",
+    "currency": "JPY",
+    "executions": 1,
+    "notional": "41364.70000000"
+   },
+   {
+    "day": "2026-10-26",
+    "currency": "USD",
+    "executions": 31,
+    "notional": "97994.91206000"
+   },
+   {
+    "day": "2026-10-27",
+    "currency": "CHF",
+    "executions": 1,
+    "notional": "1196.67000000"
+   },
+   {
+    "day": "2026-10-27",
+    "currency": "EUR",
+    "executions": 5,
+    "notional": "20550.95200000"
+   },
+   {
+    "day": "2026-10-27",
+    "currency": "GBP",
+    "executions": 6,
+    "notional": "14087.89100000"
+   },
+   {
+    "day": "2026-10-27",
+    "currency": "HKD",
+    "executions": 4,
+    "notional": "144181.12800000"
+   },
+   {
+    "day": "2026-10-27",
+    "currency": "USD",
+    "executions": 13,
+    "notional": "58286.94200000"
+   },
+   {
+    "day": "2026-10-28",
+    "currency": "BRL",
+    "executions": 1,
+    "notional": "913.20000000"
+   },
+   {
+    "day": "2026-10-28",
+    "currency": "CHF",
+    "executions": 2,
+    "notional": "3342.15000000"
+   },
+   {
+    "day": "2026-10-28",
+    "currency": "CNY",
+    "executions": 1,
+    "notional": "22486.85640000"
+   },
+   {
+    "day": "2026-10-28",
+    "currency": "EUR",
+    "executions": 2,
+    "notional": "7211.82000000"
+   },
+   {
+    "day": "2026-10-28",
+    "currency": "HKD",
+    "executions": 3,
+    "notional": "76769.16000000"
+   },
+   {
+    "day": "2026-10-28",
+    "currency": "INR",
+    "executions": 1,
+    "notional": "5828.40000000"
+   },
+   {
+    "day": "2026-10-28",
+    "currency": "JPY",
+    "executions": 1,
+    "notional": "68039.00000000"
+   },
+   {
+    "day": "2026-10-28",
+    "currency": "USD",
+    "executions": 28,
+    "notional": "128874.39300000"
+   },
+   {
+    "day": "2026-10-29",
+    "currency": "CHF",
+    "executions": 1,
+    "notional": "6067.39500000"
+   },
+   {
+    "day": "2026-10-29",
+    "currency": "EUR",
+    "executions": 4,
+    "notional": "10093.37100000"
+   },
+   {
+    "day": "2026-10-29",
+    "currency": "GBP",
+    "executions": 5,
+    "notional": "12956.37500000"
+   },
+   {
+    "day": "2026-10-29",
+    "currency": "INR",
+    "executions": 2,
+    "notional": "773194.80000000"
+   },
+   {
+    "day": "2026-10-29",
+    "currency": "USD",
+    "executions": 22,
+    "notional": "98810.62380000"
+   },
+   {
+    "day": "2026-10-30",
+    "currency": "CHF",
+    "executions": 2,
+    "notional": "97.62039000"
+   },
+   {
+    "day": "2026-10-30",
+    "currency": "EUR",
+    "executions": 2,
+    "notional": "4988.85400000"
+   },
+   {
+    "day": "2026-10-30",
+    "currency": "GBP",
+    "executions": 1,
+    "notional": "24.16800000"
+   },
+   {
+    "day": "2026-10-30",
+    "currency": "HKD",
+    "executions": 5,
+    "notional": "153940.16553000"
+   },
+   {
+    "day": "2026-10-30",
+    "currency": "INR",
+    "executions": 1,
+    "notional": "351621.40000000"
+   },
+   {
+    "day": "2026-10-30",
+    "currency": "JPY",
+    "executions": 2,
+    "notional": "2032478.90000000"
+   },
+   {
+    "day": "2026-10-30",
+    "currency": "KRW",
+    "executions": 1,
+    "notional": "2821000.00000000"
+   },
+   {
+    "day": "2026-10-30",
+    "currency": "MXN",
+    "executions": 1,
+    "notional": "37.85060000"
+   },
+   {
+    "day": "2026-10-30",
+    "currency": "USD",
+    "executions": 18,
+    "notional": "76464.48000000"
+   },
+   {
+    "day": "2026-11-02",
+    "currency": "CHF",
+    "executions": 1,
+    "notional": "4395.06000000"
+   },
+   {
+    "day": "2026-11-02",
+    "currency": "EUR",
+    "executions": 10,
+    "notional": "45826.20400000"
+   },
+   {
+    "day": "2026-11-02",
+    "currency": "GBP",
+    "executions": 5,
+    "notional": "19036.48700000"
+   },
+   {
+    "day": "2026-11-02",
+    "currency": "HKD",
+    "executions": 5,
+    "notional": "153964.88200000"
+   },
+   {
+    "day": "2026-11-02",
+    "currency": "INR",
+    "executions": 2,
+    "notional": "346258.35000000"
+   },
+   {
+    "day": "2026-11-02",
+    "currency": "JPY",
+    "executions": 4,
+    "notional": "1492960.10000000"
+   },
+   {
+    "day": "2026-11-02",
+    "currency": "TWD",
+    "executions": 1,
+    "notional": "87590.00000000"
+   },
+   {
+    "day": "2026-11-02",
+    "currency": "USD",
+    "executions": 16,
+    "notional": "55554.76540000"
+   },
+   {
+    "day": "2026-11-03",
+    "currency": "CHF",
+    "executions": 5,
+    "notional": "11116.10000000"
+   },
+   {
+    "day": "2026-11-03",
+    "currency": "EUR",
+    "executions": 3,
+    "notional": "6839.24000000"
+   },
+   {
+    "day": "2026-11-03",
+    "currency": "GBP",
+    "executions": 1,
+    "notional": "1375.60000000"
+   },
+   {
+    "day": "2026-11-03",
+    "currency": "HKD",
+    "executions": 4,
+    "notional": "51627.74100000"
+   },
+   {
+    "day": "2026-11-03",
+    "currency": "INR",
+    "executions": 2,
+    "notional": "308804.65000000"
+   },
+   {
+    "day": "2026-11-03",
+    "currency": "JPY",
+    "executions": 2,
+    "notional": "605914.15360000"
+   },
+   {
+    "day": "2026-11-03",
+    "currency": "PLN",
+    "executions": 1,
+    "notional": "23072.41260000"
+   },
+   {
+    "day": "2026-11-03",
+    "currency": "USD",
+    "executions": 17,
+    "notional": "59016.66790000"
+   },
+   {
+    "day": "2026-11-04",
+    "currency": "CHF",
+    "executions": 6,
+    "notional": "14644.17230000"
+   },
+   {
+    "day": "2026-11-04",
+    "currency": "EUR",
+    "executions": 25,
+    "notional": "70673.98900000"
+   },
+   {
+    "day": "2026-11-04",
+    "currency": "GBP",
+    "executions": 21,
+    "notional": "99402.87600000"
+   },
+   {
+    "day": "2026-11-04",
+    "currency": "HKD",
+    "executions": 12,
+    "notional": "661967.93500000"
+   },
+   {
+    "day": "2026-11-04",
+    "currency": "INR",
+    "executions": 10,
+    "notional": "7138632.85000000"
+   },
+   {
+    "day": "2026-11-04",
+    "currency": "JPY",
+    "executions": 5,
+    "notional": "3646900.00000000"
+   },
+   {
+    "day": "2026-11-04",
+    "currency": "USD",
+    "executions": 207,
+    "notional": "533356.73710000"
+   },
+   {
+    "day": "2026-11-05",
+    "currency": "EUR",
+    "executions": 7,
+    "notional": "14042.20000000"
+   },
+   {
+    "day": "2026-11-05",
+    "currency": "HKD",
+    "executions": 1,
+    "notional": "46305.72000000"
+   },
+   {
+    "day": "2026-11-05",
+    "currency": "USD",
+    "executions": 242,
+    "notional": "278054.78000000"
+   },
+   {
+    "day": "2026-11-06",
+    "currency": "EUR",
+    "executions": 15,
+    "notional": "29641.60000000"
+   },
+   {
+    "day": "2026-11-06",
+    "currency": "USD",
+    "executions": 473,
+    "notional": "499868.96000000"
+   },
+   {
+    "day": "2026-11-07",
+    "currency": "EUR",
+    "executions": 10,
+    "notional": "19655.20000000"
+   },
+   {
+    "day": "2026-11-07",
+    "currency": "USD",
+    "executions": 380,
+    "notional": "437956.06000000"
+   },
+   {
+    "day": "2026-11-08",
+    "currency": "EUR",
+    "executions": 8,
+    "notional": "13742.08000000"
+   },
+   {
+    "day": "2026-11-08",
+    "currency": "USD",
+    "executions": 159,
+    "notional": "393592.05000000"
+   },
+   {
+    "day": "2026-11-09",
+    "currency": "EUR",
+    "executions": 3,
+    "notional": "6071.00000000"
+   },
+   {
+    "day": "2026-11-09",
+    "currency": "USD",
+    "executions": 75,
+    "notional": "86659.77000000"
+   },
+   {
+    "day": "2026-11-10",
+    "currency": "EUR",
+    "executions": 4,
+    "notional": "8349.40000000"
+   },
+   {
+    "day": "2026-11-10",
+    "currency": "USD",
+    "executions": 152,
+    "notional": "144883.01000000"
+   },
+   {
+    "day": "2026-11-11",
+    "currency": "EUR",
+    "executions": 8,
+    "notional": "16744.30000000"
+   },
+   {
+    "day": "2026-11-11",
+    "currency": "USD",
+    "executions": 250,
+    "notional": "235962.60000000"
+   },
+   {
+    "day": "2026-11-12",
+    "currency": "BRL",
+    "executions": 1,
+    "notional": "11993.78950000"
+   },
+   {
+    "day": "2026-11-12",
+    "currency": "EUR",
+    "executions": 1,
+    "notional": "2107.60000000"
+   },
+   {
+    "day": "2026-11-12",
+    "currency": "USD",
+    "executions": 40,
+    "notional": "37463.62000000"
+   },
+   {
+    "day": "2026-11-13",
+    "currency": "EUR",
+    "executions": 3,
+    "notional": "6249.30000000"
+   },
+   {
+    "day": "2026-11-13",
+    "currency": "USD",
+    "executions": 126,
+    "notional": "115522.77000000"
+   },
+   {
+    "day": "2026-11-14",
+    "currency": "EUR",
+    "executions": 4,
+    "notional": "8268.40000000"
+   },
+   {
+    "day": "2026-11-14",
+    "currency": "USD",
+    "executions": 148,
+    "notional": "174932.14000000"
+   },
+   {
+    "day": "2026-11-15",
+    "currency": "EUR",
+    "executions": 1,
+    "notional": "2067.10000000"
+   },
+   {
+    "day": "2026-11-15",
+    "currency": "USD",
+    "executions": 35,
+    "notional": "44737.66000000"
+   },
+   {
+    "day": "2026-11-16",
+    "currency": "EUR",
+    "executions": 4,
+    "notional": "7545.20000000"
+   },
+   {
+    "day": "2026-11-16",
+    "currency": "USD",
+    "executions": 107,
+    "notional": "99754.47000000"
+   },
+   {
+    "day": "2026-11-17",
+    "currency": "EUR",
+    "executions": 2,
+    "notional": "4084.20000000"
+   },
+   {
+    "day": "2026-11-17",
+    "currency": "JPY",
+    "executions": 1,
+    "notional": "428.22480000"
+   },
+   {
+    "day": "2026-11-17",
+    "currency": "USD",
+    "executions": 66,
+    "notional": "62854.88000000"
+   },
+   {
+    "day": "2026-11-18",
+    "currency": "EUR",
+    "executions": 2,
+    "notional": "4023.20000000"
+   },
+   {
+    "day": "2026-11-18",
+    "currency": "USD",
+    "executions": 69,
+    "notional": "64318.80000000"
+   },
+   {
+    "day": "2026-11-19",
+    "currency": "EUR",
+    "executions": 5,
+    "notional": "9902.80000000"
+   },
+   {
+    "day": "2026-11-19",
+    "currency": "USD",
+    "executions": 192,
+    "notional": "178739.10000000"
+   },
+   {
+    "day": "2026-11-20",
+    "currency": "EUR",
+    "executions": 7,
+    "notional": "13407.40000000"
+   },
+   {
+    "day": "2026-11-20",
+    "currency": "INR",
+    "executions": 1,
+    "notional": "375783.25000000"
+   },
+   {
+    "day": "2026-11-20",
+    "currency": "USD",
+    "executions": 327,
+    "notional": "304527.48000000"
+   },
+   {
+    "day": "2026-11-21",
+    "currency": "EUR",
+    "executions": 14,
+    "notional": "26602.80000000"
+   },
+   {
+    "day": "2026-11-21",
+    "currency": "USD",
+    "executions": 417,
+    "notional": "374056.62000000"
+   },
+   {
+    "day": "2026-11-22",
+    "currency": "EUR",
+    "executions": 6,
+    "notional": "11401.20000000"
+   },
+   {
+    "day": "2026-11-22",
+    "currency": "USD",
+    "executions": 168,
+    "notional": "153741.25000000"
+   },
+   {
+    "day": "2026-11-23",
+    "currency": "EUR",
+    "executions": 7,
+    "notional": "13619.40000000"
+   },
+   {
+    "day": "2026-11-23",
+    "currency": "USD",
+    "executions": 237,
+    "notional": "217405.03000000"
+   },
+   {
+    "day": "2026-11-24",
+    "currency": "EUR",
+    "executions": 4,
+    "notional": "7824.80000000"
+   },
+   {
+    "day": "2026-11-24",
+    "currency": "USD",
+    "executions": 138,
+    "notional": "126001.28000000"
+   }
+  ],
+  "tradedByCurrency": [
+   {
+    "currency": "AUD",
+    "executions": 1,
+    "notional": "936.91070000"
+   },
+   {
+    "currency": "BRL",
+    "executions": 2,
+    "notional": "12906.98950000"
+   },
+   {
+    "currency": "CHF",
+    "executions": 21,
+    "notional": "44200.58769000"
+   },
+   {
+    "currency": "CNY",
+    "executions": 1,
+    "notional": "22486.85640000"
+   },
+   {
+    "currency": "EUR",
+    "executions": 167,
+    "notional": "398951.93000000"
+   },
+   {
+    "currency": "GBP",
+    "executions": 43,
+    "notional": "155809.69900000"
+   },
+   {
+    "currency": "HKD",
+    "executions": 36,
+    "notional": "1348777.60053000"
+   },
+   {
+    "currency": "INR",
+    "executions": 19,
+    "notional": "9300123.70000000"
+   },
+   {
+    "currency": "JPY",
+    "executions": 16,
+    "notional": "7888085.07840000"
+   },
+   {
+    "currency": "KRW",
+    "executions": 1,
+    "notional": "2821000.00000000"
+   },
+   {
+    "currency": "MXN",
+    "executions": 1,
+    "notional": "37.85060000"
+   },
+   {
+    "currency": "PLN",
+    "executions": 1,
+    "notional": "23072.41260000"
+   },
+   {
+    "currency": "TWD",
+    "executions": 1,
+    "notional": "87590.00000000"
+   },
+   {
+    "currency": "USD",
+    "executions": 4153,
+    "notional": "5139391.85126000"
+   }
+  ],
+  "topInstruments": [
+   {
+    "symbol": "KO",
+    "currency": "USD",
+    "executions": 2488,
+    "notional": "1671771.41000000"
+   },
+   {
+    "symbol": "EURUSD",
+    "currency": "USD",
+    "executions": 1053,
+    "notional": "1276868.54926000"
+   },
+   {
+    "symbol": "GC",
+    "currency": "USD",
+    "executions": 237,
+    "notional": "943569.10000000"
+   },
+   {
+    "symbol": "UST-2031",
+    "currency": "USD",
+    "executions": 128,
+    "notional": "178111.08000000"
+   },
+   {
+    "symbol": "AIR",
+    "currency": "EUR",
+    "executions": 116,
+    "notional": "229952.08000000"
+   },
+   {
+    "symbol": "AAPL",
+    "currency": "USD",
+    "executions": 14,
+    "notional": "54275.42000000"
+   },
+   {
+    "symbol": "XOM",
+    "currency": "USD",
+    "executions": 12,
+    "notional": "44789.40000000"
+   },
+   {
+    "symbol": "JPM",
+    "currency": "USD",
+    "executions": 6,
+    "notional": "12525.00000000"
+   },
+   {
+    "symbol": "MC",
+    "currency": "EUR",
+    "executions": 6,
+    "notional": "9812.88000000"
+   },
+   {
+    "symbol": "ALI",
+    "currency": "USD",
+    "executions": 4,
+    "notional": "12086.00000000"
+   }
+  ],
+  "riskAlerts": [
+   {
+    "kind": "MAX_CURRENCY_WEIGHT",
+    "opened": 157
+   },
+   {
+    "kind": "MAX_POSITION_WEIGHT",
+    "opened": 137
+   },
+   {
+    "kind": "MAX_ASSET_CLASS_WEIGHT",
+    "opened": 113
+   },
+   {
+    "kind": "MAX_DAILY_VAR",
+    "opened": 39
+   }
+  ],
+  "moduleUsage": [
+   {
+    "module": "ACCOUNTS",
+    "actions": 22932
+   },
+   {
+    "module": "TRADING",
+    "actions": 9095
+   },
+   {
+    "module": "PORTFOLIOS",
+    "actions": 3396
+   },
+   {
+    "module": "MARKET_DATA",
+    "actions": 1714
+   },
+   {
+    "module": "ACADEMY",
+    "actions": 1420
+   },
+   {
+    "module": "ADMINISTRATION",
+    "actions": 1130
+   },
+   {
+    "module": "RISK",
+    "actions": 851
+   },
+   {
+    "module": "ARTIFICIAL_INTELLIGENCE",
+    "actions": 623
+   },
+   {
+    "module": "ARENA",
+    "actions": 399
+   }
+  ],
+  "performance": [
+   {
+    "from": null,
+    "to": "-0.20",
+    "clients": 1
+   },
+   {
+    "from": "-0.20",
+    "to": "-0.10",
+    "clients": 8
+   },
+   {
+    "from": "-0.10",
+    "to": "-0.05",
+    "clients": 20
+   },
+   {
+    "from": "-0.05",
+    "to": "0",
+    "clients": 1414
+   },
+   {
+    "from": "0",
+    "to": "0.05",
+    "clients": 1887
+   },
+   {
+    "from": "0.05",
+    "to": "0.10",
+    "clients": 17
+   },
+   {
+    "from": "0.10",
+    "to": "0.20",
+    "clients": 10
+   },
+   {
+    "from": "0.20",
+    "to": null,
+    "clients": 1
+   }
+  ],
+  "closedUntil": "2026-11-24T00:00:00Z",
+  "computedAt": "2026-11-24T10:30:41.696451839Z"
+ }
+}

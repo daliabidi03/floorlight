@@ -1,0 +1,104 @@
+{
+ "visiteur": {
+  "findings": [
+   {
+    "excerpt": "1 : .border > span",
+    "kind": "axe dark color-contrast",
+    "page": "/"
+   },
+   {
+    "excerpt": "6 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text[href$=\\\"markets\\\"][data-state=\\\"closed\\\"]",
+    "kind": "axe dark color-contrast",
+    "page": "/discover"
+   },
+   {
+    "excerpt": "6 : .active",
+    "kind": "axe dark color-contrast",
+    "page": "/markets"
+   },
+   {
+    "excerpt": "6 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text[href$=\\\"markets\\\"][data-state=\\\"closed\\\"]",
+    "kind": "axe dark color-contrast",
+    "page": "/learn"
+   },
+   {
+    "excerpt": "6 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.min-h-10[href$=\\\"markets\\\"]",
+    "kind": "axe dark color-contrast",
+    "page": "/sources"
+   },
+   {
+    "excerpt": "6 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text[href$=\\\"markets\\\"][data-state=\\\"closed\\\"]",
+    "kind": "axe dark color-contrast",
+    "page": "/about"
+   },
+   {
+    "excerpt": "6 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text[href$=\\\"markets\\\"][data-state=\\\"closed\\\"]",
+    "kind": "axe dark color-contrast",
+    "page": "/discover/trading-floor"
+   },
+   {
+    "excerpt": "6 : .active",
+    "kind": "axe dark color-contrast",
+    "page": "/markets?classe=BOND"
+   },
+   {
+    "excerpt": "6 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text.min-h-10[href$=\\\"markets\\\"]",
+    "kind": "axe dark color-contrast",
+    "page": "/sources#credits"
+   },
+   {
+    "excerpt": "6 : .active",
+    "kind": "axe dark color-contrast",
+    "page": "/markets/005930"
+   },
+   {
+    "excerpt": "6 : .active",
+    "kind": "axe dark color-contrast",
+    "page": "/markets/0700"
+   },
+   {
+    "excerpt": "8 px",
+    "kind": "débordement à 320 px",
+    "page": "/markets/places"
+   },
+   {
+    "excerpt": "6 : .active",
+    "kind": "axe dark color-contrast",
+    "page": "/markets/places"
+   },
+   {
+    "excerpt": "6 : .aria-\\\\[current\\\\=page\\\\]\\\\:text-text[href$=\\\"markets\\\"][data-state=\\\"closed\\\"]",
+    "kind": "axe dark color-contrast",
+    "page": "/learn/lecon-exemple"
+   },
+   {
+    "excerpt": "6 : .active",
+    "kind": "axe dark color-contrast",
+    "page": "/markets/places/AIXK"
+   },
+   {
+    "excerpt": "6 : .active",
+    "kind": "axe dark color-contrast",
+    "page": "/markets/places/BVMF"
+   }
+  ],
+  "timeout": false,
+  "errors": [
+   "expect(received).toEqual(expected) // deep equality"
+  ]
+ },
+ "client": {
+  "findings": [],
+  "timeout": true,
+  "errors": [
+   "page.waitForResponse: Test timeout of 1800000ms exceeded."
+  ]
+ },
+ "administrateur": {
+  "findings": [],
+  "timeout": true,
+  "errors": [
+   "page.waitForResponse: Test timeout of 1800000ms exceeded."
+  ]
+ }
+}

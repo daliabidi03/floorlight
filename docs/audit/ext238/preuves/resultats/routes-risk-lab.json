@@ -1,0 +1,456 @@
+[
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/health",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/access",
+  "perms": []
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/stress-assumptions",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/banks",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/untested-banks",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/islamic-comparables",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/banks/{code}",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/scenarios",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/scenarios/bounds",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/scenarios/links",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/scenarios/derive",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/scenarios",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "DELETE",
+  "path": "/api/v1/risk-lab/scenarios/{scenarioId}",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/scenarios/generations",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/scenarios/rankings/{bankCode}",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/scenarios/heatmaps/{bankCode}",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/model-comparisons",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/model-comparisons/latest",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/stress-tests",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/stress-tests",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/risk-lab/stress-tests/{runId}/publication",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "DELETE",
+  "path": "/api/v1/risk-lab/stress-tests/{runId}/publication",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/stress-tests/{runId}/report.pdf",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/stress-tests/{runId}/explanations",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/stress-tests/{runId}/bank-gaps",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/stress-tests/{runId}",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/crises",
+  "perms": [
+   "stress_results:read",
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/crises/{code}",
+  "perms": [
+   "stress_results:read",
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/international-banks",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/supervisory-comparisons",
+  "perms": [
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/published-stress-tests",
+  "perms": [
+   "stress_results:read",
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/published-stress-tests/{runId}",
+  "perms": [
+   "stress_results:read",
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/published-stress-tests/{runId}/report.pdf",
+  "perms": [
+   "stress_results:read",
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/stress-guide",
+  "perms": [
+   "stress_results:read",
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/supervisory-results",
+  "perms": [
+   "stress_results:read",
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/admin/stress-scenarios",
+  "perms": [
+   "stress_scenario:manage",
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/admin/stress-scenarios",
+  "perms": [
+   "stress_scenario:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/risk-lab/admin/stress-scenarios/{code}",
+  "perms": [
+   "stress_scenario:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/risk-lab/admin/stress-scenarios/{code}/status",
+  "perms": [
+   "stress_scenario:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/admin/stress-thresholds",
+  "perms": [
+   "stress_scenario:manage",
+   "stress_test:run"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/risk-lab/admin/stress-thresholds/{code}",
+  "perms": [
+   "stress_scenario:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/actuarial/dataset",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/actuarial/guided-path",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/actuarial/products",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/actuarial/products",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/risk-lab/actuarial/products/{productId}",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/risk-lab/actuarial/products/{productId}/status",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/actuarial/pricing-variables",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/actuarial/pricing-models",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/actuarial/pricing-models",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/actuarial/pricing-models/{modelId}/quotes",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/actuarial/margins",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/actuarial/claim-models",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/actuarial/claim-models",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/actuarial/claim-models/{modelId}/probabilities",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/actuarial/triangles",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/actuarial/reserving-studies",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/actuarial/reserving-studies",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/actuarial/ruin-simulations",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/actuarial/ruin-simulations",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/actuarial/studies",
+  "perms": [
+   "actuarial:use"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/jobs/{jobId}",
+  "perms": []
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/risk-lab/jobs/{jobId}/cancel",
+  "perms": []
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/jobs",
+  "perms": []
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/risk-lab/admin/results",
+  "perms": [
+   "results:read"
+  ]
+ }
+]

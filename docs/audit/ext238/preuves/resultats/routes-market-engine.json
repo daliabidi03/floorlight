@@ -1,0 +1,878 @@
+[
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/health",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/places",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/place-registry",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/place-registry/{mic}",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/demo/price-path",
+  "perms": null
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/public/demo/execution",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/pulse",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/sources",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/overview/summary",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/overview/movers",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/overview/series/{symbol}",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/overview/strategies",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/figures",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/instruments/search",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/news",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/world-inflation",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/economic-calendar",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/macro-indicators",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/game-room/figures",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/instruments/page",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/instruments/{symbol}",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/instruments/{symbol}/candles",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/public/logos/{symbol}",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/access",
+  "perms": []
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/markets",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/session-summary",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/instruments",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/instruments/page",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/instruments/{symbol}",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/status",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/opening",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/my-analyses",
+  "perms": []
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/strategy-studies/tunings",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/strategy-studies/paths",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/strategy-studies",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/strategy-studies/tunings/{studyId}",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/strategy-studies/paths/{studyId}",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/strategy-studies/uncertainty",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/strategy-studies/uncertainty/{studyId}",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/instruments/{symbol}/curve-lab",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/instruments/{symbol}/curve-lab",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/islamic-screening",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/islamic-screening/thresholds",
+  "perms": [
+   "simulation_settings:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/islamic-screening/thresholds",
+  "perms": [
+   "simulation_settings:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/overview/summary",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/overview/movers",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/overview/series/{symbol}",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/overview/strategies",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/instruments/{symbol}/candles",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/instruments/{symbol}/order-book",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/trading-guide",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/backtest-guide",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/engine-settings",
+  "perms": [
+   "simulation_settings:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/engine-settings",
+  "perms": [
+   "simulation_settings:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/model-parameters",
+  "perms": [
+   "simulation_settings:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/model-parameters/instruments/{symbol}",
+  "perms": [
+   "simulation_settings:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/model-parameters/curves/{currency}",
+  "perms": [
+   "simulation_settings:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/execution-parameters",
+  "perms": [
+   "simulation_settings:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/execution-parameters/{asset_class}",
+  "perms": [
+   "simulation_settings:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/instruments/{symbol}/indicators",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/macro-indicators",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/economic-calendar",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/strategy-templates",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/instruments/{symbol}/history-range",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/backtests",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/strategy-rules/check",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/backtests",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/backtests/{backtestId}",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/backtests/{backtestId}/report.pdf",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/option-strategies",
+  "perms": [
+   "academy:learn"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/option-strategies/evaluate",
+  "perms": [
+   "academy:learn"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/hedges/evaluate",
+  "perms": [
+   "academy:learn"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/structured-products/valuations",
+  "perms": [
+   "structuring:manage"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/pairs-backtests",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/pairs-backtests",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/pairs-backtests/{pairsBacktestId}",
+  "perms": [
+   "strategy:run"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/scenarios",
+  "perms": [
+   "academy:learn"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/scenario-runs",
+  "perms": [
+   "academy:learn"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/scenario-runs",
+  "perms": [
+   "academy:learn"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/scenario-runs/{runId}",
+  "perms": [
+   "academy:learn"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/scenario-runs/{runId}/candles",
+  "perms": [
+   "academy:learn"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/scenario-runs/{runId}/orders",
+  "perms": [
+   "academy:learn"
+  ]
+ },
+ {
+  "verb": "DELETE",
+  "path": "/api/v1/market/scenario-runs/{runId}/orders",
+  "perms": [
+   "academy:learn"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/scenario-runs/{runId}/advance",
+  "perms": [
+   "academy:learn"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/game-room",
+  "perms": [
+   "game_room:play"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/game-room/levels/{levelCode}/runs",
+  "perms": [
+   "game_room:play"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/game-room/runs/{runId}",
+  "perms": [
+   "game_room:play"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/game-room/runs/{runId}/tools",
+  "perms": [
+   "game_room:play"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/admin/game-room/levels",
+  "perms": [
+   "game_room:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/admin/game-room/levels/{levelCode}",
+  "perms": [
+   "game_room:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/admin/game-room/players/{playerId}",
+  "perms": [
+   "game_room:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/admin/game-room/players/{playerId}/levels/{levelCode}/access",
+  "perms": [
+   "game_room:manage"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/admin/game-room/players/{playerId}/progress-resets",
+  "perms": [
+   "game_room:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/admin/market-scenarios",
+  "perms": [
+   "market_scenario:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/admin/market-scenarios/{code}",
+  "perms": [
+   "market_scenario:manage"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/admin/market-scenarios",
+  "perms": [
+   "market_scenario:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/admin/market-scenarios/{code}",
+  "perms": [
+   "market_scenario:manage"
+  ]
+ },
+ {
+  "verb": "PATCH",
+  "path": "/api/v1/market/admin/market-scenarios/{code}/status",
+  "perms": [
+   "market_scenario:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/jobs/{jobId}",
+  "perms": []
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/jobs/{jobId}/cancel",
+  "perms": []
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/jobs",
+  "perms": []
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/instruments/{symbol}/fundamentals",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/news",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/news/filters",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/news-feeds",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/news-feeds",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/news-feeds/{code}",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/news-feeds/{code}/status",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/admin/instruments",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/admin/instruments/choices",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/admin/instruments/export",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/admin/instruments/{symbol}",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/admin/instruments/{symbol}",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/admin/instruments/{symbol}/status",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/data-sources",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "PUT",
+  "path": "/api/v1/market/data-sources/{code}",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/admin/data-refreshes",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "POST",
+  "path": "/api/v1/market/admin/data-refreshes/{feed}",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/admin/place-registry",
+  "perms": [
+   "market_data:manage"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/admin/results",
+  "perms": [
+   "results:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/api/v1/market/instruments/{symbol}/moves/{day}/context",
+  "perms": [
+   "market:read"
+  ]
+ },
+ {
+  "verb": "GET",
+  "path": "/internal/v1/instruments",
+  "perms": null
+ },
+ {
+  "verb": "POST",
+  "path": "/internal/v1/reports/weekly-portfolio",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/internal/v1/scenario-runs/{runId}/duel",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/internal/v1/game-room/leaderboard",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/internal/v1/game-room/players",
+  "perms": null
+ },
+ {
+  "verb": "POST",
+  "path": "/internal/v1/live-strategies/backtested",
+  "perms": null
+ },
+ {
+  "verb": "POST",
+  "path": "/internal/v1/live-strategies/decisions",
+  "perms": null
+ },
+ {
+  "verb": "POST",
+  "path": "/internal/v1/live-strategies/replays",
+  "perms": null
+ },
+ {
+  "verb": "POST",
+  "path": "/internal/v1/executions/simulate",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/internal/v1/history/real-daily",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/internal/v1/history/daily-closes/{symbol}",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/internal/v1/history/coverage",
+  "perms": null
+ },
+ {
+  "verb": "GET",
+  "path": "/internal/v1/news/articles",
+  "perms": null
+ },
+ {
+  "verb": "POST",
+  "path": "/internal/v1/risk/report",
+  "perms": null
+ },
+ {
+  "verb": "POST",
+  "path": "/internal/v1/risk/compare",
+  "perms": null
+ },
+ {
+  "verb": "POST",
+  "path": "/internal/v1/risk/reports",
+  "perms": null
+ },
+ {
+  "verb": "POST",
+  "path": "/internal/v1/performance",
+  "perms": null
+ }
+]

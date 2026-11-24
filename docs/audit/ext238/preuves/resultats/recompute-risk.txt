@@ -1,0 +1,17 @@
+première et dernière séance | 2025-11-06 → 2026-11-19 | 2025-11-06 → 2026-11-19 | OK
+nombre de rendements | 252 | 252 | OK
+rendement de la période | 0.013992747805327221 | 0.013993 | OK
+volatilité annualisée | 0.028076173474278945 | 0.028076 | OK
+VaR historique 95 % 1 j (part) | 0.002710384952151368 | 0.002710 | OK
+VaR historique (USD) | 266.31 | 266.31 | OK
+ES historique 95 % 1 j (part) | 0.00370016581238971 | 0.003700 | OK
+VaR paramétrique (part) | 0.002852440781970572 | 0.002852 | OK
+ES paramétrique (part) | 0.0035914801865211867 | 0.003591 | OK
+drawdown maximal | 0.024277393408146886 | 0.024277 | OK
+r_f implicite (annuel) | — | 0.0387500000000002 | à lire
+Sharpe (taux sans risque déduit de l'API) | -0.8712484109550609 | -0.871248 | OK
+Sortino (taux sans risque déduit de l'API) | -1.1855697157322698 | -1.185570 | OK
+Sharpe (rf = 0) | -0.8712484109550609 | 0.508925 | ÉCART 1.38017
+Sortino (rf = 0) | -1.1855697157322698 | 0.741476 | ÉCART 1.92705
+séances communes (tous instruments, EURUSD, SPX) : 371 ; dernière séance commune avant filtre : 2026-11-19
+dernières bougies : {'EURUSD': '2026-11-24', 'GC': '2026-11-24', 'JPM': '2026-11-23', 'KO': '2026-11-23', 'MC': '2026-11-23', 'SPX': '2026-11-23', 'UST-2031': '2026-11-22', 'XOM': '2026-11-23'}

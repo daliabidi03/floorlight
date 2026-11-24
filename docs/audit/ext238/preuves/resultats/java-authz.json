@@ -1,0 +1,1430 @@
+[
+ {
+  "file": "admin/api/ClientPerformanceController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/client-performances",
+  "method": "listClientPerformances",
+  "rule": "hasAuthority('statistics:read')"
+ },
+ {
+  "file": "admin/api/ClientPerformanceController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/client-performances/{clientId}",
+  "method": "getClientPerformance",
+  "rule": "hasAuthority('statistics:read')"
+ },
+ {
+  "file": "admin/api/PlatformInfoController.java",
+  "verb": "GET",
+  "path": "/api/v1/platform/info",
+  "method": "getInfo",
+  "rule": ""
+ },
+ {
+  "file": "admin/api/PlayerFollowUpController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/game-room/players",
+  "method": "players",
+  "rule": "hasAuthority('game_room:manage')"
+ },
+ {
+  "file": "admin/api/ResultOwnerController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/result-owners",
+  "method": "listResultOwners",
+  "rule": "hasAuthority('results:read')"
+ },
+ {
+  "file": "admin/api/StatisticsController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/statistics",
+  "method": "getPlatformStatistics",
+  "rule": "hasAuthority('statistics:read')"
+ },
+ {
+  "file": "admin/api/StatisticsController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/statistics/arena",
+  "method": "getArenaStatistics",
+  "rule": "hasAuthority('statistics:read')"
+ },
+ {
+  "file": "admin/api/SupervisionController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/supervision",
+  "method": "getPlatformSupervision",
+  "rule": "hasAuthority('supervision:read')"
+ },
+ {
+  "file": "audit/api/AuditLogController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/audit-logs",
+  "method": "searchAuditLogs",
+  "rule": "hasAuthority('audit:read')"
+ },
+ {
+  "file": "audit/api/AuditLogController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/audit-logs/export",
+  "method": "exportAuditLogs",
+  "rule": "hasAuthority('audit:read')"
+ },
+ {
+  "file": "audit/api/AuditLogController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/audit-logs/actions",
+  "method": "listAuditActions",
+  "rule": "hasAuthority('audit:read')"
+ },
+ {
+  "file": "audit/api/AuditLogController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/audit-logs/verification",
+  "method": "verifyAuditLog",
+  "rule": "hasAuthority('audit:verify')"
+ },
+ {
+  "file": "audit/api/InternalAuditController.java",
+  "verb": "POST",
+  "path": "/internal/v1/audit-events",
+  "method": "receive",
+  "rule": ""
+ },
+ {
+  "file": "challenges/api/ArenaGuideController.java",
+  "verb": "GET",
+  "path": "/api/v1/arena/guide",
+  "method": "read",
+  "rule": "hasAnyAuthority('arena:compete', 'competition:manage')"
+ },
+ {
+  "file": "challenges/api/ChallengeController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/challenges",
+  "method": "list",
+  "rule": "hasAuthority('arena:compete')"
+ },
+ {
+  "file": "challenges/api/CompetitionController.java",
+  "verb": "GET",
+  "path": "/api/v1/competitions",
+  "method": "list",
+  "rule": "hasAnyAuthority('arena:compete', 'competition:manage')"
+ },
+ {
+  "file": "challenges/api/CompetitionController.java",
+  "verb": "GET",
+  "path": "/api/v1/competitions/{competitionId}",
+  "method": "get",
+  "rule": "hasAnyAuthority('arena:compete', 'competition:manage')"
+ },
+ {
+  "file": "challenges/api/CompetitionController.java",
+  "verb": "GET",
+  "path": "/api/v1/competitions/{competitionId}/leaderboard",
+  "method": "leaderboard",
+  "rule": "hasAnyAuthority('arena:compete', 'competition:manage')"
+ },
+ {
+  "file": "challenges/api/CompetitionController.java",
+  "verb": "POST",
+  "path": "/api/v1/competitions/{competitionId}/entries",
+  "method": "ordres",
+  "rule": ""
+ },
+ {
+  "file": "challenges/api/CompetitionController.java",
+  "verb": "POST",
+  "path": "/api/v1/competitions",
+  "method": "create",
+  "rule": "hasAuthority('competition:manage')"
+ },
+ {
+  "file": "challenges/api/CompetitionController.java",
+  "verb": "PUT",
+  "path": "/api/v1/competitions/{competitionId}",
+  "method": "update",
+  "rule": "hasAuthority('competition:manage')"
+ },
+ {
+  "file": "challenges/api/CompetitionController.java",
+  "verb": "POST",
+  "path": "/api/v1/competitions/{competitionId}/archive",
+  "method": "archive",
+  "rule": "hasAuthority('competition:manage')"
+ },
+ {
+  "file": "challenges/api/CompetitionController.java",
+  "verb": "POST",
+  "path": "/api/v1/competitions/{competitionId}/publication",
+  "method": "publish",
+  "rule": "hasAuthority('competition:manage')"
+ },
+ {
+  "file": "challenges/api/CompetitionController.java",
+  "verb": "POST",
+  "path": "/api/v1/competitions/{competitionId}/announcements",
+  "method": "announce",
+  "rule": "hasAuthority('competition:manage')"
+ },
+ {
+  "file": "challenges/api/GameRoomLeaderboardController.java",
+  "verb": "GET",
+  "path": "/api/v1/arena/game-room/leaderboard",
+  "method": "read",
+  "rule": "hasAnyAuthority('game_room:play', 'competition:manage', 'game_room:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/users",
+  "method": "searchUsers",
+  "rule": "hasAuthority('user:read')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/users/summary",
+  "method": "accountsSummary",
+  "rule": "hasAuthority('user:read')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/users/export",
+  "method": "exportUsers",
+  "rule": "hasAuthority('user:read')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/users/{userId}",
+  "method": "getUser",
+  "rule": "hasAuthority('user:read')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/users",
+  "method": "inviteUser",
+  "rule": "hasAuthority('user:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/users/{userId}/invitation",
+  "method": "resendInvitation",
+  "rule": "hasAuthority('user:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "PUT",
+  "path": "/api/v1/admin/users/{userId}/roles",
+  "method": "changeUserRoles",
+  "rule": "hasAuthority('user:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "PUT",
+  "path": "/api/v1/admin/users/{userId}/status",
+  "method": "changeUserStatus",
+  "rule": "hasAuthority('user:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/users/{userId}/unlock",
+  "method": "unlockUser",
+  "rule": "hasAuthority('user:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/users/{userId}/totp-reset",
+  "method": "resetUserTotp",
+  "rule": "hasAuthority('user:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "PUT",
+  "path": "/api/v1/admin/users/{userId}/display-name",
+  "method": "renameUser",
+  "rule": "hasAuthority('user:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/users/{userId}/password-reset",
+  "method": "sendUserPasswordReset",
+  "rule": "hasAuthority('user:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/admin/users/{userId}/sessions",
+  "method": "revokeUserSessions",
+  "rule": "hasAuthority('user:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/users/{userId}/deletion",
+  "method": "deleteUser",
+  "rule": "hasAuthority('user:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/users/bulk-actions",
+  "method": "applyUserBulkAction",
+  "rule": "hasAuthority('user:manage')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/roles",
+  "method": "listRoles",
+  "rule": "hasAuthority('user:read')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/role-previews/{role}",
+  "method": "openRolePreview",
+  "rule": "hasAuthority('user:read')"
+ },
+ {
+  "file": "identity/api/AdminUserController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/permissions",
+  "method": "listPermissions",
+  "rule": "hasAuthority('user:read')"
+ },
+ {
+  "file": "identity/api/AuthController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/register",
+  "method": "register",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AuthController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/email-verification",
+  "method": "verifyEmail",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AuthController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/email-verification/resend",
+  "method": "resendEmailVerification",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AuthController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/login",
+  "method": "login",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AuthController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/login/totp",
+  "method": "loginWithTotp",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AuthController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/refresh",
+  "method": "refreshSession",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AuthController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/logout",
+  "method": "logout",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AuthController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/password-reset/request",
+  "method": "requestPasswordReset",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AuthController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/password-reset/confirm",
+  "method": "confirmPasswordReset",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AuthController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/invitations/accept",
+  "method": "acceptInvitation",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AvatarController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/avatar",
+  "method": "get",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AvatarController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/avatar/image",
+  "method": "image",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AvatarController.java",
+  "verb": "PUT",
+  "path": "/api/v1/me/avatar",
+  "method": "upload",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AvatarController.java",
+  "verb": "PUT",
+  "path": "/api/v1/me/avatar/gallery",
+  "method": "choose",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AvatarController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/avatar/gallery",
+  "method": "gallery",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/AvatarController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/me/avatar",
+  "method": "remove",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/DashboardController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/dashboard",
+  "method": "getMyDashboard",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/DashboardController.java",
+  "verb": "PUT",
+  "path": "/api/v1/me/dashboard",
+  "method": "replaceMyDashboard",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/DashboardController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/me/dashboard",
+  "method": "resetMyDashboard",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/DemoAccountsController.java",
+  "verb": "POST",
+  "path": "/internal/v1/demo-accounts",
+  "method": "createDemoAccounts",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ExternalIdentityController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/external-identities",
+  "method": "links",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ExternalIdentityController.java",
+  "verb": "POST",
+  "path": "/api/v1/me/external-identities/{provider}/start",
+  "method": "startLink",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ExternalIdentityController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/me/external-identities/{linkId}",
+  "method": "unlink",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ExternalIdentityController.java",
+  "verb": "POST",
+  "path": "/api/v1/me/email-change",
+  "method": "requestEmailChange",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/JwksController.java",
+  "verb": "GET",
+  "path": "/internal/v1/auth/jwks",
+  "method": "jwks",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/MySessionsController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/sessions",
+  "method": "list",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/MySessionsController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/me/sessions/{sessionId}",
+  "method": "close",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/MySessionsController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/me/sessions",
+  "method": "closeOthers",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ProfileController.java",
+  "verb": "GET",
+  "path": "/api/v1/me",
+  "method": "getMyProfile",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ProfileController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/permissions",
+  "method": "listMyPermissions",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ProfileController.java",
+  "verb": "PATCH",
+  "path": "/api/v1/me",
+  "method": "renameMe",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ProfileController.java",
+  "verb": "PUT",
+  "path": "/api/v1/me/password",
+  "method": "changeMyPassword",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ProfileController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/preferences",
+  "method": "getMyPreferences",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ProfileController.java",
+  "verb": "PUT",
+  "path": "/api/v1/me/preferences",
+  "method": "updateMyPreferences",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ProfileController.java",
+  "verb": "POST",
+  "path": "/api/v1/me/totp/setup",
+  "method": "startTotpSetup",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ProfileController.java",
+  "verb": "POST",
+  "path": "/api/v1/me/totp/enable",
+  "method": "enableTotp",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ProfileController.java",
+  "verb": "POST",
+  "path": "/api/v1/me/totp/disable",
+  "method": "disableTotp",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ProfileController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/export",
+  "method": "exportMyData",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/ProfileController.java",
+  "verb": "POST",
+  "path": "/api/v1/me/deletion",
+  "method": "deleteMyAccount",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/SavedViewController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/saved-views",
+  "method": "listMySavedViews",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/SavedViewController.java",
+  "verb": "POST",
+  "path": "/api/v1/me/saved-views",
+  "method": "saveMyView",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/SavedViewController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/me/saved-views/{viewId}",
+  "method": "deleteMyView",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/SocialLoginController.java",
+  "verb": "GET",
+  "path": "/api/v1/auth/oidc/providers",
+  "method": "providers",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/SocialLoginController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/oidc/{provider}/start",
+  "method": "start",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/SocialLoginController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/oidc/email",
+  "method": "provideEmail",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/SocialLoginController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/oidc/complete",
+  "method": "complete",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/SocialLoginController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/oidc/links/confirm",
+  "method": "confirmLink",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/SocialLoginController.java",
+  "verb": "POST",
+  "path": "/api/v1/auth/email-change/confirm",
+  "method": "confirmEmailChange",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/StartupController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/startup",
+  "method": "getMyStartup",
+  "rule": ""
+ },
+ {
+  "file": "identity/api/WatchlistController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/watchlist",
+  "method": "read",
+  "rule": "hasAuthority('market:read')"
+ },
+ {
+  "file": "identity/api/WatchlistController.java",
+  "verb": "PUT",
+  "path": "/api/v1/me/watchlist/{symbol}",
+  "method": "watch",
+  "rule": "hasAuthority('market:read')"
+ },
+ {
+  "file": "identity/api/WatchlistController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/me/watchlist/{symbol}",
+  "method": "unwatch",
+  "rule": "hasAuthority('market:read')"
+ },
+ {
+  "file": "learning/api/AcademyController.java",
+  "verb": "GET",
+  "path": "/api/v1/courses",
+  "method": "listCourses",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "learning/api/AcademyController.java",
+  "verb": "GET",
+  "path": "/api/v1/lessons/{slug}",
+  "method": "getLesson",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "learning/api/AssistantController.java",
+  "verb": "GET",
+  "path": "/api/v1/academy/assistant",
+  "method": "getAssistantStatus",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "learning/api/AssistantController.java",
+  "verb": "POST",
+  "path": "/api/v1/academy/assistant/questions",
+  "method": "askAssistant",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "learning/api/DaliController.java",
+  "verb": "GET",
+  "path": "/api/v1/dali/suggestions",
+  "method": "getDaliSuggestions",
+  "rule": "class: isAuthenticated()"
+ },
+ {
+  "file": "learning/api/DaliController.java",
+  "verb": "POST",
+  "path": "/api/v1/dali/questions",
+  "method": "askDali",
+  "rule": "class: isAuthenticated()"
+ },
+ {
+  "file": "learning/api/DaliConversationController.java",
+  "verb": "GET",
+  "path": "/api/v1/dali/conversations",
+  "method": "listDaliConversations",
+  "rule": "class: isAuthenticated()"
+ },
+ {
+  "file": "learning/api/DaliConversationController.java",
+  "verb": "GET",
+  "path": "/api/v1/dali/conversations/{conversationId}",
+  "method": "getDaliConversation",
+  "rule": "class: isAuthenticated()"
+ },
+ {
+  "file": "learning/api/DaliConversationController.java",
+  "verb": "PATCH",
+  "path": "/api/v1/dali/conversations/{conversationId}",
+  "method": "renameDaliConversation",
+  "rule": "class: isAuthenticated()"
+ },
+ {
+  "file": "learning/api/DaliConversationController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/dali/conversations/{conversationId}",
+  "method": "deleteDaliConversation",
+  "rule": "class: isAuthenticated()"
+ },
+ {
+  "file": "learning/api/DaliUsageController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/statistics/dali",
+  "method": "getDaliUsage",
+  "rule": "hasAuthority('statistics:read')"
+ },
+ {
+  "file": "learning/api/ExerciseController.java",
+  "verb": "GET",
+  "path": "/api/v1/lessons/{slug}/exercises",
+  "method": "listLessonExercises",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "learning/api/ExerciseController.java",
+  "verb": "POST",
+  "path": "/api/v1/exercises/{code}/checks",
+  "method": "checkExercise",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "learning/api/GlossaryController.java",
+  "verb": "GET",
+  "path": "/api/v1/glossary",
+  "method": "getGlossary",
+  "rule": ""
+ },
+ {
+  "file": "learning/api/LearnerController.java",
+  "verb": "GET",
+  "path": "/api/v1/learners",
+  "method": "list",
+  "rule": "class: hasAuthority('learner_progress:read')"
+ },
+ {
+  "file": "learning/api/LearnerController.java",
+  "verb": "GET",
+  "path": "/api/v1/learners/overview",
+  "method": "overview",
+  "rule": "class: hasAuthority('learner_progress:read')"
+ },
+ {
+  "file": "learning/api/LearnerController.java",
+  "verb": "GET",
+  "path": "/api/v1/learners/{userId}/learning-progress",
+  "method": "progress",
+  "rule": "class: hasAuthority('learner_progress:read')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/learning-content/catalogue",
+  "method": "catalogue",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "PUT",
+  "path": "/api/v1/admin/learning-content/courses/{level}",
+  "method": "updateCourse",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/learning-content/lessons",
+  "method": "listLessons",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/learning-content/lessons/{slug}",
+  "method": "lesson",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/learning-content/lessons",
+  "method": "create",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "PUT",
+  "path": "/api/v1/admin/learning-content/lessons/{slug}",
+  "method": "update",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/learning-content/lessons/{slug}/publish",
+  "method": "publish",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/learning-content/lessons/{slug}/archive",
+  "method": "archive",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/learning-content/lessons/{slug}/move",
+  "method": "move",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/learning-content/lessons/{slug}/questions",
+  "method": "addQuestion",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "PUT",
+  "path": "/api/v1/admin/learning-content/lessons/{slug}/questions/{position}",
+  "method": "replaceQuestion",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/learning-content/lessons/{slug}/questions/{position}/archive",
+  "method": "archiveQuestion",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/learning-content/lessons/{slug}/exercises",
+  "method": "createExercise",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "PUT",
+  "path": "/api/v1/admin/learning-content/exercises/{code}",
+  "method": "updateExercise",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/learning-content/exercises/{code}/archive",
+  "method": "archiveExercise",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/LearningContentController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/learning-content/exercises/{code}/restore",
+  "method": "restoreExercise",
+  "rule": "class: hasAuthority('learning_content:manage')"
+ },
+ {
+  "file": "learning/api/PublicAcademyController.java",
+  "verb": "GET",
+  "path": "/api/v1/public/academy/sample-lesson",
+  "method": "getSampleLesson",
+  "rule": ""
+ },
+ {
+  "file": "learning/api/PublicAcademyController.java",
+  "verb": "GET",
+  "path": "/api/v1/public/academy",
+  "method": "getPublicAcademy",
+  "rule": ""
+ },
+ {
+  "file": "learning/api/QuizController.java",
+  "verb": "GET",
+  "path": "/api/v1/lessons/{slug}/quiz",
+  "method": "getLessonQuiz",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "learning/api/QuizController.java",
+  "verb": "POST",
+  "path": "/api/v1/lessons/{slug}/quiz/attempts",
+  "method": "submitLessonQuiz",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "learning/api/QuizController.java",
+  "verb": "POST",
+  "path": "/api/v1/lessons/{slug}/read",
+  "method": "markLessonRead",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "learning/api/QuizController.java",
+  "verb": "POST",
+  "path": "/api/v1/courses/{level}/evaluations",
+  "method": "startEvaluation",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "learning/api/QuizController.java",
+  "verb": "POST",
+  "path": "/api/v1/evaluations/{attemptId}/answers",
+  "method": "submitEvaluation",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "learning/api/QuizController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/learning-progress",
+  "method": "getLearningProgress",
+  "rule": "class: hasAuthority('academy:learn')"
+ },
+ {
+  "file": "market/api/QuoteController.java",
+  "verb": "GET",
+  "path": "/api/v1/quotes",
+  "method": "listQuotes",
+  "rule": "hasAuthority('market:read')"
+ },
+ {
+  "file": "market/api/QuoteController.java",
+  "verb": "GET",
+  "path": "/api/v1/quotes/movers",
+  "method": "listStrongestMoves",
+  "rule": "hasAuthority('market:read')"
+ },
+ {
+  "file": "market/api/QuoteController.java",
+  "verb": "GET",
+  "path": "/api/v1/quotes/{symbol}",
+  "method": "getQuote",
+  "rule": "hasAuthority('market:read')"
+ },
+ {
+  "file": "notifications/api/AnnouncementController.java",
+  "verb": "GET",
+  "path": "/api/v1/admin/announcements",
+  "method": "history",
+  "rule": "hasAuthority('announcements:send')"
+ },
+ {
+  "file": "notifications/api/AnnouncementController.java",
+  "verb": "POST",
+  "path": "/api/v1/admin/announcements",
+  "method": "send",
+  "rule": "hasAuthority('announcements:send')"
+ },
+ {
+  "file": "notifications/api/NotificationController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/notifications",
+  "method": "list",
+  "rule": ""
+ },
+ {
+  "file": "notifications/api/NotificationController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/notifications/unread-count",
+  "method": "unreadCount",
+  "rule": ""
+ },
+ {
+  "file": "notifications/api/NotificationController.java",
+  "verb": "POST",
+  "path": "/api/v1/me/notifications/{notificationId}/read",
+  "method": "markRead",
+  "rule": ""
+ },
+ {
+  "file": "notifications/api/NotificationController.java",
+  "verb": "POST",
+  "path": "/api/v1/me/notifications/read-all",
+  "method": "markAllRead",
+  "rule": ""
+ },
+ {
+  "file": "notifications/api/NotificationController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/notification-preferences",
+  "method": "preferences",
+  "rule": ""
+ },
+ {
+  "file": "notifications/api/NotificationController.java",
+  "verb": "PUT",
+  "path": "/api/v1/me/notification-preferences",
+  "method": "updatePreferences",
+  "rule": ""
+ },
+ {
+  "file": "notifications/api/NotificationSummaryController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/notifications/summary",
+  "method": "getMyNotificationSummary",
+  "rule": ""
+ },
+ {
+  "file": "notifications/api/PriceAlertController.java",
+  "verb": "GET",
+  "path": "/api/v1/me/price-alerts",
+  "method": "list",
+  "rule": ""
+ },
+ {
+  "file": "notifications/api/PriceAlertController.java",
+  "verb": "POST",
+  "path": "/api/v1/me/price-alerts",
+  "method": "create",
+  "rule": ""
+ },
+ {
+  "file": "notifications/api/PriceAlertController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/me/price-alerts/{alertId}",
+  "method": "delete",
+  "rule": ""
+ },
+ {
+  "file": "portfolio/api/ExamplePortfoliosController.java",
+  "verb": "POST",
+  "path": "/internal/v1/example-portfolios",
+  "method": "openExample",
+  "rule": ""
+ },
+ {
+  "file": "portfolio/api/InternalHoldingsController.java",
+  "verb": "GET",
+  "path": "/internal/v1/portfolios/{portfolioId}/holdings",
+  "method": "holdings",
+  "rule": ""
+ },
+ {
+  "file": "portfolio/api/PortfolioController.java",
+  "verb": "POST",
+  "path": "/api/v1/portfolios/{portfolioId}/visits",
+  "method": "recordPortfolioVisit",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "portfolio/api/PortfolioController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios",
+  "method": "listPortfolios",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "portfolio/api/PortfolioController.java",
+  "verb": "POST",
+  "path": "/api/v1/portfolios",
+  "method": "openPortfolio",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "portfolio/api/PortfolioController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios/{portfolioId}",
+  "method": "getPortfolio",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "portfolio/api/PortfolioController.java",
+  "verb": "PATCH",
+  "path": "/api/v1/portfolios/{portfolioId}",
+  "method": "renamePortfolio",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "portfolio/api/PortfolioController.java",
+  "verb": "POST",
+  "path": "/api/v1/portfolios/{portfolioId}/reset",
+  "method": "resetPortfolio",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "portfolio/api/PortfolioController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios/{portfolioId}/performance",
+  "method": "getPortfolioPerformance",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "portfolio/api/PortfolioController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios/{portfolioId}/positions",
+  "method": "listPortfolioPositions",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "portfolio/api/PortfolioController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios/{portfolioId}/allocation",
+  "method": "getPortfolioAllocation",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "portfolio/api/PortfolioController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios/{portfolioId}/transactions",
+  "method": "listPortfolioTransactions",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "reporting/api/WeeklyReportController.java",
+  "verb": "GET",
+  "path": "/api/v1/weekly-reports",
+  "method": "listWeeklyReports",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "reporting/api/WeeklyReportController.java",
+  "verb": "POST",
+  "path": "/api/v1/portfolios/{portfolioId}/weekly-report",
+  "method": "produceWeeklyReport",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "risk/api/PreTradeCheckController.java",
+  "verb": "POST",
+  "path": "/api/v1/pre-trade-checks",
+  "method": "checkPreTradeRisk",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "risk/api/RiskAlertController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios/{portfolioId}/risk-alerts",
+  "method": "listRiskAlerts",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "risk/api/RiskAlertController.java",
+  "verb": "POST",
+  "path": "/api/v1/portfolios/{portfolioId}/risk-alerts/{alertId}/acknowledgement",
+  "method": "acknowledgeRiskAlert",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "risk/api/RiskController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios/{portfolioId}/risk",
+  "method": "getPortfolioRisk",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "risk/api/RiskController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios/{portfolioId}/risk-light",
+  "method": "getPortfolioRiskLight",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "risk/api/RiskLimitController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios/{portfolioId}/risk-limits",
+  "method": "getRiskLimits",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "risk/api/RiskLimitController.java",
+  "verb": "PUT",
+  "path": "/api/v1/portfolios/{portfolioId}/risk-limits",
+  "method": "replaceRiskLimits",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "risk/api/RiskPreviewController.java",
+  "verb": "POST",
+  "path": "/api/v1/public/risk-preview",
+  "method": "previewRisk",
+  "rule": ""
+ },
+ {
+  "file": "risk/api/RiskSnapshotController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios/{portfolioId}/risk-snapshots",
+  "method": "listRiskSnapshots",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "structuring/api/StructuringController.java",
+  "verb": "GET",
+  "path": "/api/v1/structuring/model-portfolios",
+  "method": "listModelPortfolios",
+  "rule": "hasAnyAuthority('structuring:manage', 'structuring:read')"
+ },
+ {
+  "file": "structuring/api/StructuringController.java",
+  "verb": "POST",
+  "path": "/api/v1/structuring/model-portfolios",
+  "method": "createModelPortfolio",
+  "rule": "hasAuthority('structuring:manage')"
+ },
+ {
+  "file": "structuring/api/StructuringController.java",
+  "verb": "PUT",
+  "path": "/api/v1/structuring/model-portfolios/{modelId}/publication",
+  "method": "publishModelPortfolio",
+  "rule": "hasAuthority('structuring:manage')"
+ },
+ {
+  "file": "structuring/api/StructuringController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/structuring/model-portfolios/{modelId}/publication",
+  "method": "unpublishModelPortfolio",
+  "rule": "hasAuthority('structuring:manage')"
+ },
+ {
+  "file": "structuring/api/StructuringController.java",
+  "verb": "GET",
+  "path": "/api/v1/structuring/model-portfolios/{modelId}/risk",
+  "method": "getModelPortfolioRisk",
+  "rule": "hasAnyAuthority('structuring:manage', 'structuring:read')"
+ },
+ {
+  "file": "structuring/api/StructuringController.java",
+  "verb": "GET",
+  "path": "/api/v1/structuring/diversification-policies",
+  "method": "listDiversificationPolicies",
+  "rule": "hasAnyAuthority('structuring:manage', 'structuring:read', 'diversification_policy:approve')"
+ },
+ {
+  "file": "structuring/api/StructuringController.java",
+  "verb": "POST",
+  "path": "/api/v1/structuring/diversification-policies",
+  "method": "proposeDiversificationPolicy",
+  "rule": "hasAuthority('structuring:manage')"
+ },
+ {
+  "file": "structuring/api/StructuringController.java",
+  "verb": "POST",
+  "path": "/api/v1/structuring/diversification-policies/{policyId}/review",
+  "method": "reviewDiversificationPolicy",
+  "rule": "hasAuthority('diversification_policy:approve')"
+ },
+ {
+  "file": "structuring/api/StructuringController.java",
+  "verb": "POST",
+  "path": "/api/v1/structuring/diversification-policies/{policyId}/adoptions",
+  "method": "adoptDiversificationPolicy",
+  "rule": "hasAuthority('structuring:read') and hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "trading/api/DebriefController.java",
+  "verb": "GET",
+  "path": "/api/v1/portfolios/{portfolioId}/debrief",
+  "method": "getPortfolioDebrief",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "trading/api/ExecutionHistoryController.java",
+  "verb": "GET",
+  "path": "/api/v1/executions/export",
+  "method": "exportExecutions",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "trading/api/ExecutionHistoryController.java",
+  "verb": "GET",
+  "path": "/api/v1/executions/export/dictionary",
+  "method": "exportExecutionsDictionary",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "trading/api/ExecutionHistoryController.java",
+  "verb": "GET",
+  "path": "/api/v1/executions",
+  "method": "listExecutions",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "trading/api/LiveStrategyController.java",
+  "verb": "POST",
+  "path": "/api/v1/live-strategies",
+  "method": "startLiveStrategy",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "trading/api/LiveStrategyController.java",
+  "verb": "GET",
+  "path": "/api/v1/live-strategies",
+  "method": "listLiveStrategies",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "trading/api/LiveStrategyController.java",
+  "verb": "GET",
+  "path": "/api/v1/live-strategies/{strategyId}",
+  "method": "getLiveStrategy",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "trading/api/LiveStrategyController.java",
+  "verb": "POST",
+  "path": "/api/v1/live-strategies/{strategyId}/stop",
+  "method": "stopLiveStrategy",
+  "rule": "class: hasAuthority('portfolio:manage')"
+ },
+ {
+  "file": "trading/api/OrderController.java",
+  "verb": "POST",
+  "path": "/api/v1/orders",
+  "method": "placeOrder",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/OrderController.java",
+  "verb": "POST",
+  "path": "/api/v1/orders/preview",
+  "method": "previewOrder",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/OrderController.java",
+  "verb": "GET",
+  "path": "/api/v1/orders",
+  "method": "listOrders",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/OrderController.java",
+  "verb": "GET",
+  "path": "/api/v1/orders/{orderId}",
+  "method": "getOrder",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/OrderController.java",
+  "verb": "GET",
+  "path": "/api/v1/orders/{orderId}/analysis",
+  "method": "getOrderAnalysis",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/OrderController.java",
+  "verb": "GET",
+  "path": "/api/v1/orders/{orderId}/executions",
+  "method": "listOrderExecutions",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/OrderController.java",
+  "verb": "PATCH",
+  "path": "/api/v1/orders/{orderId}",
+  "method": "modifyOrder",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/OrderController.java",
+  "verb": "POST",
+  "path": "/api/v1/orders/{orderId}/cancel",
+  "method": "cancelOrder",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/ProtectionController.java",
+  "verb": "GET",
+  "path": "/api/v1/protections",
+  "method": "listProtections",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/ProtectionController.java",
+  "verb": "PUT",
+  "path": "/api/v1/protections",
+  "method": "protectPosition",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/ProtectionController.java",
+  "verb": "DELETE",
+  "path": "/api/v1/protections/{protectionId}",
+  "method": "removeProtection",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/RebalanceController.java",
+  "verb": "POST",
+  "path": "/api/v1/portfolios/{portfolioId}/rebalance-previews",
+  "method": "previewRebalance",
+  "rule": "class: hasAuthority('order:place')"
+ },
+ {
+  "file": "trading/api/RebalanceController.java",
+  "verb": "POST",
+  "path": "/api/v1/portfolios/{portfolioId}/rebalances",
+  "method": "applyRebalance",
+  "rule": "class: hasAuthority('order:place')"
+ }
+]

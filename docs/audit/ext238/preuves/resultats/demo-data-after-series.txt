@@ -1,0 +1,7 @@
+display_name|portfolios|orders|pairs_backtests|scenario_runs|backtests|agent_runs|predictions|asset_analyses|sentiment|stress_runs|model_portfolios|game_runs|competition_entries
+Admin (démo)|1|13|0|1|1|1|0|0|114|106|0|0|0
+Analyse (démo)|0|0|0|1|1|1|0|0|0|1|0|0|0
+Débutant (démo)|3|16|0|1|1|1|0|0|0|0|0|0|1
+Formation (démo)|0|0|0|1|0|0|0|0|0|0|0|0|0
+Trader (démo)|2|13|0|1|1|1|0|0|0|0|0|0|1
+(5 rows)

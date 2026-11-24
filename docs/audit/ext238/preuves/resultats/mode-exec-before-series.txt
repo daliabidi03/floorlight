@@ -1,0 +1,13 @@
+mode_moteur|price_source_enregistree|compte_demo|count
+HISTORICAL_REPLAY|(vide)|f|1
+HISTORICAL_REPLAY|(vide)|t|17
+REAL_DELAYED|(vide)|f|2333
+REAL_DELAYED|(vide)|t|85
+REAL_DELAYED|COMPUTED_FROM_CURVE|f|47
+REAL_DELAYED|REAL_DELAYED|f|1511
+REAL_DELAYED|REAL_DELAYED|t|1
+SIMULATED|(vide)|f|17
+SIMULATED|(vide)|t|110
+(9 rows)
+8527
+547

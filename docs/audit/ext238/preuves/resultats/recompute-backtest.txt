@@ -1,0 +1,8 @@
+Achat-conservation: 8/9 conformes ; écarts [('rendement annualisé (252/n)', 0.21099076392793448, 0.21145441554853162)]
+    [('rendement total', 0.46316), ('rendement annualisé (252/n)', 0.211454), ('volatilité annualisée', 0.183887), ('Sharpe', 1.134935), ('drawdown maximal', 0.111051), ('frais', 9.95764), ("coûts d'exécution (fourchette + impact)", 3.08), ('séances', 501.0), ('ordres', 1.0)]
+Croisement de moyennes mobiles: 8/9 conformes ; écarts [('rendement annualisé (252/n)', 0.05992704921992642, 0.060050322157385594)]
+    [('rendement total', 0.122667), ('rendement annualisé (252/n)', 0.06005), ('volatilité annualisée', 0.144814), ('Sharpe', 0.474823), ('drawdown maximal', 0.124155), ('frais', 132.43769), ("coûts d'exécution (fourchette + impact)", 40.95), ('séances', 501.0), ('ordres', 13.0)]
+RSI : survente et surachat: 9/9 conformes ; écarts []
+    [('rendement total', 0.031701), ('rendement annualisé (252/n)', 0.015854), ('volatilité annualisée', 0.067442), ('Sharpe', 0.266626), ('drawdown maximal', 0.069533), ('frais', 20.25254), ("coûts d'exécution (fourchette + impact)", 6.16), ('séances', 501.0), ('ordres', 2.0)]
+Momentum: 9/9 conformes ; écarts []
+    [('rendement total', 0.031015), ('rendement annualisé (252/n)', 0.015513), ('volatilité annualisée', 0.156229), ('Sharpe', 0.176286), ('drawdown maximal', 0.215838), ('frais', 531.06313), ("coûts d'exécution (fourchette + impact)", 170.75), ('séances', 501.0), ('ordres', 57.0)]
