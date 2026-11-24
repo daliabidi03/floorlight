@@ -197,6 +197,22 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     expect(screen.getByRole("row", { name: /Temps investi/ })).toBeInTheDocument();
   });
 
+  it("explique SHAP et LIME par leur fiche du glossaire, publication d'origine comprise (AUD-09)", async () => {
+    stubAgent();
+    await renderAppAt("/ai-agent");
+    const user = userEvent.setup();
+
+    const explainability = await screen.findByRole("region", { name: "Explicabilité" });
+    await user.click(
+      within(explainability).getByRole("button", { name: "C'est quoi : Contribution SHAP ?" }),
+    );
+    expect(await screen.findByText(/Lundberg et S\.-I\. Lee/)).toBeVisible();
+    await user.keyboard("{Escape}");
+
+    await user.click(within(explainability).getByRole("button", { name: "C'est quoi : LIME ?" }));
+    expect(await screen.findByText(/Ribeiro, S\. Singh et C\. Guestrin/)).toBeVisible();
+  });
+
   it("ouvre le journal sur les changements de position, le plus récent d'abord", async () => {
     const user = userEvent.setup();
     stubAgent();

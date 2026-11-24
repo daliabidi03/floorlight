@@ -79,6 +79,37 @@ class GlossaryIntegrationTest {
         assertThat(sector.get("standard").asString()).contains("ISO 6166");
     }
 
+    /**
+     * AUD-09 (EXT-240, ADR-107 D10) : chaque fiche répond à ses quatre questions, et les deux
+     * méthodes d'explication de l'IA citent leur publication d'origine.
+     */
+    @Test
+    void everyTermSaysHowWhatFromWhereAndAgainstWhichStandard() {
+        List<String> incomplete = new ArrayList<>();
+        JsonNode shap = null;
+        JsonNode lime = null;
+        for (JsonNode term : terms()) {
+            String code = term.get("code").asString();
+            for (String answer : List.of("method", "data", "source", "standard")) {
+                if (term.get(answer).isNull() || term.get(answer).asString().isBlank()) {
+                    incomplete.add(code + "." + answer);
+                }
+            }
+            if (code.equals("shap-value")) {
+                shap = term;
+            }
+            if (code.equals("lime")) {
+                lime = term;
+            }
+        }
+
+        assertThat(incomplete).isEmpty();
+        assertThat(shap).isNotNull();
+        assertThat(shap.get("standard").asString()).contains("Lundberg", "NeurIPS", "F-AI-05");
+        assertThat(lime).isNotNull();
+        assertThat(lime.get("standard").asString()).contains("Ribeiro", "KDD", "F-AI-05");
+    }
+
     @Test
     void termsAreSortedAlphabeticallyForReading() {
         List<String> names = new ArrayList<>();
