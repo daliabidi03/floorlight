@@ -5,6 +5,31 @@
 
 ---
 
+## 24/11/2026 (soir) — Données de marché justes (EXT-240, lot 1)
+
+Branche `fix/ext240-lot1-donnees-marche`, partie de `main` `a55dd627` (après la PR #97, vérifiée : série réelle 311/0 après la rotation). Décisions : ADR-107 D9. Rapport : § 3.
+
+### Fait
+
+- AUD-03 : cause prouvée (réponse groupée de Yahoo sans volume, écart recompté) ; règle corrigée (`session_volume.py`), rapprochement chaque soir des séances terminées, recalcul versionné après sauvegarde des 17 532 bougies (990 instruments, 0 sans réponse) ; volume relatif sur séances terminées et habitude publiée. Médianes réelles dans ±50 % de l'historique Yahoo ; volume relatif médian 1,07 à 1,12.
+- AUD-05 : prix d'obligation daté de midi UTC ; 462 bougies recalculées, 32 mal datées retirées ; 0 le week-end ; fenêtre de risque au 23/11.
+- AUD-16 (notation fixe), AUD-23 (« pas encore de cours »), AUD-24 (« sans délai chez Yahoo »).
+- Relecture n° 1, second passage : défauts de données corrigés (rapprochement du soir, séances terminées, habitude publiée), trois limites notées.
+- Vérification : lint, typecheck verts ; Vitest 1 876 ; pytest 1 481 (market-engine, intégration comprise) + 268 + 491 + autres ; interface 464 ; série réelle **311 réussis, 0 échec** (41,1 min), garde 0 ; corpus de Dali régénéré, évaluation inchangée (97,0 / 80,0 / 100 / 100 / 80,0 / 96,7 %), core-api reconstruit, parcours Dali 2/2 ; images `en-ligne-ext240c` (retour `retour-ext240c`).
+
+### Problèmes ouverts
+
+- Séance du 24/11 des places d'Asie : double compte d'avant la mise en ligne, repris par le rapprochement du soir quand Yahoo aura complété sa barre.
+- Bougies intrajournalières du 03/11 au 24/11 : volumes non reconstituables (écrit).
+- AUD-29 reporté.
+- Écart à ma règle : un commit fait avant `task typecheck` (test TypeScript mal typé), corrigé au commit suivant.
+
+### Prochaine étape
+
+- Lot 2, qualité (`fix/ext240-lot2-qualite`).
+
+---
+
 ## 24/11/2026 (fin d'après-midi) — Secrets et réseau (EXT-240, lot 0, deuxième PR)
 
 Branche `fix/ext240-lot0-secrets`, partie de `main` `5381beaa` (après la PR #96, vérifiée : lint, typecheck, Vitest, pytest, Java, interface, série réelle 312/0 sur le même contenu). Décisions : ADR-107 D8. Rapport : § 2.

@@ -90,3 +90,48 @@ Hors tests, deux réglages d'outillage : `playwright-report-audit` et `playwrigh
 ### Relecture indépendante n° 2 (sécurité)
 
 Sous-agent en lecture seule (4 connexions à l'API, une par compte), sans affichage d'aucune valeur. Verdicts : valeurs, refus des anciens mots de passe, ports, absence de secret dans le dépôt, les images et le bundle **justes** ; fuites possibles **défaut faible** ; retour arrière **défaut moyen**. Six défauts : quatre corrigés (transaction unique et rien au journal en cas d'échec, vrai script de retour arrière, fichier temporaire en 600, arrêt sans action quand il n'y a rien à faire), deux notés comme limites (phrase de passe et mot de passe de Grafana un instant dans les arguments d'un processus ; frontière de confiance = groupe Docker). Détail : ADR-107 D8.
+
+## 3. Lot 1 — Données de marché justes (PR `fix/ext240-lot1-donnees-marche`)
+
+### AUD-03 (P1) — Volumes gonflés, deux volumes de séance, volume relatif faux
+
+- **Avant.** Médiane du volume réel de KO 132 M contre 15,3 M dans l'historique Yahoo (×8,6) ; sur la fiche de KO, « Volume de la séance 29 988 173 » et une bougie du jour à 490 466 774 ; volumes relatifs de 10 à 19.
+- **Cause prouvée.** Yahoo publie le volume cumulé de la séance dans sa réponse détaillée et **aucun** (0) dans sa réponse groupée ; le fil prenait l'écart avec la lecture précédente même sans volume : la lecture détaillée suivante recomptait tout le volume du jour.
+- **Correction (ADR-107 D9, F-MKT-11, F-MKT-22).**
+  1. Une lecture sans volume garde le dernier volume connu de la séance ; l'écart se prend sur la lecture précédente de la même séance ; la première lecture d'une séance compte tout le cumul (la bougie D1 vaut le volume publié : un seul volume par séance).
+  2. Chaque soir à 22 h UTC, official-data remet les séances **terminées** des 7 derniers jours au volume journalier publié par Yahoo (un instrument peu regardé n'a que des réponses groupées, sans volume).
+  3. Recalcul versionné et rejouable `task data:rebuild-real-candles` après une sauvegarde des 17 532 bougies concernées (`backups/ext240/20261124T164132Z-candles-d1-real-avant-lot1.csv.gz`, compte relu) : 990 instruments relus chez Yahoo, 0 sans réponse ; 14 970 puis 14 164 bougies D1 de séances terminées remises au volume publié.
+  4. Volume relatif sur les séances terminées seulement, avec au moins 20 séances de volume publié dans l'habitude.
+- **Tests.** `test_a_reading_without_volume_never_makes_the_next_one_count_the_day_twice` (lectures 1 000 → 0 → 1 500 : bougie D1 de 1 500, cotation qui garde 1 000 puis 1 500) **échoue sans la correction** (« assert 0 == 1000 » sur le volume de la cotation) ; `test_session_volume.py`, `test_real_volume_reconciliation.py`, `test_the_session_in_progress_is_never_compared_to_whole_sessions`, `test_a_synthetic_history_without_volume_is_not_a_habit`.
+- **Preuves (vérifié le 24/11).** Médiane du volume réel du 03/11 au 21/11 contre l'historique Yahoo : KO 18,4 M contre 15,7 M (+17 %), XOM 14,3 M contre 12,8 M, MC 626 k contre 535 k, JPM 7,1 M contre 6,2 M, AAPL 44,7 M contre 38,8 M : **dans ±50 %** (critère de `08`). Volume relatif (statistiques de 17:18 UTC) : médiane 1,07 sur une semaine, 1,12 sur un mois, 1,09 sur un an ; 90 % des valeurs sous 1,72. Fiche de KO : un seul volume chiffré (la cotation dit « non disponible » tant que le fournisseur n'a pas publié de cumul par sa réponse détaillée).
+- **Ce qui reste (écrit, non masqué).** (a) Les bougies M1, M5 et H1 du 03/11 au 24/11 gardent leur volume : aucune source ne permet d'en reconstituer la répartition dans la journée. (b) La séance du 24/11 des places d'Asie garde le double compte d'avant la mise en ligne tant que Yahoo n'a pas complété sa barre du jour (ses prix manquent encore) ; le rapprochement du soir la reprend dès qu'elle l'est (fenêtre de 7 jours). En attendant, le volume relatif « 1 jour » de ces places est trop haut (médiane 3,0 sur 143 instruments). **Aucun écran n'affiche le volume relatif** : l'audit l'a lu dans l'API (`overview/movers`), l'interface ne le montre pas.
+
+### AUD-05 (P2) — Bougies de l'obligation datées le dimanche
+
+- **Avant.** UST-2031 : bougies les 15 et 22/11 (dimanches), vendredis 13 et 20 absents ; risque du portefeuille d'exemple arrêté au 19/11 le 24/11.
+- **Cause.** Le prix calculé sur une courbe était daté de minuit UTC, donc la veille au soir à New York.
+- **Correction.** Daté de midi UTC du jour de la courbe ; bougies D1 réelles des 29 obligations depuis le 02/11 recalculées sur les courbes enregistrées : 462 écrites, 32 mal datées retirées.
+- **Tests.** `test_a_monday_curve_dates_the_bond_on_monday_in_new_york_and_never_on_a_weekend` ; `test_a_bond_is_priced_on_the_latest_official_curve_and_the_day_before_closes` (heure attendue changée : midi UTC).
+- **Preuves.** 0 bougie D1 réelle d'obligation un samedi ou un dimanche depuis le 02/11 ; UST-2031 : 12, 13, 16, 17, 18, 19, 20, 23/11 ; la relecture indépendante a recalculé les 462 prix sur les courbes : **0 écart**. Risque du portefeuille d'exemple du trader : fenêtre jusqu'au **23/11** (dernière séance close) le 24/11, au lieu du 19/11.
+
+### AUD-16, AUD-23, AUD-24 (P3)
+
+- **AUD-16** : `Decimal.normalize()` écrivait `2.4E+2` ; remplacé partout dans market-engine (`without_trailing_zeros`). Test `test_decimals.py` ; la relecture a lu 9 réponses de bougies : 0 valeur en « E ».
+- **AUD-23** : sans clôture de l'indice le jour même, son rendement d'un jour n'est plus rendu ; l'écran écrit « pas encore de cours ». Tests `test_without_a_close_of_the_index_today_its_one_day_return_is_left_out`, `PerformanceCard.test.tsx`. Limite notée par la relecture : un jour férié de la place de l'indice en semaine, l'écran dit aussi « pas encore de cours » au lieu de 0 %.
+- **AUD-24** : « sans délai chez Yahoo », et le texte long dit que Floorlight relève le cours par intervalles ; jamais « temps réel » seul. Tests `quote-freshness.test.ts`, `RealDelayedMode.test.tsx` (libellé changé).
+
+### Non fait dans ce lot
+
+- **AUD-29** (réimportation planifiée BCE, BRI, OCDE) : demande un nouveau téléchargement planifié de trois jeux ; reporté (P3), les indicateurs restent datés par leur période et le tableau de bord le signale.
+
+### Relecture indépendante n° 1, second passage
+
+Logique des volumes, obligations et notation fixe **justes** ; données du 24/11 et séances peu regardées **fausses** au premier passage ; volume relatif **logique juste, données fausses**. Suite : rapprochement du soir, séances terminées seulement, habitude publiée (corrigés) ; séance du soir du CME chez Yahoo (même volume publié deux jours, recopié tel quel), jour férié de l'indice, deux obligations tunisiennes simulées le week-end (notés). Détail : ADR-107 D9.
+
+### Tests modifiés
+
+| Test | Changement | Raison |
+|---|---|---|
+| `test_only_real_quotes_make_candles_dated_at_the_provider_time` | volume attendu 250 000 → 1 250 000 | règle nouvelle du critère de `08` § 1.1 : la première lecture d'une séance compte tout son cumul (la bougie D1 vaut le volume publié) |
+| `test_a_bond_is_priced_on_the_latest_official_curve_and_the_day_before_closes` | heure attendue 00:00 → 12:00 UTC | AUD-05 |
+| `quote-freshness.test.ts`, `RealDelayedMode.test.tsx` | « temps réel » → « sans délai chez Yahoo » | AUD-24, libellé changé |
