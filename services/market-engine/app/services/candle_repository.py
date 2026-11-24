@@ -8,6 +8,7 @@ from decimal import Decimal
 from sqlalchemy import Engine, text
 
 from app.domain.candles import LIVE_RETENTION, Candle, CandleSeries, Timeframe
+from app.domain.decimals import without_trailing_zeros
 from app.domain.monthly_partitions import last_month_to_prepare
 from app.domain.quote import DataSource, Quote, SessionStatistics
 
@@ -235,10 +236,10 @@ class CandleRepository:
             StoredCandle(
                 Candle(
                     open_time=row["open_time"],
-                    open=Decimal(row["open"]).normalize(),
-                    high=Decimal(row["high"]).normalize(),
-                    low=Decimal(row["low"]).normalize(),
-                    close=Decimal(row["close"]).normalize(),
+                    open=without_trailing_zeros(Decimal(row["open"])),
+                    high=without_trailing_zeros(Decimal(row["high"])),
+                    low=without_trailing_zeros(Decimal(row["low"])),
+                    close=without_trailing_zeros(Decimal(row["close"])),
                     volume=row["volume"],
                 ),
                 CandleSeries(row["series"]),
@@ -388,10 +389,10 @@ class CandleRepository:
             for row in connection.execute(query, parameters).mappings():
                 candle = Candle(
                     open_time=row["open_time"],
-                    open=Decimal(row["open"]).normalize(),
-                    high=Decimal(row["high"]).normalize(),
-                    low=Decimal(row["low"]).normalize(),
-                    close=Decimal(row["close"]).normalize(),
+                    open=without_trailing_zeros(Decimal(row["open"])),
+                    high=without_trailing_zeros(Decimal(row["high"])),
+                    low=without_trailing_zeros(Decimal(row["low"])),
+                    close=without_trailing_zeros(Decimal(row["close"])),
                     volume=row["volume"],
                 )
                 history.setdefault(row["symbol"], {})[candle.open_time.date()] = candle
@@ -420,10 +421,10 @@ class CandleRepository:
                     symbol=row["symbol"],
                     candle=Candle(
                         open_time=row["open_time"],
-                        open=Decimal(row["open"]).normalize(),
-                        high=Decimal(row["high"]).normalize(),
-                        low=Decimal(row["low"]).normalize(),
-                        close=Decimal(row["close"]).normalize(),
+                        open=without_trailing_zeros(Decimal(row["open"])),
+                        high=without_trailing_zeros(Decimal(row["high"])),
+                        low=without_trailing_zeros(Decimal(row["low"])),
+                        close=without_trailing_zeros(Decimal(row["close"])),
                         volume=row["volume"],
                     ),
                     source=row["source"],

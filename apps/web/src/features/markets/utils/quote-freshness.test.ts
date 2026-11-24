@@ -34,12 +34,12 @@ const REAL = { source: "REAL_DELAYED" as const, quotedAt: "2026-10-27T13:45:00Z"
 const SIMULATED = { source: "SIMULATED" as const, quotedAt: "2026-10-27T14:00:00Z" };
 
 describe("fraîcheur de chaque cotation (ADR-010)", () => {
-  it("dit « temps réel » quand le fournisseur ne diffère pas la place", () => {
+  it("dit « sans délai chez Yahoo », jamais « temps réel » seul, quand la place n'est pas différée (AUD-24)", () => {
     const apple = { symbol: "AAPL", quoteProvider: "YAHOO_FINANCE" as const, quoteDelayMinutes: 0 };
 
     expect(quoteFreshness(apple, REAL, YAHOO_OK, TUNIS)).toEqual({
-      short: "temps réel",
-      long: "Temps réel chez Yahoo Finance : cours du 27/10/2026 14:45:00.",
+      short: "sans délai chez Yahoo",
+      long: "Sans délai chez Yahoo Finance, relevé par Floorlight par intervalles : cours du 27/10/2026 14:45:00.",
     });
   });
 

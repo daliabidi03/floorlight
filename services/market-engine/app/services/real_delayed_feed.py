@@ -28,6 +28,7 @@ from app.domain.provider_health import FallbackReason, ProviderHealth
 from app.domain.quote import DataSource, Quote, SessionStatistics, round_to_tick
 from app.domain.quote_route import QuoteProvider, QuoteRoute
 from app.domain.refresh_planner import RefreshState
+from app.domain.session_volume import known_session_volume, traded_since
 from app.services.market_data_provider import (
     BatchMarketDataProvider,
     MarketDataProvider,
@@ -345,6 +346,9 @@ class RealDelayedFeed:
 
     def _real_quote(self, symbol: str, received: ProviderQuote, now: datetime) -> Quote:
         tick = self.simulated.instruments[symbol].tick_size
+        previous_volume = self._same_session_volume(symbol, received)
+        # Une lecture groupée ne publie pas de volume : la séance garde le dernier connu (AUD-03)
+        received = replace(received, volume=known_session_volume(previous_volume, received.volume))
 
         def to_tick(value: Decimal) -> Decimal:
             return round_to_tick(float(value), tick)
@@ -364,7 +368,7 @@ class RealDelayedFeed:
         quote = Quote(
             symbol, price, session, sequence, now, self._source_of(symbol), received.quoted_at
         )
-        self._add_candle(symbol, received, price)
+        self._add_candle(symbol, received, price, traded_since(previous_volume, received.volume))
         # Le simulateur repart du dernier prix réel : un repli ne fait pas sauter les cours
         self.simulated.simulator.prices[symbol] = float(received.price)
         self.simulated.latest_quotes[symbol] = quote
@@ -372,17 +376,27 @@ class RealDelayedFeed:
         self._published[symbol] = received
         return quote
 
-    def _add_candle(self, symbol: str, received: ProviderQuote, price: Decimal) -> None:
-        """Bougie à l'heure de la cotation chez le fournisseur. Son volume : l'écart du volume
-        cumulé de la séance ; nul à la première cotation reçue d'une séance (on ne sait pas
-        comment ce volume s'est réparti dans la journée)."""
+    def _same_session_volume(self, symbol: str, received: ProviderQuote) -> int | None:
+        """Le volume cumulé de la dernière lecture publiée, si elle est de la même séance."""
         schedule = self.simulated.markets[self.simulated.instruments[symbol].market_code].schedule
         timezone, day_start = schedule.timezone, schedule.trading_day_starts_at
         previous = self._published.get(symbol)
-        same_day = previous is not None and trading_date(
-            previous.quoted_at, timezone, day_start
-        ) == trading_date(received.quoted_at, timezone, day_start)
-        volume = max(received.volume - previous.volume, 0) if previous and same_day else 0
+        if previous is None:
+            return None
+        previous_day = trading_date(previous.quoted_at, timezone, day_start)
+        if previous_day != trading_date(received.quoted_at, timezone, day_start):
+            return None
+        return previous.volume
+
+    def _add_candle(
+        self, symbol: str, received: ProviderQuote, price: Decimal, volume: int
+    ) -> None:
+        """Bougie à l'heure de la cotation chez le fournisseur. Son volume : l'écart du volume
+        cumulé de la séance depuis la lecture précédente ; à la première lecture d'une séance,
+        tout son volume cumulé (la bougie du jour vaut le volume publié de la séance ; la
+        répartition dans la journée de ce qui précède n'est pas connue). AUD-03, F-MKT-11."""
+        schedule = self.simulated.markets[self.simulated.instruments[symbol].market_code].schedule
+        timezone, day_start = schedule.timezone, schedule.trading_day_starts_at
         self.candles.add(symbol, received.quoted_at, price, volume, timezone, day_start)
 
 

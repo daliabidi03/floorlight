@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 
 from pydantic import ConfigDict, Field
 
+from app.domain.decimals import without_trailing_zeros
 from app.domain.quote import DataSource as QuoteOrigin
 from app.domain.quote_route import QuoteProvider
 from app.schemas.candles import DataSourceResponse, to_source_response
@@ -98,12 +99,12 @@ def to_order_book_response(view: OrderBookView) -> OrderBookResponse:
         bids=_levels(book.bids),
         asks=_levels(book.asks),
         model=ExecutionModelUsedResponse(
-            spread_bps=parameters.spread_bps.normalize(),
-            commission_bps=parameters.commission_bps.normalize(),
-            impact_coefficient=parameters.impact_coefficient.normalize(),
-            annual_volatility=view.context.annual_volatility.normalize(),
-            average_daily_volume=view.context.average_daily_volume.normalize(),
-            max_participation=parameters.max_participation.normalize(),
+            spread_bps=without_trailing_zeros(parameters.spread_bps),
+            commission_bps=without_trailing_zeros(parameters.commission_bps),
+            impact_coefficient=without_trailing_zeros(parameters.impact_coefficient),
+            annual_volatility=without_trailing_zeros(view.context.annual_volatility),
+            average_daily_volume=without_trailing_zeros(view.context.average_daily_volume),
+            max_participation=without_trailing_zeros(parameters.max_participation),
         ),
         session=SessionResponse(
             previous_close=session.previous_close,

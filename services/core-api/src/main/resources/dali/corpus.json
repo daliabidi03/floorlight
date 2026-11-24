@@ -3199,7 +3199,7 @@
    "id": "formula:F-MKT-22",
    "kind": "FORMULA",
    "title": "F-MKT-22 — Activité relative",
-   "text": "Définition : AR = V̄ période / V̄ 60 : volume moyen des séances de la période, rapporté au volume moyen des 60 séances qui la précèdent. 1 : activité habituelle ; 2 : deux fois plus d'échanges que d'habitude. Aucune valeur sans volume publié (devises, obligations calculées) ni sur tout l'historique. Pourquoi pas le volume brut : il mêle des devises et des tailles de titres différentes ; un rapport à l'habitude se compare d'un instrument à l'autre. Exemple : 60 séances à 1 000, puis 3 000 et 1 000 : V̄ = 2 000, soit AR = 2,0. Implémentation : marketoverview.py::relativevolume · Test : …",
+   "text": "Définition : AR = V̄ période / V̄ 60 : volume moyen des séances de la période, rapporté au volume moyen des 60 séances qui la précèdent. 1 : activité habituelle ; 2 : deux fois plus d'échanges que d'habitude. Aucune valeur sans volume publié (devises, obligations calculées) ni sur tout l'historique. Pourquoi pas le volume brut : il mêle des devises et des tailles de titres différentes ; un rapport à l'habitude se compare d'un instrument à l'autre. Exemple : 60 séances à 1 000, puis 3 000 et 1 000 : V̄ = 2 000, soit AR = 2,0. Données (EXT-240, AUD-03) : les volumes D1 des séances réelles du …",
    "link": "",
    "source": "docs/formules.md, fiche F-MKT-22",
    "audience": "ALL"

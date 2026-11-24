@@ -11,9 +11,9 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 |---|---|---|---|---|---|
 | AUD-01 | P0 | DATA | Trading, Portefeuilles, Moteur de marché | Des exécutions faites à des prix de rejeu ou de simulation sont comptées dans des portefeuilles « Réel différé » | Corrigé (19110964, 0ad72077 ; preuve : `ExecutionProvenanceIntegrationTest`, parcours réel `simulation-settings.spec.ts`, `task demo:examples:replace` le 24/11, rapport EXT-240 § 1) |
 | AUD-02 | P1 | SECURITY | Déploiement, Identité | Huit secrets en service gardent la valeur d'exemple publiée dans le dépôt, et l'interface est publiée sur toutes les interfaces réseau | Corrigé (fix/ext240-lot0-secrets ; preuve : 0 valeur d'exemple dans `.env`, `docker ps` sans 0.0.0.0, anciens mots de passe refusés, tunnel 200, série réelle 311/0, rapport EXT-240 § 2) |
-| AUD-03 | P1 | DATA | Moteur de marché, Marchés | Les volumes des bougies « Réel différé » sont gonflés, et le volume relatif affiché sur Marchés est faux | Confirmé (symptôme) ; cause Suspectée |
+| AUD-03 | P1 | DATA | Moteur de marché, Marchés | Les volumes des bougies « Réel différé » sont gonflés, et le volume relatif affiché sur Marchés est faux | Corrigé (dba39439 ; preuve : médianes réelles dans ±50 % de l'historique Yahoo, volume relatif médian 1,07 à 1,12, rapprochement chaque soir ; reste : séance du 24/11 en Asie jusqu'à la barre complète de Yahoo, bougies intrajournalières du 03/11 au 24/11 ; rapport EXT-240 § 3) |
 | AUD-04 | P2 | DATA | Trading, Historique | La provenance du prix d'une exécution n'est pas exposée, et elle est vide pour 82 % des exécutions | Corrigé (19110964, 0ad72077 ; preuve : `GET /api/v1/executions` rend `priceSource`, `priceMode`, `priceQuotedAt`, coûts ; colonne « Source du prix » ; rapport EXT-240 § 1) |
-| AUD-05 | P2 | DATA | Moteur de marché (obligations), Risque | Les bougies de l'obligation sont datées le dimanche ; la fenêtre de risque perd les dernières séances | Confirmé |
+| AUD-05 | P2 | DATA | Moteur de marché (obligations), Risque | Les bougies de l'obligation sont datées le dimanche ; la fenêtre de risque perd les dernières séances | Corrigé (dba39439 ; preuve : 0 bougie d'obligation le week-end, 462 prix recalculés, fenêtre de risque au 23/11 ; rapport EXT-240 § 3) |
 | AUD-06 | P2 | TECH DEBT | Qualité (risk-lab) | `task typecheck` est rouge sur main depuis le 20/11 | Corrigé (deb1dd4f ; preuve : `task typecheck` vert le 24/11, rapport EXT-240 § 1) |
 | AUD-07 | P2 | TECH DEBT | Processus (CI) | Vingt PR (#75 à #94) fusionnées sans CI, avec une vérification locale incomplète | Confirmé |
 | AUD-08 | P2 | TECH DEBT | Dali (assistant) | L'évaluation de Dali est exactement à son seuil sur trois jeux de questions | Confirmé |
@@ -26,14 +26,14 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 | AUD-13 | P3 | PERFORMANCE | Tableau de bord | Le tableau de bord du trader est à 14 requêtes au premier écran pour un budget de 15 | Confirmé |
 | AUD-14 | P3 | SECURITY | core-api (sécurité) | La validation des champs passe avant le contrôle de permission (400 au lieu de 403) | Confirmé |
 | AUD-15 | P3 | SECURITY | Déploiement | HSTS désactivé et APP_ENV=development en service | Confirmé |
-| AUD-16 | P3 | DATA | Moteur de marché (API) | Des montants sont sérialisés en notation scientifique | Confirmé |
+| AUD-16 | P3 | DATA | Moteur de marché (API) | Des montants sont sérialisés en notation scientifique | Corrigé (88930359 ; preuve : `test_decimals.py`, 0 valeur en « E » sur 9 réponses ; rapport EXT-240 § 3) |
 | AUD-17 | P3 | UX | En-tête | « Demander à Dali » n'est qu'un pictogramme sous ≈ 1 650 px de large | Confirmé |
 | AUD-18 | P3 | DATA | IA (prédiction) | L'intervalle de prédiction annoncé à 80 % ne couvre que 69 % des cas en test | Confirmé |
 | AUD-19 | P3 | TECH DEBT | Backtest (documentation) | La convention d'annualisation du backtest n'est pas écrite dans sa fiche | Confirmé |
 | AUD-20 | P3 | BUG | Historique (API) | L'export CSV d'un portefeuille qui n'est pas le sien répond 200 avec un fichier vide | Confirmé |
 | AUD-22 | P3 | TECH DEBT | Interface (code) | Petite dette de lisibilité : constante dupliquée et composants de plus de 450 lignes | Confirmé |
-| AUD-23 | P3 | DATA | Portefeuilles (performance) | Le rendement 1 jour de l'indice vaut 0,00 % tant que New York n'a pas coté | Confirmé |
-| AUD-24 | P3 | DATA | Marchés (provenance) | « Temps réel » est écrit quand Yahoo publie un délai de 0 minute, alors que Floorlight interroge le fournisseur par intervalles | Suspecté |
+| AUD-23 | P3 | DATA | Portefeuilles (performance) | Le rendement 1 jour de l'indice vaut 0,00 % tant que New York n'a pas coté | Corrigé (4b9c8cdc ; preuve : « pas encore de cours », tests ; rapport EXT-240 § 3) |
+| AUD-24 | P3 | DATA | Marchés (provenance) | « Temps réel » est écrit quand Yahoo publie un délai de 0 minute, alors que Floorlight interroge le fournisseur par intervalles | Corrigé (4b9c8cdc ; preuve : « sans délai chez Yahoo », tests ; rapport EXT-240 § 3) |
 | AUD-25 | P3 | UX | Dali | Les questions posées à Dali partent chez un fournisseur de modèle externe sans que l'écran le dise | Confirmé |
 | AUD-26 | P3 | TECH DEBT | Outillage de test | `task audit:site` ne peut pas aboutir : il ne charge pas `.env` et contrôle un thème que personne ne voit | Confirmé |
 | AUD-27 | P3 | UX | Marchés (places) | La liste des places déborde de 8 px à 320 px de large | Confirmé |
@@ -85,7 +85,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Moteur de marché, Marchés
 - **Route** : /markets, /markets/:symbol
 - **Catégorie** : DATA
-- **Statut** : Confirmé (symptôme) ; cause Suspectée
+- **Statut** : Corrigé (dba39439 ; preuve : médianes réelles dans ±50 % de l'historique Yahoo, volume relatif médian 1,07 à 1,12, rapprochement chaque soir ; reste : séance du 24/11 en Asie jusqu'à la barre complète de Yahoo, bougies intrajournalières du 03/11 au 24/11 ; rapport EXT-240 § 3) (audit : Confirmé (symptôme) ; cause Suspectée)
 - **Comportement observé** : Médiane du volume journalier, historique Yahoo puis bougies réelles depuis le 03/11 : KO 15,3 M → 132 M (×8,6), XOM ×8, MC ×3,9, JPM ×2, S&P 500 ×1,9 (451 Md le 13/11) ; KO le 20/11 : 1,63 Md. Sur Marchés, les plus fortes variations montrent des volumes relatifs de 10 à 19 (CRWD 19,2 ; NFLX 17,7 ; NVDA 10,8). Sur la fiche de KO, la bande de cotation affiche « Volume de la séance 29 988 173 » pour le 23/11, quand la bougie du même jour en compte 490 466 774 : deux volumes contradictoires sur la même page.
 - **Comportement attendu** : Le volume d'une séance réelle est celui publié par le fournisseur (cumul de la séance), sans double comptage ; le volume relatif reste proche de 1 en activité habituelle.
 - **Étapes pour reproduire** : 1. GET /api/v1/market/instruments/KO/candles?timeframe=D1&limit=400 : comparer les volumes `YAHOO_FINANCE` et `REAL_DELAYED`. 2. GET /api/v1/market/overview/movers : champ relativeVolume.
@@ -115,7 +115,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Moteur de marché (obligations), Risque
 - **Route** : /markets/UST-2031, /portfolios/:portfolioId (risque)
 - **Catégorie** : DATA
-- **Statut** : Confirmé
+- **Statut** : Corrigé (dba39439 ; preuve : 0 bougie d'obligation le week-end, 462 prix recalculés, fenêtre de risque au 23/11 ; rapport EXT-240 § 3) (audit : Confirmé)
 - **Comportement observé** : Bougies UST-2031 : 11, 12, 15 (dimanche), 16, 17, 18, 19, 22 (dimanche) novembre ; vendredis 13 et 20 absents. La cotation du même prix 96,261 est datée du 23/11. Le risque du portefeuille d'exemple s'arrête au 19/11 le 24/11.
 - **Comportement attendu** : Le prix calculé sur la courbe porte la date de la séance de la courbe ; aucune bougie un week-end.
 - **Étapes pour reproduire** : GET /api/v1/market/instruments/UST-2031/candles?timeframe=D1&limit=400 ; GET /api/v1/portfolios/{id}/risk → lastDay.
@@ -310,7 +310,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Moteur de marché (API)
 - **Route** : /markets/:symbol (bougies), backtests
 - **Catégorie** : DATA
-- **Statut** : Confirmé
+- **Statut** : Corrigé (88930359 ; preuve : `test_decimals.py`, 0 valeur en « E » sur 9 réponses ; rapport EXT-240 § 3) (audit : Confirmé)
 - **Comportement observé** : 119 valeurs de bougies en « E » (JPM 23/04/2025 low "2.4E+2") ; capital d'un backtest "1E+4".
 - **Comportement attendu** : Décimaux en notation fixe.
 - **Étapes pour reproduire** : GET /api/v1/market/instruments/JPM/candles?timeframe=D1&limit=400.
@@ -400,7 +400,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Portefeuilles (performance)
 - **Route** : /portfolios/:portfolioId
 - **Catégorie** : DATA
-- **Statut** : Confirmé
+- **Statut** : Corrigé (4b9c8cdc ; preuve : « pas encore de cours », tests ; rapport EXT-240 § 3) (audit : Confirmé)
 - **Comportement observé** : 24/11 matin : benchmarkReturn ONE_DAY = 0.0 ; le point du 24/11 de l'indice recopie celui du 23/11.
 - **Comportement attendu** : « Pas encore de cours aujourd'hui » plutôt que 0,00 %.
 - **Étapes pour reproduire** : GET /api/v1/portfolios/{id}/performance avant 15 h 30 (Paris).
@@ -415,7 +415,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Marchés (provenance)
 - **Route** : /markets/:symbol
 - **Catégorie** : DATA
-- **Statut** : Suspecté
+- **Statut** : Corrigé (4b9c8cdc ; preuve : « sans délai chez Yahoo », tests ; rapport EXT-240 § 3) (audit : Suspecté)
 - **Comportement observé** : AAPL : quoteDelayMinutes 0 → « Source réelle en temps réel » (ProvenanceBand.tsx:23) ; l'en-tête dit « Réel différé ».
 - **Comportement attendu** : Un libellé qui inclut le délai propre de Floorlight (ex. « temps réel chez Yahoo, relevé toutes les N s »).
 - **Étapes pour reproduire** : Ouvrir /markets/AAPL : bande « Données et provenance ».

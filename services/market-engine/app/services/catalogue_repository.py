@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import Engine, RowMapping, inspect, text
 
+from app.domain.decimals import without_trailing_zeros
 from app.domain.instrument import AssetClass, Instrument, Location, Market
 from app.domain.quote_route import QuoteProvider, QuoteRoute
 from app.domain.sector_taxonomy import Sector
@@ -126,7 +127,7 @@ class CatalogueRepository:
         if row is None:
             return None
         return ReferencePrice(
-            Decimal(row["reference_price"]).normalize(),
+            without_trailing_zeros(Decimal(row["reference_price"])),
             row["reference_price_as_of"],
             row["reference_price_source"],
         )
@@ -237,8 +238,8 @@ def _to_instrument(row: RowMapping) -> Instrument:
         asset_class=AssetClass(row["asset_class"]),
         market_code=row["market_code"],
         currency=row["currency"],
-        tick_size=Decimal(row["tick_size"]).normalize(),
-        lot_size=Decimal(row["lot_size"]).normalize(),
+        tick_size=without_trailing_zeros(Decimal(row["tick_size"])),
+        lot_size=without_trailing_zeros(Decimal(row["lot_size"])),
         description=row["description"],
         is_active=row["is_active"],
         attributes=dict(row["attributes"]),

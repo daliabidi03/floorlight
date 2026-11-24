@@ -18,6 +18,7 @@ from enum import StrEnum
 
 from sqlalchemy import Connection, Engine, RowMapping, text
 
+from app.domain.decimals import without_trailing_zeros
 from app.domain.instrument import AssetClass
 from app.domain.sector_taxonomy import Sector
 from app.domain.text_search import ACCENTED, PLAIN, like_pattern
@@ -312,7 +313,7 @@ def _rebuild_price_feed(connection: Connection) -> None:
 
 
 def _to_instrument(row: RowMapping) -> AdminInstrument:
-    tick_size = Decimal(row["tick_size"]).normalize()
+    tick_size = without_trailing_zeros(Decimal(row["tick_size"]))
     return AdminInstrument(
         symbol=row["symbol"],
         name=row["name"],
@@ -320,7 +321,7 @@ def _to_instrument(row: RowMapping) -> AdminInstrument:
         market_code=row["market_code"],
         currency=row["currency"],
         tick_size=tick_size,
-        lot_size=Decimal(row["lot_size"]).normalize(),
+        lot_size=without_trailing_zeros(Decimal(row["lot_size"])),
         description=row["description"],
         history_symbol=row["history_symbol"],
         attributes=dict(row["attributes"]),

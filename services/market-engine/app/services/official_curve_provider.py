@@ -18,6 +18,11 @@ from app.services.official_curve_repository import OfficialCurveRepository
 
 # Prix calculés à 6 décimales : arrondis ensuite au pas de l'obligation par le fil
 PRICE_DECIMALS = 6
+# L'heure d'un prix calculé sur une courbe : midi UTC tombe le même jour civil sur les places des
+# obligations calculées (New York, Paris) et sur toute place de UTC-11 à UTC+11. À minuit UTC, la
+# courbe du lundi tombait le dimanche soir à New York, et sa bougie journalière était datée du
+# dimanche (AUD-05, EXT-240)
+CURVE_PRICE_TIME = time(12, 0)
 
 
 class OfficialCurveProvider:
@@ -50,8 +55,8 @@ class OfficialCurveProvider:
             high=price,
             low=price,
             volume=0,
-            # Une courbe vaut pour sa journée : le prix est daté de ce jour-là
-            quoted_at=datetime.combine(latest[0].day, time(0), tzinfo=UTC),
+            # Une courbe vaut pour sa journée : le prix est daté de ce jour-là, sur chaque place
+            quoted_at=datetime.combine(latest[0].day, CURVE_PRICE_TIME, tzinfo=UTC),
         )
 
 

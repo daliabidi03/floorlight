@@ -10,6 +10,7 @@ from uuid import UUID
 from sqlalchemy import Engine, RowMapping, text
 
 from app.domain.backtest.metrics import BacktestMetrics
+from app.domain.decimals import without_trailing_zeros
 from app.domain.pairs.engine import Leg, PairPoint, PairReason, PairTrade
 from app.domain.pairs.model import PairModel, PairRules
 from app.services.backtest_codec import metrics_from_json, metrics_to_json
@@ -278,7 +279,7 @@ def _backtest(row: RowMapping) -> StoredPairsBacktest:
         formation_first_day=row["formation_first_day"],
         first_day=row["first_day"],
         last_day=row["last_day"],
-        initial_capital=Decimal(row["initial_capital"]).normalize(),
+        initial_capital=without_trailing_zeros(Decimal(row["initial_capital"])),
         rules=_rules_from_json(row["rules"]),
         model=_model_from_json(row["model"]),
         strategies=tuple(_strategy_from_json(item, row["z_scores"]) for item in row["strategies"]),
@@ -299,7 +300,7 @@ def _summary(row: RowMapping) -> PairsBacktestSummary:
         currency=row["currency"],
         first_day=row["first_day"],
         last_day=row["last_day"],
-        initial_capital=Decimal(row["initial_capital"]).normalize(),
+        initial_capital=without_trailing_zeros(Decimal(row["initial_capital"])),
         is_synthetic=row["is_synthetic"],
         created_at=row["created_at"],
         pairs_return=row["pairs_return"],

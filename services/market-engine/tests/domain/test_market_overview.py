@@ -97,6 +97,29 @@ class TestRelativeVolume:
 
         assert relative_volume(history, period_sessions=1) == pytest.approx(2.0)
 
+    def test_the_session_in_progress_is_never_compared_to_whole_sessions(self) -> None:
+        # AUD-03 : 60 séances à 1 000, une séance terminée à 3 000, puis la séance en cours à 200
+        # (partielle). Sur 2 séances : seule la séance terminée compte, 3 000 / 1 000 = 3,0 ; sur
+        # 1 jour, pendant la séance : aucune mesure, jamais 200 / 1 000 = 0,2
+        history = bars([100.0] * 62, [1_000.0] * 60 + [3_000.0, 200.0])
+        today = history[-1].day
+
+        assert relative_volume(history, 2, session_in_progress=today) == pytest.approx(3.0)
+        assert relative_volume(history, 1, session_in_progress=today) is None
+        # Séance passée : elle compte, 200 / ((59 fois 1 000 + 3 000) / 60)
+        assert relative_volume(history, 1, session_in_progress=None) == pytest.approx(
+            200 / (62_000 / 60)
+        )
+
+    def test_a_synthetic_history_without_volume_is_not_a_habit(self) -> None:
+        # GSPTSE le 24/11 : 52 séances synthétiques (volume 0), puis 8 réelles à 300 et une à 400.
+        # La moyenne des 60 d'avant (40) donnait 10 ; 8 séances publiées ne font pas une habitude
+        history = bars([100.0] * 61, [0.0] * 52 + [300.0] * 8 + [400.0])
+        assert relative_volume(history, 1) is None
+        # 20 séances publiées suffisent : 400 / 300
+        longer = bars([100.0] * 61, [0.0] * 40 + [300.0] * 20 + [400.0])
+        assert relative_volume(longer, 1) == pytest.approx(400 / 300)
+
     def test_no_activity_without_published_volume(self) -> None:
         assert relative_volume(bars([1.0, 1.1, 1.2], [0.0, 0.0, 0.0]), period_sessions=1) is None
         assert relative_volume(bars([1.0]), period_sessions=1) is None

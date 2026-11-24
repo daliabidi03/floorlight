@@ -388,6 +388,12 @@ tasks:
     cmds:
       - uv run python -m floorlight_datasets prepare --raw ../../data/raw --processed ../../data/processed {{if .ONLY}}--only {{.ONLY}}{{end}}
 
+  data:rebuild-real-candles:
+    desc: "Recalculer les bougies D1 réelles touchées par AUD-03 (volumes, relus chez Yahoo) et AUD-05 (dates des obligations, sur les courbes officielles) ; rejouable (ADR-107 D9)"
+    cmds:
+      - docker compose exec -T market-engine python -m app.commands.rebuild_real_candles curves --since 2026-11-02
+      - docker compose exec -T market-engine python -m app.commands.rebuild_real_candles volumes --since 2026-11-02
+
   data:import:
     desc: Importer l'historique réel téléchargé (remplace le synthétique), puis relancer le fil des prix
     cmds:

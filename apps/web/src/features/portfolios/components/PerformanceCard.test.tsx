@@ -82,6 +82,25 @@ describe("Performance du portefeuille (UI-05)", () => {
     expect(chart.series[1]?.options[0]).toMatchObject({ lineStyle: 2 });
   });
 
+  it("dit « pas encore de cours » pour l'indice qui n'a pas coté aujourd'hui, jamais 0,00 % (AUD-23)", async () => {
+    const performance = fakePerformance();
+    await showPerformance(() =>
+      jsonResponse(200, {
+        ...performance,
+        returns: performance.returns.map((found) =>
+          found.period === "ONE_DAY" ? { ...found, benchmarkReturn: null } : found,
+        ),
+      }),
+    );
+
+    const card = await findPerformanceCard();
+    const table = await within(card).findByRole("table", {
+      name: "Rendement du portefeuille et de l'indice par période",
+    });
+    const oneDay = within(table).getAllByRole("row")[1];
+    expect(normalizeSpaces(oneDay?.textContent ?? null)).toBe("1 jour+2,9 %pas encore de cours");
+  });
+
   it("explique l'absence de courbe tant qu'aucune clôture n'est connue", async () => {
     await showPerformance(() =>
       jsonResponse(200, fakePerformance({ points: [], benchmarkPoints: [] })),

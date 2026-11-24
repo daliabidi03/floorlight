@@ -9,7 +9,7 @@ import logging
 from collections.abc import Callable, Sequence
 from datetime import date, datetime
 
-from app.domain.candles import Timeframe
+from app.domain.candles import Timeframe, trading_date
 from app.domain.market_overview import (
     SESSIONS_IN_PERIOD,
     DailyBar,
@@ -50,15 +50,21 @@ class PeriodStatisticsRefresh:
         """Recalcule les mesures de chaque instrument actif (ou des seuls `symbols`) ; renvoie le
         nombre d'instruments mesurés (zéro tant qu'aucun historique n'existe)."""
         computed_at = self.clock()
+        markets = {market.code: market for market in self.catalogue.list_markets()}
         pending: list[StoredStatistics] = []
         measured = 0
         wanted = [
-            instrument.symbol
+            instrument
             for instrument in self.catalogue.list_instruments()
             if symbols is None or instrument.symbol in symbols
         ]
-        for index, symbol in enumerate(wanted, start=1):
-            found = self._statistics_of(symbol, computed_at)
+        for index, instrument in enumerate(wanted, start=1):
+            schedule = markets[instrument.market_code].schedule
+            # La journée de bourse en cours : son volume n'est pas complet (F-MKT-22)
+            in_progress = trading_date(
+                computed_at, schedule.timezone, schedule.trading_day_starts_at
+            )
+            found = self._statistics_of(instrument.symbol, computed_at, in_progress)
             pending.extend(found)
             measured += 1 if found else 0
             if index % WRITE_BATCH == 0:
@@ -69,7 +75,9 @@ class PeriodStatisticsRefresh:
         _logger.info("mesures de période relevées", extra={"instruments": measured})
         return measured
 
-    def _statistics_of(self, symbol: str, computed_at: datetime) -> list[StoredStatistics]:
+    def _statistics_of(
+        self, symbol: str, computed_at: datetime, in_progress: date | None = None
+    ) -> list[StoredStatistics]:
         chart = self.candles.chart(symbol, Timeframe.D1, MAX_DAILY_CANDLES)
         daily = [
             DailyBar(
@@ -84,7 +92,7 @@ class PeriodStatisticsRefresh:
         is_synthetic = any(item.source == SYNTHETIC_SOURCE for item in chart.candles)
         found: list[StoredStatistics] = []
         for period in OverviewPeriod:
-            statistics = period_statistics(daily, period)
+            statistics = period_statistics(daily, period, in_progress)
             if statistics is not None:
                 found.append(
                     StoredStatistics(
