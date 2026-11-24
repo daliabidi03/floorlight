@@ -48,6 +48,8 @@ public class SecurityConfiguration {
             "/internal/v1/demo-accounts",
             // Portefeuilles d'exemple de task seed : en développement seulement, comme la ligne au-dessus
             "/internal/v1/example-portfolios",
+            // Retrait d'un portefeuille d'exemple aux chiffres douteux (ADR-107 D4) : même règle
+            "/internal/v1/example-portfolios/*/retirement",
             // Actions d'audit des autres services : jeton de service vérifié par le contrôleur
             "/internal/v1/audit-events",
             "/internal/v1/portfolios/*/holdings",

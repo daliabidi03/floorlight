@@ -36,4 +36,14 @@ class ProductionEnvironmentIntegrationTest {
                         .content("{\"ownerId\":\"" + UUID.randomUUID() + "\"}"))
                 .hasStatus(404);
     }
+
+    @Test
+    void examplePortfoliosCannotBeRetiredInProduction() {
+        // ADR-107 D4 : le retrait d'un exemple n'existe qu'en développement, comme son ouverture
+        assertThat(mockMvc.post()
+                        .uri("/internal/v1/example-portfolios/" + UUID.randomUUID() + "/retirement")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"Essai.\"}"))
+                .hasStatus(404);
+    }
 }

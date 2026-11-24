@@ -30,6 +30,7 @@ export function fakeOrder(overrides: Partial<OrderResponse> = {}): OrderResponse
     createdAt: "2026-10-27T14:00:00Z",
     updatedAt: "2026-10-27T14:00:00Z",
     version: 1,
+    priceMode: "REAL_DELAYED",
     ...overrides,
   };
 }

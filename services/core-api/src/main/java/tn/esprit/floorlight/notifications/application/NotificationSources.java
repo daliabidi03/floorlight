@@ -57,6 +57,14 @@ class NotificationSources {
                         notice.quantity(),
                         notice.symbol(),
                         notice.detail());
+            case SUSPENDED ->
+                NotificationTexts.orderSuspended(
+                        notice.ownerId(),
+                        notice.portfolioId(),
+                        notice.isBuy(),
+                        notice.quantity(),
+                        notice.symbol(),
+                        notice.detail());
             case STOP_TRIGGERED ->
                 NotificationTexts.stopTriggered(
                         notice.ownerId(),

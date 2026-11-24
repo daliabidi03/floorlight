@@ -24,13 +24,19 @@ public class FakeInstrumentCatalogue implements InstrumentCatalogue {
      */
     public static final InstrumentTerms DEMO_REPLAY = equity("DMO", "Société rejouée", "NYSE", "USD", "0.01");
 
+    /**
+     * Réservé aux tests de la provenance des exécutions (ADR-107) : ils y publient des prix de rejeu et
+     * de simulation, qu'aucun autre test ne doit voir.
+     */
+    public static final InstrumentTerms PROVENANCE = equity("PRV", "Provenance SA", "NYSE", "USD", "0.01");
+
     public static final InstrumentTerms EURO_DOLLAR = new InstrumentTerms(
             "EURUSD", "Euro / Dollar", "FOREX", "FOREX", "USD", new BigDecimal("0.00001"), BigDecimal.ONE, true);
     public static final InstrumentTerms SP_500 = new InstrumentTerms(
             "SPX", "S&P 500", "INDEX", "NYSE", "USD", new BigDecimal("0.01"), BigDecimal.ONE, false);
 
     private final Map<String, InstrumentTerms> instruments =
-            List.of(APPLE, AIRBUS, MICROSOFT, TOYOTA, DEMO_REPLAY, EURO_DOLLAR, SP_500).stream()
+            List.of(APPLE, AIRBUS, MICROSOFT, TOYOTA, DEMO_REPLAY, PROVENANCE, EURO_DOLLAR, SP_500).stream()
                     .collect(Collectors.toMap(InstrumentTerms::symbol, Function.identity()));
 
     private static InstrumentTerms equity(String symbol, String name, String market, String currency, String tick) {

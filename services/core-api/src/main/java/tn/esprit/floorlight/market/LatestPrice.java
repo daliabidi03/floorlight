@@ -17,4 +17,9 @@ public record LatestPrice(String symbol, BigDecimal price, BigDecimal previousCl
         Objects.requireNonNull(price, "price");
         Objects.requireNonNull(source, "source");
     }
+
+    /** Le mode du moteur qui a produit ce prix (ADR-107 D1) ; une source inconnue compte pour Simulé. */
+    public PriceMode mode() {
+        return PriceMode.ofSource(source).orElse(PriceMode.SIMULATED);
+    }
 }

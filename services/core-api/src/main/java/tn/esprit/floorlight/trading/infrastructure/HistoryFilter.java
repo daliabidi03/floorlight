@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import tn.esprit.floorlight.trading.domain.ExecutionHistory.HistoryCriteria;
 import tn.esprit.floorlight.trading.domain.HistorySortField;
 
@@ -25,9 +27,17 @@ record HistoryFilter(String where, Map<String, Object> parameters) {
             HistorySortField.PRICE, "e.price",
             HistorySortField.NOTIONAL, "e.notional");
 
-    static HistoryFilter of(HistoryCriteria criteria) {
+    /**
+     * @param retiredPortfolioIds les portefeuilles d'exemple retirés du compte (ADR-107 D4) : leurs
+     *     exécutions sortent de l'historique comme le portefeuille sort de l'écran
+     */
+    static HistoryFilter of(HistoryCriteria criteria, Set<UUID> retiredPortfolioIds) {
         List<String> conditions = new ArrayList<>(List.of("o.owner_id = :ownerId"));
         Map<String, Object> parameters = new HashMap<>(Map.of("ownerId", criteria.ownerId()));
+        if (!retiredPortfolioIds.isEmpty()) {
+            conditions.add("e.portfolio_id NOT IN (:retiredPortfolioIds)");
+            parameters.put("retiredPortfolioIds", List.copyOf(retiredPortfolioIds));
+        }
         criteria.portfolioId().ifPresent(portfolioId -> {
             conditions.add("e.portfolio_id = :portfolioId");
             parameters.put("portfolioId", portfolioId);

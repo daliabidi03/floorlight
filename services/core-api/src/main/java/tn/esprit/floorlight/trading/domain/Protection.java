@@ -12,6 +12,7 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import tn.esprit.floorlight.market.PriceMode;
 
 /**
  * Protection d'une position (RSK-03) : stop-loss, take-profit et stop suiveur, déclenchés
@@ -74,11 +75,34 @@ public class Protection {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
+    /**
+     * Le mode du prix à la pose (ADR-107 D2) : la protection n'est jugée qu'avec un prix de ce mode.
+     * Vide pour une protection posée avant l'ADR-107 : elle attend alors un prix réel.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "price_mode")
+    private PriceMode priceMode;
+
     @Version
     private Long version;
 
     /** Réservé à JPA. */
     protected Protection() {}
+
+    /** Le mode du prix vu à la pose ou au dernier changement des seuils (ADR-107 D2). */
+    public void recordPriceMode(PriceMode mode) {
+        priceMode = mode;
+    }
+
+    /** Le mode enregistré ; vide avant l'ADR-107. */
+    public Optional<PriceMode> priceMode() {
+        return Optional.ofNullable(priceMode);
+    }
+
+    /** Le seul mode de prix qui juge la protection : celui de sa pose, ou le Réel différé avant l'ADR-107. */
+    public PriceMode requiredPriceMode() {
+        return priceMode == null ? PriceMode.BEFORE_RECORDING : priceMode;
+    }
 
     /** Sur une position déjà ouverte : active tout de suite ; le plus haut part du dernier cours. */
     public static Protection onPosition(

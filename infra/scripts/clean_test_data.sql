@@ -87,6 +87,11 @@ DELETE FROM core.notifications WHERE type = 'ANNOUNCEMENT' AND title LIKE 'Parco
 -- séries de nuit. Les notifications de sécurité (connexions) restent : elles sont vraies
 DELETE FROM core.notifications
 WHERE type = 'JOB_FINISHED' AND user_id IN (SELECT id FROM seed_accounts);
+-- « Ordre suspendu » sur un compte de `task seed` (ADR-107 D2) : les parcours changent le mode du
+-- moteur, les ordres en attente des portefeuilles d'exemple sont suspendus puis reprennent ; l'avis
+-- ne dit rien de vrai sur ce compte une fois la série finie
+DELETE FROM core.notifications
+WHERE type = 'ORDER_SUSPENDED' AND user_id IN (SELECT id FROM seed_accounts);
 DELETE FROM core.announcements WHERE title LIKE 'Parcours %';
 -- La structuration (EXT-145) : `seed_story.py` n'y crée rien. Ce qu'un parcours construit avec un
 -- compte de démonstration part ; lignes et règles partent avec leur modèle ou leur politique

@@ -8,6 +8,8 @@ import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import tn.esprit.floorlight.market.LatestPrice;
+import tn.esprit.floorlight.market.PriceMode;
 import tn.esprit.floorlight.portfolio.PortfolioLedger;
 import tn.esprit.floorlight.trading.OrderNotice;
 import tn.esprit.floorlight.trading.domain.OrderSource;
@@ -55,8 +57,13 @@ class ProtectionTrigger {
     /** Ce que le nouveau cours déclenche ; l'ordre de vente part en dehors de cette transaction. */
     record Decision(Protection protection, OrderSource trigger, BigDecimal heldQuantity) {}
 
-    void evaluate(UUID protectionId, BigDecimal price) {
-        Optional<Decision> decision = transaction.execute(status -> observe(protectionId, price));
+    /**
+     * Un prix d'un autre mode que celui de la protection (ADR-107 D2) ne la juge pas : ni seuil, ni
+     * plus haut du stop suiveur. Elle reprend au retour de son mode.
+     */
+    void evaluate(UUID protectionId, LatestPrice latest) {
+        BigDecimal price = latest.price();
+        Optional<Decision> decision = transaction.execute(status -> observe(protectionId, latest.mode(), price));
         if (decision == null || decision.isEmpty()) {
             return;
         }
@@ -64,9 +71,11 @@ class ProtectionTrigger {
         orders.sellForProtection(triggered.protection(), triggered.heldQuantity(), triggered.trigger(), price);
     }
 
-    private Optional<Decision> observe(UUID protectionId, BigDecimal price) {
-        Optional<Protection> found =
-                protections.findById(protectionId).filter(protection -> protection.status() == ProtectionStatus.ACTIVE);
+    private Optional<Decision> observe(UUID protectionId, PriceMode mode, BigDecimal price) {
+        Optional<Protection> found = protections
+                .findById(protectionId)
+                .filter(protection -> protection.status() == ProtectionStatus.ACTIVE)
+                .filter(protection -> protection.requiredPriceMode() == mode);
         if (found.isEmpty()) {
             return Optional.empty();
         }

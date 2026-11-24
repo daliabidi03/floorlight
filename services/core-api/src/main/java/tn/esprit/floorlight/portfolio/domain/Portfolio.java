@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import org.hibernate.annotations.SQLRestriction;
 import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
 
@@ -17,10 +18,17 @@ import tn.esprit.floorlight.shared.BusinessException.Kind;
  * Portefeuille virtuel (TRD-04) : un nom, une devise de référence, un capital initial et des
  * liquidités tenues dans cette devise. Les liquidités ne descendent jamais sous zéro : ni découvert
  * ni effet de levier en Phase 4 (ADR-012 D1).
+ *
+ * <p>Un portefeuille d'exemple retiré (ADR-107 D4) reste en base pour l'audit, mais aucune lecture de
+ * l'application ne le voit plus : ni son titulaire, ni les statistiques, ni le trading.
  */
 @Entity
 @Table(name = "portfolios")
+@SQLRestriction("retired_at IS NULL")
 public class Portfolio {
+
+    /** La raison d'un retrait tient en une phrase (contrainte de la base). */
+    public static final int MAX_RETIREMENT_REASON_LENGTH = 300;
 
     @Id
     private UUID id;
@@ -53,6 +61,13 @@ public class Portfolio {
 
     @Column(name = "trading_closes_at")
     private Instant tradingClosesAt;
+
+    /** Retiré (ADR-107 D4) : vide pour tout portefeuille visible. */
+    @Column(name = "retired_at")
+    private Instant retiredAt;
+
+    @Column(name = "retirement_reason")
+    private String retirementReason;
 
     /** Réservé à JPA. */
     protected Portfolio() {}
@@ -146,6 +161,29 @@ public class Portfolio {
         }
         cash = initialCapital;
         resetAt = now;
+    }
+
+    /**
+     * Retire un portefeuille d'exemple dont les chiffres ne sont pas sûrs (ADR-107 D4) : il reste en
+     * base, invisible, et le compte reçoit un nouvel exemple. Un portefeuille personnel ou de concours
+     * appartient à son titulaire : il ne se retire jamais.
+     */
+    public void retire(String reason, Instant now) {
+        if (kind != PortfolioKind.EXAMPLE) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    "ONLY_EXAMPLE_PORTFOLIO_RETIRED",
+                    "Seul un portefeuille d'exemple se retire : les autres appartiennent à leur titulaire.");
+        }
+        if (reason == null || reason.isBlank() || reason.length() > MAX_RETIREMENT_REASON_LENGTH) {
+            throw new IllegalArgumentException("raison du retrait vide ou trop longue");
+        }
+        retiredAt = now;
+        retirementReason = reason.strip();
+    }
+
+    public Optional<Instant> retiredAt() {
+        return Optional.ofNullable(retiredAt);
     }
 
     /** Un ordre peut-il s'exécuter à cet instant ? Toujours, sauf hors de la fenêtre d'un concours. */

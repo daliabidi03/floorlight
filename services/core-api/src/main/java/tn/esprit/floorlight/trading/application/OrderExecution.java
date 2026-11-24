@@ -11,12 +11,14 @@ import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import tn.esprit.floorlight.market.EngineMode;
 import tn.esprit.floorlight.market.ExchangeRate;
 import tn.esprit.floorlight.market.ExchangeRates;
 import tn.esprit.floorlight.market.InstrumentCatalogue;
 import tn.esprit.floorlight.market.InstrumentTerms;
 import tn.esprit.floorlight.market.LatestPrice;
 import tn.esprit.floorlight.market.LatestPrices;
+import tn.esprit.floorlight.market.PriceMode;
 import tn.esprit.floorlight.portfolio.ExecutedTrade;
 import tn.esprit.floorlight.portfolio.LedgerOutcome;
 import tn.esprit.floorlight.portfolio.PortfolioLedger;
@@ -70,6 +72,7 @@ class OrderExecution {
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
     private final Clock clock;
+    private final EngineMode engineMode;
 
     OrderExecution(
             Orders orders,
@@ -82,7 +85,8 @@ class OrderExecution {
             Protections protections,
             ApplicationEventPublisher events,
             TransactionTemplate transaction,
-            Clock clock) {
+            Clock clock,
+            EngineMode engineMode) {
         this.orders = orders;
         this.executions = executions;
         this.ledger = ledger;
@@ -94,6 +98,7 @@ class OrderExecution {
         this.events = events;
         this.transaction = transaction;
         this.clock = clock;
+        this.engineMode = engineMode;
     }
 
     /**
@@ -147,8 +152,10 @@ class OrderExecution {
             // Écrite avant la nouvelle : Hibernate écrirait sinon l'insertion avant la mise à jour
             protections.saveAndFlush(previous);
         });
-        protections.save(Protection.withOrder(
-                UUID.randomUUID(), order.portfolioId(), order.ownerId(), order.symbol(), levels, order.id(), now));
+        Protection protection = Protection.withOrder(
+                UUID.randomUUID(), order.portfolioId(), order.ownerId(), order.symbol(), levels, order.id(), now);
+        protection.recordPriceMode(order.requiredPriceMode());
+        protections.save(protection);
     }
 
     /**
@@ -178,9 +185,19 @@ class OrderExecution {
         }
         Optional<InstrumentTerms> terms = catalogue.find(order.symbol());
         Optional<LatestPrice> price = latestPrices.latest(order.symbol());
-        if (terms.isEmpty()
-                || price.isEmpty()
-                || order.keepsWaitingAt(price.get().price())) {
+        if (terms.isEmpty() || price.isEmpty()) {
+            return;
+        }
+        if (price.get().mode() != order.requiredPriceMode()) {
+            // Déjà suspendu pour ce mode : rien à écrire, aucun verrou à chaque prix du rejeu
+            String detail = WaitingReasons.marketModeChanged(
+                    order.requiredPriceMode(), price.get().mode());
+            if (!order.statusDetail().filter(detail::equals).isPresent()) {
+                suspendForMode(orderId, price.get().mode());
+            }
+            return;
+        }
+        if (order.keepsWaitingAt(price.get().price())) {
             return;
         }
         SimulationOutcome outcome = model.simulate(ExecutionQuery.of(
@@ -196,6 +213,37 @@ class OrderExecution {
                     .filter(current -> current.remainingQuantity().compareTo(order.remainingQuantity()) == 0)
                     .ifPresent(current -> apply(current, account, terms.get(), price.get(), outcome, Set.of()));
         });
+    }
+
+    /**
+     * Le prix reçu vient d'un autre mode que celui de l'ordre (ADR-107 D2) : l'ordre n'est jamais
+     * exécuté à ce prix ; il attend, et son propriétaire en est prévenu une fois, au changement.
+     */
+    private void suspendForMode(UUID orderId, PriceMode current) {
+        transaction.executeWithoutResult(status -> orders.findById(orderId)
+                .filter(Order::isActive)
+                .ifPresent(order -> {
+                    lock(order);
+                    boolean isChanged = order.waitFor(
+                            WaitingReasons.MARKET_MODE_CHANGED,
+                            WaitingReasons.marketModeChanged(order.requiredPriceMode(), current),
+                            order.isStopTriggered(),
+                            clock.instant());
+                    if (isChanged) {
+                        finish(order);
+                        events.publishEvent(new OrderNotice(
+                                order.ownerId(),
+                                order.portfolioId(),
+                                order.symbol(),
+                                OrderNotice.Kind.SUSPENDED,
+                                order.side() == OrderSide.BUY,
+                                order.remainingQuantity(),
+                                null,
+                                null,
+                                order.statusDetail().orElse(null),
+                                clock.instant()));
+                    }
+                }));
     }
 
     /** Ordre « jour » dont la séance est terminée (ADR-012 D4). */
@@ -306,6 +354,16 @@ class OrderExecution {
                     now);
             return isChanged ? finish(order) : order;
         }
+        if (isRateOfAnotherMode(rate.get(), order)) {
+            // Le taux de conversion vient encore d'un rejeu ou d'une simulation (ADR-107 D2) : l'ordre
+            // attend un taux de son mode, comme il attendrait un taux pas encore reçu
+            boolean isChanged = order.waitFor(
+                    WaitingReasons.EXCHANGE_RATE_UNAVAILABLE,
+                    WaitingReasons.exchangeRateUnavailable(terms.currency(), account.referenceCurrency()),
+                    outcome.isStopTriggered(),
+                    now);
+            return isChanged ? finish(order) : order;
+        }
         SimulatedFill fill = outcome.fill().get();
         UUID executionId = UUID.randomUUID();
         LedgerOutcome recorded = ledger.record(new ExecutedTrade(
@@ -323,8 +381,7 @@ class OrderExecution {
                 now));
         switch (recorded) {
             case LedgerOutcome.Recorded entry -> {
-                executions.append(Execution.of(
-                        executionId, order, terms.currency(), fill, price.price(), price.source(), outcome, now));
+                executions.append(Execution.of(executionId, order, terms.currency(), fill, price, outcome, now));
                 order.recordFill(fill.quantity(), fill.price(), outcome.isStopTriggered(), now);
                 audit(order, roles, AuditAction.ORDER_EXECUTED, executionDetails(fill, terms, entry));
                 if (order.side() == OrderSide.BUY) {
@@ -345,6 +402,23 @@ class OrderExecution {
             }
         }
         return finish(order);
+    }
+
+    /**
+     * Un taux croisé (une autre devise) d'un autre mode que l'ordre. Exceptions : la même devise (taux 1,
+     * aucune paire) ; une paire sans source réelle, cotée en Simulé alors que le moteur est en Réel
+     * différé (ADR-107 D2), qui est le taux réel de ce mode.
+     */
+    private boolean isRateOfAnotherMode(ExchangeRate rate, Order order) {
+        if (rate.pairs().isEmpty()) {
+            return false;
+        }
+        PriceMode rateMode = PriceMode.ofSource(rate.source()).orElse(PriceMode.SIMULATED);
+        PriceMode required = order.requiredPriceMode();
+        boolean isProviderlessPairInRealMode = rateMode == PriceMode.SIMULATED
+                && required == PriceMode.REAL_DELAYED
+                && engineMode.current().filter(PriceMode.REAL_DELAYED::equals).isPresent();
+        return rateMode != required && !isProviderlessPairInRealMode;
     }
 
     private TradingAccount lock(Order order) {

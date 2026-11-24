@@ -20,7 +20,9 @@ def test_the_seven_banks_of_the_exercise_are_read_as_published() -> None:
     ]
     barclays = results["Barclays"]
     # Tableau A2.1, p. 146 : 13,5 % au départ, 9,3 % au plus bas après mesures de gestion
-    assert (barclays.cet1_start, barclays.cet1_min) == (pytest.approx(0.135), pytest.approx(0.093))
+    # Deux assertions : mypy refuse un tuple de float comparé à un tuple de pytest.approx (AUD-06)
+    assert barclays.cet1_start == pytest.approx(0.135)
+    assert barclays.cet1_min == pytest.approx(0.093)
     # 13,5 - 9,3 = 4,2 points, calculé à la main
     assert barclays.depletion == pytest.approx(4.2)
     assert barclays.minimum_origin is MinimumOrigin.PUBLISHED

@@ -14,11 +14,14 @@ from seed_story import (
     EXAMPLE_BACKTEST,
     EXAMPLE_OWNER_EMAILS,
     EXAMPLE_PREFIX,
+    StoryError,
     corrected_answers,
     example_backtest_body,
     example_order_lines,
     first_guess,
     price_away,
+    replace_examples,
+    retired_examples,
 )
 
 
@@ -99,3 +102,21 @@ class LivelyPagesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExampleReplacementTest(unittest.TestCase):
+    """Les exemples exécutés hors du mode réel, retirés puis remplacés (EXT-240, ADR-107 D4)."""
+
+    def test_each_line_names_the_portfolio_and_its_owner(self) -> None:
+        listing = "p-1:o-1\np-2:o-2\n"
+        self.assertEqual(retired_examples(listing), [("p-1", "o-1"), ("p-2", "o-2")])
+
+    def test_an_empty_listing_replaces_nothing_and_touches_no_account(self) -> None:
+        self.assertEqual(retired_examples(""), [])
+        self.assertEqual(
+            replace_examples("mot de passe", []), "aucun portefeuille d'exemple à remplacer"
+        )
+
+    def test_an_unreadable_line_stops_before_retiring_anything(self) -> None:
+        with self.assertRaises(StoryError):
+            retired_examples("p-1")

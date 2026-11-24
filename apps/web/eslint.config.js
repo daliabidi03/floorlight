@@ -14,6 +14,8 @@ export default defineConfig([
     "src/shared/lib/api/generated",
     "playwright-report",
     "playwright-report-gateway",
+    "playwright-report-audit",
+    "playwright-report-restore",
     "test-results",
   ]),
   {

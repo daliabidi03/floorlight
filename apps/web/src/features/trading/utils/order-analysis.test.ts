@@ -18,6 +18,9 @@ function execution(overrides: Partial<ExecutionResponse>): ExecutionResponse {
     modelVersion: "1.0.0",
     parametersVersion: 1,
     executedAt: "2026-11-11T15:00:00Z",
+    priceSource: "REAL_DELAYED",
+    priceMode: "REAL_DELAYED",
+    priceQuotedAt: "2026-11-11T14:59:58Z",
     ...overrides,
   };
 }

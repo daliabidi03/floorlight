@@ -14,6 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tn.esprit.floorlight.market.application.QuoteCache;
+import tn.esprit.floorlight.market.domain.QuoteSource;
 import tn.esprit.floorlight.support.ApiClient;
 import tn.esprit.floorlight.support.IntegrationTest;
 import tn.esprit.floorlight.support.MarketQuotes;
@@ -71,6 +72,8 @@ class LiveStrategyIntegrationTest {
         engine.reset();
         jdbcTemplate.update("UPDATE core.live_strategies SET status = 'STOPPED', stopped_at = now()");
         MarketQuotes.publish(quotes, "AAPL", "100");
+        // Une stratégie en direct ne décide qu'en Réel différé (ADR-107 D2)
+        MarketQuotes.engineIn(quotes, QuoteSource.REAL_DELAYED);
         portfolio = api.body(api.post(
                         "/api/v1/portfolios",
                         Map.of("name", "Direct", "referenceCurrency", "USD", "initialCapital", "10000"),
@@ -125,6 +128,24 @@ class LiveStrategyIntegrationTest {
                         Long.class,
                         strategyId))
                 .isEqualTo(1);
+    }
+
+    @Test
+    void aStrategyPlacesNoOrderWhileTheEngineReplaysAndDecidesOnceItIsBackToReal() {
+        // ADR-107 D2 (AUD-01) : pendant un rejeu, la décision est reportée sans être inscrite
+        String strategyId = started();
+        model.thenFill("AAPL", "100", "1.00");
+        engine.thenAnswer(buyAt(MONDAY, true));
+        MarketQuotes.engineIn(quotes, QuoteSource.HISTORICAL_REPLAY);
+
+        ticker.decideForRunningStrategies();
+
+        assertThat(detail(strategyId).get("decisions").size()).isZero();
+        assertThat(orders().size()).isZero();
+        MarketQuotes.engineIn(quotes, QuoteSource.REAL_DELAYED);
+        engine.thenAnswer(buyAt(MONDAY, true));
+        ticker.decideForRunningStrategies();
+        assertThat(detail(strategyId).get("decisions").size()).isEqualTo(1);
     }
 
     @Test

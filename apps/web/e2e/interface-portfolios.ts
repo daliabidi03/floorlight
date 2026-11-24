@@ -20,6 +20,8 @@ const INTERFACE_PORTFOLIO = {
   kind: "PERSONAL",
   tradingOpensAt: null,
   tradingClosesAt: null,
+  // Comme le serveur depuis l'ADR-107 D3 : aucune exécution, rien à dire de leur provenance
+  executionProvenance: { modes: [], unrecordedCount: 0, isMixed: false },
 };
 
 const INTERFACE_JOURNAL = [

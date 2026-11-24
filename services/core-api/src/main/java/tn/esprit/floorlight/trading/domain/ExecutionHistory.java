@@ -28,7 +28,13 @@ public interface ExecutionHistory {
 
     record HistorySort(HistorySortField field, boolean isAscending) {}
 
-    /** Une exécution et ce que l'on sait de son ordre ; montants dans la devise de cotation. */
+    /**
+     * Une exécution et ce que l'on sait de son ordre ; montants dans la devise de cotation.
+     *
+     * @param priceSource la nature du prix donné au modèle (ADR-107 D1) ; vide avant le 18/11/2026
+     * @param priceQuotedAt l'instant de ce prix sur sa place ; vide avant EXT-240
+     * @param referencePrice ce prix (le cours, avant fourchette et impact)
+     */
     record HistoryLine(
             UUID executionId,
             UUID orderId,
@@ -42,7 +48,12 @@ public interface ExecutionHistory {
             BigDecimal price,
             String currency,
             BigDecimal notional,
-            BigDecimal commission) {}
+            BigDecimal commission,
+            Optional<String> priceSource,
+            Optional<Instant> priceQuotedAt,
+            BigDecimal referencePrice,
+            BigDecimal spreadCost,
+            BigDecimal impactCost) {}
 
     record HistoryPage(List<HistoryLine> lines, long totalCount) {
 

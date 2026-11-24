@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.floorlight.portfolio.ExecutionProvenance.PriceModes;
 import tn.esprit.floorlight.portfolio.api.PerformanceContracts.PortfolioPerformanceResponse;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.AllocationResponse;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.OpenPortfolioRequest;
@@ -33,6 +35,7 @@ import tn.esprit.floorlight.portfolio.api.PortfolioContracts.SinceLastVisitRespo
 import tn.esprit.floorlight.portfolio.application.PerformanceService;
 import tn.esprit.floorlight.portfolio.application.PortfolioOwner;
 import tn.esprit.floorlight.portfolio.application.PortfolioService;
+import tn.esprit.floorlight.portfolio.application.PortfolioSummary;
 import tn.esprit.floorlight.portfolio.application.PortfolioVisitService;
 import tn.esprit.floorlight.portfolio.application.PositionView;
 
@@ -70,8 +73,10 @@ public class PortfolioController {
     @GetMapping
     @Operation(operationId = "listPortfolios", summary = "Mes portefeuilles, du plus ancien au plus récent")
     public List<PortfolioResponse> listPortfolios(@AuthenticationPrincipal Jwt jwt) {
-        return portfolios.list(ownerOf(jwt)).stream()
-                .map(PortfolioResponse::from)
+        List<PortfolioSummary> summaries = portfolios.list(ownerOf(jwt));
+        Map<UUID, PriceModes> provenance = portfolios.provenanceOf(summaries);
+        return summaries.stream()
+                .map(summary -> PortfolioResponse.from(summary, provenance.getOrDefault(summary.id(), PriceModes.NONE)))
                 .toList();
     }
 
@@ -82,7 +87,7 @@ public class PortfolioController {
             summary = "Ouvrir un portefeuille : nom, devise de référence, capital initial")
     public PortfolioResponse openPortfolio(
             @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody OpenPortfolioRequest request) {
-        return PortfolioResponse.from(portfolios.open(
+        return withProvenance(portfolios.open(
                 ownerOf(jwt), request.name(), request.referenceCurrency(), new BigDecimal(request.initialCapital())));
     }
 
@@ -91,7 +96,7 @@ public class PortfolioController {
             operationId = "getPortfolio",
             summary = "Un de mes portefeuilles : liquidités, valeur investie, valeur totale")
     public PortfolioResponse getPortfolio(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
-        return PortfolioResponse.from(portfolios.get(ownerOf(jwt), portfolioId));
+        return withProvenance(portfolios.get(ownerOf(jwt), portfolioId));
     }
 
     @PatchMapping("/{portfolioId}")
@@ -100,7 +105,7 @@ public class PortfolioController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID portfolioId,
             @Valid @RequestBody RenamePortfolioRequest request) {
-        return PortfolioResponse.from(portfolios.rename(ownerOf(jwt), portfolioId, request.name()));
+        return withProvenance(portfolios.rename(ownerOf(jwt), portfolioId, request.name()));
     }
 
     @PostMapping("/{portfolioId}/reset")
@@ -108,7 +113,13 @@ public class PortfolioController {
             operationId = "resetPortfolio",
             summary = "Réinitialiser : liquidités remises au capital initial, journal conservé")
     public PortfolioResponse resetPortfolio(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
-        return PortfolioResponse.from(portfolios.reset(ownerOf(jwt), portfolioId));
+        return withProvenance(portfolios.reset(ownerOf(jwt), portfolioId));
+    }
+
+    /** La réponse d'un portefeuille, avec les modes des prix de ses exécutions (ADR-107 D3). */
+    private PortfolioResponse withProvenance(PortfolioSummary summary) {
+        return PortfolioResponse.from(
+                summary, portfolios.provenanceOf(List.of(summary)).getOrDefault(summary.id(), PriceModes.NONE));
     }
 
     @GetMapping("/{portfolioId}/performance")

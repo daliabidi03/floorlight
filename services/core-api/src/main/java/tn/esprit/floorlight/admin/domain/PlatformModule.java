@@ -67,7 +67,7 @@ public enum PlatformModule {
                     PROTECTION_TRIGGERED,
                     PRICE_ALERT_CREATED,
                     PRICE_ALERT_DELETED -> TRADING;
-            case PORTFOLIO_OPENED, PORTFOLIO_RESET -> PORTFOLIOS;
+            case PORTFOLIO_OPENED, PORTFOLIO_RESET, PORTFOLIO_RETIRED -> PORTFOLIOS;
             case RISK_LIMITS_CHANGED,
                     ORDER_BLOCKED_BY_RISK,
                     STRESS_SCENARIO_CREATED,

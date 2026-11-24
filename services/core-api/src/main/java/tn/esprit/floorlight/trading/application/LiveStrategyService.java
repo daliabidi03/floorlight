@@ -10,9 +10,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.market.EngineMode;
+import tn.esprit.floorlight.market.LatestPrice;
+import tn.esprit.floorlight.market.LatestPrices;
+import tn.esprit.floorlight.market.PriceMode;
 import tn.esprit.floorlight.portfolio.PortfolioLedger;
+import tn.esprit.floorlight.portfolio.PortfolioRetired;
 import tn.esprit.floorlight.shared.AuditAction;
 import tn.esprit.floorlight.shared.AuditableAction;
 import tn.esprit.floorlight.shared.BusinessException;
@@ -56,6 +62,8 @@ public class LiveStrategyService {
     private final PortfolioLedger portfolios;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final LatestPrices latestPrices;
+    private final EngineMode engineMode;
 
     LiveStrategyService(
             LiveStrategies strategies,
@@ -64,7 +72,9 @@ public class LiveStrategyService {
             OrderService orders,
             PortfolioLedger portfolios,
             ApplicationEventPublisher events,
-            Clock clock) {
+            Clock clock,
+            LatestPrices latestPrices,
+            EngineMode engineMode) {
         this.strategies = strategies;
         this.engine = engine;
         this.executions = executions;
@@ -72,6 +82,8 @@ public class LiveStrategyService {
         this.portfolios = portfolios;
         this.events = events;
         this.clock = clock;
+        this.latestPrices = latestPrices;
+        this.engineMode = engineMode;
     }
 
     /** Une stratégie, son compte et ses décisions. */
@@ -143,6 +155,17 @@ public class LiveStrategyService {
         return strategy;
     }
 
+    /** Le portefeuille d'exemple est retiré (ADR-107 D4) : ses stratégies en direct s'arrêtent avec lui. */
+    @EventListener
+    void onPortfolioRetired(PortfolioRetired retired) {
+        for (LiveStrategy strategy : strategies.findRunning()) {
+            if (strategy.portfolioId().equals(retired.portfolioId())) {
+                strategy.stop(retired.at());
+                strategies.save(strategy);
+            }
+        }
+    }
+
     @Transactional(readOnly = true)
     public List<LiveView> strategiesOf(UUID ownerId) {
         return strategies.findByOwner(ownerId).stream().map(this::viewOf).toList();
@@ -188,7 +211,8 @@ public class LiveStrategyService {
         LiveAnswer answer = engine.decide(strategy.symbol(), strategy.rules(), ledger);
         boolean isAlreadyDecided =
                 decided.stream().anyMatch(decision -> decision.closeDay().equals(answer.closeDay()));
-        if (!answer.isSessionOpen() || isAlreadyDecided || !strategy.isRunning()) {
+        Optional<PriceMode> decidedOn = realPriceModeOf(strategy);
+        if (!answer.isSessionOpen() || isAlreadyDecided || !strategy.isRunning() || decidedOn.isEmpty()) {
             return;
         }
         Instant now = clock.instant();
@@ -199,8 +223,12 @@ public class LiveStrategyService {
                 refusal = NOTHING_AFFORDABLE;
             } else {
                 try {
-                    orderId = place(strategy, answer).id();
+                    orderId = place(strategy, answer, decidedOn.get()).id();
                 } catch (BusinessException refused) {
+                    if (WaitingReasons.MARKET_MODE_CHANGED.equals(refused.code())) {
+                        // Le moteur a changé de mode pendant la décision : reportée, jamais inscrite
+                        return;
+                    }
                     refusal = refused.getMessage();
                 }
             }
@@ -217,7 +245,20 @@ public class LiveStrategyService {
                 now));
     }
 
-    private Order place(LiveStrategy strategy, LiveAnswer answer) {
+    /**
+     * Une stratégie en direct décide sur les clôtures réelles : elle ne passe aucun ordre tant que le
+     * moteur n'est pas en Réel différé (Rejeu historique ou Simulé, ADR-107 D2) ; la décision est
+     * reportée, jamais inscrite. Rend le mode du dernier prix de l'instrument, celui que l'ordre devra
+     * retrouver (Simulé pour une action de la Bourse de Tunis, sans source réelle).
+     */
+    private Optional<PriceMode> realPriceModeOf(LiveStrategy strategy) {
+        if (engineMode.current().filter(mode -> mode == PriceMode.REAL_DELAYED).isEmpty()) {
+            return Optional.empty();
+        }
+        return latestPrices.latest(strategy.symbol()).map(LatestPrice::mode);
+    }
+
+    private Order place(LiveStrategy strategy, LiveAnswer answer, PriceMode decidedOn) {
         OrderTicket ticket = new OrderTicket(
                 strategy.symbol(),
                 BUY.equals(answer.action()) ? OrderSide.BUY : OrderSide.SELL,
@@ -227,7 +268,7 @@ public class LiveStrategyService {
                 null,
                 TimeInForce.GTC);
         UUID key = UUID.nameUUIDFromBytes((strategy.id() + "-" + answer.closeDay()).getBytes(StandardCharsets.UTF_8));
-        return orders.placeForStrategy(strategy.ownerId(), strategy.portfolioId(), ticket, key);
+        return orders.placeForStrategy(strategy.ownerId(), strategy.portfolioId(), ticket, key, decidedOn);
     }
 
     private LiveView viewOf(LiveStrategy strategy) {

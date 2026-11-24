@@ -166,7 +166,7 @@ class NotificationsIntegrationTest {
                 .isEqualTo("Ordre exécuté : achat de 5 MSFT");
 
         JsonNode preferences = api.body(api.get("/api/v1/me/notification-preferences", token));
-        assertThat(preferences.size()).isEqualTo(9);
+        assertThat(preferences.size()).isEqualTo(10); // ORDER_SUSPENDED ajouté (ADR-107 D2)
         assertThat(preferences.toString()).contains("\"type\":\"JOB_FINISHED\"", "\"channel\":\"OFF\"");
     }
 

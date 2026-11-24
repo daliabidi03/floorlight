@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import tn.esprit.floorlight.portfolio.RetiredPortfolios;
 import tn.esprit.floorlight.trading.domain.ExecutionExport;
 import tn.esprit.floorlight.trading.domain.ExecutionHistory.HistoryCriteria;
 import tn.esprit.floorlight.trading.domain.ExecutionHistory.HistorySort;
@@ -23,14 +24,16 @@ import tn.esprit.floorlight.trading.domain.TimeInForce;
 class JdbcExecutionExport implements ExecutionExport {
 
     private final JdbcClient jdbc;
+    private final RetiredPortfolios retiredPortfolios;
 
-    JdbcExecutionExport(JdbcClient jdbc) {
+    JdbcExecutionExport(JdbcClient jdbc, RetiredPortfolios retiredPortfolios) {
         this.jdbc = jdbc;
+        this.retiredPortfolios = retiredPortfolios;
     }
 
     @Override
     public List<ExportLine> lines(HistoryCriteria criteria, HistorySort sort, int limit) {
-        HistoryFilter filter = HistoryFilter.of(criteria);
+        HistoryFilter filter = HistoryFilter.of(criteria, retiredPortfolios.idsOf(criteria.ownerId()));
         Map<String, Object> parameters = new HashMap<>(filter.parameters());
         parameters.put("limit", limit);
         String direction = sort.isAscending() ? " ASC" : " DESC";
@@ -48,7 +51,7 @@ class JdbcExecutionExport implements ExecutionExport {
 
     @Override
     public long count(HistoryCriteria criteria) {
-        HistoryFilter filter = HistoryFilter.of(criteria);
+        HistoryFilter filter = HistoryFilter.of(criteria, retiredPortfolios.idsOf(criteria.ownerId()));
         return jdbc.sql("SELECT count(*)" + HistoryFilter.FROM + filter.where())
                 .params(filter.parameters())
                 .query(Long.class)

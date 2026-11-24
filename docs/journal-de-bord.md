@@ -5,6 +5,32 @@
 
 ---
 
+## 24/11/2026 (après-midi) — Provenance des exécutions (EXT-240, lot 0, première PR)
+
+Branche `fix/ext240-lot0-provenance`, partie de `main` `336a64ec` (après la PR #95, audit EXT-238). Décisions : ADR-107 D1 à D7. Rapport : `docs/rapport/rapport-ext240.md` § 1.
+
+### Fait
+
+- AUD-01 (P0) : un ordre et une protection ne s'exécutent qu'avec un prix du mode de leur passage (V97) ; sinon suspendus (`MARKET_MODE_CHANGED`) et notification « Ordre suspendu » ; stratégies en direct seulement moteur en Réel différé ; portefeuille « provenance mixte ». Test reproduisant le défaut : échoue sans la correction (« expected PENDING but was FILLED »), passe avec.
+- AUD-04 : source, mode et heure du prix, prix de référence et coûts de chaque exécution, dans l'API (additif) et à l'écran ; « non enregistrée » avant le 18/11.
+- § 0.5 : `pg_dump` du schéma `core` (`backups/ext240/20261124T135941Z-core-avant-lot0.dump`, relu par `pg_restore --list`), puis `task demo:examples:replace` : six exemples retirés et remplacés ; relancée, 0. Trader : plus de vente AAPL à 221,49 ni d'achat JPM à 208,75 (vérifié par l'API).
+- § 0.4 : garde de série `task db:provenance-guard` (mode du prix = mode de l'ordre) ; le parcours qui prouve AUD-01 trade avec un client de parcours.
+- AUD-06 corrigé dans cette PR (`task typecheck` rouge bloquait toute PR, ADR-107 D6).
+- Relecture indépendante n° 1 (finance) : 9 défauts, 8 corrigés et testés, 1 gardé (D9, `seed:demo`).
+- Vérification (ADR-032, sans CI) : lint, typecheck verts ; Vitest 1 875, pytest (1 471 + 268 + 491 + autres), Java vert (deux passages complets, dont un après la relecture), CI scripts 57 ; interface 456 + 317 rejoués ; série réelle **312 réussis, 0 échec** (43,2 min), garde 0 ; requêtes trader ≤ 14 au premier écran, aucune 429 ; Dali 97,0 % et 80,0 % (inchangé) ; images `en-ligne-ext240a` (retour `retour-ext240a`).
+
+### Problèmes ouverts
+
+- Construction de l'image web lancée à 14,6 Go libres, sous la règle des 15 Go (aucun incident) : noté.
+- Un parcours existant (`simulation-settings.spec.ts:140`) a échoué une fois sur un délai d'affichage du badge « Simulé », puis est passé trois fois : instabilité notée.
+- CI : minutes toujours épuisées (ADR-032).
+
+### Prochaine étape
+
+- PR `fix/ext240-lot0-secrets` (AUD-02).
+
+---
+
 ## 24/11/2026 (matin) — Structuration d'après l'image 4 (EXT-236-R2, cinquième et dernière PR)
 
 Branche `feat/ext236r2-structuration`, partie de `main` `052f7669` (après la PR #93). Décisions : ADR-105 D6. Rapport : § 6, puis la synthèse (§ 7 à § 11).

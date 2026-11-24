@@ -59,6 +59,22 @@ public final class NotificationTexts {
                 null);
     }
 
+    /** Un ordre suspendu par un changement de mode du moteur (ADR-107 D2) : la raison dit lequel. */
+    public static NotificationDraft orderSuspended(
+            UUID userId, UUID portfolioId, boolean isBuy, BigDecimal quantity, String symbol, String reason) {
+        return new NotificationDraft(
+                userId,
+                NotificationType.ORDER_SUSPENDED,
+                "Ordre suspendu : " + side(isBuy) + " de " + quantityOf(quantity, symbol),
+                reason == null || reason.isBlank()
+                        ? "Le moteur a changé de mode : l'ordre attend le retour du mode de son passage."
+                        : reason,
+                portfolioLink(portfolioId),
+                capitalized(side(isBuy)) + " de " + quantityOf(quantity, symbol) + agreed(" suspendu", isBuy),
+                "ORDER_SUSPENDED:" + symbol,
+                null);
+    }
+
     /**
      * @param trigger {@code STOP_LOSS}, {@code TAKE_PROFIT}, {@code TRAILING_STOP} (protection : une vente
      *     part au marché) ou {@code STOP} (ordre stop dont le seuil est atteint)
