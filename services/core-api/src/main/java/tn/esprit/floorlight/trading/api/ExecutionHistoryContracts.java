@@ -50,9 +50,10 @@ final class ExecutionHistoryContracts {
             String priceSource,
 
             @Schema(
-                    description = "Mode du moteur qui a produit ce prix : SIMULATED, HISTORICAL_REPLAY ou"
-                            + " REAL_DELAYED (un prix calculé sur la courbe officielle est du Réel différé) ;"
-                            + " vide si la source n'a pas été enregistrée",
+                    description = "Mode du prix : SIMULATED, HISTORICAL_REPLAY ou REAL_DELAYED (un prix calculé sur"
+                            + " la courbe officielle est du Réel différé ; une action de la Bourse de Tunis, sans"
+                            + " source réelle, reste Simulé en Réel différé) ; vide si la source n'a pas été"
+                            + " enregistrée",
                     types = {"string", "null"},
                     example = "REAL_DELAYED")
             String priceMode,

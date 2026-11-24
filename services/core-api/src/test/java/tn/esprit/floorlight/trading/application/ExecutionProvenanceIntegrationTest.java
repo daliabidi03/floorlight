@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.trading.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -20,6 +21,7 @@ import tn.esprit.floorlight.market.LatestPrice;
 import tn.esprit.floorlight.market.PriceMode;
 import tn.esprit.floorlight.market.application.QuoteCache;
 import tn.esprit.floorlight.market.domain.QuoteSource;
+import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.support.ApiClient;
 import tn.esprit.floorlight.support.IntegrationTest;
 import tn.esprit.floorlight.support.MarketQuotes;
@@ -27,6 +29,7 @@ import tn.esprit.floorlight.support.RecordingIdentityMailer;
 import tn.esprit.floorlight.support.ScriptedExecutionModel;
 import tn.esprit.floorlight.trading.domain.Order;
 import tn.esprit.floorlight.trading.domain.OrderSide;
+import tn.esprit.floorlight.trading.domain.OrderSource;
 import tn.esprit.floorlight.trading.domain.OrderStatus;
 import tn.esprit.floorlight.trading.domain.OrderTicket;
 import tn.esprit.floorlight.trading.domain.OrderType;
@@ -246,6 +249,44 @@ class ExecutionProvenanceIntegrationTest {
                         Long.class,
                         portfolioId))
                 .isZero();
+    }
+
+    @Test
+    void aProtectionSaleDecidedOnARealPriceDoesNotLeaveAtAReplayPrice() {
+        // Relecture n° 1 (D1) : le prix change de mode entre la décision et l'envoi de la vente
+        buyAtMarket("10");
+        Protection protection = protectionService.protect(
+                owner, portfolioId, SYMBOL, new ProtectionLevels(new BigDecimal("90"), null, null));
+        MarketQuotes.publish(quotes, SYMBOL, "50", QuoteSource.HISTORICAL_REPLAY);
+
+        assertThatThrownBy(() -> orderService.sellForProtection(
+                        protection, new BigDecimal("10"), OrderSource.STOP_LOSS, new BigDecimal("89")))
+                .isInstanceOf(BusinessException.class)
+                .extracting(refused -> ((BusinessException) refused).code())
+                .isEqualTo("MARKET_MODE_CHANGED");
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM core.orders WHERE portfolio_id = ? AND side = 'SELL'",
+                        Long.class,
+                        portfolioId))
+                .isZero();
+        assertThat(protections.findById(protection.id()).orElseThrow().status()).isEqualTo(ProtectionStatus.ACTIVE);
+    }
+
+    @Test
+    void aProtectionSetOnARealPriceIsNotChangedDuringAReplay() {
+        // Relecture n° 1 (D2) : la changer pendant un rejeu la rattacherait en silence aux prix rejoués
+        buyAtMarket("10");
+        Protection protection = protectionService.protect(
+                owner, portfolioId, SYMBOL, new ProtectionLevels(new BigDecimal("90"), null, null));
+        MarketQuotes.publish(quotes, SYMBOL, "60", QuoteSource.HISTORICAL_REPLAY);
+
+        assertThatThrownBy(() -> protectionService.protect(
+                        owner, portfolioId, SYMBOL, new ProtectionLevels(new BigDecimal("55"), null, null)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("Protection posée en Réel différé");
+        Protection kept = protections.findById(protection.id()).orElseThrow();
+        assertThat(kept.priceMode()).contains(PriceMode.REAL_DELAYED);
+        assertThat(kept.levels().stopLossPrice()).isEqualByComparingTo("90");
     }
 
     @Test

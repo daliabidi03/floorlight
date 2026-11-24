@@ -6,8 +6,8 @@ import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { priceProvenanceOf } from "../utils/price-provenance";
 import { SidePanel } from "@/shared/ui/SidePanel";
 
-/** Au plus de décimales d'un prix ou de frais, comme dans le registre. */
-const MAX_DECIMALS = 6;
+/** Toutes les décimales enregistrées : 10 pour un prix, 8 pour un coût (« tous les champs du serveur »). */
+const MAX_DECIMALS = 10;
 
 /**
  * Le détail d'une exécution (EXT-231), dans un panneau latéral : chaque champ que renvoie le
@@ -32,7 +32,7 @@ export function ExecutionDetailPanel({
       : provenance.isRecorded
         ? [
             { label: "Source du prix", value: provenance.source },
-            { label: "Mode du moteur", value: provenance.mode },
+            { label: "Mode du prix", value: provenance.mode },
             {
               label: "Heure du prix",
               value:

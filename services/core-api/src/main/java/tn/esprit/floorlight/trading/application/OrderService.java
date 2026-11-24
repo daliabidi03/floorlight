@@ -21,6 +21,7 @@ import tn.esprit.floorlight.market.InstrumentCatalogue;
 import tn.esprit.floorlight.market.InstrumentTerms;
 import tn.esprit.floorlight.market.LatestPrice;
 import tn.esprit.floorlight.market.LatestPrices;
+import tn.esprit.floorlight.market.PriceMode;
 import tn.esprit.floorlight.portfolio.PortfolioLedger;
 import tn.esprit.floorlight.portfolio.TradingAccount;
 import tn.esprit.floorlight.risk.PlannedTrade;
@@ -133,7 +134,15 @@ public class OrderService {
                     "Une protection s'attache à un achat : la vente à découvert est fermée (ADR-012 D1).");
         }
         return submit(
-                owner, portfolioId, ticket, idempotencyKey, OrderSource.MANUAL, protection, Optional.empty(), note);
+                owner,
+                portfolioId,
+                ticket,
+                idempotencyKey,
+                OrderSource.MANUAL,
+                protection,
+                Optional.empty(),
+                note,
+                Optional.empty());
     }
 
     /**
@@ -141,7 +150,8 @@ public class OrderService {
      * et limites compris. La clé d'idempotence tient à la clôture décidée : une décision ne passe
      * jamais deux ordres.
      */
-    Order placeForStrategy(UUID ownerId, UUID portfolioId, OrderTicket ticket, UUID idempotencyKey) {
+    Order placeForStrategy(
+            UUID ownerId, UUID portfolioId, OrderTicket ticket, UUID idempotencyKey, PriceMode decidedOn) {
         return submit(
                 new OrderOwner(ownerId, Set.of()),
                 portfolioId,
@@ -150,7 +160,8 @@ public class OrderService {
                 OrderSource.STRATEGY,
                 Optional.empty(),
                 Optional.empty(),
-                Optional.empty());
+                Optional.empty(),
+                Optional.of(decidedOn));
     }
 
     /**
@@ -174,7 +185,8 @@ public class OrderService {
                 source,
                 Optional.empty(),
                 Optional.of(new ProtectionSale(protection.id(), triggerPrice)),
-                Optional.empty());
+                Optional.empty(),
+                Optional.of(protection.requiredPriceMode()));
     }
 
     private Order submit(
@@ -185,7 +197,8 @@ public class OrderService {
             OrderSource source,
             Optional<ProtectionLevels> protection,
             Optional<ProtectionSale> protectionSale,
-            Optional<String> note) {
+            Optional<String> note,
+            Optional<PriceMode> requiredMode) {
         Optional<Order> already = orders.findByOwnerAndIdempotencyKey(owner.id(), idempotencyKey);
         if (already.isPresent()) {
             return sameRequest(already.get(), portfolioId, ticket);
@@ -199,6 +212,14 @@ public class OrderService {
         });
         requireHeldQuantity(account, ticket);
         LatestPrice price = latestPrices.latest(ticket.symbol()).orElseThrow(() -> priceUnavailable(ticket.symbol()));
+        // Un ordre automatique (vente d'une protection, stratégie) relit le prix après sa décision : si
+        // le moteur a changé de mode entre-temps, il ne part pas à ce prix-là (ADR-107 D2)
+        requiredMode.filter(mode -> mode != price.mode()).ifPresent(mode -> {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    WaitingReasons.MARKET_MODE_CHANGED,
+                    WaitingReasons.marketModeChanged(mode, price.mode()));
+        });
         protection.flatMap(levels -> levels.check(price.price())).ifPresent(problem -> {
             throw new BusinessException(Kind.RULE_VIOLATION, problem.code(), problem.detail());
         });

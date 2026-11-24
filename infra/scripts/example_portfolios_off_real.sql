@@ -5,6 +5,8 @@
 --    dit que le moteur n'était pas en Réel différé (changements « SIMULATION_SETTINGS_CHANGED »),
 --    la méthode de l'audit (docs/audit/ext238/preuves/scripts/mode-exec2.sql).
 -- Avant le premier changement inscrit, le mode n'est pas connu : rien n'est retiré sur cette base.
+-- Le fil des prix suit un changement 3 à 4 secondes après son inscription : une période hors du mode
+-- réel est prolongée de 10 secondes (retirer un exemple de trop est sans risque : il est remplacé).
 --
 -- Lecture seule, rejouable : un portefeuille retiré n'est plus lu (retired_at), son remplaçant n'a
 -- que des exécutions réelles. Sortie : « identifiant du portefeuille:identifiant du titulaire ».
@@ -29,4 +31,4 @@ WHERE p.kind = 'EXAMPLE'
         FROM periods r
         WHERE r.mode_after <> 'REAL_DELAYED'
           AND e.executed_at >= r.starts
-          AND (r.ends IS NULL OR e.executed_at < r.ends))));
+          AND (r.ends IS NULL OR e.executed_at < r.ends + interval '10 seconds'))));

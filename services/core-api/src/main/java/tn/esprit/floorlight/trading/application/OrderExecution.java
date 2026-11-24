@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import tn.esprit.floorlight.market.EngineMode;
 import tn.esprit.floorlight.market.ExchangeRate;
 import tn.esprit.floorlight.market.ExchangeRates;
 import tn.esprit.floorlight.market.InstrumentCatalogue;
@@ -71,6 +72,7 @@ class OrderExecution {
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
     private final Clock clock;
+    private final EngineMode engineMode;
 
     OrderExecution(
             Orders orders,
@@ -83,7 +85,8 @@ class OrderExecution {
             Protections protections,
             ApplicationEventPublisher events,
             TransactionTemplate transaction,
-            Clock clock) {
+            Clock clock,
+            EngineMode engineMode) {
         this.orders = orders;
         this.executions = executions;
         this.ledger = ledger;
@@ -95,6 +98,7 @@ class OrderExecution {
         this.events = events;
         this.transaction = transaction;
         this.clock = clock;
+        this.engineMode = engineMode;
     }
 
     /**
@@ -350,6 +354,16 @@ class OrderExecution {
                     now);
             return isChanged ? finish(order) : order;
         }
+        if (isRateOfAnotherMode(rate.get(), order)) {
+            // Le taux de conversion vient encore d'un rejeu ou d'une simulation (ADR-107 D2) : l'ordre
+            // attend un taux de son mode, comme il attendrait un taux pas encore reçu
+            boolean isChanged = order.waitFor(
+                    WaitingReasons.EXCHANGE_RATE_UNAVAILABLE,
+                    WaitingReasons.exchangeRateUnavailable(terms.currency(), account.referenceCurrency()),
+                    outcome.isStopTriggered(),
+                    now);
+            return isChanged ? finish(order) : order;
+        }
         SimulatedFill fill = outcome.fill().get();
         UUID executionId = UUID.randomUUID();
         LedgerOutcome recorded = ledger.record(new ExecutedTrade(
@@ -388,6 +402,23 @@ class OrderExecution {
             }
         }
         return finish(order);
+    }
+
+    /**
+     * Un taux croisé (une autre devise) d'un autre mode que l'ordre. Exceptions : la même devise (taux 1,
+     * aucune paire) ; une paire sans source réelle, cotée en Simulé alors que le moteur est en Réel
+     * différé (ADR-107 D2), qui est le taux réel de ce mode.
+     */
+    private boolean isRateOfAnotherMode(ExchangeRate rate, Order order) {
+        if (rate.pairs().isEmpty()) {
+            return false;
+        }
+        PriceMode rateMode = PriceMode.ofSource(rate.source()).orElse(PriceMode.SIMULATED);
+        PriceMode required = order.requiredPriceMode();
+        boolean isProviderlessPairInRealMode = rateMode == PriceMode.SIMULATED
+                && required == PriceMode.REAL_DELAYED
+                && engineMode.current().filter(PriceMode.REAL_DELAYED::equals).isPresent();
+        return rateMode != required && !isProviderlessPairInRealMode;
     }
 
     private TradingAccount lock(Order order) {

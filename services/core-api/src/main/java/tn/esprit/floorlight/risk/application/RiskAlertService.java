@@ -20,6 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.event.EventListener;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -32,6 +33,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tn.esprit.floorlight.portfolio.HoldingsSnapshot;
 import tn.esprit.floorlight.portfolio.PortfolioHoldings;
 import tn.esprit.floorlight.portfolio.PortfolioReset;
+import tn.esprit.floorlight.portfolio.PortfolioRetired;
 import tn.esprit.floorlight.risk.MarketRiskWatch;
 import tn.esprit.floorlight.risk.domain.AlertCause;
 import tn.esprit.floorlight.risk.domain.Composition;
@@ -231,6 +233,18 @@ public class RiskAlertService implements MarketRiskWatch {
             LOGGER.atWarn()
                     .addKeyValue("portfolioId", replaced.portfolioId())
                     .log("File des mesures de risque pleine : contrôle laissé à la veille du marché");
+        }
+    }
+
+    /**
+     * Un portefeuille d'exemple retiré (ADR-107 D4) n'est plus lu par personne : ses alertes encore
+     * ouvertes se referment dans la transaction du retrait, sinon la veille les garderait ouvertes.
+     */
+    @EventListener
+    void onPortfolioRetired(PortfolioRetired retired) {
+        for (RiskAlert alert : alerts.findOpen(retired.portfolioId())) {
+            alert.resolve(retired.at());
+            alerts.save(alert);
         }
     }
 

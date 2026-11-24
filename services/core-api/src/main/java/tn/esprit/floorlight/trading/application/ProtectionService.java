@@ -85,18 +85,37 @@ public class ProtectionService {
             Protection protection = protections
                     .findLive(portfolioId, symbol)
                     .map(existing -> {
+                        requireSameMode(existing, latest);
                         existing.change(levels, price, now);
                         return existing;
                     })
-                    .orElseGet(() -> Protection.onPosition(
-                            UUID.randomUUID(), portfolioId, owner.id(), symbol, levels, price, now));
-            protection.recordPriceMode(latest.mode());
+                    .orElseGet(() -> {
+                        Protection created = Protection.onPosition(
+                                UUID.randomUUID(), portfolioId, owner.id(), symbol, levels, price, now);
+                        created.recordPriceMode(latest.mode());
+                        return created;
+                    });
             Protection stored = protections.save(protection);
             audit(owner, stored, AuditAction.PROTECTION_SET, details(levels, symbol));
             return stored;
         });
         pending.watchSymbol(symbol);
         return saved;
+    }
+
+    /**
+     * Une protection garde le mode de sa pose (ADR-107 D2) : la changer pendant un rejeu ou une
+     * simulation la rattacherait en silence à ces prix-là. Elle se change au retour de son mode.
+     */
+    private static void requireSameMode(Protection existing, LatestPrice latest) {
+        if (existing.requiredPriceMode() != latest.mode()) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    WaitingReasons.MARKET_MODE_CHANGED,
+                    "Protection posée en " + existing.requiredPriceMode().label() + " : le moteur est en "
+                            + latest.mode().label() + ", elle se change au retour du mode "
+                            + existing.requiredPriceMode().label() + ".");
+        }
     }
 
     /** Retire une protection vivante ; la position reste ouverte. */

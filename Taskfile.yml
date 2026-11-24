@@ -137,7 +137,7 @@ tasks:
         'psql -Xq -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < infra/scripts/clean_test_data.sql
 
   db:provenance-guard:
-    desc: "Aucune exécution hors mode réel pour un compte qui n'est pas de parcours depuis SINCE (task db:provenance-guard SINCE=2026-11-24T14:00:00Z)"
+    desc: "Aucune exécution à un prix d'un autre mode que son ordre depuis SINCE (task db:provenance-guard SINCE=2026-11-24T14:00:00Z, ADR-107 D5)"
     requires:
       vars: [SINCE]
     cmds:
@@ -145,7 +145,7 @@ tasks:
         count="$(docker compose exec -T postgres sh -c
         'psql -X -q -t -A -v ON_ERROR_STOP=1 -v since="$1" -U "$POSTGRES_USER" -d "$POSTGRES_DB"' sh '{{.SINCE}}'
         < infra/scripts/provenance_guard.sql)" &&
-        echo "Garde de provenance depuis {{.SINCE}} : ${count} exécution(s) hors mode réel sur un compte qui n'est pas de parcours" &&
+        echo "Garde de provenance depuis {{.SINCE}} : ${count} exécution(s) à un prix d'un autre mode que leur ordre" &&
         test "${count}" = 0
 
   db:restore:
@@ -559,6 +559,8 @@ tasks:
     cmds:
       # Comptes et analyses des parcours retirés même après un échec (EXT-18)
       - defer: { task: db:clean-test:run }
+      # Lu avant le nettoyage, même si un parcours échoue (un defer déclaré après passe avant)
+      - defer: { task: db:provenance-guard, vars: { SINCE: "{{.SERIES_START}}" } }
       # Les parcours achètent et lisent des prix générés à toute heure : market-feed, seul à lire
       # MARKET_SESSION_HOURS, est recréé en heures ignorées, puis remis en mode normal, même après
       # un échec. Oublié deux fois à la main (09/11 et 16/11/2026 : ordres « en attente de
@@ -569,9 +571,9 @@ tasks:
       # Un fichier précis : task test:e2e:stack -- e2e/risk-limits.spec.ts. La mesure des temps de
       # réponse, lancée seule avant les autres (playwright.config.ts), n'est alors pas rejouée.
       - npx playwright test {{if .CLI_ARGS}}--no-deps {{.CLI_ARGS}}{{end}}
-      # Garde de provenance (ADR-107 D5, AUD-01) : les parcours changent le mode du moteur ; aucun
-      # compte qui n'est pas de parcours ne doit avoir été exécuté au prix d'un rejeu ou d'une
-      # simulation pendant la série. Avant le nettoyage (defer), qui renomme les comptes de parcours.
+      # Garde de provenance (ADR-107 D5, AUD-01) : les parcours changent le mode du moteur ; aucune
+      # exécution de la série ne doit avoir eu lieu à un prix d'un autre mode que son ordre. Elle fait
+      # échouer la tâche quand les parcours sont verts ; le defer plus haut l'affiche dans tous les cas
       - task: db:provenance-guard
         vars: { SINCE: "{{.SERIES_START}}" }
 

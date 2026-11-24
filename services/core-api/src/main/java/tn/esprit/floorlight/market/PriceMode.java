@@ -3,7 +3,7 @@ package tn.esprit.floorlight.market;
 import java.util.Optional;
 
 /**
- * Le mode du moteur de marché qui a produit un prix (ADR-107 D1) : Simulé, Rejeu historique ou Réel
+ * Le mode d'un prix (ADR-107 D1) : Simulé, Rejeu historique ou Réel
  * différé. Un prix calculé sur la courbe officielle (obligation) n'existe qu'en Réel différé : son mode
  * est Réel différé.
  *

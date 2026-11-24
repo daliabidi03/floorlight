@@ -241,7 +241,8 @@ final class OrderContracts {
             String priceSource,
 
             @Schema(
-                    description = "Mode du moteur qui a produit ce prix ; vide si la source n'est pas enregistrée",
+                    description = "Mode du prix (Simulé pour une action de la Bourse de Tunis, même en Réel différé) ;"
+                            + " vide si la source n'est pas enregistrée",
                     types = {"string", "null"})
             String priceMode,
 

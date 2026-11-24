@@ -298,7 +298,7 @@ describe("Historique des transactions (TRD-05)", () => {
       within(table).getByRole("button", { name: /^Ouvrir le détail de l'exécution JPM du / }),
     );
     const detail = await screen.findByRole("dialog", { name: "Détail de l'exécution" });
-    expect(detail).toHaveTextContent("Mode du moteurRejeu historique");
+    expect(detail).toHaveTextContent("Mode du prixRejeu historique");
     expect(detail).toHaveTextContent("Cours de référence182,20 USD");
     expect(detail).toHaveTextContent("Coût de la fourchette0,90 USD");
   });
