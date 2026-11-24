@@ -135,3 +135,100 @@ Logique des volumes, obligations et notation fixe **justes** ; données du 24/11
 | `test_only_real_quotes_make_candles_dated_at_the_provider_time` | volume attendu 250 000 → 1 250 000 | règle nouvelle du critère de `08` § 1.1 : la première lecture d'une séance compte tout son cumul (la bougie D1 vaut le volume publié) |
 | `test_a_bond_is_priced_on_the_latest_official_curve_and_the_day_before_closes` | heure attendue 00:00 → 12:00 UTC | AUD-05 |
 | `quote-freshness.test.ts`, `RealDelayedMode.test.tsx` | « temps réel » → « sans délai chez Yahoo » | AUD-24, libellé changé |
+
+## 4. Lot 2 — Qualité et chaîne de vérification (PR `fix/ext240-lot2-qualite`)
+
+### AUD-08 (P2) — Dali sans marge sur son évaluation
+
+- **Avant.** Principal 98/101 pour un seuil de 97 % (0 question de marge) ; inédit-2 24/30 pour 80 % (0 de marge). Les trois échecs du jeu principal étaient une seule question en trois langues (« comment est calculé le score de l'Arène ») ; l'audit nommait le classement F-ARN-01 contre le guide § 4.2.
+- **Correction (c375baca, ADR-107 D11), des règles générales, pas une réponse par question.**
+  1. Une question de calcul veut la formule : le titre exact d'une définition du glossaire ne l'emporte plus (Q011, Q036, Q046 ; titre de la fiche F-ARN-01 précisé).
+  2. Une suite « et la version Monte Carlo ? » demande une variante du sujet précédent : le titre exact est celui qui garde ce sujet (« VaR Monte Carlo »), pas le Monte Carlo des stress tests ; seuls « version », « variante », « variant » ouvrent cette lecture.
+  3. « stop loss » et « take profit » restent tels quels (« loss » devenait « perte »).
+  4. Une page publique prend son nom de la barre publique (« Apprendre ») ; l'aperçu « sans compte » de l'Académie (`/learn`, `/learn/lecon-exemple`) est réservé au visiteur : Dali ne répond qu'à un compte connecté, qui lit ses leçons dans l'Académie.
+  5. La prime d'une option nomme ses deux sortes (« call ou put », V98).
+- **Preuve (`DaliEvaluationIntegrationTest`, seuils inchangés : 0,97 ; 0,93 ; 0,93 ; 0,80 ; 0,75 ; 1,0).**
+
+| Jeu | Avant (audit ; contrôle et inédit-3 : premier passage du lot) | Après | Minimum pour passer | Marge |
+|---|---|---|---|---|
+| Principal (101) | 98 | **101** | 98 | 3 |
+| Contrôle (30) | 29 | **30** | 28 | 2 |
+| Inédit-2 (30) | 24 | **26** | 24 | 2 |
+| Inédit-3 (20) | 16 | **18** | 15 | 3 |
+| Inédit (15) | 15 | 15 | 14 | **1** |
+| Rôles | 100 % | 100 % | 100 % | **0** |
+
+- **Ce qui reste, et pourquoi.** Deux jeux ne peuvent pas avoir deux questions de marge sans baisser leur seuil : à 93 %, un jeu de 15 questions n'en tolère qu'une fausse ; le jeu des rôles exige 100 % (un rôle qui lit ce qu'il ne doit pas lire est une faille). Les agrandir avec des questions écrites maintenant, après avoir vu le moteur, leur ôterait leur caractère « inédit » : ils restent tels quels (décision prudente, ADR-107 D11). Encore ratées : T002, T004, T018, T021 (inédit-2), U002, U005 (inédit-3), surtout de la derja et des fautes de frappe.
+
+### AUD-09 (P2) — Fiches du glossaire sans méthode, données, source ni norme
+
+- **Avant.** 129 fiches sur 266 sans les quatre champs, dont 75 affichées en bulle (shap-value, lime, expected-shortfall, historical-var, sortino-ratio…) ; aucune bulle sur SHAP et LIME dans le panneau « Explicabilité » de l'agent.
+- **Correction (03fc691b, ADR-107 D10).** Migration V98 : les 129 fiches, d'abord les 75 affichées. Chaque norme cite une publication (Lundberg et Lee, NeurIPS 2017 ; Ribeiro, Singh et Guestrin, KDD 2016 ; Artzner et al. 1999 ; Mack 1993…), un texte réglementaire (Bâle, IFRS 9, circulaires de la BCT, AAOIFI, IFSB, FIPS 180-4) ou la fiche de `docs/formules.md` ; un concept de la plateforme dit « définition interne de Floorlight » et cite son ADR. Chaque identifiant de fiche, fichier et fonction cité a été vérifié dans le dépôt ; 14 textes ont été corrigés avant la migration parce que le code disait autre chose. Un bloc de contrôle refuse d'appliquer V98 si une fiche visée reste incomplète. Bulles « Contribution SHAP » et « LIME » rendues.
+- **Tests.** `GlossaryIntegrationTest.everyTermSaysHowWhatFromWhereAndAgainstWhichStandard` (échoue avant : 129 × 4 champs vides ; SHAP et LIME citent leur publication) ; `AiAgentPage.test.tsx` « explique SHAP et LIME par leur fiche du glossaire » (échoue avant : les bulles n'existent pas).
+- **Preuve (plateforme réelle, 24/11 19:25 UTC).** Flyway : « Successfully applied 1 migration » (V98) ; `core.glossary_terms` : **0 fiche incomplète sur 266** ; `GET /api/v1/glossary` : la norme de shap-value cite Lundberg et Lee, celle de lime Ribeiro, Singh et Guestrin. La fixture de l'interface est réexportée de l'API (seuls les quatre champs de 129 fiches et une définition changent).
+
+### AUD-25 (P3) — Les questions partent chez un fournisseur externe sans que l'écran le dise
+
+- **Correction (07a61ef4, ADR-107 D11).** core-api lit le fournisseur dans l'adresse configurée (`DaliModelProvider` : Groq, modèle de ce poste, ou l'hôte ; jamais la clé) et le rend dans la réponse que le panneau charge déjà avant la première question (`writer`, ajouté au contrat ; aucune requête de plus). L'accueil du panneau et de `/dali` dit : « Pour rédiger la réponse, votre question est envoyée à Groq, fournisseur de modèle de langue externe. N'y écrivez pas de données personnelles. », avec le lien « Ce qui est envoyé » vers la nouvelle méthode « Dali, l'assistant » de la page Sources (la question, les précédentes, la page, le rôle, les passages ; jamais les chiffres du compte, lus sans modèle — vérifié dans `DaliAssistant` : les tours précédents ne portent que la question et le titre de sa source).
+- **Tests.** `DaliModelProviderTest` (4), `DaliSuggestionsIntegrationTest` (champ présent, nul sans modèle), `CoreApiIntegrationTest` (contrat), `DaliButton.test.tsx` (Groq nommé avant la première question, lien ; moteur seul ; phrase prudente sans réponse).
+- **Preuve.** `GET /api/v1/dali/suggestions` en trader sur la plateforme réelle : `{"provider": "Groq", "isExternal": true}`.
+
+### AUD-14 (P3) — 400 au lieu de 403 pour un rôle interdit
+
+- **Avant.** TRADER `POST /api/v1/admin/announcements {}` → 400 avec les champs attendus (audience, title, body), sur 78 routes d'écriture.
+- **Correction (e99f17ba, ADR-107 D12).** Un intercepteur MVC évalue la règle `@PreAuthorize` de la route avec le même gestionnaire, avant la lecture du corps ; la sécurité des méthodes la vérifie encore. Aucune des 80 règles ne lit un argument.
+- **Test durci.** `EndpointRoleMatrixIntegrationTest` exige 403 (et plus seulement « pas de 2xx ») pour chaque écriture interdite.
+- **Preuve.** Plateforme réelle : la même requête → **403 FORBIDDEN**, « Vous n'avez pas la permission d'effectuer cette action. », sans nom de champ.
+
+### AUD-20 (P3) — Export du portefeuille d'un autre compte : 200 et fichier vide
+
+- **Correction (37605c72).** Même vérification que la page de l'historique.
+- **Test.** `ExecutionExportIntegrationTest.anotherAccountsPortfolioIsNotFoundNotAnEmptyFile`.
+- **Preuve.** Plateforme réelle : le trader qui exporte le portefeuille de l'administrateur → **404 PORTFOLIO_NOT_FOUND** ; l'administrateur exporte le sien → 200 (12 lignes).
+
+### AUD-19, AUD-22, AUD-26, AUD-37 (P3)
+
+- **AUD-19** : la fiche F-STR-02 écrit la convention du code (n = séances = rendements, le premier depuis le capital) ; code inchangé.
+- **AUD-22** : `TRADING_DAYS_PER_YEAR` défini une fois dans l'interface (05429c24) ; `git grep "TRADING_DAYS_PER_YEAR = " apps/web/src` : une définition. Le découpage des quatre fichiers de plus de 450 lignes attend leur prochaine modification (feuille de route).
+- **AUD-26** : `task audit:site` lit `.env` ; axe contrôle le thème réel de chaque espace (686bf2cd).
+- **AUD-37** : `linkFromMailpit` attend le dernier e-mail de l'objet attendu (686bf2cd).
+
+### AUD-35 (P3) — Problèmes de CSP signalés sur sept pages
+
+- **Avant.** Lighthouse « Bonnes pratiques » 96 : audit `inspector-issues`, type « Content security policy », sans détail.
+- **Identification.** Un script de relevé (Playwright, mot de passe lu dans `.env` sans l'afficher) écoute l'événement `securitypolicyviolation` sur les sept pages de l'audit, plus le tableau de bord et Marchés : **une seule violation**, `script-src` « eval », depuis le fichier `schemas-*.js`, sur exactement les sept pages qui ont un formulaire. Cause lue dans zod 4 : au premier schéma d'objet, zod essaie `new Function("")` pour savoir s'il peut générer du code ; l'erreur est rattrapée, mais la CSP la signale (le code de zod le dit lui-même).
+- **Correction (ADR-107 D13).** `z.config({ jitless: true })`, posé avant tout schéma (`shared/lib/zod-config.ts`, importé en premier) ; la CSP n'est pas assouplie.
+- **Test.** `zod-config.test.ts` : aucun appel à `Function` au premier schéma, validation toujours juste ; **échoue sans la configuration**.
+- **Preuve.** Relevé refait après la mise en ligne (ci-dessous).
+
+### Audit du site (AUD-26)
+
+- `task audit:site`, 24/11 20:16 → 20:32 UTC : **15,7 min** (avant : arrêté par le délai de 30 min, mot de passe vide) ; parties visiteur, client et administrateur menées jusqu'au bout. Les 15 faux constats de contraste en thème sombre forcé ont disparu.
+- Constats restants, tous déjà au registre et prévus au lot 4 : débordement de 6 à 8 px à 320 px sur `/markets/places` (AUD-27) ; nom accessible du bouton « Affiché » sur `/portfolios` (AUD-38). Le critère « vert » sera atteint au lot 4, qui les corrige ; l'outil, lui, est réparé.
+
+### Relecture indépendante n° 3 (UX, lot 2)
+
+Le relecteur n'a vu que les captures (1 440, 768, 390 px, thème de chaque espace), la grille de `docs/02` § 11, le code modifié et ses tests. Notes : accueil de Dali **7/10**, bulle SHAP de l'agent **7/10**, méthode « Dali » de Sources **6/10**. Avis et suite :
+
+| Avis du relecteur | Suite |
+|---|---|
+| La méthode Sources dit « cite sa source » ; une réponse de finance générale n'en a pas | corrigé : la phrase le dit (« sans source du site ») |
+| La bulle SHAP parle de « prévision » et cite un nom de fichier ; le panneau montre la confiance de l'agent | corrigé : contexte propre au panneau sur SHAP et LIME ; **et**, en suivant ce fil, défaut plus large trouvé : V98 écrivait des noms de fichiers et de fonctions dans 102 fiches ; V99 les réécrit en langage clair, test à l'appui |
+| Modèle local : « installé sur ce poste » se lit « mon ordinateur » | corrigé : « sur le serveur de Floorlight » ; test ajouté |
+| Phrase trop longue (16 mots) | corrigé : deux phrases de moins de 15 mots |
+| La phrase change pendant le chargement | corrigé : ligne d'attente, phrase prudente seulement sans réponse ; test ajouté |
+| Paragraphe de Sources trop dense | corrigé : trois phrases |
+| Une adresse de modèle illisible ferait dire « ne quitte pas la plateforme » | corrigé : fournisseur externe non reconnu ; test |
+| Un hôte inconnu est affiché en clair | **gardé** : nommer l'hôte est la transparence demandée ; l'avis du relecteur est noté |
+| Le repli de reformulation envoie la question non masquée | **noté** : aucun texte ne promet de masquage ; ne pas l'écrire avant d'harmoniser (ADR-107 D11) |
+| Sur `/dali`, la zone de saisie sort du premier écran ; à 390 px, la barre du bas la recouvre en partie | **non corrigé dans ce lot** : défaut antérieur, hors des anomalies de l'audit ; inscrit dans « ce qui reste » |
+
+### Requêtes au premier affichage (invariant)
+
+`task requests:measure`, 24/11 19:30 UTC, après la mise en ligne : trader, tableau de bord **14** au premier écran, aucun écran au-delà de 14 ; analyste, au plus **11** ; **0 réponse 429, 0 doublon**.
+
+### Série réelle et parcours ciblés (plateforme réelle, images `en-ligne-ext240d`)
+
+- `task test:e2e:stack` **sans argument**, 24/11 19:32 → 20:14 UTC (42,0 min) : **311 réussis, 0 échec**, 321 sautés (réservés à l'interface seule), `request-budget` compris (au plus 15 requêtes par écran, aucun 429) ; garde de provenance : **0** exécution à un prix d'un autre mode que son ordre. Après la série : `git checkout -- docs/rapport/captures/roles`.
+- **AUD-37** : `task test:e2e:stack -- e2e/identity.spec.ts -g "mot de passe oublié"`, trois fois de suite : **vert les trois fois** (6,8 s, 10,9 s, 8,8 s).
+- Interface : `npx vitest run` 1 879 tests verts (346 fichiers) ; core-api : `./mvnw test` 1 159 tests verts ; `npm run lint`, `npm run typecheck`, `spotless:check` verts.

@@ -1280,6 +1280,7 @@ Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appli
   $$ R_{\text{an}} = (1 + R)^{252/n} - 1 $$
 
   Aucun si $n = 0$ ou si la valeur finale est nulle ($R = -1$).
+- **Convention de comptage (AUD-19, ADR-107 D13) :** la courbe commence au capital de départ $K$, puis une valeur par séance $V_1, \dots, V_n$ (clôture) ; $n$ est le nombre de séances, soit le nombre de rendements $V_1/K - 1, V_2/V_1 - 1, \dots$ ; le premier se mesure depuis le capital (souvent nul : rien n'est encore investi à la première clôture). Les mêmes $n$ rendements servent à la volatilité et au ratio de Sharpe. Sur 501 séances, compter 500 rendements au lieu de 501 change un rendement annualisé de 21 % d'environ 0,05 point.
 - **Hypothèses et limites :** 252 séances par an (`TRADING_DAYS_PER_YEAR`) ; sur une période courte, l'annualisation amplifie fortement le rendement : il est toujours montré à côté du rendement de la période.
 - **Source :** CFA Institute, *GIPS* (2020), rendement annualisé géométrique.
 - **Exemple calculé à la main :** +21 % en 126 séances (une demi-année) : $1{,}21^{2} - 1 = $ **+46,41 %** par an ; −19 % en 504 séances (deux ans) : $0{,}81^{1/2} - 1 = $ **−10 %** par an.
@@ -1791,7 +1792,7 @@ Parties de scénarios de l'Académie (FOR-05, ADR-025). Cours fictifs, sur des a
 
 Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calculés par core-api (`challenges`).
 
-### F-ARN-01 — Score ajusté au risque d'un concours
+### F-ARN-01 — Score de l'Arène : score ajusté au risque d'un concours
 
 - **Exigences :** FOR-06 (classement « ajusté au risque, pas seulement le rendement brut »).
 - **Définition :** pour un portefeuille de concours de capital $C$ et de valeurs relevées $V_1, \dots, V_n$ dans l'ordre du temps (à l'inscription, chaque heure, puis la valeur du moment ou finale) : rendement $R = V_n / C - 1$ ; drawdown maximal $DD_{\max} = \max_t (P_t - V_t)/P_t$ avec $P_t = \max(C, V_1, \dots, V_t)$, positif ; **score $= R - \tfrac{1}{2}\,DD_{\max}$**. Classement : score décroissant, puis rendement décroissant, puis inscription la plus ancienne. Sans valeur relevée, $R = DD_{\max} = 0$.
