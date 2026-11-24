@@ -107,6 +107,20 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("écrit une variation de portefeuille à deux décimales, comme partout sur l'écran (AUD-30)", async () => {
+    const small = { ...PORTFOLIO, profitSinceStart: "25.29", totalValue: "100025.29" };
+    await showDashboard(
+      {
+        "GET /api/v1/portfolios": () => jsonResponse(200, [small]),
+        [`GET /api/v1/portfolios/${PORTFOLIO.id}`]: () => jsonResponse(200, small),
+      },
+      "/dashboard?onglet=apercu",
+    );
+
+    expect(await screen.findByText("+0,03 % depuis l'ouverture")).toBeInTheDocument();
+    expect(screen.queryByText("0,0 % depuis l'ouverture")).toBeNull();
+  });
+
   it("montre les widgets du rôle, dans leur ordre, sur le premier portefeuille", async () => {
     await showDashboard({
       "GET /api/v1/me/dashboard": () =>
