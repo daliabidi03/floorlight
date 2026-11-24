@@ -1,3 +1,5 @@
+// Avant tout schéma zod : aucun essai de `new Function` signalé par la CSP (AUD-35)
+import "./shared/lib/zod-config";
 import "./styles/fonts.css";
 import "./styles/global.css";
 import "./styles/didone.css";
