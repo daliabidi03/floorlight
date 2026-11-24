@@ -127,6 +127,18 @@ async function expectNotDead(page: Page, href: string): Promise<void> {
 test.describe("liens des pages publiques", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
+  test("robots.txt est un vrai fichier texte, qui laisse lire les pages publiques (AUD-34)", async ({
+    request,
+  }) => {
+    const robots = await request.get("/robots.txt");
+
+    expect(robots.status()).toBe(200);
+    expect(robots.headers()["content-type"]).toContain("text/plain");
+    const text = await robots.text();
+    expect(text).toContain("User-agent: *");
+    expect(text).not.toMatch(/^Disallow: \/$/m);
+  });
+
   test("sans session : chaque lien mène à sa page, ou à la connexion qui la garde", async ({
     page,
   }) => {
