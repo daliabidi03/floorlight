@@ -9,12 +9,12 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 
 | ID | Priorité | Catégorie | Module | Titre | Statut |
 |---|---|---|---|---|---|
-| AUD-01 | P0 | DATA | Trading, Portefeuilles, Moteur de marché | Des exécutions faites à des prix de rejeu ou de simulation sont comptées dans des portefeuilles « Réel différé » | Confirmé |
+| AUD-01 | P0 | DATA | Trading, Portefeuilles, Moteur de marché | Des exécutions faites à des prix de rejeu ou de simulation sont comptées dans des portefeuilles « Réel différé » | Corrigé (19110964, 0ad72077 ; preuve : `ExecutionProvenanceIntegrationTest`, parcours réel `simulation-settings.spec.ts`, `task demo:examples:replace` le 24/11, rapport EXT-240 § 1) |
 | AUD-02 | P1 | SECURITY | Déploiement, Identité | Huit secrets en service gardent la valeur d'exemple publiée dans le dépôt, et l'interface est publiée sur toutes les interfaces réseau | Confirmé |
 | AUD-03 | P1 | DATA | Moteur de marché, Marchés | Les volumes des bougies « Réel différé » sont gonflés, et le volume relatif affiché sur Marchés est faux | Confirmé (symptôme) ; cause Suspectée |
-| AUD-04 | P2 | DATA | Trading, Historique | La provenance du prix d'une exécution n'est pas exposée, et elle est vide pour 82 % des exécutions | Confirmé |
+| AUD-04 | P2 | DATA | Trading, Historique | La provenance du prix d'une exécution n'est pas exposée, et elle est vide pour 82 % des exécutions | Corrigé (19110964, 0ad72077 ; preuve : `GET /api/v1/executions` rend `priceSource`, `priceMode`, `priceQuotedAt`, coûts ; colonne « Source du prix » ; rapport EXT-240 § 1) |
 | AUD-05 | P2 | DATA | Moteur de marché (obligations), Risque | Les bougies de l'obligation sont datées le dimanche ; la fenêtre de risque perd les dernières séances | Confirmé |
-| AUD-06 | P2 | TECH DEBT | Qualité (risk-lab) | `task typecheck` est rouge sur main depuis le 20/11 | Confirmé |
+| AUD-06 | P2 | TECH DEBT | Qualité (risk-lab) | `task typecheck` est rouge sur main depuis le 20/11 | Corrigé (deb1dd4f ; preuve : `task typecheck` vert le 24/11, rapport EXT-240 § 1) |
 | AUD-07 | P2 | TECH DEBT | Processus (CI) | Vingt PR (#75 à #94) fusionnées sans CI, avec une vérification locale incomplète | Confirmé |
 | AUD-08 | P2 | TECH DEBT | Dali (assistant) | L'évaluation de Dali est exactement à son seuil sur trois jeux de questions | Confirmé |
 | AUD-09 | P2 | DATA | Glossaire (pédagogie) | 129 fiches du glossaire sur 266 n'ont ni méthode, ni données, ni source, ni norme | Confirmé |
@@ -55,7 +55,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Trading, Portefeuilles, Moteur de marché
 - **Route** : /portfolios/:portfolioId, /transactions, /dashboard (et /admin/simulation-settings)
 - **Catégorie** : DATA
-- **Statut** : Confirmé
+- **Statut** : Corrigé (19110964, 0ad72077 ; preuve : `ExecutionProvenanceIntegrationTest`, parcours réel `simulation-settings.spec.ts`, `task demo:examples:replace` le 24/11, rapport EXT-240 § 1) (audit : Confirmé)
 - **Comportement observé** : Le 08/11 entre 19:41:43 et 19:41:52 UTC, un parcours de test administrateur a basculé le mode global du moteur Réel différé → Rejeu historique → Simulé → Réel différé. Les ordres en attente des six portefeuilles d'exemple se sont exécutés aux prix du rejeu (prix de référence 221,55 et 208,69 = clôtures d'AAPL et de JPM du 03/07/2024 dans l'historique servi par l'API) : AAPL vendu 221,49 USD (acheté 342,46 83 minutes plus tôt ; 349,08 le 24/11), JPM acheté 208,75 USD (316,66 le 24/11). Le portefeuille du trader affiche −1 823,01 USD de P&L réalisé sur AAPL et +51,5 % latent sur JPM, sous l'étiquette « Réel différé ». Les transactions portent `exchangeRateSource: REAL_DELAYED`. Sur tout l'historique, 145 exécutions encore en base ont eu lieu hors du mode réel (18 en rejeu, 127 en simulé) : 12 sur les six comptes de démonstration nommés, 115 sur les clients synthétiques, 18 sur des comptes de test supprimés ; toutes sans source.
 - **Comportement attendu** : Une exécution garde la source et le mode de son prix ; un portefeuille réel-différé n'est pas exécuté aux prix d'un rejeu, ou il est marqué « mixte » ; les parcours qui changent le mode n'affectent pas les comptes de démonstration.
 - **Étapes pour reproduire** : 1. GET /api/v1/portfolios/6aeea4e3-1ace-4d8c-be38-57cab0d4e240/transactions (compte trader) : lignes du 08/11 19:41:47 et 19:41:48. 2. GET …/positions?status=CLOSED : AAPL realizedPnl −1823.01. 3. SELECT occurred_at, details FROM core.audit_logs WHERE action='SIMULATION_SETTINGS_CHANGED' AND occurred_at BETWEEN '2026-11-08 19:41Z' AND '2026-11-08 19:43Z'. 4. SELECT price_source FROM core.executions WHERE portfolio_id='6aeea4e3-…' : vide.
@@ -100,7 +100,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Trading, Historique
 - **Route** : /transactions, /portfolios/:portfolioId
 - **Catégorie** : DATA
-- **Statut** : Confirmé
+- **Statut** : Corrigé (19110964, 0ad72077 ; preuve : `GET /api/v1/executions` rend `priceSource`, `priceMode`, `priceQuotedAt`, coûts ; colonne « Source du prix » ; rapport EXT-240 § 1) (audit : Confirmé)
 - **Comportement observé** : core.executions a price_source, reference_price, spread_cost, impact_cost, model_version (V94, 18/11) ; 6 968 exécutions sur 8 527 ont price_source vide. GET /api/v1/executions rend prix, montant et commission seulement.
 - **Comportement attendu** : Chaque exécution affiche la source et l'heure de son prix, le prix de référence et le détail des coûts (règle d'or 19, ADR-034).
 - **Étapes pour reproduire** : GET /api/v1/executions?size=100 (trader) : aucun champ de source ; SELECT price_source, count(*) FROM core.executions GROUP BY 1.
@@ -130,7 +130,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Qualité (risk-lab)
 - **Route** : —
 - **Catégorie** : TECH DEBT
-- **Statut** : Confirmé
+- **Statut** : Corrigé (deb1dd4f ; preuve : `task typecheck` vert le 24/11, rapport EXT-240 § 1) (audit : Confirmé)
 - **Comportement observé** : services/risk-lab/tests/test_boe_results.py:23 : mypy comparison-overlap (tuple de float comparé à un tuple de pytest.approx). Introduit par 01127018 (EXT-184), fusionné par la PR #70.
 - **Comportement attendu** : `task check` vert sur main.
 - **Étapes pour reproduire** : task typecheck (ou cd services/risk-lab && uv run mypy app tests alembic).

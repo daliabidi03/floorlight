@@ -65,6 +65,22 @@ Les exécutions et le journal des portefeuilles sont en ajout seul (déclencheur
 
 `task typecheck` était rouge sur `main` depuis le 20/11 (mypy, `test_boe_results.py:23`, AUD-06 du lot 2). Une PR qui ne peut pas être verte n'est pas fusionnée (demande § 8) : laissé tel quel, ce défaut aurait bloqué les deux PR du lot 0 et celle du lot 1. Il est corrigé dans la première PR, par deux assertions séparées qui vérifient les deux mêmes valeurs à la même précision (rien n'est affaibli). Son statut dans le registre cite cette PR ; le lot 2 garde le reste de la vérification (AUD-07).
 
+## D7 — Ce que la relecture indépendante n° 1 a changé (lot 0)
+
+Un sous-agent « intégrité financière », qui n'a vu que le code modifié, les tests et la base en lecture, a confirmé la règle principale (ordres limite et stop, restes d'exécutions partielles, ordres au marché en attente d'ouverture, ordres modifiés, protections, réinitialisation, retrait) et trouvé neuf défauts. Suite donnée :
+
+| Défaut | Suite |
+|---|---|
+| D1 — la vente d'une protection et l'ordre d'une stratégie relisent le prix après leur décision | **corrigé** : l'ordre automatique porte le mode de sa décision ; si le prix relu est d'un autre mode, il est refusé et réessayé au prix suivant (la protection reste active ; la décision d'une stratégie est reportée, jamais inscrite) ; testé |
+| D2 — changer une protection la rattache en silence au mode du moment | **corrigé** : une protection existante ne se change pas dans un autre mode (refus expliqué) ; une nouvelle prend le mode du moment, comme un ordre ; testé |
+| D3 — le mode du taux de conversion n'est pas vérifié | **corrigé** : un taux croisé d'un autre mode fait attendre l'ordre ; exceptions écrites : la même devise, et une paire sans source réelle cotée en Simulé quand le moteur est en Réel différé |
+| D4 — en Réel différé, les 71 instruments sans fournisseur (Bourse de Tunis, TN-2030, TN-2033) sont cotés `SIMULATED` : libellé « Mode du moteur » faux, stratégie en direct bloquée, garde trop large | **corrigé** : libellé « Mode du prix » (API et écran), une stratégie en direct décide quand le **moteur** est en Réel différé (`EngineMode`, lu dans l'état du fil), la garde vérifie la règle elle-même. Un portefeuille qui détient une action de Tunis et une action américaine dit « Réel différé et Simulé » : c'est exact (le prix tunisien est simulé, règle d'or 19), ce n'est pas une fausse alerte. Limite écrite : un ordre ou une protection d'avant V97 sur un instrument sans fournisseur attendrait un prix réel ; il n'en existe aucun (requête du 24/11) |
+| D5 — la garde mesure la source, pas la règle ; ne tourne pas si un parcours échoue | **corrigé** : la garde compte les exécutions dont le mode du prix diffère du mode de leur ordre (tous les comptes) ; elle s'affiche avant le nettoyage même après un échec, et fait échouer la tâche quand les parcours sont verts |
+| D6 — une alerte de risque d'un exemple retiré ne se refermerait jamais | **corrigé** (latent : aucune alerte ouverte sur les exemples) ; une évaluation en cours pendant un retrait peut échouer une fois puis repartir au prix suivant : laissé tel quel, sans effet sur les chiffres |
+| D7 — le détail d'une exécution arrondissait les coûts à 6 décimales | **corrigé** : 10 décimales au plus, toutes celles enregistrées |
+| D8 — les bornes des périodes du journal sont l'heure du changement, le fil suit 3 à 4 s plus tard | **corrigé** : période hors réel prolongée de 10 s (retirer un exemple de trop est sans risque) ; sur les données réelles, les 12 exécutions hors mode sont retrouvées, aucune manquée |
+| D9 — `task seed:demo` (core-api au profil de rejeu) suspendrait les ordres réels en attente | **noté, non corrigé** : c'est le comportement voulu (avant, il les aurait exécutés aux prix rejoués) ; les ordres reprennent au retour du core-api normal. Les avis « Ordre suspendu » qu'il enverrait sont un effet connu, écrit dans le rapport |
+
 ## Conséquences
 
 - Contrat d'API : champs ajoutés seulement (exécutions, ordres, protections, portefeuilles), deux valeurs d'énumération ajoutées (`ORDER_SUSPENDED`, `PORTFOLIO_RETIRED`). Client TypeScript régénéré.
