@@ -816,13 +816,24 @@ const MAILPIT_URL = "http://localhost:8025";
 /** Phrase de passe des comptes créés par les parcours réels. */
 export const E2E_PASSPHRASE = "les cours montent au printemps";
 
-/** Lien reçu par e-mail (confirmation, mot de passe oublié), lu dans Mailpit. */
-export async function linkFromMailpit(page: Page, email: string): Promise<string> {
+/**
+ * Lien du dernier e-mail reçu, de cet objet s'il est donné, lu dans Mailpit : confirmation de
+ * l'adresse, mot de passe oublié.
+ */
+export async function linkFromMailpit(
+  page: Page,
+  email: string,
+  subject?: RegExp,
+): Promise<string> {
   let link: string | undefined;
   await expect(async () => {
     const search = await page.request.get(`${MAILPIT_URL}/api/v1/search?query=to:${email}`);
-    const { messages } = (await search.json()) as { messages: { ID: string }[] };
-    const id = messages[0]?.ID;
+    const { messages } = (await search.json()) as { messages: { ID: string; Subject: string }[] };
+    // Le plus récent de l'objet attendu : un e-mail plus ancien (la confirmation de l'adresse) ne
+    // compte pas, même s'il est le seul arrivé (AUD-37)
+    const id = messages.find(
+      (message) => subject === undefined || subject.test(message.Subject),
+    )?.ID;
     expect(id).toBeDefined();
     const message = await page.request.get(`${MAILPIT_URL}/api/v1/message/${String(id)}`);
     const { Text } = (await message.json()) as { Text: string };

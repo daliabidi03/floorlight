@@ -56,7 +56,6 @@ const TICK_TOLERANCE = 0.005;
 const WIDTHS = [1440, 768, 390, 320];
 const AUDIT_HEIGHT = 900;
 const LAYOUT_SETTLE_MS = 200;
-const THEME_SETTLE_MS = 350;
 /** Vitrine du système de design, pour les développeurs : ses exemples montrent ces codes. */
 const STYLE_GUIDE = "/design";
 /** Fiches d'un même type visitées : leur gabarit est le même. */
@@ -169,21 +168,19 @@ async function auditWidths(page: Page, path: string, findings: Finding[]): Promi
   await page.setViewportSize({ width: 1440, height: AUDIT_HEIGHT });
 }
 
-/** axe-core sur la page réelle, dans les deux thèmes. */
+/**
+ * axe-core sur la page réelle, dans le thème de son espace : clair pour la partie publique, sombre
+ * pour l'application (EXT-88). Un thème forcé que personne ne voit donnait de faux constats (AUD-26).
+ */
 async function auditAccessibility(page: Page, path: string, findings: Finding[]): Promise<void> {
-  for (const theme of ["dark", "light"]) {
-    await page.evaluate((wanted) => {
-      document.documentElement.dataset.theme = wanted;
-    }, theme);
-    await page.waitForTimeout(THEME_SETTLE_MS);
-    const results = await analyzeAccessibility(page);
-    for (const violation of results.violations) {
-      findings.push({
-        page: path,
-        kind: `axe ${theme} ${violation.id}`,
-        excerpt: `${String(violation.nodes.length)} : ${violation.nodes[0]?.target.join(" ") ?? ""}`,
-      });
-    }
+  const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? "dark");
+  const results = await analyzeAccessibility(page);
+  for (const violation of results.violations) {
+    findings.push({
+      page: path,
+      kind: `axe ${theme} ${violation.id}`,
+      excerpt: `${String(violation.nodes.length)} : ${violation.nodes[0]?.target.join(" ") ?? ""}`,
+    });
   }
 }
 
