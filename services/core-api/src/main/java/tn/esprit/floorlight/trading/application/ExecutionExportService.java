@@ -250,11 +250,17 @@ public class ExecutionExportService {
     private final ExecutionExport export;
     private final TradeSettlements settlements;
     private final InstrumentCatalogue catalogue;
+    private final ExecutionHistoryService history;
 
-    ExecutionExportService(ExecutionExport export, TradeSettlements settlements, InstrumentCatalogue catalogue) {
+    ExecutionExportService(
+            ExecutionExport export,
+            TradeSettlements settlements,
+            InstrumentCatalogue catalogue,
+            ExecutionHistoryService history) {
         this.export = export;
         this.settlements = settlements;
         this.catalogue = catalogue;
+        this.history = history;
     }
 
     /** Le fichier et ce qu'il contient : nombre de lignes exportées et nombre total trouvé. */
@@ -262,6 +268,8 @@ public class ExecutionExportService {
 
     @Transactional(readOnly = true)
     public ExportFile export(HistoryCriteria criteria, HistorySort sort, ZoneId zone) {
+        // Le portefeuille d'un autre compte : 404, jamais un fichier vide (AUD-20)
+        history.requireOwnedPortfolio(criteria);
         List<ExportLine> lines = export.lines(criteria, sort, MAX_LINES);
         long total = lines.size() < MAX_LINES ? lines.size() : export.count(criteria);
         Map<UUID, Settlement> settled = settlements.of(

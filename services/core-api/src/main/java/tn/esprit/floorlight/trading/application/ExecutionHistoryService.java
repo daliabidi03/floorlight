@@ -31,7 +31,7 @@ public class ExecutionHistoryService {
 
     @Transactional(readOnly = true)
     public HistoryPage search(HistoryCriteria criteria, HistorySort sort, int page, int size) {
-        criteria.portfolioId().ifPresent(portfolioId -> requireOwned(criteria.ownerId(), portfolioId));
+        requireOwnedPortfolio(criteria);
         if (criteria.from().isPresent()
                 && criteria.to().isPresent()
                 && !criteria.from().get().isBefore(criteria.to().get())) {
@@ -39,6 +39,11 @@ public class ExecutionHistoryService {
                     Kind.INVALID_REQUEST, "INVALID_PERIOD", "La date de début doit précéder la date de fin.");
         }
         return history.search(criteria, sort, page, size);
+    }
+
+    /** Un portefeuille demandé qui n'est pas le sien : 404, comme les autres routes d'un portefeuille. */
+    void requireOwnedPortfolio(HistoryCriteria criteria) {
+        criteria.portfolioId().ifPresent(portfolioId -> requireOwned(criteria.ownerId(), portfolioId));
     }
 
     private void requireOwned(UUID ownerId, UUID portfolioId) {
