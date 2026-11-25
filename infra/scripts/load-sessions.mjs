@@ -75,26 +75,34 @@ async function call(method, path, token, body) {
       body: body ? JSON.stringify(body) : undefined,
     });
     status = response.status;
-    await response.arrayBuffer();
-    return { status, response };
+    // Le corps est lu une seule fois, et rendu en texte à qui en a besoin
+    const text = await response.text();
+    return { status, text };
   } catch {
-    return { status, response: null };
+    return { status, text: null };
   } finally {
     record(`${method} ${routeOf(path)}`, status, performance.now() - started);
   }
 }
 
 async function signIn(account) {
-  const { status, response } = await call("POST", "/api/v1/auth/login", null, {
+  const { status, text } = await call("POST", "/api/v1/auth/login", null, {
     email: account.email,
     password,
   });
-  if (status !== 200 || response === null) return null;
-  const body = await response.clone().json().catch(() => null);
-  return body?.accessToken ?? null;
+  if (status !== 200 || text === null) return null;
+  return parsed(text)?.accessToken ?? null;
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function parsed(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
 
 /** Les portefeuilles de la session remplacent ceux du compte relevé ; sans portefeuille, l'appel saute. */
 function ownPath(session, path) {
@@ -110,9 +118,9 @@ function ownPath(session, path) {
 }
 
 async function portfoliosOf(token) {
-  const { status, response } = await call("GET", "/api/v1/portfolios", token);
-  if (status !== 200 || response === null) return [];
-  const body = await response.clone().json().catch(() => []);
+  const { status, text } = await call("GET", "/api/v1/portfolios", token);
+  if (status !== 200 || text === null) return [];
+  const body = parsed(text) ?? [];
   const list = Array.isArray(body) ? body : (body.portfolios ?? body.items ?? []);
   return list.map((portfolio) => portfolio.id).filter((id) => typeof id === "string");
 }
