@@ -6,6 +6,7 @@ import {
   ADMIN_ACCOUNT,
   collectConsoleProblems,
   isAgainstRunningStack,
+  revealDeferredSections,
   signIn,
   signInAsNewClient,
 } from "./session";
@@ -268,6 +269,8 @@ test.describe("mêmes chiffres partout", () => {
     // D'un écran à l'autre, seul le cours a pu bouger
     // Le tableau de bord (EXT-89) : « Valeur du portefeuille », en très grand
     await page.goto("/dashboard");
+    // La courbe est lue à l'approche (AUD-13, EXT-241)
+    await revealDeferredSections(page);
     await expect(page.getByText(/^Valeur du portefeuille/).first()).toBeVisible();
     await page.waitForLoadState("networkidle");
     const dashboard = amountAfter(await mainText(page), "Valeur du portefeuille");

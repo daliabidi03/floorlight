@@ -260,6 +260,8 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await signInAsNewClient(page, "vitrine");
     await openPortfolio(page, "Vitrine");
     await page.goto("/dashboard");
+    // La courbe est lue à l'approche (AUD-13, EXT-241) : on fait défiler jusqu'à elle
+    await revealDeferredSections(page);
 
     // Poste de commande (EXT-89, EXT-202) : la valeur totale, telle que l'API la donne, 100 000 USD
     const hero = page.getByRole("region", { name: /Valeur du portefeuille/ });
@@ -332,6 +334,7 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     // La valeur suit les cours : liquidités et positions, frais déduits, sous les 100 000 USD ;
     // elle est en très grand dans le Poste de commande (EXT-89, EXT-202)
     await page.getByRole("tab", { name: "Poste de commande" }).click();
+    await revealDeferredSections(page);
     const value = page.getByRole("region", { name: "Valeur du portefeuille" });
     await expect(value).toContainText(/\d[\d\s]*,\d{2}\sUSD/);
     await expect(value).not.toContainText(/100\s000,00\sUSD/);

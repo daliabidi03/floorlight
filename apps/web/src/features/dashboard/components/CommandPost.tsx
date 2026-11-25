@@ -47,24 +47,28 @@ export function CommandPost({ portfolio }: { portfolio: PortfolioResponse }) {
     <HintedExplanationsContext.Provider value>
       <div className="flex flex-col gap-6">
         <TraderKpis portfolio={portfolio} />
-        <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
-          <div className="min-w-0 xl:col-span-8 2xl:col-span-7">
-            <PortfolioValueCard
-              key={apiPeriod ?? "default"}
-              portfolio={portfolio}
-              initialPeriod={apiPeriod}
-            />
+        {/* Sous les quatre chiffres, tout se lit à l'approche (AUD-13, EXT-241) : la courbe, la
+            répartition et le pouls ne coûtent plus de requête au premier écran d'un téléphone */}
+        <DeferredSection>
+          <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
+            <div className="min-w-0 xl:col-span-8 2xl:col-span-7">
+              <PortfolioValueCard
+                key={apiPeriod ?? "default"}
+                portfolio={portfolio}
+                initialPeriod={apiPeriod}
+              />
+            </div>
+            <div className="min-w-0 xl:col-span-4 2xl:col-span-2">
+              <AllocationCard portfolioId={portfolio.id} currency={currency} title="Répartition" />
+            </div>
+            <div className="min-w-0 xl:col-span-12 2xl:col-span-3">
+              <MarketHeatmapWidget
+                title="Pouls du marché"
+                strongestPerClass={PULSE_TILES_PER_CLASS}
+              />
+            </div>
           </div>
-          <div className="min-w-0 xl:col-span-4 2xl:col-span-2">
-            <AllocationCard portfolioId={portfolio.id} currency={currency} title="Répartition" />
-          </div>
-          <div className="min-w-0 xl:col-span-12 2xl:col-span-3">
-            <MarketHeatmapWidget
-              title="Pouls du marché"
-              strongestPerClass={PULSE_TILES_PER_CLASS}
-            />
-          </div>
-        </div>
+        </DeferredSection>
         <DeferredSection>
           {/* Chaque case garde la hauteur de son contenu : un onglet court ne laisse pas de carte vide */}
           <div className="grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-12">
