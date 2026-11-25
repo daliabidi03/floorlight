@@ -34,14 +34,18 @@ describe("Button", () => {
 });
 
 describe("ErrorState", () => {
-  it("annonce l'erreur, donne la référence et permet de réessayer", async () => {
+  it("annonce l'erreur, propose de copier la référence et permet de réessayer", async () => {
     const onRetry = vi.fn();
     render(
       <ErrorState message="Le service ne répond pas." correlationId="abc-123" onRetry={onRetry} />,
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent("Le service ne répond pas.");
-    expect(screen.getByText("abc-123")).toBeInTheDocument();
+    // La référence se copie pour le support, sans s'afficher (EXT-241, V-18)
+    expect(screen.getByRole("alert")).not.toHaveTextContent("abc-123");
+    expect(
+      screen.getByRole("button", { name: "Copier la référence pour le support" }),
+    ).toBeInTheDocument();
 
     await userEvent.setup().click(screen.getByRole("button", { name: "Réessayer" }));
 
