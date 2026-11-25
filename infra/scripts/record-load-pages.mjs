@@ -51,18 +51,11 @@ for (const [role, { email, pages }] of Object.entries(ROLES)) {
         paths.push(`${url.pathname}${url.search}`);
       }
     };
-    // Navigation par le menu de l'application : le cadre est déjà là, comme pour un utilisateur. On
-    // part d'un autre écran (Notifications), sinon le tableau de bord, ouvert à la connexion, ne
-    // relirait rien
-    const go = (target) =>
-      page.evaluate((to) => {
-        window.history.pushState({}, "", to);
-        window.dispatchEvent(new PopStateEvent("popstate"));
-      }, target);
-    await go("/notifications");
-    await page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => undefined);
+    // Chargement complet de l'écran : c'est le premier affichage, celui que la demande mesure. Une
+    // navigation dans l'application relirait le cache de ses requêtes et sous-compterait la charge
+    // (0 requête pour le tableau de bord, ouvert juste après la connexion)
     page.on("request", listener);
-    await go(path);
+    await page.goto(`${BASE}${path}`);
     await page.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => undefined);
     for (let step = 0; step < 6; step += 1) {
       await page.evaluate(() => window.scrollBy(0, 900));
