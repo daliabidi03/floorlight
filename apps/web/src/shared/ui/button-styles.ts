@@ -8,11 +8,13 @@ export type ButtonSize = "sm" | "md";
 // Pression : le bouton s'enfonce légèrement (98 %), en 120 ms ; immobile avec moins d'animations.
 // Des pilules dans l'application (EXT-89) ; aucun arrondi dans la partie publique (EXT-88, la règle
 // de didone.css). Le bouton principal est ivoire dans l'application, à l'encre dans le public.
-// Désactivé : un contour pointillé et un texte atténué, sans fond plein ni survol (EXT-241,
-// partie D). L'ancien style, le bouton actif à 50 % d'opacité, se lisait « actif assombri ».
+// Désactivé : un contour pointillé (outline : il ne prend aucune place, la taille ne change pas) et
+// un texte atténué, sans fond plein ni survol (EXT-241, partie D). L'ancien style, le bouton actif à 50 % d'opacité, se lisait « actif assombri ».
 const INERT =
-  "disabled:cursor-not-allowed disabled:active:scale-100 disabled:border disabled:border-dashed disabled:border-border disabled:text-text-muted disabled:shadow-none " +
-  "aria-disabled:cursor-not-allowed aria-disabled:active:scale-100 aria-disabled:border aria-disabled:border-dashed aria-disabled:border-border aria-disabled:text-text-muted aria-disabled:shadow-none";
+  "disabled:cursor-not-allowed disabled:active:scale-100 disabled:border-transparent disabled:text-text-muted disabled:shadow-none " +
+  "disabled:outline disabled:outline-1 disabled:outline-dashed disabled:outline-border disabled:-outline-offset-1 " +
+  "aria-disabled:cursor-not-allowed aria-disabled:active:scale-100 aria-disabled:border-transparent aria-disabled:text-text-muted aria-disabled:shadow-none " +
+  "aria-disabled:outline aria-disabled:outline-1 aria-disabled:outline-dashed aria-disabled:outline-border aria-disabled:-outline-offset-1";
 
 const BASE =
   "inline-flex items-center justify-center gap-2 rounded-full text-center font-medium " +
