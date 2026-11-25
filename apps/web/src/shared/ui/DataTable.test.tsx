@@ -74,6 +74,29 @@ describe("DataTable", () => {
     expect(priceHeader).toHaveAttribute("aria-sort", "descending");
   });
 
+  it("marque un tri initial donné par l'écran, sans attendre un clic (EXT-241, partie D)", () => {
+    render(
+      <DataTable
+        caption="Instruments"
+        columns={COLUMNS}
+        rows={ROWS}
+        getRowId={(row) => row.symbol}
+        initialSort={{ key: "price", direction: "descending" }}
+        emptyState={<EmptyState title="Aucun instrument" description="Rien à afficher." />}
+      />,
+    );
+
+    expect(symbolsInOrder()).toEqual(["ALPHA", "BETA", "GAMMA"]);
+    expect(screen.getByRole("columnheader", { name: /Prix/ })).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
+    // Un titre de colonne de texte ne passe jamais sur deux lignes
+    expect(screen.getByRole("columnheader", { name: /Symbole/ }).className).toContain(
+      "whitespace-nowrap",
+    );
+  });
+
   it("aligne les chiffres à droite en police mono", () => {
     renderTable();
 

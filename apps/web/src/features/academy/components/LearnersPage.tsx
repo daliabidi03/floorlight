@@ -319,6 +319,8 @@ export function LearnersPage() {
             rows={shown}
             getRowId={(row) => row.userId}
             pageSize={PAGE_SIZE}
+            // Le plus récemment actif en tête (ADR-106 D16), dit sur la colonne
+            initialSort={{ key: "lastActivity", direction: "descending" }}
             hasCardsOnPhone
             hasStickyFirstColumn
             emptyState={

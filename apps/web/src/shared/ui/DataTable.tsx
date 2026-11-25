@@ -33,6 +33,11 @@ export interface DataTableColumn<Row> {
 }
 
 interface DataTableProps<Row> {
+  /**
+   * L'ordre dans lequel l'écran donne ses lignes, marqué sur sa colonne (flèche et aria-sort) :
+   * sans lui, un tableau déjà trié ne disait pas par quoi (EXT-241, partie D).
+   */
+  initialSort?: SortState | null;
   /** Titre du tableau, lu par les lecteurs d'écran. */
   caption: string;
   columns: DataTableColumn<Row>[];
@@ -67,9 +72,9 @@ interface DataTableProps<Row> {
   selectedRowId?: string | null;
 }
 
-type SortDirection = "ascending" | "descending";
+export type SortDirection = "ascending" | "descending";
 
-interface SortState {
+export interface SortState {
   key: string;
   direction: SortDirection;
 }
@@ -105,9 +110,10 @@ export function DataTable<Row>({
   isDense = false,
   hasStickyFirstColumn = false,
   selectedRowId = null,
+  initialSort = null,
 }: DataTableProps<Row>) {
   const isPhone = useMediaQuery(PHONE_QUERY);
-  const [sort, setSort] = useState<SortState | null>(null);
+  const [sort, setSort] = useState<SortState | null>(initialSort);
   const scrollZone = useRef<HTMLDivElement>(null);
   const [requestedPage, setRequestedPage] = useState(0);
 
@@ -201,7 +207,9 @@ export function DataTable<Row>({
                             ? column.isHeaderWrapped === true
                               ? "min-w-24 text-right"
                               : "text-right whitespace-nowrap"
-                            : "text-left",
+                            : // Un titre de colonne de texte tient sur une ligne : le tableau défile
+                              // plutôt que de doubler la hauteur de son en-tête (EXT-241, partie D)
+                              "text-left whitespace-nowrap",
                           hasStickyFirstColumn && columnIndex === 0 && "left-0 z-20",
                         )}
                       >
