@@ -60,7 +60,15 @@ export function lineOf(
   };
 }
 
-/** Le texte lu d'une ligne, sans l'image : « Trader · Vous · … · 14:05 ». */
-export function lineText(line: NotificationLine): string {
-  return [line.module, line.who, line.what, line.when].join(" · ");
+/**
+ * Le nom lu du lien d'une ligne, sans l'image : d'abord son texte visible (« Achat de 5 AAPL… »,
+ * « … et 2 autres »), puis le module, qui et l'heure. Il commence par ce qu'on voit (WCAG 2.5.3,
+ * EXT-241 V-13) : une commande vocale « cliquer Achat de 5 AAPL » trouve le lien.
+ */
+export function lineText(line: NotificationLine, repeats = 0): string {
+  const visible =
+    repeats > 0
+      ? `${line.what} et ${String(repeats)} ${repeats === 1 ? "autre" : "autres"}`
+      : line.what;
+  return [visible, line.module, line.who, line.when].join(" · ");
 }

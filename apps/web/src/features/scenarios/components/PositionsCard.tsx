@@ -14,7 +14,13 @@ export function PositionsCard({ run }: { run: ScenarioRunResponse }) {
       description="À la dernière clôture ; cours de départ : 100."
       headingLevel={2}
     >
-      <div className="overflow-x-auto">
+      {/* Un tableau qui défile sur téléphone se prend au clavier (axe, EXT-241 V-14) */}
+      <div
+        role="region"
+        aria-label="Positions du portefeuille de la partie"
+        tabIndex={0}
+        className="overflow-x-auto"
+      >
         <table className="w-full min-w-[28rem] text-sm">
           <caption className="sr-only">Positions du portefeuille de la partie</caption>
           <thead>

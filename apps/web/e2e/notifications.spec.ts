@@ -51,7 +51,7 @@ test.describe("notifications (plateforme réelle)", () => {
     const panel = await openBell(page);
     // Une ligne : module, qui, quoi avec l'objet et le chiffre clé, quand (EXT-101)
     await expect(
-      panel.getByRole("link", { name: /^Trader · Vous · Achat de 2 KO exécuté à [\d\s,]+ USD · / }),
+      panel.getByRole("link", { name: /^Achat de 2 KO exécuté à [\d\s,]+ USD · Trader · Vous · / }),
     ).toBeVisible();
     expect((await analyzeAccessibility(page)).violations).toEqual([]);
     await panel.getByRole("button", { name: "Marquer tout lu" }).click();

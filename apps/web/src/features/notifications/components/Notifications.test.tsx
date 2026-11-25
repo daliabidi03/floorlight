@@ -322,10 +322,13 @@ describe("alerte de prix (EXT-53)", () => {
     });
     await renderAppAt("/notifications");
 
-    const link = await screen.findByRole("link", { name: /^Trader · Vous · Achat de 5 AAPL/ });
+    // Le nom lu commence par le texte visible du lien, puis le module, qui et l'heure (WCAG 2.5.3,
+    // EXT-241 V-13) : axe signalait « label-content-name-mismatch »
+    const link = await screen.findByRole("link", { name: /^Achat de 5 AAPL/ });
     expect(link.getAttribute("aria-label")).toMatch(
-      /^Trader · Vous · Achat de 5 AAPL exécuté à 187,25 USD · \d{2}:\d{2}$/,
+      /^Achat de 5 AAPL exécuté à 187,25 USD · Trader · Vous · \d{2}:\d{2}$/,
     );
+    expect(link.getAttribute("aria-label")?.startsWith(link.textContent)).toBe(true);
     expect(link).toHaveAttribute("href", "/portfolios/p-1");
   });
 
@@ -371,7 +374,7 @@ describe("alerte de prix (EXT-53)", () => {
     await user.click(screen.getByRole("button", { name: "Voir les 3" }));
     expect(screen.getByText("KO au-dessus de 61,00 USD : 61,05 USD")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /^Annonces · Administration · Maintenance ce soir/ }),
+      screen.getByRole("link", { name: /^Maintenance ce soir · Annonces · Administration/ }),
     ).toBeInTheDocument();
   });
 });

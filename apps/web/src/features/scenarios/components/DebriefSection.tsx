@@ -46,7 +46,13 @@ export function DebriefSection({ run, debrief, onReplay, isReplaying }: DebriefS
         <KpiCard label="Valeur finale" value={formatMoney(debrief.finalValue, currency)} />
       </div>
       <Card title="Ce qui s'est passé" headingLevel={3}>
-        <div className="overflow-x-auto">
+        {/* Un tableau qui défile sur téléphone se prend au clavier (axe, EXT-241 V-14) */}
+        <div
+          role="region"
+          aria-label="Phases du scénario et mouvement de chaque actif"
+          tabIndex={0}
+          className="overflow-x-auto"
+        >
           <table className="w-full min-w-[36rem] text-sm">
             <caption className="sr-only">Phases du scénario et mouvement de chaque actif</caption>
             <thead>
