@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { EconomicEventResponse } from "@/shared/lib/api/generated/market-engine";
 import { FAKE_ECONOMIC_CALENDAR } from "@/test/fake-market";
 
 import {
@@ -7,6 +8,7 @@ import {
   formatCountdown,
   formatDayCountdown,
   nextTimedPublicationOf,
+  upcomingEvents,
 } from "./calendar";
 
 const NOW = new Date("2026-10-29T10:26:56Z");
@@ -60,5 +62,32 @@ describe("calendrier économique : la prochaine publication à l'heure annoncée
   it("n'en choisit aucune quand les seules à venir n'ont qu'un jour, sans heure", () => {
     // Après 12 h 30 : il ne reste que la réunion du FOMC, annoncée au jour seulement
     expect(nextTimedPublicationOf(events, after(3 * 3600))).toBeUndefined();
+  });
+});
+
+describe("ce qui reste à publier (EXT-241, V-44)", () => {
+  it("retire une publication datée à l'heure et déjà passée, garde celles sans heure", () => {
+    const now = new Date("2026-11-25T21:30:00Z");
+    const event = (title: string, startsAt: string | null) =>
+      ({
+        source: "BEA_CALENDAR",
+        zone: "US",
+        category: "GDP",
+        title,
+        day: "2026-11-25",
+        startsAt,
+        isTentative: false,
+      }) as EconomicEventResponse;
+
+    const shown = upcomingEvents(
+      [
+        event("PIB publié ce matin", "2026-11-25T13:30:00Z"),
+        event("Sans heure", null),
+        event("Ce soir", "2026-11-25T22:00:00Z"),
+      ],
+      now,
+    ).map((item) => item.title);
+
+    expect(shown).toEqual(["Sans heure", "Ce soir"]);
   });
 });

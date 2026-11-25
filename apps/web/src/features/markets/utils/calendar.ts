@@ -120,3 +120,17 @@ export function nextTimedPublicationOf(
     (event) => event.startsAt !== null && Date.parse(event.startsAt) > now.getTime(),
   );
 }
+
+/**
+ * Ce qui reste à publier : une publication datée à l'heure et déjà passée sort de « À venir » (le
+ * calendrier du jour garde les publications du matin ; EXT-241, V-44). Sans heure, une publication
+ * du jour reste : rien ne dit qu'elle est sortie.
+ */
+export function upcomingEvents(
+  events: EconomicEventResponse[],
+  now: Date,
+): EconomicEventResponse[] {
+  return events.filter(
+    (event) => event.startsAt === null || Date.parse(event.startsAt) > now.getTime(),
+  );
+}
