@@ -4,6 +4,26 @@
 - **Livraison :** une PR par lot, fusionnée une par une, chacune mise en ligne et vérifiée sur la plateforme réelle (ADR-032, sans CI) : `fix/ext240-lot0-provenance`, `fix/ext240-lot0-secrets`, `fix/ext240-lot1-donnees-marche`, `fix/ext240-lot2-qualite`, `fix/ext240-lot4-demonstration`.
 - **Lecture :** « vérifié » = mesuré ou observé sur la plateforme réelle ou par un test qui passe ; « non vérifié » est dit chaque fois. Chaque anomalie : avant, correction, test, preuve.
 
+## Ce que je dois savoir
+
+- **Mot de passe des comptes de démonstration** : il a changé (lot 0, AUD-02). Il se lit dans le fichier `.env` à la racine du projet, variable `DEMO_ACCOUNTS_PASSWORD`. Il n'est écrit nulle part ailleurs. Les huit secrets d'exemple ont été remplacés : toute session ouverte avant le 24/11 15:36 UTC a dû se reconnecter (nouvelle clé de signature des jetons).
+- **Tunnel des enseignants** (`https://3c3cp945-5443.eun1.devtunnels.ms`) : répond, vérifié le 24/11 à 22:15 UTC : `/` 200, `/login` 200, `/api/v1/health` 200 (base « UP »). Les ports de l'interface sont liés à `127.0.0.1` : le tunnel passe par la machine elle-même, il n'est pas touché ; le réseau local, lui, n'atteint plus l'interface.
+- **Données de démonstration créées par l'interface** (Playwright, comme un utilisateur, aux valeurs du moment, 24-25/11 entre 23:42 et 00:12 UTC), gardées par les séries (ADR-107 D15) :
+
+| Compte | Créé | Où le voir |
+|---|---|---|
+| Analyse (`analyste@…`) | deux portefeuilles modèles publiés : « Démonstration — Technologie américaine » (AAPL 60 %, MSFT 40 %), « Démonstration — Valeurs défensives » (KO 50 %, JPM 50 %) | Structuration › Portefeuilles modèles |
+| Analyse | deux stress tests publiés, scénario « Hausse des taux » : « Hausse des taux — BIAT », « Hausse des taux — Banque Zitouna » (banque islamique) | Stress tests publiés (tous les rôles) |
+| Analyse | une étude de provisionnement, triangle RAA (« Responsabilité civile américaine ») | Actuariat › Provisions ; Mes analyses |
+| Trader (`trader@…`) | un portefeuille personnel « Démonstration du jour », ouvert le 24/11 à 23:59 UTC, en USD | Portefeuilles |
+| Trader | trois instruments suivis : AAPL, MC, GC | Tableau de bord, Marchés, Trader |
+| Trader | un backtest « KO du 03/11/2021 au 03/11/2026 » et une prédiction de KO gardée | Stratégies ; Mes analyses |
+| Trader | le niveau 1 de la Salle des jeux, « Le marché tranquille », joué jusqu'au rapport (réussi) | Salle des jeux |
+| Admin (`admin@…`) | une annonce aux traders, « Bienvenue dans la salle de marché » | Annonces ; cloche du trader |
+
+- **Le portefeuille « Démonstration du jour »** a été ouvert le 24/11 : pour la soutenance, ouvrez-en un le jour même (bouton « Ouvrir un portefeuille »), c'est ce que recommande `10-final-verdict.md`.
+- **Non fait, faute d'accord écrit** : vider l'historique de Dali du compte trader (212 conversations de mesure). C'est une suppression : dites-le si vous la voulez.
+
 ## 1. Lot 0 — Provenance des exécutions (PR `fix/ext240-lot0-provenance`)
 
 ### AUD-01 (P0) — Des exécutions faites aux prix d'un rejeu comptées comme réelles
@@ -248,3 +268,39 @@ Le relecteur n'a vu que les captures (1 440, 768, 390 px, thème de chaque espac
 - `task test:e2e:stack` **sans argument**, 24/11 19:32 → 20:14 UTC (42,0 min) : **311 réussis, 0 échec**, 321 sautés (réservés à l'interface seule), `request-budget` compris (au plus 15 requêtes par écran, aucun 429) ; garde de provenance : **0** exécution à un prix d'un autre mode que son ordre. Après la série : `git checkout -- docs/rapport/captures/roles`.
 - **AUD-37** : `task test:e2e:stack -- e2e/identity.spec.ts -g "mot de passe oublié"`, trois fois de suite : **vert les trois fois** (6,8 s, 10,9 s, 8,8 s).
 - Interface : `npx vitest run` 1 879 tests verts (346 fichiers) ; core-api : `./mvnw test` 1 159 tests verts ; `npm run lint`, `npm run typecheck`, `spotless:check` verts.
+
+## 5. Lot 4 — Expérience et démonstration (PR `fix/ext240-lot4-demonstration`)
+
+Mise en ligne `en-ligne-ext240f` (retour : `retour-ext240f`), core-api puis web ; Flyway : V100 appliquée. Vérifications sur la plateforme réelle le 24-25/11 entre 23:15 et 00:10 UTC.
+
+### AUD-28 (P2) — Les comptes de test comptés comme « clients réels »
+
+- **Avant.** Population « Clients réels » : 122 clients actifs aujourd'hui, 1 365 sur 7 jours, 3 232 sur 30 jours ; aucun utilisateur humain hors démonstration.
+- **Correction (9c7d7b1a, ADR-107 D14).** Marque `is_test_account` : à l'inscription, une adresse d'un domaine réservé aux essais (`.test`, `.example`, `.invalid`) ; pour l'existant, le nom « Parcours … » ou l'anonymisation sans trace au journal (le nettoyage des parcours). Population `TEST` ajoutée ; `REAL` l'exclut ; vues des jours clos redéfinies.
+- **Tests.** `StatisticsApiIntegrationTest.aJourneyAccountIsATestAccountNeverARealClient` (échoue avant : le compte compte dans REAL, et TEST n'existe pas) ; `ClientPopulationTest`, `EmailIdentityTest` ; contrat dans `CoreApiIntegrationTest`.
+- **Preuve.** `GET /api/v1/admin/statistics?days=30` : REAL **14 / 53 / 84** (jour, 7 j, 30 j) ; TEST 268 / 1 472 / 3 305 ; DEMO 5 / 5 / 135. Reste (écrit) : 78 comptes supprimés par un administrateur, sans preuve qu'ils viennent des parcours, restent comptés.
+
+### AUD-10 (P2) — Démonstration vide ou effacée par les séries
+
+- **Cause.** `clean_test_data.sql` retirait après chaque série presque tout ce que les comptes de `task seed` créaient.
+- **Correction (1c673d5e, ADR-107 D15).** La série passe son début au nettoyage : sur ces comptes, seul ce qui est né depuis part. Test statique `test_demonstration_data_made_before_the_series_is_kept` (échoue avant).
+- **Données créées par l'interface**, voir « Ce que je dois savoir » en tête du rapport. Leur survie à la série complète est relevée ci-dessous.
+
+### AUD-31, AUD-30, AUD-33, AUD-17, AUD-32, AUD-36, AUD-27, AUD-34, AUD-38, AUD-18, saisie de `/dali` (P3)
+
+| Anomalie | Correction | Test (échoue avant) | Preuve sur la plateforme réelle |
+|---|---|---|---|
+| AUD-31 feu de risque caché | 3271175f : après la quantité, avant les champs facultatifs | `TradePage.test.tsx` (ordre du ticket) | 1 440 × 900 : bas du feu à 812 px, pied fixe à 830 px |
+| AUD-30 « 0,0 % » à côté de « +0,03 % » | fc913e00 : deux décimales | `DashboardPage.test.tsx` | tableau de bord du trader : « +0,55 % depuis l'ouverture » |
+| AUD-33 frais à 2, 4, 5 décimales | cc5b959d : décimales de la devise, arrondi au pair | `TransactionsPage.test.tsx` (détail exact gardé) | historique : 10,13 · 2,36 · 4,71 · 3,86 USD… |
+| AUD-17 Dali en pictogramme seul | 679eee3e : « Dali » dès 64 rem de barre | `dali.spec.ts` (largeur du bouton à 1 440 px) | 1 440 px : bouton de 75 px, « Dali » visible |
+| AUD-32 action en vert | 2ee4e435 : bleu de l'action principale ; fil d'Ariane gardé (ADR-105 D2) | `StressTestingPage.test.tsx` | couleur de fond `accent` relevée |
+| AUD-36 titres sautés | 68b432b3 : `h2` de zone avant les `h3` | `StatisticsPage.test.tsx` (ordre des titres) | Lighthouse `/admin/statistics` : **accessibilité 100**, performance médiane 92 |
+| AUD-27 débordement à 320 px | 2bbf5895 : le fuseau se coupe | `places.spec.ts` | `/markets/places` : 8 → **0 px** à 320 px |
+| AUD-34 pas de `robots.txt` | 2bbf5895 : fichier réel | `public-links.spec.ts` | Lighthouse : **SEO 100** (avant 91-92), bonnes pratiques 100 (accueil, places, Sources) |
+| AUD-38 nom accessible | cdafa3c5 : texte visible puis nom du portefeuille | `PortfoliosPage.test.tsx` | axe sur `/portfolios` : 0 `label-content-name-mismatch` |
+| AUD-18 intervalle à 69 % annoncé à 80 % | 504744b2 : la couverture mesurée d'abord | `TrendPredictionCard.test.tsx`, `trend-prediction.spec.ts` | fiche KO : « Intervalle mesuré à 69 % (80 % visés) » |
+| Saisie de `/dali` sous le pli | 679eee3e : hauteur calculée, plancher 24 rem | `dali.spec.ts` (champ atteignable) | champ en bas à 867 px sur 900 (1 440) et 726 px sur 844 (390), rien ne le couvre |
+
+- **Non fait.** AUD-18 : pas de calibration adaptative (nouvel entraînement de tous les modèles) ; le score des actifs, sans couverture mesurée, dit « visé ». AUD-34 : le repli de toute adresse vers l'application n'est pas restreint route par route. AUD-22 : découpage des fichiers longs à leur prochaine modification. Historique de Dali du trader (212 conversations de mesure) : non vidé, une suppression demande l'accord écrit (règle d'or 10).
+- **Constat noté, hors lot.** axe (règle « best-practice » `region`, hors WCAG) relève un élément du cadre de l'application hors repère, sur toutes les pages ; Lighthouse ne le compte pas.

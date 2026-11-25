@@ -153,6 +153,32 @@ Verdicts : valeurs fortes et distinctes **juste** ; anciens mots de passe refus�
 - **AUD-37** : `linkFromMailpit` prend le dernier e-mail **de l'objet attendu** et l'attend ; le parcours « mot de passe oublié » attend « réinitialisation du mot de passe ».
 - **AUD-35** : relevé des violations de la politique de sécurité du contenu (`securitypolicyviolation`) sur les sept pages de l'audit : une seule, `script-src` « eval », venue du test `new Function` que zod fait au premier schéma d'objet ; l'essai est rattrapé, mais la CSP le signale. `z.config({ jitless: true })`, posé avant tout schéma, le supprime (zod valide sans code généré, différence de vitesse sans effet sur des formulaires). La CSP n'est pas assouplie.
 
+## D14 — Les comptes des parcours ne sont pas des clients réels (AUD-28)
+
+- **Marque.** Colonne `users.is_test_account` (V100). Un client qui s'inscrit (formulaire ou connexion sociale, les deux passent par `UserAccount.registerClient`) avec une adresse d'un domaine réservé aux essais (RFC 2606, RFC 6761 : `.test`, `.example`, `.invalid`) est un compte de parcours dès son inscription : aucune vraie boîte n'y reçoit de courrier, donc aucun vrai client ne peut y confirmer son adresse. Les comptes de démonstration nommés (`trader@floorlight.test`…) sont créés par `task seed`, pas par une inscription : ils ne sont pas marqués et restent ce qu'ils étaient.
+- **Comptes existants.** L'adresse est chiffrée : la migration marque les clients nommés « Parcours … » et les clients supprimés **sans trace de suppression** au journal d'audit (seul `clean_test_data.sql` anonymise sans écrire au journal, et seulement des comptes de parcours). 3 305 comptes marqués à la répétition ; les clients actifs sur 30 jours de la population « Clients réels » passent de 3 232 à 84. Limite écrite : 78 comptes supprimés par un administrateur (probablement des parcours aussi) restent comptés, faute de preuve.
+- **Statistiques.** Population `TEST` ajoutée (`ALL`, `REAL`, `DEMO`, `TEST`) ; `REAL` exclut les comptes de parcours. Les vues matérialisées des jours clos et leurs fonctions (V34, V35) sont redéfinies avec la colonne, recalculées et leur limite remise au jour (ni trou ni double compte). Contrat : valeur d'énumération ajoutée, rien retiré. Les clients des tests d'intégration de core-api prennent une adresse `@clients.example.com` (domaine de documentation, pas un domaine d'essai) : ils restent des « clients » de leurs scénarios.
+
+## D15 — Les données de démonstration survivent aux séries (AUD-10)
+
+- **Cause.** Après chaque série, `clean_test_data.sql` retirait presque tout ce que les comptes de `task seed` créaient (portefeuilles modèles, parties, backtests, analyses, stress tests, études) : une donnée de démonstration créée à la main disparaissait à la série suivante.
+- **Règle.** La série passe son début (`SERIES_START`) au nettoyage : sur un compte de `task seed`, seul ce qui est né depuis part. Lancé à la main sans date (`task db:clean-test`), le script retire tout comme avant. Une partie de la Salle des jeux gardée garde sa partie de scénario (clé étrangère). Test statique : chaque suppression qui atteint ces comptes est bornée par `since`.
+- **Données créées par l'interface** (Playwright, comme un utilisateur, valeurs du moment) : liste au rapport, compte par compte.
+
+## D16 — Petites corrections d'expérience du lot 4 (AUD-17, AUD-18, AUD-27, AUD-30 à AUD-34, AUD-36, AUD-38, saisie de `/dali`)
+
+- **AUD-31** : le feu de risque suit la quantité, avant le coût et les champs facultatifs : visible au-dessus du pied fixe du ticket à 1 440 × 900, sans faire défiler le ticket.
+- **AUD-30** : une variation de portefeuille s'écrit à deux décimales partout (« +0,03 % », plus « 0,0 % » à côté).
+- **AUD-33** : la colonne « Frais » de l'historique s'écrit aux décimales de la devise (ISO 4217), arrondie au pair comme le journal ; la valeur exacte reste dans le détail de l'exécution.
+- **AUD-17** : « Dali » visible dès 64 rem de barre (écran de 1 280 px), la phrase entière dès 88 rem ; nom accessible « Demander à Dali ».
+- **AUD-32** : « Lancer le test » en bleu, la couleur de l'action principale. Le fil d'Ariane des pages de résultat et des tests publiés est **gardé** : il mène à la page parente, la règle d'ADR-105 D2 ; la page du terminal a déjà le sur-titre.
+- **AUD-36** : un titre de zone `h2` (lu par les lecteurs d'écran) avant les graphiques `h3` de la vue d'ensemble des statistiques.
+- **AUD-27** : un fuseau IANA (« America/New_York ») se coupe au lieu de pousser la liste des places à 320 px.
+- **AUD-34** : `robots.txt` réel (pages publiques lisibles, API exclue). Le repli de toute adresse vers l'application n'est pas restreint route par route : trop de routes, risque de casser un lien ; écrit comme limite.
+- **AUD-38** : le bouton d'un portefeuille n'a plus d'`aria-label` ; son nom est son texte visible suivi du nom du portefeuille.
+- **AUD-18** : l'intervalle de prédiction porte sa couverture mesurée, puis sa cible (F-AI-03) ; pas de nouvel entraînement. Le score des actifs, sans couverture mesurée, dit « visé ».
+- **Saisie de `/dali`** (relecture n° 3) : hauteur du panneau calculée sur ce qui l'entoure (et la barre du bas sous `lg`), plancher de 24 rem, plafond de 44 rem.
+
 ## Conséquences
 
 - Contrat d'API : champs ajoutés seulement (exécutions, ordres, protections, portefeuilles ; au lot 2, `writer` des suggestions de Dali et son schéma `DaliWriterResponse`), deux valeurs d'énumération ajoutées (`ORDER_SUSPENDED`, `PORTFOLIO_RETIRED`). Client TypeScript régénéré.

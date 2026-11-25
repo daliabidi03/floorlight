@@ -15,20 +15,20 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 | AUD-04 | P2 | DATA | Trading, Historique | La provenance du prix d'une exécution n'est pas exposée, et elle est vide pour 82 % des exécutions | Corrigé (19110964, 0ad72077 ; preuve : `GET /api/v1/executions` rend `priceSource`, `priceMode`, `priceQuotedAt`, coûts ; colonne « Source du prix » ; rapport EXT-240 § 1) |
 | AUD-05 | P2 | DATA | Moteur de marché (obligations), Risque | Les bougies de l'obligation sont datées le dimanche ; la fenêtre de risque perd les dernières séances | Corrigé (dba39439 ; preuve : 0 bougie d'obligation le week-end, 462 prix recalculés, fenêtre de risque au 23/11 ; rapport EXT-240 § 3) |
 | AUD-06 | P2 | TECH DEBT | Qualité (risk-lab) | `task typecheck` est rouge sur main depuis le 20/11 | Corrigé (deb1dd4f ; preuve : `task typecheck` vert le 24/11, rapport EXT-240 § 1) |
-| AUD-07 | P2 | TECH DEBT | Processus (CI) | Vingt PR (#75 à #94) fusionnées sans CI, avec une vérification locale incomplète | Confirmé |
+| AUD-07 | P2 | TECH DEBT | Processus (CI) | Vingt PR (#75 à #94) fusionnées sans CI, avec une vérification locale incomplète | Ouvert (les minutes de GitHub Actions sont toujours épuisées : une exécution échoue en 3 s ; vérification locale ADR-032 notée au journal pour chaque fusion d'EXT-240 ; rejouer la CI sur main et les PR #75 à #101 dès leur retour) |
 | AUD-08 | P2 | TECH DEBT | Dali (assistant) | L'évaluation de Dali est exactement à son seuil sur trois jeux de questions | Corrigé (c375baca ; preuve : principal 101/101, contrôle 30/30, inédit-2 26/30, inédit-3 18/20, seuils inchangés ; reste : inédit 15/15 et rôles 100 % ne peuvent pas avoir deux questions de marge sans baisser leur seuil ; rapport EXT-240 § 4) |
 | AUD-09 | P2 | DATA | Glossaire (pédagogie) | 129 fiches du glossaire sur 266 n'ont ni méthode, ni données, ni source, ni norme | Corrigé (03fc691b ; preuve : V98 appliquée, 0 fiche incomplète sur 266, bulles SHAP et LIME rendues ; rapport EXT-240 § 4) |
-| AUD-10 | P2 | WORKFLOW | Données de démonstration | Les comptes de démonstration montrent des pages vides ou des données d'essai à la place d'un parcours de démonstration | Confirmé |
-| AUD-11 | P2 | PERFORMANCE | Gateway, Marchés | Les logos des instruments passent par le quota par adresse IP du gateway | Suspecté |
-| AUD-21 | P2 | PERFORMANCE | Portefeuilles (performance), IA (signaux) | La performance d'un portefeuille et les signaux de l'IA dépassent le délai du gateway sous charge (504) | Confirmé |
-| AUD-28 | P2 | DATA | Administration (statistiques) | Les statistiques d'usage comptent les comptes de test des parcours automatiques comme des « clients réels » | Confirmé |
-| AUD-12 | P3 | PERFORMANCE | Interface | Lighthouse téléphone sous l'objectif de 95 sur quatre pages de l'application (au-dessus du seuil de 90) | Confirmé |
-| AUD-13 | P3 | PERFORMANCE | Tableau de bord | Le tableau de bord du trader est à 14 requêtes au premier écran pour un budget de 15 | Confirmé |
+| AUD-10 | P2 | WORKFLOW | Données de démonstration | Les comptes de démonstration montrent des pages vides ou des données d'essai à la place d'un parcours de démonstration | Corrigé (1c673d5e ; preuve : données de démonstration créées par l'interface et gardées par la série suivante ; historique de Dali du trader non vidé, faute d'accord écrit ; rapport EXT-240 § 5) |
+| AUD-11 | P2 | PERFORMANCE | Gateway, Marchés | Les logos des instruments passent par le quota par adresse IP du gateway | Ouvert (lot 3, performance : non commencé, la Formation, EXT-239, passe avant ; le budget de requêtes et l'absence de 429 restent vérifiés à chaque série) |
+| AUD-21 | P2 | PERFORMANCE | Portefeuilles (performance), IA (signaux) | La performance d'un portefeuille et les signaux de l'IA dépassent le délai du gateway sous charge (504) | Ouvert (lot 3, performance : non commencé ; aucune réponse 504 dans les quatre séries réelles d'EXT-240, toutes vertes) |
+| AUD-28 | P2 | DATA | Administration (statistiques) | Les statistiques d'usage comptent les comptes de test des parcours automatiques comme des « clients réels » | Corrigé (9c7d7b1a ; preuve : « Clients réels » 14 / 53 / 84 actifs au lieu de 122 / 1 365 / 3 232 ; population TEST à part ; 78 comptes supprimés par un administrateur restent comptés, sans preuve ; rapport EXT-240 § 5) |
+| AUD-12 | P3 | PERFORMANCE | Interface | Lighthouse téléphone sous l'objectif de 95 sur quatre pages de l'application (au-dessus du seuil de 90) | Ouvert (lot 3, performance : non commencé ; les pages mesurées restent au-dessus du seuil de 90) |
+| AUD-13 | P3 | PERFORMANCE | Tableau de bord | Le tableau de bord du trader est à 14 requêtes au premier écran pour un budget de 15 | Ouvert (lot 3, performance : non commencé ; avec trois instruments suivis, le tableau de bord du trader est à 15 requêtes au premier écran, à la limite du budget) |
 | AUD-14 | P3 | SECURITY | core-api (sécurité) | La validation des champs passe avant le contrôle de permission (400 au lieu de 403) | Corrigé (e99f17ba ; preuve : trader POST /admin/announcements {} → 403 sans nom de champ ; matrice des rôles exige 403 ; rapport EXT-240 § 4) |
-| AUD-15 | P3 | SECURITY | Déploiement | HSTS désactivé et APP_ENV=development en service | Confirmé |
+| AUD-15 | P3 | SECURITY | Déploiement | HSTS désactivé et APP_ENV=development en service | Ouvert (HSTS et APP_ENV=production relèvent d'un déploiement hors du poste de développement ; aucun tel déploiement dans EXT-240) |
 | AUD-16 | P3 | DATA | Moteur de marché (API) | Des montants sont sérialisés en notation scientifique | Corrigé (88930359 ; preuve : `test_decimals.py`, 0 valeur en « E » sur 9 réponses ; rapport EXT-240 § 3) |
-| AUD-17 | P3 | UX | En-tête | « Demander à Dali » n'est qu'un pictogramme sous ≈ 1 650 px de large | Confirmé |
-| AUD-18 | P3 | DATA | IA (prédiction) | L'intervalle de prédiction annoncé à 80 % ne couvre que 69 % des cas en test | Confirmé |
+| AUD-17 | P3 | UX | En-tête | « Demander à Dali » n'est qu'un pictogramme sous ≈ 1 650 px de large | Corrigé (679eee3e ; preuve : à 1 440 px, « Dali » visible ; rapport EXT-240 § 5) |
+| AUD-18 | P3 | DATA | IA (prédiction) | L'intervalle de prédiction annoncé à 80 % ne couvre que 69 % des cas en test | Corrigé en partie (504744b2 ; l'intervalle est nommé par sa couverture mesurée, « 69 % (80 % visés) » ; pas de calibration, qui demanderait un nouvel entraînement ; rapport EXT-240 § 5) |
 | AUD-19 | P3 | TECH DEBT | Backtest (documentation) | La convention d'annualisation du backtest n'est pas écrite dans sa fiche | Corrigé (fiche F-STR-02 : convention du code écrite ; rapport EXT-240 § 4) |
 | AUD-20 | P3 | BUG | Historique (API) | L'export CSV d'un portefeuille qui n'est pas le sien répond 200 avec un fichier vide | Corrigé (37605c72 ; preuve : export du portefeuille d'un autre compte → 404 PORTFOLIO_NOT_FOUND ; rapport EXT-240 § 4) |
 | AUD-22 | P3 | TECH DEBT | Interface (code) | Petite dette de lisibilité : constante dupliquée et composants de plus de 450 lignes | Corrigé en partie (05429c24 : une seule définition de TRADING_DAYS_PER_YEAR ; découpage des fichiers longs à leur prochaine modification, comme le prévoit la feuille de route) |
@@ -36,17 +36,17 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 | AUD-24 | P3 | DATA | Marchés (provenance) | « Temps réel » est écrit quand Yahoo publie un délai de 0 minute, alors que Floorlight interroge le fournisseur par intervalles | Corrigé (4b9c8cdc ; preuve : « sans délai chez Yahoo », tests ; rapport EXT-240 § 3) |
 | AUD-25 | P3 | UX | Dali | Les questions posées à Dali partent chez un fournisseur de modèle externe sans que l'écran le dise | Corrigé (07a61ef4 ; preuve : suggestions → writer Groq, phrase et lien avant la première question ; rapport EXT-240 § 4) |
 | AUD-26 | P3 | TECH DEBT | Outillage de test | `task audit:site` ne peut pas aboutir : il ne charge pas `.env` et contrôle un thème que personne ne voit | Corrigé (686bf2cd ; preuve : task audit:site va au bout en 15,7 min, thème réel seulement ; restent deux vrais constats, AUD-27 et AUD-38, corrigés au lot 4 ; rapport EXT-240 § 4) |
-| AUD-27 | P3 | UX | Marchés (places) | La liste des places déborde de 8 px à 320 px de large | Confirmé |
-| AUD-29 | P3 | DATA | Données de marché (sources officielles) | Trois sources officielles (BCE, BRI, OCDE) ne sont plus réimportées depuis le 04/11 | Confirmé |
-| AUD-30 | P3 | UX | Tableau de bord | Deux précisions différentes pour la même variation sur le même écran (« 0,0 % » et « +0,03 % ») | Confirmé |
-| AUD-31 | P3 | UX | Trader | À 1 440 × 900, le feu de risque du ticket est caché sous le bouton d'achat | Confirmé |
-| AUD-32 | P3 | UX | Interface (cohérence) | Petites incohérences du langage visuel : action en vert, fil d'Ariane différent | Confirmé |
-| AUD-33 | P3 | UX | Historique | La colonne « Frais » de l'historique mélange 2, 4 et 5 décimales | Confirmé |
-| AUD-34 | P3 | TECH DEBT | Nginx (web) | `/robots.txt` n'existe pas : Nginx renvoie la page de l'application avec un code 200 | Confirmé |
+| AUD-27 | P3 | UX | Marchés (places) | La liste des places déborde de 8 px à 320 px de large | Corrigé (2bbf5895 ; preuve : 0 px de débordement à 320 px sur /markets/places ; rapport EXT-240 § 5) |
+| AUD-29 | P3 | DATA | Données de marché (sources officielles) | Trois sources officielles (BCE, BRI, OCDE) ne sont plus réimportées depuis le 04/11 | Ouvert (reporté : demande un nouveau téléchargement planifié de trois jeux ; les indicateurs restent datés par leur période et le tableau de bord le signale) |
+| AUD-30 | P3 | UX | Tableau de bord | Deux précisions différentes pour la même variation sur le même écran (« 0,0 % » et « +0,03 % ») | Corrigé (fc913e00 ; preuve : « +0,55 % depuis l'ouverture », deux décimales partout ; rapport EXT-240 § 5) |
+| AUD-31 | P3 | UX | Trader | À 1 440 × 900, le feu de risque du ticket est caché sous le bouton d'achat | Corrigé (3271175f ; preuve : à 1 440 × 900, feu de risque au-dessus du pied fixe, 812 px contre 830 px ; rapport EXT-240 § 5) |
+| AUD-32 | P3 | UX | Interface (cohérence) | Petites incohérences du langage visuel : action en vert, fil d'Ariane différent | Corrigé (2ee4e435 ; preuve : « Lancer le test » en bleu ; fil d'Ariane des pages filles gardé selon ADR-105 D2 ; rapport EXT-240 § 5) |
+| AUD-33 | P3 | UX | Historique | La colonne « Frais » de l'historique mélange 2, 4 et 5 décimales | Corrigé (cc5b959d ; preuve : colonne Frais aux décimales de la devise, détail exact gardé ; rapport EXT-240 § 5) |
+| AUD-34 | P3 | TECH DEBT | Nginx (web) | `/robots.txt` n'existe pas : Nginx renvoie la page de l'application avec un code 200 | Corrigé (2bbf5895 ; preuve : robots.txt réel, Lighthouse SEO 100 ; repli vers l'application non restreint, écrit ; rapport EXT-240 § 5) |
 | AUD-35 | P3 | SECURITY | Interface (CSP) | Chrome signale des problèmes de politique de sécurité du contenu sur 7 pages | Corrigé (commit « aucune violation de CSP » de la PR du lot 2 ; preuve : relevé securitypolicyviolation sur les sept pages après la mise en ligne : 0 violation, avant : 1 par page ; rapport EXT-240 § 4) |
-| AUD-36 | P3 | UX | Administration (statistiques) | Ordre des titres sauté sur « Usage de la plateforme » (accessibilité 99) | Confirmé |
+| AUD-36 | P3 | UX | Administration (statistiques) | Ordre des titres sauté sur « Usage de la plateforme » (accessibilité 99) | Corrigé (68b432b3 ; preuve : Lighthouse accessibilité 100 sur /admin/statistics ; rapport EXT-240 § 5) |
 | AUD-37 | P3 | TECH DEBT | Outillage de test (parcours réels) | Le parcours « mot de passe oublié » lit le mauvais e-mail quand le bon arrive une seconde trop tard | Corrigé (686bf2cd ; preuve : le parcours « mot de passe oublié » vert trois fois de suite sur la plateforme réelle ; rapport EXT-240 § 4) |
-| AUD-38 | P3 | UX | Portefeuilles | Le bouton « Affiché » d'un portefeuille s'appelle « Afficher … » pour les aides techniques (WCAG 2.5.3) | Confirmé |
+| AUD-38 | P3 | UX | Portefeuilles | Le bouton « Affiché » d'un portefeuille s'appelle « Afficher … » pour les aides techniques (WCAG 2.5.3) | Corrigé (cdafa3c5 ; preuve : axe, 0 label-content-name-mismatch sur /portfolios ; rapport EXT-240 § 5) |
 
 ## Fiches
 
@@ -145,7 +145,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Processus (CI)
 - **Route** : —
 - **Catégorie** : TECH DEBT
-- **Statut** : Confirmé
+- **Statut** : Ouvert (les minutes de GitHub Actions sont toujours épuisées : une exécution échoue en 3 s ; vérification locale ADR-032 notée au journal pour chaque fusion d'EXT-240 ; rejouer la CI sur main et les PR #75 à #101 dès leur retour)
 - **Comportement observé** : Chaque PR : job « Dossiers modifiés » non démarré (paiement GitHub Actions), 3 jobs sautés. La vérification locale d'EXT-236-R2 n'a lancé que le typecheck web.
 - **Comportement attendu** : ADR-032 : vérification locale complète (task check) notée pour chaque fusion, CI rejouée au retour des minutes.
 - **Étapes pour reproduire** : gh pr view 75..94 --json statusCheckRollup ; annotation du job 138207735685.
@@ -190,7 +190,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Données de démonstration
 - **Route** : /structuring, /stress-testing/published, /game-room, /my-analyses, /strategies, /actuarial, /dali
 - **Catégorie** : WORKFLOW
-- **Statut** : Confirmé
+- **Statut** : Corrigé (1c673d5e ; preuve : données de démonstration créées par l'interface et gardées par la série suivante ; historique de Dali du trader non vidé, faute d'accord écrit ; rapport EXT-240 § 5)
 - **Comportement observé** : Lectures SQL du 24/11 : 0 portefeuille modèle et 0 stress test publié sur toute la plateforme (onglet « Portefeuilles modèles » et page « Stress tests publiés » vides pour tous) ; trader : 0 partie de la Salle des jeux, 0 prédiction ni analyse d'actif enregistrée, un seul backtest (08/11, sans les mesures d'EXT-237), 212 conversations Dali de mesure ; analyste : 0 étude actuarielle ; le compte administrateur de démonstration accumule les traces des parcours (113 → 114 analyses de sentiment et 104 → 106 stress tests pendant la seule série du 24/11, jamais nettoyés) ; pendant une série, les comptes « Parcours … » des tests apparaissent parmi les comptes actifs (un seul reste après le nettoyage).
 - **Comportement attendu** : Chaque page du périmètre montre, avec le compte de démonstration de son rôle, un contenu réel et honnête (créé par l'interface), et aucune trace de test.
 - **Étapes pour reproduire** : Se connecter avec chaque compte de démonstration et ouvrir les pages citées ; requêtes SQL de 09 § 3.
@@ -205,7 +205,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Gateway, Marchés
 - **Route** : /markets
 - **Catégorie** : PERFORMANCE
-- **Statut** : Suspecté
+- **Statut** : Ouvert (lot 3, performance : non commencé, la Formation, EXT-239, passe avant ; le budget de requêtes et l'absence de 429 restent vérifiés à chaque série)
 - **Comportement observé** : Premier chargement de Marchés : 20 à 22 logos /api/v1/market/public/logos/{s} sans jeton, comptés sur le quota « api » de l'adresse IP (rafale 80, 20/s), le même que /auth/refresh.
 - **Comportement attendu** : Des images statiques hors limiteur, ou une seule requête.
 - **Étapes pour reproduire** : task requests:measure -- sortie.jsonl trader : ligne « premier chargement /markets », champ anonymousPaths.
@@ -220,7 +220,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Portefeuilles (performance), IA (signaux)
 - **Route** : /dashboard, /portfolios/:portfolioId, /markets/:symbol
 - **Catégorie** : PERFORMANCE
-- **Statut** : Confirmé
+- **Statut** : Ouvert (lot 3, performance : non commencé ; aucune réponse 504 dans les quatre séries réelles d'EXT-240, toutes vertes)
 - **Comportement observé** : Au repos : GET /api/v1/ai/market-signals/KO 1,4 s puis 3,6 s. Pendant la série réelle (charge 33, swap 12,4 Go) : GET /api/v1/portfolios/{id}/performance 36,9 s puis 10,4 s et GET /api/v1/ai/market-signals/AIR 10,3 s → 504 du gateway (délai de réponse 10 s) ; le parcours trading.spec.ts:89 a échoué sur l'erreur 504 affichée dans la console.
 - **Comportement attendu** : Ces routes restent sous la seconde, ou leur calcul est fait en tâche de fond et mis en cache.
 - **Étapes pour reproduire** : Lire les journaux du gateway (status 504, durationMs) du 24/11 09:36 et 09:48 ; appeler market-signals deux fois au repos.
@@ -235,7 +235,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Administration (statistiques)
 - **Route** : /admin/statistics, /dashboard (administrateur)
 - **Catégorie** : DATA
-- **Statut** : Confirmé
+- **Statut** : Corrigé (9c7d7b1a ; preuve : « Clients réels » 14 / 53 / 84 actifs au lieu de 122 / 1 365 / 3 232 ; population TEST à part ; 78 comptes supprimés par un administrateur restent comptés, sans preuve ; rapport EXT-240 § 5)
 - **Comportement observé** : GET /api/v1/admin/statistics?days=30 : population REAL = 122 clients actifs aujourd'hui, 1 365 sur 7 jours, 3 232 sur 30 jours ; DEMO = 2, 2, 135. La plateforme n'a aucun utilisateur humain en dehors des comptes de démonstration : ces « clients réels » sont les comptes « Parcours … » des séries (3 226 comptes supprimés en base). Le tableau de bord de l'administrateur affiche « Clients actifs aujourd'hui 124 » et « 1 367 sur 7 jours ».
 - **Comportement attendu** : Les comptes de parcours automatiques sont exclus ou forment leur propre population (« Tests »), et l'écran le dit.
 - **Étapes pour reproduire** : Ouvrir /admin/statistics, choisir « Clients réels » ; ou appeler l'API avec population=REAL.
@@ -250,7 +250,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Interface
 - **Route** : /dashboard, /markets, /strategies, /ai-agent
 - **Catégorie** : PERFORMANCE
-- **Statut** : Confirmé
+- **Statut** : Ouvert (lot 3, performance : non commencé ; les pages mesurées restent au-dessus du seuil de 90)
 - **Comportement observé** : Médianes du 24/11 (machine calme) : tableau de bord 91, Marchés 94, Stratégies 94, Agent IA 94 (Trader 97 ce jour-là, 93 la veille) ; cause : temps de blocage 273 à 339 ms (exécution JS : chunk commun 509 Ko, 94 à 115 fichiers, 6 à 9 tâches longues). Accueil public et /admin/statistics : voir 05 § 5 bis.
 - **Comportement attendu** : 95 ou plus.
 - **Étapes pour reproduire** : task lighthouse:session -- /dashboard (et les trois autres) ; lire total-blocking-time et bootup-time.
@@ -265,7 +265,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Tableau de bord
 - **Route** : /dashboard
 - **Catégorie** : PERFORMANCE
-- **Statut** : Confirmé
+- **Statut** : Ouvert (lot 3, performance : non commencé ; avec trois instruments suivis, le tableau de bord du trader est à 15 requêtes au premier écran, à la limite du budget)
 - **Comportement observé** : 14 au premier écran, 17 page entière (24/11) : portefeuille 5, Arène 2, Académie 2, Salle des jeux 1, bandeau 2, coque 2.
 - **Comportement attendu** : Une marge confortable sous 15.
 - **Étapes pour reproduire** : task requests:measure -- sortie.jsonl trader.
@@ -295,7 +295,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Déploiement
 - **Route** : toutes
 - **Catégorie** : SECURITY
-- **Statut** : Confirmé
+- **Statut** : Ouvert (HSTS et APP_ENV=production relèvent d'un déploiement hors du poste de développement ; aucun tel déploiement dans EXT-240)
 - **Comportement observé** : Strict-Transport-Security: max-age=0 ; core-api APP_ENV=development (route interne de création de comptes de démonstration active, non routée).
 - **Comportement attendu** : Acceptable sur localhost (ADR-005 § 3) ; à changer pour tout déploiement réel.
 - **Étapes pour reproduire** : curl -skI https://localhost:5443/ ; docker exec floorlight-core-api-1 printenv APP_ENV.
@@ -325,7 +325,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : En-tête
 - **Route** : toutes les pages de l'application
 - **Catégorie** : UX
-- **Statut** : Confirmé
+- **Statut** : Corrigé (679eee3e ; preuve : à 1 440 px, « Dali » visible ; rapport EXT-240 § 5)
 - **Comportement observé** : Libellé visible seulement si la barre du haut fait ≥ 88 rem (DaliButton.tsx:31) ; à 1 440 px (portable 13") : étincelle violette sans info-bulle. Le profil montre ses initiales (compréhensible).
 - **Comportement attendu** : Une action principale nommée, ou une info-bulle au survol et au focus.
 - **Étapes pour reproduire** : Ouvrir /dashboard à 1 440 px.
@@ -340,7 +340,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : IA (prédiction)
 - **Route** : /markets/:symbol (prédiction)
 - **Catégorie** : DATA
-- **Statut** : Confirmé
+- **Statut** : Corrigé en partie (504744b2 ; l'intervalle est nommé par sa couverture mesurée, « 69 % (80 % visés) » ; pas de calibration, qui demanderait un nouvel entraînement ; rapport EXT-240 § 5)
 - **Comportement observé** : KO, modèle v116 : intervalLevel 0,8 ; intervalCoverage mesurée 0,686 sur 885 prédictions hors échantillon (les cinq modèles entre 0,686 et 0,719).
 - **Comportement attendu** : Un intervalle dont la couverture mesurée est proche du niveau annoncé, ou annoncé à son niveau mesuré.
 - **Étapes pour reproduire** : GET /api/v1/ai/predictions/KO → prediction.model.scores[].intervalCoverage.
@@ -460,7 +460,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Marchés (places)
 - **Route** : /markets/places
 - **Catégorie** : UX
-- **Statut** : Confirmé
+- **Statut** : Corrigé (2bbf5895 ; preuve : 0 px de débordement à 320 px sur /markets/places ; rapport EXT-240 § 5)
 - **Comportement observé** : task audit:site : débordement de 8 px (visiteur) et 6 px (client, administrateur) à 320 px sur /markets/places. Rien à 390 px et au-dessus (captures, 05 § 4).
 - **Comportement attendu** : Aucun défilement horizontal, même à 320 px (petits téléphones).
 - **Étapes pour reproduire** : Ouvrir /markets/places à 320 px de large.
@@ -475,7 +475,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Données de marché (sources officielles)
 - **Route** : /admin/market-data, /dashboard (administrateur)
 - **Catégorie** : DATA
-- **Statut** : Confirmé
+- **Statut** : Ouvert (reporté : demande un nouveau téléchargement planifié de trois jeux ; les indicateurs restent datés par leur période et le tableau de bord le signale)
 - **Comportement observé** : GET /api/v1/market/data-sources : ECB_DATA, BIS_STATISTICS, OECD_DATA à l'état LATE, relevées le 04/11/2026 (« importées à la demande, pas en continu ») ; le tableau de bord de l'administrateur affiche « Sources à revoir : 3 ».
 - **Comportement attendu** : Une réimportation planifiée, ou une cadence affichée qui explique l'âge des données.
 - **Étapes pour reproduire** : Ouvrir /dashboard avec l'administrateur ; /admin/market-data, onglet Sources.
@@ -490,7 +490,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Tableau de bord
 - **Route** : /dashboard (trader)
 - **Catégorie** : UX
-- **Statut** : Confirmé
+- **Statut** : Corrigé (fc913e00 ; preuve : « +0,55 % depuis l'ouverture », deux décimales partout ; rapport EXT-240 § 5)
 - **Comportement observé** : Carte « P&L total » : « +25,29 USD · 0,0 % depuis l'ouverture » ; carte « Valeur du portefeuille » : « +25,29 USD (+0,03 %) ».
 - **Comportement attendu** : Même nombre de décimales pour la même grandeur ; jamais « 0,0 % » pour un portefeuille (docs/02 § 11).
 - **Étapes pour reproduire** : Ouvrir /dashboard (trader, portefeuille de concours).
@@ -505,7 +505,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Trader
 - **Route** : /trade
 - **Catégorie** : UX
-- **Statut** : Confirmé
+- **Statut** : Corrigé (3271175f ; preuve : à 1 440 × 900, feu de risque au-dessus du pied fixe, 812 px contre 830 px ; rapport EXT-240 § 5)
 - **Comportement observé** : Le ticket défile dans son propre cadre ; son pied fixe (« Total estimé », « Acheter ») recouvre le cadre « Feu de risque » à l'état initial (capture trader-trader-1440, zone agrandie).
 - **Comportement attendu** : Le feu de risque visible avant le bouton d'achat sur un portable de 13 pouces (l'objectif de la page est « acheter ou vendre, après un contrôle du risque »).
 - **Étapes pour reproduire** : Ouvrir /trade à 1 440 × 900.
@@ -520,7 +520,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Interface (cohérence)
 - **Route** : /stress-testing, /stress-testing/*
 - **Catégorie** : UX
-- **Statut** : Confirmé
+- **Statut** : Corrigé (2ee4e435 ; preuve : « Lancer le test » en bleu ; fil d'Ariane des pages filles gardé selon ADR-105 D2 ; rapport EXT-240 § 5)
 - **Comportement observé** : Stress testing : la grande tuile « Lancer le test » est verte (le vert est réservé aux gains, pertes et sens d'ordre, docs/02 § 17) ; les pages du stress testing gardent un fil d'Ariane complet (« Accueil › Risk & Quant Lab › … ») alors que les autres pages ont un sur-titre de rubrique depuis EXT-236-R2.
 - **Comportement attendu** : Bouton principal bleu ; même en-tête partout.
 - **Étapes pour reproduire** : Ouvrir /stress-testing et /stress-testing/published.
@@ -535,7 +535,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Historique
 - **Route** : /transactions
 - **Catégorie** : UX
-- **Statut** : Confirmé
+- **Statut** : Corrigé (cc5b959d ; preuve : colonne Frais aux décimales de la devise, détail exact gardé ; rapport EXT-240 § 5)
 - **Comportement observé** : « 3,32235 USD », « 2,0875 USD », « 10,0485 USD », « 0,00 USD » dans la même colonne ; le journal du portefeuille arrondit ces frais au centime (−3,32 ; −5,14).
 - **Comportement attendu** : Montants à 2 décimales en USD (F-TRD-03) et même précision dans une colonne.
 - **Étapes pour reproduire** : Ouvrir /transactions (trader).
@@ -550,7 +550,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Nginx (web)
 - **Route** : /robots.txt (et tout fichier absent)
 - **Catégorie** : TECH DEBT
-- **Statut** : Confirmé
+- **Statut** : Corrigé (2bbf5895 ; preuve : robots.txt réel, Lighthouse SEO 100 ; repli vers l'application non restreint, écrit ; rapport EXT-240 § 5)
 - **Comportement observé** : GET https://localhost:5443/robots.txt → 200 text/html (le document de l'application) ; Lighthouse SEO « robots.txt is not valid » sur les 17 pages mesurées (SEO 91-92).
 - **Comportement attendu** : Un robots.txt explicite (Disallow pour l'application connectée) ; 404 pour un fichier statique absent.
 - **Étapes pour reproduire** : curl -sk -i https://localhost:5443/robots.txt
@@ -580,7 +580,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Administration (statistiques)
 - **Route** : /admin/statistics
 - **Catégorie** : UX
-- **Statut** : Confirmé
+- **Statut** : Corrigé (68b432b3 ; preuve : Lighthouse accessibilité 100 sur /admin/statistics ; rapport EXT-240 § 5)
 - **Comportement observé** : Lighthouse accessibilité 99 : heading-order, un h3 (« text-lg ») sans h2 avant lui ; performance 88 mesurée sous une charge de 16 (nouvelle mesure sur machine calme : 09 § 8.6).
 - **Comportement attendu** : Titres h1 → h2 → h3 ; accessibilité 100.
 - **Étapes pour reproduire** : Lighthouse sur /admin/statistics (compte administrateur).
@@ -610,7 +610,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Portefeuilles
 - **Route** : /portfolios
 - **Catégorie** : UX
-- **Statut** : Confirmé
+- **Statut** : Corrigé (cdafa3c5 ; preuve : axe, 0 label-content-name-mismatch sur /portfolios ; rapport EXT-240 § 5)
 - **Comportement observé** : axe (audit du site, client, thème réel) : label-content-name-mismatch sur /portfolios ; PortfolioCard.tsx:111 : aria-label « Afficher « nom » » alors que le texte visible du portefeuille choisi est « Affiché ».
 - **Comportement attendu** : Le nom accessible contient le texte visible (« Affiché : nom »).
 - **Étapes pour reproduire** : axe sur /portfolios avec un portefeuille choisi.
