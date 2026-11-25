@@ -5,6 +5,34 @@
 
 ---
 
+## 25/11/2026 (matin) — Formation : l'Arène (EXT-239, PR 3 sur 4)
+
+Branche `feat/ext239-arene`, partie de `main` `0c807bd6` : PR #102 fusionnée, arbre identique au commit vérifié `ea23e2fb`. Décisions : ADR-106 D12 à D14. Rapport : § 3.
+
+### Fait
+
+- Arène :
+  - concours en premier, sous les onglets ;
+  - statut de participation (mon classement, concours ouverts, seul bouton plein « Trader dans « … » ») ;
+  - cartes avec l'état des inscriptions, la durée, « Inscrit », « Trader dans ce concours » ;
+  - les cinq étapes à côté de la liste, sans « vous êtes ici » faux ;
+  - le calcul du score avec un exemple inventé et annoncé comme tel ;
+  - la formule relue dans le code et `docs/formules.md` (identique).
+- Critique du relecteur n° 3 : 6–7,5 → 7,5–8 → 8 à 8,5, sauf l'action principale (7,5). Corrigé après la troisième itération, sans nouvelle note : le bouton est passé dans le statut. L'écart est noté au rapport.
+- Lighthouse : décalage de 0,063 trouvé et corrigé (statut déplacé en tête de l'onglet) ; ensuite médiane 96, accessibilité 100, décalage 0.
+
+### Règle de disque changée (demande du 25/11/2026)
+
+- Jusqu'à la fin de la mission, le seuil avant une construction d'image passe de **15 Go à 10 Go** libres.
+- Garde-fous :
+  - mesure avant chaque construction, `docker builder prune -f` après ;
+  - sous 10 Go, retrait une par une, sur une liste explicite, des étiquettes `retour-*` / `en-ligne-*` des PR fusionnées (sauf le retour de la PR en cours et les images en service) ;
+  - sous 6 Go, plus aucune construction ni série.
+- Avant ce changement, un retrait d'étiquettes par motif avait été refusé par le contrôle des permissions. Le retrait d'une liste explicite (web et core-api EXT-239 a, EXT-240 e à h, hors `ext240c`/`ext240d`) a ensuite été fait une par une : 12,7 → 13,3 Go.
+- Un autre projet de la machine (une construction `vite build`) a fait monter la charge à 23 : un de mes contrôles a été interrompu (code 137). J'ai attendu que la charge repasse sous 10 avant la construction.
+
+---
+
 ## 25/11/2026 (matin) — Formation : la Salle des jeux (EXT-239, PR 2 sur 4)
 
 Branche `feat/ext239-salle-des-jeux`, partie de `main` `81f929ec` : PR #101 fusionnée, arbre identique au commit vérifié `e2bd0487`. Décisions : ADR-106 D8 à D11. Rapport : § 2.

@@ -353,11 +353,188 @@ Au total, les 314 tests du périmètre sont verts sur la même image.
 - **Raison d'une fermeture décidée par l'administration pour un joueur :** le serveur dit seulement « fermé ». L'écran dit la règle générale, « S'ouvre après le niveau N ».
 - **Marchés d'un scénario fictif ou simulé :** seules les crises réelles ont des places de cotation ; les autres n'en affichent pas.
 
+## 3. Arène (`/arena`, PR `feat/ext239-arene`)
+
+### 3.1 Audit de la page avant refonte
+
+Captures : [`avant/arene-1440.webp`](../captures/design/serie-106/avant/arene-1440.webp), [`avant/arene-390.webp`](../captures/design/serie-106/avant/arene-390.webp).
+
+- **Hiérarchie :**
+  - titre, badge « Simulé », grande photo ;
+  - le volet « Comprendre l'Arène » ;
+  - les onglets (Concours, Défis et badges, Salle des jeux) ;
+  - puis, dans l'onglet Concours, cinq grandes cartes d'étapes **avant** la liste.
+- **« Vous êtes ici » :** marqué sur « Choisir », même pour un joueur déjà inscrit à un concours en cours.
+- **Cartes de concours :** période, capital, inscrits, date limite d'inscription, ma participation. Il manquait la durée, l'état des inscriptions dit en clair et le chemin pour trader dans son concours.
+- **Score :** formule et départage dans un panneau à droite ; ni exemple ni « pourquoi ».
+- **Inchangés :**
+  - page d'un concours : présentation, dates, règles, garde-fous, ma participation, annonces, classement en direct ou final et sa date ;
+  - onglets Défis et Salle des jeux ;
+  - éditeur et publication du formateur ;
+  - états vide et erreur.
+
+### 3.2 Matrice de conservation
+
+| Avant | Après | Vérifié par |
+|---|---|---|
+| Titre « Arène des traders », badge Simulé | Identiques ; rubrique « Formation », bouton « Salle des jeux » (si le rôle peut l'ouvrir) | tests unitaires |
+| Volet « Comprendre l'Arène » (réponses et « Pourquoi chaque choix ») | Identique, sous le calcul du score (onglet Concours) ou sous les onglets (autres onglets) | test unitaire |
+| Les 5 étapes d'un concours (texte de core-api) | Identiques, à côté de la liste : frise si la place le permet, une par ligne sinon ; aucune étape marquée sur la liste | test unitaire |
+| Onglets Concours, Défis et badges, Salle des jeux (`?onglet=`), selon le rôle | Identiques | tests unitaires, e2e |
+| Carte de concours (région nommée par son titre) : statut, période, description, capital, inscrits, date limite, ma participation, « Voir le classement » / « Voir les règles », « S'inscrire à … », « Publier », « Modifier » | Identique, plus : « Inscrit », état des inscriptions en clair, durée, « Trader dans ce concours » pendant le concours | e2e `arena.spec.ts`, `demo-story.spec.ts`, tests unitaires |
+| Calendrier par mois, concours passés | Identiques | tests unitaires |
+| Avis « Vous suivez les concours sans y concourir » (formateur) | Identique, plus la même phrase dans le statut | tests unitaires |
+| « Comment se joue le classement » : formule, R, DDmax, départage | Identique, plus « Pourquoi le risque compte » et un exemple inventé, annoncé comme tel | test unitaire |
+| Page d'un concours | Inchangée (son étape réelle reste marquée) | `CompetitionPage.test.tsx`, e2e |
+
+**Rien n'a disparu :**
+
+- les concours, leurs dates, règles et actions ;
+- le classement et la formule ;
+- les défis, les badges et le classement de la Salle des jeux ;
+- la gestion du formateur.
+
+### 3.3 Architecture visuelle finale
+
+Les quatre zones de la demande (§ 6.1) :
+
+1. **En-tête, puis statut de participation** en tête de l'onglet Concours, avec le seul bouton plein de la page : « Trader dans « … » », quand je suis inscrit à un concours en cours. Le statut lit la même liste que l'onglet et arrive avec elle, sans rien pousser (§ 3.8).
+2. **La liste des concours** (prioritaire), juste sous les onglets.
+3. **À droite à partir de 1 280 px**, après la liste plus étroit :
+   - comment participer (les cinq étapes) ;
+   - le calcul du score ;
+   - le guide complet replié.
+4. **Le classement de chaque concours**, sur sa page (« Voir le classement », « Mon classement »).
+
+Le seul bouton plein (`primaryActionOf`, testé) :
+
+- trader le premier concours en cours où je suis inscrit, depuis le bandeau ;
+- sinon, s'inscrire au premier concours ouvert, sur sa carte.
+
+### 3.4 Composants
+
+- **Créés :**
+  - `ParticipationStatus` ;
+  - `utils/competition-text.ts` : `durationText`, `SIMULATION_NOTE`, `primaryActionOf`, avec leurs tests.
+- **Modifiés :** `ArenaPage`, `CompetitionCard`, `CompetitionsSection`, `ArenaTabGuide` (frise compacte), `ScoreExplanation`, `utils/arena-steps.ts` (étape de la liste retirée).
+- **Réutilisés sans changement :** `WorkspaceHeader`, `Tabs`, `DataBadge`, `Formula`, `TermLabel`, `ButtonLink`, `ArenaGuideCard`, `StatusPill`, `useCompetitions`, la page d'un concours.
+- **Aucune requête de plus :** le statut lit la même liste que l'onglet.
+
+### 3.5 Captures avant/après
+
+| | Avant | Après |
+|---|---|---|
+| 1 440 px, page | [avant](../captures/design/serie-106/avant/arene-1440.webp) | [après](../captures/design/serie-106/apres/arene-1440.webp) |
+| 1 440 px, premier écran | [avant](../captures/design/serie-106/avant/arene-1440-ecran.webp) | [après](../captures/design/serie-106/apres/arene-1440-ecran.webp) |
+| 390 px, page | [avant](../captures/design/serie-106/avant/arene-390.webp) | [après](../captures/design/serie-106/apres/arene-390.webp) |
+| 390 px, premier écran | [avant](../captures/design/serie-106/avant/arene-390-ecran.webp) | [après](../captures/design/serie-106/apres/arene-390-ecran.webp) |
+| 1 024 et 768 px | — | [1 024](../captures/design/serie-106/apres/arene-1024.webp), [768](../captures/design/serie-106/apres/arene-768.webp) |
+
+Hauteur : 1 397 → 1 825 px à 1 440 px ; 2 250 → 3 344 px à 390 px. Ce qui s'ajoute : le statut, les états des cartes, l'exemple, le « pourquoi » ; plus étroit, les étapes passent sous la liste.
+
+### 3.6 Cinq différences visibles (où les voir)
+
+1. **En-tête** (haut de page). Avant : titre et photo. Après : « Formation », icône trophée, titre et badge « Simulé », bouton « Salle des jeux ».
+2. **Statut de participation, nouveau** (en tête de l'onglet Concours) :
+   - « Inscrit à « Concours de la promotion » » et « Mon classement » ;
+   - « 1 concours accepte encore votre inscription : s'inscrire à « Concours de démonstration » » ;
+   - le seul bouton plein, « Trader dans « Concours de la promotion » ».
+3. **Concours d'abord, avec leur état réel** (colonne de gauche, sous les onglets). Avant, les cinq étapes passaient avant la liste. Après, chaque carte montre :
+   - l'état des inscriptions avec l'icône calendrier ;
+   - la durée et l'étiquette « Inscrit » ;
+   - « Trader dans ce concours ».
+
+   La phrase de simulation est dite une fois, sous la liste.
+4. **Étapes** (colonne de droite à 1 440 px). Avant : cinq cartes avec un « vous êtes ici » faux pour un joueur inscrit. Après : « 1. Choisir » … « 5. Finir », un verbe et une phrase par étape.
+5. **Calcul du score** (colonne de droite) :
+   - « Pourquoi le risque compte » ;
+   - un exemple inventé et annoncé comme tel (Joueur A et Joueur B, même rendement de 10 %, scores de 8 et 0 points, calcul détaillé) ;
+   - « En cas d'égalité ».
+
+### 3.7 Critique (relecteur n° 3, captures seules)
+
+| Critère | Itération 1 | Itération 2 | Itération 3 |
+|---|---|---|---|
+| Hiérarchie | 6,5 | 8 | **8** |
+| Séparation des sections | 7,5 | 8 | **8,5** |
+| Lisibilité | 7 | 8 | **8** |
+| Clarté de l'action principale | 6 | 7,5 | **7,5** |
+| Compréhension par un débutant | 7 | 8 | **8** |
+
+Ce qui a changé :
+
+- **Itération 1 → 2 :**
+  - concours avant les étapes ;
+  - « vous êtes ici » retiré de la liste ;
+  - « Mon classement » dans le statut ;
+  - « Trader dans ce concours » ;
+  - frise sans écrasement ;
+  - phrase de simulation dite une fois.
+- **Itération 2 → 3 :**
+  - un seul bouton plein ;
+  - lien vers le concours ouvert dans le statut ;
+  - « Comprendre l'Arène » sous le score.
+
+**Écart noté (trois itérations au plus).** À l'itération 3, l'action principale était notée 7,5 : le seul bouton plein était sur la deuxième carte, sous le premier écran à 1 440 et 768 px. Corrigé après l'itération 3, sans nouvelle note :
+
+- le bouton est passé dans le statut de participation (premier écran à toutes les largeurs, vérifié sur les captures) ;
+- le lien dit son action (« s'inscrire à … ») ;
+- les guillemets ne se séparent plus du titre.
+
+**Remarques non suivies, et pourquoi :**
+
+- le bouton « Salle des jeux » de l'en-tête mène à la salle elle-même ; l'onglet du même nom montre son classement ;
+- la barre d'onglets défile déjà au téléphone (composant commun) ;
+- le bas de la barre latérale est hors page.
+
+### 3.8 Responsive, accessibilité, performance
+
+| Contrôle | Résultat |
+|---|---|
+| Débordement horizontal à 390 et 320 px | 0 px (trader et formateur) |
+| axe (WCAG) | 0 violation, trader et formateur. Un lien dans une phrase, distingué par la couleur seule, a été trouvé en cours de route et souligné. |
+| Plus petit texte visible | 12 px. Le « 1 px » relevé est une espace sans largeur de la formule (KaTeX), pas un texte. |
+| Console | aucune erreur ni avertissement |
+| Requêtes, trader, premier affichage | 7, comme avant (le statut lit la liste de l'onglet), 0 réponse 429 |
+| Lighthouse téléphone | 1ʳᵉ mesure : performance 86, **décalage 0,063**. L'onglet était poussé par le statut placé au-dessus, qui arrivait après le guide (la machine était aussi chargée par un autre projet). Le statut a été déplacé en tête de l'onglet Concours : il arrive avec la liste, à la place de son squelette. Ensuite : **médiane 96** (passages 74/96/97), accessibilité **100**, décalage **0,000** ([rapport](../captures/design/serie-106/lighthouse/lighthouse-arena-mobile.report.html)) |
+
+### 3.9 Tests
+
+- **Ajoutés :**
+  - `competition-text.test.ts` (action principale, durée) ;
+  - `ArenaPage.test.tsx` : statut de participation, bouton du bandeau, carte (inscriptions, durée, capital virtuel, « Inscrit », « Trader dans ce concours »), phrase de simulation unique, calcul du score avec l'exemple et les égalités.
+- **Modifié :**
+
+| Test | Raison |
+|---|---|
+| `ArenaPage.test` « dit ce qu'est l'Arène… » | contenu changé : la liste ne marque plus « Choisir » comme étape en cours (fausse pour un joueur inscrit) ; le test vérifie les cinq étapes et l'absence de marque. La page d'un concours marque toujours la vraie étape (`CompetitionPage.test.tsx`, inchangé). |
+
+- **e2e :** aucun parcours n'a eu à changer. Les noms des cartes (régions), de « S'inscrire à … », « Voir le classement » et « En cours » sont gardés, et le premier lien de chaque carte mène toujours au concours.
+
+### 3.10 Mise en ligne et série réelle
+
+- **Mise en ligne :** `en-ligne-ext239c` (retour : `retour-ext239c`). Construite à 14,3 Go libres, puis reconstruite à 16,7 Go après la correction du décalage.
+- **Requêtes au premier affichage :** `/arena` 7, 0 réponse 429.
+- **Série `task test:e2e:stack` (sans argument), le 25/11/2026 à partir de 09:07 UTC :** **297 réussis, 9 échecs**, 8 non lancés, en 54,0 min ; garde 0.
+  - Aucun échec dans l'Académie, la Salle des jeux ou l'Arène. Les neuf sont ailleurs : limites de risque, risque, agent de trading, récit de la salle, deux ordres, sentiment, audit du site administrateur, stress test.
+  - Les symptômes sont ceux de la machine saturée par un autre projet : réponses 504, `net::ERR_NETWORK_CHANGED`, charge à 48, mémoire d'échange à 12,6 Go, une série de 54 min au lieu d'environ 40.
+- **Après la baisse de la charge sous 10 :**
+  - les huit fichiers rejoués : **30 réussis** (10,4 min), garde 0 ;
+  - `request-budget` seul : **8 réussis**, garde 0.
+
+Au total, tout le périmètre est vert sur la même image.
+
+### 3.11 Demandé mais sans donnée (Arène)
+
+- **Recherche et filtres dans le classement d'un concours :** le classement n'a ni recherche ni filtre côté serveur. Il rend tous les inscrits, avec leur rang et la ligne « (vous) ». Rien n'est ajouté.
+- **« Statut » d'un participant dans le classement :** le serveur ne donne pas de statut par ligne, en dehors de « (vous) » et de la fin du concours.
+- **Étape « vous êtes ici » sur la liste :** elle dépend de chaque concours. Elle n'est marquée que sur la page du concours, où elle est déduite de l'inscription et du statut.
+
 ## Parcours métier → test
 
 | Parcours | Test e2e |
 |---|---|
 | Lire une leçon → la valider | `e2e/academy.spec.ts`, « un nouvel élève valide une leçon par son quiz, puis passe l'évaluation finale » : quiz réussi, barre « 1 leçon validée sur 8 », leçon « Validée » dans la liste |
 | Lancer un niveau → bilan | `e2e/game-room.spec.ts`, « un élève réussit le premier niveau et entre au classement » : briefing, partie de 20 séances, rapport « Niveau réussi » et ses explications, retour à la salle (« Continuer avec le niveau 2 »), classement |
-| S'inscrire à un concours → classement | PR Arène |
+| S'inscrire à un concours → classement | `e2e/arena.spec.ts` : le formateur publie un concours, un apprenant s'y inscrit (« Inscrit le … » sur la carte), passe un ordre dans le portefeuille du concours, puis lit sa ligne « (vous) » au 1er rang du classement en direct ; `demo-story.spec.ts` (classement d'un concours de démonstration) |
 | Ouvrir un apprenant → export | PR Suivi des apprenants |

@@ -83,6 +83,23 @@ Un niveau verrouillé tient en une ligne (description sur deux lignes, trois au 
 
 « Mon classement » lit `GET /api/v1/arena/game-room/leaderboard`, ouvert à tous ceux qui peuvent ouvrir la salle (`game_room:play`, et les rôles de suivi). La page passe de 6 à 7 requêtes au premier affichage, sous le budget de 15. Le rang affiché est celui que core-api calcule ; le mode test n'y figure jamais.
 
+## D12 — Arène : la formule du score est celle du code
+
+`Standing.of` et `Leaderboard.rank` (core-api) appliquent `score = R − ½ × DDmax` : rendement depuis le départ, moins la moitié de la plus forte baisse depuis un plus haut, relevée à l'inscription, chaque heure et à la fin. Le classement va par score décroissant, puis rendement décroissant, puis inscription la plus ancienne. C'est la formule F-ARN-01 de `docs/formules.md`, la même que celle de la demande. L'écran l'affiche telle quelle (KaTeX) avec ses deux termes reliés au glossaire. L'exemple du panneau est **inventé** et le dit (« Exemple inventé pour l'explication ») : Joueur A, +10 % et 4 % de baisse, 8 points ; Joueur B, +10 % et 20 %, 0 point.
+
+## D13 — Arène : le statut de participation, sans requête de plus
+
+Le statut lit la liste des concours déjà demandée par l'onglet (même requête, même cache) :
+
+- les concours en cours ou à venir où je suis inscrit, et leur classement ;
+- ceux qui acceptent encore mon inscription.
+
+Inscrit à un concours en cours, le seul bouton plein de la page est là : « Trader dans « … » », vers le Trader ouvert sur le portefeuille du concours. C'est le même lien que « Passer un ordre » de la page du concours. Sinon, le bouton plein est « S'inscrire » sur la carte du premier concours ouvert (`primaryActionOf`).
+
+## D14 — Arène : les étapes à côté de la liste, sans « vous êtes ici » sur la liste
+
+La demande veut la liste des concours prioritaire et un parcours en cinq étapes. Les étapes vont dans la colonne de droite : une frise si leur zone fait au moins 56 rem, une étape par ligne sinon. Plus étroit, elles passent après la liste. « Choisir » n'est plus marqué « vous êtes ici » sur la liste : c'était faux pour un joueur déjà inscrit, et l'étape dépend de chaque concours. La page d'un concours garde la vraie étape (`competitionStep`).
+
 ## Conséquences
 
 - Tests modifiés (libellés changés ou contenu déplacé, liste complète dans le rapport) ; aucun test supprimé, affaibli ou sauté.
