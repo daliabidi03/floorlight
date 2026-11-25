@@ -61,7 +61,8 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
 
   return (
     <Card
-      title={`Cours de ${instrument.name}`}
+      // « Cours : Or », jamais « Cours de Or » : aucune élision à deviner (EXT-241, V-33)
+      title={`Cours : ${instrument.name}`}
       description={`En ${instrument.currency}, une bougie par ${choice.name}${period === "" ? "" : `, ${period}`}.`}
       actions={
         <div className="flex flex-wrap gap-2">

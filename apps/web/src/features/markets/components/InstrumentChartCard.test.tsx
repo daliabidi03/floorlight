@@ -67,7 +67,7 @@ async function openAirbus(
 }
 
 async function chartCard(): Promise<HTMLElement> {
-  const heading = await screen.findByRole("heading", { name: "Cours de Airbus" });
+  const heading = await screen.findByRole("heading", { name: "Cours : Airbus" });
   const card = heading.closest("section");
   if (card === null) {
     throw new Error("Carte du graphique introuvable");
