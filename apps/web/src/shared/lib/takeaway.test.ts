@@ -36,6 +36,18 @@ describe("ligne « À retenir » courte (EXT-87)", () => {
     );
   });
 
+  it("ne montre jamais une annonce sans sa réponse (EXT-241, V-28)", () => {
+    const gap =
+      "Écart de 3,0 points en défaveur de Banques conventionnelles tunisiennes (19), d'abord par : risque de crédit.";
+    const widest =
+      "Le plus grand écart : Banque nationale agricole, de 12,0 % à 9,0 % en fin de scénario, trois ans plus tard.";
+
+    expect(splitTakeaway(gap).visible).not.toMatch(/d'abord par\.$/);
+    expect(splitTakeaway(gap).visible).toContain("risque de crédit");
+    expect(splitTakeaway(widest).visible).not.toBe("Le plus grand écart.");
+    expect(splitTakeaway(widest).visible).toContain("Banque nationale agricole");
+  });
+
   it("passe une proposition trop courte et prend la suivante", () => {
     const text =
       "Call couvert : à l'échéance, elle gagne si le cours finit plus haut ; sinon la prime amortit la baisse";
