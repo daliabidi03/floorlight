@@ -5,6 +5,36 @@
 
 ---
 
+## 25/11/2026 (matin) — Formation : la Salle des jeux (EXT-239, PR 2 sur 4)
+
+Branche `feat/ext239-salle-des-jeux`, partie de `main` `81f929ec` : PR #101 fusionnée, arbre identique au commit vérifié `e2bd0487`. Décisions : ADR-106 D8 à D11. Rapport : § 2.
+
+### Fait
+
+- Salle des jeux :
+  - bandeau de progression avec le seul bouton principal (prochain niveau à jouer, d'après l'API) ;
+  - chapitres en grands groupes (progression, disponibilité) ;
+  - niveaux ouverts en cartes, verrouillés en lignes (« S'ouvre après le niveau N », règle réelle de market-engine) ;
+  - « Comment réussir un niveau ? » avec les trois types ;
+  - « Mon classement ».
+- Critique du relecteur n° 3 : 6–7 → 7–8 → **8 à 8,5 partout**.
+- Série réelle : 304 réussis, 2 échecs dus à la PR :
+  - un texte en double ;
+  - un **vrai défaut** : le classement lu avant une partie restait en cache. Corrigé par la relecture du classement après une partie jugée, avec un test qui reproduit.
+  - Rejoués verts (3), puis `request-budget` seul (8) ; garde 0.
+- Vérification :
+  - lint, typecheck, Vitest 1 902 (+1) ;
+  - Lighthouse `/game-room` : médiane 98, accessibilité 100, décalage 0 ;
+  - 7 requêtes, 0 × 429 ;
+  - 0 px de débordement ; axe 0.
+- Disque : 14,2 → 15,5 Go en retirant les étiquettes des lots fusionnés EXT-161 à EXT-229 (core-api, web), une par une.
+
+### Prochaine étape
+
+- PR 3 : Arène (`feat/ext239-arene`).
+
+---
+
 ## 25/11/2026 (nuit) — Formation : l'Académie (EXT-239, PR 1 sur 4)
 
 Branche `feat/ext239-academie`, partie de `main` `bd758280`. Décisions : ADR-106 (D0 à D7). Rapport : `docs/rapport/rapport-ext239.md` § 1.

@@ -1,49 +1,79 @@
-import { Trophy } from "lucide-react";
+import { Gamepad2, GraduationCap, Trophy } from "lucide-react";
 import { useSearchParams } from "react-router";
 
-import { formatNumber } from "@/shared/i18n/format";
+import { useCanOpen } from "@/features/auth/hooks/useCanOpen";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
-import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
-import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { useGameRoom } from "../hooks/useGameRoom";
 import { useStartGameRun } from "../hooks/useStartGameRun";
 import { GAME_ROOM_LEADERBOARD_PATH } from "../utils/game-room-paths";
+import { ChapterSection } from "./ChapterSection";
 import { GameBriefingModal } from "./GameBriefingModal";
-import { LevelCard } from "./LevelCard";
+import { GameRoomProgress } from "./GameRoomProgress";
+import { GameRoomRules } from "./GameRoomRules";
+import { GameRoomStanding } from "./GameRoomStanding";
 
 const SKELETON_CHAPTERS = 2;
 
 /**
- * La Salle des jeux (EXT-37 à EXT-41) : cinq chapitres de difficulté croissante, vingt niveaux.
- * Des crises réelles rejouées, des crises simulées, des mondes inventés : chacun dit sa nature.
+ * La Salle des jeux (EXT-37 à EXT-41, EXT-239 § 5) : cinq chapitres de difficulté croissante, vingt
+ * niveaux. Des crises réelles rejouées, des crises simulées, des mondes inventés : chacun dit sa
+ * nature. En haut, ma progression ; à côté des chapitres, les règles et mon classement.
  */
 export function GameRoomPage() {
+  const canOpen = useCanOpen();
   const { room, isLoading, error, retry } = useGameRoom();
   const starting = useStartGameRun();
   // Le briefing du niveau choisi (EXT-152) vit dans l'adresse : « Niveau suivant » y mène aussi
   const [params, setParams] = useSearchParams();
   const briefedCode = params.get("niveau");
+  // Le prochain niveau à s'ouvrir, dans l'ordre : le premier fermé qui n'est pas désactivé
+  const nextToOpenCode =
+    room?.chapters
+      .flatMap((chapter) => chapter.levels)
+      .find((level) => !level.isOpen && level.isEnabled)?.code ?? null;
   const briefed = room?.chapters
     .flatMap((chapter) => chapter.levels)
     .find((level) => level.code === briefedCode && level.isOpen);
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
+    <div className="flex flex-col gap-6">
+      <WorkspaceHeader
+        trail={[{ label: "Formation" }, { label: "Salle des jeux" }]}
+        icon={<Gamepad2 size={30} />}
+        iconTone="info"
         title="Salle des jeux"
-        description="Finissez chaque niveau en gain, sans dépasser la perte annoncée."
+        description="Entraînez-vous sur des scénarios de marché en temps accéléré : finissez chaque niveau en gain, sans dépasser la perte annoncée."
+        badges={
+          <span className="rounded-full border border-border px-2.5 py-0.5 text-xs text-text-muted">
+            Simulation éducative
+          </span>
+        }
         actions={
-          <ButtonLink
-            to={GAME_ROOM_LEADERBOARD_PATH}
-            variant="secondary"
-            icon={<Trophy size={16} aria-hidden="true" />}
-          >
-            Classement
-          </ButtonLink>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink
+              to={GAME_ROOM_LEADERBOARD_PATH}
+              variant="secondary"
+              size="sm"
+              icon={<Trophy size={16} aria-hidden="true" />}
+            >
+              Classement
+            </ButtonLink>
+            {canOpen("/academy") && (
+              <ButtonLink
+                to="/academy"
+                variant="secondary"
+                size="sm"
+                icon={<GraduationCap size={16} aria-hidden="true" />}
+              >
+                Académie
+              </ButtonLink>
+            )}
+          </div>
         }
       />
       {room?.isTester === true && (
@@ -70,48 +100,37 @@ export function GameRoomPage() {
       )}
       {room !== null && (
         <>
-          <Card>
-            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <dt className="text-sm text-text-muted">Score cumulé</dt>
-                <dd className="font-numeric text-2xl">{formatNumber(room.totalScore, 0)}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-text-muted">Niveaux réussis</dt>
-                <dd className="font-numeric text-2xl">
-                  {formatNumber(room.passedLevels, 0)} sur {formatNumber(room.levelCount, 0)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-text-muted">Pour réussir un niveau</dt>
-                <dd className="text-sm text-text">
-                  Finir en gain, sans perdre plus que la perte annoncée depuis le plus haut.
-                </dd>
-              </div>
-            </dl>
-          </Card>
-          {room.chapters.map((chapter) => (
-            <Card
-              key={chapter.number}
-              title={`Chapitre ${String(chapter.number)} : ${chapter.title}`}
-              description={chapter.summary}
-            >
-              <ol>
-                {chapter.levels.map((level) => (
-                  <LevelCard
-                    key={level.code}
-                    level={level}
-                    onStart={() => {
-                      setParams({ niveau: level.code });
-                    }}
-                    isStarting={starting.startingCode === level.code}
-                    isBusy={starting.startingCode !== null}
-                  />
-                ))}
-              </ol>
-            </Card>
-          ))}
-          <p className="text-sm text-text-muted">{room.disclaimer}</p>
+          <GameRoomProgress
+            room={room}
+            onPlay={(code) => {
+              setParams({ niveau: code });
+            }}
+          />
+          {/* Les chapitres d'abord, puis les règles et le classement ; sur grand écran, les
+              chapitres à gauche, les règles et le classement à droite. Les règles d'un niveau se
+              relisent aussi dans son briefing, avant chaque partie */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr]">
+            <div className="flex min-w-0 flex-col gap-6 xl:col-start-1 xl:row-span-2 xl:row-start-1">
+              {room.chapters.map((chapter) => (
+                <ChapterSection
+                  key={chapter.number}
+                  chapter={chapter}
+                  isTester={room.isTester}
+                  nextToOpenCode={nextToOpenCode}
+                  startingCode={starting.startingCode}
+                  onStart={(code) => {
+                    setParams({ niveau: code });
+                  }}
+                />
+              ))}
+            </div>
+            <div className="xl:col-start-2 xl:row-start-1">
+              <GameRoomRules room={room} />
+            </div>
+            <div className="xl:col-start-2 xl:row-start-2 xl:self-start">
+              <GameRoomStanding isTester={room.isTester} />
+            </div>
+          </div>
           {briefed !== undefined && (
             <GameBriefingModal
               key={briefed.code}

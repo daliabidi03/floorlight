@@ -56,6 +56,33 @@ Le panneau de Dali n'accepte pas de question préremplie (son état ne porte que
 
 Les tailles et espacements viennent de l'échelle de l'ADR-096 ; aucun jeton n'a manqué. Plus petit texte de la page : 12 px (sur-titre « Formation »), mesuré.
 
+## D8 — Salle des jeux : les états d'un niveau, ceux du serveur
+
+`GET /api/v1/market/game-room` donne, par niveau, `isOpen`, `isEnabled`, `isPassed`, `attempts` et `bestScore`, et pour la salle `isTester`. Six états (`levelStateOf`, testé) :
+
+| Écran | Donnée | Demande (§ 5.7) |
+|---|---|---|
+| « Réussi » | `isPassed` | Réussi |
+| « Pas encore réussi » | ouvert, `attempts` > 0 | Échoué (le serveur ne dit pas « échoué ») |
+| « Disponible » | ouvert, aucune partie | Disponible |
+| « Verrouillé » + « S'ouvre après le niveau N » | fermé, activé | Verrouillé, avec sa condition |
+| « Fermé pour l'instant par l'administration » | `isEnabled` faux | Verrouillé |
+| « Ouvert pour le test » | `isTester` | En mode test |
+
+**La condition de déblocage est celle du code.** `level_is_open` (market-engine, `domain/game_room.py`) ouvre un niveau quand le précédent, dans l'ordre 1 → 20, est réussi. L'administration peut aussi ouvrir ou fermer un niveau pour un joueur, et un scénario archivé ferme tout. Rien n'est inventé : pas de condition par chapitre, pas de score minimal. « En cours » n'est pas dans la réponse de la salle : il n'est pas affiché.
+
+## D9 — Salle des jeux : le prochain niveau, seul bouton principal
+
+Le bandeau propose le premier niveau ouvert et pas encore réussi (`nextLevelToPlay`), avec « Commencer » pour un premier jeu et « Continuer » ensuite. Il ouvre le même briefing que la carte. Les boutons des niveaux deviennent secondaires : un seul bouton plein par page (docs/02 §11). Le nom du bouton diffère de « Jouer le niveau N : … » : deux boutons ne portent jamais le même nom.
+
+## D10 — Salle des jeux : niveaux verrouillés en lignes, chapitres d'abord sur écran étroit
+
+Un niveau verrouillé tient en une ligne (description sur deux lignes, trois au téléphone) ; un niveau ouvert est une carte. La raison du verrouillage est à l'écran pour le prochain niveau à s'ouvrir, et au lecteur d'écran pour tous. Sa répétition sur 17 lignes masquait l'essentiel (relecture, itération 2). Sous 1 280 px, les chapitres viennent avant les règles et le classement : la demande veut que la zone des niveaux soit la plus importante, et les règles d'un niveau sont redites dans son briefing.
+
+## D11 — Salle des jeux : un résumé du classement, une requête de plus
+
+« Mon classement » lit `GET /api/v1/arena/game-room/leaderboard`, ouvert à tous ceux qui peuvent ouvrir la salle (`game_room:play`, et les rôles de suivi). La page passe de 6 à 7 requêtes au premier affichage, sous le budget de 15. Le rang affiché est celui que core-api calcule ; le mode test n'y figure jamais.
+
 ## Conséquences
 
 - Tests modifiés (libellés changés ou contenu déplacé, liste complète dans le rapport) ; aucun test supprimé, affaibli ou sauté.

@@ -62,6 +62,8 @@ export function gameRunHandlers(
 export function gameRoomHandlers(room: GameRoomResponse = FAKE_ROOM): Record<string, FakeHandler> {
   return {
     "GET /api/v1/market/game-room": () => jsonResponse(200, room),
+    // Le résumé du classement de la salle (EXT-239 § 5.1)
+    "GET /api/v1/arena/game-room/leaderboard": () => jsonResponse(200, FAKE_GAME_LEADERBOARD),
     "POST /api/v1/market/game-room/levels/marche-tranquille/runs": () =>
       jsonResponse(201, FAKE_GAME_STARTED),
     "POST /api/v1/market/game-room/levels/etude-de-marche/runs": () =>

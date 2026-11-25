@@ -1,151 +1,222 @@
-import { CircleCheck, Lock, Play, RotateCcw } from "lucide-react";
+import { CircleCheck, CirclePlay, FlaskConical, Lock, Play, RotateCcw } from "lucide-react";
 import { Link } from "react-router";
 
+import { scenarioImage } from "@/features/scenarios/utils/scenario-images";
 import { formatNumber, formatRate } from "@/shared/i18n/format";
 import type { GameLevelResponse } from "@/shared/lib/api/generated/market-engine";
 import { classNames } from "@/shared/lib/class-names";
+import { ArchivePicture } from "@/shared/ui/ArchivePicture";
 import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
 
-import { scenarioImage } from "@/features/scenarios/utils/scenario-images";
-import { ArchivePicture } from "@/shared/ui/ArchivePicture";
-
 import { natureBadgeOf } from "../utils/game-labels";
+import {
+  LEVEL_STATE_LABELS,
+  type LevelState,
+  levelStateOf,
+  lockReasonOf,
+} from "../utils/level-state";
 
 const IMAGE_SIZE = 56;
 
+/** L'état d'un niveau : une icône et un mot, jamais la couleur seule (WCAG 1.4.1). */
+const STATE_STYLES: Record<LevelState, { icon: typeof Lock; className: string }> = {
+  PASSED: { icon: CircleCheck, className: "border-gain/50 text-gain-text" },
+  TRIED: { icon: RotateCcw, className: "border-warning/60 text-text" },
+  OPEN: { icon: CirclePlay, className: "border-accent/60 text-accent-text" },
+  LOCKED: { icon: Lock, className: "border-border text-text-muted" },
+  DISABLED: { icon: Lock, className: "border-border text-text-muted" },
+  TEST: { icon: FlaskConical, className: "border-info/60 text-text" },
+};
+
+function LevelStateChip({ state }: { state: LevelState }) {
+  const { icon: Icon, className } = STATE_STYLES[state];
+  return (
+    <span
+      className={classNames(
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs whitespace-nowrap",
+        className,
+      )}
+    >
+      <Icon size={14} aria-hidden="true" />
+      {state === "DISABLED"
+        ? "Fermé pour l'instant par l'administration"
+        : LEVEL_STATE_LABELS[state]}
+    </span>
+  );
+}
+
+/** Les places où se cotent les instruments d'une crise réelle (EXT-26), chacune un lien. */
+function LevelPlaces({ level }: { level: GameLevelResponse }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      <dt className="text-text-muted">Cotés à</dt>
+      <dd>
+        {level.places.map((place, index) => (
+          <span key={place.mic}>
+            {index > 0 && ", "}
+            <Link
+              to={`/markets/places/${place.mic}`}
+              className="text-text underline decoration-border underline-offset-2 hover:text-accent-text"
+            >
+              {place.city}
+              <span className="sr-only"> ({place.name})</span>
+            </Link>
+          </span>
+        ))}
+      </dd>
+    </div>
+  );
+}
+
+/** Un niveau fermé, en ligne compacte : il se lit, il ne se joue pas encore (EXT-239 § 5.6). */
+function LockedLevelRow({
+  level,
+  state,
+  isNextToOpen,
+}: {
+  level: GameLevelResponse;
+  state: LevelState;
+  isNextToOpen: boolean;
+}) {
+  return (
+    <li
+      data-audit-content=""
+      className="flex flex-col gap-2 rounded-field border border-border/70 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-4 md:col-span-2"
+    >
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 w-7 shrink-0 text-right font-numeric text-sm text-text-muted"
+        >
+          {level.position}
+        </span>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h3 className="leading-snug font-medium text-text-muted">
+            <span className="sr-only">Niveau {level.position} :</span> {level.title}
+          </h3>
+          <p className="line-clamp-3 text-sm text-text-muted sm:line-clamp-2">{level.summary}</p>
+          <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
+            <div className="flex gap-1.5">
+              <dt className="text-text-muted">Perte maximale autorisée</dt>
+              <dd className="font-numeric">{formatRate(level.maxDrawdown, 0)}</dd>
+            </div>
+            {level.places.length > 0 && <LevelPlaces level={level} />}
+          </dl>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 pl-10 sm:justify-end sm:pl-0">
+        <DataBadge kind={natureBadgeOf(level.nature)} />
+        <LevelStateChip state={state} />
+        {/* La raison à l'écran pour le prochain niveau à s'ouvrir ; pour les autres, son chapitre
+            la dit déjà, et le lecteur d'écran la lit sur chaque ligne */}
+        {state === "LOCKED" && (
+          <span className={isNextToOpen ? "text-xs whitespace-nowrap text-text" : "sr-only"}>
+            {lockReasonOf(level)}
+          </span>
+        )}
+      </div>
+    </li>
+  );
+}
+
 /**
- * Un niveau, une ligne du chapitre (EXT-40) : son rang dans l'ordre, sa nature, la perte maximale
- * annoncée au départ, les places de ses instruments pour une crise réelle (EXT-26) ; fermé tant que
- * le précédent n'est pas réussi, avec son meilleur score une fois réussi.
+ * Un niveau (EXT-40, EXT-239 § 5.6) : son rang, sa vignette, sa nature (Fictif, Simulé, Historique
+ * réel), la perte maximale annoncée au départ, les places de ses instruments pour une crise réelle
+ * (EXT-26), son état pour ce joueur et l'action. Fermé, il tient en une ligne avec la raison réelle
+ * de sa fermeture ; ouvert, c'est une carte avec son bouton (secondaire : le bouton principal de la
+ * page est dans le bandeau de progression).
  */
 export function LevelCard({
   level,
+  isTester,
+  isNextToOpen,
   onStart,
   isStarting,
   isBusy,
 }: {
   level: GameLevelResponse;
+  isTester: boolean;
+  /** Le premier niveau verrouillé, dans l'ordre : le prochain à s'ouvrir. */
+  isNextToOpen: boolean;
   onStart: () => void;
   isStarting: boolean;
   isBusy: boolean;
 }) {
-  const isLocked = !level.isOpen;
+  const state = levelStateOf(level, isTester);
+  if (!level.isOpen) {
+    return <LockedLevelRow level={level} state={state} isNextToOpen={isNextToOpen} />;
+  }
   return (
     <li
       data-audit-content=""
-      className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-[2rem_minmax(0,1fr)_auto]"
+      className={classNames(
+        "flex flex-col gap-3 rounded-card border bg-surface-1 p-4",
+        level.isPassed ? "border-gain/40" : "border-border",
+      )}
     >
-      <span
-        aria-hidden="true"
-        className={classNames(
-          "inline-flex size-8 items-center justify-center rounded-full border font-numeric text-sm",
-          level.isPassed
-            ? "border-gain bg-gain/10 text-gain-text"
-            : isLocked
-              ? "border-border text-text-muted"
-              : "border-accent text-accent-text",
-        )}
-      >
-        {level.position}
-      </span>
-      <div className="flex min-w-0 gap-4">
-        <div className={classNames("hidden sm:block", isLocked && "opacity-60")}>
+      <div className="flex gap-3">
+        <div className="shrink-0">
           <ArchivePicture slug={scenarioImage(level.scenarioCode)} size={IMAGE_SIZE} />
         </div>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h3 className={classNames("font-medium", isLocked ? "text-text-muted" : "text-text")}>
-              <span className="sr-only">Niveau {level.position} :</span> {level.title}
-            </h3>
+        <div className="flex min-w-0 flex-col gap-1">
+          <p aria-hidden="true" className="font-numeric text-xs text-text-muted">
+            Niveau {level.position}
+          </p>
+          <h3 className="leading-snug font-medium text-text">
+            <span className="sr-only">Niveau {level.position} :</span> {level.title}
+          </h3>
+          <div className="flex flex-wrap items-center gap-2">
             <DataBadge kind={natureBadgeOf(level.nature)} />
+            <LevelStateChip state={state} />
           </div>
-          <p className="mt-1 max-w-prose text-sm text-text-muted">{level.summary}</p>
-          <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            <div className="flex gap-1.5">
-              <dt className="text-text-muted">Perte maximale autorisée</dt>
-              <dd className="font-numeric">{formatRate(level.maxDrawdown, 0)}</dd>
-            </div>
-            {level.bestScore !== null && (
-              <div className="flex gap-1.5">
-                <dt className="text-text-muted">Meilleur score</dt>
-                <dd className="font-numeric">{formatNumber(level.bestScore, 0)}</dd>
-              </div>
-            )}
-            {level.attempts > 0 && (
-              <div className="flex gap-1.5">
-                <dt className="text-text-muted">Parties</dt>
-                <dd className="font-numeric">{formatNumber(level.attempts, 0)}</dd>
-              </div>
-            )}
-            {level.places.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                <dt className="text-text-muted">Cotés à</dt>
-                <dd>
-                  {level.places.map((place, index) => (
-                    <span key={place.mic}>
-                      {index > 0 && ", "}
-                      <Link
-                        to={`/markets/places/${place.mic}`}
-                        className="text-text underline decoration-border underline-offset-2 hover:text-accent-text"
-                      >
-                        {place.city}
-                        <span className="sr-only"> ({place.name})</span>
-                      </Link>
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            )}
-          </dl>
         </div>
       </div>
-      <div className="col-start-2 flex flex-wrap items-center gap-3 md:col-start-3 md:row-start-1 md:justify-end md:self-center">
-        {isLocked ? (
-          <p className="flex items-center gap-2 text-sm text-text-muted">
-            <Lock size={16} aria-hidden="true" className="shrink-0" />
-            {level.isEnabled ? (
-              <>
-                Fermé
-                <span className="sr-only"> : s'ouvre quand le niveau précédent est réussi.</span>
-              </>
-            ) : (
-              "Fermé pour l'instant par l'administration"
-            )}
-          </p>
-        ) : (
-          <>
-            {level.isPassed && (
-              <p className="flex items-center gap-2 text-sm text-gain-text">
-                <CircleCheck size={16} aria-hidden="true" className="shrink-0" />
-                Réussi
-              </p>
-            )}
-            <Button
-              variant={level.isPassed ? "secondary" : "primary"}
-              onClick={onStart}
-              disabled={isBusy}
-              icon={
-                level.isPassed ? (
-                  <RotateCcw size={16} aria-hidden="true" />
-                ) : (
-                  <Play size={16} aria-hidden="true" />
-                )
-              }
-            >
-              {isStarting ? (
-                "Préparation…"
-              ) : (
-                <>
-                  {level.isPassed ? "Rejouer" : "Jouer"}{" "}
-                  <span className="sr-only">
-                    le niveau {level.position} : {level.title}
-                  </span>
-                </>
-              )}
-            </Button>
-          </>
+      <p className="text-sm text-text-muted">{level.summary}</p>
+      <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <div className="flex gap-1.5">
+          <dt className="text-text-muted">Perte maximale autorisée</dt>
+          <dd className="font-numeric">{formatRate(level.maxDrawdown, 0)}</dd>
+        </div>
+        {level.bestScore !== null && (
+          <div className="flex gap-1.5">
+            <dt className="text-text-muted">Meilleur score</dt>
+            <dd className="font-numeric">{formatNumber(level.bestScore, 0)}</dd>
+          </div>
         )}
+        {level.attempts > 0 && (
+          <div className="flex gap-1.5">
+            <dt className="text-text-muted">Parties</dt>
+            <dd className="font-numeric">{formatNumber(level.attempts, 0)}</dd>
+          </div>
+        )}
+        {level.places.length > 0 && <LevelPlaces level={level} />}
+      </dl>
+      <div className="mt-auto pt-1">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={onStart}
+          disabled={isBusy}
+          icon={
+            level.isPassed ? (
+              <RotateCcw size={16} aria-hidden="true" />
+            ) : (
+              <Play size={16} aria-hidden="true" />
+            )
+          }
+        >
+          {isStarting ? (
+            "Préparation…"
+          ) : (
+            <>
+              {level.isPassed ? "Rejouer" : "Jouer"}{" "}
+              <span className="sr-only">
+                le niveau {level.position} : {level.title}
+              </span>
+            </>
+          )}
+        </Button>
       </div>
     </li>
   );

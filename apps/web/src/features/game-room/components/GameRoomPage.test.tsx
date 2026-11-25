@@ -11,6 +11,7 @@ import {
   sentJson,
 } from "@/test/fake-api";
 import {
+  FAKE_GAME_LEADERBOARD,
   FAKE_GAME_PASSED,
   FAKE_ROOM,
   FAKE_ROOM_AFTER_PASS,
@@ -39,7 +40,10 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Salle des jeux" })).toBeVisible();
     await screen.findByRole("region", { name: "Chapitre 1 : Premiers réflexes" });
     // Les titres de la page seulement : ceux des groupes de la barre latérale sont hors de <main>
-    const chapters = within(screen.getByRole("main")).getAllByRole("heading", { level: 2 });
+    // Les règles et le classement ont aussi leur titre (EXT-239 § 5.1) : on compte les chapitres
+    const chapters = within(screen.getByRole("main"))
+      .getAllByRole("heading", { level: 2 })
+      .filter((heading) => heading.textContent.startsWith("Chapitre"));
     expect(chapters.map((heading) => heading.textContent)).toEqual(
       FAKE_ROOM.chapters.map((chapter) => `Chapitre ${String(chapter.number)} : ${chapter.title}`),
     );
@@ -71,11 +75,16 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
       await screen.findByRole("button", { name: "Jouer le niveau 1 : Le marché tranquille" }),
     ).toBeEnabled();
     expect(screen.getAllByRole("button", { name: /^Jouer le niveau/ })).toHaveLength(1);
-    // Un niveau fermé le dit, et pourquoi, aux lecteurs d'écran aussi
-    expect(screen.getAllByText("Fermé")).toHaveLength(FAKE_ROOM.levelCount - 1);
-    expect(screen.getAllByText(": s'ouvre quand le niveau précédent est réussi.")).toHaveLength(
+    // Un niveau fermé le dit, et pourquoi (EXT-239 § 5.7 : « Verrouillé », la règle réelle :
+    // « S'ouvre après le niveau N »)
+    expect(screen.getAllByText("Verrouillé")).toHaveLength(FAKE_ROOM.levelCount - 1);
+    expect(screen.getAllByText(/^S'ouvre après le niveau \d+\.$/)).toHaveLength(
       FAKE_ROOM.levelCount - 1,
     );
+    // Le seul bouton principal : le prochain niveau à jouer, donné par l'état des niveaux
+    expect(
+      screen.getByRole("button", { name: "Commencer avec le niveau 1 : Le marché tranquille" }),
+    ).toBeVisible();
     expect(screen.getByText("0 sur 20")).toBeVisible();
   });
 
@@ -138,6 +147,36 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeVisible();
   });
 
+  it("dit comment réussir un niveau, avec les pertes autorisées lues sur les niveaux (EXT-239 § 5.4)", async () => {
+    open();
+
+    const rules = await screen.findByRole("region", { name: "Comment réussir un niveau ?" });
+    const losses = FAKE_ROOM.chapters.flatMap((chapter) =>
+      chapter.levels.map((level) => level.maxDrawdown),
+    );
+    const percent = (value: number) => `${String(Math.round(value * 100))}\\s%`;
+    expect(rules).toHaveTextContent(
+      new RegExp(
+        `de ${percent(Math.min(...losses))} à ${percent(Math.max(...losses))} selon les niveaux`,
+      ),
+    );
+    expect(rules).toHaveTextContent("Virtuel : aucun argent réel n'est engagé");
+    expect(rules).toHaveTextContent("Simulation éducative — pas un conseil en investissement.");
+    // Mon rang, tel que core-api le donne, et le classement complet dans l'Arène
+    const standing = screen.getByRole("region", { name: "Mon classement" });
+    const me = FAKE_GAME_LEADERBOARD.me;
+    expect(
+      await within(standing).findByText(
+        me === null
+          ? "Pas encore classé : réussissez un niveau pour entrer au classement."
+          : new RegExp(`^Rang ${String(me.rank)} sur ${String(FAKE_GAME_LEADERBOARD.playerCount)}`),
+      ),
+    ).toBeVisible();
+    expect(
+      within(standing).getByRole("link", { name: "Voir le classement complet" }),
+    ).toHaveAttribute("href", "/arena?onglet=salle-des-jeux");
+  });
+
   it("dit à l'administrateur qu'il teste hors classement, et pourquoi un niveau désactivé est fermé", async () => {
     const [chapter, ...others] = FAKE_ROOM.chapters;
     if (chapter === undefined) {
@@ -160,5 +199,8 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
     expect(await screen.findByText("Mode test de l'administration")).toBeVisible();
     expect(screen.getByText(/ne comptent jamais dans le classement/)).toBeVisible();
     expect(screen.getByText("Fermé pour l'instant par l'administration")).toBeVisible();
+    // En test, les niveaux ouverts le disent, et le classement ne compte pas ces parties
+    expect(screen.getAllByText("Ouvert pour le test").length).toBeGreaterThan(0);
+    expect(await screen.findByText("Mode test : vos parties ne sont pas classées.")).toBeVisible();
   });
 });
