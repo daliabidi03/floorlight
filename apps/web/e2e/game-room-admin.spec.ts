@@ -29,7 +29,7 @@ test.describe("Salle des jeux administrée (plateforme réelle)", () => {
     const player = await playerContext.newPage();
     const prefix = `suivi${String(Date.now() % 1_000_000)}`;
     await signInAsNewClient(player, prefix);
-    await expect(await levelRow(player, THIRD_LEVEL)).toContainText("Fermé");
+    await expect(await levelRow(player, THIRD_LEVEL)).toContainText("Verrouillé");
 
     const adminContext = await browser.newContext();
     const admin = await adminContext.newPage();
@@ -58,7 +58,7 @@ test.describe("Salle des jeux administrée (plateforme réelle)", () => {
     );
     await panel.getByLabel("Accès au niveau 3 pour ce joueur").selectOption("order");
     await closed;
-    await expect(await levelRow(player, THIRD_LEVEL)).toContainText("Fermé");
+    await expect(await levelRow(player, THIRD_LEVEL)).toContainText("Verrouillé");
 
     expect(adminProblems).toEqual([]);
     await playerContext.close();
