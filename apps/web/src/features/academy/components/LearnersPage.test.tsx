@@ -2,7 +2,10 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { LearnerResponse } from "@/shared/lib/api/generated/core-api";
+import type {
+  ClassroomOverviewResponse,
+  LearnerResponse,
+} from "@/shared/lib/api/generated/core-api";
 import { fakeProgress } from "@/test/fake-academy";
 import { type FakeHandler, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
 import { jsonResponse, renderAppAt } from "@/test/render";
@@ -28,10 +31,28 @@ const NEWCOMER: LearnerResponse = {
   lastActivityAt: null,
 };
 
+/** Les indicateurs de la classe, tels que core-api les calcule (`/learners/overview`). */
+const OVERVIEW: ClassroomOverviewResponse = {
+  learnerCount: 2,
+  activeLearnerCount: 1,
+  activeWindowDays: 7,
+  strugglingFailedQuizzes: 3,
+  courses: [],
+  struggling: [
+    {
+      userId: "a1",
+      displayName: "Amira",
+      failedQuizCount: 3,
+      lastActivityAt: AMIRA.lastActivityAt,
+    },
+  ],
+};
+
 function platform(handlers: Record<string, FakeHandler> = {}) {
   return stubPlatform({
     ...sessionHandlers(fakeAccount({ roles: ["INSTRUCTOR"] })),
     "GET /api/v1/learners": () => jsonResponse(200, { learners: [AMIRA, NEWCOMER] }),
+    "GET /api/v1/learners/overview": () => jsonResponse(200, OVERVIEW),
     "GET /api/v1/learners/a1/learning-progress": () => jsonResponse(200, fakeProgress()),
     ...handlers,
   });
@@ -46,7 +67,7 @@ describe("Suivi des apprenants (ADR-027 D5)", () => {
     platform();
     await renderAppAt("/academy/learners");
 
-    const table = await screen.findByRole("table", { name: "Élèves et leur apprentissage" });
+    const table = await screen.findByRole("table", { name: "Apprenants et leur apprentissage" });
     const amira = within(table).getByRole("link", { name: "Amira" });
     expect(amira).toHaveAttribute("href", "/academy/learners/a1");
     expect(amira.closest("tr")).toHaveTextContent("6");
@@ -54,7 +75,8 @@ describe("Suivi des apprenants (ADR-027 D5)", () => {
     expect(newcomer).toHaveTextContent("Démonstration");
     expect(newcomer).toHaveTextContent("Rien encore");
 
-    await userEvent.type(screen.getByLabelText("Rechercher un élève"), "amira");
+    // Libellé de la demande (EXT-239 § 7.4) : « Rechercher un apprenant »
+    await userEvent.type(screen.getByLabelText("Rechercher un apprenant"), "amira");
     expect(within(table).queryByText("Démo Élève 007")).not.toBeInTheDocument();
 
     await userEvent.click(within(table).getByRole("link", { name: "Amira" }));
@@ -63,6 +85,30 @@ describe("Suivi des apprenants (ADR-027 D5)", () => {
     ).toBeInTheDocument();
     // La vue de l'élève, dite pour le formateur
     expect(await screen.findByText("Cet élève n'a encore passé aucun quiz.")).toBeInTheDocument();
+  });
+
+  it("montre les indicateurs de core-api, filtre par activité, compte les résultats et exporte (EXT-239 § 7)", async () => {
+    platform();
+    await renderAppAt("/academy/learners");
+
+    const classroom = await screen.findByRole("region", { name: "La classe en un coup d'œil" });
+    expect(await within(classroom).findByText("En difficulté")).toBeVisible();
+    expect(classroom).toHaveTextContent("lecture, quiz ou exercice ces 7 derniers jours");
+    expect(classroom).toHaveTextContent("au moins 3 quiz tentés sans réussite");
+    // Le total, dans l'en-tête ; l'export, action de l'en-tête
+    expect(screen.getByText("2 apprenants")).toBeVisible();
+    const table = await screen.findByRole("table", { name: "Apprenants et leur apprentissage" });
+    expect(within(table).getByText("En difficulté")).toBeVisible();
+    expect(
+      screen.getByText(/^2 apprenants affichés, le plus récemment actif en tête/),
+    ).toBeVisible();
+    // Le filtre « En difficulté » vient de la liste de core-api ; le compte suit, et se réinitialise
+    await userEvent.click(screen.getByRole("radio", { name: "En difficulté" }));
+    expect(screen.getByText(/^1 apprenant affiché sur 2/)).toBeVisible();
+    expect(within(table).queryByText("Démo Élève 007")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Réinitialiser" }));
+    expect(screen.getByText(/^2 apprenants affichés/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Exporter en CSV" })).toBeEnabled();
   });
 
   it("dit une erreur et propose de réessayer", async () => {

@@ -5,6 +5,48 @@
 
 ---
 
+## 25/11/2026 (après-midi) — Formation : le Suivi des apprenants (EXT-239, PR 4 sur 4) et clôture d'EXT-239
+
+Branche `feat/ext239-suivi-apprenants`, partie de `main` `bab8912a` (PR #103 fusionnée, arbre identique au commit vérifié). Décisions : ADR-106 D15 à D17, conséquences écrites. Rapport : § 4, puis § 5 à 8 (section 13, mesures, limitations, questions du jury).
+
+### Fait
+
+- Suivi des apprenants :
+  - un en-tête commun avec le total, et l'export CSV comme action principale ;
+  - « La classe en un coup d'œil » : apprenants, actifs et en difficulté, calculés par core-api (`/api/v1/learners/overview`) ; fenêtre et seuil lus dans la réponse, aucune valeur supposée ;
+  - un filtre d'activité (Tous, Actifs, Inactifs, En difficulté), la recherche et la réinitialisation, avec le compte des lignes affichées ;
+  - le tableau : le plus récemment actif en tête, 10 lignes par page (fini les lignes cachées dans la zone de défilement), étiquettes « Actif » et « En difficulté » ;
+  - l'export reprend exactement les lignes affichées.
+- Tests :
+  - ajoutés : `learner-activity.test.ts`, de nouveaux cas dans `LearnersPage.test.tsx`, et dans `e2e/learning-content.spec.ts` l'export téléchargé et lu ;
+  - deux tests modifiés pour des libellés (« élève » → « apprenant »), listés au rapport § 4.9 ;
+  - aucun test supprimé, affaibli ou sauté.
+- Critique du relecteur n° 3 sur captures seules : finale 8 · 8 · 8 · 8,5 · 8.
+- Lighthouse téléphone (formateur) : décalage de 0,067 trouvé puis corrigé ; ensuite médiane 95, accessibilité 100, décalage 0,004. 6 requêtes, 0 × 429, 0 px de débordement à 390 et 320 px, axe 0.
+- Mise en ligne `en-ligne-ext239d` (retour `retour-ext239d`), construite au-dessus de 10 Go libres, `docker builder prune -f` ensuite.
+- Séries réelles :
+  - 1ʳᵉ série : arrêtée au temps de réponse (95ᵉ centile 450 ms, charge 22) ;
+  - 2ᵉ série : 288 réussis, 13 échecs hors de la Formation (504 en rafales, « connection timeout expired » PostgreSQL, charge 34 à 43, échange 16 Go sur 17, `vitest` d'un autre projet) ;
+  - rejeux des fichiers en échec, charge sous 10 : 27/32, puis 19/22, puis 14/14 ;
+  - `request-budget` seul : 8/8 ;
+  - garde de provenance à 0 partout.
+- ADR-106 complet (D0 à D17, conséquences), rapport complet, matrice EXT-239 ✅.
+
+### En cours
+
+- Aucune : PR #104 fusionnée après relecture de son contenu. L'arbre de `main` est identique au dernier commit de la branche, dont le code est celui mis en ligne et vérifié.
+
+### Prochaine étape
+
+- Attendre votre accord pour la suite.
+
+### Problèmes ouverts
+
+- Tunnel des enseignants sans réponse depuis la mise en ligne `ext239d` (environ 11:45 UTC). C'est le transfert de port de VS Code : à relancer depuis le panneau « Ports » (port 5443, public).
+- Machine partagée avec un autre projet : séries rejouées par fichiers. Une série complète d'un seul tenant, sur une machine calme, reste à faire (ADR-032).
+
+---
+
 ## 25/11/2026 (matin) — Formation : l'Arène (EXT-239, PR 3 sur 4)
 
 Branche `feat/ext239-arene`, partie de `main` `0c807bd6` : PR #102 fusionnée, arbre identique au commit vérifié `ea23e2fb`. Décisions : ADR-106 D12 à D14. Rapport : § 3.
