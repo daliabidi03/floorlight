@@ -38,8 +38,7 @@ final class RecentResults<K, V> {
     V get(K request, Supplier<V> calculation) {
         Instant now = clock.instant();
         CompletableFuture<V> mine = new CompletableFuture<>();
-        Entry<V> entry = entries.compute(
-                request, (key, kept) -> isUsable(kept, now) ? kept : new Entry<>(mine, now));
+        Entry<V> entry = entries.compute(request, (key, kept) -> isUsable(kept, now) ? kept : new Entry<>(mine, now));
         if (entry.result() == mine) {
             calculate(request, entry, calculation);
         }
