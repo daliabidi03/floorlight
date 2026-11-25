@@ -51,7 +51,7 @@ export function placeHubs(places: PublicPlaceResponse[]): PlaceHub[] {
 /** Pastilles sous la carte : les villes vivantes seulement, les autres sont dans la liste (EXT-73). */
 export const MAX_CITY_CHIPS = 12;
 
-/** Le nombre de places ouvertes d'une ville. */
+/** Le nombre de marchés ouverts d'une ville (places boursières, contrats à terme, gré à gré). */
 export function openPlaceCount(hub: PlaceHub): number {
   return hub.places.filter((place) => place.sessionState === "OPEN").length;
 }
@@ -75,16 +75,20 @@ export function citiesByName(hubs: PlaceHub[]): PlaceHub[] {
   return [...hubs].sort((first, second) => first.city.localeCompare(second.city, "fr"));
 }
 
-/** « 0 place ouverte sur 1 » : les places ouvertes d'une ville, en toutes lettres. */
+/**
+ * « 0 marché ouvert sur 1 » : les marchés ouverts d'une ville, en toutes lettres. La carte compte des
+ * marchés, pas seulement des places boursières : changes, emprunts d'État et contrats à terme s'y
+ * ajoutent (EXT-241, ADR-108 D1).
+ */
 export function openPlacesText(hub: PlaceHub): string {
   const open = openPlaceCount(hub);
-  return `${String(open)} ${open > 1 ? "places ouvertes" : "place ouverte"} sur ${String(hub.places.length)}`;
+  return `${String(open)} ${open > 1 ? "marchés ouverts" : "marché ouvert"} sur ${String(hub.places.length)}`;
 }
 
-/** « New York : 1 ouverte sur 8 » : une ville dans la liste déroulante, courte et en mots. */
+/** « New York : 1 ouvert sur 8 » : une ville dans la liste déroulante, courte et en mots. */
 export function cityOptionText(hub: PlaceHub): string {
   const open = openPlaceCount(hub);
-  return `${hub.city} : ${String(open)} ${open > 1 ? "ouvertes" : "ouverte"} sur ${String(hub.places.length)}`;
+  return `${hub.city} : ${String(open)} ${open > 1 ? "ouverts" : "ouvert"} sur ${String(hub.places.length)}`;
 }
 
 /** Marchés de gré à gré, sans lieu unique : montrés sous la carte. */
@@ -125,8 +129,8 @@ export function planetTakeaway(places: PublicPlaceResponse[], userTimezone: stri
   const open = places.filter((place) => place.sessionState === "OPEN").length;
   const count =
     open === 0
-      ? `aucune place n'est ouverte en ce moment (${String(places.length)} suivies)`
-      : `${String(open)} place${open > 1 ? "s" : ""} sur ${String(places.length)} ${open > 1 ? "sont ouvertes" : "est ouverte"} en ce moment`;
+      ? `aucun marché n'est ouvert en ce moment (${String(places.length)} suivis)`
+      : `${String(open)} marché${open > 1 ? "s" : ""} sur ${String(places.length)} ${open > 1 ? "sont ouverts" : "est ouvert"} en ce moment`;
   const next = nextOpening(places);
   if (next === null) {
     return `${count}.`;

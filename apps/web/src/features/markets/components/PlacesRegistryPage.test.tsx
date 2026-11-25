@@ -91,6 +91,21 @@ describe("toutes les places du monde (EXT-24, EXT-25)", () => {
     );
   });
 
+  it("dit ce que la planète compte de plus, et lit chaque fuseau en clair (EXT-241, V-01, V-03)", async () => {
+    stubRegistry();
+    await renderAppAt("/markets/places");
+
+    const table = await screen.findByRole("table", { name: "Places boursières du monde" });
+    expect(
+      screen.getByText(
+        /La planète compte aussi les changes, les emprunts d'État et les contrats à terme/,
+      ),
+    ).toBeInTheDocument();
+    const paris = within(table).getByRole("row", { name: /Euronext Paris/ });
+    expect(paris).toHaveTextContent(/UTC\+[12], heure d.Europe centrale/);
+    expect(table).not.toHaveTextContent(/Europe\/Paris|Asia\/Amman/);
+  });
+
   it("filtre par pays et par état", async () => {
     stubRegistry();
     await renderAppAt("/markets/places");
@@ -113,6 +128,12 @@ describe("toutes les places du monde (EXT-24, EXT-25)", () => {
       await screen.findByRole("heading", { level: 1, name: /Amman Stock Exchange/ }),
     ).toBeInTheDocument();
     expect(screen.getByText(/aucune source gratuite et autorisée/)).toBeInTheDocument();
+    // Le fuseau en clair, jamais l'identifiant technique « Asia/Amman » (V-03)
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /En savoir plus : Amman Stock Exchange/ }));
+    expect(await screen.findByText(/fuseau UTC\+3/)).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("Asia/Amman");
     expect(screen.getByText(/aucune liste officielle gratuite/)).toBeInTheDocument();
     expect(screen.getByText(/ne devine pas l'état de cette place/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Ouvrir le site officiel/ })).toHaveAttribute(

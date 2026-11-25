@@ -32,7 +32,7 @@ test.describe("la planète des marchés", () => {
 
     const planet = page.getByRole("region", { name: "La planète des marchés" });
     await expect(
-      planet.getByRole("img", { name: /places de cotation ouvertes sur/ }),
+      planet.getByRole("img", { name: /marchés ouverts sur/ }),
     ).toBeVisible();
     await expect(planet.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
     await expect(planet).toContainText("À retenir");
@@ -81,7 +81,7 @@ test.describe("la planète des marchés", () => {
 
     release();
     await expect(
-      planet.getByRole("img", { name: /places de cotation ouvertes sur/ }),
+      planet.getByRole("img", { name: /marchés ouverts sur/ }),
     ).toBeVisible();
     await page.waitForTimeout(500);
 
@@ -94,7 +94,7 @@ test.describe("la planète des marchés", () => {
   }) => {
     await page.goto("/discover");
     const planet = page.getByRole("region", { name: "La planète des marchés" });
-    const map = planet.getByRole("img", { name: /places de cotation ouvertes sur/ });
+    const map = planet.getByRole("img", { name: /marchés ouverts sur/ });
     await expect(map).toBeVisible();
     await page.waitForLoadState("networkidle");
     await startRenderingWatch(page);

@@ -40,7 +40,10 @@ class PublicFiguresResponse(CamelModel):
     instruments: int = Field(description="Instruments actifs du catalogue, indices compris")
     tradable: int = Field(description="Instruments négociables (hors indices)")
     by_asset_class: list[AssetClassCount]
-    places: int = Field(description="Places de cotation")
+    places: int = Field(
+        description="Places boursières du registre public (celles qui ont des données) : le "
+        "nombre de la page des places"
+    )
     official_sources: int = Field(description="Institutions publiques dont les données sont citées")
     catalogue_built_at: datetime = Field(description="Date de construction du catalogue, en UTC")
 

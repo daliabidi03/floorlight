@@ -4,6 +4,7 @@ import {
   formatDate,
   formatDateTime,
   formatDayWithWeekday,
+  formatTimeZoneName,
 } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Card } from "@/shared/ui/Card";
@@ -28,7 +29,7 @@ export function TradingHoursCard({ market }: { market: MarketResponse }) {
   return (
     <Card
       title="Horaires de séance"
-      description={`${market.name}, heure locale de la place (${market.timezone}).`}
+      description={`${market.name}, heure locale de la place (${formatTimeZoneName(market.timezone)}).`}
     >
       <p className="flex flex-wrap items-center gap-2 text-sm">
         <SessionStateBadge state={market.sessionState} />
@@ -41,7 +42,7 @@ export function TradingHoursCard({ market }: { market: MarketResponse }) {
           <time dateTime={market.nextChangeAt} className="font-numeric text-text">
             {formatDateTime(market.nextChangeAt, timezone)}
           </time>{" "}
-          (votre fuseau : {timezone})
+          (votre fuseau : {formatTimeZoneName(timezone)})
         </span>
       </p>
       <p className="mt-4 text-sm text-text-muted">

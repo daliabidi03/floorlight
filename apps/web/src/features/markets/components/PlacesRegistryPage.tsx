@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import type { RegisteredPlaceResponse } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
-import { formatDate, formatPlainNumber } from "@/shared/i18n/format";
+import { formatDate, formatPlainNumber, formatTimeZoneName } from "@/shared/i18n/format";
 import { Card } from "@/shared/ui/Card";
 import { DataTable } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -14,6 +14,7 @@ import { TextField } from "@/shared/ui/TextField";
 import { TogglePill } from "@/shared/ui/TogglePill";
 
 import { usePlaceRegistry } from "../hooks/usePlaceRegistry";
+import { SESSION_STATE_LABELS } from "../utils/labels";
 import { countryName, filterPlaces } from "../utils/place-registry";
 import { PlaceStateMark } from "./PlaceStateMark";
 
@@ -57,6 +58,10 @@ export function PlacesRegistryPage() {
           description={`Registre construit le ${formatDate(registry.builtAt)}.`}
         >
           <div className="flex flex-col gap-4">
+            {/* Les autres pages comptent ces mêmes places ; la planète, des marchés (ADR-108 D1) */}
+            <p className="text-sm text-text-muted">
+              La planète compte aussi les changes, les emprunts d'État et les contrats à terme.
+            </p>
             <div
               role="group"
               aria-label="Filtres des places"
@@ -94,7 +99,9 @@ export function PlacesRegistryPage() {
               rows={shown}
               getRowId={(place) => place.mic}
               csvFileName="places-boursieres"
-              csvOnlyColumns={[{ header: "Fuseau", value: (place) => place.timezone }]}
+              csvOnlyColumns={[
+                { header: "Fuseau", value: (place) => formatTimeZoneName(place.timezone) },
+              ]}
               emptyState={
                 <EmptyState
                   title="Aucune place ne correspond"
@@ -116,10 +123,10 @@ export function PlacesRegistryPage() {
                   render: (place) => (
                     <span className="flex flex-col">
                       {countryName(place.countryCode)}
-                      {/* « America/New_York » n'a pas d'espace : il se coupe plutôt que de pousser
-                      la page sur le côté à 320 px (AUD-27) */}
+                      {/* Le fuseau en clair, jamais « America/New_York » (EXT-241, V-03) ; un nom
+                      long se coupe plutôt que de pousser la page sur le côté à 320 px (AUD-27) */}
                       <span className="text-xs text-text-muted [overflow-wrap:anywhere]">
-                        {place.timezone}
+                        {formatTimeZoneName(place.timezone)}
                       </span>
                     </span>
                   ),
@@ -131,7 +138,10 @@ export function PlacesRegistryPage() {
                   header: "État",
                   render: (place) => <PlaceStateMark state={place.sessionState} />,
                   sortValue: (place) => place.sessionState ?? "",
-                  csvValue: (place) => place.sessionState ?? "",
+                  csvValue: (place) =>
+                    place.sessionState === null
+                      ? "Horaires non connus"
+                      : SESSION_STATE_LABELS[place.sessionState],
                 },
                 {
                   key: "index",

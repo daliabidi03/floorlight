@@ -19,6 +19,7 @@ from app.api.dependencies import (
     PublicResponses,
 )
 from app.api.home_snapshots import MACRO_KEY, calendar_key
+from app.api.place_registry import Registry
 from app.api.problems import VALIDATION_RESPONSES
 from app.api.public_cache import PRICES_MAX_AGE_SECONDS, REFERENCE_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
@@ -38,6 +39,7 @@ from app.schemas.public_market import (
 )
 from app.services.data_source_repository import DataSourceRepository
 from app.services.news_service import NewsQuery
+from app.services.place_registry_service import PlaceRegistryService
 from app.services.public_provenance import (
     BOND_SOURCE_CODES,
     catalogue_built_at,
@@ -61,15 +63,24 @@ router = APIRouter(prefix=f"{API_PREFIX}/public", tags=["Public"])
     dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
 def get_public_figures(
-    catalogue: Catalogue, clock: MarketClock, sources: DataSources, responses: PublicResponses
+    catalogue: Catalogue,
+    clock: MarketClock,
+    sources: DataSources,
+    registry: Registry,
+    responses: PublicResponses,
 ) -> PublicFiguresResponse:
     return responses.get_or_compute(
-        "figures", REFERENCE_MAX_AGE_SECONDS, lambda: _public_figures(catalogue, clock, sources)
+        "figures",
+        REFERENCE_MAX_AGE_SECONDS,
+        lambda: _public_figures(catalogue, clock, sources, registry),
     )
 
 
 def _public_figures(
-    catalogue: Catalogue, clock: MarketClock, sources: DataSourceRepository
+    catalogue: Catalogue,
+    clock: MarketClock,
+    sources: DataSourceRepository,
+    registry: PlaceRegistryService,
 ) -> PublicFiguresResponse:
     instruments = catalogue.search_instruments(None, None)
     counts = Counter(instrument.asset_class for instrument in instruments)
@@ -89,7 +100,8 @@ def _public_figures(
             for asset_class in AssetClass
             if counts[asset_class] > 0
         ],
-        places=len(catalogue.describe_markets(clock())),
+        # Les places de la page « Places boursières du monde » : un seul nombre partout (EXT-241)
+        places=len(registry.places(clock())),
         official_sources=len(sources.find_official()),
         catalogue_built_at=catalogue_built_at(),
     )

@@ -92,6 +92,32 @@ describe("accueil : résumé des marchés et économie (EXT-90)", () => {
     ).toBeInTheDocument();
   });
 
+  it("sans baisse parmi les obligations mesurées, le dit sans laisser croire au marché entier (EXT-241, V-10)", async () => {
+    const bond = fakeOverviewItem({
+      symbol: "BUND-2056",
+      name: "Bund 3 % 2056",
+      assetClass: "BOND",
+      provider: "OFFICIAL_CURVE",
+      unit: "EUR",
+      hasSyntheticHistory: false,
+    });
+    stubPlatform({
+      ...ANONYMOUS_HANDLERS,
+      ...homePlatform({
+        "GET /api/v1/market/public/overview/movers": () =>
+          jsonResponse(200, fakeMovers({ gainers: [bond], losers: [], mostVolatile: [bond] })),
+      }),
+    });
+    await renderAppAt("/");
+
+    const losers = await screen.findByRole("region", {
+      name: "Plus fortes baisses des obligations",
+    });
+    expect(
+      within(losers).getByText("Aucune obligation mesurée en baisse aujourd'hui."),
+    ).toBeInTheDocument();
+  });
+
   it("donne les chiffres officiels de chaque zone, avec période et source liée", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homePlatform() });
     await renderAppAt("/");

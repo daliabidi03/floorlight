@@ -98,6 +98,24 @@ export function formatZone(value: Date, timeZone?: string): string {
   return parts.find((part) => part.type === "timeZoneName")?.value ?? "";
 }
 
+/**
+ * Un fuseau en clair → « UTC−3, heure normale d’Argentine », jamais l'identifiant technique
+ * « America/Argentina/Buenos_Aires » (EXT-241, V-03). Le décalage est celui du jour `at` (heure
+ * d'été comprise) ; le nom est celui que le navigateur donne en français.
+ */
+export function formatTimeZoneName(timeZone: string, at: Date = new Date()): string {
+  const part = (style: "shortOffset" | "longGeneric") =>
+    new Intl.DateTimeFormat(LOCALE, { timeZone, timeZoneName: style })
+      .formatToParts(at)
+      .find((each) => each.type === "timeZoneName")?.value ?? "";
+  const offset = part("shortOffset").replace(/^UTC\+0$/, "UTC");
+  const name = part("longGeneric");
+  // Sans nom propre (UTC), le navigateur répète le décalage : il n'est dit qu'une fois
+  return name === "" || name.startsWith("UTC") || name.startsWith("GMT")
+    ? offset
+    : `${offset}, ${name}`;
+}
+
 /** Heure sans secondes → « 13:00 », dans le fuseau donné (celui de l'utilisateur par défaut). */
 export function formatClock(value: Date | string, timeZone?: string): string {
   return new Intl.DateTimeFormat(LOCALE, {

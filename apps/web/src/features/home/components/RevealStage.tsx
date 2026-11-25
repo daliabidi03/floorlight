@@ -28,8 +28,8 @@ export function RevealStage() {
           {figures !== null && (
             <>
               {" "}
-              Sa Bourse est l'une des {formatCount(figures.places)} places dont Floorlight suit les
-              horaires.
+              Sa Bourse est l'une des {formatCount(figures.places)} places boursières dont
+              Floorlight suit les horaires.
             </>
           )}
         </p>

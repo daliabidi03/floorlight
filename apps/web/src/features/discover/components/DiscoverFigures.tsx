@@ -16,12 +16,12 @@ export function DiscoverFigures() {
     figures === null
       ? [
           { label: "instruments suivis", value: NOT_KNOWN },
-          { label: "places de cotation", value: NOT_KNOWN },
+          { label: "places boursières", value: NOT_KNOWN },
           { label: "institutions publiques citées", value: NOT_KNOWN },
         ]
       : [
           { label: "instruments suivis", value: formatPlainNumber(figures.instruments) },
-          { label: "places de cotation", value: formatPlainNumber(figures.places) },
+          { label: "places boursières", value: formatPlainNumber(figures.places) },
           {
             label: "institutions publiques citées",
             value: formatPlainNumber(figures.officialSources),

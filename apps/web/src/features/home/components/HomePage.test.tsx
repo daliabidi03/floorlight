@@ -119,7 +119,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     const reveal = screen.getByRole("region", { name: "Une salle de marché, ouverte à tous." });
     await waitFor(() => {
       expect(normalized(reveal.textContent)).toContain(
-        "Sa Bourse est l'une des 30 places dont Floorlight suit les horaires.",
+        "Sa Bourse est l'une des 30 places boursières dont Floorlight suit les horaires.",
       );
     });
   });

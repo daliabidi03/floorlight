@@ -153,7 +153,7 @@ const PlanetView = memo(function PlanetView({
     null;
   const isCompact = variant === "compact";
   const openCount = places.filter((place) => place.sessionState === "OPEN").length;
-  const summary = `Carte du monde : ${String(openCount)} places de cotation ouvertes sur ${String(places.length)}, dans ${String(hubs.length)} villes ; la nuit couvre la moitié du globe opposée au soleil.`;
+  const summary = `Carte du monde : ${String(openCount)} marchés ouverts sur ${String(places.length)}, dans ${String(hubs.length)} villes ; la nuit couvre la moitié du globe opposée au soleil.`;
 
   const flatMap = (
     <PlanetMap
@@ -260,7 +260,7 @@ const PlanetView = memo(function PlanetView({
         />
         {chips.length > 0 && (
           <div className="flex min-w-0 flex-col gap-2">
-            <p className="text-sm text-text-muted">Places ouvertes par ville</p>
+            <p className="text-sm text-text-muted">Marchés ouverts par ville</p>
             <div className="flex flex-wrap gap-2">
               {chips.map((hub) => (
                 <Button
