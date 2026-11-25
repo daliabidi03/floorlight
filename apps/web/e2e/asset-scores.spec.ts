@@ -31,6 +31,12 @@ test.describe("score des actifs sur la plateforme démarrée", () => {
     await expect(card.getByText(/sur 100, /).first()).toBeVisible({ timeout: 20_000 });
     await expect(card.getByRole("note")).toContainText("Simulation éducative");
     await card.getByRole("radio", { name: "La performance" }).click();
+    // L'analyse se fait page en haut : défilée par le clic, la carte (plus longue d'une ligne depuis
+    // AUD-18) passait l'en-tête sous la barre collante de la fiche, un état de défilement, pas un
+    // défaut de la carte (rapport EXT-240 § 5)
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
     const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
 
