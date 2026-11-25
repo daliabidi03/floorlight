@@ -334,6 +334,12 @@ Notes : ticket 7, tableau de bord 6, `/dali` 8, case « Lancer le test » 7, str
 - Seconde série, web `en-ligne-ext240g`, 00:54 → 01:35 UTC : **314 réussis, 0 échec**, `request-budget` vert, garde **0**. Les données de démonstration étaient toutes là après le nettoyage de chacune des deux séries (requête de contrôle).
 - `task audit:site`, 01:36 → 01:50 UTC (14,2 min) : visiteur et administrateur **verts** (AUD-27, AUD-38 disparus) ; client : un débordement sur `/trade` (la bande de suivi, corrigée ensuite).
 
+### Dernière mise en ligne du lot 4 (web `en-ligne-ext240h`)
+
+- Bande de suivi de `/trade` : **0 px** de débordement à 390 et 320 px (165 px avant).
+- `task audit:site`, 25/11 02:01 → 02:14 UTC : **4 réussis en 13,0 min** (visiteur, client, administrateur, mêmes chiffres partout) : le critère d'AUD-26 (« vert en moins de 30 min ») est atteint.
+- Série réelle complète sans argument, 02:15 → 02:56 UTC : 301 réussis, 2 échecs (`simulation-settings.spec.ts:140`, attente de l'horloge après un changement de mode, déjà vu instable au lot 0 ; deux réponses 504 du gateway dans le parcours administrateur de `site-audit`, sous une mémoire d'échange pleine à 14,4 Go sur 15,4) ; garde 0. Fichiers rejoués tels quels : **10 réussis** ; puis `request-budget.spec.ts` seul : **8 réussis**, garde 0. Lecture : charge de la machine, pas un défaut (AUD-21 reste ouvert, lot 3).
+
 ### Tests modifiés (lots 2 et 4)
 
 | Test | Changement | Raison |

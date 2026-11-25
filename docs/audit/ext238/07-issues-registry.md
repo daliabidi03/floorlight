@@ -35,7 +35,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 | AUD-23 | P3 | DATA | Portefeuilles (performance) | Le rendement 1 jour de l'indice vaut 0,00 % tant que New York n'a pas coté | Corrigé (4b9c8cdc ; preuve : « pas encore de cours », tests ; rapport EXT-240 § 3) |
 | AUD-24 | P3 | DATA | Marchés (provenance) | « Temps réel » est écrit quand Yahoo publie un délai de 0 minute, alors que Floorlight interroge le fournisseur par intervalles | Corrigé (4b9c8cdc ; preuve : « sans délai chez Yahoo », tests ; rapport EXT-240 § 3) |
 | AUD-25 | P3 | UX | Dali | Les questions posées à Dali partent chez un fournisseur de modèle externe sans que l'écran le dise | Corrigé (07a61ef4 ; preuve : suggestions → writer Groq, phrase et lien avant la première question ; rapport EXT-240 § 4) |
-| AUD-26 | P3 | TECH DEBT | Outillage de test | `task audit:site` ne peut pas aboutir : il ne charge pas `.env` et contrôle un thème que personne ne voit | Corrigé (686bf2cd ; preuve : task audit:site va au bout en 15,7 min, thème réel seulement ; restent deux vrais constats, AUD-27 et AUD-38, corrigés au lot 4 ; rapport EXT-240 § 4) |
+| AUD-26 | P3 | TECH DEBT | Outillage de test | `task audit:site` ne peut pas aboutir : il ne charge pas `.env` et contrôle un thème que personne ne voit | Corrigé (686bf2cd ; preuve : task audit:site vert, 4 réussis en 13,0 min le 25/11, thème réel seulement, .env chargé ; rapport EXT-240 § 5) |
 | AUD-27 | P3 | UX | Marchés (places) | La liste des places déborde de 8 px à 320 px de large | Corrigé (2bbf5895 ; preuve : 0 px de débordement à 320 px sur /markets/places ; rapport EXT-240 § 5) |
 | AUD-29 | P3 | DATA | Données de marché (sources officielles) | Trois sources officielles (BCE, BRI, OCDE) ne sont plus réimportées depuis le 04/11 | Ouvert (reporté : demande un nouveau téléchargement planifié de trois jeux ; les indicateurs restent datés par leur période et le tableau de bord le signale) |
 | AUD-30 | P3 | UX | Tableau de bord | Deux précisions différentes pour la même variation sur le même écran (« 0,0 % » et « +0,03 % ») | Corrigé (fc913e00 ; preuve : « +0,55 % depuis l'ouverture », deux décimales partout ; rapport EXT-240 § 5) |
@@ -445,7 +445,7 @@ d'une même cause sont regroupés. Statuts : Confirmé (preuve reproductible), S
 - **Module** : Outillage de test
 - **Route** : —
 - **Catégorie** : TECH DEBT
-- **Statut** : Corrigé (686bf2cd ; preuve : task audit:site va au bout en 15,7 min, thème réel seulement ; restent deux vrais constats, AUD-27 et AUD-38, corrigés au lot 4 ; rapport EXT-240 § 4)
+- **Statut** : Corrigé (686bf2cd ; preuve : task audit:site vert, 4 réussis en 13,0 min le 25/11, thème réel seulement, .env chargé ; rapport EXT-240 § 5)
 - **Comportement observé** : Le 24/11 (1 h) : parties client et administrateur arrêtées par le délai de 30 min dans la connexion (session.ts:861 attend une réponse qui ne vient jamais : mot de passe vide, la tâche n'a pas de `dotenv`) ; partie visiteur : 15 constats de contraste en thème sombre forcé sur des pages publiques, dont le thème est fixe et clair depuis EXT-88.
 - **Comportement attendu** : La tâche charge `.env` comme `test:e2e:stack`, et axe ne contrôle que le thème réel de chaque espace.
 - **Étapes pour reproduire** : task audit:site ; lire la sortie (signIn timeout ; « axe dark color-contrast » sur /, /discover, /learn…).

@@ -16,9 +16,7 @@ Branche `fix/ext240-lot4-demonstration`, partie de `main` `bf06d2d8` (PR #99 fus
 - Relecture n° 3 (UX) : notes 6 à 8 ; menu, feu vide, `aria-pressed`, libellé de l'intervalle corrigés ; le reste noté.
 - Vérification : core-api 1 166 tests ; Vitest 1 889 et suivants ; lint, typecheck verts ; Lighthouse `/admin/statistics` accessibilité 100, SEO 100 ; série réelle **314 réussis, 0 échec** (`en-ligne-ext240g`), garde 0, données de démonstration présentes après chaque nettoyage ; `audit:site` visiteur et administrateur verts.
 
-### En cours
-
-- Dernière image web (bande de suivi) à construire : disque à 14,1-14,6 Go, sous la règle des 15 Go ; la suppression des étiquettes anciennes (ext131 à ext229) a été refusée par le contrôle des permissions ; attente avec relevé toutes les 5 minutes (A.1).
+- Dernière image web `en-ligne-ext240h` (bande de suivi), construite à 15,5 Go libres après attente : `/trade` 0 px à 390 px ; `audit:site` **vert** (4 réussis, 13,0 min) ; série complète 301 réussis, 2 échecs de charge (504 sous mémoire d'échange pleine, horloge du mode), rejoués verts (10), `request-budget` seul vert (8), garde 0. Vérification locale ADR-032 faite sur le commit fusionné.
 
 ### Problèmes ouverts
 
