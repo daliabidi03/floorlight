@@ -30,8 +30,8 @@ public final class NotificationTexts {
             BigDecimal price,
             String currency) {
         String body = price == null
-                ? quantityOf(quantity, symbol) + (isBuy ? " achetés." : " vendus.")
-                : quantityOf(quantity, symbol) + (isBuy ? " achetés" : " vendus") + " au prix moyen de "
+                ? quantityOf(quantity, symbol) + " " + tradedParticiple(isBuy, quantity) + "."
+                : quantityOf(quantity, symbol) + " " + tradedParticiple(isBuy, quantity) + " au prix moyen de "
                         + amount(price, currency) + ".";
         String summary = capitalized(side(isBuy)) + " de " + quantityOf(quantity, symbol) + agreed(" exécuté", isBuy)
                 + (price == null ? "" : " à " + amount(price, currency));
@@ -260,5 +260,14 @@ public final class NotificationTexts {
         format.setMaximumFractionDigits(maxDecimals);
         format.setMinimumFractionDigits(minDecimals);
         return format.format(value);
+    }
+
+    /**
+     * « 1 GC acheté », « 5 AAPL achetés » : le participe s'accorde au nombre, au pluriel à partir de 2
+     * (EXT-241, V-40 : la notification disait « 1 GC achetés »).
+     */
+    private static String tradedParticiple(boolean isBuy, BigDecimal quantity) {
+        boolean isPlural = quantity.compareTo(BigDecimal.TWO) >= 0;
+        return (isBuy ? "acheté" : "vendu") + (isPlural ? "s" : "");
     }
 }
