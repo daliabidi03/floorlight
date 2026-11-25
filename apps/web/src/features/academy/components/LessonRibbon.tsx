@@ -60,7 +60,7 @@ export function LessonRibbon({
               />
               <span className="sr-only">
                 Leçon {index + 1}, {lesson.title} : {LESSON_STATE_LABELS[state].toLowerCase()}
-                {isCurrent ? ", à reprendre" : ""}
+                {isCurrent ? ", vous êtes ici" : ""}
               </span>
             </li>
           );
@@ -81,7 +81,7 @@ export function LessonRibbon({
         {currentSlug !== null && (
           <span className="inline-flex items-center gap-1.5">
             <span className="block h-2 w-4 rounded-full border border-accent ring-2 ring-accent/60" />
-            à reprendre
+            vous êtes ici
           </span>
         )}
       </p>

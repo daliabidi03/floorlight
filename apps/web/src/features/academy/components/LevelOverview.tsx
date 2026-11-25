@@ -9,6 +9,7 @@ import { ButtonLink } from "@/shared/ui/ButtonLink";
 
 import { type CourseLevelCode, durationText, exercisesText } from "../utils/academy-text";
 import { COURSE_IMAGES } from "../utils/lesson-reading";
+import { lessonStateCount, lessonStateOf } from "../utils/lesson-state";
 import { LEVEL_LABELS, nextStepOf } from "../utils/next-step";
 import { CourseProgressBar } from "./CourseProgressBar";
 
@@ -36,6 +37,7 @@ function LevelCard({
   const totalMinutes = course.lessons.reduce((sum, lesson) => sum + lesson.durationMinutes, 0);
   const next = nextStepOf(course, progress);
   const level = LEVEL_LABELS[course.level];
+  const readOnly = progress?.lessons.filter((state) => lessonStateOf(state) === "READ").length ?? 0;
   const hasStarted = (progress?.readCount ?? 0) > 0 || (progress?.passedCount ?? 0) > 0;
   const lessonsButton = (isMain: boolean) => (
     <button
@@ -96,6 +98,10 @@ function LevelCard({
               total={progress.lessonCount}
               label={`Progression du parcours ${course.title}`}
             />
+            {/* Les leçons lues sans quiz réussi : ce qui justifie « Continuer » à 0 validée */}
+            {readOnly > 0 && (
+              <p className="text-sm text-text-muted">{lessonStateCount("READ", readOnly)}</p>
+            )}
             <p className="text-sm text-text-muted">
               {progress.exerciseCount > 0
                 ? exercisesText(progress.exercisesPassed, progress.exerciseCount)

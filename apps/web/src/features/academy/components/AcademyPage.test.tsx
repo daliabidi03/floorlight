@@ -202,7 +202,7 @@ describe("Académie : états, onglets et aide (EXT-239)", () => {
     // Le marque-page de la leçon à reprendre dit les mêmes états, encoche par encoche
     const ribbon = screen.getByRole("list", { name: "Marque-page du parcours Débutant" });
     expect(within(ribbon).getAllByRole("listitem")[1]).toHaveTextContent(
-      "quiz à reprendre, à reprendre",
+      "quiz à reprendre, vous êtes ici",
     );
     // La somme de toute l'Académie, sans moyenne inventée
     // La progression générale, dans l'en-tête : la somme des parcours, sans moyenne inventée
