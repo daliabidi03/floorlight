@@ -12,7 +12,8 @@ alors deux noms selon la page. Ici :
 - chaque ville prend son nom français d'usage, dans le registre et dans les places du catalogue ;
 - chaque place prend un seul nom, celui de la place : le nom du catalogue quand elle y est, sinon
   son nom officiel écrit proprement.
-Une valeur qu'un administrateur a changée entre-temps n'est pas touchée : seul l'ancien texte exact
+Le nom de l'indice de New York devient celui de l'indice suivi (S&P 500). Une valeur qu'un
+administrateur a changée entre-temps n'est pas touchée : seul l'ancien texte exact
 est remplacé. Le nom ISO reste dans `iso_name`, la source le cite toujours.
 """
 
@@ -165,8 +166,22 @@ PLACE_NAMES: dict[str, tuple[str, str]] = {
 }
 
 
+# Code MIC : (indice nommé par la liste, indice suivi par Floorlight). La fiche de New York disait
+# « NYSE Composite · 503 composants » : les 503 sont ceux du S&P 500, l'indice suivi (SPX, V-29)
+INDEX_NAMES: dict[str, tuple[str, str]] = {"XNYS": ("NYSE Composite", "S&P 500")}
+
+
 def _apply(is_upgrade: bool) -> None:
     connection = op.get_bind()
+    for mic, (listed, followed) in INDEX_NAMES.items():
+        current, wanted = (listed, followed) if is_upgrade else (followed, listed)
+        connection.execute(
+            sa.text(
+                "UPDATE place_registry SET index_name = :wanted"
+                " WHERE mic = :mic AND index_name = :current"
+            ),
+            {"wanted": wanted, "mic": mic, "current": current},
+        )
     for english, french in FRENCH_CITIES.items():
         current, wanted = (english, french) if is_upgrade else (french, english)
         connection.execute(

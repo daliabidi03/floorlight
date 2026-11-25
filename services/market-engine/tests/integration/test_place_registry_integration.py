@@ -121,5 +121,7 @@ def test_each_place_has_one_french_name_on_every_page(api: TestClient) -> None:
     assert not cities & (ENGLISH_CITY_NAMES | {"København", "Nur-Sultan"})
     assert registry["AIXK"]["city"] == "Astana"
     assert markets["MISX"]["city"] == "Moscou"
+    # L'indice nommé est celui dont les composants sont comptés (V-29)
+    assert (registry["XNYS"]["indexName"], registry["XNYS"]["indexSymbol"]) == ("S&P 500", "SPX")
     # Le nom ISO reste cité tel que la liste le publie
     assert registry["XNYS"]["isoName"] == "NEW YORK STOCK EXCHANGE, INC."
