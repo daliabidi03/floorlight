@@ -195,10 +195,11 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
 
     await screen.findByRole("link", { name: "Yens" });
     const shown = await screen.findByRole("button", { name: /^Affiché « Croissance »$/ });
-    expect(shown).toHaveAttribute("aria-pressed", "true");
+    expect(shown).toHaveAttribute("aria-current", "true");
+    expect(shown).not.toHaveAttribute("aria-pressed");
     expect(shown).toHaveTextContent(/^Affiché/);
     const other = screen.getByRole("button", { name: /^Afficher « Yens »$/ });
-    expect(other).toHaveAttribute("aria-pressed", "false");
+    expect(other).not.toHaveAttribute("aria-current");
   });
 
   it("explique une panne et propose de réessayer", async () => {

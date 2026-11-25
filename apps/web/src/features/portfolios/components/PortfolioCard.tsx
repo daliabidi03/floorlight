@@ -107,7 +107,8 @@ export function PortfolioCard({
           <Button
             variant={isSelected ? "ghost" : "secondary"}
             size="sm"
-            aria-pressed={isSelected}
+            // L'état est dans le libellé (« Affiché ») : pas d'aria-pressed, qui le dirait deux fois
+            aria-current={isSelected ? "true" : undefined}
             icon={isSelected ? <Check size={16} aria-hidden="true" /> : undefined}
             onClick={onSelect}
           >

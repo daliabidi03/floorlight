@@ -82,7 +82,7 @@ describe("Tendance prévue sur la fiche actif (IA-PRD-01, XAI-INT)", () => {
 
     const card = await predictionCard();
     expect(
-      await within(card).findByText(/Intervalle mesuré à 69\s%\s\(80\s%\svisés\)/),
+      await within(card).findByText(/Intervalle : juste 69 fois sur 100 \(objectif 80\)/),
     ).toBeVisible();
     expect(card).not.toHaveTextContent(/devrait tomber/);
     expect(card).toHaveTextContent(

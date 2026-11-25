@@ -1,6 +1,6 @@
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { classNames } from "@/shared/lib/class-names";
@@ -9,6 +9,7 @@ import { useMediaQuery } from "@/shared/lib/use-media-query";
 
 import { visibleNavigation } from "../navigation";
 import { BrandMark } from "./BrandMark";
+import { currentEntryPath } from "./current-entry";
 import { Logotype } from "./Logotype";
 import { NavIcon } from "./NavIcon";
 import { SidebarWatchlist } from "./SidebarWatchlist";
@@ -35,6 +36,11 @@ export function Sidebar() {
   const groups = visibleNavigation(hasPermission);
   const entries = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
+  // Une seule entrée allumée : la plus précise (« Stress tests publiés », pas aussi « Stress testing »)
+  const current = currentEntryPath(
+    groups.flatMap((group) => group.screens.map((screen) => screen.path)),
+    pathname,
+  );
   // L'entrée de la page ouverte reste visible, même loin dans la liste (Risk Lab, administration)
   useEffect(() => {
     entries.current
@@ -81,25 +87,24 @@ export function Sidebar() {
             <ul className="flex flex-col gap-0.5">
               {group.screens.map(({ path, label }) => (
                 <li key={path}>
-                  <NavLink
+                  <Link
                     to={path}
                     title={isCollapsed ? label : undefined}
-                    className={({ isActive }) =>
-                      classNames(
-                        "group relative flex min-h-10 items-center gap-3 rounded-field px-3 text-sm font-medium",
-                        isCollapsed && "justify-center",
-                        // L'entrée active : un fond élevé et un trait bleu à gauche (ADR-096)
-                        isActive
-                          ? "bg-pill-active text-pill-active-text before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-accent"
-                          : "text-text-muted hover:bg-surface-2 hover:text-text",
-                      )
-                    }
+                    aria-current={path === current ? "page" : undefined}
+                    className={classNames(
+                      "group relative flex min-h-10 items-center gap-3 rounded-field px-3 text-sm font-medium",
+                      isCollapsed && "justify-center",
+                      // L'entrée active : un fond élevé et un trait bleu à gauche (ADR-096)
+                      path === current
+                        ? "bg-pill-active text-pill-active-text before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-accent"
+                        : "text-text-muted hover:bg-surface-2 hover:text-text",
+                    )}
                   >
                     <NavIcon path={path} />
                     <span className={classNames("min-w-0 flex-1", isCollapsed && "sr-only")}>
                       {label}
                     </span>
-                  </NavLink>
+                  </Link>
                 </li>
               ))}
             </ul>

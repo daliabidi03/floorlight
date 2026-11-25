@@ -104,7 +104,7 @@ test.describe("prédiction de tendance sur la plateforme démarrée", () => {
       timeout: 60_000,
     });
     // L'intervalle porte sa couverture mesurée, puis sa cible (AUD-18)
-    await expect(card).toContainText(/Intervalle mesuré à \d+\s%\s\(80\s%\svisés\)/);
+    await expect(card).toContainText(/Intervalle : juste \d+ fois sur 100 \(objectif 80\)/);
     await expect(card).toContainText("Référence naïve");
     await expect(card.getByRole("note")).toHaveText(
       "Simulation éducative — pas un conseil en investissement.",

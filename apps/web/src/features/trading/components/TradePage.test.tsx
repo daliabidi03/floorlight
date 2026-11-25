@@ -648,6 +648,10 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(follows(quantity, light)).toBe(true);
     expect(follows(light, cost)).toBe(true);
     expect(follows(cost, reason)).toBe(true);
+    // L'instrument est choisi : le feu ne demande plus que la quantité (relecture n° 3)
+    expect(light).toHaveTextContent(
+      "Saisissez la quantité : le feu de risque dira l'effet de l'ordre.",
+    );
   });
 
   it("montre le feu de risque avant de confirmer : score, avant → après, raisons", async () => {
