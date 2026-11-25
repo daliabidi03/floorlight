@@ -5,6 +5,26 @@
 - **Lecture :** « vérifié » = mesuré ou observé sur la plateforme réelle, ou couvert par un test qui passe ; « non vérifié » est dit chaque fois. Les chiffres cités (« 2 leçons validées sur 22 ») sont ceux du compte trader de démonstration le 25/11/2026 ; l'écran les lit dans l'API.
 - **Critique :** le relecteur UX n° 3 d'EXT-240, relancé par message (aucun nouveau sous-agent), ne voit que les captures. Seuil : 8/10 sur cinq critères, trois itérations au plus.
 
+## Ce que je dois savoir
+
+- **Quatre PR, une par page, fusionnées une par une :**
+  - #101 Académie ;
+  - #102 Salle des jeux ;
+  - #103 Arène ;
+  - Suivi des apprenants : § 4.
+- **Chacune a eu :**
+  - sa mise en ligne : `en-ligne-ext239a` à `d`, avec les retours `retour-ext239a` à `d` ;
+  - sa série réelle complète ;
+  - trois itérations de critique sur captures seules.
+- **Aucun contrat d'API changé, aucune migration :** seul l'interface web a changé ; core-api et les services Python sont inchangés.
+- **Tunnel des enseignants (`https://3c3cp945-5443.eun1.devtunnels.ms`) :**
+  - il répondait 200 après les mises en ligne `ext239a`, `b` et `c` ;
+  - le 25/11 vers 11:45 UTC, après la mise en ligne `ext239d`, il ne répond plus (délai dépassé ; le nom se résout) ;
+  - c'est le transfert de port de VS Code : il ne se relance que depuis VS Code, avec vos identifiants (panneau « Ports », port 5443, visibilité publique) ;
+  - je ne l'ai pas relancé et je n'ai pas rouvert les ports au réseau local ; le site répond normalement sur `https://localhost:5443`.
+- **Règle de disque changée pendant la mission :** seuil de construction à 10 Go libres (votre demande du 25/11), noté au journal.
+- **Mot de passe des comptes de démonstration :** inchangé depuis EXT-240, à lire dans `.env` (`DEMO_ACCOUNTS_PASSWORD`).
+
 ## 0. Anomalies d'audit sur les quatre pages
 
 Aucune anomalie P0 ni P1 du registre EXT-238 ne touche l'Académie, la Salle des jeux, l'Arène ou le Suivi des apprenants. Deux P2 les concernent :
@@ -530,6 +550,175 @@ Au total, tout le périmètre est vert sur la même image.
 - **« Statut » d'un participant dans le classement :** le serveur ne donne pas de statut par ligne, en dehors de « (vous) » et de la fin du concours.
 - **Étape « vous êtes ici » sur la liste :** elle dépend de chaque concours. Elle n'est marquée que sur la page du concours, où elle est déduite de l'inscription et du statut.
 
+## 4. Suivi des apprenants (`/academy/learners`, PR `feat/ext239-suivi-apprenants`)
+
+### 4.1 Audit de la page avant refonte
+
+Captures : [`avant/apprenants-1440.webp`](../captures/design/serie-106/avant/apprenants-1440.webp), [`avant/apprenants-390.webp`](../captures/design/serie-106/avant/apprenants-390.webp).
+
+- **Hiérarchie :** un titre et une grande photo, puis une carte « Apprenants » : recherche « Rechercher un élève », tableau de six colonnes, export CSV **sous** le tableau.
+- **Indicateurs :** aucun.
+- **Filtres :** la recherche seule ; pas de compte des résultats.
+- **Défauts trouvés :**
+  - 20 lignes par page dans une zone limitée à 28 rem : la moitié de chaque page était cachée dans un défilement interne ;
+  - l'ordre dépendait de la réponse du serveur, sans être dit ;
+  - au téléphone, un tableau coupé à deux colonnes.
+- **Détail d'un apprenant :** sa page (`/academy/learners/:id`), la même vue que « Ma progression ». Inchangée.
+- **Permissions :** `learner_progress:read` (formateur, administrateur). Inchangées.
+
+### 4.2 Matrice de conservation
+
+| Avant | Après | Vérifié par |
+|---|---|---|
+| Titre « Suivi des apprenants » (h1), pseudonyme seul | Identiques ; rubrique « Formation », nombre d'apprenants (core-api) | tests unitaires, e2e |
+| Recherche « Rechercher un élève » | « Rechercher un apprenant » (libellé de la demande) | test unitaire, e2e `learning-content.spec.ts` |
+| Colonnes : Élève, Leçons lues, Quiz réussis, Évaluations réussies, Exercices réussis, Dernière activité | Les six, dans l'ordre activité puis réussite ; « Élève » devient « Apprenant » ; « Démonstration » et « Rien encore » gardés | tests unitaires |
+| Tri par colonne, pagination | Identiques ; 10 lignes par page, toutes visibles ; ordre par défaut dit (le plus récemment actif en tête) | tests unitaires |
+| Lien vers la progression de l'apprenant | Identique | e2e (« ouvrir un apprenant ») |
+| Export CSV (bas du tableau) | Action principale de l'en-tête ; exactement les lignes affichées (recherche et filtre compris), mêmes colonnes | e2e (fichier téléchargé et lu) |
+| Erreur avec « Réessayer », squelette | Identiques ; les indicateurs ont leur propre erreur | tests unitaires |
+
+**Rien n'a disparu :** les données des apprenants, la recherche, le tri, la pagination, l'export, le lien vers le détail, les permissions.
+
+### 4.3 Architecture visuelle finale
+
+Trois zones (§ 7.1) :
+
+1. **En-tête :** nombre d'apprenants et « Exporter en CSV », seul bouton plein.
+2. **Indicateurs de core-api** en une rangée compacte (§ 4.11).
+3. **La carte « Apprenants » :**
+   - recherche, filtre « Activité » (Tous, Actifs, Inactifs, En difficulté s'il y en a), nombre de résultats, « Réinitialiser » ;
+   - le tableau, zone centrale ; une carte par apprenant au téléphone ; la colonne « Apprenant » figée au défilement horizontal.
+
+Dans chaque ligne :
+
+- « En difficulté » vient de la liste de core-api ;
+- « Actif » suit la règle de core-api : dernière activité de moins de `activeWindowDays` jours, la même que l'indicateur (ADR-106 D16).
+
+### 4.4 Composants
+
+- **Créés :**
+  - `utils/learner-activity.ts` : activité, filtre, ordre par défaut, avec leurs tests ;
+  - `useClassroomOverview` (lit `/api/v1/learners/overview`, déjà utilisé par le tableau de bord du formateur) ;
+  - `ClassroomFigure` (dans la page).
+- **Modifié :** `LearnersPage`.
+- **Réutilisés sans changement :**
+  - `WorkspaceHeader`, `DataTable` (options existantes : cartes au téléphone, colonne figée), `SegmentedControl`, `TextField`, `Button`, `Skeleton`, `ErrorState`, `EmptyState` ;
+  - `toCsv`, `downloadCsv`.
+- **Essayé puis retiré :** une option « export au-dessus » du tableau commun. L'export est passé dans l'en-tête et l'option n'avait plus d'usage : `DataTable` est revenu à l'identique.
+
+### 4.5 Captures avant/après
+
+| | Avant | Après |
+|---|---|---|
+| 1 440 px, page | [avant](../captures/design/serie-106/avant/apprenants-1440.webp) | [après](../captures/design/serie-106/apres/apprenants-1440.webp) |
+| 1 440 px, premier écran | [avant](../captures/design/serie-106/avant/apprenants-1440-ecran.webp) | [après](../captures/design/serie-106/apres/apprenants-1440-ecran.webp) |
+| 390 px, page | [avant](../captures/design/serie-106/avant/apprenants-390.webp) | [après](../captures/design/serie-106/apres/apprenants-390.webp) |
+| 390 px, premier écran | [avant](../captures/design/serie-106/avant/apprenants-390-ecran.webp) | [après](../captures/design/serie-106/apres/apprenants-390-ecran.webp) |
+| 1 024 et 768 px | — | [1 024](../captures/design/serie-106/apres/apprenants-1024.webp), [768](../captures/design/serie-106/apres/apprenants-768.webp) |
+
+### 4.6 Cinq différences visibles (où les voir)
+
+1. **En-tête avec l'action principale** (haut de page). Avant : photo, et l'export en bas du tableau. Après : « Formation », icône, pastille « 205 apprenants », bouton plein « Exporter en CSV ».
+2. **Indicateurs calculés par le serveur, nouveaux** (rangée sous l'en-tête) : « Actifs 0, lecture, quiz ou exercice ces 7 derniers jours » ; « En difficulté 0, au moins 2 quiz tentés sans réussite ».
+3. **Recherche, filtre et compte** (carte « Apprenants ») : « Rechercher un apprenant », filtre « Tous / Actifs (7 j) / Inactifs », et « 205 apprenants affichés, le plus récemment actif en tête ; l'export reprend ces lignes. »
+4. **Colonnes regroupées et ordre utile** (tableau) :
+   - Apprenant, puis l'activité, puis la réussite ;
+   - « Trader (démo) », actif le 08/11/2026, en tête ;
+   - 10 lignes visibles par page, colonne « Apprenant » figée.
+5. **Téléphone : une carte par apprenant** (390 px) : nom en lien, dernière activité et les quatre compteurs libellés, au lieu d'un tableau coupé.
+
+### 4.7 Critique (relecteur n° 3, captures seules)
+
+| Critère | Itération 1 | Itération 2 | Itération 3 |
+|---|---|---|---|
+| Hiérarchie | 6,5 | 8 | **8** |
+| Séparation des sections | 7,5 | 8 | **8** |
+| Lisibilité | 7 | 7,5 | **8** |
+| Clarté de l'action principale | 6,5 | 8,5 | **8,5** |
+| Compréhension par un débutant | 7 | 8 | **8** |
+
+Ce qui a changé :
+
+- **Itération 1 → 2 :**
+  - 10 lignes par page au lieu de 20, la moitié cachée dans la zone limitée du tableau commun ;
+  - ordre par défaut fixe et dit ;
+  - export dans l'en-tête ;
+  - indicateurs compacts, total une seule fois ;
+  - colonnes activité puis réussite ;
+  - cartes au téléphone ;
+  - « Apprenant ».
+- **Itération 2 → 3 :**
+  - noms, dates et étiquettes sur une ligne (les 10 lignes tiennent à 768 px) ;
+  - colonne figée ;
+  - rangée d'indicateurs à la largeur de son contenu.
+
+**Limites assumées** (mineures, notées par le relecteur) :
+
+- pas de flèche de tri avant le premier clic : le tableau commun n'a pas de tri initial, et l'ordre par défaut est dit en une phrase ;
+- en-tête « Dernière activité » sur deux lignes à 1 024 et 768 px (composant commun) ;
+- deux formes de pseudonymes de démonstration : ce sont des données du serveur.
+
+### 4.8 Responsive, accessibilité, performance (plateforme réelle, `en-ligne-ext239d`)
+
+| Contrôle | Résultat |
+|---|---|
+| Débordement horizontal à 390 et 320 px | 0 px (formateur, administrateur) |
+| axe (WCAG) | 0 violation |
+| Plus petit texte visible | 12 px |
+| Console | aucune erreur ni avertissement |
+| Requêtes, formateur, premier affichage | 6 : une de plus qu'avant, les indicateurs de core-api. 0 réponse 429. |
+| Lighthouse téléphone (formateur) | 1ʳᵉ mesure : médiane 98, **décalage 0,067** (la carte poussée par les indicateurs et la pastille du total). Corrigé en deux temps : rangée gardée pendant la lecture (0,011), puis squelette à la hauteur de sa phrase au téléphone. Ensuite : **médiane 95**, accessibilité **100**, décalage **0,004** ([rapport](../captures/design/serie-106/lighthouse/lighthouse-academy-learners-mobile.report.html)). |
+
+### 4.9 Tests
+
+- **Ajoutés :**
+  - `learner-activity.test.ts` (3 : activité aux bornes, filtres, ordre) ;
+  - `LearnersPage.test.tsx` : indicateurs de core-api, total dans l'en-tête, filtre « En difficulté », compte, réinitialisation, export actif ;
+  - `e2e/learning-content.spec.ts` : export CSV téléchargé et lu (il contient l'apprenant cherché), pour le parcours « ouvrir un apprenant → export ».
+- **Modifiés** (libellés changés) :
+
+| Test | Raison |
+|---|---|
+| `LearnersPage.test` « montre chaque élève… » | « Rechercher un élève » → « Rechercher un apprenant » ; titre du tableau « Élèves et leur apprentissage » → « Apprenants et leur apprentissage » |
+| `e2e/learning-content.spec.ts` | les deux mêmes libellés |
+
+- **Résultats :**
+  - lint, typecheck ;
+  - Vitest : 351 fichiers, tous les tests de la page verts.
+  - Pendant la suite complète, sous la charge d'un autre projet (charge 21), quatre tests sans lien avec la PR (recherche globale, connexion, bandeau des cotations, stress test) ont dépassé leur délai. Rejoués seuls, ils passent (8 sur 8 pour la recherche globale). Leur code n'a pas changé (`src/app` et `src/shared` identiques à `main`).
+
+### 4.10 Série réelle
+
+- **Mise en ligne :** `en-ligne-ext239d` (retour : `retour-ext239d`).
+- **Requêtes au premier affichage :** `/academy/learners` 6 (formateur), 0 réponse 429.
+- **Première série complète (sans argument) :**
+  - elle s'est arrêtée au premier projet, celui du temps de réponse : 95ᵉ centile à 450 ms pour une limite de 300 ms ;
+  - à ce moment, un autre projet portait la charge de la machine à 22 ;
+  - les 634 autres tests n'ont pas été lancés.
+- **Deuxième série complète, le 25/11/2026 à partir de 11:08 UTC :** **288 réussis, 13 échecs**, 13 non lancés (les suites des fichiers en échec), en 1,2 h ; garde 0.
+  - Le temps de réponse passe, et tous les parcours de la Formation passent : Académie, Salle des jeux, Arène, contenus pédagogiques et Suivi des apprenants, dont l'export CSV.
+  - Les treize échecs sont ailleurs : marchés, audit du site client et administrateur, connexion par fournisseur, structuration, ordres, identité, sentiment, paramètres de simulation, statistiques.
+  - Les symptômes sont ceux de la machine saturée :
+    - réponses 504 en rafales (12:40, puis 13:04) ;
+    - « connection timeout expired » de PostgreSQL dans market-engine ;
+    - charge de 34 à 43, mémoire d'échange à 16 Go sur 17 ;
+    - un `vitest` d'un autre projet en cours.
+- **Rejeux après la baisse de la charge sous 10 :**
+  - les neuf fichiers en échec : 27 réussis, 5 échecs encore en 504, la charge étant remontée à 20 ;
+  - les quatre fichiers restants : 19 réussis, 3 échecs en 504 ;
+  - marchés et audit du site : **14 réussis** (5,5 min), garde 0 ;
+  - `request-budget` seul : **8 réussis**, garde 0.
+- Chaque test a réussi au moins une fois sur la même image. Aucun test n'a été modifié pour ces rejeux. Le dernier rejeu de chaque fichier est vert.
+
+### 4.11 Demandé mais sans donnée (Suivi des apprenants)
+
+- **Leçons lues, quiz, évaluations et exercices réussis, au total de la classe :** core-api ne les calcule pas. La demande n'admet que des indicateurs calculés par le serveur (§ 7.3), donc aucune somme n'est refaite à l'écran. Les valeurs restent par apprenant, dans le tableau.
+- **Filtres « Progression » et « Niveau » :** aucune donnée par apprenant ne les définit (pas de niveau, pas de progression par parcours dans la liste).
+- **Détail en panneau latéral :** le détail existe sur sa page dédiée, le lien du nom. La demande l'admet (« ou zone dédiée »).
+- **Export détaillé par apprenant :** il n'existe pas ; l'export reste celui du tableau.
+- **Moyennes par parcours** (`averagePassedShare`) : core-api les calcule et le tableau de bord du formateur les montre. La demande (§ 7.3) ne les cite pas et interdit d'ajouter des moyennes : elles ne sont pas reprises ici.
+
 ## Parcours métier → test
 
 | Parcours | Test e2e |
@@ -537,4 +726,73 @@ Au total, tout le périmètre est vert sur la même image.
 | Lire une leçon → la valider | `e2e/academy.spec.ts`, « un nouvel élève valide une leçon par son quiz, puis passe l'évaluation finale » : quiz réussi, barre « 1 leçon validée sur 8 », leçon « Validée » dans la liste |
 | Lancer un niveau → bilan | `e2e/game-room.spec.ts`, « un élève réussit le premier niveau et entre au classement » : briefing, partie de 20 séances, rapport « Niveau réussi » et ses explications, retour à la salle (« Continuer avec le niveau 2 »), classement |
 | S'inscrire à un concours → classement | `e2e/arena.spec.ts` : le formateur publie un concours, un apprenant s'y inscrit (« Inscrit le … » sur la carte), passe un ordre dans le portefeuille du concours, puis lit sa ligne « (vous) » au 1er rang du classement en direct ; `demo-story.spec.ts` (classement d'un concours de démonstration) |
-| Ouvrir un apprenant → export | PR Suivi des apprenants |
+| Ouvrir un apprenant → export | `e2e/learning-content.spec.ts` : le formateur cherche l'apprenant du parcours (« Rechercher un apprenant »), exporte le CSV (fichier téléchargé, nom vérifié, il contient l'apprenant), puis ouvre sa progression |
+
+## 5. Section 13 de la demande : où trouver chaque livrable
+
+| Livrable demandé | Où |
+|---|---|
+| 1. Audit des quatre pages | § 1.1, 2.1, 3.1, 4.1 |
+| 2. Inventaire des fonctionnalités conservées | matrices de conservation : § 1.2, 2.2, 3.2, 4.2 |
+| 3. Architecture visuelle finale | § 1.3, 2.3, 3.3, 4.3 ; ADR-106 |
+| 4. Composants créés, modifiés ou réutilisés | § 1.4, 2.4, 3.4, 4.4 |
+| 5. Captures avant/après | § 1.5, 2.5, 3.5, 4.5 (`docs/captures/design/serie-106/`) |
+| 6. Résultats responsive | § 1.8, 2.8, 3.8, 4.8 (1 440, 1 024, 768, 390 et 320 px) |
+| 7. Résultats d'accessibilité | mêmes sections : axe, clavier, plus petit texte, couleur jamais seule |
+| 8. Résultats Lighthouse | § 6 |
+| 9. Résultats des tests | § 1.9 et 1.10, 2.9 et 2.10, 3.9 et 3.10, 4.9 et 4.10 |
+| 10. Limitations restantes | § 7 |
+
+## 6. Synthèse des mesures
+
+| Page | Critique finale (hiérarchie, séparation, lisibilité, action, débutant) | Lighthouse téléphone (médiane, accessibilité, décalage) | Requêtes au 1er affichage | Débordement 390 / 320 px |
+|---|---|---|---|---|
+| Académie | 8 · 8 · 8 · 8,5 · 8 | 98 · 100 · 0,000 | 8 (inchangé) | 0 / 0 |
+| Salle des jeux | 8,5 · 8 · 8 · 8,5 · 8 | 98 · 100 · 0,000 | 7 (+1 : classement) | 0 / 0 |
+| Arène | 8 · 8,5 · 8 · 7,5 → corrigé · 8 | 96 · 100 · 0,000 | 7 (inchangé) | 0 / 0 |
+| Suivi des apprenants | 8 · 8 · 8 · 8,5 · 8 | 95 · 100 · 0,004 | 6 (+1 : indicateurs) | 0 / 0 |
+
+- Chaque page a eu un décalage de mise en page trouvé à la première mesure (0,347, aucun, 0,063, 0,067) et corrigé à sa cause : une place gardée pendant la lecture, ou un bloc déplacé là où il arrive avec ses données.
+- Aucune réponse 429. Aucune erreur ni aucun avertissement de console.
+- Objectif Lighthouse : 95, seuil 90. Les quatre pages sont au-dessus de l'objectif. Le premier passage, à froid, est toujours le plus lent (70 à 82) ; la médiane des trois fait foi, comme dans tout le projet.
+
+## 7. Limitations restantes
+
+- **Tunnel des enseignants coupé** (« Ce que je dois savoir ») : à relancer depuis VS Code.
+- **Arène, action principale.** Notée 7,5 à la troisième itération. Corrigée ensuite (bouton dans le statut, premier écran à toutes les largeurs) sans nouvelle note : les trois itérations étaient faites.
+- **Composants communs, non modifiés pour ne rien changer ailleurs :**
+  - le ⓘ du titre est rejeté au bord à 390 px ;
+  - l'en-tête « Dernière activité » passe sur deux lignes à 1 024 et 768 px ;
+  - le tableau n'a pas de tri initial marqué.
+- **Données du serveur gardées telles quelles :**
+  - les niveaux 12/18 et 17/19 portent le même titre (seule la perte autorisée change) ;
+  - certaines descriptions sont obscures (chapitre 3) ;
+  - deux formes de pseudonymes de démonstration.
+- **Tests Vitest sensibles à la charge de la machine :** recherche globale, connexion, bandeau des cotations, stress test. Ils dépassent leur délai quand un autre projet charge la machine, et passent seuls.
+- **Séries réelles sous une machine partagée :**
+  - pendant les séries des PR 3 et 4, un autre projet saturait la machine : charge jusqu'à 48, mémoire d'échange pleine ;
+  - les échecs étaient des réponses 504 hors de la Formation ;
+  - ils ont été rejoués après la baisse de la charge, sans toucher aux tests (§ 3.10, 4.10) ;
+  - une série complète d'un seul tenant, sur une machine calme, reste à faire quand les minutes de CI reviendront (ADR-032).
+- **Rien n'est fait sur la page de partie de la Salle des jeux ni sur la page d'un concours :** leur parcours est gardé tel quel, et la demande les cite comme « à préserver ».
+- **« Demandé mais sans donnée »,** page par page : § 1.11, 2.11, 3.11, 4.11.
+
+## 8. Questions probables du jury
+
+1. **« Pourquoi ne pas afficher “en cours” pour une leçon, ou “échoué” pour un niveau ? »** Le serveur ne les donne pas. L'écran montre les états qu'il renvoie (lue, quiz tenté, validée ; joué, réussi, verrouillé), sans en déduire d'autres (ADR-106 D1, D8).
+2. **« Comment est calculé le score de l'Arène ? »**
+   - `score = R − ½ × DDmax` : le rendement, moins la moitié de la plus forte baisse depuis un plus haut ;
+   - égalités : meilleur rendement, puis inscription la plus ancienne ;
+   - c'est le code (`Standing`, `Leaderboard`) et `docs/formules.md` (F-ARN-01) ;
+   - l'exemple de la page est inventé et le dit.
+3. **« Le chiffre “Actifs” correspond-il au filtre ? »** Oui : la même règle que core-api, dernière activité de moins de 7 jours, avec la fenêtre lue dans sa réponse (D16).
+4. **« Pourquoi pas de total des leçons lues de la classe ? »** La demande n'admet que des indicateurs calculés par le serveur. Core-api ne calcule pas ce total, donc l'écran ne le refait pas (D15).
+5. **« Comment avez-vous mesuré la qualité de l'interface ? »**
+   - trois itérations de critique par un relecteur qui ne voyait que les captures (seuil 8/10) ;
+   - axe, Lighthouse, débordement à 390 et 320 px, nombre de requêtes ;
+   - une série réelle complète de bout en bout par page.
+6. **« Qu'avez-vous fait quand la critique contredisait la demande ? »** La demande prime : on change la forme, jamais la présence de ce qu'elle exige (ADR-106 D0). Exemple : la progression et les accès de l'en-tête de l'Académie, d'abord retirés puis remis.
+7. **« Un bug trouvé en cours de route ? »** Oui, par la série réelle de la Salle des jeux. Le classement lu avant une partie restait en cache, et l'Arène montrait l'ancien classement. Corrigé avec un test qui le reproduit (§ 2.10).
+8. **« Est-ce un jeu d'argent ? »** Non : capital virtuel, écrit partout ; ni mise, ni roue, ni gain réel ; la mention « Simulation éducative — pas un conseil en investissement » vient du serveur.
+9. **« Qu'est-ce qui empêche de lancer un niveau ? »** La règle réelle de market-engine : un niveau s'ouvre quand le précédent est réussi, ou par choix de l'administration. Elle est écrite (« S'ouvre après le niveau N »).
+10. **« Pourquoi 10 lignes par page dans le suivi ? »** La zone du tableau commun est limitée en hauteur. Avec 20 lignes, la moitié de chaque page était cachée dans un défilement interne, défaut trouvé par la critique (D17).

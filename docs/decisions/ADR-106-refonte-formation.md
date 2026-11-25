@@ -100,7 +100,40 @@ Inscrit à un concours en cours, le seul bouton plein de la page est là : « Tr
 
 La demande veut la liste des concours prioritaire et un parcours en cinq étapes. Les étapes vont dans la colonne de droite : une frise si leur zone fait au moins 56 rem, une étape par ligne sinon. Plus étroit, elles passent après la liste. « Choisir » n'est plus marqué « vous êtes ici » sur la liste : c'était faux pour un joueur déjà inscrit, et l'étape dépend de chaque concours. La page d'un concours garde la vraie étape (`competitionStep`).
 
+## D15 — Suivi des apprenants : des indicateurs calculés par le serveur, et eux seuls
+
+La demande n'admet que des indicateurs calculés par le serveur (§ 7.3). `GET /api/v1/learners/overview`, même permission que la liste, déjà lu par le tableau de bord du formateur, donne :
+
+- le nombre d'apprenants ;
+- les actifs sur `activeWindowDays` jours ;
+- la liste des apprenants en difficulté (au moins `strugglingFailedQuizzes` quiz tentés sans réussite).
+
+Les totaux de leçons lues, de quiz, d'évaluations et d'exercices réussis ne sont pas calculés par core-api : ils ne sont pas refaits à l'écran (« Demandé mais sans donnée »). Pendant la lecture, la rangée garde sa forme (squelettes), et aucune valeur du serveur n'est supposée.
+
+## D16 — Suivi des apprenants : « Actif » et « En difficulté », les règles du serveur
+
+`ClassroomOverview` (core-api) compte actif un apprenant dont la dernière activité date de moins de `ACTIVE_WINDOW_DAYS` jours (7). Le filtre et l'étiquette « Actif » appliquent la même règle (`isActive`, testé aux bornes) avec la fenêtre lue dans la réponse ; sans réponse, ni filtre ni étiquette d'activité. « En difficulté » est la liste du serveur, jamais recalculée. L'écran et l'indicateur comptent donc pareil.
+
+## D17 — Suivi des apprenants : l'export en tête, exactement les lignes affichées
+
+L'export CSV, action principale demandée dans l'en-tête (§ 7.2), écrit les colonnes du tableau (`csvValue`) pour les lignes affichées : recherche et filtre compris, toutes pages, dans l'ordre par défaut (le plus récemment actif en tête). C'est dit à l'écran. Un tri fait à la main dans les en-têtes ne change pas l'ordre du fichier. Le tableau passe à 10 lignes par page : sa zone commune est limitée à 28 rem, et 20 lignes y cachaient la moitié de la page.
+
 ## Conséquences
 
-- Tests modifiés (libellés changés ou contenu déplacé, liste complète dans le rapport) ; aucun test supprimé, affaibli ou sauté.
-- Aucune requête de plus au premier affichage de l'Académie (même ensemble qu'avant, mesuré) ; aucun contrat d'API changé.
+- Quatre PR fusionnées une à une : Académie (#101), Salle des jeux (#102), Arène (#103) et Suivi des apprenants. Chacune a été mise en ligne avec son image de retour (`retour-ext239a` à `d`) et vérifiée par une série réelle complète, garde de provenance à 0.
+- Le frontend seul change :
+  - aucun contrat d'API, aucune migration, aucun service ;
+  - aucun jeton de design ajouté (D7) ;
+  - les composants communs (onglets, tableau, contrôle segmenté) sont repris tels quels.
+- Les requêtes au premier affichage, mesurées sur la plateforme réelle :
+  - Académie 8, Salle des jeux 7, Arène 7, Suivi des apprenants 6 ;
+  - aucune réponse 429 ;
+  - deux requêtes de plus en tout :
+    - le résumé du classement de la Salle des jeux (D11) ;
+    - les indicateurs du Suivi des apprenants (D15).
+- Chaque bloc sans donnée du serveur est omis, et listé au rapport sous « Demandé mais sans donnée » : les totaux de la classe pour le formateur, par exemple.
+- Les tests :
+  - des tests ont été modifiés, pour des libellés changés ou du contenu déplacé (liste complète et raisons dans le rapport) ;
+  - aucun test n'a été supprimé, affaibli ou sauté ;
+  - des tests ont été ajoutés pour chaque règle d'état (leçon, niveau, concours, activité).
+- Limite connue : à la troisième itération, l'action principale de l'Arène était notée 7,5/10. Elle a été corrigée ensuite, sans nouvelle note. L'écart est consigné au rapport (§ 3).
