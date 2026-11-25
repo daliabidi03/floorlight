@@ -21,7 +21,7 @@ export interface ClientPerformanceFilters {
 }
 
 export const DEFAULT_CLIENT_FILTERS: ClientPerformanceFilters = {
-  population: "ALL",
+  population: "REAL",
   query: "",
   sort: "RETURN_DESC",
 };

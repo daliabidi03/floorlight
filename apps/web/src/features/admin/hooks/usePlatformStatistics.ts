@@ -17,7 +17,7 @@ export type StatisticsPeriod = "7" | "30" | "90";
  */
 export function usePlatformStatistics() {
   const [period, setPeriod] = useState<StatisticsPeriod>("30");
-  const [population, setPopulation] = useState<GetPlatformStatisticsPopulation>("ALL");
+  const [population, setPopulation] = useState<GetPlatformStatisticsPopulation>("REAL");
   const result = useGetPlatformStatistics(
     { days: Number(period), population },
     {
