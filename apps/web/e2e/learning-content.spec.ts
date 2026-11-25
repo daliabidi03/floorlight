@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
@@ -104,9 +106,19 @@ test.describe("contenus pédagogiques sur la plateforme démarrée", () => {
     await signOut(page);
     await signIn(page, "instructeur@floorlight.test");
     await page.goto("/academy/learners");
-    await page.getByLabel("Rechercher un élève").fill("Parcours contenus");
-    const learners = page.getByRole("table", { name: "Élèves et leur apprentissage" });
+    // Libellé de la demande EXT-239 (§ 7.4) : « Rechercher un apprenant »
+    await page.getByLabel("Rechercher un apprenant").fill("Parcours contenus");
+    // Libellé changé (EXT-239 § 7.5) : « Apprenants et leur apprentissage »
+    const learners = page.getByRole("table", { name: "Apprenants et leur apprentissage" });
     await expect(learners.getByRole("link", { name: "Parcours contenus" }).first()).toBeVisible();
+    // Parcours « ouvrir un apprenant → export » (EXT-239 § 11) : l'export reprend les lignes
+    // affichées, recherche comprise
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Exporter en CSV" }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(/^suivi-des-apprenants.*\.csv$/);
+    const exported = await readFile(await file.path(), "utf8");
+    expect(exported).toContain("Parcours contenus");
     const learnersAxe = await analyzeAccessibility(page);
     expect(learnersAxe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
       [],
