@@ -29,6 +29,17 @@ function stubAgent(handlers: Record<string, FakeHandler> = {}) {
 }
 
 describe("Agent de trading (IA-AGT-01 à 04)", () => {
+  it("dit que l'exécution est simulée, jamais que les prix historiques le sont (EXT-241, V-12)", async () => {
+    stubAgent();
+    await renderAppAt("/ai-agent");
+
+    const header = (
+      await screen.findByRole("heading", { level: 1, name: /Agent de trading IA/ })
+    ).closest("header") as HTMLElement;
+    expect(within(header).getByText("Exécution simulée")).toBeInTheDocument();
+    expect(within(header).queryByText("Simulé")).not.toBeInTheDocument();
+  });
+
   it("dit quelle IA, où elle tourne, comment elle décide et ses réglages, à la première ouverture (EXT-78)", async () => {
     const guide = vi.fn(() => jsonResponse(200, fakeAiGuide()));
     stubAgent({ "GET /api/v1/ai/guide": guide });
