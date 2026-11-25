@@ -141,10 +141,12 @@ export function Card({
                 {glossaryCode !== undefined && isHint && hasSingleBubble ? (
                   <InfoBubble code={glossaryCode} label={title} context={description} />
                 ) : (
-                  <>
+                  // Deux bulles de 40 px côte à côte : 16 px entre elles, leurs zones ne se
+                  // chevauchent plus (axe target-size, WCAG 2.5.8 ; EXT-241, partie D)
+                  <span data-card-bubbles="" className="flex items-center gap-4">
                     {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={title} />}
                     {isHint && <CardHint title={title} text={description} />}
-                  </>
+                  </span>
                 )}
               </div>
             ) : (
