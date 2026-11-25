@@ -134,7 +134,8 @@ function ClassroomFigure({
           <span className="font-numeric text-2xl text-text">{formatNumber(value, 0)}</span>
         )}
         {context === null ? (
-          <Skeleton className="h-4 w-48" />
+          // Deux lignes au téléphone, une au-delà : la hauteur de la phrase qu'il remplace
+          <Skeleton className="h-8 w-40 sm:h-4 sm:w-48" />
         ) : (
           <span className="text-xs text-text-muted">{context}</span>
         )}
