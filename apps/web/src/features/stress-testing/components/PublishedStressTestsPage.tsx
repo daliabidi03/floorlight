@@ -20,11 +20,21 @@ import { StressTransparency } from "./StressTransparency";
  * aucun lancement, ni les explications propres à l'auteur ; le choix est dans l'adresse (`?test=`),
  * qu'on peut partager. Le rapport PDF vient de la route en lecture seule.
  */
+/** « 2 banques, toutes résistent », « 1 banque, elle résiste », « 1 sur 2 sous le minimum ». */
+function resilienceOf(item: { banks: number; fragileBanks: number }): string {
+  if (item.fragileBanks > 0) {
+    return `${String(item.fragileBanks)} sur ${String(item.banks)} sous le minimum`;
+  }
+  return item.banks === 1
+    ? "1 banque, elle résiste"
+    : `${String(item.banks)} banques, toutes résistent`;
+}
+
 export function PublishedStressTestsPage() {
   const { publications, problem, retry } = usePublishedStressTests();
   const [params, setParams] = useSearchParams();
   const chosen = params.get("test") ?? publications?.[0]?.runId ?? null;
-  const { published } = usePublishedStressTest(chosen);
+  const { published, problem: runProblem, retry: retryRun } = usePublishedStressTest(chosen);
   const timezone = usePreferencesStore((state) => state.timezone);
   const { guide } = useStressGuide();
   return (
@@ -73,11 +83,7 @@ export function PublishedStressTestsPage() {
                   <span className="text-sm text-text-muted">
                     {item.scenarioName} · {SEVERITY_LABELS[item.severity]}
                   </span>
-                  <span className="text-sm text-text">
-                    {item.fragileBanks === 0
-                      ? `${String(item.banks)} banques, toutes résistent`
-                      : `${String(item.fragileBanks)} sur ${String(item.banks)} sous le minimum`}
-                  </span>
+                  <span className="text-sm text-text">{resilienceOf(item)}</span>
                   <span className="text-xs text-text-muted">
                     Publié le {formatDateTime(item.publishedAt, timezone)}
                   </span>
@@ -86,6 +92,14 @@ export function PublishedStressTestsPage() {
             ))}
           </ul>
         </nav>
+      )}
+      {runProblem !== null && <ErrorState message={runProblem.detail} onRetry={retryRun} />}
+      {/* La place du test choisi est gardée pendant sa lecture : la transparence, lue à part, ne
+      descend plus sous les yeux (décalage relevé à 0,37 le 25/11, EXT-240) */}
+      {chosen !== null && published === null && runProblem === null && (
+        <div aria-busy="true" aria-label="Chargement du stress test publié">
+          <Skeleton className="h-[48rem] w-full" />
+        </div>
       )}
       {published !== null && (
         <RunView key={published.run.id} run={published.run} banks={[]} isReadOnly />

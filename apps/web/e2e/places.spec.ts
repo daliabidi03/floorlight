@@ -8,6 +8,9 @@ import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session
  * places qui ont des données, chacune avec sa fiche ; le registre complet, places sans données
  * comprises, dans l'administration ; la recherche Ctrl+K.
  */
+/** Le plus petit téléphone encore courant (iPhone SE de première génération). */
+const SMALLEST_PHONE_WIDTH = 320;
+
 test.describe("places du monde sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
@@ -34,6 +37,20 @@ test.describe("places du monde sur la plateforme démarrée", () => {
 
     expect((await analyzeAccessibility(page)).violations).toEqual([]);
     expect(consoleProblems).toEqual([]);
+  });
+
+  test("la liste des places ne déborde pas sur le côté, même à 320 px (AUD-27)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: SMALLEST_PHONE_WIDTH, height: 800 });
+    await page.goto("/markets/places");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
   });
 
   test("l'administration garde le registre complet, places sans données comprises (EXT-66)", async ({

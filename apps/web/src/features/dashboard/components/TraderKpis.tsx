@@ -19,6 +19,9 @@ const RISK_LIGHTS: Record<string, { label: string; tone: "gain" | "loss" | "neut
  * l'ouverture avec sa courbe, positions ouvertes, et le score de risque mesuré par le serveur.
  * Chaque chiffre vient de l'API ; chaque case mène à sa page.
  */
+/** Une variation de portefeuille à deux décimales, comme sur la carte « Valeur du portefeuille » (AUD-30). */
+const PORTFOLIO_CHANGE_DIGITS = 2;
+
 export function TraderKpis({ portfolio }: { portfolio: PortfolioResponse }) {
   const live = usePortfolio(portfolio.id);
   const { performance } = usePortfolioPerformance(portfolio.id);
@@ -46,7 +49,11 @@ export function TraderKpis({ portfolio }: { portfolio: PortfolioResponse }) {
         to={`/portfolios/${shown.id}`}
         value={formatSignedAmount(profit, currency)}
         tone={profit > 0 ? "gain" : profit < 0 ? "loss" : "neutral"}
-        detail={capital > 0 ? `${formatPercent(profit / capital)} depuis l'ouverture` : ""}
+        detail={
+          capital > 0
+            ? `${formatPercent(profit / capital, PORTFOLIO_CHANGE_DIGITS)} depuis l'ouverture`
+            : ""
+        }
         visual={performance === null ? undefined : <ValueSparkline points={performance.points} />}
       />
       <GlanceTile

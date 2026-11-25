@@ -1,10 +1,6 @@
-import {
-  type CurrencyCode,
-  formatDate,
-  formatMoney,
-  formatPercent,
-  formatRate,
-} from "@/shared/i18n/format";
+import { type CurrencyCode, formatDate, formatMoney, formatPercent } from "@/shared/i18n/format";
+
+import { intervalLabelOf } from "@/features/predictions/utils/prediction-text";
 
 import type { AnalysisEntry, AnalysisSources, AnalysisType } from "./analysis-index";
 
@@ -153,7 +149,7 @@ export function previewGroups(entry: AnalysisEntry, sources: AnalysisSources): P
           figures: [
             { label: "Variation attendue", value: formatPercent(prediction.expectedChange) },
             {
-              label: `Intervalle à ${formatRate(prediction.intervalLevel, 0)}`,
+              label: intervalLabelOf(prediction),
               value: `${formatPercent(prediction.lowerChange)} à ${formatPercent(prediction.upperChange)}`,
             },
             { label: "Référence naïve", value: formatPercent(prediction.baselineChange) },

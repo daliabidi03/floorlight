@@ -29,7 +29,7 @@ export function DaliPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section
           aria-label="Dali, l'assistant du site"
-          className="flex h-[min(44rem,calc(100dvh-14rem))] min-h-[28rem] flex-col rounded-card border border-border bg-surface-1 text-text"
+          className="flex h-[min(44rem,max(24rem,calc(100dvh-23rem)))] flex-col rounded-card border border-border bg-surface-1 text-text lg:h-[min(44rem,max(24rem,calc(100dvh-21rem)))]"
         >
           <DaliChat isFullPage />
         </section>

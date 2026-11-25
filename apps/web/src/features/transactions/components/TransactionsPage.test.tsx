@@ -270,6 +270,30 @@ describe("Historique des transactions (TRD-05)", () => {
     ).toBeInTheDocument();
   });
 
+  it("écrit les frais aux décimales de leur devise ; le détail garde leur valeur exacte (AUD-33)", async () => {
+    const odd = fakeExecution({ commission: "3.32235" });
+    const yen = fakeExecution({
+      executionId: "e0000000-0000-0000-0000-000000000005",
+      symbol: "7203.T",
+      currency: "JPY",
+      commission: "152.5",
+    });
+    await showHistory(() => page([odd, yen]));
+    const user = userEvent.setup();
+
+    const table = await screen.findByRole("table", { name: "Historique des transactions" });
+    const rows = within(table).getAllByRole("row");
+    expect(rows[1]).toHaveTextContent("3,32 USD");
+    expect(rows[1]).not.toHaveTextContent("3,32235");
+    expect(rows[2]).toHaveTextContent("152 JPY");
+
+    await user.click(
+      within(table).getByRole("button", { name: /^Ouvrir le détail de l'exécution AAPL du / }),
+    );
+    const detail = await screen.findByRole("dialog", { name: "Détail de l'exécution" });
+    expect(detail).toHaveTextContent("Frais3,32235 USD");
+  });
+
   it("montre la source du prix de chaque exécution, sans deviner celles qui ne l'ont pas (ADR-107, AUD-04)", async () => {
     const replayed = fakeExecution({
       executionId: "e0000000-0000-0000-0000-000000000003",

@@ -34,6 +34,9 @@ export function StatisticsOverview() {
   const data = statistics.statistics;
   return (
     <div className="flex flex-col gap-4">
+      {/* Le titre de la zone, lu par les lecteurs d'écran : les graphiques (h3) suivent un h2, pas
+      le h1 directement (WCAG 1.3.1, AUD-36) ; l'onglet visible le dit déjà */}
+      <h2 className="sr-only">Vue d'ensemble de l'usage</h2>
       <StatisticsFiltersBar
         period={statistics.period}
         onPeriodChange={statistics.setPeriod}

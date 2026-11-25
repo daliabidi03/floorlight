@@ -9,12 +9,12 @@ import java.util.UUID;
  * Lectures des statistiques de l'Arène (port ; réalisé en SQL, comme les autres statistiques,
  * ADR-019 D3) sur un même instantané de la base.
  *
- * <p>{@code isDemo} : {@code null} pour tous les comptes, sinon les seuls comptes de démonstration
- * ({@code true}) ou les seuls vrais ({@code false}).
+ * <p>{@code population} : tous les comptes, les vrais (sans les comptes de parcours, AUD-28), ceux
+ * de démonstration ou ceux des parcours.
  */
 public interface ArenaReadings {
 
-    Snapshot read(Instant from, Instant now, Boolean isDemo);
+    Snapshot read(Instant from, Instant now, ClientPopulation population);
 
     /**
      * @param competitions concours qui finissent à {@code from} ou après

@@ -52,6 +52,22 @@ export function chosenScores(model: TrendModelResponse): AlgorithmScoresResponse
   return model.scores.find((scores) => scores.algorithm === model.chosenAlgorithm);
 }
 
+/** Une part écrite « sur 100 » : « 69 fois sur 100 », plus parlant qu'un pourcentage pour un débutant. */
+const PER_HUNDRED = 100;
+
+/**
+ * Le nom de l'intervalle d'une prévision (AUD-18) : la part des séances de test où la vraie
+ * variation y est tombée, puis le niveau visé. Les erreurs passées sous-estiment celles d'un marché
+ * plus agité : un intervalle visé à 80 % a couvert 69 % des cas ; l'écran dit la mesure, pas la cible.
+ */
+export function intervalLabelOf(prediction: TrendPredictionResponse): string {
+  const coverage = chosenScores(prediction.model)?.intervalCoverage;
+  const target = Math.round(prediction.intervalLevel * PER_HUNDRED);
+  return coverage === undefined
+    ? `Intervalle : objectif ${String(target)} fois sur 100`
+    : `Intervalle : juste ${String(Math.round(coverage * PER_HUNDRED))} fois sur 100 (objectif ${String(target)})`;
+}
+
 /** Deux décimales d'abord ; plus, jusqu'à quatre, quand les deux erreurs s'écriraient pareil. */
 const MIN_ERROR_DIGITS = 2;
 const MAX_ERROR_DIGITS = 4;

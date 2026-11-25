@@ -123,8 +123,9 @@ export function AssetScoreView({ score }: { score: AssetScoreResponse }) {
         {formatVolatility(score.expectedVolatility)}, contre{" "}
         {formatVolatility(score.currentVolatility)} aujourd'hui, et une variation de{" "}
         <ChangeValue ratio={score.expectedChange} />, entre{" "}
-        <ChangeValue ratio={score.lowerChange} /> et <ChangeValue ratio={score.upperChange} />,{" "}
-        {formatRate(score.intervalLevel, 0)} des fois.
+        <ChangeValue ratio={score.lowerChange} /> et <ChangeValue ratio={score.upperChange} />{" "}
+        (intervalle visé à {formatRate(score.intervalLevel, 0)} des fois ; sa couverture n'est pas
+        mesurée pour ce score).
       </TakeawayLine>
       <Notice
         tone={verdict.beatsBoth ? "info" : "warning"}

@@ -5,6 +5,25 @@
 
 ---
 
+## 25/11/2026 (nuit) — Expérience et démonstration (EXT-240, lot 4)
+
+Branche `fix/ext240-lot4-demonstration`, partie de `main` `bf06d2d8` (PR #99 fusionnée). Décisions : ADR-107 D14 à D16. Rapport : § 5 à § 7.
+
+### Fait
+
+- AUD-28 (comptes de parcours hors des « Clients réels » : 3 232 → 84 actifs sur 30 jours ; V100), AUD-10 (données de démonstration gardées par les séries ; créées par l'interface, compte par compte), AUD-31, 30, 33, 17, 32, 36, 27, 34, 38, 18, saisie de `/dali`.
+- Défauts révélés par les données : décalage des stress tests publiés, bande de suivi de `/trade` à 390 px, singulier « 1 banque ».
+- Relecture n° 3 (UX) : notes 6 à 8 ; menu, feu vide, `aria-pressed`, libellé de l'intervalle corrigés ; le reste noté.
+- Vérification : core-api 1 166 tests ; Vitest 1 889 et suivants ; lint, typecheck verts ; Lighthouse `/admin/statistics` accessibilité 100, SEO 100 ; série réelle **314 réussis, 0 échec** (`en-ligne-ext240g`), garde 0, données de démonstration présentes après chaque nettoyage ; `audit:site` visiteur et administrateur verts.
+
+- Dernière image web `en-ligne-ext240h` (bande de suivi), construite à 15,5 Go libres après attente : `/trade` 0 px à 390 px ; `audit:site` **vert** (4 réussis, 13,0 min) ; série complète 301 réussis, 2 échecs de charge (504 sous mémoire d'échange pleine, horloge du mode), rejoués verts (10), `request-budget` seul vert (8), garde 0. Vérification locale ADR-032 faite sur le commit fusionné.
+
+### Problèmes ouverts
+
+- AUD-07 (CI), lot 3 (AUD-11, 12, 13, 21), AUD-15, AUD-29 : rapport § 6.
+
+---
+
 ## 25/11/2026 (nuit) — Lot 2 d'EXT-240 mis en ligne et vérifié, fusionné
 
 - Disque : 82 étiquettes d'images de lots fusionnés et deux dossiers générés retirés avec l'accord de la demande (11,4 → 14,2 puis 15,2 Go). Tunnel des enseignants : 200 sur `/`, `/login`, `/api/v1/health`.

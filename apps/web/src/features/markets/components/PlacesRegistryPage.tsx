@@ -116,7 +116,11 @@ export function PlacesRegistryPage() {
                   render: (place) => (
                     <span className="flex flex-col">
                       {countryName(place.countryCode)}
-                      <span className="text-xs text-text-muted">{place.timezone}</span>
+                      {/* « America/New_York » n'a pas d'espace : il se coupe plutôt que de pousser
+                      la page sur le côté à 320 px (AUD-27) */}
+                      <span className="text-xs text-text-muted [overflow-wrap:anywhere]">
+                        {place.timezone}
+                      </span>
                     </span>
                   ),
                   sortValue: (place) => countryName(place.countryCode),

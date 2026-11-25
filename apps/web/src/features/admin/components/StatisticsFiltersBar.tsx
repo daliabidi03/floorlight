@@ -14,6 +14,8 @@ const POPULATIONS: { value: GetPlatformStatisticsPopulation; label: string }[] =
   { value: "ALL", label: "Tous les clients" },
   { value: "REAL", label: "Clients réels" },
   { value: "DEMO", label: "Clients de démonstration" },
+  // Les comptes des parcours automatiques, jamais comptés parmi les clients réels (AUD-28)
+  { value: "TEST", label: "Comptes de test" },
 ];
 
 /** Période et clients, sur une ligne au-dessus de tout ce qu'ils filtrent. */

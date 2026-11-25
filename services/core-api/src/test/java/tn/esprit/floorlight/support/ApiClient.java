@@ -34,7 +34,17 @@ public class ApiClient {
     /** Session ouverte : jeton d'accès et valeur du cookie de rafraîchissement. */
     public record Session(String accessToken, String refreshToken) {}
 
+    /**
+     * Une adresse unique de client de scénario : domaine réservé à la documentation (RFC 2606), qui
+     * ne reçoit aucun courrier. Pas en « .test », réservé aux comptes des parcours automatiques,
+     * retirés des « Clients réels » (AUD-28).
+     */
     public static String uniqueEmail(String prefix) {
+        return prefix + "-" + UUID.randomUUID() + "@clients.example.com";
+    }
+
+    /** Une adresse unique comme celles des parcours automatiques (apps/web/e2e) : domaine « .test ». */
+    public static String uniqueJourneyEmail(String prefix) {
         return prefix + "-" + UUID.randomUUID() + "@floorlight.test";
     }
 
@@ -106,7 +116,11 @@ public class ApiClient {
 
     /** Inscrit un client et confirme son e-mail avec le lien reçu. Renvoie l'e-mail utilisé. */
     public String registerVerifiedClient(String prefix, String displayName) {
-        String email = uniqueEmail(prefix);
+        return registerVerifiedClientAt(uniqueEmail(prefix), displayName);
+    }
+
+    /** Inscrit un client à cette adresse et confirme son e-mail. Renvoie l'e-mail utilisé. */
+    public String registerVerifiedClientAt(String email, String displayName) {
         assertThat(post(
                         "/api/v1/auth/register",
                         Map.of("email", email, "displayName", displayName, "password", STRONG_PASSWORD)))

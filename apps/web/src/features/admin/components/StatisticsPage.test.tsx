@@ -278,6 +278,20 @@ describe("Statistiques : la vue d'ensemble de la plateforme (ADM-11)", () => {
     );
   });
 
+  it("ne saute aucun niveau de titre : un h2 avant les graphiques (AUD-36)", async () => {
+    platform();
+    await renderAppAt("/admin/statistics");
+    await screen.findByRole("region", { name: "Ordres passés par jour" });
+
+    const levels = within(screen.getByRole("main"))
+      .getAllByRole("heading")
+      .map((heading) => Number(heading.tagName.slice(1)))
+      .filter((level) => !Number.isNaN(level));
+    levels.forEach((level, index) => {
+      expect(level - (levels[index - 1] ?? 0)).toBeLessThanOrEqual(1);
+    });
+  });
+
   it("donne les mêmes chiffres en tableau, sans survol", async () => {
     platform();
     await renderAppAt("/admin/statistics");

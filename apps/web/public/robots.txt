@@ -1,0 +1,5 @@
+# Floorlight, simulateur pédagogique de salle de marché (AUD-34).
+# Les pages publiques se lisent ; l'API et le flux temps réel ne s'indexent pas.
+User-agent: *
+Disallow: /api/
+Disallow: /ws

@@ -62,6 +62,34 @@ describe("Tendance prévue sur la fiche actif (IA-PRD-01, XAI-INT)", () => {
     ).toBeInTheDocument();
   });
 
+  it("nomme l'intervalle par sa couverture mesurée, pas par sa cible (AUD-18)", async () => {
+    const undercovering = fakeTrendModel({
+      symbol: SYMBOL,
+      scores: MODEL.scores.map((scores) =>
+        scores.algorithm === MODEL.chosenAlgorithm
+          ? { ...scores, intervalCoverage: 0.686 }
+          : scores,
+      ),
+    });
+    stubInstrument({
+      [PREDICTION_ROUTE]: () =>
+        jsonResponse(200, {
+          symbol: SYMBOL,
+          prediction: fakeTrendPrediction({ symbol: SYMBOL, model: undercovering }),
+        }),
+    });
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
+
+    const card = await predictionCard();
+    expect(
+      await within(card).findByText(/Intervalle : juste 69 fois sur 100 \(objectif 80\)/),
+    ).toBeVisible();
+    expect(card).not.toHaveTextContent(/devrait tomber/);
+    expect(card).toHaveTextContent(
+      /est tombée dans son intervalle 69\s%\sdes fois, pour 80\s%\svisés/,
+    );
+  });
+
   it("dit quelle IA prévoit, son calcul et ses modèles, à l'ouverture (EXT-73)", async () => {
     const user = userEvent.setup();
     stubInstrument({

@@ -10,6 +10,7 @@ import type {
   ListExecutionsSort,
 } from "@/shared/lib/api/generated/core-api";
 import { classNames } from "@/shared/lib/class-names";
+import { minorUnitsOf } from "@/shared/i18n/currencies";
 import { DataBadge } from "@/shared/ui/DataBadge";
 
 import { priceProvenanceOf } from "../utils/price-provenance";
@@ -48,6 +49,21 @@ const MAX_DECIMALS = 6;
  */
 function money(value: string, currency: string): string {
   return `${formatNumber(value, 2, MAX_DECIMALS)} ${currency}`;
+}
+
+/**
+ * Des frais aux décimales de leur devise, comme dans le journal du portefeuille (AUD-33) ; leur
+ * valeur exacte reste dans le panneau d'une exécution.
+ */
+function fees(value: string, currency: string): string {
+  const units = minorUnitsOf(currency);
+  // Arrondi au pair le plus proche, comme le journal tenu par core-api (CLAUDE.md § 9)
+  const rounded = new Intl.NumberFormat("fr-FR", {
+    minimumFractionDigits: units,
+    maximumFractionDigits: units,
+    roundingMode: "halfEven",
+  }).format(Number(value));
+  return `${rounded} ${currency}`;
 }
 
 /** Transactions d'une page, triées par le serveur (TRD-05) ; chiffres à droite, en police mono. */
@@ -134,7 +150,7 @@ export function HistoryTable({
       glossaryCode: "brokerage-fee",
       isNumeric: true,
       render: (item) => (
-        <span className="whitespace-nowrap">{money(item.commission, item.currency)}</span>
+        <span className="whitespace-nowrap">{fees(item.commission, item.currency)}</span>
       ),
     },
     {

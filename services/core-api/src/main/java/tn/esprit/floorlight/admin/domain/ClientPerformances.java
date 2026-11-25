@@ -25,7 +25,7 @@ public final class ClientPerformances {
             int size) {
         String wanted = search == null ? "" : search.strip().toLowerCase(Locale.ROOT);
         List<ClientPerformance> matching = all.stream()
-                .filter(client -> population.includes(client.isDemo()))
+                .filter(client -> population.includes(client.isDemo(), client.isTestAccount()))
                 .filter(client -> client.displayName().toLowerCase(Locale.ROOT).contains(wanted))
                 .sorted(sort.comparator())
                 .toList();

@@ -31,6 +31,31 @@ export const MINOR_UNITS: Record<ReferenceCurrency, number> = {
   TND: 3,
 };
 
+/**
+ * Décimales officielles d'une devise quelconque (AUD-33) : celles des devises de référence, sinon
+ * celles qu'ISO 4217 donne au navigateur (HKD 2, KRW 0…) ; 2 pour un code que le navigateur ne
+ * connaît pas.
+ */
+export function minorUnitsOf(currency: string): number {
+  if (currency in MINOR_UNITS) {
+    return MINOR_UNITS[currency as ReferenceCurrency];
+  }
+  try {
+    return (
+      new Intl.NumberFormat("fr-FR", { style: "currency", currency }).resolvedOptions()
+        .maximumFractionDigits ?? DEFAULT_MINOR_UNITS
+    );
+  } catch (unknownCode) {
+    // Un code hors d'ISO 4217 : les décimales les plus courantes, plutôt qu'une erreur à l'écran
+    if (unknownCode instanceof RangeError) {
+      return DEFAULT_MINOR_UNITS;
+    }
+    throw unknownCode;
+  }
+}
+
+const DEFAULT_MINOR_UNITS = 2;
+
 /** Un montant avec les décimales de sa devise : « 1 234,56 USD », « 150 000 JPY », « 9,750 TND ». */
 export function formatAmount(value: number | string, currency: ReferenceCurrency): string {
   return formatMoney(value, currency, MINOR_UNITS[currency]);

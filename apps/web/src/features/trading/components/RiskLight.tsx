@@ -47,7 +47,10 @@ export function RiskLight({
   if (check === null) {
     return (
       <p className="text-sm text-text-muted">
-        Choisissez l'instrument et la quantité. Le feu de risque dira l'effet de l'ordre.
+        {/* L'instrument est souvent déjà choisi : seule la quantité manque (relecture n° 3, EXT-240) */}
+        {symbol === ""
+          ? "Choisissez l'instrument et la quantité. Le feu de risque dira l'effet de l'ordre."
+          : "Saisissez la quantité : le feu de risque dira l'effet de l'ordre."}
       </p>
     );
   }

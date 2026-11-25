@@ -29,7 +29,10 @@ function launchSummary(launch: StressLaunch, banks: BankSummaryResponse[]): stri
     .join(" · ");
 }
 
-/** « Lancer le test » (EXT-217) : la grande case d'action, le vrai lancement, ou pourquoi pas. */
+/**
+ * « Lancer le test » (EXT-217) : la grande case d'action, le vrai lancement, ou pourquoi pas. En
+ * bleu, la couleur de l'action principale ; le vert reste aux gains, pertes et sens d'ordre (AUD-32).
+ */
 function LaunchTile({ launch, summary }: { launch: StressLaunch; summary: string }) {
   const summaryId = useId();
   const reasonId = useId();
@@ -37,17 +40,17 @@ function LaunchTile({ launch, summary }: { launch: StressLaunch; summary: string
   return (
     <section
       aria-label="Lancer le test"
-      className="flex h-full flex-col justify-center gap-2 rounded-card border border-gain/50 bg-gain/10 p-5"
+      className="flex h-full flex-col justify-center gap-2 rounded-card border border-accent/50 bg-accent/10 p-5"
     >
       <button
         type="submit"
         aria-label="Lancer le test"
         aria-describedby={`${summaryId}${launch.blockedReason === null ? "" : ` ${reasonId}`}`}
         disabled={isDisabled}
-        className="group flex flex-col items-center gap-2 rounded-card px-3 py-3 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent enabled:hover:bg-gain/10 disabled:cursor-not-allowed disabled:opacity-60"
+        className="group flex flex-col items-center gap-2 rounded-card px-3 py-3 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent enabled:hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <Play size={36} aria-hidden="true" className="fill-gain text-gain" />
-        <span className="font-display text-xl text-gain-text">
+        <Play size={36} aria-hidden="true" className="fill-accent text-accent" />
+        <span className="font-display text-xl text-accent-text">
           {launch.isStarting ? "Envoi…" : "Lancer le test"}
         </span>
       </button>

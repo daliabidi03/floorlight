@@ -14,6 +14,16 @@ public record EmailIdentity(String lookup, SensitiveText encryptedValue) {
         return email.strip().toLowerCase(Locale.ROOT);
     }
 
+    /** Domaines réservés aux essais (RFC 2606, RFC 6761) : aucune vraie boîte n'y reçoit de courrier. */
+    private static final java.util.List<String> RESERVED_TEST_DOMAINS =
+            java.util.List.of(".test", ".example", ".invalid");
+
+    /** Vrai pour une adresse d'un domaine réservé aux essais : celles des parcours automatiques (AUD-28). */
+    public boolean isReservedForTests() {
+        String address = encryptedValue.value();
+        return RESERVED_TEST_DOMAINS.stream().anyMatch(address::endsWith);
+    }
+
     public static EmailIdentity of(String email, EmailFingerprint fingerprint) {
         String normalized = normalize(email);
         return new EmailIdentity(fingerprint.of(normalized), new SensitiveText(normalized));
