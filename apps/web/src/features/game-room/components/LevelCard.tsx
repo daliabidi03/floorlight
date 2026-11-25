@@ -95,7 +95,7 @@ function LockedLevelRow({
           <h3 className="leading-snug font-medium text-text-muted">
             <span className="sr-only">Niveau {level.position} :</span> {level.title}
           </h3>
-          <p className="line-clamp-3 text-sm text-text-muted sm:line-clamp-2">{level.summary}</p>
+          <p className="text-sm text-text-muted">{level.summary}</p>
           <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
             <div className="flex gap-1.5">
               <dt className="text-text-muted">Perte maximale autorisée</dt>

@@ -44,7 +44,7 @@ export function ParticipationStatus() {
     >
       <div className="flex flex-col gap-1">
         {entered.length === 0 ? (
-          <p className="text-text">Inscrit à aucun concours en cours ou à venir.</p>
+          <p className="text-text">Aucune inscription en cours ou à venir.</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {entered.map((competition) => (

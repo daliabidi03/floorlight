@@ -85,10 +85,10 @@ test.describe("Salle des jeux sur la plateforme démarrée", () => {
     await expect(page.getByText("1 sur 20", { exact: true })).toBeVisible();
     // Le bouton principal du bandeau propose la suite, d'après l'état des niveaux (EXT-239 § 5.3)
     await expect(
-      page.getByRole("button", { name: "Continuer avec le niveau 2 : La rumeur" }),
+      page.getByRole("button", { name: "Continuer au niveau 2 : La rumeur" }),
     ).toBeVisible();
 
-    // Exact : « Voir le classement complet » est aussi un lien de la page (EXT-239)
+    // Exact : « Classement complet » est aussi un lien de la page (EXT-239)
     await page.getByRole("main").getByRole("link", { name: "Classement", exact: true }).click();
     await expect(page).toHaveURL(/onglet=salle-des-jeux/);
     await expect(

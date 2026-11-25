@@ -121,7 +121,8 @@ describe("L'Arène : concours (FOR-06)", () => {
         .map((heading) => heading.textContent),
     ).toEqual(["novembre 2026", "Concours passés"]);
     expect(screen.getByText("Classé 2e sur 2")).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Comment se joue le classement" })).toBeVisible();
+    // Le calcul du score, en volet replié (règle n° 1, EXT-241)
+    expect(screen.getByText("Calcul du score")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Nouveau concours" })).toBeNull();
     // Inscrit partout : aucun bouton d'inscription
     expect(screen.queryByRole("button", { name: /^S'inscrire/ })).toBeNull();
@@ -153,7 +154,8 @@ describe("L'Arène : concours (FOR-06)", () => {
       within(card).getByRole("link", { name: "Trader dans ce concours : Concours de novembre" }),
     ).toHaveAttribute("href", expect.stringMatching(/^\/trade\?portfolioId=/) as string);
     // Le calcul du score, à part : la formule, un exemple présenté comme tel, les égalités
-    const score = screen.getByRole("region", { name: "Comment se joue le classement" });
+    const score = screen.getByText("Calcul du score").closest("details");
+    if (score === null) throw new Error("volet « Calcul du score » absent");
     expect(score).toHaveTextContent("Exemple inventé pour l'explication");
     expect(score).toHaveTextContent("À score égal, le meilleur rendement passe devant");
   });

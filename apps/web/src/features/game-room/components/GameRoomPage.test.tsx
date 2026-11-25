@@ -83,7 +83,7 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
     );
     // Le seul bouton principal : le prochain niveau à jouer, donné par l'état des niveaux
     expect(
-      screen.getByRole("button", { name: "Commencer avec le niveau 1 : Le marché tranquille" }),
+      screen.getByRole("button", { name: "Commencer le niveau 1 : Le marché tranquille" }),
     ).toBeVisible();
     expect(screen.getByText("0 sur 20")).toBeVisible();
   });
@@ -150,7 +150,12 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
   it("dit comment réussir un niveau, avec les pertes autorisées lues sur les niveaux (EXT-239 § 5.4)", async () => {
     open();
 
-    const rules = await screen.findByRole("region", { name: "Comment réussir un niveau ?" });
+    // Un volet replié (règle n° 1, EXT-241) : il s'ouvre au clic, son contenu est entier
+    const user = userEvent.setup();
+    await user.click(await screen.findByText("Réussir un niveau"));
+    const rules = screen.getByText("Réussir un niveau").closest("details");
+    if (rules === null) throw new Error("volet « Réussir un niveau » absent");
+    expect(rules).toHaveAttribute("open");
     const losses = FAKE_ROOM.chapters.flatMap((chapter) =>
       chapter.levels.map((level) => level.maxDrawdown),
     );
@@ -172,9 +177,10 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
           : new RegExp(`^Rang ${String(me.rank)} sur ${String(FAKE_GAME_LEADERBOARD.playerCount)}`),
       ),
     ).toBeVisible();
-    expect(
-      within(standing).getByRole("link", { name: "Voir le classement complet" }),
-    ).toHaveAttribute("href", "/arena?onglet=salle-des-jeux");
+    expect(within(standing).getByRole("link", { name: "Classement complet" })).toHaveAttribute(
+      "href",
+      "/arena?onglet=salle-des-jeux",
+    );
   });
 
   it("dit à l'administrateur qu'il teste hors classement, et pourquoi un niveau désactivé est fermé", async () => {

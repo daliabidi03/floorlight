@@ -67,7 +67,7 @@ export function GameRoomProgress({
           <p className="text-xs text-text-muted">
             {room.isTester
               ? "En test : ces chiffres ne comptent pas au classement."
-              : "Score cumulé : le meilleur score de chaque niveau réussi, additionnés."}
+              : "Somme des meilleurs scores des niveaux réussis."}
           </p>
         </div>
         {next !== null && (
@@ -82,8 +82,8 @@ export function GameRoomProgress({
               icon={<Play size={16} aria-hidden="true" />}
               className="whitespace-nowrap"
             >
-              {isFirstGame ? "Commencer avec le niveau" : "Continuer avec le niveau"}{" "}
-              {next.position} <span className="sr-only">: {next.title}</span>
+              {isFirstGame ? "Commencer le niveau" : "Continuer au niveau"} {next.position}{" "}
+              <span className="sr-only">: {next.title}</span>
             </Button>
           </div>
         )}
