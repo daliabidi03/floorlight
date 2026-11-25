@@ -38,7 +38,7 @@ export function AcademyPage() {
   const canOpen = useCanOpen();
   const { courses, isLoading, error, retry } = useCourses();
   // La progression enrichit les parcours ; sans elle, ils restent lisibles
-  const { progress } = useLearningProgress();
+  const { progress, isLoading: isProgressLoading } = useLearningProgress();
   const [params, setParams] = useSearchParams();
   // La prochaine étape suit la progression ; sans elle (chargement, erreur), le début du premier parcours
   const recommended = courses === null ? null : recommendedStep(courses, progress?.courses ?? null);
@@ -75,7 +75,11 @@ export function AcademyPage() {
         description="Apprenez la finance de marché, étape par étape : une leçon courte, un schéma, un quiz corrigé."
         badges={
           // La progression générale : la somme des parcours, sans moyenne inventée (FOR-07)
-          overall !== null && overall.lessons > 0 ? (
+          // Sa place est gardée pendant le chargement : l'en-tête ne pousse pas la page en
+          // s'allongeant (décalage de 0,35 mesuré au téléphone, EXT-239)
+          isProgressLoading ? (
+            <Skeleton className="h-6 w-44 rounded-full" />
+          ) : overall !== null && overall.lessons > 0 ? (
             <span className="rounded-full border border-border px-2.5 py-0.5 text-xs text-text-muted">
               {passedText(overall.passedLessons, overall.lessons)}
             </span>
@@ -111,13 +115,17 @@ export function AcademyPage() {
       />
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-8">
-          {recommended !== null && (
+          {/* La leçon à reprendre attend la progression : sans elle, la carte montrerait la
+              première leçon, puis sauterait à la bonne */}
+          {recommended !== null && !isProgressLoading && (
             <NextStepCard
               recommended={recommended}
               progress={progressOf(recommended.course.level)}
             />
           )}
-          {recommended === null && isLoading && <NextStepCardPlaceholder />}
+          {(isLoading || (courses !== null && courses.length > 0 && isProgressLoading)) && (
+            <NextStepCardPlaceholder />
+          )}
           {/* Statique, juste sous la leçon à reprendre : la méthode, repliée (EXT-81, EXT-87) */}
           <HowToLearn />
           {isLoading && (
