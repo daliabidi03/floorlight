@@ -66,7 +66,7 @@ export function GameRoomProgress({
           </dl>
           <p className="text-xs text-text-muted">
             {room.isTester
-              ? "Mode test de l'administration : ces chiffres ne comptent pas au classement."
+              ? "En test : ces chiffres ne comptent pas au classement."
               : "Score cumulé : le meilleur score de chaque niveau réussi, additionnés."}
           </p>
         </div>

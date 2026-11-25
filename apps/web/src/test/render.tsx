@@ -9,7 +9,8 @@ import { RouterProvider } from "react-router/dom";
 import { ROUTES } from "@/app/routes";
 import { PreferencesSync } from "@/features/profile/components/PreferencesSync";
 
-function createTestQueryClient(): QueryClient {
+/** Un client de requêtes de test, à passer à `renderAppAt` pour préparer ou lire son cache. */
+export function createTestQueryClient(): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
 

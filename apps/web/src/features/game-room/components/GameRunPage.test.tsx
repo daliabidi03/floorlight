@@ -1,7 +1,8 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { formatRate } from "@/shared/i18n/format";
+import { getGetGameRoomLeaderboardQueryKey } from "@/shared/lib/api/generated/core-api";
 import {
   fakeAccount,
   type FakeHandler,
@@ -10,6 +11,7 @@ import {
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
 import {
+  FAKE_GAME_LEADERBOARD,
   FAKE_GAME_PASSED,
   FAKE_GAME_PLAYING,
   FAKE_GAME_STARTED,
@@ -20,7 +22,7 @@ import {
   FAKE_TOOLS_EARLY,
   gameRunHandlers,
 } from "@/test/fake-game-room";
-import { jsonResponse, renderAppAt } from "@/test/render";
+import { createTestQueryClient, jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 const RUN_PATH = `/game-room/runs/${FAKE_GAME_STARTED.id}`;
@@ -111,6 +113,29 @@ describe("Une partie de la Salle des jeux (EXT-39 à EXT-41)", () => {
       "/api/v1/market/game-room/levels/la-rumeur/runs",
       expect.anything(),
     );
+  });
+
+  it("après une partie jugée, relit le classement de la salle lu avant la partie (EXT-239)", async () => {
+    // Avant la correction, le résumé « Mon classement » lu sur la salle restait en cache : l'onglet
+    // du classement de l'Arène montrait l'ancien classement, sans le joueur (série réelle, 25/11)
+    const client = createTestQueryClient();
+    const leaderboardKey = getGetGameRoomLeaderboardQueryKey();
+    client.setQueryData(leaderboardKey, {
+      status: 200,
+      data: FAKE_GAME_LEADERBOARD,
+      headers: new Headers(),
+    });
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...gameRunHandlers(FAKE_GAME_PASSED, FAKE_SCENARIO_FINISHED),
+      "GET /api/v1/market/game-room": () => jsonResponse(200, {}),
+    });
+    await renderAppAt(RUN_PATH, client);
+
+    expect(await screen.findByRole("region", { name: "Niveau réussi" })).toBeVisible();
+    await waitFor(() => {
+      expect(client.getQueryState(leaderboardKey)?.isInvalidated).toBe(true);
+    });
   });
 
   it("dit qu'une partie introuvable n'est pas la sienne", async () => {
