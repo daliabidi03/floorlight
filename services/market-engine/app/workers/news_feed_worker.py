@@ -75,7 +75,8 @@ def _heartbeat(
         "heartbeatAt": datetime.now(UTC).isoformat(),
         "lastRunAt": None if last_run_at is None else last_run_at.isoformat(),
         "feedsRead": None if report is None else len(report.articles),
-        "feedsFailed": None if report is None else sorted(report.failures),
+        # Un nom par flux en échec, lisible par l'administrateur (EXT-241, V-23)
+        "feedsFailed": None if report is None else sorted(report.failure_names.values()),
     }
     try:
         redis.set(NEWS_STATUS_KEY, json.dumps(status))
