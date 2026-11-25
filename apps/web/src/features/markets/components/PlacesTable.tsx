@@ -28,11 +28,11 @@ export function PlacesTable({
   return (
     <div className="relative overflow-x-auto rounded-card border border-border">
       <table className="w-full text-sm">
-        <caption className="sr-only">Places de cotation, leur état et leur heure locale</caption>
+        <caption className="sr-only">Marchés, leur état et leur heure locale</caption>
         <thead className="bg-surface-2 text-left text-text-muted">
           <tr>
             <th scope="col" className="p-2 font-medium">
-              Place
+              Marché
             </th>
             <th scope="col" className="p-2 font-medium">
               Ville

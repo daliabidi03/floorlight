@@ -30,7 +30,7 @@ describe("« Que se passe-t-il sur les marchés ? » (étape C)", () => {
   it("montre les places ouvertes d'abord, les plus fortes variations et les derniers titres", async () => {
     renderCard();
 
-    const places = await screen.findByRole("list", { name: "Places de cotation maintenant" });
+    const places = await screen.findByRole("list", { name: "Marchés maintenant" });
     const names = within(places)
       .getAllByRole("listitem")
       .map((item) => item.textContent);
@@ -84,7 +84,7 @@ describe("« Que se passe-t-il sur les marchés ? » (étape C)", () => {
   it("sans prise en charge du plein écran, ne propose pas le bouton", async () => {
     renderCard();
 
-    await screen.findByRole("list", { name: "Places de cotation maintenant" });
+    await screen.findByRole("list", { name: "Marchés maintenant" });
     expect(screen.queryByRole("button", { name: "Plein écran" })).not.toBeInTheDocument();
   });
 

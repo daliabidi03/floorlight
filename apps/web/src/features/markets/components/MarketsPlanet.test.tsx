@@ -79,7 +79,7 @@ describe("La planète des marchés sur la page Découvrir (EXT-11)", () => {
 
     await user.click(within(planet).getByRole("button", { name: "Voir les places en tableau" }));
     const table = within(planet).getByRole("table", {
-      name: "Places de cotation, leur état et leur heure locale",
+      name: "Marchés, leur état et leur heure locale",
     });
     expect(within(table).getAllByRole("row")).toHaveLength(4);
     expect(within(table).getByText("de gré à gré")).toBeInTheDocument();

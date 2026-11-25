@@ -75,7 +75,7 @@ export function ModulesTable() {
       provenance: figures.figures === null ? null : catalogueProvenance(figures.figures),
     },
     {
-      name: "Places de cotation",
+      name: "Places boursières",
       to: null,
       description: "leurs horaires et leurs jours fériés, dans votre fuseau horaire",
       count: figures.figures?.places ?? null,

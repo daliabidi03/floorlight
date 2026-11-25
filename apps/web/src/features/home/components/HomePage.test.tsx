@@ -171,7 +171,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     await waitFor(() => {
       expect(normalized(tableRow("Marchés").textContent)).toContain("1 082 instruments");
     });
-    expect(normalized(tableRow("Places de cotation").textContent)).toContain("30 places");
+    expect(normalized(tableRow("Places boursières").textContent)).toContain("30 places");
     await waitFor(() => {
       expect(normalized(tableRow("Académie").textContent)).toContain(`${String(LESSONS)} leçons`);
     });

@@ -163,12 +163,12 @@ function counted(count: number, singular: string, plural: string): string {
 }
 
 /**
- * La séance en lignes courtes (étape C) : « 6 bourses ouvertes sur 21 », « 48 instruments
+ * La séance en lignes courtes (étape C) : « 6 marchés ouverts sur 21 », « 48 instruments
  * négociables maintenant sur 61 », nombres du moteur ; quand les horaires sont ignorés, il le dit.
  */
 export function sessionLines(summary: SessionSummaryResponse): string[] {
   const lines = [
-    `${counted(summary.openPlaces, "bourse ouverte", "bourses ouvertes")} sur ${formatPlainNumber(summary.totalPlaces)}`,
+    `${counted(summary.openPlaces, "marché ouvert", "marchés ouverts")} sur ${formatPlainNumber(summary.totalPlaces)}`,
     `${counted(summary.tradableNow, "instrument négociable", "instruments négociables")} maintenant sur ${formatPlainNumber(summary.tradableTotal)}`,
   ];
   return summary.isScheduleEnforced

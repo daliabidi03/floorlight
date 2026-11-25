@@ -56,7 +56,7 @@ test.describe("la planète des marchés", () => {
 
     await planet.getByRole("button", { name: "Voir les places en tableau" }).click();
     await expect(
-      planet.getByRole("table", { name: "Places de cotation, leur état et leur heure locale" }),
+      planet.getByRole("table", { name: "Marchés, leur état et leur heure locale" }),
     ).toBeVisible();
   });
 
