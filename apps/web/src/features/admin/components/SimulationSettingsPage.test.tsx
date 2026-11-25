@@ -82,6 +82,10 @@ describe("Paramètres de simulation : mode et rejeu (ADM-06)", () => {
     expect(realDelayed.closest("label")).toHaveTextContent(
       /Réel différé · par défaut.*Yahoo Finance, BCT.*Une source muette repasse au Simulé/,
     );
+    // Les obligations y sont calculées sur les courbes officielles, pas simulées (EXT-241, V-38)
+    expect(realDelayed.closest("label")).toHaveTextContent(
+      /obligations calculées sur les courbes officielles, BTA et TUNINDEX simulés/,
+    );
     expect(screen.queryByLabelText("Vitesse du rejeu")).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Mode et rejeu" })).toHaveAttribute(
       "aria-selected",

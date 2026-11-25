@@ -3,7 +3,7 @@ import { Blocks, ChevronRight, Library, Play } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { type FieldErrors, useFieldArray, useForm, useWatch } from "react-hook-form";
 
-import { formatDate } from "@/shared/i18n/format";
+import { formatDate, formatPlainNumber } from "@/shared/i18n/format";
 import type { StrategyTemplateResponse } from "@/shared/lib/api/generated/market-engine";
 import { Button } from "@/shared/ui/Button";
 import { CardHint } from "@/shared/ui/CardHint";
@@ -311,7 +311,8 @@ export function BacktestSetupForm({
         <CollapsibleSection
           step={3}
           title="Paramètres du backtest"
-          summary={`${periodText} · ${capital} de capital`}
+          // « 10 000 de capital », jamais « 10000 » : le chiffre au format français (EXT-241, V-36)
+          summary={`${periodText} · ${Number.isFinite(Number(capital)) ? formatPlainNumber(capital) : capital} de capital`}
           isOpen={openSections.has("parameters")}
           onOpenChange={(isOpen) => {
             toggle("parameters", isOpen);
