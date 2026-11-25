@@ -589,7 +589,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     // Le nom lu commence par le texte visible (WCAG 2.5.3) : pas d'aria-label qui le remplace
     for (const city of within(cities).getAllByRole("button")) {
       expect(city).not.toHaveAttribute("aria-label");
-      expect(city).toHaveAccessibleName(/^.+, \d+ places? ouvertes? sur \d+$/);
+      expect(city).toHaveAccessibleName(/^.+, \d+ marchés? ouverts? sur \d+$/);
     }
   });
 
