@@ -182,6 +182,22 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
     expect(await screen.findByText(/« Croissance » fait le meilleur parcours/)).toBeInTheDocument();
   });
 
+  it("dit que l'exécution est simulée, jamais que les prix le sont (EXT-241, V-12)", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      [LIST_ROUTE]: () => jsonResponse(200, [fakePortfolio()]),
+    });
+    await renderAppAt("/portfolios");
+
+    const header = (
+      await screen.findByRole("heading", { level: 1, name: /Mes portefeuilles/ })
+    ).closest("header") as HTMLElement;
+    // Les valeurs viennent des cours du moment, réels ou simulés selon l'instrument : seul l'argent
+    // et l'exécution sont toujours simulés (ADR-034)
+    expect(within(header).getByText("Exécution simulée")).toBeInTheDocument();
+    expect(within(header).queryByText("Simulé")).not.toBeInTheDocument();
+  });
+
   it("nomme le bouton d'un portefeuille par son texte visible, puis son nom (AUD-38)", async () => {
     stubPlatform({
       ...sessionHandlers(TRADER),

@@ -99,7 +99,7 @@ export function PortfolioPage() {
                 <h1 data-entity-title="" className="text-2xl hyphens-auto">
                   {portfolio.name}
                 </h1>
-                <DataBadge kind="simulated" />
+                <DataBadge kind="simulated-execution" />
                 {portfolio.kind === "EXAMPLE" && <DataBadge kind="example" />}
               </div>
               <PagePurpose />

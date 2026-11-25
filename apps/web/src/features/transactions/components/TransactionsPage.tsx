@@ -53,7 +53,7 @@ export function TransactionsPage() {
             frais dans la devise de cotation de l'instrument.
           </>
         }
-        badges={<DataBadge kind="simulated" />}
+        badges={<DataBadge kind="simulated-execution" />}
         actions={
           <>
             <ColumnDictionaryPanel />

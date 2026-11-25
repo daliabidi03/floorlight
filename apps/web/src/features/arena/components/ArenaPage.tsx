@@ -78,7 +78,7 @@ export function ArenaPage() {
         icon={<Trophy size={30} />}
         iconTone="info"
         title="Arène des traders"
-        badges={<DataBadge kind="simulated" />}
+        badges={<DataBadge kind="simulated-execution" />}
         description="Participez à des concours et comparez vos performances : même capital, mêmes dates, un classement qui tient compte du risque pris ; des défis personnels, chacun avec son badge ; et le classement de la Salle des jeux."
         actions={
           canOpen("/game-room") ? (

@@ -37,6 +37,8 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const ROLE_ORDER = ["visiteur", "debutant", "trader", "analyste", "instructeur", "admin"];
 const PAGES = JSON.parse(readFileSync(pagesFile, "utf8"));
 const results = [];
+/** Passe des états : chaque écran une fois, avec le premier rôle qui y a accès. */
+const statesVisited = new Set();
 const browser = await chromium.launch();
 
 async function signIn(page, role) {
@@ -217,7 +219,8 @@ for (const role of roles) {
     }
     if (isStatesPass) {
       if (role !== "trader" && role !== "analyste" && role !== "instructeur" && role !== "admin") continue;
-      if (!item.work || item.discover) continue;
+      if (!item.work || item.discover || statesVisited.has(path)) continue;
+      statesVisited.add(path);
       // Chargement : les réponses de l'API sont retenues 8 s (hors session)
       const hold = (route) => {
         const url = route.request().url();

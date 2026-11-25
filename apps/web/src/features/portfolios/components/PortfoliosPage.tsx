@@ -74,7 +74,7 @@ export function PortfoliosPage() {
             mouvements. Ouvrez-en un par stratégie pour les comparer.
           </>
         }
-        badges={<DataBadge kind="simulated" />}
+        badges={<DataBadge kind="simulated-execution" />}
         actions={
           portfolios !== null && portfolios.length > 0 ? (
             <div className="flex flex-wrap items-end gap-3">
