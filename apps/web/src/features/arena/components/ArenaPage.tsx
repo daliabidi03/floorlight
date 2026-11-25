@@ -19,7 +19,6 @@ import { ArenaTabGuide } from "./ArenaTabGuide";
 import { ChallengesSection } from "./ChallengesSection";
 import { CompetitionsSection } from "./CompetitionsSection";
 import { GameRoomLeaderboardSection } from "./GameRoomLeaderboardSection";
-import { ParticipationStatus } from "./ParticipationStatus";
 
 /** L'onglet ouvert vit dans l'adresse (`?onglet=defis`) : un lien y mène directement. */
 const TAB_PARAMETER = "onglet";
@@ -94,7 +93,6 @@ export function ArenaPage() {
           ) : undefined
         }
       />
-      <ParticipationStatus />
       {isGuidePending ? (
         <Skeleton className="h-96 w-full" />
       ) : (

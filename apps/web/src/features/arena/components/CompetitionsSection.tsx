@@ -20,6 +20,7 @@ import {
 import { byMonth, primaryActionOf, SIMULATION_NOTE } from "../utils/competition-text";
 import { CompetitionCard } from "./CompetitionCard";
 import { CompetitionEditorModal } from "./CompetitionEditorModal";
+import { ParticipationStatus } from "./ParticipationStatus";
 import { ScoreExplanation } from "./ScoreExplanation";
 
 /** Les terminés, du plus récent au plus ancien : l'historique des concours (EXT-156). */
@@ -108,6 +109,9 @@ export function CompetitionsSection({
           </Button>
         </div>
       )}
+      {/* Mon statut de participation, en tête de l'onglet : il lit la même liste et arrive avec
+          elle, à la place de son squelette, sans rien pousser de déjà affiché (EXT-239) */}
+      {competitions !== null && canJoin && <ParticipationStatus />}
       {!canJoin && (
         <Notice tone="info" title="Vous suivez les concours sans y concourir">
           Concourir, c'est trader le portefeuille dédié pendant le concours : l'inscription est

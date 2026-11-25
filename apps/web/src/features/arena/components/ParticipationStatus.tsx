@@ -3,7 +3,6 @@ import { Link } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
-import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useCompetitions } from "../hooks/useCompetitions";
 import { competitionPath, primaryActionOf } from "../utils/competition-text";
@@ -23,15 +22,9 @@ function quoted(title: string): string {
 export function ParticipationStatus() {
   const { hasPermission } = useCurrentUser();
   const { competitions } = useCompetitions();
-  if (competitions === null) {
-    return <Skeleton className="h-12 w-full" />;
-  }
-  if (!hasPermission("order:place")) {
-    return (
-      <p className="rounded-card border border-border bg-surface-1 px-4 py-3 text-sm text-text">
-        Vous suivez les concours et leurs classements, sans y concourir.
-      </p>
-    );
+  // Lu avec la liste de l'onglet, qui a son squelette ; le formateur a déjà son avis
+  if (competitions === null || !hasPermission("order:place")) {
+    return null;
   }
   const entered = competitions.filter(
     (competition) => competition.myEntry !== null && competition.status !== "FINISHED",
