@@ -165,11 +165,199 @@ Série `task test:e2e:stack` (sans argument) sur `en-ligne-ext239a`, le 25/11/20
 - **Suggestions contextuelles dans le champ de question :** le champ du glossaire n'en a pas. Le panneau de Dali, ouvert par « Ouvrir Dali », en propose trois pour la page.
 - **Condition de disponibilité de l'évaluation :** il n'y en a pas côté serveur. L'écran dit « Disponible à tout moment ».
 
+## 2. Salle des jeux (`/game-room`, PR `feat/ext239-salle-des-jeux`)
+
+### 2.1 Audit de la page avant refonte
+
+Captures : [`avant/salle-1440.webp`](../captures/design/serie-106/avant/salle-1440.webp), [`avant/salle-390.webp`](../captures/design/serie-106/avant/salle-390.webp).
+
+- **Hiérarchie :**
+  - le titre, une grande image d'archive et le bouton « Classement » ;
+  - une carte de trois chiffres (score cumulé, niveaux réussis, règle de réussite en une phrase) ;
+  - puis les cinq chapitres, chacun une carte avec ses niveaux en lignes de même poids.
+- **Densité :** les 20 niveaux ont la même ligne, ouverts ou fermés (3 527 px à 1 440 px, 5 694 px à 390 px). Un nouveau joueur lit 19 fois « Fermé ».
+- **Répartition :** rien n'explique Fictif, Simulé et Historique réel. La mention « Simulation éducative » est en bas de page. Le classement n'est qu'un bouton.
+- **États :** Réussi, Fermé, Fermé par l'administration ; la raison de « Fermé » n'est lue qu'au lecteur d'écran.
+- **États vide et erreur :** squelettes, erreur avec « Réessayer », mode test de l'administration ; tous couverts par des tests.
+- **Composants partagés :**
+  - `PageHeader`, `Card`, `DataBadge` (type de scénario), `ArchivePicture`, `Notice`, `ErrorState` ;
+  - côté partie : `GameBriefingModal`, et les composants de scénario (`RunStatusCard`, graphiques, ordres, positions, `NewsFeed`, `DrawdownMeter`, `LevelReportCard`).
+
+### 2.2 Matrice de conservation
+
+| Avant | Après | Vérifié par |
+|---|---|---|
+| Titre « Salle des jeux » (h1), bouton « Classement » | Identiques ; rubrique « Formation », badge « Simulation éducative », bouton « Académie » (si le rôle peut l'ouvrir) | e2e `game-room.spec.ts` |
+| Score cumulé, niveaux réussis | Bandeau : mêmes chiffres, barre, chapitres terminés, définition du score | tests unitaires, e2e (« 1 sur 20 ») |
+| Règle « Finir en gain, sans perdre plus que la perte annoncée depuis le plus haut » | Panneau « Comment réussir un niveau ? » : objectif, perte autorisée (écart lu sur les niveaux), capital virtuel, trois types | test unitaire (écart 8 % à 20 %) |
+| Mention « Simulation éducative — pas un conseil en investissement. » (bas de page) | Au pied du panneau des règles | test unitaire |
+| Mode test de l'administration (avis) | Identique, plus « Ouvert pour le test » sur chaque niveau et « vos parties ne sont pas classées » | test unitaire, e2e `game-room-admin.spec.ts` |
+| 5 chapitres (région « Chapitre N : titre »), leur description | Identiques, en grands groupes : numéro, progression, disponibilité | tests unitaires, e2e (région du chapitre 3) |
+| 20 niveaux : rang, vignette, titre, type, description, perte maximale, places (liens), meilleur score, parties | Identiques ; cartes pour les niveaux ouverts, lignes compactes pour les verrouillés (description sur 2 lignes, 3 au téléphone) | tests unitaires, e2e (lien « Frankfurt » d'un niveau verrouillé) |
+| « Jouer » / « Rejouer le niveau N : titre » | Mêmes noms ; boutons secondaires ; le bouton principal est dans le bandeau (« Commencer » ou « Continuer avec le niveau N ») | e2e, tests unitaires |
+| « Fermé » (raison au lecteur d'écran) | « Verrouillé » et « S'ouvre après le niveau N » (à l'écran pour le prochain, au lecteur d'écran pour tous) ; « Fermé pour l'instant par l'administration » inchangé | tests unitaires, e2e admin |
+| Briefing (`?niveau=`), partie, rapport de fin de niveau | Inchangés : le parcours de jeu n'est pas touché | e2e `game-room.spec.ts` (partie jouée jusqu'au rapport) |
+| Lien vers le classement | Bouton de l'en-tête, plus « Mon classement » : rang, trois premiers, classement complet | test unitaire, e2e |
+
+**Rien n'a disparu :**
+
+- les 5 chapitres, les 20 niveaux et leurs descriptions ;
+- les règles de perte et les places ;
+- le briefing, la partie et le rapport ;
+- le classement et le mode test.
+
+### 2.3 Architecture visuelle finale
+
+Les quatre zones de la demande (§ 5.1) :
+
+1. **En-tête et bandeau de progression**, avec le seul bouton principal : le prochain niveau à jouer, premier ouvert et pas encore réussi, d'après l'API.
+2. **Chapitres et niveaux** : la zone la plus large, à gauche.
+3. **« Comment réussir un niveau ? »**.
+4. **« Mon classement »**.
+
+Les zones 3 et 4 sont à droite à partir de 1 280 px. Plus étroit, elles viennent après les chapitres : le bouton et les niveaux restent dans le premier écran, et les règles d'un niveau se relisent dans son briefing, avant chaque partie.
+
+États d'un niveau (ADR-106 D8) : Réussi, Pas encore réussi, Disponible, Verrouillé, Fermé pour l'instant par l'administration, Ouvert pour le test. Chacun a une icône et un mot.
+
+### 2.4 Composants
+
+- **Créés :**
+  - `GameRoomProgress` : le bandeau ;
+  - `GameRoomRules` ;
+  - `GameRoomStanding` ;
+  - `ChapterSection` ;
+  - `utils/level-state.ts` (états, raison du verrouillage, prochain niveau, chapitres terminés, écart des pertes), avec ses tests.
+- **Modifiés :**
+  - `GameRoomPage` ;
+  - `LevelCard` (carte ou ligne compacte) ;
+  - la fixture `fake-game-room.ts`, qui sert aussi le classement.
+- **Réutilisés sans changement :**
+  - `WorkspaceHeader`, `DataBadge`, `ArchivePicture`, `Button`, `ButtonLink`, `Notice`, `ErrorState`, `Skeleton` ;
+  - `useGameRoomLeaderboard` (Arène) ;
+  - `GameBriefingModal` et toute la page de partie.
+- Aucune dépendance ni aucun jeton de design ajouté.
+
+### 2.5 Captures avant/après
+
+| | Avant | Après |
+|---|---|---|
+| 1 440 px, page | [avant](../captures/design/serie-106/avant/salle-1440.webp) | [après](../captures/design/serie-106/apres/salle-1440.webp) |
+| 1 440 px, premier écran | [avant](../captures/design/serie-106/avant/salle-1440-ecran.webp) | [après](../captures/design/serie-106/apres/salle-1440-ecran.webp) |
+| 390 px, page | [avant](../captures/design/serie-106/avant/salle-390.webp) | [après](../captures/design/serie-106/apres/salle-390.webp) |
+| 390 px, premier écran | [avant](../captures/design/serie-106/avant/salle-390-ecran.webp) | [après](../captures/design/serie-106/apres/salle-390-ecran.webp) |
+| 1 024 et 768 px | — | [1 024](../captures/design/serie-106/apres/salle-1024.webp), [768](../captures/design/serie-106/apres/salle-768.webp) |
+
+Hauteur : 3 527 → 3 589 px à 1 440 px (avec les règles, la légende et le classement en plus) ; 5 694 → 6 461 px à 390 px (les règles et le classement s'ajoutent sous les chapitres).
+
+### 2.6 Cinq différences visibles (où les voir)
+
+1. **En-tête** (haut de page). Avant : titre, « Classement » et une photo. Après : « Formation », icône, badge « Simulation éducative », boutons « Classement » et « Académie ».
+2. **Bandeau de progression avec une seule action principale** (sous l'en-tête) :
+   - score cumulé avec sa définition ;
+   - « Niveaux réussis 1 sur 20 » et sa barre ;
+   - « Chapitres terminés 0 sur 5 » ;
+   - « Prochain niveau : La rumeur » et le bouton « Continuer avec le niveau 2 », dans le premier écran aux quatre largeurs.
+3. **Règles, types de scénario et classement** (colonne de droite à 1 440 px ; après les chapitres plus étroit) :
+   - « Comment réussir un niveau ? » : objectif, perte autorisée de 8 % à 20 %, capital virtuel ;
+   - légende des trois types ;
+   - « Mon classement » : rang et lien vers le classement complet.
+4. **Chapitres** (en-tête de chacun) : grand numéro, barre « 1 réussi sur 3 », disponibilité écrite (« 2 niveaux ouverts sur 3 », « Verrouillé : s'ouvre après le niveau 7 »).
+5. **Niveaux selon leur état** (chapitre 1, puis 2 à 5) :
+   - avant, 20 lignes identiques avec « Fermé » ;
+   - après, des cartes complètes pour les niveaux ouverts (état, meilleur score, parties, bouton) ;
+   - et des lignes compactes pour les verrouillés (résumé, perte, places, type, cadenas). « S'ouvre après le niveau 2 » est écrit sur le prochain à s'ouvrir.
+
+### 2.7 Critique (relecteur n° 3, captures seules)
+
+| Critère | Itération 1 | Itération 2 | Itération 3 |
+|---|---|---|---|
+| Hiérarchie | 6 | 7,5 | **8,5** |
+| Séparation des sections | 7 | 8 | **8** |
+| Lisibilité | 7 | 7 | **8** |
+| Clarté de l'action principale | 6 | 7,5 | **8,5** |
+| Compréhension par un débutant | 6,5 | 7,5 | **8** |
+
+Ce qui a changé :
+
+- **Itération 1 → 2 :**
+  - bouton principal dans le bandeau ;
+  - chapitres avant les règles sous 1 280 px ;
+  - niveaux verrouillés en lignes compactes ;
+  - légende des trois types ;
+  - chapitres terminés ;
+  - raison du verrouillage courte et réelle.
+- **Itération 2 → 3 :**
+  - bandeau en requête de conteneur (le bouton recouvrait les chiffres à 1 024 px) ;
+  - bouton court sur une ligne, sous « Prochain niveau : … » ;
+  - résumés sur deux lignes ;
+  - raison à l'écran pour le seul prochain niveau.
+- **Après :** résumés sur trois lignes au téléphone.
+
+**Remarques non suivies, et pourquoi :**
+
+- Les niveaux 12/18 et 17/19 portent le même titre et la même description. Ce sont des données du serveur que la demande impose de garder exactement (§ 5.5). La perte maximale (15 % puis 8 %) et la description du chapitre 5 disent la différence.
+- La description du chapitre 3 est un texte du serveur.
+- Le ⓘ de chaque type appartient à l'étiquette commune : il ouvre la définition du glossaire.
+
+### 2.8 Responsive, accessibilité, performance (plateforme réelle, `en-ligne-ext239b`)
+
+| Contrôle | Résultat |
+|---|---|
+| Débordement horizontal à 390 et 320 px | 0 px (trader et administrateur) |
+| axe (WCAG) | 0 violation (une liste de définitions mal formée, trouvée en cours de route, corrigée) |
+| Plus petit texte visible | 12 px |
+| Console | aucune erreur ni avertissement |
+| Requêtes, trader, premier affichage | 7 (une de plus qu'avant : le résumé du classement), 0 réponse 429 |
+| Lighthouse téléphone | médiane **98** (passages 80/98/99), accessibilité **100**, décalage **0,000** ([rapport](../captures/design/serie-106/lighthouse/lighthouse-game-room-mobile.report.html)) |
+
+### 2.9 Tests
+
+- **Ajoutés :**
+  - `level-state.test.ts` (3) ;
+  - `GameRoomPage.test.tsx` : règles avec l'écart des pertes lu sur les niveaux, classement, mention ; prochain niveau dans le bandeau ; mode test (« Ouvert pour le test », « vos parties ne sont pas classées ») ;
+  - `e2e/game-room.spec.ts` : bouton « Continuer avec le niveau 2 : La rumeur » après la réussite du niveau 1.
+- **Modifiés :**
+
+| Test | Raison |
+|---|---|
+| `GameRoomPage.test` « montre cinq chapitres… » | contenu ajouté : les règles et le classement ont un titre de niveau 2 ; le test garde les titres de chapitre |
+| `GameRoomPage.test` « n'ouvre que le premier niveau… » | libellés changés : « Fermé » → « Verrouillé » ; « : s'ouvre quand le niveau précédent est réussi. » → « S'ouvre après le niveau N. » (toujours une par niveau fermé) |
+| `e2e/game-room-admin.spec.ts` (2 lignes) | libellé changé : « Fermé » → « Verrouillé » |
+| `e2e/game-room.spec.ts` | sélecteurs rendus exacts (`exact: true`) : « Rang 1 sur 205 » et « Voir le classement complet », nouveaux, contiennent « 1 sur 20 » et « Classement » ; plus strict, pas plus faible |
+| `test/fake-game-room.ts` | la fixture sert aussi le classement, que la page lit désormais |
+
+- **Résultats :**
+  - lint, typecheck ;
+  - Vitest : 350 fichiers, 1 902 tests verts, puis 1 903 avec le test du classement relu ;
+  - série réelle : § 2.10.
+
+### 2.10 Série réelle
+
+Série `task test:e2e:stack` (sans argument) sur `en-ligne-ext239b`, le 25/11/2026 à partir de 04:59 UTC : **304 réussis, 2 échecs**, 8 non lancés (`request-budget` attend que tout passe) ; 38,6 min ; garde de provenance 0. Les deux échecs venaient de cette PR :
+
+1. **`game-room-admin.spec.ts`.** La phrase du bandeau en mode test commençait par « Mode test de l'administration », le titre de l'avis que le parcours cherche par son texte : deux éléments au lieu d'un. Le bandeau dit maintenant « En test : … ».
+2. **`game-room.spec.ts` : un vrai défaut, trouvé par la série.** Le résumé « Mon classement », lu sur la salle avant la partie, restait en cache. L'onglet du classement de l'Arène montrait donc l'ancien classement, sans le joueur qui venait de réussir. Une partie jugée relit maintenant la salle **et** son classement. Le test qui reproduit le défaut (`GameRunPage.test.tsx`) échoue sans la correction et passe avec.
+
+Image reconstruite et remise en ligne (`en-ligne-ext239b`), puis :
+
+- les deux fichiers rejoués : **3 réussis** ;
+- `request-budget` seul : **8 réussis** ;
+- garde 0.
+
+Au total, les 314 tests du périmètre sont verts sur la même image.
+
+### 2.11 Demandé mais sans donnée (Salle des jeux)
+
+- **État « En cours » d'un niveau :** la réponse de la salle ne le donne pas. Une partie en cours se voit sur sa page ; le niveau compte ses parties.
+- **« Échoué » :** le serveur ne dit pas si une partie terminée a échoué. Il donne le nombre de parties et « réussi ». L'écran dit « Pas encore réussi » pour un niveau joué sans réussite.
+- **Raison d'une fermeture décidée par l'administration pour un joueur :** le serveur dit seulement « fermé ». L'écran dit la règle générale, « S'ouvre après le niveau N ».
+- **Marchés d'un scénario fictif ou simulé :** seules les crises réelles ont des places de cotation ; les autres n'en affichent pas.
+
 ## Parcours métier → test
 
 | Parcours | Test e2e |
 |---|---|
 | Lire une leçon → la valider | `e2e/academy.spec.ts`, « un nouvel élève valide une leçon par son quiz, puis passe l'évaluation finale » : quiz réussi, barre « 1 leçon validée sur 8 », leçon « Validée » dans la liste |
-| Lancer un niveau → bilan | PR Salle des jeux |
+| Lancer un niveau → bilan | `e2e/game-room.spec.ts`, « un élève réussit le premier niveau et entre au classement » : briefing, partie de 20 séances, rapport « Niveau réussi » et ses explications, retour à la salle (« Continuer avec le niveau 2 »), classement |
 | S'inscrire à un concours → classement | PR Arène |
 | Ouvrir un apprenant → export | PR Suivi des apprenants |
