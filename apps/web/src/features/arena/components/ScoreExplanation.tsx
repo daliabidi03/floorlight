@@ -47,8 +47,8 @@ export function ScoreExplanation() {
           <h3 className="font-medium text-text">Pourquoi le risque compte</h3>
           <p className="text-text-muted">
             Un gain obtenu en frôlant la ruine n'est pas un bon résultat. La moitié de la plus forte
-            baisse est retirée du rendement. Cette baisse est relevée à l'inscription, chaque heure
-            et à la fin. À rendement égal, celui qui a le moins chuté en chemin passe devant.
+            baisse est retirée du rendement. À rendement égal, celui qui a le moins chuté en chemin
+            passe devant.
           </p>
         </div>
         <figure className="flex flex-col gap-2 rounded-card border border-border bg-surface-2/60 p-3 text-sm">

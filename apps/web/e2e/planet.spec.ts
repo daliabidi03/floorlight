@@ -31,9 +31,7 @@ test.describe("la planète des marchés", () => {
     await page.goto("/discover");
 
     const planet = page.getByRole("region", { name: "La planète des marchés" });
-    await expect(
-      planet.getByRole("img", { name: /marchés ouverts sur/ }),
-    ).toBeVisible();
+    await expect(planet.getByRole("img", { name: /marchés ouverts sur/ })).toBeVisible();
     await expect(planet.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
     await expect(planet).toContainText("À retenir");
     expect((await analyzeAccessibility(page)).violations).toEqual([]);
@@ -80,9 +78,7 @@ test.describe("la planète des marchés", () => {
     await startRenderingWatch(page);
 
     release();
-    await expect(
-      planet.getByRole("img", { name: /marchés ouverts sur/ }),
-    ).toBeVisible();
+    await expect(planet.getByRole("img", { name: /marchés ouverts sur/ })).toBeVisible();
     await page.waitForTimeout(500);
 
     const report = await renderingReport(page);
