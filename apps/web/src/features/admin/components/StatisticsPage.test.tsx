@@ -326,6 +326,8 @@ describe("Statistiques : la vue d'ensemble de la plateforme (ADM-11)", () => {
     expect(statisticsCalls.length).toBeGreaterThan(0);
     expect(statisticsCalls.filter((input) => !input.includes("population=REAL"))).toEqual([]);
     expect(screen.getByLabelText("Clients comptés")).toHaveValue("REAL");
+    // Aucune référence interne à l'écran (« F-ADM-01 », EXT-241 V-35)
+    expect(document.body).not.toHaveTextContent(/\bF-[A-Z]+-\d+/);
   });
 
   it("demande au serveur la période choisie", async () => {
