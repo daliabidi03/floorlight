@@ -79,14 +79,18 @@ server {
     }
 
     # Logos (AUD-11) : hors de /api, servis depuis le cache partagé, relayés au gateway au premier
-    # passage seulement. Le symbole est le seul paramètre : lettres, chiffres, « . », « - », « = », « ^ »
-    location ~ ^/logos/([A-Za-z0-9._=^-]+)$ {
+    # passage seulement. Le symbole suit la règle du catalogue (lettres capitales, chiffres, « - »,
+    # 20 signes au plus) : une adresse hors règle ne va même pas au gateway
+    location ~ ^/logos/([A-Z0-9][A-Z0-9-]{0,19})$ {
         proxy_pass $gateway_origin/api/v1/market/public/logos/$1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_cache logos;
         proxy_cache_key $1;
+        # Un jour dans le cache partagé, quoi que dise l'en-tête du service (une semaine pour le
+        # navigateur) : un logo remplacé par task data:logos arrive au plus tard le lendemain
+        proxy_ignore_headers Cache-Control Expires;
         proxy_cache_valid 200 1d;
         proxy_cache_valid 404 10m;
         # Trente visiteurs au même instant : un seul appel au gateway, les autres attendent le cache

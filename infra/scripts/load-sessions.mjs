@@ -121,7 +121,7 @@ async function openPage(session, page) {
   const queue = page.paths.map((path) => ownPath(session, path)).filter((path) => path !== null);
   const workers = Array.from({ length: PARALLEL_PER_PAGE }, async () => {
     for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
-      const isLogo = path.includes("/public/logos/");
+      const isLogo = path.startsWith("/logos/") || path.includes("/public/logos/");
       if (isLogo && session.logos.has(path)) continue;
       if (isLogo) session.logos.add(path);
       await call("GET", path, isLogo ? null : session.token);

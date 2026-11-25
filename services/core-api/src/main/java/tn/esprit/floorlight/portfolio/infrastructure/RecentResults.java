@@ -48,6 +48,9 @@ final class RecentResults<K, V> {
             if (failure.getCause() instanceof RuntimeException cause) {
                 throw cause;
             }
+            if (failure.getCause() instanceof Error cause) {
+                throw cause;
+            }
             throw failure;
         }
     }
@@ -56,7 +59,8 @@ final class RecentResults<K, V> {
         try {
             entry.result().complete(calculation.get());
             removeStaleWhenFull();
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | Error failure) {
+            // Tout échec, même une Error, libère ceux qui attendent : jamais d'attente sans fin
             entries.remove(request, entry);
             entry.result().completeExceptionally(failure);
         }

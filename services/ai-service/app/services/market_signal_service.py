@@ -8,6 +8,7 @@ est gardé 10 minutes.
 
 import threading
 from collections.abc import Callable
+from concurrent.futures import Future
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -112,26 +113,38 @@ class MarketSignalService:
         self.clock = clock
         self._signals: dict[str, MarketSignals] = {}
         self._lock = threading.Lock()
-        # Un verrou par instrument : un seul calcul à la fois pour lui (AUD-21, EXT-241)
-        self._computing: dict[str, threading.Lock] = {}
+        # Le calcul en cours de chaque instrument : un seul à la fois (AUD-21, EXT-241)
+        self._pending: dict[str, Future[MarketSignals]] = {}
 
     def signals(self, symbol: str) -> MarketSignals:
         cached = self._fresh(symbol)
         if cached is not None:
             return cached
         # Trente sessions qui ouvrent la même fiche au même instant : la première calcule, les
-        # autres attendent son résultat au lieu de relancer le calcul (sous charge, chacun le
-        # relançait et le gateway répondait 504). Deux instruments se calculent en parallèle.
+        # autres attendent son résultat, succès ou échec, au lieu de relancer le calcul (sous
+        # charge, chacun le relançait et le gateway répondait 504). Deux instruments se calculent
+        # en parallèle ; le calcul fini, sa trace est retirée.
         with self._lock:
-            computing = self._computing.setdefault(symbol, threading.Lock())
-        with computing:
-            cached = self._fresh(symbol)
-            if cached is not None:
-                return cached
+            pending = self._pending.get(symbol)
+            is_owner = pending is None
+            if pending is None:
+                pending = Future()
+                self._pending[symbol] = pending
+        if not is_owner:
+            return pending.result()
+        try:
             signals = self._compute(symbol, self.clock())
+        except BaseException as failure:
+            pending.set_exception(failure)
+            raise
+        else:
             with self._lock:
                 self._signals[symbol] = signals
+            pending.set_result(signals)
             return signals
+        finally:
+            with self._lock:
+                self._pending.pop(symbol, None)
 
     def _fresh(self, symbol: str) -> MarketSignals | None:
         """Le résultat gardé de l'instrument, s'il a moins de dix minutes (CACHE_DURATION)."""

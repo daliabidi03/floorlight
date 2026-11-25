@@ -45,7 +45,9 @@ for (const [role, { email, pages }] of Object.entries(ROLES)) {
     const paths = [];
     const listener = (request) => {
       const url = new URL(request.url());
-      if (url.pathname.startsWith("/api/") && request.method() === "GET" && !url.pathname.startsWith("/api/v1/auth/")) {
+      // Les logos aussi (/logos/, sans jeton, AUD-11) : ils font partie de la charge d'un écran
+      const isApi = url.pathname.startsWith("/api/") && !url.pathname.startsWith("/api/v1/auth/");
+      if ((isApi || url.pathname.startsWith("/logos/")) && request.method() === "GET") {
         paths.push(`${url.pathname}${url.search}`);
       }
     };
