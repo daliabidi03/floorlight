@@ -3,19 +3,12 @@ import { type ReferenceCurrency, usePreferencesStore } from "@/shared/lib/prefer
 import { Card } from "@/shared/ui/Card";
 import { SelectField } from "@/shared/ui/SelectField";
 
+import { timezoneOptions } from "../utils/timezone-options";
+
 const CURRENCIES = REFERENCE_CURRENCIES.map((currency) => ({
   value: currency,
   label: currencyOptionLabel(currency),
 }));
-
-/** Fuseaux proposés : tous ceux du navigateur, ou une liste courte s'il ne sait pas les donner. */
-function timezones(current: string): string[] {
-  const all =
-    typeof Intl.supportedValuesOf === "function"
-      ? Intl.supportedValuesOf("timeZone")
-      : ["Africa/Tunis", "Europe/Paris", "Europe/London", "America/New_York", "Asia/Tokyo", "UTC"];
-  return all.includes(current) ? all : [current, ...all];
-}
 
 /**
  * Préférences (CLAUDE.md §3) : devise dans laquelle les montants sont ramenés, fuseau des dates.
@@ -45,7 +38,7 @@ export function PreferencesCard() {
           onChange={(event) => {
             preferences.setTimezone(event.target.value);
           }}
-          options={timezones(preferences.timezone).map((zone) => ({ value: zone, label: zone }))}
+          options={timezoneOptions(preferences.timezone)}
         />
       </div>
     </Card>

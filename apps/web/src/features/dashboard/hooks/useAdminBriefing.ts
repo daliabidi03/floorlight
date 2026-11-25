@@ -9,8 +9,8 @@ const STATISTICS_REFRESH_MS = 60_000;
 
 /** Ce qu'il faut pour voir la plateforme d'un coup d'œil (UI-02, ADM-11, ADM-12). */
 export function useAdminBriefing() {
-  const { supervision } = usePlatformSupervision();
-  const { sources } = useDataSources();
+  const { supervision, isLoading: isSupervisionLoading } = usePlatformSupervision();
+  const { sources, isLoading: areSourcesLoading } = useDataSources();
   const statistics = useGetPlatformStatistics(
     { days: STATISTICS_DAYS },
     { query: { placeholderData: keepPreviousData, refetchInterval: STATISTICS_REFRESH_MS } },
@@ -18,6 +18,8 @@ export function useAdminBriefing() {
   return {
     supervision,
     sources,
+    // Les deux lectures sont faites (ou en échec) : le nombre de sources à revoir est définitif
+    areSourcesRead: !isSupervisionLoading && !areSourcesLoading,
     statistics: statistics.data?.status === 200 ? statistics.data.data : null,
   };
 }
