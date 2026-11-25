@@ -120,7 +120,7 @@ L'export CSV, action principale demandée dans l'en-tête (§ 7.2), écrit les c
 
 ## Conséquences
 
-- Quatre PR fusionnées une à une : Académie (#101), Salle des jeux (#102), Arène (#103) et Suivi des apprenants. Chacune a été mise en ligne avec son image de retour (`retour-ext239a` à `d`) et vérifiée par une série réelle complète, garde de provenance à 0.
+- Quatre PR fusionnées une à une : Académie (#101), Salle des jeux (#102), Arène (#103) et Suivi des apprenants (#104). Chacune a été mise en ligne avec son image de retour (`retour-ext239a` à `d`) et vérifiée par une série réelle complète, garde de provenance à 0.
 - Le frontend seul change :
   - aucun contrat d'API, aucune migration, aucun service ;
   - aucun jeton de design ajouté (D7) ;

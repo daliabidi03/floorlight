@@ -11,7 +11,7 @@
   - #101 Académie ;
   - #102 Salle des jeux ;
   - #103 Arène ;
-  - Suivi des apprenants : § 4.
+  - #104 Suivi des apprenants.
 - **Chacune a eu :**
   - sa mise en ligne : `en-ligne-ext239a` à `d`, avec les retours `retour-ext239a` à `d` ;
   - sa série réelle complète ;

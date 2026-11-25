@@ -34,7 +34,7 @@ Branche `feat/ext239-suivi-apprenants`, partie de `main` `bab8912a` (PR #103 fus
 
 ### En cours
 
-- PR du Suivi des apprenants : ouverture, fusion, puis vérification que l'arbre de `main` est identique au commit vérifié.
+- Aucune : PR #104 fusionnée après relecture de son contenu. L'arbre de `main` est identique au dernier commit de la branche, dont le code est celui mis en ligne et vérifié.
 
 ### Prochaine étape
 
