@@ -5,6 +5,23 @@
 
 ---
 
+## 25/11/2026 (soir) — EXT-241 : stabiliser Floorlight avant la soutenance (en cours)
+
+Demande : [`docs/demandes/2026-11-25-ext241.md`](demandes/2026-11-25-ext241.md). Décisions : ADR-108. Registre de la visite : [`docs/audit/ext241/visite.md`](audit/ext241/visite.md).
+
+### Fait
+
+- Partie A, visite : script [`docs/audit/ext241/preuves/visite.mjs`](audit/ext241/preuves/visite.mjs) et analyse [`analyse.py`](audit/ext241/preuves/analyse.py) ; 84 pages, six rôles, 1 440 / 1 024 / 390 px (≈ 460 visites).
+- Partie B commencée sur trois branches empilées (`fix/ext241-donnees`, `fix/ext241-textes`, `fix/ext241-ecrans`), chaque défaut avec un test qui le reproduit d'abord.
+- Partie C commencée dans un worktree (`perf/ext241-charge`) : logos servis par Nginx, un seul calcul à la fois des signaux et des courbes, renouvellement de session qui ne déconnecte plus sur un 504.
+
+### Problèmes rencontrés
+
+- Un autre projet de la machine (simulateur iOS, Maestro, `xcodebuild`, `vite build`) a porté la charge à 357, mémoire d'échange presque pleine : visite ralentie, tests Vitest en échec d'attente (rejoués seuls, verts), 504 du gateway.
+- Sous cette charge, `/auth/refresh` a répondu 504 et la session de l'analyste s'est fermée : défaut corrigé (V-16) ; visite de l'analyste rejouée.
+
+---
+
 ## 25/11/2026 (après-midi) — Formation : le Suivi des apprenants (EXT-239, PR 4 sur 4) et clôture d'EXT-239
 
 Branche `feat/ext239-suivi-apprenants`, partie de `main` `bab8912a` (PR #103 fusionnée, arbre identique au commit vérifié). Décisions : ADR-106 D15 à D17, conséquences écrites. Rapport : § 4, puis § 5 à 8 (section 13, mesures, limitations, questions du jury).

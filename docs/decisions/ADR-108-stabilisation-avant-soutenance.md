@@ -44,3 +44,52 @@ Le 1 056 observé est exactement le nombre d'instruments négociables du catalog
 ## D5 — Un classement d'obligations le dit, même vide (V-10)
 
 Le calcul était juste : un visiteur ne voit bouger que les obligations calculées sur les courbes officielles (29 le 25/11), toutes en hausse ce jour-là. Mais « Plus fortes baisses : aucune baisse mesurée aujourd'hui » laissait croire au marché entier. Le titre et la phrase vide se fondent désormais sur les deux listes ensemble : « Plus fortes baisses des obligations · Aucune obligation mesurée en baisse aujourd'hui. »
+
+## D6 — « Exécution simulée », jamais « Simulé », sur un portefeuille (V-12)
+
+Les portefeuilles, leur page, l'historique et l'Arène portaient le badge « Simulé », dont le terme du glossaire est « prix simulé ». Or leurs valeurs viennent des cours du moment, réels différés pour la plupart. Ce qui est toujours simulé, c'est l'argent et l'exécution : ces quatre écrans prennent le badge « Exécution simulée » déjà utilisé par le Trader et les Stratégies. Le carnet d'ordres, lui, reste « Simulé » (ses prix le sont).
+
+## D7 — Un chiffre ne se montre qu'une fois juste (V-08, V-11)
+
+- Un compteur de l'accueil garde sa valeur exacte jusqu'à l'apparition de son bloc ; il ne part de 0 qu'à ce moment, et seulement sans « moins d'animations ». Avant, la page lue sans défilement (capture, lecteur, robot) disait « 0 instruments ».
+- « Mes analyses » ne montre le nombre d'analyses qu'une fois toutes les listes permises lues (ou en échec) : « Lecture de toutes vos analyses… » d'ici là. Avant, il passait de 3 à 5 sous les yeux.
+
+## D8 — Le nom lu d'un lien commence par son texte visible (V-13, V-14)
+
+Le lien d'une notification se lisait « Trader · Vous · Achat de 5 AAPL… · 14:05 » alors qu'il montre « Achat de 5 AAPL… » (axe : `label-content-name-mismatch`, WCAG 2.5.3). Il se lit désormais « Achat de 5 AAPL… · Trader · Vous · 14:05 ». Les tableaux qui défilent dans une partie de scénario (téléphone) deviennent des régions nommées, atteignables au clavier.
+
+## D9 — Les erreurs se disent en français simple, la référence se copie (V-17, V-18)
+
+Sans explication du serveur, l'écran disait « La requête a échoué (code 504). Réessayez. » et montrait l'identifiant de corrélation (un UUID). Désormais : la cause en mots (« Le service a mis trop de temps à répondre », « momentanément indisponible », « trop de demandes à la fois »), jamais de code HTTP, et un bouton « Copier la référence pour le support » qui garde l'usage de l'identifiant (retrouver les journaux) sans l'afficher. La page de supervision de l'administrateur garde ses références : c'est un outil d'exploitation.
+
+## D10 — Un 504 sur le renouvellement ne déconnecte plus (V-16)
+
+Toute réponse non réussie de `/auth/refresh` fermait la session et effaçait son indice. Seuls 400, 401 et 403 disent que la session n'existe plus. Une réponse passagère (5xx, 429) est réessayée deux fois (0,3 s, 0,9 s) ; sans succès, la session est suspendue, son indice gardé : un rechargement la reprend. Une absence totale de réponse (réseau coupé, page rechargée) n'est pas réessayée ici, pour garder la coordination entre onglets telle qu'elle est testée.
+
+## D11 — Sous charge : des logos en cache partagé, un seul calcul à la fois (AUD-11, AUD-21)
+
+- **Logos** : servis à `/logos/{symbole}` par Nginx depuis un cache partagé (1 jour, verrou de cache), qui relaie au gateway la route publique au premier passage seulement. Ils ne passent plus par le quota par adresse IP du gateway (une classe derrière un même NAT) et ne comptent plus parmi les requêtes `/api`. La route publique `/api/v1/market/public/logos/{s}` reste (c'est elle que Nginx relaie). Option écartée : retirer la route du limiteur du gateway, qui l'aurait laissée sans protection.
+- **Signaux de l'IA** : le cache de 10 minutes existait, mais trente demandes simultanées sur un même instrument relançaient chacune le calcul (Isolation Forest et LIME) : un verrou par instrument fait attendre les suivantes, deux instruments se calculent en parallèle.
+- **Courbe de performance** : core-api garde une minute la courbe d'une requête identique (mêmes états de fin de journée, même devise, même capital de départ) et n'appelle market-engine qu'une fois à la fois pour elle. Un nouvel ordre change la requête, donc la courbe. Option écartée : un cache « par jour », qui aurait figé la dernière clôture de la journée.
+
+## D12 — Composants communs (partie D)
+
+- **Bouton désactivé** : contour pointillé et texte atténué, sans fond plein ; il ne se lit plus « actif assombri ».
+- **Champs et listes déroulantes** : 16 px sur téléphone seulement (Safari ne zoome pas), 14 px dès 640 px.
+- **Graphique des bougies** : ses couleurs et sa police sont lues sur `<body>`, où l'application pose ses jetons ; lues sur `<html>`, elles étaient celles de la partie publique (fond gris, police de repli).
+- **Explication d'une décision** : barres neutres en deux teintes de la palette des séries (plus de gris « désactivé »), axe zéro marqué, contributions toujours signées.
+- **Tableaux** : un tri initial marqué sur sa colonne (Suivi des apprenants : le plus récemment actif en tête) ; titres de colonnes de texte sur une ligne.
+- **Deux bulles d'aide côte à côte** : 16 px entre elles, leurs zones de 40 px ne se chevauchent plus (axe `target-size`).
+
+## D13 — Ce que le regard neuf a fait changer, et ce qu'il n'a pas fait changer
+
+Le sous-agent « membre du jury » (captures et textes seuls) a relevé 48 points ; chacun a été vérifié avant d'être corrigé ou classé (registre, V-25 à V-48). Choix faits :
+
+- **Corrigés** : les statistiques s'ouvrent sur les clients réels (V-26, « Tous les clients » comptait les comptes des parcours) ; une ligne « À retenir » ne montre jamais une annonce sans sa réponse (V-28) ; la place de New York nomme l'indice qu'elle suit (V-29) ; la formule de la VaR montre le quantile exact, 1,64485 (V-32) ; « Cours : Or » (V-33) ; plus de référence interne à l'écran (V-35) ; libellés justes (V-36, V-38, V-40, V-41, V-43, V-45) ; « À venir » sans publication déjà sortie (V-44).
+- **Vérifiés justes** (V-25, V-27, V-31) : le rang (lu à 9 minutes d'écart, deux participants à égalité), la VaR d'une ligne au-dessus de celle du portefeuille (quantités d'aujourd'hui aux prix passés), le bêta négatif de Coca-Cola (recalculé à la main : −0,216).
+- **Gardés, règle D0** (V-37, V-48) : la mention « Hypothèse à valider par l'encadrant » (EXT-17) et la ligne « À quoi sert cette page » (EXT-62) sont des exigences de demandes précédentes ; seule leur forme pourrait changer.
+- **Laissés ouverts, avec raison** : un indice en points plutôt qu'en devise (V-34, touche toutes les listes de cours), la provenance par instrument sous le graphique (V-46), les sessions accumulées des comptes de démonstration (V-30, à fermer depuis le profil la veille), le vocabulaire Trader / Apprenant / client (V-42, à expliquer à l'oral).
+
+## D14 — Vérifier une PR sur une machine chargée
+
+`task check` construit toutes les images à la fin : avec 12 Go libres, les images d'IA (2,6 Go chacune) ne tiennent pas en même temps. Chaque PR passe donc lint, types, tests unitaires et d'intégration et parcours d'interface (`task lint`, `typecheck`, `test`, `test:e2e`), puis ses seules familles d'images sont construites une à une, au-dessus de 10 Go libres, avec `docker builder prune -f` entre deux (règle de la journée du 12/11/2026, appliquée la nuit pour la même raison de disque). La série réelle complète, la garde de provenance et Lighthouse suivent sur la plateforme mise à jour, comme le demande ADR-032.
