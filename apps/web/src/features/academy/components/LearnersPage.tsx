@@ -25,14 +25,13 @@ import {
   isActive,
 } from "../utils/learner-activity";
 
-/** Sans fenêtre lue (indicateurs en panne), celle de core-api, `ClassroomOverview`. */
-const FALLBACK_WINDOW_DAYS = 7;
 /** Dix lignes par page : toutes tiennent dans la zone du tableau, sans défilement caché. */
 const PAGE_SIZE = 10;
 const CSV_FILE_NAME = "suivi-des-apprenants.csv";
 
 function columnsOf(
-  windowDays: number,
+  /** La fenêtre d'activité de core-api ; `null` tant qu'elle n'est pas lue (pas d'« Actif »). */
+  windowDays: number | null,
   strugglingIds: ReadonlySet<string>,
   now: Date,
 ): DataTableColumn<LearnerResponse>[] {
@@ -69,7 +68,7 @@ function columnsOf(
           // Sur une ligne : la date ne se coupe pas, la ligne garde sa hauteur (dix lignes tiennent)
           <span className="flex items-center gap-2 whitespace-nowrap">
             {formatDateTime(row.lastActivityAt)}
-            {isActive(row, windowDays, now) && (
+            {windowDays !== null && isActive(row, windowDays, now) && (
               <span className="rounded-full border border-gain/50 px-2 py-0.5 text-xs text-gain-text">
                 Actif
               </span>
@@ -121,15 +120,24 @@ function ClassroomFigure({
   context,
 }: {
   label: string;
-  value: number;
-  context: string;
+  /** `null` pendant la lecture : la même place, un squelette à la place du chiffre. */
+  value: number | null;
+  context: string | null;
 }) {
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="text-sm text-text-muted">{label}</dt>
       <dd className="flex flex-col">
-        <span className="font-numeric text-2xl text-text">{formatNumber(value, 0)}</span>
-        <span className="text-xs text-text-muted">{context}</span>
+        {value === null ? (
+          <Skeleton className="my-1 h-6 w-12" />
+        ) : (
+          <span className="font-numeric text-2xl text-text">{formatNumber(value, 0)}</span>
+        )}
+        {context === null ? (
+          <Skeleton className="h-4 w-48" />
+        ) : (
+          <span className="text-xs text-text-muted">{context}</span>
+        )}
       </dd>
     </div>
   );
@@ -149,7 +157,8 @@ export function LearnersPage() {
   const [query, setQuery] = useState("");
   const [activity, setActivity] = useState<ActivityFilter>("ALL");
   const [now] = useState(() => new Date());
-  const windowDays = overview.overview?.activeWindowDays ?? FALLBACK_WINDOW_DAYS;
+  // La fenêtre d'activité vient de core-api : sans elle, ni filtre ni étiquette d'activité
+  const windowDays = overview.overview?.activeWindowDays ?? null;
   const strugglingIds = new Set(
     overview.overview?.struggling.map((learner) => learner.userId) ?? [],
   );
@@ -157,7 +166,8 @@ export function LearnersPage() {
     filterLearners(learners ?? [], {
       query,
       activity,
-      windowDays,
+      // Sans fenêtre lue, les filtres Actifs et Inactifs ne sont pas proposés : 0 n'est jamais lu
+      windowDays: windowDays ?? 0,
       strugglingIds,
       now,
       normalize: normalizeForSearch,
@@ -182,7 +192,12 @@ export function LearnersPage() {
         title="Suivi des apprenants"
         description="Consultez la progression et l'activité pédagogique des apprenants. Seul le pseudonyme de chaque apprenant est montré."
         badges={
-          total === null ? undefined : (
+          // Sa place est gardée pendant la lecture : l'en-tête ne pousse pas la page (EXT-239)
+          total === null ? (
+            overview.error === null ? (
+              <Skeleton className="h-6 w-28 rounded-full" />
+            ) : undefined
+          ) : (
             <span className="rounded-full border border-border px-2.5 py-0.5 text-xs text-text-muted">
               {formatNumber(total, 0)} {total > 1 ? "apprenants" : "apprenant"}
             </span>
@@ -207,19 +222,26 @@ export function LearnersPage() {
             message={toProblem(overview.error).detail}
             onRetry={overview.retry}
           />
-        ) : overview.overview === null ? (
-          <Skeleton className="h-20 w-full" />
         ) : (
+          // La même rangée pendant la lecture, chiffres en squelette : rien ne bouge à l'arrivée
           <dl className="grid grid-cols-2 gap-4 rounded-card border border-border bg-surface-1 px-5 py-4 sm:w-fit sm:grid-cols-[repeat(2,minmax(0,16rem))] sm:gap-x-10">
             <ClassroomFigure
               label="Actifs"
-              value={overview.overview.activeLearnerCount}
-              context={`lecture, quiz ou exercice ces ${String(overview.overview.activeWindowDays)} derniers jours`}
+              value={overview.overview?.activeLearnerCount ?? null}
+              context={
+                overview.overview === null
+                  ? null
+                  : `lecture, quiz ou exercice ces ${String(overview.overview.activeWindowDays)} derniers jours`
+              }
             />
             <ClassroomFigure
               label="En difficulté"
-              value={overview.overview.struggling.length}
-              context={`au moins ${String(overview.overview.strugglingFailedQuizzes)} quiz tentés sans réussite`}
+              value={overview.overview?.struggling.length ?? null}
+              context={
+                overview.overview === null
+                  ? null
+                  : `au moins ${String(overview.overview.strugglingFailedQuizzes)} quiz tentés sans réussite`
+              }
             />
           </dl>
         )}
@@ -257,8 +279,12 @@ export function LearnersPage() {
               onChange={setActivity}
               options={[
                 { value: "ALL", label: "Tous" },
-                { value: "ACTIVE", label: `Actifs (${String(windowDays)} j)` },
-                { value: "INACTIVE", label: "Inactifs" },
+                ...(windowDays === null
+                  ? []
+                  : [
+                      { value: "ACTIVE" as const, label: `Actifs (${String(windowDays)} j)` },
+                      { value: "INACTIVE" as const, label: "Inactifs" },
+                    ]),
                 ...(strugglingIds.size > 0
                   ? [{ value: "STRUGGLING" as const, label: "En difficulté" }]
                   : []),
