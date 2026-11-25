@@ -26,10 +26,10 @@ function TermAnswer({ term }: { term: AssistantTermResponse }) {
 }
 
 /**
- * Un mot à comprendre ? L'assistant répond avec le glossaire et les leçons, et il dit quand il ne
+ * Besoin d'une explication ? Pour un mot, l'assistant répond avec le glossaire et les leçons, et il dit quand il ne
  * sait pas (EXT-09). Il ne parle à aucun service externe.
  */
-export function AssistantCard() {
+export function AssistantCard({ isStacked = false }: { isStacked?: boolean }) {
   const { isEnabled, ask, isAsking, reply, problem } = useAssistant();
   const [question, setQuestion] = useState("");
   if (!isEnabled) {
@@ -38,12 +38,14 @@ export function AssistantCard() {
   const answer = reply?.answer ?? null;
   return (
     <Card
-      title="Un mot à comprendre ?"
-      description="Posez une question de vocabulaire : la réponse vient du glossaire et des leçons."
+      title="Besoin d'une explication ?"
+      description="Un mot de vocabulaire : la réponse vient du glossaire et des leçons, sans quitter la plateforme."
       headingLevel={2}
     >
       <form
-        className="flex flex-col gap-3 sm:flex-row sm:items-end"
+        className={
+          isStacked ? "flex flex-col gap-3" : "flex flex-col gap-3 sm:flex-row sm:items-end"
+        }
         onSubmit={(event) => {
           event.preventDefault();
           if (question.trim() !== "") {
@@ -60,7 +62,12 @@ export function AssistantCard() {
             setQuestion(event.target.value);
           }}
         />
-        <Button type="submit" variant="secondary" disabled={isAsking}>
+        <Button
+          type="submit"
+          variant="secondary"
+          disabled={isAsking}
+          className={isStacked ? "self-start" : undefined}
+        >
           Demander
         </Button>
       </form>

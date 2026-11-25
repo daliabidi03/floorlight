@@ -5,6 +5,24 @@
 
 ---
 
+## 25/11/2026 (nuit) — Formation : l'Académie (EXT-239, PR 1 sur 4)
+
+Branche `feat/ext239-academie`, partie de `main` `bd758280`. Décisions : ADR-106 (D0 à D7). Rapport : `docs/rapport/rapport-ext239.md` § 1.
+
+### Fait
+
+- Académie en quatre zones : reprise de l'apprentissage (marque-page, aperçu, seul bouton principal), cartes de niveau, leçons en onglets (`?parcours=`) avec l'évaluation finale au bout, fiches avec définition et état, colonne d'aide (glossaire, Dali). Quatre états de leçon pris tels que le serveur les donne ; « en cours » n'existe pas et n'est pas affiché.
+- Critique du relecteur n° 3 (captures seules, trois itérations) : 6–7,5 → 7,5–8,5 → **8 à 8,5 partout**. Désaccord gardé : la demande prime quand la critique retire un élément exigé (ADR-106 D0).
+- Lighthouse téléphone : décalage 0,347 trouvé (pastille de progression, carte de reprise qui sautait) et corrigé : médiane 98, accessibilité 100, décalage 0.
+- Vérification : lint, typecheck, Vitest 1 898 ; `/academy` 8 requêtes, 0 × 429, 0 px de débordement à 390 et 320 px, axe 0 ; série réelle **314 réussis, 0 échec** (`en-ligne-ext239a`), garde 0.
+- Disque : 13,3 → 15,3 Go après le cache de construction et 13 étiquettes de lots fusionnés (EXT-131 à EXT-212), une par une.
+
+### Prochaine étape
+
+- PR 2 : Salle des jeux (`feat/ext239-salle-des-jeux`).
+
+---
+
 ## 25/11/2026 (nuit) — Expérience et démonstration (EXT-240, lot 4)
 
 Branche `fix/ext240-lot4-demonstration`, partie de `main` `bf06d2d8` (PR #99 fusionnée). Décisions : ADR-107 D14 à D16. Rapport : § 5 à § 7.

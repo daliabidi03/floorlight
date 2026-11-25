@@ -1,61 +1,101 @@
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight, BookOpen, Clock } from "lucide-react";
 
+import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import type { CourseProgressResponse } from "@/shared/lib/api/generated/core-api";
 import { lessonPath } from "@/shared/lib/academy-links";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 
 import { durationText, evaluationPath } from "../utils/academy-text";
 import { LEVEL_LABELS, type RecommendedStep, remainingTimeText } from "../utils/next-step";
+import { LessonRibbon } from "./LessonRibbon";
 
 /**
- * Par où continuer (EXT-31) : la leçon que l'Académie conseille maintenant, d'après la progression
- * réelle. Un premier visiteur y lit par où commencer et combien de temps prend le premier parcours.
+ * Reprendre mon apprentissage (EXT-31, EXT-239 § 4.3) : à gauche, où j'en suis (niveau, leçon,
+ * le marque-page du parcours), la seule action principale de la page, puis ce qui reste ; à
+ * droite, l'aperçu de la leçon à reprendre. Un premier visiteur y lit par où commencer.
  */
-export function NextStepCard({ recommended }: { recommended: RecommendedStep }) {
+export function NextStepCard({
+  recommended,
+  progress,
+}: {
+  recommended: RecommendedStep;
+  progress: CourseProgressResponse | null;
+}) {
   const { course, step, isFirstVisit } = recommended;
   const level = LEVEL_LABELS[course.level];
   const heading = isFirstVisit ? "Nouveau ici ? Commencez par le début" : "Votre prochaine étape";
+  const lesson = step.kind === "LESSON" ? step.lesson : null;
   return (
     <section
       aria-labelledby="next-step-title"
-      className="flex flex-col gap-4 rounded-card border border-accent bg-surface-2 p-6 lg:flex-row lg:items-center lg:justify-between"
+      className="grid grid-cols-1 overflow-hidden rounded-card border border-accent/60 bg-surface-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
     >
-      <div className="flex items-start gap-4">
-        <Compass size={28} aria-hidden="true" className="mt-1 shrink-0 text-accent-text" />
+      <div className="flex flex-col gap-5 p-5 sm:p-6">
         <div className="flex flex-col gap-1">
-          <h2 id="next-step-title" className="text-lg">
+          <h2 id="next-step-title" className="text-lg font-semibold text-text">
             {heading}
           </h2>
           {step.kind === "LESSON" ? (
-            <>
-              <p className="text-text">
-                Parcours {level}, leçon {step.position} sur {course.lessons.length} :{" "}
-                <span className="font-medium">{step.lesson.title}</span> (
-                {durationText(step.lesson.durationMinutes)}).
-              </p>
-              <p className="text-sm text-text-muted">
-                {isFirstVisit
-                  ? `${String(course.lessons.length)} leçons courtes, ${remainingTimeText(step.remainingMinutes)} en tout, chacune avec son quiz.`
-                  : `Il vous reste ${String(step.remainingLessons)} ${step.remainingLessons > 1 ? "leçons" : "leçon"} dans ce parcours, ${remainingTimeText(step.remainingMinutes)} de lecture.`}
-              </p>
-            </>
-          ) : (
-            <p className="text-text">
-              Toutes les leçons du parcours {level} sont validées : passez son évaluation finale.
+            <p className="text-sm text-text-muted">
+              Parcours {level}, leçon {step.position} sur {course.lessons.length}
             </p>
+          ) : (
+            <p className="text-sm text-text-muted">Parcours {level}</p>
           )}
         </div>
+        {step.kind === "LESSON" ? (
+          <p className="font-display text-2xl leading-tight text-balance text-text">
+            {step.lesson.title}
+          </p>
+        ) : (
+          <p className="text-text">
+            Toutes les leçons du parcours {level} sont validées : passez son évaluation finale.
+          </p>
+        )}
+        <LessonRibbon course={course} progress={progress} currentSlug={lesson?.slug ?? null} />
+        <ButtonLink
+          to={step.kind === "LESSON" ? lessonPath(step.lesson.slug) : evaluationPath(course.level)}
+          icon={<ArrowRight size={16} aria-hidden="true" />}
+          className="self-start"
+        >
+          {step.kind === "LESSON"
+            ? isFirstVisit
+              ? "Commencer la première leçon"
+              : "Reprendre mon apprentissage"
+            : "Passer l'évaluation"}
+        </ButtonLink>
+        {step.kind === "LESSON" && (
+          <p className="text-sm text-text-muted">
+            {isFirstVisit
+              ? `${String(course.lessons.length)} leçons courtes, ${remainingTimeText(step.remainingMinutes)} en tout, chacune avec son quiz.`
+              : `Il vous reste ${String(step.remainingLessons)} ${step.remainingLessons > 1 ? "leçons" : "leçon"} à valider dans ce parcours (${remainingTimeText(step.remainingMinutes)} de lecture) : une leçon se valide en réussissant son quiz.`}
+          </p>
+        )}
       </div>
-      <ButtonLink
-        to={step.kind === "LESSON" ? lessonPath(step.lesson.slug) : evaluationPath(course.level)}
-        icon={<ArrowRight size={16} aria-hidden="true" />}
-        className="self-start sm:whitespace-nowrap lg:self-center"
-      >
-        {step.kind === "LESSON"
-          ? isFirstVisit
-            ? "Commencer la première leçon"
-            : "Reprendre"
-          : "Passer l'évaluation"}
-      </ButtonLink>
+      {lesson !== null && (
+        // L'aperçu de la leçon : ce qu'on va lire, sans le redire à gauche
+        <aside
+          aria-label="Aperçu de la leçon"
+          className="flex flex-col gap-3 border-t border-border bg-surface-2/60 p-6 lg:border-t-0 lg:border-l"
+        >
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
+            <span className="inline-flex items-center gap-1">
+              <BookOpen size={14} aria-hidden="true" />
+              {lesson.assetClass === null
+                ? `Leçon ${String(step.kind === "LESSON" ? step.position : 0)}`
+                : `Fiche · ${ASSET_CLASS_LABELS[lesson.assetClass].plural}`}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock size={14} aria-hidden="true" />
+              {durationText(lesson.durationMinutes)}
+            </span>
+          </p>
+          <p className="text-text">{lesson.summary}</p>
+          <p className="text-sm text-text-muted">
+            Chaque leçon : l'essentiel à lire, un schéma à manipuler, un quiz corrigé.
+          </p>
+        </aside>
+      )}
     </section>
   );
 }
