@@ -53,9 +53,9 @@ export function WatchlistStrip({
           </Link>
         </p>
       )}
+      {/* relative : un texte pour lecteur d'écran (position absolue) reste dans la bande qui
+      défile, au lieu d'élargir la page de 165 px à 390 px (audit du site, EXT-240) */}
       {picks.length > 0 && (
-        {/* relative : un texte pour lecteur d'écran (position absolue) reste dans la bande qui
-        défile, au lieu d'élargir la page de 165 px à 390 px (audit du site, EXT-240) */}
         <ul
           aria-label="Ma liste de suivi"
           className="relative flex min-w-0 flex-1 gap-2 overflow-x-auto"
