@@ -38,6 +38,20 @@ describe("page À propos (EXT-97)", () => {
     expect(await screen.findByText("0.1.0")).toBeInTheDocument();
   });
 
+  it("dit comment chaque fusion est vérifiée, sans promettre une intégration continue arrêtée (EXT-241, V-09)", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
+    await renderAppAt("/about");
+
+    const technologies = await screen.findByRole("region", { name: "Les technologies" });
+    expect(within(technologies).queryByText("Chaque commit vérifié")).not.toBeInTheDocument();
+    expect(
+      within(technologies).getByRole("heading", { level: 3, name: "Chaque fusion vérifiée" }),
+    ).toBeInTheDocument();
+    expect(technologies).toHaveTextContent(
+      "L'intégration continue en ligne est suspendue depuis le 05/11/2026 : avant chaque fusion, toute la vérification tourne sur la machine du projet.",
+    );
+  });
+
   it("les technologies : l'architecture et le pouls réel, une mesure absente n'est jamais zéro", async () => {
     stubPlatform({
       ...ANONYMOUS_HANDLERS,

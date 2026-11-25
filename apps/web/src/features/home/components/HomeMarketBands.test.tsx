@@ -46,6 +46,19 @@ describe("accueil : résumé des marchés et économie (EXT-90)", () => {
     expect(spaces(indices.textContent)).not.toMatch(/5 100/);
   });
 
+  it("dit pourquoi le seul indice montré à un visiteur est simulé, avant lui (EXT-241, V-07)", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homePlatform() });
+    await renderAppAt("/");
+
+    const summary = await screen.findByRole("region", { name: "Résumé des marchés" });
+    const reason = await within(summary).findByText(
+      /Les grands indices réels sont visibles après connexion : leur fournisseur le demande\. Ici, seul le TUNINDEX, simulé faute de source autorisée/,
+    );
+    const indices = within(summary).getByRole("list", { name: "Grands indices" });
+    // La phrase vient avant les cartes : on la lit avant le chiffre simulé
+    expect(reason.compareDocumentPosition(indices) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("classe les hausses et les baisses, date et source chaque taux à 10 ans", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homePlatform() });
     await renderAppAt("/");
