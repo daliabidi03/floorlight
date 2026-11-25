@@ -26,8 +26,12 @@ const PALETTE_TOKENS = [
 
 const FALLBACK_FONT = "Atkinson Hyperlegible Mono Variable, ui-monospace, monospace";
 
-/** Valeurs des tokens sur <html> au moment de l'appel (thème déjà appliqué). */
-export function readChartColors(root: HTMLElement = document.documentElement): ChartColors {
+/**
+ * Valeurs des tokens au moment de l'appel (thème déjà appliqué), lues sur <body> : dans
+ * l'application, AppShell y pose ses jetons (data-shell="terminal") ; lu sur
+ * <html>, le graphique prenait le fond gris et la police de la partie publique (EXT-241, partie D).
+ */
+export function readChartColors(root: HTMLElement = document.body): ChartColors {
   const style = getComputedStyle(root);
   const token = (name: string) => style.getPropertyValue(name).trim();
   return {

@@ -8,17 +8,31 @@ export type ButtonSize = "sm" | "md";
 // Pression : le bouton s'enfonce légèrement (98 %), en 120 ms ; immobile avec moins d'animations.
 // Des pilules dans l'application (EXT-89) ; aucun arrondi dans la partie publique (EXT-88, la règle
 // de didone.css). Le bouton principal est ivoire dans l'application, à l'encre dans le public.
+// Désactivé : un contour pointillé et un texte atténué, sans fond plein ni survol (EXT-241,
+// partie D). L'ancien style, le bouton actif à 50 % d'opacité, se lisait « actif assombri ».
+const INERT =
+  "disabled:cursor-not-allowed disabled:active:scale-100 disabled:border disabled:border-dashed disabled:border-border disabled:text-text-muted disabled:shadow-none " +
+  "aria-disabled:cursor-not-allowed aria-disabled:active:scale-100 aria-disabled:border aria-disabled:border-dashed aria-disabled:border-border aria-disabled:text-text-muted aria-disabled:shadow-none";
+
 const BASE =
   "inline-flex items-center justify-center gap-2 rounded-full text-center font-medium " +
   "transition-[filter,background-color,border-color,transform,box-shadow] duration-fast ease-standard " +
   "active:scale-[0.98] motion-reduce:active:scale-100 " +
-  "disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:active:scale-100";
+  INERT;
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-button-primary text-button-primary-text hover:opacity-90",
-  secondary: "border border-border bg-surface-2 text-text hover:border-text-muted",
-  ghost: "bg-transparent text-text hover:bg-surface-2",
-  danger: "border border-loss bg-transparent text-loss-text hover:bg-surface-2",
+  primary:
+    "bg-button-primary text-button-primary-text hover:opacity-90 " +
+    "disabled:bg-surface-2 disabled:hover:opacity-100 aria-disabled:bg-surface-2 aria-disabled:hover:opacity-100",
+  secondary:
+    "border border-border bg-surface-2 text-text hover:border-text-muted " +
+    "disabled:bg-transparent disabled:hover:border-border aria-disabled:bg-transparent aria-disabled:hover:border-border",
+  ghost:
+    "bg-transparent text-text hover:bg-surface-2 " +
+    "disabled:hover:bg-transparent aria-disabled:hover:bg-transparent",
+  danger:
+    "border border-loss bg-transparent text-loss-text hover:bg-surface-2 " +
+    "disabled:hover:bg-transparent aria-disabled:hover:bg-transparent",
 };
 
 // Zones cliquables d'au moins 40 × 40 px (docs/02 §8)

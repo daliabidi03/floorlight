@@ -22,8 +22,10 @@ export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   ref?: Ref<HTMLInputElement>;
 }
 
+// 16 px sur téléphone (Safari ne zoome pas sur le champ), 14 px dès 640 px : la taille du texte
+// d'interface autour, plus de listes déroulantes qui crient (EXT-241, partie D)
 export const FIELD_CLASSES =
-  "min-h-11 w-full rounded-field border bg-surface-2 px-3 text-base text-text placeholder:text-text-muted " +
+  "min-h-11 w-full rounded-field border bg-surface-2 px-3 text-base sm:text-sm text-text placeholder:text-text-muted " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** Champ de saisie avec libellé, aide et erreur reliés au champ pour les lecteurs d'écran (docs/02 §8). */

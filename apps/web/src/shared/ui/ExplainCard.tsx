@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from "react";
 
+import { signedText } from "@/shared/i18n/format";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
 import { Card } from "./Card";
+
 import { DivergingBars, type DivergingTone } from "./charts/DivergingBars";
 import { HorizontalBars } from "./charts/HorizontalBars";
 import { SegmentedControl } from "./SegmentedControl";
@@ -161,7 +163,7 @@ export function ExplainCard({
                 label: item.label,
                 // Une contribution écrite « 0,00 » ne pèse rien à cette précision : pas de barre
                 value: /[1-9]/.test(formatContribution(item.contribution)) ? item.contribution : 0,
-                valueText: formatContribution(item.contribution),
+                valueText: signedText(formatContribution(item.contribution), item.contribution),
               }))}
             />
             <div className="relative overflow-x-auto">
@@ -194,7 +196,7 @@ export function ExplainCard({
                         {item.valueText}
                       </td>
                       <td className="py-2 text-right font-numeric text-text">
-                        {formatContribution(item.contribution)}
+                        {signedText(formatContribution(item.contribution), item.contribution)}
                       </td>
                     </tr>
                   ))}

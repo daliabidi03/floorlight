@@ -16,10 +16,12 @@ const TONES = {
     upText: "text-gain-text",
     downText: "text-loss-text",
   },
+  // Deux teintes de la palette des séries (Okabe-Ito, lisible par les daltoniens) : un gris se
+  // lisait « désactivé » à côté du bleu (critique de l'Agent IA, EXT-241 partie D)
   neutral: {
-    upBar: "bg-text-muted",
-    downBar: "bg-[var(--chart-1)]",
-    upText: "text-text-muted",
+    upBar: "bg-[var(--chart-1)]",
+    downBar: "bg-[var(--chart-2)]",
+    upText: "text-text",
     downText: "text-text",
   },
 } as const;
@@ -65,7 +67,8 @@ export function DivergingBars({
             </span>
             <span
               aria-hidden="true"
-              className="flex h-3 min-w-0 justify-end border-r border-border"
+              // L'axe zéro, d'un trait qui se voit : c'est le repère de toute la lecture
+              className="flex h-3 min-w-0 justify-end border-r-2 border-text-muted"
             >
               {isDown && (
                 <span
