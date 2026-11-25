@@ -29,7 +29,7 @@ import { useGroupedAnalysesReads } from "../hooks/useGroupedAnalysesReads";
 import { useMyJobs } from "../hooks/useMyJobs";
 import { useSavedBacktests } from "../hooks/useSavedBacktests";
 import { useSavedStrategyStudies } from "../hooks/useSavedStrategyStudies";
-import { type AnalysisSources, indexAnalyses } from "../utils/analysis-index";
+import { type AnalysisSources, indexAnalyses, isEverySourceSettled } from "../utils/analysis-index";
 import { entryKeyOf } from "../utils/analysis-preview";
 import { compareParamOf, comparedIdsOf, MAX_COMPARED_BACKTESTS } from "../utils/comparison";
 import { AllAnalysesPanel } from "./AllAnalysesPanel";
@@ -146,6 +146,22 @@ export function MyAnalysesPage() {
     [recommendations.problem, agentRuns.problem, stressRuns.problem, actuarial.problem].some(
       (problem) => problem !== null,
     );
+  const isIndexSettled = isEverySourceSettled([
+    { isAllowed: canBacktest, data: saved.backtests, failure: saved.error },
+    { isAllowed: canBacktest, data: studies.studies, failure: studies.error },
+    { isAllowed: canBacktest, data: pairs.backtests, failure: pairs.error },
+    { isAllowed: canUseAi, data: predictions.analyses, failure: predictions.error },
+    { isAllowed: canUseAi, data: assetAnalyses.analyses, failure: assetAnalyses.error },
+    { isAllowed: canManagePortfolios, data: weeklyReports.reports, failure: weeklyReports.error },
+    {
+      isAllowed: canUseAi,
+      data: recommendations.recommendations,
+      failure: recommendations.problem,
+    },
+    { isAllowed: canUseAi, data: agentRuns.runs, failure: agentRuns.problem },
+    { isAllowed: canStressTest, data: stressRuns.runs, failure: stressRuns.problem },
+    { isAllowed: canUseActuarial, data: actuarial.studies, failure: actuarial.problem },
+  ]);
   const tabs = [
     "toutes",
     ...(canBacktest ? ["backtests", "robustesse", "paires"] : []),
@@ -263,6 +279,7 @@ export function MyAnalysesPage() {
               <Card isPanel title="Historique des analyses" headingLevel={2}>
                 <AllAnalysesPanel
                   entries={entries}
+                  isComplete={isIndexSettled}
                   onOpenPrediction={setOpenedPredictionId}
                   onOpenAssetAnalysis={setOpenedAssetAnalysisId}
                   previewedKey={previewed === null ? null : entryKeyOf(previewed)}
@@ -523,7 +540,7 @@ export function MyAnalysesPage() {
         title="Mes analyses"
         description="Rouvrez, comparez, exportez en CSV ou en PDF."
         badges={
-          entries.length > 0 ? (
+          isIndexSettled && entries.length > 0 ? (
             <span className="rounded-full border border-border px-2.5 py-0.5 font-numeric text-xs text-text-muted">
               {countOf(entries.length, "analyse", "analyses")}
             </span>

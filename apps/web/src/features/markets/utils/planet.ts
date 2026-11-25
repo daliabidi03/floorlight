@@ -57,7 +57,8 @@ export function openPlaceCount(hub: PlaceHub): number {
 }
 
 /**
- * Les villes ouvertes ou en pré-ouverture, celles qui ont le plus de places d'abord,
+ * Les villes ouvertes, puis celles en pré-ouverture (aucune ville à « 0/1 » au milieu des villes
+ * ouvertes, EXT-241 V-05) ; dans chaque groupe, celles qui ont le plus de marchés d'abord,
  * {@link MAX_CITY_CHIPS} au plus : un « mur » de 71 villes ne se lit pas (critique du lot C).
  */
 export function liveCityChips(hubs: PlaceHub[]): PlaceHub[] {
@@ -65,7 +66,9 @@ export function liveCityChips(hubs: PlaceHub[]): PlaceHub[] {
     .filter((hub) => hub.state !== "CLOSED")
     .sort(
       (first, second) =>
-        second.places.length - first.places.length || first.city.localeCompare(second.city, "fr"),
+        STATE_RANK[second.state] - STATE_RANK[first.state] ||
+        second.places.length - first.places.length ||
+        first.city.localeCompare(second.city, "fr"),
     )
     .slice(0, MAX_CITY_CHIPS);
 }

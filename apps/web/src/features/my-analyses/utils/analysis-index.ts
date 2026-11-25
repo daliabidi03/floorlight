@@ -373,3 +373,16 @@ export function filterAnalyses(
         (entry.instrument?.toLowerCase().includes(text) ?? false)),
   );
 }
+
+/**
+ * Une liste d'analyses est réglée quand le rôle n'y a pas droit, ou quand sa lecture a donné ses
+ * données ou son échec. Le nombre d'analyses ne se montre qu'une fois toutes réglées : avant, il
+ * grandissait sous les yeux (« 3 analyses », puis « 5 analyses », EXT-241 V-11).
+ */
+export function isEverySourceSettled(
+  sources: readonly { isAllowed: boolean; data: unknown; failure: unknown }[],
+): boolean {
+  return sources.every(
+    ({ isAllowed, data, failure }) => !isAllowed || data !== null || failure !== null,
+  );
+}

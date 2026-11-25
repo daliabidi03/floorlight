@@ -124,6 +124,21 @@ describe("villes sous la carte : une liste et quelques pastilles (EXT-73)", () =
     expect(newYork === undefined ? "" : cityOptionText(newYork)).toBe("New York : 1 ouvert sur 2");
   });
 
+  it("met les villes ouvertes avant celles en pré-ouverture, jamais une ville à 0 au milieu (EXT-241, V-05)", () => {
+    const hubs = placeHubs([
+      place({ code: "XBUE", city: "Buenos Aires", sessionState: "PRE_OPEN" }),
+      place({ code: "XBUE2", city: "Buenos Aires", sessionState: "PRE_OPEN" }),
+      place({ code: "XAMS", city: "Amsterdam", sessionState: "OPEN" }),
+      place({ code: "XZAG", city: "Zagreb", sessionState: "OPEN" }),
+    ]);
+
+    expect(liveCityChips(hubs).map((hub) => hub.city)).toEqual([
+      "Amsterdam",
+      "Zagreb",
+      "Buenos Aires",
+    ]);
+  });
+
   it("n'en montre jamais plus de douze, même quand tout est ouvert", () => {
     const many = Array.from({ length: 30 }, (_, index) =>
       place({ code: `P${String(index)}`, city: `Ville ${String(index)}`, sessionState: "OPEN" }),
