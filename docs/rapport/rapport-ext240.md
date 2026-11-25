@@ -304,3 +304,94 @@ Mise en ligne `en-ligne-ext240f` (retour : `retour-ext240f`), core-api puis web 
 
 - **Non fait.** AUD-18 : pas de calibration adaptative (nouvel entraînement de tous les modèles) ; le score des actifs, sans couverture mesurée, dit « visé ». AUD-34 : le repli de toute adresse vers l'application n'est pas restreint route par route. AUD-22 : découpage des fichiers longs à leur prochaine modification. Historique de Dali du trader (212 conversations de mesure) : non vidé, une suppression demande l'accord écrit (règle d'or 10).
 - **Constat noté, hors lot.** axe (règle « best-practice » `region`, hors WCAG) relève un élément du cadre de l'application hors repère, sur toutes les pages ; Lighthouse ne le compte pas.
+
+### Défauts révélés par les données de démonstration
+
+Les données créées (deux tests publiés, trois instruments suivis) ont fait apparaître trois défauts anciens, corrigés dans ce lot :
+
+- « Stress tests publiés » bougeait au chargement (décalage 0,37, `screens.spec.ts`) : la place du test choisi est gardée, une erreur de lecture est dite, « 1 banque, elle résiste » au singulier ; test `StressProfessional.test.tsx`.
+- La bande « Ma liste de suivi » de `/trade` élargissait la page de 165 px à 390 px (`audit:site`) : un texte pour lecteur d'écran, en position absolue, s'échappait de la bande qui défile ; la bande est maintenant `relative`.
+- `asset-scores.spec.ts` : la carte du score, plus longue d'une ligne (AUD-18), passait son en-tête sous la barre collante de la fiche au défilement ; l'analyse axe se fait page en haut (test modifié, raison ci-dessous).
+
+### Relecture indépendante n° 3, lot 4
+
+Notes : ticket 7, tableau de bord 6, `/dali` 8, case « Lancer le test » 7, stress tests publiés 6, structuration 7. Avis et suite :
+
+| Avis du relecteur | Suite |
+|---|---|
+| Deux entrées allumées dans le menu (« Stress testing » et « Stress tests publiés ») | corrigé : une seule, la plus précise (`current-entry.ts`, test) |
+| Feu de risque vide : « Choisissez l'instrument… » alors qu'il est choisi | corrigé : « Saisissez la quantité » |
+| `aria-pressed` et libellé variable disent l'état deux fois | corrigé : l'état dans le libellé, la sélection par `aria-current` |
+| « Intervalle mesuré à 69 % (80 % visés) » obscur pour un débutant | corrigé : « Intervalle : juste 69 fois sur 100 (objectif 80) » |
+| « 100 547,29 USD » sort de sa carte à 1 440 px | **noté, non corrigé** : défaut ancien de la tuile partagée, à reprendre dans une passe de design (taille fluide) |
+| Badge « Démonstration » sur les tests publiés | **gardé tel quel** : ce sont de vrais calculs sur les comptes publiés des banques, étiquetés « Simulé » pour leur scénario ; le titre dit la banque. Avis du relecteur noté |
+| « depuis l'ouverture » ambigu ; cadre « verre » du feu de risque ; « BIAT +1 » ; « Retirer la publication » en premier ; puce « Dali » en double ; bouton principal bleu contre blanc de `docs/02` § 11 | **notés** : défauts anciens ou décision de design, hors des anomalies de l'audit ; le choix bleu ou blanc vous revient |
+| `/dali` (saisie dans le premier écran), P&L à deux décimales, nom accessible de Dali, préfixe « Démonstration » | rien à redire |
+
+### Séries réelles du lot 4
+
+- Première série, images `en-ligne-ext240f`, 25/11 00:08 → 00:47 UTC : 303 réussis, **3 échecs** (Dali « à quoi sert cette page », axe du score des actifs, décalage des stress tests publiés), garde 0. Les deux derniers sont corrigés ci-dessus ; le premier n'est pas revenu.
+- Seconde série, web `en-ligne-ext240g`, 00:54 → 01:35 UTC : **314 réussis, 0 échec**, `request-budget` vert, garde **0**. Les données de démonstration étaient toutes là après le nettoyage de chacune des deux séries (requête de contrôle).
+- `task audit:site`, 01:36 → 01:50 UTC (14,2 min) : visiteur et administrateur **verts** (AUD-27, AUD-38 disparus) ; client : un débordement sur `/trade` (la bande de suivi, corrigée ensuite).
+
+### Tests modifiés (lots 2 et 4)
+
+| Test | Changement | Raison |
+|---|---|---|
+| `DaliAssistantTest` | titres attendus « Découvrir — … », « À propos — … » | les pages publiques prennent le nom de la barre publique (AUD-08) |
+| `DaliButton.test.tsx` | phrases du fournisseur | phrase raccourcie après la relecture n° 3 |
+| `EndpointRoleMatrixIntegrationTest` | 403 exigé sur les écritures interdites | **durci** (AUD-14) |
+| `DailyStatisticsRefreshTest` | type du paramètre du faux `StatisticsReadings` | le port prend la population (AUD-28) |
+| `ApiClient` (support des tests d'intégration) | adresse des clients de scénario en `@clients.example.com` | `.test` désigne désormais les comptes de parcours (AUD-28) |
+| `market-, strategies-, trading-explanations.test.ts` | glossaire lu par son contrat | la fixture complète n'a plus de champ nul ; le contrat le permet toujours |
+| `trend-prediction.spec.ts` | libellé de l'intervalle | libellé changé (AUD-18) |
+| `asset-scores.spec.ts` | page remise en haut avant axe | contenu déplacé d'une ligne par AUD-18 ; aucune vérification retirée |
+| `dali.spec.ts` | largeur du bouton de Dali vérifiée | ajout (AUD-17) |
+
+## 6. Ce qui reste ouvert, et pourquoi
+
+| Anomalie ou point | Raison |
+|---|---|
+| AUD-07 CI | Les minutes de GitHub Actions sont toujours épuisées (exécution en échec en 3 s). Chaque fusion d'EXT-240 a eu sa vérification locale complète (ADR-032) ; rejouer la CI sur `main` et les PR #75 à #101 dès leur retour. |
+| AUD-11, AUD-12, AUD-13, AUD-21 (lot 3, performance) | Non commencé : la demande le réserve au temps restant, et la Formation (EXT-239) passe avant. Le budget de requêtes (≤ 15, 0 × 429) reste vérifié à chaque série ; le tableau de bord du trader est à 15 avec trois instruments suivis. |
+| AUD-15 HSTS, `APP_ENV=production` | Relève d'un déploiement hors du poste de développement, qui n'existe pas encore. |
+| AUD-18 calibration | L'intervalle est nommé par sa couverture mesurée ; le calibrer demanderait de réentraîner tous les modèles. |
+| AUD-22 fichiers longs | Découpés à leur prochaine modification (feuille de route). |
+| AUD-29 réimportation BCE, BRI, OCDE | Reportée ; les indicateurs restent datés par leur période. |
+| AUD-08, deux jeux | `inédit` (15 questions) et `rôles` (100 % exigé) ne peuvent pas avoir deux questions de marge sans baisser leur seuil. |
+| Historique de Dali du trader | Non vidé : suppression, faute d'accord écrit. |
+| Volumes intrajournaliers du 03/11 au 24/11 | Non reconstituables (lot 1, écrit). |
+| 78 comptes supprimés par un administrateur | Sans preuve qu'ils viennent des parcours : comptés comme clients réels (AUD-28). |
+| Tuile « Capital virtuel » à 1 440 px ; avis cosmétiques de la relecture n° 3 | Défauts anciens hors audit, notés pour une passe de design. |
+| Disque | 14,1 à 14,6 Go libres en fin de lot 4, sous la règle des 15 Go : la suppression des étiquettes d'images des lots anciens (ext131 à ext229) a été refusée par le contrôle des permissions de la session ; attente et relevé toutes les 5 minutes (A.1). |
+
+## 7. Pour la soutenance
+
+### Ce qui se montre maintenant en confiance
+
+1. **La provenance de chaque prix exécuté** : historique, colonne « Source du prix » ; détail d'une exécution, « Mode du prix ». Un changement de mode suspend les ordres d'un autre mode et le notifie, sans exécution silencieuse.
+2. **Les portefeuilles** : plus aucune vente AAPL à 221,49 USD ni achat JPM à 208,75 USD ; montrer « Démonstration du jour » ou un portefeuille ouvert le jour même.
+3. **Les volumes et les obligations** : volumes dans ±50 % de l'historique publié, aucune bougie d'obligation un dimanche.
+4. **La structuration et les stress tests publiés** : deux portefeuilles modèles publiés, deux stress tests publiés (BIAT, Banque Zitouna), lisibles par tous les rôles.
+5. **L'actuariat** : une étude de provisionnement (Chain-Ladder, Mack, Bornhuetter-Ferguson côte à côte) dans Mes analyses.
+6. **Dali** : il nomme chez qui part une question (Groq) avant la première, et répond juste aux 101 questions du jeu principal.
+7. **Le glossaire** : chaque bulle dit comment, sur quelles données, d'où et selon quelle norme (Lundberg et Lee pour SHAP, Ribeiro et al. pour LIME…).
+8. **La sécurité** : un trader qui écrit à l'administration reçoit 403 avant toute lecture de son corps ; le portefeuille d'un autre compte n'existe pas pour lui (404).
+9. **L'administration** : « Clients réels » ne compte plus les comptes de test (84 actifs sur 30 jours, contre 3 232) ; les comptes de test ont leur population.
+
+### Ce qu'il vaut mieux éviter
+
+- La CI : elle n'a pas tourné depuis le 05/11 ; parler de la vérification locale (ADR-032), franchement.
+- La tuile « Capital virtuel » du tableau de bord à 1 440 px, quand le montant dépasse 100 000 USD : le texte touche le bord.
+- Changer le mode du moteur en pleine démonstration reste sans danger pour l'argent (ordres suspendus), mais les ordres en attente ne s'exécutent plus : à expliquer si on le fait.
+
+### Questions probables du jury, et réponses
+
+1. **« Comment savez-vous qu'un prix exécuté est réel ? »** Chaque exécution enregistre la source et le mode de son prix, et l'heure de la cotation ; une garde vérifie après chaque série qu'aucune exécution n'a eu lieu à un prix d'un autre mode que son ordre (0 à chaque série).
+2. **« Que se passe-t-il si on change de mode pendant qu'un ordre attend ? »** Il est suspendu et l'utilisateur est notifié ; il ne s'exécute qu'avec un prix de son mode (ADR-107 D2).
+3. **« Vos secrets sont-ils ceux du dépôt ? »** Non : les huit valeurs d'exemple ont été remplacées, les rôles de la base changés en place sans recréer de volume, et l'interface n'écoute que la machine elle-même.
+4. **« Votre intervalle de prédiction est-il fiable ? »** Il a couvert 69 % des cas pour 80 % visés ; l'écran le dit tel quel au lieu de promettre 80 %. Le calibrer demanderait un réentraînement : c'est écrit comme limite.
+5. **« Dali peut-il inventer ? »** Il répond depuis les contenus du site, avec sa source ; une réponse générale est marquée « sans source du site » ; sa qualité est mesurée sur 196 questions, seuils jamais baissés.
+6. **« D'où viennent les normes du glossaire ? »** De publications et de textes réglementaires cités (auteurs, revue, année), ou de la fiche de `docs/formules.md` ; un test interdit tout nom de fichier ou de fonction dans une bulle.
+7. **« Comment distinguez-vous un vrai client d'un compte de test ? »** Une adresse d'un domaine réservé aux essais (RFC 6761) à l'inscription ; pour l'existant, des règles prouvables, avec leur limite écrite.
+8. **« Un trader peut-il atteindre l'administration ? »** Non : 403 avant même la lecture de sa requête, vérifié sur chaque route d'écriture par la matrice des rôles.

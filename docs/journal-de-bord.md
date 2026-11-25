@@ -5,6 +5,27 @@
 
 ---
 
+## 25/11/2026 (nuit) — Expérience et démonstration (EXT-240, lot 4)
+
+Branche `fix/ext240-lot4-demonstration`, partie de `main` `bf06d2d8` (PR #99 fusionnée). Décisions : ADR-107 D14 à D16. Rapport : § 5 à § 7.
+
+### Fait
+
+- AUD-28 (comptes de parcours hors des « Clients réels » : 3 232 → 84 actifs sur 30 jours ; V100), AUD-10 (données de démonstration gardées par les séries ; créées par l'interface, compte par compte), AUD-31, 30, 33, 17, 32, 36, 27, 34, 38, 18, saisie de `/dali`.
+- Défauts révélés par les données : décalage des stress tests publiés, bande de suivi de `/trade` à 390 px, singulier « 1 banque ».
+- Relecture n° 3 (UX) : notes 6 à 8 ; menu, feu vide, `aria-pressed`, libellé de l'intervalle corrigés ; le reste noté.
+- Vérification : core-api 1 166 tests ; Vitest 1 889 et suivants ; lint, typecheck verts ; Lighthouse `/admin/statistics` accessibilité 100, SEO 100 ; série réelle **314 réussis, 0 échec** (`en-ligne-ext240g`), garde 0, données de démonstration présentes après chaque nettoyage ; `audit:site` visiteur et administrateur verts.
+
+### En cours
+
+- Dernière image web (bande de suivi) à construire : disque à 14,1-14,6 Go, sous la règle des 15 Go ; la suppression des étiquettes anciennes (ext131 à ext229) a été refusée par le contrôle des permissions ; attente avec relevé toutes les 5 minutes (A.1).
+
+### Problèmes ouverts
+
+- AUD-07 (CI), lot 3 (AUD-11, 12, 13, 21), AUD-15, AUD-29 : rapport § 6.
+
+---
+
 ## 25/11/2026 (nuit) — Lot 2 d'EXT-240 mis en ligne et vérifié, fusionné
 
 - Disque : 82 étiquettes d'images de lots fusionnés et deux dossiers générés retirés avec l'accord de la demande (11,4 → 14,2 puis 15,2 Go). Tunnel des enseignants : 200 sur `/`, `/login`, `/api/v1/health`.
