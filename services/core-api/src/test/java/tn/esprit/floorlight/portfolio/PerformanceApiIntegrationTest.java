@@ -145,6 +145,16 @@ class PerformanceApiIntegrationTest {
     }
 
     @Test
+    void theCurveIsAskedOnceTheDatabaseConnectionIsReleased() {
+        assertThat(performance(trader)).hasStatusOk();
+
+        // AUD-21 : l'appel à market-engine dure des secondes sous charge ; une connexion tenue pendant
+        // ce temps épuisait le pool (10) et faisait répondre 500 aux autres pages
+        assertThat(calculator.lastStates()).isPresent();
+        assertThat(calculator.wasAskedInATransaction()).isFalse();
+    }
+
+    @Test
     void aResetStartsAFreshPerformance() {
         assertThat(api.post("/api/v1/portfolios/" + portfolioId + "/reset", Map.of(), trader))
                 .hasStatusOk();
