@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
@@ -17,7 +17,7 @@ import {
   useCompetitions,
   useJoinCompetitionAction,
 } from "../hooks/useCompetitions";
-import { byMonth } from "../utils/competition-text";
+import { byMonth, primaryActionOf, SIMULATION_NOTE } from "../utils/competition-text";
 import { CompetitionCard } from "./CompetitionCard";
 import { CompetitionEditorModal } from "./CompetitionEditorModal";
 import { ScoreExplanation } from "./ScoreExplanation";
@@ -38,9 +38,16 @@ type Editing = { competition: CompetitionResponse | null } | null;
 
 /**
  * Les concours de l'Arène (FOR-06, ADR-026) : chacun avec son portefeuille dédié, ses dates, ses
- * règles et un classement ajusté au risque. Le formateur les écrit ici (D4).
+ * règles et un classement ajusté au risque. Le formateur les écrit ici (D4). `guide` : les étapes
+ * d'un concours, montrées à côté de la liste.
  */
-export function CompetitionsSection() {
+export function CompetitionsSection({
+  guide = null,
+  explanation = null,
+}: {
+  guide?: ReactNode;
+  explanation?: ReactNode;
+}) {
   const { hasPermission } = useCurrentUser();
   const canManage = hasPermission("competition:manage");
   const canJoin = hasPermission("order:place");
@@ -58,10 +65,13 @@ export function CompetitionsSection() {
     changes.reset();
     setEditing({ competition });
   };
+  const primary = competitions === null ? null : primaryActionOf(competitions, canJoin);
   const renderCard = (competition: CompetitionResponse) => (
     <CompetitionCard
       key={competition.id}
       competition={competition}
+      // Trader : le bouton plein est dans le bandeau de participation ; s'inscrire : sur la carte
+      isPrimary={primary?.kind === "JOIN" && primary.competitionId === competition.id}
       canJoin={canJoin}
       isJoining={join.joiningId === competition.id}
       onJoin={() => {
@@ -146,6 +156,8 @@ export function CompetitionsSection() {
                   </div>
                 ),
               )}
+              {/* Ce que la simulation garantit, le même pour tous les concours : dit une fois */}
+              <p className="text-xs text-text-muted">{SIMULATION_NOTE}</p>
               {pastOnes(competitions).length > 0 && (
                 <div className="flex flex-col gap-4">
                   <h2 className="text-sm font-medium text-text-muted">Concours passés</h2>
@@ -155,7 +167,13 @@ export function CompetitionsSection() {
             </>
           )}
         </section>
-        <ScoreExplanation />
+        {/* À côté de la liste : comment participer, puis comment se joue le classement ; sous la
+            liste sur un écran plus étroit, pour que les concours restent en haut (EXT-239 § 6.1) */}
+        <div className="flex flex-col gap-6">
+          {guide}
+          <ScoreExplanation />
+          {explanation}
+        </div>
       </div>
       {editing !== null && (
         <CompetitionEditorModal

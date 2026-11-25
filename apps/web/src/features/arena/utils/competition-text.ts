@@ -74,3 +74,53 @@ export function byMonth(
   }
   return [...months.entries()].map(([month, items]) => ({ month, competitions: items }));
 }
+
+const MILLISECONDS_PER_DAY = 86_400_000;
+
+/** La durée d'un concours, en jours entiers, lue sur ses dates : « 30 jours ». */
+export function durationText(
+  competition: Pick<CompetitionResponse, "startsAt" | "endsAt">,
+): string {
+  const days = Math.round(
+    (new Date(competition.endsAt).getTime() - new Date(competition.startsAt).getTime()) /
+      MILLISECONDS_PER_DAY,
+  );
+  return days <= 1 ? "1 jour" : `${formatNumber(days, 0)} jours`;
+}
+
+/** Ce que la simulation d'un concours garantit, la même pour tous (EXT-156, ADR-093). */
+export const SIMULATION_NOTE =
+  "Capital virtuel. Cours réels différés si une source existe, sinon simulés, toujours signalés.";
+
+/**
+ * L'action principale de l'Arène, une seule (docs/02 §11) : trader son concours (bouton du bandeau
+ * de participation), sinon s'inscrire (bouton de la carte).
+ */
+export interface PrimaryAction {
+  kind: "TRADE" | "JOIN";
+  competitionId: string;
+}
+
+/**
+ * Le seul bouton plein de la liste des concours (EXT-239 § 6.4) : trader le premier concours en
+ * cours où je suis inscrit ; sinon, m'inscrire au premier qui accepte encore les inscriptions (si
+ * je peux concourir) ; sinon, aucun.
+ */
+export function primaryActionOf(
+  competitions: CompetitionResponse[],
+  canJoin: boolean,
+): PrimaryAction | null {
+  const ordered = [...competitions].sort((first, second) =>
+    first.startsAt.localeCompare(second.startsAt),
+  );
+  const trading = ordered.find(
+    (competition) => competition.myEntry !== null && competition.status === "RUNNING",
+  );
+  if (trading !== undefined) {
+    return { kind: "TRADE", competitionId: trading.id };
+  }
+  const joinable = canJoin
+    ? ordered.find((competition) => competition.myEntry === null && competition.isOpenForEntries)
+    : undefined;
+  return joinable === undefined ? null : { kind: "JOIN", competitionId: joinable.id };
+}

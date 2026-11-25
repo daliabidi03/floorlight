@@ -1,7 +1,10 @@
 import type { CompetitionResponse } from "@/shared/lib/api/generated/core-api";
 
-/** Les étapes d'un concours, dans l'ordre du guide de l'Arène (EXT-83). */
-const CHOOSE = 0;
+/**
+ * Les étapes d'un concours, dans l'ordre du guide de l'Arène (EXT-83) : 0 « Choisir », 1
+ * « S'inscrire », 2 « Trader », 3 « Suivre », 4 « Finir ». Sur la liste des concours, aucune
+ * étape n'est marquée : elle dépend de chaque concours (EXT-239).
+ */
 const JOIN = 1;
 const TRADE = 2;
 const FINISH = 4;
@@ -18,6 +21,3 @@ export function competitionStep(
   }
   return competition.myEntry === null ? JOIN : TRADE;
 }
-
-/** Sur la liste des concours, l'élève en est au choix. */
-export const LIST_STEP = CHOOSE;

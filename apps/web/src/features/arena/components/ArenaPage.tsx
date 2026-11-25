@@ -1,22 +1,25 @@
+import { Gamepad2, Trophy } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
 import { canAccess } from "@/app/access";
+import { useCanOpen } from "@/features/auth/hooks/useCanOpen";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import type { ArenaGuideResponse } from "@/shared/lib/api/generated/core-api";
 import { DataBadge } from "@/shared/ui/DataBadge";
-import { PageHeader } from "@/shared/ui/PageHeader";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
+import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { useArenaGuide } from "../hooks/useArenaGuide";
 
-import { LIST_STEP } from "../utils/arena-steps";
 import { ArenaGuideCard } from "./ArenaGuideCard";
 import { ArenaTabGuide } from "./ArenaTabGuide";
 import { ChallengesSection } from "./ChallengesSection";
 import { CompetitionsSection } from "./CompetitionsSection";
 import { GameRoomLeaderboardSection } from "./GameRoomLeaderboardSection";
+import { ParticipationStatus } from "./ParticipationStatus";
 
 /** L'onglet ouvert vit dans l'adresse (`?onglet=defis`) : un lien y mène directement. */
 const TAB_PARAMETER = "onglet";
@@ -54,6 +57,7 @@ function TabWithGuide({
  */
 export function ArenaPage() {
   const { hasPermission } = useCurrentUser();
+  const canOpen = useCanOpen();
   const [params, setParams] = useSearchParams();
   // Un onglet n'existe que pour le rôle qui peut le lire : ni plus, ni moins (EXT-121)
   const tabs = [
@@ -70,16 +74,31 @@ export function ArenaPage() {
   const isGuidePending = guide === null && problem === null;
   return (
     <div className="flex flex-col gap-6" aria-busy={isGuidePending}>
-      <PageHeader
+      <WorkspaceHeader
+        trail={[{ label: "Formation" }, { label: "Arène" }]}
+        icon={<Trophy size={30} />}
+        iconTone="info"
         title="Arène des traders"
         badges={<DataBadge kind="simulated" />}
-        description="Des concours entre élèves, au même capital et aux mêmes dates, classés en tenant compte du risque pris ; des défis personnels, chacun avec son badge ; et le classement de la Salle des jeux."
+        description="Participez à des concours et comparez vos performances : même capital, mêmes dates, un classement qui tient compte du risque pris ; des défis personnels, chacun avec son badge ; et le classement de la Salle des jeux."
+        actions={
+          canOpen("/game-room") ? (
+            <ButtonLink
+              to="/game-room"
+              variant="secondary"
+              size="sm"
+              icon={<Gamepad2 size={16} aria-hidden="true" />}
+            >
+              Salle des jeux
+            </ButtonLink>
+          ) : undefined
+        }
       />
+      <ParticipationStatus />
       {isGuidePending ? (
         <Skeleton className="h-96 w-full" />
       ) : (
         <>
-          <ArenaGuideCard guide={guide} problem={problem} retry={retry} />
           <Tabs
             label="Arène"
             value={tab}
@@ -91,9 +110,10 @@ export function ArenaPage() {
                 value: COMPETITIONS_TAB,
                 label: "Concours",
                 content: (
-                  <TabWithGuide guide={guide} code={COMPETITIONS_TAB} currentIndex={LIST_STEP}>
-                    <CompetitionsSection />
-                  </TabWithGuide>
+                  <CompetitionsSection
+                    guide={<ArenaTabGuide guide={guide} code={COMPETITIONS_TAB} />}
+                    explanation={<ArenaGuideCard guide={guide} problem={problem} retry={retry} />}
+                  />
                 ),
               },
               {
@@ -116,6 +136,11 @@ export function ArenaPage() {
               },
             ].filter((item) => tabs.includes(item.value))}
           />
+          {/* Le guide complet, replié : dans la colonne des explications des concours, après les
+              onglets ailleurs ; la page s'ouvre sur les concours */}
+          {tab !== COMPETITIONS_TAB && (
+            <ArenaGuideCard guide={guide} problem={problem} retry={retry} />
+          )}
         </>
       )}
     </div>

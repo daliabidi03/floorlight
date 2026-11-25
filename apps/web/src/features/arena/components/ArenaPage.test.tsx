@@ -54,10 +54,15 @@ describe("L'Arène : concours (FOR-06)", () => {
     expect(screen.getByText("Une grosse chute coûte des places.")).toBeVisible();
     const here = screen.getByRole("region", { name: "Où vous êtes : Concours" });
     expect(here).toHaveTextContent("Vous êtes dans les concours");
-    // Les pastilles du téléphone et le schéma : chacun marque la même étape
-    for (const current of within(here).getAllByRole("listitem", { current: "step" })) {
-      expect(current).toHaveTextContent("Choisir");
-    }
+    // Les cinq étapes, chacune avec sa phrase ; sur la liste, aucune n'est marquée « vous êtes
+    // ici » : l'étape dépend de chaque concours, sa page la marque (EXT-239 § 6.3)
+    const steps = within(here).getAllByRole("listitem");
+    expect(steps.map((step) => step.textContent)).toEqual(
+      FAKE_ARENA_GUIDE.tabs[0]?.steps.map(
+        (step, index) => `${String(index + 1)}. ${step.title}${step.text}`,
+      ),
+    );
+    expect(within(here).queryAllByRole("listitem", { current: "step" })).toHaveLength(0);
 
     await user.click(screen.getByRole("tab", { name: "Défis et badges" }));
     expect(
@@ -120,6 +125,37 @@ describe("L'Arène : concours (FOR-06)", () => {
     expect(screen.queryByRole("button", { name: "Nouveau concours" })).toBeNull();
     // Inscrit partout : aucun bouton d'inscription
     expect(screen.queryByRole("button", { name: /^S'inscrire/ })).toBeNull();
+  });
+
+  it("dit ma participation, l'état des inscriptions et la durée de chaque concours (EXT-239 § 6)", async () => {
+    await open();
+
+    // Statut de participation, lu sur la liste des concours
+    const mine = await screen.findByRole("region", { name: "Ma participation" });
+    expect(mine).toHaveTextContent(/Inscrit à «\sSemaine des taux\s»/);
+    // Inscrit à un concours en cours : le seul bouton plein de la page, dans le bandeau
+    expect(
+      within(mine).getByRole("link", { name: /^Trader dans «\sConcours de novembre\s»$/ }),
+    ).toHaveAttribute("href", expect.stringMatching(/^\/trade\?portfolioId=/) as string);
+    expect(
+      within(mine).getByRole("link", { name: "Mon classement : Concours de novembre" }),
+    ).toHaveAttribute("href", `/arena/competitions/${RUNNING_ID}`);
+    expect(mine).toHaveTextContent("Aucun autre concours n'accepte d'inscription pour l'instant.");
+    // La carte : inscriptions, durée lue sur les dates, capital virtuel, ma participation
+    const card = screen.getByRole("region", { name: "Concours de novembre" });
+    expect(card).toHaveTextContent(/Inscriptions ouvertes jusqu'au \d{2}\/\d{2}\/\d{4}/);
+    expect(card).toHaveTextContent("Durée7 jours");
+    expect(card).toHaveTextContent("virtuels, pour chacun");
+    expect(screen.getByText(/^Capital virtuel\. Cours réels différés/)).toBeVisible();
+    expect(within(card).getByText("Inscrit")).toBeVisible();
+    // Inscrit, pendant le concours : trader son portefeuille dédié (étape « Trader »)
+    expect(
+      within(card).getByRole("link", { name: "Trader dans ce concours : Concours de novembre" }),
+    ).toHaveAttribute("href", expect.stringMatching(/^\/trade\?portfolioId=/) as string);
+    // Le calcul du score, à part : la formule, un exemple présenté comme tel, les égalités
+    const score = screen.getByRole("region", { name: "Comment se joue le classement" });
+    expect(score).toHaveTextContent("Exemple inventé pour l'explication");
+    expect(score).toHaveTextContent("À score égal, le meilleur rendement passe devant");
   });
 
   it("le formateur voit ses brouillons et les publie (EXT-156)", async () => {
