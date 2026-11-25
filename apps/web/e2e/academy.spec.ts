@@ -66,6 +66,9 @@ test.describe("Académie", () => {
     await page.goto("/academy");
     const sheets = page.getByRole("region", { name: "Fiches des classes d'actifs" });
     await expect(sheets.getByRole("link")).toHaveCount(4);
+    // Un onglet par parcours (EXT-239 § 4.4) : les leçons de l'Avancé s'ouvrent dans le leur
+    await page.getByRole("tab", { name: "Avancé" }).click();
+    await expect(page).toHaveURL(/parcours=avance/);
     await expect(
       page.getByRole("list", { name: "Leçons du parcours Avancé" }).getByRole("listitem"),
     ).toHaveCount(7);
@@ -164,6 +167,13 @@ test.describe("Académie : quiz, progression et évaluation", () => {
       await expect(
         page.getByRole("progressbar", { name: "Progression du parcours Débutant" }),
       ).toHaveAttribute("aria-valuetext", "1 leçon validée sur 8");
+      // Parcours « lire une leçon → la valider » (EXT-239 § 11) : l'état vient du serveur
+      await expect(
+        page
+          .getByRole("list", { name: "Leçons du parcours Débutant" })
+          .getByRole("listitem")
+          .filter({ hasText: "Passer son premier ordre" }),
+      ).toContainText("Validée");
       await page.getByRole("link", { name: "Ma progression" }).click();
       await expect(page.getByRole("heading", { level: 1, name: "Ma progression" })).toBeVisible();
       await expect(

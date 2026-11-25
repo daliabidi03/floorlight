@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useDaliPanelStore } from "@/features/dali/hooks/dali-panel-store";
 import { academyHandlers, FAKE_COURSES, fakeProgress } from "@/test/fake-academy";
 import {
   fakeAccount,
@@ -35,8 +36,10 @@ describe("Académie (FOR-01, FOR-02)", () => {
     expect(
       within(beginner).getByRole("link", { name: "Ce qui se passe sur un marché" }),
     ).toHaveAttribute("href", "/academy/lessons/la-salle-de-marche");
+    // Un onglet par parcours (EXT-239 § 4.4) : seules les leçons de l'onglet ouvert sont montrées
     for (const course of ["Intermédiaire", "Avancé"]) {
-      const lessons = screen.getByRole("list", { name: `Leçons du parcours ${course}` });
+      await userEvent.click(screen.getByRole("tab", { name: course }));
+      const lessons = await screen.findByRole("list", { name: `Leçons du parcours ${course}` });
       expect(within(lessons).getAllByRole("listitem").length).toBeGreaterThanOrEqual(6);
     }
     // Comment apprendre ici (EXT-81) : les quatre gestes de chaque leçon
@@ -108,10 +111,10 @@ describe("Académie (FOR-01, FOR-02)", () => {
     const lessons = screen.getByRole("list", { name: "Leçons du parcours Débutant" });
     expect(within(lessons).getAllByRole("listitem")[0]).toHaveTextContent("Validée");
     expect(within(lessons).getAllByRole("listitem")[1]).toHaveTextContent("À lire");
-    expect(screen.getAllByRole("link", { name: "Évaluation finale" })[0]).toHaveAttribute(
-      "href",
-      "/academy/evaluations/debutant",
-    );
+    // L'évaluation finale au bout des leçons du parcours ouvert ; déjà passée, elle se repasse (EXT-239 § 4.7)
+    expect(
+      screen.getByRole("link", { name: "Repasser l'évaluation du niveau Débutant" }),
+    ).toHaveAttribute("href", "/academy/evaluations/debutant");
     expect(screen.getByRole("link", { name: "Ma progression" })).toHaveAttribute(
       "href",
       "/academy/progress",
@@ -125,13 +128,14 @@ describe("Académie (FOR-01, FOR-02)", () => {
     const start = await screen.findByRole("region", {
       name: "Nouveau ici ? Commencez par le début",
     });
-    expect(start).toHaveTextContent(
-      "Parcours Débutant, leçon 1 sur 8 : Ce qui se passe sur un marché",
-    );
+    // Le titre de la leçon est sur sa propre ligne, en grand, sous sa place (EXT-239 § 4.3)
+    expect(start).toHaveTextContent("Parcours Débutant, leçon 1 sur 8");
+    expect(within(start).getByText("Ce qui se passe sur un marché")).toBeVisible();
     expect(
       within(start).getByRole("link", { name: "Commencer la première leçon" }),
     ).toHaveAttribute("href", "/academy/lessons/la-salle-de-marche");
-    expect(screen.getAllByText("Niveau Débutant")[0]).toBeVisible();
+    // Chaque parcours a sa carte, nommée par son niveau (EXT-239 § 4.4)
+    expect(screen.getByRole("heading", { level: 3, name: "Niveau Débutant" })).toBeVisible();
   });
 
   it("conseille la prochaine leçon non validée, d'après la progression réelle (EXT-31)", async () => {
@@ -147,8 +151,94 @@ describe("Académie (FOR-01, FOR-02)", () => {
 
     const next = await screen.findByRole("region", { name: "Votre prochaine étape" });
     expect(next).toHaveTextContent("leçon 2 sur 8");
-    expect(next).toHaveTextContent("Il vous reste 7 leçons dans ce parcours");
-    expect(within(next).getByRole("link", { name: "Reprendre" })).toBeVisible();
+    // Ce qui reste, ce sont des leçons à valider par leur quiz (relecture EXT-239, itération 1)
+    expect(next).toHaveTextContent("Il vous reste 7 leçons à valider dans ce parcours");
+    expect(within(next).getByRole("link", { name: "Reprendre mon apprentissage" })).toBeVisible();
+  });
+});
+
+describe("Académie : états, onglets et aide (EXT-239)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("dit « Validée », « Quiz à reprendre », « Lue » et « À lire » tels que le serveur les donne", async () => {
+    const progress = fakeProgress();
+    const beginner = progress.courses[0];
+    const [first, second, third] = beginner?.lessons ?? [];
+    if (
+      beginner === undefined ||
+      first === undefined ||
+      second === undefined ||
+      third === undefined
+    ) {
+      throw new Error("parcours absent");
+    }
+    beginner.passedCount = 1;
+    beginner.readCount = 3;
+    beginner.lessons[0] = {
+      ...first,
+      readAt: "2026-11-02T09:00:00Z",
+      bestScore: 5,
+      questionCount: 5,
+      isPassed: true,
+    };
+    beginner.lessons[1] = {
+      ...second,
+      readAt: "2026-11-02T10:00:00Z",
+      bestScore: 2,
+      questionCount: 5,
+      isPassed: false,
+    };
+    beginner.lessons[2] = { ...third, readAt: "2026-11-02T11:00:00Z" };
+    openAcademy(academyHandlers(progress));
+
+    const lessons = await screen.findByRole("list", { name: "Leçons du parcours Débutant" });
+    const items = within(lessons).getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("Validée");
+    expect(items[1]).toHaveTextContent("Quiz à reprendre");
+    expect(items[2]).toHaveTextContent("Lue");
+    expect(items[3]).toHaveTextContent("À lire");
+    // Le marque-page de la leçon à reprendre dit les mêmes états, encoche par encoche
+    const ribbon = screen.getByRole("list", { name: "Marque-page du parcours Débutant" });
+    expect(within(ribbon).getAllByRole("listitem")[1]).toHaveTextContent(
+      "quiz à reprendre, à reprendre",
+    );
+    // La somme de toute l'Académie, sans moyenne inventée
+    // La progression générale, dans l'en-tête : la somme des parcours, sans moyenne inventée
+    expect(screen.getByText(/^1 leçon validée sur 22$/)).toBeVisible();
+  });
+
+  it("ouvre l'onglet du parcours donné dans l'adresse, l'évaluation finale au bout de ses leçons", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...academyHandlers() });
+    await renderAppAt("/academy?parcours=avance");
+
+    expect(await screen.findByRole("tab", { name: "Avancé", selected: true })).toBeVisible();
+    expect(screen.getByRole("list", { name: "Leçons du parcours Avancé" })).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Passer l'évaluation du niveau Avancé" }),
+    ).toHaveAttribute("href", "/academy/evaluations/avance");
+  });
+
+  it("ouvre Dali depuis « Besoin d'une explication ? », et garde les autres espaces de la formation", async () => {
+    openAcademy();
+
+    const aside = await screen.findByRole("complementary", { name: "Aide et ressources" });
+    await userEvent.click(within(aside).getByRole("button", { name: "Ouvrir Dali" }));
+    expect(useDaliPanelStore.getState().isOpen).toBe(true);
+    useDaliPanelStore.getState().setOpen(false);
+    for (const [name, href] of [
+      ["Scénarios de marché", "/academy/scenarios"],
+      ["Stratégies avancées", "/academy/advanced-strategies"],
+      ["Ma progression", "/academy/progress"],
+    ]) {
+      expect(within(aside).getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+    // La Salle des jeux et l'Arène sont dans l'en-tête (EXT-239 § 4.2)
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Arène" })).toHaveAttribute(
+      "href",
+      "/arena",
+    );
   });
 });
 
