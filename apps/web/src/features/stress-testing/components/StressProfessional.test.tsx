@@ -184,6 +184,36 @@ describe("Stress tests publiés, en lecture seule (EXT-138)", () => {
     expect(screen.getByRole("region", { name: "Transparence" })).toBeVisible();
   });
 
+  it("garde la place du test choisi pendant sa lecture, et dit s'il ne se charge pas (EXT-240)", async () => {
+    stubTrader({
+      "GET /api/v1/risk-lab/published-stress-tests": () =>
+        jsonResponse(200, [
+          {
+            runId: "run-seul",
+            title: "Hausse des taux — BIAT",
+            note: "",
+            publishedAt: "2026-11-25T00:04:00Z",
+            scenarioName: "Hausse des taux",
+            severity: "SEVERE",
+            banks: 1,
+            fragileBanks: 0,
+          },
+        ]),
+      "GET /api/v1/risk-lab/published-stress-tests/run-seul": () =>
+        jsonResponse(503, {
+          status: 503,
+          code: "UNAVAILABLE",
+          detail: "Le test publié ne répond pas.",
+        }),
+    });
+    await renderAppAt("/stress-testing/published");
+
+    // Une seule banque : le singulier, plus « 1 banques, toutes résistent »
+    expect(await screen.findByText("1 banque, elle résiste")).toBeVisible();
+    expect(await screen.findByText("Le test publié ne répond pas.")).toBeVisible();
+    expect(screen.queryByLabelText("Chargement du stress test publié")).not.toBeInTheDocument();
+  });
+
   it("dit quand rien n'est publié", async () => {
     stubTrader({ "GET /api/v1/risk-lab/published-stress-tests": () => jsonResponse(200, []) });
     await renderAppAt("/stress-testing/published");
