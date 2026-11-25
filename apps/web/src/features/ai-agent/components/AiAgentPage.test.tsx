@@ -33,9 +33,9 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     stubAgent();
     await renderAppAt("/ai-agent");
 
-    const header = (
-      await screen.findByRole("heading", { level: 1, name: /Agent de trading IA/ })
-    ).closest("header") as HTMLElement;
+    const heading = await screen.findByRole("heading", { level: 1, name: /Agent de trading IA/ });
+    const header = heading.closest("header");
+    if (header === null) throw new Error("en-tête de la page absent");
     expect(within(header).getByText("Exécution simulée")).toBeInTheDocument();
     expect(within(header).queryByText("Simulé")).not.toBeInTheDocument();
   });

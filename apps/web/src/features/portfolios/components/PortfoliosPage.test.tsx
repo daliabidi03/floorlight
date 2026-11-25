@@ -189,9 +189,9 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
     });
     await renderAppAt("/portfolios");
 
-    const header = (
-      await screen.findByRole("heading", { level: 1, name: /Mes portefeuilles/ })
-    ).closest("header") as HTMLElement;
+    const heading = await screen.findByRole("heading", { level: 1, name: /Mes portefeuilles/ });
+    const header = heading.closest("header");
+    if (header === null) throw new Error("en-tête de la page absent");
     // Les valeurs viennent des cours du moment, réels ou simulés selon l'instrument : seul l'argent
     // et l'exécution sont toujours simulés (ADR-034)
     expect(within(header).getByText("Exécution simulée")).toBeInTheDocument();

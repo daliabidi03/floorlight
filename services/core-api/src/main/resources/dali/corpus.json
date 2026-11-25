@@ -2947,7 +2947,7 @@
    "id": "method:catalogue",
    "kind": "METHOD",
    "title": "Instruments, places et sources",
-   "text": "Comptés par le serveur à chaque demande : les instruments actifs du catalogue, les places de cotation où ils se négocient, et les sources officielles citées.",
+   "text": "Comptés par le serveur à chaque demande : les instruments actifs du catalogue, les places boursières où ils sont cotés ou suivis (celles de la page des places), et les sources officielles citées.",
    "link": "/sources",
    "source": "Sources et méthodologie, « Instruments, places et sources »",
    "audience": "ALL"
@@ -5923,12 +5923,30 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-106",
+   "kind": "DECISION",
+   "title": "ADR-106 — Refonte de la Formation : Académie, Salle des jeux, Arène, Suivi des apprenants (EXT-239)",
+   "text": "La demande veut quatre pages qui ressemblent à un environnement d'apprentissage, et non à des listes empilées, sans rien coder en dur : chaque valeur vient de l'API, un bloc demandé sans donnée n'apparaît pas, « lue », « validée » et « réussie » sont pris tels que le serveur les renvoie. Chaque page est critiquée sur captures seules par le relecteur UX n° 3 d'EXT-240, relancé par message (aucun nouveau sous-agent) : au moins 8/10 sur cinq critères, trois itérations au plus.",
+   "link": "",
+   "source": "docs/decisions/ADR-106-refonte-formation.md",
+   "audience": "ALL"
+  },
+  {
    "id": "decision:ADR-107",
    "kind": "DECISION",
    "title": "ADR-107 — Corriger ce que l'audit EXT-238 a trouvé (EXT-240)",
    "text": "L'audit EXT-238 a trouvé une anomalie P0 (AUD-01) : le 08/11/2026, un parcours de test a fait passer le moteur de marché de Réel différé à Rejeu historique puis à Simulé ; pendant ces 8 secondes, les ordres en attente des six portefeuilles d'exemple se sont exécutés aux prix d'une séance de 2024 (AAPL vendu 221,49 USD, JPM acheté 208,75 USD), et ces exécutions sont comptées dans des portefeuilles présentés comme « Réel différé ». La source du prix d'une exécution n'était ni exposée par l'API ni, avant le 18/11, enregistrée (AUD-04). La demande fixe l'ordre des PR (provenance, puis secrets, …",
    "link": "",
    "source": "docs/decisions/ADR-107-corrections-audit-ext238.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-108",
+   "kind": "DECISION",
+   "title": "ADR-108 — Stabiliser Floorlight avant la soutenance (EXT-241)",
+   "text": "La visite de la partie A (docs/audit/ext241/visite.md) relève ce qu'un jury verrait comme faux, incohérent ou technique. Plusieurs écarts viennent de ce que deux pages ne comptent pas la même chose sous le même mot, ou reprennent tels quels des noms de sources anglaises.",
+   "link": "",
+   "source": "docs/decisions/ADR-108-stabilisation-avant-soutenance.md",
    "audience": "ALL"
   },
   {
