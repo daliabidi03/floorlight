@@ -12,6 +12,12 @@
 resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
 resolver_timeout 5s;
 
+# --- Logos des instruments : un cache partagé par tous les visiteurs (AUD-11, EXT-241) ---------------
+# Une classe entière qui ouvre Marchés demandait 20 logos chacun, comptés sur le quota de son adresse
+# IP au gateway (NAT de l'école : 600 requêtes sur la même clé). Ici, seul le premier passage d'un logo
+# va au gateway ; les suivants viennent du cache (Nginx non privilégié : /tmp est à lui).
+proxy_cache_path /tmp/nginx-logos levels=1:2 keys_zone=logos:2m max_size=64m inactive=7d use_temp_path=off;
+
 # --- HTTP : redirection vers HTTPS (SEC-03), sauf la sonde de santé du conteneur ---------------
 server {
     listen 8080;
@@ -70,6 +76,29 @@ server {
         # Seul proxy de confiance : le gateway lit l'adresse du client ici (rate limiting, ADR-005 §6)
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Logos (AUD-11) : hors de /api, servis depuis le cache partagé, relayés au gateway au premier
+    # passage seulement. Le symbole est le seul paramètre : lettres, chiffres, « . », « - », « = », « ^ »
+    location ~ ^/logos/([A-Za-z0-9._=^-]+)$ {
+        proxy_pass $gateway_origin/api/v1/market/public/logos/$1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache logos;
+        proxy_cache_key $1;
+        proxy_cache_valid 200 1d;
+        proxy_cache_valid 404 10m;
+        # Trente visiteurs au même instant : un seul appel au gateway, les autres attendent le cache
+        proxy_cache_lock on;
+        proxy_cache_use_stale error timeout updating http_429 http_500 http_502 http_503 http_504;
+        # Le quota du gateway ne concerne pas le navigateur : ses compteurs ne sont pas relayés
+        proxy_hide_header X-RateLimit-Remaining;
+        proxy_hide_header X-RateLimit-Requested-Tokens;
+        proxy_hide_header X-RateLimit-Burst-Capacity;
+        proxy_hide_header X-RateLimit-Replenish-Rate;
+        add_header X-Cache-Status $upstream_cache_status always;
+        add_header Strict-Transport-Security "max-age=${HSTS_MAX_AGE}" always;
     }
 
     # WebSocket STOMP (ADR-002 D4) : le point d'entrée est exactement /ws (une règle « /ws/ »

@@ -11,7 +11,6 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 from pydantic.alias_generators import to_camel
 
-from app.core.config import API_PREFIX
 from app.domain.catalogue_filter import CatalogueFacets, FacetCount, InstrumentPage
 from app.domain.instrument import AssetClass, Instrument
 from app.domain.instrument_logo import LogoKind
@@ -115,7 +114,7 @@ class InstrumentSummary(CamelModel):
         default=None,
         description="Adresse de sa petite image (logo, drapeau, matière première) ; vide : "
         "monogramme à l'écran (EXT-65)",
-        examples=["/api/v1/market/public/logos/KO"],
+        examples=["/logos/KO"],
     )
     simulated_reason: str | None = Field(
         default=None,
@@ -282,7 +281,9 @@ def to_market_response(view: MarketView) -> MarketResponse:
     )
 
 
-LOGO_PATH = f"{API_PREFIX}/public/logos"
+# Servis par Nginx depuis un cache partagé, qui relaie au gateway la route publique des logos au
+# premier passage seulement (AUD-11, EXT-241) : une classe n'use plus le quota de son adresse IP
+LOGO_PATH = "/logos"
 
 
 def logo_url_of(instrument: Instrument) -> str | None:

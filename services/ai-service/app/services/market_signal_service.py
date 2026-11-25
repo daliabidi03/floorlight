@@ -112,17 +112,34 @@ class MarketSignalService:
         self.clock = clock
         self._signals: dict[str, MarketSignals] = {}
         self._lock = threading.Lock()
+        # Un verrou par instrument : un seul calcul à la fois pour lui (AUD-21, EXT-241)
+        self._computing: dict[str, threading.Lock] = {}
 
     def signals(self, symbol: str) -> MarketSignals:
-        now = self.clock()
+        cached = self._fresh(symbol)
+        if cached is not None:
+            return cached
+        # Trente sessions qui ouvrent la même fiche au même instant : la première calcule, les
+        # autres attendent son résultat au lieu de relancer le calcul (sous charge, chacun le
+        # relançait et le gateway répondait 504). Deux instruments se calculent en parallèle.
+        with self._lock:
+            computing = self._computing.setdefault(symbol, threading.Lock())
+        with computing:
+            cached = self._fresh(symbol)
+            if cached is not None:
+                return cached
+            signals = self._compute(symbol, self.clock())
+            with self._lock:
+                self._signals[symbol] = signals
+            return signals
+
+    def _fresh(self, symbol: str) -> MarketSignals | None:
+        """Le résultat gardé de l'instrument, s'il a moins de dix minutes (CACHE_DURATION)."""
         with self._lock:
             cached = self._signals.get(symbol)
-        if cached is not None and now - cached.computed_at < CACHE_DURATION:
+        if cached is not None and self.clock() - cached.computed_at < CACHE_DURATION:
             return cached
-        signals = self._compute(symbol, now)
-        with self._lock:
-            self._signals[symbol] = signals
-        return signals
+        return None
 
     def _compute(self, symbol: str, now: datetime) -> MarketSignals:
         series = read_series(self.history, symbol, SIGNAL_SESSIONS)
