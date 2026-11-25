@@ -24,6 +24,15 @@ describe("Marchés pour un visiteur (ADR-029 D1, D2, D3)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("nomme sa colonne d'après ce qu'elle montre : la classe, ou le secteur d'une action (EXT-241, V-45)", async () => {
+    visitorPlatform();
+    await renderAppAt("/markets");
+
+    expect(
+      await screen.findByRole("columnheader", { name: /Classe ou secteur/, hidden: true }),
+    ).toBeInTheDocument();
+  });
+
   it("montre tout le catalogue : un cours calculé avec son badge, un cours tiers réservé", async () => {
     visitorPlatform();
     await renderAppAt("/markets");
