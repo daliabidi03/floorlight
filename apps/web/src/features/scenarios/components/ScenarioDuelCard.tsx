@@ -3,6 +3,7 @@ import { Swords } from "lucide-react";
 import {
   type CurrencyCode,
   formatDate,
+  formatNumber,
   formatMoney,
   formatPercent,
   formatRate,
@@ -78,8 +79,8 @@ function DuelResult({ duel }: { duel: ScenarioDuelResponse }) {
       </MoreDetails>
       <MoreDetails label="Comment ce duel est joué">
         <p className="text-sm text-text-muted">
-          {duel.method} Modèle {duel.algorithm}, {duel.trainingSteps} pas d'entraînement jusqu'au{" "}
-          {formatDate(duel.trainLastDay)}, graine {duel.seed}.
+          {duel.method} Modèle {duel.algorithm}, {formatNumber(duel.trainingSteps, 0)} pas
+          d'entraînement jusqu'au {formatDate(duel.trainLastDay)}, graine {duel.seed}.
         </p>
       </MoreDetails>
       <p className="text-sm text-text-muted">{duel.disclaimer}</p>

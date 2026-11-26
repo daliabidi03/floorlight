@@ -28,7 +28,8 @@ def _facts(content: dict[str, Any]) -> dict[str, str]:
 def test_the_card_says_method_data_split_reward_and_costs_of_this_run() -> None:
     facts = _facts(RUN)
 
-    assert "PPO" in facts["Méthode"] and "40000 pas" in facts["Méthode"]
+    # Un nombre écrit à la française, milliers séparés (EXT-241, partie D) ; la graine reste un code
+    assert "PPO" in facts["Méthode"] and "40\u202f000 pas" in facts["Méthode"]
     assert "graine 20261106" in facts["Méthode"]
     assert facts["Données"] == "cours quotidiens de KO : Yahoo Finance"
     assert facts["Entraînement"] == "du 04/01/2021 au 14/11/2025"

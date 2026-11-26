@@ -58,6 +58,17 @@ describe("duel contre l'agent (EXT-02)", () => {
     expect(screen.getByText(/Simulation éducative/)).toBeVisible();
   });
 
+  it("écrit le nombre de pas d'entraînement à la française (EXT-241, partie D)", async () => {
+    stub({ [`GET ${ROUTE}/r1`]: () => jsonResponse(200, DUEL) });
+
+    renderWithQueryClient(<ScenarioDuelCard runId="r1" />);
+
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: "Comment ce duel est joué" }));
+    expect(screen.getByText(/40\s000 pas d'entraînement/)).toBeVisible();
+  });
+
   it("propose de défier l'agent tant que le duel n'est pas joué", async () => {
     stub({ [`GET ${ROUTE}/r1`]: () => jsonResponse(200, null) });
 
