@@ -14,7 +14,15 @@ Demande : [`docs/demandes/2026-11-25-ext241.md`](demandes/2026-11-25-ext241.md).
 - Partie A, visite : script [`docs/audit/ext241/preuves/visite.mjs`](audit/ext241/preuves/visite.mjs) et analyse [`analyse.py`](audit/ext241/preuves/analyse.py) ; 84 pages, six rôles, 1 440 / 1 024 / 390 px (451 visites) ; regard neuf du sous-agent n° 1 (« membre du jury »).
 - Partie B, trois PR fusionnées une à une : données (#105), textes (#106), écrans (#107). Chaque défaut avec un test qui le reproduisait d'abord.
 - Partie C, PR #108 : la plateforme tient 30 sessions (0 × 429, 0 × 504, 0 × 5xx, 0 délai PostgreSQL ; 458, 43, 76 et 155 avant). Relecture du sous-agent n° 2, deux fois.
-- Partie D, PR `fix/ext241-composants` : composants communs, notes restées sous 8 (voir l'entrée de fusion ci-dessous).
+- Partie D, PR #109 : composants communs (bouton désactivé, champs, bougies, explication, tableaux, volets, onglets, graduations en 12 px, barre du haut V-15, barre latérale) ; critique n° 3 sur captures seules, deux itérations, les trois écrans à 8 ou plus ; visite complète avant et après, sans régression.
+- Partie F : `task demo:check`, `docs/soutenance/scenario-demo.md`, `checklist-avant-soutenance.md`.
+- Partie E, preuve finale sur `main` `c8816bbf` :
+  - série complète d'un seul tenant : 315/315, sans rejeu, garde de provenance 0 ;
+  - Lighthouse 90 ou plus sur les 18 pages, accessibilité 100 ;
+  - budget de requêtes tenu, 0 × 429 ;
+  - `task audit:site` 4/4 ;
+  - Dali 6 jeux sur 6 au-dessus des seuils.
+  - Deux défauts trouvés (décalage de l'Arène, texte de `task demo:check`), corrigés dans la PR #110.
 
 ### Preuve de fusion (règle temporaire, ADR-032 D1)
 
@@ -24,6 +32,8 @@ Demande : [`docs/demandes/2026-11-25-ext241.md`](demandes/2026-11-25-ext241.md).
 | #106 textes | `55862e99` | `85880307` | 0 / 0 / 0 / 0 | 305 + 1 échec (Dali cite le guide au lieu de la page, hors PR) rejoué 3/3 ; budget 8/8 | 0 | tableau de bord ≥ 90, accueil 90, à propos 86 (`main` 86 à 88) |
 | #107 écrans | `81f98175` | `8b18601f` | lint et types sur `d6e922e8`, tests 0 sur `8b18601f`, parcours 464 | 314/314 | 0 | tableau de bord 94, accueil 90, marchés 83 (`main` 84) |
 | #108 charge | `249ce178` | `e27f20c6` | 0 / 0 / 0 / 0 (Vitest 1 942, parcours 464) | 314/314 | 0 | tableau de bord 95, marchés 94, stratégies 98, Agent IA 93, accueil 90 |
+| #109 composants | `c8816bbf` | `9d434a65` | 0 / 0 / 0 / 0 (Vitest 1 955, parcours 465) | 315/315 | 0 | tableau de bord 95, marchés 94, stratégies 96, Agent IA 94, Mes analyses 98, Arène 96, accueil 90 |
+| #110 preuve finale (Arène, `demo:check`, documents) | voir la PR | tête de la PR, résultats dans son commentaire de vérification | | | | |
 
 ### Problèmes rencontrés
 
@@ -32,6 +42,20 @@ Demande : [`docs/demandes/2026-11-25-ext241.md`](demandes/2026-11-25-ext241.md).
 - Disque plein pendant l'extraction de l'image ai-service : `docker builder prune --all -f` a libéré 12,7 Go ; le cache de construction est désormais purgé après chaque famille.
 - Nginx en boucle de redémarrage pendant 7 minutes (regex non citée) : retour à l'image `retour-ext241d`, regex citée, test de CI ajouté (`infra/ci/test_nginx_template.py`).
 - Une commande de vérification lancée dans le mauvais dossier a réappliqué une ancienne entrée de `git stash` (captures des rôles du 19/11) sur le worktree : captures remises à leur version du commit, entrée restée dans la pile, aucun travail perdu.
+- Pendant la preuve finale, un autre projet a lancé un simulateur iOS (charge 235, 9,5 Go d'échange) : mesures arrêtées, puis reprises au calme ; rien n'a été arrêté côté de l'autre projet.
+
+### Prochaine étape
+
+- La soutenance : la liste de contrôle la veille et le matin, `task demo:check`, le tunnel VS Code.
+- Dès le retour des minutes de CI : relancer la CI sur `main` et sur les PR #105 à #110 (ADR-032).
+
+### Problèmes ouverts
+
+- Tableau de bord du trader à 13 requêtes sur téléphone (cible 10, budget 15 tenu).
+- Lighthouse sous 95 sur Marchés (92), Stratégies (93), Agent IA (93) et l'accueil (90).
+- Courbe de performance d'un portefeuille à 1,8 s au p95 sous 30 sessions (premiers calculs du jour).
+- Le rapport hebdomadaire garde sa connexion à PostgreSQL pendant son calcul (ADR-108 D16).
+- V-30, V-34, V-39, V-42, V-46, V-47 : voir le registre de la visite et le rapport § 6.
 
 ---
 

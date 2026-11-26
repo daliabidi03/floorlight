@@ -41,3 +41,6 @@ Les points encore ouverts du registre [`docs/audit/ext241/visite.md`](../audit/e
 - **ne pas lancer de série de tests** (`task test:e2e:stack`) ni de test de charge pendant la soutenance : ils changent le mode du moteur et chargent la machine ;
 - **ne pas changer le mode du moteur** (Administration › Paramètres de simulation) en direct sans le remettre en Réel différé ;
 - la page de supervision de l'administrateur montre des requêtes SQL lentes et des codes de flux : c'est un outil d'exploitation, à ne montrer que si la question porte sur la surveillance.
+- **la fiche d'un indice** (S&P 500, CAC 40…) : sa valeur s'écrit dans la devise de sa place au lieu de « points » (V-34) ; montrer plutôt une action ;
+- **la ligne de provenance sous un graphique** de fiche : elle cite les sources du mode, pas celle de l'instrument (V-46), et pour une obligation elle parle de la courbe, pas du prix calculé (V-39). Montrer la provenance depuis le badge du prix, qui est juste ;
+- **la liste des sessions du profil** tant qu'elle n'a pas été vidée la veille (V-30).

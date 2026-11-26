@@ -134,3 +134,10 @@ Sur le tableau de bord, l'attente du premier écran avant d'observer les blocs d
 
 Deux défauts du report du tableau de bord, trouvés par la mesure à 390 px et corrigés : au premier rendu, aucune lecture n'est encore partie, et « plus aucune lecture » était vrai d'emblée (le compte n'est cru qu'une fois l'écran peint) ; la période par défaut n'étant jamais vide, le bloc de la courbe se croyait toujours demandé par le lien (seul « ?periode= » le demande). Le premier écran d'un téléphone passe de 14 à 13 requêtes ; la cible de 10 n'est pas atteinte, car les 13 lectures restantes servent toutes un élément visible tout en haut (décision : ne rien retirer, règle D0 ; pas de nouvelle route d'agrégation).
 
+
+## D18 — La preuve finale, sur machine calme, et ce qu'elle a trouvé
+
+- **Ordre** : une série complète d'un seul tenant, puis Lighthouse page par page, les requêtes par rôle, l'audit du site et l'évaluation de Dali, chacun lancé sous une charge de 4 sur 1 minute. Résultat brut noté avant tout rejeu.
+- **Machine partagée** : un autre projet a lancé un simulateur iOS pendant les mesures (charge 235). Les mesures ont été arrêtées, puis reprises au calme. Le tableau de bord et Mes analyses, mesurés sous une charge montante, ont été remesurés. Les deux valeurs sont écrites dans le rapport.
+- **Défaut trouvé** : le décalage de mise en page de l'Arène (0,102). Le bandeau « Ma participation » arrivait après le squelette de la liste et la poussait. Sa place est désormais réservée pendant la lecture, à sa hauteur selon la largeur : 0,001 mesuré ensuite. Corrigé dans une dernière PR, avec sa propre mise en ligne, sa série et Lighthouse, comme les autres.
+- **Défaut trouvé** : `task demo:check` écrivait « ignorés » à côté d'un « ok » pour les horaires de séance ; le texte suit désormais le résultat.

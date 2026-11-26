@@ -6,7 +6,22 @@
 
 ## Ce que je dois savoir
 
-<!-- Rempli à la fin de la mission. -->
+- **Six PR fusionnées une à une** (#105 à #110). Chacune a eu sa mise en ligne conteneur par conteneur, une série réelle complète, la garde de provenance à 0 et Lighthouse. Le journal donne le commit vérifié de chacune (ADR-032).
+- **Preuve finale** (§ 5) :
+  - série complète d'un seul tenant : 315 sur 315, sans rejeu ;
+  - Lighthouse : 90 ou plus sur les 18 pages, accessibilité 100 partout ;
+  - budget de requêtes tenu, 0 réponse 429 ;
+  - audit du site vert ;
+  - Dali au-dessus de tous ses seuils.
+- **Charge** (§ 3) : 30 sessions simultanées sans aucune erreur. Avant : 458 refus, 43 délais dépassés, 76 erreurs serveur.
+- **Pas atteint, et pourquoi** (§ 6) : tableau de bord à 13 requêtes sur téléphone (cible 10), Lighthouse sous 95 sur 4 pages, courbe de performance à 1,8 s au p95 sous charge.
+- **À faire vous-même avant la soutenance** :
+  - suivre [`docs/soutenance/checklist-avant-soutenance.md`](../soutenance/checklist-avant-soutenance.md) ;
+  - lancer `task demo:check` (il doit dire « prêt ») ;
+  - ouvrir le tunnel VS Code (panneau Ports, port 5443, visibilité publique) ;
+  - fermer les sessions accumulées des comptes de démonstration ;
+  - ne pas lancer d'autre projet lourd sur la machine pendant la démonstration.
+- **La démonstration** : [`docs/soutenance/scenario-demo.md`](../soutenance/scenario-demo.md), 15 minutes, quatre rôles, trois moments forts.
 
 ## 1. Partie A — La visite à regard neuf
 
@@ -208,15 +223,84 @@ Corrigé entre les deux itérations : le journal des décisions (une phrase à u
 
 ## 5. Preuve finale
 
+Sur `main` `c8816bbf` (les cinq PR fusionnées), plateforme mise en ligne par la PR #109, 26/11/2026.
+
+### 5.1 Série réelle complète, d'un seul tenant
+
+Lancée à 11 h 29 sous une charge de 2,6 (attendue sous 4), sans rien d'autre en cours : **315 réussis, 0 échec, 0 rejeu** (41,4 min). Résultat brut du premier passage, sans aucun rejeu. Garde de provenance : **0**.
+
+### 5.2 Lighthouse téléphone, médiane de 3
+
+Chaque page avec le compte de son rôle, charge sur 1 minute attendue sous 4 avant chaque page. Les mesures se sont arrêtées à 13 h 01 : un autre projet de la machine a lancé un simulateur iOS (charge 235, 9,5 Go de mémoire d'échange). Elles ont repris à 13 h 11, sur machine calme. Le tableau de bord et Mes analyses, mesurés juste après la série sous une charge montante, ont été remesurés au calme (première mesure entre parenthèses).
+
+| Page (compte) | Passages | Médiane | Accessibilité | CLS |
+|---|---|---|---|---|
+| `/dashboard` (trader) | 74, 96, 96 | **96** (84 : 65, 84, 95) | 100 | 0,002 |
+| `/markets` (trader) | 69, 92, 94 | **92** | 100 | 0 |
+| `/trade` (trader) | 68, 98, 95 | **95** | 100 | 0,020 |
+| `/portfolios` (trader) | 71, 97, 95 | **95** | 100 | 0 |
+| `/transactions` (trader) | 75, 96, 98 | **96** | 100 | 0 |
+| `/strategies` (trader) | 73, 93, 97 | **93** | 100 | 0 |
+| `/ai-agent` (trader) | 72, 94, 93 | **93** | 100 | 0 |
+| `/my-analyses` (trader) | 80, 98, 97 | **97** (84 : 79, 84, 97) | 100 | 0 |
+| `/structuring` (trader) | 81, 96, 98 | **96** | 100 | 0 |
+| `/academy` (trader) | 80, 98, 98 | **98** | 100 | 0 |
+| `/game-room` (trader) | 82, 98, 99 | **98** | 100 | 0 |
+| `/arena` (trader) | 72, 96, 96 | **96** | 100 | **0,102** → corrigé, voir plus bas |
+| `/stress-testing` (analyste) | 79, 99, 97 | **97** | 100 | 0,014 |
+| `/actuarial` (analyste) | 73, 97, 97 | **97** | 100 | 0,076 |
+| `/admin/users` (administrateur) | 80, 99, 99 | **99** | 100 | 0 |
+| `/admin/audit-log` (administrateur) | 79, 98, 99 | **98** | 100 | 0 |
+| `/admin/statistics` (administrateur) | 78, 96, 97 | **96** | 100 | 0 |
+| `/` accueil (visiteur) | 91, 89, 90 | **90** | 100 | 0 |
+
+Lecture :
+
+- **Seuil de 90** : tenu sur les 18 pages.
+- **Cible de 95** : atteinte sur 14 pages sur 18 ; Marchés 92, Stratégies 93, Agent IA 93 et l'accueil public 90 restent en dessous. Cause : le temps d'exécution du JavaScript sur un téléphone simulé 4 fois plus lent (AUD-12).
+- **Accessibilité** : 100 partout.
+- **Défaut trouvé par cette mesure : l'Arène.** Le décalage de mise en page valait 0,102, au-dessus de 0,1. Le bandeau « Ma participation » arrivait après le squelette de la liste des concours et la poussait de 200 px sur téléphone. La PR #109 mesurait 0, parce que la liste était arrivée avant la première peinture. Corrigé dans la dernière PR, avec un test qui échouait avant : la place du bandeau est réservée pendant la lecture. Décalage mesuré ensuite : 0,001.
+
+### 5.3 Requêtes au premier affichage, par rôle
+
+Chaque écran du rôle chargé en entier (`infra/scripts/measure-requests.mjs`) :
+
+| Rôle | Écrans | Le plus lourd (premier affichage) | Connexion → tableau de bord | 429 | Erreurs |
+|---|---|---|---|---|---|
+| Trader | 13 | 15 (tableau de bord) | 18 | 0 | 0 |
+| Analyste | 11 | 11 (Marchés) | 11 | 0 | 0 |
+| Formateur | 9 | 11 (Marchés) | 9 | 0 | 0 |
+| Administrateur | 30 | 11 (tableau de bord) | 13 | 0 | 0 |
+
+Le budget de 15 requêtes au premier affichage d'un écran (ADR-094) est tenu. Le tableau de bord du trader y est exactement. Le chemin de connexion du trader en fait 18 : il ajoute les lectures faites une fois à l'ouverture de la session. Ce chiffre est le même dans toutes les mesures depuis la PR #105.
+
+### 5.4 Audit complet du site
+
+`task audit:site` (chaque page de chaque rôle, liens, textes, axe dans le thème réel de chaque espace, quatre largeurs) : **4 réussis sur 4**, 12,6 min.
+
+### 5.5 Évaluation de Dali
+
+`DaliEvaluationIntegrationTest`, seuils inchangés : **6 jeux réussis sur 6**.
+
+| Jeu de questions | Questions | Réussite | Seuil | Marge |
+|---|---|---|---|---|
+| Principal | au moins 80 | 100,0 % | 97 % | +3,0 points |
+| Contrôle | 30 | 100,0 % | 93 % | +7,0 |
+| Inédit 1 | 15 | 100,0 % | 93 % | +7,0 |
+| Inédit 2 | 30 | 86,7 % | 80 % | +6,7 |
+| Inédit 3 | 20 | 90,0 % | 75 % | +15,0 |
+| Rôles (ce qu'un rôle ne doit pas lire) | 12 | 100,0 % | 100 % | 0 (exigence absolue) |
+
+
 ## 6. Ce qui reste ouvert, et pourquoi
 
 | Point | Pourquoi il reste | Que faire le jour J |
 |---|---|---|
 | Tableau de bord à 13 requêtes sur téléphone (cible 10, budget 15 tenu) | chaque lecture restante sert un contenu visible en haut ; descendre à 10 demanderait de retirer un contenu demandé (règle D0) ou d'ajouter une route qui les regroupe (aucune fonctionnalité nouvelle dans cette mission) | rien |
 | Performance d'un portefeuille à 1 793 ms au p95 sous 30 sessions (12 ms en médiane) | les premiers calculs de la journée, un par portefeuille et par période, sur une machine qui porte toute la plateforme | ouvrir chaque portefeuille de la démonstration une fois le matin |
-| Lighthouse sous 95 sur certaines pages (Marchés 94, Agent IA 93 ; accueil public 90) | le seuil de 90 est tenu partout ; la cible de 95 demanderait de découper encore le premier affichage | rien |
+| Lighthouse sous 95 sur 4 pages sur 18 (Marchés 92, Stratégies 93, Agent IA 93 ; accueil public 90) | le seuil de 90 est tenu partout ; la cible de 95 demanderait de découper encore le premier affichage (AUD-12) | rien |
 | Le rapport hebdomadaire garde sa connexion à PostgreSQL pendant son calcul (ADR-108 D16) | une seule demande à la fois, peu fréquente ; la changer touchait la cohérence du rapport | ne pas lancer de rapport pendant une démonstration chargée |
-| Dali cite parfois le guide au lieu de la page | l'évaluation de Dali reste au-dessus de ses seuils ; la source choisie varie selon la formulation | poser les questions du scénario, déjà vérifiées |
+| Dali a cité une fois le guide au lieu de la page pendant une série (PR #106) | l'évaluation de Dali reste au-dessus de tous ses seuils (§ 5.5) ; la source choisie varie selon la formulation | poser les questions du scénario, déjà vérifiées |
 | Un indice affiché dans la devise de sa place, pas en points (V-34) | le format d'un indice touche toutes les listes de cours | ne pas montrer la fiche d'un indice |
 | La provenance sous le graphique d'une fiche cite les sources du mode, pas celles de l'instrument (V-46) | provenance par instrument : travail de fond, hors de cette mission | parler de la provenance depuis la pastille du prix, qui est juste |
 | La ligne de provenance d'une obligation parle de la courbe, pas du prix calculé (V-39) | même travail de fond que V-46 | dire que le prix est calculé à partir de la courbe officielle |
