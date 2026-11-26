@@ -16,6 +16,7 @@ import { formatPrice } from "../utils/price-format";
 import { changeRatioOf, QUOTE_SOURCE_BADGES } from "../utils/public-quote";
 import { PriceChart } from "./PriceChart";
 import { SourcesLine } from "./SourcesLine";
+import { priceUnitOf } from "../utils/price-unit";
 
 const VISIBLE_DAYS = 130;
 
@@ -43,7 +44,7 @@ export function PublicInstrumentOverview({
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
             <span className="font-numeric text-3xl text-text">
               {formatPrice(instrument.quote.price, instrument.tickSize)}{" "}
-              <span className="text-base text-text-muted">{instrument.currency}</span>
+              <span className="text-base text-text-muted">{priceUnitOf(instrument)}</span>
             </span>
             <ChangeValue
               ratio={changeRatioOf(instrument.quote.price, instrument.quote.previousClose)}
@@ -107,7 +108,7 @@ export function PublicInstrumentOverview({
                     "D1",
                     timezone,
                     instrument.tickSize,
-                    instrument.currency,
+                    priceUnitOf(instrument),
                   )}
                 </TakeawayLine>
                 <SourcesLine sources={sheet.chartSources} timezone={timezone} />

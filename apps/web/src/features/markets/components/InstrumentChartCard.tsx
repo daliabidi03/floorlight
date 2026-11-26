@@ -23,6 +23,7 @@ import { IndicatorLegend } from "./IndicatorLegend";
 import { IndicatorPicker } from "./IndicatorPicker";
 import { type ChartType, PriceChart, type VisibleRange } from "./PriceChart";
 import { SourcesLine } from "./SourcesLine";
+import { priceUnitNameOf, priceUnitOf } from "../utils/price-unit";
 
 const CHART_TYPES = [
   { value: "candles" as const, label: "Chandeliers" },
@@ -63,7 +64,7 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
     <Card
       // « Cours : Or », jamais « Cours de Or » : aucune élision à deviner (EXT-241, V-33)
       title={`Cours : ${instrument.name}`}
-      description={`En ${instrument.currency}, une bougie par ${choice.name}${period === "" ? "" : `, ${period}`}.`}
+      description={`En ${priceUnitNameOf(instrument)}, une bougie par ${choice.name}${period === "" ? "" : `, ${period}`}.`}
       actions={
         <div className="flex flex-wrap gap-2">
           {kinds.map((kind) => (
@@ -155,7 +156,13 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
             </p>
           )}
           <TakeawayLine>
-            {chartTakeaway(shown, timeframe, timezone, instrument.tickSize, instrument.currency)}
+            {chartTakeaway(
+              shown,
+              timeframe,
+              timezone,
+              instrument.tickSize,
+              priceUnitOf(instrument),
+            )}
           </TakeawayLine>
         </>
       )}

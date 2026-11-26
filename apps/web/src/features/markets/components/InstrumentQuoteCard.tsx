@@ -12,6 +12,7 @@ import { quoteFreshness } from "../utils/quote-freshness";
 import { DataModeBadge } from "./DataModeBadge";
 import { LivePrice } from "./LivePrice";
 import { PriceChange } from "./PriceChange";
+import { priceUnitOf } from "../utils/price-unit";
 
 /** Cotation en direct d'un instrument (UI-06) : dernier prix, variation, séance en cours. */
 export function InstrumentQuoteCard({
@@ -68,7 +69,7 @@ export function InstrumentQuoteCard({
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
         <p className="text-2xl text-text" aria-live="off">
           <LivePrice live={live} tickSize={instrument.tickSize} />{" "}
-          <span className="text-base text-text-muted">{instrument.currency}</span>
+          <span className="text-base text-text-muted">{priceUnitOf(instrument)}</span>
         </p>
         <PriceChange quote={quote} />
         <p className="text-sm text-text-muted">

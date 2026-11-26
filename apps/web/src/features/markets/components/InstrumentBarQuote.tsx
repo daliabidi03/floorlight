@@ -5,6 +5,7 @@ import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { LivePrice } from "./LivePrice";
 import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
+import { priceUnitOf } from "../utils/price-unit";
 
 /**
  * Le dernier cours et sa variation, gardés à portée de vue dans la barre d'onglets (EXT-23), et
@@ -16,7 +17,10 @@ export function InstrumentBarQuote({
   isLarge = false,
 }: {
   /** Une fiche ou une ligne du catalogue : le symbole, le pas, la devise et la source suffisent. */
-  instrument: Pick<InstrumentSummary, "symbol" | "tickSize" | "currency" | "quoteProvider">;
+  instrument: Pick<
+    InstrumentSummary,
+    "symbol" | "tickSize" | "currency" | "quoteProvider" | "assetClass"
+  >;
   isLarge?: boolean;
 }) {
   const { quotes } = useLiveQuotes([instrument.symbol]);
@@ -36,7 +40,7 @@ export function InstrumentBarQuote({
     >
       <span className="sr-only">Dernier cours</span>
       <LivePrice live={live} tickSize={instrument.tickSize} />
-      <span className="text-xs text-text-muted">{instrument.currency}</span>
+      <span className="text-xs text-text-muted">{priceUnitOf(instrument)}</span>
       <PriceChange quote={live.quote} />
       <QuoteSourceMark
         source={live.quote.source}

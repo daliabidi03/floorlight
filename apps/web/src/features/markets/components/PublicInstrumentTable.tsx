@@ -17,6 +17,7 @@ import { changeRatioOf, QUOTE_SOURCE_BADGES } from "../utils/public-quote";
 import { NonTradableBadge } from "./NonTradableBadge";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { SortHeader } from "./SortHeader";
+import { priceUnitOf } from "../utils/price-unit";
 
 interface PublicInstrumentTableProps {
   rows: PublicInstrumentRow[];
@@ -44,7 +45,7 @@ function PriceCell({ row }: { row: PublicInstrumentRow }) {
     <span className="inline-flex flex-wrap items-center justify-end gap-2 md:justify-start">
       <span className="font-numeric text-text">
         {formatPrice(row.quote.price, row.instrument.tickSize)}{" "}
-        <span className="text-xs text-text-muted">{row.instrument.currency}</span>
+        <span className="text-xs text-text-muted">{priceUnitOf(row.instrument)}</span>
       </span>
       <DataBadge kind={QUOTE_SOURCE_BADGES[row.quote.source]} isCompact />
     </span>

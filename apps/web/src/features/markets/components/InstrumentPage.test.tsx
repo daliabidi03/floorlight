@@ -264,7 +264,8 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     );
     expect(
       screen.getByText(/au 02\/10\/2026\. Source : Clôture du 02\/10\/2026/),
-    ).toHaveTextContent(/18\s703,05 TND/);
+      // Un indice se compte en points, pas dans la devise de sa place (EXT-242, V-34)
+    ).toHaveTextContent(/18\s703,05 pts/);
   });
 
   it("rien de l'ancienne fiche ne disparaît : chaque carte vit dans son onglet (EXT-23)", async () => {

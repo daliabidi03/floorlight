@@ -14,6 +14,7 @@ import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { useWatchlist } from "../hooks/useWatchlist";
 import { MOVERS_COUNT } from "../hooks/useDayMovers";
 import { type QuoteRow, QuoteRowList } from "./QuoteRowList";
+import { priceUnitOf } from "../utils/price-unit";
 
 /** Au plus cinq instruments suivis ici ; la liste entière est au tableau de bord. */
 const WATCHED_SHOWN = 5;
@@ -32,7 +33,7 @@ function rowOf(instrument: InstrumentSummary): QuoteRow {
     logoUrl: instrument.logoUrl,
     tickSize: instrument.tickSize,
     provider: instrument.quoteProvider,
-    currency: instrument.currency,
+    currency: priceUnitOf(instrument),
     isTradable: instrument.isTradable,
   };
 }
@@ -110,7 +111,7 @@ export function MarketIntelligence({
       logoUrl: instrument?.logoUrl,
       tickSize: instrument?.tickSize ?? "0.01",
       provider: instrument?.quoteProvider,
-      currency: instrument?.currency ?? item.currency ?? undefined,
+      currency: instrument === undefined ? (item.currency ?? undefined) : priceUnitOf(instrument),
       isTradable: instrument?.isTradable ?? true,
     };
   });
