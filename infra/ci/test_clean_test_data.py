@@ -149,5 +149,15 @@ class CleanTestDataTest(unittest.TestCase):
             r"AND created_at >= :'since'\s+AND user_id IN \(SELECT id FROM seed_accounts\);",
         )
 
+    def test_a_threshold_set_during_a_series_goes_back_to_the_rule(self) -> None:
+        # EXT-242 : « réglé le 26/11/2026 12:09 » par un parcours ; sans ligne, le seuil est celui
+        # de la règle (BCT : rouge 10 %, orange 12 %, risk-lab migration 0005)
+        self.assertRegex(
+            SQL,
+            r"DELETE FROM risklab\.stress_thresholds\s+WHERE updated_at >= :'since'\s+"
+            r"AND \(updated_by IN \(SELECT id FROM seed_accounts\)\s+"
+            r"OR updated_by IN \(SELECT id FROM test_accounts\)\);",
+        )
+
 if __name__ == "__main__":
     unittest.main()

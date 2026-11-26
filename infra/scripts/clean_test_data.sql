@@ -221,6 +221,13 @@ DELETE FROM risklab.stress_scenarios
 WHERE owner_id IN (SELECT id FROM test_accounts)
    OR name ~ '^(Partagé|Essai) [0-9]{13}$'
    OR name LIKE 'Inversé : %';
+-- Un seuil réglé pendant une série (stress-admin.spec le règle puis le remet) : sans ligne, le seuil
+-- est celui de la règle (BCT, rouge 10 %, orange 12 %) et l'écran ne montre plus « réglé par » un
+-- parcours (EXT-242)
+DELETE FROM risklab.stress_thresholds
+WHERE updated_at >= :'since'
+  AND (updated_by IN (SELECT id FROM seed_accounts)
+       OR updated_by IN (SELECT id FROM test_accounts));
 DELETE FROM risklab.pricing_models
 WHERE owner_id IN (SELECT id FROM test_accounts)
    OR (owner_id IN (SELECT id FROM seed_accounts) AND name <> 'Tarif par arbres de décision'
