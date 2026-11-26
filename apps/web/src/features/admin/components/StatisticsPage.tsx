@@ -23,7 +23,7 @@ export function StatisticsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Usage de la plateforme"
+        title="Statistiques"
         description={
           <>
             Clients actifs, ordres, instruments, rendements et usage des modules, chaque client avec

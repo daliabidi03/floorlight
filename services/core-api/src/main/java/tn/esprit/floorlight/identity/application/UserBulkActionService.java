@@ -7,7 +7,7 @@ import tn.esprit.floorlight.identity.domain.AccountStatus;
 import tn.esprit.floorlight.shared.BusinessException;
 
 /**
- * Actions groupées de l'écran « Utilisateurs & rôles » (EXT-27, ADR-044 D4). Volontairement sans
+ * Actions groupées de l'écran « Utilisateurs et rôles » (EXT-27, ADR-044 D4). Volontairement sans
  * transaction englobante : chaque compte est traité et audité dans sa propre transaction, un refus
  * n'annule pas les autres, et la réponse dit compte par compte ce qui est fait.
  */

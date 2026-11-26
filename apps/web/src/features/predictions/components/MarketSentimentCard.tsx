@@ -30,7 +30,7 @@ export function MarketSentimentCard() {
       {sentiment !== null && !hasNews && (
         <EmptyState
           title="Pas encore de titre analysé"
-          description="La courbe apparaît après la première analyse, lancée depuis Modèles d'IA."
+          description="La courbe apparaît après la première analyse, lancée depuis Modèles IA."
         />
       )}
       {sentiment !== null && hasNews && (

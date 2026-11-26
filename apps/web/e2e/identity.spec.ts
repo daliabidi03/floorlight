@@ -80,7 +80,7 @@ test.describe("parcours réel sur la plateforme démarrée (task up, task seed)"
     await page.screenshot({ path: testInfo.outputPath("profil.png"), fullPage: true });
 
     // Un client (trader) ne voit pas l'administration, et le serveur la lui refuse
-    await expect(page.getByRole("link", { name: "Utilisateurs & rôles" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Utilisateurs et rôles" })).toHaveCount(0);
     await page.goto("/admin/users");
     await expect(page.getByRole("heading", { level: 1, name: "Accès non autorisé" })).toBeVisible();
 

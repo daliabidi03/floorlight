@@ -56,7 +56,7 @@ const ADMIN_MENU = [
   "Stress tests publiés",
   "Scénarios et seuils",
   "Actuariat",
-  "Utilisateurs & rôles",
+  "Utilisateurs et rôles",
   "Données de marché",
   "Contenus pédagogiques",
   "Données IA",

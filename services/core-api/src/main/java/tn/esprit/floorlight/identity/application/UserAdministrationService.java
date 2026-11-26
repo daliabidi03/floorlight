@@ -30,7 +30,7 @@ import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
 
 /**
- * Écran « Utilisateurs & rôles » (ADM-01, SEC-02, EXT-27) : recherche, pseudonyme, rôles, activation,
+ * Écran « Utilisateurs et rôles » (ADM-01, SEC-02, EXT-27) : recherche, pseudonyme, rôles, activation,
  * déverrouillage, réinitialisation du mot de passe et de la 2FA, fermeture des sessions, suppression.
  * Chaque modification est inscrite au journal d'audit ; la plateforme garde toujours un
  * administrateur actif (ADR-044).

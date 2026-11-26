@@ -283,7 +283,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/actuarial",
         label: "Actuariat",
-        title: "Tarifer une assurance",
+        title: "Actuariat",
         description: "Tarification, marges, sinistralité et provisionnement des sinistres.",
         requirements: ["ACT-00", "ACT-01", "ACT-02", "ACT-03", "ACT-04"],
         phase: 9,
@@ -297,7 +297,7 @@ export const NAVIGATION: NavigationGroup[] = [
     screens: [
       {
         path: "/admin/users",
-        label: "Utilisateurs & rôles",
+        label: "Utilisateurs et rôles",
         title: "Utilisateurs et rôles",
         description: "Comptes collaborateurs et clients, rôles et permissions.",
         requirements: ["ADM-01", "SEC-02", "CTX-01"],
@@ -328,7 +328,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/admin/ai-data",
         label: "Données IA",
-        title: "Données des modèles d'IA",
+        title: "Données IA",
         description: "Jeux de données d'entraînement : source, licence, version.",
         requirements: ["ADM-04"],
         phase: 7,
@@ -338,7 +338,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/admin/ai-models",
         label: "Modèles IA",
-        title: "Modèles d'IA",
+        title: "Modèles IA",
         description: "Versions, métriques, activation et ré-entraînement des modèles.",
         requirements: ["ADM-07"],
         phase: 7,
@@ -399,7 +399,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/admin/statistics",
         label: "Statistiques",
-        title: "Usage de la plateforme",
+        title: "Statistiques",
         description: "Utilisateurs actifs, ordres, concours, usage des modules.",
         requirements: ["ADM-09", "ADM-11"],
         phase: 10,
@@ -409,7 +409,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/admin/supervision",
         label: "Supervision",
-        title: "Les services répondent-ils ?",
+        title: "Supervision",
         description: "État de chaque service et de sa base de données, vérifié via le gateway.",
         requirements: ["ADM-12", "NFR-05"],
         phase: 1,
