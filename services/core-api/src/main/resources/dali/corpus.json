@@ -111,28 +111,28 @@
   {
    "id": "page:/actuarial",
    "kind": "PAGE",
-   "title": "Tarifer une assurance",
+   "title": "Actuariat",
    "text": "Tarifer une assurance et provisionner ses sinistres. Tarification, marges, sinistralité et provisionnement des sinistres.",
    "link": "/actuarial",
-   "source": "La page Tarifer une assurance",
+   "source": "La page Actuariat",
    "audience": "actuarial:use"
   },
   {
    "id": "page:/admin/ai-data",
    "kind": "PAGE",
-   "title": "Données des modèles d'IA",
+   "title": "Données IA",
    "text": "Voir les données d'entraînement de l'IA : source, licence, version. Jeux de données d'entraînement : source, licence, version.",
    "link": "/admin/ai-data",
-   "source": "La page Données des modèles d'IA",
+   "source": "La page Données IA",
    "audience": "ai_data:manage"
   },
   {
    "id": "page:/admin/ai-models",
    "kind": "PAGE",
-   "title": "Modèles d'IA",
+   "title": "Modèles IA",
    "text": "Comparer, activer et réentraîner les modèles d'IA. Versions, métriques, activation et ré-entraînement des modèles.",
    "link": "/admin/ai-models",
-   "source": "La page Modèles d'IA",
+   "source": "La page Modèles IA",
    "audience": "ai_model:manage"
   },
   {
@@ -237,19 +237,19 @@
   {
    "id": "page:/admin/statistics",
    "kind": "PAGE",
-   "title": "Usage de la plateforme",
+   "title": "Statistiques",
    "text": "Voir l'usage de la plateforme : comptes, ordres, modules. Utilisateurs actifs, ordres, concours, usage des modules.",
    "link": "/admin/statistics",
-   "source": "La page Usage de la plateforme",
+   "source": "La page Statistiques",
    "audience": "statistics:read"
   },
   {
    "id": "page:/admin/supervision",
    "kind": "PAGE",
-   "title": "Les services répondent-ils ?",
+   "title": "Supervision",
    "text": "Vérifier que chaque service et chaque source répondent. État de chaque service et de sa base de données, vérifié via le gateway.",
    "link": "/admin/supervision",
-   "source": "La page Les services répondent-ils ?",
+   "source": "La page Supervision",
    "audience": "supervision:read"
   },
   {
@@ -615,10 +615,10 @@
   {
    "id": "section:/actuarial",
    "kind": "PAGE",
-   "title": "Les onglets de la page Tarifer une assurance",
-   "text": "La page Tarifer une assurance se lit en onglets : « Produits », « Tarification », « Marges », « Sinistralité », « Provisions », « Risques ».",
+   "title": "Les onglets de la page Actuariat",
+   "text": "La page Actuariat se lit en onglets : « Produits », « Tarification », « Marges », « Sinistralité », « Provisions », « Risques ».",
    "link": "/actuarial",
-   "source": "La page Tarifer une assurance",
+   "source": "La page Actuariat",
    "audience": "actuarial:use"
   },
   {
@@ -669,10 +669,10 @@
   {
    "id": "section:/admin/statistics",
    "kind": "PAGE",
-   "title": "Les onglets de la page Usage de la plateforme",
-   "text": "La page Usage de la plateforme se lit en onglets : « Vue d'ensemble », « Clients et performances », « Arène ».",
+   "title": "Les onglets de la page Statistiques",
+   "text": "La page Statistiques se lit en onglets : « Vue d'ensemble », « Clients et performances », « Arène ».",
    "link": "/admin/statistics",
-   "source": "La page Usage de la plateforme",
+   "source": "La page Statistiques",
    "audience": "statistics:read"
   },
   {
