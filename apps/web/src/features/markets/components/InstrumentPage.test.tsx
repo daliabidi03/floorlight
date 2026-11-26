@@ -19,7 +19,7 @@ const TABS_AND_CARDS: [string, RegExp[]][] = [
   ["Technique", [/^Lecture des indicateurs/]],
   ["Fondamentaux", [/Analyse fondamentale/]],
   ["Actualités et sentiment", [/^Actualités/]],
-  ["Données et provenance", [/^Historique/]],
+  ["Données et provenance", [/^Historique/, /^Prix de départ/]],
   ["Liens officiels", [/Liens officiels/]],
 ];
 
@@ -153,6 +153,28 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
       expect(within(terms).queryByText(absent)).not.toBeInTheDocument();
     }
     expect(within(terms).queryByRole("link", { name: "Wikidata" })).not.toBeInTheDocument();
+  });
+
+  it("ne répète pas le secteur dans l'activité, et garde le prix de départ hors de la fiche (EXT-242)", async () => {
+    const apple = fakeInstrumentDetail({
+      symbol: "AAPL",
+      assetClass: "EQUITY",
+      marketCode: "NASDAQ",
+      currency: "USD",
+      tickSize: "0.01",
+      currencyPair: null,
+      equity: fakeEquityProfile({
+        sectorLabel: "Technologies de l'information",
+        activity: "technologies de l'information",
+      }),
+    });
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([apple]) });
+    await renderAppAt("/markets/AAPL");
+
+    const terms = await screen.findByRole("region", { name: "Caractéristiques" });
+    expect(within(terms).getByText("Secteur")).toBeInTheDocument();
+    expect(within(terms).queryByText("Activité")).not.toBeInTheDocument();
+    expect(within(terms).queryByText("Prix de départ")).not.toBeInTheDocument();
   });
 
   it("explique chaque caractéristique par une bulle du glossaire central (EXT-08)", async () => {

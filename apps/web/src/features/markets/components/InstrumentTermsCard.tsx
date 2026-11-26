@@ -8,14 +8,13 @@ import type { GlossaryCode } from "@/shared/lib/glossary";
 import { Card } from "@/shared/ui/Card";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
-import { formatPrice } from "../utils/price-format";
-import { priceUnitOf } from "../utils/price-unit";
+import { ReferencePriceLine } from "./ReferencePriceLine";
 
 /**
  * Ce que la carte lit d'une fiche : celle de l'écran connecté, ou la fiche publique, sans prix de
  * départ quand son fournisseur est réservé (ADR-029 D3).
  */
-type InstrumentTerms = Omit<InstrumentDetail, "referencePrice"> & {
+export type InstrumentTerms = Omit<InstrumentDetail, "referencePrice"> & {
   referencePrice: ReferencePriceResponse | null;
 };
 
@@ -34,6 +33,14 @@ function tickSizeText(tickSize: string): string {
   return formatPlainNumber(tickSize, TICK_SIZE_DIGITS);
 }
 
+/** Deux libellés disent la même chose : identiques, ou l'un contient l'autre, sans casse ni accents. */
+function isSameWording(first: string, second: string): boolean {
+  const plain = (text: string) =>
+    text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("fr").trim();
+  const [a, b] = [plain(first), plain(second)];
+  return a.includes(b) || b.includes(a);
+}
+
 /** Caractéristiques propres à la classe d'actif, lues dans la fiche envoyée par le serveur. */
 function termsOf(instrument: InstrumentTerms): Term[] {
   const common: Term[] = [
@@ -43,7 +50,8 @@ function termsOf(instrument: InstrumentTerms): Term[] {
   if (instrument.equity !== null) {
     const equity = instrument.equity;
     const terms: Term[] = [{ label: "Secteur", code: "sector", value: equity.sectorLabel }];
-    if (equity.activity !== null) {
+    // L'activité seulement si elle dit autre chose que le secteur (EXT-242)
+    if (equity.activity !== null && !isSameWording(equity.activity, equity.sectorLabel)) {
       terms.push({ label: "Activité", code: "sector", value: equity.activity });
     }
     if (equity.indexLists.length > 0) {
@@ -150,7 +158,14 @@ function EquitySources({ equity }: { equity: EquityProfile }) {
 }
 
 /** Fiche d'identité de l'instrument (TRD-01, ANA-02 pour les données fondamentales en tranche 5). */
-export function InstrumentTermsCard({ instrument }: { instrument: InstrumentTerms }) {
+export function InstrumentTermsCard({
+  instrument,
+  hasReferencePrice = true,
+}: {
+  instrument: InstrumentTerms;
+  /** Le prix de départ du moteur dans la carte : oui sur la fiche publique (EXT-242). */
+  hasReferencePrice?: boolean;
+}) {
   return (
     <Card title="Caractéristiques" description={instrument.description}>
       <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
@@ -163,17 +178,14 @@ export function InstrumentTermsCard({ instrument }: { instrument: InstrumentTerm
           </div>
         ))}
       </dl>
-      {/* Absent de la fiche publique quand il vient d'un fournisseur réservé (ADR-029 D3) */}
-      {instrument.referencePrice !== null && (
-        <p className="mt-4 text-sm text-text-muted">
-          <TermLabel label="Prix de départ" code="reference-price" /> :{" "}
-          <span className="font-numeric text-text">
-            {formatPrice(instrument.referencePrice.value, instrument.tickSize)}{" "}
-            {priceUnitOf(instrument)}
-          </span>{" "}
-          au {formatDate(instrument.referencePrice.asOf)}. Source :{" "}
-          {instrument.referencePrice.source}.
-        </p>
+      {/* Absent de la fiche publique quand il vient d'un fournisseur réservé (ADR-029 D3) ; dans
+          l'application, il est montré dans « Données et provenance » (EXT-242) */}
+      {hasReferencePrice && instrument.referencePrice !== null && (
+        <ReferencePriceLine
+          className="mt-4"
+          referencePrice={instrument.referencePrice}
+          instrument={instrument}
+        />
       )}
       {instrument.equity !== null && <EquitySources equity={instrument.equity} />}
       {instrument.bond?.isRepresentativeIssue === true && (

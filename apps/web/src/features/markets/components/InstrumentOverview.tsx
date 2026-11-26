@@ -36,7 +36,7 @@ export function InstrumentOverview({
           {/* Les phrases d'explication des cartes passent derrière ⓘ ; le graphique garde la sienne,
               qui dit sa devise et son unité de temps */}
           <QuietCardsContext value={true}>
-            <InstrumentTermsCard instrument={instrument} />
+            <InstrumentTermsCard instrument={instrument} hasReferencePrice={false} />
           </QuietCardsContext>
         </div>
         <QuietCardsContext value={true}>

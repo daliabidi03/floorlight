@@ -13,7 +13,10 @@ const BCT_TIMEZONE = "Africa/Tunis";
 const CURVE_DAY_TIMEZONE = "UTC";
 
 export interface QuoteFreshness {
-  /** Dans une ligne de tableau : « différé 15 min », « sans délai chez Yahoo »… ; vide si rien à dire. */
+  /**
+   * Dans une ligne de tableau : « délai Yahoo : 15 min », « cours BCT du … »… ; vide si rien à dire.
+   * Une seule formulation pour une même source, quelle que soit la place (EXT-242).
+   */
   short: string;
   /** Sur la fiche : d'où vient le prix, avec quel délai, de quand il date. */
   long: string;
@@ -96,19 +99,19 @@ function realFreshness(
   const delay = instrument.quoteDelayMinutes;
   if (delay === 0) {
     return {
-      // Jamais « temps réel » seul : sans délai chez Yahoo, relevé par intervalles ici (AUD-24)
-      short: "sans délai chez Yahoo",
+      // Jamais « temps réel » : aucun délai chez Yahoo, relevé par intervalles ici (AUD-24)
+      short: "délai Yahoo : aucun",
       long: `Sans délai chez Yahoo Finance, relevé par Floorlight par intervalles : cours du ${quotedAt}.`,
     };
   }
   if (delay === null) {
     return {
-      short: "délai non publié",
+      short: "délai Yahoo : non publié",
       long: `Yahoo Finance ne publie pas le délai de cette place : cours du ${quotedAt}.`,
     };
   }
   return {
-    short: `différé ${String(delay)} min`,
+    short: `délai Yahoo : ${String(delay)} min`,
     long: `Différé de ${String(delay)} min par Yahoo Finance : cours du ${quotedAt}.`,
   };
 }

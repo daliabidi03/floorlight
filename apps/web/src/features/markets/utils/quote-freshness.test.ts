@@ -34,11 +34,11 @@ const REAL = { source: "REAL_DELAYED" as const, quotedAt: "2026-10-27T13:45:00Z"
 const SIMULATED = { source: "SIMULATED" as const, quotedAt: "2026-10-27T14:00:00Z" };
 
 describe("fraîcheur de chaque cotation (ADR-010)", () => {
-  it("dit « sans délai chez Yahoo », jamais « temps réel » seul, quand la place n'est pas différée (AUD-24)", () => {
+  it("dit « délai Yahoo : aucun », jamais « temps réel », quand la place n'est pas différée (AUD-24)", () => {
     const apple = { symbol: "AAPL", quoteProvider: "YAHOO_FINANCE" as const, quoteDelayMinutes: 0 };
 
     expect(quoteFreshness(apple, REAL, YAHOO_OK, TUNIS)).toEqual({
-      short: "sans délai chez Yahoo",
+      short: "délai Yahoo : aucun",
       long: "Sans délai chez Yahoo Finance, relevé par Floorlight par intervalles : cours du 27/10/2026 14:45:00.",
     });
   });
@@ -51,7 +51,7 @@ describe("fraîcheur de chaque cotation (ADR-010)", () => {
     };
 
     expect(quoteFreshness(airbus, REAL, YAHOO_OK, TUNIS)).toEqual({
-      short: "différé 15 min",
+      short: "délai Yahoo : 15 min",
       long: "Différé de 15 min par Yahoo Finance : cours du 27/10/2026 14:45:00.",
     });
   });
@@ -64,7 +64,7 @@ describe("fraîcheur de chaque cotation (ADR-010)", () => {
     };
 
     expect(quoteFreshness(cocaCola, REAL, YAHOO_OK, TUNIS)).toEqual({
-      short: "délai non publié",
+      short: "délai Yahoo : non publié",
       long: "Yahoo Finance ne publie pas le délai de cette place : cours du 27/10/2026 14:45:00.",
     });
   });
@@ -153,6 +153,6 @@ describe("fil interrompu (EXT-56)", () => {
     const coca = { symbol: "KO", quoteProvider: "YAHOO_FINANCE" as const, quoteDelayMinutes: 15 };
     expect(
       quoteFreshness(coca, { ...REAL, feedInterruptedSince: null }, YAHOO_OK, TUNIS).short,
-    ).toBe("différé 15 min");
+    ).toBe("délai Yahoo : 15 min");
   });
 });

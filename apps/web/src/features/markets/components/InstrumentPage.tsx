@@ -7,6 +7,7 @@ import { MarketSignalsCard } from "@/features/predictions/components/MarketSigna
 import { SentimentCard } from "@/features/predictions/components/SentimentCard";
 import { TrendPredictionCard } from "@/features/predictions/components/TrendPredictionCard";
 import { BackLink } from "@/shared/ui/BackLink";
+import { Card } from "@/shared/ui/Card";
 import type { AssetClass, InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -31,6 +32,7 @@ import { InstrumentChartCard } from "./InstrumentChartCard";
 import { InstrumentFundamentalsCard } from "./InstrumentFundamentalsCard";
 import { InstrumentHistoryCard } from "./InstrumentHistoryCard";
 import { OfficialLinksCard } from "./OfficialLinksCard";
+import { ReferencePriceLine } from "./ReferencePriceLine";
 import { NewsCard } from "./NewsCard";
 import { NonTradableBadge } from "./NonTradableBadge";
 import { InstrumentOverview } from "./InstrumentOverview";
@@ -127,6 +129,10 @@ function instrumentTabs(instrument: InstrumentDetail, canUseAi: boolean): TabIte
       content: (
         <div className="flex flex-col gap-6">
           <InstrumentHistoryCard instrument={instrument} />
+          {/* Le prix de départ du mode Simulé, un détail du moteur : ici, pas dans la fiche (EXT-242) */}
+          <Card title="Prix de départ">
+            <ReferencePriceLine referencePrice={instrument.referencePrice} instrument={instrument} />
+          </Card>
           <LogoCreditCard instrument={instrument} />
         </div>
       ),
