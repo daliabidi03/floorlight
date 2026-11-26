@@ -15,7 +15,7 @@ et le passage suivant réessaie. La journée en cours n'est jamais ajoutée (ell
 import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any, Protocol
 
@@ -37,6 +37,7 @@ _logger = logging.getLogger(__name__)
 
 # Les courbes relues pour une obligation : bien plus que les séances manquantes d'un mois
 CURVE_DAYS_READ = 60
+CHART_LOOKBACK = timedelta(days=5)
 
 
 class ChartSource(Protocol):
@@ -122,7 +123,10 @@ class HistoryExtension:
                 continue
             schedule = schedules[instrument.market_code]
             try:
-                document = self.charts.chart(ticker, known.last_day, now)
+                # Quelques jours avant la dernière journée connue : une devise horodate sa séance la
+                # veille au soir, et la règle de la journée isolée juge avec la séance précédente ;
+                # seules les séances après la dernière journée connue sont ajoutées (new_sessions)
+                document = self.charts.chart(ticker, known.last_day - CHART_LOOKBACK, now)
                 history = parse_yahoo_chart(
                     document,
                     instrument.tick_size,

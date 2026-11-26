@@ -113,12 +113,13 @@ class CompetitionPeriodTest(unittest.TestCase):
         self.assertEqual((starts.minute, starts.second, ends.minute, ends.second), (0, 0, 0, 0))
         self.assertGreaterEqual(ends - now, timedelta(days=30))
 
-    def test_a_running_competition_too_close_to_its_end_is_not_kept(self) -> None:
+    def test_a_running_competition_is_kept_while_a_week_is_left(self) -> None:
         now = datetime(2026, 11, 26, 16, tzinfo=UTC)
         soon = {"status": "RUNNING", "endsAt": "2026-11-28T06:32:00Z"}
-        later = {"status": "RUNNING", "endsAt": "2027-01-02T18:00:00Z"}
+        # Ouvert la veille pour 31 jours : gardé, sans en ouvrir un autre à chaque `task seed`
+        opened_yesterday = {"status": "RUNNING", "endsAt": "2026-12-26T18:00:00Z"}
         self.assertFalse(lasts_for_the_demonstration(soon, now))
-        self.assertTrue(lasts_for_the_demonstration(later, now))
+        self.assertTrue(lasts_for_the_demonstration(opened_yesterday, now))
 
 
 if __name__ == "__main__":

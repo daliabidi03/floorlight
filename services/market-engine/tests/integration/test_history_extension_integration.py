@@ -10,7 +10,7 @@ from typing import Any
 import httpx2
 import pytest
 from redis import Redis
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from app.services.candle_repository import CandleRepository
 from app.services.catalogue_repository import CatalogueRepository
@@ -80,8 +80,8 @@ def test_finished_yahoo_sessions_are_added_after_the_last_known_day(
         date(2023, 1, 3),
     ]
     assert report.added["AIR"] == 3
-    # Lu depuis la dernière journée connue, et sa source reste Yahoo
-    assert ("AIR", date(2022, 12, 29)) in charts.asked
+    # Lu depuis quelques jours avant la dernière journée connue (29/12), et sa source reste Yahoo
+    assert ("AIR", date(2022, 12, 24)) in charts.asked
     assert {source for _, _, source in history(database_engine, "AIR")} == {"YAHOO_FINANCE"}
     extent = CandleRepository(database_engine).history_range_of("AIR")
     assert extent is not None and extent.last_day == date(2023, 1, 3)
@@ -115,6 +115,20 @@ def test_a_second_passage_the_same_day_adds_nothing(
 def test_the_supervision_reads_which_histories_are_late(
     extended: tuple[ExtensionReport, FakeCharts], database_engine: Engine, redis_client: Redis
 ) -> None:
+    # La livre sterling cote encore : le fil des prix a une séance du 03/01/2023 ; Airbus, à jour,
+    # et un instrument sans séance plus récente (retiré de la cote) ne sont pas en retard
+    with database_engine.begin() as connection:
+        connection.execute(
+            text(
+                """
+                INSERT INTO candles (symbol, timeframe, series, open_time, open, high, low, close,
+                                     volume, source)
+                VALUES ('GBPUSD', 'D1', 'REAL', '2023-01-03T00:00:00Z', 1.2, 1.21, 1.19, 1.2, 0,
+                        'REAL_DELAYED')
+                ON CONFLICT DO NOTHING
+                """
+            )
+        )
     publish_history_status(redis_client, database_engine, PASSAGE)
     raw = redis_client.get(HISTORY_STATUS_KEY)
     assert raw is not None
@@ -122,5 +136,5 @@ def test_the_supervision_reads_which_histories_are_late(
     # Mercredi 04/01 : référence le mardi 03/01. La livre sterling, restée au 29/12/2022, a
     # 3 jours ouvrés de retard (30/12, 02/01, 03/01) : elle est signalée ; Airbus est à jour.
     assert status["referenceDay"] == "2023-01-03"
-    assert status["late"] >= 1
+    assert status["late"] == 1
     assert status["oldestLastDay"] == "2022-12-29"

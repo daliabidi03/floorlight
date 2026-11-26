@@ -399,6 +399,20 @@ class CandleRepository:
             rows = connection.execute(query, {"synthetic": SYNTHETIC_SOURCE}).mappings().all()
         return {row["symbol"]: HistoryRange(**row) for row in rows}
 
+    def last_live_days(self) -> dict[str, date]:
+        """La dernière séance terminée du fil des prix réels (série REAL, D1) de chaque instrument :
+        un historique n'est en retard que si l'instrument cote encore (EXT-242)."""
+        query = text(
+            """
+            SELECT symbol, max(open_time)::date AS last_day FROM candles
+            WHERE timeframe = 'D1' AND series = 'REAL' AND open_time < date_trunc('day', now())
+            GROUP BY symbol
+            """
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(query).mappings().all()
+        return {row["symbol"]: row["last_day"] for row in rows}
+
     def history_range_of(self, symbol: str) -> HistoryRange | None:
         """Première et dernière journée d'historique d'un instrument (migration 0027)."""
         query = text(

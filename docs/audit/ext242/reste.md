@@ -1,0 +1,48 @@
+# Ce qui restait à stabiliser (EXT-242, partie A)
+
+Registre des 24 anomalies relevées le 26/11/2026 par une visite de l'application connectée en
+administrateur (avant EXT-241, hors de sa demande), et des points restés ouverts ou « à éviter de
+montrer » d'EXT-241 ([`docs/rapport/rapport-ext241.md`](../../rapport/rapport-ext241.md) § 6,
+[`docs/audit/ext241/visite.md`](../ext241/visite.md)). Demande :
+[`docs/demandes/2026-11-26-ext242.md`](../../demandes/2026-11-26-ext242.md). Décisions : ADR-109.
+
+Chaque point a d'abord été vérifié sur `main` `224b1140` (après la PR #110) : dans la base de la
+plateforme en ligne, dans le code, ou à l'écran. Format de [`visite.md`](../ext241/visite.md).
+
+Priorités : **P0** faux ou dangereux pour la démonstration · **P1** un jury le relève à coup sûr ·
+**P2** visible, abîme la confiance · **P3** finition.
+Statuts : **Confirmé** (reproduit) · **Non reproduit** · **Conforme** (déjà juste, avec le commit) ·
+**Corrigé (commit, preuve)** · **Ouvert** (raison donnée).
+
+## Registre
+
+| ID | Page · rôle · largeur | Ce qu'on voit | Ce qu'on devrait voir | Preuve | P | Statut |
+|---|---|---|---|---|---|---|
+| R-01 | `/admin/ai-data`, `/strategies`, `/markets/AAPL` · admin, trader · toutes | historique réel arrêté au 03/11/2026 ; « récupéré le 04/11/2026 14:07 » | l'historique à jour, un retard signalé | base : série historique Yahoo jusqu'au 03/11 sur 969 instruments, série du fil jusqu'au 26/11 ; aucun travail ne prolongeait l'historique importé à la main | P0 | Confirmé |
+| R-02 | fiches (graphique) · tous · toutes | « Yahoo Finance et Banque centrale de Tunisie (mode Réel différé) » sous Apple (V-46) | la source de cet instrument et la date de sa dernière séance | les bougies du fil portent la source du mode entier | P1 | Confirmé |
+| R-03 | `/markets/SPX`, listes, graphique · tous · toutes | « 7 173,00 USD » pour un indice (V-34) | des points | `InstrumentQuoteCard`, `InstrumentList`… ajoutent la devise de la place | P1 | Confirmé |
+| R-04 | `/dashboard`, `/admin/statistics`, `/academy/learners` · admin, formateur · 1 440 | « 236 aujourd'hui · 1 787 sur 7 jours », 5 et 46, « Actifs 1 » ; « 1 869 nouveaux comptes » | un seul chiffre, démonstration et essais exclus par défaut | trois populations (l'API compte tout par défaut), deux règles (journal, formation) ; les comptes « (démo) » passaient pour réels | P0 | Confirmé |
+| R-05 | `/my-analyses`, `/admin/results`, journal d'audit · admin · toutes | 149 stress tests « Hausse des taux » de l'administrateur, scénarios « Partagé 1795691365425 », seuil « réglé le 26/11/2026 12:09 » | des données de démonstration propres | base : 149 stress tests, la règle du nettoyage gardait tout « Hausse des taux » d'un compte de démonstration ; seuil réglé par stress-admin.spec | P0 | Confirmé |
+| R-06 | `/admin/ai-models` · admin · toutes | 136 versions du « Score des actifs », 14 pages, presque toutes identiques | une version par entraînement différent ; l'active et 3 anciennes | base : 136 versions, 40 jeux de mesures distincts, 23 périodes | P1 | Confirmé |
+| R-07 | `/academy/learners`, `/admin/players` · formateur, admin · toutes | 200 « Démo Actif 003 »… affichent « Rien encore » | un nom qui ne se lit pas comme un statut | `DemoProfile.ACTIVE` « Actif » | P2 | Confirmé |
+| R-08 | `/profile` · comptes de démonstration · toutes | 978 sessions ouvertes sur l'administrateur, 746 sur le trader (V-30) | une liste courte | base : sessions ouvertes par les séries, jamais fermées | P1 | Confirmé |
+| R-09 | `/arena` · trader, formateur · toutes | « Concours de la promotion » finit le 28/11 ; « Concours de démonstration » sans inscrit ; « 06:27 → 06:32 » | un concours en cours avec des inscrits le jour de la soutenance, heures rondes | base : 2 concours, 0 et 5 inscrits | P1 | Confirmé |
+| R-10 | `/admin/users` (détail) · admin · toutes | 2FA « inactive » | « Désactivée » | `UserDetail.tsx` | P2 | Confirmé |
+| R-11 | `/admin/audit-log` · admin · toutes | codes bruts (`STRESS_THRESHOLD`…), UUID entiers, « red : 0.1 · orange : 0.12 », « Trader (démo) (Trader) » | libellés français, identifiants courts avec « Copier », « rouge 10 % · orange 12 % » | écran | P1 | Confirmé |
+| R-12 | tableau de bord, profil, utilisateurs, aperçu par rôle · tous | « Trader », « Apprenant », « Client » ; « Analyste », « Analyste de risque » ; « Analyse (démo) » (V-42) | un seul nom par rôle | libellés des rôles | P2 | Confirmé |
+| R-13 | menu et titres · admin · toutes | « Statistiques », « Supervision », « Actuariat », « Données IA », « Utilisateurs & rôles » | le titre reprend le mot du menu | `navigation.ts` | P2 | Confirmé |
+| R-14 | `/actuarial`, `/stress-testing/published` · analyste · toutes | pas de surtitre « Risk & Quant Lab » ; un fil d'Ariane seul | un seul en-tête | écran | P3 | Confirmé |
+| R-15 | `/markets` · tous · 1 440 | « délai non publié » (New York) et « sans délai chez Yahoo » (Nasdaq) ; « D » brut pour Datadog | une seule formulation juste ; le même repli de logo | `quote-freshness.ts`, logos | P2 | Confirmé |
+| R-16 | `/portfolios` · trader · 1 440 | « dès l'ouverture » répété de 1 semaine à 5 ans | une ligne « Depuis l'ouverture » | `PerformanceCard.tsx` | P2 | Confirmé |
+| R-17 | `/my-analyses` · admin · 1 440 | « Origine : Manuelle : Lancée et réglée par vous » en double ; « Les 20 plus récentes des 52 » contre « Page 1 sur 6 » | une seule origine ; un compte cohérent | écran | P2 | Confirmé |
+| R-18 | `/admin/statistics` · admin · 1 440 | « 1 exécutions » | « 1 exécution » | écran | P3 | Confirmé |
+| R-19 | `/stress-testing` · analyste · 1 440 | « Résilience 15 / 100 » à côté de « Résiste » en vert (V-47) ; « -3,8 pts100 % » | une phrase qui relie les deux ; un espace | écran | P1 | Confirmé |
+| R-20 | `/admin/simulation-settings` · admin · toutes | « dernière réponse à 26/11/2026 12:36 » | « le 26/11/2026 à 12:36 » | `CurrentModeSummary.tsx` | P3 | Confirmé |
+| R-21 | `/admin/market-scenarios` · admin · toutes | `crise-2008` sous chaque nom ; « Archiver » seul sans raison | pas d'identifiant ; la raison dite | écran | P2 | Confirmé |
+| R-22 | `/admin/supervision` · admin · toutes | « Version 0.1.0 » partout ; SQL des requêtes lentes déplié | la vraie version ; « Voir la requête » | écran | P2 | Confirmé |
+| R-23 | `/markets/:symbole` · trader · toutes | « Activité » répète « Secteur » ; « Prix de départ … au 27/10/2026 » dans la fiche | une seule ligne ; le prix de départ dans « Données et provenance » | `InstrumentTermsCard.tsx` | P2 | Confirmé |
+| R-24 | `/structuring` · trader · toutes | « Valeurs défensives » n'a que 2 lignes | 5 à 8 lignes réelles | données de démonstration | P3 | Confirmé |
+| R-25 | `/markets/UST-2031` · trader · toutes | prix « Calculé », provenance « Source réelle, délai non publié » (V-39) | la provenance du prix calculé | `ProvenanceBand.tsx` | P2 | Confirmé |
+| R-26 | `/admin/statistics` · admin | statistiques sur tous les comptes (V-26) | les clients réels | — | — | Conforme (`b1000b1d`, PR #107) |
+| R-27 | `/strategies` · trader | « 10000 de capital » (V-36) | « 10 000 » | — | — | Conforme (`9cc7fa48`, PR #107) |
+| R-28 | `/stress-testing` · analyste | « À retenir » coupé (V-28) | une phrase entière | — | — | Conforme (`01e0e410`, PR #107) |

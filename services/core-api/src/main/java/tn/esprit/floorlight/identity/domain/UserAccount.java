@@ -183,6 +183,9 @@ public class UserAccount {
         UserAccount account = createVerified(
                 id, emailIdentity, displayName, AccountType.CLIENT, Set.of(Role.TRADER), passwordHash, createdAt);
         account.isDemo = true;
+        // Un client synthétique de démonstration n'est pas un compte d'essai, malgré son adresse
+        // .test : les deux populations restent distinctes (contrainte users_test_is_not_demo)
+        account.isTestAccount = false;
         account.demoCohort = cohort;
         return account;
     }

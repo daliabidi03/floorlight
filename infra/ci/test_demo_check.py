@@ -31,7 +31,7 @@ class HistoryCheckTest(unittest.TestCase):
         # EXT-242 : l'historique réel s'était arrêté au 03/11 sans que rien ne le dise
         check = history_check([date(2026, 11, 3), date(2026, 11, 25)], date(2026, 11, 26))
         self.assertFalse(check.is_ok)
-        self.assertIn("1 instruments sur 2", check.detail)
+        self.assertIn("1 instrument sur 2", check.detail)
         self.assertIn("03/11/2026", check.detail)
 
     def test_two_business_days_of_delay_are_tolerated(self) -> None:

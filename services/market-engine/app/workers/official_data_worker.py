@@ -85,8 +85,6 @@ STATISTICS_INTERVAL_SECONDS = 900.0
 # après la clôture de New York et avant la séance du soir du CME (AUD-03, ADR-107 D9)
 VOLUME_RECONCILIATION_HOUR_UTC = 22
 VOLUME_RECONCILIATION_DAYS = 7
-# L'historique réel prolongé une fois par jour (UTC), dès le démarrage : le retard d'un arrêt est
-# rattrapé ; s'il reste un instrument en échec, nouvel essai à la collecte suivante (EXT-242)
 STATISTICS_RETRY_SECONDS = 60.0
 
 
@@ -196,12 +194,18 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
 
 
 def _extend_history_daily(extension: HistoryExtension, done_on: date | None) -> date | None:
-    """Une fois par jour : les séances terminées depuis la dernière journée connue rejoignent
-    l'historique réel (backtest, stratégies, données des modèles d'IA)."""
+    """Une fois par jour (UTC), dès le démarrage : les séances terminées depuis la dernière journée
+    connue rejoignent l'historique réel (backtest, stratégies, données des modèles d'IA, EXT-242).
+    S'il reste un instrument en échec, nouvel essai à la collecte suivante ; une erreur imprévue
+    n'arrête jamais le relevé des courbes et des indicateurs."""
     today = datetime.now(UTC).date()
     if done_on == today:
         return done_on
-    report = extension.run()
+    try:
+        report = extension.run()
+    except Exception:
+        _logger.exception("historique non prolongé : nouvel essai à la prochaine collecte")
+        return done_on
     return today if not report.failed else done_on
 
 

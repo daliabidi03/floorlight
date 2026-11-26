@@ -108,7 +108,7 @@ class AssetScoreRepository:
             rows = (
                 connection.execute(
                     text(
-                        f"SELECT {COLUMNS} FROM asset_score_models WHERE archived_at IS NULL "  # noqa: S608
+                        f"SELECT {COLUMNS} FROM asset_score_models WHERE archived_at IS NULL OR is_active "  # noqa: S608
                         "ORDER BY version DESC"
                     )
                 )

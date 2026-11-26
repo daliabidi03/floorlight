@@ -4,7 +4,7 @@ de market-engine (chaque service garde son schéma)."""
 
 import json
 import logging
-from datetime import datetime
+from datetime import date, datetime
 
 from redis import Redis
 from redis.exceptions import RedisError
@@ -22,15 +22,23 @@ _logger = logging.getLogger(__name__)
 
 
 def publish_history_status(redis: Redis, engine: Engine, now: datetime) -> None:
-    ranges = CandleRepository(engine).history_ranges().values()
+    candles = CandleRepository(engine)
+    real = [
+        extent
+        for extent in candles.history_ranges().values()
+        if extent.source in REAL_HISTORY_SOURCES
+    ]
+    live = candles.last_live_days()
+    # En retard seulement si l'instrument cote encore : un titre retiré de la cote (KVUE, arrêté au
+    # 30/10) n'a plus de séance à ajouter, il ne rend pas la supervision « dégradée » pour toujours
     freshness = history_freshness(
-        (extent.last_day for extent in ranges if extent.source in REAL_HISTORY_SOURCES),
+        (extent.last_day for extent in real if live.get(extent.symbol, date.min) > extent.last_day),
         now.date(),
     )
     status = {
         "checkedAt": now.isoformat(),
         "referenceDay": freshness.reference_day.isoformat(),
-        "instruments": freshness.instruments,
+        "instruments": len(real),
         "late": freshness.late,
         "oldestLastDay": (
             None if freshness.oldest_last_day is None else freshness.oldest_last_day.isoformat()

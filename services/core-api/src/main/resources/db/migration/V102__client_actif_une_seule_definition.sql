@@ -43,9 +43,41 @@ WHERE activity.user_id IS NOT NULL
 GROUP BY activity.user_id
 $$;
 
--- 3. Les jours clos des statistiques gardent la population de chaque compte au moment du calcul :
---    recalculés avec les nouvelles marques, jusqu'au début du jour UTC (ni trou ni double compte).
-REFRESH MATERIALIZED VIEW core.daily_client_activity;
+-- 3. Les clients actifs de chaque jour (la courbe des statistiques) lisent la même activité : une
+--    action au journal ou une activité de formation, pas le journal seul.
+DROP MATERIALIZED VIEW core.daily_client_activity;
+DROP FUNCTION core.client_activity_by_day(TIMESTAMPTZ, TIMESTAMPTZ);
+
+CREATE FUNCTION core.client_activity_by_day(from_at TIMESTAMPTZ, to_at TIMESTAMPTZ)
+    RETURNS TABLE (day DATE, is_demo BOOLEAN, is_test_account BOOLEAN, active_clients BIGINT)
+    LANGUAGE sql STABLE AS
+$$
+SELECT (activity.at AT TIME ZONE 'UTC')::date, account.is_demo, account.is_test_account,
+       count(DISTINCT activity.user_id)
+FROM (
+    SELECT log.actor_id AS user_id, log.occurred_at AS at FROM core.audit_logs log
+    WHERE log.actor_roles <> '' AND log.occurred_at >= from_at AND log.occurred_at < to_at
+    UNION ALL
+    SELECT read.user_id, read.read_at FROM core.lesson_reads read
+    WHERE read.read_at >= from_at AND read.read_at < to_at
+    UNION ALL
+    SELECT quiz.user_id, quiz.submitted_at FROM core.quiz_attempts quiz
+    WHERE quiz.submitted_at >= from_at AND quiz.submitted_at < to_at
+    UNION ALL
+    SELECT exercise.user_id, exercise.checked_at FROM core.exercise_attempts exercise
+    WHERE exercise.checked_at >= from_at AND exercise.checked_at < to_at
+) activity
+JOIN core.users account ON account.id = activity.user_id AND account.account_type = 'CLIENT'
+GROUP BY 1, 2, 3
+$$;
+
+CREATE MATERIALIZED VIEW core.daily_client_activity AS
+SELECT * FROM core.client_activity_by_day('-infinity', date_trunc('day', now(), 'UTC'));
+CREATE UNIQUE INDEX daily_client_activity_key ON core.daily_client_activity (day, is_demo, is_test_account);
+
+-- 4. Les autres jours clos des statistiques gardent la population de chaque compte au moment du
+--    calcul : recalculés avec les nouvelles marques, jusqu'au début du jour UTC (ni trou ni double
+--    compte).
 REFRESH MATERIALIZED VIEW core.daily_order_activity;
 REFRESH MATERIALIZED VIEW core.daily_trading_volume;
 REFRESH MATERIALIZED VIEW core.daily_risk_alerts;

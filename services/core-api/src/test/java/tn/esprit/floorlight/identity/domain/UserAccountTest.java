@@ -49,6 +49,16 @@ class UserAccountTest {
 
         assertThat(story.isTestAccount()).isTrue();
         assertThat(client().isTestAccount()).isTrue();
+        // Un client synthétique reste dans sa population de démonstration, jamais aussi « essai »
+        UserAccount synthetic = UserAccount.createDemoClient(
+                UUID.randomUUID(),
+                EmailIdentity.of("demo-c1-001@clients.floorlight.test", FINGERPRINT),
+                "Démo Prudent 001",
+                "hash",
+                1,
+                NOW);
+        assertThat(synthetic.isDemo()).isTrue();
+        assertThat(synthetic.isTestAccount()).isFalse();
     }
 
     @Test

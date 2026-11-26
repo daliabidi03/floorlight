@@ -120,8 +120,10 @@ public final class DataSourcesHealth {
                     "Historique réel",
                     SourceState.DEGRADED,
                     history.checkedAt(),
-                    history.late() + " instruments sur " + history.instruments()
-                            + " ont leur dernière séance il y a plus de 2 jours ouvrés (la plus ancienne : "
+                    history.late() + (history.late() > 1 ? " instruments sur " : " instrument sur ")
+                            + history.instruments()
+                            + (history.late() > 1 ? " ont leur" : " a sa")
+                            + " dernière séance il y a plus de 2 jours ouvrés (la plus ancienne : "
                             + history.oldestLastDay().format(FRENCH_DATE) + ").");
         }
         return new SourceStatus(REAL_HISTORY, "Historique réel", SourceState.OK, history.checkedAt(), null);

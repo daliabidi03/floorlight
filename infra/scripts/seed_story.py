@@ -48,10 +48,11 @@ BEGINNER_COURSE = "BEGINNER"
 LESSONS_TO_FINISH = 4
 
 COMPETITION_TITLE = "Concours de la promotion"
-# Un concours de démonstration court au moins 30 jours (EXT-242 : la date de la soutenance n'est
-# écrite nulle part) ; il finit un jour plus tard, à 18:00 UTC, sur une heure ronde
+# Un concours de démonstration ouvert court 31 jours (EXT-242 : la date de la soutenance n'est écrite
+# nulle part), sur des heures rondes ; un concours en cours est gardé tant qu'il lui reste une semaine,
+# sinon un nouveau est ouvert (jamais un par passage de `task seed`)
 COMPETITION_DAYS_LEFT = 31
-COMPETITION_MIN_DAYS_LEFT = 30
+COMPETITION_MIN_DAYS_LEFT = 7
 COMPETITION_END_HOUR_UTC = 18
 COMPETITION_CAPITAL = "100000"
 FRENCH_MONTHS = (
@@ -76,7 +77,6 @@ COMPETITOR_ORDERS = (
     ("UST-2031", "100", "BUY"),
 )
 BEGINNER_COMPETITION_ORDER = ("KO", "50", "BUY")
-TRADER_COMPETITION_ORDER = ("AAPL", "40", "BUY")
 
 RATE_SCENARIO = "RATE_SHOCK"
 # La banque fictive C, seule banque de l'histoire (ADR-095 D4) : les autres profils fictifs ne se
@@ -614,7 +614,7 @@ def competition_period(now: datetime) -> tuple[datetime, datetime]:
 
 
 def lasts_for_the_demonstration(competition: dict[str, Any], now: datetime) -> bool:
-    """Un concours en cours qui court encore au moins 30 jours."""
+    """Un concours en cours à qui il reste au moins une semaine."""
     ends = datetime.fromisoformat(str(competition["endsAt"]).replace("Z", "+00:00"))
     return competition["status"] == "RUNNING" and ends - now >= timedelta(
         days=COMPETITION_MIN_DAYS_LEFT
@@ -675,9 +675,7 @@ def tell_competition_story(password: str) -> str:
     for email, line in zip(COMPETITOR_EMAILS, COMPETITOR_ORDERS, strict=True):
         join_and_trade(email, password, competition["id"], line)
     join_and_trade(BEGINNER_EMAIL, password, competition["id"], BEGINNER_COMPETITION_ORDER)
-    # Le trader de démonstration y est inscrit aussi : « Trader dans … » sur son Arène (EXT-242)
-    join_and_trade(TRADER_EMAIL, password, competition["id"], TRADER_COMPETITION_ORDER)
-    return f"{len(COMPETITOR_EMAILS) + 2} participants, jusqu'au {competition['endsAt'][:10]}"
+    return f"{len(COMPETITOR_EMAILS) + 1} participants, jusqu'au {competition['endsAt'][:10]}"
 
 
 def tell_bank_story(password: str) -> str:

@@ -145,8 +145,10 @@ class CleanTestDataTest(unittest.TestCase):
         # les parcours ; elles sont fermées comme une déconnexion, jamais supprimées
         self.assertRegex(
             SQL,
-            r"UPDATE core\.refresh_tokens SET revoked_at = now\(\)\s+WHERE revoked_at IS NULL "
-            r"AND created_at >= :'since'\s+AND user_id IN \(SELECT id FROM seed_accounts\);",
+            r"UPDATE core\.refresh_tokens SET revoked_at = now\(\)\s+WHERE revoked_at IS NULL\s+"
+            r"AND user_id IN \(SELECT id FROM seed_accounts\)\s+"
+            r"AND family_id IN \(SELECT family_id FROM core\.refresh_tokens\s+"
+            r"GROUP BY family_id HAVING min\(created_at\) >= :'since'\);",
         )
 
     def test_a_threshold_set_during_a_series_goes_back_to_the_rule(self) -> None:

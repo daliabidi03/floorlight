@@ -21,7 +21,7 @@ import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -77,9 +77,17 @@ where e.executed_at >= now() - interval '1 day' and e.price_source is not null
       <> coalesce(o.price_mode, 'REAL_DELAYED')
 """
 # Dernière séance de chaque historique réel (Yahoo Finance, obligations calculées) : EXT-242
+# Seuls les instruments qui cotent encore : le fil des prix réels a une séance terminée plus récente
+# (un titre retiré de la cote n'a plus de séance à ajouter)
 REAL_HISTORY_SQL = """
-select coalesce(json_agg(last_day), '[]') from market.history_ranges
-where source in ('YAHOO_FINANCE', 'COMPUTED_FROM_CURVE')
+select json_build_object(
+  'total', count(*),
+  'suivis', coalesce(json_agg(h.last_day) filter (where exists (
+    select 1 from market.candles c
+    where c.symbol = h.symbol and c.timeframe = 'D1' and c.series = 'REAL'
+      and c.open_time::date > h.last_day and c.open_time < date_trunc('day', now()))), '[]'))
+from market.history_ranges h
+where h.source in ('YAHOO_FINANCE', 'COMPUTED_FROM_CURVE')
 """
 MAX_LATE_BUSINESS_DAYS = 2
 # Le concours montré : en cours, publié, avec des inscrits (EXT-242) ; le titre, la fin, les inscrits
@@ -262,23 +270,26 @@ def business_days_after(earlier: date, later: date) -> int:
     return days
 
 
-def history_check(last_days: list[date], today: date) -> Check:
+def history_check(last_days: list[date], today: date, total: int | None = None) -> Check:
     """L'historique réel est-il à jour ? En retard : dernière séance à plus de 2 jours ouvrés de
-    la dernière journée de semaine terminée (même règle que la supervision, EXT-242)."""
+    la dernière journée de semaine terminée (même règle que la supervision, EXT-242).
+    `last_days` : les instruments qui cotent encore ; `total` : tous ceux qui ont un historique."""
+    count = len(last_days) if total is None else total
     reference = last_completed_weekday(today)
     late = [day for day in last_days if business_days_after(day, reference) > MAX_LATE_BUSINESS_DAYS]
     if not late:
         return Check(
             "Historique réel à jour",
-            bool(last_days),
-            f"{len(last_days)} instruments, dernière séance attendue le {reference:%d/%m/%Y}"
-            if last_days
+            count > 0,
+            f"{count} instruments, dernière séance attendue le {reference:%d/%m/%Y}"
+            if count > 0
             else "aucun historique réel : task data:download puis task data:import",
         )
+    noun = "instruments" if len(late) > 1 else "instrument"
     return Check(
         "Historique réel à jour",
         False,
-        f"{len(late)} instruments sur {len(last_days)} en retard de plus de 2 jours ouvrés "
+        f"{len(late)} {noun} sur {count} en retard de plus de 2 jours ouvrés "
         f"(le plus ancien au {min(late):%d/%m/%Y}) : regarder official-data "
         "(docker compose logs official-data)",
     )
@@ -344,6 +355,7 @@ def data_checks() -> list[Check]:
     counts = json.loads(sql(DEMO_DATA_SQL.format(names=names)) or "{}")
     shared = json.loads(sql(SHARED_DATA_SQL))
     guard = sql(PROVENANCE_GUARD_SQL)
+    history = json.loads(sql(REAL_HISTORY_SQL) or '{"total": 0, "suivis": []}')
     checks = [
         Check(
             "Mode du moteur",
@@ -354,8 +366,9 @@ def data_checks() -> list[Check]:
         competition_check(json.loads(sql(RUNNING_COMPETITION_SQL) or "[]")),
         sessions_check(json.loads(sql(DEMO_SESSIONS_SQL.format(names=names)) or "{}")),
         history_check(
-            [date.fromisoformat(day) for day in json.loads(sql(REAL_HISTORY_SQL) or "[]")],
-            date.today(),
+            [date.fromisoformat(day) for day in history["suivis"]],
+            datetime.now(timezone.utc).date(),
+            int(history["total"]),
         ),
         Check(
             "Garde de provenance (24 h)",

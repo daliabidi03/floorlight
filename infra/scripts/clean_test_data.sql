@@ -85,10 +85,14 @@ DELETE FROM core.saved_views WHERE name ~ '^Parcours [0-9]{13}$';
 DELETE FROM core.weekly_reports WHERE owner_id IN (SELECT id FROM test_accounts);
 DELETE FROM core.refresh_tokens WHERE user_id IN (SELECT id FROM test_accounts);
 -- Les sessions qu'une série ouvre sur un compte de `task seed` (EXT-242, V-30 : 978 sessions ouvertes
--- sur l'administrateur de démonstration) : fermées comme une déconnexion, jamais supprimées
+-- sur l'administrateur de démonstration) : fermées comme une déconnexion, jamais supprimées. Seules
+-- les familles nées pendant la série : une session ouverte avant par une personne a aussi des jetons
+-- récents (rotation), et la fermer ferait écrire une fausse réutilisation au journal d'audit
 UPDATE core.refresh_tokens SET revoked_at = now()
-WHERE revoked_at IS NULL AND created_at >= :'since'
-  AND user_id IN (SELECT id FROM seed_accounts);
+WHERE revoked_at IS NULL
+  AND user_id IN (SELECT id FROM seed_accounts)
+  AND family_id IN (SELECT family_id FROM core.refresh_tokens
+                    GROUP BY family_id HAVING min(created_at) >= :'since');
 -- Une demande de connexion chez un fournisseur vit 10 minutes : expirée, elle ne sert plus à rien
 DELETE FROM core.oidc_requests WHERE expires_at < now();
 -- Les annonces des parcours (« Parcours … », EXT-55) et leurs copies dans les cloches
