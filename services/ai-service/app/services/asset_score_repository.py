@@ -90,6 +90,13 @@ class AssetScoreRepository:
     def find(self, model_id: UUID) -> AssetScoreVersion | None:
         return self._one("id = :id", {"id": model_id})
 
+    def latest(self) -> AssetScoreVersion | None:
+        """La version la plus récente, active ou non ; nulle si aucune n'existe."""
+        query = text(f"SELECT {COLUMNS} FROM asset_score_models ORDER BY version DESC LIMIT 1")  # noqa: S608
+        with self.engine.connect() as connection:
+            row = connection.execute(query).mappings().one_or_none()
+        return None if row is None else _version(row)
+
     def active(self) -> AssetScoreVersion | None:
         return self._one("is_active", {})
 
