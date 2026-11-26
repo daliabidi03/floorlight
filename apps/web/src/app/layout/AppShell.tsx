@@ -85,8 +85,9 @@ export function AppShell() {
         <main
           id="main-content"
           tabIndex={-1}
-          // Sur un téléphone, de la place pour la barre du bas : rien ne reste caché dessous
-          className="relative isolate flex-1 p-4 pb-24 outline-none md:p-6 lg:p-8"
+          // Sur un téléphone, de la place pour la barre du bas : rien ne reste caché dessous. 24 px
+          // autour du contenu dès la tablette, l'écart entre sections (EXT-242, B.2)
+          className="relative isolate flex-1 p-4 pb-24 outline-none md:p-6"
         >
           {/* Une seule largeur pour tous les écrans : chaque titre commence au même endroit */}
           <div className="mx-auto w-full max-w-[1360px]">
