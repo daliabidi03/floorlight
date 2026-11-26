@@ -73,3 +73,6 @@ docs/captures/design/passe-3/brut/
 
 # Travaux de la skill taste-skill (feuilles de direction, captures de contrôle)
 .taste-skill/
+
+# Requêtes relevées par écran pour le test de charge (task load:record) : propres à chaque base
+infra/scripts/load-pages.json
