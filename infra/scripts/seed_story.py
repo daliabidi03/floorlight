@@ -199,6 +199,29 @@ EXAMPLE_ADMIN_PRODUCT = {
 }
 
 
+# Le modèle de démonstration de la Structuration (EXT-242, R-24) : six lignes réelles du catalogue,
+# dans des secteurs dits défensifs, pour que la diversification se voie. Le premier modèle, créé à
+# la main le 24/11/2026 avec deux lignes, perd sa publication ; rien n'est supprimé.
+DEFENSIVE_MODEL = {
+    "name": "Démonstration — Valeurs défensives",
+    "description": (
+        "Consommation courante, santé, services aux collectivités et télécoms : "
+        "des secteurs dits défensifs, moins sensibles à la conjoncture."
+    ),
+    "referenceCurrency": "USD",
+    "lines": [
+        {"symbol": "KO", "weight": "0.2000"},
+        {"symbol": "PG", "weight": "0.2000"},
+        {"symbol": "JNJ", "weight": "0.1500"},
+        {"symbol": "WMT", "weight": "0.1500"},
+        {"symbol": "DUK", "weight": "0.1500"},
+        {"symbol": "VZ", "weight": "0.1500"},
+    ],
+}
+DEFENSIVE_MIN_LINES = 5
+MODEL_PORTFOLIOS = "/api/v1/structuring/model-portfolios"
+
+
 class StoryError(Exception):
     """Une étape de l'histoire a échoué : `task seed` doit le dire, pas continuer en silence."""
 
@@ -218,6 +241,12 @@ class Session:
 
     def post(self, path: str, body: object = None, key: str | None = None) -> Any:
         return self.call("POST", path, {} if body is None else body, key)
+
+    def put(self, path: str, body: object = None) -> Any:
+        return self.call("PUT", path, {} if body is None else body)
+
+    def delete(self, path: str) -> Any:
+        return self.call("DELETE", path)
 
 
 def request(
@@ -736,6 +765,41 @@ def tell_insurance_story(password: str) -> str:
     return f"{DEFICIT_PRODUCT['name']} : {shown} % de sinistres observés sur primes"
 
 
+@dataclass(frozen=True)
+class ModelSteps:
+    """Ce qu'il reste à faire pour le modèle défensif : publications à retirer, à poser, création."""
+
+    to_unpublish: list[str]
+    to_publish: list[str]
+    needs_creation: bool
+
+
+def defensive_model_steps(models: list[dict[str, Any]]) -> ModelSteps:
+    """Rejouable : un modèle de ce nom trop court perd sa publication, un modèle complet la garde."""
+    name = DEFENSIVE_MODEL["name"]
+    mine = [model for model in models if model["isMine"] and model["name"] == name]
+    short = [model for model in mine if len(model["lines"]) < DEFENSIVE_MIN_LINES]
+    complete = [model for model in mine if len(model["lines"]) >= DEFENSIVE_MIN_LINES]
+    return ModelSteps(
+        to_unpublish=[str(model["id"]) for model in short if model["isPublished"]],
+        to_publish=[str(model["id"]) for model in complete if not model["isPublished"]],
+        needs_creation=not complete,
+    )
+
+
+def tell_structuring_story(password: str) -> str:
+    analyst = sign_in(ANALYST_EMAIL, password)
+    steps = defensive_model_steps(analyst.get(MODEL_PORTFOLIOS))
+    for model_id in steps.to_unpublish:
+        analyst.delete(f"{MODEL_PORTFOLIOS}/{model_id}/publication")
+    to_publish = list(steps.to_publish)
+    if steps.needs_creation:
+        to_publish.append(str(analyst.post(MODEL_PORTFOLIOS, DEFENSIVE_MODEL)["id"]))
+    for model_id in to_publish:
+        analyst.put(f"{MODEL_PORTFOLIOS}/{model_id}/publication")
+    return f"{DEFENSIVE_MODEL['name']} : {len(DEFENSIVE_MODEL['lines'])} lignes publiées"
+
+
 def main() -> int:
     password = os.environ.get("DEMO_ACCOUNTS_PASSWORD")
     if not password:
@@ -754,6 +818,7 @@ def main() -> int:
         ("Un concours en cours", tell_competition_story),
         ("Une banque fragile, hausse des taux", tell_bank_story),
         ("Un produit d'assurance déficitaire", tell_insurance_story),
+        ("Un portefeuille modèle diversifié", tell_structuring_story),
         ("Des portefeuilles d'exemple vivants", tell_example_story),
         ("Des pages vivantes pour chaque compte", tell_lively_pages_story),
     )

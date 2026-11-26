@@ -3,6 +3,7 @@
 import sys
 import unittest
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -10,6 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from seed_story import (
     COMPETITOR_EMAILS,
     COMPETITOR_ORDERS,
+    DEFENSIVE_MIN_LINES,
+    DEFENSIVE_MODEL,
     DEFICIT_PRODUCT,
     EXAMPLE_ADMIN_PRODUCT,
     EXAMPLE_BACKTEST,
@@ -18,6 +21,7 @@ from seed_story import (
     StoryError,
     competition_period,
     corrected_answers,
+    defensive_model_steps,
     example_backtest_body,
     example_order_lines,
     first_guess,
@@ -101,6 +105,48 @@ class LivelyPagesTest(unittest.TestCase):
 
     def test_the_example_product_has_loadings_unlike_the_deficit_one(self) -> None:
         self.assertGreater(float(EXAMPLE_ADMIN_PRODUCT["expenseLoading"]), 0)
+
+
+class DefensiveModelTest(unittest.TestCase):
+    """Le portefeuille modèle de démonstration (EXT-242, R-24) : six lignes, rejouable."""
+
+    def model(self, symbols: list[str], is_published: bool, model_id: str) -> dict[str, object]:
+        return {
+            "id": model_id,
+            "name": DEFENSIVE_MODEL["name"],
+            "isMine": True,
+            "isPublished": is_published,
+            "lines": [{"symbol": symbol, "weight": "0.5"} for symbol in symbols],
+        }
+
+    def test_the_model_shows_diversification(self) -> None:
+        lines = DEFENSIVE_MODEL["lines"]
+        self.assertTrue(5 <= len(lines) <= 8)
+        self.assertEqual(sum(Decimal(line["weight"]) for line in lines), Decimal(1))
+        self.assertEqual(len({line["symbol"] for line in lines}), len(lines))
+
+    def test_the_short_model_loses_its_publication_and_a_full_one_is_created(self) -> None:
+        steps = defensive_model_steps([self.model(["KO", "JPM"], True, "court")])
+        self.assertEqual(steps.to_unpublish, ["court"])
+        self.assertTrue(steps.needs_creation)
+        self.assertEqual(steps.to_publish, [])
+
+    def test_a_second_run_does_nothing(self) -> None:
+        full = self.model(["KO", "PG", "JNJ", "WMT", "DUK", "VZ"], True, "complet")
+        steps = defensive_model_steps([self.model(["KO", "JPM"], False, "court"), full])
+        self.assertEqual((steps.to_unpublish, steps.to_publish), ([], []))
+        self.assertFalse(steps.needs_creation)
+        self.assertGreaterEqual(len(full["lines"]), DEFENSIVE_MIN_LINES)
+
+    def test_a_full_model_left_unpublished_is_published(self) -> None:
+        full = self.model(["KO", "PG", "JNJ", "WMT", "DUK", "VZ"], False, "complet")
+        self.assertEqual(defensive_model_steps([full]).to_publish, ["complet"])
+
+    def test_models_of_other_owners_are_left_alone(self) -> None:
+        other = {**self.model(["KO", "JPM"], True, "autre"), "isMine": False}
+        steps = defensive_model_steps([other])
+        self.assertEqual(steps.to_unpublish, [])
+        self.assertTrue(steps.needs_creation)
 
 
 class CompetitionPeriodTest(unittest.TestCase):
