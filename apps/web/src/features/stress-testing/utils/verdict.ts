@@ -1,4 +1,4 @@
-import { formatRate } from "@/shared/i18n/format";
+import { formatNumber, formatRate } from "@/shared/i18n/format";
 import type {
   BankResultResponse,
   IndicatorCode,
@@ -106,6 +106,18 @@ export function verdictOf(bank: BankResultResponse, figures: KeyFigure[]): Verdi
 /** « 13,4 % » : un ratio du verdict, au dixième de point. */
 export function ratioText(value: number): string {
   return formatRate(value, RATE_DIGITS);
+}
+
+/**
+ * La phrase qui relie le verdict au score de résilience (EXT-242, R-19) : « Résiste » à côté de
+ * « 15 / 100 » se lisait comme une contradiction. Le score dit la part de la marge de départ
+ * au-dessus du minimum que la banque garde au plus bas (F-ST-11) ; il ne décide pas du verdict.
+ */
+export function resilienceSentence(score: number): string {
+  const kept = Math.round(score);
+  return kept <= 0
+    ? "Au plus bas, la banque n'a plus de marge au-dessus du minimum."
+    : `Au plus bas, la banque garde ${formatNumber(kept, 0)} % de sa marge au-dessus du minimum.`;
 }
 
 /**

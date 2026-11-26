@@ -138,12 +138,10 @@ export function AnalysisPreview({
             </SummaryRow>
             {origin !== null && (
               <SummaryRow label="Origine" isWide>
-                <span
-                  className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text"
-                  title={ORIGIN_LABELS[origin].label}
-                >
+                {/* Le badge, puis sa phrase une seule fois : elle n'est plus répétée pour les
+                    lecteurs d'écran ni dans une bulle (EXT-242) */}
+                <span className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text">
                   {ORIGIN_LABELS[origin].badge}
-                  <span className="sr-only"> : {ORIGIN_LABELS[origin].label}</span>
                 </span>
                 <span className="min-w-0 flex-1 text-text-muted">
                   {ORIGIN_LABELS[origin].label}

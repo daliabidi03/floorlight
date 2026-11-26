@@ -120,6 +120,10 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
     expect(within(verdict).getByText("Fragile")).toBeVisible();
     expect(verdict).toHaveTextContent(/Résilience\s*0 \/ 100/);
     expect(verdict).toHaveTextContent(/marge -0,2\spts/);
+    // Le verdict et le score reliés par une phrase (EXT-242)
+    expect(verdict).toHaveTextContent(
+      "Au plus bas, la banque n'a plus de marge au-dessus du minimum.",
+    );
     expect(verdict).toHaveTextContent("Sous le minimum réglementaire de solvabilité");
     // Pertes : 900 + 120 + 40 = 1 060 MDT, la baisse des fonds propres ; parts 84,9 + 11,3 + 3,8 = 100
     const losses = screen.getByRole("region", { name: "Pertes par canal" });

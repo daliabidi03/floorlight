@@ -14,7 +14,7 @@ export const PERIOD_LABELS: Record<PeriodPerformanceResponsePeriod, string> = {
   YEAR_TO_DATE: "Depuis le 1er janvier",
   ONE_YEAR: "1 an",
   FIVE_YEARS: "5 ans",
-  SINCE_START: "Depuis le début",
+  SINCE_START: "Depuis l'ouverture",
 };
 
 const PERIOD_ORDER = Object.keys(PERIOD_LABELS) as PeriodPerformanceResponsePeriod[];
@@ -24,6 +24,20 @@ export function orderedReturns(returns: PeriodPerformanceResponse[]): PeriodPerf
   return [...returns].sort(
     (first, second) => PERIOD_ORDER.indexOf(first.period) - PERIOD_ORDER.indexOf(second.period),
   );
+}
+
+/**
+ * Les rendements à montrer, de la plus courte période à « Depuis l'ouverture ». Une période plus
+ * longue que le portefeuille reprend le rendement depuis l'ouverture : elle n'est pas répétée de
+ * 1 semaine à 5 ans, une seule ligne « Depuis l'ouverture » la remplace (EXT-242).
+ */
+export function shownReturns(returns: PeriodPerformanceResponse[]): PeriodPerformanceResponse[] {
+  const ordered = orderedReturns(returns);
+  const sinceStart =
+    ordered.find((result) => result.period === "SINCE_START") ??
+    ordered.find((result) => result.isSinceStart);
+  const periods = ordered.filter((result) => !result.isSinceStart && result.period !== "SINCE_START");
+  return sinceStart === undefined ? periods : [...periods, { ...sinceStart, period: "SINCE_START" }];
 }
 
 /** « +2,9 % » : un rendement avec son signe (CLAUDE.md §3). */

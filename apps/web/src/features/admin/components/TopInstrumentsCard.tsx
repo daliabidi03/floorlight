@@ -1,4 +1,4 @@
-import { type CurrencyCode, formatMoney } from "@/shared/i18n/format";
+import { countOf, type CurrencyCode, formatMoney } from "@/shared/i18n/format";
 import type { InstrumentActivityResponse } from "@/shared/lib/api/generated/core-api";
 import { ChartCard } from "@/shared/ui/ChartCard";
 import { HorizontalBars } from "@/shared/ui/charts/HorizontalBars";
@@ -45,7 +45,7 @@ export function TopInstrumentsCard({ instruments }: { instruments: InstrumentAct
       takeaway={
         first === undefined
           ? "Aucune exécution sur la période."
-          : `${first.symbol} est le plus traité : ${count(first.executions)} exécutions, pour ${amount(first)}.`
+          : `${first.symbol} est le plus traité : ${countOf(first.executions, "exécution", "exécutions")}, pour ${amount(first)}.`
       }
       dataTable={
         <DataTable
@@ -68,7 +68,7 @@ export function TopInstrumentsCard({ instruments }: { instruments: InstrumentAct
           key: `${instrument.symbol}-${instrument.currency}`,
           label: instrument.symbol,
           value: instrument.executions,
-          valueText: `${count(instrument.executions)} exécutions`,
+          valueText: countOf(instrument.executions, "exécution", "exécutions"),
         }))}
       />
     </ChartCard>

@@ -1,4 +1,5 @@
 import {
+  countOf,
   formatDate,
   formatDayWithWeekday,
   formatNumber,
@@ -66,7 +67,7 @@ export function ordersTakeaway(days: DayActivityResponse[]): string {
   }
   const filled = days.reduce((sum, day) => sum + day.ordersFilled, 0);
   const busiest = days.reduce((best, day) => (day.ordersPlaced > best.ordersPlaced ? day : best));
-  return `${count(placed)} ordres passés sur la période, dont ${formatRate(filled / placed, 0)} exécutés ; le jour le plus chargé : ${formatDayWithWeekday(busiest.day)}, avec ${count(busiest.ordersPlaced)} ordres.`;
+  return `${countOf(placed, "ordre passé", "ordres passés")} sur la période, dont ${formatRate(filled / placed, 0)} exécutés ; le jour le plus chargé : ${formatDayWithWeekday(busiest.day)}, avec ${countOf(busiest.ordersPlaced, "ordre", "ordres")}.`;
 }
 
 /** « À retenir » des clients actifs : la moyenne des jours où quelqu'un est venu, et le record. */
@@ -79,7 +80,7 @@ export function activeClientsTakeaway(days: DayActivityResponse[]): string {
   const busiest = activeDays.reduce((best, day) =>
     day.activeClients > best.activeClients ? day : best,
   );
-  return `En moyenne ${count(Math.round(average))} clients actifs les jours d'activité ; au plus ${count(busiest.activeClients)}, le ${formatDayWithWeekday(busiest.day)}.`;
+  return `En moyenne ${countOf(Math.round(average), "client actif", "clients actifs")} les jours d'activité ; au plus ${count(busiest.activeClients)}, le ${formatDayWithWeekday(busiest.day)}.`;
 }
 
 /** « À retenir » de la répartition des rendements : combien sous zéro, combien à zéro ou plus. */
@@ -91,5 +92,6 @@ export function distributionTakeaway(buckets: PerformanceBucketResponse[]): stri
   const below = buckets
     .filter((bucket) => bucket.to !== null && Number(bucket.to) <= 0)
     .reduce((sum, bucket) => sum + bucket.clients, 0);
-  return `Sur ${count(total)} clients qui ont un portefeuille, ${count(total - below)} sont à 0 % ou plus, ${count(below)} en dessous.`;
+  const atLeastZero = total - below;
+  return `Sur ${countOf(total, "client qui a", "clients qui ont")} un portefeuille, ${count(atLeastZero)} ${atLeastZero < 2 ? "est" : "sont"} à 0 % ou plus, ${count(below)} en dessous.`;
 }

@@ -83,7 +83,7 @@ test.describe("risque du portefeuille sur la plateforme démarrée", () => {
     const returns = performance.getByRole("table", {
       name: "Rendement du portefeuille et de l'indice par période",
     });
-    await expect(returns).toContainText("Depuis le début");
+    await expect(returns).toContainText("Depuis l'ouverture");
     await expect(returns).toContainText(/[+-]?\d+,\d\s%/);
     await expect(performance).toContainText("P&L latent");
     // Portefeuille ouvert aujourd'hui : un seul jour, la courbe attend le deuxième

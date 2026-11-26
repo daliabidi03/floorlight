@@ -3,7 +3,7 @@ import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatu
 import { MODE_LABELS } from "@/features/markets/utils/labels";
 import { interruptionExplanation } from "@/features/markets/utils/real-delayed";
 import type { EngineSettingsResponse } from "@/shared/lib/api/generated/market-engine";
-import { formatDateTime, formatTime } from "@/shared/i18n/format";
+import { formatClock, formatDateTime, formatDayIn, formatTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 
 /**
@@ -38,7 +38,7 @@ export function CurrentModeSummary({ settings }: { settings: EngineSettingsRespo
                   {provider.name}
                   {provider.lastSuccessAt === null
                     ? " : aucune réponse pour l'instant"
-                    : ` : dernière réponse à ${formatDateTime(provider.lastSuccessAt, timezone)}`}
+                    : ` : dernière réponse le ${formatDayIn(provider.lastSuccessAt, timezone)} à ${formatClock(provider.lastSuccessAt, timezone)}`}
                   {provider.fallbackReason !== null && (
                     <span className="text-warning-text">
                       {" "}

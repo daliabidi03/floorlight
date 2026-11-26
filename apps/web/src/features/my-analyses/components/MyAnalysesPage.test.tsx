@@ -108,6 +108,8 @@ describe("Mes analyses : toutes sur une liste (EXT-30)", () => {
     ).toHaveAttribute("aria-pressed", "true");
     const preview = screen.getByRole("region", { name: FIRST.name });
     expect(preview).toHaveTextContent("Manuelle");
+    // L'origine dite une seule fois, pas répétée pour les lecteurs d'écran (EXT-242)
+    expect(within(preview).getAllByText(/Lancée et réglée par vous/)).toHaveLength(1);
     expect(
       within(preview).getByRole("region", { name: "Rendement de chaque stratégie" }),
     ).toHaveTextContent("Croisement de moyennes mobiles+23,4 %");

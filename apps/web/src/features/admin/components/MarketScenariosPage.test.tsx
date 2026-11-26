@@ -134,6 +134,17 @@ describe("Administration des scénarios de marché (ADM-10)", () => {
     expect(sent.creations[0]?.code).toBe("krach");
   });
 
+  it("montre le titre sans le code interne, et dit ce qu'archiver fait (EXT-242)", async () => {
+    await openConsole(nothingSent());
+
+    const table = await screen.findByRole("table", { name: "Scénarios de marché" });
+    const krach = within(table).getByRole("row", { name: /Le krach/ });
+    expect(within(krach).queryByText(KRACH.code, { exact: true })).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Un scénario archivé n'est plus proposé aux joueurs ; ses parties restent."),
+    ).toBeVisible();
+  });
+
   it("archive un scénario", async () => {
     const user = userEvent.setup();
     const sent = nothingSent();

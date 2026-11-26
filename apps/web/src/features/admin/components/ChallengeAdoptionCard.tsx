@@ -1,3 +1,4 @@
+import { countOf } from "@/shared/i18n/format";
 import type { ChallengeAdoptionResponse } from "@/shared/lib/api/generated/core-api";
 import { ChartCard } from "@/shared/ui/ChartCard";
 import { HorizontalBars } from "@/shared/ui/charts/HorizontalBars";
@@ -64,7 +65,7 @@ export function ChallengeAdoptionCard({ challenges }: { challenges: ChallengeAdo
           key: row.code,
           label: row.title,
           value: row.accounts,
-          valueText: `${count(row.accounts)} comptes`,
+          valueText: countOf(row.accounts, "compte", "comptes"),
         }))}
       />
     </ChartCard>
