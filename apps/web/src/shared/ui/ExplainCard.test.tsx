@@ -52,7 +52,8 @@ describe("ExplainCard (XAI-INT, XAI-VIS)", () => {
     const bars = screen.getByRole("list", {
       name: "Contribution de chaque variable à cette prédiction",
     });
-    expect(bars).toHaveTextContent("▲ 0.81 pts");
+    // Toujours signée, positive comprise (EXT-241, partie D)
+    expect(bars).toHaveTextContent("▲ +0.81 pts");
     expect(bars).toHaveTextContent("▼ -0.03 pts");
     expect(screen.getByRole("row", { name: /Volatilité 1,10 %/ })).toBeInTheDocument();
     expect(screen.getByText(/désigne la même variable principale que SHAP/)).toBeInTheDocument();

@@ -67,9 +67,23 @@ interface DataTableProps<Row> {
   hasStickyFirstColumn?: boolean;
   /**
    * La ligne choisie (l'analyse ouverte à côté, EXT-236-R2) : un fond plus clair sur toute la
-   * ligne ; le filet et le gras de sa première cellule restent le signal qui ne dépend pas de la couleur.
+   * ligne, colonne figée comprise, et un filet vert collé au bord gauche du tableau (EXT-241,
+   * partie D : posé dans la cellule par l'écran, il flottait dans sa marge intérieure).
    */
   selectedRowId?: string | null;
+}
+
+/**
+ * Le bord gauche de la première cellule : le filet de la ligne choisie, et le trait qui sépare
+ * la colonne figée des colonnes qui défilent. Une seule ombre, sinon l'une effacerait l'autre.
+ */
+function firstCellEdgeOf(isSelected: boolean, hasStickyFirstColumn: boolean): string | false {
+  if (isSelected) {
+    return hasStickyFirstColumn
+      ? "shadow-[inset_2px_0_0_var(--gain),1px_0_0_var(--border)]"
+      : "shadow-[inset_2px_0_0_var(--gain)]";
+  }
+  return hasStickyFirstColumn && "shadow-[1px_0_0_var(--border)]";
 }
 
 export type SortDirection = "ascending" | "descending";
@@ -238,31 +252,37 @@ export function DataTable<Row>({
                 </tr>
               </thead>
               <tbody>
-                {visibleRows.map((row) => (
-                  <tr
-                    key={getRowId(row)}
-                    className={classNames(
-                      "border-b border-border last:border-b-0 hover:bg-surface-2",
-                      selectedRowId !== null && getRowId(row) === selectedRowId && "bg-surface-2",
-                    )}
-                  >
-                    {columns.map((column, columnIndex) => (
-                      <td
-                        key={column.key}
-                        className={classNames(
-                          "py-2 text-text",
-                          isDense ? "px-2" : "px-4",
-                          column.isNumeric === true ? "text-right font-numeric" : "text-left",
-                          hasStickyFirstColumn &&
-                            columnIndex === 0 &&
-                            "sticky left-0 z-10 bg-surface-1 shadow-[1px_0_0_var(--border)]",
-                        )}
-                      >
-                        {column.render(row)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
+                {visibleRows.map((row) => {
+                  const isSelected = selectedRowId !== null && getRowId(row) === selectedRowId;
+                  return (
+                    <tr
+                      key={getRowId(row)}
+                      data-selected={isSelected ? "" : undefined}
+                      className={classNames(
+                        "border-b border-border last:border-b-0 hover:bg-surface-2",
+                        isSelected && "bg-surface-2",
+                      )}
+                    >
+                      {columns.map((column, columnIndex) => (
+                        <td
+                          key={column.key}
+                          className={classNames(
+                            "py-2 text-text",
+                            isDense ? "px-2" : "px-4",
+                            column.isNumeric === true ? "text-right font-numeric" : "text-left",
+                            hasStickyFirstColumn && columnIndex === 0 && "sticky left-0 z-10",
+                            hasStickyFirstColumn &&
+                              columnIndex === 0 &&
+                              (isSelected ? "bg-surface-2" : "bg-surface-1"),
+                            columnIndex === 0 && firstCellEdgeOf(isSelected, hasStickyFirstColumn),
+                          )}
+                        >
+                          {column.render(row)}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

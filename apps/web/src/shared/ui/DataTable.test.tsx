@@ -190,6 +190,38 @@ describe("DataTable", () => {
     simulateWideScreen();
   });
 
+  it("marque la ligne choisie au bord du tableau, pas dans sa cellule (EXT-241, partie D)", () => {
+    simulateWideScreen();
+    render(
+      <DataTable
+        caption="Instruments"
+        columns={COLUMNS}
+        rows={ROWS}
+        getRowId={(row) => row.symbol}
+        selectedRowId="BETA"
+        hasStickyFirstColumn
+        emptyState={<EmptyState title="Aucun instrument" description="Rien à afficher." />}
+      />,
+    );
+
+    const rows = screen.getAllByRole("row").slice(1);
+    const chosen = rows.find((row) => row.textContent.includes("BETA"));
+    const other = rows.find((row) => row.textContent.includes("ALPHA"));
+    if (chosen === undefined || other === undefined) {
+      throw new Error("lignes introuvables");
+    }
+    // Le filet est posé par le tableau sur sa première cellule, collé au bord ; le fond couvre
+    // aussi la colonne figée, qui gardait le fond de la carte
+    expect(chosen).toHaveAttribute("data-selected");
+    const firstCell = within(chosen).getAllByRole("cell")[0];
+    expect(firstCell).toHaveClass(
+      "bg-surface-2",
+      "shadow-[inset_2px_0_0_var(--gain),1px_0_0_var(--border)]",
+    );
+    expect(other).not.toHaveAttribute("data-selected");
+    expect(within(other).getAllByRole("cell")[0]).toHaveClass("bg-surface-1");
+  });
+
   it("montre une ombre au bord derrière lequel des colonnes restent cachées (EXT-43)", () => {
     simulateWideScreen();
     // Tableau de 900 px dans une carte de 600 px, au début du défilement

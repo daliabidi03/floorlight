@@ -1,6 +1,7 @@
 import { BookOpen, FileSpreadsheet } from "lucide-react";
 
 import { Button } from "@/shared/ui/Button";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 
 import { useDetailedExport } from "../hooks/useDetailedExport";
 import type { AnalysisEntry } from "../utils/analysis-index";
@@ -45,11 +46,9 @@ export function DetailedExport({ entries }: { entries: AnalysisEntry[] }) {
             : "Une ligne par valeur, pour les analyses affichées."}
         </p>
       </div>
-      <details className="rounded-card border border-border p-4">
-        <summary className="cursor-pointer font-medium text-text">
-          Dictionnaire des colonnes
-        </summary>
-        <dl className="mt-4 grid gap-x-6 gap-y-4 text-sm sm:gap-y-3 sm:grid-cols-[minmax(8rem,auto)_1fr]">
+      {/* Le volet replié commun : sa flèche plutôt que le triangle du navigateur (EXT-241, partie D) */}
+      <FoldedPanel title="Dictionnaire des colonnes">
+        <dl className="grid gap-x-6 gap-y-4 text-sm sm:gap-y-3 sm:grid-cols-[minmax(8rem,auto)_1fr]">
           {columns.map((line) => (
             <div key={line.name} className="flex flex-col gap-1 sm:contents">
               <dt className="font-numeric text-text">{line.name}</dt>
@@ -69,7 +68,7 @@ export function DetailedExport({ entries }: { entries: AnalysisEntry[] }) {
             </div>
           ))}
         </dl>
-      </details>
+      </FoldedPanel>
     </section>
   );
 }
