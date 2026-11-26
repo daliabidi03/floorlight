@@ -3,12 +3,16 @@ import { type ReactNode, useContext } from "react";
 import { classNames } from "@/shared/lib/class-names";
 import { useElementWidth } from "@/shared/lib/use-element-width";
 
+import { AppPageHeader } from "./AppPageHeader";
 import { BackLink } from "./BackLink";
+import type { Crumb } from "./Breadcrumb";
+import type { CardIconTone } from "./icon-tones";
 import { PageDetails } from "./PageDetails";
 import { BANNER_MIN_HEADER_WIDTH, PageBanner } from "./PageBanner";
 import { FrenchText } from "./FrenchText";
 import { PagePurpose } from "./PagePurpose";
 import { PageAssistantContext } from "./page-assistant";
+import { PageSectionContext } from "./page-section";
 
 interface PageHeaderProps {
   title: ReactNode;
@@ -46,6 +50,11 @@ interface PageHeaderProps {
    * hiérarchie vient du poids et de l'espace, et les chiffres montent d'autant.
    */
   isCompactTitle?: boolean;
+  /** L'icône de la page, à côté du titre (application seulement, EXT-242). */
+  icon?: ReactNode;
+  iconTone?: CardIconTone;
+  /** Le fil d'Ariane d'un espace de travail : gardé s'il mène à une page parente. */
+  trail?: readonly Crumb[];
 }
 
 /**
@@ -68,6 +77,9 @@ export function PageHeader({
   isDataFirst = false,
   hasActionsBesideFromXl = false,
   isCompactTitle = false,
+  icon,
+  iconTone,
+  trail,
 }: PageHeaderProps) {
   const Heading = headingLevel === 1 ? "h1" : "h3";
   const [element, headerWidth] = useElementWidth<HTMLElement>(0);
@@ -75,6 +87,30 @@ export function PageHeader({
   // étroite de Trader, le titre tombait sur deux lignes à côté d'elle (vu le 14/11/2026)
   const hasRoomForBanner = headerWidth >= BANNER_MIN_HEADER_WIDTH;
   const assistant = useContext(PageAssistantContext);
+  const section = useContext(PageSectionContext);
+  // Dans l'application, un seul en-tête resserré pour toutes les pages (EXT-242, B.3) ; la partie
+  // publique et les exemples (/design) gardent celui d'avant, au pixel près
+  if (section !== undefined && headingLevel === 1) {
+    return (
+      <AppPageHeader
+        title={title}
+        section={section}
+        backLink={backLink}
+        trail={trail}
+        icon={icon}
+        {...(iconTone === undefined ? {} : { iconTone })}
+        badges={badges}
+        description={description}
+        actions={actions}
+        assistant={assistant}
+        isEntityTitle={isEntityTitle}
+        purpose={purpose}
+        hasImage={!isDataFirst}
+      >
+        {children}
+      </AppPageHeader>
+    );
+  }
   return (
     <header
       ref={element}

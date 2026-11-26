@@ -37,10 +37,11 @@ const VARIANTS: Record<ButtonVariant, string> = {
     "disabled:hover:bg-transparent aria-disabled:hover:bg-transparent",
 };
 
-// Zones cliquables d'au moins 40 × 40 px (docs/02 §8)
+// Hauteurs en jetons (EXT-242, ADR-109 D16) : 40 et 44 px dans la partie publique (docs/02 §8),
+// 32 et 36 px dans l'application, des cibles de 24 px au moins (WCAG 2.5.8)
 const SIZES: Record<ButtonSize, string> = {
-  sm: "min-h-10 min-w-10 px-3 text-sm",
-  md: "min-h-11 min-w-11 px-4 text-base",
+  sm: "min-h-(--control-sm) min-w-(--control-sm) px-3 text-sm",
+  md: "min-h-(--control-md) min-w-(--control-md) px-4 text-base",
 };
 
 /** Classes d'un bouton : partagées par <Button> et <ButtonLink> pour un rendu identique. */

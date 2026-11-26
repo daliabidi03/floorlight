@@ -49,6 +49,36 @@
   --radius-card: 8px;
   --radius-dialog: 8px;
 
+  /*
+   * Échelle de densité de l'application (EXT-242, B.2, ADR-109 D16) : définie une seule fois, ici.
+   * Texte courant 14 px, H1 24 px (`text-xl`, `text-page`), H2 18 px (`text-lg`), H3 15 px
+   * (`text-h3`), chiffres clés 24 px (`text-2xl`), un chiffre vedette 28 px (`text-3xl`), le cours
+   * d'un instrument 32 px (`text-quote`) ; libellés secondaires 12 px au moins (`text-xs`).
+   */
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.4;
+  --text-page: 1.5rem;
+  --text-page--line-height: 1.25;
+  --text-h3: 0.9375rem;
+  --text-h3--line-height: 1.4;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 1.2;
+  /* Boutons 32 px (36 px pour l'action principale), champs 36 px, cibles de 24 px au moins (WCAG
+     2.5.8) ; cartes 16 px de marge, 12 px dans les zones denses (panneaux, tableaux, ticket) */
+  --control-sm: 2rem;
+  --control-md: 2.25rem;
+  --field-height: 2.25rem;
+  --card-padding: 1rem;
+  --panel-padding: 0.75rem;
+  --panel-header-padding-y: 0.625rem;
+  /* Habillage fixe de 96 px au plus (B.3) : bandeau NFR-10 sur une ligne de 24 px, barre du haut de
+     44 px (TopBar), bande des cours de 28 px (TickerBand) */
+  --banner-padding-y: 0.1875rem;
+
   font-family: var(--font-sans);
   background-color: var(--bg);
   color: var(--text);

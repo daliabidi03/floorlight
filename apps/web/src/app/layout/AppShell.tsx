@@ -1,4 +1,4 @@
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 
 import { SessionPending } from "@/features/auth/components/SessionPending";
 import { DaliPageButton } from "@/features/dali/components/DaliPageButton";
@@ -13,8 +13,11 @@ import { TERMINAL_SHELL, useSpace, useTerminalShell } from "@/shared/lib/space";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
 import { PageAssistantContext } from "@/shared/ui/page-assistant";
+import { PageSectionContext } from "@/shared/ui/page-section";
 import { ReadingProgress } from "@/shared/ui/motion/ReadingProgress";
 
+import { canOpen } from "../navigation";
+import { screenLocation } from "../screen-location";
 import { BottomNavigation } from "./BottomNavigation";
 import { DisclaimerBanner } from "./DisclaimerBanner";
 import { PageTransition } from "./PageTransition";
@@ -44,6 +47,9 @@ export function AppShell() {
   useRiskAlertNotices(hasPermission("portfolio:manage"));
   // La fin d'un stress test, même après avoir quitté sa page (EXT-175)
   useStressJobNotices(hasPermission("stress_test:run"));
+  // La rubrique de la page ouverte, la même que l'emplacement de la barre du haut (EXT-242, B.3)
+  const steps = screenLocation(useLocation().pathname, (path) => canOpen(path, hasPermission));
+  const section = steps.length > 1 ? (steps[0]?.label ?? null) : null;
   // Sans le profil, les permissions sont inconnues : navigation, bandeau et horloge apparaîtraient
   // après coup et feraient tout bouger. Le cadre attend la première réponse du profil, et seulement
   // elle : ensuite il reste en place (une erreur s'explique à l'écran, une relecture ne le démonte
@@ -88,7 +94,10 @@ export function AppShell() {
               <PageTransition>
                 {/* Chaque en-tête de page ouvre Dali sur cette page (EXT-119) */}
                 <PageAssistantContext.Provider value={<DaliPageButton />}>
-                  <Outlet />
+                  {/* La rubrique de la page en sur-titre de son en-tête (EXT-242, B.3) */}
+                  <PageSectionContext.Provider value={section}>
+                    <Outlet />
+                  </PageSectionContext.Provider>
                 </PageAssistantContext.Provider>
               </PageTransition>
             </GlassSurface>

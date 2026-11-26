@@ -23,7 +23,7 @@ export function FoldedPanel({
         if (event.currentTarget.open) onOpen?.();
       }}
     >
-      <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 text-text [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-(--control-sm) cursor-pointer list-none items-center justify-between gap-3 text-text [&::-webkit-details-marker]:hidden">
         {title}
         <ChevronDown
           size={18}

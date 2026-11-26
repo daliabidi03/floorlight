@@ -30,7 +30,7 @@ export function UserMenu({ roleLabel = null }: { roleLabel?: string | null }) {
     <Popover.Root>
       <Popover.Trigger
         aria-label={accountName}
-        className="group inline-flex h-10 min-w-0 items-center gap-2 rounded-field px-1 text-left text-text-muted hover:bg-surface-2 hover:text-text @min-[81rem]:pr-2"
+        className="group inline-flex h-(--control-md) min-w-0 items-center gap-2 rounded-field px-1 text-left text-text-muted hover:bg-surface-2 hover:text-text @min-[81rem]:pr-2"
       >
         <AccountAvatar name={account?.displayName ?? null} pictureUrl={pictureUrl} size={30} />
         <span className="hidden min-w-0 flex-col leading-4 @min-[81rem]:flex">

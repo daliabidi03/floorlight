@@ -26,7 +26,7 @@ export const TickerItem = memo(function TickerItem({
       <Link
         to={`/markets/${instrument.symbol}`}
         tabIndex={isRepeat ? -1 : undefined}
-        className="flex min-h-9 items-center gap-2 px-4 text-[0.8125rem] whitespace-nowrap hover:bg-surface-2"
+        className="flex min-h-7 items-center gap-2 px-4 text-[0.8125rem] whitespace-nowrap hover:bg-surface-2"
       >
         {/* Les logos (EXT-65), adoucis : leur disque blanc ne doit pas être le point le plus clair */}
         <span className="inline-flex brightness-[0.82]">

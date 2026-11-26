@@ -57,7 +57,7 @@ export type GlobalSearchVariant = "header" | "square" | "icon";
 
 const TRIGGER_CLASSES: Record<GlobalSearchVariant, string> = {
   header:
-    "flex h-10 w-full items-center gap-2.5 rounded-field border border-border bg-surface-1 pr-3 pl-3 text-sm text-text-muted hover:border-text-faint hover:text-text @min-[11rem]/search:pr-14",
+    "flex h-(--control-md) w-full items-center gap-2.5 rounded-field border border-border bg-surface-1 pr-3 pl-3 text-sm text-text-muted hover:border-text-faint hover:text-text @min-[11rem]/search:pr-14",
   square:
     "inline-flex size-10 items-center justify-center rounded-field border border-border bg-surface-1 text-text-muted hover:bg-surface-2 hover:text-text",
   icon: "inline-flex size-10 items-center justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text",

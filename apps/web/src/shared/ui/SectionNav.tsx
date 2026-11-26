@@ -91,7 +91,7 @@ export function SectionNav({
                 href={`#${section.id}`}
                 aria-current={isCurrent ? "location" : undefined}
                 className={classNames(
-                  "-mb-px inline-flex min-h-11 items-center border-b-2 underline-offset-4 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                  "-mb-px inline-flex min-h-(--control-md) items-center border-b-2 underline-offset-4 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                   isCurrent ? "border-accent text-text" : "border-transparent text-text-muted",
                 )}
               >
