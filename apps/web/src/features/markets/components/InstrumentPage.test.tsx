@@ -284,8 +284,10 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     expect(screen.getByText("Négociable").closest("div")?.querySelector("dd")).toHaveTextContent(
       "Non : point de comparaison",
     );
+    // Le prix de départ, un détail du moteur, est dans « Données et provenance » (EXT-242)
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Données et provenance" }));
     expect(
-      screen.getByText(/au 02\/10\/2026\. Source : Clôture du 02\/10\/2026/),
+      await screen.findByText(/au 02\/10\/2026\. Source : Clôture du 02\/10\/2026/),
       // Un indice se compte en points, pas dans la devise de sa place (EXT-242, V-34)
     ).toHaveTextContent(/18\s703,05 pts/);
   });

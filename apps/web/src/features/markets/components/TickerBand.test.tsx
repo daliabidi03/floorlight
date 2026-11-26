@@ -77,7 +77,8 @@ describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
     expect(cocaLink.querySelector("img")).toHaveAttribute("src", "/api/v1/market/public/logos/KO");
     const airbus = screen.getByRole("link", { name: /AIR 190,50/ });
     expect(airbus.querySelector("img")).toBeNull();
-    expect(airbus).toHaveTextContent(/^AAIR/);
+    // Deux lettres pour un nom d'un seul mot, comme les autres (EXT-242)
+    expect(airbus).toHaveTextContent(/^AIAIR/);
   });
 
   it("ne fait défiler que les instruments du catalogue d'origine, pas les 1 000 (ADR-016)", async () => {

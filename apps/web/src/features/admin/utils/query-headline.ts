@@ -1,4 +1,4 @@
-const TABLE_PATTERN = /\b(?:from|into|update|join)\s+("?[\w.]+"?)/i;
+const TABLE_PATTERN = /\b(?:from|into|update|join)\s+((?:"?\w+"?\.)*"?\w+"?)/i;
 
 /**
  * Sur quoi porte une requête, en une ligne courte : son verbe et sa première table (« SELECT ·

@@ -125,7 +125,7 @@ describe("Performance du portefeuille (UI-05)", () => {
     const card = await findPerformanceCard();
 
     expect(await within(card).findByText(/Une seule journée pour l'instant/)).toBeInTheDocument();
-    expect(normalizeSpaces(card.textContent)).toContain("son rendement part du 27/10/2026");
+    expect(normalizeSpaces(card.textContent)).toContain("Ouvert le 27/10/2026");
   });
 
   it("propose de réessayer si le calcul est indisponible", async () => {
