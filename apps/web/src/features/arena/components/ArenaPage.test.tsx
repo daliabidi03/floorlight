@@ -90,6 +90,26 @@ describe("L'Arène : concours (FOR-06)", () => {
     expect(screen.getByRole("region", { name: "Où vous êtes : Concours" })).toBeVisible();
   });
 
+  it("réserve la place de ma participation pendant la lecture des concours : la liste ne descend pas à son arrivée (EXT-241)", async () => {
+    let answerCompetitions: (response: Response) => void = () => undefined;
+    await open(TRADER, {
+      "GET /api/v1/competitions": () =>
+        new Promise<Response>((resolve) => {
+          answerCompetitions = resolve;
+        }),
+    });
+
+    expect(await screen.findByRole("tab", { name: "Concours" })).toBeVisible();
+    // Le bandeau n'est pas encore là, mais sa place est prise, au-dessus de la liste
+    expect(screen.queryByRole("region", { name: "Ma participation" })).toBeNull();
+    const placeholder = document.querySelector("[data-participation-placeholder]");
+    expect(placeholder).not.toBeNull();
+
+    answerCompetitions(jsonResponse(200, FAKE_TRADER_COMPETITIONS));
+    expect(await screen.findByRole("region", { name: "Ma participation" })).toBeVisible();
+    expect(document.querySelector("[data-participation-placeholder]")).toBeNull();
+  });
+
   it("ouvre les onglets même si le guide ne répond pas", async () => {
     await open(TRADER, {
       "GET /api/v1/arena/guide": () =>

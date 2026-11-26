@@ -110,8 +110,19 @@ export function CompetitionsSection({
         </div>
       )}
       {/* Mon statut de participation, en tête de l'onglet : il lit la même liste et arrive avec
-          elle, à la place de son squelette, sans rien pousser de déjà affiché (EXT-239) */}
-      {competitions !== null && canJoin && <ParticipationStatus />}
+          elle. Sa place est réservée pendant la lecture, à sa hauteur selon la largeur : arrivé
+          après le squelette de la liste, il la poussait de 200 px sur téléphone (décalage de
+          0,10 mesuré, EXT-241) */}
+      {canJoin &&
+        (competitions !== null ? (
+          <ParticipationStatus />
+        ) : (
+          error === null && (
+            <div data-participation-placeholder="" aria-hidden="true">
+              <Skeleton className="h-44 w-full sm:h-32 lg:h-[8.5rem] xl:h-[4.5rem]" />
+            </div>
+          )
+        ))}
       {!canJoin && (
         <Notice tone="info" title="Vous suivez les concours sans y concourir">
           Concourir, c'est trader le portefeuille dédié pendant le concours : l'inscription est

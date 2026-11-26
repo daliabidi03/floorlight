@@ -215,6 +215,24 @@ def account_checks() -> list[Check]:
     return checks
 
 
+def session_hours_check(*, is_enforced: bool) -> Check:
+    """Les horaires de séance : ce qui a été vu, et quoi faire seulement s'il le faut."""
+    if is_enforced:
+        return Check(
+            "Horaires de séance appliqués",
+            True,
+            "appliqués : un ordre au marché part sur une place ouverte",
+            is_blocking=False,
+        )
+    return Check(
+        "Horaires de séance appliqués",
+        False,
+        "ignorés, « Ouverts maintenant » compterait tout le catalogue : les rétablir "
+        "(task up sans MARKET_SESSION_HOURS) et trader sur une place ouverte",
+        is_blocking=False,
+    )
+
+
 def data_checks() -> list[Check]:
     names = ", ".join(f"'{name}'" for name in DEMO_ACCOUNTS)
     counts = json.loads(sql(DEMO_DATA_SQL.format(names=names)) or "{}")
@@ -226,13 +244,7 @@ def data_checks() -> list[Check]:
             shared["mode"] == EXPECTED_MODE,
             f"{shared['mode']} ({EXPECTED_MODE} attendu : prix réels différés)",
         ),
-        Check(
-            "Horaires de séance appliqués",
-            bool(shared["horaires appliqués"]),
-            "ignorés, « Ouverts maintenant » compterait tout le catalogue : les rétablir "
-            "(task up sans MARKET_SESSION_HOURS) et trader sur une place ouverte",
-            is_blocking=False,
-        ),
+        session_hours_check(is_enforced=bool(shared["horaires appliqués"])),
         Check(
             "Concours de démonstration", shared["concours"] >= 1, f"{shared['concours']} concours"
         ),
