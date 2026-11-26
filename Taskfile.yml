@@ -429,6 +429,21 @@ tasks:
     cmds:
       - node infra/scripts/measure-requests.mjs {{.CLI_ARGS}}
 
+  load:record:
+    desc: Relève les requêtes de chaque écran de travail pour le test de charge (infra/scripts/load-pages.json)
+    cmds:
+      - node infra/scripts/record-load-pages.mjs
+
+  load:sessions:
+    desc: Charge réaliste sur la plateforme réelle (task load:sessions -- sortie.json [secondes=300] [sessions=30]), machine calme seulement
+    # Mot de passe des comptes de démonstration (DEMO_ACCOUNTS_PASSWORD), lu dans .env
+    dotenv: [".env"]
+    env:
+      # Certificat autosigné du poste de développement
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+    cmds:
+      - node infra/scripts/load-sessions.mjs {{.CLI_ARGS}}
+
   rapport:
     desc: Exporter le rapport technique et le guide de compréhension (PDF) et la présentation (PDF, PPTX) de docs/rapport (environ 10 min)
     cmds:
@@ -535,7 +550,7 @@ tasks:
     desc: Le choix des jobs de la CI (ADR-032) et les actions d'audit acceptées par core-api
     dir: infra/ci
     cmds:
-      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions test_traceability test_seed_story test_clean_test_data test_dali_corpus test_dali_played_model test_measure_dali_live
+      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions test_traceability test_seed_story test_clean_test_data test_dali_corpus test_dali_played_model test_measure_dali_live test_nginx_template
 
   test:web:
     dir: "{{.WEB_DIR}}"

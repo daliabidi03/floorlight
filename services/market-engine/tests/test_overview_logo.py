@@ -19,10 +19,11 @@ def overview_item(symbol: str, *, has_logo: bool) -> OverviewItem:
     )
 
 
-def test_an_item_with_an_image_points_to_the_public_logo_route() -> None:
+def test_an_item_with_an_image_points_to_the_shared_logo_cache() -> None:
     response = to_item_response(overview_item("KO", has_logo=True))
 
-    assert response.logo_url == "/api/v1/market/public/logos/KO"
+    # Hors de /api : Nginx sert les logos depuis un cache partagé (AUD-11, EXT-241)
+    assert response.logo_url == "/logos/KO"
 
 
 def test_an_item_without_an_image_has_no_address_and_the_screen_draws_a_monogram() -> None:

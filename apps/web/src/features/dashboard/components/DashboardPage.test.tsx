@@ -402,8 +402,9 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     ).toBeVisible();
     expect(within(figures).getByText("70 / 100")).toBeVisible();
     expect(within(figures).getByText("Feu orange")).toBeVisible();
-    // La valeur en très grand ; la variation du mois, calculée par le serveur
-    const value = screen.getByRole("region", { name: /Valeur du portefeuille/ });
+    // La valeur en très grand ; la variation du mois, calculée par le serveur. Sous les quatre
+    // chiffres, elle se lit à l'approche, une fois le premier écran lu (AUD-13)
+    const value = await screen.findByRole("region", { name: /Valeur du portefeuille/ });
     expect(within(value).getByText(/^\+2\s900,00\sUSD/)).toBeInTheDocument();
     // Depuis l'ouverture : la courbe repart du premier point
     await user.click(within(value).getByRole("button", { name: "Tout, depuis l'ouverture" }));

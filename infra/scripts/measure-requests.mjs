@@ -3,7 +3,8 @@
 // part sur le réseau (le cache du navigateur à part), avec ou sans jeton, les doublons et les 429.
 //   task requests:measure -- <sortie.jsonl> <trader|formateur|analyste|admin> [chemins,séparés]
 // Sans chemins : toutes les entrées de la barre latérale du rôle. Le mot de passe des comptes de
-// démonstration est lu dans l'environnement (DEMO_ACCOUNTS_PASSWORD), jamais affiché.
+// démonstration est lu dans l'environnement (DEMO_ACCOUNTS_PASSWORD), jamais affiché. VIEWPORT=390x844
+// mesure le premier écran d'un téléphone (1 440 × 900 par défaut).
 import { appendFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -22,6 +23,9 @@ const ACCOUNTS = {
 const BASE = process.env.BASE ?? "https://localhost:5443";
 /** Une pause entre deux mesures : le seau du compte se remplit, une mesure ne gêne pas la suivante. */
 const PAUSE_MS = Number(process.env.PAUSE_MS ?? 2500);
+const [viewportWidth, viewportHeight] = (process.env.VIEWPORT ?? "1440x900")
+  .split("x")
+  .map(Number);
 const [output, role, pathList] = process.argv.slice(2);
 const password = process.env.DEMO_ACCOUNTS_PASSWORD;
 if (output === undefined || ACCOUNTS[role] === undefined || !password) {
@@ -33,7 +37,7 @@ if (output === undefined || ACCOUNTS[role] === undefined || !password) {
 const browser = await chromium.launch();
 const context = await browser.newContext({
   ignoreHTTPSErrors: true,
-  viewport: { width: 1440, height: 900 },
+  viewport: { width: viewportWidth, height: viewportHeight },
   locale: "fr-FR",
 });
 const page = await context.newPage();

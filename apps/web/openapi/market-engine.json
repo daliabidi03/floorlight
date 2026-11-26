@@ -26939,7 +26939,7 @@
             "title": "Logourl",
             "description": "Adresse de sa petite image (logo, drapeau, matière première) ; vide : monogramme à l'écran (EXT-65)",
             "examples": [
-              "/api/v1/market/public/logos/KO"
+              "/logos/KO"
             ]
           },
           "simulatedReason": {
@@ -27417,7 +27417,7 @@
             "title": "Logourl",
             "description": "Adresse de sa petite image (logo, drapeau, matière première) ; vide : monogramme à l'écran (EXT-65)",
             "examples": [
-              "/api/v1/market/public/logos/KO"
+              "/logos/KO"
             ]
           },
           "simulatedReason": {
@@ -32628,7 +32628,7 @@
             "title": "Logourl",
             "description": "Adresse de sa petite image (logo, drapeau, matière première) ; vide : monogramme à l'écran (EXT-65)",
             "examples": [
-              "/api/v1/market/public/logos/KO"
+              "/logos/KO"
             ]
           },
           "simulatedReason": {

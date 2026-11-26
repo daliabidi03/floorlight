@@ -27,6 +27,15 @@ class NotificationTextsTest {
     }
 
     @Test
+    void oneUnitBoughtIsSingular() {
+        NotificationDraft draft = NotificationTexts.orderExecuted(
+                USER, PORTFOLIO, true, BigDecimal.ONE, "GC", new BigDecimal("3615.20"), "USD");
+
+        // « 1 GC acheté », jamais « 1 GC achetés » (EXT-241, V-40)
+        assertThat(draft.body()).startsWith("1 GC acheté au prix moyen de ");
+    }
+
+    @Test
     void aRejectedOrderGivesItsReasonOrAPlainOne() {
         assertThat(NotificationTexts.orderRejected(
                                 USER, PORTFOLIO, false, new BigDecimal("2.5"), "AIR", "Liquidités insuffisantes.")

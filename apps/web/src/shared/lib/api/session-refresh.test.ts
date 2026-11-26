@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { rememberSessionHint } from "@/shared/lib/session-hint";
+import { hasSessionHint, rememberSessionHint } from "@/shared/lib/session-hint";
 import { jsonResponse } from "@/test/render";
 
 /**
@@ -198,6 +198,40 @@ describe("renouvellement de la session entre onglets", () => {
     expect(await first).toBe("jeton-neuf");
     expect(await second).toBe("jeton-neuf");
     expect(server.fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("une erreur passagère du serveur (504) est réessayée : la session continue (EXT-241, V-16)", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(504, { title: "Délai dépassé" }))
+      .mockImplementationOnce(RENEWED);
+    vi.stubGlobal("fetch", fetchMock);
+    const tab = await openTab();
+
+    expect(await tab.refreshAccessToken()).toBe("jeton-neuf");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(tab.session().status).toBe("authenticated");
+  });
+
+  it("un serveur qui reste indisponible ne ferme pas la session : elle reprendra (EXT-241, V-16)", async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(jsonResponse(503, { title: "Indisponible" })));
+    vi.stubGlobal("fetch", fetchMock);
+    const tab = await openTab();
+
+    expect(await tab.refreshAccessToken()).toBeNull();
+    // Trois essais, puis l'indice de session reste : un rechargement la redemandera
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(hasSessionHint()).toBe(true);
+  });
+
+  it("un vrai refus (401) ferme la session sans réessayer", async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(jsonResponse(401, { title: "Session expirée" })));
+    vi.stubGlobal("fetch", fetchMock);
+    const tab = await openTab();
+
+    expect(await tab.refreshAccessToken()).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(hasSessionHint()).toBe(false);
   });
 
   it("sans indice de session, aucune requête n'est envoyée", async () => {

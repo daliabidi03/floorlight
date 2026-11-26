@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import tn.esprit.floorlight.portfolio.domain.DayState;
 import tn.esprit.floorlight.portfolio.domain.PerformanceCalculator;
 import tn.esprit.floorlight.portfolio.domain.PerformanceCurve;
@@ -20,10 +21,12 @@ public class ScriptedPerformanceCalculator implements PerformanceCalculator {
     private final AtomicReference<BigDecimal> lastOpeningValue = new AtomicReference<>();
     private final AtomicReference<PerformanceCurve> nextCurve = new AtomicReference<>();
     private volatile boolean isUnavailable;
+    private volatile boolean wasAskedInATransaction;
 
     @Override
     public PerformanceCurve curve(String referenceCurrency, BigDecimal openingValue, List<DayState> states) {
         lastStates.set(List.copyOf(states));
+        wasAskedInATransaction = TransactionSynchronizationManager.isActualTransactionActive();
         lastOpeningValue.set(openingValue);
         if (isUnavailable) {
             throw new PerformanceUnavailable("panne simulée", null);
@@ -49,7 +52,13 @@ public class ScriptedPerformanceCalculator implements PerformanceCalculator {
         return Optional.ofNullable(lastOpeningValue.get());
     }
 
+    /** Vrai si le dernier appel est arrivé pendant une transaction, donc avec une connexion tenue. */
+    public boolean wasAskedInATransaction() {
+        return wasAskedInATransaction;
+    }
+
     public void reset() {
+        wasAskedInATransaction = false;
         lastStates.set(null);
         lastOpeningValue.set(null);
         nextCurve.set(null);

@@ -10,6 +10,11 @@ const DEV_SERVER_PORT = 5174;
 const GATEWAY_PROXY = {
   "/api": GATEWAY_URL,
   "/ws": { target: GATEWAY_URL, ws: true },
+  // Logos : Nginx les sert depuis un cache partagé (AUD-11) ; en développement, la route publique
+  "/logos": {
+    target: GATEWAY_URL,
+    rewrite: (path: string) => path.replace(/^\/logos\//, "/api/v1/market/public/logos/"),
+  },
 };
 
 /**

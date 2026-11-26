@@ -6,6 +6,7 @@ import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryConfig;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
@@ -47,8 +48,17 @@ class MarketEnginePerformanceCalculator implements PerformanceCalculator {
                     .retryExceptions(ResourceAccessException.class)
                     .build());
 
-    MarketEnginePerformanceCalculator(@Qualifier("marketEngineRestClient") RestClient client) {
+    /**
+     * Une courbe identique demandée dans la minute n'est pas recalculée (AUD-21, EXT-241) : ses
+     * clôtures sont celles du jour, ses états ceux du journal ; un nouvel ordre change la requête.
+     */
+    private static final Duration CURVE_LIFETIME = Duration.ofMinutes(1);
+
+    private final RecentResults<PerformanceRequest, PerformanceCurve> recentCurves;
+
+    MarketEnginePerformanceCalculator(@Qualifier("marketEngineRestClient") RestClient client, Clock clock) {
         this.client = client;
+        this.recentCurves = new RecentResults<>(CURVE_LIFETIME, clock);
     }
 
     /** Corps de la requête : montants en texte décimal, jamais en nombre à virgule flottante. */
@@ -76,6 +86,10 @@ class MarketEnginePerformanceCalculator implements PerformanceCalculator {
                 client.post().uri(PERFORMANCE_PATH).body(request).retrieve().body(PerformanceCurve.class);
         Supplier<PerformanceCurve> protectedCall =
                 CircuitBreaker.decorateSupplier(circuitBreaker, Retry.decorateSupplier(retry, call));
+        return recentCurves.get(request, () -> answerOf(protectedCall));
+    }
+
+    private static PerformanceCurve answerOf(Supplier<PerformanceCurve> protectedCall) {
         PerformanceCurve answer;
         try {
             answer = protectedCall.get();

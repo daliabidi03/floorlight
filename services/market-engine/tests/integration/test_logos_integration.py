@@ -51,7 +51,7 @@ def test_a_saved_logo_is_served_to_anyone_and_credited_on_the_sheet(
     # Le catalogue entier, gardé en mémoire, se renouvelle avec les logos (EXT-65)
     catalogue = api.get("/api/v1/market/instruments", headers=authorization()).json()
     logo_urls = {item["symbol"]: item["logoUrl"] for item in catalogue}
-    assert logo_urls["KO"] == "/api/v1/market/public/logos/KO"
+    assert logo_urls["KO"] == "/logos/KO"
     assert logo_urls["SFBT"] is None
     assert sheet["logo"] == {
         "kind": "COMPANY_LOGO",

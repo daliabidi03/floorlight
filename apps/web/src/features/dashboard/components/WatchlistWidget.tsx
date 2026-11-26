@@ -36,7 +36,7 @@ export function WatchlistWidget({
 }) {
   const watchlist = useWatchlist();
   const items = watchlist.watchlist?.items ?? [];
-  const { instruments } = useInstrumentCatalogue();
+  const { instruments, isLoading: isCatalogueLoading } = useInstrumentCatalogue();
   const { quotes } = useLiveQuotes(items.map((item) => item.symbol));
   const platformSource = useMarketFeedStatus().status?.source;
   const instrumentOf = new Map(instruments.map((instrument) => [instrument.symbol, instrument]));
@@ -118,6 +118,9 @@ export function WatchlistWidget({
                 )}
                 {live === undefined ? (
                   <span className="text-text-muted">Pas encore de cours</span>
+                ) : isCatalogueLoading ? (
+                  // Le cours attend son pas et sa source : son format ne change pas sous les yeux
+                  <Skeleton className="h-7 w-28" />
                 ) : (
                   <span className="flex items-end justify-between gap-3">
                     <span className="flex flex-col gap-0.5">

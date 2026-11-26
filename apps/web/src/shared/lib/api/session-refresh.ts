@@ -24,7 +24,10 @@ const CHANNEL_NAME = "floorlight-session-refresh";
  */
 const LATE_ANNOUNCEMENT_MS = 1_000;
 
-/** « unreachable » : aucune réponse du serveur (plateforme injoignable, rechargement de la page). */
+/**
+ * « unreachable » : aucune réponse utile du serveur (plateforme injoignable ou surchargée, rechargement
+ * de la page) ; « refused » : la session n'existe plus (400, 401, 403).
+ */
 type RefreshOutcome =
   { kind: "renewed"; accessToken: string } | { kind: "refused" } | { kind: "unreachable" };
 
@@ -99,20 +102,46 @@ function isAccessTokenBody(body: unknown): body is { accessToken: string } {
   );
 }
 
+/** Seules ces réponses disent que la session n'existe plus ; les autres sont passagères. */
+const REFUSAL_STATUSES: ReadonlySet<number> = new Set([400, 401, 403]);
+/**
+ * Une réponse passagère du serveur (504 d'un serveur chargé, 503, 429) est réessayée après ces
+ * délais, puis la session est suspendue, jamais fermée (EXT-241, V-16) : sous charge, un seul 504 sur
+ * le renouvellement déconnectait l'utilisateur et lui faisait perdre sa session. Sans réponse du
+ * tout (réseau coupé, page rechargée), rien n'est réessayé ici : un autre onglet peut prendre le
+ * relais.
+ */
+const RETRY_DELAYS_MS = [300, 900];
+
 async function requestRefresh(): Promise<RefreshOutcome> {
+  for (const delayMs of RETRY_DELAYS_MS) {
+    const outcome = await requestRefreshOnce();
+    if (outcome !== "busy") {
+      return outcome;
+    }
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  const last = await requestRefreshOnce();
+  return last === "busy" ? { kind: "unreachable" } : last;
+}
+
+/** « busy » : le serveur a répondu, mais ni par un jeton ni par un refus (5xx, 429). */
+async function requestRefreshOnce(): Promise<RefreshOutcome | "busy"> {
+  let response: Response;
   try {
-    const response = await fetch(REFRESH_URL, {
+    response = await fetch(REFRESH_URL, {
       method: "POST",
       credentials: "include",
       headers: { Accept: "application/json" },
     });
-    const body: unknown = response.ok ? await response.json() : null;
-    return isAccessTokenBody(body)
-      ? { kind: "renewed", accessToken: body.accessToken }
-      : { kind: "refused" };
   } catch {
     return { kind: "unreachable" };
   }
+  if (REFUSAL_STATUSES.has(response.status)) {
+    return { kind: "refused" };
+  }
+  const body: unknown = response.ok ? await response.json().catch(() => null) : null;
+  return isAccessTokenBody(body) ? { kind: "renewed", accessToken: body.accessToken } : "busy";
 }
 
 /** Le résultat est annoncé aux autres onglets avant de rendre le verrou. */

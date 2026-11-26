@@ -7,6 +7,7 @@ import { LivePrice } from "@/features/markets/components/LivePrice";
 import { PriceChange } from "@/features/markets/components/PriceChange";
 import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
 import type { WatchedInstrumentResponse } from "@/shared/lib/api/generated/core-api";
+import { Skeleton } from "@/shared/ui/Skeleton";
 
 /** Les premières lignes de la liste, au bas de la barre : le reste est au tableau de bord. */
 const SHOWN_ITEMS = 5;
@@ -32,10 +33,11 @@ export function SidebarWatchlist() {
 /**
  * Les lignes de la liste, avec leurs cours en direct. Le catalogue (pas de cotation, logos) n'est
  * lu que s'il y a des lignes à montrer : une liste vide ne coûte aucune requête de plus (NFR-01).
+ * Un cours attend son pas de cotation : « 1,08 » ne devient pas « 1,0832 » sous les yeux (EXT-241).
  */
 function WatchedLines({ items }: { items: WatchedInstrumentResponse[] }) {
   const { quotes } = useLiveQuotes(items.map((item) => item.symbol));
-  const { instruments } = useInstrumentCatalogue();
+  const { instruments, isLoading: isCatalogueLoading } = useInstrumentCatalogue();
   const tickSizes = new Map(
     instruments.map((instrument) => [instrument.symbol, instrument.tickSize]),
   );
@@ -61,6 +63,8 @@ function WatchedLines({ items }: { items: WatchedInstrumentResponse[] }) {
                 <span className="font-numeric font-medium text-text">{item.symbol}</span>
                 {live === undefined ? (
                   <span className="text-text-muted">—</span>
+                ) : isCatalogueLoading ? (
+                  <Skeleton isInline className="h-4 w-12" />
                 ) : (
                   <span className="flex flex-col items-end leading-tight">
                     <LivePrice

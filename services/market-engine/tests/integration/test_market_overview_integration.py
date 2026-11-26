@@ -319,7 +319,7 @@ class TestSummary:
                 connection.execute(text("DELETE FROM instrument_logos WHERE symbol = 'UST-2028'"))
 
         rate = next(item for item in body["indicators"] if item["symbol"] == "US10Y")
-        assert rate["logoUrl"] == "/api/v1/market/public/logos/UST-2028"
+        assert rate["logoUrl"] == "/logos/UST-2028"
 
     def test_a_trader_sees_the_figures_of_every_index(
         self, api: TestClient, authorization: AuthorizationHeader, measured: None

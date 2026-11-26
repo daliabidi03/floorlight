@@ -20,3 +20,12 @@ export function useDashboardPeriod(): [DashboardPeriod, (next: DashboardPeriod) 
   };
   return [period, choose];
 }
+
+/**
+ * Vrai si l'adresse fixe elle-même la période (« ?periode= ») : le lien nomme alors la courbe, qui
+ * se rend sans attendre le défilement. Sans elle, la période par défaut ne demande rien (EXT-241).
+ */
+export function useIsDashboardPeriodInLink(): boolean {
+  const [params] = useSearchParams();
+  return params.has(PERIOD_PARAMETER);
+}

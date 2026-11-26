@@ -3,7 +3,7 @@ import { usePortfolioPositions } from "@/features/portfolios/hooks/usePortfolios
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { HintedExplanationsContext } from "@/shared/lib/surface";
 
-import { useDashboardPeriod } from "../hooks/useDashboardPeriod";
+import { useDashboardPeriod, useIsDashboardPeriodInLink } from "../hooks/useDashboardPeriod";
 import { DASHBOARD_PERIODS } from "../utils/dashboard-period";
 import { ActivityPanel } from "./ActivityPanel";
 import { AiSignalCard } from "./AiSignalCard";
@@ -43,28 +43,34 @@ export function CommandPost({ portfolio }: { portfolio: PortfolioResponse }) {
   // La période de la barre commune, si le serveur la calcule ; 6 mois ne l'est pas (ADR-098)
   const [period] = useDashboardPeriod();
   const apiPeriod = DASHBOARD_PERIODS.find((found) => found.code === period)?.api ?? null;
+  const isPeriodInLink = useIsDashboardPeriodInLink();
   return (
     <HintedExplanationsContext.Provider value>
       <div className="flex flex-col gap-6">
         <TraderKpis portfolio={portfolio} />
-        <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
-          <div className="min-w-0 xl:col-span-8 2xl:col-span-7">
-            <PortfolioValueCard
-              key={apiPeriod ?? "default"}
-              portfolio={portfolio}
-              initialPeriod={apiPeriod}
-            />
+        {/* Sous les quatre chiffres, tout se lit à l'approche (AUD-13, EXT-241) : la courbe, la
+            répartition et le pouls ne coûtent plus de requête au premier écran d'un téléphone */}
+        {/* Un lien qui fixe la période nomme la courbe : elle se rend sans attendre le défilement */}
+        <DeferredSection isRequested={isPeriodInLink}>
+          <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
+            <div className="min-w-0 xl:col-span-8 2xl:col-span-7">
+              <PortfolioValueCard
+                key={apiPeriod ?? "default"}
+                portfolio={portfolio}
+                initialPeriod={apiPeriod}
+              />
+            </div>
+            <div className="min-w-0 xl:col-span-4 2xl:col-span-2">
+              <AllocationCard portfolioId={portfolio.id} currency={currency} title="Répartition" />
+            </div>
+            <div className="min-w-0 xl:col-span-12 2xl:col-span-3">
+              <MarketHeatmapWidget
+                title="Pouls du marché"
+                strongestPerClass={PULSE_TILES_PER_CLASS}
+              />
+            </div>
           </div>
-          <div className="min-w-0 xl:col-span-4 2xl:col-span-2">
-            <AllocationCard portfolioId={portfolio.id} currency={currency} title="Répartition" />
-          </div>
-          <div className="min-w-0 xl:col-span-12 2xl:col-span-3">
-            <MarketHeatmapWidget
-              title="Pouls du marché"
-              strongestPerClass={PULSE_TILES_PER_CLASS}
-            />
-          </div>
-        </div>
+        </DeferredSection>
         <DeferredSection>
           {/* Chaque case garde la hauteur de son contenu : un onglet court ne laisse pas de carte vide */}
           <div className="grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-12">
