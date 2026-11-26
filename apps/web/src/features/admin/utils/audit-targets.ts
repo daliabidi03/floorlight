@@ -16,11 +16,31 @@ const TARGET_LABELS: Record<string, string> = {
   DATA_SOURCE: "Source de données",
   DEMO: "Démonstration",
   ROLE: "Rôle",
+  // EXT-242 : les codes restés bruts dans le journal (« STRESS_THRESHOLD »…)
+  LIVE_STRATEGY: "Stratégie en direct",
+  AI_DATASET: "Jeu de données d'IA",
+  STRESS_SCENARIO: "Scénario de stress",
+  STRESS_THRESHOLD: "Seuil de stress",
+  STRESS_TEST: "Stress test",
+  DIVERSIFICATION_POLICY: "Politique de diversification",
+  PRICE_ALERT: "Alerte de prix",
+  GAME_LEVEL: "Niveau de la Salle des jeux",
+  ENDPOINT: "Route de l'API",
+  MODEL_PORTFOLIO: "Portefeuille modèle",
+  SENTIMENT_ANALYSIS: "Analyse de sentiment",
+  ISLAMIC_SCREENING: "Filtre de conformité islamique",
+  ANNOUNCEMENT: "Annonce",
+  TABLE: "Table",
+  DATA_FEED: "Flux de données",
 };
 
 /** Les cibles dont l'identifiant est un code (un rôle) : il s'affiche en français. */
 const TARGET_ID_LABELS: Record<string, Record<string, string>> = {
   ROLE: ROLE_LABELS,
+  STRESS_THRESHOLD: { SOLVENCY_RATIO: "Ratio de solvabilité" },
+  ISLAMIC_SCREENING: { settings: "Réglages" },
+  DEMO: { clients: "Clients de démonstration" },
+  DATA_FEED: { NEWS: "Actualités" },
 };
 
 /** Nom français d'un type de cible du journal ; un type encore inconnu reste lisible tel quel. */

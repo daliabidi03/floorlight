@@ -31,8 +31,8 @@ public class DemoAccountsService {
     public static final List<DemoAccount> DEMO_ACCOUNTS = List.of(
             new DemoAccount("admin@floorlight.test", "Admin (démo)", AccountType.COLLABORATOR, Role.ADMIN),
             new DemoAccount(
-                    "instructeur@floorlight.test", "Formation (démo)", AccountType.COLLABORATOR, Role.INSTRUCTOR),
-            new DemoAccount("analyste@floorlight.test", "Analyse (démo)", AccountType.COLLABORATOR, Role.ANALYST),
+                    "instructeur@floorlight.test", "Formateur (démo)", AccountType.COLLABORATOR, Role.INSTRUCTOR),
+            new DemoAccount("analyste@floorlight.test", "Analyste (démo)", AccountType.COLLABORATOR, Role.ANALYST),
             new DemoAccount("trader@floorlight.test", "Trader (démo)", AccountType.CLIENT, Role.TRADER),
             // Les clients de l'histoire de démonstration (infra/scripts/seed_story.py)
             new DemoAccount("debutant@floorlight.test", "Débutant (démo)", AccountType.CLIENT, Role.TRADER),

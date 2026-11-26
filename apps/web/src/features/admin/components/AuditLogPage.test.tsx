@@ -48,11 +48,49 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
     await renderAppAt("/admin/audit-log");
 
     const row = (await screen.findByText("Rôles modifiés", { selector: "td" })).closest("tr");
-    expect(row).toHaveTextContent("Admin (démo) (Administrateur)");
+    // Le rôle après le nom, sans parenthèses doublées ; les rôles en français (EXT-242)
+    expect(row).toHaveTextContent("Admin (démo) · Administrateur");
     expect(row).toHaveTextContent("Trader (démo)");
-    expect(row).toHaveTextContent("before : TRADER");
+    expect(row).toHaveTextContent("Avant : Apprenant");
     expect(row).toHaveTextContent("abababababab…");
     expect(row).not.toHaveTextContent("@");
+  });
+
+  it("ne répète pas le rôle déjà dans le nom, et raccourcit un identifiant long avec « Copier » (EXT-242)", async () => {
+    const trader = {
+      ...ENTRY,
+      id: 43,
+      actorDisplayName: "Analyste (démo)",
+      actorRoles: ["ANALYST"],
+      action: "STRESS_THRESHOLD_CHANGED",
+      actionLabel: "Seuil de stress modifié",
+      targetType: "STRESS_SCENARIO",
+      targetId: "ffe263a8-e806-4647-96dd-f7b5a8f2e5c2",
+      targetDisplayName: null,
+      details: { red: "0.1", orange: "0.12", service: "risk-lab" },
+    };
+    platform(
+      {},
+      {
+        "GET /api/v1/admin/audit-logs": () =>
+          jsonResponse(200, { items: [trader], page: 0, size: 50, totalCount: 1 }),
+      },
+    );
+    await renderAppAt("/admin/audit-log");
+
+    const row = (await screen.findByText("Seuil de stress modifié", { selector: "td" })).closest(
+      "tr",
+    );
+    expect(row).toHaveTextContent("Analyste (démo)");
+    expect(row).not.toHaveTextContent("Analyste (démo) · Analyste");
+    expect(row).not.toHaveTextContent("ffe263a8-e806");
+    expect(row).toHaveTextContent("Scénario de stress ffe263a8…");
+    expect(row).toHaveTextContent("rouge 10 % · orange 12 % · Service : Risk Lab");
+    expect(
+      within(row ?? document.body).getByRole("button", {
+        name: "Copier l'identifiant complet : Scénario de stress",
+      }),
+    ).toBeVisible();
   });
 
   it("nomme en français une cible sans nom propre, jamais par son code", () => {

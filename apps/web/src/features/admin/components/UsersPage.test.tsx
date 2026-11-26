@@ -59,9 +59,18 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
     const clientRow = within(table).getByText("Trader (démo)").closest("tr");
     expect(clientRow).not.toBeNull();
     expect(clientRow).toHaveTextContent("Client");
-    expect(clientRow).toHaveTextContent("Trader");
+    expect(clientRow).toHaveTextContent("Apprenant");
     expect(clientRow).toHaveTextContent("verrouillé");
     expect(screen.getByText(/2 comptes/)).toBeInTheDocument();
+  });
+
+  it("dit la double authentification en français, « Activée » ou « Désactivée » (EXT-242)", async () => {
+    platform();
+    await renderAppAt("/admin/users");
+
+    const table = await screen.findByRole("table", { name: "Comptes utilisateurs" });
+    expect(table).not.toHaveTextContent(/\binactive\b/);
+    expect(within(table).getAllByText(/^(Activée|Désactivée)$/).length).toBeGreaterThan(0);
   });
 
   it("étiquette « Démonstration » un client de démonstration, jamais un vrai compte (ADR-017)", async () => {
@@ -266,7 +275,7 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
             description: "…",
             permissions: ["user:read", "user:manage"],
           },
-          { code: "TRADER", label: "Trader", description: "…", permissions: [] },
+          { code: "TRADER", label: "Apprenant", description: "…", permissions: [] },
         ]),
       "GET /api/v1/admin/permissions": () =>
         jsonResponse(200, [

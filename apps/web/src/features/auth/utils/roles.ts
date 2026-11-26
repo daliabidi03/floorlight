@@ -1,9 +1,12 @@
-/** Libellés français des rôles (ADR-005 §4), pour l'affichage. */
+/**
+ * Libellés français des rôles (ADR-005 §4), un seul nom par rôle partout (ADR-109 D9). Le rôle
+ * TRADER s'appelle « Apprenant » : « Trader » est le nom de la page des ordres.
+ */
 export const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Administrateur",
   INSTRUCTOR: "Formateur",
   ANALYST: "Analyste",
-  TRADER: "Trader",
+  TRADER: "Apprenant",
 };
 
 /** Rôles qu'un administrateur ne peut attribuer qu'à un collaborateur (CTX-01). */

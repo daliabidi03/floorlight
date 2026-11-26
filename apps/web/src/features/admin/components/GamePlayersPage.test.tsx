@@ -176,7 +176,7 @@ describe("Suivi des joueurs (EXT-48, EXT-49)", () => {
 
     const table = await screen.findByRole("table", { name: "Joueurs" });
     const alice = within(table).getByRole("row", { name: /Alice B\./ });
-    expect(alice).toHaveTextContent("Trader");
+    expect(alice).toHaveTextContent("Apprenant");
     expect(alice).not.toHaveTextContent("TRADER");
     const roleFilter = screen.getByLabelText("Rôle");
     expect(within(roleFilter).getByRole("option", { name: "Analyste" })).toBeInTheDocument();

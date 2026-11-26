@@ -53,7 +53,7 @@ describe("annonces de l'administration (EXT-55)", () => {
       body: "La plateforme s'arrête 10 minutes.",
     });
     const sent = await screen.findByRole("list", { name: "Annonces envoyées" });
-    expect(sent).toHaveTextContent("Les traders · 42 destinataires");
+    expect(sent).toHaveTextContent("Les apprenants · 42 destinataires");
   });
 
   it("refuse un envoi sans titre, sans appeler le serveur", async () => {
