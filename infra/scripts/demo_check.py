@@ -21,8 +21,9 @@ import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = os.environ.get("BASE", "https://localhost:5443")
@@ -81,6 +82,27 @@ select coalesce(json_agg(last_day), '[]') from market.history_ranges
 where source in ('YAHOO_FINANCE', 'COMPUTED_FROM_CURVE')
 """
 MAX_LATE_BUSINESS_DAYS = 2
+# Le concours montré : en cours, publié, avec des inscrits (EXT-242) ; le titre, la fin, les inscrits
+RUNNING_COMPETITION_SQL = """
+select coalesce(json_agg(json_build_object(
+  'titre', c.title, 'fin', c.ends_at,
+  'inscrits', (select count(*) from core.competition_entries e where e.competition_id = c.id))
+  order by c.ends_at desc), '[]')
+from core.competitions c
+where c.published_at is not null and c.starts_at <= now() and c.ends_at > now()
+"""
+MIN_COMPETITION_ENTRANTS = 2
+# Sessions ouvertes par compte de démonstration (V-30 : 978 sur l'administrateur) ; au-delà, la liste
+# du profil est trop longue pour être montrée
+DEMO_SESSIONS_SQL = """
+select coalesce(json_object_agg(u.display_name, sessions.open), '{{}}')
+from core.users u
+join (select user_id, count(distinct family_id) as open from core.refresh_tokens
+      where revoked_at is null and expires_at > now() group by user_id) sessions
+  on sessions.user_id = u.id
+where u.display_name in ({names})
+"""
+MAX_DEMO_SESSIONS = 10
 SATURDAY = 5
 BACKUP_FILES = ["docs/rapport/demo.webm", "docs/rapport/presentation.pptx"]
 
@@ -262,6 +284,43 @@ def history_check(last_days: list[date], today: date) -> Check:
     )
 
 
+def competition_check(running: list[dict[str, Any]]) -> Check:
+    """Un concours en cours, avec au moins 2 inscrits, à montrer dans l'Arène (EXT-242)."""
+    shown = [item for item in running if int(item["inscrits"]) >= MIN_COMPETITION_ENTRANTS]
+    if not shown:
+        return Check(
+            "Concours en cours avec des inscrits",
+            False,
+            "aucun : task seed en ouvre un, d'un mois, et y inscrit les comptes de démonstration",
+        )
+    best = shown[0]
+    ends = datetime.fromisoformat(str(best["fin"]))
+    return Check(
+        "Concours en cours avec des inscrits",
+        True,
+        f"« {best['titre']} », {best['inscrits']} inscrits, jusqu'au {ends:%d/%m/%Y à %H:%M} (UTC)",
+    )
+
+
+def sessions_check(open_sessions: dict[str, int]) -> Check:
+    """Les sessions ouvertes de chaque compte de démonstration : la liste du profil reste courte."""
+    long_lists = {name: count for name, count in open_sessions.items() if count > MAX_DEMO_SESSIONS}
+    if not long_lists:
+        return Check(
+            "Sessions des comptes de démonstration",
+            True,
+            f"au plus {MAX_DEMO_SESSIONS} par compte",
+            is_blocking=False,
+        )
+    listed = ", ".join(f"{name} {count}" for name, count in sorted(long_lists.items()))
+    return Check(
+        "Sessions des comptes de démonstration",
+        False,
+        f"listes trop longues ({listed}) : Profil › « Fermer les autres sessions » sur chaque compte",
+        is_blocking=False,
+    )
+
+
 def session_hours_check(*, is_enforced: bool) -> Check:
     """Les horaires de séance : ce qui a été vu, et quoi faire seulement s'il le faut."""
     if is_enforced:
@@ -292,9 +351,8 @@ def data_checks() -> list[Check]:
             f"{shared['mode']} ({EXPECTED_MODE} attendu : prix réels différés)",
         ),
         session_hours_check(is_enforced=bool(shared["horaires appliqués"])),
-        Check(
-            "Concours de démonstration", shared["concours"] >= 1, f"{shared['concours']} concours"
-        ),
+        competition_check(json.loads(sql(RUNNING_COMPETITION_SQL) or "[]")),
+        sessions_check(json.loads(sql(DEMO_SESSIONS_SQL.format(names=names)) or "{}")),
         history_check(
             [date.fromisoformat(day) for day in json.loads(sql(REAL_HISTORY_SQL) or "[]")],
             date.today(),

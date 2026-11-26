@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from datetime import date
 
-from demo_check import history_check, session_hours_check
+from demo_check import competition_check, history_check, session_hours_check, sessions_check
 
 
 class SessionHoursCheckTest(unittest.TestCase):
@@ -38,6 +38,33 @@ class HistoryCheckTest(unittest.TestCase):
         # Jeudi 26/11 : le lundi 23/11 a 2 jours ouvrés de retard (un jour férié est admis)
         check = history_check([date(2026, 11, 23)], date(2026, 11, 26))
         self.assertTrue(check.is_ok)
+
+
+class CompetitionCheckTest(unittest.TestCase):
+    def test_a_competition_without_entrants_is_not_enough(self) -> None:
+        # EXT-242 : « Concours de démonstration » n'avait aucun inscrit
+        empty = [{"titre": "Concours de démonstration", "fin": "2026-12-04T15:10:54+00:00", "inscrits": 0}]
+        self.assertFalse(competition_check(empty).is_ok)
+
+    def test_a_running_competition_with_entrants_says_until_when(self) -> None:
+        running = [
+            {"titre": "Concours de la promotion — décembre 2026", "fin": "2026-12-27T18:00:00+00:00", "inscrits": 5}
+        ]
+        check = competition_check(running)
+        self.assertTrue(check.is_ok)
+        self.assertIn("27/12/2026 à 18:00", check.detail)
+
+
+class SessionsCheckTest(unittest.TestCase):
+    def test_a_long_session_list_is_reported_with_the_account(self) -> None:
+        # V-30 : 978 sessions ouvertes sur l'administrateur de démonstration
+        check = sessions_check({"Admin (démo)": 978, "Trader (démo)": 3})
+        self.assertFalse(check.is_ok)
+        self.assertIn("Admin (démo) 978", check.detail)
+        self.assertNotIn("Trader", check.detail)
+
+    def test_short_lists_are_fine(self) -> None:
+        self.assertTrue(sessions_check({"Trader (démo)": 3}).is_ok)
 
 
 if __name__ == "__main__":
