@@ -46,7 +46,7 @@ const LONG_CATALOGUE: InstrumentSummary[] = Array.from({ length: 150 }, (_, inde
 }));
 
 /** Hauteur fixe d'une ligne de la liste (InstrumentList), compacte sur écran large (EXT-226). */
-const ROW_HEIGHT_PX = 68;
+const ROW_HEIGHT_PX = 36;
 /** Les pages du catalogue (100 lignes), pas celles de la veille des marchés (5 lignes, EXT-226). */
 function isCataloguePage(url: URL): boolean {
   return url.searchParams.get("size") === "100";
@@ -146,10 +146,11 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     for (const header of [
       "Instrument",
       "Dernier cours",
+      // L'unité suit le cours ; la source et son délai ont leur colonne (EXT-242)
+      "Source",
       "Variation",
       "Place de cotation",
       "Secteur",
-      "Devise",
     ]) {
       expect(
         within(table).getByRole("button", { name: `C'est quoi : ${header} ?` }),

@@ -220,7 +220,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     await renderAppAt("/markets/KO");
 
     const card = await screen.findByRole("region", { name: "Cotation" });
-    expect(await within(card).findByText("91,62")).toBeInTheDocument();
+    expect(await screen.findByText("91,62")).toBeInTheDocument();
     expect(within(card).getByText("Réel différé")).toBeInTheDocument();
     // 13:45 UTC = 14:45 à Tunis ; reçu à 14:00:01 UTC = 15:00:01. Yahoo ne publie pas le délai
     // du NYSE : l'écran le dit et donne l'heure du cours
@@ -260,7 +260,7 @@ describe("Paires du dinar : cours officiel de la BCT (ADR-010)", () => {
     await renderAppAt("/markets/USDTND");
 
     const card = await screen.findByRole("region", { name: "Cotation" });
-    expect(await within(card).findByText("2,9997")).toBeInTheDocument();
+    expect(await screen.findByText("2,9997")).toBeInTheDocument();
     expect(card).toHaveTextContent(
       "Cours officiel de la Banque centrale de Tunisie, journée du 26/10/2026",
     );

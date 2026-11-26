@@ -41,7 +41,7 @@ export function InstrumentOverview({
         </div>
         <QuietCardsContext value={true}>
           <div className="grid min-w-0 gap-6 md:grid-cols-2 xl:col-span-4 xl:grid-cols-1">
-            <InstrumentQuoteCard instrument={instrument} hasDayFigures={false} />
+            <InstrumentQuoteCard instrument={instrument} hasDayFigures={false} hasPrice={false} />
             <PriceAlertCard symbol={instrument.symbol} currency={instrument.currency} />
             <TradingHoursCard market={instrument.market} />
           </div>

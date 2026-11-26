@@ -34,7 +34,7 @@ export function InstrumentBarQuote({
       data-instrument-quote={isLarge ? "header" : "bar"}
       className={
         isLarge
-          ? "flex flex-wrap items-baseline gap-x-3 gap-y-1 text-base [&_[data-generated-at]]:text-3xl"
+          ? "flex flex-wrap items-baseline gap-x-3 gap-y-1 text-base [&_[data-generated-at]]:text-quote"
           : "flex items-baseline gap-2 text-sm"
       }
     >

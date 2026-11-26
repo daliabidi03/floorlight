@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 
+import { CardHint } from "@/shared/ui/CardHint";
+
 /**
- * Un chiffre de la vue d'ensemble des marchés (EXT-231) : libellé, valeur en chiffres à chasse
- * fixe, une ligne de contexte au plus, et sa bulle ⓘ s'il en a une.
+ * Un chiffre de la vue d'ensemble des marchés (EXT-231) : libellé et valeur en chiffres à chasse
+ * fixe ; son contexte, ou sa propre bulle, derrière ⓘ.
  */
 export function OverviewFigure({
   label,
@@ -12,19 +14,18 @@ export function OverviewFigure({
 }: {
   label: string;
   value: string;
-  context?: ReactNode;
+  context?: string;
   info?: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 px-4 py-3">
-      {/* Les valeurs restent alignées : chaque libellé a au moins la hauteur de sa bulle ⓘ, et deux
-          lignes sur la rangée de huit (« Matières premières » y tient sur deux) */}
-      <dt className="flex min-h-6 items-start gap-1 text-xs text-text-muted xl:min-h-[2lh]">
+    // Une bande de 56 px au plus (EXT-242, B.4) : le libellé et la valeur ; la phrase de contexte
+    // derrière ⓘ, à côté du libellé (la bulle de la page la remplace quand elle existe)
+    <div className="flex min-w-0 flex-col justify-center gap-0.5 px-3 py-2">
+      <dt className="flex items-center gap-1 text-xs whitespace-nowrap text-text-muted">
         {label}
-        {info}
+        {info ?? (context !== undefined && <CardHint title={label} text={context} />)}
       </dt>
-      <dd className="font-numeric text-xl leading-tight text-text">{value}</dd>
-      {context !== undefined && <dd className="text-xs text-text-muted">{context}</dd>}
+      <dd className="font-numeric text-lg leading-tight text-text">{value}</dd>
     </div>
   );
 }

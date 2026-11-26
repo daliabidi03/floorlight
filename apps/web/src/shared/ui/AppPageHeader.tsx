@@ -32,6 +32,7 @@ export function AppPageHeader({
   children,
   isEntityTitle,
   purpose,
+  note,
   hasImage,
 }: {
   title: ReactNode;
@@ -47,6 +48,8 @@ export function AppPageHeader({
   children: ReactNode;
   isEntityTitle: boolean;
   purpose: string | undefined;
+  /** Une indication de la page sur la ligne d'objectif (l'heure des cours d'un écran de marché). */
+  note?: ReactNode;
   hasImage: boolean;
 }) {
   // Le fil d'Ariane seulement s'il apporte plus que la rubrique : un lien vers la page parente
@@ -103,11 +106,14 @@ export function AppPageHeader({
           )}
         </div>
         {/* La vignette de la page sous le grand écran ; à partir de 1 280 px, la bande de 64 px à droite */}
-        <PagePurpose
-          className="text-sm [&_img]:size-10 xl:[&_img]:hidden"
-          purpose={purpose}
-          hasImage={hasImage}
-        />
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+          <PagePurpose
+            className="text-sm [&_img]:size-10 xl:[&_img]:hidden"
+            purpose={purpose}
+            hasImage={hasImage}
+          />
+          {note}
+        </div>
         {children}
       </div>
       {hasImage && <HeaderImage />}

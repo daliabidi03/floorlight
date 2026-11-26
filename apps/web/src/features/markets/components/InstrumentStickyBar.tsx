@@ -13,7 +13,14 @@ import { WatchButton } from "./WatchButton";
  * son dernier cours, sa variation et l'origine du cours, et les actions « Suivre » et « Trader »,
  * à portée pendant tout le défilement, téléphone compris.
  */
-export function InstrumentStickyBar({ instrument }: { instrument: InstrumentDetail }) {
+export function InstrumentStickyBar({
+  instrument,
+  isQuoteShown = true,
+}: {
+  instrument: InstrumentDetail;
+  /** Faux tant que l'en-tête de la fiche, qui montre déjà le cours, est à l'écran (EXT-242). */
+  isQuoteShown?: boolean;
+}) {
   const { hasPermission } = useCurrentUser();
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -29,7 +36,7 @@ export function InstrumentStickyBar({ instrument }: { instrument: InstrumentDeta
             {instrument.name}
           </span>
         </span>
-        <InstrumentBarQuote instrument={instrument} />
+        {isQuoteShown && <InstrumentBarQuote instrument={instrument} />}
       </div>
       <div className="flex flex-wrap items-start gap-2">
         <WatchButton symbol={instrument.symbol} />

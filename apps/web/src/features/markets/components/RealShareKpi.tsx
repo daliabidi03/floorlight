@@ -17,8 +17,8 @@ export function RealShareKpi({ realShare }: { realShare: number | null }) {
     <OverviewFigure
       label="Valeurs réelles"
       value={realShare === null ? "—" : formatRate(realShare, 1)}
+      // La bulle dit les trois sortes de valeurs réelles (officielles, différées, calculées)
       info={<InfoBubble code="data-mode" label="Valeurs réelles" context={REAL_EXPLANATION} />}
-      context="Officielles, différées ou calculées"
     />
   );
 }
