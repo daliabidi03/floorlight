@@ -5,20 +5,33 @@
 
 ---
 
-## 25/11/2026 (soir) — EXT-241 : stabiliser Floorlight avant la soutenance (en cours)
+## 26/11/2026 — EXT-241 : stabiliser Floorlight avant la soutenance
 
-Demande : [`docs/demandes/2026-11-25-ext241.md`](demandes/2026-11-25-ext241.md). Décisions : ADR-108. Registre de la visite : [`docs/audit/ext241/visite.md`](audit/ext241/visite.md).
+Demande : [`docs/demandes/2026-11-25-ext241.md`](demandes/2026-11-25-ext241.md). Décisions : ADR-108. Registre de la visite : [`docs/audit/ext241/visite.md`](audit/ext241/visite.md). Rapport : [`docs/rapport/rapport-ext241.md`](rapport/rapport-ext241.md).
 
 ### Fait
 
-- Partie A, visite : script [`docs/audit/ext241/preuves/visite.mjs`](audit/ext241/preuves/visite.mjs) et analyse [`analyse.py`](audit/ext241/preuves/analyse.py) ; 84 pages, six rôles, 1 440 / 1 024 / 390 px (≈ 460 visites).
-- Partie B commencée sur trois branches empilées (`fix/ext241-donnees`, `fix/ext241-textes`, `fix/ext241-ecrans`), chaque défaut avec un test qui le reproduit d'abord.
-- Partie C commencée dans un worktree (`perf/ext241-charge`) : logos servis par Nginx, un seul calcul à la fois des signaux et des courbes, renouvellement de session qui ne déconnecte plus sur un 504.
+- Partie A, visite : script [`docs/audit/ext241/preuves/visite.mjs`](audit/ext241/preuves/visite.mjs) et analyse [`analyse.py`](audit/ext241/preuves/analyse.py) ; 84 pages, six rôles, 1 440 / 1 024 / 390 px (451 visites) ; regard neuf du sous-agent n° 1 (« membre du jury »).
+- Partie B, trois PR fusionnées une à une : données (#105), textes (#106), écrans (#107). Chaque défaut avec un test qui le reproduisait d'abord.
+- Partie C, PR #108 : la plateforme tient 30 sessions (0 × 429, 0 × 504, 0 × 5xx, 0 délai PostgreSQL ; 458, 43, 76 et 155 avant). Relecture du sous-agent n° 2, deux fois.
+- Partie D, PR `fix/ext241-composants` : composants communs, notes restées sous 8 (voir l'entrée de fusion ci-dessous).
+
+### Preuve de fusion (règle temporaire, ADR-032 D1)
+
+| PR | Fusion | Commit vérifié | Vérifications locales | Série réelle | Garde | Lighthouse (médiane de 3, téléphone) |
+|---|---|---|---|---|---|---|
+| #105 données | `b628c190` | `9b598fc8` | lint, types, tests, parcours d'interface : 0 | 305 + 1 échec (Francfort, hors PR) rejoué 1/1 ; budget de requêtes 8/8 | 0 | tableau de bord ≥ 90, marchés 84, accueil 89 (`main` : 89 et 83) |
+| #106 textes | `55862e99` | `85880307` | 0 / 0 / 0 / 0 | 305 + 1 échec (Dali cite le guide au lieu de la page, hors PR) rejoué 3/3 ; budget 8/8 | 0 | tableau de bord ≥ 90, accueil 90, à propos 86 (`main` 86 à 88) |
+| #107 écrans | `81f98175` | `8b18601f` | lint et types sur `d6e922e8`, tests 0 sur `8b18601f`, parcours 464 | 314/314 | 0 | tableau de bord 94, accueil 90, marchés 83 (`main` 84) |
+| #108 charge | `249ce178` | `e27f20c6` | 0 / 0 / 0 / 0 (Vitest 1 942, parcours 464) | 314/314 | 0 | tableau de bord 95, marchés 94, stratégies 98, Agent IA 93, accueil 90 |
 
 ### Problèmes rencontrés
 
 - Un autre projet de la machine (simulateur iOS, Maestro, `xcodebuild`, `vite build`) a porté la charge à 357, mémoire d'échange presque pleine : visite ralentie, tests Vitest en échec d'attente (rejoués seuls, verts), 504 du gateway.
 - Sous cette charge, `/auth/refresh` a répondu 504 et la session de l'analyste s'est fermée : défaut corrigé (V-16) ; visite de l'analyste rejouée.
+- Disque plein pendant l'extraction de l'image ai-service : `docker builder prune --all -f` a libéré 12,7 Go ; le cache de construction est désormais purgé après chaque famille.
+- Nginx en boucle de redémarrage pendant 7 minutes (regex non citée) : retour à l'image `retour-ext241d`, regex citée, test de CI ajouté (`infra/ci/test_nginx_template.py`).
+- Une commande de vérification lancée dans le mauvais dossier a réappliqué une ancienne entrée de `git stash` (captures des rôles du 19/11) sur le worktree : captures remises à leur version du commit, entrée restée dans la pile, aucun travail perdu.
 
 ---
 

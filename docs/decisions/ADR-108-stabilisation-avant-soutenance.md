@@ -71,6 +71,8 @@ Toute réponse non réussie de `/auth/refresh` fermait la session et effaçait s
 - **Logos** : servis à `/logos/{symbole}` par Nginx depuis un cache partagé (1 jour, verrou de cache), qui relaie au gateway la route publique au premier passage seulement. Ils ne passent plus par le quota par adresse IP du gateway (une classe derrière un même NAT) et ne comptent plus parmi les requêtes `/api`. La route publique `/api/v1/market/public/logos/{s}` reste (c'est elle que Nginx relaie). Option écartée : retirer la route du limiteur du gateway, qui l'aurait laissée sans protection.
 - **Signaux de l'IA** : le cache de 10 minutes existait, mais trente demandes simultanées sur un même instrument relançaient chacune le calcul (Isolation Forest et LIME) : un verrou par instrument fait attendre les suivantes, deux instruments se calculent en parallèle.
 - **Courbe de performance** : core-api garde une minute la courbe d'une requête identique (mêmes états de fin de journée, même devise, même capital de départ) et n'appelle market-engine qu'une fois à la fois pour elle. Un nouvel ordre change la requête, donc la courbe. Option écartée : un cache « par jour », qui aurait figé la dernière clôture de la journée.
+- **Tableau de bord** (AUD-13) : la seconde rangée (valeur du portefeuille, répartition, carte des variations) se lit à l'approche, comme les autres sections différées de l'application ; le premier écran n'envoie plus que ses propres requêtes. Les parcours qui lisent cette rangée la font d'abord défiler. Option écartée : regrouper les lectures dans un point d'API « tableau de bord », nouvelle API hors du périmètre d'une stabilisation.
+- **Renouvellement de session** : voir D10 ; il fait partie de la tenue sous charge (un 504 passager ne déconnecte plus).
 
 ## D12 — Composants communs (partie D)
 
@@ -80,6 +82,13 @@ Toute réponse non réussie de `/auth/refresh` fermait la session et effaçait s
 - **Explication d'une décision** : barres neutres en deux teintes de la palette des séries (plus de gris « désactivé »), axe zéro marqué, contributions toujours signées.
 - **Tableaux** : un tri initial marqué sur sa colonne (Suivi des apprenants : le plus récemment actif en tête) ; titres de colonnes de texte sur une ligne.
 - **Deux bulles d'aide côte à côte** : 16 px entre elles, leurs zones de 40 px ne se chevauchent plus (axe `target-size`).
+- **Ligne choisie d'un tableau** : le filet vert est posé par le tableau au bord de sa première cellule, et le fond couvre aussi la colonne figée ; posé par l'écran dans la cellule, il flottait à 8 px du bord (Mes analyses).
+- **Dictionnaire des colonnes** (Mes analyses) : le volet replié commun et sa flèche, plus le triangle du navigateur.
+- **Nombres de la fiche du modèle** : « 40 000 pas d'entraînement », milliers séparés (Agent IA, duel des scénarios) ; la graine reste un code.
+- **Lecture de la demande** : « journal » et « filtres » ne sont nommés ni dans le rapport EXT-239 § 7 ni dans le rapport EXT-236-R2 § 11. Choix le plus prudent : « journal » désigne les tableaux de type journal (tri initial, titres sur une ligne, ligne choisie), « filtres » la barre de filtres et le dictionnaire de Mes analyses. Rien d'autre n'est changé dans ces composants.
+- **Critique n° 3** (captures seules, deux itérations) : colonne de phrases de 16 rem au moins dans un tableau ; fondu au bord des onglets cachés ; graduations des graphiques en 12 px ; filet et fondus de la barre latérale ; barre du haut où la recherche cède la place à l'emplacement (V-15) ; résultat d'une prédiction en tête de son aperçu ; action principale de l'Arène sur toute la largeur sous 1 024 px. Gardés, avec raison : la configuration de l'Agent IA en tête sur une colonne (décalage de 0,338 mesuré quand elle bougeait), le lien d'en-tête « Salle des jeux » (emplacement commun), les cadres du résumé de Mes analyses.
+- **Gardés, hors application** : le schéma de « À propos » (texte en 11 px dans un dessin mis à l'échelle, page publique gardée identique) ; la pastille du nombre de notifications (10 px, masquée aux lecteurs d'écran, le nombre est dans le nom de la cloche).
+- **Gardé** : l'échelle de la courbe de l'Agent IA (80 à 140 pour des valeurs de 96 à 140) suit les nombres ronds du graphique commun, utilisé par toutes les courbes ; la changer pour une page déplacerait toutes les autres.
 
 ## D13 — Ce que le regard neuf a fait changer, et ce qu'il n'a pas fait changer
 
@@ -93,3 +102,35 @@ Le sous-agent « membre du jury » (captures et textes seuls) a relevé 48 point
 ## D14 — Vérifier une PR sur une machine chargée
 
 `task check` construit toutes les images à la fin : avec 12 Go libres, les images d'IA (2,6 Go chacune) ne tiennent pas en même temps. Chaque PR passe donc lint, types, tests unitaires et d'intégration et parcours d'interface (`task lint`, `typecheck`, `test`, `test:e2e`), puis ses seules familles d'images sont construites une à une, au-dessus de 10 Go libres, avec `docker builder prune -f` entre deux (règle de la journée du 12/11/2026, appliquée la nuit pour la même raison de disque). La série réelle complète, la garde de provenance et Lighthouse suivent sur la plateforme mise à jour, comme le demande ADR-032.
+
+## D15 — La règle n° 1 de nouveau tenue sur la Formation (régression d'EXT-239)
+
+Les vérifications de la première PR ont trouvé 13 audits de densité en échec, reproduits tels quels sur `main` (PR n° 104) : Académie, Arène (concours, défis, classement d'un concours) et Salle des jeux dépassaient 120 mots au premier écran ou des phrases de 15 mots, et deux textes se chevauchaient dans la Salle des jeux à 768 et 390 px (un résumé coupé à deux lignes dont la troisième ligne, cachée, passait sur « Perte maximale autorisée »). Corrigé à la cause, sans retirer ce qu'EXT-239 a demandé (règle D0) :
+
+- **Volets repliés**, forme déjà employée pour « Comment apprendre ici » (EXT-113) : « Réussir un niveau » (Salle des jeux) et « Calcul du score » (Arène). Leur contenu est entier, ouvert d'un clic ou au clavier.
+- **Résumé d'un niveau verrouillé** affiché en entier, plus jamais coupé.
+- **Phrases raccourcies** ou coupées en deux ; la règle des badges derrière ⓘ.
+- **Résumés écrits par le serveur** (leçons, parcours, fiches) marqués comme contenu, comme le prévoit ADR-065 D4.
+
+Option écartée : relever le budget de 120 mots ou exclure ces pages de l'audit, ce qui aurait affaibli un contrôle.
+
+Le corpus de Dali de `main` n'avait pas non plus l'ADR-106 (`test_dali_corpus` en échec sur `main`) : régénéré, l'évaluation de Dali reste au-dessus de ses seuils.
+
+## D16 — Une transaction ne tient jamais une connexion pendant un appel à un autre service (AUD-21)
+
+La mesure « avant » (30 sessions, 5 minutes) a montré le pool de PostgreSQL de core-api plein (10 actives, 30 à 35 en attente) et 76 réponses 500 sur des pages sans rapport : la performance d'un portefeuille lisait la base puis appelait market-engine **dans la même transaction**. La base est désormais lue dans une transaction courte, et market-engine est appelé après. Option écartée : agrandir le pool, qui aurait seulement déplacé l'attente vers PostgreSQL.
+
+La lecture courte est **répétable** (`REPEATABLE_READ`) : le journal, les positions et le réalisé décrivent le même état même si un ordre passe entre deux requêtes. En lecture seule, PostgreSQL ne refuse jamais une telle transaction (relecture n° 2).
+
+**Limite connue, gardée** : le rapport hebdomadaire est produit dans une transaction d'écriture du module `reporting`, qui englobe la lecture de la courbe ; la connexion y reste tenue pendant l'appel à market-engine. Ce chemin est rare (une production par portefeuille et par semaine, puis le rapport est rangé) et hors du parcours sous charge. Le restructurer toucherait un autre module juste avant la soutenance : noté au rapport comme point ouvert.
+
+## D17 — Le catalogue complet attend le premier affichage, sauf pour écrire un prix (AUD-12)
+
+Sur Marchés, l'élément le plus grand (le texte d'en-tête) est peint en 0,4 s, mais Lighthouse le comptait à 3,9 s sur téléphone : la liste de suivi de la barre latérale et les logos lisaient le catalogue complet (plus de 1 000 instruments, 390 Ko, jamais en cache) avant ce premier affichage, et le réseau simulé de Lighthouse l'ajoutait au temps du plus grand affichage. Le catalogue est désormais lu une image après le premier affichage (`useHasPainted`, le schéma d'EXT-233).
+
+Deux exceptions, pour que rien ne change sous les yeux : le pas de cotation et le fournisseur d'un cours (positions, journal, ordres) sont lus sans attendre, et une liste de suivi ne montre un cours qu'une fois son pas connu (un squelette en attendant : « 1,08 » ne devient pas « 1,0832 »). Option écartée : un catalogue réduit, qui aurait demandé un nouveau contrat d'API (aucune fonctionnalité nouvelle).
+
+Sur le tableau de bord, l'attente du premier écran avant d'observer les blocs différés est bornée à 2 s, et un bloc en attente montre un squelette : sous charge, une lecture lente ne laisse plus une zone vide (relecture n° 2).
+
+Deux défauts du report du tableau de bord, trouvés par la mesure à 390 px et corrigés : au premier rendu, aucune lecture n'est encore partie, et « plus aucune lecture » était vrai d'emblée (le compte n'est cru qu'une fois l'écran peint) ; la période par défaut n'étant jamais vide, le bloc de la courbe se croyait toujours demandé par le lien (seul « ?periode= » le demande). Le premier écran d'un téléphone passe de 14 à 13 requêtes ; la cible de 10 n'est pas atteinte, car les 13 lectures restantes servent toutes un élément visible tout en haut (décision : ne rien retirer, règle D0 ; pas de nouvelle route d'agrégation).
+
