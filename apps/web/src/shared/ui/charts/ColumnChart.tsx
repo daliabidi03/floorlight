@@ -156,7 +156,7 @@ export function ColumnChart({
                 y={yOf(tick)}
                 textAnchor="end"
                 dominantBaseline="middle"
-                className="fill-text-muted font-numeric text-[11px]"
+                className="fill-text-muted font-numeric text-xs"
               >
                 {formatValue(tick)}
               </text>
@@ -208,7 +208,7 @@ export function ColumnChart({
                     x={x + band / 2}
                     y={baseline + AXIS_LABEL_OFFSET}
                     textAnchor="middle"
-                    className="fill-text-muted font-numeric text-[11px]"
+                    className="fill-text-muted font-numeric text-xs"
                   >
                     {column.axisLabel}
                   </text>

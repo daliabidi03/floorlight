@@ -190,6 +190,30 @@ describe("DataTable", () => {
     simulateWideScreen();
   });
 
+  it("garde à une colonne de phrases assez de largeur pour ne pas passer à un mot par ligne (EXT-241, partie D)", () => {
+    simulateWideScreen();
+    render(
+      <DataTable
+        caption="Instruments"
+        columns={[
+          ...COLUMNS,
+          { key: "why", header: "Pourquoi", isSentence: true, render: () => "Une phrase entière." },
+        ]}
+        rows={ROWS}
+        getRowId={(row) => row.symbol}
+        emptyState={<EmptyState title="Aucun instrument" description="Rien à afficher." />}
+      />,
+    );
+
+    // Le tableau défile de côté (ombre de bord) plutôt que d'écraser la phrase
+    expect(screen.getByRole("columnheader", { name: "Pourquoi" })).toHaveClass("min-w-64");
+    const firstRow = screen.getAllByRole("row")[1];
+    if (firstRow === undefined) {
+      throw new Error("ligne introuvable");
+    }
+    expect(within(firstRow).getAllByRole("cell").at(-1)).toHaveClass("min-w-64");
+  });
+
   it("marque la ligne choisie au bord du tableau, pas dans sa cellule (EXT-241, partie D)", () => {
     simulateWideScreen();
     render(

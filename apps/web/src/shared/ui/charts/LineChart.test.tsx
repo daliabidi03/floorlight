@@ -105,7 +105,8 @@ describe("graphique en courbes", () => {
     const grid = container.querySelector("line[x1][x2]:not([x1='0'])");
     const plotRight = Number(grid?.getAttribute("x2"));
     // Les dates sont les libellés posés le plus bas, sous l'axe (les valeurs sont à gauche)
-    const smallTexts = [...container.querySelectorAll("text.text-\\[11px\\]")];
+    // Les graduations sont en 12 px depuis EXT-241 (partie D)
+    const smallTexts = [...container.querySelectorAll("text.text-xs")];
     const axisY = Math.max(...smallTexts.map((text) => Number(text.getAttribute("y"))));
     const dateLabels = smallTexts.filter((text) => Number(text.getAttribute("y")) === axisY);
     expect(dateLabels.length).toBeGreaterThan(2);

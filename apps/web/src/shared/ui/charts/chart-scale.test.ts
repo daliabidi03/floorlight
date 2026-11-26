@@ -76,7 +76,8 @@ describe("libellés de l'axe des dates", () => {
 describe("axisLabelSpace (lot E)", () => {
   it("laisse assez de place à gauche pour la plus longue étiquette de l'axe", () => {
     // « 18 750,00 » : 9 caractères de 7 px et 8 px d'écart, au-delà des 64 px d'avant
-    expect(axisLabelSpace(["18 600,00", "18 750,00"], 8, 64)).toBe(71);
+    // Graduations en 12 px depuis EXT-241 (partie D) : 9 caractères de 7,5 px, plus l'écart
+    expect(axisLabelSpace(["18 600,00", "18 750,00"], 8, 64)).toBe(75.5);
     expect(axisLabelSpace(["4,0 %", "5,0 %"], 8, 64)).toBe(64);
     expect(axisLabelSpace([], 8, 64)).toBe(64);
   });

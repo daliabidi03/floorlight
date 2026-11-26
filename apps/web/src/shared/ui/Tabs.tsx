@@ -2,7 +2,17 @@ import { Tabs as RadixTabs } from "radix-ui";
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
-import { edgeShadowOf, useScrollEdges } from "@/shared/lib/use-scroll-edges";
+import { type HiddenSide, hiddenSideOf, useScrollEdges } from "@/shared/lib/use-scroll-edges";
+
+/**
+ * Le bord derrière lequel des onglets restent cachés s'efface en fondu : une ombre intérieure ne se
+ * voyait pas sur le fond sombre, et l'onglet suivant semblait manquer (EXT-241, partie D).
+ */
+const EDGE_FADES: Record<HiddenSide, string> = {
+  gauche: "[mask-image:linear-gradient(to_right,transparent,black_3rem)]",
+  droite: "[mask-image:linear-gradient(to_left,transparent,black_3rem)]",
+  deux: "[mask-image:linear-gradient(to_right,transparent,black_3rem,black_calc(100%-3rem),transparent)]",
+};
 
 export interface TabItem<T extends string = string> {
   value: T;
@@ -64,7 +74,7 @@ export function Tabs<T extends string = string>({
   isLarge = false,
 }: TabsProps<T>) {
   const list = useRef<HTMLDivElement>(null);
-  const edges = useScrollEdges(list, items.length);
+  const hiddenSide = hiddenSideOf(useScrollEdges(list, items.length));
   const isSticky = stickyTopClassName !== undefined;
   useEffect(() => {
     const row = list.current;
@@ -86,10 +96,11 @@ export function Tabs<T extends string = string>({
     <RadixTabs.List
       ref={list}
       aria-label={label}
+      data-hidden-tabs={hiddenSide}
       className={classNames(
         "relative flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]",
         !isSticky && "border-b border-border",
-        edgeShadowOf(edges),
+        hiddenSide !== undefined && EDGE_FADES[hiddenSide],
       )}
     >
       {items.map((item) => (

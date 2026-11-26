@@ -87,12 +87,12 @@ export function AiAgentPage() {
           </p>
         </div>
         {/* L'espace de travail (EXT-233, EXT-236 ; composition de l'image 2, EXT-236-R2) : à gauche,
-            la configuration du modèle et les entraînements précédents, collants (22 %) ; au centre
-            (53 %), la performance comparée (verdict, règle du régime, courbe, barres, mesures), le
-            cours et le comportement selon le marché ; à droite (25 %), l'analyse du modèle (fiche,
+            la configuration du modèle et les entraînements précédents, collants (26 %) ; au centre
+            (47 %), la performance comparée (verdict, règle du régime, courbe, barres, mesures), le
+            cours et le comportement selon le marché ; à droite (27 %), l'analyse du modèle (fiche,
             explicabilité, limites) ; dessous, la provenance, puis le journal et l'explication de la
             décision choisie. */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,23fr)_minmax(0,52fr)_minmax(0,25fr)]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,26fr)_minmax(0,47fr)_minmax(0,27fr)]">
           {/* Le formulaire reste en tête sur téléphone : l'entraînement n'est lu qu'après le premier
               affichage, et le déplacer à son arrivée faisait sauter toute la page (CLS 0,338) */}
           <div
@@ -135,7 +135,8 @@ export function AiAgentPage() {
                   options={ALGORITHMS}
                   className="w-full"
                 />
-                <AgentMethodCard algorithm={algorithm} />
+                {/* L'action juste sous ses réglages, dans le premier écran ; l'explication de la
+                    méthode ensuite (EXT-241, partie D) */}
                 <Button
                   type="submit"
                   className="w-full justify-center"
@@ -143,6 +144,7 @@ export function AiAgentPage() {
                 >
                   {training.isStarting ? "Envoi…" : "Entraîner"}
                 </Button>
+                <AgentMethodCard algorithm={algorithm} />
               </form>
               {training.problem !== null && (
                 <div className="mt-4">

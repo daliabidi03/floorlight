@@ -323,7 +323,7 @@ export function LineChart({
                     y={yOf(tick)}
                     textAnchor="end"
                     dominantBaseline="middle"
-                    className="fill-text-muted font-numeric text-[11px]"
+                    className="fill-text-muted font-numeric text-xs"
                   >
                     {formatAxisValue(tick)}
                   </text>
@@ -342,7 +342,7 @@ export function LineChart({
                   x={x}
                   y={baseline + AXIS_LABEL_OFFSET}
                   textAnchor={anchor}
-                  className="fill-text-muted font-numeric text-[11px]"
+                  className="fill-text-muted font-numeric text-xs"
                 >
                   {label}
                 </text>

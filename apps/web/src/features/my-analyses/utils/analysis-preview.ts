@@ -136,14 +136,7 @@ export function previewGroups(entry: AnalysisEntry, sources: AnalysisSources): P
       }
       const { prediction } = analysis;
       return [
-        {
-          title: "Au moment de l'analyse",
-          figures: [
-            { label: "Dernier cours", value: money(prediction.lastClose, prediction.currency) },
-            { label: "Séance", value: formatDate(prediction.lastDay) },
-            { label: "Horizon", value: `${String(prediction.horizonSessions)} séances` },
-          ],
-        },
+        // Le résultat d'abord, écrit en grands chiffres ; le cours de départ ensuite (EXT-241, partie D)
         {
           title: "Prévision",
           figures: [
@@ -153,6 +146,14 @@ export function previewGroups(entry: AnalysisEntry, sources: AnalysisSources): P
               value: `${formatPercent(prediction.lowerChange)} à ${formatPercent(prediction.upperChange)}`,
             },
             { label: "Référence naïve", value: formatPercent(prediction.baselineChange) },
+          ],
+        },
+        {
+          title: "Au moment de l'analyse",
+          figures: [
+            { label: "Dernier cours", value: money(prediction.lastClose, prediction.currency) },
+            { label: "Séance", value: formatDate(prediction.lastDay) },
+            { label: "Horizon", value: `${String(prediction.horizonSessions)} séances` },
           ],
         },
         {

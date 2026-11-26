@@ -86,6 +86,15 @@ function firstCellEdgeOf(isSelected: boolean, hasStickyFirstColumn: boolean): st
   return hasStickyFirstColumn && "shadow-[1px_0_0_var(--border)]";
 }
 
+/**
+ * Une phrase garde 16 rem au moins : dans un tableau étroit, elle passait à un mot par ligne et
+ * chaque ligne prenait huit lignes de haut. Le tableau défile alors de côté, son ombre de bord le
+ * signale (EXT-241, partie D).
+ */
+function sentenceWidthOf<Row>(column: DataTableColumn<Row>): string | false {
+  return column.isSentence === true && "min-w-64";
+}
+
 export type SortDirection = "ascending" | "descending";
 
 export interface SortState {
@@ -224,6 +233,7 @@ export function DataTable<Row>({
                             : // Un titre de colonne de texte tient sur une ligne : le tableau défile
                               // plutôt que de doubler la hauteur de son en-tête (EXT-241, partie D)
                               "text-left whitespace-nowrap",
+                          sentenceWidthOf(column),
                           hasStickyFirstColumn && columnIndex === 0 && "left-0 z-20",
                         )}
                       >
@@ -270,6 +280,7 @@ export function DataTable<Row>({
                             "py-2 text-text",
                             isDense ? "px-2" : "px-4",
                             column.isNumeric === true ? "text-right font-numeric" : "text-left",
+                            sentenceWidthOf(column),
                             hasStickyFirstColumn && columnIndex === 0 && "sticky left-0 z-10",
                             hasStickyFirstColumn &&
                               columnIndex === 0 &&

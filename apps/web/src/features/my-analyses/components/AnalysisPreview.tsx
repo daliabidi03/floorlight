@@ -274,14 +274,18 @@ function GroupGrid({
           <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border @md:grid-cols-2 @2xl:grid-cols-3">
             {headline.figures.map((figure, rank) => (
               // La première valeur est le résultat de l'analyse, plus grande ; les suivantes, ses
-              // références ou ses compléments
+              // références ou ses compléments. Sur deux colonnes, un nombre impair de valeurs
+              // laissait une case vide : le résultat prend alors toute la ligne (EXT-241, partie D)
               <div
                 key={figure.label}
-                className={
-                  rank === 0
-                    ? "flex min-w-0 flex-col gap-1 bg-surface-2 px-4 pt-3.5 pb-3"
-                    : "flex min-w-0 flex-col gap-1 bg-surface-1 px-4 pt-3.5 pb-3"
-                }
+                className={classNames(
+                  "flex min-w-0 flex-col gap-1 px-4 pt-3.5 pb-3",
+                  rank === 0 ? "bg-surface-2" : "bg-surface-1",
+                  rank === 0 &&
+                    headline.figures.length % 2 === 1 &&
+                    headline.figures.length > 1 &&
+                    "@md:col-span-2 @2xl:col-span-1",
+                )}
               >
                 <dt className="text-xs text-text-muted">{figure.label}</dt>
                 <dd
@@ -293,22 +297,33 @@ function GroupGrid({
                 >
                   {figure.value}
                 </dd>
-                {/* Le trait sous le chiffre (image 3) : sous le résultat principal, vert s'il
-                    commence par « + », rouge par « − » ; neutre sous ses références (critique du
-                    24/11/2026 : du vert partout se lisait « bon » partout) ; le signe reste écrit */}
-                <span
-                  aria-hidden="true"
-                  className={classNames(
-                    "mt-1 h-0.5 w-10 rounded-full",
-                    rank === 0 ? underlineOf(figure.value) : "bg-border",
-                  )}
-                />
+                {/* Le trait sous le chiffre (image 3) : sous le résultat principal seul, vert s'il
+                    commence par « + », rouge par « − » (critique du 24/11/2026 : du vert partout se
+                    lisait « bon » partout). Un trait gris sous les autres se lisait comme un
+                    chargement oublié : plus de trait sans signe (EXT-241, partie D) */}
+                {rank === 0 && underlineOf(figure.value) !== "bg-border" && (
+                  <span
+                    aria-hidden="true"
+                    className={classNames(
+                      "mt-1 h-0.5 w-10 rounded-full",
+                      underlineOf(figure.value),
+                    )}
+                  />
+                )}
               </div>
             ))}
           </dl>
         </section>
       )}
-      <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2 @3xl:grid-cols-3">
+      {/* Un groupe seul prend toute la largeur : à côté d'une case vide, il laissait la moitié du
+          panneau sans contenu (EXT-241, partie D) */}
+      <div
+        className={classNames(
+          "grid grid-cols-1 gap-4",
+          rest.length > 1 && "@lg:grid-cols-2",
+          rest.length > 2 && "@3xl:grid-cols-3",
+        )}
+      >
         {rest.map((group) => (
           <section
             key={group.title}

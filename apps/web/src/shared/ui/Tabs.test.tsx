@@ -54,6 +54,18 @@ describe("Tabs", () => {
     expect(screen.getByText("Cinq séances")).toBeInTheDocument();
   });
 
+  it("dit qu'il reste des onglets à voir par un fondu au bord, visible sur tout fond (EXT-241, partie D)", () => {
+    // Quatre onglets plus larges que leur rangée, au début du défilement
+    vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(4 * TAB_WIDTH_PX);
+
+    render(<Tabs label="Période" items={ITEMS} />);
+
+    expect(screen.getByRole("tablist", { name: "Période" })).toHaveAttribute(
+      "data-hidden-tabs",
+      "droite",
+    );
+  });
+
   it("ramène l'onglet ouvert dans sa rangée sans jamais faire défiler la page", () => {
     const scrolledTo = vi.spyOn(Element.prototype, "scrollLeft", "set");
 
