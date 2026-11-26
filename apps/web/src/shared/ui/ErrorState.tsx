@@ -1,6 +1,7 @@
 import { RefreshCw, TriangleAlert } from "lucide-react";
 
 import { Button } from "./Button";
+import { CopyReferenceButton } from "./CopyReferenceButton";
 
 interface ErrorStateProps {
   title?: string;
@@ -28,11 +29,7 @@ export function ErrorState({
         {title}
       </p>
       <p className="text-sm text-text">{message}</p>
-      {correlationId != null && (
-        <p className="text-xs text-text-muted">
-          Référence : <span className="font-numeric">{correlationId}</span>
-        </p>
-      )}
+      {correlationId != null && <CopyReferenceButton reference={correlationId} />}
       {onRetry !== undefined && (
         <Button
           variant="secondary"

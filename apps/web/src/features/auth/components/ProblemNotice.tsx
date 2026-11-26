@@ -1,4 +1,5 @@
 import type { ProblemDetails } from "@/shared/lib/api/problem";
+import { CopyReferenceButton } from "@/shared/ui/CopyReferenceButton";
 import { Notice } from "@/shared/ui/Notice";
 
 /** Erreur renvoyée par l'API, avec la liste des règles enfreintes et la référence de la requête. */
@@ -14,8 +15,8 @@ export function ProblemNotice({ problem, title }: { problem: ProblemDetails; tit
         </ul>
       )}
       {problem.correlationId !== null && (
-        <p className="mt-1 text-xs text-text-muted">
-          Référence : <span className="font-numeric">{problem.correlationId}</span>
+        <p className="mt-1">
+          <CopyReferenceButton reference={problem.correlationId} />
         </p>
       )}
     </Notice>

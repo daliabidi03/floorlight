@@ -17,6 +17,30 @@ export interface ProblemDetails {
 
 const UNREACHABLE_MESSAGE =
   "La plateforme ne répond pas. Vérifiez votre connexion, puis réessayez dans un instant.";
+const TIMEOUT = 504;
+const TOO_MANY_REQUESTS = 429;
+const UNAVAILABLE_STATUSES = new Set([502, 503]);
+const SERVER_ERROR = 500;
+
+/**
+ * Quand le serveur n'explique pas son erreur : sa cause en français simple, jamais un code HTTP
+ * (EXT-241, V-17 ; « La requête a échoué (code 504) » se lisait sous charge).
+ */
+function messageOfStatus(status: number): string {
+  if (status === TIMEOUT) {
+    return "Le service a mis trop de temps à répondre. Réessayez dans un instant.";
+  }
+  if (UNAVAILABLE_STATUSES.has(status)) {
+    return "Le service est momentanément indisponible. Réessayez dans un instant.";
+  }
+  if (status === TOO_MANY_REQUESTS) {
+    return "Trop de demandes à la fois. Patientez quelques secondes, puis réessayez.";
+  }
+  if (status >= SERVER_ERROR) {
+    return "Une erreur est survenue de notre côté. Réessayez dans un instant.";
+  }
+  return "Cette demande n'a pas abouti. Réessayez ; si cela continue, rechargez la page.";
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -61,7 +85,7 @@ export function toProblem(error: unknown): ProblemDetails {
   return {
     status: error.status,
     code: isRecord(body) ? stringOf(body.code) : null,
-    detail: detail ?? `La requête a échoué (code ${String(error.status)}). Réessayez.`,
+    detail: detail ?? messageOfStatus(error.status),
     violations: violations.filter(
       (violation): violation is string => typeof violation === "string",
     ),

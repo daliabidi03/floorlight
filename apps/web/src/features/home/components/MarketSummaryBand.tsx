@@ -156,6 +156,29 @@ function IndexGrid({ indices }: { indices: OverviewItemResponse[] }) {
   );
 }
 
+/**
+ * Quand un visiteur ne voit que des indices simulés, la raison passe avant eux (EXT-241, V-07) : les
+ * vrais indices viennent d'un fournisseur réservé aux inscrits (ADR-015 D2), la Bourse de Tunis n'a
+ * pas de source autorisée (règle d'or 19).
+ */
+function SimulatedOnlyReason({ indices }: { indices: OverviewItemResponse[] }) {
+  const shown = indices.filter((item) => !item.isRestricted);
+  const isReasonNeeded =
+    shown.length > 0 &&
+    indices.some((item) => item.isRestricted) &&
+    shown.every((item) => dataKindsOf(item).includes("simulated"));
+  if (!isReasonNeeded) {
+    return null;
+  }
+  const names = shown.map((item) => item.name).join(", ");
+  return (
+    <p className="d-summary__note">
+      Les grands indices réels sont visibles après connexion : leur fournisseur le demande. Ici,
+      seul le {names}, simulé faute de source autorisée, est chiffré.
+    </p>
+  );
+}
+
 /** Une liste du résumé : un titre, la nature commune, une ligne par instrument ou par taux. */
 function SummaryList({
   id,
@@ -282,6 +305,7 @@ export function MarketSummaryBand() {
           </p>
         )}
         {summary === null && !hasError && <SummarySkeleton />}
+        {summary !== null && <SimulatedOnlyReason indices={summary.indices} />}
         {summary !== null && <IndexGrid indices={summary.indices} />}
         {summary !== null && (
           <div className="d-summary__lists">
