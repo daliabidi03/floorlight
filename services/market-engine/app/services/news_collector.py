@@ -81,6 +81,9 @@ def news_http_client(resolve: Resolver = resolve_addresses) -> httpx2.Client:
 class NewsCollectionReport:
     articles: dict[str, int] = field(default_factory=dict)
     failures: dict[str, str] = field(default_factory=dict)
+    # Le nom de chaque flux en échec, pour la supervision (« African Manager », jamais son code
+    # « AFRICAN_MANAGER_FR », EXT-241 V-23)
+    failure_names: dict[str, str] = field(default_factory=dict)
     purged: int = 0
 
 
@@ -104,6 +107,7 @@ def collect_news(
         except (httpx2.HTTPError, NewsFormatError, FeedAddressRefusedError) as error:
             message = str(error)[:MAX_ERROR_LENGTH] or type(error).__name__
             report.failures[feed.code] = message
+            report.failure_names[feed.code] = feed.publisher
             news.record_fetch(feed.code, now, message)
             _logger.warning(
                 "flux d'actualités en échec", extra={"feed": feed.code, "error": message}

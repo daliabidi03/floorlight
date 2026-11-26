@@ -49,6 +49,12 @@ Complexité : **S** (moins d'une demi-journée), **M** (une à deux journées), 
 | 3.2 | AUD-13, AUD-12 | Différer Arène, Académie et Salle des jeux du tableau de bord ; graphiques secondaires de Marchés ; panneaux d'entraînement de l'Agent IA | M | — | Tableau de bord ≤ 10 requêtes au premier écran ; Lighthouse ≥ 95 sur les quatre pages (médiane de 3, machine calme) |
 | 3.3 | AUD-21 | Mettre en cache la courbe de performance d'un portefeuille (par jour) et les signaux de l'IA (par symbole et par séance) ; mesurer sous 30 sessions | M | — | `GET /portfolios/{id}/performance` et `GET /ai/market-signals/{s}` < 1 s au p95 sous 30 sessions ; aucun 504 |
 
+**État au 26/11/2026 (EXT-241, PR #108, ADR-108 D16 et D17 ; mesures : `docs/rapport/rapport-ext241.md` § 3) :**
+
+- 3.1 (AUD-11) **atteint** : Marchés en anonyme, 1 requête ; 30 sessions, 0 × 429 (458 avant).
+- 3.2 (AUD-12, AUD-13) **en partie** : courbe, répartition et pouls du tableau de bord lus à l'approche, catalogue complet après le premier affichage. Tableau de bord à 13 requêtes sur téléphone, 15 à 1 440 px : chaque lecture restante sert un contenu visible en haut. Lighthouse : tableau de bord 95, stratégies 98, marchés 94, Agent IA 93.
+- 3.3 (AUD-21) **en partie** : signaux de l'IA 14 ms au p95 ; aucun 504 (43 avant). Performance d'un portefeuille à 1 793 ms au p95 (12 ms en médiane) : les premiers calculs de la journée.
+
 ## Lot 4 — Expérience et démonstration
 
 | Ordre | Anomalies | Travail | Complexité | Dépend de | Critères d'acceptation |

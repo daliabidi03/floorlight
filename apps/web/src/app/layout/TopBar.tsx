@@ -66,11 +66,13 @@ export function TopBar() {
           <TopBarLocation />
         </div>
       </div>
-      {/* Centre : chercher un actif, une place, une page. Le champ prend la place qui reste (11 à
-          26 rem, « Rechercher » jamais coupé), centré entre l'emplacement et les actions ; plus
-          étroit, une loupe encadrée collée aux actions */}
+      {/* Centre : chercher un actif, une place, une page. Le champ prend la place qui reste (jusqu'à
+          26 rem), centré entre l'emplacement et les actions ; « Rechercher » dès 8 rem, jamais
+          coupé, le rappel du raccourci dès 11 rem, la loupe seule en dessous. Il cède avant
+          l'emplacement, qui se lit en entier (V-15) ; plus étroit, une loupe encadrée collée aux
+          actions */}
       {canReadMarkets && !isPhone && (
-        <div className={isWide ? "mx-auto min-w-44 max-w-[26rem] flex-1" : "ml-auto shrink-0"}>
+        <div className={isWide ? "mx-auto min-w-10 max-w-[26rem] flex-1" : "ml-auto shrink-0"}>
           <GlobalSearch variant={isWide ? "header" : "square"} />
         </div>
       )}

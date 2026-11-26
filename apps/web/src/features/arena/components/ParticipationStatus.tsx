@@ -40,7 +40,9 @@ export function ParticipationStatus() {
   return (
     <section
       aria-label="Ma participation"
-      className="flex flex-col gap-3 rounded-card border border-border bg-surface-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+      // Sous 1 024 px, l'action principale passe sous le texte, sur toute la largeur : à côté, son
+      // libellé passait à la ligne et son icône flottait loin du texte (EXT-241, partie D)
+      className="flex flex-col gap-3 rounded-card border border-border bg-surface-1 px-4 py-3 text-sm lg:flex-row lg:items-center lg:justify-between"
     >
       <div className="flex flex-col gap-1">
         {entered.length === 0 ? (
@@ -82,8 +84,11 @@ export function ParticipationStatus() {
       {trading?.myEntry !== null && trading?.myEntry !== undefined && (
         <ButtonLink
           to={`/trade?portfolioId=${trading.myEntry.portfolioId}`}
-          icon={<ArrowLeftRight size={16} aria-hidden="true" />}
-          className="self-start sm:self-center"
+          // Sur un téléphone, le libellé seul, centré : il tient sur deux lignes sans icône isolée
+          icon={
+            <ArrowLeftRight size={18} aria-hidden="true" className="hidden shrink-0 sm:block" />
+          }
+          className="w-full lg:w-auto lg:shrink-0"
         >
           Trader dans {quoted(trading.title)}
         </ButtonLink>

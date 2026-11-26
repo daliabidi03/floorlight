@@ -57,7 +57,12 @@ export function Sidebar() {
         isCollapsed ? "w-[var(--sidebar-width-collapsed)]" : "w-[var(--sidebar-width)]",
       )}
     >
-      <Link to="/" className="flex min-h-16 flex-col justify-center px-6 pt-3 text-text">
+      {/* Un filet sous la marque : la liste qui défile ne vient plus se coller au slogan, et un
+          fondu en haut et en bas dit qu'elle continue (EXT-241, partie D) */}
+      <Link
+        to="/"
+        className="flex min-h-16 flex-col justify-center border-b border-border px-6 pt-3 pb-3 text-text"
+      >
         <span className="flex items-center gap-3">
           <BrandMark />
           {!isCollapsed && <Logotype height={19} />}
@@ -70,7 +75,11 @@ export function Sidebar() {
         )}
       </Link>
 
-      <div ref={entries} data-sidebar-menu="" className="flex-1 overflow-y-auto px-3 pb-4">
+      <div
+        ref={entries}
+        data-sidebar-menu=""
+        className="flex-1 overflow-y-auto px-3 pb-8 [mask-image:linear-gradient(to_bottom,transparent,black_1rem,black_calc(100%-1.5rem),transparent)]"
+      >
         {groups.map((group, index) => (
           <div
             key={group.label}
@@ -92,7 +101,8 @@ export function Sidebar() {
                     title={isCollapsed ? label : undefined}
                     aria-current={path === current ? "page" : undefined}
                     className={classNames(
-                      "group relative flex min-h-10 items-center gap-3 rounded-field px-3 text-sm font-medium",
+                      // Ramenée dans la liste, l'entrée garde 1,5 rem au bord : jamais sous un fondu
+                      "group relative flex min-h-10 scroll-my-6 items-center gap-3 rounded-field px-3 text-sm font-medium",
                       isCollapsed && "justify-center",
                       // L'entrée active : un fond élevé et un trait bleu à gauche (ADR-096)
                       path === current

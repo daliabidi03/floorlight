@@ -52,10 +52,10 @@ function niceStep(rawStep: number): number {
 }
 
 /**
- * Chasse d'un caractère des étiquettes de l'axe (police à chasse fixe, 11 px) : 0,6 em, arrondi
- * au-dessus pour l'espace fine des milliers.
+ * Chasse d'un caractère des étiquettes de l'axe (police à chasse fixe, 12 px depuis EXT-241 partie D,
+ * aucun texte utile plus petit) : 0,6 em, arrondi au-dessus pour l'espace fine des milliers.
  */
-const AXIS_CHARACTER_PX = 7;
+const AXIS_CHARACTER_PX = 7.5;
 
 /**
  * La place à gauche du tracé pour que la plus longue étiquette de l'axe tienne entière

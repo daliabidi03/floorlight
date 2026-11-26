@@ -51,7 +51,8 @@ const MIN_WIDTH_FOR_VALUES = 22;
 const VALUE_OFFSET = 4;
 const TOOLTIP_HALF_WIDTH = 96;
 /** Largeur moyenne d'un caractère de l'axe (11 px) : le nom est coupé à la largeur de son groupe. */
-const AXIS_CHARACTER_WIDTH = 6.2;
+// Libellé de l'axe en 12 px (EXT-241, partie D)
+const AXIS_CHARACTER_WIDTH = 6.8;
 const MIN_AXIS_CHARACTERS = 6;
 const COLORS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
 
@@ -189,7 +190,7 @@ export function GroupedColumnChart({
                   y={yOf(tick)}
                   textAnchor="end"
                   dominantBaseline="middle"
-                  className="fill-text-muted font-numeric text-[11px]"
+                  className="fill-text-muted font-numeric text-xs"
                 >
                   {formatValue(tick)}
                 </text>
@@ -225,7 +226,7 @@ export function GroupedColumnChart({
                             x={columnX + columnWidth / 2}
                             y={yOf(value) - VALUE_OFFSET}
                             textAnchor="middle"
-                            className="fill-text font-numeric text-[10px]"
+                            className="fill-text font-numeric text-xs"
                           >
                             {formatValue(value)}
                           </text>
@@ -239,8 +240,8 @@ export function GroupedColumnChart({
                     textAnchor="middle"
                     className={
                       group.isHighlighted === true
-                        ? "fill-text text-[11px] font-semibold"
-                        : "fill-text-muted text-[11px]"
+                        ? "fill-text text-xs font-semibold"
+                        : "fill-text-muted text-xs"
                     }
                   >
                     {shortened(group.axisLabel, axisCharacters)}

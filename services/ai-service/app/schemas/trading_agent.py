@@ -171,6 +171,11 @@ def _rate(value: float, digits: int) -> str:
     return f"{value * PERCENT:.{digits}f}".replace(".", ",") + f"{NARROW_NO_BREAK_SPACE}%"
 
 
+def _thousands(value: int) -> str:
+    """Un nombre entier à la française : « 40 000 », milliers séparés par une espace fine."""
+    return f"{value:,}".replace(",", NARROW_NO_BREAK_SPACE)
+
+
 def model_card(content: dict[str, Any]) -> list[ModelCardFactResponse]:
     """F-AI-17 à F-AI-19 : ce qui a fait l'agent, lu dans l'entraînement et dans son code."""
     features = [FEATURE_LABELS[name] for name in ALL_FEATURE_NAMES]
@@ -180,8 +185,8 @@ def model_card(content: dict[str, Any]) -> list[ModelCardFactResponse]:
         (
             "Méthode",
             f"apprentissage par renforcement, {content['algorithm']} (Stable-Baselines3), "
-            "réseau de "
-            f"deux couches de {network} neurones, {content['training_steps']} pas d'entraînement, "
+            f"réseau de deux couches de {network} neurones, "
+            f"{_thousands(content['training_steps'])} pas d'entraînement, "
             f"graine {content['seed']}",
         ),
         ("Données", f"cours quotidiens de {content['symbol']} : {sources}"),

@@ -236,3 +236,11 @@ export function formatDuration(seconds: number): string {
 export function countOf(count: number, singular: string, plural: string): string {
   return `${formatNumber(count, 0)} ${Math.abs(count) < 2 ? singular : plural}`;
 }
+
+/**
+ * Une valeur signée dit son sens par son signe : le format d'une confiance ou d'un taux n'écrit pas
+ * « + » pour une valeur positive (contributions d'une explication, EXT-241 partie D).
+ */
+export function signedText(text: string, value: number): string {
+  return value > 0 && !text.startsWith("+") ? `+${text}` : text;
+}

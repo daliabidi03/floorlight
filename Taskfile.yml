@@ -444,6 +444,11 @@ tasks:
     cmds:
       - node infra/scripts/load-sessions.mjs {{.CLI_ARGS}}
 
+  demo:check:
+    desc: Prêt pour la démonstration ? Machine, services, comptes et données de démonstration, plan B (aucun secret affiché)
+    cmds:
+      - python3 infra/scripts/demo_check.py
+
   rapport:
     desc: Exporter le rapport technique et le guide de compréhension (PDF) et la présentation (PDF, PPTX) de docs/rapport (environ 10 min)
     cmds:

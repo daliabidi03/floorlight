@@ -74,6 +74,29 @@ describe("DataTable", () => {
     expect(priceHeader).toHaveAttribute("aria-sort", "descending");
   });
 
+  it("marque un tri initial donné par l'écran, sans attendre un clic (EXT-241, partie D)", () => {
+    render(
+      <DataTable
+        caption="Instruments"
+        columns={COLUMNS}
+        rows={ROWS}
+        getRowId={(row) => row.symbol}
+        initialSort={{ key: "price", direction: "descending" }}
+        emptyState={<EmptyState title="Aucun instrument" description="Rien à afficher." />}
+      />,
+    );
+
+    expect(symbolsInOrder()).toEqual(["ALPHA", "BETA", "GAMMA"]);
+    expect(screen.getByRole("columnheader", { name: /Prix/ })).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
+    // Un titre de colonne de texte ne passe jamais sur deux lignes
+    expect(screen.getByRole("columnheader", { name: /Symbole/ }).className).toContain(
+      "whitespace-nowrap",
+    );
+  });
+
   it("aligne les chiffres à droite en police mono", () => {
     renderTable();
 
@@ -165,6 +188,62 @@ describe("DataTable", () => {
     expect(within(alpha).getByRole("term")).toHaveTextContent("Prix");
     expect(within(alpha).getByRole("definition")).toHaveTextContent("300");
     simulateWideScreen();
+  });
+
+  it("garde à une colonne de phrases assez de largeur pour ne pas passer à un mot par ligne (EXT-241, partie D)", () => {
+    simulateWideScreen();
+    render(
+      <DataTable
+        caption="Instruments"
+        columns={[
+          ...COLUMNS,
+          { key: "why", header: "Pourquoi", isSentence: true, render: () => "Une phrase entière." },
+        ]}
+        rows={ROWS}
+        getRowId={(row) => row.symbol}
+        emptyState={<EmptyState title="Aucun instrument" description="Rien à afficher." />}
+      />,
+    );
+
+    // Le tableau défile de côté (ombre de bord) plutôt que d'écraser la phrase
+    expect(screen.getByRole("columnheader", { name: "Pourquoi" })).toHaveClass("min-w-64");
+    const firstRow = screen.getAllByRole("row")[1];
+    if (firstRow === undefined) {
+      throw new Error("ligne introuvable");
+    }
+    expect(within(firstRow).getAllByRole("cell").at(-1)).toHaveClass("min-w-64");
+  });
+
+  it("marque la ligne choisie au bord du tableau, pas dans sa cellule (EXT-241, partie D)", () => {
+    simulateWideScreen();
+    render(
+      <DataTable
+        caption="Instruments"
+        columns={COLUMNS}
+        rows={ROWS}
+        getRowId={(row) => row.symbol}
+        selectedRowId="BETA"
+        hasStickyFirstColumn
+        emptyState={<EmptyState title="Aucun instrument" description="Rien à afficher." />}
+      />,
+    );
+
+    const rows = screen.getAllByRole("row").slice(1);
+    const chosen = rows.find((row) => row.textContent.includes("BETA"));
+    const other = rows.find((row) => row.textContent.includes("ALPHA"));
+    if (chosen === undefined || other === undefined) {
+      throw new Error("lignes introuvables");
+    }
+    // Le filet est posé par le tableau sur sa première cellule, collé au bord ; le fond couvre
+    // aussi la colonne figée, qui gardait le fond de la carte
+    expect(chosen).toHaveAttribute("data-selected");
+    const firstCell = within(chosen).getAllByRole("cell")[0];
+    expect(firstCell).toHaveClass(
+      "bg-surface-2",
+      "shadow-[inset_2px_0_0_var(--gain),1px_0_0_var(--border)]",
+    );
+    expect(other).not.toHaveAttribute("data-selected");
+    expect(within(other).getAllByRole("cell")[0]).toHaveClass("bg-surface-1");
   });
 
   it("montre une ombre au bord derrière lequel des colonnes restent cachées (EXT-43)", () => {

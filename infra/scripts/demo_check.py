@@ -1,0 +1,300 @@
+"""Prêt pour la démonstration ? (EXT-241, partie F) — `task demo:check`.
+
+Vérifie tout ce qui peut l'être sans personne : charge et disque de la machine, services en bonne
+santé, site et API qui répondent, mode du moteur et horaires de séance appliqués (aucune série de
+tests en cours), connexion des comptes de démonstration, données de démonstration présentes compte
+par compte, garde de provenance du jour, vidéo et présentation de secours.
+
+Ne montre jamais un secret : le mot de passe des comptes est lu dans .env et seulement envoyé à la
+connexion. Écrit « prêt » ou la liste de ce qui manque ; code de sortie 0 si prêt, 1 sinon.
+Bibliothèque standard seulement (python3 du système).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import ssl
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = os.environ.get("BASE", "https://localhost:5443")
+MAX_LOAD_ONE_MINUTE = 6.0
+MIN_FREE_DISK_GB = 10
+BYTES_PER_GB = 1024**3
+HTTP_OK = 200
+REQUEST_TIMEOUT_S = 15
+EXPECTED_MODE = "REAL_DELAYED"
+DEMO_ACCOUNTS = {
+    "Trader (démo)": "trader@floorlight.test",
+    "Analyse (démo)": "analyste@floorlight.test",
+    "Formation (démo)": "instructeur@floorlight.test",
+    "Admin (démo)": "admin@floorlight.test",
+    "Débutant (démo)": "debutant@floorlight.test",
+}
+# Ce que le scénario de démonstration montre, compte par compte (docs/soutenance/scenario-demo.md)
+REQUIRED_DEMO_DATA = {
+    "Trader (démo)": {"portefeuilles": 1, "ordres": 1, "backtests": 1, "agent": 1, "concours": 1},
+    "Analyse (démo)": {"stress tests": 1, "backtests": 1},
+    "Formation (démo)": {"parties de scénario": 1},
+    "Admin (démo)": {},
+    "Débutant (démo)": {"portefeuilles": 1},
+}
+DEMO_DATA_SQL = """
+with demo as (select id, display_name from core.users where display_name in ({names}))
+select json_object_agg(d.display_name, json_build_object(
+  'portefeuilles', (select count(*) from core.portfolios p where p.owner_id = d.id),
+  'ordres', (select count(*) from core.orders o where o.owner_id = d.id),
+  'backtests', (select count(*) from market.backtests b where b.owner_id = d.id),
+  'parties de scénario', (select count(*) from market.scenario_runs s where s.owner_id = d.id),
+  'agent', (select count(*) from ai.agent_runs a where a.owner_id = d.id),
+  'stress tests', (select count(*) from risklab.stress_test_runs r where r.owner_id = d.id),
+  'concours', (select count(*) from core.competition_entries c where c.user_id = d.id)
+)) from demo d
+"""
+SHARED_DATA_SQL = """
+select json_build_object(
+  'concours', (select count(*) from core.competitions),
+  'mode', (select mode from market.engine_settings where id = 1),
+  'horaires appliqués',
+    (select is_session_schedule_enforced from market.engine_settings where id = 1)
+)
+"""
+# Garde de provenance (ADR-107 D5) sur les dernières 24 heures : aucune exécution à un prix d'un
+# autre mode que son ordre
+PROVENANCE_GUARD_SQL = """
+select count(*) from core.executions e join core.orders o on o.id = e.order_id
+where e.executed_at >= now() - interval '1 day' and e.price_source is not null
+  and case e.price_source when 'COMPUTED_FROM_CURVE' then 'REAL_DELAYED' else e.price_source end
+      <> coalesce(o.price_mode, 'REAL_DELAYED')
+"""
+BACKUP_FILES = ["docs/rapport/demo.webm", "docs/rapport/presentation.pptx"]
+
+
+@dataclass
+class Check:
+    name: str
+    is_ok: bool
+    detail: str
+    is_blocking: bool = True
+
+
+def run(command: list[str], stdin: str | None = None) -> tuple[int, str]:
+    completed = subprocess.run(  # noqa: S603 — commandes fixes, aucune saisie extérieure
+        command, cwd=ROOT, input=stdin, capture_output=True, text=True, check=False
+    )
+    return completed.returncode, completed.stdout.strip()
+
+
+def sql(query: str) -> str:
+    code, output = run(
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "postgres",
+            "sh",
+            "-c",
+            'psql -X -q -t -A -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
+        ],
+        stdin=query,
+    )
+    if code != 0:
+        raise RuntimeError("PostgreSQL ne répond pas")
+    return output
+
+
+def demo_password() -> str:
+    env_file = ROOT / ".env"
+    if not env_file.is_file():
+        return ""
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        if line.startswith("DEMO_ACCOUNTS_PASSWORD="):
+            return line.split("=", 1)[1].strip()
+    return ""
+
+
+def http(method: str, path: str, body: dict | None = None) -> int:
+    # Certificat autosigné du poste de développement : la démonstration locale le connaît
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    request = urllib.request.Request(  # noqa: S310 — adresse locale fixe
+        f"{BASE}{path}",
+        method=method,
+        data=None if body is None else json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(  # noqa: S310 — adresse locale fixe
+            request, timeout=REQUEST_TIMEOUT_S, context=context
+        ) as response:
+            return response.status
+    except urllib.error.HTTPError as error:
+        return error.code
+    except (urllib.error.URLError, TimeoutError):
+        return 0
+
+
+def machine_checks() -> list[Check]:
+    one_minute = os.getloadavg()[0]
+    free_gb = shutil.disk_usage("/").free / BYTES_PER_GB
+    code, playwright = run(["pgrep", "-f", "playwright test"])
+    return [
+        Check(
+            "Charge de la machine",
+            one_minute < MAX_LOAD_ONE_MINUTE,
+            f"{one_minute:.1f} sur 1 minute (moins de {MAX_LOAD_ONE_MINUTE:.0f} attendu) ; "
+            "fermer les autres projets si elle reste haute",
+            is_blocking=False,
+        ),
+        Check(
+            "Disque",
+            free_gb >= MIN_FREE_DISK_GB,
+            f"{free_gb:.1f} Go libres ({MIN_FREE_DISK_GB} Go au moins)",
+        ),
+        Check(
+            "Aucune série de tests en cours",
+            code != 0 or playwright == "",
+            "une série de parcours change le mode du moteur et les horaires : l'arrêter avant",
+        ),
+    ]
+
+
+def service_checks() -> list[Check]:
+    code, output = run(["docker", "compose", "ps", "--format", "json"])
+    if code != 0:
+        return [
+            Check(
+                "Services Docker",
+                False,
+                "Docker ne répond pas : lancer Docker Desktop, puis task up",
+            )
+        ]
+    rows = [json.loads(line) for line in output.splitlines() if line.strip()]
+    unhealthy = [row["Service"] for row in rows if row.get("Health") not in ("healthy", "")]
+    stopped = [row["Service"] for row in rows if row.get("State") != "running"]
+    return [
+        Check(
+            "Services démarrés",
+            len(rows) > 0 and not stopped,
+            f"{len(rows)} services ; arrêtés : {', '.join(stopped) or 'aucun'}",
+        ),
+        Check(
+            "Services en bonne santé",
+            not unhealthy,
+            f"en difficulté : {', '.join(unhealthy) or 'aucun'}",
+        ),
+        Check("Site en HTTPS", http("GET", "/healthz") == HTTP_OK, f"{BASE}/healthz"),
+        Check("API par le gateway", http("GET", "/api/v1/health") == HTTP_OK, "/api/v1/health"),
+        Check(
+            "Page publique des marchés",
+            http("GET", "/api/v1/market/public/figures") == HTTP_OK,
+            "/api/v1/market/public/figures",
+        ),
+    ]
+
+
+def account_checks() -> list[Check]:
+    password = demo_password()
+    if password == "":
+        return [Check("Mot de passe des comptes", False, ".env absent ou sans DEMO_ACCOUNTS_PASSWORD")]
+    checks = []
+    for name, email in DEMO_ACCOUNTS.items():
+        status = http("POST", "/api/v1/auth/login", {"email": email, "password": password})
+        checks.append(
+            Check(f"Connexion « {name} »", status == HTTP_OK, f"{email} : réponse {status}")
+        )
+    return checks
+
+
+def data_checks() -> list[Check]:
+    names = ", ".join(f"'{name}'" for name in DEMO_ACCOUNTS)
+    counts = json.loads(sql(DEMO_DATA_SQL.format(names=names)) or "{}")
+    shared = json.loads(sql(SHARED_DATA_SQL))
+    guard = sql(PROVENANCE_GUARD_SQL)
+    checks = [
+        Check(
+            "Mode du moteur",
+            shared["mode"] == EXPECTED_MODE,
+            f"{shared['mode']} ({EXPECTED_MODE} attendu : prix réels différés)",
+        ),
+        Check(
+            "Horaires de séance appliqués",
+            bool(shared["horaires appliqués"]),
+            "ignorés, « Ouverts maintenant » compterait tout le catalogue : les rétablir "
+            "(task up sans MARKET_SESSION_HOURS) et trader sur une place ouverte",
+            is_blocking=False,
+        ),
+        Check(
+            "Concours de démonstration", shared["concours"] >= 1, f"{shared['concours']} concours"
+        ),
+        Check(
+            "Garde de provenance (24 h)",
+            guard == "0",
+            f"{guard} exécution(s) à un prix d'un autre mode",
+        ),
+    ]
+    for account, required in REQUIRED_DEMO_DATA.items():
+        found = counts.get(account, {})
+        missing = [
+            f"{what} ({found.get(what, 0)} < {minimum})"
+            for what, minimum in required.items()
+            if found.get(what, 0) < minimum
+        ]
+        detail = (
+            ", ".join(f"{what} {count}" for what, count in found.items() if count)
+            or "aucune donnée"
+        )
+        checks.append(
+            Check(
+                f"Données de « {account} »",
+                account in counts and not missing,
+                f"manque : {', '.join(missing)}" if missing else detail,
+            )
+        )
+    return checks
+
+
+def backup_checks() -> list[Check]:
+    return [
+        Check(
+            f"Plan B : {path}",
+            (ROOT / path).is_file() and (ROOT / path).stat().st_size > 0,
+            "git checkout -- " + path + " s'il manque",
+        )
+        for path in BACKUP_FILES
+    ]
+
+
+def main() -> int:
+    checks = machine_checks() + service_checks() + account_checks()
+    try:
+        checks += data_checks()
+    except RuntimeError as error:
+        checks.append(Check("Base de données", False, str(error)))
+    checks += backup_checks()
+    for check in checks:
+        mark = "ok " if check.is_ok else ("!! " if check.is_blocking else "~~ ")
+        print(f"{mark} {check.name} — {check.detail}")
+    blocking = [check for check in checks if not check.is_ok and check.is_blocking]
+    warnings = [check for check in checks if not check.is_ok and not check.is_blocking]
+    print()
+    print("À faire à la main : VS Code ouvert, panneau Ports, port 5443 public (le tunnel).")
+    if blocking:
+        names = ", ".join(check.name for check in blocking)
+        print(f"PAS PRÊT : {len(blocking)} point(s) bloquant(s) — {names}.")
+        return 1
+    print("prêt" + (f" (à surveiller : {', '.join(c.name for c in warnings)})" if warnings else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -268,18 +268,13 @@ export function AllAnalysesPanel({
             // dans le CSV, chacun reste une colonne à part
             render: (entry) => {
               const { Icon, className } = STATUS_ICONS[entry.status];
-              // L'analyse ouverte à droite : un filet émeraude à gauche de sa ligne (EXT-236)
+              // L'analyse ouverte à droite : son titre en gras ; le filet émeraude et le fond plus
+              // clair de sa ligne sont posés par le tableau, au bord (EXT-236, EXT-241 partie D)
               const isOpen = entryKeyOf(entry) === previewedKey;
               return (
                 // Une carte compacte (image 3) : le titre et la date sur la première ligne, le type,
-                // l'instrument et la pastille d'état sur la seconde ; l'analyse ouverte, un filet
-                // émeraude et un fond plus clair
-                <span
-                  className={classNames(
-                    "-my-1 -ml-2 flex flex-col gap-1 rounded-r-field border-l-2 py-1.5 pr-1 pl-2",
-                    isOpen ? "border-gain" : "border-transparent",
-                  )}
-                >
+                // l'instrument et la pastille d'état sur la seconde
+                <span className="-my-1 flex flex-col gap-1 py-1.5 pr-1">
                   {/* Le titre, et la flèche de l'aperçu à sa droite : dans la carte, pas dans une
                       colonne à part qui faisait défiler le tableau de côté ; la date passe dans la
                       méta (critique du 24/11/2026 : à côté du titre, elle le coupait en deux lignes) */}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { fakeAgentRun, fakeAgentRunSummary } from "@/test/fake-agent";
+import { fakePredictionAnalysis } from "@/test/fake-ai";
 
 import type { AnalysisEntry } from "./analysis-index";
 import { entryKeyOf, instrumentPageOf, originOf, previewGroups } from "./analysis-preview";
@@ -46,6 +47,19 @@ describe("aperçu d'une analyse (EXT-234)", () => {
     const groups = previewGroups(entry({ type: "AGENT", id: run.id }), { agentRuns: [run] });
     expect(groups.map((group) => group.title)).toEqual(["Réglages", "Rendement sur le test"]);
     expect(groups[1]?.figures).toHaveLength(run.comparison.length);
+  });
+
+  it("met le résultat d'une prédiction en tête, avant le cours au moment de l'analyse (EXT-241, partie D)", () => {
+    const analysis = fakePredictionAnalysis({ id: "p1" });
+    const groups = previewGroups(entry({ type: "PREDICTION", id: "p1" }), {
+      predictions: [analysis],
+    });
+    // Le premier groupe est écrit en grands chiffres : c'est le résultat de l'analyse
+    expect(groups.map((group) => group.title)).toEqual([
+      "Prévision",
+      "Au moment de l'analyse",
+      "Modèle",
+    ]);
   });
 
   it("n'invente rien quand le résumé manque ou ne porte pas de chiffre", () => {
