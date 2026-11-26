@@ -1,13 +1,20 @@
 package tn.esprit.floorlight.admin.domain;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
  * Ce que publient les processus de market-engine dans Redis (ADM-12) : l'état du fil des prix et de
- * ses fournisseurs, et celui de la collecte des actualités. Nul ce qui n'a jamais été publié.
+ * ses fournisseurs, celui de la collecte des actualités et celui de l'historique réel (EXT-242).
+ * Nul ce qui n'a jamais été publié.
  */
-public record FeedHeartbeats(PriceFeed priceFeed, NewsFeed newsFeed) {
+public record FeedHeartbeats(PriceFeed priceFeed, NewsFeed newsFeed, History history) {
+
+    /** Sans état de l'historique publié (avant EXT-242, ou jamais publié). */
+    public FeedHeartbeats(PriceFeed priceFeed, NewsFeed newsFeed) {
+        this(priceFeed, newsFeed, null);
+    }
 
     /** @param mode {@code SIMULATED}, {@code HISTORICAL_REPLAY} ou {@code REAL_DELAYED} */
     public record PriceFeed(String mode, Instant heartbeatAt, List<Provider> providers) {
@@ -43,4 +50,15 @@ public record FeedHeartbeats(PriceFeed priceFeed, NewsFeed newsFeed) {
             feedsFailed = List.copyOf(feedsFailed);
         }
     }
+
+    /**
+     * L'historique réel des instruments (Yahoo Finance, obligations calculées sur les courbes
+     * officielles), vérifié à chaque relevé des données officielles (EXT-242).
+     *
+     * @param referenceDay la dernière journée de semaine terminée au moment de la vérification
+     * @param late instruments dont la dernière séance date de plus de 2 jours ouvrés
+     * @param oldestLastDay la plus ancienne dernière séance parmi eux ; nulle s'il n'y en a aucun
+     */
+    public record History(
+            Instant checkedAt, LocalDate referenceDay, int instruments, int late, LocalDate oldestLastDay) {}
 }

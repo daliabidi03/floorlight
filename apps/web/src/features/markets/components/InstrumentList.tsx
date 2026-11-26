@@ -29,6 +29,7 @@ import { QuoteSourceMark } from "./QuoteSourceMark";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { SortHeader } from "./SortHeader";
 import { InstrumentLogo } from "./InstrumentLogo";
+import { priceUnitOf } from "../utils/price-unit";
 
 /**
  * Hauteur fixe d'une ligne : la liste virtuelle place chaque ligne sans la mesurer. Ligne compacte
@@ -135,7 +136,7 @@ const InstrumentRow = memo(function InstrumentRow({
               <LivePrice live={live} tickSize={instrument.tickSize} />
               {/* Sans colonne « Devise » (liste étroite), la devise suit le cours */}
               <span className="font-numeric text-xs text-text-muted @[52rem]:hidden">
-                {instrument.currency}
+                {priceUnitOf(instrument)}
               </span>
             </span>
             <span className="flex max-w-full min-w-0 items-center gap-1 text-sm whitespace-nowrap text-text-muted">
@@ -171,7 +172,7 @@ const InstrumentRow = memo(function InstrumentRow({
         {instrument.sectorLabel ?? ASSET_CLASS_LABELS[instrument.assetClass].singular}
       </span>
       <span role="cell" className="hidden font-numeric text-sm @[52rem]:block">
-        {instrument.currency}
+        {priceUnitOf(instrument)}
       </span>
     </>
   );

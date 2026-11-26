@@ -694,9 +694,14 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       ...marketHandlers(),
       "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["MARKETS_PLANET"], true)),
       "GET /api/v1/market/data-sources": () => jsonResponse(200, []),
-      "GET /api/v1/admin/statistics": () =>
+      // Les clients réels, comme la page Statistiques (EXT-242) : sans ce filtre, l'API comptait
+      // aussi la démonstration et les parcours (236 « actifs » le 26/11)
+      "GET /api/v1/admin/statistics": (_, url) =>
         jsonResponse(200, {
-          activeClients: { today: 12, last7Days: 48, last30Days: 90 },
+          activeClients:
+            url.searchParams.get("population") === "REAL"
+              ? { today: 12, last7Days: 48, last30Days: 90 }
+              : { today: 236, last7Days: 1787, last30Days: 1900 },
           days: [{ day: "2026-11-06", ordersPlaced: 64, ordersFilled: 62, ordersRejected: 0 }],
         }),
       "GET /api/v1/admin/supervision": () =>
@@ -743,6 +748,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     const glance = await screen.findByRole("region", { name: "En un coup d'œil" });
     expect(await within(glance).findByText("1/1")).toBeVisible();
     expect(await within(glance).findByText("62 exécutés, 0 refusés.")).toBeVisible();
+    expect(within(glance).getByText("48 sur 7 jours, clients réels seulement.")).toBeVisible();
     expect(within(glance).getByRole("link", { name: "Voir les sources" })).toHaveAttribute(
       "href",
       "/admin/market-data",

@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.admin.infrastructure;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,7 @@ class RedisFeedHeartbeats implements FeedHeartbeatsSource {
 
     static final String PRICE_FEED_KEY = "market:status";
     static final String NEWS_FEED_KEY = "news:status";
+    static final String HISTORY_KEY = "history:status";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RedisFeedHeartbeats.class);
 
@@ -40,7 +42,8 @@ class RedisFeedHeartbeats implements FeedHeartbeatsSource {
         try {
             return new FeedHeartbeats(
                     priceFeed(redis.opsForValue().get(PRICE_FEED_KEY)),
-                    newsFeed(redis.opsForValue().get(NEWS_FEED_KEY)));
+                    newsFeed(redis.opsForValue().get(NEWS_FEED_KEY)),
+                    history(redis.opsForValue().get(HISTORY_KEY)));
         } catch (DataAccessException unreachable) {
             // Redis injoignable : aucune source ne peut être jugée vivante, la supervision le dit
             LOGGER.atWarn()
@@ -82,6 +85,20 @@ class RedisFeedHeartbeats implements FeedHeartbeatsSource {
                 instant(status.path("lastRunAt")),
                 status.path("feedsRead").asInt(),
                 failed);
+    }
+
+    private FeedHeartbeats.History history(String message) {
+        if (message == null) {
+            return null;
+        }
+        JsonNode status = jsonMapper.readTree(message);
+        String oldest = text(status.path("oldestLastDay"));
+        return new FeedHeartbeats.History(
+                instant(status.path("checkedAt")),
+                LocalDate.parse(status.path("referenceDay").asString()),
+                status.path("instruments").asInt(),
+                status.path("late").asInt(),
+                oldest == null ? null : LocalDate.parse(oldest));
     }
 
     /** Horodatage ISO 8601 de market-engine (« Z » ou « +00:00 »), nul s'il manque. */

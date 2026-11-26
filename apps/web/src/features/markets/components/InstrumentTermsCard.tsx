@@ -9,6 +9,7 @@ import { Card } from "@/shared/ui/Card";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { formatPrice } from "../utils/price-format";
+import { priceUnitOf } from "../utils/price-unit";
 
 /**
  * Ce que la carte lit d'une fiche : celle de l'écran connecté, ou la fiche publique, sans prix de
@@ -168,7 +169,7 @@ export function InstrumentTermsCard({ instrument }: { instrument: InstrumentTerm
           <TermLabel label="Prix de départ" code="reference-price" /> :{" "}
           <span className="font-numeric text-text">
             {formatPrice(instrument.referencePrice.value, instrument.tickSize)}{" "}
-            {instrument.currency}
+            {priceUnitOf(instrument)}
           </span>{" "}
           au {formatDate(instrument.referencePrice.asOf)}. Source :{" "}
           {instrument.referencePrice.source}.

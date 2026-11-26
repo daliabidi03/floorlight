@@ -87,13 +87,29 @@ describe("Suivi des apprenants (ADR-027 D5)", () => {
     expect(await screen.findByText("Cet élève n'a encore passé aucun quiz.")).toBeInTheDocument();
   });
 
+  it("laisse les comptes de démonstration et d'essai de côté, sauf demande gardée dans l'adresse (EXT-242)", async () => {
+    platform();
+    const { router } = await renderAppAt("/academy/learners");
+    const user = userEvent.setup();
+
+    const trials = await screen.findByRole("button", {
+      name: "Démos et essais",
+    });
+    expect(trials).toHaveAttribute("aria-pressed", "false");
+    await user.click(trials);
+
+    expect(trials).toHaveAttribute("aria-pressed", "true");
+    expect(router.state.location.search).toContain("comptes=tous");
+  });
+
   it("montre les indicateurs de core-api, filtre par activité, compte les résultats et exporte (EXT-239 § 7)", async () => {
     platform();
     await renderAppAt("/academy/learners");
 
     const classroom = await screen.findByRole("region", { name: "La classe en un coup d'œil" });
     expect(await within(classroom).findByText("En difficulté")).toBeVisible();
-    expect(classroom).toHaveTextContent("lecture, quiz ou exercice ces 7 derniers jours");
+    // La définition unique d'un client actif, celle des statistiques (EXT-242)
+    expect(classroom).toHaveTextContent("connexion, action ou leçon ces 7 derniers jours");
     expect(classroom).toHaveTextContent("au moins 3 quiz tentés sans réussite");
     // Le total, dans l'en-tête ; l'export, action de l'en-tête
     expect(screen.getByText("2 apprenants")).toBeVisible();

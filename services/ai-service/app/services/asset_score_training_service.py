@@ -47,6 +47,28 @@ def _unique_sources(series: list[DailySeries]) -> list[DataSourceInfo]:
     return [found[code] for code in sorted(found)]
 
 
+def _is_same_training(
+    version: AssetScoreVersion,
+    symbols: list[str],
+    first_day: date,
+    last_day: date,
+    seed: int,
+    measures: AssetScoreMeasures,
+    risk_importance: dict[str, float],
+    return_importance: dict[str, float],
+) -> bool:
+    """Vrai si un entraînement redonne exactement une version : mêmes instruments, même période,
+    même graine, mêmes mesures et mêmes explications (le calcul est déterministe)."""
+    return (
+        version.symbols == symbols
+        and (version.first_day, version.last_day) == (first_day, last_day)
+        and version.seed == seed
+        and version.scores == measures
+        and version.risk_importance == risk_importance
+        and version.return_importance == return_importance
+    )
+
+
 class AssetScoreTrainingService:
     def __init__(
         self,
@@ -126,6 +148,23 @@ class AssetScoreTrainingService:
         )
         symbols = [item.symbol for item in series]
         has_synthetic_days = any(item.has_synthetic_days for item in series)
+        first_day = date.fromisoformat(min(item.days[0] for item in series))
+        last_day = date.fromisoformat(max(item.days[-1] for item in series))
+        same = self.models.latest()
+        if same is not None and _is_same_training(
+            same,
+            symbols,
+            first_day,
+            last_day,
+            self.seed,
+            measures,
+            risk_importance,
+            return_importance,
+        ):
+            # Mêmes données, mêmes réglages, mêmes chiffres : la version existe déjà (EXT-242 ;
+            # 136 versions identiques s'étaient accumulées, une à chaque série de parcours)
+            progress.report(100, f"Aucune nouvelle version : identique à la v{same.version}")
+            return same.id
         progress.report(92, "Enregistrement dans le registre des modèles")
         with self.engine.begin() as connection:
             version = self.models.next_version(connection)
@@ -170,8 +209,8 @@ class AssetScoreTrainingService:
                     symbols=symbols,
                     data_sources=_unique_sources(series),
                     has_synthetic_days=has_synthetic_days,
-                    first_day=date.fromisoformat(min(item.days[0] for item in series)),
-                    last_day=date.fromisoformat(max(item.days[-1] for item in series)),
+                    first_day=first_day,
+                    last_day=last_day,
                     first_test_day=date.fromisoformat(evaluation.first_test_day),
                     last_test_day=date.fromisoformat(evaluation.last_test_day),
                     seed=self.seed,
@@ -180,6 +219,7 @@ class AssetScoreTrainingService:
                     trained_at=self.clock(),
                 ),
             )
+            self.models.archive_older(connection)
             record_action(
                 connection,
                 Author(

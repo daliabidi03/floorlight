@@ -239,7 +239,12 @@ test.describe("tous les écrans, dans le thème de leur espace", () => {
   test(`écrans d'administration @admin`, async ({ page }, testInfo) => {
     test.setTimeout(SIGNED_IN_SCREENS_TIMEOUT_MS);
     await signIn(page, "admin@floorlight.test");
-    const learnerPath = await firstLink(page, "/academy/learners", "/academy/learners/");
+    // Les apprenants de démonstration, montrés sur demande (EXT-242 : clients réels par défaut)
+    const learnerPath = await firstLink(
+      page,
+      "/academy/learners?comptes=tous",
+      "/academy/learners/",
+    );
     const competitionPath = await firstLink(page, "/arena", "/arena/competitions/");
     const stressRunPath = await launchedStressRun(page);
     await watchLoadShifts(page);

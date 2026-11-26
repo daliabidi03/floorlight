@@ -124,11 +124,13 @@ def test_the_chart_shows_real_candles_and_never_the_simulated_ones(
     assert [(c["time"], c["close"], c["source"]) for c in body["candles"]] == [
         ("2026-10-27T13:45:00Z", "91.18", "REAL_DELAYED")
     ]
+    # La source de cet instrument, pas celle du mode entier (EXT-242, V-46) : Yahoo Finance avec la
+    # page de son symbole, sans la BCT, et la date de sa dernière séance dans le graphique
     sources = {source["code"]: source for source in body["sources"]}
-    assert (
-        sources["REAL_DELAYED"]["name"]
-        == "Yahoo Finance et Banque centrale de Tunisie (mode Réel différé)"
-    )
+    assert "REAL_DELAYED" not in sources
+    assert sources["YAHOO_FINANCE"]["name"] == "Yahoo Finance"
+    assert sources["YAHOO_FINANCE"]["url"] == "https://finance.yahoo.com/quote/KO"
+    assert sources["YAHOO_FINANCE"]["lastSession"] == "2026-10-27"
 
 
 @pytest.mark.usefixtures("real_delayed_mode")

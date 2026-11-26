@@ -48,8 +48,27 @@ BEGINNER_COURSE = "BEGINNER"
 LESSONS_TO_FINISH = 4
 
 COMPETITION_TITLE = "Concours de la promotion"
-COMPETITION_DAYS_LEFT = 21
+# Un concours de démonstration ouvert court 31 jours (EXT-242 : la date de la soutenance n'est écrite
+# nulle part), sur des heures rondes ; un concours en cours est gardé tant qu'il lui reste une semaine,
+# sinon un nouveau est ouvert (jamais un par passage de `task seed`)
+COMPETITION_DAYS_LEFT = 31
+COMPETITION_MIN_DAYS_LEFT = 7
+COMPETITION_END_HOUR_UTC = 18
 COMPETITION_CAPITAL = "100000"
+FRENCH_MONTHS = (
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre",
+)
 # Quatre paris différents, sous la limite d'exposition : le classement se départage vraiment
 COMPETITOR_ORDERS = (
     ("KO", "150", "BUY"),
@@ -586,28 +605,47 @@ def tell_beginner_story(password: str) -> str:
     return f"{len(lessons)} leçons réussies au deuxième essai, 3 ordres"
 
 
+def competition_period(now: datetime) -> tuple[datetime, datetime]:
+    """Début à l'heure ronde qui précède, fin 31 jours plus tard à 18:00 UTC (EXT-242 : plus de
+    « 06:27 → 06:32 »)."""
+    starts = now.replace(minute=0, second=0, microsecond=0)
+    ends = (starts + timedelta(days=COMPETITION_DAYS_LEFT)).replace(hour=COMPETITION_END_HOUR_UTC)
+    return starts, ends
+
+
+def lasts_for_the_demonstration(competition: dict[str, Any], now: datetime) -> bool:
+    """Un concours en cours à qui il reste au moins une semaine."""
+    ends = datetime.fromisoformat(str(competition["endsAt"]).replace("Z", "+00:00"))
+    return competition["status"] == "RUNNING" and ends - now >= timedelta(
+        days=COMPETITION_MIN_DAYS_LEFT
+    )
+
+
 def running_competition(session: Session) -> dict[str, Any] | None:
     listed = session.get("/api/v1/competitions")
+    now = datetime.now(UTC)
     return next(
         (
             item
             for item in listed
-            if item["title"] == COMPETITION_TITLE and item["status"] == "RUNNING"
+            if item["title"].startswith(COMPETITION_TITLE)
+            and lasts_for_the_demonstration(item, now)
         ),
         None,
     )
 
 
 def open_competition(session: Session) -> dict[str, Any]:
-    now = datetime.now(UTC)
+    starts, ends = competition_period(datetime.now(UTC))
     competition: dict[str, Any] = session.post(
         "/api/v1/competitions",
         {
-            "title": COMPETITION_TITLE,
-            "description": "Trois semaines pour faire le meilleur score ajusté du risque.",
+            # Le mois de fin dans le titre : jamais deux « Concours de la promotion » en même temps
+            "title": f"{COMPETITION_TITLE} — {FRENCH_MONTHS[ends.month - 1]} {ends.year}",
+            "description": "Un mois pour faire le meilleur score ajusté du risque.",
             "rules": "Toutes les classes d'actifs. Le classement tient compte du risque pris.",
-            "startsAt": (now - timedelta(minutes=5)).isoformat(),
-            "endsAt": (now + timedelta(days=COMPETITION_DAYS_LEFT)).isoformat(),
+            "startsAt": starts.isoformat(),
+            "endsAt": ends.isoformat(),
             "initialCapital": COMPETITION_CAPITAL,
             "referenceCurrency": "USD",
         },
@@ -637,7 +675,7 @@ def tell_competition_story(password: str) -> str:
     for email, line in zip(COMPETITOR_EMAILS, COMPETITOR_ORDERS, strict=True):
         join_and_trade(email, password, competition["id"], line)
     join_and_trade(BEGINNER_EMAIL, password, competition["id"], BEGINNER_COMPETITION_ORDER)
-    return f"{len(COMPETITOR_EMAILS) + 1} participants"
+    return f"{len(COMPETITOR_EMAILS) + 1} participants, jusqu'au {competition['endsAt'][:10]}"
 
 
 def tell_bank_story(password: str) -> str:

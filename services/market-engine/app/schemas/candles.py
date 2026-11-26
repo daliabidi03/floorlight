@@ -1,6 +1,6 @@
 """Schéma de `GET /instruments/{symbol}/candles` : bougies d'un graphique et leurs sources."""
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import Field
@@ -29,6 +29,10 @@ class DataSourceResponse(CamelModel):
     url: str | None
     licence: str = Field(description="Conditions d'utilisation, citées à l'écran")
     retrieved_at: datetime | None = Field(description="Date de récupération des données")
+    last_session: date | None = Field(
+        default=None,
+        description="Sous le graphique d'un instrument : dernière séance de ces données (EXT-242)",
+    )
 
 
 class CandlesResponse(CamelModel):
@@ -65,4 +69,5 @@ def to_source_response(source: DataSource) -> DataSourceResponse:
         url=source.url,
         licence=source.licence,
         retrieved_at=source.retrieved_at,
+        last_session=source.last_session,
     )

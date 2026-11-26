@@ -11,8 +11,10 @@ const STATISTICS_REFRESH_MS = 60_000;
 export function useAdminBriefing() {
   const { supervision, isLoading: isSupervisionLoading } = usePlatformSupervision();
   const { sources, isLoading: areSourcesLoading } = useDataSources();
+  // Les clients réels, comme la page Statistiques : une seule définition, une seule requête
+  // (EXT-242 ; sans population, l'API comptait aussi la démonstration et les parcours)
   const statistics = useGetPlatformStatistics(
-    { days: STATISTICS_DAYS },
+    { days: STATISTICS_DAYS, population: "REAL" },
     { query: { placeholderData: keepPreviousData, refetchInterval: STATISTICS_REFRESH_MS } },
   );
   return {

@@ -21,7 +21,9 @@ import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = os.environ.get("BASE", "https://localhost:5443")
@@ -74,6 +76,42 @@ where e.executed_at >= now() - interval '1 day' and e.price_source is not null
   and case e.price_source when 'COMPUTED_FROM_CURVE' then 'REAL_DELAYED' else e.price_source end
       <> coalesce(o.price_mode, 'REAL_DELAYED')
 """
+# Dernière séance de chaque historique réel (Yahoo Finance, obligations calculées) : EXT-242
+# Seuls les instruments qui cotent encore : le fil des prix réels a une séance terminée plus récente
+# (un titre retiré de la cote n'a plus de séance à ajouter)
+REAL_HISTORY_SQL = """
+select json_build_object(
+  'total', count(*),
+  'suivis', coalesce(json_agg(h.last_day) filter (where exists (
+    select 1 from market.candles c
+    where c.symbol = h.symbol and c.timeframe = 'D1' and c.series = 'REAL'
+      and c.open_time::date > h.last_day and c.open_time < date_trunc('day', now()))), '[]'))
+from market.history_ranges h
+where h.source in ('YAHOO_FINANCE', 'COMPUTED_FROM_CURVE')
+"""
+MAX_LATE_BUSINESS_DAYS = 2
+# Le concours montré : en cours, publié, avec des inscrits (EXT-242) ; le titre, la fin, les inscrits
+RUNNING_COMPETITION_SQL = """
+select coalesce(json_agg(json_build_object(
+  'titre', c.title, 'fin', c.ends_at,
+  'inscrits', (select count(*) from core.competition_entries e where e.competition_id = c.id))
+  order by c.ends_at desc), '[]')
+from core.competitions c
+where c.published_at is not null and c.starts_at <= now() and c.ends_at > now()
+"""
+MIN_COMPETITION_ENTRANTS = 2
+# Sessions ouvertes par compte de démonstration (V-30 : 978 sur l'administrateur) ; au-delà, la liste
+# du profil est trop longue pour être montrée
+DEMO_SESSIONS_SQL = """
+select coalesce(json_object_agg(u.display_name, sessions.open), '{{}}')
+from core.users u
+join (select user_id, count(distinct family_id) as open from core.refresh_tokens
+      where revoked_at is null and expires_at > now() group by user_id) sessions
+  on sessions.user_id = u.id
+where u.display_name in ({names})
+"""
+MAX_DEMO_SESSIONS = 10
+SATURDAY = 5
 BACKUP_FILES = ["docs/rapport/demo.webm", "docs/rapport/presentation.pptx"]
 
 
@@ -215,6 +253,85 @@ def account_checks() -> list[Check]:
     return checks
 
 
+def last_completed_weekday(today: date) -> date:
+    """La dernière journée de semaine terminée avant `today` (un lundi : le vendredi)."""
+    day = today - timedelta(days=1)
+    while day.weekday() >= SATURDAY:
+        day -= timedelta(days=1)
+    return day
+
+
+def business_days_after(earlier: date, later: date) -> int:
+    days = 0
+    day = earlier + timedelta(days=1)
+    while day <= later:
+        days += day.weekday() < SATURDAY
+        day += timedelta(days=1)
+    return days
+
+
+def history_check(last_days: list[date], today: date, total: int | None = None) -> Check:
+    """L'historique réel est-il à jour ? En retard : dernière séance à plus de 2 jours ouvrés de
+    la dernière journée de semaine terminée (même règle que la supervision, EXT-242).
+    `last_days` : les instruments qui cotent encore ; `total` : tous ceux qui ont un historique."""
+    count = len(last_days) if total is None else total
+    reference = last_completed_weekday(today)
+    late = [day for day in last_days if business_days_after(day, reference) > MAX_LATE_BUSINESS_DAYS]
+    if not late:
+        return Check(
+            "Historique réel à jour",
+            count > 0,
+            f"{count} instruments, dernière séance attendue le {reference:%d/%m/%Y}"
+            if count > 0
+            else "aucun historique réel : task data:download puis task data:import",
+        )
+    noun = "instruments" if len(late) > 1 else "instrument"
+    return Check(
+        "Historique réel à jour",
+        False,
+        f"{len(late)} {noun} sur {count} en retard de plus de 2 jours ouvrés "
+        f"(le plus ancien au {min(late):%d/%m/%Y}) : regarder official-data "
+        "(docker compose logs official-data)",
+    )
+
+
+def competition_check(running: list[dict[str, Any]]) -> Check:
+    """Un concours en cours, avec au moins 2 inscrits, à montrer dans l'Arène (EXT-242)."""
+    shown = [item for item in running if int(item["inscrits"]) >= MIN_COMPETITION_ENTRANTS]
+    if not shown:
+        return Check(
+            "Concours en cours avec des inscrits",
+            False,
+            "aucun : task seed en ouvre un, d'un mois, et y inscrit les comptes de démonstration",
+        )
+    best = shown[0]
+    ends = datetime.fromisoformat(str(best["fin"]))
+    return Check(
+        "Concours en cours avec des inscrits",
+        True,
+        f"« {best['titre']} », {best['inscrits']} inscrits, jusqu'au {ends:%d/%m/%Y à %H:%M} (UTC)",
+    )
+
+
+def sessions_check(open_sessions: dict[str, int]) -> Check:
+    """Les sessions ouvertes de chaque compte de démonstration : la liste du profil reste courte."""
+    long_lists = {name: count for name, count in open_sessions.items() if count > MAX_DEMO_SESSIONS}
+    if not long_lists:
+        return Check(
+            "Sessions des comptes de démonstration",
+            True,
+            f"au plus {MAX_DEMO_SESSIONS} par compte",
+            is_blocking=False,
+        )
+    listed = ", ".join(f"{name} {count}" for name, count in sorted(long_lists.items()))
+    return Check(
+        "Sessions des comptes de démonstration",
+        False,
+        f"listes trop longues ({listed}) : Profil › « Fermer les autres sessions » sur chaque compte",
+        is_blocking=False,
+    )
+
+
 def session_hours_check(*, is_enforced: bool) -> Check:
     """Les horaires de séance : ce qui a été vu, et quoi faire seulement s'il le faut."""
     if is_enforced:
@@ -238,6 +355,7 @@ def data_checks() -> list[Check]:
     counts = json.loads(sql(DEMO_DATA_SQL.format(names=names)) or "{}")
     shared = json.loads(sql(SHARED_DATA_SQL))
     guard = sql(PROVENANCE_GUARD_SQL)
+    history = json.loads(sql(REAL_HISTORY_SQL) or '{"total": 0, "suivis": []}')
     checks = [
         Check(
             "Mode du moteur",
@@ -245,8 +363,12 @@ def data_checks() -> list[Check]:
             f"{shared['mode']} ({EXPECTED_MODE} attendu : prix réels différés)",
         ),
         session_hours_check(is_enforced=bool(shared["horaires appliqués"])),
-        Check(
-            "Concours de démonstration", shared["concours"] >= 1, f"{shared['concours']} concours"
+        competition_check(json.loads(sql(RUNNING_COMPETITION_SQL) or "[]")),
+        sessions_check(json.loads(sql(DEMO_SESSIONS_SQL.format(names=names)) or "{}")),
+        history_check(
+            [date.fromisoformat(day) for day in history["suivis"]],
+            datetime.now(timezone.utc).date(),
+            int(history["total"]),
         ),
         Check(
             "Garde de provenance (24 h)",

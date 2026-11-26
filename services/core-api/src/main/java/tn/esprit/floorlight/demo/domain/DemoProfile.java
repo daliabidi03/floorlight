@@ -30,8 +30,9 @@ public enum DemoProfile {
             0.7,
             Set.of("EQUITY", "BOND"),
             List.of("EUR", "TND")),
+    // « Dynamique » : « Actif » se lisait comme le statut d'un apprenant (EXT-242)
     ACTIVE(
-            "Actif",
+            "Dynamique",
             0.45,
             range("20000", "100000"),
             range("0.05", "0.12"),

@@ -2,6 +2,7 @@ package tn.esprit.floorlight.admin.domain;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,6 +17,11 @@ public final class DataSourcesHealth {
     static final Duration NEWS_FEED_SILENCE = Duration.ofMinutes(2);
     static final String PRICE_FEED = "PRICE_FEED";
     static final String NEWS_FEED = "NEWS_FEED";
+    static final String REAL_HISTORY = "REAL_HISTORY";
+    /** Vérifié à chaque relevé horaire des données officielles : silence admis de 3 heures. */
+    static final Duration HISTORY_CHECK_SILENCE = Duration.ofHours(3);
+
+    private static final DateTimeFormatter FRENCH_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private DataSourcesHealth() {}
 
@@ -40,6 +46,9 @@ public final class DataSourcesHealth {
             priceFeed.providers().forEach(provider -> sources.add(providerStatus(provider)));
         }
         sources.add(newsStatus(heartbeats.newsFeed(), now));
+        if (heartbeats.history() != null) {
+            sources.add(historyStatus(heartbeats.history(), now));
+        }
         return sources;
     }
 
@@ -94,6 +103,30 @@ public final class DataSourcesHealth {
                             + String.join(", ", news.feedsFailed()) + ".");
         }
         return new SourceStatus(NEWS_FEED, "Actualités", SourceState.OK, news.lastRunAt(), null);
+    }
+
+    private static SourceStatus historyStatus(FeedHeartbeats.History history, Instant now) {
+        if (isOlderThan(history.checkedAt(), now, HISTORY_CHECK_SILENCE)) {
+            return new SourceStatus(
+                    REAL_HISTORY,
+                    "Historique réel",
+                    SourceState.SILENT,
+                    history.checkedAt(),
+                    "Plus vérifié depuis plus de 3 heures.");
+        }
+        if (history.late() > 0) {
+            return new SourceStatus(
+                    REAL_HISTORY,
+                    "Historique réel",
+                    SourceState.DEGRADED,
+                    history.checkedAt(),
+                    history.late() + (history.late() > 1 ? " instruments sur " : " instrument sur ")
+                            + history.instruments()
+                            + (history.late() > 1 ? " ont leur" : " a sa")
+                            + " dernière séance il y a plus de 2 jours ouvrés (la plus ancienne : "
+                            + history.oldestLastDay().format(FRENCH_DATE) + ").");
+        }
+        return new SourceStatus(REAL_HISTORY, "Historique réel", SourceState.OK, history.checkedAt(), null);
     }
 
     private static boolean isOlderThan(Instant heartbeat, Instant now, Duration silence) {

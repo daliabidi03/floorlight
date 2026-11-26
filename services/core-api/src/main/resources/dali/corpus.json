@@ -5950,6 +5950,15 @@
    "audience": "ALL"
   },
   {
+   "id": "decision:ADR-109",
+   "kind": "DECISION",
+   "title": "ADR-109 — Finir la stabilisation et rendre l'application lisible d'un coup d'œil",
+   "text": "Exigence : EXT-242 (docs/demandes/2026-11-26-ext242.md). Aucune fonctionnalité nouvelle. Registre : docs/audit/ext242/reste.md. Rapport : docs/rapport/rapport-ext242.md. D1 — L'historique réel est prolongé chaque jour (R-01) Contexte. L'historique réel s'importe à la main (task data:download, puis task data:import). Rien ne le prolongeait : le backtest, les stratégies et les données des modèles d'IA s'arrêtaient au 03/11/2026, jour de l'import. Les graphiques continuaient grâce aux bougies du fil des prix, d'où l'impression qu'« un import ne tournait plus ». Choix. Le service official-data …",
+   "link": "",
+   "source": "docs/decisions/ADR-109-stabilisation-et-densite.md",
+   "audience": "ALL"
+  },
+  {
    "id": "dataset:raw/ai",
    "kind": "DATASET",
    "title": "Jeux de données de l'IA des marchés (Phase 7)",

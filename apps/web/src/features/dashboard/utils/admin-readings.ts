@@ -84,7 +84,11 @@ function clientsReading(statistics: StatisticsResponse | null): AdminReading {
     key: "clients",
     label: "Clients actifs aujourd'hui",
     value: active === undefined ? NOT_KNOWN : formatPlainNumber(active.today),
-    detail: active === undefined ? "" : `${formatPlainNumber(active.last7Days)} sur 7 jours.`,
+    // Le filtre est dit : clients réels, sans la démonstration ni les comptes d'essai (EXT-242)
+    detail:
+      active === undefined
+        ? ""
+        : `${formatPlainNumber(active.last7Days)} sur 7 jours, clients réels seulement.`,
     tone: "neutral",
     code: "active-clients",
     action: { label: "Voir les statistiques", to: "/admin/statistics" },

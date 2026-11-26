@@ -47,7 +47,11 @@ class CleanTestDataTest(unittest.TestCase):
     def test_what_the_seed_creates_is_kept(self) -> None:
         self.assertIn("name <> 'Tarif par arbres de décision'", SQL)
         self.assertIn("name <> 'Auto sans chargement'", SQL)
-        self.assertIn("scenario <> 'RATE_SHOCK'", SQL)
+        # Le stress test de l'histoire de démonstration : le premier « Hausse des taux » de chaque
+        # compte de `task seed` (EXT-242 ; la règle « scenario <> 'RATE_SHOCK' » gardait aussi les
+        # 149 que la démo guidée des parcours laissait sur l'administrateur)
+        self.assertIn("CREATE TEMP TABLE seed_stress_runs", SQL)
+        self.assertIn("id NOT IN (SELECT id FROM seed_stress_runs)", SQL)
 
     def test_finished_job_notifications_of_seed_accounts_leave_but_security_stays(self) -> None:
         # EXT-132 : 84 notifications « calcul terminé » non lues sur 87 chez l'administrateur de
@@ -129,6 +133,33 @@ class CleanTestDataTest(unittest.TestCase):
         self.assertLess(SQL.index("BEGIN;"), SQL.index("DELETE"))
         self.assertLess(SQL.rindex("DELETE"), SQL.index("COMMIT;"))
 
+
+    def test_published_stress_tests_are_never_removed(self) -> None:
+        # EXT-242 : deux stress tests publiés par l'analyste pour la démonstration (AUD-10)
+        stress = SQL[SQL.index("DELETE FROM risklab.stress_test_runs") :]
+        stress = stress[: stress.index(";")]
+        self.assertIn("id NOT IN (SELECT run_id FROM risklab.published_stress_tests)", stress)
+
+    def test_sessions_opened_by_a_series_on_seed_accounts_are_closed(self) -> None:
+        # EXT-242, V-30 : 978 sessions ouvertes sur l'administrateur de démonstration, laissées par
+        # les parcours ; elles sont fermées comme une déconnexion, jamais supprimées
+        self.assertRegex(
+            SQL,
+            r"UPDATE core\.refresh_tokens SET revoked_at = now\(\)\s+WHERE revoked_at IS NULL\s+"
+            r"AND user_id IN \(SELECT id FROM seed_accounts\)\s+"
+            r"AND family_id IN \(SELECT family_id FROM core\.refresh_tokens\s+"
+            r"GROUP BY family_id HAVING min\(created_at\) >= :'since'\);",
+        )
+
+    def test_a_threshold_set_during_a_series_goes_back_to_the_rule(self) -> None:
+        # EXT-242 : « réglé le 26/11/2026 12:09 » par un parcours ; sans ligne, le seuil est celui
+        # de la règle (BCT : rouge 10 %, orange 12 %, risk-lab migration 0005)
+        self.assertRegex(
+            SQL,
+            r"DELETE FROM risklab\.stress_thresholds\s+WHERE updated_at >= :'since'\s+"
+            r"AND \(updated_by IN \(SELECT id FROM seed_accounts\)\s+"
+            r"OR updated_by IN \(SELECT id FROM test_accounts\)\);",
+        )
 
 if __name__ == "__main__":
     unittest.main()

@@ -197,16 +197,17 @@ class JdbcStatisticsReadings implements StatisticsReadings {
         parameters.put("now", utc(now));
         parameters.put("isDemo", population.demoFilter());
         parameters.put("isTest", population.testFilter());
+        // La dernière activité de chaque client, la même que celle du suivi des apprenants
+        // (core.client_last_activity, EXT-242) : une action faite par lui-même au journal ou une
+        // activité de formation
         return jdbc.sql(
-                        "SELECT count(DISTINCT log.actor_id) FILTER (WHERE log.occurred_at >= :today) AS today,"
-                                + " count(DISTINCT log.actor_id) FILTER (WHERE log.occurred_at >= :shortWindow) AS short_window,"
-                                + " count(DISTINCT log.actor_id) AS long_window"
-                                + " FROM core.audit_logs log JOIN core.users account ON account.id = log.actor_id"
+                        "SELECT count(*) FILTER (WHERE activity.last_activity_at >= :today) AS today,"
+                                + " count(*) FILTER (WHERE activity.last_activity_at >= :shortWindow) AS short_window,"
+                                + " count(*) AS long_window"
+                                + " FROM core.client_last_activity(:longWindow, :now) activity"
+                                + " JOIN core.users account ON account.id = activity.user_id"
                                 + " AND account.account_type = 'CLIENT'"
-                                + " WHERE log.occurred_at >= :longWindow AND log.occurred_at < :now"
-                                // Actions faites par une personne : pas ce que la plateforme fait en son nom
-                                + " AND log.actor_roles <> ''"
-                                + " AND (CAST(:isDemo AS boolean) IS NULL OR account.is_demo = CAST(:isDemo AS boolean))"
+                                + " WHERE (CAST(:isDemo AS boolean) IS NULL OR account.is_demo = CAST(:isDemo AS boolean))"
                                 + " AND (CAST(:isTest AS boolean) IS NULL OR account.is_test_account = CAST(:isTest AS boolean))")
                 .params(parameters)
                 .query((row, number) -> new ActiveClients(

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -111,5 +112,45 @@ class DataSourcesHealthTest {
         assertThat(sources).extracting(SourceStatus::state).containsExactly(SourceState.SILENT, SourceState.SILENT);
         assertThat(sources.getFirst().detail())
                 .isEqualTo("Aucun état publié : fil des prix arrêté, ou Redis injoignable.");
+    }
+
+    private static FeedHeartbeats withHistory(FeedHeartbeats.History history) {
+        return new FeedHeartbeats(priceFeed(NOW.minusSeconds(4)), news(NOW.minusSeconds(30)), history);
+    }
+
+    private static SourceStatus historyOf(List<SourceStatus> sources) {
+        return sources.stream()
+                .filter(source -> source.code().equals("REAL_HISTORY"))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    @Test
+    void aRealHistoryLateByMoreThanTwoBusinessDaysIsDegradedAndSaysWhichDay() {
+        // EXT-242 : l'historique réel s'était arrêté au 03/11 sans que la supervision le dise
+        SourceStatus history = historyOf(DataSourcesHealth.of(
+                withHistory(new FeedHeartbeats.History(
+                        NOW.minusSeconds(600), LocalDate.parse("2026-10-29"), 998, 969, LocalDate.parse("2026-10-23"))),
+                NOW));
+
+        assertThat(history.name()).isEqualTo("Historique réel");
+        assertThat(history.state()).isEqualTo(SourceState.DEGRADED);
+        assertThat(history.detail())
+                .isEqualTo("969 instruments sur 998 ont leur dernière séance il y a plus de 2 jours ouvrés"
+                        + " (la plus ancienne : 23/10/2026).");
+    }
+
+    @Test
+    void anUpToDateRealHistoryIsOkAndAStaleCheckIsSilent() {
+        FeedHeartbeats.History upToDate =
+                new FeedHeartbeats.History(NOW.minusSeconds(600), LocalDate.parse("2026-10-29"), 998, 0, null);
+        assertThat(historyOf(DataSourcesHealth.of(withHistory(upToDate), NOW)).state())
+                .isEqualTo(SourceState.OK);
+
+        FeedHeartbeats.History stale =
+                new FeedHeartbeats.History(NOW.minusSeconds(4 * 3600), LocalDate.parse("2026-10-29"), 998, 0, null);
+        SourceStatus silent = historyOf(DataSourcesHealth.of(withHistory(stale), NOW));
+        assertThat(silent.state()).isEqualTo(SourceState.SILENT);
+        assertThat(silent.detail()).isEqualTo("Plus vérifié depuis plus de 3 heures.");
     }
 }

@@ -18,6 +18,7 @@ import { formatPrice } from "../utils/price-format";
 import { DEFAULT_TIMEFRAME, TIMEFRAMES, timeframeChoice } from "../utils/timeframes";
 import { PriceChart } from "./PriceChart";
 import { SourcesLine } from "./SourcesLine";
+import { priceUnitNameOf, priceUnitOf } from "../utils/price-unit";
 
 /** Le graphique d'un instrument choisi : son cours en ligne, à l'unité de temps choisie. */
 function FocusChart({ instrument }: { instrument: InstrumentSummary }) {
@@ -29,7 +30,7 @@ function FocusChart({ instrument }: { instrument: InstrumentSummary }) {
   const shown = visibleBarsOf(chart.bars, null, choice.visible);
   const figures = periodFiguresOf(shown);
   const price = (value: number) =>
-    `${formatPrice(String(value), instrument.tickSize)} ${instrument.currency}`;
+    `${formatPrice(String(value), instrument.tickSize)} ${priceUnitOf(instrument)}`;
   const first = shown[0];
   const last = shown.at(-1);
   const period =
@@ -49,7 +50,7 @@ function FocusChart({ instrument }: { instrument: InstrumentSummary }) {
         onChange={setTimeframe}
       />
       <p className="text-sm text-text-muted">
-        Clôtures en {instrument.currency}, unité de temps {choice.name}
+        Clôtures en {priceUnitNameOf(instrument)}, unité de temps {choice.name}
         {period === "" ? "" : `, ${period}`}.
       </p>
       {chart.isLoading && (
@@ -78,7 +79,7 @@ function FocusChart({ instrument }: { instrument: InstrumentSummary }) {
           tickSize={instrument.tickSize}
           timezone={timezone}
           visibleBars={choice.visible}
-          description={`Graphique en ligne du cours de ${instrument.name}, en ${instrument.currency}, une bougie par ${choice.name}${period === "" ? "" : `, ${period}`}.`}
+          description={`Graphique en ligne du cours de ${instrument.name}, en ${priceUnitNameOf(instrument)}, une bougie par ${choice.name}${period === "" ? "" : `, ${period}`}.`}
         />
       )}
       {figures !== null && (

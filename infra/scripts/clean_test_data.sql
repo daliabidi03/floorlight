@@ -84,6 +84,15 @@ DELETE FROM core.lessons WHERE slug ~ '^la-fourchette-en-seance-[0-9]{6}$';
 DELETE FROM core.saved_views WHERE name ~ '^Parcours [0-9]{13}$';
 DELETE FROM core.weekly_reports WHERE owner_id IN (SELECT id FROM test_accounts);
 DELETE FROM core.refresh_tokens WHERE user_id IN (SELECT id FROM test_accounts);
+-- Les sessions qu'une série ouvre sur un compte de `task seed` (EXT-242, V-30 : 978 sessions ouvertes
+-- sur l'administrateur de démonstration) : fermées comme une déconnexion, jamais supprimées. Seules
+-- les familles nées pendant la série : une session ouverte avant par une personne a aussi des jetons
+-- récents (rotation), et la fermer ferait écrire une fausse réutilisation au journal d'audit
+UPDATE core.refresh_tokens SET revoked_at = now()
+WHERE revoked_at IS NULL
+  AND user_id IN (SELECT id FROM seed_accounts)
+  AND family_id IN (SELECT family_id FROM core.refresh_tokens
+                    GROUP BY family_id HAVING min(created_at) >= :'since');
 -- Une demande de connexion chez un fournisseur vit 10 minutes : expirée, elle ne sert plus à rien
 DELETE FROM core.oidc_requests WHERE expires_at < now();
 -- Les annonces des parcours (« Parcours … », EXT-55) et leurs copies dans les cloches
@@ -198,14 +207,31 @@ WHERE status IN ('SUCCEEDED', 'FAILED', 'CANCELLED')
   AND (owner_id IN (SELECT id FROM test_accounts)
        OR (owner_id IN (SELECT id FROM seed_accounts) AND created_at >= :'since'));
 
--- Le Risk Lab : `seed_story.py` y crée un stress test, un tarif et un produit
+-- Le Risk Lab : `seed_story.py` y crée un stress test, un tarif et un produit. Le stress test de
+-- l'histoire est le premier « Hausse des taux » d'un compte de `task seed` ; les autres viennent de la
+-- démo guidée que lancent les parcours (EXT-242 : 149 sur l'administrateur de démonstration). Un
+-- stress test publié reste toujours (AUD-10 : ceux de l'analyste, publiés par l'interface)
+CREATE TEMP TABLE seed_stress_runs ON COMMIT DROP AS
+    SELECT DISTINCT ON (owner_id) id FROM risklab.stress_test_runs
+    WHERE owner_id IN (SELECT id FROM seed_accounts) AND scenario = 'RATE_SHOCK'
+    ORDER BY owner_id, created_at;
 DELETE FROM risklab.stress_test_runs
-WHERE owner_id IN (SELECT id FROM test_accounts)
-   OR (owner_id IN (SELECT id FROM seed_accounts) AND scenario <> 'RATE_SHOCK' AND created_at >= :'since');
+WHERE id NOT IN (SELECT run_id FROM risklab.published_stress_tests)
+  AND (owner_id IN (SELECT id FROM test_accounts)
+       OR (owner_id IN (SELECT id FROM seed_accounts)
+           AND id NOT IN (SELECT id FROM seed_stress_runs)
+           AND created_at >= :'since'));
 DELETE FROM risklab.stress_scenarios
 WHERE owner_id IN (SELECT id FROM test_accounts)
    OR name ~ '^(Partagé|Essai) [0-9]{13}$'
    OR name LIKE 'Inversé : %';
+-- Un seuil réglé pendant une série (stress-admin.spec le règle puis le remet) : sans ligne, le seuil
+-- est celui de la règle (BCT, rouge 10 %, orange 12 %) et l'écran ne montre plus « réglé par » un
+-- parcours (EXT-242)
+DELETE FROM risklab.stress_thresholds
+WHERE updated_at >= :'since'
+  AND (updated_by IN (SELECT id FROM seed_accounts)
+       OR updated_by IN (SELECT id FROM test_accounts));
 DELETE FROM risklab.pricing_models
 WHERE owner_id IN (SELECT id FROM test_accounts)
    OR (owner_id IN (SELECT id FROM seed_accounts) AND name <> 'Tarif par arbres de décision'

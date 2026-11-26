@@ -169,9 +169,11 @@ def test_a_new_version_waits_and_activation_is_audited(
     model_store: MlflowModelStore,
 ) -> None:
     admin = authorization(*ADMIN_PERMISSIONS, role="ADMIN")
-    for _ in range(2):
+    # Deux entraînements sur des données différentes (un instrument de plus au second) : depuis
+    # EXT-242, des données et des réglages identiques ne font plus de nouvelle version
+    for history in (basket, BasketHistory(SCORE_BASKET[:5])):
         start(score_api, authorization)
-        assert run_worker(database_engine, basket, model_store) == JobStatus.SUCCEEDED
+        assert run_worker(database_engine, history, model_store) == JobStatus.SUCCEEDED
 
     versions = score_api.get("/api/v1/ai/asset-score-models", headers=admin).json()
     assert [(item["version"], item["isActive"]) for item in versions] == [(2, False), (1, True)]
@@ -185,6 +187,55 @@ def test_a_new_version_waits_and_activation_is_audited(
     with database_engine.connect() as connection:
         actions = connection.execute(text("SELECT action FROM audit_outbox")).scalars().all()
     assert sorted(actions) == ["AI_MODEL_ACTIVATED", "AI_MODEL_TRAINED", "AI_MODEL_TRAINED"]
+
+
+def test_the_same_data_and_settings_make_no_new_version(
+    score_api: TestClient,
+    authorization: Authorization,
+    basket: BasketHistory,
+    database_engine: Engine,
+    model_store: MlflowModelStore,
+) -> None:
+    """EXT-242 : 136 versions identiques s'étaient accumulées, une à chaque série de parcours."""
+    admin = authorization(*ADMIN_PERMISSIONS, role="ADMIN")
+    for _ in range(3):
+        start(score_api, authorization)
+        assert run_worker(database_engine, basket, model_store) == JobStatus.SUCCEEDED
+
+    versions = score_api.get("/api/v1/ai/asset-score-models", headers=admin).json()
+    assert [(item["version"], item["isActive"]) for item in versions] == [(1, True)]
+    with database_engine.connect() as connection:
+        actions = connection.execute(text("SELECT action FROM audit_outbox")).scalars().all()
+    assert actions == ["AI_MODEL_TRAINED"]
+
+
+def test_only_the_active_version_and_three_older_ones_are_listed(
+    score_api: TestClient,
+    authorization: Authorization,
+    database_engine: Engine,
+    model_store: MlflowModelStore,
+) -> None:
+    """EXT-242 : 136 versions sur 14 pages ; l'active et 3 anciennes au plus restent listées, les
+    autres sont archivées, jamais supprimées."""
+    admin = authorization(*ADMIN_PERMISSIONS, role="ADMIN")
+    # Six entraînements sur des paniers différents : six versions, la première active
+    for size in range(4, 10):
+        start(score_api, authorization)
+        assert (
+            run_worker(database_engine, BasketHistory(SCORE_BASKET[:size]), model_store)
+            == JobStatus.SUCCEEDED
+        )
+
+    versions = score_api.get("/api/v1/ai/asset-score-models", headers=admin).json()
+    assert [(item["version"], item["isActive"]) for item in versions] == [
+        (6, False),
+        (5, False),
+        (4, False),
+        (1, True),
+    ]
+    with database_engine.connect() as connection:
+        kept = connection.execute(text("SELECT count(*) FROM asset_score_models")).scalar_one()
+    assert kept == 6
 
 
 def test_a_basket_too_small_fails_with_an_explanation(

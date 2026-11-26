@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import Engine, text
 
@@ -19,6 +19,8 @@ class DataSource:
     provides: str = ""
     cadence: str = ""
     is_official: bool = False
+    # Sous le graphique d'un instrument : la dernière séance de ces données (EXT-242)
+    last_session: date | None = None
 
 
 COLUMNS = "code, name, kind, url, licence, retrieved_at, provides, cadence, is_official"

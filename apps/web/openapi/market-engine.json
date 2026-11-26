@@ -24329,6 +24329,19 @@
             ],
             "title": "Retrievedat",
             "description": "Date de récupération des données"
+          },
+          "lastSession": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastsession",
+            "description": "Sous le graphique d'un instrument : dernière séance de ces données (EXT-242)"
           }
         },
         "type": "object",

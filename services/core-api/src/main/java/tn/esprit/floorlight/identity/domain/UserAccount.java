@@ -164,6 +164,8 @@ public class UserAccount {
         UserAccount account = new UserAccount(id, emailIdentity, displayName, accountType, AccountStatus.ACTIVE, now);
         account.passwordHash = passwordHash;
         account.replaceRoles(roles, null, now);
+        // Même règle qu'à l'inscription : une adresse réservée aux essais fait un compte d'essai (EXT-242)
+        account.isTestAccount = emailIdentity.isReservedForTests();
         return account;
     }
 
@@ -181,6 +183,9 @@ public class UserAccount {
         UserAccount account = createVerified(
                 id, emailIdentity, displayName, AccountType.CLIENT, Set.of(Role.TRADER), passwordHash, createdAt);
         account.isDemo = true;
+        // Un client synthétique de démonstration n'est pas un compte d'essai, malgré son adresse
+        // .test : les deux populations restent distinctes (contrainte users_test_is_not_demo)
+        account.isTestAccount = false;
         account.demoCohort = cohort;
         return account;
     }

@@ -280,9 +280,15 @@ services:
     depends_on:
       market-engine:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://market_app:${MARKET_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # L'état de l'historique réel, lu par la supervision de core-api (EXT-242)
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
       # Touché chaque minute, pendant l'attente entre deux relevés
       HEARTBEAT_FILE: /tmp/official-data.heartbeat
     healthcheck:

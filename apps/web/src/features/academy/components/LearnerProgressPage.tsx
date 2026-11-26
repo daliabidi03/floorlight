@@ -13,7 +13,8 @@ import { LearningProgressView } from "./LearningProgressView";
 export function LearnerProgressPage() {
   const { userId = "" } = useParams();
   const { progress, isLoading, error, retry } = useLearnerProgress(userId);
-  const { learners } = useLearners();
+  // Le pseudonyme de l'apprenant ouvert, qu'il soit réel ou de démonstration (EXT-242)
+  const { learners } = useLearners(true);
   const name = learners?.find((learner) => learner.userId === userId)?.displayName;
   return (
     <div className="flex flex-col gap-6">

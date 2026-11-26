@@ -51,11 +51,13 @@ class ClassroomOverviewIntegrationTest {
 
     @Test
     void theInstructorSeesTheClassroomAndALearnerWhoJustReadIsActive() {
+        // Mesuré avant l'arrivée de l'élève : depuis EXT-242, sa connexion compte déjà comme une
+        // activité (une seule définition de « actif », celle des statistiques)
+        String instructor = login("instructeur@floorlight.test");
+        JsonNode before = api.body(api.get(ROUTE, instructor));
         String learner = api.login(
                         api.registerVerifiedClient("classe", "Élève de la classe"), ApiClient.STRONG_PASSWORD)
                 .accessToken();
-        String instructor = login("instructeur@floorlight.test");
-        JsonNode before = api.body(api.get(ROUTE, instructor));
 
         assertThat(api.post("/api/v1/lessons/" + FIRST_LESSON + "/read", Map.of(), learner))
                 .hasStatus(204);
@@ -64,15 +66,31 @@ class ClassroomOverviewIntegrationTest {
         assertThat(overview.get("activeWindowDays").asInt()).isEqualTo(7);
         assertThat(overview.get("strugglingFailedQuizzes").asInt()).isEqualTo(2);
         assertThat(overview.get("learnerCount").asInt())
-                .isEqualTo(before.get("learnerCount").asInt());
+                .isEqualTo(before.get("learnerCount").asInt() + 1);
         assertThat(overview.get("activeLearnerCount").asInt())
                 .isEqualTo(before.get("activeLearnerCount").asInt() + 1);
         assertThat(overview.get("courses")).hasSize(3);
         JsonNode beginner = overview.get("courses").get(0);
         assertThat(beginner.get("level").asString()).isEqualTo("BEGINNER");
-        assertThat(beginner.get("startedCount").asInt())
-                .isEqualTo(before.get("courses").get(0).get("startedCount").asInt() + 1);
+        // Une classe encore vide (les comptes d'essai n'en font plus partie) n'a aucun parcours listé
+        int startedBefore = before.get("courses").isEmpty()
+                ? 0
+                : before.get("courses").get(0).get("startedCount").asInt();
+        assertThat(beginner.get("startedCount").asInt()).isEqualTo(startedBefore + 1);
         assertThat(overview.toString()).doesNotContain("@");
+    }
+
+    @Test
+    void demonstrationAndTrialAccountsAreLeftOutUnlessAsked() {
+        // EXT-242 : une seule population, celle des statistiques ; le filtre de l'écran les ajoute
+        String instructor = login("instructeur@floorlight.test");
+
+        String realOnly = api.body(api.get("/api/v1/learners", instructor)).toString();
+        String withTrials = api.body(api.get("/api/v1/learners?includeTrialAccounts=true", instructor))
+                .toString();
+
+        assertThat(realOnly).doesNotContain("Trader (démo)");
+        assertThat(withTrials).contains("Trader (démo)");
     }
 
     @Test

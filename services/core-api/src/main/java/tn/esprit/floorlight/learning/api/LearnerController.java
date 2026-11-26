@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.learning.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -11,6 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.floorlight.learning.api.QuizContracts.LearningProgressResponse;
 import tn.esprit.floorlight.learning.application.LearnerFollowUpQueries;
@@ -134,9 +136,13 @@ public class LearnerController {
     @Operation(
             operationId = "listLearners",
             summary = "Les élèves et le résumé de leur apprentissage, les plus récemment actifs d'abord")
-    public LearnersResponse list() {
-        return new LearnersResponse(
-                learners.learners().stream().map(LearnerResponse::of).toList());
+    public LearnersResponse list(
+            @Parameter(description = "Inclure les clients de démonstration et les comptes d'essai (EXT-242)")
+                    @RequestParam(defaultValue = "false")
+                    boolean includeTrialAccounts) {
+        return new LearnersResponse(learners.learners(includeTrialAccounts).stream()
+                .map(LearnerResponse::of)
+                .toList());
     }
 
     @GetMapping("/overview")
@@ -144,8 +150,11 @@ public class LearnerController {
             operationId = "getClassroomOverview",
             summary = "La classe en un coup d'œil : apprenants actifs, progression moyenne par parcours, "
                     + "apprenants en difficulté (EXT-126)")
-    public ClassroomOverviewResponse overview() {
-        return ClassroomOverviewResponse.of(learners.overview());
+    public ClassroomOverviewResponse overview(
+            @Parameter(description = "Inclure les clients de démonstration et les comptes d'essai (EXT-242)")
+                    @RequestParam(defaultValue = "false")
+                    boolean includeTrialAccounts) {
+        return ClassroomOverviewResponse.of(learners.overview(includeTrialAccounts));
     }
 
     @GetMapping("/{userId}/learning-progress")
