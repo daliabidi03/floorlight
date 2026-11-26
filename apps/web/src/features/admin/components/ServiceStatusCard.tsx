@@ -5,6 +5,7 @@ import { classNames } from "@/shared/lib/class-names";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import type { DependencyStatus, ServiceHealthView, ServiceState } from "../hooks/useServicesHealth";
+import { serviceVersionText } from "../utils/service-version";
 
 const STATES: Record<ServiceState, { label: string; Icon: typeof CircleCheck; className: string }> =
   {
@@ -86,7 +87,7 @@ export function ServiceStatusCard({ service }: { service: ServiceHealthView }) {
             {service.version !== null && (
               <div className="flex gap-1">
                 <dt>Version</dt>
-                <dd className="font-numeric">{service.version}</dd>
+                <dd className="font-numeric">{serviceVersionText(service.version)}</dd>
               </div>
             )}
             {service.checkedAt !== null && (

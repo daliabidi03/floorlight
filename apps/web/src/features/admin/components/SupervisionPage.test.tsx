@@ -227,9 +227,14 @@ describe("Supervision (ADM-12)", () => {
 
     const database = await screen.findByRole("region", { name: "La base de données tient-elle ?" });
     expect(database).toHaveTextContent(/500,0\sMo/);
-    expect(
-      screen.getByRole("table", { name: "Requêtes qui ont pris le plus de temps" }),
-    ).toHaveTextContent("market_app");
+    const slowQueries = screen.getByRole("table", {
+      name: "Requêtes qui ont pris le plus de temps",
+    });
+    expect(slowQueries).toHaveTextContent("market_app");
+    // Le SQL est replié derrière « Voir la requête » (EXT-242)
+    const folded = within(slowQueries).getAllByText("Voir la requête")[0]?.closest("details");
+    expect(folded).not.toBeNull();
+    expect(folded).not.toHaveAttribute("open");
     expect(
       within(database).getByText("Des lignes attendent leur partition mensuelle"),
     ).toBeInTheDocument();
