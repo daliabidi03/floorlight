@@ -19,8 +19,8 @@ import { RiskLamp } from "./RiskLamp";
 
 const DEFAULT_QUANTITY = 300;
 const VAR_TEX =
-  "\\mathrm{VaR}_{95\\,\\%,\\ 1\\,\\text{j}} = 1{,}645 \\times \\frac{\\sigma}{\\sqrt{252}} \\times V";
-const VAR_TEXT = "VaR 95 % à 1 jour = 1,645 × σ / √252 × V";
+  "\\mathrm{VaR}_{95\\,\\%,\\ 1\\,\\text{j}} = 1{,}64485 \\times \\frac{\\sigma}{\\sqrt{252}} \\times V";
+const VAR_TEXT = "VaR 95 % à 1 jour = 1,64485 × σ / √252 × V";
 
 function usd(amount: string) {
   return formatMoney(amount, DEMO_CURRENCY);
@@ -131,7 +131,9 @@ export function RiskChapter() {
               </dl>
               <Formula tex={VAR_TEX} plainText={VAR_TEXT} />
               <p className="text-center font-numeric text-sm text-text-muted">
-                1,645 × {String(volatilityPercent)} % / √252 × {usd(preview.positionValue)} ={" "}
+                {/* Le quantile exact de la loi normale, celui du calcul : avec 1,645, le résultat
+                écrit à côté ne se retrouvait pas à la main (EXT-241, V-32) */}
+                1,64485 × {String(volatilityPercent)} % / √252 × {usd(preview.positionValue)} ={" "}
                 <span className="text-text">{usd(preview.valueAtRisk)}</span>
               </p>
               <ul

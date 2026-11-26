@@ -747,7 +747,8 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       "/admin/market-data",
     );
     // Le nombre de sources à revoir reste visible ; leurs noms, souvent longs, derrière ⓘ
-    const review = within(glance).getByText(/^À revoir : 1 source/);
+    // Le nombre n'apparaît qu'une fois la supervision et les sources lues (EXT-241, V-22)
+    const review = await within(glance).findByText(/^À revoir : 1 source/);
     expect(await readHint(userEvent.setup(), review, "À revoir")).toBe("Actualités (dégradée).");
   });
 

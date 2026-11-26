@@ -18,54 +18,59 @@ const STATUS_WORDS: Record<TerminalStepStatus, string> = {
  */
 export function TerminalSteps({ statuses }: { statuses: TerminalStepStatus[] }) {
   return (
-    <ol
+    // Une zone qui défile sur téléphone se prend au clavier (axe, EXT-241 V-20). relative : les
+    // textes pour lecteurs d'écran (sr-only, en position absolue) restent dans la zone qui défile au
+    // lieu d'élargir la page à 390 px
+    <div
+      role="region"
       aria-label="Étapes du stress test"
-      // relative : les textes pour lecteurs d'écran (sr-only, en position absolue) restent dans la
-      // zone qui défile au lieu d'élargir la page à 390 px
-      className="relative flex min-w-0 items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none]"
+      tabIndex={0}
+      className="relative min-w-0 overflow-x-auto pb-1 [scrollbar-width:none]"
     >
-      {TERMINAL_STEPS.map((label, index) => {
-        const status = statuses[index] ?? "upcoming";
-        return (
-          <li
-            key={label}
-            aria-current={status === "active" ? "step" : undefined}
-            className="flex min-w-max flex-1 items-center gap-2"
-          >
-            <span
-              aria-hidden="true"
-              className={classNames(
-                "flex size-7 shrink-0 items-center justify-center rounded-full border font-numeric text-xs",
-                status === "active" && "border-gain bg-gain text-bg",
-                status === "done" && "border-gain text-gain-text",
-                status === "upcoming" && "border-border text-text-muted",
-              )}
+      <ol aria-label="Étapes du stress test" className="flex w-max min-w-full items-center gap-2">
+        {TERMINAL_STEPS.map((label, index) => {
+          const status = statuses[index] ?? "upcoming";
+          return (
+            <li
+              key={label}
+              aria-current={status === "active" ? "step" : undefined}
+              className="flex min-w-max flex-1 items-center gap-2"
             >
-              {status === "done" ? <Check size={14} /> : String(index + 1)}
-            </span>
-            <span
-              className={classNames(
-                "text-sm whitespace-nowrap",
-                status === "active" ? "font-semibold text-gain-text" : "",
-                status === "done" ? "text-text" : "",
-                status === "upcoming" ? "text-text-muted" : "",
-              )}
-            >
-              {label}
-              <span className="sr-only"> : {STATUS_WORDS[status]}</span>
-            </span>
-            {index < TERMINAL_STEPS.length - 1 && (
               <span
                 aria-hidden="true"
                 className={classNames(
-                  "h-px min-w-4 flex-1",
-                  status === "done" ? "bg-gain/60" : "bg-border",
+                  "flex size-7 shrink-0 items-center justify-center rounded-full border font-numeric text-xs",
+                  status === "active" && "border-gain bg-gain text-bg",
+                  status === "done" && "border-gain text-gain-text",
+                  status === "upcoming" && "border-border text-text-muted",
                 )}
-              />
-            )}
-          </li>
-        );
-      })}
-    </ol>
+              >
+                {status === "done" ? <Check size={14} /> : String(index + 1)}
+              </span>
+              <span
+                className={classNames(
+                  "text-sm whitespace-nowrap",
+                  status === "active" ? "font-semibold text-gain-text" : "",
+                  status === "done" ? "text-text" : "",
+                  status === "upcoming" ? "text-text-muted" : "",
+                )}
+              >
+                {label}
+                <span className="sr-only"> : {STATUS_WORDS[status]}</span>
+              </span>
+              {index < TERMINAL_STEPS.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className={classNames(
+                    "h-px min-w-4 flex-1",
+                    status === "done" ? "bg-gain/60" : "bg-border",
+                  )}
+                />
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }

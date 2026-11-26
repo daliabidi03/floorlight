@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { useSession } from "@/features/auth/hooks/useSession";
 import { useEconomicCalendar } from "@/features/markets/hooks/useEconomicCalendar";
 import { useMacroIndicators } from "@/features/markets/hooks/useMacroIndicators";
-import { eventLabel } from "@/features/markets/utils/calendar";
+import { eventLabel, upcomingEvents } from "@/features/markets/utils/calendar";
 import { formatMacroValue, formatPeriod, ZONE_LABELS } from "@/features/markets/utils/macro";
 import { formatDate } from "@/shared/i18n/format";
 import type {
@@ -166,7 +166,11 @@ export function EconomyBand() {
   const lastKnownAt = knownMacro.receivedAt ?? knownCalendar.receivedAt;
   const sourceOf = (code: string) => macroSources.find((source) => source.code === code);
   const calendarSourceOf = (code: string) => calendarSources.find((source) => source.code === code);
-  const events = (knownCalendar.value?.events ?? []).slice(0, SHOWN_EVENTS);
+  // « À venir » : ce qui n'est pas encore publié (EXT-241, V-44)
+  const events = upcomingEvents(knownCalendar.value?.events ?? [], new Date()).slice(
+    0,
+    SHOWN_EVENTS,
+  );
   // Toutes les sources de la bande, chiffres et calendrier, chacune une fois
   const sources = [...macroSources, ...calendarSources].filter(
     (source, index, all) => all.findIndex((other) => other.code === source.code) === index,

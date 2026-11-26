@@ -186,7 +186,11 @@ test.describe("le récit de la salle de marché", () => {
     });
     await page.goto(`${TRADING_FLOOR_PATH}#le-risque`);
     // Le texte simple, ou la formule dessinée : ce qui est montré à cet endroit
-    const formula = page.locator("#le-risque").getByText(/1,645/).filter({ visible: true }).first();
+    const formula = page
+      .locator("#le-risque")
+      .getByText(/1,64485/)
+      .filter({ visible: true })
+      .first();
     await formula.scrollIntoViewIfNeeded();
     await startRenderingWatch(page);
 

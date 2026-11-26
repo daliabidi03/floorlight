@@ -143,6 +143,20 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     });
   });
 
+  it("replié, le résumé écrit le capital au format français (EXT-241, V-36)", async () => {
+    const user = userEvent.setup();
+    stubStrategies();
+    await renderAppAt("/strategies");
+    const capital = await screen.findByLabelText("Capital de départ");
+    await user.clear(capital);
+    await user.type(capital, "50000");
+    const section = screen.getByRole("button", { name: /^3 Paramètres du backtest/ });
+
+    await user.click(section);
+
+    expect(section).toHaveTextContent(/50 000 de capital/);
+  });
+
   it("une erreur dans une section repliée la rouvre, et rien n'est envoyé", async () => {
     const user = userEvent.setup();
     const start = vi.fn<FakeHandler>(() => jsonResponse(202, fakeJob()));

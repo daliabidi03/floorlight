@@ -155,6 +155,13 @@ describe("Une partie de scénario (FOR-05)", () => {
     expect(screen.getByText(/Un krach arrive sans prévenir/)).toBeVisible();
     expect(screen.getByRole("button", { name: "Rejouer ce scénario" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Séance suivante" })).toBeNull();
+    // Les tableaux qui défilent sur téléphone se prennent au clavier (axe, EXT-241 V-14)
+    for (const name of [
+      "Phases du scénario et mouvement de chaque actif",
+      "Positions du portefeuille de la partie",
+    ]) {
+      expect(screen.getByRole("region", { name })).toHaveAttribute("tabindex", "0");
+    }
   });
 
   it("un coup refusé par le moteur est expliqué", async () => {

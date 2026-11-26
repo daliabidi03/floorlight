@@ -13,10 +13,11 @@ import { RangeField } from "@/shared/ui/RangeField";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { useChapterVisibility } from "../hooks/useChapterVisibility";
-import { type DemoOrderOutcome, useDemoOrder } from "../hooks/useDemoOrder";
+import { useDemoOrder } from "../hooks/useDemoOrder";
 import { useDemoPricePath } from "../hooks/useDemoPricePath";
 import { useOrderStages } from "../hooks/useOrderStages";
 import { DEFAULT_ANNUAL_VOLATILITY, DEMO_CURRENCY, DEMO_PRICE } from "../utils/demo-order";
+import { orderInWords } from "../utils/order-in-words";
 import { DemoFrame } from "./DemoFrame";
 import { HomeChapter } from "./HomeChapter";
 import { OrderLifeDiagram } from "./OrderLifeDiagram";
@@ -34,20 +35,6 @@ function stateOf(station: number, stage: number, lastStage: number): StationStat
     return "reached";
   }
   return station > lastStage ? "skipped" : "waiting";
-}
-
-/** L'ordre en mots, avec les chiffres de l'API (alternative textuelle du chapitre). */
-function orderInWords(outcome: DemoOrderOutcome | null): string {
-  if (outcome === null) {
-    return "aucun ordre passé pour l'instant.";
-  }
-  const { risk, execution, quantity } = outcome;
-  const light = `${LIGHT_LABELS[risk.light].toLowerCase()} (score ${String(risk.score)} sur 100)`;
-  if (execution === null) {
-    return `achat de ${String(quantity)} actions : feu ${light}, l'ordre est bloqué par le contrôle du risque et n'est pas exécuté.`;
-  }
-  const { portfolio } = execution;
-  return `achat de ${String(quantity)} actions : feu ${light} ; exécuté à ${usd(execution.executedPrice)}, dont ${usd(execution.spreadCost)} de fourchette, ${usd(execution.impactCost)} de glissement et ${usd(execution.commission)} de frais ; liquidités ${usd(portfolio.cashBefore)} → ${usd(portfolio.cashAfter)} ; P&L latent ${usd(portfolio.unrealizedPnl)}.`;
 }
 
 /**

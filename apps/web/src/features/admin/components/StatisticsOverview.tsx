@@ -90,7 +90,7 @@ export function StatisticsOverview() {
             Jours en UTC. Les jours jusqu'au {lastClosedDay(data.closedUntil)} inclus sont rangés
             chaque nuit ; la suite est calculée à la demande et recalculée toutes les{" "}
             {STATISTICS_REFRESH_INTERVAL_MS / MILLISECONDS_PER_SECOND} secondes. Les rendements sont
-            ceux du moment (F-ADM-01).
+            ceux du moment.
           </p>
         </div>
       )}

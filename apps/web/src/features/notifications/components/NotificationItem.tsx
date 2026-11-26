@@ -42,8 +42,9 @@ export function NotificationItem({
     <span className="font-medium text-text">
       {line.what}
       {repeats > 0 && (
-        <span className="ml-2 text-xs font-normal text-text-muted">
-          et {String(repeats)} {repeats === 1 ? "autre" : "autres"}
+        <span className="ml-1.5 text-xs font-normal text-text-muted">
+          {/* Une espace réelle : le texte lu est celui qu'on voit, mot pour mot (WCAG 2.5.3) */} et{" "}
+          {String(repeats)} {repeats === 1 ? "autre" : "autres"}
         </span>
       )}
     </span>
@@ -82,7 +83,7 @@ export function NotificationItem({
         ) : (
           <Link
             to={notification.link}
-            aria-label={lineText(line)}
+            aria-label={lineText(line, repeats)}
             // Toute la ligne est cliquable : le lien s'étend sous le reste (sauf le bouton « lue »)
             className="underline-offset-2 after:absolute after:inset-0 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             onClick={() => {

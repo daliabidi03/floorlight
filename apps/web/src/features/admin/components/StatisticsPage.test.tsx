@@ -315,6 +315,21 @@ describe("Statistiques : la vue d'ensemble de la plateforme (ADM-11)", () => {
     expect(await screen.findByText(/jeudi 29\/10\/2026, 60, dont 48 exécutés/)).toBeInTheDocument();
   });
 
+  it("s'ouvre sur les clients réels : les comptes des parcours automatiques n'y gonflent rien (EXT-241)", async () => {
+    const fetchSpy = platform();
+    await renderAppAt("/admin/statistics");
+    await screen.findByText("Clients actifs sur 30 jours");
+
+    const statisticsCalls = fetchSpy.mock.calls
+      .map(([input]) => input)
+      .filter((input) => input.includes("/api/v1/admin/statistics?"));
+    expect(statisticsCalls.length).toBeGreaterThan(0);
+    expect(statisticsCalls.filter((input) => !input.includes("population=REAL"))).toEqual([]);
+    expect(screen.getByLabelText("Clients comptés")).toHaveValue("REAL");
+    // Aucune référence interne à l'écran (« F-ADM-01 », EXT-241 V-35)
+    expect(document.body).not.toHaveTextContent(/\bF-[A-Z]+-\d+/);
+  });
+
   it("demande au serveur la période choisie", async () => {
     const fetchSpy = platform();
     await renderAppAt("/admin/statistics");

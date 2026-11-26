@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
 import { FAKE_COURSES } from "@/test/fake-academy";
@@ -27,6 +27,10 @@ function spaces(text: string | null): string {
 }
 
 describe("accueil : résumé des marchés et économie (EXT-90)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("un visiteur voit les indices chiffrés en cartes, les autres « visibles après connexion »", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homePlatform() });
     await renderAppAt("/");
@@ -132,6 +136,9 @@ describe("accueil : résumé des marchés et économie (EXT-90)", () => {
   });
 
   it("donne les chiffres officiels de chaque zone, avec période et source liée", async () => {
+    // Le calendrier d'essai publie le 29/10/2026 à 12:30 UTC : « À venir » ne montre que ce qui
+    // n'est pas encore publié (EXT-241, V-44), l'horloge est donc avant cette heure
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-29T08:00:00Z") });
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homePlatform() });
     await renderAppAt("/");
 

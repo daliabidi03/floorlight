@@ -15,7 +15,7 @@ const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS 
 /** L'inventaire de `docs/inventaires/fiche-instrument.md`, onglet par onglet. */
 const TABS_AND_CARDS: [string, RegExp[]][] = [
   ["Aperçu", [/^Cotation/, /^Caractéristiques/, /^Horaires/]],
-  ["Graphique", [/^Cours de/]],
+  ["Graphique", [/^Cours : /]],
   ["Technique", [/^Lecture des indicateurs/]],
   ["Fondamentaux", [/Analyse fondamentale/]],
   ["Actualités et sentiment", [/^Actualités/]],

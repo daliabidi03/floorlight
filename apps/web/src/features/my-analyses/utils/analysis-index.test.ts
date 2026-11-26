@@ -5,6 +5,7 @@ import {
   indexAnalyses,
   NO_ANALYSIS_FILTERS,
   type ServiceJob,
+  isEverySourceSettled,
 } from "./analysis-index";
 import { SUMMARY_EXTRAS } from "@/test/fake-stress-analyses";
 
@@ -113,5 +114,17 @@ describe("toutes mes analyses sur une liste (EXT-30)", () => {
     expect(only({ days: "30" })).toEqual(["j-running", "s1", "j-failed", "b1"]);
     expect(only({ text: "ko" })).toEqual(["b1"]);
     expect(only({ text: "hausse" })).toEqual(["s1"]);
+  });
+});
+
+describe("le nombre d'analyses attend toutes les listes (EXT-241, V-11)", () => {
+  it("n'est réglé que lorsque chaque liste permise a ses données ou son échec", () => {
+    const read = { isAllowed: true, data: [], failure: null };
+    const pending = { isAllowed: true, data: null, failure: null };
+    const forbidden = { isAllowed: false, data: null, failure: null };
+    const failed = { isAllowed: true, data: null, failure: new Error("503") };
+
+    expect(isEverySourceSettled([read, pending])).toBe(false);
+    expect(isEverySourceSettled([read, forbidden, failed])).toBe(true);
   });
 });

@@ -93,7 +93,12 @@ export function ProfileGlance() {
           <GlanceTile module="/academy" label="Académie" {...academyText} to="/academy/progress" />
         )}
         {gameRoomText !== null && (
-          <GlanceTile module="/game-room" label="Salle de jeu" {...gameRoomText} to="/game-room" />
+          <GlanceTile
+            module="/game-room"
+            label="Salle des jeux"
+            {...gameRoomText}
+            to="/game-room"
+          />
         )}
         {badgesText !== null && (
           <GlanceTile module="/arena" label="Badges" {...badgesText} to="/arena" />

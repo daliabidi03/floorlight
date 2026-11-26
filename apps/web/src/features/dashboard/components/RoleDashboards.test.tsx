@@ -354,7 +354,8 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
       "/game-room",
     );
     const actions = screen.getByRole("navigation", { name: "Actions rapides" });
-    expect(within(actions).getByRole("link", { name: "Rejoindre le concours" })).toHaveAttribute(
+    // Inscrit à « Coupe d'automne » : le bouton mène à son concours et le dit (EXT-241, V-43)
+    expect(within(actions).getByRole("link", { name: "Voir mon concours" })).toHaveAttribute(
       "href",
       "/arena/competitions/c-1",
     );

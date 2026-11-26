@@ -279,7 +279,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await signIn(page, "analyste@floorlight.test");
 
     await page.goto("/markets/AIR?onglet=graphique");
-    const card = page.getByRole("region", { name: "Cours de Airbus" });
+    const card = page.getByRole("region", { name: "Cours : Airbus" });
     await expect(card.getByText(/En EUR, une bougie par 1 jour, du /)).toBeVisible();
     // Historique de 5 ans au moins (ANA-03) : réel s'il a été importé, sinon synthétique
     await expect(card.getByText(/Historique réel|Synthétique/).first()).toBeVisible();
@@ -325,7 +325,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     // 1 minute sur le Forex : des bougies si le marché a coté depuis le démarrage du moteur,
     // sinon (week-end) l'explication de l'état vide
     await page.goto("/markets/EURUSD?onglet=graphique");
-    const forex = page.getByRole("region", { name: "Cours de Euro / Dollar américain" });
+    const forex = page.getByRole("region", { name: "Cours : Euro / Dollar américain" });
     await forex.getByRole("radio", { name: "1 minute" }).click();
     await expect(
       forex.getByText(
@@ -618,7 +618,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
       const bar = page.getByRole("tablist", { name: "Parties de la fiche" });
       await expect(bar.getByRole("tab")).toHaveCount(tabs.length);
       // L'Aperçu : le graphique, les chiffres de la séance et la cotation, côte à côte
-      await expect(page.getByRole("region", { name: /^Cours de / })).toBeVisible();
+      await expect(page.getByRole("region", { name: /^Cours : / })).toBeVisible();
       await expect(page.getByRole("region", { name: "Cotation", exact: true })).toBeVisible();
       for (const [label, value] of tabs) {
         await bar.getByRole("tab", { name: label }).click();

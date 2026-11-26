@@ -106,7 +106,8 @@ describe("Mon profil, une page professionnelle (EXT-102)", () => {
       expect(academy).toHaveTextContent(/3 \/ \d+leçons lues/);
     });
     expect(academy).toHaveAttribute("href", "/academy/progress");
-    const room = within(glance).getByRole("link", { name: /Salle de jeu/ });
+    // « Salle des jeux », le nom de l'écran partout (EXT-241, V-41)
+    const room = within(glance).getByRole("link", { name: /Salle des jeux/ });
     await waitFor(() => {
       expect(room).toHaveTextContent(`${FAKE_ROOM.passedLevels}`);
     });
@@ -223,7 +224,7 @@ describe("Mon profil, une page professionnelle (EXT-102)", () => {
     expect(within(glance).getByRole("link", { name: /Académie/ })).toBeInTheDocument();
     expect(within(glance).queryByRole("link", { name: /Portefeuille/ })).not.toBeInTheDocument();
     expect(within(glance).queryByRole("link", { name: /Badges/ })).not.toBeInTheDocument();
-    const room = within(glance).getByRole("link", { name: /Salle de jeu/ });
+    const room = within(glance).getByRole("link", { name: /Salle des jeux/ });
     await waitFor(() => {
       expect(room).toHaveTextContent("Indisponible pour le moment");
     });
@@ -241,7 +242,7 @@ describe("Mon profil, une page professionnelle (EXT-102)", () => {
 
     const glance = await screen.findByRole("region", { name: "En un coup d'œil" });
     expect(within(glance).getByRole("link", { name: /Académie/ })).toBeInTheDocument();
-    expect(within(glance).queryByRole("link", { name: /Salle de jeu/ })).not.toBeInTheDocument();
+    expect(within(glance).queryByRole("link", { name: /Salle des jeux/ })).not.toBeInTheDocument();
     expect(gameRoom).not.toHaveBeenCalled();
   });
 

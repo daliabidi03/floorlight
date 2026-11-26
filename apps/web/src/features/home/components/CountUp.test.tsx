@@ -36,15 +36,19 @@ describe("un chiffre qui compte jusqu'à sa valeur (EXT-93)", () => {
     document.documentElement.removeAttribute("data-choreography");
   });
 
-  it("sous l'écran, part de 0 quand son bloc apparaît, puis s'arrête sur la valeur exacte", async () => {
+  it("sous l'écran, garde sa valeur exacte, puis compte depuis 0 quand son bloc apparaît", async () => {
     const block = renderCount(2000);
-    await advance(FRAME_MS);
-    const live = () => block.querySelector(".d-count__live")?.textContent ?? "";
-    expect(live()).toBe("0");
-    // La valeur exacte, invisible, garde la largeur pendant le compte : aucun décalage
-    expect(block.querySelector(".d-count__room")?.textContent).toBe(formatCount(1082));
+    await advance(FRAME_MS * 3);
+    // Avant l'apparition, la valeur exacte : une capture ou une page jamais défilée ne lit pas
+    // « 0 instruments » (EXT-241, V-08)
+    expect(block.textContent).toBe(formatCount(1082));
 
     block.setAttribute("data-in", "");
+    await advance(FRAME_MS);
+    const live = () => block.querySelector(".d-count__live")?.textContent ?? "";
+    // La valeur exacte, invisible, garde la largeur pendant le compte : aucun décalage
+    expect(block.querySelector(".d-count__room")?.textContent).toBe(formatCount(1082));
+    expect(Number(live().replace(/\s/g, ""))).toBeLessThan(100);
     await advance(500);
     const midway = Number(live().replace(/\s/g, ""));
     expect(midway).toBeGreaterThan(0);

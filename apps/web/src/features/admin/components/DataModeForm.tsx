@@ -27,7 +27,7 @@ const MODE_DESCRIPTIONS: Record<MarketMode, string> = {
   HISTORICAL_REPLAY:
     "Les journées réelles rejouées en accéléré depuis une date. Ouverture, extrêmes et clôture réels.",
   REAL_DELAYED:
-    "Cours réels différés (Yahoo Finance, BCT) ; obligations et TUNINDEX simulés. Une source muette repasse au Simulé.",
+    "Cours réels différés (Yahoo Finance, BCT). Obligations calculées sur les courbes officielles ; BTA et TUNINDEX simulés. Une source muette repasse au Simulé.",
 };
 
 /** Les bornes de la vitesse viennent du serveur : le formulaire refuse ce qu'il refuserait. */

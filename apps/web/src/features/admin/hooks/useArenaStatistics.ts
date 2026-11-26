@@ -16,7 +16,7 @@ import type { StatisticsPeriod } from "./usePlatformStatistics";
  */
 export function useArenaStatistics() {
   const [period, setPeriod] = useState<StatisticsPeriod>("30");
-  const [population, setPopulation] = useState<GetArenaStatisticsPopulation>("ALL");
+  const [population, setPopulation] = useState<GetArenaStatisticsPopulation>("REAL");
   const result = useGetArenaStatistics(
     { days: Number(period), population },
     {

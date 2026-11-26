@@ -37,11 +37,11 @@ TUNISIAN_TREASURY_BONDS = "BONDS_TND"
 NO_SOURCE_REASONS = {
     BOURSE_DE_TUNIS: (
         "La Bourse de Tunis vend ses données de marché sous contrat et réserve celles de son site "
-        "à un usage personnel : aucune source gratuite et autorisée (ADR-010)."
+        "à un usage personnel : aucune source gratuite et autorisée."
     ),
     TUNISIAN_TREASURY_BONDS: (
         "Aucune cotation gratuite des BTA en séance, et aucune courbe de taux officielle "
-        "quotidienne publiée en données ouvertes pour le Trésor tunisien (ADR-014)."
+        "quotidienne publiée en données ouvertes pour le Trésor tunisien."
     ),
 }
 DEFAULT_NO_SOURCE_REASON = "Aucune source gratuite et autorisée ne publie ses cours."

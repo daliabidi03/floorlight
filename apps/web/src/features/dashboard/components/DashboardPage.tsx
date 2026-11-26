@@ -44,6 +44,7 @@ function LearnerQuickActions() {
         "TRADER",
         academy?.next?.to ?? "/academy",
         arenaTarget === null ? "/arena" : `/arena/competitions/${arenaTarget.id}`,
+        arena?.mine != null,
       )}
     />
   );

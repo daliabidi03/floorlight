@@ -94,7 +94,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     await user.click(await screen.findByRole("option", { name: /^KO · / }));
 
     expect(screen.getByRole("combobox", { name: "Instrument" })).toHaveValue("KO · Coca-Cola");
-    expect(await screen.findByRole("region", { name: /^Cours de / })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: /^Cours : / })).toBeInTheDocument();
     expect(screen.queryByText("Choisissez un instrument")).not.toBeInTheDocument();
   });
 
@@ -124,7 +124,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(within(picks).getAllByRole("button")).toHaveLength(1);
     await user.click(within(picks).getByRole("button", { name: "Choisir KO (Coca-Cola)" }));
 
-    expect(await screen.findByRole("region", { name: /^Cours de / })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: /^Cours : / })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Instrument" })).toHaveValue("KO · Coca-Cola");
   });
 

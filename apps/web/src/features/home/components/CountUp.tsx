@@ -13,7 +13,8 @@ function isOnScreen(element: Element): boolean {
 }
 
 /**
- * Un chiffre qui compte de 0 jusqu'à sa valeur quand son bloc apparaît (EXT-93), une fois. Il ne
+ * Un chiffre qui compte de 0 jusqu'à sa valeur quand son bloc apparaît (EXT-93), une fois ; avant,
+ * il montre sa valeur exacte (EXT-241, V-08). Il ne
  * compte pas s'il est déjà à l'écran quand sa valeur arrive (ADR-013 D9 : rien ne bouge sous les
  * yeux), ni avec moins d'animations, ni hors de l'accueil : il s'affiche alors directement. Le
  * compte part du signal de l'observateur d'apparition (`data-in` sur le bloc) : aucun observateur
@@ -39,9 +40,9 @@ export function CountUp({ value, format }: { value: number; format: (value: numb
       return undefined;
     }
     let isDone = false;
-    let frame = window.requestAnimationFrame(() => {
-      setFraction(0);
-    });
+    // Jusqu'à l'apparition du bloc, la valeur exacte : une capture ou une page jamais défilée la lit
+    // telle quelle, jamais « 0 » (EXT-241, V-08) ; le compte part de 0 à l'apparition seulement
+    let frame = 0;
     let start: number | null = null;
     const step = (time: number) => {
       start ??= time;
@@ -54,6 +55,7 @@ export function CountUp({ value, format }: { value: number; format: (value: numb
     };
     const begin = () => {
       hasCounted.current = true;
+      setFraction(0);
       frame = window.requestAnimationFrame(step);
     };
     const watcher = new MutationObserver(() => {

@@ -42,6 +42,8 @@ const STATUS_ICONS: Record<AnalysisStatus, { Icon: typeof Clock; className: stri
 };
 interface AllAnalysesPanelProps {
   entries: AnalysisEntry[];
+  /** Toutes les listes sont lues : le nombre de résultats est définitif (EXT-241, V-11). */
+  isComplete?: boolean;
   onOpenPrediction: (id: string) => void;
   onOpenAssetAnalysis: (id: string) => void;
   /** La ligne dont l'aperçu est ouvert à côté de la liste (EXT-234), ou null. */
@@ -55,6 +57,7 @@ interface AllAnalysesPanelProps {
  */
 export function AllAnalysesPanel({
   entries,
+  isComplete = true,
   onOpenPrediction,
   onOpenAssetAnalysis,
   previewedKey = null,
@@ -216,9 +219,10 @@ export function AllAnalysesPanel({
           selects
         )}
       </div>
-      <p className="-mb-2 text-xs text-text-muted">
-        {countOf(shown.length, "résultat", "résultats")}
-        {isFiltered ? ` sur ${String(entries.length)}` : ""}
+      <p className="-mb-2 text-xs text-text-muted" aria-live="polite">
+        {isComplete
+          ? `${countOf(shown.length, "résultat", "résultats")}${isFiltered ? ` sur ${String(entries.length)}` : ""}`
+          : "Lecture de toutes vos analyses…"}
       </p>
       <DataTable
         caption="Toutes mes analyses"

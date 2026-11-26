@@ -111,7 +111,8 @@ export function PublicInstrumentTable({
               <InfoBubble code="exchange" label="Place de cotation" />
             </th>
             <th scope="col" className="hidden py-3 font-medium lg:table-cell">
-              <TermLabel label="Classe d'actifs" code="asset-class" />
+              {/* La classe, ou le secteur d'une action : l'en-tête dit les deux (EXT-241, V-45) */}
+              <TermLabel label="Classe ou secteur" code="asset-class" />
             </th>
           </tr>
         </thead>

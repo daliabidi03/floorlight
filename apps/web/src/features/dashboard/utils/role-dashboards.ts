@@ -35,12 +35,18 @@ export function quickActionsOf(
   role: DashboardRole,
   nextLessonTo = "/academy",
   arenaTo = "/arena",
+  isCompeting = false,
 ): QuickActionSpec[] {
   switch (role) {
     case "TRADER":
       return [
         { label: "Continuer la leçon", to: nextLessonTo, icon: BookOpen },
-        { label: "Rejoindre le concours", to: arenaTo, icon: Trophy },
+        // Déjà inscrit, il mène à son concours : « Rejoindre » mentait (EXT-241, V-43)
+        {
+          label: isCompeting ? "Voir mon concours" : "Rejoindre le concours",
+          to: arenaTo,
+          icon: Trophy,
+        },
       ];
     case "INSTRUCTOR":
       return [
