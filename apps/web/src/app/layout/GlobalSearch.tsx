@@ -57,7 +57,7 @@ export type GlobalSearchVariant = "header" | "square" | "icon";
 
 const TRIGGER_CLASSES: Record<GlobalSearchVariant, string> = {
   header:
-    "flex h-10 w-full items-center gap-2.5 rounded-field border border-border bg-surface-1 pr-14 pl-3 text-sm text-text-muted hover:border-text-faint hover:text-text",
+    "flex h-10 w-full items-center gap-2.5 rounded-field border border-border bg-surface-1 pr-3 pl-3 text-sm text-text-muted hover:border-text-faint hover:text-text @min-[11rem]/search:pr-14",
   square:
     "inline-flex size-10 items-center justify-center rounded-field border border-border bg-surface-1 text-text-muted hover:bg-surface-2 hover:text-text",
   icon: "inline-flex size-10 items-center justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text",
@@ -172,7 +172,9 @@ export function GlobalSearch({ variant }: { variant: GlobalSearchVariant }) {
     <>
       {/* Le raccourci est posé sur la pilule, hors du bouton : le nom accessible contient alors
           tout le texte visible du bouton (WCAG 2.5.3) */}
-      <div className={variant === "header" ? "relative w-full" : "contents"}>
+      {/* Sa propre largeur décide de ce qu'il montre : le rappel du raccourci dès 11 rem,
+          « Rechercher » dès 8 rem, la loupe seule en dessous (V-15) */}
+      <div className={variant === "header" ? "@container/search relative w-full" : "contents"}>
         <button
           type="button"
           onClick={() => {
@@ -186,12 +188,14 @@ export function GlobalSearch({ variant }: { variant: GlobalSearchVariant }) {
           className={TRIGGER_CLASSES[variant]}
         >
           <Search size={16} aria-hidden="true" className="shrink-0" />
-          {variant === "header" && <span className="truncate">Rechercher</span>}
+          {variant === "header" && (
+            <span className="hidden truncate @min-[8rem]/search:block">Rechercher</span>
+          )}
         </button>
         {variant === "header" && (
           <kbd
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-border bg-surface-2 px-1.5 py-px font-numeric text-xs whitespace-nowrap text-text-muted"
+            className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-border bg-surface-2 px-1.5 py-px font-numeric text-xs whitespace-nowrap text-text-muted @min-[11rem]/search:block"
           >
             {shortcutText()}
           </kbd>

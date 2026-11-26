@@ -294,6 +294,37 @@ test("la barre du haut tient sans chevauchement, du petit mobile au bureau", asy
   }
 });
 
+test("l'emplacement de la barre du haut se lit en entier sur un écran de bureau (V-15, EXT-241)", async ({
+  page,
+}) => {
+  await openAdminSession(page);
+  if (!isAgainstRunningStack) {
+    await mockWidestSessionClock(page);
+  }
+  // Le tableau de bord, et l'emplacement le plus long de l'application
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["/dashboard", "/admin/simulation-settings"]) {
+      await page.goto(path);
+      const location = page.getByRole("navigation", { name: "Emplacement" });
+      await expect(location.locator('[aria-current="page"]')).toBeVisible();
+      await expect(page.getByRole("group", { name: "Horloge de séance" })).toBeVisible();
+      // Un texte coupé par des points de suspension est plus large que sa boîte
+      const cut = await location.evaluate((nav) =>
+        [...nav.querySelectorAll("li")]
+          .filter((item) => item.getBoundingClientRect().width > 0)
+          .filter((item) => item.scrollWidth > item.clientWidth + 1)
+          .map((item) => item.textContent),
+      );
+      expect(cut, `${path} à ${String(width)} px`).toEqual([]);
+      // La recherche garde son mot entier
+      const search = page.getByRole("button", { name: "Rechercher dans Floorlight" });
+      const word = search.getByText("Rechercher", { exact: true });
+      expect(await word.evaluate((span) => span.scrollWidth <= span.clientWidth + 1)).toBe(true);
+    }
+  }
+});
+
 test("les dates de la courbe de valeur ne se chevauchent pas, du téléphone au bureau", async ({
   page,
 }) => {
