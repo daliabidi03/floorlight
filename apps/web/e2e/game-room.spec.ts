@@ -25,7 +25,7 @@ test.describe("Salle des jeux sur la plateforme démarrée", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Salle des jeux" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Jouer le niveau/ })).toHaveCount(1);
     const recent = page.getByRole("region", { name: "Chapitre 3 : Les crises récentes" });
-    await expect(recent.getByRole("link", { name: /^Frankfurt/ })).toHaveAttribute(
+    await expect(recent.getByRole("link", { name: /^Francfort/ })).toHaveAttribute(
       "href",
       "/markets/places/XETR",
     );
