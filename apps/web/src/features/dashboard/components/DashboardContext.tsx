@@ -18,14 +18,16 @@ export function DashboardContext({
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       {portfolios.length > 1 ? (
-        <label className="relative inline-flex">
+        // Jamais plus large que la ligne : une liste prend la largeur de sa plus longue option
+        // (« Concours : Concours de la promotion — décembre 2026 », 58 px de trop à 390 px, EXT-242)
+        <label className="relative inline-flex max-w-full min-w-0">
           <span className="sr-only">Portefeuille affiché</span>
           <select
             value={portfolio.id}
             onChange={(event) => {
               onChoose(event.target.value);
             }}
-            className="min-h-10 appearance-none rounded-full border border-border bg-surface-1 pr-9 pl-4 text-sm font-medium text-text"
+            className="min-h-10 max-w-full min-w-0 appearance-none truncate rounded-full border border-border bg-surface-1 pr-9 pl-4 text-sm font-medium text-text"
           >
             {portfolios.map((found) => (
               <option key={found.id} value={found.id}>
