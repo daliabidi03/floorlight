@@ -21,6 +21,7 @@ import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -74,6 +75,13 @@ where e.executed_at >= now() - interval '1 day' and e.price_source is not null
   and case e.price_source when 'COMPUTED_FROM_CURVE' then 'REAL_DELAYED' else e.price_source end
       <> coalesce(o.price_mode, 'REAL_DELAYED')
 """
+# Dernière séance de chaque historique réel (Yahoo Finance, obligations calculées) : EXT-242
+REAL_HISTORY_SQL = """
+select coalesce(json_agg(last_day), '[]') from market.history_ranges
+where source in ('YAHOO_FINANCE', 'COMPUTED_FROM_CURVE')
+"""
+MAX_LATE_BUSINESS_DAYS = 2
+SATURDAY = 5
 BACKUP_FILES = ["docs/rapport/demo.webm", "docs/rapport/presentation.pptx"]
 
 
@@ -215,6 +223,45 @@ def account_checks() -> list[Check]:
     return checks
 
 
+def last_completed_weekday(today: date) -> date:
+    """La dernière journée de semaine terminée avant `today` (un lundi : le vendredi)."""
+    day = today - timedelta(days=1)
+    while day.weekday() >= SATURDAY:
+        day -= timedelta(days=1)
+    return day
+
+
+def business_days_after(earlier: date, later: date) -> int:
+    days = 0
+    day = earlier + timedelta(days=1)
+    while day <= later:
+        days += day.weekday() < SATURDAY
+        day += timedelta(days=1)
+    return days
+
+
+def history_check(last_days: list[date], today: date) -> Check:
+    """L'historique réel est-il à jour ? En retard : dernière séance à plus de 2 jours ouvrés de
+    la dernière journée de semaine terminée (même règle que la supervision, EXT-242)."""
+    reference = last_completed_weekday(today)
+    late = [day for day in last_days if business_days_after(day, reference) > MAX_LATE_BUSINESS_DAYS]
+    if not late:
+        return Check(
+            "Historique réel à jour",
+            bool(last_days),
+            f"{len(last_days)} instruments, dernière séance attendue le {reference:%d/%m/%Y}"
+            if last_days
+            else "aucun historique réel : task data:download puis task data:import",
+        )
+    return Check(
+        "Historique réel à jour",
+        False,
+        f"{len(late)} instruments sur {len(last_days)} en retard de plus de 2 jours ouvrés "
+        f"(le plus ancien au {min(late):%d/%m/%Y}) : regarder official-data "
+        "(docker compose logs official-data)",
+    )
+
+
 def session_hours_check(*, is_enforced: bool) -> Check:
     """Les horaires de séance : ce qui a été vu, et quoi faire seulement s'il le faut."""
     if is_enforced:
@@ -247,6 +294,10 @@ def data_checks() -> list[Check]:
         session_hours_check(is_enforced=bool(shared["horaires appliqués"])),
         Check(
             "Concours de démonstration", shared["concours"] >= 1, f"{shared['concours']} concours"
+        ),
+        history_check(
+            [date.fromisoformat(day) for day in json.loads(sql(REAL_HISTORY_SQL) or "[]")],
+            date.today(),
         ),
         Check(
             "Garde de provenance (24 h)",

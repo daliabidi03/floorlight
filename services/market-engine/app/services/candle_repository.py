@@ -155,6 +155,54 @@ class CandleRepository:
                 connection.execute(RECORD_HISTORY_RANGE, ranges)
         return count
 
+    def append_history(self, symbol: str, candles: Sequence[Candle], source: str) -> int:
+        """Ajoute à l'historique journalier d'un instrument les séances qu'il n'a pas encore
+        (prolongement quotidien, EXT-242) : une journée déjà connue n'est jamais réécrite. Les
+        bornes de l'historique suivent ; rend le nombre de séances ajoutées."""
+        if not candles:
+            return 0
+        insert = text(
+            """
+            INSERT INTO candles (symbol, timeframe, series, open_time, open, high, low, close,
+                                 volume, source)
+            VALUES (:symbol, 'D1', 'HISTORICAL', :open_time, :open, :high, :low, :close,
+                    :volume, :source)
+            ON CONFLICT (symbol, timeframe, series, open_time) DO NOTHING
+            """
+        )
+        added = 0
+        with self.engine.begin() as connection:
+            # Une séance à la fois (une vingtaine au plus) : le nombre de lignes écrites est sûr
+            for candle in candles:
+                result = connection.execute(
+                    insert,
+                    {
+                        "symbol": symbol,
+                        "open_time": candle.open_time,
+                        "open": candle.open,
+                        "high": candle.high,
+                        "low": candle.low,
+                        "close": candle.close,
+                        "volume": candle.volume,
+                        "source": source,
+                    },
+                )
+                added += result.rowcount
+            if added > 0:
+                extent = _history_range(symbol, candles, source)
+                connection.execute(
+                    text(
+                        """
+                        UPDATE history_ranges
+                        SET last_day = GREATEST(last_day, :last_day),
+                            sessions = sessions + :added, updated_at = now()
+                        WHERE symbol = :symbol
+                        """
+                    ),
+                    {"symbol": symbol, "last_day": extent["last_day"], "added": added},
+                )
+        return added
+
     def replace_history(self, symbol: str, candles: Sequence[Candle], source: str) -> int:
         """Remplace l'historique journalier d'un instrument (ex. synthétique → réel importé)."""
         with self.engine.begin() as connection:

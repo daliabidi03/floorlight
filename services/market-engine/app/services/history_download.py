@@ -21,6 +21,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime
 from datetime import time as day_time
 from pathlib import Path
+from typing import Any
 
 import httpx2
 
@@ -202,6 +203,21 @@ class HistoryDownloader:
         }
         manifest.write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n")
         return manifest
+
+    def chart(self, ticker: str, since: date, until: datetime) -> dict[str, Any]:
+        """Le graphique journalier Yahoo d'un instrument, de `since` (minuit UTC) à `until`, lu
+        sans fichier : pour le prolongement quotidien de l'historique (EXT-242), mêmes pauses et
+        mêmes essais que le téléchargement complet."""
+        start = int(datetime.combine(since, day_time(0), tzinfo=UTC).timestamp())
+        parameters: dict[str, str | int] = {
+            "period1": start,
+            "period2": int(until.timestamp()),
+            "interval": "1d",
+            "events": "history",
+        }
+        response = self._get_with_retries(YAHOO_CHART_URL.format(ticker=ticker), parameters)
+        document: dict[str, Any] = response.json()
+        return document
 
     def _fetch(
         self,

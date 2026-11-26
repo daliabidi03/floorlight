@@ -18,6 +18,7 @@ import signal
 import threading
 import time
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from types import FrameType
 
 import httpx2
@@ -26,6 +27,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import Settings, get_settings
 from app.core.database import create_database_engine
+from app.core.redis_client import create_redis
 from app.domain.link_check_schedule import urls_to_check
 from app.services.backtest_repository import BacktestRepository
 from app.services.backtest_service import BacktestService
@@ -38,7 +40,8 @@ from app.services.economic_calendar_collector import EconomicCalendarCollector
 from app.services.economic_event_repository import EconomicEventRepository
 from app.services.execution_parameters_service import ExecutionParametersService
 from app.services.execution_service import ExecutionService
-from app.services.history_download import http_client
+from app.services.history_download import HistoryDownloader, http_client
+from app.services.history_extension import HistoryExtension
 from app.services.link_check_repository import LinkCheckRepository
 from app.services.link_checker import LinkChecker, LinkOutcome, NetworkUnavailableError
 from app.services.macro_repository import MacroRepository
@@ -59,6 +62,7 @@ from app.services.strategy_showcase import (
 from app.services.strategy_study_repository import StrategyStudyRepository
 from app.services.world_inflation_service import CountryIndicatorRepository, WorldInflationCollector
 from app.workers.heartbeat_file import beat
+from app.workers.history_status import publish_history_status
 from floorlight_jobs import JobRepository
 from floorlight_observability import build_logging_config
 
@@ -81,11 +85,14 @@ STATISTICS_INTERVAL_SECONDS = 900.0
 # après la clôture de New York et avant la séance du soir du CME (AUD-03, ADR-107 D9)
 VOLUME_RECONCILIATION_HOUR_UTC = 22
 VOLUME_RECONCILIATION_DAYS = 7
+# L'historique réel prolongé une fois par jour (UTC), dès le démarrage : le retard d'un arrêt est
+# rattrapé ; s'il reste un instrument en échec, nouvel essai à la collecte suivante (EXT-242)
 STATISTICS_RETRY_SECONDS = 60.0
 
 
 def run_official_data(settings: Settings, stop: threading.Event) -> None:
     engine = create_database_engine(settings.database_url)
+    redis = create_redis(settings)
     try:
         with http_client() as client:
             curves = OfficialCurveCollector(
@@ -140,6 +147,14 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
             )
             refreshes = DataRefreshService(engine)
             volumes_reconciled_on: date | None = None
+            history_extended_on: date | None = None
+            extension = HistoryExtension(
+                engine,
+                # Seul `chart` est appelé : aucun fichier n'est écrit dans ce dossier
+                HistoryDownloader(client, Path("/nonexistent")),
+                lambda: datetime.now(UTC),
+                after_each=lambda: beat(settings.heartbeat_file),
+            )
             next_calendar_run = time.monotonic()
             next_statistics_run = time.monotonic()
             next_showcase_run = time.monotonic()
@@ -158,6 +173,8 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
                     volumes_reconciled_on = _reconcile_volumes_daily(
                         engine, settings, volumes_reconciled_on
                     )
+                    history_extended_on = _extend_history_daily(extension, history_extended_on)
+                    publish_history_status(redis, engine, datetime.now(UTC))
                 except SQLAlchemyError:
                     # Base momentanément indisponible : nouvel essai à la prochaine collecte
                     _logger.exception("relevé des données officielles interrompu")
@@ -173,8 +190,19 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
                         break
                     stop.wait(HEARTBEAT_INTERVAL_SECONDS)
     finally:
+        redis.close()
         engine.dispose()
         _logger.info("relevé des données officielles arrêté")
+
+
+def _extend_history_daily(extension: HistoryExtension, done_on: date | None) -> date | None:
+    """Une fois par jour : les séances terminées depuis la dernière journée connue rejoignent
+    l'historique réel (backtest, stratégies, données des modèles d'IA)."""
+    today = datetime.now(UTC).date()
+    if done_on == today:
+        return done_on
+    report = extension.run()
+    return today if not report.failed else done_on
 
 
 def _reconcile_volumes_daily(

@@ -187,7 +187,7 @@ def import_history(engine: Engine, folder: Path) -> ImportReport:
         if curve not in fitted:
             report.missing.append(instrument.symbol)
             continue
-        history = _bond_history(instrument, fitted[curve], decay_times[curve], retrieved_at.date())
+        history = bond_history(instrument, fitted[curve], decay_times[curve], retrieved_at.date())
         _save(candles, report, instrument.symbol, history, BOND_SOURCE)
 
     sources = DataSourceRepository(engine)
@@ -265,7 +265,7 @@ def _fit(points: list[tuple[float, float]], decay_time: float) -> Factors:
     return (level, slope, curvature)
 
 
-def _bond_history(
+def bond_history(
     instrument: Instrument,
     daily_factors: Mapping[date, Factors],
     decay_time: float,
