@@ -34,7 +34,10 @@ public interface UserAccounts {
 
     long countActiveWithRole(Role role);
 
-    /** Comptes créés depuis cet instant, quel que soit leur état (tableau de bord de l'administration). */
+    /**
+     * Comptes réels créés depuis cet instant, quel que soit leur état (tableau de bord de
+     * l'administration) : ni client synthétique de démonstration, ni compte d'essai (EXT-242).
+     */
     long countCreatedSince(Instant since);
 
     /** Clients de démonstration actifs (ADR-017), du plus ancien au plus récent. */

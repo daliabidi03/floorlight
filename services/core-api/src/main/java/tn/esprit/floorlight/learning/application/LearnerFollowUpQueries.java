@@ -43,13 +43,18 @@ public class LearnerFollowUpQueries {
 
     public record Learner(UUID id, String displayName, boolean isDemo, LearnerSummary summary) {}
 
-    /** Les plus récemment actifs d'abord, puis ceux qui n'ont rien fait, par pseudonyme. */
+    /**
+     * Les plus récemment actifs d'abord, puis ceux qui n'ont rien fait, par pseudonyme. Les clients
+     * réels seulement, sauf demande : ni client synthétique de démonstration, ni compte d'essai
+     * (EXT-242, la même population que les statistiques).
+     */
     @Transactional(readOnly = true)
-    public List<Learner> learners() {
+    public List<Learner> learners(boolean includeTrialAccounts) {
         Map<UUID, LearnerSummary> byLearner = summaries.all();
         Collator french = Collator.getInstance(Locale.FRENCH);
         return clients.all().stream()
                 .filter(client -> !"DELETED".equals(client.status()))
+                .filter(client -> includeTrialAccounts || (!client.isDemo() && !client.isTestAccount()))
                 .map(client -> new Learner(
                         client.id(),
                         client.displayName(),
@@ -67,8 +72,8 @@ public class LearnerFollowUpQueries {
      * chaque apprenant, résumée. Une lecture par apprenant : la classe d'une école reste petite.
      */
     @Transactional(readOnly = true)
-    public ClassroomOverview overview() {
-        List<LearnerRecord> records = learners().stream()
+    public ClassroomOverview overview(boolean includeTrialAccounts) {
+        List<LearnerRecord> records = learners(includeTrialAccounts).stream()
                 .map(learner -> new LearnerRecord(
                         learner.id(),
                         learner.displayName(),

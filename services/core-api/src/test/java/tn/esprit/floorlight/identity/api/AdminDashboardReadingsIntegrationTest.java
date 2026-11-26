@@ -76,6 +76,19 @@ class AdminDashboardReadingsIntegrationTest {
     }
 
     @Test
+    void aTestAccountIsNotCountedAmongTheNewAccounts() {
+        // EXT-242 : « 1 869 nouveaux comptes ces 7 derniers jours », parcours et démonstration compris
+        String admin = login("admin@floorlight.test");
+        JsonNode before = api.body(api.get(ACCOUNTS, admin));
+
+        api.registerVerifiedClientAt(ApiClient.uniqueJourneyEmail("parcours"), "Parcours d'essai");
+        JsonNode summary = api.body(api.get(ACCOUNTS, admin));
+
+        assertThat(summary.get("createdRecently").asLong())
+                .isEqualTo(before.get("createdRecently").asLong());
+    }
+
+    @Test
     void theAdministrationSeesDaliModelsWithoutAnyKey() {
         JsonNode usage = api.body(api.get(DALI, login("admin@floorlight.test")));
 

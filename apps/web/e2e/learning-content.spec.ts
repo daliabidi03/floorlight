@@ -105,7 +105,8 @@ test.describe("contenus pédagogiques sur la plateforme démarrée", () => {
     // Le formateur le retrouve dans le suivi des apprenants, sous son pseudonyme
     await signOut(page);
     await signIn(page, "instructeur@floorlight.test");
-    await page.goto("/academy/learners");
+    // Un compte de parcours est un compte d'essai : montré sur demande (EXT-242)
+    await page.goto("/academy/learners?comptes=tous");
     // Libellé de la demande EXT-239 (§ 7.4) : « Rechercher un apprenant »
     await page.getByLabel("Rechercher un apprenant").fill("Parcours contenus");
     // Libellé changé (EXT-239 § 7.5) : « Apprenants et leur apprentissage »

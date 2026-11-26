@@ -35,6 +35,23 @@ class UserAccountTest {
     }
 
     @Test
+    void aDemonstrationAccountOnAReservedTestDomainIsATestAccountLikeARegisteredOne() {
+        // EXT-242 : « Trader (démo) »… (task seed) passaient pour des clients réels dans les
+        // statistiques, faute de cette marque posée à l'inscription
+        UserAccount story = UserAccount.createVerified(
+                UUID.randomUUID(),
+                EmailIdentity.of("trader@floorlight.test", FINGERPRINT),
+                "Trader (démo)",
+                AccountType.CLIENT,
+                Set.of(Role.TRADER),
+                "hash",
+                NOW);
+
+        assertThat(story.isTestAccount()).isTrue();
+        assertThat(client().isTestAccount()).isTrue();
+    }
+
+    @Test
     void aRegisteredClientIsATraderWhoseEmailIsNormalizedAndPending() {
         UserAccount user = client();
 

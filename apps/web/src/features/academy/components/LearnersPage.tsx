@@ -1,6 +1,6 @@
 import { Download, TriangleAlert, Users } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { formatDateTime, formatNumber } from "@/shared/i18n/format";
 import type { LearnerResponse } from "@/shared/lib/api/generated/core-api";
@@ -15,6 +15,7 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TextField } from "@/shared/ui/TextField";
+import { TogglePill } from "@/shared/ui/TogglePill";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { useClassroomOverview, useLearners } from "../hooks/useLearners";
@@ -28,6 +29,9 @@ import {
 /** Dix lignes par page : toutes tiennent dans la zone du tableau, sans défilement caché. */
 const PAGE_SIZE = 10;
 const CSV_FILE_NAME = "suivi-des-apprenants.csv";
+// « ?comptes=tous » : les comptes de démonstration et d'essai avec les clients réels (EXT-242)
+const TRIAL_ACCOUNTS_PARAMETER = "comptes";
+const TRIAL_ACCOUNTS_SHOWN = "tous";
 
 function columnsOf(
   /** La fenêtre d'activité de core-api ; `null` tant qu'elle n'est pas lue (pas d'« Actif »). */
@@ -153,8 +157,21 @@ function ClassroomFigure({
  * tête ; sa progression détaillée sur sa page.
  */
 export function LearnersPage() {
-  const { learners, error, retry } = useLearners();
-  const overview = useClassroomOverview();
+  // Les comptes de démonstration et d'essai, absents par défaut comme dans les statistiques, se
+  // montrent sur demande ; le choix est gardé dans l'adresse (EXT-242)
+  const [params, setParams] = useSearchParams();
+  const includeTrialAccounts = params.get(TRIAL_ACCOUNTS_PARAMETER) === TRIAL_ACCOUNTS_SHOWN;
+  const setIncludeTrialAccounts = (isShown: boolean) => {
+    const next = new URLSearchParams(params);
+    if (isShown) {
+      next.set(TRIAL_ACCOUNTS_PARAMETER, TRIAL_ACCOUNTS_SHOWN);
+    } else {
+      next.delete(TRIAL_ACCOUNTS_PARAMETER);
+    }
+    setParams(next, { replace: true });
+  };
+  const { learners, error, retry } = useLearners(includeTrialAccounts);
+  const overview = useClassroomOverview(includeTrialAccounts);
   const [query, setQuery] = useState("");
   const [activity, setActivity] = useState<ActivityFilter>("ALL");
   const [now] = useState(() => new Date());
@@ -175,7 +192,7 @@ export function LearnersPage() {
     }),
   );
   const columns = columnsOf(windowDays, strugglingIds, now);
-  const isFiltered = query !== "" || activity !== "ALL";
+  const isFiltered = query !== "" || activity !== "ALL" || includeTrialAccounts;
   const total = overview.overview?.learnerCount ?? null;
   const exportShown = () => {
     const csvColumns = columns.map((column) => ({
@@ -232,7 +249,7 @@ export function LearnersPage() {
               context={
                 overview.overview === null
                   ? null
-                  : `lecture, quiz ou exercice ces ${String(overview.overview.activeWindowDays)} derniers jours`
+                  : `connexion, action ou leçon ces ${String(overview.overview.activeWindowDays)} derniers jours`
               }
             />
             <ClassroomFigure
@@ -292,6 +309,11 @@ export function LearnersPage() {
               ]}
             />
           </div>
+          <TogglePill
+            label="Comptes de démonstration et d'essai"
+            isPressed={includeTrialAccounts}
+            onChange={setIncludeTrialAccounts}
+          />
           {isFiltered && (
             <Button
               variant="ghost"
@@ -299,6 +321,7 @@ export function LearnersPage() {
               onClick={() => {
                 setQuery("");
                 setActivity("ALL");
+                setIncludeTrialAccounts(false);
               }}
             >
               Réinitialiser

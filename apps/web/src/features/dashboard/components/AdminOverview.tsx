@@ -45,7 +45,8 @@ export function AdminOverview() {
               <Link to="/admin/users" className="underline underline-offset-2">
                 {countOf(accounts.createdRecently, "nouveau compte", "nouveaux comptes")}
               </Link>
-              {` ces ${String(accounts.windowDays)} derniers jours.`}
+              {/* Sans la démonstration ni les comptes d'essai (EXT-242) */}
+              {` réels ces ${String(accounts.windowDays)} derniers jours.`}
             </p>
           </>
         )}

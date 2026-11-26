@@ -164,6 +164,8 @@ public class UserAccount {
         UserAccount account = new UserAccount(id, emailIdentity, displayName, accountType, AccountStatus.ACTIVE, now);
         account.passwordHash = passwordHash;
         account.replaceRoles(roles, null, now);
+        // Même règle qu'à l'inscription : une adresse réservée aux essais fait un compte d'essai (EXT-242)
+        account.isTestAccount = emailIdentity.isReservedForTests();
         return account;
     }
 

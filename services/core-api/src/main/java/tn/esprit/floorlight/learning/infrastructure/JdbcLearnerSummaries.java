@@ -11,16 +11,16 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import tn.esprit.floorlight.learning.domain.LearnerSummaries;
 
-/** Le résumé de chaque élève en une requête (ADR-027 D5) : lectures, quiz, évaluations, exercices. */
+/**
+ * Le résumé de chaque élève en une requête (ADR-027 D5) : lectures, quiz, évaluations, exercices, et
+ * sa dernière activité sur la plateforme (EXT-242).
+ */
 @Repository
 class JdbcLearnerSummaries implements LearnerSummaries {
 
+    // La dernière activité : la même que celle des statistiques (core.client_last_activity, EXT-242),
+    // une action faite par le client lui-même au journal ou une activité de formation
     private static final String SUMMARIES = """
-            WITH activity AS (
-                SELECT user_id, read_at AS at FROM core.lesson_reads
-                UNION ALL SELECT user_id, submitted_at FROM core.quiz_attempts WHERE submitted_at IS NOT NULL
-                UNION ALL SELECT user_id, checked_at FROM core.exercise_attempts
-            )
             SELECT learner.user_id,
                    (SELECT count(*) FROM core.lesson_reads r WHERE r.user_id = learner.user_id) AS lessons_read,
                    (SELECT count(DISTINCT q.lesson_slug) FROM core.quiz_attempts q
@@ -30,7 +30,7 @@ class JdbcLearnerSummaries implements LearnerSummaries {
                    (SELECT count(DISTINCT e.exercise_code) FROM core.exercise_attempts e
                      WHERE e.user_id = learner.user_id AND e.is_passed) AS exercises_passed,
                    learner.last_activity_at
-            FROM (SELECT user_id, max(at) AS last_activity_at FROM activity GROUP BY user_id) learner
+            FROM core.client_last_activity('-infinity', now()) learner
             """;
 
     private final JdbcClient jdbc;

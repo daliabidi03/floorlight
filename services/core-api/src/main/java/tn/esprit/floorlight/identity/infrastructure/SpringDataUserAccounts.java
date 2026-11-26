@@ -66,7 +66,10 @@ public interface SpringDataUserAccounts
     long countActiveWithRole(@Param("role") Role role);
 
     @Override
-    @Query("select count(u) from UserAccount u where u.createdAt >= :since")
+    // Les inscrits réels : ni client synthétique de démonstration, ni compte d'essai (EXT-242 : le
+    // tableau de bord en comptait 1 869 sur 7 jours, parcours et démonstration compris)
+    @Query("select count(u) from UserAccount u where u.createdAt >= :since"
+            + " and u.isDemo = false and u.isTestAccount = false")
     long countCreatedSince(@Param("since") Instant since);
 
     @Override

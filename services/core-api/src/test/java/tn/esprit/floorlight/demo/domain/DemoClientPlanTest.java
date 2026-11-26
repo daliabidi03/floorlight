@@ -44,6 +44,14 @@ class DemoClientPlanTest {
     }
 
     @Test
+    void noClientIsNamedActiveSinceThatWordIsALearnerStatus() {
+        // EXT-242 : 200 comptes « Démo Actif 003 »… affichaient « Rien encore » sous le filtre
+        // « Actifs » du suivi des apprenants ; le profil s'appelle « Dynamique »
+        assertThat(plans).noneMatch(plan -> plan.displayName().contains("Actif"));
+        assertThat(plans).anyMatch(plan -> plan.displayName().startsWith("Démo Dynamique "));
+    }
+
+    @Test
     void portfoliosUseTheProfileCurrenciesAndCapital() {
         assertThat(plans).allSatisfy(plan -> {
             assertThat(plan.portfolios()).isNotEmpty();
