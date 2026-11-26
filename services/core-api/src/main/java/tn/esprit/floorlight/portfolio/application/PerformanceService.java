@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import tn.esprit.floorlight.portfolio.domain.DayState;
 import tn.esprit.floorlight.portfolio.domain.JournalReplay;
@@ -52,9 +53,12 @@ public class PerformanceService {
         this.calculator = calculator;
         this.readOnlyTransaction = new TransactionTemplate(transactionManager);
         this.readOnlyTransaction.setReadOnly(true);
+        // Le journal, les positions et le réalisé décrivent le même état, même si un ordre passe entre
+        // deux lectures (en lecture seule, PostgreSQL ne refuse jamais une telle transaction)
+        this.readOnlyTransaction.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
     }
 
-    /** Ce que la base dit du portefeuille, lu d'un seul instantané. */
+    /** Ce que la base dit du portefeuille, lu d'un seul instantané (lecture répétable). */
     private record Reading(
             Portfolio portfolio,
             List<DayState> states,

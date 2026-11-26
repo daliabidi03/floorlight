@@ -49,7 +49,8 @@ export function CommandPost({ portfolio }: { portfolio: PortfolioResponse }) {
         <TraderKpis portfolio={portfolio} />
         {/* Sous les quatre chiffres, tout se lit à l'approche (AUD-13, EXT-241) : la courbe, la
             répartition et le pouls ne coûtent plus de requête au premier écran d'un téléphone */}
-        <DeferredSection>
+        {/* Un lien qui fixe la période nomme la courbe : elle se rend sans attendre le défilement */}
+        <DeferredSection isRequested={apiPeriod !== null}>
           <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
             <div className="min-w-0 xl:col-span-8 2xl:col-span-7">
               <PortfolioValueCard

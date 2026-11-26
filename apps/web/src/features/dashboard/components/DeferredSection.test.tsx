@@ -1,7 +1,8 @@
-import { screen } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { renderWithQueryClient } from "@/test/render";
+import { createTestQueryClient, renderWithQueryClient } from "@/test/render";
 
 import { DeferredSection } from "./DeferredSection";
 
@@ -35,5 +36,45 @@ describe("un bloc différé (NFR-01)", () => {
     );
 
     expect(screen.getByText("Les widgets")).toBeVisible();
+  });
+
+  it("dit qu'il se charge tant qu'il attend", () => {
+    neverNearTheScreen();
+    const { container } = renderWithQueryClient(
+      <DeferredSection>
+        <p>Les widgets</p>
+      </DeferredSection>,
+    );
+
+    expect(container.querySelector("[data-deferred-section='waiting']")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+  });
+
+  it("n'attend pas plus de 2 s une lecture du premier écran qui traîne (EXT-241)", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const observe = vi
+      .spyOn(window.IntersectionObserver.prototype, "observe")
+      .mockImplementation(() => undefined);
+    // Une lecture du premier écran qui ne répond jamais (un 504 lent, puis ses nouvelles tentatives)
+    const client = createTestQueryClient();
+    void client
+      .query({ queryKey: ["lecture-lente"], queryFn: () => new Promise<never>(() => undefined) })
+      .catch(() => undefined);
+    render(
+      <QueryClientProvider client={client}>
+        <DeferredSection>
+          <p>Les widgets</p>
+        </DeferredSection>
+      </QueryClientProvider>,
+    );
+    expect(observe).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(2_000);
+    });
+    expect(observe).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 });

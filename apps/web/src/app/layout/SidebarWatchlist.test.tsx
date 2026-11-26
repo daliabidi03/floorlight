@@ -19,12 +19,13 @@ const WATCHING_COLA = {
   limit: 50,
 };
 
-async function showSidebar(watchlist: object) {
+async function showSidebar(watchlist: object, overrides: Parameters<typeof stubPlatform>[0] = {}) {
   const fetchSpy = stubPlatform({
     ...sessionHandlers(TRADER),
     ...marketHandlers(),
     ...quoteHandlers(),
     "GET /api/v1/me/watchlist": () => jsonResponse(200, watchlist),
+    ...overrides,
   });
   await renderAppAt("/transactions");
   // La liste a été lue : ce qui suit la montre, ou constate qu'elle ne montre rien
@@ -51,5 +52,18 @@ describe("Ma liste, au bas de la barre latérale (EXT-89, demande du 14/11/2026)
 
     const list = await screen.findByRole("region", { name: "Ma liste" });
     expect(within(list).getByRole("link", { name: /KO/ })).toHaveAttribute("href", "/markets/KO");
+  });
+
+  it("un cours attend son pas de cotation : son format ne change pas sous les yeux (EXT-241)", async () => {
+    // Le catalogue (pas de cotation) n'est pas encore arrivé ; le cours, si (91.41)
+    await showSidebar(WATCHING_COLA, {
+      "GET /api/v1/market/instruments": () => new Promise<Response>(() => undefined),
+    });
+
+    const list = await screen.findByRole("region", { name: "Ma liste" });
+    await waitFor(() => {
+      expect(list.querySelector(".animate-shimmer")).not.toBeNull();
+    });
+    expect(list).not.toHaveTextContent(/91[,.]4/);
   });
 });
