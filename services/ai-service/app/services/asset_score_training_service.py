@@ -219,6 +219,7 @@ class AssetScoreTrainingService:
                     trained_at=self.clock(),
                 ),
             )
+            self.models.archive_older(connection)
             record_action(
                 connection,
                 Author(

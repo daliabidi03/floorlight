@@ -209,6 +209,35 @@ def test_the_same_data_and_settings_make_no_new_version(
     assert actions == ["AI_MODEL_TRAINED"]
 
 
+def test_only_the_active_version_and_three_older_ones_are_listed(
+    score_api: TestClient,
+    authorization: Authorization,
+    database_engine: Engine,
+    model_store: MlflowModelStore,
+) -> None:
+    """EXT-242 : 136 versions sur 14 pages ; l'active et 3 anciennes au plus restent listées, les
+    autres sont archivées, jamais supprimées."""
+    admin = authorization(*ADMIN_PERMISSIONS, role="ADMIN")
+    # Six entraînements sur des paniers différents : six versions, la première active
+    for size in range(4, 10):
+        start(score_api, authorization)
+        assert (
+            run_worker(database_engine, BasketHistory(SCORE_BASKET[:size]), model_store)
+            == JobStatus.SUCCEEDED
+        )
+
+    versions = score_api.get("/api/v1/ai/asset-score-models", headers=admin).json()
+    assert [(item["version"], item["isActive"]) for item in versions] == [
+        (6, False),
+        (5, False),
+        (4, False),
+        (1, True),
+    ]
+    with database_engine.connect() as connection:
+        kept = connection.execute(text("SELECT count(*) FROM asset_score_models")).scalar_one()
+    assert kept == 6
+
+
 def test_a_basket_too_small_fails_with_an_explanation(
     score_api: TestClient,
     authorization: Authorization,
