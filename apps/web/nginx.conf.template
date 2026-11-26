@@ -80,8 +80,9 @@ server {
 
     # Logos (AUD-11) : hors de /api, servis depuis le cache partagé, relayés au gateway au premier
     # passage seulement. Le symbole suit la règle du catalogue (lettres capitales, chiffres, « - »,
-    # 20 signes au plus) : une adresse hors règle ne va même pas au gateway
-    location ~ ^/logos/([A-Z0-9][A-Z0-9-]{0,19})$ {
+    # 20 signes au plus) : une adresse hors règle ne va même pas au gateway. Entre guillemets : sans
+    # eux, Nginx lirait l'accolade de « {0,19} » comme le début du bloc
+    location ~ "^/logos/([A-Z0-9][A-Z0-9-]{0,19})$" {
         proxy_pass $gateway_origin/api/v1/market/public/logos/$1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
