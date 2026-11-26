@@ -92,7 +92,7 @@ describe("accès aux écrans selon la session et les permissions", () => {
     ).toBeInTheDocument();
     expect(within(sidebar).getByRole("link", { name: "Scénarios de marché" })).toBeInTheDocument();
     expect(
-      within(sidebar).queryByRole("link", { name: "Utilisateurs & rôles" }),
+      within(sidebar).queryByRole("link", { name: "Utilisateurs et rôles" }),
     ).not.toBeInTheDocument();
   });
 

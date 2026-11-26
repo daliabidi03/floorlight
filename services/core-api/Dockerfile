@@ -20,6 +20,9 @@ RUN groupadd --system --gid 10001 floorlight \
     && useradd --system --uid 10001 --gid floorlight --no-create-home floorlight
 WORKDIR /app
 COPY --from=build /workspace/target/core-api.jar app.jar
+# La version construite, lue par la supervision : celle du projet et le commit (EXT-242)
+ARG APP_VERSION=0.1.0
+ENV APP_VERSION=${APP_VERSION}
 USER floorlight
 EXPOSE 8081
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]

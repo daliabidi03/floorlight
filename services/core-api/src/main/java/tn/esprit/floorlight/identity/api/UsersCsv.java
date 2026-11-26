@@ -29,7 +29,7 @@ final class UsersCsv {
             Role.ADMIN.name(), "Administrateur",
             Role.INSTRUCTOR.name(), "Formateur",
             Role.ANALYST.name(), "Analyste",
-            Role.TRADER.name(), "Trader");
+            Role.TRADER.name(), "Apprenant");
     private static final List<String> HEADERS = List.of(
             "Pseudonyme",
             "E-mail",

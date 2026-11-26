@@ -113,7 +113,7 @@ export function AdminOverview() {
               ))}
             </ul>
             <p className="mt-3 text-sm text-text-muted">
-              {`${formatNumber(dali.exchangeCount, 0)} échanges, ${formatNumber(dali.userCount, 0)} comptes`}
+              {`${countOf(dali.exchangeCount, "échange", "échanges")}, ${countOf(dali.userCount, "compte", "comptes")}`}
             </p>
           </>
         )}

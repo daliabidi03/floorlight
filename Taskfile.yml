@@ -8,6 +8,8 @@ vars:
   PYTHON_SERVICES: [market-engine, ai-service, risk-lab]
   MVNW: '{{if eq OS "windows"}}mvnw.cmd{{else}}./mvnw{{end}}'
   WEB_DIR: apps/web
+  # La version du projet (pom.xml, pyproject.toml) ; le commit s'y ajoute à la construction
+  PROJECT_VERSION: 0.1.0
   # Services qui écrivent en base : arrêtés le temps d'une restauration (ADR-031)
   DB_CLIENTS: core-api market-engine market-feed market-jobs news-feed official-data ai-service ai-jobs risk-lab risk-jobs
   # Certificat HTTPS de localhost créé par « task cert » (mkcert), lu par le conteneur web
@@ -668,6 +670,11 @@ tasks:
 
   build:images:
     desc: Construire les images Docker sans extraire deux fois la même couche
+    env:
+      # La version inscrite dans chaque image (supervision, EXT-242) : celle du projet, puis le
+      # commit construit, « + modifié » si l'arbre de travail a des changements non commités
+      APP_VERSION:
+        sh: echo "{{.PROJECT_VERSION}}+$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- || echo '.modifie')"
     cmds:
       # Une image de chaque famille d'abord, les autres reprennent ensuite le cache. Construites
       # ensemble, ai-service et ai-jobs extraient PyTorch deux fois à la fois : le pic de disque

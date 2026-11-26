@@ -16,7 +16,7 @@ import tn.esprit.floorlight.identity.application.UserBulkActionService.BulkUserA
 import tn.esprit.floorlight.identity.domain.AccountStatus;
 import tn.esprit.floorlight.identity.domain.Role;
 
-/** Corps des requêtes et des réponses de l'écran « Utilisateurs & rôles » (ADM-01). */
+/** Corps des requêtes et des réponses de l'écran « Utilisateurs et rôles » (ADM-01). */
 public final class AdminUserContracts {
 
     private AdminUserContracts() {}

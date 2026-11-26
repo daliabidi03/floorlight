@@ -106,7 +106,7 @@ class UserListExportIntegrationTest {
         String[] lines = csv.split("\r\n");
         assertThat(lines).hasSize(2);
         // Un pseudonyme qui commencerait une formule est neutralisé
-        assertThat(lines[1]).startsWith("'=Formule exportée;export-").contains(";Client;Trader;Actif;non;non;non;");
+        assertThat(lines[1]).startsWith("'=Formule exportée;export-").contains(";Client;Apprenant;Actif;non;non;non;");
 
         String audited = jdbcTemplate.queryForObject(
                 "SELECT details::text FROM core.audit_logs WHERE action = 'USERS_EXPORTED' ORDER BY id DESC LIMIT 1",

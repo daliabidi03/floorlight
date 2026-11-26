@@ -236,9 +236,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Yassine" }),
     ).toBeVisible();
-    expect(document.querySelector("[data-role-badge='ANALYST']")).toHaveTextContent(
-      "Analyste de risque",
-    );
+    expect(document.querySelector("[data-role-badge='ANALYST']")).toHaveTextContent("Analyste");
     const actions = screen.getByRole("navigation", { name: "Actions rapides" });
     expect(
       within(actions)
@@ -477,7 +475,7 @@ describe("Aperçu par rôle (EXT-127)", () => {
     expect(within(preview).queryByRole("link")).not.toBeInTheDocument();
     expect(within(preview).queryByRole("button")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: "Analyste de risque" }));
+    await user.click(screen.getByRole("tab", { name: "Analyste" }));
     expect(await screen.findByRole("list", { name: "Menu : Risk & Quant Lab" })).toBeVisible();
     await waitFor(() => {
       expect(opened).toEqual(["INSTRUCTOR", "ANALYST"]);

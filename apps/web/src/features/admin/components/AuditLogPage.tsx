@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { ROLE_LABELS } from "@/features/auth/utils/roles";
@@ -36,6 +36,8 @@ import { AuditEntryPanel } from "./AuditEntryPanel";
 import { AuditIntegrityCard } from "./AuditIntegrityCard";
 import { ExportCsvButton } from "./ExportCsvButton";
 import { SavedViewsMenu } from "./SavedViewsMenu";
+import { isLongIdentifier } from "../utils/identifiers";
+import { ShortIdentifier } from "./ShortIdentifier";
 
 const HASH_PREVIEW_LENGTH = 12;
 
@@ -43,19 +45,33 @@ function actorOf(entry: AuditLogEntryResponse): string {
   if (entry.actorId === null) {
     return "Visiteur anonyme";
   }
-  const roles = entry.actorRoles.map((role) => ROLE_LABELS[role] ?? role).join(", ");
   const name = entry.actorDisplayName ?? "Compte inconnu";
-  return roles === "" ? name : `${name} (${roles})`;
+  // Le rôle après le nom, sauf s'il y est déjà : plus de « Analyste (démo) (Analyste) » (EXT-242)
+  const roles = entry.actorRoles
+    .map((role) => ROLE_LABELS[role] ?? role)
+    .filter((role) => !name.toLocaleLowerCase("fr").includes(role.toLocaleLowerCase("fr")))
+    .join(", ");
+  return roles === "" ? name : `${name} · ${roles}`;
 }
 
-function targetOf(entry: AuditLogEntryResponse): string {
-  if (entry.targetType === null) {
+function targetOf(entry: AuditLogEntryResponse): ReactNode {
+  if (entry.targetType === null || entry.targetType === "") {
     return "—";
   }
-  return (
-    entry.targetDisplayName ??
-    `${auditTargetLabel(entry.targetType)} ${auditTargetIdLabel(entry.targetType, entry.targetId)}`.trim()
-  );
+  if (entry.targetDisplayName !== null) {
+    return entry.targetDisplayName;
+  }
+  const label = auditTargetLabel(entry.targetType);
+  const id = entry.targetId;
+  // Un identifiant long (UUID) raccourci, avec « Copier » : jamais l'identifiant entier (EXT-242)
+  if (id !== null && isLongIdentifier(id)) {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-1">
+        {label} <ShortIdentifier value={id} label={label} />
+      </span>
+    );
+  }
+  return `${label} ${auditTargetIdLabel(entry.targetType, id)}`.trim();
 }
 
 function actionOf(value: string): SearchAuditLogsActionItem | "" {

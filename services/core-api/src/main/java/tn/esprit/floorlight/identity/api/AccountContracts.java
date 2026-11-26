@@ -21,7 +21,7 @@ public final class AccountContracts {
 
     private AccountContracts() {}
 
-    /** Un compte tel que l'affichent le profil et l'écran « Utilisateurs & rôles ». */
+    /** Un compte tel que l'affichent le profil et l'écran « Utilisateurs et rôles ». */
     public record AccountResponse(
             UUID id,
             @Schema(types = {"string", "null"}) String email,

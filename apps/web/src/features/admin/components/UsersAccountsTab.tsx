@@ -170,10 +170,10 @@ export function UsersAccountsTab() {
         user.isTotpEnabled ? (
           <span className="inline-flex items-center gap-1 text-gain-text">
             <ShieldCheck size={14} aria-hidden="true" />
-            active
+            Activée
           </span>
         ) : (
-          <span className="text-text-muted">inactive</span>
+          <span className="text-text-muted">Désactivée</span>
         ),
     },
     {

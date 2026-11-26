@@ -41,7 +41,8 @@ test.describe("mes analyses sur la plateforme démarrée", () => {
     const agentButton = table.getByRole("button", { name: /^Voir l'aperçu de / }).first();
     await agentButton.click();
     const agentPreview = page.getByRole("region", { name: /^Agent entraîné sur / });
-    await expect(agentPreview).toContainText("IA : Calculée par un modèle d'IA");
+    // L'origine dite une seule fois : le badge, puis sa phrase (EXT-242)
+    await expect(agentPreview).toContainText("IACalculée par un modèle d'IA");
     await expect(agentPreview.getByRole("region", { name: "Rendement sur le test" })).toBeVisible();
 
     const accessibility = await analyzeAccessibility(page);

@@ -10,6 +10,7 @@ import { FAKE_STRESS_GUIDE } from "@/test/fake-stress-guide";
 import {
   demoSteps,
   keyFigures,
+  resilienceSentence,
   verdictCounts,
   verdictOf,
   verdictReason,
@@ -184,5 +185,23 @@ describe("chiffres clés de l'espace de résultats (EXT-181)", () => {
     });
 
     expect(verdictCounts([both], GUIDE)).toEqual({ count: 1, fragile: 1, watched: 0 });
+  });
+});
+
+describe("phrase qui relie le verdict au score de résilience (EXT-242, R-19)", () => {
+  it("dit la part de la marge gardée au plus bas, comme le score F-ST-11", () => {
+    // Départ 14 %, plus bas 12 %, minimum 10 % : 50 (exemple de docs/formules.md)
+    expect(resilienceSentence(50)).toBe(
+      "Au plus bas, la banque garde 50 % de sa marge au-dessus du minimum.",
+    );
+    expect(resilienceSentence(15.4)).toBe(
+      "Au plus bas, la banque garde 15 % de sa marge au-dessus du minimum.",
+    );
+  });
+
+  it("dit qu'il ne reste plus de marge à 0", () => {
+    expect(resilienceSentence(0)).toBe(
+      "Au plus bas, la banque n'a plus de marge au-dessus du minimum.",
+    );
   });
 });

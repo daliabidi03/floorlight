@@ -37,14 +37,14 @@ export function AiModelsPage() {
   if (modelsGuide.guide === null && modelsGuide.problem === null) {
     return (
       <div className="flex flex-col gap-6" aria-busy="true">
-        <PageHeader title="Modèles d'IA" />
+        <PageHeader title="Modèles IA" />
         <Skeleton className="h-[40rem] w-full" />
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Modèles d'IA" />
+      <PageHeader title="Modèles IA" />
       <ModelsGuideCard
         guide={modelsGuide.guide}
         problem={modelsGuide.problem}

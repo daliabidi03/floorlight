@@ -17,6 +17,7 @@ import { yearSpan } from "../../utils/stress-results";
 import { finalAndWorst, lossBreakdown, marginToThreshold } from "../../utils/terminal";
 import {
   keyFigures,
+  resilienceSentence,
   VERDICT_LABELS,
   verdictOf,
   verdictReason,
@@ -121,6 +122,8 @@ export function VerdictPanel({
             {VERDICT_LABELS[verdict]}
           </p>
           <p className="text-sm text-text">{verdictReason(bank, figures, run.years)}</p>
+          {/* Le verdict et le score de la pastille, reliés par une phrase (EXT-242) */}
+          <p className="text-sm text-text-muted">{resilienceSentence(bank.resilienceScore)}</p>
           {/* Conformité réglementaire, dite à part de la résilience globale (rentabilité, liquidité) */}
           <p
             className={classNames(

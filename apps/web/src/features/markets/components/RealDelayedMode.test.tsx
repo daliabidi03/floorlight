@@ -191,10 +191,10 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     const table = await screen.findByRole("table", { name: "Instruments" });
     const row = async (price: string) =>
       (await within(table).findByText(price)).closest('[role="row"]');
-    expect(await row("192,74")).toHaveTextContent("différé 15 min");
-    expect(await row("1,11300")).toHaveTextContent("sans délai chez Yahoo");
+    expect(await row("192,74")).toHaveTextContent("délai Yahoo : 15 min");
+    expect(await row("1,11300")).toHaveTextContent("délai Yahoo : aucun");
     // Yahoo ne publie pas le délai du NYSE : la ligne le dit, la fiche donne l'heure du cours
-    expect(await row("91,62")).toHaveTextContent("délai non publié");
+    expect(await row("91,62")).toHaveTextContent("délai Yahoo : non publié");
     expect(await row("98,512")).toHaveTextContent("Simulé");
   });
 

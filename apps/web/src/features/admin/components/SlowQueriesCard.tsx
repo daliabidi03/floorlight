@@ -9,6 +9,8 @@ import { Card } from "@/shared/ui/Card";
 import { type DataTableColumn, DataTable } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 
+import { queryHeadline } from "../utils/query-headline";
+
 const MILLISECOND_DIGITS = 1;
 const COUNT_DIGITS = 0;
 
@@ -20,13 +22,19 @@ const COLUMNS: DataTableColumn<SlowQueryResponse>[] = [
   {
     key: "query",
     header: "Requête",
+    // Le SQL replié : la ligne dit sur quoi porte la requête, le texte s'ouvre à la demande (EXT-242)
     render: (row) => (
-      <code
-        className="line-clamp-2 font-numeric text-xs [overflow-wrap:anywhere]"
-        title={row.query}
-      >
-        {row.query}
-      </code>
+      <details className="group max-w-md">
+        <summary className="flex min-h-6 cursor-pointer flex-wrap items-baseline gap-x-2 text-sm">
+          <span className="font-medium text-text">{queryHeadline(row.query)}</span>
+          <span className="text-text-muted underline-offset-2 group-hover:underline">
+            Voir la requête
+          </span>
+        </summary>
+        <code className="mt-2 block font-numeric text-xs [overflow-wrap:anywhere]">
+          {row.query}
+        </code>
+      </details>
     ),
     csvValue: (row) => row.query,
   },

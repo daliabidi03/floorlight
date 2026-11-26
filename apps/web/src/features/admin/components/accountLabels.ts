@@ -1,4 +1,4 @@
-/** Libellés français des statuts et des types de compte (écran « Utilisateurs & rôles »). */
+/** Libellés français des statuts et des types de compte (écran « Utilisateurs et rôles »). */
 export const STATUS_LABELS: Record<string, string> = {
   PENDING_VERIFICATION: "E-mail à confirmer",
   INVITED: "Invité",

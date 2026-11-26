@@ -180,7 +180,7 @@ describe("Statistiques : les clients et leurs performances (ADM-09)", () => {
     expect(
       within(newcomerRow as HTMLElement).getByRole("button", { name: /Voir les portefeuilles/ }),
     ).toBeDisabled();
-    expect(screen.getByText(/1 sont\s+en gain et 1 en perte/)).toBeInTheDocument();
+    expect(screen.getByText(/1 est\s+en gain et 1 en perte/)).toBeInTheDocument();
   });
 
   it("compte à part les clients de démonstration, choisis côté serveur", async () => {

@@ -86,10 +86,12 @@ describe("navigation de l'application", () => {
   it("regroupe la barre latérale comme docs/02 §5", async () => {
     await renderAppAt("/dashboard");
     // La barre latérale attend le profil (permissions) pour proposer les écrans réservés
-    await screen.findByRole("link", { name: "Utilisateurs & rôles" });
+    const sidebar = await screen.findByRole("navigation", { name: "Navigation principale" });
+    // Le tableau de bord d'un administrateur mène aussi à « Utilisateurs et rôles » : la barre
+    // latérale seule (même nom que le titre depuis EXT-242)
+    await within(sidebar).findByRole("link", { name: "Utilisateurs et rôles" });
 
     // Chaque groupe a son titre (EXT-89 : un titre de niveau 2 dans la barre latérale)
-    const sidebar = screen.getByRole("navigation", { name: "Navigation principale" });
     for (const group of NAVIGATION) {
       expect(within(sidebar).getByRole("heading", { level: 2, name: group.label })).toBeVisible();
     }

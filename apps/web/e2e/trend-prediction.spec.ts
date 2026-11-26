@@ -12,7 +12,7 @@ const AUDIT_POLL_INTERVAL_MS = 2_000;
 /** L'administrateur lance l'entraînement de KO et attend la fin du calcul. */
 async function trainModel(page: Page): Promise<void> {
   await page.goto("/admin/ai-models");
-  await expect(page.getByRole("heading", { level: 1, name: "Modèles d'IA" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Modèles IA" })).toBeVisible();
   await page.getByRole("button", { name: /^Instrument/ }).click();
   await page.getByRole("combobox", { name: "Choisir l'instrument à modéliser" }).fill(SYMBOL);
   await page

@@ -41,6 +41,10 @@ COPY --from=build /src/services/${SERVICE}/alembic.ini ./alembic.ini
 ENV PATH="/opt/venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
+# La version construite, lue par la supervision : celle du projet et le commit (EXT-242). En
+# dernier, pour que le cache des couches précédentes serve d'un commit à l'autre.
+ARG APP_VERSION=0.1.0
+ENV APP_VERSION=${APP_VERSION}
 USER floorlight
 EXPOSE 8000
 # Migrations du schéma du service, puis démarrage du serveur (logs JSON)

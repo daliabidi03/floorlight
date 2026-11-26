@@ -14,9 +14,9 @@ import { trendOf } from "@/shared/lib/trend";
 import { usePortfolioPerformance } from "../hooks/usePortfolioPerformance";
 import {
   chartPoints,
-  orderedReturns,
   PERIOD_LABELS,
   performanceTakeaway,
+  shownReturns,
   signedRate,
 } from "../utils/performance-curve";
 import { RiskDataBadges } from "./RiskDataBadges";
@@ -134,13 +134,10 @@ export function PerformanceCard({
                 </tr>
               </thead>
               <tbody>
-                {orderedReturns(performance.returns).map((result) => (
+                {shownReturns(performance.returns).map((result) => (
                   <tr key={result.period} className="border-t border-border">
                     <th scope="row" className="p-2 text-left font-normal">
                       {PERIOD_LABELS[result.period]}
-                      {result.isSinceStart && result.period !== "SINCE_START" && (
-                        <span className="block text-xs text-text-muted">dès l'ouverture</span>
-                      )}
                     </th>
                     <td className="p-2 text-right font-numeric">
                       {signedRate(result.portfolioReturn)}
@@ -160,8 +157,8 @@ export function PerformanceCard({
           </div>
           {youngerThan !== undefined && (
             <p className="text-xs text-text-muted">
-              « Dès l'ouverture » : le portefeuille est plus jeune que la période, son rendement
-              part du {formatDate(youngerThan.startDay)}.
+              Ouvert le {formatDate(youngerThan.startDay)} : à partir de{" "}
+              {PERIOD_LABELS[youngerThan.period]}, lire « Depuis l'ouverture ».
             </p>
           )}
           {takeaway !== null && <TakeawayLine>{takeaway}</TakeawayLine>}

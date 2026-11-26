@@ -27,6 +27,7 @@ Relevé le 07/11/2026 dans `InstrumentPage.tsx` et `PublicInstrumentPage.tsx`, a
 | Horaires (`TradingHoursCard`) | Aperçu | |
 | Liens officiels (`OfficialLinksCard`) | Liens officiels | |
 | Historique et provenance (`InstrumentHistoryCard`) | Données et provenance | |
+| Prix de départ du mode Simulé (dans Caractéristiques jusqu'à EXT-242) | Données et provenance | |
 
 **Ajout :** une lecture des indicateurs (`TechnicalReadingsCard`) dans Technique, pour que cet onglet ait du contenu sans `ai:use`.
 

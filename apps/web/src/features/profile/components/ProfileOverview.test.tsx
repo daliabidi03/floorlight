@@ -90,7 +90,7 @@ describe("Mon profil, une page professionnelle (EXT-102)", () => {
     stubPlatform(traderHandlers());
     await renderAppAt("/profile");
 
-    expect(await screen.findByText(/Trader · client · inscrit le/)).toBeInTheDocument();
+    expect(await screen.findByText(/Apprenant · client · inscrit le/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Changer la photo" })).toBeInTheDocument();
 
     const glance = screen.getByRole("region", { name: "En un coup d'œil" });

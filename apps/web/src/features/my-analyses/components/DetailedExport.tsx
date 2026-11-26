@@ -42,8 +42,9 @@ export function DetailedExport({ entries }: { entries: AnalysisEntry[] }) {
         </Button>
         <p className="text-sm text-text-muted" aria-live="polite">
           {entries.length > MAX_DETAILED_ANALYSES
-            ? `Les ${String(MAX_DETAILED_ANALYSES)} plus récentes des ${String(entries.length)} affichées ; filtrez pour en choisir d'autres.`
-            : "Une ligne par valeur, pour les analyses affichées."}
+            ? // Les analyses filtrées, toutes pages confondues : le compte de la liste (EXT-242)
+              `Les ${String(MAX_DETAILED_ANALYSES)} plus récentes des ${String(entries.length)} analyses filtrées ; filtrez pour en choisir d'autres.`
+            : "Une ligne par valeur, pour les analyses filtrées."}
         </p>
       </div>
       {/* Le volet replié commun : sa flèche plutôt que le triangle du navigateur (EXT-241, partie D) */}

@@ -6,6 +6,8 @@ import type { InstrumentDetail } from "@/shared/lib/api/generated/market-engine"
 import { classNames } from "@/shared/lib/class-names";
 import { useSurfaceClasses } from "@/shared/lib/surface";
 
+import { quoteProvenanceText } from "../utils/quote-provenance";
+
 /**
  * « Données et provenance » en une bande, au bas de l'Aperçu (EXT-230) : d'où vient l'historique,
  * combien de séances, si les cours sont réels (et avec quel délai) ou simulés, et pourquoi. Lu dans
@@ -15,14 +17,7 @@ export function ProvenanceBand({ instrument }: { instrument: InstrumentDetail })
   const surface = useSurfaceClasses();
   const { history } = instrument;
   // L'origine du cours affiché est à côté du prix (barre collée) ; ici, ce que l'instrument permet
-  const quotes =
-    instrument.quoteProvider === null
-      ? `Toujours simulé${instrument.simulatedReason == null ? "" : ` : ${instrument.simulatedReason}`}`
-      : instrument.quoteDelayMinutes === null
-        ? "Source réelle, délai non publié"
-        : instrument.quoteDelayMinutes === 0
-          ? "Source réelle, sans délai chez le fournisseur"
-          : `Source réelle, différée de ${String(instrument.quoteDelayMinutes)} min`;
+  const quotes = quoteProvenanceText(instrument);
   return (
     <section
       aria-label="Données et provenance"

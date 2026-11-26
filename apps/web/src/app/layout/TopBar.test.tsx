@@ -63,8 +63,8 @@ describe("barre du haut (docs/02 §7, EXT-68)", () => {
     const account = within(header).getByRole("button", { name: /^Mon compte/ });
     // Le rôle est dans le composant du profil (image 5) : le nom du bouton contient tout son texte
     // visible, dans l'ordre (WCAG 2.5.3)
-    expect(account).toHaveTextContent("Trader");
-    expect(account).toHaveAccessibleName(/^Mon compte : .+, Trader$/);
+    expect(account).toHaveTextContent("Apprenant");
+    expect(account).toHaveAccessibleName(/^Mon compte : .+, Apprenant$/);
     expect(
       within(header).getByRole("button", { name: "Rechercher dans Floorlight" }),
     ).toBeVisible();

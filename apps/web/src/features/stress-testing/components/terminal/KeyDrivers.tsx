@@ -64,8 +64,10 @@ export function KeyDrivers({ runId, bankCode }: { runId: string; bankCode: strin
                 </span>
                 <span className="text-right font-numeric text-text">
                   {pointsText(driver.points)}
+                  {/* Un vrai séparateur, lu aussi : plus de « -0,8 pts100 % » (EXT-242) */}
                   {driver.shareOfFall !== null && (
-                    <span className="ml-2 text-text-muted">
+                    <span className="text-text-muted">
+                      {" · "}
                       {/* Le moteur donne la part de 0 à 100 */}
                       {formatRate(driver.shareOfFall / 100, 0)}
                     </span>

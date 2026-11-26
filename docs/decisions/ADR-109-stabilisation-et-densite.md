@@ -65,3 +65,45 @@ Aucune date de soutenance n'est écrite dans `docs/`. Il faut donc un concours q
 - `seed_story.py` en ouvre un, « Concours de la promotion — décembre 2026 », sur des heures rondes ;
 - il y inscrit les concurrents, le débutant et le trader de démonstration ;
 - `task demo:check` vérifie qu'un concours est en cours avec au moins 2 inscrits.
+
+## D9 — Un seul nom par rôle (R-12, V-42)
+
+L'interface disait « Trader », « Apprenant » et « Client » pour le même rôle, « Analyste » et « Analyste de risque » pour un autre. Un seul nom partout, écrit une seule fois (`ROLE_LABELS`, que le tableau de bord reprend) et en base (`roles.label`, V103) :
+
+| Rôle | Nom |
+|---|---|
+| `TRADER` | Apprenant |
+| `INSTRUCTOR` | Formateur |
+| `ANALYST` | Analyste |
+| `ADMIN` | Administrateur |
+
+« Apprenant » : c'est le nom du tableau de bord (ADR-087) et de la demande du 16/11/2026 (« Apprenant, Formateur, Analyste, Administrateur »). Deux mots gardent leur sens, sans être des rôles : « Trader » est le nom de la page des ordres, « Client » le type de compte. Les comptes de démonstration portent le nom de leur rôle : « Analyste (démo) » et « Formateur (démo) » (V103, `DemoAccountsService`, `demo_check.py`). « Trader (démo) » garde son nom : c'est le compte de l'histoire de trading, cité par vingt fichiers (parcours, démonstration, soutenance). Il se lit « Trader (démo) · Apprenant ».
+
+## D10 — Le titre reprend le mot du menu (R-13)
+
+Le titre commence par le mot du menu : « Statistiques d'usage », « Supervision des services », « Actuariat de l'assurance », « Données IA », « Modèles IA ». La règle n° 1 de `docs/02` (EXT-87, vérifiée par `text-density-app.spec.ts`) veut un titre de 2 à 4 mots : un mot seul ne la tient pas, d'où le complément (cas D0, D15). L'ancienne phrase reste dans la ligne « à quoi sert cette page » (« Voir l'usage de la plateforme… », « Vérifier que chaque service et chaque source répondent »). Le menu écrit « Utilisateurs et rôles » (plus d'esperluette). « Trader » garde son titre « Terminal de trading » : la demande ne le cite pas, et ADR-102 a fixé la rangée de la fiche autour de ce mot. Le corpus de Dali est reconstruit et son évaluation relancée, sans toucher aux seuils.
+
+## D11 — La vraie version de chaque service (R-22)
+
+Chaque image reçoit, à sa construction, la version du projet et le commit construit (`0.1.0+f0221a8`, « .modifie » si l'arbre de travail avait des changements non commités). La supervision l'écrit « 0.1.0 · commit f0221a8 ». La version vient de l'image, pas de l'environnement du conteneur : un conteneur recréé sans reconstruction garde la version de son image, et la supervision ne ment pas. Le SQL des requêtes lentes est replié derrière « Voir la requête » ; la ligne dit son verbe et sa première table (« SELECT · orders »).
+
+## D12 — Une seule formulation pour le délai de Yahoo (R-15)
+
+La même source s'écrivait « sans délai chez Yahoo » (Nasdaq) et « délai non publié » (New York). Les deux sont vrais : la page d'aide de Yahoo Finance (lue le 30/10/2026, `curated.py`) donne le délai du Nasdaq et ne cite pas la bourse de New York. Une seule formulation, trois valeurs : « délai Yahoo : 15 min », « délai Yahoo : aucun », « délai Yahoo : non publié ». Jamais « temps réel ». Un nom d'un seul mot sans logo garde deux lettres, comme les autres (« Datadog » → « DA »).
+
+## D13 — La provenance d'un prix calculé (R-25, V-39)
+
+La bande « Données et provenance » d'une obligation disait « Source réelle, délai non publié ». Elle dit maintenant la nature exacte de sa source : « Prix calculé sur la courbe officielle des taux, une fois par jour ouvré ». La BCT et Yahoo Finance sont nommés.
+
+## D14 — Un portefeuille modèle diversifié (R-24)
+
+« Démonstration — Valeurs défensives », créé à la main le 24/11/2026 avec deux lignes (KO, JPM), perd sa publication. `task seed` publie un modèle du même nom à six lignes réelles du catalogue, dans des secteurs dits défensifs : KO 20 %, PG 20 %, JNJ 15 %, WMT 15 %, DUK 15 %, VZ 15 %. Rien n'est supprimé ; une seconde exécution ne change rien.
+
+## D15 — Cas D0 : une demande passée l'emporte
+
+| Élément | Demande ou décision passée | Ce qui est fait |
+|---|---|---|
+| Fil d'Ariane de « Stress tests publiés » | ADR-107 AUD-32 : il mène à la page parente | gardé ; l'en-tête commun de B.3 règle le reste de R-14 |
+| Couleur de la pastille « Résilience » | ADR-100 D1 : couleur neutre, le score mesure une marge | gardée neutre ; une phrase relie le verdict et le score (R-19) |
+| Titre « Terminal de trading » | ADR-102 | gardé (D10) |
+| Titre d'un seul mot (« Statistiques ») | `docs/02` règle n° 1 (EXT-87) : 2 à 4 mots | le mot du menu en tête, complété (D10) |

@@ -70,15 +70,21 @@ export function MarketScenariosPage() {
         </Notice>
       )}
       <Card>
-        <div className="mb-4 max-w-sm">
-          <TextField
-            label="Chercher un scénario"
-            placeholder="Code ou titre : krach, liquidité…"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-            }}
-          />
+        <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-end md:justify-between md:gap-6">
+          <div className="max-w-sm md:flex-1">
+            <TextField
+              label="Chercher un scénario"
+              placeholder="Code ou titre : krach, liquidité…"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+              }}
+            />
+          </div>
+          {/* Ce qu'« Archiver » fait, dit une fois au-dessus de la liste (EXT-242) */}
+          <p className="text-sm text-text-muted md:max-w-md">
+            Un scénario archivé n'est plus proposé aux joueurs ; ses parties restent.
+          </p>
         </div>
         {list.scenarios !== null ? (
           <DataTable<AdminScenarioSummaryResponse>
@@ -97,10 +103,8 @@ export function MarketScenariosPage() {
                 key: "title",
                 header: "Scénario",
                 render: (scenario) => (
-                  <span className="flex flex-col">
-                    <span className="font-medium">{scenario.title}</span>
-                    <span className="text-xs text-text-muted">{scenario.code}</span>
-                  </span>
+                  // Le titre seul : le code interne (« crise-2008 ») ne dit rien de plus (EXT-242)
+                  <span className="font-medium">{scenario.title}</span>
                 ),
                 sortValue: (scenario) => scenario.title,
                 csvValue: (scenario) => scenario.title,

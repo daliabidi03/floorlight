@@ -211,7 +211,7 @@ describe("Paramètres de simulation : mode et rejeu (ADM-06)", () => {
     });
     const [bct, yahoo] = within(providers).getAllByRole("listitem");
     // 14:00 UTC = 15:00 à Tunis (fuseau des préférences de test)
-    expect(yahoo).toHaveTextContent("Yahoo Finance : dernière réponse à 27/10/2026 15:00");
+    expect(yahoo).toHaveTextContent("Yahoo Finance : dernière réponse le 27/10/2026 à 15:00");
     expect(yahoo).toHaveTextContent(
       "fil interrompu, ses instruments gardent leur dernier vrai cours, prochain essai à 15:15:12",
     );

@@ -5,6 +5,43 @@
 
 ---
 
+## 26/11/2026 — EXT-242 : finir la stabilisation, rendre l'application lisible d'un coup d'œil
+
+Demande : [`docs/demandes/2026-11-26-ext242.md`](demandes/2026-11-26-ext242.md). Décisions : ADR-109. Registre : [`docs/audit/ext242/reste.md`](audit/ext242/reste.md).
+
+### Fait
+
+- Partie A.1 : registre des 28 points (R-01 à R-28), chacun vérifié sur `main` `224b1140`.
+- Partie A.2, PR #111 (données) fusionnée :
+  - historique réel prolongé chaque jour et retard signalé ;
+  - source et unité justes sous les graphiques ;
+  - un client actif, une seule définition ;
+  - nettoyage des séries étendu, puis nettoyage ponctuel après un `pg_dump` ;
+  - versions du score archivées ;
+  - concours d'un mois.
+- Partie A.3, PR des textes : R-10 à R-25 (sauf R-14, réglé par l'en-tête commun de B.3).
+- Partie B.1 : `e2e/density.spec.ts` et [`docs/audit/ext242/mesure-avant.md`](audit/ext242/mesure-avant.md) (31 pages × 4 tailles).
+
+### Preuve de fusion (règle temporaire, ADR-032 D1)
+
+| PR | Fusion | Commit vérifié | Vérifications locales | Série réelle | Garde | Lighthouse (médiane de 3, téléphone) |
+|---|---|---|---|---|---|---|
+| #111 données | `3c1b96f6` | `60c532f3` | 0 / 0 / 0 / 0 sur `9b17dfc0` (Vitest 1 959, parcours 465, Python et Java) ; `60c532f3` : lint, types, Vitest du tableau de bord | 298 + 9 échecs (worker risk-lab arrêté par la panne de disque ; débordement à 390 px corrigé) ; rejeux 21/21 ; budget 8/8 | 0 | tableau de bord 91, fiche AAPL 91, suivi des apprenants 99, statistiques 99, marchés public 85 (`main` 83-84) |
+
+### Problèmes rencontrés
+
+- 26/11, 18:42 UTC+1 : la construction d'ai-service a rempli le disque de 40 Go de Docker, alors que le Mac avait encore 10 Go. Postgres a fait un PANIC, puis s'est remis par sa récupération automatique (données validées intactes). Redis a refusé des écritures quelques minutes. Le worker de risk-lab s'est arrêté, et Docker l'affichait encore « healthy ». J'ai purgé le cache de construction, retiré une à une 48 étiquettes de PR fusionnées et relancé le worker. Aucun volume n'a été touché.
+- Pendant la vérification de Redis, son mot de passe a été affiché en clair dans une sortie de commande (filtre de masquage faux). À changer dans `.env`.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Un worker de calculs longs s'arrête sur une base indisponible au lieu de réessayer ; seul le redémarrage du conteneur le relance | à décider : boucle de nouvelle tentative dans `libs/jobs` |
+| 2 | Mot de passe de Redis affiché dans une sortie | le changer dans `.env`, recréer les conteneurs |
+
+---
+
 ## 26/11/2026 — EXT-241 : stabiliser Floorlight avant la soutenance
 
 Demande : [`docs/demandes/2026-11-25-ext241.md`](demandes/2026-11-25-ext241.md). Décisions : ADR-108. Registre de la visite : [`docs/audit/ext241/visite.md`](audit/ext241/visite.md). Rapport : [`docs/rapport/rapport-ext241.md`](rapport/rapport-ext241.md).

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { formatClock, formatPercent } from "@/shared/i18n/format";
+import { countOf, formatClock, formatPercent } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
 import type { ClientPerformanceResponse } from "@/shared/lib/api/generated/core-api";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
@@ -47,8 +47,9 @@ export function ClientPerformancePanel() {
           <ClientPerformanceOverview overview={overview} />
           {overview.withPortfolio > 0 && overview.medianReturn !== null && (
             <TakeawayLine>
-              Sur {overview.withPortfolio} clients qui ont un portefeuille, {overview.inProfit} sont
-              en gain et {overview.inLoss} en perte ; la moitié d'entre eux font au moins{" "}
+              Sur {countOf(overview.withPortfolio, "client qui a", "clients qui ont")} un
+              portefeuille, {overview.inProfit} {overview.inProfit < 2 ? "est" : "sont"} en gain et{" "}
+              {overview.inLoss} en perte ; la moitié d'entre eux font au moins{" "}
               {formatPercent(overview.medianReturn, 2)} (le rendement médian).
             </TakeawayLine>
           )}

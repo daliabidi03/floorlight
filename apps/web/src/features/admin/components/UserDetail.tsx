@@ -74,7 +74,7 @@ export function UserDetail({ user, onDeleted }: UserDetailProps) {
           {user.lastLoginAt === null ? "jamais" : formatDateTime(user.lastLoginAt, timezone)}
         </dd>
         <dt className="text-text-muted">Double authentification</dt>
-        <dd>{user.isTotpEnabled ? "active" : "inactive"}</dd>
+        <dd>{user.isTotpEnabled ? "Activée" : "Désactivée"}</dd>
         <dt className="text-text-muted">Verrouillage</dt>
         <dd>
           {user.isLocked && user.lockedUntil !== null

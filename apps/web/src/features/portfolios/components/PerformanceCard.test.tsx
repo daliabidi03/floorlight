@@ -60,8 +60,8 @@ describe("Performance du portefeuille (UI-05)", () => {
     expect(rows.map((row) => normalizeSpaces(row.textContent))).toEqual([
       expect.stringContaining("Portefeuille"),
       "1 jour+2,9 %+2,0 %",
-      "1 moisdès l'ouverture+2,9 %+2,0 %",
-      "Depuis le début+2,9 %+2,0 %",
+      // Le mois, plus long que le portefeuille, n'est pas répété (EXT-242)
+      "Depuis l'ouverture+2,9 %+2,0 %",
     ]);
     // Un gain ou une perte porte son signe, sa flèche et sa couleur (passe de design 3)
     expect(normalizeSpaces(card.textContent)).toContain("P&L réalisé+39,10 USD");
@@ -125,7 +125,7 @@ describe("Performance du portefeuille (UI-05)", () => {
     const card = await findPerformanceCard();
 
     expect(await within(card).findByText(/Une seule journée pour l'instant/)).toBeInTheDocument();
-    expect(normalizeSpaces(card.textContent)).toContain("son rendement part du 27/10/2026");
+    expect(normalizeSpaces(card.textContent)).toContain("Ouvert le 27/10/2026");
   });
 
   it("propose de réessayer si le calcul est indisponible", async () => {

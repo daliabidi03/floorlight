@@ -63,13 +63,14 @@ services:
 
   # --- Services métier --------------------------------------------------------------
   core-api:
-    build: services/core-api
+    build:
+      context: services/core-api
+      args: { APP_VERSION: "${APP_VERSION:-0.1.0}" }
     restart: unless-stopped
     environment:
       DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       DATABASE_USERNAME: core_app
       DATABASE_PASSWORD: ${CORE_DB_PASSWORD}
-      APP_VERSION: ${APP_VERSION:-0.1.0}
       APP_ENV: ${APP_ENV:-development}
       # Clés de sécurité générées par « task env » (ADR-005 §3), jamais dans git :
       # core-api refuse de démarrer si l'une manque.
@@ -149,7 +150,7 @@ services:
     build: &market-engine-build
       context: .
       dockerfile: services/python-service.Dockerfile
-      args: { SERVICE: market-engine }
+      args: { SERVICE: market-engine, APP_VERSION: "${APP_VERSION:-0.1.0}" }
     depends_on:
       postgres:
         condition: service_healthy
@@ -157,7 +158,6 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://market_app:${MARKET_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      APP_VERSION: ${APP_VERSION:-0.1.0}
       APP_ENV: ${APP_ENV:-development}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       REDIS_HOST: redis
@@ -304,7 +304,7 @@ services:
     build: &ai-service-build
       context: .
       dockerfile: services/python-service.Dockerfile
-      args: { SERVICE: ai-service }
+      args: { SERVICE: ai-service, APP_VERSION: "${APP_VERSION:-0.1.0}" }
     depends_on:
       postgres:
         condition: service_healthy
@@ -312,7 +312,6 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://ai_app:${AI_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      APP_VERSION: ${APP_VERSION:-0.1.0}
       APP_ENV: ${APP_ENV:-development}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       # Vérification des jetons d'accès : clé publique lue chez core-api (ADR-005 §1)
@@ -386,10 +385,9 @@ services:
     build:
       context: .
       dockerfile: services/python-service.Dockerfile
-      args: { SERVICE: risk-lab }
+      args: { SERVICE: risk-lab, APP_VERSION: "${APP_VERSION:-0.1.0}" }
     environment:
       DATABASE_URL: postgresql+psycopg://risklab_app:${RISKLAB_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      APP_VERSION: ${APP_VERSION:-0.1.0}
       APP_ENV: ${APP_ENV:-development}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       # Vérification des jetons d'accès : clé publique lue chez core-api (ADR-005 §1)
@@ -413,7 +411,7 @@ services:
     build:
       context: .
       dockerfile: services/python-service.Dockerfile
-      args: { SERVICE: risk-lab }
+      args: { SERVICE: risk-lab, APP_VERSION: "${APP_VERSION:-0.1.0}" }
     # Worker des calculs longs de risk-lab : stress tests (Phase 8, ADR-037) ; il livre aussi le
     # journal d'audit de risk-lab à core-api (ADR-007 D12)
     command: ["python", "-m", "app.workers.job_worker"]

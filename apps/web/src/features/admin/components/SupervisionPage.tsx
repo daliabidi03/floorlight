@@ -38,7 +38,7 @@ export function SupervisionPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Les services répondent-ils ?"
+        title="Supervision des services"
         description={
           <>
             État de chaque service et de sa base de données, vérifié à travers le gateway toutes les{" "}

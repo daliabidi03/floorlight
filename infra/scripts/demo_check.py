@@ -35,16 +35,16 @@ REQUEST_TIMEOUT_S = 15
 EXPECTED_MODE = "REAL_DELAYED"
 DEMO_ACCOUNTS = {
     "Trader (démo)": "trader@floorlight.test",
-    "Analyse (démo)": "analyste@floorlight.test",
-    "Formation (démo)": "instructeur@floorlight.test",
+    "Analyste (démo)": "analyste@floorlight.test",
+    "Formateur (démo)": "instructeur@floorlight.test",
     "Admin (démo)": "admin@floorlight.test",
     "Débutant (démo)": "debutant@floorlight.test",
 }
 # Ce que le scénario de démonstration montre, compte par compte (docs/soutenance/scenario-demo.md)
 REQUIRED_DEMO_DATA = {
     "Trader (démo)": {"portefeuilles": 1, "ordres": 1, "backtests": 1, "agent": 1, "concours": 1},
-    "Analyse (démo)": {"stress tests": 1, "backtests": 1},
-    "Formation (démo)": {"parties de scénario": 1},
+    "Analyste (démo)": {"stress tests": 1, "backtests": 1},
+    "Formateur (démo)": {"parties de scénario": 1},
     "Admin (démo)": {},
     "Débutant (démo)": {"portefeuilles": 1},
 }
