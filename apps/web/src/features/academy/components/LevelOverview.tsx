@@ -6,6 +6,7 @@ import { archiveImageUrl } from "@/shared/lib/archive-images";
 import { classNames } from "@/shared/lib/class-names";
 import { buttonClassNames } from "@/shared/ui/button-styles";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
+import { BriefText } from "@/shared/ui/BriefText";
 
 import { type CourseLevelCode, durationText, exercisesText } from "../utils/academy-text";
 import { COURSE_IMAGES } from "../utils/lesson-reading";
@@ -90,7 +91,7 @@ function LevelCard({
         </div>
       </div>
       <p data-audit-content="" className="text-sm text-text">
-        {course.summary}
+        <BriefText title={course.title} text={course.summary} />
       </p>
       <div className="flex flex-col gap-1">
         {progress !== null && (

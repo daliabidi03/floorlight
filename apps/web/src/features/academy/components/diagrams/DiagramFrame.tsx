@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
+import { BriefText } from "@/shared/ui/BriefText";
 
 import { type DiagramResult, DiagramResults } from "./DiagramResults";
 
@@ -42,7 +43,7 @@ export function DiagramFrame({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex max-w-prose flex-col gap-1">
           <h2 className="text-base font-semibold text-text">Schéma interactif</h2>
-          <p className="text-sm text-text-muted">{caption}</p>
+          <BriefText title="Schéma interactif" text={caption} className="text-sm text-text-muted" />
         </div>
         {/* Les chiffres d'un schéma sont un exemple de la leçon, jamais un cours du marché */}
         <DataBadge kind={isSynthetic ? "synthetic" : "demo"} />

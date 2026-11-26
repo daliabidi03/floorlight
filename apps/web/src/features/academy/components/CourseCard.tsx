@@ -1,6 +1,8 @@
 import { Clock, GraduationCap } from "lucide-react";
 import { Link } from "react-router";
 
+import { BriefText } from "@/shared/ui/BriefText";
+
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import type { CourseProgressResponse, CourseResponse } from "@/shared/lib/api/generated/core-api";
 import { lessonPath } from "@/shared/lib/academy-links";
@@ -44,9 +46,11 @@ export function CourseCard({
               >
                 {lesson.title}
               </Link>
-              <span data-audit-content="" className="max-w-prose text-sm text-text-muted">
-                {lesson.summary}
-              </span>
+              <BriefText
+                title={lesson.title}
+                text={lesson.summary}
+                className="max-w-prose text-sm text-text-muted"
+              />
               {/* La catégorie, quand le serveur en donne une : la classe d'actifs d'une fiche */}
               {lesson.assetClass !== null && (
                 <span className="mt-1 w-fit rounded-full border border-border px-2 py-0.5 text-xs text-text-muted">

@@ -8,6 +8,7 @@ import { classNames } from "@/shared/lib/class-names";
 import { ArchivePicture } from "@/shared/ui/ArchivePicture";
 import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
+import { BriefText } from "@/shared/ui/BriefText";
 
 import { natureBadgeOf } from "../utils/game-labels";
 import {
@@ -95,7 +96,7 @@ function LockedLevelRow({
           <h3 className="leading-snug font-medium text-text-muted">
             <span className="sr-only">Niveau {level.position} :</span> {level.title}
           </h3>
-          <p className="text-sm text-text-muted">{level.summary}</p>
+          <BriefText title={level.title} text={level.summary} className="text-sm text-text-muted" />
           <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
             <div className="flex gap-1.5">
               <dt className="text-text-muted">Perte maximale autorisée</dt>
@@ -172,7 +173,7 @@ export function LevelCard({
           </div>
         </div>
       </div>
-      <p className="text-sm text-text-muted">{level.summary}</p>
+      <BriefText title={level.title} text={level.summary} className="text-sm text-text-muted" />
       <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <div className="flex gap-1.5">
           <dt className="text-text-muted">Perte maximale autorisée</dt>
