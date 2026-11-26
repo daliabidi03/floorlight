@@ -30,7 +30,8 @@ def test_a_tunis_equity_says_why_it_has_no_real_price() -> None:
 
     assert reason is not None
     assert "Bourse de Tunis" in reason
-    assert "ADR-010" in reason
+    # La raison elle-même, plus la référence interne qui la remplaçait à l'écran (EXT-241, V-35)
+    assert "aucune source gratuite et autorisée" in reason
 
 
 def test_a_tunisian_treasury_bond_names_the_missing_official_curve() -> None:
