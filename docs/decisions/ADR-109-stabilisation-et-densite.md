@@ -35,7 +35,7 @@ Une seule règle à l'écran (`priceUnitOf`) : « pts » pour un indice, la devi
 Partout, ces comptes sont exclus par défaut, et l'écran le dit :
 - le tableau de bord écrit « clients réels seulement » ;
 - les statistiques ont déjà leur filtre de population ;
-- le suivi des apprenants a une pastille « Comptes de démonstration et d'essai », gardée dans l'adresse.
+- le suivi des apprenants a une pastille « Démos et essais » (les comptes de démonstration et d’essai), gardée dans l’adresse. Trois mots au plus : la règle de densité du texte (ADR-108 D15).
 
 **Conséquence pour la démonstration.** Le suivi des apprenants s'ouvre sur les clients réels. Pour montrer la classe de démonstration, le formateur active la pastille (`?comptes=tous`). La liste de contrôle de la soutenance le dit.
 

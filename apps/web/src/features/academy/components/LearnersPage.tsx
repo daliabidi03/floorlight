@@ -310,7 +310,7 @@ export function LearnersPage() {
             />
           </div>
           <TogglePill
-            label="Comptes de démonstration et d'essai"
+            label="Démos et essais"
             isPressed={includeTrialAccounts}
             onChange={setIncludeTrialAccounts}
           />

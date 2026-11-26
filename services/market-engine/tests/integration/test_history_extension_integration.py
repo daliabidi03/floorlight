@@ -2,6 +2,7 @@
 du 30/12/2022, puis un passage le mercredi 04/01/2023 ajoute les séances terminées depuis."""
 
 import json
+from collections.abc import Iterator
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -54,7 +55,10 @@ class FakeCharts:
 
 
 @pytest.fixture(scope="module")
-def extended(database_engine: Engine, downloaded: Path) -> tuple[ExtensionReport, FakeCharts]:  # noqa: F811
+def extended(
+    database_engine: Engine,
+    downloaded: Path,  # noqa: F811
+) -> Iterator[tuple[ExtensionReport, FakeCharts]]:
     ensure_history(database_engine, date(2026, 10, 27))
     import_history(database_engine, downloaded)
     # Les courbes officielles relevées après l'import, comme le fait le collecteur chaque jour
@@ -64,7 +68,16 @@ def extended(database_engine: Engine, downloaded: Path) -> tuple[ExtensionReport
         curves.save([replace(latest, day=day, retrieved_at=PASSAGE) for day in NEW_CURVE_DAYS])
     charts = FakeCharts(CatalogueRepository(database_engine).history_symbols())
     report = HistoryExtension(database_engine, charts, lambda: PASSAGE).run()
-    return report, charts
+    yield report, charts
+    # Les courbes ajoutées ici ne restent pas : l'import, testé à part, lit les dernières courbes
+    with database_engine.begin() as connection:
+        connection.execute(
+            text(
+                "DELETE FROM official_curves "
+                "WHERE curve_date = ANY(:days) AND retrieved_at = :retrieved_at"
+            ),
+            {"days": NEW_CURVE_DAYS, "retrieved_at": PASSAGE},
+        )
 
 
 def test_finished_yahoo_sessions_are_added_after_the_last_known_day(
