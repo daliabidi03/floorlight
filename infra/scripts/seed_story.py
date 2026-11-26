@@ -273,9 +273,21 @@ def request(
     return json.loads(content) if content else None
 
 
+# Une session par compte, gardée moins longtemps que son jeton d'accès (15 min) : chaque histoire
+# se connectait de nouveau, et la limite de connexions du gateway (429) arrêtait la dernière
+# (EXT-242, après l'ajout du portefeuille modèle)
+SESSION_REUSE_SECONDS = 600
+_sessions: dict[str, tuple[Session, float]] = {}
+
+
 def sign_in(email: str, password: str) -> Session:
+    known = _sessions.get(email)
+    if known is not None and time.monotonic() - known[1] < SESSION_REUSE_SECONDS:
+        return known[0]
     answer = request("POST", "/api/v1/auth/login", {"email": email, "password": password})
-    return Session(email, answer["accessToken"])
+    session = Session(email, answer["accessToken"])
+    _sessions[email] = (session, time.monotonic())
+    return session
 
 
 def wait_for_job(session: Session, job: dict[str, Any], service: str = "risk-lab") -> str:

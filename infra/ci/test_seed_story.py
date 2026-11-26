@@ -2,12 +2,14 @@
 
 import sys
 import unittest
+from unittest import mock
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+import seed_story
 from seed_story import (
     COMPETITOR_EMAILS,
     COMPETITOR_ORDERS,
@@ -147,6 +149,29 @@ class DefensiveModelTest(unittest.TestCase):
         steps = defensive_model_steps([other])
         self.assertEqual(steps.to_unpublish, [])
         self.assertTrue(steps.needs_creation)
+
+
+class SessionReuseTest(unittest.TestCase):
+    """Une connexion par compte et par période : la limite du gateway arrêtait l'histoire (EXT-242)."""
+
+    def setUp(self) -> None:
+        seed_story._sessions.clear()
+
+    def test_two_stories_of_one_account_sign_in_once(self) -> None:
+        with mock.patch.object(seed_story, "request", return_value={"accessToken": "jeton"}) as call:
+            first = seed_story.sign_in("analyste@floorlight.test", "secret")
+            second = seed_story.sign_in("analyste@floorlight.test", "secret")
+        self.assertIs(first, second)
+        self.assertEqual(call.call_count, 1)
+
+    def test_an_old_session_signs_in_again(self) -> None:
+        with (
+            mock.patch.object(seed_story, "request", return_value={"accessToken": "jeton"}) as call,
+            mock.patch.object(seed_story.time, "monotonic", side_effect=[0.0, 601.0, 601.0]),
+        ):
+            seed_story.sign_in("trader@floorlight.test", "secret")
+            seed_story.sign_in("trader@floorlight.test", "secret")
+        self.assertEqual(call.call_count, 2)
 
 
 class CompetitionPeriodTest(unittest.TestCase):
