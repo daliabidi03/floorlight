@@ -76,7 +76,7 @@ test.describe("parcours réel sur la plateforme démarrée (task up, task seed)"
     await page.goto("/profile");
     await expect(page.getByText(email)).toBeVisible();
     // L'en-tête du profil (EXT-102) : rôle, type de compte, date d'inscription
-    await expect(page.getByText(/Trader · client · inscrit le/)).toBeVisible();
+    await expect(page.getByText(/Apprenant · client · inscrit le/)).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("profil.png"), fullPage: true });
 
     // Un client (trader) ne voit pas l'administration, et le serveur la lui refuse

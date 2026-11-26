@@ -232,10 +232,12 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await indices.getByRole("link", { name: /TUNINDEX/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: /TUNINDEX/ })).toBeVisible();
     await expect(page.getByText("Non négociable", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Source : Bourse de Tunis, « Jours fériés » 2026/)).toBeVisible();
+    // Le prix de départ, un détail du moteur, est dans « Données et provenance » (EXT-242)
+    await page.getByRole("tab", { name: "Données et provenance" }).click();
     await expect(
       page.getByText(/Source : Clôture du 02\/10\/2026 \(Tunisie Valeurs/),
     ).toBeVisible();
-    await expect(page.getByText(/Source : Bourse de Tunis, « Jours fériés » 2026/)).toBeVisible();
     const accessibility = await analyzeAccessibility(page);
     expect(accessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
       [],

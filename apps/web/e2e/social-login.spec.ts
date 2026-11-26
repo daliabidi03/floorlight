@@ -127,7 +127,7 @@ test.describe("connexion avec un fournisseur (plateforme réelle)", () => {
     await expectSignedInAs(page, `Parcours social ${stamp}`);
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.getByRole("button", { name: /Mon compte/ }).click();
-    await expect(page.getByRole("dialog")).toContainText("Trader · client");
+    await expect(page.getByRole("dialog")).toContainText("Apprenant · client");
     expect(problems).toEqual([]);
   });
 
