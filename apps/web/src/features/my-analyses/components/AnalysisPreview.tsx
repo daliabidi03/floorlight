@@ -287,7 +287,9 @@ function GroupGrid({
                     "@md:col-span-2 @2xl:col-span-1",
                 )}
               >
-                <dt className="text-xs text-text-muted">{figure.label}</dt>
+                {/* Le libellé prend la hauteur qui reste : les valeurs d'une rangée s'alignent,
+                    même quand un libellé passe sur deux lignes (EXT-241, partie D) */}
+                <dt className="flex-1 text-xs text-text-muted">{figure.label}</dt>
                 <dd
                   className={
                     rank === 0
