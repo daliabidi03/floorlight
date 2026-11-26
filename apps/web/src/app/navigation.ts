@@ -283,7 +283,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/actuarial",
         label: "Actuariat",
-        title: "Actuariat",
+        title: "Actuariat de l'assurance",
         description: "Tarification, marges, sinistralité et provisionnement des sinistres.",
         requirements: ["ACT-00", "ACT-01", "ACT-02", "ACT-03", "ACT-04"],
         phase: 9,
@@ -399,7 +399,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/admin/statistics",
         label: "Statistiques",
-        title: "Statistiques",
+        title: "Statistiques d'usage",
         description: "Utilisateurs actifs, ordres, concours, usage des modules.",
         requirements: ["ADM-09", "ADM-11"],
         phase: 10,
@@ -409,7 +409,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/admin/supervision",
         label: "Supervision",
-        title: "Supervision",
+        title: "Supervision des services",
         description: "État de chaque service et de sa base de données, vérifié via le gateway.",
         requirements: ["ADM-12", "NFR-05"],
         phase: 1,

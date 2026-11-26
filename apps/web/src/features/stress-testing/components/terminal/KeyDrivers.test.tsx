@@ -29,8 +29,7 @@ describe("Questions clés (XAI) d'un stress test", () => {
   it("sépare les points et la part de la baisse par un vrai séparateur, lu aussi (EXT-242)", async () => {
     stubPlatform({
       ...sessionHandlers(fakeAccount()),
-      "GET /api/v1/risk-lab/stress-tests/run-1/explanations": () =>
-        jsonResponse(200, EXPLANATIONS),
+      "GET /api/v1/risk-lab/stress-tests/run-1/explanations": () => jsonResponse(200, EXPLANATIONS),
     });
     renderWithQueryClient(<KeyDrivers runId="run-1" bankCode="CONVENTIONAL-A" />);
 

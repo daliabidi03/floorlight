@@ -36,8 +36,12 @@ export function shownReturns(returns: PeriodPerformanceResponse[]): PeriodPerfor
   const sinceStart =
     ordered.find((result) => result.period === "SINCE_START") ??
     ordered.find((result) => result.isSinceStart);
-  const periods = ordered.filter((result) => !result.isSinceStart && result.period !== "SINCE_START");
-  return sinceStart === undefined ? periods : [...periods, { ...sinceStart, period: "SINCE_START" }];
+  const periods = ordered.filter(
+    (result) => !result.isSinceStart && result.period !== "SINCE_START",
+  );
+  return sinceStart === undefined
+    ? periods
+    : [...periods, { ...sinceStart, period: "SINCE_START" }];
 }
 
 /** « +2,9 % » : un rendement avec son signe (CLAUDE.md §3). */

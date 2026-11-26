@@ -36,7 +36,11 @@ function tickSizeText(tickSize: string): string {
 /** Deux libellés disent la même chose : identiques, ou l'un contient l'autre, sans casse ni accents. */
 function isSameWording(first: string, second: string): boolean {
   const plain = (text: string) =>
-    text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("fr").trim();
+    text
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLocaleLowerCase("fr")
+      .trim();
   const [a, b] = [plain(first), plain(second)];
   return a.includes(b) || b.includes(a);
 }

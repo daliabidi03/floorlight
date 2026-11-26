@@ -131,7 +131,10 @@ function instrumentTabs(instrument: InstrumentDetail, canUseAi: boolean): TabIte
           <InstrumentHistoryCard instrument={instrument} />
           {/* Le prix de départ du mode Simulé, un détail du moteur : ici, pas dans la fiche (EXT-242) */}
           <Card title="Prix de départ">
-            <ReferencePriceLine referencePrice={instrument.referencePrice} instrument={instrument} />
+            <ReferencePriceLine
+              referencePrice={instrument.referencePrice}
+              instrument={instrument}
+            />
           </Card>
           <LogoCreditCard instrument={instrument} />
         </div>

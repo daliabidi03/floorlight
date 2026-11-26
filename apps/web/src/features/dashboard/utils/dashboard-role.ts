@@ -1,4 +1,4 @@
-import { ROLE_LABELS as ROLE_NAMES } from "@/features/auth/utils/roles";
+import { ROLE_NAMES } from "@/features/auth/utils/roles";
 
 /**
  * Le tableau de bord de chaque rôle (EXT-125 à EXT-127) : un compte voit celui de son rôle le plus

@@ -111,10 +111,10 @@
   {
    "id": "page:/actuarial",
    "kind": "PAGE",
-   "title": "Actuariat",
+   "title": "Actuariat de l'assurance",
    "text": "Tarifer une assurance et provisionner ses sinistres. Tarification, marges, sinistralité et provisionnement des sinistres.",
    "link": "/actuarial",
-   "source": "La page Actuariat",
+   "source": "La page Actuariat de l'assurance",
    "audience": "actuarial:use"
   },
   {
@@ -237,19 +237,19 @@
   {
    "id": "page:/admin/statistics",
    "kind": "PAGE",
-   "title": "Statistiques",
+   "title": "Statistiques d'usage",
    "text": "Voir l'usage de la plateforme : comptes, ordres, modules. Utilisateurs actifs, ordres, concours, usage des modules.",
    "link": "/admin/statistics",
-   "source": "La page Statistiques",
+   "source": "La page Statistiques d'usage",
    "audience": "statistics:read"
   },
   {
    "id": "page:/admin/supervision",
    "kind": "PAGE",
-   "title": "Supervision",
+   "title": "Supervision des services",
    "text": "Vérifier que chaque service et chaque source répondent. État de chaque service et de sa base de données, vérifié via le gateway.",
    "link": "/admin/supervision",
-   "source": "La page Supervision",
+   "source": "La page Supervision des services",
    "audience": "supervision:read"
   },
   {
@@ -615,10 +615,10 @@
   {
    "id": "section:/actuarial",
    "kind": "PAGE",
-   "title": "Les onglets de la page Actuariat",
-   "text": "La page Actuariat se lit en onglets : « Produits », « Tarification », « Marges », « Sinistralité », « Provisions », « Risques ».",
+   "title": "Les onglets de la page Actuariat de l'assurance",
+   "text": "La page Actuariat de l'assurance se lit en onglets : « Produits », « Tarification », « Marges », « Sinistralité », « Provisions », « Risques ».",
    "link": "/actuarial",
-   "source": "La page Actuariat",
+   "source": "La page Actuariat de l'assurance",
    "audience": "actuarial:use"
   },
   {
@@ -669,10 +669,10 @@
   {
    "id": "section:/admin/statistics",
    "kind": "PAGE",
-   "title": "Les onglets de la page Statistiques",
-   "text": "La page Statistiques se lit en onglets : « Vue d'ensemble », « Clients et performances », « Arène ».",
+   "title": "Les onglets de la page Statistiques d'usage",
+   "text": "La page Statistiques d'usage se lit en onglets : « Vue d'ensemble », « Clients et performances », « Arène ».",
    "link": "/admin/statistics",
-   "source": "La page Statistiques",
+   "source": "La page Statistiques d'usage",
    "audience": "statistics:read"
   },
   {

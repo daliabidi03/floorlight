@@ -81,7 +81,7 @@ L'interface disait « Trader », « Apprenant » et « Client » pour le même r
 
 ## D10 — Le titre reprend le mot du menu (R-13)
 
-Statistiques, Supervision, Actuariat, Données IA, Modèles IA : le titre de la page est le mot du menu. L'ancienne phrase reste dans la ligne « à quoi sert cette page » (« Voir l'usage de la plateforme… », « Vérifier que chaque service et chaque source répondent »). Le menu écrit « Utilisateurs et rôles » (plus d'esperluette). « Trader » garde son titre « Terminal de trading » : la demande ne le cite pas, et ADR-102 a fixé la rangée de la fiche autour de ce mot. Le corpus de Dali est reconstruit et son évaluation relancée, sans toucher aux seuils.
+Le titre commence par le mot du menu : « Statistiques d'usage », « Supervision des services », « Actuariat de l'assurance », « Données IA », « Modèles IA ». La règle n° 1 de `docs/02` (EXT-87, vérifiée par `text-density-app.spec.ts`) veut un titre de 2 à 4 mots : un mot seul ne la tient pas, d'où le complément (cas D0, D15). L'ancienne phrase reste dans la ligne « à quoi sert cette page » (« Voir l'usage de la plateforme… », « Vérifier que chaque service et chaque source répondent »). Le menu écrit « Utilisateurs et rôles » (plus d'esperluette). « Trader » garde son titre « Terminal de trading » : la demande ne le cite pas, et ADR-102 a fixé la rangée de la fiche autour de ce mot. Le corpus de Dali est reconstruit et son évaluation relancée, sans toucher aux seuils.
 
 ## D11 — La vraie version de chaque service (R-22)
 
@@ -106,3 +106,4 @@ La bande « Données et provenance » d'une obligation disait « Source réelle,
 | Fil d'Ariane de « Stress tests publiés » | ADR-107 AUD-32 : il mène à la page parente | gardé ; l'en-tête commun de B.3 règle le reste de R-14 |
 | Couleur de la pastille « Résilience » | ADR-100 D1 : couleur neutre, le score mesure une marge | gardée neutre ; une phrase relie le verdict et le score (R-19) |
 | Titre « Terminal de trading » | ADR-102 | gardé (D10) |
+| Titre d'un seul mot (« Statistiques ») | `docs/02` règle n° 1 (EXT-87) : 2 à 4 mots | le mot du menu en tête, complété (D10) |

@@ -29,7 +29,7 @@ export function ActuarialPage() {
   const studyId = params.get("etude");
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Actuariat" />
+      <PageHeader title="Actuariat de l'assurance" />
       <ActuarialGuidedPath />
       <Tabs<ActuarialTab>
         label="Parties de l'actuariat"

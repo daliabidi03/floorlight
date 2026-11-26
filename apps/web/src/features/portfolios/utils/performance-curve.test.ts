@@ -2,12 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { fakePerformance } from "@/test/fake-portfolios";
 
-import {
-  orderedReturns,
-  performanceTakeaway,
-  shownReturns,
-  signedRate,
-} from "./performance-curve";
+import { orderedReturns, performanceTakeaway, shownReturns, signedRate } from "./performance-curve";
 
 function normalizeSpaces(text: string | null): string {
   return (text ?? "").replace(/[\u00a0\u202f]/g, " ");
