@@ -90,7 +90,9 @@ export function TickerBand() {
         aria-busy="true"
         className="border-b border-border bg-bg text-sm text-text-muted"
       >
-        <p className="flex min-h-7 items-center px-4">En attente des premières cotations…</p>
+        <p className="flex min-h-[calc(1.75rem-1px)] items-center px-4">
+          En attente des premières cotations…
+        </p>
       </section>
     );
   }
@@ -117,7 +119,7 @@ export function TickerBand() {
               ? "Reprendre le défilement des cotations"
               : "Mettre en pause le défilement des cotations"
           }
-          className="relative z-10 flex size-7 shrink-0 items-center justify-center border-r border-border bg-bg text-text-muted hover:text-text"
+          className="relative z-10 flex h-[calc(1.75rem-1px)] w-7 shrink-0 items-center justify-center border-r border-border bg-bg text-text-muted hover:text-text"
         >
           {isPaused ? (
             <Play size={14} aria-hidden="true" />

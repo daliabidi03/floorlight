@@ -75,9 +75,10 @@
   --card-padding: 1rem;
   --panel-padding: 0.75rem;
   --panel-header-padding-y: 0.625rem;
-  /* Habillage fixe de 96 px au plus (B.3) : bandeau NFR-10 sur une ligne de 24 px, barre du haut de
-     44 px (TopBar), bande des cours de 28 px (TickerBand) */
-  --banner-padding-y: 0.1875rem;
+  /* Habillage fixe de 96 px au plus (B.3) : bandeau NFR-10 sur une ligne de 24 px (18 px de texte, 2,5 px
+     de marge, sa bordure), barre du haut de 44 px (TopBar), bande des cours de 28 px, bordure comprise
+     (TickerBand) */
+  --banner-padding-y: 0.15625rem;
 
   font-family: var(--font-sans);
   background-color: var(--bg);
