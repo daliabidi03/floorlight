@@ -1,5 +1,5 @@
 import type { DataSourceResponse } from "@/shared/lib/api/generated/market-engine";
-import { formatDateTime } from "@/shared/i18n/format";
+import { formatDate, formatDateTime } from "@/shared/i18n/format";
 import { CardHint } from "@/shared/ui/CardHint";
 
 /** Sources citées sous un graphique ou un tableau (règle d'or 6) : nom, date de récupération, licence. */
@@ -36,8 +36,12 @@ export function SourcesLine({
               </a>
             )}
           </span>
-          {source.retrievedAt !== null &&
-            ` — récupéré le ${formatDateTime(source.retrievedAt, timezone)}`}
+          {/* Sous un graphique : la dernière séance de ces données plutôt que la date d'un
+              téléchargement (EXT-242 : « récupéré le 04/11 » sous des bougies du 25/11) */}
+          {source.lastSession === undefined || source.lastSession === null
+            ? source.retrievedAt !== null &&
+              ` — récupéré le ${formatDateTime(source.retrievedAt, timezone)}`
+            : ` — dernière séance le ${formatDate(source.lastSession)}`}
           {isCompact ? (
             <CardHint title={`Licence : ${source.name}`} text={source.licence} />
           ) : (

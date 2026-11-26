@@ -10,6 +10,7 @@ from app.domain.engine_settings import EngineSettings, MarketMode
 from app.domain.instrument import Instrument
 from app.services.candle_repository import CandleRepository, StoredClose
 from app.services.catalogue_repository import CatalogueRepository
+from app.services.chart_sources import cite, last_sessions
 from app.services.data_source_repository import DataSource, DataSourceRepository
 from app.services.errors import InstrumentNotFoundError
 from app.services.simulation_repository import SimulationRepository
@@ -85,11 +86,13 @@ class CandleService:
         else:
             daily = self._daily(symbol, settings, _daily_needed(timeframe, limit))
             chart = _aggregate(daily, timeframe)[-limit:]
+        # La source de cet instrument, avec la dernière séance de ses données (EXT-242)
+        sessions = last_sessions(chart, instrument.quote_route)
         return ChartCandles(
             symbol=symbol,
             timeframe=timeframe,
             candles=chart,
-            sources=self.sources.find_all(item.source for item in chart),
+            sources=cite(self.sources.find_all(sessions), sessions, instrument.quote_route),
         )
 
     def _daily(self, symbol: str, settings: EngineSettings, needed: int) -> list[ChartCandle]:
