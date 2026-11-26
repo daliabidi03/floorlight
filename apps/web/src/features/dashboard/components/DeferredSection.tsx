@@ -2,6 +2,7 @@ import { useIsFetching } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
+import { useHasPainted } from "@/shared/lib/use-has-painted";
 import { useIsNearViewport } from "@/shared/lib/useIsNearViewport";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -37,9 +38,12 @@ export function DeferredSection({
 }) {
   const anchor = useRef<HTMLDivElement>(null);
   const fetchingCount = useIsFetching();
+  // Au premier rendu, aucune lecture n'est encore partie (elles démarrent juste après) : « plus
+  // aucune lecture » ne veut dire « premier écran lu » qu'une fois l'écran peint (EXT-241)
+  const hasPainted = useHasPainted();
   const [isFirstViewRead, setIsFirstViewRead] = useState(false);
   // Une fois vrai, le reste : une lecture plus tard (cours, rafraîchissement) ne l'annule pas
-  if (!isFirstViewRead && fetchingCount === 0) {
+  if (!isFirstViewRead && hasPainted && fetchingCount === 0) {
     setIsFirstViewRead(true);
   }
   useEffect(() => {

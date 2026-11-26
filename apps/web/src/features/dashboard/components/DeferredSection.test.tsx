@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -75,6 +75,33 @@ describe("un bloc différé (NFR-01)", () => {
       vi.advanceTimersByTime(2_000);
     });
     expect(observe).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it("n'observe pas avant que les lectures du premier écran aient démarré (EXT-241, AUD-13)", () => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "setTimeout", "clearTimeout"] });
+    const observe = vi
+      .spyOn(window.IntersectionObserver.prototype, "observe")
+      .mockImplementation(() => undefined);
+    // Une carte du premier écran : sa lecture part après le premier rendu, comme dans l'application
+    function FirstViewCard() {
+      useQuery({ queryKey: ["premier-ecran"], queryFn: () => new Promise<never>(() => undefined) });
+      return null;
+    }
+    renderWithQueryClient(
+      <>
+        <FirstViewCard />
+        <DeferredSection>
+          <p>Les widgets</p>
+        </DeferredSection>
+      </>,
+    );
+
+    act(() => {
+      vi.advanceTimersToNextFrame();
+      vi.advanceTimersByTime(100);
+    });
+    expect(observe).not.toHaveBeenCalled();
     vi.useRealTimers();
   });
 });
