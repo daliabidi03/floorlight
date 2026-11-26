@@ -31,7 +31,7 @@ describe("La planète des marchés sur la page Découvrir (EXT-11)", () => {
 
     const planet = await findPlanet();
     expect(
-      await within(planet).findByRole("img", { name: /2 places de cotation ouvertes sur 3/ }),
+      await within(planet).findByRole("img", { name: /2 marchés ouverts sur 3/ }),
     ).toBeInTheDocument();
     // New York est ouverte : elle est détaillée d'office
     expect(within(planet).getByText("New York Stock Exchange")).toBeInTheDocument();
@@ -44,10 +44,10 @@ describe("La planète des marchés sur la page Découvrir (EXT-11)", () => {
       }),
     ).toBeInTheDocument();
     expect(normalizeSpaces(planet.textContent)).toContain(
-      "À retenir : 2 places sur 3 sont ouvertes en ce moment.",
+      "À retenir : 2 marchés sur 3 sont ouverts en ce moment.",
     );
     expect(await readHint(userEvent.setup(), planet, "À retenir")).toContain(
-      "2 places sur 3 sont ouvertes en ce moment ; prochaine ouverture : Paris (Euronext Paris)",
+      "2 marchés sur 3 sont ouverts en ce moment ; prochaine ouverture : Paris (Euronext Paris)",
     );
     // Le Forex n'a pas de lieu : il est sous la carte
     expect(within(planet).getByText(/De gré à gré, sans lieu unique/)).toBeInTheDocument();
@@ -79,7 +79,7 @@ describe("La planète des marchés sur la page Découvrir (EXT-11)", () => {
 
     await user.click(within(planet).getByRole("button", { name: "Voir les places en tableau" }));
     const table = within(planet).getByRole("table", {
-      name: "Places de cotation, leur état et leur heure locale",
+      name: "Marchés, leur état et leur heure locale",
     });
     expect(within(table).getAllByRole("row")).toHaveLength(4);
     expect(within(table).getByText("de gré à gré")).toBeInTheDocument();

@@ -24,7 +24,7 @@ function service(name: string, state: ServiceHealthView["state"]): ServiceHealth
 }
 
 describe("textes du tableau de bord vitrine", () => {
-  it("dit la séance en lignes courtes : bourses ouvertes, instruments négociables maintenant", () => {
+  it("dit la séance en lignes courtes : marchés ouverts, instruments négociables maintenant", () => {
     const summary = {
       openPlaces: 6,
       totalPlaces: 21,
@@ -34,15 +34,15 @@ describe("textes du tableau de bord vitrine", () => {
     };
 
     expect(sessionLines(summary)).toEqual([
-      "6 bourses ouvertes sur 21",
+      "6 marchés ouverts sur 21",
       "48 instruments négociables maintenant sur 61",
     ]);
     expect(sessionLines({ ...summary, openPlaces: 1, tradableNow: 1 })).toEqual([
-      "1 bourse ouverte sur 21",
+      "1 marché ouvert sur 21",
       "1 instrument négociable maintenant sur 61",
     ]);
     expect(sessionLines({ ...summary, tradableNow: 61, isScheduleEnforced: false })).toEqual([
-      "6 bourses ouvertes sur 21",
+      "6 marchés ouverts sur 21",
       "61 instruments négociables maintenant sur 61",
       "horaires de séance ignorés : démonstration",
     ]);

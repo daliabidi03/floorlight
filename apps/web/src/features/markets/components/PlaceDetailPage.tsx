@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { BackLink } from "@/shared/ui/BackLink";
+import { formatTimeZoneName } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
@@ -42,7 +43,8 @@ export function PlaceDetailPage() {
         description={
           place === null ? undefined : (
             <>
-              {place.city}, {countryName(place.countryCode)}, fuseau {place.timezone}.
+              {place.city}, {countryName(place.countryCode)}, fuseau{" "}
+              {formatTimeZoneName(place.timezone)}.
               {place.isWfeMember && " Membre de la World Federation of Exchanges."}
             </>
           )

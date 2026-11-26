@@ -32482,7 +32482,7 @@
           "places": {
             "type": "integer",
             "title": "Places",
-            "description": "Places de cotation"
+            "description": "Places boursières du registre public (celles qui ont des données) : le nombre de la page des places"
           },
           "officialSources": {
             "type": "integer",
@@ -34890,7 +34890,7 @@
           "openPlaces": {
             "type": "integer",
             "title": "Openplaces",
-            "description": "Places de cotation en séance maintenant",
+            "description": "Marchés en séance maintenant : places boursières, changes, emprunts d'État et contrats à terme (ADR-108 D1)",
             "examples": [
               6
             ]
@@ -34898,6 +34898,7 @@
           "totalPlaces": {
             "type": "integer",
             "title": "Totalplaces",
+            "description": "Marchés suivis",
             "examples": [
               21
             ]

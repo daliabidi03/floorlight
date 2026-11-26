@@ -34,8 +34,10 @@ export function MarketsStatusPanel({
   return (
     <section aria-labelledby="session-places" className="flex flex-col gap-3">
       {/* Le nombre de places en séance est dans la pastille et dans « Séance » : pas répété ici */}
+      {/* Des marchés, pas seulement des places boursières : changes, emprunts d'État et
+          contrats à terme y sont (ADR-108 D1) */}
       <h3 id="session-places" className="font-medium">
-        Places de cotation
+        Marchés et leur séance
       </h3>
       {hasError && (
         <p className="text-text-muted">L'état des marchés est indisponible pour le moment.</p>

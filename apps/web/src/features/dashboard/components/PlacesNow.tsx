@@ -28,10 +28,7 @@ export function PlacesNow() {
   );
   return (
     <div className="flex flex-col gap-2">
-      <ul
-        aria-label="Places de cotation maintenant"
-        className="flex flex-col divide-y divide-border"
-      >
+      <ul aria-label="Marchés maintenant" className="flex flex-col divide-y divide-border">
         {sorted.map((place) => (
           <li key={place.code} className="flex items-center justify-between gap-3 py-2 text-sm">
             <span className="min-w-0">

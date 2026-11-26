@@ -67,7 +67,7 @@ export function NextStepCard({
         {step.kind === "LESSON" && (
           <p className="text-sm text-text-muted">
             {isFirstVisit
-              ? `${String(course.lessons.length)} leçons courtes, ${remainingTimeText(step.remainingMinutes)} en tout, chacune avec son quiz.`
+              ? `${String(course.lessons.length)} leçons courtes, ${remainingTimeText(step.remainingMinutes)} en tout.`
               : `Il vous reste ${String(step.remainingLessons)} ${step.remainingLessons > 1 ? "leçons" : "leçon"} à valider dans ce parcours (${remainingTimeText(step.remainingMinutes)} de lecture) : une leçon se valide en réussissant son quiz.`}
           </p>
         )}
@@ -90,9 +90,11 @@ export function NextStepCard({
               {durationText(lesson.durationMinutes)}
             </span>
           </p>
-          <p className="text-text">{lesson.summary}</p>
+          <p data-audit-content="" className="text-text">
+            {lesson.summary}
+          </p>
           <p className="text-sm text-text-muted">
-            Chaque leçon : l'essentiel à lire, un schéma à manipuler, un quiz corrigé.
+            Chaque leçon : l'essentiel, un schéma à manipuler, un quiz corrigé.
           </p>
         </aside>
       )}

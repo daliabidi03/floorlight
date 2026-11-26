@@ -43,9 +43,7 @@ export function AcademyAside() {
       <div className="flex flex-col gap-3">
         <AssistantCard isStacked />
         <div className="flex flex-col items-start gap-2 rounded-card border border-border bg-surface-1 p-4">
-          <p className="text-sm text-text">
-            Une question plus large, sur une leçon ou un concept ? Demandez à Dali.
-          </p>
+          <p className="text-sm text-text">Une question plus large ? Demandez à Dali.</p>
           <button
             type="button"
             onClick={() => {

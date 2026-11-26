@@ -82,7 +82,8 @@ test.describe("places du monde sur la plateforme démarrée", () => {
     await page.keyboard.press("Control+K");
     await page.getByRole("combobox").fill("nouvelle-zélande");
 
-    await page.getByRole("option", { name: /NZX Limited/ }).click();
+    // Le nom de la place, sans sa forme juridique (« NZX Limited » avant la migration 0055, EXT-241)
+    await page.getByRole("option", { name: /NZX \(Nouvelle-Zélande\)/ }).click();
 
     await expect(page).toHaveURL(/\/markets\/places\/XNZE$/);
   });

@@ -89,7 +89,9 @@ function LevelCard({
           </p>
         </div>
       </div>
-      <p className="text-sm text-text">{course.summary}</p>
+      <p data-audit-content="" className="text-sm text-text">
+        {course.summary}
+      </p>
       <div className="flex flex-col gap-1">
         {progress !== null && (
           <>

@@ -94,7 +94,7 @@ describe("planète des marchés (EXT-11)", () => {
   it("trouve la prochaine place à ouvrir, et l'annonce dans l'heure de l'utilisateur", () => {
     expect(nextOpening(PLACES)?.code).toBe("NYSE");
     expect(planetTakeaway(PLACES, "Africa/Tunis")).toBe(
-      "3 places sur 6 sont ouvertes en ce moment ; prochaine ouverture : New York (New York Stock Exchange) à 14:30, votre heure.",
+      "3 marchés sur 6 sont ouverts en ce moment ; prochaine ouverture : New York (New York Stock Exchange) à 14:30, votre heure.",
     );
     expect(
       planetTakeaway(
@@ -104,7 +104,7 @@ describe("planète des marchés (EXT-11)", () => {
         ],
         "UTC",
       ),
-    ).toBe("aucune place n'est ouverte en ce moment (2 suivies).");
+    ).toBe("aucun marché n'est ouvert en ce moment (2 suivis).");
   });
 });
 
@@ -120,8 +120,8 @@ describe("villes sous la carte : une liste et quelques pastilles (EXT-73)", () =
       "Tokyo",
     ]);
     const newYork = hubs.find((hub) => hub.city === "New York");
-    expect(newYork === undefined ? "" : openPlacesText(newYork)).toBe("1 place ouverte sur 2");
-    expect(newYork === undefined ? "" : cityOptionText(newYork)).toBe("New York : 1 ouverte sur 2");
+    expect(newYork === undefined ? "" : openPlacesText(newYork)).toBe("1 marché ouvert sur 2");
+    expect(newYork === undefined ? "" : cityOptionText(newYork)).toBe("New York : 1 ouvert sur 2");
   });
 
   it("n'en montre jamais plus de douze, même quand tout est ouvert", () => {

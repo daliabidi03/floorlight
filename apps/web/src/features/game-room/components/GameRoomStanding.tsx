@@ -62,7 +62,7 @@ export function GameRoomStanding({ isTester }: { isTester: boolean }) {
         to={GAME_ROOM_LEADERBOARD_PATH}
         className="w-fit text-sm text-accent-text underline-offset-4 hover:underline"
       >
-        Voir le classement complet
+        Classement complet
       </Link>
     </section>
   );

@@ -26,7 +26,7 @@ export const METHODS: Method[] = [
   {
     key: "catalogue",
     title: "Instruments, places et sources",
-    text: "Comptés par le serveur à chaque demande : les instruments actifs du catalogue, les places de cotation où ils se négocient, et les sources officielles citées.",
+    text: "Comptés par le serveur à chaque demande : les instruments actifs du catalogue, les places boursières où ils sont cotés ou suivis (celles de la page des places), et les sources officielles citées.",
   },
   {
     key: "openPlaces",

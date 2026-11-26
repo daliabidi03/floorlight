@@ -76,7 +76,7 @@ export function AiAgentPage() {
             isCompact
             title="Agent de trading IA"
             purpose="Entraînez et évaluez un agent de trading sur des données historiques."
-            badges={<DataBadge kind="simulated" />}
+            badges={<DataBadge kind="simulated-execution" />}
           />
           {/* Ce que l'agent est, et n'est pas, dit dès l'en-tête (§ 5.A de la demande) */}
           <p className="flex w-full max-w-none flex-wrap items-center gap-x-2 gap-y-1 rounded-field border border-border bg-surface-1 px-4 py-2.5 text-sm text-text-muted">

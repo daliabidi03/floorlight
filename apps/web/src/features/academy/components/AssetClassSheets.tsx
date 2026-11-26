@@ -65,7 +65,9 @@ export function AssetClassSheets({
                   {ASSET_CLASS_LABELS[sheet.assetClass].plural}
                 </Link>
               </span>
-              <p className="text-sm text-text-muted">{sheet.summary}</p>
+              <p data-audit-content="" className="text-sm text-text-muted">
+                {sheet.summary}
+              </p>
               <span className="mt-auto flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1 text-xs text-text-muted">
                   <Clock size={14} aria-hidden="true" />

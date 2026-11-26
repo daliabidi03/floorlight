@@ -388,7 +388,10 @@ class TestPublicFacts:
         for count in body["byAssetClass"]:
             assert all(origin["url"].startswith("https://") for origin in count["origins"])
         assert body["officialSources"] == official
-        assert body["places"] > 0
+        # Un seul nombre de places sur tout le site (EXT-241, V-01) : celles du registre public,
+        # celui de la page « Places boursières du monde »
+        registry = get(api, "/api/v1/market/public/place-registry")
+        assert body["places"] == len(registry["places"])
 
     def test_a_visitor_finds_an_instrument_by_isin_or_with_a_typo_without_any_price(
         self, api: TestClient

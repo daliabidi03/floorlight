@@ -119,7 +119,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     const reveal = screen.getByRole("region", { name: "Une salle de marché, ouverte à tous." });
     await waitFor(() => {
       expect(normalized(reveal.textContent)).toContain(
-        "Sa Bourse est l'une des 30 places dont Floorlight suit les horaires.",
+        "Sa Bourse est l'une des 30 places boursières dont Floorlight suit les horaires.",
       );
     });
   });
@@ -171,7 +171,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     await waitFor(() => {
       expect(normalized(tableRow("Marchés").textContent)).toContain("1 082 instruments");
     });
-    expect(normalized(tableRow("Places de cotation").textContent)).toContain("30 places");
+    expect(normalized(tableRow("Places boursières").textContent)).toContain("30 places");
     await waitFor(() => {
       expect(normalized(tableRow("Académie").textContent)).toContain(`${String(LESSONS)} leçons`);
     });

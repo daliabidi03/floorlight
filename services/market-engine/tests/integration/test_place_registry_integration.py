@@ -93,3 +93,35 @@ def test_an_older_base_receives_the_new_places(database_engine: Engine, database
         assert connection.execute(text("SELECT count(*) FROM place_registry")).scalar_one() == (
             PLACE_COUNT
         )
+
+
+# Villes laissées en anglais par la liste ISO 10383 avant la migration 0055 (EXT-241, V-02)
+ENGLISH_CITY_NAMES = {"Lisbon", "Mexico City", "Moscow", "Riyadh", "Singapore", "Vienna", "Warsaw"}
+
+
+def test_each_place_has_one_french_name_on_every_page(api: TestClient) -> None:
+    registry = {place["mic"]: place for place in api.get(ROUTE).json()["places"]}
+    markets = {
+        place["code"]: place for place in api.get("/api/v1/market/public/places").json()["places"]
+    }
+
+    # Le nom de la place, pas celui de son groupe ni de la liste ISO (V-04)
+    assert registry["XNYS"]["name"] == markets["NYSE"]["name"] == "New York Stock Exchange"
+    assert registry["XTKS"]["name"] == markets["TSE"]["name"] == "Bourse de Tokyo"
+    assert registry["XBOG"]["name"] == markets["XBOG"]["name"] == "Bourse de Bogota (nuam)"
+    for place in registry.values():
+        linked = markets.get(place["marketCode"] or "")
+        if linked is not None and place["mic"] != "XBOM":
+            assert place["name"] == linked["name"], place["mic"]
+        assert place["name"][0].isupper(), place["mic"]
+    # Les villes en français, Astana sous son nom depuis 2022 (V-02)
+    cities = {place["city"] for place in registry.values()} | {
+        place["city"] for place in markets.values() if place["city"] is not None
+    }
+    assert not cities & (ENGLISH_CITY_NAMES | {"København", "Nur-Sultan"})
+    assert registry["AIXK"]["city"] == "Astana"
+    assert markets["MISX"]["city"] == "Moscou"
+    # L'indice nommé est celui dont les composants sont comptés (V-29)
+    assert (registry["XNYS"]["indexName"], registry["XNYS"]["indexSymbol"]) == ("S&P 500", "SPX")
+    # Le nom ISO reste cité tel que la liste le publie
+    assert registry["XNYS"]["isoName"] == "NEW YORK STOCK EXCHANGE, INC."

@@ -15,6 +15,7 @@ import {
   formatPoints,
   formatRate,
   formatRelativeTime,
+  formatTimeZoneName,
   formatZone,
 } from "./format";
 
@@ -132,5 +133,15 @@ describe("fuseau d'une heure affichée (EXT-196)", () => {
 
     expect(formatZone(noon, "Africa/Tunis")).toBe("UTC+1");
     expect(formatZone(noon, "UTC")).toBe("UTC");
+  });
+
+  it("dit un fuseau en clair, jamais son identifiant technique (EXT-241, V-03)", () => {
+    const winter = new Date("2026-01-15T12:00:00Z");
+    expect(formatTimeZoneName("America/Argentina/Buenos_Aires", winter)).toBe(
+      "UTC−3, heure normale d’Argentine",
+    );
+    expect(formatTimeZoneName("Asia/Almaty", winter)).toBe("UTC+5, heure du Kazakhstan");
+    expect(formatTimeZoneName("Europe/London", winter)).toBe("UTC, heure : Royaume-Uni");
+    expect(formatTimeZoneName("UTC", winter)).toBe("UTC");
   });
 });

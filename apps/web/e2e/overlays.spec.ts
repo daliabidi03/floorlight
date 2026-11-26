@@ -40,7 +40,7 @@ test.describe("le défilement reste dans le panneau", () => {
 
     await trigger.click();
     const panel = page.getByRole("dialog");
-    await expect(panel.getByText("Places de cotation")).toBeVisible();
+    await expect(panel.getByText("Marchés et leur séance")).toBeVisible();
     expect(await page.evaluate(() => window.scrollY), "l'ouverture ne déplace pas la page").toBe(
       pageBefore,
     );

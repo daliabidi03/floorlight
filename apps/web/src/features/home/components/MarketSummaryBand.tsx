@@ -1,7 +1,10 @@
 import { Link } from "react-router";
 
 import { formatDateTime } from "@/shared/i18n/format";
-import type { OverviewItemResponse } from "@/shared/lib/api/generated/market-engine";
+import type {
+  MoversResponse,
+  OverviewItemResponse,
+} from "@/shared/lib/api/generated/market-engine";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { useLastKnown } from "@/shared/lib/last-known";
 import { DataBadge } from "@/shared/ui/DataBadge";
@@ -198,10 +201,11 @@ function SummaryList({
  * Le titre d'un classement dit ce qu'il classe : un visiteur ne voit bouger que les obligations
  * calculées sur les courbes officielles, le titre le précise alors (critique de design, EXT-90).
  */
-function rankingTitle(title: string, items: OverviewItemResponse[]): string {
-  return items.length > 0 && items.every((item) => item.assetClass === "BOND")
-    ? `${title} des obligations`
-    : title;
+function isBondsOnly(movers: MoversResponse | null): boolean {
+  // Les deux listes ensemble : une liste vide à côté d'obligations reste une liste d'obligations
+  // (EXT-241, V-10 : « aucune baisse » ne parle pas du marché entier)
+  const ranked = [...(movers?.gainers ?? []), ...(movers?.losers ?? [])];
+  return ranked.length > 0 && ranked.every((item) => item.assetClass === "BOND");
 }
 
 /** Un taux officiel cite sa source, avec son lien et le jour du chiffre (ADR-034). */
@@ -283,15 +287,27 @@ export function MarketSummaryBand() {
           <div className="d-summary__lists">
             <SummaryList
               id="resume-hausses"
-              title={rankingTitle("Plus fortes hausses", movers?.gainers ?? [])}
+              title={
+                isBondsOnly(movers) ? "Plus fortes hausses des obligations" : "Plus fortes hausses"
+              }
               items={movers?.gainers ?? []}
-              emptyText="Aucune hausse mesurée aujourd'hui."
+              emptyText={
+                isBondsOnly(movers)
+                  ? "Aucune obligation mesurée en hausse aujourd'hui."
+                  : "Aucune hausse mesurée aujourd'hui."
+              }
             />
             <SummaryList
               id="resume-baisses"
-              title={rankingTitle("Plus fortes baisses", movers?.losers ?? [])}
+              title={
+                isBondsOnly(movers) ? "Plus fortes baisses des obligations" : "Plus fortes baisses"
+              }
               items={movers?.losers ?? []}
-              emptyText="Aucune baisse mesurée aujourd'hui."
+              emptyText={
+                isBondsOnly(movers)
+                  ? "Aucune obligation mesurée en baisse aujourd'hui."
+                  : "Aucune baisse mesurée aujourd'hui."
+              }
             />
             <SummaryList
               id="resume-matieres-devises"

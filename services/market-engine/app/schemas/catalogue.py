@@ -409,8 +409,12 @@ def to_history_response(history: HistoryOrigin) -> InstrumentHistoryResponse:
 
 
 class SessionSummaryResponse(CamelModel):
-    open_places: int = Field(description="Places de cotation en séance maintenant", examples=[6])
-    total_places: int = Field(examples=[21])
+    open_places: int = Field(
+        description="Marchés en séance maintenant : places boursières, changes, emprunts d'État "
+        "et contrats à terme (ADR-108 D1)",
+        examples=[6],
+    )
+    total_places: int = Field(description="Marchés suivis", examples=[21])
     tradable_now: int = Field(
         description="Instruments dont la place est en séance maintenant (indices exclus)",
         examples=[48],
