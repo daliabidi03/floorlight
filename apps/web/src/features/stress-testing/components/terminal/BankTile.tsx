@@ -44,11 +44,25 @@ export function BankTile({
   const others = chosen.length - 1;
   const solvency = first === undefined ? null : solvencyOf(first);
   return (
+    // Une case de la bande de configuration (EXT-242, B.4) : le nom en 15 px sur deux lignes au
+    // plus, le bilan et la solvabilité sur une ligne, « Changer » dans l'en-tête de la case
     <Card
       headingLevel={2}
       title="Banque sélectionnée"
       icon={<Landmark size={18} />}
       className="flex h-full flex-col"
+      actions={
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={<ArrowLeftRight size={14} aria-hidden="true" />}
+          onClick={() => {
+            setIsOpen(true);
+          }}
+        >
+          Changer
+        </Button>
+      }
     >
       {first === undefined ? (
         <p className="text-sm text-text-muted">
@@ -57,9 +71,9 @@ export function BankTile({
             : "Aucune banque choisie."}
         </p>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1.5">
           <div className="flex min-w-0 flex-wrap items-baseline gap-2">
-            <p className="min-w-0 font-display text-2xl text-text [overflow-wrap:anywhere]">
+            <p className="line-clamp-2 min-w-0 text-h3 font-semibold text-text [overflow-wrap:anywhere]">
               {first.name}
             </p>
             {others > 0 && (
@@ -72,18 +86,22 @@ export function BankTile({
               </span>
             )}
           </div>
-          <p className="text-sm text-text-muted">{bankStatus(first)}</p>
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-            <dt className="text-text-muted">Total bilan</dt>
-            <dd className="text-right font-numeric text-text">
-              {millionsIn(first.totalAssets, first.currency)}
-            </dd>
-            <dt className="text-text-muted">Solvabilité</dt>
-            <dd className="text-right font-numeric text-text">
-              {solvency === null ? "—" : formatRate(solvency, RATE_DIGITS)}
-            </dd>
+          <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-sm">
+            <div className="flex gap-1.5">
+              <dt className="text-text-muted">Total bilan</dt>
+              <dd className="font-numeric text-text">
+                {millionsIn(first.totalAssets, first.currency)}
+              </dd>
+            </div>
+            <div className="flex gap-1.5">
+              <dt className="text-text-muted">Solvabilité</dt>
+              <dd className="font-numeric text-text">
+                {solvency === null ? "—" : formatRate(solvency, RATE_DIGITS)}
+              </dd>
+            </div>
           </dl>
           <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-text-muted">{bankStatus(first)}</span>
             <SourceTag kind={SOLVENCY_KINDS[first.solvencyOrigin ?? "REPORTED"] ?? "published"} />
             {first.sourceUrl !== undefined && first.sourceUrl !== "" && (
               <a
@@ -100,19 +118,6 @@ export function BankTile({
           </div>
         </div>
       )}
-      {/* L'action en bas à droite de la case, comme la maquette : le titre garde toute la largeur */}
-      <div className="mt-auto flex justify-end pt-4">
-        <Button
-          variant="secondary"
-          size="sm"
-          icon={<ArrowLeftRight size={14} aria-hidden="true" />}
-          onClick={() => {
-            setIsOpen(true);
-          }}
-        >
-          Changer
-        </Button>
-      </div>
       <SidePanel open={isOpen} onOpenChange={setIsOpen} title="Banques à tester">
         {/* min-w-0 : un fieldset garde sinon la largeur de son tableau, plus large qu'un téléphone */}
         <fieldset className="flex min-w-0 flex-col gap-2">

@@ -38,27 +38,22 @@ function LaunchTile({ launch, summary }: { launch: StressLaunch; summary: string
   const reasonId = useId();
   const isDisabled = launch.blockedReason !== null || launch.isStarting;
   return (
-    <section
-      aria-label="Lancer le test"
-      className="flex h-full flex-col justify-center gap-2 rounded-card border border-accent/50 bg-accent/10 p-5"
-    >
-      <button
+    // Un bouton, pas une carte (EXT-242, B.4) : l'action principale de la bande, son résumé dessous
+    <section aria-label="Lancer le test" className="flex h-full flex-col justify-center gap-2">
+      <Button
         type="submit"
         aria-label="Lancer le test"
         aria-describedby={`${summaryId}${launch.blockedReason === null ? "" : ` ${reasonId}`}`}
         disabled={isDisabled}
-        className="group flex flex-col items-center gap-2 rounded-card px-3 py-3 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent enabled:hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-60"
+        icon={<Play size={16} aria-hidden="true" />}
       >
-        <Play size={36} aria-hidden="true" className="fill-accent text-accent" />
-        <span className="font-display text-xl text-accent-text">
-          {launch.isStarting ? "Envoi…" : "Lancer le test"}
-        </span>
-      </button>
-      <p id={summaryId} className="text-center text-sm text-text-muted">
+        {launch.isStarting ? "Envoi…" : "Lancer le test"}
+      </Button>
+      <p id={summaryId} className="text-sm text-text-muted">
         {summary}
       </p>
       {launch.blockedReason !== null && (
-        <p id={reasonId} className="text-center text-xs text-text-muted">
+        <p id={reasonId} className="text-xs text-text-muted">
           {launch.blockedReason}
         </p>
       )}
