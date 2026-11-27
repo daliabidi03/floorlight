@@ -150,3 +150,36 @@ Le champ garde 16 px de texte sur téléphone (`text-input`) : sous 16 px, Safar
 | « 0 apprenant » chez le formateur | D4 : démos et essais exclus par défaut | gardé ; la phrase dit « hors démos et essais » |
 | Rangée collée de la fiche | EXT-230, ADR-102 | gardée |
 | PPO, SHAP, VaR, freMTPL2 | vocabulaire du métier, expliqué derrière ⓘ | gardés |
+
+## D20 — Les comptes du parcours de sécurité d'avant V100 (jury, deuxième notation)
+
+**Constat.** Le jury lit « 34 clients réels actifs sur 7 jours, 79 sur 30 jours » et « 0 ordre réel sur 30 jours » dans les statistiques, puis « 0 apprenant » chez le formateur. Dans la base, ces 79 comptes sont tous des « Compte supprimé » inscrits du 15 au 24/11/2026, avec la même trace : inscription, connexion, rejeu d'un jeton de rafraîchissement (`REFRESH_TOKEN_REUSED`), puis suppression par « Admin (démo) ». C'est le parcours de sécurité, d'avant V100. V100 et V102 gardaient comptés les comptes supprimés par un administrateur, par prudence.
+
+**Options.**
+1. Attendre : ils sortent de la fenêtre de 30 jours le 24/12/2026. Le chiffre reste faux d'ici là.
+2. Marquer tout client supprimé par un compte de démonstration : trop large, un vrai client supprimé pendant une démonstration serait retiré.
+3. **Retenue.** Marquer comme comptes d'essai les clients supprimés qui portent les deux traces du parcours ensemble : un rejeu de jeton fait par eux-mêmes et une suppression par un compte de démonstration ou d'essai.
+
+**Choix.** Option 3, en une fois (V104, fonction `core.mark_security_journey_accounts`), puis les jours clos des statistiques sont recalculés comme dans V102. Depuis V100, le domaine `.test` marque ces comptes dès l'inscription : la règle ne sert plus pour les nouveaux comptes. Test : `SecurityJourneyAccountsIntegrationTest` (un compte de parcours marqué ; un client supprimé par un vrai administrateur, ou sans rejeu, reste compté).
+
+**Conséquence.** Les statistiques disent « 0 client réel actif » et « 0 ordre » : c'est la vérité de la base, qui n'a aucun client réel. Un graphique entièrement à zéro est remplacé par une ligne (« Aucun ordre sur la période »).
+
+## D21 — Troisième itération du jury
+
+La deuxième notation (même jury, mêmes captures à 1 280 × 720 et 1 366 × 768) montre les corrections de D19 ; 25 pages sur 31 n'ont pas changé. Pris en compte dans la troisième itération, sans fonctionnalité nouvelle :
+- les statistiques (D20) et leurs graphiques plats ;
+- les quatre chiffres de l'historique en une bande de 56 px, chacun avec sa portée écrite ;
+- la version active du score des actifs en tête, « Activer » en bouton secondaire ;
+- la version d'une leçon dans sa propre colonne ;
+- « Chaque apprenant inscrit apparaît ici », en une ligne.
+
+**Cas D0 et remarques laissées, avec leur raison :**
+
+| Remarque du jury | Raison | Ce qui est fait |
+|---|---|---|
+| Les cartes « Où en suis-je ? » avant le capital, sur le tableau de bord | ADR-087 : l'ordre du tableau de bord de l'apprenant | gardé |
+| Le parcours guidé de l'Actuariat occupe le premier écran | demande du 17/11 (EXT-135 à EXT-142) : un parcours guidé visible | gardé |
+| La barre d'étapes du stress test | demande du 20/11 | gardée |
+| Contenu utile à droite du Trader sans instrument ; rang et score en tête de l'Arène ; résultats renommés | ce serait une fonctionnalité nouvelle, hors de la demande | ouvert, au rapport |
+| « dd/mm/yyyy » dans les champs de date | le navigateur des captures écrit le format de sa propre langue ; un navigateur en français écrit « jj/mm/aaaa » | expliqué, rien à changer dans l'application |
+| « KO » comme valeur de la dernière exécution | le registre nomme chaque instrument par son symbole ; la réponse de l'API n'a pas le nom | gardé |
