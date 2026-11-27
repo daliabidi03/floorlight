@@ -35,7 +35,7 @@ describe("L'Arène : classement de la Salle des jeux (EXT-40)", () => {
       "2e",
       "2e",
     ]);
-    expect(within(table).getByText("Marie T. (vous)")).toBeVisible();
+    expect(within(table).getByText("Marie T., vous")).toBeVisible();
     expect(screen.getByRole("tab", { name: "Salle des jeux", selected: true })).toBeVisible();
   });
 

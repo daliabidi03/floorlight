@@ -51,7 +51,7 @@ describe("Un concours et son classement (FOR-06)", () => {
     const table = screen.getByRole("table", { name: "Classement" });
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(FAKE_RUNNING_BOARD.standings.length + 1);
-    expect(within(table).getByText("Trader (démo) (vous)")).toBeVisible();
+    expect(within(table).getByText("Trader (démo), vous")).toBeVisible();
     const summary = screen.getByText(/^Vous êtes 2e sur 2/);
     expect(plain(summary.textContent)).toMatch(
       /^À retenir : Vous êtes 2e sur 2, score [-+]?0,00 pts\.$/,

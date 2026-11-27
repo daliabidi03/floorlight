@@ -149,7 +149,10 @@ export function AuditLogPage() {
       isNumeric: true,
       sortKey: AUDIT_DATE_SORT_KEY,
       firstDirection: "DESC",
-      render: (entry) => formatDateTime(entry.occurredAt, timezone),
+      // La date sur une ligne (jury, EXT-242)
+      render: (entry) => (
+        <span className="whitespace-nowrap">{formatDateTime(entry.occurredAt, timezone)}</span>
+      ),
     },
     { key: "action", header: "Action", render: (entry) => entry.actionLabel },
     { key: "actor", header: "Acteur", render: actorOf },

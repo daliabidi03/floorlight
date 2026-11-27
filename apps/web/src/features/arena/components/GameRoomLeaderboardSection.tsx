@@ -19,7 +19,8 @@ const GAME_ROOM_PATH = "/game-room";
 type Line = GameRoomStandingResponse & { order: number };
 
 function playerText(line: GameRoomStandingResponse): string {
-  return line.isMe ? `${line.displayName} (vous)` : line.displayName;
+  // « Trader (démo), vous » : jamais deux parenthèses de suite (jury, EXT-242)
+  return line.isMe ? `${line.displayName}, vous` : line.displayName;
 }
 
 /**
