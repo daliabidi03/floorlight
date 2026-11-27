@@ -54,15 +54,24 @@ export function RiskAlertsCard({ alerts }: { alerts: AlertCountResponse[] }) {
         />
       }
     >
-      <HorizontalBars
-        label="Alertes de risque"
-        bars={alerts.map((alert) => ({
-          key: alert.kind,
-          label: kindLabel(alert),
-          value: alert.opened,
-          valueText: `${count(alert.opened)} alertes`,
-        }))}
-      />
+      {/* Une période vide : une ligne plutôt qu'une liste de barres vide (jury d'EXT-242) */}
+      {alerts.length > 0 ? (
+        <HorizontalBars
+          label="Alertes de risque"
+          bars={alerts.map((alert) => ({
+            key: alert.kind,
+            label: kindLabel(alert),
+            value: alert.opened,
+            valueText: `${count(alert.opened)} alertes`,
+          }))}
+        />
+      ) : (
+        <EmptyState
+          isCompact
+          title="Aucune alerte sur la période"
+          description="Les barres paraissent dès la première limite dépassée."
+        />
+      )}
     </ChartCard>
   );
 }

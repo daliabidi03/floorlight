@@ -54,9 +54,14 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
     await orders.getByText("Voir les données").click();
     await expect(orders.getByRole("table", { name: "Ordres passés par jour" })).toBeVisible();
     await expect(page.getByRole("list", { name: "Répartition des rendements" })).toBeVisible();
-    await expect(page.getByRole("list", { name: "Usage des modules" })).toContainText(
-      "Comptes et connexions",
-    );
+    // Les actions par module, ou la ligne qui le dit quand la population n'en a aucune (ADR-109 D20)
+    const modules = page.getByRole("region", { name: "Usage des modules" });
+    await expect(
+      modules
+        .getByRole("list", { name: "Usage des modules" })
+        .filter({ hasText: "Comptes et connexions" })
+        .or(modules.getByText("Aucune action sur la période")),
+    ).toBeVisible();
 
     // Les 7 derniers jours : le serveur recalcule, la page garde son cadre
     await page.getByRole("radio", { name: "7 derniers jours" }).click();
