@@ -144,7 +144,7 @@ export function ComboboxField({
                 setActiveIndex(index);
               }}
               className={classNames(
-                "flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-field px-2 py-1.5 text-sm",
+                "flex min-h-(--control-md) cursor-pointer items-center justify-between gap-3 rounded-field px-2 py-1.5 text-sm",
                 index === activeIndex ? "bg-surface-1 text-text" : "text-text-muted",
               )}
             >

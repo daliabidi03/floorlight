@@ -1,6 +1,7 @@
 import { CircleCheck } from "lucide-react";
 
 import type { ChallengeResponse } from "@/shared/lib/api/generated/core-api";
+import { BriefText } from "@/shared/ui/BriefText";
 
 import { earnedText, progressText } from "../utils/challenge-text";
 import { BadgeIcon } from "./BadgeIcon";
@@ -22,7 +23,7 @@ export function ChallengeCard({ challenge }: { challenge: ChallengeResponse }) {
           </p>
         </div>
       </div>
-      <p className="text-sm">{challenge.description}</p>
+      <BriefText title={challenge.title} text={challenge.description} className="text-sm" />
       <div className="mt-auto flex flex-col gap-1">
         <div
           role="progressbar"

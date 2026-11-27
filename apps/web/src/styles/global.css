@@ -65,6 +65,15 @@
      titre se lit d'abord, sans repousser les chiffres sous la ligne de flottaison */
   --text-page: 1.75rem;
   --text-page--line-height: 1.2;
+  /* Densité (EXT-242, ADR-109 D16) : un titre de carte de niveau 3, le cours d'un instrument (une
+     seule fois par écran), le texte d'un champ (16 px sur téléphone : iOS ne zoome pas). Dans la
+     partie publique, les valeurs d'avant ; l'application les resserre (terminal.css) */
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.45;
+  --text-quote: 2rem;
+  --text-quote--line-height: 1.15;
+  --text-input: 1rem;
+  --text-input--line-height: 1.5;
 
   /* Rayons : champs et boutons, cartes, fenêtres */
   --radius-field: 6px;
@@ -86,6 +95,19 @@
 @utility font-numeric {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Hauteurs et marges des composants communs (EXT-242, ADR-109 D16) : ici les valeurs de la partie
+   publique, inchangées ; l'application connectée les resserre (terminal.css). Les composants les
+   lisent (`min-h-(--control-sm)`, `p-(--card-padding)`) : aucune valeur en dur dans les pages */
+:root {
+  --control-sm: 2.5rem;
+  --control-md: 2.75rem;
+  --field-height: 2.75rem;
+  --card-padding: 1.5rem;
+  --panel-padding: 1.25rem;
+  --panel-header-padding-y: 0.875rem;
+  --banner-padding-y: 0.375rem;
 }
 
 @layer base {
@@ -574,10 +596,12 @@
   }
 }
 
-/* L'en-tête commun dans l'application (critique du lot 2) : un titre de 36 px, la ligne d'objectif
-   collée dessous et sa vignette réduite ; le premier écran laisse la place aux chiffres */
+/* L'en-tête commun dans l'application : un titre de 24 px (EXT-242, B.3 ; 36 px depuis la critique
+   du lot 2), la ligne d'objectif collée dessous et sa vignette réduite ; le premier écran laisse la
+   place aux chiffres */
 html[data-space="app"] .page-header h1 {
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
 }
 
 /* La vignette et les logos ; pas l'image du bandeau de page (EXT-108), qui garde sa taille */

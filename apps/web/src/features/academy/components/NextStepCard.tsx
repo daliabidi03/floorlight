@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Clock } from "lucide-react";
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import type { CourseProgressResponse } from "@/shared/lib/api/generated/core-api";
 import { lessonPath } from "@/shared/lib/academy-links";
+import { BriefText } from "@/shared/ui/BriefText";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 
 import { durationText, evaluationPath } from "../utils/academy-text";
@@ -91,11 +92,9 @@ export function NextStepCard({
             </span>
           </p>
           <p data-audit-content="" className="text-text">
-            {lesson.summary}
+            <BriefText title={lesson.title} text={lesson.summary} />
           </p>
-          <p className="text-sm text-text-muted">
-            Chaque leçon : l'essentiel, un schéma à manipuler, un quiz corrigé.
-          </p>
+          {/* Les gestes de chaque leçon sont dans « Comment apprendre ici », juste dessous (EXT-242) */}
         </aside>
       )}
     </section>

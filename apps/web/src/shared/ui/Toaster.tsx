@@ -48,7 +48,7 @@ export function Toaster() {
                 <Toast.Action
                   altText={action.label}
                   onClick={action.onSelect}
-                  className="mt-2 inline-flex min-h-10 items-center rounded-field border border-border px-3 text-sm font-medium text-text hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+                  className="mt-2 inline-flex min-h-(--control-sm) items-center rounded-field border border-border px-3 text-sm font-medium text-text hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   {action.label}
                 </Toast.Action>

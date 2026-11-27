@@ -246,7 +246,7 @@ export function DataTable<Row>({
                               onClick={() => {
                                 toggleSort(column.key);
                               }}
-                              className="inline-flex min-h-10 items-center gap-1 hover:text-text"
+                              className="inline-flex min-h-(--control-sm) items-center gap-1 hover:text-text"
                             >
                               {column.header}
                               <SortIcon direction={direction} />

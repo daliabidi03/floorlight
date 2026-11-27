@@ -30,7 +30,7 @@ export function DaliButton() {
           accessible reste « Demander à Dali », qui contient le mot visible (WCAG 2.5.3) */}
       <Popover.Trigger
         aria-label="Demander à Dali"
-        className="inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-field border border-ai/45 bg-ai/10 text-sm font-medium text-text hover:border-ai/70 hover:bg-ai/15 sm:h-10 sm:min-w-10 @min-[64rem]:px-3"
+        className="inline-flex h-(--control-sm) min-w-(--control-sm) items-center justify-center gap-2 rounded-field border border-ai/45 bg-ai/10 text-sm font-medium text-text hover:border-ai/70 hover:bg-ai/15 sm:h-(--control-md) sm:min-w-10 @min-[64rem]:px-3"
       >
         <Sparkles size={16} aria-hidden="true" className="shrink-0 text-ai-text" />
         <span aria-hidden="true" className="hidden @min-[64rem]:inline">

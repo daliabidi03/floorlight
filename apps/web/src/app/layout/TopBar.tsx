@@ -50,7 +50,7 @@ export function TopBar() {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const isWide = useMediaQuery(WIDE_QUERY);
   return (
-    <header className="app-topbar @container flex h-16 min-w-0 items-center gap-2 border-b border-border bg-bg px-3 sm:px-4 md:px-6 lg:gap-5 lg:px-8">
+    <header className="app-topbar @container flex h-11 min-w-0 items-center gap-2 border-b border-border bg-bg px-3 sm:px-4 md:px-6 lg:gap-5 lg:px-8">
       {/* Gauche : où l'on est (aligné sur le titre de la page, même marge). Sur un téléphone, la
           barre latérale n'est plus là : le logo mène à l'accueil */}
       <div className="flex min-w-0 shrink items-center">
@@ -94,7 +94,7 @@ export function TopBar() {
               // Le nom reste celui de l'action ; « Ordre », visible quand la barre est étroite, en
               // fait partie (WCAG 2.5.3)
               aria-label="Passer un ordre"
-              className="hidden h-10 items-center justify-center gap-2 rounded-field bg-gain px-3 text-sm font-semibold text-bg shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:inline-flex @min-[46rem]:px-4"
+              className="hidden h-(--control-md) items-center justify-center gap-2 rounded-field bg-gain px-3 text-sm font-semibold text-bg shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:inline-flex @min-[46rem]:px-4"
             >
               <Send size={16} aria-hidden="true" className="shrink-0 @min-[46rem]:hidden" />
               <span className="@min-[46rem]:hidden">Ordre</span>

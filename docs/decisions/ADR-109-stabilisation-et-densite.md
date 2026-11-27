@@ -107,3 +107,17 @@ La bande « Données et provenance » d'une obligation disait « Source réelle,
 | Couleur de la pastille « Résilience » | ADR-100 D1 : couleur neutre, le score mesure une marge | gardée neutre ; une phrase relie le verdict et le score (R-19) |
 | Titre « Terminal de trading » | ADR-102 | gardé (D10) |
 | Titre d'un seul mot (« Statistiques ») | `docs/02` règle n° 1 (EXT-87) : 2 à 4 mots | le mot du menu en tête, complété (D10) |
+
+## D16 — Une échelle de densité, en jetons (B.2)
+
+L'échelle de l'application est définie une seule fois, dans `styles/terminal.css`, sous `[data-shell="terminal"]` : Tailwind lit chaque taille par sa variable (`var(--text-base)`) sur l'élément lui-même, et redéfinir la variable suffit pour toute l'application. Texte 14 px, H1 24, H2 18, H3 15 (`text-h3`), chiffres clés 24 (28 pour un chiffre vedette), cours 32 (`text-quote`), libellés 12 au moins. Hauteurs et marges des composants communs en variables (`--control-sm`, `--control-md`, `--field-height`, `--card-padding`, `--panel-padding`) : leur valeur par défaut (`global.css`) est celle d'avant, la partie publique ne change donc pas d'un pixel (`public-pixels.spec.ts`).
+
+**Cas D0.** `docs/02` §8 voulait des zones cliquables de 40 × 40 px. La demande du 26/11 fixe 32 px pour un bouton et 24 × 24 px pour une cible (WCAG 2.5.8) : elle s'applique à l'application ; la partie publique garde 40 px.
+
+Le champ garde 16 px de texte sur téléphone (`text-input`) : sous 16 px, Safari zoome sur le champ.
+
+## D17 — L'habillage et l'en-tête de page (B.3)
+
+- **Habillage fixe : 96 px au plus.** Bandeau NFR-10 sur sa propre ligne de 24 px, toujours visible ; barre du haut de 44 px, contrôles de 36 px ; bande des cours de 28 px.
+- **En-tête : un seul composant**, `AppPageHeader`, choisi par `PageHeader` dans l'application, 80 px au plus. En haut, le lien de retour, ou le fil d'Ariane s'il mène à une page parente (gardé, ADR-107 AUD-32), sinon la rubrique (fournie par le cadre, pour toutes les pages : `/actuarial` l'a désormais, R-14). La rubrique reste même si la barre du haut l'affiche : à 1 280 px, la barre la cache. Puis une ligne : icône de 20 px sans pastille, titre de 24 px, ⓘ, pastilles, actions à droite avec Dali. Dessous, « à quoi sert cette page » en 14 px.
+- **Images.** EXT-108 (demande du 14/11) veut une image par page ou par section : protégée (D0), elle passe à 64 px de haut, à droite de l'en-tête sur un grand écran (`HeaderImage`), au lieu de 128 à 240 px.

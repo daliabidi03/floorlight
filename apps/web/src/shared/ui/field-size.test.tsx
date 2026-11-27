@@ -17,8 +17,9 @@ describe("taille des champs (EXT-241, partie D)", () => {
       screen.getByLabelText("Type d'ordre"),
       screen.getByLabelText("Quantité"),
     ]) {
+      // `text-input` : 16 px partout (dans l'application, `text-base` vaut 14 px, EXT-242 D16)
       expect(field.className.split(" ")).toEqual(
-        expect.arrayContaining(["text-base", "sm:text-sm"]),
+        expect.arrayContaining(["text-input", "sm:text-sm"]),
       );
     }
   });

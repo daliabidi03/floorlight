@@ -28,7 +28,7 @@ export function ExplainedFigure({ provenance, label, children }: ExplainedFigure
     <Popover.Root>
       <Popover.Trigger
         aria-label={`${label} : ${EXPLAINED_FIGURE_QUESTION}`}
-        className="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-inherit underline decoration-current/45 decoration-dotted decoration-1 underline-offset-[0.2em] hover:decoration-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=open]:decoration-solid"
+        className="inline-flex min-h-(--control-md) cursor-pointer items-center rounded-sm text-inherit underline decoration-current/45 decoration-dotted decoration-1 underline-offset-[0.2em] hover:decoration-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=open]:decoration-solid"
       >
         {children}
       </Popover.Trigger>

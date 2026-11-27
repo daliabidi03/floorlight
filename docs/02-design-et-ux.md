@@ -112,13 +112,29 @@ Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes
 - titres équilibrés (`text-wrap: balance`) ;
 - pas d'orphelin en fin de paragraphe (`text-wrap: pretty`) ;
 - dans l'application, 75 signes au plus par ligne de texte courant ;
-- une image réelle par page : en bandeau à droite d'un en-tête d'au moins 880 px, en vignette sinon ;
+- une image réelle par page : dans l'application, en bande de 64 px de haut à droite de l'en-tête sur un grand écran (EXT-242, ADR-109 D17), en vignette sur téléphone ;
 - les états vides prennent l'image de leur page.
 | Texte de l'application | **Atkinson Hyperlegible Next** | 400, 500, 600 |
 | Chiffres, prix, code | **Atkinson Hyperlegible Mono** avec `font-variant-numeric: tabular-nums` | 400, 500 |
 | Trois moments de l'accueil | **Caveat Brush** | 400 |
 
 Échelle : 12 · 14 · 16 · 20 · 24 · 32 · 44 px. Aucun texte en dessous de 12 px (EXT-87). Interlignes : 1,6 pour le texte courant (16 px), 1,5 à 1,55 pour 12 et 14 px, 1,45 à 1,3 pour 20 et 24 px, 1,2 et 1,12 pour les titres de 32 et 44 px. Approche des titres : −0,01 em (−0,02 em au plus aux grandes tailles).
+
+**Échelle de densité de l'application connectée** (EXT-242, ADR-109 D16), définie une seule fois dans `styles/terminal.css` sous `[data-shell="terminal"]` ; la partie publique garde l'échelle ci-dessus :
+
+| Élément | Jeton | Taille |
+|---|---|---|
+| Texte courant | `text-base` | 14 px |
+| Tableaux | `text-sm`, `text-[0.8125rem]` | 13 à 14 px |
+| Libellés secondaires | `text-xs` | 12 px au moins |
+| Titre de page (H1) | `text-xl`, `text-page` | 24 px |
+| Titre de section (H2) | `text-lg` | 18 px |
+| Titre de carte (H3) | `text-h3` | 15 px |
+| Chiffres clés | `text-2xl` | 24 px (28 px, `text-3xl`, pour un seul chiffre vedette par page) |
+| Cours d'un instrument | `text-quote` | 32 px, une seule fois |
+| Texte d'un champ | `text-input` | 16 px sur téléphone, 14 px dès 640 px |
+
+Hauteurs et marges (`styles/global.css` pour le public, `terminal.css` pour l'application) : boutons `--control-sm` 32 px et `--control-md` 36 px pour l'action principale (40 et 44 px dans le public) ; champs `--field-height` 36 px ; cartes `--card-padding` 16 px, zones denses `--panel-padding` 12 px. Habillage fixe de 96 px au plus : bandeau NFR-10 sur une ligne de 24 px, barre du haut de 44 px, bande des cours de 28 px. En-tête de page de 80 px au plus (`AppPageHeader`) : la rubrique ou le fil d'Ariane, une ligne (icône de 20 px sans pastille, titre de 24 px, pastilles, actions et Dali à droite), puis la ligne d'objectif en 14 px.
 
 Tailles d'affichage, **pages publiques seulement** (accueil et « Découvrir » ; ajoutées le 29/10/2026, ADR-015 D9), fluides (`clamp`) :
 - titre principal : 56 à 136 px ;
@@ -297,7 +313,7 @@ Relevée écran par écran sur les captures `docs/captures/design/avant-etape-bc
 ## 8. Accessibilité et mouvement
 
 - WCAG 2.2 AA ; navigation complète au clavier ; focus visible (anneau ambre) ; libellés ARIA sur les icônes et graphiques.
-- Zones cliquables d'au moins 40 × 40 px.
+- Zones cliquables d'au moins 40 × 40 px dans la partie publique ; dans l'application, 32 px de haut pour un bouton et 24 × 24 px au moins pour toute cible (WCAG 2.5.8, EXT-242).
 - `prefers-reduced-motion` respecté : pas de défilement, de flash ni de déplacement ; un fondu court seulement (§8 bis).
 - Animations courtes (120, 220 ou 420 ms, §8 bis), uniquement pour aider à comprendre un changement.
 

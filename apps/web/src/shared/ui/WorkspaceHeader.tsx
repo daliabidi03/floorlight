@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 
 import { Breadcrumb, type Crumb } from "./Breadcrumb";
 import { type CardIconTone, ICON_TEXT_TONES } from "./icon-tones";
 import { PageHeader } from "./PageHeader";
+import { PageSectionContext } from "./page-section";
 
 /**
  * L'en-tête d'un espace de travail (terminal de risque EXT-212, pages de trading EXT-226 à
@@ -45,6 +46,24 @@ export function WorkspaceHeader({
   // rubrique en sur-titre au-dessus du titre, comme sur les références, mais en casse de phrase
   // (docs/02 §11 : pas de capitales espacées au-dessus d'un titre)
   const isSectionOnly = trail.length <= 2 && trail.every((crumb) => crumb.to === undefined);
+  // Dans l'application, l'en-tête commun resserré (EXT-242, B.3) : icône de 20 px sans pastille, la
+  // rubrique ou le fil d'Ariane au-dessus, sur une ligne
+  if (useContext(PageSectionContext) !== undefined) {
+    return (
+      <PageHeader
+        title={title}
+        icon={icon}
+        iconTone={iconTone}
+        trail={trail}
+        isDataFirst
+        isEntityTitle={isEntityTitle}
+        {...(badges === undefined ? {} : { badges })}
+        {...(description === undefined ? {} : { description })}
+        {...(actions === undefined ? {} : { actions })}
+        {...(purpose === undefined ? {} : { purpose })}
+      />
+    );
+  }
   return (
     <div className={classNames("flex flex-col", isSectionOnly ? "gap-1.5" : "gap-3")}>
       {isSectionOnly ? (

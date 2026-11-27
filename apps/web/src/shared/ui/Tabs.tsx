@@ -51,7 +51,7 @@ interface TabsProps<T extends string> {
 const TRIGGER =
   "-mb-px shrink-0 border-transparent whitespace-nowrap text-text-muted transition-colors duration-[var(--duration-fast)] hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent data-[state=active]:border-accent data-[state=active]:font-medium data-[state=active]:text-text motion-reduce:transition-none";
 const TRIGGER_SIZES = {
-  default: "min-h-10 border-b-2 px-4 text-sm",
+  default: "min-h-(--control-sm) border-b-2 px-4 text-sm",
   /** La variante agrandie (`isLarge`) : seules la taille, la hauteur et l'épaisseur changent. */
   large: "min-h-12 border-b-[3px] px-5 text-base",
 };

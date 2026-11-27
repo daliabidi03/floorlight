@@ -32,7 +32,7 @@ const ONE_SECOND_MS = 1000;
 
 /** Les classes d'une case de la barre du haut : 40 px (36 sur un téléphone), coins de 8 px, fond de surface (image 5). */
 const TOPBAR_CELL =
-  "inline-flex h-9 shrink-0 items-center rounded-field border border-border bg-surface-1 text-text sm:h-10";
+  "inline-flex h-(--control-sm) shrink-0 items-center rounded-field border border-border bg-surface-1 text-text sm:h-(--control-md)";
 
 /**
  * Horloge de séance (docs/02 §4, EXT-132, refaite par EXT-236-R2, image 5) : une commande, la
@@ -224,7 +224,7 @@ function ProvenanceBadge({ mode }: { mode: DataModeSummary }) {
     <span
       title={mode.reason ?? undefined}
       className={classNames(
-        "inline-flex h-9 shrink-0 items-center gap-1.5 text-xs font-medium whitespace-nowrap sm:h-10 sm:px-1",
+        "inline-flex h-(--control-sm) shrink-0 items-center gap-1.5 text-xs font-medium whitespace-nowrap sm:h-(--control-md) sm:px-1",
         mode.isDegraded ? "text-warning-text" : "text-text-muted",
       )}
     >

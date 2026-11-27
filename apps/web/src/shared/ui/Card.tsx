@@ -97,7 +97,14 @@ export function Card({
       className={classNames(
         "text-text",
         isTitleOnOneLine ? "truncate" : "text-balance [overflow-wrap:anywhere]",
-        isPanel ? (hasLargeTitle ? "text-lg font-semibold" : "text-base font-semibold") : "text-lg",
+        isPanel
+          ? hasLargeTitle
+            ? "text-lg font-semibold"
+            : "text-base font-semibold"
+          : // Titre de niveau 3 : 20 px dans la partie publique, 15 px dans l'application (D16)
+            Heading === "h3"
+            ? "text-h3"
+            : "text-lg",
       )}
     >
       {typeof title === "string" ? <FrenchText>{title}</FrenchText> : title}
@@ -121,7 +128,12 @@ export function Card({
       ref={element}
       aria-labelledby={title === undefined ? undefined : titleId}
       data-audit-content={isContent ? "" : undefined}
-      className={classNames("rounded-card", isPanel ? "min-w-0" : "p-6", surface, className)}
+      className={classNames(
+        "rounded-card",
+        isPanel ? "min-w-0" : "p-(--card-padding)",
+        surface,
+        className,
+      )}
     >
       {(title !== undefined || actions !== undefined) && (
         // Actions sur la ligne du titre ; la description garde toute la largeur dessous (passe de
@@ -130,7 +142,9 @@ export function Card({
         <header
           className={classNames(
             "grid grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4",
-            isPanel ? "items-center border-b border-border px-5 py-3.5" : "mb-4",
+            isPanel
+              ? "items-center border-b border-border px-(--panel-padding) py-(--panel-header-padding-y)"
+              : "mb-4",
           )}
         >
           {title !== undefined &&
@@ -162,7 +176,7 @@ export function Card({
           )}
         </header>
       )}
-      {isPanel ? <div className="p-5">{children}</div> : children}
+      {isPanel ? <div className="p-(--panel-padding)">{children}</div> : children}
     </section>
   );
 }
