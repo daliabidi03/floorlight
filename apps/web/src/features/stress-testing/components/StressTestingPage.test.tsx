@@ -490,7 +490,10 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
       (element) => element.getAttribute("class") ?? "",
     );
     expect(classes.join(" ")).not.toMatch(/\b[a-z:-]*gain\b/);
-    expect(tile.getAttribute("class")).toMatch(/\bbg-accent\/10\b/);
+    // Un bouton principal, plus une case teintée (EXT-242, B.4) : la couleur de l'action principale
+    expect(within(tile).getByRole("button", { name: "Lancer le test" })).toHaveClass(
+      "bg-button-primary",
+    );
   });
 
   it("lance un stress test sur les deux profils réels, par défaut", async () => {

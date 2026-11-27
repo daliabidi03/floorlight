@@ -36,8 +36,8 @@ export function SeverityTile({
   const reached = SEVERITY_ORDER.indexOf(value);
   return (
     <Card title="Sévérité" headingLevel={2} icon={<BarChart3 size={18} />} className="h-full">
-      <div className="flex flex-col gap-3">
-        <p className="font-display text-xl text-text">
+      <div className="flex flex-col gap-2">
+        <p className="text-h3 font-semibold text-text">
           {SEVERITY_LABELS[value]}
           {factor !== null && (
             <span className="ml-2 font-numeric text-base text-text-muted">

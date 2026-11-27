@@ -102,13 +102,27 @@ export function ScenarioTile({
       icon={<Activity size={18} />}
       iconTone="ai"
       className="flex h-full flex-col"
+      // « Paramètres » dans l'en-tête de la case : la bande garde sa hauteur (EXT-242, B.4)
+      actions={
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={<Settings2 size={14} aria-hidden="true" />}
+          // Un bouton-icône, nommé par son texte masqué : dans la case étroite, le titre garde sa ligne
+          onClick={() => {
+            setIsOpen(true);
+          }}
+        >
+          <span className="sr-only">Paramètres</span>
+        </Button>
+      }
     >
       {first === undefined ? (
         <p className="text-sm text-text-muted">Choisissez au moins un scénario.</p>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-display text-xl text-text">
+            <p className="text-h3 font-semibold text-text">
               {chosen.length > 1 ? `${String(chosen.length)} scénarios combinés` : first.name}
             </p>
             <span className="rounded-full border border-warning/60 px-2 py-0.5 text-xs text-warning-text">
@@ -123,19 +137,6 @@ export function ScenarioTile({
           </p>
         </div>
       )}
-      {/* L'action en bas à droite de la case, comme la maquette : le titre garde toute la largeur */}
-      <div className="mt-auto flex justify-end pt-4">
-        <Button
-          variant="secondary"
-          size="sm"
-          icon={<Settings2 size={14} aria-hidden="true" />}
-          onClick={() => {
-            setIsOpen(true);
-          }}
-        >
-          Paramètres
-        </Button>
-      </div>
       <SidePanel open={isOpen} onOpenChange={setIsOpen} title="Paramètres du scénario">
         <Tabs<DrawerTab>
           label="Origines des scénarios"
