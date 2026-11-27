@@ -6,6 +6,7 @@ import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
 import type { OrderResponse } from "@/shared/lib/api/generated/core-api";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
+import { CardHint } from "@/shared/ui/CardHint";
 import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 
@@ -29,9 +30,20 @@ function CancelOrderButton({ order }: { order: OrderResponse }) {
         cancel.mutate({ orderId: order.id });
       }}
     >
-      Annuler
+      <span className="sr-only">Annuler</span>
     </Button>
   );
+}
+
+/** L'explication d'un statut et l'échéance d'un ordre actif, en une phrase ; rien s'il n'y en a pas. */
+function statusHintOf(order: OrderResponse, timezone: string): string | null {
+  const parts = [
+    order.statusDetail,
+    order.expiresAt !== null && isActive(order.status)
+      ? `Expire le ${formatDateTime(order.expiresAt, timezone)}.`
+      : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length === 0 ? null : parts.join(" ");
 }
 
 /** Un prix aux décimales du pas de l'instrument (« 191,60 »), ou tel quel si le pas est inconnu. */
@@ -150,15 +162,12 @@ function columns(
       key: "status",
       header: "Statut",
       render: (order) => (
-        <span className="flex flex-col items-start gap-1">
+        // Le statut toujours écrit ; son explication et l'échéance derrière ⓘ, dans une ligne de
+        // 36 px (EXT-242, B.4)
+        <span className="inline-flex items-center gap-1">
           <OrderStatusBadge status={order.status} />
-          {order.statusDetail !== null && (
-            <span className="text-xs text-text-muted">{order.statusDetail}</span>
-          )}
-          {order.expiresAt !== null && isActive(order.status) && (
-            <span className="text-xs text-text-muted">
-              Expire le {formatDateTime(order.expiresAt, timezone)}
-            </span>
+          {statusHintOf(order, timezone) !== null && (
+            <CardHint title="ce statut" text={statusHintOf(order, timezone) ?? ""} />
           )}
         </span>
       ),
@@ -199,6 +208,8 @@ export function OrdersTable({
   return (
     <DataTable
       caption="Ordres du portefeuille"
+      // Lignes de 36 px : un tableau d'ordres est dense (EXT-242, B.2)
+      isDense
       columns={columns(timezone, tickSizes)}
       rows={orders}
       getRowId={(order) => order.id}

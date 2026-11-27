@@ -13,7 +13,9 @@ import { allocationCurrencyLabel, allocationSlicesOf } from "../utils/allocation
 import { AllocationBars } from "./AllocationBars";
 
 /** Assez grand pour écrire la valeur totale au centre (« 100 358,29 USD »). */
-const DONUT_SIZE = 216;
+// 180 px au plus (EXT-242, B.4) : les chiffres clés, la courbe et le haut des positions tiennent
+// dans le premier écran
+const DONUT_SIZE = 180;
 
 /**
  * Répartition d'un portefeuille par classe d'actifs (EXT-228, UI-03) : un anneau, la valeur totale

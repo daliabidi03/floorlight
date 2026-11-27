@@ -36,7 +36,9 @@ import { priceUnitOf } from "../utils/price-unit";
  * dès la tablette (EXT-226) : un nom de place sur deux lignes et son état ; sur un téléphone, la
  * variation passe sous le cours : 76 px.
  */
-const ROW_HEIGHT_PX = 68;
+// Une ligne d'un seul étage dès que la liste a la place (EXT-242, B.4 : au moins 10 lignes
+// visibles à 1 366 × 768) ; deux étages au téléphone
+const ROW_HEIGHT_PX = 36;
 const PHONE_ROW_HEIGHT_PX = 76;
 const TABLET_QUERY = "(min-width: 768px)";
 /** Lignes dessinées au-delà de l'écran, pour un défilement sans blanc. */
@@ -55,13 +57,18 @@ const SUBSCRIPTION_DELAY_MS = 150;
  * 24 px (WCAG 2.5.8).
  */
 const COLUMNS =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] @lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1.5fr)_7rem_minmax(0,1.5fr)] @[40rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,1.5fr)_7rem_minmax(0,1.4fr)_minmax(0,1.3fr)] @[52rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,1.4fr)_7rem_minmax(0,1.4fr)_minmax(0,1.2fr)_6rem] items-center gap-3 px-4";
+  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] @lg:grid-cols-[minmax(0,2fr)_7.5rem_minmax(0,1fr)_7rem] @[48rem]:grid-cols-[minmax(0,2fr)_7.5rem_minmax(0,1.1fr)_7rem_minmax(0,1.2fr)] @[60rem]:grid-cols-[minmax(0,2fr)_7.5rem_minmax(0,1.1fr)_7rem_minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-3 px-4";
 const NO_QUOTE = <span className="text-text-muted">—</span>;
 /**
  * En-têtes, chacun avec sa bulle du glossaire central (EXT-08) ; 4 colonnes cachées sur mobile, le
  * secteur et la devise sur tablette (relecture à 768 px, EXT-43 : les titres se chevauchaient).
  */
-const HEADERS: { label: string; code: GlossaryCode; className: string; column: SortColumn }[] = [
+const HEADERS: {
+  label: string;
+  code: GlossaryCode;
+  className: string;
+  column: SortColumn | null;
+}[] = [
   { label: "Instrument", code: "instrument", className: "flex", column: "NAME" },
   {
     label: "Dernier cours",
@@ -69,20 +76,21 @@ const HEADERS: { label: string; code: GlossaryCode; className: string; column: S
     className: "flex justify-end",
     column: "LAST_PRICE",
   },
+  // La source et son délai, dans leur colonne : jamais dans une bulle seule (EXT-242)
+  { label: "Source", code: "data-mode", className: "hidden @lg:flex", column: null },
   {
     label: "Variation",
     code: "price-change",
     className: "hidden justify-end @lg:flex",
     column: "DAY_CHANGE",
   },
-  { label: "Place de cotation", code: "exchange", className: "hidden @lg:flex", column: "MARKET" },
-  { label: "Secteur", code: "sector", className: "hidden @[40rem]:flex", column: "SECTOR" },
   {
-    label: "Devise",
-    code: "quote-currency",
-    className: "hidden @[52rem]:flex",
-    column: "CURRENCY",
+    label: "Place de cotation",
+    code: "exchange",
+    className: "hidden @[48rem]:flex",
+    column: "MARKET",
   },
+  { label: "Secteur", code: "sector", className: "hidden @[60rem]:flex", column: "SECTOR" },
 ];
 
 interface RowProps {
@@ -93,7 +101,10 @@ interface RowProps {
   timezone: string;
 }
 
-/** Une ligne : nom et symbole, dernier cours en direct, variation, place et son état, secteur. */
+/**
+ * Une ligne : nom et symbole, dernier cours en direct et son unité, source et délai, variation,
+ * place et son état, secteur ; sur un seul étage de 36 px dès que la liste a la place (EXT-242).
+ */
 const InstrumentRow = memo(function InstrumentRow({
   instrument,
   live,
@@ -101,53 +112,70 @@ const InstrumentRow = memo(function InstrumentRow({
   feedStatus,
   timezone,
 }: RowProps) {
+  const freshness =
+    live === undefined
+      ? null
+      : quoteFreshness(instrument, live.quote, feedStatus?.realDelayed, timezone).short;
+  const source =
+    live === undefined ? null : (
+      <>
+        <QuoteSourceMark
+          source={live.quote.source}
+          provider={instrument.quoteProvider}
+          platformSource={feedStatus?.source}
+        />
+        <span className="min-w-0 truncate">{freshness}</span>
+      </>
+    );
   return (
     <>
-      <span role="cell" className="flex min-w-0 items-center gap-3">
+      <span role="cell" className="flex min-w-0 items-center gap-3 @lg:gap-2">
         <InstrumentLogo
           logoUrl={instrument.logoUrl}
           name={instrument.name}
           symbol={instrument.symbol}
-          size="row"
+          size="inline"
           isPaced
         />
-        <span className="flex min-w-0 flex-col">
+        {/* Sur une ligne dès que la liste a la place : le nom, puis le symbole */}
+        <span className="flex min-w-0 flex-col @lg:flex-row @lg:items-baseline @lg:gap-2">
           <Link
             to={`/markets/${instrument.symbol}`}
-            className="truncate font-medium text-text hover:text-accent-text"
+            // 24 px de haut au moins : une cible tactile dans une ligne de 36 px (WCAG 2.5.8)
+            className="block min-w-12 truncate leading-6 font-medium text-text hover:text-accent-text"
           >
             {/* Le nom glisse jusqu'au titre de la fiche (élément partagé, docs/02 §8 bis) */}
             <ViewTransition name={instrumentTransitionName(instrument.symbol)}>
               <span>{instrument.name}</span>
             </ViewTransition>
           </Link>
-          <span className="flex items-center gap-2">
-            <span className="font-numeric text-sm text-text-muted">{instrument.symbol}</span>
+          <span className="flex shrink-0 items-center gap-2">
+            <span className="font-numeric text-sm text-text-muted @lg:text-xs">
+              {instrument.symbol}
+            </span>
             {!instrument.isTradable && <NonTradableBadge />}
           </span>
         </span>
       </span>
       <span role="cell" className="flex min-w-0 flex-col items-end gap-0.5 text-right">
         {live === undefined ? (
-          NO_QUOTE
+          // Sans cours, l'unité reste dite : la colonne « Devise » n'existe plus (EXT-242)
+          <span className="whitespace-nowrap">
+            {NO_QUOTE}{" "}
+            <span className="font-numeric text-xs text-text-muted">{priceUnitOf(instrument)}</span>
+          </span>
         ) : (
           <>
             <span className="whitespace-nowrap">
-              <LivePrice live={live} tickSize={instrument.tickSize} />
-              {/* Sans colonne « Devise » (liste étroite), la devise suit le cours */}
-              <span className="font-numeric text-xs text-text-muted @[52rem]:hidden">
+              <LivePrice live={live} tickSize={instrument.tickSize} />{" "}
+              {/* L'unité suit toujours le cours : un indice en points, sinon sa devise */}
+              <span className="font-numeric text-xs text-text-muted">
                 {priceUnitOf(instrument)}
               </span>
             </span>
-            <span className="flex max-w-full min-w-0 items-center gap-1 text-sm whitespace-nowrap text-text-muted">
-              <QuoteSourceMark
-                source={live.quote.source}
-                provider={instrument.quoteProvider}
-                platformSource={feedStatus?.source}
-              />
-              <span className="min-w-0 truncate">
-                {quoteFreshness(instrument, live.quote, feedStatus?.realDelayed, timezone).short}
-              </span>
+            {/* Au téléphone, la source et la variation sous le cours */}
+            <span className="flex max-w-full min-w-0 items-center gap-1 text-sm whitespace-nowrap text-text-muted @lg:hidden">
+              {source}
             </span>
             <span className="@lg:hidden">
               <PriceChange quote={live.quote} />
@@ -155,24 +183,30 @@ const InstrumentRow = memo(function InstrumentRow({
           </>
         )}
       </span>
+      <span
+        role="cell"
+        className="hidden min-w-0 items-center gap-1 text-sm whitespace-nowrap text-text-muted @lg:flex"
+      >
+        {source ?? NO_QUOTE}
+      </span>
       <span role="cell" className="hidden text-right text-sm @lg:block">
         {live === undefined ? NO_QUOTE : <PriceChange quote={live.quote} />}
       </span>
-      {/* Le nom de la place en entier, sur deux lignes au plus (jamais coupé, règle n° 1) */}
-      <span role="cell" className="hidden min-w-0 flex-col items-start gap-1 @lg:flex">
-        <span className="max-w-full text-sm leading-5 break-words">
+      {/* La place en entier, sur deux lignes au plus, jamais coupée (règle n° 1) ; son état de
+          séance quand la liste a la place : il est le même pour toutes les valeurs de la place,
+          et la barre du haut, la fiche de la place et celle de l'instrument le disent (EXT-242) */}
+      <span role="cell" className="hidden min-w-0 items-center gap-2 @[48rem]:flex">
+        <span className="min-w-0 text-xs leading-[1.4] break-words">
           {market?.name ?? instrument.marketCode}
         </span>
-        {market !== undefined && <SessionStateBadge state={market.sessionState} />}
+        {market !== undefined && (
+          <span className="hidden shrink-0 @[60rem]:inline-flex">
+            <SessionStateBadge state={market.sessionState} />
+          </span>
+        )}
       </span>
-      <span
-        role="cell"
-        className="hidden min-w-0 text-sm leading-5 hyphens-auto text-text-muted @[40rem]:line-clamp-2"
-      >
+      <span role="cell" className="hidden min-w-0 truncate text-sm text-text-muted @[60rem]:block">
         {instrument.sectorLabel ?? ASSET_CLASS_LABELS[instrument.assetClass].singular}
-      </span>
-      <span role="cell" className="hidden font-numeric text-sm @[52rem]:block">
-        {priceUnitOf(instrument)}
       </span>
     </>
   );
@@ -261,15 +295,19 @@ export function InstrumentList({
               <span
                 key={header.code}
                 role="columnheader"
-                aria-sort={ariaSortOf(sort, header.column)}
+                aria-sort={header.column === null ? undefined : ariaSortOf(sort, header.column)}
                 className={`items-center gap-1 ${header.className}`}
               >
-                <SortHeader
-                  label={header.label}
-                  column={header.column}
-                  sort={sort}
-                  onChange={onSortChange}
-                />
+                {header.column === null ? (
+                  header.label
+                ) : (
+                  <SortHeader
+                    label={header.label}
+                    column={header.column}
+                    sort={sort}
+                    onChange={onSortChange}
+                  />
+                )}
                 <InfoBubble code={header.code} label={header.label} />
               </span>
             ))}

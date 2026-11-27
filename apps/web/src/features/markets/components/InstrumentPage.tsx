@@ -1,4 +1,4 @@
-import { ViewTransition } from "react";
+import { useRef, ViewTransition } from "react";
 import { Link, useParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
@@ -17,6 +17,7 @@ import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { Tabs } from "@/shared/ui/Tabs";
 import type { TabItem } from "@/shared/ui/Tabs";
 import { TermLabel } from "@/shared/ui/TermLabel";
+import { useIsOnScreen } from "@/shared/lib/use-is-on-screen";
 import { useUrlTab } from "@/shared/lib/use-url-tab";
 
 import { useInstrumentSheet } from "../hooks/useInstrumentSheet";
@@ -160,10 +161,13 @@ export function InstrumentPage() {
   const problem = sheet.error === null ? null : toProblem(sheet.error);
   const canUseAi = hasPermission(AI_PERMISSION);
   const [tab, selectTab] = useUrlTab(canUseAi ? ALL_TABS : TABS_WITHOUT_AI);
+  // Le cours de la rangée collée attend que l'en-tête, qui le montre déjà, sorte de l'écran
+  const header = useRef<HTMLElement>(null);
+  const isHeaderOnScreen = useIsOnScreen(header);
 
   return (
     <div className="flex flex-col gap-6">
-      <BackLink to="/markets" label="Tous les marchés" />
+      {sheet.instrument === null && <BackLink to="/markets" label="Tous les marchés" />}
       {/* Sans fiche (chargement, erreur), la page garde un en-tête : le symbole demandé (EXT-87) */}
       {sheet.instrument === null && <PageHeader title={symbol} isEntityTitle />}
       {sheet.isLoading && (
@@ -192,48 +196,51 @@ export function InstrumentPage() {
       )}
       {sheet.instrument !== null && (
         <>
-          <header data-page-header="" className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex flex-col gap-2">
-              <p className="flex flex-wrap items-center gap-x-1 text-sm text-text-muted">
-                <TermLabel
-                  label={ASSET_CLASS_LABELS[sheet.instrument.assetClass].singular}
-                  code={ASSET_CLASS_GLOSSARY_CODES[sheet.instrument.assetClass]}
-                />
-                ·
-                <TermLabel label={sheet.instrument.market.name} code="exchange" />
-              </p>
-              <h1 data-entity-title="" className="flex flex-wrap items-center gap-3 text-2xl">
+          {/* L'en-tête sur deux lignes et l'objectif (EXT-242, B.4) : le retour, la nature et la
+              place ; puis le logo, le nom, le symbole, le cours (32 px, une seule fois au premier
+              écran) et l'état de la séance */}
+          <header ref={header} data-page-header="" className="flex flex-col gap-1">
+            <p className="flex flex-wrap items-center gap-x-2 text-xs text-text-muted">
+              <BackLink to="/markets" label="Tous les marchés" />
+              <span aria-hidden="true">·</span>
+              <TermLabel
+                label={ASSET_CLASS_LABELS[sheet.instrument.assetClass].singular}
+                code={ASSET_CLASS_GLOSSARY_CODES[sheet.instrument.assetClass]}
+              />
+              ·
+              <TermLabel label={sheet.instrument.market.name} code="exchange" />
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <h1 data-entity-title="" className="flex min-w-0 items-center gap-2 text-xl">
                 <InstrumentLogo
                   logoUrl={sheet.instrument.logoUrl}
                   name={sheet.instrument.name}
                   symbol={sheet.instrument.symbol}
-                  size="header"
+                  size="row"
                 />
                 <ViewTransition name={instrumentTransitionName(sheet.instrument.symbol)}>
-                  <span>{sheet.instrument.name}</span>
+                  <span className="min-w-0">{sheet.instrument.name}</span>
                 </ViewTransition>
-                <span className="font-numeric text-base text-text-muted">
+                <span className="font-numeric text-sm text-text-muted">
                   {sheet.instrument.symbol}
                 </span>
               </h1>
               <InstrumentBarQuote instrument={sheet.instrument} isLarge />
-              <PagePurpose />
-              <span className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1">
-                  <SessionStateBadge state={sheet.instrument.market.sessionState} />
-                  <InfoBubble
-                    code={SESSION_STATE_GLOSSARY_CODES[sheet.instrument.market.sessionState]}
-                    label={SESSION_STATE_LABELS[sheet.instrument.market.sessionState]}
-                  />
-                </span>
-                {!sheet.instrument.isTradable && (
-                  <span className="inline-flex items-center gap-1">
-                    <NonTradableBadge />
-                    <InfoBubble code="stock-index" label="Non négociable" />
-                  </span>
-                )}
+              <span className="inline-flex items-center gap-1">
+                <SessionStateBadge state={sheet.instrument.market.sessionState} />
+                <InfoBubble
+                  code={SESSION_STATE_GLOSSARY_CODES[sheet.instrument.market.sessionState]}
+                  label={SESSION_STATE_LABELS[sheet.instrument.market.sessionState]}
+                />
               </span>
+              {!sheet.instrument.isTradable && (
+                <span className="inline-flex items-center gap-1">
+                  <NonTradableBadge />
+                  <InfoBubble code="stock-index" label="Non négociable" />
+                </span>
+              )}
             </div>
+            <PagePurpose className="text-sm" hasImage={false} />
           </header>
           <Tabs
             label="Parties de la fiche"
@@ -242,7 +249,9 @@ export function InstrumentPage() {
             stickyTopClassName="top-2"
             // L'instrument, son cours et ses actions restent à portée pendant le défilement (EXT-230)
             isAsideAlwaysShown
-            aside={<InstrumentStickyBar instrument={sheet.instrument} />}
+            aside={
+              <InstrumentStickyBar instrument={sheet.instrument} isQuoteShown={!isHeaderOnScreen} />
+            }
             items={instrumentTabs(sheet.instrument, canUseAi)}
           />
         </>

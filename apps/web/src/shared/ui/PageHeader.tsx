@@ -55,6 +55,8 @@ interface PageHeaderProps {
   iconTone?: CardIconTone;
   /** Le fil d'Ariane d'un espace de travail : gardé s'il mène à une page parente. */
   trail?: readonly Crumb[];
+  /** Une indication sur la ligne d'objectif, dans l'application (EXT-242). */
+  note?: ReactNode;
 }
 
 /**
@@ -80,6 +82,7 @@ export function PageHeader({
   icon,
   iconTone,
   trail,
+  note,
 }: PageHeaderProps) {
   const Heading = headingLevel === 1 ? "h1" : "h3";
   const [element, headerWidth] = useElementWidth<HTMLElement>(0);
@@ -105,6 +108,7 @@ export function PageHeader({
         assistant={assistant}
         isEntityTitle={isEntityTitle}
         purpose={purpose}
+        note={note}
         hasImage={!isDataFirst}
       >
         {children}

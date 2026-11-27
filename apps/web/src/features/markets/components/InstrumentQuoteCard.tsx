@@ -18,8 +18,11 @@ import { priceUnitOf } from "../utils/price-unit";
 export function InstrumentQuoteCard({
   instrument,
   hasDayFigures = true,
+  hasPrice = true,
 }: {
   instrument: InstrumentDetail;
+  /** Faux dans l'Aperçu : le cours est déjà dans l'en-tête, une seule fois au premier écran (EXT-242). */
+  hasPrice?: boolean;
   /**
    * Faux dans l'Aperçu (EXT-230) : les chiffres de la séance y forment une rangée sous le graphique
    * (`DayStatsRow`) ; la carte garde le dernier cours, sa variation, son heure et sa fraîcheur.
@@ -62,16 +65,22 @@ export function InstrumentQuoteCard({
         )
       }
     >
-      <p className="flex flex-wrap items-center gap-x-4 text-sm text-text-muted">
-        <TermLabel label="Dernier cours" code="last-price" />
-        <TermLabel label="Variation depuis la clôture précédente" code="price-change" />
-      </p>
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <p className="text-2xl text-text" aria-live="off">
-          <LivePrice live={live} tickSize={instrument.tickSize} />{" "}
-          <span className="text-base text-text-muted">{priceUnitOf(instrument)}</span>
+      {hasPrice && (
+        <p className="flex flex-wrap items-center gap-x-4 text-sm text-text-muted">
+          <TermLabel label="Dernier cours" code="last-price" />
+          <TermLabel label="Variation depuis la clôture précédente" code="price-change" />
         </p>
-        <PriceChange quote={quote} />
+      )}
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+        {hasPrice && (
+          <>
+            <p className="text-2xl text-text" aria-live="off">
+              <LivePrice live={live} tickSize={instrument.tickSize} />{" "}
+              <span className="text-base text-text-muted">{priceUnitOf(instrument)}</span>
+            </p>
+            <PriceChange quote={quote} />
+          </>
+        )}
         <p className="text-sm text-text-muted">
           Mis à jour à{" "}
           <time dateTime={quote.generatedAt} className="font-numeric">

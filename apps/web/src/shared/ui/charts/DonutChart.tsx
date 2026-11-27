@@ -36,6 +36,8 @@ interface DonutChartProps {
 }
 
 const DEFAULT_SIZE = 168;
+/** Jusqu'à cette taille, la valeur du centre passe en 14 px. */
+const COMPACT_RING_PX = 180;
 const RING_WIDTH = 22;
 /** L'espace de surface entre deux parts (skill dataviz : 2 px). */
 const SLICE_GAP = 2;
@@ -123,7 +125,15 @@ export function DonutChart({
             })}
           </svg>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="font-numeric text-lg text-text">{shown?.valueText ?? totalText}</span>
+            {/* Un anneau de 180 px ou moins (EXT-242) : la valeur en 14 px tient dans le trou */}
+            <span
+              className={classNames(
+                "font-numeric text-text",
+                size <= COMPACT_RING_PX ? "text-base" : "text-lg",
+              )}
+            >
+              {shown?.valueText ?? totalText}
+            </span>
             <span className="max-w-[60%] text-xs text-text-muted">
               {shown?.label ?? totalLabel}
             </span>

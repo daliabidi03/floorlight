@@ -81,12 +81,9 @@ export function MarketsPage() {
         trail={[{ label: "Salle de marché" }, { label: "Marchés" }]}
         icon={<ChartCandlestick size={30} />}
         title="Les marchés"
-        badges={
-          <>
-            {status !== null && <DataModeBadge status={status} />}
-            <LastUpdateNote status={status} />
-          </>
-        }
+        {...(status === null ? {} : { badges: <DataModeBadge status={status} /> })}
+        // L'heure des cours sur la ligne d'objectif : les actions tiennent sur la ligne du titre
+        note={<LastUpdateNote status={status} />}
         actions={
           <>
             {!isShowingSimulated && (
@@ -126,10 +123,11 @@ export function MarketsPage() {
       />
       {/* Les phrases d'explication des cartes passent derrière ⓘ (EXT-231 : moins de prose) */}
       <QuietCardsContext value={true}>
-        <div className="grid gap-6 xl:grid-cols-12">
+        {/* Le catalogue d'abord, sur 9 colonnes ; la veille plus étroite à droite (EXT-242, B.4) */}
+        <div className="grid gap-4 xl:grid-cols-12">
           <section
             aria-label="Exploration des marchés"
-            className={classNames("min-w-0 rounded-card p-4 sm:p-6 xl:col-span-8", surface)}
+            className={classNames("min-w-0 rounded-card p-(--card-padding) xl:col-span-9", surface)}
           >
             <Tabs
               label="Rubriques des marchés"
@@ -164,7 +162,7 @@ export function MarketsPage() {
               ]}
             />
           </section>
-          <div className="min-w-0 xl:col-span-4">
+          <div className="min-w-0 xl:col-span-3">
             <MarketIntelligence
               gainers={gainers}
               losers={losers}

@@ -54,9 +54,11 @@ test.describe("écran Trader (interface seule)", () => {
       "Ordre bloqué par une limite de risque",
     );
     await expect(page.getByRole("button", { name: "Acheter 10 KO" })).toBeDisabled();
-    await expect(page.getByRole("table", { name: "Ordres du portefeuille" })).toContainText(
-      "Le cours n'a pas encore atteint votre limite.",
-    );
+    // Le statut reste écrit ; son explication est derrière ⓘ (EXT-242, B.4)
+    const orders = page.getByRole("table", { name: "Ordres du portefeuille" });
+    await expect(orders).toContainText("En attente");
+    await orders.getByRole("button", { name: "C'est quoi : ce statut" }).first().click();
+    await expect(page.getByText(/Le cours n'a pas encore atteint votre limite\./)).toBeVisible();
     await expectNoAccessibilityViolation(page);
   });
 });

@@ -23,6 +23,7 @@ export function WorkspaceHeader({
   actions,
   isEntityTitle = false,
   purpose,
+  note,
   isCompact = false,
 }: {
   trail: readonly Crumb[];
@@ -35,6 +36,8 @@ export function WorkspaceHeader({
   actions?: ReactNode;
   isEntityTitle?: boolean;
   purpose?: string;
+  /** Une indication sur la ligne d'objectif (EXT-242) ; ailleurs qu'en application, après les pastilles. */
+  note?: ReactNode;
   /**
    * L'en-tête resserré des espaces de travail de l'Intelligence Lab (ADR-104 D6) : titre à 28 px,
    * pastille d'icône de 44 px (icône de 22 px).
@@ -61,6 +64,7 @@ export function WorkspaceHeader({
         {...(description === undefined ? {} : { description })}
         {...(actions === undefined ? {} : { actions })}
         {...(purpose === undefined ? {} : { purpose })}
+        note={note}
       />
     );
   }
@@ -92,7 +96,16 @@ export function WorkspaceHeader({
         hasActionsBesideFromXl
         isEntityTitle={isEntityTitle}
         isCompactTitle={isCompact}
-        {...(badges === undefined ? {} : { badges })}
+        {...(badges === undefined && note === undefined
+          ? {}
+          : {
+              badges: (
+                <>
+                  {badges}
+                  {note}
+                </>
+              ),
+            })}
         {...(description === undefined ? {} : { description })}
         {...(actions === undefined ? {} : { actions })}
         {...(purpose === undefined ? {} : { purpose })}
