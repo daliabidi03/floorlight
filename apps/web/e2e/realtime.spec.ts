@@ -11,7 +11,7 @@ const SAMPLES = 10;
 
 /**
  * Relève, dans le navigateur, le délai entre la génération de chaque prix (data-generated-at,
- * horodatage du moteur de marché) et son affichage dans la carte « Cotation ».
+ * horodatage du moteur de marché) et son affichage dans l'en-tête de la fiche.
  */
 async function measureDisplayDelays(card: Locator, samples: number): Promise<number[]> {
   return card.evaluate(
@@ -63,7 +63,12 @@ test.describe("cotations en temps réel sur la plateforme démarrée", () => {
       "Le marché doit bouger : lancer la plateforme avec MARKET_SESSION_HOURS=ignored hors séance",
     ).toBeVisible();
 
-    const delays = await measureDisplayDelays(card, SAMPLES);
+    // Le cours s'affiche une seule fois au premier écran, dans l'en-tête de la fiche (EXT-242) ;
+    // la carte « Cotation » garde son heure et sa provenance
+    const delays = await measureDisplayDelays(
+      page.locator('[data-instrument-quote="header"]'),
+      SAMPLES,
+    );
 
     testInfo.annotations.push({
       type: "NFR-01",

@@ -57,7 +57,7 @@ const SUBSCRIPTION_DELAY_MS = 150;
  * 24 px (WCAG 2.5.8).
  */
 const COLUMNS =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] @lg:grid-cols-[minmax(0,1.6fr)_7.5rem_minmax(0,1.2fr)_5.5rem] @[48rem]:grid-cols-[minmax(0,1.6fr)_7.5rem_minmax(0,1.3fr)_5.5rem_minmax(0,1.3fr)] @[60rem]:grid-cols-[minmax(0,1.6fr)_7.5rem_minmax(0,1.3fr)_5.5rem_minmax(0,1.3fr)_minmax(0,1.1fr)] items-center gap-3 px-4";
+  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] @lg:grid-cols-[minmax(0,1.6fr)_7.5rem_minmax(0,1.2fr)_7rem] @[48rem]:grid-cols-[minmax(0,1.6fr)_7.5rem_minmax(0,1.3fr)_7rem_minmax(0,1.3fr)] @[60rem]:grid-cols-[minmax(0,1.6fr)_7.5rem_minmax(0,1.3fr)_7rem_minmax(0,1.3fr)_minmax(0,1.1fr)] items-center gap-3 px-4";
 const NO_QUOTE = <span className="text-text-muted">—</span>;
 /**
  * En-têtes, chacun avec sa bulle du glossaire central (EXT-08) ; 4 colonnes cachées sur mobile, le
@@ -141,7 +141,8 @@ const InstrumentRow = memo(function InstrumentRow({
         <span className="flex min-w-0 flex-col @lg:flex-row @lg:items-baseline @lg:gap-2">
           <Link
             to={`/markets/${instrument.symbol}`}
-            className="min-w-0 truncate font-medium text-text hover:text-accent-text"
+            // 24 px de haut au moins : une cible tactile dans une ligne de 36 px (WCAG 2.5.8)
+            className="block min-w-0 truncate leading-6 font-medium text-text hover:text-accent-text"
           >
             {/* Le nom glisse jusqu'au titre de la fiche (élément partagé, docs/02 §8 bis) */}
             <ViewTransition name={instrumentTransitionName(instrument.symbol)}>

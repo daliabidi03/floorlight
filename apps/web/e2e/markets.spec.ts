@@ -21,6 +21,9 @@ function instrumentsText(count: number): RegExp {
   return new RegExp(`^${digits} instruments?$`);
 }
 
+/** Lignes dessinées au plus par la liste virtuelle : moins de la moitié des 100 reçues. */
+const VIRTUAL_ROWS_MAX = 45;
+
 test.describe("marchés sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
@@ -95,17 +98,18 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(table.getByText("Euronext Paris").first()).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("marches.png"), fullPage: true });
 
-    // Liste virtuelle : 100 instruments reçus, une vingtaine de lignes dessinées ; la page
-    // suivante arrive quand la fin approche
+    // Liste virtuelle : 100 instruments reçus, seules les lignes du cadre et leur marge dessinées
+    // (une quarantaine depuis les lignes de 36 px, EXT-242 ; une vingtaine avec celles de 68) ; la
+    // page suivante arrive quand la fin approche
     await expect(page.getByText(/^100 affichés sur 1\s105/)).toBeVisible();
-    expect(await table.getByRole("row").count()).toBeLessThan(30);
+    expect(await table.getByRole("row").count()).toBeLessThan(VIRTUAL_ROWS_MAX);
     // La liste défile dans son cadre (EXT-226) : on fait défiler le cadre jusqu'à sa fin
     await table.evaluate((element) => {
       const frame = element.parentElement;
       frame?.scrollTo(0, frame.scrollHeight);
     });
     await expect(page.getByText(/^200 affichés sur 1\s105/)).toBeVisible();
-    expect(await table.getByRole("row").count()).toBeLessThan(30);
+    expect(await table.getByRole("row").count()).toBeLessThan(VIRTUAL_ROWS_MAX);
 
     // Recherche filtrée par le serveur : sans accents ni majuscules, dans le symbole ou le nom
     await page.getByLabel("Rechercher un instrument").fill("PETROLE");
