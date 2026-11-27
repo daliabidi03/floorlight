@@ -28,8 +28,9 @@ const SIZES = [
   { width: 1280, height: 720 },
   { width: 390, height: 844 },
 ];
-// Captures avant et après côte à côte, à 1 366 × 768 et à 390 px (partie B, chaque PR)
-const CAPTURE_WIDTHS = new Set([1366, 390]);
+// Captures avant et après côte à côte, à 1 366 × 768 et à 390 px (partie B, chaque PR) ; à
+// 1 280 × 720 aussi, le projecteur de la soutenance, pour le jury (partie C)
+const CAPTURE_WIDTHS = new Set([1366, 1280, 390]);
 // Le temps qu'une page lise ses données et que les blocs différés arrivent
 const SETTLE_MS = 2_500;
 const ROLE_TIMEOUT_MS = 25 * 60_000;
