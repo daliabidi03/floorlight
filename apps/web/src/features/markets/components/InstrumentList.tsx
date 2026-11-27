@@ -191,10 +191,18 @@ const InstrumentRow = memo(function InstrumentRow({
       <span role="cell" className="hidden text-right text-sm @lg:block">
         {live === undefined ? NO_QUOTE : <PriceChange quote={live.quote} />}
       </span>
-      {/* La place et son état de séance, sur une ligne */}
+      {/* La place en entier, sur deux lignes au plus, jamais coupée (règle n° 1) ; son état de
+          séance quand la liste a la place : il est le même pour toutes les valeurs de la place,
+          et la barre du haut, la fiche de la place et celle de l'instrument le disent (EXT-242) */}
       <span role="cell" className="hidden min-w-0 items-center gap-2 @[48rem]:flex">
-        <span className="min-w-0 truncate text-sm">{market?.name ?? instrument.marketCode}</span>
-        {market !== undefined && <SessionStateBadge state={market.sessionState} />}
+        <span className="min-w-0 text-xs leading-tight break-words">
+          {market?.name ?? instrument.marketCode}
+        </span>
+        {market !== undefined && (
+          <span className="hidden shrink-0 @[60rem]:inline-flex">
+            <SessionStateBadge state={market.sessionState} />
+          </span>
+        )}
       </span>
       <span role="cell" className="hidden min-w-0 truncate text-sm text-text-muted @[60rem]:block">
         {instrument.sectorLabel ?? ASSET_CLASS_LABELS[instrument.assetClass].singular}
