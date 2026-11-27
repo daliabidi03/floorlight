@@ -44,8 +44,12 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
 
     await expect(page.getByText("Clients actifs sur 30 jours")).toBeVisible();
     const orders = page.getByRole("region", { name: "Ordres passés par jour" });
+    // Le graphique, ou la ligne qui le remplace quand la période n'a aucun ordre (EXT-242 : la base
+    // de démonstration n'a aucun client réel, ADR-109 D20)
     await expect(
-      orders.getByRole("group", { name: "Graphique : ordres passés par jour" }),
+      orders
+        .getByRole("group", { name: "Graphique : ordres passés par jour" })
+        .or(orders.getByText("Aucun ordre sur la période")),
     ).toBeVisible();
     await orders.getByText("Voir les données").click();
     await expect(orders.getByRole("table", { name: "Ordres passés par jour" })).toBeVisible();
@@ -114,8 +118,19 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
     await page.goto("/admin/statistics");
     await page.getByRole("tab", { name: "Clients et performances" }).click();
 
+    // Toute plateforme a les clients de démonstration de « task seed » ; la page s'ouvre sur les
+    // clients réels (EXT-241), qu'une base de démonstration n'a pas (ADR-109 D20) : on les demande
+    const demo = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === "/api/v1/admin/client-performances" &&
+        url.searchParams.get("population") === "DEMO"
+      );
+    });
+    await page.getByLabel("Clients", { exact: true }).selectOption("DEMO");
+    await page.getByRole("button", { name: "Filtrer" }).click();
+    expect((await demo).ok()).toBe(true);
     const table = page.getByRole("table", { name: "Clients et leurs performances" });
-    // Toute plateforme a au moins le client de démonstration de « task seed »
     await expect(table.getByRole("row").nth(1)).toBeVisible();
     const withPortfolio = table
       .getByRole("button", { name: /^Voir les portefeuilles de / })
