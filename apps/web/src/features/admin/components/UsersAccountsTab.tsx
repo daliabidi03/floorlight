@@ -16,6 +16,7 @@ import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { parseTableView, useTableState } from "@/shared/lib/table-state";
 import { AdminTable, type AdminTableColumn } from "@/shared/ui/AdminTable";
 import { ActiveFilterChips } from "@/shared/ui/ActiveFilterChips";
+import { CardHint } from "@/shared/ui/CardHint";
 import { ColumnPicker } from "@/shared/ui/ColumnPicker";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -197,18 +198,28 @@ export function UsersAccountsTab() {
 
   return (
     <div className="flex flex-col gap-4">
+      {/* Recherche, vues, colonnes et export sur une ligne (EXT-242, B.4) : l'aide de la recherche
+          derrière ⓘ, une indication courte dans le champ */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-        <TextField
-          label="Rechercher un compte"
-          type="search"
-          value={filters.query}
-          maxLength={100}
-          onChange={(event) => {
-            table.setFilters({ ...filters, query: event.target.value });
-          }}
-          hint="Partie du pseudonyme, ou adresse e-mail complète (les e-mails sont chiffrés)."
-          className="lg:w-96"
-        />
+        <div className="flex items-end gap-1 lg:w-96">
+          <TextField
+            label="Rechercher un compte"
+            type="search"
+            value={filters.query}
+            maxLength={100}
+            onChange={(event) => {
+              table.setFilters({ ...filters, query: event.target.value });
+            }}
+            placeholder="Pseudonyme, ou e-mail complet"
+            className="min-w-0 flex-1"
+          />
+          <span className="pb-1.5">
+            <CardHint
+              title="la recherche d'un compte"
+              text="Partie du pseudonyme, ou adresse e-mail complète : les e-mails sont chiffrés, une partie d'adresse ne se cherche pas."
+            />
+          </span>
+        </div>
         <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
           <SavedViewsMenu
             screen="ADMIN_USERS"
