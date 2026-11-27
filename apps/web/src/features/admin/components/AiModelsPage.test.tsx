@@ -194,6 +194,22 @@ describe("Modèles d'IA (ADM-07)", () => {
     });
   });
 
+  it("met la version active en tête, même reçue après les autres (EXT-242)", async () => {
+    stubModels({
+      "GET /api/v1/ai/asset-score-models": () =>
+        jsonResponse(200, [
+          fakeAssetScoreModel({ id: "a3", version: 3, isActive: false }),
+          fakeAssetScoreModel({ id: "a2", version: 2, isActive: false }),
+          fakeAssetScoreModel(),
+        ]),
+    });
+    await renderAppAt("/admin/ai-models");
+
+    const table = await screen.findByRole("table", { name: "Versions du score des actifs" });
+    const firstRow = within(table).getAllByRole("row")[1];
+    expect(firstRow).toHaveTextContent("Active");
+  });
+
   it("lance un entraînement du score et en suit la progression", async () => {
     const start = vi.fn<FakeHandler>(() =>
       jsonResponse(202, fakeAiJob({ status: "QUEUED", progress: 0, message: "En attente" })),

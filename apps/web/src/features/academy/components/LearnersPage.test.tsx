@@ -102,6 +102,14 @@ describe("Suivi des apprenants (ADR-027 D5)", () => {
     expect(router.state.location.search).toContain("comptes=tous");
   });
 
+  it("sans apprenant, le dit en une ligne avec le mot du formateur, pas « client » (EXT-242)", async () => {
+    platform({ "GET /api/v1/learners": () => jsonResponse(200, { learners: [] }) });
+    await renderAppAt("/academy/learners");
+
+    expect(await screen.findByText("Chaque apprenant inscrit apparaît ici.")).toBeInTheDocument();
+    expect(screen.queryByText(/client inscrit/)).toBeNull();
+  });
+
   it("montre les indicateurs de core-api, filtre par activité, compte les résultats et exporte (EXT-239 § 7)", async () => {
     platform();
     await renderAppAt("/academy/learners");

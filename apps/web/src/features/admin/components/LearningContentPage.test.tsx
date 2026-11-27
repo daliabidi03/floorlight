@@ -45,6 +45,9 @@ describe("Contenus pédagogiques : la liste (ADM-03, ADR-027)", () => {
     expect(within(table).getByText("Une ancienne leçon").closest("tr")).toHaveTextContent(
       "Archivée",
     );
+    // La version dans sa colonne, pas collée à la date (jury d'EXT-242)
+    expect(within(table).getByRole("columnheader", { name: /Version/ })).toBeInTheDocument();
+    expect(draft.closest("tr")).not.toHaveTextContent("· version");
   });
 
   it("cherche sans accents et filtre par état", async () => {

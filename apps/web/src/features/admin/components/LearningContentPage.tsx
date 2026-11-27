@@ -94,9 +94,18 @@ export function LearningContentPage() {
     {
       key: "updatedAt",
       header: "Modifiée le",
-      render: (row) => `${formatDateTime(row.updatedAt)} · version ${String(row.version)}`,
+      // La date seule ; la version dans sa colonne (jury d'EXT-242 : « · version 1 » passait à la ligne)
+      render: (row) => <span className="whitespace-nowrap">{formatDateTime(row.updatedAt)}</span>,
       sortValue: (row) => row.updatedAt,
       csvValue: (row) => row.updatedAt,
+    },
+    {
+      key: "version",
+      header: "Version",
+      isNumeric: true,
+      render: (row) => row.version,
+      sortValue: (row) => row.version,
+      csvValue: (row) => String(row.version),
     },
     {
       key: "order",
