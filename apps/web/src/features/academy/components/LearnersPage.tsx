@@ -331,7 +331,7 @@ export function LearnersPage() {
         <p aria-live="polite" className="text-sm text-text">
           {learners === null
             ? "Chargement…"
-            : `${formatNumber(shown.length, 0)} ${shown.length > 1 ? "apprenants affichés" : "apprenant affiché"}${isFiltered ? ` sur ${formatNumber(learners.length, 0)}` : ""}, le plus récemment actif en tête ; l'export reprend ces lignes.`}
+            : `${formatNumber(shown.length, 0)} ${shown.length > 1 ? "apprenants affichés" : "apprenant affiché"}${isFiltered ? ` sur ${formatNumber(learners.length, 0)}` : ""}${includeTrialAccounts ? "" : ", hors démos et essais"}, le plus récemment actif en tête ; l'export reprend ces lignes.`}
         </p>
         {learners === null && error === null ? (
           <Skeleton className="h-72 w-full" />
