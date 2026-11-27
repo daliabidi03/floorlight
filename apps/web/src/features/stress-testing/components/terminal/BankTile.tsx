@@ -56,11 +56,12 @@ export function BankTile({
           variant="secondary"
           size="sm"
           icon={<ArrowLeftRight size={14} aria-hidden="true" />}
+          // Un bouton-icône, nommé par son texte masqué : dans la case étroite, le titre garde sa ligne
           onClick={() => {
             setIsOpen(true);
           }}
         >
-          Changer
+          <span className="sr-only">Changer</span>
         </Button>
       }
     >

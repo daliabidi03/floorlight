@@ -108,11 +108,12 @@ export function ScenarioTile({
           variant="secondary"
           size="sm"
           icon={<Settings2 size={14} aria-hidden="true" />}
+          // Un bouton-icône, nommé par son texte masqué : dans la case étroite, le titre garde sa ligne
           onClick={() => {
             setIsOpen(true);
           }}
         >
-          Paramètres
+          <span className="sr-only">Paramètres</span>
         </Button>
       }
     >
