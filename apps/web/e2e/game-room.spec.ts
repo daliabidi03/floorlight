@@ -93,7 +93,7 @@ test.describe("Salle des jeux sur la plateforme démarrée", () => {
     await expect(page).toHaveURL(/onglet=salle-des-jeux/);
     await expect(
       page.getByRole("table", { name: "Classement de la Salle des jeux" }),
-    ).toContainText("(vous)");
+    ).toContainText(", vous");
     expect(consoleProblems).toEqual([]);
   });
 });

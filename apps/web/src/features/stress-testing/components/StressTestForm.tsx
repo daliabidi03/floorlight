@@ -87,7 +87,7 @@ export function StressTestForm({
         launch.launch();
       }}
     >
-      <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-[3fr_3.5fr_2.5fr_3fr]">
+      <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-[4fr_3.5fr_2.5fr_2fr]">
         {/* Bureau : l'ordre du DOM. Téléphone et tablette : « Lancer » juste après la banque */}
         <div className="order-1 min-w-0 xl:order-none">
           <BankTile

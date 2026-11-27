@@ -15,6 +15,7 @@ import { ActiveFilterChips } from "@/shared/ui/ActiveFilterChips";
 import { ColumnPicker } from "@/shared/ui/ColumnPicker";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { CardHint } from "@/shared/ui/CardHint";
 import { FilterPanel } from "@/shared/ui/FilterPanel";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pagination } from "@/shared/ui/Pagination";
@@ -148,7 +149,10 @@ export function AuditLogPage() {
       isNumeric: true,
       sortKey: AUDIT_DATE_SORT_KEY,
       firstDirection: "DESC",
-      render: (entry) => formatDateTime(entry.occurredAt, timezone),
+      // La date sur une ligne (jury, EXT-242)
+      render: (entry) => (
+        <span className="whitespace-nowrap">{formatDateTime(entry.occurredAt, timezone)}</span>
+      ),
     },
     { key: "action", header: "Action", render: (entry) => entry.actionLabel },
     { key: "actor", header: "Acteur", render: actorOf },
@@ -191,17 +195,26 @@ export function AuditLogPage() {
         canVerify={hasPermission("audit:verify")}
       />
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-        <TextField
-          label="Rechercher"
-          type="search"
-          value={filters.query}
-          maxLength={100}
-          onChange={(event) => {
-            table.setFilters({ ...filters, query: event.target.value });
-          }}
-          hint="Action, pseudonyme de l'acteur, détail, cible ou identifiant de corrélation."
-          className="lg:w-96"
-        />
+        {/* Une ligne d'outils (EXT-242, B.4) : ce que la recherche lit, derrière ⓘ */}
+        <div className="flex items-end gap-1 lg:w-96">
+          <TextField
+            label="Rechercher"
+            type="search"
+            value={filters.query}
+            maxLength={100}
+            onChange={(event) => {
+              table.setFilters({ ...filters, query: event.target.value });
+            }}
+            placeholder="Action, acteur, cible…"
+            className="min-w-0 flex-1"
+          />
+          <span className="pb-1.5">
+            <CardHint
+              title="la recherche du journal"
+              text="Action, pseudonyme de l'acteur, détail, cible ou identifiant de corrélation."
+            />
+          </span>
+        </div>
         <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
           <SavedViewsMenu
             screen="ADMIN_AUDIT"

@@ -129,3 +129,24 @@ Le champ garde 16 px de texte sur téléphone (`text-input`) : sous 16 px, Safar
 - **Trader.** Sans instrument, la zone du graphique tient sur une ligne. Dans le tableau des ordres : des boutons-icônes nommés, le statut toujours écrit, son explication et l'échéance derrière ⓘ, comme la demande le dit ; des lignes de 36 px.
 - **Portefeuilles.** L'anneau passe de 216 à 180 px.
 - **Historique.** Cellules serrées ; un nom de portefeuille long tient sur une ligne, en entier dans sa bulle de titre.
+
+## D19 — Les tableaux d'administration et le jury (B.4 et partie C)
+
+- **Tableaux d'administration.** Recherche, vues, colonnes et export tiennent sur une ligne (comptes, journal d'audit). L'aide de la recherche passe derrière ⓘ et une indication courte reste dans le champ. Les Annonces prennent toute la largeur.
+- **Jury (sous-agent n° 3, captures seules, 1 280 × 720 et 1 366 × 768).** Première notation : seule la Supervision atteint 8 sur les quatre critères. Prises en compte :
+  - le titre de la case Banque coupé en plein mot ;
+  - « Ctrl K » collé à « Rechercher » ;
+  - les Annonces trop étroites ;
+  - « Trader (démo) (vous) », devenu « Trader (démo), vous » ;
+  - la date du journal d'audit sur deux lignes ;
+  - le suivi des apprenants, qui ne disait pas qu'il compte hors démos et essais.
+- **Cas D0, renvoyés au jury avec leur raison :**
+
+| Remarque du jury | Demande ou décision passée | Ce qui est fait |
+|---|---|---|
+| Photos d'archive à droite des en-têtes | EXT-108 (14/11) : une image réelle par page | gardées, à 64 px de haut |
+| Fil d'Ariane des tests publiés | ADR-107 AUD-32 | gardé |
+| « Risk & Quant Lab », « Guide & Documentation » en anglais | noms des rubriques (demandes du 20 et du 23/11) | gardés |
+| « 0 apprenant » chez le formateur | D4 : démos et essais exclus par défaut | gardé ; la phrase dit « hors démos et essais » |
+| Rangée collée de la fiche | EXT-230, ADR-102 | gardée |
+| PPO, SHAP, VaR, freMTPL2 | vocabulaire du métier, expliqué derrière ⓘ | gardés |

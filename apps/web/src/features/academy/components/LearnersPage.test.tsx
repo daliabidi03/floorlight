@@ -116,7 +116,10 @@ describe("Suivi des apprenants (ADR-027 D5)", () => {
     const table = await screen.findByRole("table", { name: "Apprenants et leur apprentissage" });
     expect(within(table).getByText("En difficulté")).toBeVisible();
     expect(
-      screen.getByText(/^2 apprenants affichés, le plus récemment actif en tête/),
+      // La phrase dit que les démos et les essais sont exclus (jury, EXT-242)
+      screen.getByText(
+        /^2 apprenants affichés, hors démos et essais, le plus récemment actif en tête/,
+      ),
     ).toBeVisible();
     // Le filtre « En difficulté » vient de la liste de core-api ; le compte suit, et se réinitialise
     await userEvent.click(screen.getByRole("radio", { name: "En difficulté" }));

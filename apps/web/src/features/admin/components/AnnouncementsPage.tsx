@@ -58,7 +58,9 @@ export function AnnouncementsPage() {
     }
   });
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    // Toute la largeur, comme les autres pages : la nouvelle annonce à gauche, les envoyées à
+    // droite (jury, EXT-242 partie C)
+    <div className="grid gap-6 xl:grid-cols-2 xl:items-start [&>header]:xl:col-span-2">
       <PageHeader
         title="Annonces de la plateforme"
         description="Elle arrive dans la cloche, et par e-mail pour qui l'a choisi."

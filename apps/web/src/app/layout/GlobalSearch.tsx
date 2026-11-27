@@ -57,7 +57,7 @@ export type GlobalSearchVariant = "header" | "square" | "icon";
 
 const TRIGGER_CLASSES: Record<GlobalSearchVariant, string> = {
   header:
-    "flex h-(--control-md) w-full items-center gap-2.5 rounded-field border border-border bg-surface-1 pr-3 pl-3 text-sm text-text-muted hover:border-text-faint hover:text-text @min-[11rem]/search:pr-14",
+    "flex h-(--control-md) w-full items-center gap-2.5 rounded-field border border-border bg-surface-1 pr-3 pl-3 text-sm text-text-muted hover:border-text-faint hover:text-text @min-[13rem]/search:pr-14",
   square:
     "inline-flex size-10 items-center justify-center rounded-field border border-border bg-surface-1 text-text-muted hover:bg-surface-2 hover:text-text",
   icon: "inline-flex size-10 items-center justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text",
@@ -195,7 +195,7 @@ export function GlobalSearch({ variant }: { variant: GlobalSearchVariant }) {
         {variant === "header" && (
           <kbd
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-border bg-surface-2 px-1.5 py-px font-numeric text-xs whitespace-nowrap text-text-muted @min-[11rem]/search:block"
+            className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-border bg-surface-2 px-1.5 py-px font-numeric text-xs whitespace-nowrap text-text-muted @min-[13rem]/search:block"
           >
             {shortcutText()}
           </kbd>

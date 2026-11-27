@@ -9,7 +9,8 @@ import { rankText } from "../utils/competition-text";
 const RATIO_DECIMALS = 2;
 
 function participantText(standing: StandingResponse): string {
-  return standing.isMe ? `${standing.displayName} (vous)` : standing.displayName;
+  // « Trader (démo), vous » : jamais deux parenthèses de suite (jury, EXT-242)
+  return standing.isMe ? `${standing.displayName}, vous` : standing.displayName;
 }
 
 /** Le classement ajusté au risque (F-ARN-01) : rang, score, rendement, drawdown et valeur. */

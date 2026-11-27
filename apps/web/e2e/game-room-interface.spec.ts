@@ -97,7 +97,7 @@ test.describe("Salle des jeux, interface seule", () => {
     await page.goto("/arena?onglet=salle-des-jeux");
     await expect(
       page.getByRole("table", { name: "Classement de la Salle des jeux" }),
-    ).toContainText("Admin (démo) (vous)");
+    ).toContainText("Admin (démo), vous");
     const arenaAxe = await analyzeAccessibility(page);
     expect(arenaAxe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     expect(consoleProblems).toEqual([]);

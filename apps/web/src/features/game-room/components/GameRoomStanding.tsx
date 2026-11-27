@@ -47,7 +47,7 @@ export function GameRoomStanding({ isTester }: { isTester: boolean }) {
                   <span className="min-w-0 truncate text-text">
                     <span className="font-numeric text-text-muted">{standing.rank}.</span>{" "}
                     {standing.displayName}
-                    {standing.isMe ? " (vous)" : ""}
+                    {standing.isMe ? ", vous" : ""}
                   </span>
                   <span className="shrink-0 font-numeric text-text-muted">
                     {formatNumber(standing.score, 0)}
