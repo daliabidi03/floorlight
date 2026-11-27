@@ -108,7 +108,7 @@ function LevelCard({
             <p className="text-sm text-text-muted">
               {progress.exerciseCount > 0
                 ? exercisesText(progress.exercisesPassed, progress.exerciseCount)
-                : "Pas d'exercice pratique dans ce parcours"}
+                : "Sans exercice pratique"}
             </p>
             {progress.evaluation !== null && (
               <p className="text-sm text-text-muted">

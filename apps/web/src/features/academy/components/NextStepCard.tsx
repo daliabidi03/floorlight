@@ -94,9 +94,7 @@ export function NextStepCard({
           <p data-audit-content="" className="text-text">
             <BriefText title={lesson.title} text={lesson.summary} />
           </p>
-          <p className="text-sm text-text-muted">
-            Chaque leçon : l'essentiel, un schéma à manipuler, un quiz corrigé.
-          </p>
+          {/* Les gestes de chaque leçon sont dans « Comment apprendre ici », juste dessous (EXT-242) */}
         </aside>
       )}
     </section>

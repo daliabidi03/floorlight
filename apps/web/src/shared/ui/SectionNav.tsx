@@ -80,7 +80,8 @@ export function SectionNav({
     <nav
       aria-label={label}
       data-section-nav=""
-      className="sticky top-0 z-20 -mx-4 border-b border-border bg-bg px-4 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8"
+      // D'un bord à l'autre du contenu : la marge de la page, 16 puis 24 px (EXT-242)
+      className="sticky top-0 z-20 -mx-4 border-b border-border bg-bg px-4 md:-mx-6 md:px-6"
     >
       <ul ref={list} className="relative flex gap-x-6 overflow-x-auto text-sm">
         {sections.map((section, index) => {
