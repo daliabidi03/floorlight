@@ -98,7 +98,7 @@ test.describe("Arène sur la plateforme démarrée", () => {
     await expect(page.getByRole("heading", { name: "Classement en direct" })).toBeVisible();
     const myRow = page
       .getByRole("table", { name: "Classement" })
-      .getByRole("row", { name: /Parcours arene \(vous\)/ });
+      .getByRole("row", { name: /Parcours arene, vous/ });
     await expect(myRow).toContainText(/1er/);
     await expect(myRow).toContainText(/pts/);
     const boardAxe = await analyzeAccessibility(page);
