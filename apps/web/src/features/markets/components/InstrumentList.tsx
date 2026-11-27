@@ -196,7 +196,7 @@ const InstrumentRow = memo(function InstrumentRow({
           séance quand la liste a la place : il est le même pour toutes les valeurs de la place,
           et la barre du haut, la fiche de la place et celle de l'instrument le disent (EXT-242) */}
       <span role="cell" className="hidden min-w-0 items-center gap-2 @[48rem]:flex">
-        <span className="min-w-0 text-xs leading-tight break-words">
+        <span className="min-w-0 text-xs leading-[1.4] break-words">
           {market?.name ?? instrument.marketCode}
         </span>
         {market !== undefined && (
