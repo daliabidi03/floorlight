@@ -45,9 +45,11 @@ class SecurityJourneyAccountsIntegrationTest {
             audit(realAdmin, "USER_DELETED_BY_ADMIN", deletedByRealAdmin);
             audit(demoAdmin, "USER_DELETED_BY_ADMIN", deletedWithoutReuse);
 
+            // La base de test est partagée : d'autres parcours y laissent la même signature, et la
+            // fonction les marque aussi. Le test lit donc ses propres comptes, pas le total.
             Integer marked = jdbc.queryForObject("SELECT core.mark_security_journey_accounts()", Integer.class);
 
-            assertThat(marked).isEqualTo(1);
+            assertThat(marked).isPositive();
             assertThat(isTestAccount(journey)).isTrue();
             assertThat(isTestAccount(deletedByRealAdmin)).isFalse();
             assertThat(isTestAccount(deletedWithoutReuse)).isFalse();
