@@ -85,7 +85,16 @@ export function OrdersPerDayCard({ days }: { days: DayActivityResponse[] }) {
         />
       }
     >
-      <ColumnChart label="Ordres passés par jour" columns={columns} formatValue={count} />
+      {/* Une période sans ordre : une ligne plutôt qu'un graphique plat à zéro (jury d'EXT-242) */}
+      {days.some((day) => day.ordersPlaced > 0) ? (
+        <ColumnChart label="Ordres passés par jour" columns={columns} formatValue={count} />
+      ) : (
+        <EmptyState
+          isCompact
+          title="Aucun ordre sur la période"
+          description="Le graphique paraît dès le premier ordre passé."
+        />
+      )}
     </ChartCard>
   );
 }

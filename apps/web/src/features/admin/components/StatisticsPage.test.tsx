@@ -303,6 +303,25 @@ describe("Statistiques : la vue d'ensemble de la plateforme (ADM-11)", () => {
     expect(within(table).getByText("jeudi 29/10/2026").closest("tr")).toHaveTextContent("48");
   });
 
+  it("sans ordre ni client actif sur la période, une ligne remplace chaque graphique plat (EXT-242)", async () => {
+    platform({
+      "GET /api/v1/admin/statistics": () =>
+        jsonResponse(200, {
+          ...STATISTICS,
+          activeClients: { today: 0, last7Days: 0, last30Days: 0 },
+          days: [activity("2026-10-28", 0, 0, 0), activity("2026-10-29", 0, 0, 0)],
+        }),
+    });
+    await renderAppAt("/admin/statistics");
+
+    const orders = await screen.findByRole("region", { name: "Ordres passés par jour" });
+    expect(within(orders).getByText("Aucun ordre sur la période")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Graphique : ordres passés par jour" })).toBeNull();
+    expect(orders).toHaveTextContent("Aucun ordre passé sur la période.");
+    const clients = screen.getByRole("region", { name: "Clients actifs par jour" });
+    expect(within(clients).getByText("Aucun client actif sur la période")).toBeInTheDocument();
+  });
+
   it("se lit au clavier : chaque jour du graphique est annoncé", async () => {
     platform();
     await renderAppAt("/admin/statistics");
