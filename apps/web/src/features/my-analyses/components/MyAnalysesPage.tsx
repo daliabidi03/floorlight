@@ -274,7 +274,8 @@ export function MyAnalysesPage() {
               de l'analyse choisie à droite, collant (EXT-234) */}
           {/* EXT-236 : l'historique compact à gauche (34 %), le détail de l'analyse choisie à
               droite (66 %), collant ; sur un écran étroit, l'historique d'abord */}
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,34fr)_minmax(0,66fr)] xl:items-start">
+          {/* La liste et l'aperçu à parts égales : les filtres tiennent sur une ligne (EXT-242) */}
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
             <div className="min-w-0">
               <Card isPanel title="Historique des analyses" headingLevel={2}>
                 <AllAnalysesPanel

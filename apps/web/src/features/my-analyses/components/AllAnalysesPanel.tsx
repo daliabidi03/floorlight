@@ -162,7 +162,7 @@ export function AllAnalysesPanel({
       />
       <SelectField
         label="Période"
-        className="@xs:col-span-2 @3xl:col-span-1"
+        className="@xs:col-span-2 @lg:col-span-1"
         value={filters.days}
         onChange={(event) => {
           setFilter("days", event.target.value);
@@ -179,9 +179,10 @@ export function AllAnalysesPanel({
       <div
         role="group"
         aria-label="Filtres des analyses"
-        className="grid gap-3 @xs:grid-cols-2 @3xl:grid-cols-3"
+        // Une barre de filtres de front dès que la liste a 32 rem (EXT-242, B.4)
+        className="grid gap-3 @xs:grid-cols-2 @lg:grid-cols-4"
       >
-        <div className="@xs:col-span-2 @3xl:col-span-3">
+        <div className="@xs:col-span-2 @lg:col-span-1">
           <TextField
             label="Instrument ou titre"
             type="search"
