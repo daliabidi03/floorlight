@@ -180,8 +180,9 @@ export function OrderAnalysisModal({
           size="sm"
           icon={<ChartIcon size={16} aria-hidden="true" />}
           aria-label={`Analyser l'ordre : ${title}`}
+          // Un bouton-icône dans la ligne de 36 px ; son nom dit l'action et l'ordre (EXT-242)
         >
-          Analyser
+          <span className="sr-only">Analyser</span>
         </Button>
       }
     >

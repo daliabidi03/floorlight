@@ -88,7 +88,15 @@ export function HistoryTable({
     {
       key: "portfolio",
       header: "Portefeuille",
-      render: (item) => portfolioNames.get(item.portfolioId) ?? "—",
+      // Sur une ligne : un nom de concours long ne fait plus une ligne de 110 px (EXT-242)
+      render: (item) => {
+        const name = portfolioNames.get(item.portfolioId) ?? "—";
+        return (
+          <span className="block max-w-56 truncate" title={name}>
+            {name}
+          </span>
+        );
+      },
     },
     { key: "symbol", header: "Instrument", sort: "SYMBOL", render: (item) => item.symbol },
     { key: "side", header: "Sens", render: (item) => <SidePill side={item.side} /> },
@@ -216,7 +224,7 @@ export function HistoryTable({
                             onSort(column.sort);
                           }
                         }}
-                        className="inline-flex min-h-10 items-center gap-1 hover:text-text"
+                        className="inline-flex min-h-(--control-sm) items-center gap-1 hover:text-text"
                       >
                         {column.header}
                         <Icon size={14} aria-hidden="true" />
@@ -241,7 +249,8 @@ export function HistoryTable({
                 <td
                   key={column.key}
                   className={classNames(
-                    "px-4 py-2 text-text",
+                    // Un tableau dense : l'historique se lit ligne à ligne (EXT-242, B.2)
+                    "px-3 py-1 text-text",
                     column.isNumeric === true ? "text-right font-numeric" : "text-left",
                   )}
                 >

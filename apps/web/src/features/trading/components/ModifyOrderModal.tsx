@@ -81,7 +81,7 @@ export function ModifyOrderModal({ order }: { order: OrderResponse }) {
           icon={<Pencil size={16} aria-hidden="true" />}
           aria-label={`Modifier l'ordre ${order.symbol}`}
         >
-          Modifier
+          <span className="sr-only">Modifier</span>
         </Button>
       }
     >

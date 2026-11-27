@@ -277,8 +277,9 @@ export function DataTable<Row>({
                         <td
                           key={column.key}
                           className={classNames(
-                            "py-2 text-text",
-                            isDense ? "px-2" : "px-4",
+                            "text-text",
+                            // Un tableau dense : des lignes de 36 px autour d'un bouton de 32 (EXT-242)
+                            isDense ? "px-2 py-0.5" : "px-4 py-2",
                             column.isNumeric === true ? "text-right font-numeric" : "text-left",
                             sentenceWidthOf(column),
                             hasStickyFirstColumn && columnIndex === 0 && "sticky left-0 z-10",

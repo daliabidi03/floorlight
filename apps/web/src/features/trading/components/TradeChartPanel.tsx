@@ -33,7 +33,9 @@ function ChosenInstrumentChart({ symbol }: { symbol: string }) {
 export function TradeChartPanel({ symbol }: { symbol: string }) {
   if (symbol === "") {
     return (
+      // Sur une ligne, 160 px au plus : le ticket et les ordres gardent la place (EXT-242, B.4)
       <EmptyState
+        isCompact
         title="Choisissez un instrument"
         description="Dans le ticket ou la bande de suivi : son graphique s'affiche ici."
         action={

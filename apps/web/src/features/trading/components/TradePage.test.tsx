@@ -564,7 +564,11 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     const user = userEvent.setup();
 
     const table = await screen.findByRole("table", { name: "Ordres du portefeuille" });
-    expect(table).toHaveTextContent("Le cours n'a pas encore atteint votre limite.");
+    // Le statut reste écrit ; son explication est derrière ⓘ (EXT-242, B.4)
+    await user.click(
+      within(table).getAllByRole("button", { name: "C'est quoi : ce statut" })[0] ?? table,
+    );
+    expect(await screen.findByText(/Le cours n'a pas encore atteint votre limite\./)).toBeVisible();
     await user.click(within(table).getByRole("button", { name: "Annuler l'ordre KO" }));
 
     await waitFor(() => {
