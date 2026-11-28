@@ -195,6 +195,60 @@ test("Marchés, sur la plateforme réelle : la veille des hausses et baisses tie
   expect(overflow).toBe(0);
 });
 
+test("le journal d'audit, avec une cible à identifiant raccourci, tient dans 390 et 320 px", async ({
+  page,
+}) => {
+  test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
+  // Défaut trouvé le 28/11/2026 (audit du site, EXT-242) : le texte pour lecteurs d'écran de
+  // « Copier » (position absolue) se plaçait par rapport à la page, pas à la zone qui défile du
+  // tableau ; la page défilait de côté de 103 px à 390 px. Le journal simulé était vide : pas vu
+  await openAdminSession(page);
+  await page.route("**/api/v1/admin/audit-logs?**", (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            id: 79935,
+            occurredAt: "2026-11-28T16:04:00Z",
+            actorId: "aaaaaaaa-1111-1111-1111-000000000001",
+            actorDisplayName: "Admin (démo)",
+            actorRoles: ["ADMIN"],
+            action: "PORTFOLIO_CREATED",
+            actionLabel: "Portefeuille créé",
+            targetType: "PORTFOLIO",
+            targetId: "3f2b9c1e-7d4a-4e8b-9a6c-5d1e2f3a4b5c",
+            targetDisplayName: null,
+            details: {},
+            correlationId: null,
+            previousHash: "0".repeat(64),
+            hash: "1".repeat(64),
+          },
+        ],
+        page: 0,
+        size: 50,
+        totalCount: 1,
+      },
+    }),
+  );
+  await page.route("**/api/v1/admin/audit-logs/actions", (route) =>
+    route.fulfill({ json: [{ code: "PORTFOLIO_CREATED", label: "Portefeuille créé" }] }),
+  );
+  await page.goto("/admin/audit-log");
+  const journal = page.getByRole("table", { name: "Journal d'audit" });
+  await expect(journal.getByRole("button", { name: /Copier l'identifiant complet/ })).toBeVisible();
+
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      )
+      .toBe(0);
+  }
+});
+
 test("sur tablette, la barre latérale est repliée en icônes et reste utilisable", async ({
   page,
 }) => {

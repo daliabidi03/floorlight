@@ -93,9 +93,11 @@ export function AdminTable<Row>({
         ? "all"
         : "some";
   return (
+    // Positionnée : un texte pour lecteurs d'écran (sr-only, en absolu) d'une cellule reste dans la
+    // zone qui défile, au lieu d'élargir la page (« Copier » du journal d'audit, 28/11/2026)
     <div
       aria-busy={isRefreshing}
-      className="max-h-[70vh] overflow-auto rounded-card border border-border"
+      className="relative max-h-[70vh] overflow-auto rounded-card border border-border"
     >
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
