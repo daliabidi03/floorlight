@@ -170,8 +170,11 @@ La deuxième notation (même jury, mêmes captures à 1 280 × 720 et 1 366 × 7
 - les statistiques (D20) et leurs graphiques plats ;
 - les quatre chiffres de l'historique en une bande de 56 px, chacun avec sa portée écrite ;
 - la version active du score des actifs en tête, « Activer » en bouton secondaire ;
-- la version d'une leçon dans sa propre colonne ;
-- « Chaque apprenant inscrit apparaît ici », en une ligne.
+- la version d'une leçon sous sa date (une colonne à part écrasait le titre des leçons à 1 280 px, vu à la troisième notation) ;
+- « Chaque apprenant inscrit apparaît ici », en une ligne ;
+- une liste de barres vide (usage des modules, instruments, alertes) remplacée par une ligne, comme un graphique plat.
+
+Le 27/11, deux lignes laissées par un parcours de l'actuariat pendant la panne de disque du 26/11, vues par le jury dans « Résultats », ont été retirées une à une après un `pg_dump` du schéma `risklab`.
 
 **Cas D0 et remarques laissées, avec leur raison :**
 
@@ -183,3 +186,16 @@ La deuxième notation (même jury, mêmes captures à 1 280 × 720 et 1 366 × 7
 | Contenu utile à droite du Trader sans instrument ; rang et score en tête de l'Arène ; résultats renommés | ce serait une fonctionnalité nouvelle, hors de la demande | ouvert, au rapport |
 | « dd/mm/yyyy » dans les champs de date | le navigateur des captures écrit le format de sa propre langue ; un navigateur en français écrit « jj/mm/aaaa » | expliqué, rien à changer dans l'application |
 | « KO » comme valeur de la dernière exécution | le registre nomme chaque instrument par son symbole ; la réponse de l'API n'a pas le nom | gardé |
+
+## D22 — Les jours clos rangés même après une nuit manquée (preuve de la PR #117)
+
+**Constat.** Le 28/11 au matin, `statistics.spec.ts` échoue : la limite des jours clos est le 27/11, au lieu du 28/11. Le rangement de la nuit (`@Scheduled(cron = "0 10 0 * * *")`) n'a jamais eu lieu. Le Mac dormait à 00:10 UTC, et l'ordonnanceur compte son attente en temps machine éveillée : après une nuit de veille, 00:10 n'était « pas encore atteint ». Les chiffres restaient justes (la partie non rangée est calculée à la demande), mais en retard d'un jour, jusqu'à la nuit suivante ou au prochain redémarrage. La veille de la soutenance, le même cas est possible.
+
+**Options.**
+1. Redémarrer core-api avant chaque démonstration : la cause reste.
+2. Rafraîchir toutes les heures, sans condition : cinq vues recalculées 24 fois par jour pour un seul changement utile.
+3. **Retenue.** Vérifier toutes les cinq minutes, en temps éveillé, si la limite est avant le début du jour UTC courant, et ne rafraîchir que dans ce cas.
+
+**Choix.** Option 3 (`DailyStatisticsRefresh.refreshIfADayHasClosed`). La vérification coûte une lecture d'une ligne, et le rafraîchissement au démarrage est gardé. Une erreur de lecture ou de rafraîchissement est écrite dans le journal, sans arrêter core-api. Tests : `DailyStatisticsRefreshTest` (une nuit manquée est rattrapée à la vérification suivante ; rien n'est fait quand la limite est déjà le jour courant ; un refus de la base n'arrête rien) et `StatisticsApiIntegrationTest` (la limite lue est celle du dernier rafraîchissement).
+
+**Conséquence.** Les jours clos sont rangés au plus tard cinq minutes après minuit, ou cinq minutes après le réveil de la machine. Les tâches de nuit des partitions et de la rétention gardent leur heure fixe : une nuit manquée y est sans effet visible, car les partitions sont créées à l'avance et la rétention reprend la nuit suivante.

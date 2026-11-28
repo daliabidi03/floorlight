@@ -9,7 +9,7 @@ import {
 } from "./session";
 
 const DAY_MS = 24 * 60 * 60_000;
-/** Le rafraîchissement de nuit (00:10 UTC) et sa durée : la veille reste close jusque-là. */
+/** Le rangement de la veille, dans les cinq minutes après minuit UTC, et sa durée : marge de 15 minutes. */
 const NIGHTLY_REFRESH_WINDOW_MS = 15 * 60_000;
 
 /**
@@ -34,7 +34,8 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
     const body = (await (await statistics).json()) as { closedUntil: string };
     const startOfTodayUtc = new Date();
     startOfTodayUtc.setUTCHours(0, 0, 0, 0);
-    // Puis chaque nuit à 00:10 UTC (DailyStatisticsRefresh) : entre minuit et ce rafraîchissement,
+    // Puis dès qu'un jour UTC s'est clos (DailyStatisticsRefresh vérifie toutes les cinq minutes,
+    // même après une nuit de veille : ADR-109 D22) ; entre minuit et ce rafraîchissement,
     // la veille est encore la dernière journée close (constaté le 04/11/2026, test lancé à minuit)
     const accepted = [startOfTodayUtc.getTime()];
     if (Date.now() - startOfTodayUtc.getTime() < NIGHTLY_REFRESH_WINDOW_MS) {
