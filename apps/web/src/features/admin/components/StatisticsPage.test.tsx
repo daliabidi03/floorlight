@@ -320,19 +320,20 @@ describe("Statistiques : la vue d'ensemble de la plateforme (ADM-11)", () => {
     const orders = await screen.findByRole("region", { name: "Ordres passés par jour" });
     expect(within(orders).getByText("Aucun ordre sur la période")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Graphique : ordres passés par jour" })).toBeNull();
-    expect(orders).toHaveTextContent("Aucun ordre passé sur la période.");
-    const clients = screen.getByRole("region", { name: "Clients actifs par jour" });
-    expect(within(clients).getByText("Aucun client actif sur la période")).toBeInTheDocument();
     // Les listes de barres vides aussi (série du 27/11 : « Usage des modules » restait vide)
     const emptyCards: [string, string][] = [
+      ["Ordres passés par jour", "Aucun ordre sur la période"],
+      ["Clients actifs par jour", "Aucun client actif sur la période"],
       ["Usage des modules", "Aucune action sur la période"],
       ["Instruments les plus traités", "Aucune exécution sur la période"],
       ["Alertes de risque", "Aucune alerte sur la période"],
     ];
     for (const [card, line] of emptyCards) {
-      expect(
-        within(screen.getByRole("region", { name: card })).getByText(line),
-      ).toBeInTheDocument();
+      const region = screen.getByRole("region", { name: card });
+      expect(within(region).getByText(line)).toBeInTheDocument();
+      // Dit une seule fois : pas de « À retenir » qui répète la ligne vide (preuve du 28/11)
+      expect(within(region).queryByText("À retenir")).toBeNull();
+      expect(within(region).getAllByText(new RegExp(line))).toHaveLength(1);
     }
   });
 

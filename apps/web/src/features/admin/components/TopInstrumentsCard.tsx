@@ -44,7 +44,7 @@ export function TopInstrumentsCard({ instruments }: { instruments: InstrumentAct
       subtitle="Nombre d'exécutions sur la période · les 10 premiers"
       takeaway={
         first === undefined
-          ? "Aucune exécution sur la période."
+          ? undefined
           : `${first.symbol} est le plus traité : ${countOf(first.executions, "exécution", "exécutions")}, pour ${amount(first)}.`
       }
       dataTable={

@@ -36,7 +36,7 @@ export function RiskAlertsCard({ alerts }: { alerts: AlertCountResponse[] }) {
       subtitle="Alertes ouvertes sur la période, par limite dépassée"
       takeaway={
         mostFrequent === undefined
-          ? "Aucune limite dépassée sur la période."
+          ? undefined
           : `${count(total)} alertes ouvertes, la plupart pour : ${kindLabel(mostFrequent)}.`
       }
       dataTable={

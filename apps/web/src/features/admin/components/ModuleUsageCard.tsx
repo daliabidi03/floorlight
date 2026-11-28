@@ -31,7 +31,7 @@ export function ModuleUsageCard({ modules }: { modules: ModuleUsageResponse[] })
       subtitle="Actions faites par des personnes, inscrites au journal d'audit · clients et collaborateurs"
       takeaway={
         first === undefined
-          ? "Aucune action sur la période."
+          ? undefined
           : `Le module le plus utilisé : ${MODULE_LABELS[first.module]}, avec ${count(first.actions)} actions.`
       }
       dataTable={

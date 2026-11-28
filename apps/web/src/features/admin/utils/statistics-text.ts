@@ -59,22 +59,28 @@ export function orderDetails(day: DayActivityResponse): string[] {
   ];
 }
 
-/** « À retenir » des ordres : combien, quelle part exécutée, le jour le plus chargé. */
-export function ordersTakeaway(days: DayActivityResponse[]): string {
+/**
+ * « À retenir » des ordres : combien, quelle part exécutée, le jour le plus chargé. Rien pour une
+ * période sans ordre : la carte le dit une fois, par sa ligne vide (EXT-242).
+ */
+export function ordersTakeaway(days: DayActivityResponse[]): string | undefined {
   const placed = days.reduce((sum, day) => sum + day.ordersPlaced, 0);
   if (placed === 0) {
-    return "Aucun ordre passé sur la période.";
+    return undefined;
   }
   const filled = days.reduce((sum, day) => sum + day.ordersFilled, 0);
   const busiest = days.reduce((best, day) => (day.ordersPlaced > best.ordersPlaced ? day : best));
   return `${countOf(placed, "ordre passé", "ordres passés")} sur la période, dont ${formatRate(filled / placed, 0)} exécutés ; le jour le plus chargé : ${formatDayWithWeekday(busiest.day)}, avec ${countOf(busiest.ordersPlaced, "ordre", "ordres")}.`;
 }
 
-/** « À retenir » des clients actifs : la moyenne des jours où quelqu'un est venu, et le record. */
-export function activeClientsTakeaway(days: DayActivityResponse[]): string {
+/**
+ * « À retenir » des clients actifs : la moyenne des jours où quelqu'un est venu, et le record. Rien
+ * pour une période sans client actif : la carte le dit par sa ligne vide (EXT-242).
+ */
+export function activeClientsTakeaway(days: DayActivityResponse[]): string | undefined {
   const activeDays = days.filter((day) => day.activeClients > 0);
   if (activeDays.length === 0) {
-    return "Aucun client actif sur la période.";
+    return undefined;
   }
   const average = activeDays.reduce((sum, day) => sum + day.activeClients, 0) / activeDays.length;
   const busiest = activeDays.reduce((best, day) =>
