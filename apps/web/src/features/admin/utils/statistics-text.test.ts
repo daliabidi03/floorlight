@@ -37,16 +37,18 @@ const DAYS = [
 
 describe("textes des statistiques (ADM-11)", () => {
   it("dit combien d'ordres, quelle part exécutée et le jour le plus chargé", () => {
-    expect(normalizeSpaces(ordersTakeaway(DAYS))).toBe(
+    expect(normalizeSpaces(ordersTakeaway(DAYS) ?? "")).toBe(
       "100 ordres passés sur la période, dont 78 % exécutés ; le jour le plus chargé : jeudi 29/10/2026, avec 60 ordres.",
     );
-    expect(ordersTakeaway([day("2026-10-30", 0, 0, 0)])).toBe("Aucun ordre passé sur la période.");
+    // Rien à retenir d'une période vide : la carte le dit une fois, par sa ligne vide (EXT-242)
+    expect(ordersTakeaway([day("2026-10-30", 0, 0, 0)])).toBeUndefined();
   });
 
   it("fait la moyenne des seuls jours où des clients sont venus", () => {
     expect(activeClientsTakeaway(DAYS)).toBe(
       "En moyenne 25 clients actifs les jours d'activité ; au plus 30, le jeudi 29/10/2026.",
     );
+    expect(activeClientsTakeaway([day("2026-10-30", 0, 0, 0)])).toBeUndefined();
   });
 
   it("nomme chaque tranche de rendement avec son signe", () => {

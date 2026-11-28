@@ -87,6 +87,17 @@ describe("Historique des transactions (TRD-05)", () => {
     expect(rows[2]).toHaveTextContent("Déclenché par le stop-loss");
     expect(screen.getByText("2 transactions")).toBeInTheDocument();
   });
+  it("donne ses quatre chiffres en une bande, chacun avec sa portée écrite (EXT-242)", async () => {
+    await showHistory(() => page([fakeExecution(), SALE]));
+    await screen.findByRole("table", { name: "Historique des transactions" });
+
+    const figures = screen.getByRole("region", { name: "Chiffres de l'historique" });
+    const terms = within(figures)
+      .getAllByRole("term")
+      .map((term) => term.textContent);
+    expect(terms).toEqual(["Transactions", "Achats", "Ventes", "Dernière exécution"]);
+    expect(within(figures).getAllByText("Toute la période")).toHaveLength(3);
+  });
 
   it("envoie les filtres au serveur et revient à la première page", async () => {
     const executions = vi.fn<FakeHandler>(() => page([fakeExecution()]));

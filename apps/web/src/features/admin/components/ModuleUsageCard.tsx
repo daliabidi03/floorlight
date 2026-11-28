@@ -31,7 +31,7 @@ export function ModuleUsageCard({ modules }: { modules: ModuleUsageResponse[] })
       subtitle="Actions faites par des personnes, inscrites au journal d'audit · clients et collaborateurs"
       takeaway={
         first === undefined
-          ? "Aucune action sur la période."
+          ? undefined
           : `Le module le plus utilisé : ${MODULE_LABELS[first.module]}, avec ${count(first.actions)} actions.`
       }
       dataTable={
@@ -46,15 +46,24 @@ export function ModuleUsageCard({ modules }: { modules: ModuleUsageResponse[] })
         />
       }
     >
-      <HorizontalBars
-        label="Usage des modules"
-        bars={modules.map((row) => ({
-          key: row.module,
-          label: MODULE_LABELS[row.module],
-          value: row.actions,
-          valueText: `${count(row.actions)} actions`,
-        }))}
-      />
+      {/* Une période vide : une ligne plutôt qu'une liste de barres vide (jury d'EXT-242) */}
+      {modules.length > 0 ? (
+        <HorizontalBars
+          label="Usage des modules"
+          bars={modules.map((row) => ({
+            key: row.module,
+            label: MODULE_LABELS[row.module],
+            value: row.actions,
+            valueText: `${count(row.actions)} actions`,
+          }))}
+        />
+      ) : (
+        <EmptyState
+          isCompact
+          title="Aucune action sur la période"
+          description="Les barres paraissent dès la première action inscrite au journal."
+        />
+      )}
     </ChartCard>
   );
 }

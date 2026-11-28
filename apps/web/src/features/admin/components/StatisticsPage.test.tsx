@@ -303,6 +303,40 @@ describe("Statistiques : la vue d'ensemble de la plateforme (ADM-11)", () => {
     expect(within(table).getByText("jeudi 29/10/2026").closest("tr")).toHaveTextContent("48");
   });
 
+  it("une période vide : une ligne remplace chaque graphique plat ou liste de barres vide (EXT-242)", async () => {
+    platform({
+      "GET /api/v1/admin/statistics": () =>
+        jsonResponse(200, {
+          ...STATISTICS,
+          activeClients: { today: 0, last7Days: 0, last30Days: 0 },
+          days: [activity("2026-10-28", 0, 0, 0), activity("2026-10-29", 0, 0, 0)],
+          topInstruments: [],
+          riskAlerts: [],
+          moduleUsage: [],
+        }),
+    });
+    await renderAppAt("/admin/statistics");
+
+    const orders = await screen.findByRole("region", { name: "Ordres passés par jour" });
+    expect(within(orders).getByText("Aucun ordre sur la période")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Graphique : ordres passés par jour" })).toBeNull();
+    // Les listes de barres vides aussi (série du 27/11 : « Usage des modules » restait vide)
+    const emptyCards: [string, string][] = [
+      ["Ordres passés par jour", "Aucun ordre sur la période"],
+      ["Clients actifs par jour", "Aucun client actif sur la période"],
+      ["Usage des modules", "Aucune action sur la période"],
+      ["Instruments les plus traités", "Aucune exécution sur la période"],
+      ["Alertes de risque", "Aucune alerte sur la période"],
+    ];
+    for (const [card, line] of emptyCards) {
+      const region = screen.getByRole("region", { name: card });
+      expect(within(region).getByText(line)).toBeInTheDocument();
+      // Dit une seule fois : pas de « À retenir » qui répète la ligne vide (preuve du 28/11)
+      expect(within(region).queryByText("À retenir")).toBeNull();
+      expect(within(region).getAllByText(new RegExp(line))).toHaveLength(1);
+    }
+  });
+
   it("se lit au clavier : chaque jour du graphique est annoncé", async () => {
     platform();
     await renderAppAt("/admin/statistics");

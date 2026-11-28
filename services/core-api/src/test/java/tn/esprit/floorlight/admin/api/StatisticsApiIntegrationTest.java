@@ -243,6 +243,19 @@ class StatisticsApiIntegrationTest {
     }
 
     @Test
+    void theLimitReadForTheCatchUpCheckIsTheOneOfTheLastRefresh() {
+        // La vérification des cinq minutes (ADR-109 D22) lit cette limite pour savoir si un jour s'est clos
+        readings.refreshClosedDays();
+        Instant startOfToday = today().atStartOfDay(ZoneOffset.UTC).toInstant();
+        assertThat(readings.closedUntil()).isEqualTo(startOfToday);
+
+        jdbc.sql("UPDATE core.statistics_refreshes SET closed_until = closed_until - interval '1 day' WHERE id = 1")
+                .update();
+        assertThat(readings.closedUntil()).isEqualTo(startOfToday.minus(Duration.ofDays(1)));
+        readings.refreshClosedDays();
+    }
+
+    @Test
     void thePeriodIsBoundedAndEveryDayIsShown() {
         JsonNode statistics = statistics(500, "ALL");
 

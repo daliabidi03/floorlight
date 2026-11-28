@@ -348,11 +348,12 @@ export function LearnersPage() {
             hasStickyFirstColumn
             emptyState={
               <EmptyState
+                isCompact
                 title="Aucun apprenant ne correspond"
                 description={
                   isFiltered
                     ? "Changez la recherche ou le filtre, ou réinitialisez-les."
-                    : "Chaque client inscrit apparaît ici."
+                    : "Chaque apprenant inscrit apparaît ici."
                 }
               />
             }

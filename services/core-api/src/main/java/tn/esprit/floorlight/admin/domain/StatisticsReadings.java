@@ -20,6 +20,9 @@ public interface StatisticsReadings {
     /** Rafraîchit les vues des jours clos et avance leur limite au début du jour UTC courant. */
     void refreshClosedDays();
 
+    /** La limite des jours clos : le début du jour UTC du dernier rafraîchissement réussi. */
+    Instant closedUntil();
+
     record Snapshot(
             Map<LocalDate, Long> activeClientsByDay,
             Map<LocalDate, OrderDay> ordersByDay,

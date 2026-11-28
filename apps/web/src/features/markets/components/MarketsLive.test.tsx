@@ -11,6 +11,7 @@ import {
   quoteHandlers,
 } from "@/test/fake-market";
 import { emitQuote, emitRealtime } from "@/test/fake-realtime";
+import { findHeaderQuote } from "@/test/instrument-quote";
 import { renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -38,7 +39,7 @@ describe("Cotations en direct (UI-06)", () => {
     await renderAppAt("/markets/EURUSD");
 
     const card = await screen.findByRole("region", { name: "Cotation" });
-    expect(await screen.findByText("1,11306")).toBeInTheDocument();
+    expect(await within(await findHeaderQuote()).findByText("1,11306")).toBeInTheDocument();
     // Les chiffres de la séance forment une rangée sous le graphique de l'Aperçu (EXT-230)
     const day = screen.getByRole("region", { name: "Chiffres de la séance" });
     expect(
@@ -67,7 +68,8 @@ describe("Cotations en direct (UI-06)", () => {
     await renderAppAt("/markets/KO");
     // La carte de cotation est là ; le cours est dans l'en-tête de la fiche (EXT-242)
     await screen.findByRole("region", { name: "Cotation" });
-    await screen.findByText("91,41");
+    const headerQuote = await findHeaderQuote();
+    await within(headerQuote).findByText("91,41");
 
     await emitQuote(
       "/topic/quotes/KO",
@@ -80,10 +82,7 @@ describe("Cotations en direct (UI-06)", () => {
     );
 
     // Le cours de l'en-tête de la fiche clignote (EXT-242 : une seule fois au premier écran)
-    const headerQuote = document.querySelector<HTMLElement>('[data-instrument-quote="header"]');
-    expect(within(headerQuote ?? document.body).getByText("91,30")).toHaveClass(
-      "animate-flash-down",
-    );
+    expect(within(headerQuote).getByText("91,30")).toHaveClass("animate-flash-down");
     // Le volume est dans la rangée des chiffres de la séance (EXT-230)
     const day = screen.getByRole("region", { name: "Chiffres de la séance" });
     expect(

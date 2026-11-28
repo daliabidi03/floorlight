@@ -49,7 +49,16 @@ export function ActiveClientsCard({ days }: { days: DayActivityResponse[] }) {
         />
       }
     >
-      <ColumnChart label="Clients actifs par jour" columns={columns} formatValue={count} />
+      {/* Une période sans client actif : une ligne plutôt qu'un graphique plat à zéro (EXT-242) */}
+      {days.some((day) => day.activeClients > 0) ? (
+        <ColumnChart label="Clients actifs par jour" columns={columns} formatValue={count} />
+      ) : (
+        <EmptyState
+          isCompact
+          title="Aucun client actif sur la période"
+          description="Le graphique paraît dès la première action d'un client."
+        />
+      )}
     </ChartCard>
   );
 }

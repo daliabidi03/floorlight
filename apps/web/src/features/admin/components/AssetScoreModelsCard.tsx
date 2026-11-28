@@ -30,10 +30,15 @@ function VersionsTable({
   onActivate: (model: AssetScoreModelResponse) => void;
 }) {
   const timezone = usePreferencesStore((state) => state.timezone);
+  // La version active d'abord, puis les autres dans l'ordre reçu (jury d'EXT-242 : elle était en bas)
+  const rows = [
+    ...models.filter((model) => model.isActive),
+    ...models.filter((model) => !model.isActive),
+  ];
   return (
     <DataTable<AssetScoreModelResponse>
       caption="Versions du score des actifs"
-      rows={models}
+      rows={rows}
       getRowId={(model) => model.id}
       emptyState={null}
       hasCardsOnPhone
@@ -71,6 +76,7 @@ function VersionsTable({
             model.isActive ? null : (
               <Button
                 size="sm"
+                variant="secondary"
                 onClick={() => {
                   onActivate(model);
                 }}

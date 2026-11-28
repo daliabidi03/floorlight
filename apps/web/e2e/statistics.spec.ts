@@ -9,7 +9,7 @@ import {
 } from "./session";
 
 const DAY_MS = 24 * 60 * 60_000;
-/** Le rafraîchissement de nuit (00:10 UTC) et sa durée : la veille reste close jusque-là. */
+/** Le rangement de la veille, dans les cinq minutes après minuit UTC, et sa durée : marge de 15 minutes. */
 const NIGHTLY_REFRESH_WINDOW_MS = 15 * 60_000;
 
 /**
@@ -34,7 +34,8 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
     const body = (await (await statistics).json()) as { closedUntil: string };
     const startOfTodayUtc = new Date();
     startOfTodayUtc.setUTCHours(0, 0, 0, 0);
-    // Puis chaque nuit à 00:10 UTC (DailyStatisticsRefresh) : entre minuit et ce rafraîchissement,
+    // Puis dès qu'un jour UTC s'est clos (DailyStatisticsRefresh vérifie toutes les cinq minutes,
+    // même après une nuit de veille : ADR-109 D22) ; entre minuit et ce rafraîchissement,
     // la veille est encore la dernière journée close (constaté le 04/11/2026, test lancé à minuit)
     const accepted = [startOfTodayUtc.getTime()];
     if (Date.now() - startOfTodayUtc.getTime() < NIGHTLY_REFRESH_WINDOW_MS) {
@@ -44,15 +45,24 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
 
     await expect(page.getByText("Clients actifs sur 30 jours")).toBeVisible();
     const orders = page.getByRole("region", { name: "Ordres passés par jour" });
+    // Le graphique, ou la ligne qui le remplace quand la période n'a aucun ordre (EXT-242 : la base
+    // de démonstration n'a aucun client réel, ADR-109 D20)
     await expect(
-      orders.getByRole("group", { name: "Graphique : ordres passés par jour" }),
+      orders
+        .getByRole("group", { name: "Graphique : ordres passés par jour" })
+        .or(orders.getByText("Aucun ordre sur la période")),
     ).toBeVisible();
     await orders.getByText("Voir les données").click();
     await expect(orders.getByRole("table", { name: "Ordres passés par jour" })).toBeVisible();
     await expect(page.getByRole("list", { name: "Répartition des rendements" })).toBeVisible();
-    await expect(page.getByRole("list", { name: "Usage des modules" })).toContainText(
-      "Comptes et connexions",
-    );
+    // Les actions par module, ou la ligne qui le dit quand la population n'en a aucune (ADR-109 D20)
+    const modules = page.getByRole("region", { name: "Usage des modules" });
+    await expect(
+      modules
+        .getByRole("list", { name: "Usage des modules" })
+        .filter({ hasText: "Comptes et connexions" })
+        .or(modules.getByText("Aucune action sur la période")),
+    ).toBeVisible();
 
     // Les 7 derniers jours : le serveur recalcule, la page garde son cadre
     await page.getByRole("radio", { name: "7 derniers jours" }).click();
@@ -114,8 +124,19 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
     await page.goto("/admin/statistics");
     await page.getByRole("tab", { name: "Clients et performances" }).click();
 
+    // Toute plateforme a les clients de démonstration de « task seed » ; la page s'ouvre sur les
+    // clients réels (EXT-241), qu'une base de démonstration n'a pas (ADR-109 D20) : on les demande
+    const demo = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === "/api/v1/admin/client-performances" &&
+        url.searchParams.get("population") === "DEMO"
+      );
+    });
+    await page.getByLabel("Clients", { exact: true }).selectOption("DEMO");
+    await page.getByRole("button", { name: "Filtrer" }).click();
+    expect((await demo).ok()).toBe(true);
     const table = page.getByRole("table", { name: "Clients et leurs performances" });
-    // Toute plateforme a au moins le client de démonstration de « task seed »
     await expect(table.getByRole("row").nth(1)).toBeVisible();
     const withPortfolio = table
       .getByRole("button", { name: /^Voir les portefeuilles de / })

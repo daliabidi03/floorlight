@@ -44,7 +44,7 @@ export function TopInstrumentsCard({ instruments }: { instruments: InstrumentAct
       subtitle="Nombre d'exécutions sur la période · les 10 premiers"
       takeaway={
         first === undefined
-          ? "Aucune exécution sur la période."
+          ? undefined
           : `${first.symbol} est le plus traité : ${countOf(first.executions, "exécution", "exécutions")}, pour ${amount(first)}.`
       }
       dataTable={
@@ -62,15 +62,24 @@ export function TopInstrumentsCard({ instruments }: { instruments: InstrumentAct
         />
       }
     >
-      <HorizontalBars
-        label="Instruments les plus traités"
-        bars={instruments.map((instrument) => ({
-          key: `${instrument.symbol}-${instrument.currency}`,
-          label: instrument.symbol,
-          value: instrument.executions,
-          valueText: countOf(instrument.executions, "exécution", "exécutions"),
-        }))}
-      />
+      {/* Une période vide : une ligne plutôt qu'une liste de barres vide (jury d'EXT-242) */}
+      {instruments.length > 0 ? (
+        <HorizontalBars
+          label="Instruments les plus traités"
+          bars={instruments.map((instrument) => ({
+            key: `${instrument.symbol}-${instrument.currency}`,
+            label: instrument.symbol,
+            value: instrument.executions,
+            valueText: countOf(instrument.executions, "exécution", "exécutions"),
+          }))}
+        />
+      ) : (
+        <EmptyState
+          isCompact
+          title="Aucune exécution sur la période"
+          description="Les barres paraissent dès le premier ordre exécuté."
+        />
+      )}
     </ChartCard>
   );
 }

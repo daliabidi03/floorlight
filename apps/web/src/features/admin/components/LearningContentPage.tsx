@@ -94,7 +94,14 @@ export function LearningContentPage() {
     {
       key: "updatedAt",
       header: "Modifiée le",
-      render: (row) => `${formatDateTime(row.updatedAt)} · version ${String(row.version)}`,
+      // La date sur une ligne, la version dessous (jury d'EXT-242 : « · version 1 » passait à la
+      // ligne en commençant par un point ; une colonne de plus coupait le titre de la leçon à 1 280 px)
+      render: (row) => (
+        <span className="flex flex-col">
+          <span className="whitespace-nowrap">{formatDateTime(row.updatedAt)}</span>
+          <span className="text-xs text-text-muted">version {row.version}</span>
+        </span>
+      ),
       sortValue: (row) => row.updatedAt,
       csvValue: (row) => row.updatedAt,
     },

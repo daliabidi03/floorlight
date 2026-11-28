@@ -79,10 +79,15 @@ class JdbcStatisticsReadings implements StatisticsReadings {
                 riskAlerts(parameters),
                 auditedActions(parameters),
                 activeClients(now, population),
-                jdbc.sql("SELECT closed_until FROM core.statistics_refreshes WHERE id = 1")
-                        .query(OffsetDateTime.class)
-                        .single()
-                        .toInstant()));
+                closedUntil()));
+    }
+
+    @Override
+    public Instant closedUntil() {
+        return jdbc.sql("SELECT closed_until FROM core.statistics_refreshes WHERE id = 1")
+                .query(OffsetDateTime.class)
+                .single()
+                .toInstant();
     }
 
     @Override

@@ -55,7 +55,7 @@ Les clients de démonstration (ADR-017) doivent pouvoir être comptés à part.
   - `risk_alerts_by_day` ;
   - `audited_actions_by_day`.
 - **Jours clos** : cinq vues matérialisées les gardent, une par fonction, appelée jusqu'au début du jour UTC.
-  - Elles sont rafraîchies sans bloquer les lectures (`REFRESH MATERIALIZED VIEW CONCURRENTLY`, avec un index unique), au démarrage de core-api et chaque nuit à 00:10 UTC.
+  - Elles sont rafraîchies sans bloquer les lectures (`REFRESH MATERIALIZED VIEW CONCURRENTLY`, avec un index unique), au démarrage de core-api, puis dans les cinq minutes qui suivent la fin d'un jour UTC (vérification toutes les cinq minutes, même après une nuit manquée : ADR-109 D22).
   - core-api redémarre après un rejeu de démonstration (`task seed:demo`) : les jours rejoués y entrent tout de suite.
 - **La suite, calculée à la demande** : par les mêmes fonctions, depuis la limite gardée dans `statistics_refreshes`.
   - Cette limite est écrite dans la même transaction que le rafraîchissement : ni trou ni double compte.
