@@ -172,7 +172,7 @@ La deuxième notation (même jury, mêmes captures à 1 280 × 720 et 1 366 × 7
 - la version active du score des actifs en tête, « Activer » en bouton secondaire ;
 - la version d'une leçon sous sa date (une colonne à part écrasait le titre des leçons à 1 280 px, vu à la troisième notation) ;
 - « Chaque apprenant inscrit apparaît ici », en une ligne ;
-- une liste de barres vide (usage des modules, instruments, alertes) remplacée par une ligne, comme un graphique plat.
+- une liste de barres vide (usage des modules, instruments, alertes) remplacée par une ligne, comme un graphique plat ; sur une période vide, plus d'« À retenir » qui répétait cette ligne : le message est dit une fois.
 
 Le 27/11, deux lignes laissées par un parcours de l'actuariat pendant la panne de disque du 26/11, vues par le jury dans « Résultats », ont été retirées une à une après un `pg_dump` du schéma `risklab`.
 
@@ -199,3 +199,11 @@ Le 27/11, deux lignes laissées par un parcours de l'actuariat pendant la panne 
 **Choix.** Option 3 (`DailyStatisticsRefresh.refreshIfADayHasClosed`). La vérification coûte une lecture d'une ligne, et le rafraîchissement au démarrage est gardé. Une erreur de lecture ou de rafraîchissement est écrite dans le journal, sans arrêter core-api. Tests : `DailyStatisticsRefreshTest` (une nuit manquée est rattrapée à la vérification suivante ; rien n'est fait quand la limite est déjà le jour courant ; un refus de la base n'arrête rien) et `StatisticsApiIntegrationTest` (la limite lue est celle du dernier rafraîchissement).
 
 **Conséquence.** Les jours clos sont rangés au plus tard cinq minutes après minuit, ou cinq minutes après le réveil de la machine. Les tâches de nuit des partitions et de la rétention gardent leur heure fixe : une nuit manquée y est sans effet visible, car les partitions sont créées à l'avance et la rétention reprend la nuit suivante.
+
+**Mesures de la preuve de la PR #117.** Lighthouse de l'accueil à 89 : c'est aussi 89 sur l'image web la plus ancienne gardée (`retour-ext242d`, médiane de 3, au calme), donc ce n'est pas une régression. « Modèles IA » à 73-74 : déjà 73 sur `main` avant la PR. Un échec intermittent de `MarketsLive` (27/11 et 28/11) venait du test : le bandeau des cotations montre aussi l'instrument, et le cours se lit maintenant dans l'en-tête de la fiche.
+
+## D23 — Une zone qui défile est positionnée (R-31, preuve finale)
+
+**Constat.** L'audit du site de la preuve finale (`main` `06fcc959`, 28/11) relève un défilement horizontal sur `/admin/audit-log` : 103 px à 390 px, 173 px à 320 px. Dans une ligne dont la cible est un identifiant long, le bouton « Copier » (`ShortIdentifier`, ajouté par cette mission) annonce « Identifiant copié » dans un texte pour lecteurs d'écran, en position absolue. La zone qui défile d'`AdminTable` n'était pas positionnée : ce texte se plaçait par rapport à la page entière et l'élargissait. Le test d'affichage de l'interface seule ne l'avait pas vu, son journal simulé étant vide.
+
+**Choix.** La zone qui défile d'`AdminTable` devient `relative`, comme celle de `DataTable` (règle déjà écrite pour le bandeau des cotations le 03/11). Le test `responsive.spec.ts` mesure désormais un journal simulé avec une cible en UUID, à 390 et 320 px : 83 px avant le correctif, 0 après. Les autres tableaux d'administration, mesurés sur la plateforme aux mêmes largeurs, ne débordent pas.
