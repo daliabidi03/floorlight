@@ -37,7 +37,7 @@ const DAYS = [
 
 describe("textes des statistiques (ADM-11)", () => {
   it("dit combien d'ordres, quelle part exécutée et le jour le plus chargé", () => {
-    expect(normalizeSpaces(ordersTakeaway(DAYS))).toBe(
+    expect(normalizeSpaces(ordersTakeaway(DAYS) ?? "")).toBe(
       "100 ordres passés sur la période, dont 78 % exécutés ; le jour le plus chargé : jeudi 29/10/2026, avec 60 ordres.",
     );
     // Rien à retenir d'une période vide : la carte le dit une fois, par sa ligne vide (EXT-242)
