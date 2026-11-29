@@ -64,7 +64,7 @@ function Tile({
       <span aria-hidden="true" className="block h-6">
         {children}
       </span>
-      <span className="truncate text-sm leading-tight font-medium">{title}</span>
+      <span className="line-clamp-2 text-sm leading-tight font-medium">{title}</span>
       <span className="line-clamp-2 text-xs text-text-muted">{meta}</span>
     </Link>
   );

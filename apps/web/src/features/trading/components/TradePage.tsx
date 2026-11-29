@@ -170,7 +170,7 @@ export function TradePage() {
               {symbol === "" ? (
                 // Sans instrument choisi : le portefeuille actif plutôt qu'un graphique vide (EXT-243, A.2 n° 5)
                 <TraderStartPanel
-                  portfolioName={portfolio.name}
+                  portfolio={portfolio}
                   positions={positions ?? []}
                   orders={orders.orders}
                   onPick={pick}

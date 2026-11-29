@@ -47,7 +47,7 @@ export function fakePulse(overrides: Partial<PulseResponse> = {}): PulseResponse
       trendSymbols: ["SPX", "SX5E", "CAC40"],
       sessions: 20,
     },
-    breadth: { advancing: 612, declining: 441, unchanged: 3, advancingShare: 0.581 },
+    breadth: { advancing: 579, declining: 416, unchanged: 3, advancingShare: 0.582 },
     benchmarkVolatility: {
       symbol: "SPX",
       name: "S&P 500",

@@ -40,7 +40,7 @@ export function IndexTile({
           <span className="whitespace-nowrap">{placeState}</span>
         )}
       </div>
-      <p className="truncate font-numeric text-base leading-tight font-medium text-text sm:text-xl">
+      <p className="truncate font-numeric text-base leading-tight font-medium text-text sm:text-[clamp(1rem,1.35vw,1.25rem)]">
         {value === null ? "—" : formatNumber(value)}
         <span className="ml-1 text-xs text-text-muted">pts</span>
       </p>

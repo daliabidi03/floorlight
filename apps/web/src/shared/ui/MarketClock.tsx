@@ -55,7 +55,7 @@ function percentOf(minute: number): string {
 /**
  * L'Horloge des places (EXT-243, B.2, signature du Command Center) : les 24 heures du jour de
  * l'utilisateur, à son heure, et les séances réelles de quatre régions, tirées du calendrier des
- * places. Une séance ouverte est pleine et émeraude, une séance à venir en pointillé bleu, une
+ * places, en bandes de 14 px (EXT-243, jury : la frise prenait trop de hauteur). Une séance ouverte est pleine et émeraude, une séance à venir en pointillé bleu, une
  * séance close en gris ; chacune dit aussi son état en texte, pour un lecteur d'écran. Reprise sur
  * la page Marchés.
  */
@@ -73,10 +73,12 @@ export function MarketClock({
   const captionId = useId();
   const timelines = regionTimelines(markets, now, timeZone);
   const nowMinute = minuteOfDay(now, timeZone);
-  const openPlaces = timelines.reduce((sum, timeline) => sum + timeline.openPlaces, 0);
-  const totalPlaces = timelines.reduce((sum, timeline) => sum + timeline.totalPlaces, 0);
+  // Le même compte que la barre du haut (EXT-243, jury) : toutes les places, celles sans région
+  // de fuseau comprises (marchés de matières premières, changes)
+  const openPlaces = markets.filter((market) => market.sessionState === "OPEN").length;
+  const totalPlaces = markets.length;
   return (
-    <figure aria-labelledby={captionId} className="m-0 flex min-w-0 flex-col gap-2">
+    <figure aria-labelledby={captionId} className="m-0 flex min-w-0 flex-col gap-1.5">
       <figcaption
         id={captionId}
         className="flex flex-wrap justify-between gap-2 text-xs text-text-muted"
@@ -106,7 +108,7 @@ export function MarketClock({
         ))}
       </ul>
       <div aria-hidden="true" className="flex min-w-0 gap-3">
-        <div className="flex w-28 shrink-0 flex-col gap-1 sm:w-40">
+        <div className="flex w-28 shrink-0 flex-col gap-0.5 sm:w-40">
           {timelines.map((timeline) => (
             <RegionLabel
               key={timeline.region}
@@ -116,9 +118,9 @@ export function MarketClock({
           ))}
         </div>
         <div className="relative min-w-0 flex-1">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-0.5">
             {timelines.map((timeline) => (
-              <div key={timeline.region} className="relative h-4">
+              <div key={timeline.region} className="relative h-3.5">
                 {timeline.segments.map((segment) => {
                   const share = (segment.endMinute - segment.startMinute) / DAY_MINUTES;
                   return (
@@ -140,7 +142,7 @@ export function MarketClock({
               </div>
             ))}
           </div>
-          <div className="relative mt-1 h-4 text-xs text-text-muted">
+          <div className="relative mt-0.5 h-3.5 text-xs leading-none text-text-muted">
             {HOUR_MARKS.map((hour) => (
               <span
                 key={hour}
@@ -156,7 +158,7 @@ export function MarketClock({
           </div>
           {/* La ligne « maintenant », sur les séances seulement (pas sur les heures) */}
           <span
-            className="pointer-events-none absolute top-0 bottom-5 w-px bg-text"
+            className="pointer-events-none absolute top-0 bottom-4 w-px bg-text"
             style={{ left: percentOf(nowMinute) }}
           />
         </div>
@@ -168,7 +170,7 @@ export function MarketClock({
 /** Le nom d'une région et, quand un indice la donne, sa variation du jour (ou « Simulé »). */
 function RegionLabel({ label, change }: { label: string; change: RegionChange | undefined }) {
   return (
-    <div className="flex h-4 min-w-0 items-center justify-between gap-1 text-xs">
+    <div className="flex h-3.5 min-w-0 items-center justify-between gap-1 text-xs leading-none">
       <span className="truncate text-text">{label}</span>
       {change !== undefined &&
         (change.isSimulated ? (

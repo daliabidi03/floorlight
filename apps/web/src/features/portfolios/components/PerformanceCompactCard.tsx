@@ -4,10 +4,9 @@ import { formatAmount, MINOR_UNITS, type ReferenceCurrency } from "@/shared/i18n
 import { formatDate } from "@/shared/i18n/format";
 import type { PeriodPerformanceResponsePeriod } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
-import { classNames } from "@/shared/lib/class-names";
-import { trendOf } from "@/shared/lib/trend";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
+import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -18,7 +17,6 @@ import {
   PERIOD_LABELS,
   SHORT_PERIOD_LABELS,
   shownReturns,
-  signedRate,
 } from "../utils/performance-curve";
 import { PerformanceReturnsPanel } from "./PerformanceReturnsPanel";
 import { RiskDataBadges } from "./RiskDataBadges";
@@ -26,7 +24,6 @@ import { ValueChart } from "./ValueChart";
 
 /** Plus basse que la carte complète : les positions restent dans le premier écran. */
 const COMPACT_CHART_HEIGHT = 168;
-const TONE_TEXT = { up: "text-gain-text", down: "text-loss-text", flat: "text-text" } as const;
 
 function signedMoney(amount: string, currency: ReferenceCurrency): string {
   return `${Number(amount) > 0 ? "+" : ""}${formatAmount(amount, currency)}`;
@@ -89,19 +86,14 @@ export function PerformanceCompactCard({
                   <dt className="text-xs text-text-muted">
                     Portefeuille, {PERIOD_LABELS[period.period].toLowerCase()}
                   </dt>
-                  <dd
-                    className={classNames(
-                      "font-numeric text-xl",
-                      TONE_TEXT[trendOf(period.portfolioReturn)],
-                    )}
-                  >
-                    {signedRate(period.portfolioReturn)}
+                  <dd className="text-xl">
+                    <ChangeValue ratio={period.portfolioReturn} fractionDigits={1} />
                   </dd>
                 </div>
                 <div className="min-w-0">
                   <dt className="truncate text-xs text-text-muted">{performance.benchmark.name}</dt>
-                  <dd className="font-numeric text-xl text-text">
-                    {period.benchmarkReturn === null ? "—" : signedRate(period.benchmarkReturn)}
+                  <dd className="text-xl">
+                    <ChangeValue ratio={period.benchmarkReturn} fractionDigits={1} />
                   </dd>
                 </div>
               </dl>

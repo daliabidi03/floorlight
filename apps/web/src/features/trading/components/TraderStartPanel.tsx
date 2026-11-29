@@ -1,4 +1,11 @@
-import type { OrderResponse, PositionResponse } from "@/shared/lib/api/generated/core-api";
+import type {
+  OrderResponse,
+  PortfolioResponse,
+  PositionResponse,
+} from "@/shared/lib/api/generated/core-api";
+import { formatAmount } from "@/shared/i18n/currencies";
+import { formatDateTime } from "@/shared/i18n/format";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { classNames } from "@/shared/lib/class-names";
 import { trendOf } from "@/shared/lib/trend";
 import {
@@ -14,6 +21,8 @@ import { ORDER_TYPE_LABELS, SIDE_LABELS } from "../utils/labels";
 /** Les positions montrées d'un coup d'œil : les plus grandes, au dernier cours. */
 const SHOWN_POSITIONS = 6;
 const WAITING = new Set(["PENDING", "PARTIALLY_FILLED"]);
+/** Les derniers ordres exécutés montrés, du plus récent au plus ancien. */
+const SHOWN_EXECUTED = 4;
 const TONE_TEXT = {
   up: "text-gain-text",
   down: "text-loss-text",
@@ -30,21 +39,28 @@ function money(value: string | null, currency: string): string {
 }
 
 /**
- * Trader sans instrument choisi (EXT-243, A.2 n° 5) : à la place d'un graphique vide, les positions
- * et les ordres en attente du portefeuille actif, avec les données déjà lues par la page. Choisir
- * une position la met dans le ticket.
+ * Trader sans instrument choisi (EXT-243, A.2 n° 5) : à la place d'un graphique vide, l'argent du
+ * portefeuille actif, ses positions, ses ordres en attente et ses derniers ordres exécutés, avec les
+ * données déjà lues par la page (la liste de suivi est juste au-dessus). Choisir une position la
+ * met dans le ticket.
  */
 export function TraderStartPanel({
-  portfolioName,
+  portfolio,
   positions,
   orders,
   onPick,
 }: {
-  portfolioName: string;
+  portfolio: PortfolioResponse;
   positions: PositionResponse[];
   orders: OrderResponse[] | null;
   onPick: (symbol: string) => void;
 }) {
+  const timezone = usePreferencesStore((state) => state.timezone);
+  const currency = portfolio.referenceCurrency;
+  const executed = (orders ?? [])
+    .filter((order) => order.status === "FILLED")
+    .sort((first, second) => second.updatedAt.localeCompare(first.updatedAt))
+    .slice(0, SHOWN_EXECUTED);
   const shown = [...positions]
     .sort((first, second) => Number(second.marketValue ?? 0) - Number(first.marketValue ?? 0))
     .slice(0, SHOWN_POSITIONS);
@@ -57,11 +73,24 @@ export function TraderStartPanel({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="trader-start" className="section-label">
           <span className="sr-only">Portefeuille actif : </span>
-          {portfolioName}
+          {portfolio.name}
         </h2>
         <p className="text-xs text-text-muted">Choisissez une position ou un instrument suivi</p>
       </div>
-      <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+      {/* Ce qui décide d'un ordre : l'argent disponible, d'abord (EXT-243, jury) */}
+      <dl className="grid grid-cols-3 divide-x divide-border rounded-field border border-border bg-surface-2">
+        {[
+          { label: "Liquidités disponibles", value: formatAmount(portfolio.cash, currency) },
+          { label: "Valeur totale", value: formatAmount(portfolio.totalValue, currency) },
+          { label: "Investi", value: formatAmount(portfolio.investedValue, currency) },
+        ].map((figure) => (
+          <div key={figure.label} className="min-w-0 px-3 py-2">
+            <dt className="truncate text-xs text-text-muted">{figure.label}</dt>
+            <dd className="truncate font-numeric text-sm text-text">{figure.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="grid min-w-0 grid-cols-1 gap-4">
         <div className="min-w-0">
           <h3 className="text-sm font-medium text-text">Positions</h3>
           {shown.length === 0 ? (
@@ -104,31 +133,58 @@ export function TraderStartPanel({
             </ul>
           )}
         </div>
-        <div className="min-w-0">
-          <h3 className="text-sm font-medium text-text">Ordres en attente</h3>
-          {waiting.length === 0 ? (
-            <p className="mt-2 text-sm text-text-muted">Aucun ordre en attente.</p>
-          ) : (
-            <ul className="mt-1 flex flex-col">
-              {waiting.slice(0, SHOWN_POSITIONS).map((order) => (
-                <li
-                  key={order.id}
-                  className="flex min-h-10 items-center gap-3 border-t border-hairline text-sm first:border-t-0"
-                >
-                  <span className="w-20 shrink-0 font-numeric text-text">{order.symbol}</span>
-                  <span className="min-w-0 flex-1 truncate text-xs text-text-muted">
-                    {SIDE_LABELS[order.side]} · {ORDER_TYPE_LABELS[order.orderType]} ·{" "}
-                    {formatPlainNumber(order.remainingQuantity)}
-                  </span>
-                  {order.limitPrice !== null && (
-                    <span className="font-numeric text-xs text-text">
-                      {formatPlainNumber(order.limitPrice, 4)}
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="min-w-0">
+            <h3 className="text-sm font-medium text-text">Ordres en attente</h3>
+            {waiting.length === 0 ? (
+              <p className="mt-2 text-sm text-text-muted">Aucun ordre en attente.</p>
+            ) : (
+              <ul className="mt-1 flex flex-col">
+                {waiting.slice(0, SHOWN_POSITIONS).map((order) => (
+                  <li
+                    key={order.id}
+                    className="flex min-h-10 items-center gap-3 border-t border-hairline text-sm first:border-t-0"
+                  >
+                    <span className="w-20 shrink-0 font-numeric text-text">{order.symbol}</span>
+                    <span className="min-w-0 flex-1 truncate text-xs text-text-muted">
+                      {SIDE_LABELS[order.side]} · {ORDER_TYPE_LABELS[order.orderType]} ·{" "}
+                      {formatPlainNumber(order.remainingQuantity)}
                     </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+                    {order.limitPrice !== null && (
+                      <span className="font-numeric text-xs text-text">
+                        {formatPlainNumber(order.limitPrice, 4)}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-sm font-medium text-text">Derniers ordres exécutés</h3>
+            {executed.length === 0 ? (
+              <p className="mt-2 text-sm text-text-muted">Aucun ordre exécuté pour l'instant.</p>
+            ) : (
+              <ul className="mt-1 flex flex-col">
+                {executed.map((order) => (
+                  <li
+                    key={order.id}
+                    className="flex min-h-10 items-center gap-3 border-t border-hairline text-sm first:border-t-0"
+                  >
+                    <span className="w-20 shrink-0 font-numeric text-text">{order.symbol}</span>
+                    <span className="min-w-0 flex-1 truncate text-xs text-text-muted">
+                      {SIDE_LABELS[order.side]} · {formatPlainNumber(order.filledQuantity)}
+                      {order.averageFillPrice !== null &&
+                        ` à ${formatPlainNumber(order.averageFillPrice, 4)}`}
+                    </span>
+                    <span className="shrink-0 font-numeric text-xs text-text-muted">
+                      {formatDateTime(order.updatedAt, timezone)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       </div>
     </section>

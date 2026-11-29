@@ -1,7 +1,10 @@
 import { Link } from "react-router";
 
 import type { CompetitionResponse } from "@/shared/lib/api/generated/core-api";
-import { formatPercent, formatPoints, formatRate } from "@/shared/i18n/format";
+import type { ReactNode } from "react";
+
+import { formatPoints, formatRate } from "@/shared/i18n/format";
+import { ChangeValue } from "@/shared/ui/ChangeValue";
 
 import { useCompetitions, useLeaderboard } from "../hooks/useCompetitions";
 import { competitionPath } from "../utils/competition-text";
@@ -13,7 +16,8 @@ const RATIO_DECIMALS = 2;
 function RunningStanding({ competition }: { competition: CompetitionResponse }) {
   const { leaderboard } = useLeaderboard(competition.id);
   const mine = leaderboard?.standings.find((standing) => standing.isMe) ?? null;
-  const figures = [
+  // Gain ou perte : signe, flèche et couleur (EXT-243, jury) ; la plus forte baisse est une perte
+  const figures: { label: string; value: ReactNode }[] = [
     {
       label: "Rang",
       value:
@@ -21,14 +25,40 @@ function RunningStanding({ competition }: { competition: CompetitionResponse }) 
           ? "—"
           : `${String(mine.rank)} sur ${String(leaderboard?.standings.length ?? 0)}`,
     },
-    { label: "Score", value: mine === null ? "—" : formatPoints(mine.score) },
+    {
+      label: "Score",
+      value:
+        mine === null ? (
+          "—"
+        ) : (
+          <ChangeValue ratio={null} text={formatPoints(mine.score)} direction={mine.score} />
+        ),
+    },
     {
       label: "Rendement",
-      value: mine === null ? "—" : formatPercent(mine.totalReturn, RATIO_DECIMALS),
+      value:
+        mine === null ? (
+          "—"
+        ) : (
+          <ChangeValue ratio={mine.totalReturn} fractionDigits={RATIO_DECIMALS} />
+        ),
     },
     {
       label: "Plus forte baisse",
-      value: mine === null ? "—" : formatRate(mine.maxDrawdown, RATIO_DECIMALS),
+      value:
+        mine === null ? (
+          "—"
+        ) : (
+          <ChangeValue
+            ratio={null}
+            text={
+              mine.maxDrawdown > 0
+                ? `-${formatRate(mine.maxDrawdown, RATIO_DECIMALS)}`
+                : formatRate(0, RATIO_DECIMALS)
+            }
+            direction={-mine.maxDrawdown}
+          />
+        ),
     },
   ];
   return (

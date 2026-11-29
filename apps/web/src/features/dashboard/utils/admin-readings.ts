@@ -51,7 +51,8 @@ function servicesReading(supervision: SupervisionResponse | null): AdminReading 
   const down = services.filter((service) => !service.isUp);
   return {
     key: "services",
-    label: "Services",
+    // Le gateway compris : la page Supervision montre les 4 services derrière lui (EXT-243, jury)
+    label: "Services et gateway",
     value:
       services.length === 0 ? NOT_KNOWN : `${services.length - down.length}/${services.length}`,
     detail:

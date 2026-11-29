@@ -50,8 +50,11 @@ describe("Performance compacte des portefeuilles (EXT-243, A.2 n° 2)", () => {
         .getAllByRole("radio")
         .map((option) => option.getAttribute("aria-label")),
     ).toEqual(["1 jour", "Depuis l'ouverture"]);
-    expect(plain(card.textContent)).toContain("Portefeuille, depuis l'ouverture+2,9 %");
-    expect(plain(card.textContent)).toContain("S&P 500+2,0 %");
+    // Signe, flèche et couleur du composant commun ; le lecteur d'écran entend « en hausse de »
+    expect(plain(card.textContent)).toContain(
+      "Portefeuille, depuis l'ouvertureen hausse de +2,9 %",
+    );
+    expect(plain(card.textContent)).toContain("S&P 500en hausse de +2,0 %");
     expect(plain(card.textContent)).toContain("P&L réalisé+39,10 USD");
     expect(plain(card.textContent)).toContain("P&L latent-12,40 USD");
     // Le tableau complet n'est pas dans la page : il s'ouvre dans le volet
@@ -60,7 +63,7 @@ describe("Performance compacte des portefeuilles (EXT-243, A.2 n° 2)", () => {
     ).toBeNull();
 
     await user.click(within(periods).getByRole("radio", { name: "1 jour" }));
-    expect(plain(card.textContent)).toContain("Portefeuille, 1 jour+2,9 %");
+    expect(plain(card.textContent)).toContain("Portefeuille, 1 jouren hausse de +2,9 %");
   });
 
   it("ouvre le tableau complet des rendements, la méthode et les sources dans un volet", async () => {

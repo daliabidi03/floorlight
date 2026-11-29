@@ -38,7 +38,7 @@ export function HistoryFiltersBar({ filters, portfolios, onApply }: HistoryFilte
           onApply({ ...draft, symbol: draft.symbol.trim().toUpperCase() });
         }
       }}
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] xl:items-end 2xl:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_1fr_auto]"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.4fr_1fr_1fr_0.9fr_1fr_1fr_auto] xl:items-end"
     >
       <SelectField
         label="Portefeuille"
@@ -102,7 +102,7 @@ export function HistoryFiltersBar({ filters, portfolios, onApply }: HistoryFilte
           })),
         ]}
       />
-      <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3 xl:col-span-6 2xl:col-span-1 2xl:flex-nowrap">
+      <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3 xl:col-span-1 xl:flex-nowrap">
         <Button type="submit" disabled={problem !== null}>
           Filtrer
         </Button>
@@ -114,7 +114,8 @@ export function HistoryFiltersBar({ filters, portfolios, onApply }: HistoryFilte
             onApply(NO_FILTERS);
           }}
         >
-          Effacer les filtres
+          {/* Un mot à l'écran, la phrase entière pour un lecteur d'écran : la rangée tient à 1 280 px */}
+          Effacer<span className="sr-only"> les filtres</span>
         </Button>
       </div>
     </form>
