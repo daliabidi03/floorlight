@@ -53,9 +53,6 @@ export function SimulationSettingsPage() {
       )}
       {settings !== null && (
         <>
-          <Card title="Mode actuel">
-            <CurrentModeSummary settings={settings} />
-          </Card>
           <Tabs
             label="Thèmes des paramètres de simulation"
             value={tab}
@@ -74,10 +71,18 @@ export function SimulationSettingsPage() {
                 value: "mode",
                 label: "Mode et rejeu",
                 content: (
-                  <Card title="Changer de mode">
-                    {/* Recréé à chaque nouvelle version : le formulaire repart des réglages enregistrés */}
-                    <DataModeForm key={settings.version} settings={settings} />
-                  </Card>
+                  // Le formulaire juste sous les onglets, le mode actuel à côté (EXT-243, partie C)
+                  <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+                    <div className="min-w-0" data-primary>
+                      <Card title="Changer de mode">
+                        {/* Recréé à chaque nouvelle version : le formulaire repart des réglages enregistrés */}
+                        <DataModeForm key={settings.version} settings={settings} />
+                      </Card>
+                    </div>
+                    <Card title="Mode actuel">
+                      <CurrentModeSummary settings={settings} />
+                    </Card>
+                  </div>
                 ),
               },
               { value: "modeles", label: "Modèles de prix", content: <InstrumentModelsPanel /> },

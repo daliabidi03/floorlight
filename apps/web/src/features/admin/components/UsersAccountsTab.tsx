@@ -197,54 +197,59 @@ export function UsersAccountsTab() {
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Recherche, vues, colonnes et export sur une ligne (EXT-242, B.4) : l'aide de la recherche
-          derrière ⓘ, une indication courte dans le champ */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-        <div className="flex items-end gap-1 lg:w-96">
-          <TextField
-            label="Rechercher un compte"
-            type="search"
-            value={filters.query}
-            maxLength={100}
-            onChange={(event) => {
-              table.setFilters({ ...filters, query: event.target.value });
-            }}
-            placeholder="Pseudonyme, ou e-mail complet"
-            className="min-w-0 flex-1"
-          />
-          <span className="pb-1.5">
-            <CardHint
-              title="la recherche d'un compte"
-              text="Partie du pseudonyme, ou adresse e-mail complète : les e-mails sont chiffrés, une partie d'adresse ne se cherche pas."
-            />
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
-          <SavedViewsMenu
-            screen="ADMIN_USERS"
-            current={{ ...table.view }}
-            onApply={(state) => {
-              const view = parseTableView(state, USER_FILTERS_SCHEMA);
-              if (view !== null) {
-                table.apply(view);
-              }
-              return view !== null;
-            }}
-          />
-          <ColumnPicker
-            columns={columns}
-            visibleColumns={table.columns}
-            onChange={table.setColumns}
-          />
-          <ExportCsvButton
-            url={directory.exportUrl}
-            fileName="comptes-floorlight.csv"
-            itemLabels={{ one: "compte", other: "comptes" }}
-          />
-        </div>
-      </div>
-      <FilterPanel activeCount={advancedCount}>
+    // La liste des comptes et sa barre d'outils : l'objet principal (EXT-243, partie C)
+    <div className="flex flex-col gap-4" data-primary>
+      {/* Recherche, vues, colonnes, export et filtres avancés sur une seule ligne (EXT-242 B.4,
+          EXT-243 partie C) : l'aide de la recherche derrière ⓘ, une indication courte dans le champ */}
+      <FilterPanel
+        activeCount={advancedCount}
+        toolbar={
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+            <div className="flex items-end gap-1 lg:w-96">
+              <TextField
+                label="Rechercher un compte"
+                type="search"
+                value={filters.query}
+                maxLength={100}
+                onChange={(event) => {
+                  table.setFilters({ ...filters, query: event.target.value });
+                }}
+                placeholder="Pseudonyme, ou e-mail complet"
+                className="min-w-0 flex-1"
+              />
+              <span className="pb-1.5">
+                <CardHint
+                  title="la recherche d'un compte"
+                  text="Partie du pseudonyme, ou adresse e-mail complète : les e-mails sont chiffrés, une partie d'adresse ne se cherche pas."
+                />
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
+              <SavedViewsMenu
+                screen="ADMIN_USERS"
+                current={{ ...table.view }}
+                onApply={(state) => {
+                  const view = parseTableView(state, USER_FILTERS_SCHEMA);
+                  if (view !== null) {
+                    table.apply(view);
+                  }
+                  return view !== null;
+                }}
+              />
+              <ColumnPicker
+                columns={columns}
+                visibleColumns={table.columns}
+                onChange={table.setColumns}
+              />
+              <ExportCsvButton
+                url={directory.exportUrl}
+                fileName="comptes-floorlight.csv"
+                itemLabels={{ one: "compte", other: "comptes" }}
+              />
+            </div>
+          </div>
+        }
+      >
         <SelectField
           label="Type"
           value={filters.accountType}

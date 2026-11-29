@@ -274,6 +274,7 @@ export function LearnersPage() {
       <section
         aria-labelledby="apprenants-titre"
         className="flex flex-col gap-4 rounded-card border border-border bg-surface-1 p-4 sm:p-5"
+        data-primary
       >
         <h2 id="apprenants-titre" className="text-lg font-semibold text-text">
           Apprenants

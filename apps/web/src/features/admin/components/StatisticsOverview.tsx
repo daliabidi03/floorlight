@@ -61,7 +61,8 @@ export function StatisticsOverview() {
           className={`flex flex-col gap-4 transition-opacity ${statistics.isRefreshing ? "opacity-60" : ""}`}
           aria-busy={statistics.isRefreshing}
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {/* Les chiffres clés, objet principal de la vue d'ensemble (EXT-243, partie C) */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" data-primary>
             <KpiCard label="Clients actifs aujourd'hui" value={count(data.activeClients.today)} />
             <KpiCard
               label="Clients actifs sur 7 jours"

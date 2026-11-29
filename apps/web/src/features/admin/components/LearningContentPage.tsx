@@ -162,7 +162,11 @@ export function LearningContentPage() {
           ne poussent plus la liste vers le bas à leur arrivée (analyse du 14/11/2026) */}
       {isPending && <Skeleton className="h-[36rem] w-full" />}
       {!isPending && catalogue !== null && (
-        <section aria-label="Parcours" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <section
+          aria-label="Parcours"
+          className="grid grid-cols-1 gap-4 lg:grid-cols-3"
+          data-primary
+        >
           {catalogue.courses.map((course) => (
             <Card
               key={course.level}

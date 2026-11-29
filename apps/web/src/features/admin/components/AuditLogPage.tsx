@@ -195,139 +195,147 @@ export function AuditLogPage() {
         verification={audit.verification}
         canVerify={hasPermission("audit:verify")}
       />
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-        {/* Une ligne d'outils (EXT-242, B.4) : ce que la recherche lit, derrière ⓘ */}
-        <div className="flex items-end gap-1 lg:w-96">
+      {/* Le journal et sa barre d'outils : l'objet principal (EXT-243, partie C) */}
+      <div className="flex min-w-0 flex-col gap-6" data-primary>
+        {/* Une ligne d'outils, filtres avancés compris (EXT-242 B.4, EXT-243 partie C) : ce que la
+          recherche lit, derrière ⓘ */}
+        <FilterPanel
+          activeCount={chips.filter((chip) => chip.key !== "query").length}
+          toolbar={
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+              <div className="flex items-end gap-1 lg:w-96">
+                <TextField
+                  label="Rechercher"
+                  type="search"
+                  value={filters.query}
+                  maxLength={100}
+                  onChange={(event) => {
+                    table.setFilters({ ...filters, query: event.target.value });
+                  }}
+                  placeholder="Action, acteur, cible…"
+                  className="min-w-0 flex-1"
+                />
+                <span className="pb-1.5">
+                  <CardHint
+                    title="la recherche du journal"
+                    text="Action, pseudonyme de l'acteur, détail, cible ou identifiant de corrélation."
+                  />
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
+                <SavedViewsMenu
+                  screen="ADMIN_AUDIT"
+                  current={{ ...table.view }}
+                  onApply={(state) => {
+                    const view = parseTableView(state, AUDIT_FILTERS_SCHEMA);
+                    if (view !== null) {
+                      table.apply(view);
+                    }
+                    return view !== null;
+                  }}
+                />
+                <ColumnPicker
+                  columns={columns}
+                  visibleColumns={table.columns}
+                  onChange={table.setColumns}
+                />
+                <ExportCsvButton
+                  url={audit.exportUrl}
+                  fileName="journal-d-audit-floorlight.csv"
+                  itemLabels={{ one: "ligne", other: "lignes" }}
+                />
+              </div>
+            </div>
+          }
+        >
+          <SelectField
+            label="Action"
+            value={filters.action}
+            onChange={(event) => {
+              table.setFilters({ ...filters, action: actionOf(event.target.value) });
+            }}
+            options={[
+              { value: "", label: "Toutes les actions" },
+              ...audit.actions.map((action) => ({ value: action.code, label: action.label })),
+            ]}
+          />
+          <DateField
+            label="Du (UTC)"
+            value={filters.from}
+            onValueChange={(from) => {
+              table.setFilters({ ...filters, from });
+            }}
+          />
+          <DateField
+            label="Au (UTC, inclus)"
+            value={filters.to}
+            onValueChange={(to) => {
+              table.setFilters({ ...filters, to });
+            }}
+          />
           <TextField
-            label="Rechercher"
-            type="search"
-            value={filters.query}
+            label="Identifiant de la cible"
+            value={filters.targetId}
             maxLength={100}
             onChange={(event) => {
-              table.setFilters({ ...filters, query: event.target.value });
+              table.setFilters({ ...filters, targetId: event.target.value });
             }}
-            placeholder="Action, acteur, cible…"
-            className="min-w-0 flex-1"
           />
-          <span className="pb-1.5">
-            <CardHint
-              title="la recherche du journal"
-              text="Action, pseudonyme de l'acteur, détail, cible ou identifiant de corrélation."
-            />
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
-          <SavedViewsMenu
-            screen="ADMIN_AUDIT"
-            current={{ ...table.view }}
-            onApply={(state) => {
-              const view = parseTableView(state, AUDIT_FILTERS_SCHEMA);
-              if (view !== null) {
-                table.apply(view);
+        </FilterPanel>
+        <ActiveFilterChips
+          filters={chips.map((chip) => ({
+            key: chip.key,
+            label: chip.label,
+            onRemove: () => {
+              table.setFilters(chip.without);
+            },
+          }))}
+          onClearAll={() => {
+            table.setFilters(NO_AUDIT_FILTERS);
+          }}
+        />
+        {audit.isLoading && (
+          <div aria-busy="true">
+            <Skeleton className="h-64 w-full" />
+          </div>
+        )}
+        {audit.error !== null && (
+          <ErrorState
+            message={toProblem(audit.error).detail}
+            correlationId={toProblem(audit.error).correlationId}
+            onRetry={audit.retry}
+          />
+        )}
+        {!audit.isLoading && audit.error === null && (
+          <>
+            <AdminTable
+              caption="Journal d'audit"
+              columns={columns}
+              visibleColumns={table.columns}
+              rows={audit.entries}
+              getRowId={(entry) => String(entry.id)}
+              sort={table.sort}
+              onSortChange={table.setSort}
+              onOpenRow={setOpenedEntry}
+              isRefreshing={audit.isRefreshing}
+              emptyState={
+                <EmptyState
+                  title="Aucune ligne"
+                  description="Aucune opération ne correspond à ces filtres : élargissez la période ou retirez un filtre."
+                  image="registre"
+                />
               }
-              return view !== null;
-            }}
-          />
-          <ColumnPicker
-            columns={columns}
-            visibleColumns={table.columns}
-            onChange={table.setColumns}
-          />
-          <ExportCsvButton
-            url={audit.exportUrl}
-            fileName="journal-d-audit-floorlight.csv"
-            itemLabels={{ one: "ligne", other: "lignes" }}
-          />
-        </div>
+            />
+            <Pagination
+              page={table.page}
+              pageCount={audit.pageCount}
+              totalCount={audit.totalCount}
+              itemLabel="lignes"
+              onPageChange={table.setPage}
+            />
+          </>
+        )}
       </div>
-      <FilterPanel activeCount={chips.filter((chip) => chip.key !== "query").length}>
-        <SelectField
-          label="Action"
-          value={filters.action}
-          onChange={(event) => {
-            table.setFilters({ ...filters, action: actionOf(event.target.value) });
-          }}
-          options={[
-            { value: "", label: "Toutes les actions" },
-            ...audit.actions.map((action) => ({ value: action.code, label: action.label })),
-          ]}
-        />
-        <DateField
-          label="Du (UTC)"
-          value={filters.from}
-          onValueChange={(from) => {
-            table.setFilters({ ...filters, from });
-          }}
-        />
-        <DateField
-          label="Au (UTC, inclus)"
-          value={filters.to}
-          onValueChange={(to) => {
-            table.setFilters({ ...filters, to });
-          }}
-        />
-        <TextField
-          label="Identifiant de la cible"
-          value={filters.targetId}
-          maxLength={100}
-          onChange={(event) => {
-            table.setFilters({ ...filters, targetId: event.target.value });
-          }}
-        />
-      </FilterPanel>
-      <ActiveFilterChips
-        filters={chips.map((chip) => ({
-          key: chip.key,
-          label: chip.label,
-          onRemove: () => {
-            table.setFilters(chip.without);
-          },
-        }))}
-        onClearAll={() => {
-          table.setFilters(NO_AUDIT_FILTERS);
-        }}
-      />
-      {audit.isLoading && (
-        <div aria-busy="true">
-          <Skeleton className="h-64 w-full" />
-        </div>
-      )}
-      {audit.error !== null && (
-        <ErrorState
-          message={toProblem(audit.error).detail}
-          correlationId={toProblem(audit.error).correlationId}
-          onRetry={audit.retry}
-        />
-      )}
-      {!audit.isLoading && audit.error === null && (
-        <>
-          <AdminTable
-            caption="Journal d'audit"
-            columns={columns}
-            visibleColumns={table.columns}
-            rows={audit.entries}
-            getRowId={(entry) => String(entry.id)}
-            sort={table.sort}
-            onSortChange={table.setSort}
-            onOpenRow={setOpenedEntry}
-            isRefreshing={audit.isRefreshing}
-            emptyState={
-              <EmptyState
-                title="Aucune ligne"
-                description="Aucune opération ne correspond à ces filtres : élargissez la période ou retirez un filtre."
-                image="registre"
-              />
-            }
-          />
-          <Pagination
-            page={table.page}
-            pageCount={audit.pageCount}
-            totalCount={audit.totalCount}
-            itemLabel="lignes"
-            onPageChange={table.setPage}
-          />
-        </>
-      )}
       <AuditEntryPanel
         entry={openedEntry}
         onClose={() => {

@@ -1,8 +1,10 @@
+import { Check, Minus } from "lucide-react";
 import { useSearchParams } from "react-router";
 
 import { visibleNavigation } from "@/app/navigation";
 import { ROLE_LABELS } from "@/features/dashboard/utils/dashboard-role";
 import {
+  COMMAND_CENTER_ZONES,
   quickActionsOf,
   ROLE_BLOCKS,
   ROLE_PURPOSES,
@@ -43,7 +45,7 @@ function RolePreview({ role }: { role: PreviewedRole }) {
   const permissions = preview.role.permissions;
   const menu = visibleNavigation((permission) => permissions.includes(permission));
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-3">
+    <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-3" data-primary>
       <Card title="Son menu">
         <div className="flex flex-col gap-4">
           {menu.map((group) => (
@@ -62,7 +64,27 @@ function RolePreview({ role }: { role: PreviewedRole }) {
       </Card>
       <Card title="Son tableau de bord">
         <p className="text-text">{ROLE_PURPOSES[role]}</p>
-        <h3 className="mt-4 text-sm text-text-muted">Ses blocs, dans l'ordre</h3>
+        {/* Le Command Center, le même pour tous : chaque zone dit si ses droits l'ouvrent (EXT-243) */}
+        <h3 className="mt-4 text-sm text-text-muted">Le Command Center, zone par zone</h3>
+        <ul className="mt-1 flex flex-col gap-1.5" aria-label="Zones du Command Center">
+          {COMMAND_CENTER_ZONES.map((zone) => {
+            const isOpen = zone.permission === null || permissions.includes(zone.permission);
+            return (
+              <li key={zone.title} className="flex items-start gap-2 text-sm">
+                {isOpen ? (
+                  <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-gain-text" />
+                ) : (
+                  <Minus size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-text-muted" />
+                )}
+                <span className={isOpen ? "text-text" : "text-text-muted"}>
+                  <span className="font-medium">{zone.title}</span>
+                  {isOpen ? ` : ${zone.content}` : " : fermée pour ce rôle"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <h3 className="mt-4 text-sm text-text-muted">Sa vue détaillée, bloc par bloc</h3>
         <ol className="mt-1 flex list-decimal flex-col gap-1 pl-5 text-text">
           {ROLE_BLOCKS[role].map((block) => (
             <li key={block}>{block}</li>
