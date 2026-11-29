@@ -55,17 +55,17 @@ function Tile({
   return (
     <Link
       to={to}
-      className="flex min-w-0 flex-col gap-2 rounded-card border border-border bg-surface-1 p-3.5 text-text hover:border-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="flex min-w-0 flex-col gap-1 rounded-card border border-border bg-surface-1 p-3 text-text hover:border-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <span className="flex items-center justify-between gap-2">
         <span className="section-label text-accent-text">{section}</span>
         {isExample && <DataBadge kind="example" />}
       </span>
-      <span aria-hidden="true" className="block h-14">
+      <span aria-hidden="true" className="block h-6">
         {children}
       </span>
-      <span className="text-sm font-medium">{title}</span>
-      <span className="text-xs text-text-muted">{meta}</span>
+      <span className="truncate text-sm leading-tight font-medium">{title}</span>
+      <span className="line-clamp-2 text-xs text-text-muted">{meta}</span>
     </Link>
   );
 }
@@ -244,9 +244,13 @@ export function IntelligenceZone({ intelligence }: { intelligence: IntelligenceR
           title={
             backtest === null
               ? "Comparer quatre classiques"
-              : `${countOf(backtest.strategies.length, "stratégie", "stratégies")} face à l'achat-conservation`
+              : `${countOf(backtest.strategies.length, "stratégie", "stratégies")} comparées`
           }
-          meta={backtest === null ? "Backtest frais compris" : `${backtest.name} · frais compris`}
+          meta={
+            backtest === null
+              ? "Backtest frais compris"
+              : `${backtest.symbol}, face à l'achat-conservation, frais compris`
+          }
           isExample={backtest === null}
         >
           <StrategyCurves backtest={backtest} />
@@ -263,14 +267,14 @@ export function IntelligenceZone({ intelligence }: { intelligence: IntelligenceR
           title={
             prediction === null
               ? "Prédiction, sentiment, agent"
-              : `${prediction.symbol} à ${String(prediction.horizonSessions)} séances : ${formatPercent(prediction.expectedChange)}`
+              : `${prediction.symbol} ${formatPercent(prediction.expectedChange)} à ${String(prediction.horizonSessions)} séances`
           }
           meta={
             prediction === null
               ? agent === null
                 ? "Avec son intervalle et ses limites"
                 : `Agent ${agent.algorithm} sur ${agent.symbol}, du ${formatDate(agent.computedAt)}`
-              : `Entre ${formatPercent(prediction.lowerChange)} et ${formatPercent(prediction.upperChange)} à ${formatRate(prediction.intervalLevel, 0)} · ${prediction.modelLabel} v${String(prediction.modelVersion)} · Simulation éducative — pas un conseil en investissement`
+              : `${formatPercent(prediction.lowerChange)} à ${formatPercent(prediction.upperChange)} à ${formatRate(prediction.intervalLevel, 0)} · v${String(prediction.modelVersion)} du ${formatDate(prediction.createdAt)}`
           }
           isExample={prediction === null && agent === null}
         >
@@ -320,12 +324,18 @@ export function IntelligenceZone({ intelligence }: { intelligence: IntelligenceR
   return (
     <section
       aria-labelledby="zone-intelligence"
-      className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-4"
+      className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-4"
     >
       <h2 id="zone-intelligence" className="sr-only">
         Espace d'intelligence
       </h2>
       {tiles.map((tile) => tile.node)}
+      {(prediction !== null || agent !== null) && (
+        // L'avertissement de toute prédiction affichée (CLAUDE.md §10)
+        <p className="text-xs text-text-muted sm:col-span-2">
+          Simulation éducative — pas un conseil en investissement
+        </p>
+      )}
     </section>
   );
 }

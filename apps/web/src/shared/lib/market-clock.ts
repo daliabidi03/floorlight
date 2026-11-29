@@ -120,6 +120,8 @@ function weekdayOf(day: string): string {
 interface Span {
   start: number;
   end: number;
+  /** Les villes des places qui ont cette séance. */
+  places: string[];
 }
 
 /** Les séances d'une place qui touchent la journée [dayStart, dayEnd[ de l'utilisateur. */
@@ -151,7 +153,7 @@ export function sessionsOf(market: MarketResponse, dayStart: Date, dayEnd: Date)
       const start = Math.max(opens, dayStart.getTime());
       const end = Math.min(closes, dayEnd.getTime());
       if (end > start) {
-        spans.push({ start, end });
+        spans.push({ start, end, places: [market.city ?? market.name] });
       }
     }
   }
@@ -165,6 +167,8 @@ export interface ClockSegment {
   startMinute: number;
   endMinute: number;
   state: SegmentState;
+  /** Les villes des places de cette bande, sans doublon. */
+  places: string[];
 }
 
 export interface RegionTimeline {
@@ -192,8 +196,9 @@ function merged(spans: Span[]): Span[] {
     const last = result.at(-1);
     if (last !== undefined && span.start <= last.end) {
       last.end = Math.max(last.end, span.end);
+      last.places = [...new Set([...last.places, ...span.places])];
     } else {
-      result.push({ ...span });
+      result.push({ ...span, places: [...span.places] });
     }
   }
   return result;
@@ -222,6 +227,7 @@ export function regionTimelines(
         startMinute: Math.round((span.start - dayStart.getTime()) / MINUTE_MS),
         endMinute: Math.round((span.end - dayStart.getTime()) / MINUTE_MS),
         state: stateOf(span, now.getTime()),
+        places: span.places,
       })),
       places: cities,
       openPlaces: open.length,

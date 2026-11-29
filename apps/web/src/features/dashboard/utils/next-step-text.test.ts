@@ -6,10 +6,6 @@ import { nextStepLineOf, shownSteps } from "./next-step-text";
 
 const STEPS = fakeCommandCenter().nextSteps;
 
-/** Le format français met des espaces insécables (« 11,49 % ») : comparés comme des espaces. */
-function plain<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value).replace(/[\u00a0\u202f]/g, " ")) as T;
-}
 
 describe("Votre prochaine étape (F-DSH-03)", () => {
   it("chaque étape a un titre, une ligne de contexte de vraies données et son écran", () => {

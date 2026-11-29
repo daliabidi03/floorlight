@@ -12,6 +12,7 @@ import { trendOf } from "@/shared/lib/trend";
 import {
   formatDate,
   formatMoney,
+  formatNumber,
   formatPercent,
   formatRate,
   isCurrencyCode,
@@ -87,7 +88,7 @@ function PositionCurve({ active }: { active: ActivePortfolioResponse }) {
       <svg
         viewBox={`0 0 ${String(CURVE_WIDTH)} ${String(CURVE_HEIGHT)}`}
         preserveAspectRatio="none"
-        className="h-16 w-full"
+        className="h-12 w-full"
         role="img"
         aria-label={`Valeur du portefeuille depuis le ${formatDate(curves.since)}, face au ${benchmarkName} ramené au même départ.`}
       >
@@ -186,7 +187,7 @@ export function PositionZone({
   return (
     <section
       aria-labelledby="zone-position"
-      className="flex min-w-0 flex-col gap-3.5 rounded-card border border-border bg-surface-2 px-5 py-4 lg:col-span-4"
+      className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface-2 px-5 pt-4 pb-3 lg:col-span-4"
     >
       <ZoneHeading id="zone-position" title="Votre position">
         {active !== null && (
@@ -239,7 +240,7 @@ function PositionFigures({
       )}
       <div>
         <p className="text-xs text-text-muted">Valeur du portefeuille</p>
-        <p className="font-numeric text-[2.5rem] leading-tight font-medium tracking-tight text-text">
+        <p className="font-numeric text-[2.5rem] leading-none font-medium tracking-tight text-text">
           <MutedDecimals text={money(active.totalValue, currency)} />
         </p>
         {change !== null && (
@@ -264,23 +265,27 @@ function PositionFigures({
       </div>
       <PositionCurve active={active} />
       <ExposureBar active={active} />
-      <dl className="-mx-5 -mb-4 mt-auto grid grid-cols-3 gap-px overflow-hidden rounded-b-card border-t border-border bg-border">
-        <div className="bg-surface-2 px-3.5 py-2.5">
-          <dt className="text-xs text-text-muted">Liquidités</dt>
-          <dd className="font-numeric text-sm text-text">{money(active.cash, currency)}</dd>
-        </div>
-        <div className="bg-surface-2 px-3.5 py-2.5">
-          <dt className="text-xs text-text-muted">Capital virtuel</dt>
-          <dd className="font-numeric text-sm text-text">
-            {money(active.initialCapital, currency)}
-          </dd>
-        </div>
-        <div className="bg-surface-2 px-3.5 py-2.5">
-          <dt className="text-xs text-text-muted">VaR 95 % · 1 j</dt>
-          <dd className="font-numeric text-sm text-text">
-            {active.valueAtRisk === null ? "—" : money(active.valueAtRisk.amount, currency)}
-          </dd>
-        </div>
+      <dl className="-mx-5 mt-auto -mb-3 grid grid-cols-3 gap-px overflow-hidden rounded-b-card border-t border-border bg-border">
+        {/* Chaque montant dit sa devise : dans son libellé, ou à côté d'un montant court (VaR) */}
+        {[
+          { label: `Liquidités · ${currency}`, value: active.cash, unit: "" },
+          { label: `Capital · ${currency}`, value: active.initialCapital, unit: "" },
+          {
+            label: "VaR 95 % · 1 j",
+            value: active.valueAtRisk === null ? null : active.valueAtRisk.amount,
+            unit: currency,
+          },
+        ].map((cell) => (
+          <div key={cell.label} className="min-w-0 bg-surface-2 px-3 py-2.5">
+            <dt className="truncate text-xs text-text-muted">{cell.label}</dt>
+            <dd className="font-numeric text-sm whitespace-nowrap text-text">
+              {cell.value === null ? "—" : formatNumber(cell.value)}
+              {cell.value !== null && cell.unit !== "" && (
+                <span className="ml-1 font-sans text-xs text-text-muted">{cell.unit}</span>
+              )}
+            </dd>
+          </div>
+        ))}
       </dl>
     </>
   );

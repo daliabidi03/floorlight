@@ -94,7 +94,7 @@ export function CommandCenterView({
     );
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         {pulse}
         {isLearner ? (
           center === null ? (

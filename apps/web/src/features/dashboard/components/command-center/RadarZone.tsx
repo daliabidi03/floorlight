@@ -17,7 +17,7 @@ export function RadarZone({
   return (
     <section
       aria-labelledby="zone-radar"
-      className={`${ZONE_PANEL} gap-1 bg-surface-1 px-5 py-4 ${className}`}
+      className={`${ZONE_PANEL} gap-1 bg-surface-1 px-5 py-3 ${className}`}
     >
       <ZoneHeading id="zone-radar" title="Radar">
         <Link to="/notifications" className={ZONE_LINK}>

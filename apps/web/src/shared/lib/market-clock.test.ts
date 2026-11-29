@@ -73,11 +73,15 @@ describe("Horloge des places (EXT-243, B.2)", () => {
     const [, europe, africa, americas] = regionTimelines([NYSE, EURONEXT], now, "Europe/Paris");
 
     // 09:00-17:30 à Paris : minutes 540 à 1 050
-    expect(europe?.segments).toEqual([{ startMinute: 540, endMinute: 1050, state: "open" }]);
+    expect(europe?.segments).toEqual([
+      { startMinute: 540, endMinute: 1050, state: "open", places: ["Paris"] },
+    ]);
     expect(europe?.places).toEqual(["Paris"]);
     expect(europe?.openPlaces).toBe(1);
     // 09:30-16:00 à New York : 15:30-22:00 à Paris
-    expect(americas?.segments).toEqual([{ startMinute: 930, endMinute: 1320, state: "upcoming" }]);
+    expect(americas?.segments).toEqual([
+      { startMinute: 930, endMinute: 1320, state: "upcoming", places: ["New York"] },
+    ]);
     expect(africa?.segments).toEqual([]);
     expect(minuteOfDay(now, "Europe/Paris")).toBe(900);
   });
@@ -103,7 +107,7 @@ describe("Horloge des places (EXT-243, B.2)", () => {
 
     // 15:30 à Paris, clôture avancée à 13:00 à New York, soit 19:00 à Paris
     expect(christmasEve?.segments).toEqual([
-      { startMinute: 930, endMinute: 1140, state: "upcoming" },
+      { startMinute: 930, endMinute: 1140, state: "upcoming", places: ["New York"] },
     ]);
     expect(christmas?.segments).toEqual([]);
   });

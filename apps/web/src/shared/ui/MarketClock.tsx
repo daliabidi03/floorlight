@@ -43,6 +43,11 @@ function clockTime(minute: number): string {
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
+/** « Europe/Paris » → « Paris », « America/New_York » → « New York ». */
+function cityOf(timeZone: string): string {
+  return (timeZone.split("/").at(-1) ?? timeZone).replaceAll("_", " ");
+}
+
 function percentOf(minute: number): string {
   return `${String((minute / DAY_MINUTES) * 100)}%`;
 }
@@ -76,7 +81,9 @@ export function MarketClock({
         id={captionId}
         className="flex flex-wrap justify-between gap-2 text-xs text-text-muted"
       >
-        <span>Horloge des places · {formatTimeZoneName(timeZone, now)}</span>
+        <span title={formatTimeZoneName(timeZone, now)}>
+          Horloge des places · heure de {cityOf(timeZone)}
+        </span>
         <span>
           <span className="font-numeric text-text">{openPlaces}</span> ouvertes sur{" "}
           <span className="font-numeric">{totalPlaces}</span>
@@ -91,15 +98,15 @@ export function MarketClock({
               : timeline.segments
                   .map(
                     (segment) =>
-                      `${STATE_WORDS[segment.state]} de ${clockTime(segment.startMinute)} à ${clockTime(segment.endMinute)}`,
+                      `${STATE_WORDS[segment.state]} de ${clockTime(segment.startMinute)} à ${clockTime(segment.endMinute)} (${segment.places.join(", ")})`,
                   )
                   .join(", ")}
-            {timeline.places.length > 0 ? ` (${timeline.places.join(", ")})` : ""}.
+            .
           </li>
         ))}
       </ul>
       <div aria-hidden="true" className="flex min-w-0 gap-3">
-        <div className="flex w-36 shrink-0 flex-col gap-1.5">
+        <div className="flex w-28 shrink-0 flex-col gap-1 sm:w-40">
           {timelines.map((timeline) => (
             <RegionLabel
               key={timeline.region}
@@ -109,16 +116,16 @@ export function MarketClock({
           ))}
         </div>
         <div className="relative min-w-0 flex-1">
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             {timelines.map((timeline) => (
-              <div key={timeline.region} className="relative h-5">
+              <div key={timeline.region} className="relative h-4">
                 {timeline.segments.map((segment) => {
                   const share = (segment.endMinute - segment.startMinute) / DAY_MINUTES;
                   return (
                     <span
                       key={`${String(segment.startMinute)}-${String(segment.endMinute)}`}
                       className={classNames(
-                        "absolute inset-y-0 flex items-center overflow-hidden rounded-field px-1.5 text-xs whitespace-nowrap",
+                        "absolute inset-y-0 flex items-center overflow-hidden rounded-field px-1.5 text-xs leading-none whitespace-nowrap",
                         SEGMENT_CLASSES[segment.state],
                       )}
                       style={{
@@ -126,7 +133,7 @@ export function MarketClock({
                         width: `${String(share * 100)}%`,
                       }}
                     >
-                      {share >= LABELLED_SHARE ? timeline.places.join(" · ") : null}
+                      {share >= LABELLED_SHARE ? segment.places.join(" · ") : null}
                     </span>
                   );
                 })}
@@ -161,7 +168,7 @@ export function MarketClock({
 /** Le nom d'une région et, quand un indice la donne, sa variation du jour (ou « Simulé »). */
 function RegionLabel({ label, change }: { label: string; change: RegionChange | undefined }) {
   return (
-    <div className="flex h-5 min-w-0 items-center justify-between gap-1 text-xs">
+    <div className="flex h-4 min-w-0 items-center justify-between gap-1 text-xs">
       <span className="truncate text-text">{label}</span>
       {change !== undefined &&
         (change.isSimulated ? (

@@ -41,7 +41,7 @@ export function RadarList({ events, now }: { events: RadarEventResponse[]; now?:
           >
             <Link
               to={line.to}
-              className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-3 py-2.5 text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-3 py-1 text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span
                 className={classNames(

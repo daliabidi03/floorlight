@@ -1,3 +1,4 @@
+import { useContext } from "react";
 import { useSearchParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
@@ -8,6 +9,7 @@ import { classNames } from "@/shared/lib/class-names";
 import { GLASS_CARD, QuietCardsContext } from "@/shared/lib/surface";
 import { useUrlTab } from "@/shared/lib/use-url-tab";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
+import { PageSectionContext } from "@/shared/ui/page-section";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Tabs } from "@/shared/ui/Tabs";
@@ -116,6 +118,7 @@ export function DashboardPage() {
   const role = dashboardRoleOf(account?.roles ?? []);
   const canManagePortfolios = hasPermission("portfolio:manage");
   const isSupervisor = role === "ADMIN" && hasPermission("supervision:read");
+  const section = useContext(PageSectionContext);
   const [search, setSearch] = useSearchParams();
   // Le Command Center (EXT-243, partie B) est la vue par défaut ; la vue détaillée d'avant reste à
   // un lien (« rien de ce qu'un rôle voit n'est perdu ») et ne lit ses portefeuilles qu'ouverte
@@ -199,33 +202,38 @@ export function DashboardPage() {
   return (
     // Les données d'abord (EXT-134) : au tableau de bord, chaque description de carte passe derrière ⓘ
     <QuietCardsContext.Provider value>
-      <div className="flex flex-col gap-6">
-        <PageHeader
-          title={
-            account === null ? "Tableau de bord" : `Bonjour, ${firstNameOf(account.displayName)}`
-          }
-          badges={<RoleBadge role={role} />}
-          purpose={ROLE_PURPOSES[role]}
-          isDataFirst
-          actions={
-            <>
-              {isDetailed &&
-                (role === "TRADER" ? (
-                  <LearnerQuickActions />
-                ) : (
+      <div className={isDetailed ? "flex flex-col gap-6" : "flex flex-col gap-4"}>
+        {/* La rubrique est déjà dans la barre du haut : le Pouls des marchés monte de 20 px (EXT-243, B.9) */}
+        <PageSectionContext.Provider value={isDetailed ? section : null}>
+          <PageHeader
+            title={
+              account === null ? "Tableau de bord" : `Bonjour, ${firstNameOf(account.displayName)}`
+            }
+            badges={<RoleBadge role={role} />}
+            purpose={ROLE_PURPOSES[role]}
+            isDataFirst
+            actions={
+              <>
+                {isDetailed &&
+                  (role === "TRADER" ? (
+                    <LearnerQuickActions />
+                  ) : (
+                    <QuickActions actions={quickActionsOf(role)} />
+                  ))}
+                {!isDetailed && role !== "TRADER" && (
                   <QuickActions actions={quickActionsOf(role)} />
-                ))}
-              {!isDetailed && role !== "TRADER" && <QuickActions actions={quickActionsOf(role)} />}
-              <ButtonLink
-                variant="secondary"
-                size="sm"
-                to={isDetailed ? "/dashboard" : `/dashboard?${VIEW_PARAM}=${DETAILED_VIEW}`}
-              >
-                {isDetailed ? "Command Center" : "Vue détaillée"}
-              </ButtonLink>
-            </>
-          }
-        />
+                )}
+                <ButtonLink
+                  variant="secondary"
+                  size="sm"
+                  to={isDetailed ? "/dashboard" : `/dashboard?${VIEW_PARAM}=${DETAILED_VIEW}`}
+                >
+                  {isDetailed ? "Command Center" : "Vue détaillée"}
+                </ButtonLink>
+              </>
+            }
+          />
+        </PageSectionContext.Provider>
         {!isDetailed && (
           <>
             <CommandCenterView

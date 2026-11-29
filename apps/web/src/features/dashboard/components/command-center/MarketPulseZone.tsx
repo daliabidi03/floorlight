@@ -30,7 +30,7 @@ function placeStateOf(symbol: string, markets: MarketResponse[]): string | null 
   if (place === undefined) {
     return null;
   }
-  return `${place.city ?? place.name} · ${PLACE_STATES[place.sessionState] ?? ""}`;
+  return PLACE_STATES[place.sessionState] ?? null;
 }
 
 /**
@@ -87,48 +87,59 @@ export function MarketPulseZone({
     <section
       aria-labelledby="zone-pulse"
       data-primary=""
-      className="flex min-w-0 flex-col gap-3.5 rounded-card border border-border bg-surface-1 px-5 py-4 lg:col-span-8"
+      className="flex min-w-0 flex-col gap-2.5 rounded-card border border-border bg-surface-1 px-5 pt-4 pb-3 lg:col-span-8"
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <ZoneHeading id="zone-pulse" title="Pouls des marchés" />
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <ZoneHeading id="zone-pulse" title="Pouls des marchés" />
+          {pulse.regime !== null && (
+            <>
+              <RegimeBadge regime={pulse.regime} />
+              <DataBadge kind="computed" />
+            </>
+          )}
+        </div>
         {pulse.regime !== null && (
-          <>
-            <RegimeBadge regime={pulse.regime} />
-            <DataBadge kind="computed" />
-            <p className="min-w-0 text-sm text-text-muted">{regimeSentence(pulse.regime)}</p>
-          </>
+          <p className="text-sm text-text-muted">{regimeSentence(pulse.regime)}</p>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-field border border-border bg-border md:grid-cols-4">
-        {pulse.indices.map((index) => (
-          <IndexTile
-            key={index.item.symbol}
-            index={index}
-            placeState={placeStateOf(index.item.symbol, markets)}
-          />
-        ))}
-      </div>
+      <figure className="m-0 flex flex-col gap-1">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-field border border-border bg-border md:grid-cols-4">
+          {pulse.indices.map((index) => (
+            <IndexTile
+              key={index.item.symbol}
+              index={index}
+              placeState={placeStateOf(index.item.symbol, markets)}
+            />
+          ))}
+        </div>
+        {pulse.measuredAt !== null && (
+          <figcaption className="text-xs text-text-muted">
+            {provenanceOf(pulse, pulse.measuredAt)}
+          </figcaption>
+        )}
+      </figure>
       <MarketClock markets={markets} now={now} timeZone={timeZone} changes={changes} />
-      <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[2fr_1fr_1fr]">
+      <div className="grid grid-cols-1 items-end gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto]">
         <BreadthBar breadth={pulse.breadth} />
-        <div className="text-xs text-text-muted">
-          <p>Volatilité S&amp;P 500 · 20 séances</p>
-          <p className="font-numeric text-base text-text">
-            {pulse.benchmarkVolatility === null
-              ? "—"
-              : formatRate(pulse.benchmarkVolatility.value, 1)}
-          </p>
-        </div>
-        <div className="text-xs text-text-muted">
-          <p>Instruments suivis</p>
-          <p className="font-numeric text-base text-text">
-            {formatNumber(pulse.instrumentsFollowed, 0)}
-          </p>
-        </div>
+        <p className="flex flex-wrap gap-x-4 text-xs text-text-muted">
+          <span>
+            Volatilité S&amp;P 500{" "}
+            <span className="font-numeric text-sm text-text">
+              {pulse.benchmarkVolatility === null
+                ? "—"
+                : formatRate(pulse.benchmarkVolatility.value, 1)}
+            </span>{" "}
+            sur 20 séances
+          </span>
+          <span>
+            <span className="font-numeric text-sm text-text">
+              {formatNumber(pulse.instrumentsFollowed, 0)}
+            </span>{" "}
+            instruments suivis
+          </span>
+        </p>
       </div>
-      {pulse.measuredAt !== null && (
-        <p className="text-xs text-text-muted">{provenanceOf(pulse, pulse.measuredAt)}</p>
-      )}
     </section>
   );
 }
