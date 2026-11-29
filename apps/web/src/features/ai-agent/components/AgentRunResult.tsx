@@ -307,43 +307,41 @@ export function AgentRunSources({ run }: { run: AgentRunResponse }) {
 }
 
 /**
- * Un entraînement de l'agent, figé tel qu'il a été calculé (IA-AGT-01 à 04), dans l'espace de
- * travail de la page (EXT-233, EXT-236 ; composition de l'image 2, EXT-236-R2) : au centre, la
- * performance comparée, le cours avec ses décisions et ce qu'il fait selon le marché ; à droite,
- * l'analyse du modèle ; dessous, la provenance de l'entraînement puis le journal des décisions et
- * l'explication de la décision choisie.
+ * Un entraînement de l'agent, figé tel qu'il a été calculé (IA-AGT-01 à 04) : l'onglet
+ * « Entraînements » de la page (EXT-243, A.2 n° 7). La performance comparée à l'achat-conservation,
+ * l'analyse du modèle, puis la provenance de l'entraînement.
  */
-export function AgentRunResult({
-  run,
-  hasModelFacts = false,
-}: {
-  run: AgentRunResponse;
-  /** Écran étroit : la fiche du modèle vient ici, après l'analyse, au lieu de la colonne de gauche. */
-  hasModelFacts?: boolean;
-}) {
+export function AgentRunSummary({ run }: { run: AgentRunResponse }) {
   return (
-    <>
-      <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 xl:col-span-1">
+    <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <AgentPerformancePanel run={run} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 lg:col-start-6 xl:col-span-1 xl:col-start-auto">
-        <AgentModelCard run={run} />
-        {hasModelFacts && <AgentModelFacts run={run} />}
-      </div>
-      {/* Sous les trois colonnes, comme sur la référence : la bande de provenance, puis le cours et
-          le comportement selon le marché côte à côte, puis le journal (critique du 24/11/2026) */}
-      <div className="flex min-w-0 flex-col gap-6 lg:col-span-12 xl:col-span-3">
-        <AgentProvenanceStrip run={run} />
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <div className="min-w-0 xl:col-span-2">
-            <AgentDecisionsChartCard run={run} />
-          </div>
-          <div className="min-w-0">
-            <AgentRegimesCard run={run} />
-          </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <AgentModelCard run={run} />
+          <AgentModelFacts run={run} />
         </div>
-        <DecisionJournal run={run} />
       </div>
-    </>
+      <AgentProvenanceStrip run={run} />
+    </div>
+  );
+}
+
+/**
+ * Les décisions de l'agent, expliquées (EXT-243, A.2 n° 7) : le cours et ses décisions, ce qu'il
+ * fait selon le marché, puis le journal des décisions et l'explication de celle choisie.
+ */
+export function AgentRunDecisions({ run }: { run: AgentRunResponse }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
+          <AgentDecisionsChartCard run={run} />
+        </div>
+        <div className="min-w-0">
+          <AgentRegimesCard run={run} />
+        </div>
+      </div>
+      <DecisionJournal run={run} />
+    </div>
   );
 }
