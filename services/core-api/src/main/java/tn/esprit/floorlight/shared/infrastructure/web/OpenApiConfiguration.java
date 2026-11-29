@@ -11,7 +11,6 @@ import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -51,9 +50,10 @@ class OpenApiConfiguration {
         if (components.getSchemas() == null) {
             return;
         }
-        for (Map.Entry<String, Schema> entry : components.getSchemas().entrySet()) {
-            Schema<?> schema = entry.getValue();
-            boolean isResponse = RESPONSE_SUFFIXES.stream().anyMatch(entry.getKey()::endsWith);
+        // Swagger rend une table de schémas sans type : chacun est lu par son nom, comme Schema<?>
+        for (String name : components.getSchemas().keySet()) {
+            Schema<?> schema = components.getSchemas().get(name);
+            boolean isResponse = RESPONSE_SUFFIXES.stream().anyMatch(name::endsWith);
             if (isResponse && schema.getProperties() != null) {
                 schema.setRequired(new ArrayList<>(schema.getProperties().keySet()));
             }

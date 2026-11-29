@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,6 +60,14 @@ class MySessionsIntegrationTest {
         return api.body(result).get("accessToken").asString();
     }
 
+    /** La session en cours ou une autre ; le test échoue en la nommant si elle manque. */
+    private static JsonNode sessionWhere(JsonNode sessions, boolean isCurrent, String description) {
+        return StreamSupport.stream(sessions.spliterator(), false)
+                .filter(session -> session.get("isCurrent").asBoolean() == isCurrent)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError(description + " manque"));
+    }
+
     @Test
     void eachSignInIsASessionWithItsDeviceAndTheHolderClosesAnotherOne() {
         String email = api.registerVerifiedClient("sessions", "Deux appareils");
@@ -67,17 +76,8 @@ class MySessionsIntegrationTest {
 
         JsonNode sessions = api.body(api.get("/api/v1/me/sessions", onChrome));
         assertThat(sessions).hasSize(2);
-        JsonNode current = null;
-        JsonNode other = null;
-        for (JsonNode session : sessions) {
-            if (session.get("isCurrent").asBoolean()) {
-                current = session;
-            } else {
-                other = session;
-            }
-        }
-        assertThat(current).as("la session de ce navigateur").isNotNull();
-        assertThat(other).isNotNull();
+        JsonNode current = sessionWhere(sessions, true, "la session de ce navigateur");
+        JsonNode other = sessionWhere(sessions, false, "la session de l'autre appareil");
         assertThat(current.get("deviceLabel").asString()).contains("Chrome");
         assertThat(other.get("deviceLabel").asString()).contains("Firefox");
 

@@ -25,7 +25,9 @@ public final class RedisTestContainer {
     }
 
     private static GenericContainer<?> startRedis() {
-        GenericContainer<?> redis = new GenericContainer<>(IMAGE).withExposedPorts(REDIS_PORT);
+        // Partagé par tous les tests : Testcontainers (Ryuk) l'arrête à la fin de la JVM
+        GenericContainer<?> redis = new GenericContainer<>(IMAGE);
+        redis.withExposedPorts(REDIS_PORT);
         redis.start();
         return redis;
     }

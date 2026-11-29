@@ -521,6 +521,10 @@ tasks:
     cmds:
       - for: { var: JAVA_SERVICES }
         cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q spotless:check
+      # Types bruts et conversions non vérifiées interdits, main et test (ADR-110 P3) ; clean force
+      # la recompilation de tout, sans quoi un fichier déjà compilé ne serait pas relu
+      - for: { var: JAVA_SERVICES }
+        cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q -P avertissements clean test-compile
 
   format:
     desc: Formater tout le code

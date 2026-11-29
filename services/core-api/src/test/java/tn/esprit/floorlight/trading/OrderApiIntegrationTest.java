@@ -14,6 +14,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -195,16 +196,15 @@ class OrderApiIntegrationTest {
                 .isEqualByComparingTo("188.90");
         // Le résultat de la vente est gardé avec son mouvement (V83, EXT-89) ; vide pour l'achat
         JsonNode journal = api.body(api.get(PORTFOLIOS + "/" + portfolioId + "/transactions", trader));
-        JsonNode sale = null;
         for (JsonNode line : journal) {
-            if (line.get("kind").asString().equals("SELL")) {
-                sale = line;
-            }
             if (line.get("kind").asString().equals("BUY")) {
                 assertThat(line.get("realizedPnl").isNull()).isTrue();
             }
         }
-        assertThat(sale).isNotNull();
+        JsonNode sale = StreamSupport.stream(journal.spliterator(), false)
+                .filter(line -> line.get("kind").asString().equals("SELL"))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("la vente manque au journal"));
         assertThat(sale.get("realizedPnl").asString()).isEqualTo("188.90");
     }
 

@@ -1,0 +1,8 @@
+# Compilateur Java de VS Code (JDT), ADR-110 P1. Maven n'est pas concerné.
+# L'analyse de nullité reste active : l'extension choisit seule les annotations présentes dans les
+# dépendances (mode automatique de .vscode/settings.json).
+# Seule exception : une valeur non annotée (référence de méthode, lambda) passée à une API annotée.
+# Elle ne signale aucun défaut. Les accès possibles à null restent signalés.
+org.eclipse.jdt.core.compiler.problem.nullUncheckedConversion=ignore
+org.eclipse.jdt.core.compiler.problem.nullReference=warning
+org.eclipse.jdt.core.compiler.problem.potentialNullReference=warning
