@@ -108,150 +108,155 @@ export function AiAgentPage() {
             <span>Aide à la décision et à l'analyse — ne constitue pas un ordre de trading.</span>
           </p>
         </div>
-        <Tabs
-          label="Agent IA"
-          value={tab}
-          onValueChange={selectTab}
-          items={[
-            {
-              value: CONFIGURATION_TAB,
-              label: "Configuration",
-              content: (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
-                  {/* Le formulaire en tête sur téléphone : rien ne le déplace à l'arrivée d'un entraînement */}
-                  <div id="entrainer-l-agent" className="flex min-w-0 scroll-mt-4 flex-col gap-6">
-                    <Card isPanel title="Configuration du modèle" headingLevel={2}>
-                      {/* L'identité du modèle configuré, en tête (image 2) */}
-                      <div className="mb-4 flex items-center gap-3 rounded-field border border-border bg-surface-2 px-3 py-2.5">
-                        <span
-                          aria-hidden="true"
-                          className="flex size-9 shrink-0 items-center justify-center rounded-field bg-ai/15 text-ai-text"
-                        >
-                          <Bot size={18} />
-                        </span>
-                        <span className="flex min-w-0 flex-col">
-                          <span className="text-sm font-semibold text-text">Agent {algorithm}</span>
-                          <span className="text-xs text-text-muted">
-                            Apprentissage par renforcement
+        {/* Les trois onglets et leur contenu : l'objet principal (EXT-243, partie C) */}
+        <div className="min-w-0" data-primary>
+          <Tabs
+            label="Agent IA"
+            value={tab}
+            onValueChange={selectTab}
+            items={[
+              {
+                value: CONFIGURATION_TAB,
+                label: "Configuration",
+                content: (
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
+                    {/* Le formulaire en tête sur téléphone : rien ne le déplace à l'arrivée d'un entraînement */}
+                    <div id="entrainer-l-agent" className="flex min-w-0 scroll-mt-4 flex-col gap-6">
+                      <Card isPanel title="Configuration du modèle" headingLevel={2}>
+                        {/* L'identité du modèle configuré, en tête (image 2) */}
+                        <div className="mb-4 flex items-center gap-3 rounded-field border border-border bg-surface-2 px-3 py-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="flex size-9 shrink-0 items-center justify-center rounded-field bg-ai/15 text-ai-text"
+                          >
+                            <Bot size={18} />
                           </span>
-                        </span>
-                      </div>
-                      <form
-                        className="flex flex-col gap-4"
-                        onSubmit={(event) => {
-                          event.preventDefault();
-                          training.start(symbol, algorithm);
-                        }}
-                      >
-                        <InstrumentChoice
-                          symbol={symbol}
-                          onChoose={setSymbol}
-                          searchTitle="Choisir l'instrument de l'agent"
-                          warning={shortfall}
-                        />
-                        <SelectField
-                          label="Méthode d'apprentissage"
-                          value={algorithm}
-                          onChange={(event) => {
-                            setAlgorithm(event.target.value as AgentAlgorithm);
+                          <span className="flex min-w-0 flex-col">
+                            <span className="text-sm font-semibold text-text">
+                              Agent {algorithm}
+                            </span>
+                            <span className="text-xs text-text-muted">
+                              Apprentissage par renforcement
+                            </span>
+                          </span>
+                        </div>
+                        <form
+                          className="flex flex-col gap-4"
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            training.start(symbol, algorithm);
                           }}
-                          options={ALGORITHMS}
-                          className="w-full"
-                        />
-                        {/* L'action juste sous ses réglages, dans le premier écran ; l'explication de la
-                              méthode ensuite (EXT-241, partie D) */}
-                        <Button
-                          type="submit"
-                          className="w-full justify-center"
-                          disabled={training.isStarting || isRunning || shortfall !== null}
                         >
-                          {training.isStarting ? "Envoi…" : "Entraîner"}
-                        </Button>
-                        <AgentMethodCard algorithm={algorithm} />
-                      </form>
-                      {training.problem !== null && (
-                        <div className="mt-4">
-                          <Notice tone="error" title="Entraînement refusé">
-                            {training.problem.detail}
-                          </Notice>
-                        </div>
-                      )}
-                      {job !== null && job.status !== "SUCCEEDED" && (
-                        <div className="mt-4">
-                          <JobProgress
-                            title="Entraînement de l'agent"
-                            status={job.status}
-                            progress={job.progress}
-                            message={job.message}
-                            error={job.error}
-                            onCancel={cancel}
-                            isCancelling={isCancelling}
+                          <InstrumentChoice
+                            symbol={symbol}
+                            onChoose={setSymbol}
+                            searchTitle="Choisir l'instrument de l'agent"
+                            warning={shortfall}
                           />
-                        </div>
+                          <SelectField
+                            label="Méthode d'apprentissage"
+                            value={algorithm}
+                            onChange={(event) => {
+                              setAlgorithm(event.target.value as AgentAlgorithm);
+                            }}
+                            options={ALGORITHMS}
+                            className="w-full"
+                          />
+                          {/* L'action juste sous ses réglages, dans le premier écran ; l'explication de la
+                              méthode ensuite (EXT-241, partie D) */}
+                          <Button
+                            type="submit"
+                            className="w-full justify-center"
+                            disabled={training.isStarting || isRunning || shortfall !== null}
+                          >
+                            {training.isStarting ? "Envoi…" : "Entraîner"}
+                          </Button>
+                          <AgentMethodCard algorithm={algorithm} />
+                        </form>
+                        {training.problem !== null && (
+                          <div className="mt-4">
+                            <Notice tone="error" title="Entraînement refusé">
+                              {training.problem.detail}
+                            </Notice>
+                          </div>
+                        )}
+                        {job !== null && job.status !== "SUCCEEDED" && (
+                          <div className="mt-4">
+                            <JobProgress
+                              title="Entraînement de l'agent"
+                              status={job.status}
+                              progress={job.progress}
+                              message={job.message}
+                              error={job.error}
+                              onCancel={cancel}
+                              isCancelling={isCancelling}
+                            />
+                          </div>
+                        )}
+                      </Card>
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-6">
+                      {/* Une liste en panne se dit aussi ici : la page s'ouvre sur cet onglet sans entraînement */}
+                      {list.problem !== null && (
+                        <ErrorState
+                          message={list.problem.detail}
+                          correlationId={list.problem.correlationId}
+                          onRetry={list.retry}
+                        />
                       )}
-                    </Card>
+                      <AgentGuide />
+                    </div>
                   </div>
-                  <div className="flex min-w-0 flex-col gap-6">
-                    {/* Une liste en panne se dit aussi ici : la page s'ouvre sur cet onglet sans entraînement */}
-                    {list.problem !== null && (
-                      <ErrorState
-                        message={list.problem.detail}
-                        correlationId={list.problem.correlationId}
-                        onRetry={list.retry}
-                      />
-                    )}
-                    <AgentGuide />
-                  </div>
-                </div>
-              ),
-            },
-            {
-              value: RUNS_TAB,
-              label: "Entraînements",
-              content: (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:items-start">
-                  {list.runs !== null && list.runs.length > 0 && (
-                    <AgentRunsNav runs={list.runs} chosenId={chosen} />
-                  )}
-                  <div className="min-w-0">
-                    {run !== null ? (
-                      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
-                        <AgentRunSummary key={run.id} run={run} />
-                        <div className="mt-6">
-                          <AgentRunSources run={run} />
-                        </div>
-                      </Suspense>
-                    ) : (
-                      <AgentRunStates
-                        isLoading={list.isLoading || isLoading}
-                        problem={list.problem ?? problem}
-                        onRetry={list.problem === null ? retry : list.retry}
-                        isEmpty={list.runs?.length === 0 && chosen === null}
-                      />
-                    )}
-                  </div>
-                </div>
-              ),
-            },
-            {
-              value: DECISIONS_TAB,
-              label: "Décisions expliquées",
-              content:
-                run !== null ? (
-                  <Suspense fallback={<Skeleton className="h-96 w-full" />}>
-                    <AgentRunDecisions key={run.id} run={run} />
-                  </Suspense>
-                ) : (
-                  <AgentRunStates
-                    isLoading={list.isLoading || isLoading}
-                    problem={list.problem ?? problem}
-                    onRetry={list.problem === null ? retry : list.retry}
-                    isEmpty={list.runs?.length === 0 && chosen === null}
-                  />
                 ),
-            },
-          ]}
-        />
+              },
+              {
+                value: RUNS_TAB,
+                label: "Entraînements",
+                content: (
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:items-start">
+                    {list.runs !== null && list.runs.length > 0 && (
+                      <AgentRunsNav runs={list.runs} chosenId={chosen} />
+                    )}
+                    <div className="min-w-0">
+                      {run !== null ? (
+                        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+                          <AgentRunSummary key={run.id} run={run} />
+                          <div className="mt-6">
+                            <AgentRunSources run={run} />
+                          </div>
+                        </Suspense>
+                      ) : (
+                        <AgentRunStates
+                          isLoading={list.isLoading || isLoading}
+                          problem={list.problem ?? problem}
+                          onRetry={list.problem === null ? retry : list.retry}
+                          isEmpty={list.runs?.length === 0 && chosen === null}
+                        />
+                      )}
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                value: DECISIONS_TAB,
+                label: "Décisions expliquées",
+                content:
+                  run !== null ? (
+                    <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+                      <AgentRunDecisions key={run.id} run={run} />
+                    </Suspense>
+                  ) : (
+                    <AgentRunStates
+                      isLoading={list.isLoading || isLoading}
+                      problem={list.problem ?? problem}
+                      onRetry={list.problem === null ? retry : list.retry}
+                      isEmpty={list.runs?.length === 0 && chosen === null}
+                    />
+                  ),
+              },
+            ]}
+          />
+        </div>
       </div>
     </QuietCardsContext>
   );

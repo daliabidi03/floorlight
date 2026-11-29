@@ -204,6 +204,26 @@ describe("Mes analyses : toutes sur une liste (EXT-30)", () => {
     expect(router.state.location.search).toBe("");
   });
 
+  it("ouvre dans le détail la première analyse de la liste filtrée, jamais une analyse cachée (EXT-243)", async () => {
+    stubAnalyses({
+      "GET /api/v1/ai/prediction-analyses": () =>
+        jsonResponse(200, [fakePredictionAnalysis({ id: "p1", symbol: "AAPL" })]),
+    });
+    await renderAppAt("/my-analyses");
+    const user = userEvent.setup();
+    await screen.findByRole("table", { name: "Toutes mes analyses" });
+
+    // Les deux sens : quelle que soit l'analyse la plus récente, le détail suit le filtre
+    await user.type(screen.getByLabelText("Instrument ou titre"), "aapl");
+    expect(
+      await screen.findByRole("region", { name: "Tendance prévue de AAPL" }),
+    ).toBeInTheDocument();
+    await user.clear(screen.getByLabelText("Instrument ou titre"));
+    await user.type(screen.getByLabelText("Instrument ou titre"), FIRST.name);
+    expect(await screen.findByRole("region", { name: FIRST.name })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Tendance prévue de AAPL" })).toBeNull();
+  });
+
   it("un compte neuf apprend où ses calculs apparaîtront", async () => {
     stubAnalyses({ "GET /api/v1/market/backtests": () => jsonResponse(200, []) });
     await renderAppAt("/my-analyses");
