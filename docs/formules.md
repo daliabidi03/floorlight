@@ -586,6 +586,39 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
 - **Séances terminées seulement (EXT-240) :** la séance en cours n'entre jamais dans le calcul : son volume est partiel, et le fournisseur ne le publie qu'à ses réponses détaillées (la réponse groupée n'en a pas). Sur « 1 jour », pendant la séance, il n'y a donc pas de mesure ; sur une semaine, les séances terminées de la semaine. Exemple : 60 séances à 1 000, une séance terminée à 3 000, la séance en cours à 200 : sur 2 séances, $3\,000 / 1\,000 = 3{,}0$ ; sur 1 jour, aucune mesure (jamais $0{,}2$) ; la séance passée, $200 / ((59 \times 1\,000 + 3\,000)/60) \approx 0{,}19$.
 - **Habitude publiée (EXT-240) :** seules les séances au volume publié (> 0) font l'habitude, et il en faut au moins 20 : un historique synthétique (volume 0) diluait la moyenne, et un indice au passé synthétique ressortait à 8 ou 9 fois son habitude. Exemple : 52 séances synthétiques, 8 réelles à 300, une à 400 → aucune mesure ; 40 synthétiques, 20 réelles à 300, une à 400 → $400/300 \approx 1{,}33$.
 - **Implémentation :** `market_overview.py::relative_volume` · **Test :** `TestRelativeVolume`, `test_the_session_in_progress_is_never_compared_to_whole_sessions`, `test_a_synthetic_history_without_volume_is_not_a_habit`.
+
+### F-MKT-23 — Largeur du marché
+
+- **Exigence :** EXT-243, B.2 (Command Center, zone « Pouls des marchés ») ; ADR-110 B2.
+- **Définition :** chaque instrument classable du jour (les mêmes que les classements du jour ; en Réel différé, sans cours simulé mêlé aux cours réels, règle d'or 19) compte une hausse si sa variation du jour (F-MKT-19) est > 0, une baisse si elle est < 0, sinon il est inchangé. Part des hausses : $h / (h + b)$ ; aucune si rien n'a bougé.
+- **Exemple calculé à la main :** variations $+1{,}2\%$, $-0{,}4\%$, $0$, $+3\%$, $-1\%$, $+0{,}2\%$ → 3 hausses, 2 baisses, 1 inchangé ; part des hausses $3/5 = 60\%$.
+- **À l'écran :** « Calculé », avec les nombres de hausses et de baisses.
+- **Implémentation :** `market_pulse.py::market_breadth` · **Test :** `TestMarketBreadth`.
+
+### F-MKT-24 — Volatilité réalisée sur 20 séances
+
+- **Définition :** écart-type (estimateur sans biais, $n-1$) des 20 derniers rendements simples journaliers, annualisé par $\sqrt{252}$ (`TRADING_DAYS_PER_YEAR`). Il faut 21 clôtures ; sinon, aucune mesure. Les clôtures sont celles du relevé d'un mois (`period_statistics`), la dernière à la clôture du moment.
+- **Exemple calculé à la main (3 séances) :** clôtures 100, 102, 101, 103 → rendements $+2\%$, $-0{,}9804\%$, $+1{,}9802\%$ ; moyenne $0{,}99994\%$ ; écart-type $1{,}71504\%$ ; $\times\sqrt{252} = 27{,}225\%$.
+- **À l'écran :** « Volatilité S&P 500 · 20 séances », « Calculé ».
+- **Implémentation :** `market_pulse.py::realized_volatility` · **Test :** `TestRealizedVolatility`.
+
+### F-MKT-25 — Tendance sur 20 séances
+
+- **Définition :** rendement simple de la clôture d'il y a 20 séances à la dernière : $C_t / C_{t-20} - 1$. Aucun sans 21 clôtures, ou si la clôture de départ n'est pas positive.
+- **Exemple calculé à la main :** 100, dix-neuf clôtures à 101, puis 103 → $103/100 - 1 = +3\%$.
+- **Implémentation :** `market_pulse.py::trend_return` · **Test :** `TestTrendReturn`.
+
+### F-MKT-26 — Régime du marché
+
+- **Définition :** deux votes, chacun $-1$, $0$ ou $+1$ :
+  - la largeur (F-MKT-23) : part des hausses $\geq 60\%$ → $+1$ ; $\leq 40\%$ → $-1$ ; sinon $0$ ;
+  - la tendance moyenne (F-MKT-25) des grands indices des places réelles (S&P 500, Euro Stoxx 50, CAC 40 ; jamais le TUNINDEX simulé) : $\geq +2\%$ → $+1$ ; $\leq -2\%$ → $-1$ ; sinon $0$.
+
+  Leur somme $s$ donne le sens ($s > 0$ haussier, $s < 0$ baissier, $s = 0$ « sans tendance nette ») et la force ($|s| = 2$ marqué, $|s| = 1$ modéré). Une mesure absente ne vote pas ; sans aucune mesure, aucun régime. La volatilité du S&P 500 (F-MKT-24) ne vote pas : elle qualifie le régime, basse sous 15 %, élevée au-dessus de 25 %, normale entre les deux.
+- **Seuils :** pédagogiques, choisis par Floorlight et écrits ici : 60 / 40 % pour une majorité nette d'instruments ; 2 % en 20 séances, soit environ 25 % l'an ; 15 et 25 % pour la volatilité annualisée d'un grand indice, l'ordre de grandeur du VIX calme et agité. Ce ne sont pas des normes publiées.
+- **Exemple calculé à la main :** 65 % de hausses ($+1$), indices $+3\%$ et $+2\%$, soit $+2{,}5\%$ en moyenne ($+1$) → $s = 2$ : « Régime haussier marqué » ; volatilité 12 % : basse. Avec 58 % de hausses ($0$) et $+2{,}1\%$ ($+1$) → « Régime haussier modéré ».
+- **À l'écran :** un libellé court, une pastille, une flèche, la mention « Calculé », et une phrase construite par règles à partir des trois mesures, sans IA générative. Jamais une recommandation d'investissement.
+- **Implémentation :** `market_pulse.py::market_regime` · **Test :** `TestMarketRegime`, `test_market_pulse_service.py`.
 ---
 
 ## Analyse technique (F-ANA)
