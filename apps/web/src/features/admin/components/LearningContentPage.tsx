@@ -60,7 +60,11 @@ export function LearningContentPage() {
       key: "title",
       header: "Leçon",
       render: (row) => (
-        <Link to={lessonEditorPath(row.slug)} className="font-medium text-accent-text underline">
+        <Link
+          to={lessonEditorPath(row.slug)}
+          // Le nom en texte, souligné au survol, comme les autres tableaux (EXT-243, jury)
+          className="font-medium text-text underline-offset-4 hover:underline"
+        >
           {row.title}
         </Link>
       ),

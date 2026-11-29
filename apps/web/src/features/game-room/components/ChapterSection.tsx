@@ -100,9 +100,10 @@ export function ChapterSection({
             onClick={() => {
               setIsOpen(!isOpen);
             }}
-            className="inline-flex min-h-8 items-center gap-1 rounded-field px-2 text-sm font-medium text-accent-text hover:bg-surface-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex min-h-8 items-center gap-1 rounded-field px-2 text-sm whitespace-nowrap font-medium text-accent-text hover:bg-surface-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            {isOpen ? "Replier les niveaux" : "Voir les niveaux"}
+            {/* Un mot à l'écran, la phrase entière dans le nom du bouton (EXT-243, jury) */}
+            {isOpen ? "Replier" : "Voir les niveaux"}
             <ChevronDown
               size={16}
               aria-hidden="true"

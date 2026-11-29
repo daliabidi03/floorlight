@@ -51,11 +51,22 @@ export function Sidebar() {
     }
     const menuBox = menu.getBoundingClientRect();
     const activeBox = active.getBoundingClientRect();
-    if (activeBox.top >= menuBox.top && activeBox.bottom <= menuBox.bottom) {
-      return;
+    if (activeBox.top < menuBox.top || activeBox.bottom > menuBox.bottom) {
+      const group = active.closest<HTMLElement>("[data-sidebar-group]") ?? active;
+      menu.scrollTop += group.getBoundingClientRect().top - menuBox.top;
     }
-    const group = active.closest<HTMLElement>("[data-sidebar-group]") ?? active;
-    menu.scrollTop += group.getBoundingClientRect().top - menuBox.top;
+    // En bas de la liste, le défilement s'arrête où il peut : la ligne coupée en haut est alors
+    // ramenée à son début, pour qu'aucune demi-ligne ne reste visible
+    const top = menu.getBoundingClientRect().top;
+    for (const line of menu.querySelectorAll<HTMLElement>("h2, li")) {
+      const box = line.getBoundingClientRect();
+      if (box.bottom > top + 1) {
+        if (box.top < top - 1) {
+          menu.scrollTop += box.top - top;
+        }
+        break;
+      }
+    }
   }, [pathname]);
 
   return (

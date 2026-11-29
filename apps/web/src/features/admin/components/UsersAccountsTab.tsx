@@ -205,7 +205,7 @@ export function UsersAccountsTab() {
         activeCount={advancedCount}
         toolbar={
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-            <div className="flex items-end gap-1 lg:w-96">
+            <div className="flex items-end gap-1 lg:w-72 2xl:w-96">
               <TextField
                 label="Rechercher un compte"
                 type="search"

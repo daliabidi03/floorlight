@@ -12,6 +12,7 @@ import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
+import { LabDisclaimer } from "@/shared/ui/LabDisclaimer";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
@@ -550,6 +551,8 @@ export function MyAnalysesPage() {
           ) : undefined
         }
       />
+      {/* Le bandeau commun de l'Intelligence Lab (EXT-243, jury) */}
+      <LabDisclaimer />
       {!canBacktest && (
         <Notice tone="info" title="Pas de backtest pour votre rôle">
           Les backtests sont réservés aux rôles qui testent des stratégies : trader, analyste et
