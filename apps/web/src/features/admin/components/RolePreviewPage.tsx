@@ -1,4 +1,4 @@
-import { Check, Minus } from "lucide-react";
+import { Check, Eye, Minus } from "lucide-react";
 import { useSearchParams } from "react-router";
 
 import { visibleNavigation } from "@/app/navigation";
@@ -12,7 +12,6 @@ import {
 import { toProblem } from "@/shared/lib/api/problem";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
-import { Notice } from "@/shared/ui/Notice";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
@@ -131,10 +130,15 @@ export function RolePreviewPage() {
         title="Aperçu par rôle"
         backLink={{ to: "/dashboard", label: "Tableau de bord" }}
       />
-      <Notice tone="info" title="Lecture seule">
-        Cet aperçu ne prend l'identité d'aucun compte et ne permet aucune action. Chaque ouverture
-        est inscrite au journal d'audit.
-      </Notice>
+      {/* Une ligne au lieu d'un encadré (EXT-243, partie C) : les onglets remontent */}
+      <p className="flex items-start gap-2 text-sm text-text-muted">
+        <Eye size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-info-text" />
+        <span>
+          <span className="font-medium text-text">Lecture seule</span> : cet aperçu ne prend
+          l'identité d'aucun compte et ne permet aucune action. Chaque ouverture est inscrite au
+          journal d'audit.
+        </span>
+      </p>
       <Tabs
         label="Rôle montré"
         value={role}
