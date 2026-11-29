@@ -85,7 +85,8 @@ export function AuditIntegrityCard({
           ) : undefined
         }
       >
-        <div aria-live="polite">
+        {/* Vide tant que rien n'est vérifié : la carte se referme sur sa ligne (EXT-243, jury) */}
+        <div aria-live="polite" className="-mt-4 [&:not(:empty)]:mt-0">
           {result !== null && <ResultNotice result={result} timezone={timezone} />}
           {verification.isError && <ErrorState message={toProblem(verification.error).detail} />}
           {result === null && !verification.isError && !canVerify && (

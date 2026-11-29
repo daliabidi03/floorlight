@@ -97,7 +97,8 @@ export function MarketClock({
         </span>
         <span className="flex items-center gap-3">
           <span>
-            <span className="font-numeric text-text">{openPlaces}</span> ouvertes sur{" "}
+            <span className="font-numeric text-text">{openPlaces}</span>{" "}
+            {openPlaces > 1 ? "ouvertes" : "ouverte"} sur{" "}
             <span className="font-numeric">{totalPlaces}</span>
           </span>
           {isQuiet && (

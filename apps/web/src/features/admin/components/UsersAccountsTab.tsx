@@ -10,7 +10,7 @@ import {
   SearchUsersSort,
   SearchUsersStatus,
 } from "@/shared/lib/api/generated/core-api";
-import { formatDateTime } from "@/shared/i18n/format";
+import { formatDateTime, formatDayIn } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { parseTableView, useTableState } from "@/shared/lib/table-state";
@@ -128,7 +128,7 @@ export function UsersAccountsTab() {
       sortKey: SearchUsersSort.DISPLAY_NAME,
       render: (user) => (
         <span className="inline-flex flex-wrap items-center gap-2">
-          {user.displayName}
+          <span className="whitespace-nowrap">{user.displayName}</span>
           {user.isDemo && <DataBadge kind="demo" />}
         </span>
       ),
@@ -192,7 +192,12 @@ export function UsersAccountsTab() {
       isNumeric: true,
       sortKey: SearchUsersSort.CREATED,
       firstDirection: "DESC",
-      render: (user) => formatDateTime(user.createdAt, timezone),
+      // Le jour seul, l'heure au survol : le tableau tient à 1 280 px (EXT-243, jury)
+      render: (user) => (
+        <span title={formatDateTime(user.createdAt, timezone)}>
+          {formatDayIn(user.createdAt, timezone)}
+        </span>
+      ),
     },
   ];
 

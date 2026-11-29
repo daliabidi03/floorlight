@@ -11,6 +11,7 @@ import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { buttonClassNames } from "@/shared/ui/button-styles";
 import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
+import { LabDisclaimer } from "@/shared/ui/LabDisclaimer";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { JobProgress } from "@/shared/ui/JobProgress";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -116,6 +117,8 @@ export function StrategiesPage() {
             </>
           }
         />
+        {/* Le bandeau commun de l'Intelligence Lab (EXT-243, jury) */}
+        <LabDisclaimer />
         {/* L'espace de travail (EXT-232, EXT-236 ; composition de l'image 1, EXT-236-R2) : la
             configuration à gauche, collante, qui défile dans son cadre ; les résultats au centre,
             qui dominent (courbe, chiffres, onglets d'analyse) ; le journal de stratégie et la

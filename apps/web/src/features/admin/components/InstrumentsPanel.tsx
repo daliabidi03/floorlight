@@ -174,7 +174,7 @@ export function InstrumentsPanel() {
         <div className="flex flex-col gap-4">
           {/* Une barre : la recherche, l'état, les filtres, puis les outils du tableau à droite */}
           <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end lg:min-w-[32rem] lg:flex-1">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end lg:min-w-[22rem] lg:flex-1 2xl:min-w-[32rem]">
               <TextField
                 label="Rechercher un instrument"
                 type="search"
