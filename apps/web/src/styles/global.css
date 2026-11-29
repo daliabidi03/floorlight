@@ -97,6 +97,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Libellé de section du Command Center (EXT-243, A.1, ADR-110) : capitales espacées de 12 px,
+   graisse 600, interlettrage 0,08 em ; 12 px et non 11 : aucun texte utile sous 12 px */
+@utility section-label {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
 /* Hauteurs et marges des composants communs (EXT-242, ADR-109 D16) : ici les valeurs de la partie
    publique, inchangées ; l'application connectée les resserre (terminal.css). Les composants les
    lisent (`min-h-(--control-sm)`, `p-(--card-padding)`) : aucune valeur en dur dans les pages */
@@ -604,8 +615,8 @@ html[data-space="app"] .page-header h1 {
   line-height: var(--text-xl--line-height);
 }
 
-/* La vignette et les logos ; pas l'image du bandeau de page (EXT-108), qui garde sa taille */
-html[data-space="app"] .page-header :not([data-page-banner]) > img {
+/* Les logos d'un en-tête de page (une page de travail n'a plus d'image décorative, ADR-110) */
+html[data-space="app"] .page-header img {
   width: 2rem;
   height: 2rem;
 }

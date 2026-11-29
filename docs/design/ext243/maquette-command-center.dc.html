@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Floorlight — Tableau de bord</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#080D16}
+a{color:#7FB0FF;text-decoration:none}a:hover{color:#A9C9FF}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8493A7;font-weight:600}
+.pan{background:#101927;border:1px solid #263244;border-radius:6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:4px;color:#AEB9C8;font-size:13px}
+.nav a:hover{background:#121C2B;color:#F5F7FA}
+.hb{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid #263244;border-radius:4px;background:#101927;color:#F5F7FA;font:500 13px Inter,sans-serif}
+@media (max-width:1100px){.g12{grid-template-columns:1fr!important}.g12>*{grid-column:auto!important}}
+</style>
+</helmet>
+<div style="min-height:1080px;display:flex;flex-wrap:wrap;background:#080D16;color:#F5F7FA;font-family:Inter,system-ui,sans-serif">
+
+<nav aria-label="Navigation principale" class="nav" style="flex:0 0 220px;box-sizing:border-box;padding:16px 12px;border-right:1px solid #263244;background:#0B111C;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 12px 18px">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 19V3h14" stroke="#00C98B" stroke-width="2.4" fill="none"/><path d="M3 11h9" stroke="#F5F7FA" stroke-width="2.4"/><circle cx="17.5" cy="11" r="2" fill="#00C98B"/></svg>
+<div><div style="font-weight:700;font-size:15px;letter-spacing:.02em">FLOORLIGHT</div><div style="font-size:10px;color:#8493A7;letter-spacing:.12em">COMMAND CENTER</div></div>
+</div>
+<div class="lbl" style="padding:8px 12px 4px">Salle de marché</div>
+<a href="#" aria-current="page" style="background:#121C2B;color:#F5F7FA;box-shadow:inset 2px 0 0 #00C98B">Tableau de bord</a>
+<a href="#">Marchés</a><a href="#">Trader</a>
+<div class="lbl" style="padding:14px 12px 4px">Mon capital</div>
+<a href="#">Portefeuilles</a><a href="#">Historique</a>
+<div class="lbl" style="padding:14px 12px 4px">Intelligence Lab</div>
+<a href="#">Stratégies</a><a href="#">Agent IA</a><a href="#">Mes analyses</a><a href="#">Structuration</a>
+<div class="lbl" style="padding:14px 12px 4px">Risk &amp; Quant Lab</div>
+<a href="#">Stress testing</a><a href="#">Actuariat</a>
+<div class="lbl" style="padding:14px 12px 4px">Formation</div>
+<a href="#">Académie</a><a href="#">Salle des jeux</a><a href="#">Arène</a>
+<div style="margin-top:auto;padding:12px;border-top:1px solid #263244;font-size:11px;color:#8493A7;line-height:1.5">Argent virtuel · aucun conseil en investissement</div>
+</nav>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+
+<div style="height:24px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:#8493A7;border-bottom:1px solid #1A2433;background:#0B111C">
+<span style="width:6px;height:6px;border-radius:3px;background:#4C8DFF"></span>Prix réels différés ou calculés selon la source · instruments sans source réelle simulés et signalés
+</div>
+
+<header style="height:56px;box-sizing:border-box;padding:0 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #263244">
+<label style="display:flex;align-items:center;gap:8px;height:34px;flex:0 1 340px;padding:0 10px;border:1px solid #263244;border-radius:4px;background:#101927;color:#8493A7;font-size:13px">
+<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8493A7" stroke-width="2" fill="none"/><path d="m20 20-4-4" stroke="#8493A7" stroke-width="2"/></svg>
+<span style="position:absolute;left:-9999px">Rechercher</span>
+<input aria-label="Rechercher un instrument, une page, une analyse" placeholder="Instrument, page, analyse…" style="flex:1;min-width:0;background:none;border:0;outline:0;color:#F5F7FA;font:13px Inter,sans-serif">
+<span class="m" style="font-size:11px;padding:2px 6px;border:1px solid #263244;border-radius:3px">⌘K</span>
+</label>
+<div style="display:flex;align-items:center;gap:14px;margin-left:8px;font-size:12px;color:#AEB9C8">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:4px;background:#00C98B;box-shadow:0 0 0 3px rgba(0,201,139,.18)"></span><span class="m" style="color:#F5F7FA">42/71</span> places en séance</span>
+<span style="width:1px;height:18px;background:#263244"></span>
+<span class="m" style="color:#F5F7FA">14:32</span><span>UTC+1</span>
+<span style="width:1px;height:18px;background:#263244"></span>
+<span style="display:flex;align-items:center;gap:6px"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h2l2-4 2 8 2-4h2" stroke="#4C8DFF" stroke-width="1.5" fill="none"/></svg>Réel différé · 3/3 sources à jour</span>
+</div>
+<div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+<span style="font-size:11px;font-weight:600;letter-spacing:.08em;color:#F5B94C;border:1px solid #5A4520;background:#1E1910;padding:4px 8px;border-radius:3px">DÉMO</span>
+<button class="hb" style="cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z" stroke="#7FB0FF" stroke-width="1.8" fill="none"/></svg>Demander à Dali</button>
+<button class="hb" style="cursor:pointer;background:#00C98B;border-color:#00C98B;color:#04140E;font-weight:600">Passer un ordre</button>
+<button class="hb" aria-label="Notifications, 3 non lues" style="cursor:pointer;width:34px;padding:0;justify-content:center;position:relative"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4" stroke="#AEB9C8" stroke-width="1.8" fill="none"/></svg><span class="m" style="position:absolute;top:-5px;right:-5px;font-size:10px;background:#F04458;color:#fff;border-radius:8px;padding:0 4px">3</span></button>
+<button class="hb" aria-label="Profil : Trader (démo)" style="cursor:pointer;padding:0 8px 0 4px"><span style="width:24px;height:24px;border-radius:12px;background:#1D2B40;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600">TD</span>Trader</button>
+</div>
+</header>
+
+<main style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:16px;max-width:1700px;width:100%;box-sizing:border-box">
+
+<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap">
+<h1 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em">Bonjour, Trader</h1>
+<p style="margin:0;font-size:13px;color:#8493A7">Jeudi 26 novembre · Europe en séance, New York ouvre dans <span class="m" style="color:#F5F7FA">58 min</span></p>
+<span style="margin-left:auto;font-size:11px;color:#8493A7">Valeurs illustratives · données de démonstration</span>
+</div>
+
+<div class="g12" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px">
+
+<section aria-labelledby="pulse" class="pan" style="grid-column:span 8;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<h2 id="pulse" class="lbl" style="margin:0">Pouls des marchés</h2>
+<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#00C98B;background:rgba(0,201,139,.1);border:1px solid rgba(0,201,139,.35);padding:3px 9px;border-radius:3px">▲ Régime haussier modéré</span>
+<p style="margin:0;font-size:13px;color:#C8D1DD">L'Europe tire la séance ; la volatilité reste sous sa moyenne d'un an.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#263244;border:1px solid #263244;border-radius:4px;overflow:hidden">
+<sc-for list="{{indices}}" as="ix" hint-placeholder-count="4">
+<div style="background:#121C2B;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#AEB9C8"><span>{{ix.name}}</span><span style="font-size:10px;color:#8493A7">{{ix.tag}}</span></div>
+<div class="m" style="font-size:20px;font-weight:500">{{ix.value}}<span style="font-size:11px;color:#8493A7"> pts</span></div>
+<div style="display:flex;align-items:center;justify-content:space-between"><span class="m" style="font-size:12px;color:{{ix.color}}">{{ix.chg}}</span>
+<svg width="96" height="24" viewBox="0 0 96 24" aria-hidden="true"><polyline points="{{ix.spark}}" fill="none" stroke="{{ix.color}}" stroke-width="1.5"/></svg></div>
+</div>
+</sc-for>
+</div>
+<figure style="margin:0">
+<figcaption style="display:flex;justify-content:space-between;font-size:12px;color:#8493A7;margin-bottom:6px"><span>Horloge des places · heure de Tunis</span><span><span class="m" style="color:#F5F7FA">42</span> ouvertes sur 71</span></figcaption>
+<svg viewBox="0 0 960 132" width="100%" role="img" aria-label="Séances des grandes régions sur 24 heures ; il est 14 h 32 : l'Europe et l'Afrique sont ouvertes, les Amériques ouvrent à 15 h 30.">
+<g font-family="JetBrains Mono" font-size="10" fill="#5F6E82"><text x="0" y="128">00</text><text x="234" y="128">06</text><text x="474" y="128">12</text><text x="714" y="128">18</text><text x="944" y="128">24</text></g>
+<g stroke="#1A2433"><line x1="240" y1="0" x2="240" y2="112"/><line x1="480" y1="0" x2="480" y2="112"/><line x1="720" y1="0" x2="720" y2="112"/></g>
+<g font-family="Inter" font-size="11" fill="#AEB9C8"><text x="6" y="17">Asie-Pacifique</text><text x="6" y="45">Europe</text><text x="6" y="73">Afrique, Moyen-Orient</text><text x="6" y="101">Amériques</text></g>
+<rect x="40" y="6" width="250" height="16" rx="2" fill="#1D2B40"/><rect x="40" y="6" width="250" height="16" rx="2" fill="none" stroke="#2E3D55"/>
+<rect x="360" y="34" width="340" height="16" rx="2" fill="#00C98B" opacity=".85"/>
+<rect x="400" y="62" width="168" height="16" rx="2" fill="#00C98B" opacity=".55"/>
+<rect x="620" y="90" width="260" height="16" rx="2" fill="#1D2B40" stroke="#4C8DFF" stroke-dasharray="3 3"/>
+<g font-family="Inter" font-size="10" fill="#04140E" font-weight="600"><text x="368" y="46">Paris · Francfort · Londres  +1,2 %</text><text x="408" y="74">Tunis · Riyad</text></g>
+<text x="628" y="102" font-family="Inter" font-size="10" fill="#7FB0FF">New York · Toronto · ouverture 15:30</text>
+<text x="48" y="18" font-family="Inter" font-size="10" fill="#8493A7">Tokyo · Hong Kong · clos −0,4 %</text>
+<line x1="581" y1="0" x2="581" y2="114" stroke="#F5F7FA" stroke-width="1.5"/><circle cx="581" cy="114" r="3" fill="#F5F7FA"/>
+</svg>
+</figure>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;align-items:center">
+<div><div style="display:flex;justify-content:space-between;font-size:12px;color:#8493A7;margin-bottom:6px"><span>Largeur du marché</span><span><span class="m" style="color:#00C98B">612</span> hausses · <span class="m" style="color:#F04458">441</span> baisses</span></div>
+<div style="height:8px;display:flex;border-radius:2px;overflow:hidden"><span style="width:58%;background:#00C98B"></span><span style="width:2px"></span><span style="flex:1;background:#F04458"></span></div></div>
+<div><div style="font-size:12px;color:#8493A7">Volatilité S&amp;P 500 · 20 j</div><div class="m" style="font-size:16px">14,9 %</div></div>
+<div><div style="font-size:12px;color:#8493A7">Instruments suivis</div><div class="m" style="font-size:16px">1 105</div></div>
+</div>
+</section>
+
+<section aria-labelledby="pos" class="pan" style="grid-column:span 4;padding:18px 20px;display:flex;flex-direction:column;gap:14px;background:#121C2B">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="pos" class="lbl" style="margin:0">Votre position</h2><a href="#" style="font-size:12px">Portefeuille d'exemple ›</a></div>
+<div><div style="font-size:12px;color:#8493A7">Valeur du portefeuille</div>
+<div class="m" style="font-size:40px;font-weight:500;letter-spacing:-.02em;line-height:1.15">100 290<span style="color:#8493A7">,38</span> <span style="font-size:16px;color:#8493A7">USD</span></div>
+<div style="display:flex;gap:14px;margin-top:4px;font-size:13px"><span class="m" style="color:#00C98B">▲ +184,20 USD · +0,18 %</span><span style="color:#8493A7">aujourd'hui</span></div></div>
+<svg viewBox="0 0 360 70" width="100%" role="img" aria-label="Valeur du portefeuille depuis le 24/11, au-dessus du S&amp;P 500 ramené au même départ.">
+<polyline points="0,52 40,50 80,46 120,48 160,40 200,38 240,34 280,30 320,26 360,22" fill="none" stroke="#00C98B" stroke-width="2"/>
+<polyline points="0,52 40,53 80,51 120,55 160,52 200,54 240,50 280,52 320,49 360,50" fill="none" stroke="#8493A7" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="0" y="68" font-family="Inter" font-size="10" fill="#8493A7">24/11 · portefeuille ━  S&amp;P 500 ╌</text>
+</svg>
+<div><div style="display:flex;justify-content:space-between;font-size:12px;color:#8493A7;margin-bottom:6px"><span>Exposition</span><span><span class="m" style="color:#F5F7FA">39 %</span> investi</span></div>
+<div style="height:10px;display:flex;border-radius:2px;overflow:hidden;background:#1D2B40"><span style="width:20%;background:#4C8DFF"></span><span style="width:11%;background:#7FB0FF"></span><span style="width:5%;background:#B3CCF5"></span><span style="width:3%;background:#E0C27A"></span></div>
+<div style="display:flex;gap:12px;margin-top:6px;font-size:11px;color:#8493A7;flex-wrap:wrap"><span>■ Actions 20 %</span><span>■ Devises 11 %</span><span>■ Obligations 5 %</span><span>■ Matières 3 %</span></div></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#263244;border-top:1px solid #263244;margin:auto -20px -18px;border-radius:0 0 6px 6px;overflow:hidden">
+<div style="background:#121C2B;padding:10px 14px"><div style="font-size:11px;color:#8493A7">Liquidités</div><div class="m" style="font-size:14px">61 156,78</div></div>
+<div style="background:#121C2B;padding:10px 14px"><div style="font-size:11px;color:#8493A7">Capital virtuel</div><div class="m" style="font-size:14px">100 000,00</div></div>
+<div style="background:#121C2B;padding:10px 14px"><div style="font-size:11px;color:#8493A7">VaR 95 % · 1 j</div><div class="m" style="font-size:14px">416,74</div></div>
+</div>
+</section>
+
+<section aria-labelledby="radar" class="pan" style="grid-column:span 5;padding:16px 20px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 id="radar" class="lbl" style="margin:0">Radar</h2><a href="#" style="font-size:12px">Tout le fil ›</a></div>
+<sc-for list="{{events}}" as="ev" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:start;padding:9px 0;border-top:1px solid #1A2433">
+<span style="width:22px;height:22px;border-radius:3px;background:{{ev.bg}};color:{{ev.fg}};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700" aria-hidden="true">{{ev.icon}}</span>
+<div style="min-width:0"><div style="font-size:13px;font-weight:500">{{ev.what}}</div><div style="font-size:12px;color:#8493A7;margin-top:2px">{{ev.why}}</div></div>
+<span class="m" style="font-size:11px;color:#AEB9C8;border:1px solid #263244;padding:2px 6px;border-radius:3px;white-space:nowrap">{{ev.asset}}</span>
+</div>
+</sc-for>
+</section>
+
+<section aria-labelledby="next" class="pan" style="grid-column:span 3;padding:16px 20px;display:flex;flex-direction:column">
+<h2 id="next" class="lbl" style="margin:0 0 8px">Votre prochaine étape</h2>
+<sc-for list="{{moves}}" as="mv" hint-placeholder-count="5">
+<a href="#" style="display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #1A2433;color:#F5F7FA">
+<span class="m" style="font-size:11px;color:#00C98B;width:18px">{{mv.n}}</span>
+<span style="flex:1;min-width:0"><span style="display:block;font-size:13px;font-weight:500">{{mv.title}}</span><span style="display:block;font-size:12px;color:#8493A7">{{mv.meta}}</span></span>
+<span aria-hidden="true" style="color:#8493A7">→</span>
+</a>
+</sc-for>
+</section>
+
+<section aria-labelledby="ws" style="grid-column:span 4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<h2 id="ws" style="position:absolute;left:-9999px">Espace d'intelligence</h2>
+<a href="#" class="pan" style="padding:14px;display:flex;flex-direction:column;gap:8px;color:#F5F7FA">
+<span class="lbl" style="color:#7FB0FF">Stratégies</span>
+<svg viewBox="0 0 160 56" width="100%" aria-hidden="true"><polyline points="0,46 30,40 60,42 90,30 120,26 160,14" fill="none" stroke="#00C98B" stroke-width="1.6"/><polyline points="0,46 30,44 60,36 90,38 120,34 160,30" fill="none" stroke="#4C8DFF" stroke-width="1.3"/><polyline points="0,46 30,47 60,45 90,44 120,46 160,40" fill="none" stroke="#8493A7" stroke-width="1.2" stroke-dasharray="3 3"/></svg>
+<span style="font-size:13px;font-weight:500">4 stratégies face à l'achat-conservation</span><span style="font-size:11px;color:#8493A7">Backtest 5 ans · frais compris</span></a>
+<a href="#" class="pan" style="padding:14px;display:flex;flex-direction:column;gap:8px;color:#F5F7FA">
+<span class="lbl" style="color:#7FB0FF">Recherche IA</span>
+<svg viewBox="0 0 160 56" width="100%" aria-hidden="true"><path d="M0 34 L80 30 L160 10 L160 50 L80 34 Z" fill="#4C8DFF" opacity=".18"/><polyline points="0,36 20,33 40,35 60,31 80,30" fill="none" stroke="#F5F7FA" stroke-width="1.5"/><polyline points="80,30 160,30" fill="none" stroke="#7FB0FF" stroke-width="1.4" stroke-dasharray="3 3"/></svg>
+<span style="font-size:13px;font-weight:500">Prédiction, sentiment, agent</span><span style="font-size:11px;color:#8493A7">Avec son intervalle et ses limites</span></a>
+<a href="#" class="pan" style="padding:14px;display:flex;flex-direction:column;gap:8px;color:#F5F7FA">
+<span class="lbl" style="color:#7FB0FF">Risk &amp; Quant Lab</span>
+<svg viewBox="0 0 160 56" width="100%" aria-hidden="true"><g fill="#4C8DFF"><rect x="6" y="14" width="16" height="38"/><rect x="30" y="20" width="16" height="32"/><rect x="54" y="10" width="16" height="42"/><rect x="78" y="26" width="16" height="26"/><rect x="102" y="18" width="16" height="34"/></g><rect x="126" y="33" width="16" height="19" fill="#F04458"/><line x1="0" y1="30" x2="160" y2="30" stroke="#F5B94C" stroke-dasharray="4 3"/></svg>
+<span style="font-size:13px;font-weight:500">Stress test des banques BCT</span><span style="font-size:11px;color:#8493A7">Minimum de solvabilité 10 %</span></a>
+<a href="#" class="pan" style="padding:14px;display:flex;flex-direction:column;gap:8px;color:#F5F7FA">
+<span class="lbl" style="color:#7FB0FF">Ingénierie de portefeuille</span>
+<svg viewBox="0 0 160 56" width="100%" aria-hidden="true"><rect x="0" y="6" width="70" height="44" fill="#4C8DFF"/><rect x="72" y="6" width="44" height="26" fill="#7FB0FF"/><rect x="72" y="34" width="44" height="16" fill="#B3CCF5"/><rect x="118" y="6" width="42" height="18" fill="#00C98B"/><rect x="118" y="26" width="42" height="24" fill="#E0C27A"/></svg>
+<span style="font-size:13px;font-weight:500">Modèles, VaR, diversification</span><span style="font-size:11px;color:#8493A7">« Valeurs défensives » · 6 lignes</span></a>
+</section>
+
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const up = '#00C98B', dn = '#F04458';
+    return {
+      indices: [
+        { name: 'S&P 500', tag: 'New York · clos', value: '7 182,78', chg: '−0,42 %', color: dn, spark: '0,8 16,10 32,9 48,14 64,13 80,17 96,18' },
+        { name: 'Euro Stoxx 50', tag: 'Europe · séance', value: '5 712,40', chg: '+1,12 %', color: up, spark: '0,19 16,17 32,18 48,12 64,11 80,8 96,5' },
+        { name: 'CAC 40', tag: 'Paris · séance', value: '8 214,55', chg: '+1,36 %', color: up, spark: '0,20 16,18 32,15 48,16 64,10 80,7 96,4' },
+        { name: 'TUNINDEX', tag: 'Simulé', value: '18 703,05', chg: '+0,08 %', color: '#AEB9C8', spark: '0,13 16,12 32,13 48,12 64,12 80,11 96,11' }
+      ],
+      events: [
+        { icon: '▲', bg: 'rgba(0,201,139,.14)', fg: up, what: 'HP Inc. +11,49 %, plus forte hausse du jour', why: 'Volume trois fois sa moyenne de 20 séances', asset: 'HPQ · NYSE' },
+        { icon: '!', bg: 'rgba(245,185,76,.14)', fg: '#F5B94C', what: 'Séance inhabituelle sur Apple', why: 'Écart repéré par l’Isolation Forest sur le volume', asset: 'AAPL' },
+        { icon: '◆', bg: 'rgba(240,68,88,.14)', fg: dn, what: 'Votre stop AAPL à 2,1 % de son seuil', why: 'Il vendra 15 actions sous 294,71 USD', asset: 'Portefeuille' },
+        { icon: '≡', bg: 'rgba(76,141,255,.14)', fg: '#7FB0FF', what: 'La CDC au chevet des entreprises de Sidi Bouzid', why: 'Ton positif · African Manager, 12:27', asset: 'Tunisie' },
+        { icon: '◷', bg: 'rgba(132,147,167,.16)', fg: '#AEB9C8', what: 'Décision de taux de la BNS', why: 'Jeudi 10/12 à 09:30 · dans 13 jours', asset: 'CHF' }
+      ],
+      moves: [
+        { n: '01', title: 'Analyser un instrument', meta: 'La fiche Apple, cours et provenance' },
+        { n: '02', title: 'Comparer des stratégies', meta: 'Quatre classiques sur Coca-Cola' },
+        { n: '03', title: 'Lancer un stress test', meta: 'Hausse des taux · banques BCT' },
+        { n: '04', title: 'Explorer la répartition', meta: '7 positions, 4 classes d’actifs' },
+        { n: '05', title: 'Relire une analyse IA', meta: 'Agent PPO sur KO · ses limites' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

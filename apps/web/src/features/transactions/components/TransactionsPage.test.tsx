@@ -122,8 +122,8 @@ describe("Historique des transactions (TRD-05)", () => {
     const user = userEvent.setup();
     await screen.findByRole("table", { name: "Historique des transactions" });
 
-    await user.type(screen.getByLabelText("Du"), "2026-10-28");
-    await user.type(screen.getByLabelText("Au"), "2026-10-27");
+    await user.type(screen.getByLabelText("Du"), "28102026");
+    await user.type(screen.getByLabelText("Au"), "27102026");
 
     expect(screen.getByText("La date de début doit précéder la date de fin.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Filtrer" })).toBeDisabled();

@@ -29,7 +29,7 @@ export function SourceTag({
   return (
     <span className="inline-flex items-center gap-1.5 text-xs whitespace-nowrap">
       <span
-        className={`inline-flex items-center rounded-full border px-2 py-0.5 font-medium ${className}`}
+        className={`inline-flex items-center rounded-field border px-2 py-0.5 font-medium ${className}`}
       >
         {label}
       </span>

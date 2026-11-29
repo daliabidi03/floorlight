@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Blocks, ChevronRight, Library, Play } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
-import { type FieldErrors, useFieldArray, useForm, useWatch } from "react-hook-form";
+import { Controller, type FieldErrors, useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import { formatDate, formatPlainNumber } from "@/shared/i18n/format";
 import type { StrategyTemplateResponse } from "@/shared/lib/api/generated/market-engine";
@@ -9,6 +9,7 @@ import { Button } from "@/shared/ui/Button";
 import { CardHint } from "@/shared/ui/CardHint";
 import { CollapsibleSection } from "@/shared/ui/CollapsibleSection";
 import { DataBadge } from "@/shared/ui/DataBadge";
+import { DateField } from "@/shared/ui/DateField";
 import { Notice } from "@/shared/ui/Notice";
 import { SidePanel } from "@/shared/ui/SidePanel";
 import { TextField } from "@/shared/ui/TextField";
@@ -319,23 +320,41 @@ export function BacktestSetupForm({
           }}
         >
           <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2">
-            <TextField
-              label="Début"
-              type="date"
-              min={range?.firstDay}
-              max={range?.lastDay}
-              disabled={isRangeLoading}
-              error={errors.firstDay?.message}
-              {...form.register("firstDay")}
+            <Controller
+              control={form.control}
+              name="firstDay"
+              render={({ field }) => (
+                <DateField
+                  label="Début"
+                  min={range?.firstDay}
+                  max={range?.lastDay}
+                  disabled={isRangeLoading}
+                  error={errors.firstDay?.message}
+                  name={field.name}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                />
+              )}
             />
-            <TextField
-              label="Fin"
-              type="date"
-              min={range?.firstDay}
-              max={range?.lastDay}
-              disabled={isRangeLoading}
-              error={errors.lastDay?.message}
-              {...form.register("lastDay")}
+            <Controller
+              control={form.control}
+              name="lastDay"
+              render={({ field }) => (
+                <DateField
+                  label="Fin"
+                  min={range?.firstDay}
+                  max={range?.lastDay}
+                  disabled={isRangeLoading}
+                  error={errors.lastDay?.message}
+                  name={field.name}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                />
+              )}
             />
           </div>
           <TextField

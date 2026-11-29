@@ -8,6 +8,7 @@ import type {
   PortfolioResponse,
 } from "@/shared/lib/api/generated/core-api";
 import { Button } from "@/shared/ui/Button";
+import { DateField } from "@/shared/ui/DateField";
 import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
 
@@ -53,21 +54,19 @@ export function HistoryFiltersBar({ filters, portfolios, onApply }: HistoryFilte
           })),
         ]}
       />
-      <TextField
+      <DateField
         label="Du"
-        type="date"
         value={draft.from}
-        onChange={(event) => {
-          setDraft({ ...draft, from: event.target.value });
+        onValueChange={(from) => {
+          setDraft({ ...draft, from });
         }}
       />
-      <TextField
+      <DateField
         label="Au"
-        type="date"
         value={draft.to}
         error={problem ?? undefined}
-        onChange={(event) => {
-          setDraft({ ...draft, to: event.target.value });
+        onValueChange={(to) => {
+          setDraft({ ...draft, to });
         }}
       />
       <TextField

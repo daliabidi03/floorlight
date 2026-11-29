@@ -1,9 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import { currencyOptionLabel, REFERENCE_CURRENCIES } from "@/shared/i18n/currencies";
 import type { CompetitionRequest, CompetitionResponse } from "@/shared/lib/api/generated/core-api";
 import { Button } from "@/shared/ui/Button";
+import { DateField } from "@/shared/ui/DateField";
 import { Modal } from "@/shared/ui/Modal";
 import { Notice } from "@/shared/ui/Notice";
 import { SelectField } from "@/shared/ui/SelectField";
@@ -89,18 +90,38 @@ export function CompetitionEditorModal({
           {...register("rules")}
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField
-            label="Début"
-            type="datetime-local"
-            error={errors.startsAt?.message}
-            {...register("startsAt")}
+          <Controller
+            control={form.control}
+            name="startsAt"
+            render={({ field }) => (
+              <DateField
+                label="Début"
+                hasTime
+                error={errors.startsAt?.message}
+                name={field.name}
+                value={field.value}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
+              />
+            )}
           />
-          <TextField
-            label="Fin"
-            type="datetime-local"
-            hint="D'une heure à un an après le début."
-            error={errors.endsAt?.message}
-            {...register("endsAt")}
+          <Controller
+            control={form.control}
+            name="endsAt"
+            render={({ field }) => (
+              <DateField
+                label="Fin"
+                hasTime
+                hint="D'une heure à un an après le début."
+                error={errors.endsAt?.message}
+                name={field.name}
+                value={field.value}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
+              />
+            )}
           />
           <TextField
             label="Capital de chaque portefeuille"

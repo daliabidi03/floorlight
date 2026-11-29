@@ -18,13 +18,10 @@ import { durationText, positionText } from "../utils/academy-text";
 import { LessonDiagram } from "./diagrams/LessonDiagram";
 import { LessonExercises } from "./LessonExercises";
 import { LessonKeyword } from "./LessonKeyword";
-import { lessonImageOf } from "../utils/lesson-reading";
 import { LessonNavigation } from "./LessonNavigation";
 import { type PlanStep, LessonPlan } from "./LessonPlan";
 import { LessonQuiz } from "./LessonQuiz";
 import { LessonSection } from "./LessonSection";
-import { useElementWidth } from "@/shared/lib/use-element-width";
-import { BANNER_MIN_HEADER_WIDTH, BannerImage } from "@/shared/ui/PageBanner";
 import { PageDetails } from "@/shared/ui/PageDetails";
 import { PageAssistantContext } from "@/shared/ui/page-assistant";
 import { PagePurpose } from "@/shared/ui/PagePurpose";
@@ -68,18 +65,11 @@ function planOf(headings: string[]): PlanStep[] {
  * (FOR-07).
  */
 /**
- * L'en-tête d'une leçon et son image à côté du titre, si la rangée a la place (EXT-112) : monté
- * avec l'en-tête, pour mesurer la rangée une fois la leçon lue.
+ * L'en-tête d'une leçon, sans image décorative : une page de travail n'en a plus (EXT-243, A.2
+ * n° 4, ADR-110).
  */
-function LessonHeaderRow({ slug, children }: { slug: string; children: ReactNode }) {
-  const [row, width] = useElementWidth<HTMLDivElement>(0);
-  return (
-    // group/header : avec l'image, la vignette de la ligne d'objectif se cache (PurposeLine)
-    <div ref={row} className="group/header flex items-start justify-between gap-10">
-      {children}
-      {width >= BANNER_MIN_HEADER_WIDTH && <BannerImage image={lessonImageOf(slug)} />}
-    </div>
-  );
+function LessonHeaderRow({ children }: { children: ReactNode }) {
+  return <div className="flex items-start justify-between gap-10">{children}</div>;
 }
 
 export function LessonPage() {
@@ -120,7 +110,7 @@ export function LessonPage() {
       )}
       {lesson !== null && (
         <>
-          <LessonHeaderRow slug={lesson.slug}>
+          <LessonHeaderRow>
             <header data-page-header="" className="flex max-w-prose flex-col gap-3">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
                 <span className="font-medium text-accent-text">{lesson.courseTitle}</span>

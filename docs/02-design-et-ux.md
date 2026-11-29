@@ -588,3 +588,14 @@ D'après les principes d'une capture de référence décrite dans la demande (no
 - **Pied de page** : « En pleine lumière » en ivoire devant la façade du NYSE la nuit, assombrie dans le fichier (gris 96 au plus, 5,9:1).
 - **Connexion et écrans d'identité** : page fixe, jamais de défilement ; vidéo en plein écran sous un voile noir à 62 % ; formulaire sur un panneau de papier opaque, à droite dès 1 024 px ; logo en ivoire. Quatre boutons de fournisseurs toujours visibles (deux par ligne avec leur nom ; une ligne de marques sur un écran de 760 px de haut au plus) ; « Mot de passe oublié ? » sous le mot de passe. Captures : `docs/captures/design/lot-5/avant-apres/`.
 - **Champ mot de passe** : le bouton « afficher » est posé dans le champ, centré sur lui, quel que soit le libellé au-dessus.
+
+## 21. Le « Command Center » de l'application connectée (29/11/2026, EXT-243, ADR-110)
+
+Il remplace, pour l'application connectée seulement, les couleurs du § 3 et celles du « Terminal institutionnel » (EXT-191, ADR-096). La partie publique ne change pas, au pixel près.
+
+- **Jetons** (`styles/terminal.css`) : fond `#080D16` ; deux surfaces `#101927` et `#121C2B`, qui donnent la profondeur ; bordures `#263244` ; texte `#F5F7FA` et secondaire `#8493A7` ; émeraude `#00C98B` pour la hausse, l'action principale, l'élément actif et le focus ; négatif `#F04458` ; bleu `#4C8DFF` pour l'information et `#7FB0FF` pour un lien ; ambre `#F5B94C` pour un avertissement ou une démonstration. Toutes les paires sont AA (ADR-110 A1).
+- **Typographie** : Inter pour l'interface, JetBrains Mono à chiffres tabulaires pour tout chiffre financier (`font-numeric`), libellés de section en capitales espacées de 12 px (`section-label`).
+- **Forme** : rayon de 4 px (champ, bouton) ou 6 px (panneau, fenêtre) ; séparateurs de 1 px plutôt que des cartes empilées ; ni dégradé, ni verre dépoli, ni ombre lourde.
+- **Signature** : un fin trait émeraude marque l'entrée active du menu ; l'Horloge des places et le Radar sont des composants communs.
+- **Pas d'image décorative** sur une page de travail (ADR-110 A2.4) ; la partie publique garde les siennes.
+- **Dates** : tout champ de date s'écrit « jj/mm/aaaa » (`DateField`), quelle que soit la langue du navigateur.

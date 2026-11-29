@@ -37,3 +37,65 @@ Refusés : désactiver toute l'analyse (`java.compile.nullAnalysis.mode: disable
 ## P3 — Pour que ça ne revienne pas
 
 Un profil Maven `avertissements`, dans core-api et le gateway, compile `main` et `test` avec `-Xlint:rawtypes,unchecked -Werror`. `task lint:java` le lance après Spotless, avec `clean` : sans lui, un fichier déjà compilé ne serait pas relu et son avertissement passerait.
+
+## A1 — Le système visuel « Command Center » (application connectée seulement)
+
+**Jetons** (`apps/web/src/styles/terminal.css`, une seule fois, sous `[data-shell="terminal"]`) :
+
+| Rôle | Jeton | Valeur |
+|---|---|---|
+| Fond | `--bg` | `#080D16` |
+| Surfaces (deux niveaux, la profondeur) | `--surface-1`, `--surface-2` | `#101927`, `#121C2B` |
+| Menu | `--surface-sidebar` | `#0B111C` (la maquette) |
+| Bordures, séparateurs de 1 px | `--border` | `#263244` |
+| Texte, secondaire | `--text`, `--text-muted` | `#F5F7FA`, `#8493A7` |
+| Émeraude : hausse, action principale, élément actif, focus | `--gain`, `--accent`, `--button-primary` | `#00C98B` |
+| Négatif | `--loss` | `#F04458` |
+| Bleu : information ; lien et texte d'accent sur fond sombre | `--info` ; `--accent-text`, `--info-text` | `#4C8DFF` ; `#7FB0FF` |
+| Ambre : avertissement, démonstration | `--warning` | `#F5B94C` |
+| Rayons | `--radius-field` ; `--radius-card`, `--radius-dialog` | 4 px ; 6 px |
+
+Chaque paire est vérifiée en AA par `terminal-tokens.test.ts` : tout texte à 4,5:1 au moins sur les quatre fonds et sur leurs fonds teintés. Aucune teinte de la demande n'a dû changer. Le négatif `#F04458`, éclairci en EXT-191 parce qu'il faisait 4,42:1 sur l'ancienne surface élevée, fait 4,62:1 sur `#121C2B`. Le texte d'un bouton émeraude est `#04140E` (8,8:1).
+
+**Choix.** L'émeraude remplace le bleu comme couleur de l'action et de l'élément actif (focus, bouton principal, entrée active du menu). Le bleu clair `#7FB0FF` porte les liens. Une hausse garde toujours sa flèche et son signe : la couleur seule ne dit jamais rien.
+
+**Typographie.** Inter pour l'interface. JetBrains Mono à chiffres tabulaires pour tous les chiffres financiers : c'est déjà le cas, par l'utilitaire `font-numeric` (474 usages). Les libellés de section ont leur utilitaire `section-label` : capitales espacées, graisse 600, interlettrage 0,08 em, 12 px. La demande dit 11–12 px ; 12 px, parce qu'aucun texte utile ne descend sous 12 px.
+
+**Forme.** Rayon de 4 à 6 px ; séparateurs de 1 px plutôt que des cartes empilées ; ni dégradé, ni verre dépoli, ni ombre lourde.
+
+**Signature.** L'entrée active du menu porte un fin trait émeraude à gauche. L'« Horloge des places » et le « Radar » sont des composants communs (partie B), repris par `/markets` et par le centre des notifications (partie C).
+
+## A2 — Les décisions qui remplacent des demandes passées
+
+La demande EXT-243 remplace explicitement ces demandes. Partout ailleurs, la règle D0 reste : une demande passée l'emporte sur une critique.
+
+| N° | Décision | Demande remplacée | Réalisée dans |
+|---|---|---|---|
+| 1 | Le tableau de bord de l'apprenant devient le Command Center ; « Où en suis-je ? » n'est plus le premier bloc, la leçon en cours devient la première ligne de « Votre prochaine étape » | ADR-087 (ordre du tableau de bord de l'apprenant) | PR du Command Center |
+| 2 | Portefeuilles : positions juste sous la bande de chiffres clés, carte « Performance » à côté en compact, tableau complet des rendements dans un volet | ADR-012 (carte « Performance » en tête) | PR des pages de la salle |
+| 3 | Actuariat : parcours guidé en barre d'étapes de 48 px au plus, repliable ; tableau des produits et résultat de l'étape en cours dans le premier écran | demande du 17/11/2026 (parcours guidé de l'Actuariat) | PR des pages des labs |
+| 4 | Plus d'image décorative d'en-tête sur une page de travail ; la partie publique garde les siennes | EXT-108 (une image par page) ; ADR-109 D17 (bande de 64 px) | cette PR |
+| 5 | Trader sans instrument : positions et ordres en attente du portefeuille actif, et la liste de suivi | état vide de Trader | PR des pages de la salle |
+| 6 | Arène : rang, score, rendement et plus forte baisse de l'apprenant dans son concours en cours, en bande de tête | mise en page de l'Arène | PR des pages de la salle |
+| 7 | Agent IA en trois onglets (« Configuration », « Entraînements », « Décisions expliquées »), 2 écrans au plus | page longue de l'Agent IA | PR des pages des labs |
+| 8 | Salle des jeux : chapitres repliables, seul le chapitre en cours ouvert, 2 écrans au plus | page longue de la Salle des jeux | PR des pages de la salle |
+| 9 | Modèles IA : versions paginées (10 par page, version active en tête), catalogue complet plus lu au premier affichage ; Lighthouse 90 et 2 écrans au plus | catalogue complet au premier affichage | PR des pages de l'administration |
+| 10 | Champs de date au format « jj/mm/aaaa », quelle que soit la langue du navigateur, avec un composant commun | champs de date du navigateur | cette PR |
+
+### A2.4 — Les images d'en-tête
+
+Les deux en-têtes de page (`AppPageHeader`, et l'ancien `PageHeader` dans l'application), la leçon de l'Académie et la vignette de la ligne d'objectif ne montrent plus d'image sur une page de travail. La vignette reste sur la partie publique : `RoutePurpose` ne la retire que dans l'espace de l'application. Trois fichiers sont devenus du code mort et ont été supprimés : `HeaderImage.tsx`, `PageBanner.tsx` et son test. Le test remplacé vérifiait l'ancienne règle (EXT-108) ; `PageHeaderImage.test.tsx` vérifie la nouvelle. Il échoue sur l'ancien code et passe sur le nouveau. Les images d'archive des parcours de l'Académie et des états vides ne sont pas des images d'en-tête : elles restent.
+
+### A2.10 — Le champ de date commun
+
+Un champ de date du navigateur prend le format de la langue du navigateur, pas celle de la page : le jury voyait « dd/mm/yyyy ». `DateField` est un champ texte :
+- on tape les chiffres et les barres se posent seules (« 26/11/2026 », ou « 26/11/2026 14:30 » avec l'heure) ;
+- une date incomplète ou inexistante (31/02) n'est jamais envoyée, et le champ le dit quand on le quitte ;
+- une date hors des bornes est signalée.
+
+La valeur rendue reste celle d'un champ de date du navigateur (« aaaa-mm-jj », ou « aaaa-mm-jjThh:mm »). Les formulaires, leurs règles et les requêtes ne changent pas. Neuf champs l'utilisent : backtest (début, fin), historique (du, au), journal d'audit (du, au), date de départ du rejeu, concours (début, fin). Le format est aussi annoncé aux lecteurs d'écran.
+
+Tests modifiés, parce que le champ s'écrit et s'affiche désormais en jj/mm/aaaa (aucune vérification retirée) :
+- `StrategiesPage.test.tsx`, `TransactionsPage.test.tsx`, `SimulationSettingsPage.test.tsx` : la saisie et la valeur lue. Dans le dernier, les bornes ne sont plus des attributs `min` et `max` du navigateur : le test tape une date hors bornes et vérifie le message, une preuve plus forte.
+- `e2e/strategies.spec.ts` : le nom attendu du backtest se lit directement dans les champs, déjà en jj/mm/aaaa ; l'aide `frenchDay` est retirée.
+- `e2e/arena.spec.ts` : la saisie du début et de la fin du concours.

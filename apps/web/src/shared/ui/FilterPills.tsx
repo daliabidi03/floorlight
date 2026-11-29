@@ -75,7 +75,7 @@ export function FilterPills<T extends string>({
           key={pill.value}
           value={pill.value}
           aria-label={countedName(pill.label, pill.count)}
-          className="inline-flex min-h-(--control-sm) shrink-0 items-center gap-2 rounded-full border border-border px-3 text-sm whitespace-nowrap text-text-muted transition-colors duration-[var(--duration-fast)] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=on]:border-text data-[state=on]:bg-text data-[state=on]:text-bg motion-reduce:transition-none"
+          className="inline-flex min-h-(--control-sm) shrink-0 items-center gap-2 rounded-field border border-border px-3 text-sm whitespace-nowrap text-text-muted transition-colors duration-[var(--duration-fast)] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=on]:border-text data-[state=on]:bg-text data-[state=on]:text-bg motion-reduce:transition-none"
         >
           {pill.icon}
           {pill.label}

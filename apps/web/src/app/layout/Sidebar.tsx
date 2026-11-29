@@ -85,12 +85,7 @@ export function Sidebar() {
             key={group.label}
             className={classNames(isCollapsed && index > 0 && "mt-3 border-t border-border pt-3")}
           >
-            <h2
-              className={classNames(
-                "px-3 pt-5 pb-1.5 font-sans text-xs font-medium text-text-faint",
-                isCollapsed && "sr-only",
-              )}
-            >
+            <h2 className={classNames("section-label px-3 pt-5 pb-1.5", isCollapsed && "sr-only")}>
               {group.label}
             </h2>
             <ul className="flex flex-col gap-0.5">
@@ -104,7 +99,7 @@ export function Sidebar() {
                       // Ramenée dans la liste, l'entrée garde 1,5 rem au bord : jamais sous un fondu
                       "group relative flex min-h-10 scroll-my-6 items-center gap-3 rounded-field px-3 text-sm font-medium",
                       isCollapsed && "justify-center",
-                      // L'entrée active : un fond élevé et un trait bleu à gauche (ADR-096)
+                      // L'entrée active : un fond élevé et un fin trait émeraude à gauche (ADR-110, A.1)
                       path === current
                         ? "bg-pill-active text-pill-active-text before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-accent"
                         : "text-text-muted hover:bg-surface-2 hover:text-text",

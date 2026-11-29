@@ -1,33 +1,37 @@
 /*
- * « Terminal institutionnel » (EXT-191, ADR-096) : les tokens de l'application connectée seulement.
- * AppShell pose data-shell="terminal" sur son élément racine et sur <body> tant qu'il est monté :
- * les portails (fenêtres, bulles) en héritent. La partie publique ne monte jamais AppShell : aucune
- * de ses règles ne change. Rien ici n'est posé sur :root ni sur un style global partagé.
+ * « Command Center » (EXT-243, A.1, ADR-110), après le « Terminal institutionnel » (EXT-191,
+ * ADR-096) : les tokens de l'application connectée seulement. AppShell pose data-shell="terminal"
+ * sur son élément racine et sur <body> tant qu'il est monté : les portails (fenêtres, bulles) en
+ * héritent. La partie publique ne monte jamais AppShell : aucune de ses règles ne change. Rien ici
+ * n'est posé sur :root ni sur un style global partagé.
  *
- * Contrastes vérifiés par terminal-tokens.test.ts (≥ 4,5:1 pour tout texte, sur les quatre fonds) ;
- * trois teintes de départ éclaircies du plus petit pas qui passe : atténué #718096 → #7B899E,
- * négatif #F04458 → #F14B5E, IA #9270E8 → #9574E9. Le texte coloré prend des teintes plus claires
- * encore (perte #F57A88, info et liens #75A7FF, IA #B097EF), vérifiées sur les fonds teintés.
+ * Couleurs de la demande, toutes gardées telles quelles : fond #080D16, surfaces #101927 et
+ * #121C2B, bordures #263244, texte #F5F7FA, secondaire #8493A7, émeraude #00C98B (hausse, action
+ * principale), négatif #F04458, bleu #4C8DFF (information) et #7FB0FF (lien, texte coloré), ambre
+ * #F5B94C (avertissement, démonstration). Contrastes vérifiés par terminal-tokens.test.ts (≥ 4,5:1
+ * pour tout texte, sur les quatre fonds et sur leurs fonds teintés). Le négatif #F04458, éclairci en
+ * EXT-191 (4,42:1 sur l'ancienne surface élevée), passe tel quel sur #121C2B (4,62:1).
  */
 [data-shell="terminal"] {
   --bg: #080d16;
-  --surface-sidebar: #0d1522;
+  --surface-sidebar: #0b111c;
   --surface-1: #101927;
-  --surface-2: #142033;
-  --border: #253449;
+  --surface-2: #121c2b;
+  --border: #263244;
   --text: #f5f7fa;
-  --text-muted: #a5b1c2;
+  --text-muted: #8493a7;
   --text-faint: #7b899e;
-  --accent: #4c8dff;
-  --accent-contrast: #080d16;
-  --accent-text: #75a7ff;
-  --pill-active: #142033;
+  /* L'émeraude marque l'action et l'élément actif ; un lien ou un texte d'accent est bleu clair */
+  --accent: #00c98b;
+  --accent-contrast: #04140e;
+  --accent-text: #7fb0ff;
+  --pill-active: #121c2b;
   --pill-active-text: #f5f7fa;
-  --button-primary: #4c8dff;
-  --button-primary-text: #080d16;
+  --button-primary: #00c98b;
+  --button-primary-text: #04140e;
   --gain: #00c98b;
-  --loss: #f14b5e;
-  --warning: #f5a623;
+  --loss: #f04458;
+  --warning: #f5b94c;
   --info: #4c8dff;
   --ai: #9574e9;
   /* Le texte coloré a ses propres teintes, plus claires : lisibles aussi sur un fond teinté de sa
@@ -35,7 +39,7 @@
   --gain-text: var(--gain);
   --loss-text: #f57a88;
   --warning-text: var(--warning);
-  --info-text: #75a7ff;
+  --info-text: #7fb0ff;
   --ai-text: #b097ef;
   --hairline: color-mix(in srgb, var(--border) 70%, transparent);
   --grid-line: color-mix(in oklab, var(--border) 45%, transparent);
@@ -44,10 +48,11 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --font-display: "Inter Variable", system-ui, sans-serif;
 
-  /* Grammaire visuelle (B3) : rayon de 8 px partout, ombres discrètes */
-  --radius-field: 8px;
-  --radius-card: 8px;
-  --radius-dialog: 8px;
+  /* Forme (A.1) : 4 px pour un champ ou un bouton, 6 px pour un panneau ou une fenêtre ; aucune ombre
+     lourde, la profondeur vient des deux niveaux de surface */
+  --radius-field: 4px;
+  --radius-card: 6px;
+  --radius-dialog: 6px;
 
   /*
    * Échelle de densité de l'application (EXT-242, B.2, ADR-109 D16) : définie une seule fois, ici.

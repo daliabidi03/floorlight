@@ -12,12 +12,13 @@ import {
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 
-/** « 2026-11-05T09:00 » dans le fuseau du navigateur : la saisie d'un champ date et heure. */
+/** « 05/11/2026 09:00 » dans le fuseau du navigateur : la saisie d'un champ date et heure. */
 function localInput(instant: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0");
+  // Le champ s'écrit jj/mm/aaaa hh:mm, quelle que soit la langue du navigateur (EXT-243, A.2 n° 10)
   return (
-    `${String(instant.getFullYear())}-${pad(instant.getMonth() + 1)}-${pad(instant.getDate())}` +
-    `T${pad(instant.getHours())}:${pad(instant.getMinutes())}`
+    `${pad(instant.getDate())}/${pad(instant.getMonth() + 1)}/${String(instant.getFullYear())}` +
+    ` ${pad(instant.getHours())}:${pad(instant.getMinutes())}`
   );
 }
 

@@ -46,7 +46,7 @@ export function DataBadge({
     <span
       data-data-kind={kind}
       title={term?.definition ?? label}
-      className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-text-muted"
+      className="inline-flex items-center gap-1 rounded-field border border-border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-text-muted"
     >
       <Icon size={12} aria-hidden="true" />
       <span className={labelClassName}>{label}</span>
