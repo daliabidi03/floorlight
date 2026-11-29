@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
@@ -25,10 +25,21 @@ async function trainModel(page: Page): Promise<void> {
   await expect(progress).toContainText("Terminé", { timeout: TRAINING_TIMEOUT_MS });
 }
 
-/** La version la plus récente devient celle qui prédit (la première l'est d'office). */
-async function activateLatestVersion(page: Page): Promise<void> {
+/**
+ * La version la plus récente devient celle qui prédit (la première l'est d'office). Les versions
+ * sont dans leur onglet, la version active en tête (EXT-243, A.2 n° 9) : la plus récente est celle
+ * du plus grand numéro, pas forcément la première ligne.
+ */
+async function activateLatestVersion(page: Page): Promise<Locator> {
+  await page.goto(`/admin/ai-models?onglet=versions&instrument=${SYMBOL}`);
   const versions = page.getByRole("table", { name: `Versions des modèles de ${SYMBOL}` });
-  const latest = versions.getByRole("row").nth(1);
+  await expect(versions.getByRole("rowheader").first()).toBeVisible();
+  const numbers = (await versions.getByRole("rowheader").allTextContents()).map((label) =>
+    Number(label.trim().replace(/^v/, "")),
+  );
+  const latest = versions.getByRole("row", {
+    name: new RegExp(`\\bv${String(Math.max(...numbers))}\\b`),
+  });
   await expect(latest).toBeVisible();
   const activate = latest.getByRole("button", { name: /^Activer/ });
   if ((await activate.count()) > 0) {
@@ -38,6 +49,7 @@ async function activateLatestVersion(page: Page): Promise<void> {
     await expect(confirmation).toBeHidden();
   }
   await expect(latest).toContainText("Active");
+  return latest;
 }
 
 /**
@@ -54,13 +66,8 @@ test.describe("prédiction de tendance sur la plateforme démarrée", () => {
 
     await signIn(page, "admin@floorlight.test");
     await trainModel(page);
-    await activateLatestVersion(page);
-    const versions = page.getByRole("table", { name: `Versions des modèles de ${SYMBOL}` });
-    await versions
-      .getByRole("row")
-      .nth(1)
-      .getByRole("button", { name: /^Détails/ })
-      .click();
+    const latest = await activateLatestVersion(page);
+    await latest.getByRole("button", { name: /^Détails/ }).click();
     const detail = page.getByRole("dialog", { name: /^KO · version \d+$/ });
     await expect(detail.getByRole("table", { name: /Mesures hors échantillon/ })).toContainText(
       "Référence",
