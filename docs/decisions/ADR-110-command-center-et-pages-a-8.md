@@ -169,8 +169,47 @@ Quatre entrées, chacune avec un aperçu de ses données : les courbes du dernie
 
 **Ce qui reste, et pourquoi.** La VaR, la variation du jour, la courbe et les cours arrivent en nombres à virgule flottante : c'est le type de leurs sources (calcul du risque et des performances dans market-engine, types `RiskReport` et `PerformanceCurve` de core-api), antérieur à la mission ; les changer touche tous leurs écrans. Les montants du portefeuille (valeur, liquidités, capital, parts, seuils) partent en texte depuis des `BigDecimal`.
 
+## C1 — Les pages à 8 sur 10 : l'objet principal marqué
+
+Chaque page de travail marque son objet principal (`data-primary`) : la mesure de densité le trouve sans deviner, et la page dit ce qui compte. Règle de mise en page tenue partout : l'objet principal vient juste sous l'en-tête et sa bande de chiffres ; le reste (guides, méthodes, tableaux complets) passe dans un onglet, un volet ou plus bas.
+
+## C2 — Les décisions page par page
+
+| Page | Décision | Pourquoi le choix prudent |
+|---|---|---|
+| Modèles IA | une famille de modèles par onglet ; versions dans un tableau paginé (10 par page, actives en tête, filtrable par instrument) | la pagination reste côté écran : l'API d'ai-service ne change pas ; la liste (490 Ko) n'est lue qu'à l'ouverture de son onglet |
+| Portefeuilles | positions sous les chiffres clés ; carte « Performance » compacte à côté (courbe, rendement de la période choisie, P&L réalisé et latent) ; tableau des rendements, méthode et sources dans un volet ; synthèse des portefeuilles en bas | la courbe garde toute la période reçue : la recouper par période demanderait de ramener l'indice à un nouveau départ, un calcul dérivé non demandé |
+| Stress testing | après un calcul, verdict et évolution en tête, bande de configuration juste dessous ; sans test, configuration d'abord | relancer reste à un défilement court ; la démonstration et le guide ne bougent pas |
+| Stress tests publiés | une publication sur deux lignes (titre et date, scénario, sévérité et résilience) | même composant de résultat que le stress testing (lecture seule) |
+| Historique | filtres dans la carte du registre, au-dessus du tableau | aucun filtre retiré ; sur téléphone, toujours derrière un bouton |
+| Mes analyses | sans choix, le détail ouvre la première analyse de la liste filtrée | le détail ne montre jamais une analyse que la liste cache |
+| Utilisateurs, Journal d'audit | le bouton des filtres avancés rejoint la barre d'outils (recherche, vues, colonnes, export) | `FilterPanel` reçoit la barre en option ; sans elle, rien ne change ailleurs |
+| Données IA | deux jeux de front sur grand écran | chaque jeu garde tous ses faits et ses actions |
+| Aperçu par rôle | le tableau de bord décrit zone par zone le Command Center, ouverte ou fermée selon les droits du rôle, puis les blocs de sa vue détaillée | l'aperçu décrivait encore les anciens blocs, plus affichés par défaut depuis B1 |
+| Supervision | l'état des services marqué comme objet principal | la page n'a pas changé d'ordre |
+
 ## C3 — Le jury : quatre notations, et ce qui l'emporte sur ses remarques
 
 Le sous-agent n° 1 a noté les 31 pages et les tableaux de bord de rôle à 1 366 × 768 et 1 280 × 720, quatre fois. Corrections communes : un seul bouton plein par écran (« Passer un ordre » de la barre du haut en contour), variations signées, fléchées et colorées partout, barre latérale sans demi-ligne, compteurs cohérents (places, largeur, services), bandeau commun de l'Intelligence Lab, Horloge des places repliée quand aucune place n'est en séance. Résultat : 3 pages à 8 sur les quatre critères (2 à la première notation), 3 à un point ; le détail est dans `docs/audit/ext243/jury.md`.
 
 Remarques écartées par la règle D0 (une demande passée l'emporte), dites au jury qui les a acceptées : listes natives (design system), images d'archive des états vides et des niveaux (EXT-64), démos exclues par défaut (EXT-242), couleurs Acheter / Vendre (docs/02), Aperçu par rôle hors du menu (EXT-127), Modèles IA ouvert sur « Entraîner » (A.2 n° 9), nombres des pastilles de Marchés (EXT-226).
+
+## D1 — Le worker des calculs longs survit à une panne de base
+
+**Constat.** Le worker battait au début de chaque tour, avant de lire la base : base coupée, il pouvait encore paraître vivant ; et une erreur de connexion sortait de sa boucle, qui s'arrêtait.
+
+**Choix.** `JobWorker.run_forever` attrape les erreurs de connexion (`OperationalError`, `InterfaceError` de SQLAlchemy), attend 1, 2, 4, 8, 16 puis 30 s au plus, et réessaie sans fin. Le signe de vie n'est donné qu'après un tour réussi (et à chaque étape d'un calcul) : pendant la panne, le fichier n'est plus touché et la vérification de santé du conteneur passe « unhealthy » ; quand la base revient, le worker reprend les jobs en attente et redevient « healthy ». Un job coupé en plein calcul n'est pas compté comme une erreur du calcul : il finit `FAILED` (« base de données indisponible ») au premier tour réussi, sans être relancé de lui-même (relecture n° 2). Une erreur de requête (programme faux) n'est pas attrapée : elle reste visible. Redis indisponible n'entre pas dans cette règle : le worker s'arrête et Docker le redémarre (`restart: unless-stopped`), comme avant.
+
+**Test d'intégration.** PostgreSQL réel (Testcontainers) : la base testée refuse toute connexion (`ALLOW_CONNECTIONS false`, connexions ouvertes coupées), le worker fait plusieurs essais sans battre, puis la base rouvre et le job en attente finit `SUCCEEDED`.
+
+## D2 — Le contrôle de densité du tableau de bord de l'administrateur
+
+Les quatre lectures du tableau de bord de l'administrateur ont leur réponse simulée (`mockAdminDashboard`). Le test qui reproduit l'échec retarde ces réponses de 1,5 s et mesure après leur arrivée : sans les réponses simulées, il attend des lectures qui échouent, et la mesure prise après les nouvelles tentatives comptait les messages d'erreur.
+
+## D3 — Les sessions des comptes de démonstration
+
+**Constat (demo:check du 29/11).** Les sessions restées ouvertes sont nées les 26 à 29/11, hors des séries, que le nettoyage de fin de série ferme déjà (EXT-242) : captures, mesures Lighthouse, relevés de requêtes, audit du site.
+
+**Choix.** La fermeture des sessions nées depuis le début d'une tâche passe dans son propre script (`close_demo_sessions.sql`) et une tâche interne (`db:close-demo-sessions:run`), lancée à la fin de la série (comme avant), de `lighthouse:session`, `requests:measure`, `load:sessions` et `audit:site`, même après un échec. Les scripts de captures de la mission se déconnectent eux-mêmes.
+
+**Ce qui n'est pas fait, et pourquoi.** Les sessions déjà ouvertes avant ce changement ne sont pas fermées d'office : certaines peuvent être celles d'une personne, et un navigateur qui présente le jeton d'une session fermée fait écrire une « réutilisation de jeton » au journal d'audit (comportement existant de core-api, aussi après « Fermer les autres sessions »). Elles expirent seules en 7 jours ; avant la soutenance, « Fermer les autres sessions » dans le profil de chaque compte les ferme.
