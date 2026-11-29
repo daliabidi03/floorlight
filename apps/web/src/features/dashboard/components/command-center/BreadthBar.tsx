@@ -14,11 +14,11 @@ export function BreadthBar({ breadth }: { breadth: BreadthResponse }) {
       <div className="flex flex-wrap justify-between gap-x-3 text-xs text-text-muted">
         <span>Largeur</span>
         <span className="flex items-center gap-2 font-numeric">
-          <span className="inline-flex items-center gap-1 text-gain-text">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap text-gain-text">
             <TrendIcon trend="up" size={10} />
             {formatNumber(breadth.advancing, 0)} hausses
           </span>
-          <span className="inline-flex items-center gap-1 text-loss-text">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap text-loss-text">
             <TrendIcon trend="down" size={10} />
             {formatNumber(breadth.declining, 0)} baisses
           </span>

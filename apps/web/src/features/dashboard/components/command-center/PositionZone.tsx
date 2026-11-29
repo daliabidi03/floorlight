@@ -90,7 +90,7 @@ function PositionCurve({ active }: { active: ActivePortfolioResponse }) {
       <svg
         viewBox={`0 0 ${String(CURVE_WIDTH)} ${String(CURVE_HEIGHT)}`}
         preserveAspectRatio="none"
-        className="h-12 w-full"
+        className="h-10 w-full"
         role="img"
         aria-label={`Valeur du portefeuille depuis le ${formatDate(curves.since)}, face au ${benchmarkName} ramené au même départ.`}
       >
@@ -110,7 +110,7 @@ function PositionCurve({ active }: { active: ActivePortfolioResponse }) {
           vectorEffect="non-scaling-stroke"
         />
       </svg>
-      <figcaption className="flex flex-wrap gap-x-3 text-xs text-text-muted">
+      <figcaption className="flex flex-wrap gap-x-2 text-xs whitespace-nowrap text-text-muted">
         <span>Depuis le {formatDate(curves.since)}</span>
         <span className="inline-flex items-center gap-1">
           <span aria-hidden="true" className="inline-block h-0.5 w-4 bg-gain" />
@@ -156,7 +156,7 @@ function ExposureBar({ active }: { active: ActivePortfolioResponse }) {
           />
         ))}
       </div>
-      <ul className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-text-muted">
+      <ul className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-text-muted">
         {invested.map((share) => (
           <li key={share.assetClass} className="inline-flex items-center gap-1">
             <span
@@ -198,7 +198,6 @@ export function PositionZone({
           </Link>
         )}
       </ZoneHeading>
-      {active !== null && <PositionNature active={active} />}
       {active === null ? (
         <div className="flex flex-1 flex-col items-start justify-center gap-3">
           <p className="text-sm text-text-muted">
@@ -229,7 +228,7 @@ function PositionNature({ active }: { active: ActivePortfolioResponse }) {
       : natureKindsOf(active.valueAtRisk.marketMode, active.valueAtRisk.hasSyntheticHistory)),
   ]);
   return (
-    <p className="-mt-1.5 flex flex-wrap gap-1.5">
+    <p className="flex flex-wrap gap-1.5">
       <DataBadge kind="simulated-execution" />
       {[...kinds].map((kind) => (
         <DataBadge key={kind} kind={kind} />
@@ -263,7 +262,12 @@ function PositionFigures({
         />
       )}
       <div>
-        <p className="text-xs text-text-muted">Valeur du portefeuille</p>
+        {/* La nature des chiffres sur la ligne du libellé (EXT-243, jury : la zone fixait la
+        hauteur de la rangée et repoussait le Radar) */}
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <p className="text-xs text-text-muted">Valeur du portefeuille</p>
+          <PositionNature active={active} />
+        </div>
         <p className="font-numeric text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none font-medium tracking-tight text-text">
           <MutedDecimals text={money(active.totalValue, currency)} />
         </p>
