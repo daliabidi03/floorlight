@@ -89,13 +89,18 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     await renderAppAt("/trade");
     const user = userEvent.setup();
 
-    expect(await screen.findByText("Choisissez un instrument")).toBeInTheDocument();
+    // Sans instrument choisi : le portefeuille actif, pas un graphique vide (EXT-243, A.2 n° 5)
+    expect(
+      await screen.findByRole("region", { name: /^Portefeuille actif :/ }),
+    ).toBeInTheDocument();
     await user.type(screen.getByRole("combobox", { name: "Instrument" }), "coca");
     await user.click(await screen.findByRole("option", { name: /^KO · / }));
 
     expect(screen.getByRole("combobox", { name: "Instrument" })).toHaveValue("KO · Coca-Cola");
     expect(await screen.findByRole("region", { name: /^Cours : / })).toBeInTheDocument();
-    expect(screen.queryByText("Choisissez un instrument")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: /^Portefeuille actif :/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("propose d'un clic les instruments négociables de ma liste de suivi, et le ticket repart dessus", async () => {
@@ -132,7 +137,10 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     stubPlatform(tradingHandlers());
     await renderAppAt("/trade?symbol=INCONNU");
 
-    expect(await screen.findByText("Choisissez un instrument")).toBeInTheDocument();
+    // Sans instrument choisi : le portefeuille actif, pas un graphique vide (EXT-243, A.2 n° 5)
+    expect(
+      await screen.findByRole("region", { name: /^Portefeuille actif :/ }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Instrument" })).toHaveValue("");
     expect(screen.getByRole("button", { name: "Acheter" })).toBeDisabled();
   });

@@ -20,6 +20,7 @@ import { OrderBookCard } from "./OrderBookCard";
 import { OrdersPanel } from "./OrdersPanel";
 import { OrderTicket } from "./OrderTicket";
 import { TradeChartPanel } from "./TradeChartPanel";
+import { TraderStartPanel } from "./TraderStartPanel";
 import { WatchlistStrip } from "./WatchlistStrip";
 
 /**
@@ -165,8 +166,20 @@ export function TradePage() {
               />
             </div>
             <div className="flex min-w-0 flex-col gap-6 xl:col-span-7">
-              <TradeChartPanel symbol={symbol} />
-              {symbol !== "" && <OrderBookCard symbol={symbol} />}
+              {symbol === "" ? (
+                // Sans instrument choisi : le portefeuille actif plutôt qu'un graphique vide (EXT-243, A.2 n° 5)
+                <TraderStartPanel
+                  portfolioName={portfolio.name}
+                  positions={positions ?? []}
+                  orders={orders.orders}
+                  onPick={pick}
+                />
+              ) : (
+                <>
+                  <TradeChartPanel symbol={symbol} />
+                  <OrderBookCard symbol={symbol} />
+                </>
+              )}
             </div>
           </div>
           <OrdersPanel

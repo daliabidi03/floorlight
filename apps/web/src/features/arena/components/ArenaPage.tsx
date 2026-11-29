@@ -19,6 +19,7 @@ import { ArenaTabGuide } from "./ArenaTabGuide";
 import { ChallengesSection } from "./ChallengesSection";
 import { CompetitionsSection } from "./CompetitionsSection";
 import { GameRoomLeaderboardSection } from "./GameRoomLeaderboardSection";
+import { MyStandingBand } from "./MyStandingBand";
 
 /** L'onglet ouvert vit dans l'adresse (`?onglet=defis`) : un lien y mène directement. */
 const TAB_PARAMETER = "onglet";
@@ -93,6 +94,8 @@ export function ArenaPage() {
           ) : undefined
         }
       />
+      {/* Ma place dans le concours en cours, en tête (EXT-243, A.2 n° 6) */}
+      <MyStandingBand />
       {isGuidePending ? (
         <Skeleton className="h-96 w-full" />
       ) : (
