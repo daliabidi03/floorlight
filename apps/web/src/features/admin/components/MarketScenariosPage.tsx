@@ -113,10 +113,7 @@ export function MarketScenariosPage() {
               {
                 key: "objective",
                 header: "Objectif",
-                // Une colonne assez large pour l'objectif sur deux lignes au plus (EXT-243, jury)
-                render: (scenario) => (
-                  <span className="block min-w-72">{scenario.objectiveText}</span>
-                ),
+                render: (scenario) => scenario.objectiveText,
                 csvValue: (scenario) => scenario.objectiveText,
               },
               {
@@ -151,9 +148,7 @@ export function MarketScenariosPage() {
               {
                 key: "updatedAt",
                 header: "Modifié le",
-                render: (scenario) => (
-                  <span className="whitespace-nowrap">{formatDateTime(scenario.updatedAt)}</span>
-                ),
+                render: (scenario) => formatDateTime(scenario.updatedAt),
                 sortValue: (scenario) => scenario.updatedAt,
                 csvValue: (scenario) => scenario.updatedAt,
               },
@@ -161,7 +156,7 @@ export function MarketScenariosPage() {
                 key: "actions",
                 header: "Actions",
                 render: (scenario) => (
-                  <span className="flex flex-nowrap gap-1">
+                  <span className="flex flex-wrap gap-1">
                     {!scenario.isHistorical && (
                       <Button
                         variant="ghost"
