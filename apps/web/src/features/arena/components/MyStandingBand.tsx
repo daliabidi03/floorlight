@@ -35,6 +35,7 @@ function RunningStanding({ competition }: { competition: CompetitionResponse }) 
     <section
       aria-labelledby="my-standing"
       className="flex flex-col gap-3 rounded-card border border-border bg-surface-2 px-4 py-3 lg:flex-row lg:items-center lg:justify-between"
+      data-primary
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <h2 id="my-standing" className="section-label">

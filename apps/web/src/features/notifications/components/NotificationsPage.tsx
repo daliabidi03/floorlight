@@ -12,6 +12,7 @@ import { TogglePill } from "@/shared/ui/TogglePill";
 
 import { useNotificationActions, useNotificationList } from "../hooks/useNotifications";
 import { groupNotifications } from "../utils/notification-groups";
+import { MarketRadarCard } from "./MarketRadarCard";
 import { NotificationGroupItem } from "./NotificationGroupItem";
 import { NotificationTypeFilter } from "./NotificationTypeFilter";
 
@@ -44,6 +45,7 @@ export function NotificationsPage() {
           </Button>
         }
       />
+      <MarketRadarCard />
       <Card>
         <div className="mb-4 flex flex-wrap items-end gap-4">
           <div className="w-full sm:w-64">

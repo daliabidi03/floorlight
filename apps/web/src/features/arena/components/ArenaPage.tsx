@@ -100,43 +100,46 @@ export function ArenaPage() {
         <Skeleton className="h-96 w-full" />
       ) : (
         <>
-          <Tabs
-            label="Arène"
-            value={tab}
-            onValueChange={(value) => {
-              setParams({ [TAB_PARAMETER]: value }, { replace: true });
-            }}
-            items={[
-              {
-                value: COMPETITIONS_TAB,
-                label: "Concours",
-                content: (
-                  <CompetitionsSection
-                    guide={<ArenaTabGuide guide={guide} code={COMPETITIONS_TAB} />}
-                    explanation={<ArenaGuideCard guide={guide} problem={problem} retry={retry} />}
-                  />
-                ),
-              },
-              {
-                value: CHALLENGES_TAB,
-                label: "Défis et badges",
-                content: (
-                  <TabWithGuide guide={guide} code={CHALLENGES_TAB}>
-                    <ChallengesSection />
-                  </TabWithGuide>
-                ),
-              },
-              {
-                value: GAME_ROOM_TAB,
-                label: "Salle des jeux",
-                content: (
-                  <TabWithGuide guide={guide} code={GAME_ROOM_TAB}>
-                    <GameRoomLeaderboardSection />
-                  </TabWithGuide>
-                ),
-              },
-            ].filter((item) => tabs.includes(item.value))}
-          />
+          {/* Sans concours en cours, les onglets de l'Arène sont l'objet principal (EXT-243) */}
+          <div className="min-w-0" data-primary>
+            <Tabs
+              label="Arène"
+              value={tab}
+              onValueChange={(value) => {
+                setParams({ [TAB_PARAMETER]: value }, { replace: true });
+              }}
+              items={[
+                {
+                  value: COMPETITIONS_TAB,
+                  label: "Concours",
+                  content: (
+                    <CompetitionsSection
+                      guide={<ArenaTabGuide guide={guide} code={COMPETITIONS_TAB} />}
+                      explanation={<ArenaGuideCard guide={guide} problem={problem} retry={retry} />}
+                    />
+                  ),
+                },
+                {
+                  value: CHALLENGES_TAB,
+                  label: "Défis et badges",
+                  content: (
+                    <TabWithGuide guide={guide} code={CHALLENGES_TAB}>
+                      <ChallengesSection />
+                    </TabWithGuide>
+                  ),
+                },
+                {
+                  value: GAME_ROOM_TAB,
+                  label: "Salle des jeux",
+                  content: (
+                    <TabWithGuide guide={guide} code={GAME_ROOM_TAB}>
+                      <GameRoomLeaderboardSection />
+                    </TabWithGuide>
+                  ),
+                },
+              ].filter((item) => tabs.includes(item.value))}
+            />
+          </div>
           {/* Le guide complet, replié : dans la colonne des explications des concours, après les
               onglets ailleurs ; la page s'ouvre sur les concours */}
           {tab !== COMPETITIONS_TAB && (

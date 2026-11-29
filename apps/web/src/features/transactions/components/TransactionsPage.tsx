@@ -4,8 +4,6 @@ import { Link } from "react-router";
 
 import type { ExecutionHistoryItemResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
-import { useSurfaceClasses } from "@/shared/lib/surface";
-import { classNames } from "@/shared/lib/class-names";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { ColumnPicker } from "@/shared/ui/ColumnPicker";
@@ -38,7 +36,6 @@ export function TransactionsPage() {
   const problem = history.error === null ? null : toProblem(history.error);
   const isFiltered = hasFilters(history.view.filters);
   const kpis = useHistoryKpis(history.view, history.totalCount, history.items);
-  const surface = useSurfaceClasses();
   const [visibleColumns, setVisibleColumns] = useState<string[]>([...ALL_HISTORY_COLUMNS]);
   const [opened, setOpened] = useState<ExecutionHistoryItemResponse | null>(null);
   return (
@@ -79,20 +76,21 @@ export function TransactionsPage() {
         isFiltered={isFiltered}
         isLoading={history.isLoading}
       />
-      {/* Sur un téléphone, les transactions d'abord : les filtres derrière un bouton */}
-      <div className={classNames("rounded-card p-4", surface)}>
-        <PhoneFolded
-          activeCount={Object.values(history.view.filters).filter((value) => value !== "").length}
-        >
-          <HistoryFiltersBar
-            key={JSON.stringify(history.view.filters)}
-            filters={history.view.filters}
-            portfolios={history.portfolios}
-            onApply={history.applyFilters}
-          />
-        </PhoneFolded>
-      </div>
+      {/* Les filtres dans le registre, au-dessus du tableau (EXT-243, partie C : le tableau dans le
+      premier écran à 1 280 × 720) ; sur un téléphone, derrière un bouton */}
       <Card title="Registre des exécutions" icon={<ScrollText size={18} />}>
+        <div className="mb-4 border-b border-hairline pb-4">
+          <PhoneFolded
+            activeCount={Object.values(history.view.filters).filter((value) => value !== "").length}
+          >
+            <HistoryFiltersBar
+              key={JSON.stringify(history.view.filters)}
+              filters={history.view.filters}
+              portfolios={history.portfolios}
+              onApply={history.applyFilters}
+            />
+          </PhoneFolded>
+        </div>
         {history.isLoading && (
           <div aria-busy="true">
             <Skeleton className="h-64 w-full" />
@@ -135,7 +133,7 @@ export function TransactionsPage() {
             />
           ))}
         {!history.isLoading && problem === null && history.totalCount > 0 && (
-          <section aria-label="Transactions" className="flex flex-col gap-3">
+          <section aria-label="Transactions" className="flex flex-col gap-3" data-primary>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-text-muted">
                 {history.totalCount === 1

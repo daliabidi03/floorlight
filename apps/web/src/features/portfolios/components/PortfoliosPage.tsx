@@ -19,7 +19,7 @@ import { usePortfolios } from "../hooks/usePortfolios";
 import { profitRatio } from "../utils/performance";
 import { AllocationDonutCard } from "./AllocationDonutCard";
 import { OpenPortfolioModal } from "./OpenPortfolioModal";
-import { PerformanceCard } from "./PerformanceCard";
+import { PerformanceCompactCard } from "./PerformanceCompactCard";
 import { PortfolioKpis } from "./PortfolioKpis";
 import { PortfolioCard } from "./PortfolioCard";
 import { PositionsCard } from "./PositionsCard";
@@ -120,38 +120,11 @@ export function PortfoliosPage() {
           action={<OpenPortfolioModal triggerLabel="Ouvrir mon premier portefeuille" />}
         />
       )}
-      {portfolios !== null && hasSeveral && (
-        <section aria-labelledby="synthese-portefeuilles" className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 id="synthese-portefeuilles" className="text-lg text-text">
-              Synthèse
-            </h2>
-            <HintedExplanationsContext.Provider value>
-              <div aria-live="polite">
-                <TakeawayLine>{summarize(portfolios)}</TakeawayLine>
-              </div>
-            </HintedExplanationsContext.Provider>
-          </div>
-          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {portfolios.map((portfolio) => (
-              <li key={portfolio.id}>
-                <PortfolioCard
-                  portfolio={portfolio}
-                  isSelected={portfolio.id === selected?.id}
-                  onSelect={() => {
-                    select(portfolio.id);
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {selected !== null && (
         // Descriptions des cartes et phrases « À retenir » derrière ⓘ (EXT-231 : moins de prose)
         <QuietCardsContext value={true}>
           <HintedExplanationsContext.Provider value>
-            <section aria-labelledby="portefeuille-affiche" className="mt-4 flex flex-col gap-6">
+            <section aria-labelledby="portefeuille-affiche" className="flex flex-col gap-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 {/* Seul, le portefeuille n'a pas de carte de synthèse : son nom mène alors à sa fiche */}
                 <h2 id="portefeuille-affiche" className="text-xl text-text hyphens-auto">
@@ -178,41 +151,70 @@ export function PortfoliosPage() {
                 </Link>
               </div>
               <PortfolioKpis key={`kpi-${selected.id}`} portfolio={selected} />
-              {/* Hauteurs naturelles : la répartition et les transactions récentes, l'une sous l'autre à
-              côté de la performance ; le risque, qui a besoin de largeur, sur toute la ligne */}
-              <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
-                {/* 7/5 (EXT-231) : la répartition et les transactions récentes ont la place de leurs
-                montants ; le risque, sur toute la ligne, garde ses quatre chiffres entiers */}
-                <div className="min-w-0 xl:col-span-7">
-                  <PerformanceCard
-                    portfolioId={selected.id}
-                    currency={selected.referenceCurrency}
-                  />
-                </div>
-                <div className="flex min-w-0 flex-col gap-6 xl:col-span-5">
-                  <AllocationDonutCard
-                    portfolioId={selected.id}
-                    currency={selected.referenceCurrency}
-                  />
-                  <RecentTransactionsWidget
-                    portfolioId={selected.id}
-                    title="Transactions récentes"
-                  />
-                </div>
-              </div>
-              <DeferredSection>
-                <div className="flex flex-col gap-6">
+              {/* Les positions juste sous les chiffres clés, la performance compacte à côté
+              (EXT-243, A.2 n° 2) ; la répartition, les transactions et le risque ensuite */}
+              <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:items-start">
+                <div className="min-w-0" data-primary>
                   <PositionsCard
                     portfolioId={selected.id}
                     currency={selected.referenceCurrency}
                     totalValue={selected.totalValue}
                   />
+                </div>
+                <PerformanceCompactCard
+                  portfolioId={selected.id}
+                  currency={selected.referenceCurrency}
+                />
+              </div>
+              <DeferredSection>
+                <div className="flex flex-col gap-6">
+                  <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
+                    <div className="min-w-0 xl:col-span-5">
+                      <AllocationDonutCard
+                        portfolioId={selected.id}
+                        currency={selected.referenceCurrency}
+                      />
+                    </div>
+                    <div className="min-w-0 xl:col-span-7">
+                      <RecentTransactionsWidget
+                        portfolioId={selected.id}
+                        title="Transactions récentes"
+                      />
+                    </div>
+                  </div>
                   <RiskCard portfolioId={selected.id} currency={selected.referenceCurrency} />
                 </div>
               </DeferredSection>
             </section>
           </HintedExplanationsContext.Provider>
         </QuietCardsContext>
+      )}
+      {portfolios !== null && hasSeveral && (
+        <section aria-labelledby="synthese-portefeuilles" className="mt-4 flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id="synthese-portefeuilles" className="text-lg text-text">
+              Synthèse
+            </h2>
+            <HintedExplanationsContext.Provider value>
+              <div aria-live="polite">
+                <TakeawayLine>{summarize(portfolios)}</TakeawayLine>
+              </div>
+            </HintedExplanationsContext.Provider>
+          </div>
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {portfolios.map((portfolio) => (
+              <li key={portfolio.id}>
+                <PortfolioCard
+                  portfolio={portfolio}
+                  isSelected={portfolio.id === selected?.id}
+                  onSelect={() => {
+                    select(portfolio.id);
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

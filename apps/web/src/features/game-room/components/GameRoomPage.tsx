@@ -12,6 +12,7 @@ import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 import { useGameRoom } from "../hooks/useGameRoom";
 import { useStartGameRun } from "../hooks/useStartGameRun";
 import { GAME_ROOM_LEADERBOARD_PATH } from "../utils/game-room-paths";
+import { currentChapterNumberOf } from "../utils/level-state";
 import { ChapterSection } from "./ChapterSection";
 import { GameBriefingModal } from "./GameBriefingModal";
 import { GameRoomProgress } from "./GameRoomProgress";
@@ -37,6 +38,7 @@ export function GameRoomPage() {
     room?.chapters
       .flatMap((chapter) => chapter.levels)
       .find((level) => !level.isOpen && level.isEnabled)?.code ?? null;
+  const currentChapter = room === null ? null : currentChapterNumberOf(room.chapters);
   const briefed = room?.chapters
     .flatMap((chapter) => chapter.levels)
     .find((level) => level.code === briefedCode && level.isOpen);
@@ -110,7 +112,10 @@ export function GameRoomPage() {
               chapitres à gauche, les règles et le classement à droite. Les règles d'un niveau se
               relisent aussi dans son briefing, avant chaque partie */}
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr]">
-            <div className="flex min-w-0 flex-col gap-6 xl:col-start-1 xl:row-span-2 xl:row-start-1">
+            <div
+              className="flex min-w-0 flex-col gap-6 xl:col-start-1 xl:row-span-2 xl:row-start-1"
+              data-primary
+            >
               {room.chapters.map((chapter) => (
                 <ChapterSection
                   key={chapter.number}
@@ -121,6 +126,7 @@ export function GameRoomPage() {
                   onStart={(code) => {
                     setParams({ niveau: code });
                   }}
+                  isInitiallyOpen={chapter.number === currentChapter}
                 />
               ))}
             </div>

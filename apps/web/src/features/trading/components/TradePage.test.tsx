@@ -98,9 +98,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
 
     expect(screen.getByRole("combobox", { name: "Instrument" })).toHaveValue("KO · Coca-Cola");
     expect(await screen.findByRole("region", { name: /^Cours : / })).toBeInTheDocument();
-    expect(
-      screen.queryByRole("region", { name: /^Portefeuille actif :/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /^Portefeuille actif :/ })).not.toBeInTheDocument();
   });
 
   it("propose d'un clic les instruments négociables de ma liste de suivi, et le ticket repart dessus", async () => {

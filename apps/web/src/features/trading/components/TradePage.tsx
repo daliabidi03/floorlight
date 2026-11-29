@@ -140,7 +140,8 @@ export function TradePage() {
           {/* Deux colonnes dès 1 280 px seulement : plus étroite, l'analyse du marché était écrasée
               (critique de design). Le ticket reste à l'écran pendant qu'on parcourt le graphique et
               le carnet : son bouton aussi */}
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
+          {/* Le ticket et le graphique : l'objet principal du Trader (EXT-243, partie C) */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start" data-primary>
             <div className="min-w-0 xl:sticky xl:top-4 xl:col-span-5">
               <OrderTicket
                 key={`${portfolio.id}-${String(picked?.count ?? 0)}`}
