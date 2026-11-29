@@ -168,3 +168,9 @@ Quatre entrées, chacune avec un aperçu de ses données : les courbes du dernie
 | Un refus propre à un symbole (400, 422) comptait comme une panne du service | il n'ouvre plus le disjoncteur |
 
 **Ce qui reste, et pourquoi.** La VaR, la variation du jour, la courbe et les cours arrivent en nombres à virgule flottante : c'est le type de leurs sources (calcul du risque et des performances dans market-engine, types `RiskReport` et `PerformanceCurve` de core-api), antérieur à la mission ; les changer touche tous leurs écrans. Les montants du portefeuille (valeur, liquidités, capital, parts, seuils) partent en texte depuis des `BigDecimal`.
+
+## C3 — Le jury : quatre notations, et ce qui l'emporte sur ses remarques
+
+Le sous-agent n° 1 a noté les 31 pages et les tableaux de bord de rôle à 1 366 × 768 et 1 280 × 720, quatre fois. Corrections communes : un seul bouton plein par écran (« Passer un ordre » de la barre du haut en contour), variations signées, fléchées et colorées partout, barre latérale sans demi-ligne, compteurs cohérents (places, largeur, services), bandeau commun de l'Intelligence Lab, Horloge des places repliée quand aucune place n'est en séance. Résultat : 3 pages à 8 sur les quatre critères (2 à la première notation), 3 à un point ; le détail est dans `docs/audit/ext243/jury.md`.
+
+Remarques écartées par la règle D0 (une demande passée l'emporte), dites au jury qui les a acceptées : listes natives (design system), images d'archive des états vides et des niveaux (EXT-64), démos exclues par défaut (EXT-242), couleurs Acheter / Vendre (docs/02), Aperçu par rôle hors du menu (EXT-127), Modèles IA ouvert sur « Entraîner » (A.2 n° 9), nombres des pastilles de Marchés (EXT-226).
