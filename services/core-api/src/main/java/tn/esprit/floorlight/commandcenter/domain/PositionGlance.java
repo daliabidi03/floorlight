@@ -58,6 +58,13 @@ public record PositionGlance(List<PortfolioChoice> portfolios, Optional<ActivePo
     public record ValuePoint(LocalDate day, double value) {}
 
     /** @param confidence 0,95 pour 95 % ; @param horizonDays 1 pour un jour */
+    /** La VaR historique et la nature de ses cours : leur mode (réel différé, simulé, rejoué) et un historique synthétique. */
     public record ValueAtRisk(
-            double confidence, int horizonDays, double amount, double ratio, Optional<LocalDate> lastDay) {}
+            double confidence,
+            int horizonDays,
+            double amount,
+            double ratio,
+            Optional<LocalDate> lastDay,
+            String marketMode,
+            boolean hasSyntheticHistory) {}
 }

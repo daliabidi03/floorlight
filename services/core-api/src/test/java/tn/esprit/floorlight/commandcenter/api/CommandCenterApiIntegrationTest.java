@@ -2,6 +2,7 @@ package tn.esprit.floorlight.commandcenter.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -88,6 +89,7 @@ class CommandCenterApiIntegrationTest {
                 List.of());
         return new MarketPulse(
                 Optional.of(Instant.parse("2026-11-27T21:15:00Z")),
+                "REAL_DELAYED",
                 Optional.of(new MarketPulse.Regime(
                         "RISING",
                         Optional.of("MODERATE"),
@@ -205,6 +207,35 @@ class CommandCenterApiIntegrationTest {
         assertThat(center.path("pulse").isNull()).isTrue();
         assertThat(center.path("position").path("active").path("positionCount").asInt())
                 .isEqualTo(1);
+    }
+
+    @Test
+    void aSlowServiceLeavesItsZoneEmptyWithinTheGatewayTimeout() {
+        // Relecture n° 2 : ai-service accepte la connexion et ne répond qu'au bout de 9 s ; la réponse
+        // arrive avant les 10 s du gateway, l'espace d'intelligence sans prédiction
+        String token = aClientWithOneApple();
+        relayed.aiServiceAnswersAfter(Duration.ofSeconds(9));
+        long started = System.nanoTime();
+
+        JsonNode center = api.body(api.get(PATH, token));
+
+        assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(9));
+        assertThat(center.path("intelligence").path("prediction").isNull()).isTrue();
+        assertThat(center.path("position").path("active").path("positionCount").asInt())
+                .isEqualTo(1);
+    }
+
+    @Test
+    void aReadWithAMissingZoneIsNotKeptInTheCache() {
+        String token = aClientWithOneApple();
+        relayed.marketEngineIsDown();
+        assertThat(api.get(PATH, token)).hasStatusOk();
+        int calls = relayed.receivedTokens().size();
+
+        assertThat(api.get(PATH, token)).hasStatusOk();
+
+        // Le pouls manquait : le second affichage relit tout au lieu de garder la zone vide 15 s
+        assertThat(relayed.receivedTokens().size()).isGreaterThan(calls);
     }
 
     @Test

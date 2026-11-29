@@ -1,5 +1,6 @@
 package tn.esprit.floorlight.support;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,7 @@ public class ScriptedRelayedReadings implements RelayedReadings {
     private volatile Optional<StressPreview> publishedStress = Optional.empty();
     private volatile List<AnomalyFacts> anomalies = List.of();
     private volatile boolean isMarketEngineDown;
+    private volatile Duration aiServiceDelay = Duration.ZERO;
 
     public void reset() {
         receivedTokens.clear();
@@ -33,6 +35,7 @@ public class ScriptedRelayedReadings implements RelayedReadings {
         publishedStress = Optional.empty();
         anomalies = List.of();
         isMarketEngineDown = false;
+        aiServiceDelay = Duration.ZERO;
     }
 
     public void willAnswerPulse(MarketPulse marketPulse) {
@@ -54,6 +57,11 @@ public class ScriptedRelayedReadings implements RelayedReadings {
 
     public void marketEngineIsDown() {
         isMarketEngineDown = true;
+    }
+
+    /** ai-service accepte la connexion mais ne répond qu'au bout de {@code delay} (relecture n° 2). */
+    public void aiServiceAnswersAfter(Duration delay) {
+        aiServiceDelay = delay;
     }
 
     public List<String> receivedTokens() {
@@ -78,6 +86,11 @@ public class ScriptedRelayedReadings implements RelayedReadings {
     @Override
     public AiAnalyses latestAiAnalyses(UserToken token) {
         receivedTokens.add(token.value());
+        try {
+            Thread.sleep(aiServiceDelay);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
         return new AiAnalyses(Optional.empty(), Optional.empty());
     }
 

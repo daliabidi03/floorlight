@@ -57,6 +57,9 @@ record CommandCenterResponse(
                     format = "date-time")
             Instant measuredAt,
 
+            @Schema(description = "Mode du moteur : REAL_DELAYED, SIMULATED ou HISTORICAL_REPLAY")
+            String marketMode,
+
             @Schema(
                     types = {"object", "null"},
                     description = "Régime calculé (F-MKT-26) ; null sans mesure")
@@ -73,6 +76,7 @@ record CommandCenterResponse(
         static PulseResponse from(MarketPulse pulse) {
             return new PulseResponse(
                     pulse.measuredAt().orElse(null),
+                    pulse.marketMode(),
                     pulse.regime().map(RegimeResponse::from).orElse(null),
                     BreadthResponse.from(pulse.breadth()),
                     pulse.benchmarkVolatility()
@@ -136,7 +140,8 @@ record CommandCenterResponse(
         }
     }
 
-    record BenchmarkVolatilityResponse(String symbol, String name, double value, LocalDate lastDay, int sessions) {
+    record BenchmarkVolatilityResponse(
+            String symbol, String name, double value, LocalDate lastDay, int sessions, boolean hasSyntheticHistory) {
 
         static BenchmarkVolatilityResponse from(MarketPulse.BenchmarkVolatility volatility) {
             return new BenchmarkVolatilityResponse(
@@ -144,7 +149,8 @@ record CommandCenterResponse(
                     volatility.name(),
                     volatility.value(),
                     volatility.lastDay(),
-                    volatility.sessions());
+                    volatility.sessions(),
+                    volatility.hasSyntheticHistory());
         }
     }
 
@@ -351,7 +357,9 @@ record CommandCenterResponse(
                                     var.horizonDays(),
                                     var.amount(),
                                     var.ratio(),
-                                    var.lastDay().orElse(null)))
+                                    var.lastDay().orElse(null),
+                                    var.marketMode(),
+                                    var.hasSyntheticHistory()))
                             .orElse(null),
                     active.marketMode(),
                     active.hasSyntheticHistory());
@@ -381,7 +389,12 @@ record CommandCenterResponse(
             @Schema(
                     types = {"string", "null"},
                     format = "date")
-            LocalDate lastDay) {}
+            LocalDate lastDay,
+
+            @Schema(description = "Mode des cours de la VaR : REAL_DELAYED, SIMULATED, REPLAY ou UNKNOWN")
+            String marketMode,
+
+            boolean hasSyntheticHistory) {}
 
     // --- Radar ------------------------------------------------------------------------------
 

@@ -13,7 +13,8 @@ import tn.esprit.floorlight.commandcenter.domain.CommandCenter;
 
 /**
  * Un cache court par utilisateur et par portefeuille affiché (EXT-243, B.7) : un retour au tableau
- * de bord dans les 15 secondes ne relit rien. Les cours, eux, arrivent en direct par WebSocket.
+ * de bord dans les 15 secondes ne relit rien. Les cours, eux, arrivent en direct par WebSocket. Une
+ * réponse dont une zone a manqué n'est pas gardée.
  */
 @Component
 class CommandCenterCache {
@@ -26,6 +27,9 @@ class CommandCenterCache {
 
     private record Entry(Instant expiresAt, CommandCenter value) {}
 
+    /** Un calcul, et s'il est complet : seul un calcul complet est gardé (relecture n° 2). */
+    record Computed(CommandCenter value, boolean isComplete) {}
+
     private final Map<Key, Entry> entries = new ConcurrentHashMap<>();
     private final Clock clock;
 
@@ -33,18 +37,22 @@ class CommandCenterCache {
         this.clock = clock;
     }
 
-    CommandCenter getOrCompute(UUID userId, Optional<UUID> portfolioId, Supplier<CommandCenter> compute) {
+    CommandCenter getOrCompute(UUID userId, Optional<UUID> portfolioId, Supplier<Computed> compute) {
         Key key = new Key(userId, portfolioId);
         Instant now = clock.instant();
         Entry cached = entries.get(key);
         if (cached != null && now.isBefore(cached.expiresAt())) {
             return cached.value();
         }
-        CommandCenter value = compute.get();
+        Computed computed = compute.get();
         if (entries.size() > PURGE_ABOVE) {
             entries.values().removeIf(entry -> !now.isBefore(entry.expiresAt()));
         }
-        entries.put(key, new Entry(now.plus(LIFETIME), value));
-        return value;
+        if (computed.isComplete()) {
+            entries.put(key, new Entry(now.plus(LIFETIME), computed.value()));
+        } else {
+            entries.remove(key);
+        }
+        return computed.value();
     }
 }

@@ -29,12 +29,13 @@ class HttpRelayedReadingsTest {
     @Test
     void readsTheMarketPulseOfMarketEngine() {
         MarketPulse pulse = HttpRelayedReadings.pulseOf(json("""
-                {"measuredAt": "2026-11-27T21:15:00Z",
+                {"measuredAt": "2026-11-27T21:15:00Z", "marketMode": "SIMULATED",
                  "regime": {"direction": "RISING", "strength": "MODERATE", "volatilityLevel": "LOW", "score": 1,
                             "advancingShare": 0.58, "indexTrend": 0.021, "volatility": 0.149,
                             "trendSymbols": ["SPX", "SX5E", "CAC40"], "sessions": 20, "unknownField": 1},
                  "breadth": {"advancing": 612, "declining": 441, "unchanged": 3, "advancingShare": 0.581},
-                 "benchmarkVolatility": null,
+                 "benchmarkVolatility": {"symbol": "SPX", "name": "S&P 500", "value": 0.149,
+                                         "lastDay": "2026-11-27", "sessions": 20, "hasSyntheticHistory": true},
                  "instrumentsFollowed": 998,
                  "indices": [{"item": {"symbol": "TUNINDEX", "name": "TUNINDEX", "unit": "TND", "provider": null,
                                        "lastValue": 18703.05, "lastDay": "2026-11-27", "changeRatio": 0.0008,
@@ -53,7 +54,11 @@ class HttpRelayedReadingsTest {
             assertThat(regime.trendSymbols()).containsExactly("SPX", "SX5E", "CAC40");
         });
         assertThat(pulse.breadth().advancing()).isEqualTo(612);
-        assertThat(pulse.benchmarkVolatility()).isEmpty();
+        // Relecture n° 2 : le mode du moteur et la nature des clôtures de la volatilité suivent
+        assertThat(pulse.marketMode()).isEqualTo("SIMULATED");
+        assertThat(pulse.benchmarkVolatility())
+                .hasValueSatisfying(volatility ->
+                        assertThat(volatility.hasSyntheticHistory()).isTrue());
         MarketPulse.Mover index = pulse.indices().getFirst().item();
         // Un cours simulé n'a pas de fournisseur ; une activité relative absente reste vide
         assertThat(index.provider()).isEmpty();
@@ -62,6 +67,21 @@ class HttpRelayedReadingsTest {
         assertThat(pulse.indices().getFirst().closes()).hasSize(2);
         assertThat(pulse.agenda().getFirst().day()).isEqualTo(LocalDate.of(2026, 12, 10));
         assertThat(pulse.agendaSources().getFirst().retrievedAt()).isPresent();
+    }
+
+    @Test
+    void aPulseWithoutVolatilityNorRegimeKeepsThemEmpty() {
+        MarketPulse pulse = HttpRelayedReadings.pulseOf(json("""
+                {"measuredAt": null, "marketMode": "REAL_DELAYED", "regime": null,
+                 "breadth": {"advancing": 0, "declining": 0, "unchanged": 0, "advancingShare": null},
+                 "benchmarkVolatility": null, "instrumentsFollowed": 0,
+                 "indices": [], "movers": [], "agenda": [], "agendaSources": []}
+                """));
+
+        assertThat(pulse.benchmarkVolatility()).isEmpty();
+        assertThat(pulse.regime()).isEmpty();
+        assertThat(pulse.measuredAt()).isEmpty();
+        assertThat(pulse.marketMode()).isEqualTo("REAL_DELAYED");
     }
 
     @Test

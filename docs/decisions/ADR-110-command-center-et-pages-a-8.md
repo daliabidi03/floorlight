@@ -152,3 +152,19 @@ L'ordre vient du serveur : la leçon à reprendre, puis le concours en cours, pu
 ## B6 — L'espace d'intelligence
 
 Quatre entrées, chacune avec un aperçu de ses données : les courbes du dernier backtest en base 100 (l'achat-conservation en pointillé), la dernière prédiction et son intervalle en éventail (avec la date, la version du modèle et « Simulation éducative — pas un conseil en investissement »), les solvabilités les plus basses du dernier stress test face au minimum de 10 % de la BCT (circulaire n° 2018-06), et le dernier modèle publié en mosaïque. Sans donnée, un exemple marqué « Exemple ». Seulement les entrées que le rôle peut ouvrir.
+
+## B7 — Corrections de la relecture n° 2 (sous-agent données et back-end)
+
+| Constat | Correction |
+|---|---|
+| Une source lente (connexion acceptée, aucune réponse) faisait attendre la réponse plus que les 10 s du gateway : tout l'écran en 504 | une échéance commune de 7 s pour toutes les lectures ; une lecture en retard laisse sa zone vide ; la VaR est lue en même temps que le portefeuille |
+| La VaR perdait la nature de ses cours (simulés, synthétiques) | le mode et l'historique synthétique de la VaR suivent jusqu'à l'écran, qui met le badge |
+| Le pouls ne disait pas qu'il était simulé en mode Simulé, et la légende citait Yahoo Finance | market-engine donne le mode du moteur ; hors du réel différé, l'écran met « Simulé » (ou « Rejeu ») et ne cite aucun fournisseur ; la volatilité dit si ses clôtures sont synthétiques |
+| La réponse nommait toujours trois indices pour la tendance | elle nomme ceux qui ont vraiment voté |
+| Bornes des seuils comparées en flottants | arrondi à 10⁻⁹ avant la comparaison ; bornes exactes testées (F-MKT-26) |
+| Une réponse dont une zone avait manqué restait 15 s en cache | seule une réponse complète est gardée ; une panne d'un service lève une exception au lieu d'une lecture vide, pour que le service le sache |
+| Les alertes et les seuils du Radar étaient lus hors du filet « zone vide » ; les alertes de tous les utilisateurs étaient chargées | lus à part, dans leur propre lecture ; seulement les alertes ouvertes du portefeuille affiché ; ordres et protections lus avec le droit de passer des ordres, comme leurs routes |
+| Les lectures parallèles perdaient l'identifiant de corrélation | le contexte de journal suit chaque lecture, et l'en-tête de corrélation part vers les services Python |
+| Un refus propre à un symbole (400, 422) comptait comme une panne du service | il n'ouvre plus le disjoncteur |
+
+**Ce qui reste, et pourquoi.** La VaR, la variation du jour, la courbe et les cours arrivent en nombres à virgule flottante : c'est le type de leurs sources (calcul du risque et des performances dans market-engine, types `RiskReport` et `PerformanceCurve` de core-api), antérieur à la mission ; les changer touche tous leurs écrans. Les montants du portefeuille (valeur, liquidités, capital, parts, seuils) partent en texte depuis des `BigDecimal`.

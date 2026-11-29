@@ -110,7 +110,13 @@ def volatility_level(volatility: float | None) -> VolatilityLevel | None:
     return VolatilityLevel.NORMAL
 
 
+# Une mesure calculée en flottants (2 % peut donner 0,01999999…) est arrondie avant d'être comparée
+# à son seuil : une borne exacte vote toujours (relecture n° 2)
+VOTE_PRECISION = 9
+
+
 def _vote(value: float, rise_at: float, fall_at: float) -> int:
+    value = round(value, VOTE_PRECISION)
     if value >= rise_at:
         return 1
     if value <= fall_at:

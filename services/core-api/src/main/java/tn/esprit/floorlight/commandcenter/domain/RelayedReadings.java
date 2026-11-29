@@ -12,7 +12,8 @@ import tn.esprit.floorlight.commandcenter.domain.RadarEvent.NewsFacts;
 /**
  * Ce que le Command Center lit chez market-engine, ai-service et risk-lab, par leurs routes
  * publiques et avec le jeton de l'utilisateur : chaque service applique ses propres droits. Un
- * refus, une absence ou une panne donne une lecture vide, jamais une erreur de tout l'écran.
+ * refus ou une absence donne une lecture vide ; une panne lève une exception, que le service du
+ * Command Center change en zone vide (jamais une erreur de tout l'écran) et ne garde pas en cache.
  */
 public interface RelayedReadings {
 

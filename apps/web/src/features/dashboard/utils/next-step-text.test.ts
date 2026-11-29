@@ -6,7 +6,6 @@ import { nextStepLineOf, shownSteps } from "./next-step-text";
 
 const STEPS = fakeCommandCenter().nextSteps;
 
-
 describe("Votre prochaine étape (F-DSH-03)", () => {
   it("chaque étape a un titre, une ligne de contexte de vraies données et son écran", () => {
     expect(STEPS.map(nextStepLineOf)).toEqual([

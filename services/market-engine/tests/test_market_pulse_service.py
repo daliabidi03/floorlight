@@ -1,10 +1,12 @@
 """Pouls des marchés du Command Center (EXT-243, B.2) : ce que le service rassemble, sur des mesures
 connues, sans base de données."""
 
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
+from app.domain.engine_settings import MarketMode
 from app.domain.instrument import AssetClass
 from app.domain.macro import Zone
 from app.domain.market_overview import OverviewPeriod
@@ -115,8 +117,10 @@ class FakeCalendar:
         )
 
 
-def service(moves: list[OverviewItem]) -> MarketPulseService:
-    return MarketPulseService(FakeOverview(moves), FakeCalendar(), lambda: NOW)  # type: ignore[arg-type]
+def service(
+    moves: list[OverviewItem], mode: MarketMode = MarketMode.REAL_DELAYED
+) -> MarketPulseService:
+    return MarketPulseService(FakeOverview(moves), FakeCalendar(), lambda: NOW, lambda: mode)  # type: ignore[arg-type]
 
 
 def test_gathers_the_four_indices_with_their_twenty_sessions() -> None:
@@ -168,3 +172,55 @@ def test_without_any_move_there_is_no_breadth_share_but_the_trend_still_votes() 
     assert pulse.breadth.advancing_share is None
     assert pulse.regime is not None
     assert pulse.regime.strength is RegimeStrength.MODERATE
+
+
+def test_says_the_engine_mode_its_measures_come_from() -> None:
+    # Relecture n° 2 : en Simulé, le régime porte sur des cours simulés, et le pouls le dit
+    assert service([], MarketMode.SIMULATED).pulse().market_mode is MarketMode.SIMULATED
+    assert service([]).pulse().market_mode is MarketMode.REAL_DELAYED
+
+
+def test_names_only_the_indices_whose_trend_voted() -> None:
+    pulse = service([]).pulse()
+
+    # Le TUNINDEX simulé ne vote jamais
+    assert pulse.trend_symbols == ["SPX", "SX5E", "CAC40"]
+
+
+def test_an_index_without_enough_closes_does_not_vote() -> None:
+    class ShortHistory(FakeOverview):
+        def summary(self, period: OverviewPeriod, is_public: bool) -> MarketSummary:
+            summary = super().summary(period, is_public)
+            if period is OverviewPeriod.ONE_MONTH:
+                # Deux clôtures pour l'Euro Stoxx 50 : pas de tendance sur 20 séances
+                summary.indices[1] = item("SX5E", None, [100.0, 101.0])
+            return summary
+
+    pulse = MarketPulseService(
+        ShortHistory([]),  # type: ignore[arg-type]
+        FakeCalendar(),  # type: ignore[arg-type]
+        lambda: NOW,
+        lambda: MarketMode.REAL_DELAYED,
+    ).pulse()
+
+    assert pulse.trend_symbols == ["SPX", "CAC40"]
+
+
+def test_the_volatility_says_when_its_closes_are_synthetic() -> None:
+    class SyntheticHistory(FakeOverview):
+        def summary(self, period: OverviewPeriod, is_public: bool) -> MarketSummary:
+            summary = super().summary(period, is_public)
+            if period is OverviewPeriod.ONE_MONTH:
+                spx = item("SPX", None, rising(100, 103))
+                summary.indices[0] = replace(spx, has_synthetic_history=True)
+            return summary
+
+    pulse = MarketPulseService(
+        SyntheticHistory([]),  # type: ignore[arg-type]
+        FakeCalendar(),  # type: ignore[arg-type]
+        lambda: NOW,
+        lambda: MarketMode.REAL_DELAYED,
+    ).pulse()
+
+    assert pulse.benchmark_volatility is not None
+    assert pulse.benchmark_volatility.has_synthetic_history is True

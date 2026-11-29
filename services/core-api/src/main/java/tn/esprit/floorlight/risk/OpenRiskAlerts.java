@@ -8,4 +8,7 @@ public interface OpenRiskAlerts {
 
     /** Nombre d'alertes encore ouvertes de chaque propriétaire qui en a au moins une. */
     Map<UUID, Long> countByOwner();
+
+    /** Nombre d'alertes encore ouvertes d'un portefeuille (Radar du Command Center, EXT-243). */
+    long countOpenOf(UUID portfolioId);
 }

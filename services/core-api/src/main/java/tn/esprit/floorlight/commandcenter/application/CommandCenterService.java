@@ -3,21 +3,28 @@ package tn.esprit.floorlight.commandcenter.application;
 import jakarta.annotation.PreDestroy;
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import tn.esprit.floorlight.challenges.MyCompetitions;
 import tn.esprit.floorlight.commandcenter.domain.CommandCenter;
@@ -73,6 +80,8 @@ public class CommandCenterService {
     static final String ARENA_COMPETE = "arena:compete";
     static final String STRUCTURING_READ = "structuring:read";
     static final String STRUCTURING_MANAGE = "structuring:manage";
+    /** Les ordres et protections ne se lisent qu'avec le droit de passer des ordres (leurs routes). */
+    static final String ORDER_PLACE = "order:place";
     /** Ordres qui attendent encore leur seuil. */
     static final Set<String> WAITING_STATUSES = Set.of("PENDING", "PARTIALLY_FILLED");
 
@@ -83,8 +92,11 @@ public class CommandCenterService {
     static final int RECENT_ANOMALY_DAYS = 5;
     /** Une actualité compte au Radar si elle date de 3 jours au plus. */
     static final int RECENT_NEWS_DAYS = 3;
-
-    static final String CASH = "CASH";
+    /**
+     * Le temps donné à toutes les lectures (EXT-243, relecture n° 2) : sous les 10 s du gateway, une
+     * source lente laisse sa zone vide au lieu de faire échouer tout l'écran.
+     */
+    static final Duration READ_BUDGET = Duration.ofSeconds(7);
 
     private final PortfolioOverviews portfolios;
     private final PortfolioValueAtRisk valueAtRisk;
@@ -136,52 +148,100 @@ public class CommandCenterService {
     }
 
     public CommandCenter read(CommandCenterViewer viewer, Optional<UUID> portfolioId) {
-        return cache.getOrCompute(viewer.id(), portfolioId, () -> compute(viewer, portfolioId));
+        return cache.getOrCompute(viewer.id(), portfolioId, () -> {
+            Readings readings = new Readings(System.nanoTime() + READ_BUDGET.toNanos());
+            CommandCenter center = compute(viewer, portfolioId, readings);
+            // Une zone vide par panne ou lenteur n'est pas gardée : le prochain affichage relit tout
+            return new CommandCenterCache.Computed(center, !readings.isDegraded());
+        });
     }
 
-    private CommandCenter compute(CommandCenterViewer viewer, Optional<UUID> portfolioId) {
+    /** Les lectures d'un affichage : leur échéance commune, et si l'une a manqué. */
+    private static final class Readings {
+        private final long deadline;
+        private final AtomicBoolean degraded = new AtomicBoolean(false);
+
+        Readings(long deadline) {
+            this.deadline = deadline;
+        }
+
+        void markDegraded() {
+            degraded.set(true);
+        }
+
+        boolean isDegraded() {
+            return degraded.get();
+        }
+    }
+
+    private CommandCenter compute(CommandCenterViewer viewer, Optional<UUID> portfolioId, Readings readings) {
         CompletableFuture<Optional<MarketPulse>> pulse = viewer.can(MARKET_READ)
-                ? async("pouls des marchés", () -> relayed.marketPulse(viewer.token()), Optional.empty())
+                ? async(readings, "pouls des marchés", () -> relayed.marketPulse(viewer.token()), Optional.empty())
                 : CompletableFuture.completedFuture(Optional.empty());
         CompletableFuture<AiAnalyses> ai = async(
+                readings,
                 "analyses IA",
                 () -> relayed.latestAiAnalyses(viewer.token()),
                 new AiAnalyses(Optional.empty(), Optional.empty()));
         CompletableFuture<Optional<Intelligence.BacktestPreview>> backtest =
-                async("dernier backtest", () -> relayed.latestBacktest(viewer.token()), Optional.empty());
+                async(readings, "dernier backtest", () -> relayed.latestBacktest(viewer.token()), Optional.empty());
         CompletableFuture<Optional<Intelligence.StressPreview>> stress = async(
+                readings,
                 "dernier stress test",
                 () -> relayed.latestOwnStressTest(viewer.token())
                         .or(() -> relayed.latestPublishedStressTest(viewer.token())),
                 Optional.empty());
         CompletableFuture<Optional<PositionReading>> position = viewer.can(PORTFOLIO_MANAGE)
-                ? async("position", () -> Optional.of(positionOf(viewer, portfolioId)), Optional.empty())
+                ? async(
+                        readings,
+                        "position",
+                        () -> Optional.of(positionOf(viewer, portfolioId, readings)),
+                        Optional.empty())
                 : CompletableFuture.completedFuture(Optional.empty());
         CompletableFuture<Optional<LessonFacts>> lesson = viewer.can(ACADEMY_LEARN)
-                ? async("leçon à reprendre", () -> lessonOf(viewer), Optional.empty())
+                ? async(readings, "leçon à reprendre", () -> lessonOf(viewer), Optional.empty())
                 : CompletableFuture.completedFuture(Optional.empty());
         CompletableFuture<Optional<CompetitionFacts>> competition = viewer.can(ARENA_COMPETE)
-                ? async("concours en cours", () -> competitionOf(viewer), Optional.empty())
+                ? async(readings, "concours en cours", () -> competitionOf(viewer), Optional.empty())
                 : CompletableFuture.completedFuture(Optional.empty());
         CompletableFuture<Optional<ModelPreview>> model = viewer.canAny(STRUCTURING_READ, STRUCTURING_MANAGE)
-                ? async("modèle publié", this::latestModel, Optional.empty())
+                ? async(readings, "modèle publié", this::latestModel, Optional.empty())
                 : CompletableFuture.completedFuture(Optional.empty());
 
-        Optional<PositionReading> reading = position.join();
+        Optional<PositionReading> reading = within(readings, "position", position, Optional.empty());
         Optional<PositionGlance> glance = reading.map(PositionReading::glance);
-        Optional<MarketPulse> marketPulse = pulse.join();
+        Optional<MarketPulse> marketPulse = within(readings, "pouls des marchés", pulse, Optional.empty());
         List<HeldPosition> held = reading.map(PositionReading::held).orElse(List.of());
-        List<RadarEvent> radar =
-                RadarRanking.chosen(radarCandidates(viewer, marketPulse, glance.flatMap(PositionGlance::active), held));
-        AiAnalyses aiAnalyses = ai.join();
-        Optional<Intelligence.BacktestPreview> lastBacktest = backtest.join();
-        Optional<Intelligence.StressPreview> lastStress = stress.join();
-        Intelligence intelligence =
-                new Intelligence(lastBacktest, aiAnalyses.prediction(), aiAnalyses.agent(), lastStress, model.join());
+        Optional<ActivePortfolio> shownPortfolio = glance.flatMap(PositionGlance::active);
+        List<RadarEvent> candidates = new ArrayList<>(marketEvents(marketPulse, held));
+        if (shownPortfolio.isPresent()) {
+            UUID shownId = shownPortfolio.orElseThrow().portfolio().id();
+            candidates.addAll(within(
+                    readings,
+                    "Radar du portefeuille",
+                    async(
+                            readings,
+                            "Radar du portefeuille",
+                            () -> portfolioEvents(viewer, shownId, held, readings),
+                            List.of()),
+                    List.of()));
+        }
+        List<RadarEvent> radar = RadarRanking.chosen(candidates);
+        AiAnalyses aiAnalyses = within(readings, "analyses IA", ai, new AiAnalyses(Optional.empty(), Optional.empty()));
+        Optional<Intelligence.BacktestPreview> lastBacktest =
+                within(readings, "dernier backtest", backtest, Optional.empty());
+        Optional<Intelligence.StressPreview> lastStress =
+                within(readings, "dernier stress test", stress, Optional.empty());
+        Intelligence intelligence = new Intelligence(
+                lastBacktest,
+                aiAnalyses.prediction(),
+                aiAnalyses.agent(),
+                lastStress,
+                within(readings, "modèle publié", model, Optional.empty()));
         Optional<ActivePortfolio> active = glance.flatMap(PositionGlance::active);
         NextStepPlan.Facts facts = new NextStepPlan.Facts(
-                lesson.join(),
-                competition.join(),
+                within(readings, "leçon à reprendre", lesson, Optional.empty()),
+                within(readings, "concours en cours", competition, Optional.empty()),
                 largestOf(held),
                 active.map(ActivePortfolio::positionCount).orElse(0),
                 active.map(ActivePortfolio::assetClassCount).orElse(0),
@@ -196,15 +256,55 @@ public class CommandCenterService {
         return new CommandCenter(clock.instant(), marketPulse, glance, radar, NextStepPlan.of(facts), intelligence);
     }
 
-    /** Une lecture en parallèle ; en panne, sa valeur vide et une ligne au journal, sans le jeton. */
-    private <T> CompletableFuture<T> async(String reading, Supplier<T> read, T whenUnavailable) {
-        return CompletableFuture.supplyAsync(read, readers).exceptionally(problem -> {
-            LOGGER.warn("Command Center : lecture « {} » indisponible ({})", reading, problem.getMessage());
+    /**
+     * Une lecture en parallèle ; en panne, sa valeur vide et une ligne au journal, sans le jeton. Le
+     * fil virtuel reçoit le contexte de journal de la requête (identifiant de corrélation).
+     */
+    private <T> CompletableFuture<T> async(Readings readings, String reading, Supplier<T> read, T whenUnavailable) {
+        Map<String, String> context = MDC.getCopyOfContextMap();
+        Supplier<T> withContext = () -> {
+            if (context != null) {
+                MDC.setContextMap(context);
+            }
+            try {
+                return read.get();
+            } finally {
+                MDC.clear();
+            }
+        };
+        return CompletableFuture.supplyAsync(withContext, readers).exceptionally(problem -> {
+            readings.markDegraded();
+            LOGGER.warn(
+                    "Command Center : lecture « {} » indisponible ({} : {})",
+                    reading,
+                    problem.getClass().getSimpleName(),
+                    problem.getMessage());
             return whenUnavailable;
         });
     }
 
-    private PositionReading positionOf(CommandCenterViewer viewer, Optional<UUID> requested) {
+    /** La valeur d'une lecture, ou sa valeur vide si elle n'a pas fini avant l'échéance commune. */
+    private static <T> T within(Readings readings, String reading, CompletableFuture<T> future, T whenLate) {
+        long remaining = Math.max(0, readings.deadline - System.nanoTime());
+        try {
+            return future.get(remaining, TimeUnit.NANOSECONDS);
+        } catch (TimeoutException late) {
+            readings.markDegraded();
+            LOGGER.warn("Command Center : lecture « {} » trop lente, zone vide", reading);
+            return whenLate;
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            readings.markDegraded();
+            return whenLate;
+        } catch (ExecutionException failed) {
+            readings.markDegraded();
+            // Impossible : chaque lecture rend sa valeur vide en cas de panne (async)
+            LOGGER.warn("Command Center : lecture « {} » indisponible", reading);
+            return whenLate;
+        }
+    }
+
+    private PositionReading positionOf(CommandCenterViewer viewer, Optional<UUID> requested, Readings readings) {
         List<PortfolioOverviews.PortfolioChoice> owned = portfolios.portfoliosOf(viewer.id(), viewer.roles());
         List<PositionGlance.PortfolioChoice> choices = owned.stream()
                 .map(choice -> new PositionGlance.PortfolioChoice(
@@ -220,20 +320,32 @@ public class CommandCenterService {
                                 position.marketValue().orElse(BigDecimal.ZERO))
                         .reversed())
                 .toList();
-        return new PositionReading(new PositionGlance(choices, overview.map(found -> activeOf(viewer, found))), held);
+        // La VaR est lue pendant que le portefeuille se compose : deux appels à market-engine en même temps
+        Optional<CompletableFuture<Optional<PositionGlance.ValueAtRisk>>> risk =
+                overview.map(found -> async(readings, "VaR", () -> valueAtRiskOf(viewer, found), Optional.empty()));
+        return new PositionReading(
+                new PositionGlance(
+                        choices,
+                        overview.map(found ->
+                                activeOf(found, within(readings, "VaR", risk.orElseThrow(), Optional.empty())))),
+                held);
     }
 
-    private ActivePortfolio activeOf(CommandCenterViewer viewer, PortfolioOverview overview) {
-        Optional<PositionGlance.ValueAtRisk> risk;
-        try {
-            risk = valueAtRisk
-                    .historicalOf(viewer.id(), overview.portfolio().id())
-                    .map(var -> new PositionGlance.ValueAtRisk(
-                            var.confidence(), var.horizonDays(), var.amount(), var.ratio(), var.lastDay()));
-        } catch (RuntimeException unavailable) {
-            LOGGER.warn("Command Center : VaR indisponible ({})", unavailable.getMessage());
-            risk = Optional.empty();
-        }
+    /** La VaR historique du portefeuille, avec la nature de ses cours (simulés, synthétiques). */
+    private Optional<PositionGlance.ValueAtRisk> valueAtRiskOf(CommandCenterViewer viewer, PortfolioOverview overview) {
+        return valueAtRisk
+                .historicalOf(viewer.id(), overview.portfolio().id())
+                .map(var -> new PositionGlance.ValueAtRisk(
+                        var.confidence(),
+                        var.horizonDays(),
+                        var.amount(),
+                        var.ratio(),
+                        var.lastDay(),
+                        var.marketMode(),
+                        var.hasSyntheticHistory()));
+    }
+
+    private ActivePortfolio activeOf(PortfolioOverview overview, Optional<PositionGlance.ValueAtRisk> risk) {
         Set<String> classes =
                 overview.positions().stream().map(HeldPosition::assetClass).collect(Collectors.toSet());
         Optional<PortfolioOverviews.PerformanceGlance> performance = overview.performance();
@@ -284,11 +396,8 @@ public class CommandCenterService {
         return held.stream().findFirst().map(HeldPosition::symbol);
     }
 
-    private List<RadarEvent> radarCandidates(
-            CommandCenterViewer viewer,
-            Optional<MarketPulse> pulse,
-            Optional<ActivePortfolio> active,
-            List<HeldPosition> held) {
+    /** Les événements du marché : plus fortes hausse et baisse, prochaine publication officielle. */
+    private List<RadarEvent> marketEvents(Optional<MarketPulse> pulse, List<HeldPosition> held) {
         Set<String> heldSymbols = held.stream().map(HeldPosition::symbol).collect(Collectors.toSet());
         LocalDate today = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
         List<RadarEvent> candidates = new ArrayList<>();
@@ -310,19 +419,24 @@ public class CommandCenterService {
                     .map(event -> RadarEvent.agenda(event, today))
                     .ifPresent(candidates::add);
         });
-        if (active.isPresent()) {
-            UUID portfolioId = active.orElseThrow().portfolio().id();
-            candidates.addAll(nearTriggers(portfolioId));
-            long alerts = riskAlerts.countByOwner().getOrDefault(viewer.id(), 0L);
-            if (alerts > 0) {
-                candidates.add(RadarEvent.riskAlerts((int) alerts));
-            }
-            List<String> watched = held.stream()
-                    .limit(WATCHED_POSITIONS)
-                    .map(HeldPosition::symbol)
-                    .toList();
-            candidates.addAll(watchedEvents(viewer, watched, today));
+        return candidates;
+    }
+
+    /**
+     * Les événements du portefeuille affiché : seuils proches, alertes ouvertes, séances inhabituelles
+     * et actualité des plus grandes positions. Lus ensemble, à part : une panne ne vide qu'eux.
+     */
+    private List<RadarEvent> portfolioEvents(
+            CommandCenterViewer viewer, UUID portfolioId, List<HeldPosition> held, Readings readings) {
+        LocalDate today = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
+        List<RadarEvent> candidates = new ArrayList<>(viewer.can(ORDER_PLACE) ? nearTriggers(portfolioId) : List.of());
+        long alerts = riskAlerts.countOpenOf(portfolioId);
+        if (alerts > 0) {
+            candidates.add(RadarEvent.riskAlerts((int) alerts));
         }
+        List<String> watched =
+                held.stream().limit(WATCHED_POSITIONS).map(HeldPosition::symbol).toList();
+        candidates.addAll(watchedEvents(viewer, watched, today, readings));
         return candidates;
     }
 
@@ -378,14 +492,18 @@ public class CommandCenterService {
     }
 
     /** Séances inhabituelles et dernière actualité des plus grandes positions. */
-    private List<RadarEvent> watchedEvents(CommandCenterViewer viewer, List<String> symbols, LocalDate today) {
-        List<CompletableFuture<List<RadarEvent>>> readings = symbols.stream()
+    private List<RadarEvent> watchedEvents(
+            CommandCenterViewer viewer, List<String> symbols, LocalDate today, Readings readings) {
+        List<CompletableFuture<List<RadarEvent>>> watched = symbols.stream()
                 .map(symbol -> async(
+                        readings,
                         "séances et actualité de " + symbol,
                         () -> eventsOf(viewer, symbol, today),
                         List.<RadarEvent>of()))
                 .toList();
-        return readings.stream().flatMap(reading -> reading.join().stream()).toList();
+        return watched.stream()
+                .flatMap(reading -> within(readings, "séances et actualité", reading, List.<RadarEvent>of()).stream())
+                .toList();
     }
 
     private List<RadarEvent> eventsOf(CommandCenterViewer viewer, String symbol, LocalDate today) {

@@ -23471,6 +23471,11 @@
           "sessions": {
             "type": "integer",
             "title": "Sessions"
+          },
+          "hasSyntheticHistory": {
+            "type": "boolean",
+            "title": "Hassynthetichistory",
+            "description": "Clôtures complétées par un historique synthétique"
           }
         },
         "type": "object",
@@ -23479,7 +23484,8 @@
           "name",
           "value",
           "lastDay",
-          "sessions"
+          "sessions",
+          "hasSyntheticHistory"
         ],
         "title": "BenchmarkVolatilityResponse"
       },
@@ -28655,6 +28661,10 @@
             "title": "Measuredat",
             "description": "Relevé des mesures du jour"
           },
+          "marketMode": {
+            "$ref": "#/components/schemas/MarketMode",
+            "description": "Mode du moteur : en Simulé ou en Rejeu, le pouls porte sur des cours simulés"
+          },
           "regime": {
             "anyOf": [
               {
@@ -28718,6 +28728,7 @@
         "type": "object",
         "required": [
           "measuredAt",
+          "marketMode",
           "regime",
           "breadth",
           "benchmarkVolatility",

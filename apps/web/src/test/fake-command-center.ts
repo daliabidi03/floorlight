@@ -35,6 +35,7 @@ export function fakePulse(overrides: Partial<PulseResponse> = {}): PulseResponse
   });
   return {
     measuredAt: "2026-11-27T21:15:00Z",
+    marketMode: "REAL_DELAYED",
     regime: {
       direction: "RISING",
       strength: "MODERATE",
@@ -53,6 +54,7 @@ export function fakePulse(overrides: Partial<PulseResponse> = {}): PulseResponse
       value: 0.149,
       lastDay: "2026-11-27",
       sessions: 20,
+      hasSyntheticHistory: false,
     },
     instrumentsFollowed: 998,
     indices: [
@@ -140,6 +142,8 @@ export function fakeCommandCenter(
           amount: 416.74,
           ratio: 0.0042,
           lastDay: "2026-11-27",
+          marketMode: "REAL_DELAYED",
+          hasSyntheticHistory: false,
         },
         marketMode: "REAL_DELAYED",
         hasSyntheticHistory: false,

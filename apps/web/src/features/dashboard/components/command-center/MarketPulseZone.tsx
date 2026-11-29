@@ -6,6 +6,7 @@ import type { MarketRegion } from "@/shared/lib/market-clock";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { MarketClock, type RegionChange } from "@/shared/ui/MarketClock";
 
+import { isRealDelayed, natureKindsOf } from "../../utils/market-nature";
 import { regimeSentence } from "../../utils/regime-text";
 import { BreadthBar } from "./BreadthBar";
 import { IndexTile } from "./IndexTile";
@@ -38,6 +39,16 @@ function placeStateOf(symbol: string, markets: MarketResponse[]): string | null 
  * puis ceux qui sont simulés.
  */
 function provenanceOf(pulse: PulseResponse, measuredAt: string): string {
+  const parts = [`Mesures du ${formatDateTime(measuredAt)}`];
+  // Hors du réel différé, tout le pouls porte sur des cours simulés : aucun fournisseur cité
+  if (!isRealDelayed(pulse.marketMode)) {
+    parts.push(
+      pulse.marketMode === "HISTORICAL_REPLAY"
+        ? "cours rejoués (rejeu historique)"
+        : "cours simulés (mode Simulé)",
+    );
+    return parts.join(" · ");
+  }
   const providers = [
     ...new Set(
       pulse.indices
@@ -48,7 +59,6 @@ function provenanceOf(pulse: PulseResponse, measuredAt: string): string {
   const simulated = pulse.indices
     .filter((index) => index.item.provider === null)
     .map((index) => index.item.name);
-  const parts = [`Mesures du ${formatDateTime(measuredAt)}`];
   if (providers.length > 0) {
     parts.push(`cours différés de ${providers.join(", ")}`);
   }
@@ -98,6 +108,9 @@ export function MarketPulseZone({
               <DataBadge kind="computed" />
             </>
           )}
+          {natureKindsOf(pulse.marketMode, false).map((kind) => (
+            <DataBadge key={kind} kind={kind} />
+          ))}
         </div>
         {pulse.regime !== null && (
           <p className="text-sm text-text-muted">{regimeSentence(pulse.regime)}</p>
@@ -131,6 +144,11 @@ export function MarketPulseZone({
                 : formatRate(pulse.benchmarkVolatility.value, 1)}
             </span>{" "}
             sur 20 séances
+            {pulse.benchmarkVolatility?.hasSyntheticHistory === true && (
+              <span className="ml-1.5 inline-flex align-middle">
+                <DataBadge kind="synthetic" />
+              </span>
+            )}
           </span>
           <span>
             <span className="font-numeric text-sm text-text">

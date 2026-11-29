@@ -9,6 +9,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 
+from app.domain.engine_settings import MarketMode
 from app.domain.market_overview import OverviewPeriod
 from app.domain.market_pulse import (
     PULSE_SESSIONS,
@@ -49,12 +50,18 @@ class BenchmarkVolatility:
     name: str
     value: float
     last_day: date
+    # Clôtures complétées par un historique synthétique : la volatilité le dit
+    has_synthetic_history: bool
 
 
 @dataclass(frozen=True, slots=True)
 class MarketPulse:
     measured_at: datetime | None
+    # Le mode du moteur : en Simulé ou en Rejeu, le pouls est calculé sur des cours simulés
+    market_mode: MarketMode
     regime: MarketRegime | None
+    # Les indices dont la tendance a vraiment voté (assez de clôtures)
+    trend_symbols: list[str]
     breadth: MarketBreadth
     benchmark_volatility: BenchmarkVolatility | None
     instruments_followed: int
@@ -76,10 +83,12 @@ class MarketPulseService:
         overview: MarketOverviewService,
         calendar: EconomicCalendarService,
         now: Callable[[], datetime],
+        market_mode: Callable[[], MarketMode],
     ) -> None:
         self.overview = overview
         self.calendar = calendar
         self.now = now
+        self.market_mode = market_mode
 
     def pulse(self) -> MarketPulse:
         day = {
@@ -94,17 +103,20 @@ class MarketPulseService:
         breadth = market_breadth(
             item.change_ratio for item in moves.items if item.change_ratio is not None
         )
-        trends = [
-            trend
+        voted = {
+            symbol: trend
             for symbol in TREND_INDICES
             if symbol in month
             and (trend := trend_return([close for _, close in _closes(month[symbol])])) is not None
-        ]
+        }
+        trends = list(voted.values())
         volatility = self._benchmark_volatility(month)
         agenda, sources = self._next_publications()
         cited = {event.source for event in agenda}
         return MarketPulse(
             measured_at=moves.measured_at,
+            market_mode=self.market_mode(),
+            trend_symbols=list(voted),
             regime=market_regime(breadth, trends, None if volatility is None else volatility.value),
             breadth=breadth,
             benchmark_volatility=volatility,
@@ -130,7 +142,9 @@ class MarketPulseService:
         return (
             None
             if value is None
-            else BenchmarkVolatility(item.symbol, item.name, value, item.last_day)
+            else BenchmarkVolatility(
+                item.symbol, item.name, value, item.last_day, item.has_synthetic_history
+            )
         )
 
     def _next_publications(self) -> tuple[list[EconomicEvent], list[DataSource]]:

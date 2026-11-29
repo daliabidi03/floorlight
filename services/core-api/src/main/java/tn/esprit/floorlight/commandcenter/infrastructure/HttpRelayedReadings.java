@@ -31,6 +31,7 @@ import tn.esprit.floorlight.commandcenter.domain.MarketPulse;
 import tn.esprit.floorlight.commandcenter.domain.RadarEvent.AnomalyFacts;
 import tn.esprit.floorlight.commandcenter.domain.RadarEvent.NewsFacts;
 import tn.esprit.floorlight.commandcenter.domain.RelayedReadings;
+import tn.esprit.floorlight.shared.RequestCorrelation;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -43,6 +44,9 @@ import tools.jackson.databind.JsonNode;
  */
 @Component
 class HttpRelayedReadings implements RelayedReadings {
+
+    /** L'en-tête de corrélation, le même que celui du gateway et de core-api. */
+    static final String CORRELATION_HEADER = "X-Correlation-Id";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(HttpRelayedReadings.class);
 
@@ -72,6 +76,8 @@ class HttpRelayedReadings implements RelayedReadings {
     private static final int FORBIDDEN = 403;
     private static final int UNAUTHORIZED = 401;
     private static final int NOT_FOUND = 404;
+    private static final int BAD_REQUEST = 400;
+    private static final int UNPROCESSABLE = 422;
 
     private final RestClient marketEngine;
     private final RestClient aiService;
@@ -102,6 +108,14 @@ class HttpRelayedReadings implements RelayedReadings {
         return RestClient.builder()
                 .baseUrl(baseUrl)
                 .requestFactory(requestFactory)
+                // L'identifiant de la requête suit l'appel : une panne se retrouve d'un journal à l'autre
+                .requestInterceptor((request, body, execution) -> {
+                    String correlationId = RequestCorrelation.currentId();
+                    if (correlationId != null) {
+                        request.getHeaders().set(CORRELATION_HEADER, correlationId);
+                    }
+                    return execution.execute(request, body);
+                })
                 .build();
     }
 
@@ -116,6 +130,15 @@ class HttpRelayedReadings implements RelayedReadings {
                         // Un refus ou une absence est une réponse, pas une panne du service
                         .ignoreExceptions(RefusedReading.class)
                         .build());
+    }
+
+    /** Un service en panne, lent ou coupé par son disjoncteur : la lecture n'a pas de valeur. */
+    static final class ReadingUnavailable extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        ReadingUnavailable(String path, RuntimeException cause) {
+            super(path + " indisponible (" + cause.getClass().getSimpleName() + ")", cause);
+        }
     }
 
     /** Un refus (401, 403) ou une absence (404) : la lecture est vide, le service répond bien. */
@@ -138,7 +161,12 @@ class HttpRelayedReadings implements RelayedReadings {
                         .body(JsonNode.class);
             } catch (RestClientResponseException response) {
                 int status = response.getStatusCode().value();
-                if (status == FORBIDDEN || status == UNAUTHORIZED || status == NOT_FOUND) {
+                // Une demande refusée pour un symbole (400, 422) n'est pas une panne du service
+                if (status == FORBIDDEN
+                        || status == UNAUTHORIZED
+                        || status == NOT_FOUND
+                        || status == BAD_REQUEST
+                        || status == UNPROCESSABLE) {
                     throw new RefusedReading(status);
                 }
                 throw response;
@@ -150,8 +178,8 @@ class HttpRelayedReadings implements RelayedReadings {
             LOGGER.debug("Command Center : {} refusé ou absent ({})", path, refused.getMessage());
             return Optional.empty();
         } catch (RestClientException | CallNotPermittedException unavailable) {
-            LOGGER.warn("Command Center : {} indisponible ({})", path, unavailable.getMessage());
-            return Optional.empty();
+            // Levée, pas une valeur vide : la zone reste vide et la réponse n'est pas gardée en cache
+            throw new ReadingUnavailable(path, unavailable);
         }
     }
 
@@ -175,6 +203,7 @@ class HttpRelayedReadings implements RelayedReadings {
         JsonNode breadth = pulse.path("breadth");
         return new MarketPulse(
                 instant(pulse, "measuredAt"),
+                pulse.path("marketMode").asString(),
                 present(pulse.path("regime"))
                         .map(regime -> new MarketPulse.Regime(
                                 regime.path("direction").asString(),
@@ -197,7 +226,8 @@ class HttpRelayedReadings implements RelayedReadings {
                                 volatility.path("name").asString(),
                                 volatility.path("value").asDouble(),
                                 LocalDate.parse(volatility.path("lastDay").asString()),
-                                volatility.path("sessions").asInt())),
+                                volatility.path("sessions").asInt(),
+                                volatility.path("hasSyntheticHistory").asBoolean())),
                 pulse.path("instrumentsFollowed").asInt(),
                 elements(pulse.path("indices")).stream()
                         .map(index -> new MarketPulse.PulseIndex(

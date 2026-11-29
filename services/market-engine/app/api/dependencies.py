@@ -531,8 +531,10 @@ def get_market_pulse_service(
     overview: Annotated[MarketOverviewService, Depends(get_market_overview_service)],
     calendar: Annotated[EconomicCalendarService, Depends(get_economic_calendar_service)],
     clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+    engine: Annotated[Engine, Depends(get_database_engine)],
 ) -> MarketPulseService:
-    return MarketPulseService(overview, calendar, clock)
+    simulation = SimulationRepository(engine)
+    return MarketPulseService(overview, calendar, clock, lambda: simulation.engine_settings().mode)
 
 
 def get_strategy_showcases(

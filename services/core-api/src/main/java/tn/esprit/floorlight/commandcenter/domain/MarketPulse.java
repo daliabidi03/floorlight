@@ -8,9 +8,13 @@ import java.util.Optional;
 /**
  * Le pouls des marchés, tel que market-engine le calcule (F-MKT-23 à F-MKT-26, ADR-110 B2) : repris
  * sans rien y changer.
+ *
+ * @param marketMode le mode du moteur ({@code REAL_DELAYED}, {@code SIMULATED} ou
+ *     {@code HISTORICAL_REPLAY}) : hors du réel différé, les mesures portent sur des cours simulés
  */
 public record MarketPulse(
         Optional<Instant> measuredAt,
+        String marketMode,
         Optional<Regime> regime,
         Breadth breadth,
         Optional<BenchmarkVolatility> benchmarkVolatility,
@@ -41,7 +45,8 @@ public record MarketPulse(
 
     public record Breadth(int advancing, int declining, int unchanged, Optional<Double> advancingShare) {}
 
-    public record BenchmarkVolatility(String symbol, String name, double value, LocalDate lastDay, int sessions) {}
+    public record BenchmarkVolatility(
+            String symbol, String name, double value, LocalDate lastDay, int sessions, boolean hasSyntheticHistory) {}
 
     /** Un indice, sa variation du jour et ses 20 dernières séances (et la clôture d'avant). */
     public record PulseIndex(Mover item, List<Close> closes) {

@@ -124,3 +124,23 @@ class TestMarketRegime:
 
     def test_no_regime_without_any_measure(self) -> None:
         assert market_regime(MarketBreadth(0, 0, 12), [], 0.2) is None
+
+    def test_the_exact_bounds_vote(self) -> None:
+        # Relecture n° 2 : 60 % de hausses tout juste vote +1, une tendance de +2 % tout juste aussi
+        regime = market_regime(
+            MarketBreadth(60, 40, 0), [trend_return([100.0, 102.0], 1) or 0.0], None
+        )
+
+        assert regime is not None
+        assert regime.score == 2
+
+    def test_a_fall_of_two_percent_computed_in_floats_still_votes_down(self) -> None:
+        # 2,254 / 2,3 - 1 donne -0,019999999999999907 en flottants : une baisse de 2 % tout juste,
+        # qui ne votait pas sans l'arrondi ; 50 % de hausses : vote 0
+        trend = trend_return([2.3, 2.254], 1)
+        assert trend is not None and trend > -0.02
+
+        regime = market_regime(MarketBreadth(50, 50, 0), [trend], None)
+
+        assert regime is not None
+        assert (regime.direction, regime.score) == (RegimeDirection.FALLING, -1)

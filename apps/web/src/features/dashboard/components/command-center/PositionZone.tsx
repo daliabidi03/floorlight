@@ -17,11 +17,13 @@ import {
   formatRate,
   isCurrencyCode,
 } from "@/shared/i18n/format";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { MutedDecimals } from "@/shared/ui/MutedDecimals";
 import { SelectField } from "@/shared/ui/SelectField";
 import { TrendIcon } from "@/shared/ui/TrendIcon";
 
+import { natureKindsOf } from "../../utils/market-nature";
 import { ZONE_LINK } from "./zone-styles";
 import { ZoneHeading } from "./ZoneHeading";
 
@@ -196,6 +198,7 @@ export function PositionZone({
           </Link>
         )}
       </ZoneHeading>
+      {active !== null && <PositionNature active={active} />}
       {active === null ? (
         <div className="flex flex-1 flex-col items-start justify-center gap-3">
           <p className="text-sm text-text-muted">
@@ -211,6 +214,27 @@ export function PositionZone({
         />
       )}
     </section>
+  );
+}
+
+/**
+ * La nature des chiffres de la zone (relecture n° 2) : l'argent est toujours virtuel ; la courbe et
+ * la VaR disent aussi quand leurs cours sont simulés, rejoués ou synthétiques.
+ */
+function PositionNature({ active }: { active: ActivePortfolioResponse }) {
+  const kinds = new Set([
+    ...natureKindsOf(active.marketMode, active.hasSyntheticHistory),
+    ...(active.valueAtRisk === null
+      ? []
+      : natureKindsOf(active.valueAtRisk.marketMode, active.valueAtRisk.hasSyntheticHistory)),
+  ]);
+  return (
+    <p className="-mt-1.5 flex flex-wrap gap-1.5">
+      <DataBadge kind="simulated-execution" />
+      {[...kinds].map((kind) => (
+        <DataBadge key={kind} kind={kind} />
+      ))}
+    </p>
   );
 }
 

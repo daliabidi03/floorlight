@@ -9,6 +9,7 @@ export const INTERFACE_COMMAND_CENTER: CommandCenterResponse = {
   generatedAt: "2026-11-27T21:16:00Z",
   pulse: {
     measuredAt: "2026-11-27T21:15:00Z",
+    marketMode: "REAL_DELAYED",
     regime: {
       direction: "RISING",
       strength: "MODERATE",
@@ -27,6 +28,7 @@ export const INTERFACE_COMMAND_CENTER: CommandCenterResponse = {
       value: 0.149,
       lastDay: "2026-11-27",
       sessions: 20,
+      hasSyntheticHistory: false,
     },
     instrumentsFollowed: 998,
     indices: [

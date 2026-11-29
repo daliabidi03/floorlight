@@ -23,4 +23,10 @@ class OpenRiskAlertsService implements OpenRiskAlerts {
     public Map<UUID, Long> countByOwner() {
         return alerts.findAllOpen().stream().collect(Collectors.groupingBy(RiskAlert::ownerId, Collectors.counting()));
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long countOpenOf(UUID portfolioId) {
+        return alerts.findOpen(portfolioId).size();
+    }
 }
