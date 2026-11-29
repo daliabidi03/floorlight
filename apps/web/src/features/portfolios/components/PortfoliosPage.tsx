@@ -7,6 +7,7 @@ import { formatPercent } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
 import { HintedExplanationsContext, QuietCardsContext } from "@/shared/lib/surface";
+import { classNames } from "@/shared/lib/class-names";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -78,24 +79,7 @@ export function PortfoliosPage() {
         badges={<DataBadge kind="simulated-execution" />}
         actions={
           portfolios !== null && portfolios.length > 0 ? (
-            <div className="flex flex-wrap items-end gap-3">
-              {hasSeveral && selected !== null && (
-                <SelectField
-                  label="Portefeuille affiché"
-                  value={selected.id}
-                  options={portfolios.map((portfolio) => ({
-                    value: portfolio.id,
-                    label: `${portfolio.name} · ${portfolio.referenceCurrency}`,
-                  }))}
-                  onChange={(event) => {
-                    select(event.target.value);
-                  }}
-                  // Largeur du nom le plus long (« Concours : … · USD » se coupait dans 320 px)
-                  className="min-w-0 max-w-full sm:w-auto sm:min-w-80"
-                />
-              )}
-              <OpenPortfolioModal triggerVariant="secondary" />
-            </div>
+            <OpenPortfolioModal triggerVariant="secondary" />
           ) : undefined
         }
       />
@@ -126,9 +110,13 @@ export function PortfoliosPage() {
         <QuietCardsContext value={true}>
           <HintedExplanationsContext.Provider value>
             <section aria-labelledby="portefeuille-affiche" className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                {/* Seul, le portefeuille n'a pas de carte de synthèse : son nom mène alors à sa fiche */}
-                <h2 id="portefeuille-affiche" className="text-xl text-text hyphens-auto">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* Seul, le portefeuille n'a pas de carte de synthèse : son nom mène alors à sa fiche.
+                Avec le choix, le nom est dans la liste : le titre reste pour les lecteurs d'écran */}
+                <h2
+                  id="portefeuille-affiche"
+                  className={classNames("text-xl text-text hyphens-auto", hasSeveral && "sr-only")}
+                >
                   {hasSeveral ? (
                     selected.name
                   ) : (
@@ -143,18 +131,38 @@ export function PortfoliosPage() {
                     {selected.referenceCurrency}
                   </span>
                 </h2>
-                <Link
-                  to={`/portfolios/${selected.id}`}
-                  className="inline-flex items-center gap-1 text-sm font-medium text-accent-text underline-offset-4 hover:underline"
-                >
-                  Fiche complète
-                  <ChevronRight aria-hidden="true" className="size-4" />
-                </Link>
+                {/* Le choix du portefeuille sur sa ligne (EXT-243, partie C) : l'en-tête reste sur
+                une ligne, les positions remontent */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {hasSeveral && (
+                    <SelectField
+                      label="Portefeuille affiché"
+                      isLabelHidden
+                      value={selected.id}
+                      options={portfolios.map((portfolio) => ({
+                        value: portfolio.id,
+                        label: `${portfolio.name} · ${portfolio.referenceCurrency}`,
+                      }))}
+                      onChange={(event) => {
+                        select(event.target.value);
+                      }}
+                      // Largeur du nom le plus long (« Concours : … · USD » se coupait dans 320 px)
+                      className="min-w-0 max-w-full sm:w-auto sm:min-w-80"
+                    />
+                  )}
+                  <Link
+                    to={`/portfolios/${selected.id}`}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-accent-text underline-offset-4 hover:underline"
+                  >
+                    Fiche complète
+                    <ChevronRight aria-hidden="true" className="size-4" />
+                  </Link>
+                </div>
               </div>
               <PortfolioKpis key={`kpi-${selected.id}`} portfolio={selected} />
               {/* Les positions juste sous les chiffres clés, la performance compacte à côté
               (EXT-243, A.2 n° 2) ; la répartition, les transactions et le risque ensuite */}
-              <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:items-start">
+              <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] xl:items-start">
                 <div className="min-w-0" data-primary>
                   <PositionsCard
                     portfolioId={selected.id}
