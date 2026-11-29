@@ -102,20 +102,20 @@ export function GameRoomPage() {
       )}
       {room !== null && (
         <>
-          <GameRoomProgress
-            room={room}
-            onPlay={(code) => {
-              setParams({ niveau: code });
-            }}
-          />
+          {/* La progression et le niveau à jouer : l'objet principal (EXT-243, partie C) */}
+          <div className="min-w-0" data-primary>
+            <GameRoomProgress
+              room={room}
+              onPlay={(code) => {
+                setParams({ niveau: code });
+              }}
+            />
+          </div>
           {/* Les chapitres d'abord, puis les règles et le classement ; sur grand écran, les
               chapitres à gauche, les règles et le classement à droite. Les règles d'un niveau se
               relisent aussi dans son briefing, avant chaque partie */}
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr]">
-            <div
-              className="flex min-w-0 flex-col gap-6 xl:col-start-1 xl:row-span-2 xl:row-start-1"
-              data-primary
-            >
+            <div className="flex min-w-0 flex-col gap-6 xl:col-start-1 xl:row-span-2 xl:row-start-1">
               {room.chapters.map((chapter) => (
                 <ChapterSection
                   key={chapter.number}

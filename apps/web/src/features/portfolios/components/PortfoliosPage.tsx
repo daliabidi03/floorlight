@@ -13,6 +13,7 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+import { Tabs } from "@/shared/ui/Tabs";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { usePortfolios } from "../hooks/usePortfolios";
@@ -166,24 +167,41 @@ export function PortfoliosPage() {
                   currency={selected.referenceCurrency}
                 />
               </div>
+              {/* Le reste du portefeuille en onglets (EXT-243, partie C) : la page tient en deux
+              écrans ; la fiche complète garde tout, déplié */}
               <DeferredSection>
-                <div className="flex flex-col gap-6">
-                  <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
-                    <div className="min-w-0 xl:col-span-5">
-                      <AllocationDonutCard
-                        portfolioId={selected.id}
-                        currency={selected.referenceCurrency}
-                      />
-                    </div>
-                    <div className="min-w-0 xl:col-span-7">
-                      <RecentTransactionsWidget
-                        portfolioId={selected.id}
-                        title="Transactions récentes"
-                      />
-                    </div>
-                  </div>
-                  <RiskCard portfolioId={selected.id} currency={selected.referenceCurrency} />
-                </div>
+                <Tabs
+                  label="Le reste du portefeuille"
+                  items={[
+                    {
+                      value: "repartition",
+                      label: "Répartition",
+                      content: (
+                        <AllocationDonutCard
+                          portfolioId={selected.id}
+                          currency={selected.referenceCurrency}
+                        />
+                      ),
+                    },
+                    {
+                      value: "risque",
+                      label: "Risque",
+                      content: (
+                        <RiskCard portfolioId={selected.id} currency={selected.referenceCurrency} />
+                      ),
+                    },
+                    {
+                      value: "transactions",
+                      label: "Transactions récentes",
+                      content: (
+                        <RecentTransactionsWidget
+                          portfolioId={selected.id}
+                          title="Transactions récentes"
+                        />
+                      ),
+                    },
+                  ]}
+                />
               </DeferredSection>
             </section>
           </HintedExplanationsContext.Provider>
@@ -201,7 +219,7 @@ export function PortfoliosPage() {
               </div>
             </HintedExplanationsContext.Provider>
           </div>
-          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
             {portfolios.map((portfolio) => (
               <li key={portfolio.id}>
                 <PortfolioCard

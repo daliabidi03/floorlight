@@ -78,95 +78,100 @@ export function TransactionsPage() {
       />
       {/* Les filtres dans le registre, au-dessus du tableau (EXT-243, partie C : le tableau dans le
       premier écran à 1 280 × 720) ; sur un téléphone, derrière un bouton */}
-      <Card title="Registre des exécutions" icon={<ScrollText size={18} />}>
-        <div className="mb-4 border-b border-hairline pb-4">
-          <PhoneFolded
-            activeCount={Object.values(history.view.filters).filter((value) => value !== "").length}
-          >
-            <HistoryFiltersBar
-              key={JSON.stringify(history.view.filters)}
-              filters={history.view.filters}
-              portfolios={history.portfolios}
-              onApply={history.applyFilters}
-            />
-          </PhoneFolded>
-        </div>
-        {history.isLoading && (
-          <div aria-busy="true">
-            <Skeleton className="h-64 w-full" />
-          </div>
-        )}
-        {problem !== null && (
-          <ErrorState
-            message={problem.detail}
-            correlationId={problem.correlationId}
-            onRetry={history.retry}
-          />
-        )}
-        {!history.isLoading &&
-          problem === null &&
-          history.totalCount === 0 &&
-          (isFiltered ? (
-            <EmptyState
-              title="Aucune transaction pour ces filtres"
-              description="Élargissez la période ou retirez un filtre."
-              action={
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    history.applyFilters(NO_FILTERS);
-                  }}
-                >
-                  Effacer les filtres
-                </Button>
+      {/* Le registre, ses filtres et son tableau : l'objet principal (EXT-243, partie C) */}
+      <div className="min-w-0" data-primary>
+        <Card title="Registre des exécutions" icon={<ScrollText size={18} />}>
+          <div className="mb-4 border-b border-hairline pb-4">
+            <PhoneFolded
+              activeCount={
+                Object.values(history.view.filters).filter((value) => value !== "").length
               }
-            />
-          ) : (
-            <EmptyState
-              title="Aucune transaction pour l'instant"
-              description="Chaque ordre exécuté apparaîtra ici, avec son prix, son montant et ses frais."
-              action={
-                <Link to="/trade" className="font-medium text-accent-text underline">
-                  Passer un premier ordre
-                </Link>
-              }
-            />
-          ))}
-        {!history.isLoading && problem === null && history.totalCount > 0 && (
-          <section aria-label="Transactions" className="flex flex-col gap-3" data-primary>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-text-muted">
-                {history.totalCount === 1
-                  ? "1 transaction"
-                  : `${String(history.totalCount)} transactions`}
-                {isFiltered && " pour ces filtres"}
-              </p>
-              {/* Le choix des colonnes visibles (EXT-231) : aucune n'est retirée d'office */}
-              <ColumnPicker
-                columns={[...HISTORY_COLUMNS]}
-                visibleColumns={visibleColumns}
-                onChange={setVisibleColumns}
+            >
+              <HistoryFiltersBar
+                key={JSON.stringify(history.view.filters)}
+                filters={history.view.filters}
+                portfolios={history.portfolios}
+                onApply={history.applyFilters}
               />
+            </PhoneFolded>
+          </div>
+          {history.isLoading && (
+            <div aria-busy="true">
+              <Skeleton className="h-64 w-full" />
             </div>
-            <HistoryTable
-              items={history.items}
-              portfolioNames={history.portfolioNames}
-              sort={history.view.sort}
-              isAscending={history.view.isAscending}
-              onSort={history.sortBy}
-              visibleColumns={visibleColumns}
-              onOpen={setOpened}
+          )}
+          {problem !== null && (
+            <ErrorState
+              message={problem.detail}
+              correlationId={problem.correlationId}
+              onRetry={history.retry}
             />
-            <Pagination
-              page={history.view.page}
-              pageCount={history.pageCount}
-              totalCount={history.totalCount}
-              itemLabel="transactions"
-              onPageChange={history.setPage}
-            />
-          </section>
-        )}
-      </Card>
+          )}
+          {!history.isLoading &&
+            problem === null &&
+            history.totalCount === 0 &&
+            (isFiltered ? (
+              <EmptyState
+                title="Aucune transaction pour ces filtres"
+                description="Élargissez la période ou retirez un filtre."
+                action={
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      history.applyFilters(NO_FILTERS);
+                    }}
+                  >
+                    Effacer les filtres
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                title="Aucune transaction pour l'instant"
+                description="Chaque ordre exécuté apparaîtra ici, avec son prix, son montant et ses frais."
+                action={
+                  <Link to="/trade" className="font-medium text-accent-text underline">
+                    Passer un premier ordre
+                  </Link>
+                }
+              />
+            ))}
+          {!history.isLoading && problem === null && history.totalCount > 0 && (
+            <section aria-label="Transactions" className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-text-muted">
+                  {history.totalCount === 1
+                    ? "1 transaction"
+                    : `${String(history.totalCount)} transactions`}
+                  {isFiltered && " pour ces filtres"}
+                </p>
+                {/* Le choix des colonnes visibles (EXT-231) : aucune n'est retirée d'office */}
+                <ColumnPicker
+                  columns={[...HISTORY_COLUMNS]}
+                  visibleColumns={visibleColumns}
+                  onChange={setVisibleColumns}
+                />
+              </div>
+              <HistoryTable
+                items={history.items}
+                portfolioNames={history.portfolioNames}
+                sort={history.view.sort}
+                isAscending={history.view.isAscending}
+                onSort={history.sortBy}
+                visibleColumns={visibleColumns}
+                onOpen={setOpened}
+              />
+              <Pagination
+                page={history.view.page}
+                pageCount={history.pageCount}
+                totalCount={history.totalCount}
+                itemLabel="transactions"
+                onPageChange={history.setPage}
+              />
+            </section>
+          )}
+        </Card>
+      </div>
       <ExecutionDetailPanel
         item={opened}
         portfolioName={
