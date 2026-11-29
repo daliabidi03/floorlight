@@ -1,0 +1,287 @@
+import { Link } from "react-router";
+
+import { rayColorOf } from "@/features/portfolios/utils/asset-class-rays";
+import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import type {
+  ActivePortfolioResponse,
+  CurvePointResponse,
+  PositionZoneResponse,
+} from "@/shared/lib/api/generated/core-api";
+import { classNames } from "@/shared/lib/class-names";
+import { trendOf } from "@/shared/lib/trend";
+import {
+  formatDate,
+  formatMoney,
+  formatPercent,
+  formatRate,
+  isCurrencyCode,
+} from "@/shared/i18n/format";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
+import { MutedDecimals } from "@/shared/ui/MutedDecimals";
+import { SelectField } from "@/shared/ui/SelectField";
+import { TrendIcon } from "@/shared/ui/TrendIcon";
+
+import { ZONE_LINK } from "./zone-styles";
+import { ZoneHeading } from "./ZoneHeading";
+
+const CASH = "CASH";
+const TONE_TEXT = {
+  up: "text-gain-text",
+  down: "text-loss-text",
+  flat: "text-text-muted",
+} as const;
+/** Taille du tracé de la mini-courbe (unités du viewBox ; aucun texte dans le SVG). */
+const CURVE_WIDTH = 360;
+const CURVE_HEIGHT = 64;
+
+function money(value: number | string, currency: string): string {
+  return isCurrencyCode(currency) ? formatMoney(value, currency) : `${String(value)} ${currency}`;
+}
+
+/** Les deux courbes ramenées à 100 au premier jour qu'elles ont en commun. */
+function rebased(portfolio: CurvePointResponse[], benchmark: CurvePointResponse[]) {
+  const benchmarkByDay = new Map(benchmark.map((point) => [point.day, point.value]));
+  const common = portfolio.filter((point) => benchmarkByDay.has(point.day));
+  const first = common[0];
+  const firstBenchmark = first === undefined ? undefined : benchmarkByDay.get(first.day);
+  if (
+    first === undefined ||
+    firstBenchmark === undefined ||
+    first.value <= 0 ||
+    firstBenchmark <= 0
+  ) {
+    return null;
+  }
+  return {
+    since: first.day,
+    portfolio: common.map((point) => (point.value / first.value) * 100),
+    benchmark: common.map(
+      (point) => ((benchmarkByDay.get(point.day) ?? firstBenchmark) / firstBenchmark) * 100,
+    ),
+  };
+}
+
+function polyline(values: number[], low: number, high: number): string {
+  const span = high - low || 1;
+  return values
+    .map((value, index) => {
+      const x = values.length === 1 ? 0 : (index / (values.length - 1)) * CURVE_WIDTH;
+      const y = CURVE_HEIGHT - 3 - ((value - low) / span) * (CURVE_HEIGHT - 6);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+}
+
+/** La mini-courbe du portefeuille face à l'indice de référence, ramenés au même départ. */
+function PositionCurve({ active }: { active: ActivePortfolioResponse }) {
+  const curves = rebased(active.curve, active.benchmarkCurve);
+  if (curves === null || curves.portfolio.length < 2) {
+    return null;
+  }
+  const all = [...curves.portfolio, ...curves.benchmark];
+  const low = Math.min(...all);
+  const high = Math.max(...all);
+  const benchmarkName = active.benchmarkName ?? "l'indice de référence";
+  return (
+    <figure className="m-0 flex flex-col gap-1">
+      <svg
+        viewBox={`0 0 ${String(CURVE_WIDTH)} ${String(CURVE_HEIGHT)}`}
+        preserveAspectRatio="none"
+        className="h-16 w-full"
+        role="img"
+        aria-label={`Valeur du portefeuille depuis le ${formatDate(curves.since)}, face au ${benchmarkName} ramené au même départ.`}
+      >
+        <polyline
+          points={polyline(curves.benchmark, low, high)}
+          fill="none"
+          stroke="var(--text-muted)"
+          strokeWidth={1.3}
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+        />
+        <polyline
+          points={polyline(curves.portfolio, low, high)}
+          fill="none"
+          stroke="var(--gain)"
+          strokeWidth={2}
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <figcaption className="flex flex-wrap gap-x-3 text-xs text-text-muted">
+        <span>Depuis le {formatDate(curves.since)}</span>
+        <span className="inline-flex items-center gap-1">
+          <span aria-hidden="true" className="inline-block h-0.5 w-4 bg-gain" />
+          Portefeuille
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span
+            aria-hidden="true"
+            className="inline-block w-4 border-t border-dashed border-text-muted"
+          />
+          {active.benchmarkName ?? "Indice"}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** L'exposition : la part investie, et sa répartition par classe d'actifs. */
+function ExposureBar({ active }: { active: ActivePortfolioResponse }) {
+  const invested = active.exposure.filter(
+    (share) => share.assetClass !== CASH && Number(share.share) > 0,
+  );
+  const investedShare = invested.reduce((sum, share) => sum + Number(share.share), 0);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex justify-between text-xs text-text-muted">
+        <span>Exposition</span>
+        <span>
+          <span className="font-numeric text-text">{formatRate(investedShare, 0)}</span> investi
+        </span>
+      </div>
+      <div
+        aria-hidden="true"
+        className="flex h-2.5 gap-0.5 overflow-hidden rounded-field bg-surface-2"
+      >
+        {invested.map((share) => (
+          <span
+            key={share.assetClass}
+            style={{
+              width: `${String(Number(share.share) * 100)}%`,
+              background: rayColorOf(share.assetClass),
+            }}
+          />
+        ))}
+      </div>
+      <ul className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-text-muted">
+        {invested.map((share) => (
+          <li key={share.assetClass} className="inline-flex items-center gap-1">
+            <span
+              aria-hidden="true"
+              className="inline-block size-2.5 rounded-[2px]"
+              style={{ background: rayColorOf(share.assetClass) }}
+            />
+            {ASSET_CLASS_LABELS[share.assetClass as keyof typeof ASSET_CLASS_LABELS].plural}{" "}
+            <span className="font-numeric">{formatRate(Number(share.share), 0)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Zone B, Votre position (EXT-243, B.3) : la valeur du portefeuille affiché, le chiffre dominant de
+ * la page, sa variation du jour, sa courbe face à l'indice, son exposition, puis liquidités,
+ * capital virtuel et VaR 95 % à 1 jour. Argent virtuel.
+ */
+export function PositionZone({
+  position,
+  onChoosePortfolio,
+}: {
+  position: PositionZoneResponse;
+  onChoosePortfolio: (portfolioId: string) => void;
+}) {
+  const active = position.active;
+  return (
+    <section
+      aria-labelledby="zone-position"
+      className="flex min-w-0 flex-col gap-3.5 rounded-card border border-border bg-surface-2 px-5 py-4 lg:col-span-4"
+    >
+      <ZoneHeading id="zone-position" title="Votre position">
+        {active !== null && (
+          <Link to={`/portfolios?portfolio=${active.portfolio.id}`} className={ZONE_LINK}>
+            Voir le portefeuille
+          </Link>
+        )}
+      </ZoneHeading>
+      {active === null ? (
+        <div className="flex flex-1 flex-col items-start justify-center gap-3">
+          <p className="text-sm text-text-muted">
+            Ouvrez un portefeuille virtuel pour le suivre ici.
+          </p>
+          <ButtonLink to="/portfolios">Ouvrir un portefeuille</ButtonLink>
+        </div>
+      ) : (
+        <PositionFigures
+          active={active}
+          position={position}
+          onChoosePortfolio={onChoosePortfolio}
+        />
+      )}
+    </section>
+  );
+}
+
+function PositionFigures({
+  active,
+  position,
+  onChoosePortfolio,
+}: {
+  active: ActivePortfolioResponse;
+  position: PositionZoneResponse;
+  onChoosePortfolio: (portfolioId: string) => void;
+}) {
+  const currency = active.portfolio.referenceCurrency;
+  const change = active.dayChange;
+  const trend = change === null ? "flat" : trendOf(change.simpleReturn);
+  return (
+    <>
+      {position.portfolios.length > 1 && (
+        <SelectField
+          label="Portefeuille affiché"
+          value={active.portfolio.id}
+          onChange={(event) => {
+            onChoosePortfolio(event.target.value);
+          }}
+          options={position.portfolios.map((choice) => ({ value: choice.id, label: choice.name }))}
+        />
+      )}
+      <div>
+        <p className="text-xs text-text-muted">Valeur du portefeuille</p>
+        <p className="font-numeric text-[2.5rem] leading-tight font-medium tracking-tight text-text">
+          <MutedDecimals text={money(active.totalValue, currency)} />
+        </p>
+        {change !== null && (
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
+            <span
+              className={classNames(
+                "inline-flex items-center gap-1 font-numeric",
+                TONE_TEXT[trend],
+              )}
+            >
+              <TrendIcon trend={trend} size={14} />
+              {money(change.endValue - change.startValue, currency)} ·{" "}
+              {formatPercent(change.simpleReturn, 2)}
+            </span>
+            <span className="text-text-muted">
+              {change.isSinceStart
+                ? `depuis l'ouverture, le ${formatDate(change.startDay)}`
+                : "aujourd'hui"}
+            </span>
+          </p>
+        )}
+      </div>
+      <PositionCurve active={active} />
+      <ExposureBar active={active} />
+      <dl className="-mx-5 -mb-4 mt-auto grid grid-cols-3 gap-px overflow-hidden rounded-b-card border-t border-border bg-border">
+        <div className="bg-surface-2 px-3.5 py-2.5">
+          <dt className="text-xs text-text-muted">Liquidités</dt>
+          <dd className="font-numeric text-sm text-text">{money(active.cash, currency)}</dd>
+        </div>
+        <div className="bg-surface-2 px-3.5 py-2.5">
+          <dt className="text-xs text-text-muted">Capital virtuel</dt>
+          <dd className="font-numeric text-sm text-text">
+            {money(active.initialCapital, currency)}
+          </dd>
+        </div>
+        <div className="bg-surface-2 px-3.5 py-2.5">
+          <dt className="text-xs text-text-muted">VaR 95 % · 1 j</dt>
+          <dd className="font-numeric text-sm text-text">
+            {active.valueAtRisk === null ? "—" : money(active.valueAtRisk.amount, currency)}
+          </dd>
+        </div>
+      </dl>
+    </>
+  );
+}

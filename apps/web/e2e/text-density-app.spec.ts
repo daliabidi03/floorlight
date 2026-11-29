@@ -10,6 +10,7 @@ import { INTERFACE_PORTFOLIO_ID, mockPortfolios } from "./interface-portfolios";
 import { INTERFACE_RUN_ID, mockScenarios } from "./interface-scenarios";
 import { mockTrading } from "./interface-trading";
 import { isAgainstRunningStack, mockGlossary, openAdminSession } from "./session";
+import { mockAdminDashboard } from "./interface-admin-dashboard";
 import { auditText, FIRST_SCREEN_WORD_BUDGET } from "./text-audit";
 
 /**
@@ -60,6 +61,10 @@ for (const viewport of WIDTHS) {
           mockAdvancedStrategies(page),
         ]);
         await openAdminSession(page);
+        if (screen.path === "/dashboard") {
+          // Le pilotage lit quatre blocs : chacun a sa réponse (EXT-243, D.2)
+          await mockAdminDashboard(page);
+        }
         await page.goto(screen.path);
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
         await page.waitForLoadState("networkidle");

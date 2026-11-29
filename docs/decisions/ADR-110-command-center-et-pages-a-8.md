@@ -99,3 +99,56 @@ Tests modifiés, parce que le champ s'écrit et s'affiche désormais en jj/mm/aa
 - `StrategiesPage.test.tsx`, `TransactionsPage.test.tsx`, `SimulationSettingsPage.test.tsx` : la saisie et la valeur lue. Dans le dernier, les bornes ne sont plus des attributs `min` et `max` du navigateur : le test tape une date hors bornes et vérifie le message, une preuve plus forte.
 - `e2e/strategies.spec.ts` : le nom attendu du backtest se lit directement dans les champs, déjà en jj/mm/aaaa ; l'aide `frenchDay` est retirée.
 - `e2e/arena.spec.ts` : la saisie du début et de la fin du concours.
+
+## B1 — Le Financial Command Center remplace le tableau de bord par défaut
+
+La page `/dashboard` s'ouvre sur le Command Center, pour tous les rôles. La vue d'avant (période, onglets Positions, Marchés, Mes widgets) reste derrière le bouton « Vue détaillée » (`?vue=detail`) : rien de ce qu'un rôle voyait n'est perdu. Elle ne lit ses portefeuilles qu'ouverte.
+
+Mise en page asymétrique sur 12 colonnes, d'après la maquette (`docs/design/ext243/maquette-command-center.dc.html`) :
+- apprenant : le Pouls des marchés (8 colonnes) et sa position (4), puis le Radar (5), la prochaine étape (3) et l'espace d'intelligence (4, en 2 × 2) ;
+- analyste, formateur, administrateur : le Pouls (8) et le Radar (4) en tête, puis leur tableau de bord propre, tel qu'il était (stress tests et seuils ; classe et apprenants ; santé, sources, usage, journal).
+
+## B2 — Le pouls des marchés est calculé par market-engine
+
+`GET /api/v1/market/command-center/pulse` (`market:read`) : la même réponse pour tous les connectés, gardée 15 s comme une réponse publique. Tout vient des mesures déjà relevées chaque quart d'heure (`period_statistics`) et de la dernière clôture du moment : aucune lecture nouvelle des bougies.
+- Largeur (F-MKT-23) : les instruments classables du jour, les mêmes que les classements ; en Réel différé, sans cours simulé mêlé aux cours réels (règle d'or 19).
+- Volatilité réalisée du S&P 500 sur 20 séances (F-MKT-24) et tendance des grands indices sur 20 séances (F-MKT-25), sur les clôtures du relevé d'un mois.
+- Régime (F-MKT-26) : la largeur et la tendance votent ; la volatilité qualifie. Le TUNINDEX simulé ne vote jamais.
+- Quatre indices (S&P 500, Euro Stoxx 50, CAC 40, TUNINDEX « Simulé ») et leurs 21 dernières clôtures ; la plus forte hausse et la plus forte baisse du jour avec leur activité relative (F-MKT-22) ; les trois prochaines publications officielles et leurs calendriers.
+
+La phrase d'une ligne du régime est écrite par l'écran, par règles, à partir des trois mesures (`regime-text.ts`), sans IA générative.
+
+## B3 — Une seule lecture agrégée dans core-api
+
+`GET /api/v1/dashboard/command-center?portfolioId=` (module `commandcenter`, tout compte connecté).
+
+**Ni plus ni moins (RBAC).** Chaque zone n'est lue que si le rôle la lit déjà ailleurs :
+- position, VaR et risques du portefeuille avec `portfolio:manage` ; leçon avec `academy:learn` ; concours avec `arena:compete` ; modèle publié avec `structuring:read` ou `structuring:manage` ;
+- market-engine, ai-service et risk-lab sont lus par leurs routes publiques, sur le réseau Docker interne, avec le jeton de l'utilisateur : chaque service applique ses propres droits. Un refus (401, 403) ou une absence (404) donne une zone vide, jamais une erreur.
+- Le stress test de l'aperçu : le sien pour qui en lance (analyste), sinon le dernier publié, que l'apprenant lit déjà.
+
+**Lecture des autres modules.** Par leurs API publiques, la règle de `ModularityTests` : cinq petites interfaces nouvelles à la racine de leur module (`PortfolioOverviews`, `PortfolioValueAtRisk`, `LearnerNextLessons`, `MyCompetitions`, `PublishedModelPortfolios`), chacune écrite sur les lectures de sa page. La règle de la leçon à reprendre est celle de l'Académie (`NextLessonRule`, la règle de `next-step.ts` écrite une seconde fois, testée).
+
+**Aucune connexion gardée pendant un appel (ADR-108 D16).** Le service n'ouvre aucune transaction ; chaque module ouvre et ferme les siennes. La performance et la VaR lisent la base puis appellent market-engine, comme leurs pages.
+
+**En parallèle, et résistant.** Les lectures partent en même temps sur des fils virtuels (Java 21). Une zone en panne reste vide et l'écran le dit ; les autres s'affichent. Délais : 2 s pour se connecter, 4 s pour lire ; un disjoncteur par service (50 % d'échecs sur 10 appels → 10 s sans appel), où un refus ne compte pas comme une panne.
+
+**Cache court.** 15 s par utilisateur et par portefeuille affiché ; l'écran relit chaque minute. Les cours des quatre indices arrivent en direct par WebSocket, après une seule photo.
+
+**Contrat.** Des réponses `…Response` aux champs toujours présents ; une zone vide vaut `null`. Trois noms déjà pris par d'autres réponses sont changés (`PositionZoneResponse`, `CurvePointResponse`, `ModelWeightResponse`) : springdoc nomme un schéma d'après le nom court de sa classe.
+
+**Requêtes au premier affichage.** Le cadre de l'application en fait 5 (compte, notifications, ouverture des places, deux photos de cotations). Le Command Center en ajoute 2 : la lecture agrégée et la photo des quatre indices. 7 au total, pour 8 au plus.
+
+## B4 — Le Radar (F-DSH-01, F-DSH-02)
+
+Cinq événements au plus, triés par importance, deux d'un même type au plus tant que d'autres types attendent. Sources : la plus forte hausse et la plus forte baisse du jour avec leur activité relative ; une séance inhabituelle (z-score, Isolation Forest) d'une des deux plus grandes positions, de 5 jours au plus ; un ordre à cours limité en attente ou une protection (stop-loss, prise de bénéfice) à 3 % ou moins de son seuil ; les alertes de risque ouvertes ; la dernière actualité d'une des deux plus grandes positions et son ton, de 3 jours au plus ; la prochaine publication officielle. Chaque événement a son icône et son nom de type, jamais la couleur seule. « Tout le fil » mène au centre des notifications.
+
+Le stop d'un ordre stop n'est pas lu : l'API publique du module des ordres ne donne que le prix limite. Le stop suiveur non plus : son seuil bouge avec le cours.
+
+## B5 — La prochaine étape (F-DSH-03)
+
+L'ordre vient du serveur : la leçon à reprendre, puis le concours en cours, puis analyser un instrument (la plus grande position, sinon le S&P 500), comparer des stratégies, lancer un stress test (ou lire le dernier publié), explorer la répartition, relire une analyse IA. L'écran garde les cinq premières qu'il peut ouvrir (`canOpen`, la règle du menu). Chaque ligne de contexte vient de vraies données ; aucune n'est une recommandation d'achat ou de vente.
+
+## B6 — L'espace d'intelligence
+
+Quatre entrées, chacune avec un aperçu de ses données : les courbes du dernier backtest en base 100 (l'achat-conservation en pointillé), la dernière prédiction et son intervalle en éventail (avec la date, la version du modèle et « Simulation éducative — pas un conseil en investissement »), les solvabilités les plus basses du dernier stress test face au minimum de 10 % de la BCT (circulaire n° 2018-06), et le dernier modèle publié en mosaïque. Sans donnée, un exemple marqué « Exemple ». Seulement les entrées que le rôle peut ouvrir.

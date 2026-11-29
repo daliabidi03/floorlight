@@ -155,7 +155,9 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       .getByRole("navigation", { name: "Navigation principale" })
       .getByRole("link", { name: "Tableau de bord" })
       .click();
-    // La grille personnalisable est l'onglet « Mes widgets » (EXT-89, ADR-065 D3)
+    // Le Command Center ouvre le tableau de bord (EXT-243) ; la vue d'avant est à un lien. La
+    // grille personnalisable y est l'onglet « Mes widgets » (EXT-89, ADR-065 D3)
+    await page.getByRole("link", { name: "Vue détaillée" }).click();
     await page.getByRole("tab", { name: "Mes widgets" }).click();
     await expect.poll(() => widgetTitles(page)).toEqual(TRADER_DEFAULT);
 
@@ -221,7 +223,7 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     // Le glisser émulé par Playwright ne fait pas défiler la page pendant le geste : écran assez
     // haut pour les deux premiers widgets
     await page.setViewportSize({ width: 1280, height: 2400 });
-    await page.goto("/dashboard?onglet=widgets");
+    await page.goto("/dashboard?vue=detail&onglet=widgets");
     await expect
       .poll(async () => (await widgetTitles(page)).slice(0, 2))
       .toEqual([PLANET, WATCHLIST]);
@@ -259,7 +261,8 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "vitrine");
     await openPortfolio(page, "Vitrine");
-    await page.goto("/dashboard");
+    // La vue détaillée d'avant le Command Center (EXT-243, ADR-110 B1)
+    await page.goto("/dashboard?vue=detail");
     // La courbe est lue à l'approche (AUD-13, EXT-241) : on fait défiler jusqu'à elle
     await revealDeferredSections(page);
 
@@ -316,7 +319,7 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       "Place fermée à cette heure : les ordres attendent l'ouverture (vérifié par trading.spec.ts).",
     );
 
-    await page.goto("/dashboard?onglet=widgets");
+    await page.goto("/dashboard?vue=detail&onglet=widgets");
     const table = page.getByRole("table", { name: "Positions ouvertes en direct" });
     await expect(table).toContainText("EURUSD");
     await expect(table).toContainText("KO");
@@ -354,7 +357,7 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       await signIn(page, "admin@floorlight.test");
 
       // Les widgets de l'administrateur, sous « Pilotage de la plateforme » (EXT-89)
-      await page.goto("/dashboard?onglet=widgets");
+      await page.goto("/dashboard?vue=detail&onglet=widgets");
 
       await expect
         .poll(async () => (await widgetTitles(page)).slice(0, 2))

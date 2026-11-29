@@ -2814,3 +2814,35 @@ Prix d'une obligation au coupon de 5 %, à deux ans, sur une courbe plate à 5 %
 - **Exemple calculé à la main :** deux phases de 5 séances ($n_0 = 10$). 30 minutes : $10 \times 30 / 15 = $ **20 séances**, 10 par phase. 25 minutes : $16{,}7 \to$ **17**. 40 séances en 30 minutes : une toutes les **45 s**.
 - **Implémentation :** `market-engine app/domain/game_session.py` (`sessions_for`, `with_duration`, `seconds_per_session`), `services/game_room_service.py::start`
 - **Test :** `test_game_session.py`, `test_a_longer_game_has_more_sessions_and_a_clock_that_ends_on_time`
+
+---
+
+## Command Center (F-DSH)
+
+Le tableau de bord d'un coup d'œil (EXT-243, partie B, ADR-110). Des règles écrites et testées, sans modèle appris ni IA générative : des mesures, jamais une recommandation d'investissement.
+
+### F-DSH-01 — Importance d'un événement du Radar
+
+- **Exigence :** EXT-243, B.4.
+- **Définition :** un nombre entier, d'autant plus grand que l'événement mérite l'attention :
+  - seuil d'un ordre ou d'une protection à l'écart $d$ (F-DSH-02) : $100 - 10 \times (100\,d)$, arrondi ; de 100 (seuil atteint) à 70 (à 3 %) ;
+  - alertes de risque ouvertes : 85 ;
+  - séance inhabituelle d'une position détenue : 80 ;
+  - variation du jour $r$ : $40 + \min(\operatorname{arrondi}(2 \times 100\,|r|), 30)$, plus 10 si l'activité relative (F-MKT-22) atteint 2, plus 10 si l'actif est détenu ;
+  - actualité d'une position détenue : 35, plus 10 si son ton n'est pas neutre, plus 10 (détenue) ;
+  - publication de l'agenda : 30, plus 10 si elle tombe dans le jour qui vient, plus 5 dans la semaine.
+- **Choix des cinq :** du plus au moins important ; à importance égale, le type (risque, anomalie, variation, actualité, agenda), puis le sujet. Deux d'un même type au plus ; s'il ne reste qu'eux, les mis de côté complètent.
+- **Exemples calculés à la main :** HP Inc. $+11{,}49\,\%$, 3 fois son volume habituel, non détenue : $40 + 23 + 10 = 73$. Coca-Cola détenue, $-0{,}8\,\%$, volume non publié : $40 + 2 + 0 + 10 = 52$. Stop-loss à $2{,}1\,\%$ de son seuil : $100 - 21 = 79$. Publication demain : 40.
+- **Implémentation :** `core-api commandcenter/domain/RadarRanking.java` · **Test :** `RadarRankingTest`.
+
+### F-DSH-02 — Écart d'un seuil au dernier cours
+
+- **Définition :** $d = |C - S| / C$, où $C$ est le dernier cours et $S$ le seuil (prix limite d'un ordre en attente, stop-loss ou prise de bénéfice d'une position) ; aucun écart si $C \leq 0$. Le seuil entre au Radar si $d \leq 3\,\%$ (EXT-243, B.4). Calcul en `BigDecimal`, précision décimale 64.
+- **Exemple calculé à la main :** stop-loss à 294,71 USD, dernier cours 301,04 USD : $6{,}33 / 301{,}04 = 2{,}10\,\%$ → au Radar. Prise de bénéfice à 102,50 pour un cours de 100 : $2{,}5\,\%$.
+- **Implémentation :** `TriggerProximity.java` · **Test :** `TriggerProximityTest`.
+
+### F-DSH-03 — Ordre de « Votre prochaine étape »
+
+- **Définition :** la leçon à reprendre (la première non validée du premier parcours, par niveau, qui n'est pas fini ; ses leçons toutes validées, son évaluation), puis le concours en cours (inscrit et en cours, sinon inscrit et à venir), puis, dans cet ordre : analyser un instrument (la plus grande position au dernier cours, sinon le S&P 500), comparer des stratégies, lancer un stress test, explorer la répartition, relire une analyse IA. L'écran garde les cinq premières que le rôle peut ouvrir.
+- **Exemple :** une leçon en cours, un concours en cours et 7 positions sur 4 classes d'actifs → leçon, concours, analyser un instrument, comparer des stratégies, lancer un stress test.
+- **Implémentation :** `NextStepPlan.java`, `NextLessonRule.java`, `next-step-text.ts` · **Test :** `NextStepPlanTest`, `NextLessonRuleTest`, `next-step-text.test.ts`.

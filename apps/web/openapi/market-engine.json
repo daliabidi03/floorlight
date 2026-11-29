@@ -6383,6 +6383,191 @@
         ]
       }
     },
+    "/api/v1/market/command-center/pulse": {
+      "get": {
+        "tags": [
+          "Command Center"
+        ],
+        "summary": "Pouls des marchés : régime calculé, largeur, volatilité, indices, variations, agenda",
+        "operationId": "getMarketPulse",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketPulseResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/market/instruments/{symbol}/candles": {
       "get": {
         "tags": [
@@ -23263,6 +23448,41 @@
         ],
         "title": "BacktestSummaryResponse"
       },
+      "BenchmarkVolatilityResponse": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "Volatilité réalisée annualisée (F-MKT-24)"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Lastday"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "name",
+          "value",
+          "lastDay",
+          "sessions"
+        ],
+        "title": "BenchmarkVolatilityResponse"
+      },
       "BondFundamentalsResponse": {
         "properties": {
           "issuerCountry": {
@@ -23431,6 +23651,42 @@
           "cumulative"
         ],
         "title": "BookLevelResponse"
+      },
+      "BreadthResponse": {
+        "properties": {
+          "advancing": {
+            "type": "integer",
+            "title": "Advancing"
+          },
+          "declining": {
+            "type": "integer",
+            "title": "Declining"
+          },
+          "unchanged": {
+            "type": "integer",
+            "title": "Unchanged"
+          },
+          "advancingShare": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advancingshare",
+            "description": "Hausses sur hausses et baisses (F-MKT-23) ; aucune si rien n'a bougé"
+          }
+        },
+        "type": "object",
+        "required": [
+          "advancing",
+          "declining",
+          "unchanged",
+          "advancingShare"
+        ],
+        "title": "BreadthResponse"
       },
       "CalendarDayResponse": {
         "properties": {
@@ -28384,6 +28640,95 @@
         ],
         "title": "MarketOpeningResponse"
       },
+      "MarketPulseResponse": {
+        "properties": {
+          "measuredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measuredat",
+            "description": "Relevé des mesures du jour"
+          },
+          "regime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegimeResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Calculé (F-MKT-26) ; aucun sans mesure"
+          },
+          "breadth": {
+            "$ref": "#/components/schemas/BreadthResponse"
+          },
+          "benchmarkVolatility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BenchmarkVolatilityResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "instrumentsFollowed": {
+            "type": "integer",
+            "title": "Instrumentsfollowed",
+            "description": "Instruments actifs du catalogue"
+          },
+          "indices": {
+            "items": {
+              "$ref": "#/components/schemas/PulseIndexResponse"
+            },
+            "type": "array",
+            "title": "Indices"
+          },
+          "movers": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewItemResponse"
+            },
+            "type": "array",
+            "title": "Movers",
+            "description": "Plus forte hausse et plus forte baisse du jour, et leur activité relative"
+          },
+          "agenda": {
+            "items": {
+              "$ref": "#/components/schemas/EconomicEventResponse"
+            },
+            "type": "array",
+            "title": "Agenda",
+            "description": "Les prochaines publications officielles"
+          },
+          "agendaSources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            },
+            "type": "array",
+            "title": "Agendasources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measuredAt",
+          "regime",
+          "breadth",
+          "benchmarkVolatility",
+          "instrumentsFollowed",
+          "indices",
+          "movers",
+          "agenda",
+          "agendaSources"
+        ],
+        "title": "MarketPulseResponse"
+      },
       "MarketResponse": {
         "properties": {
           "code": {
@@ -33185,6 +33530,47 @@
         "title": "PublicSourceResponse",
         "description": "Une source de Floorlight, telle que la page « Sources et méthodologie » la présente."
       },
+      "PulseCloseResponse": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "close": {
+            "type": "number",
+            "title": "Close"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "close"
+        ],
+        "title": "PulseCloseResponse"
+      },
+      "PulseIndexResponse": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/OverviewItemResponse",
+            "description": "L'indice et sa variation du jour, sans la courbe de la séance"
+          },
+          "closes": {
+            "items": {
+              "$ref": "#/components/schemas/PulseCloseResponse"
+            },
+            "type": "array",
+            "title": "Closes",
+            "description": "Clôtures des 20 dernières séances, et celle d'avant"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "closes"
+        ],
+        "title": "PulseIndexResponse"
+      },
       "QuoteProvider": {
         "type": "string",
         "enum": [
@@ -33388,6 +33774,115 @@
           "source"
         ],
         "title": "ReferencePriceResponse"
+      },
+      "RegimeDirection": {
+        "type": "string",
+        "enum": [
+          "RISING",
+          "FALLING",
+          "NEUTRAL"
+        ],
+        "title": "RegimeDirection"
+      },
+      "RegimeResponse": {
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/RegimeDirection"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegimeStrength"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Aucune pour un régime neutre"
+          },
+          "volatilityLevel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VolatilityLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score",
+            "description": "Votes de la largeur et de la tendance, de -2 à +2 (F-MKT-26)"
+          },
+          "advancingShare": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advancingshare"
+          },
+          "indexTrend": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indextrend",
+            "description": "Tendance moyenne des grands indices sur 20 séances (F-MKT-25)"
+          },
+          "volatility": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volatility"
+          },
+          "trendSymbols": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Trendsymbols",
+            "description": "Les indices dont la tendance vote"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "direction",
+          "strength",
+          "volatilityLevel",
+          "score",
+          "advancingShare",
+          "indexTrend",
+          "volatility",
+          "trendSymbols",
+          "sessions"
+        ],
+        "title": "RegimeResponse"
+      },
+      "RegimeStrength": {
+        "type": "string",
+        "enum": [
+          "MODERATE",
+          "STRONG"
+        ],
+        "title": "RegimeStrength"
       },
       "RegisteredPlaceResponse": {
         "properties": {
@@ -36585,6 +37080,15 @@
           "criteria"
         ],
         "title": "VerdictResponse"
+      },
+      "VolatilityLevel": {
+        "type": "string",
+        "enum": [
+          "LOW",
+          "NORMAL",
+          "HIGH"
+        ],
+        "title": "VolatilityLevel"
       },
       "VolatilityUsedResponse": {
         "properties": {

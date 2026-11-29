@@ -13,6 +13,7 @@ import { mockAcademy } from "./interface-academy";
 import { mockAi } from "./interface-ai";
 import { mockAdvancedStrategies } from "./interface-advanced-strategies";
 import { mockArena } from "./interface-arena";
+import { INTERFACE_COMMAND_CENTER } from "./interface-command-center";
 import { mockGameRoom } from "./interface-game-room";
 import { mockScenarios } from "./interface-scenarios";
 import { mockPortfolios } from "./interface-portfolios";
@@ -166,6 +167,10 @@ async function mockAdminSession(page: Page): Promise<void> {
     await route.fulfill({ json: savedPreferences });
   });
   // L'ouverture en une lecture (ADR-094) : les mêmes réponses que les lectures séparées ci-dessus
+  // Le Command Center, ouvert par défaut sur le tableau de bord (EXT-243, B.7)
+  await page.route("**/api/v1/dashboard/command-center**", (route) =>
+    route.fulfill({ json: INTERFACE_COMMAND_CENTER }),
+  );
   await page.route("**/api/v1/me/startup", (route) =>
     route.fulfill({
       json: {

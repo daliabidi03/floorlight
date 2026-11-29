@@ -21,6 +21,7 @@ import { AdminOverview } from "./AdminOverview";
 import { AnalystDashboard } from "./AnalystDashboard";
 import { CommandPost } from "./CommandPost";
 import { DashboardContext } from "./DashboardContext";
+import { CommandCenterView } from "./command-center/CommandCenterView";
 import { DashboardGuide } from "./DashboardGuide";
 import { DashboardHeroPlaceholder } from "./DashboardHeroPlaceholder";
 import { DashboardWidgets } from "./DashboardWidgets";
@@ -49,6 +50,9 @@ function LearnerQuickActions() {
     />
   );
 }
+/** La vue détaillée d'avant le Command Center, dans l'adresse (`?vue=detail`). */
+const VIEW_PARAM = "vue";
+const DETAILED_VIEW = "detail";
 /** Les onglets du tableau de bord d'un portefeuille (EXT-89), dans l'adresse (`?onglet=`). */
 const TABS = ["apercu", "positions", "marches", "widgets"] as const;
 /** Les widgets montrés tels quels dans les onglets Positions et Marchés. */
@@ -112,9 +116,12 @@ export function DashboardPage() {
   const role = dashboardRoleOf(account?.roles ?? []);
   const canManagePortfolios = hasPermission("portfolio:manage");
   const isSupervisor = role === "ADMIN" && hasPermission("supervision:read");
-  const portfolioList = usePortfolios(canManagePortfolios);
-  const { portfolios } = portfolioList;
   const [search, setSearch] = useSearchParams();
+  // Le Command Center (EXT-243, partie B) est la vue par défaut ; la vue détaillée d'avant reste à
+  // un lien (« rien de ce qu'un rôle voit n'est perdu ») et ne lit ses portefeuilles qu'ouverte
+  const isDetailed = search.get(VIEW_PARAM) === DETAILED_VIEW;
+  const portfolioList = usePortfolios(canManagePortfolios && isDetailed);
+  const { portfolios } = portfolioList;
   const [tab, selectTab] = useUrlTab(TABS);
 
   const owned = canManagePortfolios ? (portfolios ?? []) : [];
@@ -201,68 +208,107 @@ export function DashboardPage() {
           purpose={ROLE_PURPOSES[role]}
           isDataFirst
           actions={
-            role === "TRADER" ? (
-              <LearnerQuickActions />
-            ) : (
-              <QuickActions actions={quickActionsOf(role)} />
-            )
+            <>
+              {isDetailed &&
+                (role === "TRADER" ? (
+                  <LearnerQuickActions />
+                ) : (
+                  <QuickActions actions={quickActionsOf(role)} />
+                ))}
+              {!isDetailed && role !== "TRADER" && <QuickActions actions={quickActionsOf(role)} />}
+              <ButtonLink
+                variant="secondary"
+                size="sm"
+                to={isDetailed ? "/dashboard" : `/dashboard?${VIEW_PARAM}=${DETAILED_VIEW}`}
+              >
+                {isDetailed ? "Command Center" : "Vue détaillée"}
+              </ButtonLink>
+            </>
           }
         />
-        {/* La période, l'heure de la dernière mise à jour et « Actualiser » (EXT-201) */}
-        <DashboardToolbar />
-        {isSupervisor && (
+        {!isDetailed && (
           <>
-            <AdminBriefing />
-            <AdminOverview />
-            <RolePreviewLinks />
+            <CommandCenterView
+              role={role}
+              roleContent={
+                <>
+                  {isSupervisor && (
+                    <>
+                      <AdminBriefing />
+                      <AdminOverview />
+                      <RolePreviewLinks />
+                    </>
+                  )}
+                  {role === "INSTRUCTOR" && <InstructorDashboard />}
+                  {role === "ANALYST" && <AnalystDashboard />}
+                </>
+              }
+            />
+            <TourInvitation />
+            <DashboardGuide isAdmin={isSupervisor} />
           </>
         )}
-        {role === "INSTRUCTOR" && <InstructorDashboard />}
-        {role === "ANALYST" && <AnalystDashboard />}
-        {role === "TRADER" && <LearnerJourneyRow />}
-        {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
-        {/* La panne se dit hors du repli « Mes widgets » : jamais un tableau de bord muet (CLAUDE.md §12) */}
-        {portfolioStatus === "failed" && (
-          <ErrorState
-            message="Vos portefeuilles ne se sont pas chargés : le tableau de bord ne peut pas montrer leurs chiffres."
-            onRetry={portfolioList.retry}
-          />
-        )}
-        {portfolio !== null &&
-          (isSupervisor ? (
-            // L'administrateur supervise d'abord : son portefeuille d'exemple est replié, lu à
-            // l'ouverture seulement (NFR-01), sauf si le lien nomme un onglet ou un portefeuille
-            search.has("onglet") || search.has("portfolio") ? (
-              portfolioSection(portfolio)
-            ) : (
-              // Replié (EXT-205) : le tableau de bord de l'administrateur reste celui de la plateforme
-              <FoldedWidgets label="Portefeuille d'exemple">
-                {portfolioSection(portfolio)}
-              </FoldedWidgets>
-            )
-          ) : (
-            portfolioSection(portfolio)
-          ))}
-        {!isSupervisor && hasNoPortfolio && (
-          <section
-            aria-label="Premier portefeuille"
-            className={classNames(
-              "flex flex-wrap items-center justify-between gap-4 rounded-card p-6",
-              GLASS_CARD,
+        {isDetailed && (
+          <>
+            {/* La période, l'heure de la dernière mise à jour et « Actualiser » (EXT-201) */}
+            <DashboardToolbar />
+            {isSupervisor && (
+              <>
+                <AdminBriefing />
+                <AdminOverview />
+                <RolePreviewLinks />
+              </>
             )}
-          >
-            <p className="max-w-xl text-text">Ouvrez un portefeuille virtuel pour le suivre ici.</p>
-            <ButtonLink to="/portfolios">Ouvrir un portefeuille</ButtonLink>
-          </section>
-        )}
-        {/* L'invitation à la visite vient après l'essentiel (critique à 768 px, ADR-049 D6) */}
-        <TourInvitation />
-        <DashboardGuide isAdmin={isSupervisor} />
-        {/* Sans portefeuille, les widgets de marché sont repliés : ils sont sur Marchés (EXT-201) */}
-        {portfolio === null && portfolioStatus !== "pending" && (
-          <FoldedWidgets>
-            <DeferredWidgets>{widgets}</DeferredWidgets>
-          </FoldedWidgets>
+            {role === "INSTRUCTOR" && <InstructorDashboard />}
+            {role === "ANALYST" && <AnalystDashboard />}
+            {role === "TRADER" && <LearnerJourneyRow />}
+            {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
+            {/* La panne se dit hors du repli « Mes widgets » : jamais un tableau de bord muet (CLAUDE.md §12) */}
+            {portfolioStatus === "failed" && (
+              <ErrorState
+                message="Vos portefeuilles ne se sont pas chargés : le tableau de bord ne peut pas montrer leurs chiffres."
+                onRetry={portfolioList.retry}
+              />
+            )}
+            {portfolio !== null &&
+              (isSupervisor ? (
+                // L'administrateur supervise d'abord : son portefeuille d'exemple est replié, lu à
+                // l'ouverture seulement (NFR-01), sauf si le lien nomme un onglet ou un portefeuille
+                search.has("onglet") || search.has("portfolio") ? (
+                  portfolioSection(portfolio)
+                ) : (
+                  // Replié (EXT-205) : le tableau de bord de l'administrateur reste celui de la plateforme
+                  <FoldedWidgets label="Portefeuille d'exemple">
+                    {portfolioSection(portfolio)}
+                  </FoldedWidgets>
+                )
+              ) : (
+                portfolioSection(portfolio)
+              ))}
+            {!isSupervisor && hasNoPortfolio && (
+              <section
+                aria-label="Premier portefeuille"
+                className={classNames(
+                  "flex flex-wrap items-center justify-between gap-4 rounded-card p-6",
+                  GLASS_CARD,
+                )}
+              >
+                <p className="max-w-xl text-text">
+                  Ouvrez un portefeuille virtuel pour le suivre ici.
+                </p>
+                <ButtonLink to="/portfolios">Ouvrir un portefeuille</ButtonLink>
+              </section>
+            )}
+            {/* L'invitation à la visite vient après l'essentiel (critique à 768 px, ADR-049 D6) */}
+            <TourInvitation />
+            <DashboardGuide isAdmin={isSupervisor} />
+            {/* Sans portefeuille, les widgets de marché sont repliés : ils sont sur Marchés (EXT-201) */}
+            {portfolio === null && portfolioStatus !== "pending" && (
+              <FoldedWidgets>
+                <DeferredWidgets>{widgets}</DeferredWidgets>
+              </FoldedWidgets>
+            )}
+          </>
         )}
       </div>
     </QuietCardsContext.Provider>

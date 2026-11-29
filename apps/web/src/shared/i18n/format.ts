@@ -8,6 +8,13 @@ const LOCALE = "fr-FR";
 
 export type CurrencyCode = "USD" | "EUR" | "TND" | "GBP" | "JPY" | "CHF";
 
+const CURRENCY_CODES: readonly string[] = ["USD", "EUR", "TND", "GBP", "JPY", "CHF"];
+
+/** Vrai pour une devise que `formatMoney` sait écrire (une cotation peut en avoir une autre). */
+export function isCurrencyCode(value: string | null): value is CurrencyCode {
+  return value !== null && CURRENCY_CODES.includes(value);
+}
+
 type Numeric = number | string;
 
 function toNumber(value: Numeric): number {
