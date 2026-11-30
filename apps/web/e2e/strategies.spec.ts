@@ -12,11 +12,6 @@ const LIVE_DECISION_TIMEOUT_MS = 150_000;
 /** 200 rejeux de 5 ans (EXT-15), ou 24 réglages (EXT-14), sur le même worker. */
 const ROBUSTNESS_TIMEOUT_MS = 240_000;
 
-/** « 2026-10-26 » → « 26/10/2026 ». */
-function frenchDay(day: string): string {
-  return day.split("-").reverse().join("/");
-}
-
 /**
  * Lance le backtest du formulaire et attend son résultat. Renvoie son nom, celui que le serveur
  * donne par défaut : « KO du 26/10/2021 au 26/10/2026 ».
@@ -24,7 +19,8 @@ function frenchDay(day: string): string {
 async function runBacktest(page: Page): Promise<string> {
   const firstDay = await page.getByLabel("Début", { exact: true }).inputValue();
   const lastDay = await page.getByLabel("Fin", { exact: true }).inputValue();
-  const name = `KO du ${frenchDay(firstDay)} au ${frenchDay(lastDay)}`;
+  // Les champs s'écrivent jj/mm/aaaa (EXT-243, A.2 n° 10), comme le nom donné par le serveur
+  const name = `KO du ${firstDay} au ${lastDay}`;
   await page.getByRole("button", { name: "Lancer le backtest" }).click();
   await expect(page.getByRole("heading", { level: 2, name })).toBeVisible({
     timeout: BACKTEST_TIMEOUT_MS,
@@ -246,7 +242,7 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     const lastDay = await page.getByLabel("Fin", { exact: true }).inputValue();
     await page
       .getByLabel("Début", { exact: true })
-      .fill(`${String(Number(lastDay.slice(0, 4)) - 2)}${lastDay.slice(4)}`);
+      .fill(`${lastDay.slice(0, 6)}${String(Number(lastDay.slice(6, 10)) - 2)}`);
     const twoYears = await runBacktest(page);
     expect(twoYears).not.toBe(fiveYears);
 

@@ -6,8 +6,8 @@ export type ButtonSize = "sm" | "md";
 // Le libellé passe à la ligne s'il manque de place : un bouton long ne doit jamais élargir la page
 // sur un petit écran (NFR-03).
 // Pression : le bouton s'enfonce légèrement (98 %), en 120 ms ; immobile avec moins d'animations.
-// Des pilules dans l'application (EXT-89) ; aucun arrondi dans la partie publique (EXT-88, la règle
-// de didone.css). Le bouton principal est ivoire dans l'application, à l'encre dans le public.
+// Rayon de 4 px dans l'application (Command Center, EXT-243, A.1) ; aucun arrondi dans la partie
+// publique (EXT-88 : --radius-field y vaut 0). Le bouton principal est ivoire dans l'application, à l'encre dans le public.
 // Désactivé : un contour pointillé (outline : il ne prend aucune place, la taille ne change pas) et
 // un texte atténué, sans fond plein ni survol (EXT-241, partie D). L'ancien style, le bouton actif à 50 % d'opacité, se lisait « actif assombri ».
 const INERT =
@@ -17,7 +17,7 @@ const INERT =
   "aria-disabled:outline aria-disabled:outline-1 aria-disabled:outline-dashed aria-disabled:outline-border aria-disabled:-outline-offset-1";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-full text-center font-medium " +
+  "inline-flex items-center justify-center gap-2 rounded-field text-center font-medium " +
   "transition-[filter,background-color,border-color,transform,box-shadow] duration-fast ease-standard " +
   "active:scale-[0.98] motion-reduce:active:scale-100 " +
   INERT;

@@ -59,7 +59,7 @@ function resolved(name: string): string {
   return reference?.[1] === undefined ? value : resolved(reference[1]);
 }
 
-describe("tokens « Terminal institutionnel » (EXT-191, ADR-096 D2)", () => {
+describe("tokens « Command Center » (EXT-243, ADR-110 ; EXT-191, ADR-096 D2)", () => {
   it.each(TEXT_TOKENS)("%s atteint 4,5:1 sur les quatre fonds", (name) => {
     for (const background of BACKGROUNDS) {
       const ratio = contrastRatio(resolved(name), resolved(background));
@@ -85,15 +85,25 @@ describe("tokens « Terminal institutionnel » (EXT-191, ADR-096 D2)", () => {
     }
   });
 
-  it("garde les valeurs de départ, sauf les trois teintes éclaircies pour le contraste", () => {
-    expect(tokens["--bg"]).toBe("#080d16");
-    expect(tokens["--surface-2"]).toBe("#142033");
-    // #718096, #f04458 et #9270e8 échouaient sur la surface élevée (4,07, 4,42 et 4,44:1)
-    expect([tokens["--text-faint"], tokens["--loss"], tokens["--ai"]]).toEqual([
-      "#7b899e",
-      "#f14b5e",
-      "#9574e9",
-    ]);
+  it("garde les couleurs du Command Center telles que la demande les donne (EXT-243, A.1)", () => {
+    expect(
+      ["--bg", "--surface-1", "--surface-2", "--border", "--text", "--text-muted"].map(
+        (name) => tokens[name],
+      ),
+    ).toEqual(["#080d16", "#101927", "#121c2b", "#263244", "#f5f7fa", "#8493a7"]);
+    expect(
+      [
+        "--gain",
+        "--loss",
+        "--info",
+        "--info-text",
+        "--warning",
+        "--accent",
+        "--button-primary",
+      ].map((name) => tokens[name]),
+    ).toEqual(["#00c98b", "#f04458", "#4c8dff", "#7fb0ff", "#f5b94c", "#00c98b", "#00c98b"]);
+    // EXT-191 : #718096 et #9270e8 échouaient sur la surface élevée (4,07 et 4,44:1), gardés éclaircis
+    expect([tokens["--text-faint"], tokens["--ai"]]).toEqual(["#7b899e", "#9574e9"]);
   });
 
   it("ne touche jamais la racine ni les pages publiques : un seul bloc, sous l'attribut de la coque", () => {

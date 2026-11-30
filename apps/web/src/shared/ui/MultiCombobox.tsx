@@ -89,7 +89,7 @@ export function MultiCombobox({
               {values.map((value) => (
                 <li
                   key={value}
-                  className="inline-flex items-center gap-1 rounded-full bg-surface-1 py-0.5 pr-1 pl-2.5 text-sm text-text"
+                  className="inline-flex items-center gap-1 rounded-field bg-surface-1 py-0.5 pr-1 pl-2.5 text-sm text-text"
                 >
                   {labelOf(value)}
                   <button

@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
@@ -10,6 +10,7 @@ import type { EngineSettingsResponse, MarketMode } from "@/shared/lib/api/genera
 import { formatDate, formatPlainNumber } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
+import { DateField } from "@/shared/ui/DateField";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { Modal } from "@/shared/ui/Modal";
 import { TextField } from "@/shared/ui/TextField";
@@ -191,19 +192,28 @@ export function DataModeForm({ settings }: { settings: EngineSettingsResponse })
       {mode === "HISTORICAL_REPLAY" && (
         <div className="flex flex-col gap-3">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <TextField
-              label="Date de départ"
-              glossaryCode="historical-replay"
-              type="date"
-              min={settings.replayAvailableFrom ?? undefined}
-              max={settings.replayAvailableTo ?? undefined}
-              hint={
-                settings.replayAvailableFrom === null || settings.replayAvailableTo === null
-                  ? "Aucun historique disponible."
-                  : `Historique de tous les instruments du ${formatDate(settings.replayAvailableFrom)} au ${formatDate(settings.replayAvailableTo)}.`
-              }
-              error={errors.replayStartDate?.message}
-              {...form.register("replayStartDate")}
+            <Controller
+              control={form.control}
+              name="replayStartDate"
+              render={({ field }) => (
+                <DateField
+                  label="Date de départ"
+                  glossaryCode="historical-replay"
+                  min={settings.replayAvailableFrom ?? undefined}
+                  max={settings.replayAvailableTo ?? undefined}
+                  hint={
+                    settings.replayAvailableFrom === null || settings.replayAvailableTo === null
+                      ? "Aucun historique disponible."
+                      : `Historique de tous les instruments du ${formatDate(settings.replayAvailableFrom)} au ${formatDate(settings.replayAvailableTo)}.`
+                  }
+                  error={errors.replayStartDate?.message}
+                  name={field.name}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                />
+              )}
             />
             <TextField
               label="Vitesse du rejeu"

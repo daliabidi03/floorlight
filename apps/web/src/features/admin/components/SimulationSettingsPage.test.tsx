@@ -228,15 +228,22 @@ describe("Paramètres de simulation : mode et rejeu (ADM-06)", () => {
 
     await user.click(await screen.findByRole("radio", { name: /Rejeu historique/ }));
     const date = screen.getByLabelText("Date de départ");
-    expect(date).toHaveAttribute("min", "2007-01-03");
-    expect(date).toHaveAttribute("max", "2026-10-26");
+    // Les bornes de l'historique : une date hors de lui est signalée (champ jj/mm/aaaa, EXT-243)
+    await user.clear(date);
+    await user.type(date, "02012007");
+    await user.tab();
+    expect(date).toHaveAccessibleDescription(/Au plus tôt le 03\/01\/2007\./);
+    await user.clear(date);
+    await user.type(date, "27102026");
+    await user.tab();
+    expect(date).toHaveAccessibleDescription(/Au plus tard le 26\/10\/2026\./);
     expect(
       screen.getByText(/Historique de tous les instruments du 03\/01\/2007 au 26\/10\/2026/),
     ).toBeInTheDocument();
     expect(screen.getByText(/de 1 \(temps réel\) à 1 000 ; par défaut : 60\./)).toBeInTheDocument();
     expect(screen.getByText(/rejouée en 6 min 30 s\./)).toBeInTheDocument();
     await user.clear(date);
-    await user.type(date, "2020-03-02");
+    await user.type(date, "02032020");
     const speed = screen.getByLabelText("Vitesse du rejeu");
     await user.clear(speed);
     await user.type(speed, "1000");
@@ -270,7 +277,7 @@ describe("Paramètres de simulation : mode et rejeu (ADM-06)", () => {
 
     await user.click(await screen.findByRole("radio", { name: /Rejeu historique/ }));
 
-    expect(screen.getByLabelText("Date de départ")).toHaveValue("2007-01-04");
+    expect(screen.getByLabelText("Date de départ")).toHaveValue("04/01/2007");
   });
 
   it("explique une vitesse hors limites ou une date manquante, sans rien envoyer", async () => {

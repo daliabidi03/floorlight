@@ -1,14 +1,12 @@
 import { type ReactNode, useContext } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
-import { useElementWidth } from "@/shared/lib/use-element-width";
 
 import { AppPageHeader } from "./AppPageHeader";
 import { BackLink } from "./BackLink";
 import type { Crumb } from "./Breadcrumb";
 import type { CardIconTone } from "./icon-tones";
 import { PageDetails } from "./PageDetails";
-import { BANNER_MIN_HEADER_WIDTH, PageBanner } from "./PageBanner";
 import { FrenchText } from "./FrenchText";
 import { PagePurpose } from "./PagePurpose";
 import { PageAssistantContext } from "./page-assistant";
@@ -85,10 +83,6 @@ export function PageHeader({
   note,
 }: PageHeaderProps) {
   const Heading = headingLevel === 1 ? "h1" : "h3";
-  const [element, headerWidth] = useElementWidth<HTMLElement>(0);
-  // L'image a sa place à côté du titre seulement si l'en-tête est large (EXT-108) : dans la colonne
-  // étroite de Trader, le titre tombait sur deux lignes à côté d'elle (vu le 14/11/2026)
-  const hasRoomForBanner = headerWidth >= BANNER_MIN_HEADER_WIDTH;
   const assistant = useContext(PageAssistantContext);
   const section = useContext(PageSectionContext);
   // Dans l'application, un seul en-tête resserré pour toutes les pages (EXT-242, B.3) ; la partie
@@ -109,7 +103,6 @@ export function PageHeader({
         isEntityTitle={isEntityTitle}
         purpose={purpose}
         note={note}
-        hasImage={!isDataFirst}
       >
         {children}
       </AppPageHeader>
@@ -117,23 +110,15 @@ export function PageHeader({
   }
   return (
     <header
-      ref={element}
       data-page-header=""
-      // Avec un bandeau (application, en-tête de 880 px et plus, EXT-108) : deux colonnes, le titre puis les
-      // actions à gauche, l'image à droite ; sans bandeau, la mise en page ne change pas
       className={classNames(
-        "group/header page-header flex flex-col gap-4 has-[[data-page-banner]]:grid has-[[data-page-banner]]:grid-cols-[minmax(0,1fr)_auto] has-[[data-page-banner]]:items-start has-[[data-page-banner]]:gap-x-10",
+        "group/header page-header flex flex-col gap-4",
         hasActionsBesideFromXl
           ? "xl:flex-row xl:items-end xl:justify-between"
           : "md:flex-row md:items-end md:justify-between",
       )}
     >
-      <div
-        className={classNames(
-          "min-w-0 group-has-[[data-page-banner]]/header:col-start-1 group-has-[[data-page-banner]]/header:row-start-1",
-          hasActionsBesideFromXl ? "xl:flex-1" : "md:flex-1",
-        )}
-      >
+      <div className={classNames("min-w-0", hasActionsBesideFromXl ? "xl:flex-1" : "md:flex-1")}>
         {backLink !== undefined && (
           <div className="mb-3">
             <BackLink to={backLink.to} label={backLink.label} />
@@ -193,7 +178,7 @@ export function PageHeader({
         <div
           data-page-actions=""
           className={classNames(
-            "flex min-w-0 flex-wrap items-end gap-3 group-has-[[data-page-banner]]/header:col-start-1 group-has-[[data-page-banner]]/header:row-start-2 group-has-[[data-page-banner]]/header:max-w-none group-has-[[data-page-banner]]/header:justify-start",
+            "flex min-w-0 flex-wrap items-end gap-3",
             hasActionsBesideFromXl
               ? "xl:max-w-[60%] xl:shrink-0 xl:justify-end"
               : "md:max-w-[60%] md:shrink-0 md:justify-end",
@@ -202,7 +187,6 @@ export function PageHeader({
           {actions}
         </div>
       )}
-      {headingLevel === 1 && hasRoomForBanner && !isDataFirst && <PageBanner />}
     </header>
   );
 }

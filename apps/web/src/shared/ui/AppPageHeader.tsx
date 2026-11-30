@@ -5,7 +5,6 @@ import { classNames } from "@/shared/lib/class-names";
 import { BackLink } from "./BackLink";
 import { Breadcrumb, type Crumb } from "./Breadcrumb";
 import { FrenchText } from "./FrenchText";
-import { HeaderImage } from "./HeaderImage";
 import { type CardIconTone, ICON_TEXT_TONES } from "./icon-tones";
 import { PageDetails } from "./PageDetails";
 import { PagePurpose } from "./PagePurpose";
@@ -15,8 +14,8 @@ import { PagePurpose } from "./PagePurpose";
  * pages, 80 px de haut au plus à 1 366 px. En haut, le lien de retour, le fil d'Ariane quand il
  * mène à une page parente, sinon la rubrique ; puis une seule ligne : icône de 20 px sans carré,
  * titre de 24 px, ⓘ, pastilles (nature des données), et les actions à droite, Dali parmi elles ;
- * dessous, « à quoi sert cette page » en 14 px. L'image de la page, 64 px de haut, à droite sur
- * un grand écran. Les attributs `data-page-*` sont lus par l'audit de la règle n° 1.
+ * dessous, « à quoi sert cette page » en 14 px. Aucune image décorative : une page de travail
+ * n'en a plus (EXT-243, A.2 n° 4, ADR-110). Les attributs `data-page-*` sont lus par l'audit de la règle n° 1.
  */
 export function AppPageHeader({
   title,
@@ -33,7 +32,6 @@ export function AppPageHeader({
   isEntityTitle,
   purpose,
   note,
-  hasImage,
 }: {
   title: ReactNode;
   section: string | null;
@@ -50,7 +48,6 @@ export function AppPageHeader({
   purpose: string | undefined;
   /** Une indication de la page sur la ligne d'objectif (l'heure des cours d'un écran de marché). */
   note?: ReactNode;
-  hasImage: boolean;
 }) {
   // Le fil d'Ariane seulement s'il apporte plus que la rubrique : un lien vers la page parente
   // (résultats d'un stress test, tests publiés : ADR-105 D2, ADR-107 AUD-32)
@@ -105,18 +102,12 @@ export function AppPageHeader({
             </div>
           )}
         </div>
-        {/* La vignette de la page sous le grand écran ; à partir de 1 280 px, la bande de 64 px à droite */}
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-          <PagePurpose
-            className="text-sm [&_img]:size-10 xl:[&_img]:hidden"
-            purpose={purpose}
-            hasImage={hasImage}
-          />
+          <PagePurpose className="text-sm" purpose={purpose} hasImage={false} />
           {note}
         </div>
         {children}
       </div>
-      {hasImage && <HeaderImage />}
     </header>
   );
 }

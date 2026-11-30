@@ -74,8 +74,8 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
       "3. RSI : survente et surachat",
       "4. Momentum",
     ]);
-    expect(await screen.findByLabelText("Début")).toHaveValue("2021-10-26");
-    expect(screen.getByLabelText("Fin")).toHaveValue("2026-10-26");
+    expect(await screen.findByLabelText("Début")).toHaveValue("26/10/2021");
+    expect(screen.getByLabelText("Fin")).toHaveValue("26/10/2026");
     expect(screen.getByText("Aucun backtest affiché")).toBeInTheDocument();
   });
 
@@ -122,14 +122,14 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     await renderAppAt("/strategies");
     // L'historique de l'instrument arrivé : la période se calcule sur lui
     await waitFor(async () => {
-      expect(await screen.findByLabelText("Début")).toHaveValue("2021-10-26");
+      expect(await screen.findByLabelText("Début")).toHaveValue("26/10/2021");
     });
 
     await user.click(screen.getByRole("button", { name: /^Jouer les retournements/ }));
 
     const chosen = screen.getByRole("list", { name: "Stratégies choisies" });
     expect(within(chosen).getAllByRole("listitem")[0]).toHaveTextContent("Achat-conservation");
-    expect(screen.getByLabelText("Début")).toHaveValue("2025-10-26");
+    expect(screen.getByLabelText("Début")).toHaveValue("26/10/2025");
     expect(screen.getByLabelText("Stop-loss (%)")).toHaveValue("5");
     expect(screen.getByLabelText("Take-profit (%)")).toHaveValue("10");
     await user.click(screen.getByRole("button", { name: "Lancer le backtest" }));
@@ -464,7 +464,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     await user.clear(capital);
     await user.type(capital, "50");
     await user.clear(screen.getByLabelText("Fin"));
-    await user.type(screen.getByLabelText("Fin"), "2021-11-01");
+    await user.type(screen.getByLabelText("Fin"), "01112021");
     await user.click(screen.getByRole("button", { name: "Lancer le backtest" }));
 
     expect(await screen.findByText("De 100 à 100 000 000.")).toBeInTheDocument();

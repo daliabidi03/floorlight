@@ -13,6 +13,7 @@ import { parseTableView, useTableState } from "@/shared/lib/table-state";
 import { AdminTable, type AdminTableColumn } from "@/shared/ui/AdminTable";
 import { ActiveFilterChips } from "@/shared/ui/ActiveFilterChips";
 import { ColumnPicker } from "@/shared/ui/ColumnPicker";
+import { DateField } from "@/shared/ui/DateField";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { CardHint } from "@/shared/ui/CardHint";
@@ -251,20 +252,18 @@ export function AuditLogPage() {
             ...audit.actions.map((action) => ({ value: action.code, label: action.label })),
           ]}
         />
-        <TextField
+        <DateField
           label="Du (UTC)"
-          type="date"
           value={filters.from}
-          onChange={(event) => {
-            table.setFilters({ ...filters, from: event.target.value });
+          onValueChange={(from) => {
+            table.setFilters({ ...filters, from });
           }}
         />
-        <TextField
+        <DateField
           label="Au (UTC, inclus)"
-          type="date"
           value={filters.to}
-          onChange={(event) => {
-            table.setFilters({ ...filters, to: event.target.value });
+          onValueChange={(to) => {
+            table.setFilters({ ...filters, to });
           }}
         />
         <TextField
