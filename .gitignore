@@ -3,7 +3,10 @@
 Thumbs.db
 .idea/
 *.iml
-.vscode/
+.vscode/*
+# Réglages partagés du compilateur Java de l'éditeur (ADR-110 P1)
+!.vscode/settings.json
+!.vscode/org.eclipse.jdt.core.prefs
 
 # Sauvegardes de la base (ADR-031) : données personnelles, jamais versionnées
 backups/

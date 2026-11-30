@@ -6,8 +6,6 @@ import io.micrometer.core.instrument.Timer;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
@@ -32,7 +30,6 @@ import tn.esprit.floorlight.market.domain.QuoteThrottle;
 class QuoteRelay {
 
     static final Duration MINIMUM_INTERVAL = Duration.ofMillis(250);
-    private static final Logger LOGGER = LoggerFactory.getLogger(QuoteRelay.class);
 
     private final QuoteCache cache;
     private final QuoteBroadcast broadcast;

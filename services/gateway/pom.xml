@@ -104,4 +104,26 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- task lint:java (ADR-110 P3) : un type brut ou une conversion non vérifiée arrête la compilation -->
+        <profile>
+            <id>avertissements</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <showWarnings>true</showWarnings>
+                            <compilerArgs combine.children="append">
+                                <arg>-Xlint:rawtypes,unchecked</arg>
+                                <arg>-Werror</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

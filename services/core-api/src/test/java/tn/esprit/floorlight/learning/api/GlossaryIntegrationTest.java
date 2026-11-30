@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -38,6 +39,14 @@ class GlossaryIntegrationTest {
         return jsonMapper.readTree(result.getResponse().getContentAsByteArray()).get("terms");
     }
 
+    /** La fiche d'un code ; le test échoue en le nommant si elle manque. */
+    private JsonNode term(String code) {
+        return StreamSupport.stream(terms().spliterator(), false)
+                .filter(term -> term.get("code").asString().equals(code))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("fiche absente du glossaire : " + code));
+    }
+
     @Test
     void theGlossaryIsReadableWithoutAnAccountAndCanBeCached() {
         MvcTestResult result = mockMvc.get().uri("/api/v1/glossary").exchange();
@@ -62,24 +71,14 @@ class GlossaryIntegrationTest {
 
     @Test
     void aCalculatedValueSaysHowWhatFromWhereAndAgainstWhichStandard() {
-        JsonNode zScore = null;
-        JsonNode sector = null;
-        for (JsonNode term : terms()) {
-            if (term.get("code").asString().equals("z-score")) {
-                zScore = term;
-            }
-            if (term.get("code").asString().equals("isin")) {
-                sector = term;
-            }
-        }
+        JsonNode zScore = term("z-score");
+        JsonNode sector = term("isin");
 
         // EXT-73 : comment on l'obtient, sur quelles données, d'où elles viennent, selon quelle norme
-        assertThat(zScore).isNotNull();
         assertThat(zScore.get("method").asString()).contains("60 rendements");
         assertThat(zScore.get("data").asString()).isNotBlank();
         assertThat(zScore.get("source").asString()).contains("ai-service");
         assertThat(zScore.get("standard").asString()).contains("F-AI-07");
-        assertThat(sector).isNotNull();
         assertThat(sector.get("standard").asString()).contains("ISO 6166");
     }
 
@@ -90,20 +89,12 @@ class GlossaryIntegrationTest {
     @Test
     void everyTermSaysHowWhatFromWhereAndAgainstWhichStandard() {
         List<String> incomplete = new ArrayList<>();
-        JsonNode shap = null;
-        JsonNode lime = null;
         for (JsonNode term : terms()) {
             String code = term.get("code").asString();
             for (String answer : List.of("method", "data", "source", "standard")) {
                 if (term.get(answer).isNull() || term.get(answer).asString().isBlank()) {
                     incomplete.add(code + "." + answer);
                 }
-            }
-            if (code.equals("shap-value")) {
-                shap = term;
-            }
-            if (code.equals("lime")) {
-                lime = term;
             }
         }
 
@@ -118,9 +109,9 @@ class GlossaryIntegrationTest {
             }
         }
         assertThat(technical).isEmpty();
-        assertThat(shap).isNotNull();
+        JsonNode shap = term("shap-value");
         assertThat(shap.get("standard").asString()).contains("Lundberg", "NeurIPS", "F-AI-05");
-        assertThat(lime).isNotNull();
+        JsonNode lime = term("lime");
         assertThat(lime.get("standard").asString()).contains("Ribeiro", "KDD", "F-AI-05");
     }
 

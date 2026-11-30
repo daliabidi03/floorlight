@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -212,14 +213,12 @@ class LearningContentIntegrationTest {
             assertThat(advancedSlugs(learner).getLast()).isEqualTo(slug);
 
             // Suivi des apprenants : le formateur voit l'élève sous son pseudonyme, et sa progression
-            JsonNode followed = null;
-            for (JsonNode candidate :
-                    api.body(api.get("/api/v1/learners", instructor)).get("learners")) {
-                if (candidate.get("displayName").asString().equals(learnerName)) {
-                    followed = candidate;
-                }
-            }
-            assertThat(followed).isNotNull();
+            JsonNode learners =
+                    api.body(api.get("/api/v1/learners", instructor)).get("learners");
+            JsonNode followed = StreamSupport.stream(learners.spliterator(), false)
+                    .filter(candidate -> candidate.get("displayName").asString().equals(learnerName))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("élève absent du suivi : " + learnerName));
             assertThat(followed.get("lessonsRead").asInt()).isEqualTo(1);
             assertThat(followed.has("email")).isFalse();
             String learnerId = followed.get("userId").asString();

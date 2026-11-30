@@ -51,23 +51,30 @@ public class TestcontainersConfiguration {
     /**
      * Comme sur la plateforme (ADR-018) : suivi des requêtes chargé au démarrage, extension créée par
      * le même fichier que la base de Docker. {@code fsync=off} : la commande par défaut de
-     * Testcontainers, gardée pour la vitesse des tests.
+     * Testcontainers, gardée pour la vitesse des tests. Le conteneur est arrêté par Spring à la
+     * fermeture du contexte de test.
      */
-    @Bean
+    @Bean(destroyMethod = "stop")
     @ServiceConnection
     PostgreSQLContainer postgresContainer() {
-        return new PostgreSQLContainer(DockerImageName.parse(POSTGRES_IMAGE))
-                .withCommand("postgres", "-c", "fsync=off", "-c", "shared_preload_libraries=pg_stat_statements")
+        PostgreSQLContainer postgres = new PostgreSQLContainer(DockerImageName.parse(POSTGRES_IMAGE));
+        postgres.withCommand("postgres", "-c", "fsync=off", "-c", "shared_preload_libraries=pg_stat_statements")
                 .withCopyFileToContainer(
                         MountableFile.forHostPath(QUERY_TRACKING_SCRIPT),
                         "/docker-entrypoint-initdb.d/02-suivi-des-requetes.sql");
+        return postgres;
     }
 
-    /** Cotations publiées par market-engine (ADR-002 D5) : les tests y publient eux-mêmes. */
-    @Bean
+    /**
+     * Cotations publiées par market-engine (ADR-002 D5) : les tests y publient eux-mêmes. Arrêté par
+     * Spring à la fermeture du contexte de test.
+     */
+    @Bean(destroyMethod = "stop")
     @ServiceConnection(name = "redis")
     GenericContainer<?> redisContainer() {
-        return new GenericContainer<>(DockerImageName.parse(REDIS_IMAGE)).withExposedPorts(REDIS_PORT);
+        GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse(REDIS_IMAGE));
+        redis.withExposedPorts(REDIS_PORT);
+        return redis;
     }
 
     /** Les e-mails sont enregistrés en mémoire au lieu d'être envoyés. */
