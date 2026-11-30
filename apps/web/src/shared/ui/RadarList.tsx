@@ -41,7 +41,7 @@ export function RadarList({ events, now }: { events: RadarEventResponse[]; now?:
           >
             <Link
               to={line.to}
-              className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-3 py-1 text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-3 py-1 text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span
                 className={classNames(
@@ -52,12 +52,16 @@ export function RadarList({ events, now }: { events: RadarEventResponse[]; now?:
                 <Icon size={14} aria-hidden="true" />
                 <span className="sr-only">{label} :</span>
               </span>
+              {/* Rien n'est coupé : une phrase longue passe à la ligne (EXT-243). L'actif suit le
+                  « pourquoi », pour laisser toute la largeur à ce qui s'est passé */}
               <span className="min-w-0">
-                <span className="block truncate text-sm font-medium">{line.what}</span>
-                <span className="mt-0.5 block truncate text-xs text-text-muted">{line.why}</span>
-              </span>
-              <span className="rounded-field border border-border px-1.5 py-0.5 font-numeric text-xs whitespace-nowrap text-text-muted">
-                {line.subject}
+                <span className="block text-sm font-medium break-words">{line.what}</span>
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-text-muted">
+                  <span className="min-w-0 break-words">{line.why}</span>
+                  <span className="rounded-field border border-border px-1.5 font-numeric whitespace-nowrap">
+                    {line.subject}
+                  </span>
+                </span>
               </span>
             </Link>
           </li>

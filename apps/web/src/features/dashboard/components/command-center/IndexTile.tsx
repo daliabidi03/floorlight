@@ -40,7 +40,8 @@ export function IndexTile({
           <span className="whitespace-nowrap">{placeState}</span>
         )}
       </div>
-      <p className="truncate font-numeric text-base leading-tight font-medium text-text sm:text-xl">
+      {/* Jamais coupée : la valeur garde sa taille où quatre tuiles tiennent sur une ligne (EXT-243) */}
+      <p className="font-numeric text-base leading-tight font-medium whitespace-nowrap text-text sm:text-lg xl:text-xl">
         {value === null ? "—" : formatNumber(value)}
         <span className="ml-1 text-xs text-text-muted">pts</span>
       </p>

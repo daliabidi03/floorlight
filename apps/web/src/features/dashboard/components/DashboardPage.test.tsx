@@ -742,9 +742,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
     // L'objectif dit ce que fait un superviseur ici, pas « votre argent »
-    expect(
-      screen.getByText("Vérifier la santé de la plateforme, puis le portefeuille d'exemple."),
-    ).toBeVisible();
+    expect(screen.getByText("Les marchés et la santé de la plateforme.")).toBeVisible();
     const glance = await screen.findByRole("region", { name: "En un coup d'œil" });
     expect(await within(glance).findByText("1/1")).toBeVisible();
     expect(await within(glance).findByText("62 exécutés, 0 refusés.")).toBeVisible();
