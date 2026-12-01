@@ -1,3 +1,5 @@
+import { ChevronRight } from "lucide-react";
+
 import { PageHeader } from "@/shared/ui/PageHeader";
 
 import { DaliChat } from "./DaliChat";
@@ -34,14 +36,23 @@ export function DaliPage() {
           <DaliChat isFullPage />
         </section>
         <aside aria-label="Ce que Dali sait faire" className="flex flex-col gap-4 text-sm">
-          <div className="flex flex-col gap-2">
-            <h2 className="font-medium text-text">Ce qu&apos;il sait faire</h2>
-            <ul className="flex list-disc flex-col gap-1.5 pl-5 text-text-muted">
+          {/* Les questions proposées le montrent déjà : la liste est repliée (EXT-243, 120 mots au
+              premier écran) ; ce qu'il ne fait jamais reste toujours visible */}
+          <details className="group">
+            <summary className="inline-flex min-h-6 cursor-pointer items-center gap-1 font-medium text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <ChevronRight
+                size={16}
+                aria-hidden="true"
+                className="transition-transform group-open:rotate-90 motion-reduce:transition-none"
+              />
+              Ce qu&apos;il fait
+            </summary>
+            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-text-muted">
               {CAN.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          </div>
+          </details>
           <div className="flex flex-col gap-2">
             <h2 className="font-medium text-text">Ce qu&apos;il ne fait jamais</h2>
             <ul className="flex list-disc flex-col gap-1.5 pl-5 text-text-muted">

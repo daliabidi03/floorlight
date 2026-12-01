@@ -57,7 +57,7 @@ function servicesReading(supervision: SupervisionResponse | null): AdminReading 
       services.length === 0 ? NOT_KNOWN : `${services.length - down.length}/${services.length}`,
     detail:
       services.length === 0
-        ? "Mesures indisponibles pour le moment."
+        ? "Mesures indisponibles."
         : down.length === 0
           ? "Tous répondent."
           : `Ne répond pas : ${down.map((service) => service.job).join(", ")}.`,
@@ -72,7 +72,7 @@ function sourcesReading(problems: SourceProblem[]): AdminReading {
     key: "sources",
     label: "Sources à revoir",
     value: formatPlainNumber(problems.length),
-    detail: problems.length === 0 ? "Toutes sont à jour." : "En retard ou en panne.",
+    detail: problems.length === 0 ? "Toutes à jour." : "En retard ou en panne.",
     tone: problems.length === 0 ? "good" : "warning",
     code: "data-source-state",
     action: { label: "Voir les sources", to: "/admin/market-data" },
@@ -126,7 +126,7 @@ function errorsReading(supervision: SupervisionResponse | null): AdminReading {
     value: worst === null ? NOT_KNOWN : formatPercent(worst.ratio, 2).replace("+", ""),
     detail:
       worst === null
-        ? "Mesures indisponibles pour le moment."
+        ? "Mesures indisponibles."
         : worst.ratio === 0
           ? "Aucune sur 5 minutes."
           : `Le plus touché : ${worst.job}, sur 5 minutes.`,

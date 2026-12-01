@@ -29,14 +29,15 @@ LAST_DAY = date(2026, 11, 27)
 def item(
     symbol: str, change_ratio: float | None, closes: list[float] | None = None
 ) -> OverviewItem:
+    series = closes or []
     points = [
         OverviewPoint(
             datetime.combine(
-                LAST_DAY - timedelta(days=len(closes) - 1 - index), datetime.min.time(), UTC
+                LAST_DAY - timedelta(days=len(series) - 1 - index), datetime.min.time(), UTC
             ),
             close,
         )
-        for index, close in enumerate(closes or [])
+        for index, close in enumerate(series)
     ]
     return OverviewItem(
         symbol=symbol,
