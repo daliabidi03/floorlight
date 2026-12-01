@@ -90,7 +90,7 @@ function PositionCurve({ active }: { active: ActivePortfolioResponse }) {
       <svg
         viewBox={`0 0 ${String(CURVE_WIDTH)} ${String(CURVE_HEIGHT)}`}
         preserveAspectRatio="none"
-        className="h-12 w-full"
+        className="h-10 w-full"
         role="img"
         aria-label={`Valeur du portefeuille depuis le ${formatDate(curves.since)}, face au ${benchmarkName} ramené au même départ.`}
       >
@@ -189,7 +189,7 @@ export function PositionZone({
   return (
     <section
       aria-labelledby="zone-position"
-      className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface-2 px-5 pt-4 pb-3 lg:col-span-4"
+      className="flex min-w-0 flex-col gap-2.5 rounded-card border border-border bg-surface-2 px-5 pt-4 pb-3 lg:col-span-4"
     >
       <ZoneHeading id="zone-position" title="Votre position">
         {active !== null && (

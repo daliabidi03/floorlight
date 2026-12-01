@@ -61,7 +61,7 @@ function Tile({
         <span className="section-label text-accent-text">{section}</span>
         {isExample && <DataBadge kind="example" />}
       </span>
-      <span aria-hidden="true" className="block h-6">
+      <span aria-hidden="true" className="block h-5">
         {children}
       </span>
       <span className="truncate text-sm leading-tight font-medium">{title}</span>
