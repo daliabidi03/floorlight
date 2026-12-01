@@ -105,10 +105,8 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
       { "GET /api/v1/risk-lab/stress-tests": stressTests },
     );
 
-    const space = await screen.findByRole("button", {
-      name: "Vos stress tests : banques, scénarios et simulations",
-    });
-    expect(screen.getByRole("region", { name: "Radar" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Radar" })).toBeInTheDocument();
+    const space = screen.getByRole("button", { name: "Vos stress tests" });
     expect(stressTests).not.toHaveBeenCalled();
 
     await userEvent.click(space);

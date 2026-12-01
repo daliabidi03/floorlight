@@ -132,7 +132,7 @@ const JOURNEYS: RoleJourney[] = [
       "/admin/users",
     ],
     block: "Progression par parcours",
-    space: "Votre classe : apprenants, concours et leçons",
+    space: "Votre classe",
     // La zone propre à l'apprenant du Command Center (EXT-243)
     absent: "Votre prochaine étape",
   },
@@ -162,7 +162,7 @@ const JOURNEYS: RoleJourney[] = [
     ],
     // EXT-204 : la carte banques × scénarios remplace la liste du dernier test
     block: "Banques × scénarios",
-    space: "Vos stress tests : banques, scénarios et simulations",
+    space: "Vos stress tests",
     absent: "Progression par parcours",
   },
   {
@@ -171,7 +171,7 @@ const JOURNEYS: RoleJourney[] = [
     menu: ADMIN_MENU,
     forbidden: [],
     block: "Qui utilise la plateforme ?",
-    space: "La plateforme : usage, services, sources et journal",
+    space: "Supervision et usage",
     absent: "Progression par parcours",
   },
 ];

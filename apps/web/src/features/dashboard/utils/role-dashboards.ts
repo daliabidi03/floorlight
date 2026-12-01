@@ -73,9 +73,9 @@ export function quickActionsOf(
  * l'ouverture, pour que le premier affichage garde 8 requêtes au plus (EXT-243, B.7 et B.8).
  */
 export const ROLE_SPACES: Record<Exclude<DashboardRole, "TRADER">, string> = {
-  ADMIN: "La plateforme : usage, services, sources et journal",
-  INSTRUCTOR: "Votre classe : apprenants, concours et leçons",
-  ANALYST: "Vos stress tests : banques, scénarios et simulations",
+  ADMIN: "Supervision et usage",
+  INSTRUCTOR: "Votre classe",
+  ANALYST: "Vos stress tests",
 };
 
 /** Les questions auxquelles répond chaque tableau de bord, dans l'ordre de la page. */
