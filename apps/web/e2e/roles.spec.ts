@@ -36,6 +36,8 @@ interface RoleJourney {
   block: string;
   /** Un bloc d'un autre rôle, qui ne doit pas apparaître. */
   absent: string;
+  /** Un bloc propre à ce rôle dans la vue détaillée (`?vue=detail`, EXT-243, ADR-110 B1). */
+  detailBlock?: string;
 }
 
 const ADMIN_MENU = [
@@ -97,8 +99,10 @@ const JOURNEYS: RoleJourney[] = [
       "/admin/users",
       "/admin/role-preview",
     ],
-    block: "Où en suis-je ?",
+    // Le Command Center (EXT-243) : sa prochaine étape ; « Où en suis-je ? » est dans la vue détaillée
+    block: "Votre prochaine étape",
     absent: "Progression par parcours",
+    detailBlock: "Où en suis-je ?",
   },
   {
     role: "formateur",
@@ -123,7 +127,8 @@ const JOURNEYS: RoleJourney[] = [
       "/admin/users",
     ],
     block: "Progression par parcours",
-    absent: "Où en suis-je ?",
+    // La zone propre à l'apprenant du Command Center (EXT-243)
+    absent: "Votre prochaine étape",
   },
   {
     role: "analyste",
@@ -241,6 +246,13 @@ test.describe("Chaque rôle, ni plus ni moins (plateforme réelle)", () => {
         timeout: 30_000,
       });
       await expect(page.getByRole("heading", { name: journey.absent })).toHaveCount(0);
+      if (journey.detailBlock !== undefined) {
+        await page.goto("/dashboard?vue=detail");
+        await expect(page.getByRole("heading", { name: journey.detailBlock })).toBeVisible({
+          timeout: 30_000,
+        });
+        await page.waitForLoadState("networkidle");
+      }
 
       // Chaque adresse interdite, tapée à la main
       for (const path of journey.forbidden) {

@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
 
 import { classNames } from "@/shared/lib/class-names";
@@ -52,6 +53,15 @@ export function AdminBriefing() {
             <dt className="flex items-center gap-1 text-sm text-text-muted">
               {reading.label}
               <InfoBubble code={reading.code} label={reading.label} />
+              {/* Le chemin vers l'écran où agir, en icône : le relevé garde ses mots (EXT-243, B.8) */}
+              <Link
+                to={reading.action.to}
+                aria-label={reading.action.label}
+                title={reading.action.label}
+                className="ml-auto inline-flex size-6 shrink-0 items-center justify-center rounded-field text-accent-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
             </dt>
             <dd
               className={classNames(
@@ -62,14 +72,6 @@ export function AdminBriefing() {
               {reading.value}
             </dd>
             <dd className="min-h-10 text-sm text-text-muted">{reading.detail}</dd>
-            <dd>
-              <Link
-                to={reading.action.to}
-                className="text-sm font-medium text-accent-text underline-offset-4 hover:underline"
-              >
-                {reading.action.label}
-              </Link>
-            </dd>
           </div>
         ))}
       </dl>

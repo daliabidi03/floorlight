@@ -100,9 +100,13 @@ export function DaliChat({ isFullPage = false }: { isFullPage?: boolean }) {
             )}
           </div>
         </div>
-        <p className="text-xs text-text-muted">
-          Il répond avec les contenus du site, sources citées ; jamais de conseil en investissement.
-        </p>
+        {/* En plein écran, l'objectif de la page et « Ce qu'il ne fait jamais » le disent déjà */}
+        {!isFullPage && (
+          <p className="text-xs text-text-muted">
+            Il répond avec les contenus du site, sources citées ; jamais de conseil en
+            investissement.
+          </p>
+        )}
       </header>
       {isListing ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-3">

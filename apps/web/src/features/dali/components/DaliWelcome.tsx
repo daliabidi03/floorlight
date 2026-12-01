@@ -29,7 +29,13 @@ export function DaliWelcome({ onAsk }: { onAsk: (question: string) => void }) {
               <Skeleton className="h-9 w-full" />
             </div>
           ) : (
-            <ul aria-label="Questions proposées" className="flex flex-col gap-2">
+            // Des questions écrites et vérifiées dans core-api : un contenu, comme les réponses d'un
+            // quiz, pas un libellé de l'interface (règle 1, ADR-065)
+            <ul
+              data-audit-content=""
+              aria-label="Questions proposées"
+              className="flex flex-col gap-2"
+            >
               {questions.map((question) => (
                 <li key={question}>
                   <button
