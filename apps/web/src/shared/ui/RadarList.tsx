@@ -41,7 +41,7 @@ export function RadarList({ events, now }: { events: RadarEventResponse[]; now?:
           >
             <Link
               to={line.to}
-              className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-3 py-1 text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-3 py-1 text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span
                 className={classNames(
@@ -52,12 +52,25 @@ export function RadarList({ events, now }: { events: RadarEventResponse[]; now?:
                 <Icon size={14} aria-hidden="true" />
                 <span className="sr-only">{label} :</span>
               </span>
+              {/* Une ligne par fait, pour que le Radar tienne dans l'écran : un titre d'actualité
+                  long est raccourci, son texte entier dans l'infobulle et dans le nom du lien
+                  (data-truncatable, règle 1), le texte dans son cadre. L'actif suit le « pourquoi » : il ne recouvre rien */}
               <span className="min-w-0">
-                <span className="block truncate text-sm font-medium">{line.what}</span>
-                <span className="mt-0.5 block truncate text-xs text-text-muted">{line.why}</span>
-              </span>
-              <span className="rounded-field border border-border px-1.5 py-0.5 font-numeric text-xs whitespace-nowrap text-text-muted">
-                {line.subject}
+                <span
+                  data-truncatable=""
+                  title={line.what}
+                  className="block truncate text-sm font-medium"
+                >
+                  <span>{line.what}</span>
+                </span>
+                <span className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-text-muted">
+                  <span data-truncatable="" title={line.why} className="min-w-0 truncate">
+                    <span>{line.why}</span>
+                  </span>
+                  <span className="shrink-0 rounded-field border border-border px-1.5 font-numeric whitespace-nowrap">
+                    {line.subject}
+                  </span>
+                </span>
               </span>
             </Link>
           </li>

@@ -267,8 +267,9 @@ test.describe("mêmes chiffres partout", () => {
     expect(Math.abs(cash + invested - total)).toBeLessThanOrEqual(CENT);
 
     // D'un écran à l'autre, seul le cours a pu bouger
-    // Le tableau de bord (EXT-89) : « Valeur du portefeuille », en très grand
-    await page.goto("/dashboard");
+    // Le tableau de bord (EXT-89) : « Valeur du portefeuille », en très grand, dans la vue détaillée
+    // (EXT-243, ADR-110 B1)
+    await page.goto("/dashboard?vue=detail");
     // La courbe est lue à l'approche (AUD-13, EXT-241)
     await revealDeferredSections(page);
     await expect(page.getByText(/^Valeur du portefeuille/).first()).toBeVisible();
