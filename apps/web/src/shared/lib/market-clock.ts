@@ -62,28 +62,55 @@ export function regionOf(timeZone: string): MarketRegion | null {
   return null;
 }
 
+/**
+ * Construire un formateur `Intl` coûte cher (le fuseau se charge à chaque fois) : la frise en
+ * construisait quatre par séance, sur trois jours et chaque place, soit plus de 300 par affichage,
+ * et le premier écran du tableau de bord restait bloqué plus de 200 ms. Un formateur par fuseau est
+ * gardé et resservi : le résultat est le même.
+ */
+const DAY_FORMATS = new Map<string, Intl.DateTimeFormat>();
+const WALL_CLOCK_FORMATS = new Map<string, Intl.DateTimeFormat>();
+
+function dayFormatOf(timeZone: string): Intl.DateTimeFormat {
+  let format = DAY_FORMATS.get(timeZone);
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    DAY_FORMATS.set(timeZone, format);
+  }
+  return format;
+}
+
+function wallClockFormatOf(timeZone: string): Intl.DateTimeFormat {
+  let format = WALL_CLOCK_FORMATS.get(timeZone);
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    WALL_CLOCK_FORMATS.set(timeZone, format);
+  }
+  return format;
+}
+
 /** Le jour (« 2026-11-30 ») d'un instant dans un fuseau. */
 export function dayIn(at: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(at);
+  return dayFormatOf(timeZone).format(at);
 }
 
 /** L'écart (ms) d'un fuseau à UTC, à un instant donné : +1 h à Paris l'hiver. */
 function offsetMs(at: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(at);
+  const parts = wallClockFormatOf(timeZone).formatToParts(at);
   const value = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find((part) => part.type === type)?.value ?? "0");
   const asUtc = Date.UTC(

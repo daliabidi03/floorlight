@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   formatClock,
@@ -143,5 +143,30 @@ describe("fuseau d'une heure affichée (EXT-196)", () => {
     expect(formatTimeZoneName("Asia/Almaty", winter)).toBe("UTC+5, heure du Kazakhstan");
     expect(formatTimeZoneName("Europe/London", winter)).toBe("UTC, heure : Royaume-Uni");
     expect(formatTimeZoneName("UTC", winter)).toBe("UTC");
+  });
+});
+
+describe("Formateurs resservis (EXT-243, Lighthouse du 01/12/2026)", () => {
+  it("écrire cent nombres, pourcentages et fuseaux ne construit aucun nouveau formateur", () => {
+    // Le premier écran du tableau de bord construisait un formateur par nombre écrit : le fil
+    // principal restait bloqué, et Lighthouse passait de 90 à 82
+    const at = new Date("2026-11-30T12:00:00Z");
+    formatNumber(1);
+    formatPercent(0.01, 2);
+    formatTimeZoneName("Europe/Paris", at);
+    const numberFormats = vi.spyOn(Intl, "NumberFormat");
+    const dateTimeFormats = vi.spyOn(Intl, "DateTimeFormat");
+
+    for (let index = 0; index < 100; index += 1) {
+      formatNumber(index);
+      formatPercent(index / 1000, 2);
+      formatTimeZoneName("Europe/Paris", at);
+    }
+
+    expect(numberFormats).not.toHaveBeenCalled();
+    expect(dateTimeFormats).not.toHaveBeenCalled();
+    expect(normalizeSpaces(formatNumber(1234.5))).toBe("1 234,50");
+    numberFormats.mockRestore();
+    dateTimeFormats.mockRestore();
   });
 });

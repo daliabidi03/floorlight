@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { MarketResponse } from "@/shared/lib/api/generated/market-engine";
 
@@ -120,5 +120,29 @@ describe("Horloge des places (EXT-243, B.2)", () => {
     );
 
     expect(timelines.every((timeline) => timeline.segments.length === 0)).toBe(true);
+  });
+
+  it("un formateur par fuseau, pas un par séance : la frise de 40 places se calcule sans bloquer l'écran", () => {
+    // Le tableau de bord du 01/12/2026 : 4 formateurs construits par séance, sur trois jours et
+    // chaque place, bloquaient le fil principal 216 ms au premier affichage (Lighthouse 82 au lieu de 90)
+    const zones = ["America/New_York", "Europe/Paris", "Asia/Tokyo", "Africa/Tunis"];
+    const markets = Array.from({ length: 40 }, (_, index) =>
+      market(
+        `M${String(index)}`,
+        zones[index % zones.length] ?? "UTC",
+        `Place ${String(index)}`,
+        "09:00",
+        "17:00",
+      ),
+    );
+    // Une première frise met en place les formateurs des quatre fuseaux et de l'utilisateur
+    regionTimelines(markets, new Date("2026-11-30T14:00:00Z"), "Europe/Paris");
+    const constructions = vi.spyOn(Intl, "DateTimeFormat");
+
+    regionTimelines(markets, new Date("2026-11-30T14:01:00Z"), "Europe/Paris");
+    minuteOfDay(new Date("2026-11-30T14:01:00Z"), "Europe/Paris");
+
+    expect(constructions).not.toHaveBeenCalled();
+    constructions.mockRestore();
   });
 });
