@@ -65,7 +65,10 @@ function Tile({
         {children}
       </span>
       <span className="truncate text-sm leading-tight font-medium">{title}</span>
-      <span className="line-clamp-2 text-xs text-text-muted">{meta}</span>
+      {/* Une ligne, comme le titre : la phrase entière reste dans l'infobulle (EXT-243) */}
+      <span data-truncatable="" title={meta} className="truncate text-xs text-text-muted">
+        <span>{meta}</span>
+      </span>
     </Link>
   );
 }

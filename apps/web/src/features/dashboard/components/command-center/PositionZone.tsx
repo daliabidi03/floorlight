@@ -198,7 +198,9 @@ export function PositionZone({
           </Link>
         )}
       </ZoneHeading>
-      {active !== null && <PositionNature active={active} />}
+      {active !== null && (
+        <PositionNature active={active} position={position} onChoosePortfolio={onChoosePortfolio} />
+      )}
       {active === null ? (
         <div className="flex flex-1 flex-col items-start justify-center gap-3">
           <p className="text-sm text-text-muted">
@@ -207,11 +209,7 @@ export function PositionZone({
           <ButtonLink to="/portfolios">Ouvrir un portefeuille</ButtonLink>
         </div>
       ) : (
-        <PositionFigures
-          active={active}
-          position={position}
-          onChoosePortfolio={onChoosePortfolio}
-        />
+        <PositionFigures active={active} />
       )}
     </section>
   );
@@ -219,26 +217,11 @@ export function PositionZone({
 
 /**
  * La nature des chiffres de la zone (relecture n° 2) : l'argent est toujours virtuel ; la courbe et
- * la VaR disent aussi quand leurs cours sont simulés, rejoués ou synthétiques.
+ * la VaR disent aussi quand leurs cours sont simulés, rejoués ou synthétiques. Le choix du
+ * portefeuille est sur la même ligne, son libellé lu seulement par les lecteurs d'écran : les cinq
+ * zones de l'apprenant tiennent ainsi dans un écran de 1 440 × 900 (EXT-243).
  */
-function PositionNature({ active }: { active: ActivePortfolioResponse }) {
-  const kinds = new Set([
-    ...natureKindsOf(active.marketMode, active.hasSyntheticHistory),
-    ...(active.valueAtRisk === null
-      ? []
-      : natureKindsOf(active.valueAtRisk.marketMode, active.valueAtRisk.hasSyntheticHistory)),
-  ]);
-  return (
-    <p className="-mt-1.5 flex flex-wrap gap-1.5">
-      <DataBadge kind="simulated-execution" />
-      {[...kinds].map((kind) => (
-        <DataBadge key={kind} kind={kind} />
-      ))}
-    </p>
-  );
-}
-
-function PositionFigures({
+function PositionNature({
   active,
   position,
   onChoosePortfolio,
@@ -247,14 +230,25 @@ function PositionFigures({
   position: PositionZoneResponse;
   onChoosePortfolio: (portfolioId: string) => void;
 }) {
-  const currency = active.portfolio.referenceCurrency;
-  const change = active.dayChange;
-  const trend = change === null ? "flat" : trendOf(change.simpleReturn);
+  const kinds = new Set([
+    ...natureKindsOf(active.marketMode, active.hasSyntheticHistory),
+    ...(active.valueAtRisk === null
+      ? []
+      : natureKindsOf(active.valueAtRisk.marketMode, active.valueAtRisk.hasSyntheticHistory)),
+  ]);
   return (
-    <>
+    <div className="-mt-1.5 flex flex-wrap items-center gap-1.5">
+      <p className="flex flex-wrap gap-1.5">
+        <DataBadge kind="simulated-execution" />
+        {[...kinds].map((kind) => (
+          <DataBadge key={kind} kind={kind} />
+        ))}
+      </p>
       {position.portfolios.length > 1 && (
         <SelectField
           label="Portefeuille affiché"
+          isLabelHidden
+          className="min-w-0 flex-1 basis-40"
           value={active.portfolio.id}
           onChange={(event) => {
             onChoosePortfolio(event.target.value);
@@ -262,6 +256,16 @@ function PositionFigures({
           options={position.portfolios.map((choice) => ({ value: choice.id, label: choice.name }))}
         />
       )}
+    </div>
+  );
+}
+
+function PositionFigures({ active }: { active: ActivePortfolioResponse }) {
+  const currency = active.portfolio.referenceCurrency;
+  const change = active.dayChange;
+  const trend = change === null ? "flat" : trendOf(change.simpleReturn);
+  return (
+    <>
       <div>
         <p className="text-xs text-text-muted">Valeur du portefeuille</p>
         <p className="font-numeric text-[2.5rem] leading-none font-medium tracking-tight text-text">

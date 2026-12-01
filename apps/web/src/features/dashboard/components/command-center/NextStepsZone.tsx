@@ -28,7 +28,7 @@ export function NextStepsZone({ steps }: { steps: NextStepResponse[] }) {
           <li key={line.to} className="border-t border-hairline first:border-t-0">
             <Link
               to={line.to}
-              className="flex items-center gap-3 py-1 text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="flex items-center gap-3 py-0.5 text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span aria-hidden="true" className="w-5 font-numeric text-xs text-gain-text">
                 {String(index + 1).padStart(2, "0")}
