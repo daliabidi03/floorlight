@@ -68,6 +68,16 @@ export function quickActionsOf(
   }
 }
 
+/**
+ * Au Command Center, l'espace propre à chaque rôle, replié sous le Pouls et le Radar : il se lit à
+ * l'ouverture, pour que le premier affichage garde 8 requêtes au plus (EXT-243, B.7 et B.8).
+ */
+export const ROLE_SPACES: Record<Exclude<DashboardRole, "TRADER">, string> = {
+  ADMIN: "La plateforme : usage, services, sources et journal",
+  INSTRUCTOR: "Votre classe : apprenants, concours et leçons",
+  ANALYST: "Vos stress tests : banques, scénarios et simulations",
+};
+
 /** Les questions auxquelles répond chaque tableau de bord, dans l'ordre de la page. */
 export const ROLE_BLOCKS: Record<DashboardRole, string[]> = {
   TRADER: [

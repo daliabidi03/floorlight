@@ -1,4 +1,5 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -17,11 +18,16 @@ const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS 
 const ANALYST = fakeAccount({ roles: ["ANALYST"], permissions: ANALYST_PERMISSIONS });
 const ROUTE = "GET /api/v1/dashboard/command-center";
 
-async function openCommandCenter(account: typeof TRADER, handler: FakeHandler) {
+async function openCommandCenter(
+  account: typeof TRADER,
+  handler: FakeHandler,
+  roleHandlers: Record<string, FakeHandler> = {},
+) {
   stubPlatform({
     ...sessionHandlers(account),
     ...marketHandlers(),
     ...quoteHandlers(),
+    ...roleHandlers,
     [ROUTE]: handler,
   });
   await renderAppAt("/dashboard");
@@ -89,5 +95,25 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
     expect(await screen.findByRole("region", { name: "Pouls des marchés" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Radar" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Votre position" })).toBeNull();
+  });
+
+  it("l'espace propre au rôle reste replié : rien n'en est lu avant l'ouverture (8 requêtes au plus)", async () => {
+    const stressTests = vi.fn<FakeHandler>(() => jsonResponse(200, []));
+    await openCommandCenter(
+      ANALYST,
+      () => jsonResponse(200, fakeCommandCenter({ position: null, nextSteps: [] })),
+      { "GET /api/v1/risk-lab/stress-tests": stressTests },
+    );
+
+    const space = await screen.findByRole("button", {
+      name: "Vos stress tests : banques, scénarios et simulations",
+    });
+    expect(screen.getByRole("region", { name: "Radar" })).toBeInTheDocument();
+    expect(stressTests).not.toHaveBeenCalled();
+
+    await userEvent.click(space);
+    await waitFor(() => {
+      expect(stressTests).toHaveBeenCalled();
+    });
   });
 });

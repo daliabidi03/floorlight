@@ -17,7 +17,7 @@ import { Tabs } from "@/shared/ui/Tabs";
 import { useLearnerJourney } from "../hooks/useLearnerJourney";
 import type { WidgetCode } from "../utils/dashboard-layout";
 import { dashboardRoleOf, firstNameOf } from "../utils/dashboard-role";
-import { quickActionsOf, ROLE_PURPOSES } from "../utils/role-dashboards";
+import { quickActionsOf, ROLE_PURPOSES, ROLE_SPACES } from "../utils/role-dashboards";
 import { AdminBriefing } from "./AdminBriefing";
 import { AdminOverview } from "./AdminOverview";
 import { AnalystDashboard } from "./AnalystDashboard";
@@ -154,6 +154,19 @@ export function DashboardPage() {
     />
   );
 
+  // Le contenu propre au rôle : ouvert dans la vue détaillée, replié au Command Center
+  const roleSpace = isSupervisor ? (
+    <>
+      <AdminBriefing />
+      <AdminOverview />
+      <RolePreviewLinks />
+    </>
+  ) : role === "INSTRUCTOR" ? (
+    <InstructorDashboard />
+  ) : role === "ANALYST" ? (
+    <AnalystDashboard />
+  ) : null;
+
   const portfolioSection = (shown: NonNullable<typeof portfolio>) => (
     <>
       <LiveValuation portfolioId={shown.id} />
@@ -239,17 +252,12 @@ export function DashboardPage() {
             <CommandCenterView
               role={role}
               roleContent={
-                <>
-                  {isSupervisor && (
-                    <>
-                      <AdminBriefing />
-                      <AdminOverview />
-                      <RolePreviewLinks />
-                    </>
-                  )}
-                  {role === "INSTRUCTOR" && <InstructorDashboard />}
-                  {role === "ANALYST" && <AnalystDashboard />}
-                </>
+                role !== "TRADER" &&
+                roleSpace !== null && (
+                  // Hors du premier écran, l'espace du rôle se lit à l'ouverture : le tableau de bord
+                  // garde 8 requêtes au plus (EXT-243, B.7) ; la vue détaillée le montre ouvert
+                  <FoldedWidgets label={ROLE_SPACES[role]}>{roleSpace}</FoldedWidgets>
+                )
               }
             />
             <TourInvitation />
@@ -260,15 +268,7 @@ export function DashboardPage() {
           <>
             {/* La période, l'heure de la dernière mise à jour et « Actualiser » (EXT-201) */}
             <DashboardToolbar />
-            {isSupervisor && (
-              <>
-                <AdminBriefing />
-                <AdminOverview />
-                <RolePreviewLinks />
-              </>
-            )}
-            {role === "INSTRUCTOR" && <InstructorDashboard />}
-            {role === "ANALYST" && <AnalystDashboard />}
+            {roleSpace}
             {role === "TRADER" && <LearnerJourneyRow />}
             {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
             {/* La panne se dit hors du repli « Mes widgets » : jamais un tableau de bord muet (CLAUDE.md §12) */}

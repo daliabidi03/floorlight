@@ -38,6 +38,11 @@ interface RoleJourney {
   absent: string;
   /** Un bloc propre à ce rôle dans la vue détaillée (`?vue=detail`, EXT-243, ADR-110 B1). */
   detailBlock?: string;
+  /**
+   * L'espace replié du rôle au Command Center, ouvert avant de chercher son bloc : il se lit à
+   * l'ouverture, pour que le tableau de bord garde 8 requêtes au plus (EXT-243, ADR-110 B8).
+   */
+  space?: string;
 }
 
 const ADMIN_MENU = [
@@ -127,6 +132,7 @@ const JOURNEYS: RoleJourney[] = [
       "/admin/users",
     ],
     block: "Progression par parcours",
+    space: "Votre classe : apprenants, concours et leçons",
     // La zone propre à l'apprenant du Command Center (EXT-243)
     absent: "Votre prochaine étape",
   },
@@ -156,6 +162,7 @@ const JOURNEYS: RoleJourney[] = [
     ],
     // EXT-204 : la carte banques × scénarios remplace la liste du dernier test
     block: "Banques × scénarios",
+    space: "Vos stress tests : banques, scénarios et simulations",
     absent: "Progression par parcours",
   },
   {
@@ -164,9 +171,17 @@ const JOURNEYS: RoleJourney[] = [
     menu: ADMIN_MENU,
     forbidden: [],
     block: "Qui utilise la plateforme ?",
+    space: "La plateforme : usage, services, sources et journal",
     absent: "Progression par parcours",
   },
 ];
+
+/** Ouvre l'espace replié du rôle au Command Center, s'il en a un. */
+async function openRoleSpace(page: Page, journey: RoleJourney): Promise<void> {
+  if (journey.space !== undefined) {
+    await page.getByRole("button", { name: journey.space }).click();
+  }
+}
 
 async function menuOf(page: Page): Promise<string[]> {
   const navigation = page.getByRole("navigation", { name: "Navigation principale" });
@@ -181,10 +196,13 @@ async function menuOf(page: Page): Promise<string[]> {
  * comprises (EXT-209) : on descend jusqu'en bas, puis on mesure. Constaté le 20/11/2026 : les textes
  * pour lecteurs d'écran de la carte banques × scénarios élargissaient la page de l'analyste.
  */
-async function phoneOverflow(page: Page, block: string): Promise<number> {
+async function phoneOverflow(page: Page, journey: RoleJourney): Promise<number> {
   await page.setViewportSize(PHONE);
   await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { name: block })).toBeVisible({ timeout: 30_000 });
+  await openRoleSpace(page, journey);
+  await expect(page.getByRole("heading", { name: journey.block })).toBeVisible({
+    timeout: 30_000,
+  });
   for (let reached = false; !reached;) {
     reached = await page.evaluate(() => {
       window.scrollBy(0, window.innerHeight);
@@ -242,6 +260,7 @@ test.describe("Chaque rôle, ni plus ni moins (plateforme réelle)", () => {
       // Le tableau de bord du rôle : « Bonjour », son badge, son bloc, jamais celui d'un autre
       await page.goto("/dashboard");
       await expect(page.getByRole("heading", { level: 1, name: /^Bonjour, / })).toBeVisible();
+      await openRoleSpace(page, journey);
       await expect(page.getByRole("heading", { name: journey.block })).toBeVisible({
         timeout: 30_000,
       });
@@ -270,7 +289,7 @@ test.describe("Chaque rôle, ni plus ni moins (plateforme réelle)", () => {
       }
 
       await capture(page, journey.role);
-      expect(await phoneOverflow(page, journey.block), "défilement de côté à 390 px").toBe(0);
+      expect(await phoneOverflow(page, journey), "défilement de côté à 390 px").toBe(0);
       expect(problems).toEqual([]);
     });
   }

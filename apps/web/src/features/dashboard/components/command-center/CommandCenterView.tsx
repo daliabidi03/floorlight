@@ -51,7 +51,7 @@ function ZoneUnavailable({ title, className }: { title: string; className: strin
  * où en est le capital, ce qui mérite l'attention, ce qu'on peut explorer et quoi faire ensuite.
  * Une mise en page asymétrique sur 12 colonnes : le Pouls des marchés (8) et la position (4), puis
  * le Radar (5), la prochaine étape (3) et l'espace d'intelligence (4). Les autres rôles gardent le
- * Pouls et le Radar en tête ; leur contenu propre suit (`roleContent`).
+ * Pouls et le Radar en tête ; leur contenu propre suit, replié (`roleContent`).
  */
 export function CommandCenterView({
   role,
