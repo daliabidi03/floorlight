@@ -140,6 +140,8 @@ test.describe("tableau de bord de l'administrateur, lectures lentes", () => {
 
     await page.goto("/dashboard");
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    // L'espace du rôle se lit à l'ouverture (EXT-243, B.8) : ses quatre lectures partent d'ici
+    await page.getByRole("button", { name: "Supervision et usage" }).click();
     await Promise.all(responses);
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.fonts.ready);
