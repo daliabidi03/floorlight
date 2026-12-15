@@ -9,6 +9,7 @@ import { formatDateTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { Button } from "@/shared/ui/Button";
+import { QuietCardsContext } from "@/shared/lib/surface";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
@@ -65,34 +66,36 @@ export function AuditIntegrityCard({
   const timezone = usePreferencesStore((state) => state.timezone);
   const result = verification.data?.status === 200 ? verification.data.data : null;
   return (
-    <Card
-      title="Le journal a-t-il été modifié ?"
-      description="Chaque ligne est scellée par une empreinte HMAC-SHA256 qui dépend de la précédente : modifier, supprimer ou insérer une ligne casse la chaîne."
-      actions={
-        canVerify ? (
-          <Button
-            icon={<ShieldCheck size={16} aria-hidden="true" />}
-            disabled={verification.isPending}
-            onClick={() => {
-              verification.mutate();
-            }}
-          >
-            {verification.isPending ? "Vérification…" : "Vérifier l'intégrité"}
-          </Button>
-        ) : undefined
-      }
-    >
-      <div aria-live="polite">
-        {result !== null && <ResultNotice result={result} timezone={timezone} />}
-        {verification.isError && <ErrorState message={toProblem(verification.error).detail} />}
-        {result === null && !verification.isError && (
-          <p className="text-sm text-text-muted">
-            {canVerify
-              ? "Lancez la vérification : elle recalcule toutes les empreintes et sera elle-même journalisée."
-              : "La vérification est réservée aux comptes qui ont la permission audit:verify."}
-          </p>
-        )}
-      </div>
-    </Card>
+    // Une ligne tant que rien n'est vérifié (EXT-243, jury) : la phrase de méthode derrière ⓘ
+    <QuietCardsContext value={true}>
+      <Card
+        title="Le journal a-t-il été modifié ?"
+        description="Chaque ligne est scellée par une empreinte HMAC-SHA256 qui dépend de la précédente : modifier, supprimer ou insérer une ligne casse la chaîne."
+        actions={
+          canVerify ? (
+            <Button
+              icon={<ShieldCheck size={16} aria-hidden="true" />}
+              disabled={verification.isPending}
+              onClick={() => {
+                verification.mutate();
+              }}
+            >
+              {verification.isPending ? "Vérification…" : "Vérifier l'intégrité"}
+            </Button>
+          ) : undefined
+        }
+      >
+        {/* Vide tant que rien n'est vérifié : la carte se referme sur sa ligne (EXT-243, jury) */}
+        <div aria-live="polite" className="-mt-4 [&:not(:empty)]:mt-0">
+          {result !== null && <ResultNotice result={result} timezone={timezone} />}
+          {verification.isError && <ErrorState message={toProblem(verification.error).detail} />}
+          {result === null && !verification.isError && !canVerify && (
+            <p className="text-sm text-text-muted">
+              La vérification est réservée aux administrateurs autorisés à vérifier le journal.
+            </p>
+          )}
+        </div>
+      </Card>
+    </QuietCardsContext>
   );
 }

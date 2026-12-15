@@ -93,10 +93,17 @@ function LockedLevelRow({
           {level.position}
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h3 className="leading-snug font-medium text-text-muted">
-            <span className="sr-only">Niveau {level.position} :</span> {level.title}
-          </h3>
-          <BriefText title={level.title} text={level.summary} className="text-sm text-text-muted" />
+          {/* La bulle du résumé à côté du titre, pas sur une ligne à elle (EXT-243, jury) */}
+          <div className="flex flex-wrap items-center gap-x-1.5">
+            <h3 className="leading-snug font-medium text-text-muted">
+              <span className="sr-only">Niveau {level.position} :</span> {level.title}
+            </h3>
+            <BriefText
+              title={level.title}
+              text={level.summary}
+              className="text-sm text-text-muted"
+            />
+          </div>
           <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
             <div className="flex gap-1.5">
               <dt className="text-text-muted">Perte maximale autorisée</dt>
@@ -164,16 +171,23 @@ export function LevelCard({
           <p aria-hidden="true" className="font-numeric text-xs text-text-muted">
             Niveau {level.position}
           </p>
-          <h3 className="leading-snug font-medium text-text">
-            <span className="sr-only">Niveau {level.position} :</span> {level.title}
-          </h3>
+          {/* La bulle du résumé à côté du titre, pas sur une ligne vide à elle (EXT-243, jury) */}
+          <div className="flex flex-wrap items-center gap-x-1.5">
+            <h3 className="leading-snug font-medium text-text">
+              <span className="sr-only">Niveau {level.position} :</span> {level.title}
+            </h3>
+            <BriefText
+              title={level.title}
+              text={level.summary}
+              className="text-sm text-text-muted"
+            />
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <DataBadge kind={natureBadgeOf(level.nature)} />
             <LevelStateChip state={state} />
           </div>
         </div>
       </div>
-      <BriefText title={level.title} text={level.summary} className="text-sm text-text-muted" />
       <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <div className="flex gap-1.5">
           <dt className="text-text-muted">Perte maximale autorisée</dt>

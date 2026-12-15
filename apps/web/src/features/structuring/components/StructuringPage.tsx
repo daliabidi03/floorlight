@@ -2,6 +2,8 @@ import { Blocks } from "lucide-react";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { useUrlTab } from "@/shared/lib/use-url-tab";
+import { DataBadge } from "@/shared/ui/DataBadge";
+import { LabDisclaimer } from "@/shared/ui/LabDisclaimer";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 import { type TabItem, Tabs } from "@/shared/ui/Tabs";
 
@@ -80,7 +82,10 @@ export function StructuringPage() {
         icon={<Blocks size={22} />}
         isCompact
         title="Structuration financière"
+        badges={<DataBadge kind="computed" />}
       />
+      {/* Le bandeau commun de l'Intelligence Lab (EXT-243, jury) */}
+      <LabDisclaimer />
       {/* Les onglets métier, agrandis (ADR-104) : même style que partout, en plus lisible */}
       {/* Les onglets et leur contenu : l'objet principal (EXT-243, partie C) */}
       <div className="min-w-0" data-primary>

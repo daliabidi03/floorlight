@@ -16,13 +16,16 @@ export function GamePlayersPage() {
         title="Suivi des joueurs"
         description="Chaque changement est inscrit au journal d'audit."
       />
-      <Tabs
-        label="Suivi des joueurs"
-        items={[
-          { value: "players", label: "Joueurs", content: <GamePlayersPanel /> },
-          { value: "levels", label: "Niveaux", content: <GameLevelsPanel /> },
-        ]}
-      />
+      {/* Les joueurs et les niveaux : l'objet principal (EXT-243, partie C) */}
+      <div className="min-w-0" data-primary>
+        <Tabs
+          label="Suivi des joueurs"
+          items={[
+            { value: "players", label: "Joueurs", content: <GamePlayersPanel /> },
+            { value: "levels", label: "Niveaux", content: <GameLevelsPanel /> },
+          ]}
+        />
+      </div>
     </div>
   );
 }

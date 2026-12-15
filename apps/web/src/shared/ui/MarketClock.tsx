@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import type { MarketResponse } from "@/shared/lib/api/generated/market-engine";
 import { classNames } from "@/shared/lib/class-names";
@@ -77,6 +77,15 @@ export function MarketClock({
   // de fuseau comprises (marchés de matières premières, changes)
   const openPlaces = markets.filter((market) => market.sessionState === "OPEN").length;
   const totalPlaces = markets.length;
+  // Aucune place ouverte (la nuit, le week-end) : la frise se replie sur une ligne qui dit la
+  // prochaine ouverture (EXT-243, jury) ; elle reste dépliable, et dépliée dès qu'une place ouvre
+  const isQuiet = openPlaces === 0;
+  const [isExpanded, setIsExpanded] = useState(false);
+  const isShown = !isQuiet || isExpanded;
+  const next = timelines
+    .flatMap((timeline) => timeline.segments)
+    .filter((segment) => segment.state === "upcoming")
+    .sort((first, second) => first.startMinute - second.startMinute)[0];
   return (
     <figure aria-labelledby={captionId} className="m-0 flex min-w-0 flex-col gap-1.5">
       <figcaption
@@ -86,11 +95,34 @@ export function MarketClock({
         <span title={formatTimeZoneName(timeZone, now)}>
           Horloge des places · heure de {cityOf(timeZone)}
         </span>
-        <span>
-          <span className="font-numeric text-text">{openPlaces}</span> ouvertes sur{" "}
-          <span className="font-numeric">{totalPlaces}</span>
+        <span className="flex items-center gap-3">
+          <span>
+            <span className="font-numeric text-text">{openPlaces}</span>{" "}
+            {openPlaces > 1 ? "ouvertes" : "ouverte"} sur{" "}
+            <span className="font-numeric">{totalPlaces}</span>
+          </span>
+          {isQuiet && (
+            <button
+              type="button"
+              aria-expanded={isShown}
+              onClick={() => {
+                setIsExpanded(!isExpanded);
+              }}
+              className="min-h-6 rounded-field px-1.5 font-medium text-accent-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {isShown ? "Replier" : "Voir les séances"}
+            </button>
+          )}
         </span>
       </figcaption>
+      {!isShown && (
+        <p className="text-xs text-text-muted">
+          Aucune place en séance
+          {next === undefined
+            ? " ; aucune ouverture avant demain."
+            : ` · prochaine ouverture : ${next.places[0] ?? ""} à ${clockTime(next.startMinute)}`}
+        </p>
+      )}
       <ul className="sr-only">
         {timelines.map((timeline) => (
           <li key={timeline.region}>
@@ -107,7 +139,7 @@ export function MarketClock({
           </li>
         ))}
       </ul>
-      <div aria-hidden="true" className="flex min-w-0 gap-3">
+      <div aria-hidden="true" className={classNames("flex min-w-0 gap-3", !isShown && "hidden")}>
         <div className="flex w-28 shrink-0 flex-col gap-0.5 sm:w-40">
           {timelines.map((timeline) => (
             <RegionLabel

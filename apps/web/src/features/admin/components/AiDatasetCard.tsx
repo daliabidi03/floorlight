@@ -55,7 +55,7 @@ export function AiDatasetCard({ dataset }: { dataset: AiDatasetResponse }) {
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="text-text">{dataset.purpose}</p>
+        <p className="text-sm text-text">{dataset.purpose}</p>
         {dataset.exclusionReason !== null && (
           <Notice tone="info" title="Écarté des prochains entraînements">
             {dataset.exclusionReason}
@@ -67,7 +67,7 @@ export function AiDatasetCard({ dataset }: { dataset: AiDatasetResponse }) {
             {note}
           </p>
         ))}
-        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
           <Fact label="Nature">{dataset.kind}</Fact>
           {contents !== null && <Fact label="Contenu">{contents}</Fact>}
           {mainSource !== undefined && (

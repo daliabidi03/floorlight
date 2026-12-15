@@ -46,86 +46,89 @@ export function ResultsPage() {
           </span>
         </Notice>
       ))}
-      <Card>
-        <div className="mb-4 flex flex-col gap-4">
-          <div className="max-w-sm">
-            <TextField
-              label="Chercher un résultat"
-              placeholder="KO, Récession, Tarif…"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-              }}
+      {/* La liste des résultats et sa recherche : l'objet principal (EXT-243, partie C) */}
+      <div className="min-w-0" data-primary>
+        <Card>
+          <div className="mb-4 flex flex-col gap-4">
+            <div className="max-w-sm">
+              <TextField
+                label="Chercher un résultat"
+                placeholder="KO, Récession, Tarif…"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                }}
+              />
+            </div>
+            <FilterPills<ResultModule>
+              label="Module"
+              value={moduleChoice}
+              onChange={setModuleChoice}
+              allOption={{ label: "Tous", count: rows.length }}
+              options={RESULT_MODULES.map((value) => ({
+                value,
+                label: value,
+                count: rows.filter((row) => row.module === value).length,
+              }))}
             />
           </div>
-          <FilterPills<ResultModule>
-            label="Module"
-            value={moduleChoice}
-            onChange={setModuleChoice}
-            allOption={{ label: "Tous", count: rows.length }}
-            options={RESULT_MODULES.map((value) => ({
-              value,
-              label: value,
-              count: rows.filter((row) => row.module === value).length,
-            }))}
-          />
-        </div>
-        {isLoading ? (
-          <Skeleton className="h-48 w-full" />
-        ) : (
-          <DataTable<ResultRow>
-            caption="Résultats de la plateforme"
-            rows={shown}
-            getRowId={resultKey}
-            csvFileName="resultats-de-la-plateforme.csv"
-            hasCardsOnPhone
-            pageSize={20}
-            emptyState={
-              <EmptyState
-                image="registre"
-                title="Aucun résultat"
-                description="Rien ne correspond : essayez un autre mot, ou un autre module."
-              />
-            }
-            columns={[
-              {
-                key: "name",
-                header: "Résultat",
-                render: (row) => row.name,
-                sortValue: (row) => row.name,
-                csvValue: (row) => row.name,
-              },
-              {
-                key: "kind",
-                header: "Type",
-                render: (row) => row.kindLabel,
-                sortValue: (row) => row.kindLabel,
-                csvValue: (row) => row.kindLabel,
-              },
-              {
-                key: "module",
-                header: "Module",
-                render: (row) => row.module,
-                csvValue: (row) => row.module,
-              },
-              {
-                key: "owner",
-                header: "Auteur",
-                render: ownerText,
-                sortValue: ownerText,
-                csvValue: ownerText,
-              },
-              {
-                key: "date",
-                header: "Calculé le",
-                render: (row) => formatDateTime(row.createdAt),
-                sortValue: (row) => row.createdAt,
-                csvValue: (row) => row.createdAt,
-              },
-            ]}
-          />
-        )}
-      </Card>
+          {isLoading ? (
+            <Skeleton className="h-48 w-full" />
+          ) : (
+            <DataTable<ResultRow>
+              caption="Résultats de la plateforme"
+              rows={shown}
+              getRowId={resultKey}
+              csvFileName="resultats-de-la-plateforme.csv"
+              hasCardsOnPhone
+              pageSize={20}
+              emptyState={
+                <EmptyState
+                  image="registre"
+                  title="Aucun résultat"
+                  description="Rien ne correspond : essayez un autre mot, ou un autre module."
+                />
+              }
+              columns={[
+                {
+                  key: "name",
+                  header: "Résultat",
+                  render: (row) => row.name,
+                  sortValue: (row) => row.name,
+                  csvValue: (row) => row.name,
+                },
+                {
+                  key: "kind",
+                  header: "Type",
+                  render: (row) => row.kindLabel,
+                  sortValue: (row) => row.kindLabel,
+                  csvValue: (row) => row.kindLabel,
+                },
+                {
+                  key: "module",
+                  header: "Module",
+                  render: (row) => row.module,
+                  csvValue: (row) => row.module,
+                },
+                {
+                  key: "owner",
+                  header: "Auteur",
+                  render: ownerText,
+                  sortValue: ownerText,
+                  csvValue: ownerText,
+                },
+                {
+                  key: "date",
+                  header: "Calculé le",
+                  render: (row) => formatDateTime(row.createdAt),
+                  sortValue: (row) => row.createdAt,
+                  csvValue: (row) => row.createdAt,
+                },
+              ]}
+            />
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

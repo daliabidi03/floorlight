@@ -482,6 +482,37 @@ describe("Aperçu par rôle (EXT-127)", () => {
     });
   });
 
+  it("décrit le Command Center zone par zone, ouverte ou fermée selon les droits du rôle (EXT-243)", async () => {
+    stubPlatform({
+      ...sessionHandlers(fakeAccount({ permissions: EVERY_PERMISSION })),
+      "POST /api/v1/admin/role-previews/INSTRUCTOR": () =>
+        jsonResponse(200, {
+          code: "INSTRUCTOR",
+          label: "Formateur",
+          description: "",
+          permissions: [...INSTRUCTOR_PERMISSIONS].sort(),
+        }),
+      "GET /api/v1/admin/permissions": () => jsonResponse(200, []),
+    });
+    await renderAppAt("/admin/role-preview?role=INSTRUCTOR");
+
+    const zones = await screen.findByRole("list", { name: "Zones du Command Center" });
+    const lines = within(zones)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent);
+    // Le formateur lit les marchés, sans portefeuille à gérer
+    expect(INSTRUCTOR_PERMISSIONS).toContain("market:read");
+    expect(INSTRUCTOR_PERMISSIONS).not.toContain("portfolio:manage");
+    expect(lines).toEqual([
+      "Pouls des marchés : régime du marché, grands indices, Horloge des places",
+      "Votre position : fermée pour ce rôle",
+      "Radar : mouvements, anomalies, ordres proches, actualités, agenda",
+      "Votre prochaine étape : leçon, concours et actions ouvertes par ses droits",
+      "Espace d'intelligence : dernières analyses IA, backtest, stress test, modèles",
+    ]);
+    expect(screen.getByText("Sa vue détaillée, bloc par bloc")).toBeVisible();
+  });
+
   it("reste fermé à un autre rôle", async () => {
     stubPlatform({
       ...sessionHandlers(

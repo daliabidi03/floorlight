@@ -202,7 +202,7 @@ export function LearnersPage() {
     downloadCsv(CSV_FILE_NAME, toCsv(csvColumns, shown));
   };
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <WorkspaceHeader
         trail={[{ label: "Formation" }, { label: "Suivi des apprenants" }]}
         icon={<Users size={30} />}
@@ -242,7 +242,7 @@ export function LearnersPage() {
           />
         ) : (
           // La même rangée pendant la lecture, chiffres en squelette : rien ne bouge à l'arrivée
-          <dl className="grid grid-cols-2 gap-4 rounded-card border border-border bg-surface-1 px-5 py-4 sm:w-fit sm:grid-cols-[repeat(2,minmax(0,16rem))] sm:gap-x-10">
+          <dl className="grid grid-cols-2 gap-4 rounded-card border border-border bg-surface-1 px-4 py-2.5 sm:w-fit sm:grid-cols-[repeat(2,minmax(0,16rem))] sm:gap-x-10">
             <ClassroomFigure
               label="Actifs"
               value={overview.overview?.activeLearnerCount ?? null}
@@ -274,6 +274,7 @@ export function LearnersPage() {
       <section
         aria-labelledby="apprenants-titre"
         className="flex flex-col gap-4 rounded-card border border-border bg-surface-1 p-4 sm:p-5"
+        data-primary
       >
         <h2 id="apprenants-titre" className="text-lg font-semibold text-text">
           Apprenants

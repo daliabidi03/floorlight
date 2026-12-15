@@ -19,6 +19,7 @@ import { Notice } from "@/shared/ui/Notice";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { LabDisclaimer } from "@/shared/ui/LabDisclaimer";
 import { Tabs } from "@/shared/ui/Tabs";
 import { QuietCardsContext } from "@/shared/lib/surface";
 
@@ -101,12 +102,7 @@ export function AiAgentPage() {
             badges={<DataBadge kind="simulated-execution" />}
           />
           {/* Ce que l'agent est, et n'est pas, dit dès l'en-tête (§ 5.A de la demande) */}
-          <p className="flex w-full max-w-none flex-wrap items-center gap-x-2 gap-y-1 rounded-field border border-border bg-surface-1 px-4 py-2.5 text-sm text-text-muted">
-            <span className="font-medium text-text">
-              Simulation : capital virtuel, aucune exécution réelle.
-            </span>
-            <span>Aide à la décision et à l'analyse — ne constitue pas un ordre de trading.</span>
-          </p>
+          <LabDisclaimer />
         </div>
         {/* Les trois onglets et leur contenu : l'objet principal (EXT-243, partie C) */}
         <div className="min-w-0" data-primary>

@@ -196,7 +196,8 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
     await renderAppAt("/admin/audit-log");
 
     expect(
-      await screen.findByText(/réservée aux comptes qui ont la permission audit:verify/),
+      // Un texte montré ne cite jamais un code de permission (EXT-243)
+      await screen.findByText(/réservée aux administrateurs autorisés à vérifier le journal/),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Vérifier l'intégrité" })).not.toBeInTheDocument();
   });
