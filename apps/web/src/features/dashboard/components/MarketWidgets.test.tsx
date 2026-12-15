@@ -49,7 +49,7 @@ async function showDashboard(handlers: Record<string, FakeHandler>) {
     "GET /api/v1/me/dashboard": () => jsonResponse(200, LAYOUT),
     ...handlers,
   });
-  await renderAppAt("/dashboard");
+  await renderAppAt("/dashboard?vue=detail");
   // EXT-201 : sans portefeuille, les widgets de marché sont repliés dans « Mes widgets »
   await userEvent.setup().click(await screen.findByRole("button", { name: "Mes widgets" }));
   return fetchSpy;

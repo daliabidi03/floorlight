@@ -18,7 +18,8 @@ import type { DashboardRole } from "./dashboard-role";
 
 /** L'objectif de chaque tableau de bord (12 mots au plus, EXT-62). */
 export const ROLE_PURPOSES: Record<DashboardRole, string> = {
-  ADMIN: "Vérifier la santé de la plateforme, puis le portefeuille d'exemple.",
+  // Le Command Center s'ouvre sur les marchés ; le portefeuille d'exemple est dans la vue détaillée
+  ADMIN: "Les marchés et la santé de la plateforme.",
   INSTRUCTOR: "Suivre la classe, ses concours et ses derniers contenus.",
   ANALYST: "Lire le dernier stress test et le dernier calcul actuariel.",
   TRADER: "Suivre son portefeuille, sa progression et ses concours.",
@@ -66,6 +67,16 @@ export function quickActionsOf(
       ];
   }
 }
+
+/**
+ * Au Command Center, l'espace propre à chaque rôle, replié sous le Pouls et le Radar : il se lit à
+ * l'ouverture, pour que le premier affichage garde 8 requêtes au plus (EXT-243, B.7 et B.8).
+ */
+export const ROLE_SPACES: Record<Exclude<DashboardRole, "TRADER">, string> = {
+  ADMIN: "Supervision et usage",
+  INSTRUCTOR: "Votre classe",
+  ANALYST: "Vos stress tests",
+};
 
 /** Les questions auxquelles répond chaque tableau de bord, dans l'ordre de la page. */
 export const ROLE_BLOCKS: Record<DashboardRole, string[]> = {

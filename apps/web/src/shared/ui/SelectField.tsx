@@ -19,6 +19,8 @@ interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
   /** Message d'erreur : la liste est alors marquée invalide et l'erreur annoncée. */
   error?: string | undefined;
   ref?: Ref<HTMLSelectElement>;
+  /** Le libellé lu par les lecteurs d'écran seulement, quand la ligne le dit déjà (EXT-243). */
+  isLabelHidden?: boolean;
 }
 
 /** Liste déroulante native (accessible au clavier et sur mobile sans effort) avec son libellé. */
@@ -29,13 +31,14 @@ export function SelectField({
   error,
   className,
   ref,
+  isLabelHidden = false,
   ...selectProps
 }: SelectFieldProps) {
   const id = useId();
   const errorId = `${id}-erreur`;
   return (
     <div className={classNames("flex flex-col gap-1", className)}>
-      <span className="inline-flex items-center gap-1">
+      <span className={classNames("inline-flex items-center gap-1", isLabelHidden && "sr-only")}>
         <label htmlFor={id} className="text-sm font-medium text-text">
           {label}
         </label>

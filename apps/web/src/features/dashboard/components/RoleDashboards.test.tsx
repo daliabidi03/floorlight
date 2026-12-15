@@ -170,7 +170,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
           ],
         }),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     expect(await screen.findByRole("heading", { level: 1, name: "Bonjour, Samia" })).toBeVisible();
     expect(document.querySelector("[data-role-badge='INSTRUCTOR']")).toHaveTextContent("Formateur");
@@ -231,7 +231,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
       "GET /api/v1/risk-lab/supervisory-comparisons": () =>
         jsonResponse(200, { medianEbaDepletion: 2.5, medianOurDepletion: 3.7, banks: [{}, {}] }),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Yassine" }),
@@ -275,7 +275,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
       "GET /api/v1/risk-lab/stress-guide": () => jsonResponse(200, FAKE_STRESS_GUIDE),
       "GET /api/v1/risk-lab/scenarios": () => jsonResponse(200, []),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     // EXT-204 : la carte vide le dit, et propose de lancer un test
     expect(await screen.findByText("Aucun test sur la période")).toBeVisible();
@@ -340,7 +340,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
           ],
         }),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     expect(await screen.findByRole("heading", { level: 1, name: "Bonjour, Amira" })).toBeVisible();
     expect(document.querySelector("[data-role-badge='TRADER']")).toHaveTextContent("Apprenant");
@@ -409,7 +409,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
           ],
         }),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     expect(await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" })).toBeVisible();
     expect(document.querySelector("[data-role-badge='ADMIN']")).toHaveTextContent("Administrateur");
