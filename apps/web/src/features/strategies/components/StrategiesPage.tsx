@@ -122,7 +122,10 @@ export function StrategiesPage() {
             robustesse à droite. Dès 1 280 px, 24, 51 et 25 % (ADR-105 D3) ; de 1 024 à 1 280 px
             (5 et 7 douzièmes), la droite passe sous les résultats ; plus étroit, tout s'empile,
             configuration d'abord. */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,24fr)_minmax(0,51fr)_minmax(0,25fr)]">
+        <div
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,24fr)_minmax(0,51fr)_minmax(0,25fr)]"
+          data-primary
+        >
           {/* Sur un écran étroit, un résultat ouvert passe avant la configuration : l'essentiel
               d'abord (EXT-236) ; sans résultat, la configuration reste en tête */}
           <div

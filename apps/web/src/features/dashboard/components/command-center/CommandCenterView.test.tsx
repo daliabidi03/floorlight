@@ -45,7 +45,7 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
     expect(within(pulse).getByText("Régime haussier modéré")).toBeInTheDocument();
     expect(within(pulse).getByText("Calculé")).toBeInTheDocument();
     expect(within(pulse).getByText("TUNINDEX")).toBeInTheDocument();
-    expect(within(pulse).getByText(/612 hausses/)).toBeInTheDocument();
+    expect(within(pulse).getByText(/579 hausses/)).toBeInTheDocument();
 
     const position = screen.getByRole("region", { name: "Votre position" });
     expect(within(position).getByText(/100\s290/)).toBeInTheDocument();

@@ -1,28 +1,61 @@
-import { Banknote, Briefcase, TrendingUp, Wallet } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { formatAmount } from "@/shared/i18n/currencies";
-import { formatRate } from "@/shared/i18n/format";
+import { formatPercent, formatRate } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
+import { classNames } from "@/shared/lib/class-names";
+import type { GlossaryCode } from "@/shared/lib/glossary";
 import { trendOf } from "@/shared/lib/trend";
-import { KpiCard } from "@/shared/ui/KpiCard";
+import { TermLabel } from "@/shared/ui/TermLabel";
+import { TrendIcon } from "@/shared/ui/TrendIcon";
 
 import { cashShare, profitRatio } from "../utils/performance";
 
+const TONE_TEXT = { up: "text-gain-text", down: "text-loss-text", flat: "text-text" } as const;
+
+function Figure({
+  label,
+  code,
+  value,
+  context,
+}: {
+  label: string;
+  code: GlossaryCode;
+  value: ReactNode;
+  context: string;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col justify-center gap-0.5 px-3 py-2">
+      <dt className="text-xs whitespace-nowrap text-text-muted">
+        <TermLabel label={label} code={code} />
+      </dt>
+      <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+        <span className="font-numeric text-lg leading-tight text-text">{value}</span>
+        <span className="text-xs text-text-muted">{context}</span>
+      </dd>
+    </div>
+  );
+}
+
 /**
  * Les quatre chiffres d'un portefeuille (EXT-228), tous dans sa devise : valeur totale, gain depuis
- * le début, valeur investie (et capital de départ), liquidités (et leur part). Rien n'est appelé :
- * la liste des portefeuilles les donne déjà.
+ * le début, valeur investie (et capital de départ), liquidités (et leur part). Une bande comme celle
+ * de l'Historique (EXT-243, A.2 n° 2) : les positions viennent juste dessous. Rien n'est appelé : la
+ * liste des portefeuilles les donne déjà.
  */
 export function PortfolioKpis({ portfolio }: { portfolio: PortfolioResponse }) {
   const currency = portfolio.referenceCurrency;
   const profit = Number(portfolio.profitSinceStart);
+  const trend = trendOf(profit);
   return (
-    <section aria-label="Indicateurs du portefeuille">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-        <KpiCard
+    <section
+      aria-label="Indicateurs du portefeuille"
+      className="rounded-card border border-border bg-surface-1"
+    >
+      <dl className="grid grid-cols-2 divide-border xl:grid-cols-4 xl:divide-x">
+        <Figure
           label="Valeur totale"
-          glossaryCode="total-value"
-          icon={<Wallet size={18} />}
+          code="total-value"
           value={formatAmount(portfolio.totalValue, currency)}
           context={
             portfolio.isValuationComplete
@@ -30,33 +63,30 @@ export function PortfolioKpis({ portfolio }: { portfolio: PortfolioResponse }) {
               : "Valeur estimée"
           }
         />
-        <KpiCard
+        <Figure
           label="Performance"
-          glossaryCode="profit-since-start"
-          icon={<TrendingUp size={18} />}
-          iconTone={profit < 0 ? "loss" : "gain"}
-          value={`${profit > 0 ? "+" : ""}${formatAmount(portfolio.profitSinceStart, currency)}`}
-          valueTrend={trendOf(profit)}
-          change={profitRatio(portfolio)}
-          changeDecimals={2}
-          period="du capital initial"
+          code="profit-since-start"
+          value={
+            <span className={classNames("inline-flex items-center gap-1", TONE_TEXT[trend])}>
+              <TrendIcon trend={trend} size={12} />
+              {`${profit > 0 ? "+" : ""}${formatAmount(portfolio.profitSinceStart, currency)}`}
+            </span>
+          }
+          context={`${formatPercent(profitRatio(portfolio), 2)} du capital initial`}
         />
-        <KpiCard
+        <Figure
           label="Valeur investie"
-          glossaryCode="invested-value"
-          icon={<Briefcase size={18} />}
+          code="invested-value"
           value={formatAmount(portfolio.investedValue, currency)}
           context={`Capital de départ ${formatAmount(portfolio.initialCapital, currency)}`}
         />
-        <KpiCard
+        <Figure
           label="Liquidités"
-          glossaryCode="available-cash"
-          icon={<Banknote size={18} />}
-          iconTone="neutral"
+          code="available-cash"
           value={formatAmount(portfolio.cash, currency)}
           context={`${formatRate(cashShare(portfolio), 1)} du portefeuille`}
         />
-      </div>
+      </dl>
     </section>
   );
 }

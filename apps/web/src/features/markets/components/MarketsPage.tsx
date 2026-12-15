@@ -25,6 +25,7 @@ import { LastUpdateNote } from "./LastUpdateNote";
 import { MacroIndicatorsCard } from "./MacroIndicatorsCard";
 import { MarketIntelligence } from "./MarketIntelligence";
 import { MarketsCatalogue } from "./MarketsCatalogue";
+import { MarketsClockCard } from "./MarketsClockCard";
 import { MarketsNewsTab } from "./MarketsNewsTab";
 import { MarketsOverview } from "./MarketsOverview";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -128,6 +129,7 @@ export function MarketsPage() {
           <section
             aria-label="Exploration des marchés"
             className={classNames("min-w-0 rounded-card p-(--card-padding) xl:col-span-9", surface)}
+            data-primary
           >
             <Tabs
               label="Rubriques des marchés"
@@ -174,6 +176,10 @@ export function MarketsPage() {
       <DeferredSection>
         {/* Les phrases d'explication des cartes passent derrière ⓘ (EXT-226 : moins de prose) */}
         <QuietCardsContext value={true}>
+          {/* L'Horloge des places du Command Center, sous le catalogue (EXT-243, partie C) */}
+          <div className="mb-6">
+            <MarketsClockCard markets={markets.markets} isLoading={markets.isLoading} />
+          </div>
           <div className="grid gap-6 xl:grid-cols-12">
             <div className="min-w-0 xl:col-span-7">
               <Suspense fallback={<Skeleton className="h-[34rem] w-full" />}>

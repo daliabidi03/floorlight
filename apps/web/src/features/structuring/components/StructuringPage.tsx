@@ -82,13 +82,16 @@ export function StructuringPage() {
         title="Structuration financière"
       />
       {/* Les onglets métier, agrandis (ADR-104) : même style que partout, en plus lisible */}
-      <Tabs<StructuringTab>
-        label="Structuration"
-        items={items}
-        value={tab}
-        onValueChange={selectTab}
-        isLarge
-      />
+      {/* Les onglets et leur contenu : l'objet principal (EXT-243, partie C) */}
+      <div className="min-w-0" data-primary>
+        <Tabs<StructuringTab>
+          label="Structuration"
+          items={items}
+          value={tab}
+          onValueChange={selectTab}
+          isLarge
+        />
+      </div>
     </div>
   );
 }

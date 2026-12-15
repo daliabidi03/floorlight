@@ -51,6 +51,20 @@ export function chapterProgressOf(levels: GameLevelResponse[]): {
   };
 }
 
+/**
+ * Le chapitre en cours (EXT-243, A.2 n° 8), le seul ouvert à l'arrivée : le premier qui a un niveau
+ * ouvert et pas encore réussi ; sinon le premier qui n'est pas terminé ; sinon le dernier.
+ */
+export function currentChapterNumberOf(
+  chapters: { number: number; levels: GameLevelResponse[] }[],
+): number | null {
+  const playable = chapters.find((chapter) =>
+    chapter.levels.some((level) => level.isOpen && !level.isPassed),
+  );
+  const unfinished = chapters.find((chapter) => chapter.levels.some((level) => !level.isPassed));
+  return (playable ?? unfinished ?? chapters.at(-1))?.number ?? null;
+}
+
 /** La plus petite et la plus grande perte autorisée parmi les niveaux (fractions : 0,15). */
 export function allowedLossRangeOf(
   levels: GameLevelResponse[],

@@ -35,7 +35,8 @@ export function PortfolioCard({
   return (
     <article
       className={classNames(
-        "@container flex h-full flex-col gap-4 rounded-card surface-glass border p-6",
+        // La carte commune (EXT-243, partie C) : surface pleine et filet, sans effet de verre
+        "@container flex h-full flex-col gap-4 rounded-card border border-border bg-surface-1 p-(--card-padding)",
         isSelected && "outline-2 outline-accent outline-solid",
       )}
     >
@@ -69,7 +70,7 @@ export function PortfolioCard({
                 <TermLabel label="Valeur totale" code="total-value" />
               </p>
               {/* Chiffres en Atkinson Hyperlegible Mono (docs/02 §3, EXT-107), comme au tableau de bord */}
-              <p className="font-numeric text-[clamp(1.5rem,2.6vw,2.25rem)] leading-tight font-normal tracking-[-0.02em] text-text">
+              <p className="font-numeric text-2xl leading-tight font-normal text-text">
                 {formatAmount(portfolio.totalValue, currency).replaceAll("\u202f", " ")}
               </p>
               <ProfitLine portfolio={portfolio} />

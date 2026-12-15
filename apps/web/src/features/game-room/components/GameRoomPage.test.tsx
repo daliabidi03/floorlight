@@ -56,6 +56,10 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
     expect(within(firstLevel).getByText("Fictif")).toBeVisible();
     expect(within(firstLevel).getByText("15 %")).toBeVisible();
     const recent = screen.getByRole("region", { name: "Chapitre 3 : Les crises récentes" });
+    // Seul le chapitre en cours est déplié (EXT-243, A.2 n° 8) : on déplie le troisième
+    await userEvent
+      .setup()
+      .click(within(recent).getByRole("button", { name: "Voir les niveaux du chapitre 3" }));
     expect(within(recent).getAllByText("Historique réel").length).toBeGreaterThan(0);
     expect(within(recent).getAllByText("Simulé").length).toBeGreaterThan(0);
     // Une crise réelle mène aux places où se cotent ses instruments (EXT-26)
@@ -66,6 +70,24 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
       "href",
       "/markets/places/XETR",
     );
+  });
+
+  it("déplie seulement le chapitre en cours, les autres gardent leur en-tête (EXT-243, A.2 n° 8)", async () => {
+    open();
+    const user = userEvent.setup();
+
+    const first = await screen.findByRole("region", { name: "Chapitre 1 : Premiers réflexes" });
+    expect(
+      within(first).getByRole("button", { name: "Replier les niveaux du chapitre 1" }),
+    ).toHaveAttribute("aria-expanded", "true");
+    expect(within(first).getAllByRole("listitem")).toHaveLength(3);
+    const recent = screen.getByRole("region", { name: "Chapitre 3 : Les crises récentes" });
+    const unfold = within(recent).getByRole("button", { name: "Voir les niveaux du chapitre 3" });
+    expect(unfold).toHaveAttribute("aria-expanded", "false");
+    expect(within(recent).queryAllByRole("listitem")).toHaveLength(0);
+
+    await user.click(unfold);
+    expect(within(recent).getAllByRole("listitem").length).toBeGreaterThan(0);
   });
 
   it("n'ouvre que le premier niveau à un nouveau joueur", async () => {

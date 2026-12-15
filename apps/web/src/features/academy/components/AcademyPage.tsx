@@ -118,10 +118,13 @@ export function AcademyPage() {
           {/* La leçon à reprendre attend la progression : sans elle, la carte montrerait la
               première leçon, puis sauterait à la bonne */}
           {recommended !== null && !isProgressLoading && (
-            <NextStepCard
-              recommended={recommended}
-              progress={progressOf(recommended.course.level)}
-            />
+            // La leçon à reprendre : l'objet principal de l'Académie (EXT-243, partie C)
+            <div className="min-w-0" data-primary>
+              <NextStepCard
+                recommended={recommended}
+                progress={progressOf(recommended.course.level)}
+              />
+            </div>
           )}
           {(isLoading || (courses !== null && courses.length > 0 && isProgressLoading)) && (
             <NextStepCardPlaceholder />

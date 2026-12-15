@@ -7,19 +7,21 @@ import { formatPercent } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
 import { HintedExplanationsContext, QuietCardsContext } from "@/shared/lib/surface";
+import { classNames } from "@/shared/lib/class-names";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+import { Tabs } from "@/shared/ui/Tabs";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { usePortfolios } from "../hooks/usePortfolios";
 import { profitRatio } from "../utils/performance";
 import { AllocationDonutCard } from "./AllocationDonutCard";
 import { OpenPortfolioModal } from "./OpenPortfolioModal";
-import { PerformanceCard } from "./PerformanceCard";
+import { PerformanceCompactCard } from "./PerformanceCompactCard";
 import { PortfolioKpis } from "./PortfolioKpis";
 import { PortfolioCard } from "./PortfolioCard";
 import { PositionsCard } from "./PositionsCard";
@@ -77,24 +79,7 @@ export function PortfoliosPage() {
         badges={<DataBadge kind="simulated-execution" />}
         actions={
           portfolios !== null && portfolios.length > 0 ? (
-            <div className="flex flex-wrap items-end gap-3">
-              {hasSeveral && selected !== null && (
-                <SelectField
-                  label="Portefeuille affiché"
-                  value={selected.id}
-                  options={portfolios.map((portfolio) => ({
-                    value: portfolio.id,
-                    label: `${portfolio.name} · ${portfolio.referenceCurrency}`,
-                  }))}
-                  onChange={(event) => {
-                    select(event.target.value);
-                  }}
-                  // Largeur du nom le plus long (« Concours : … · USD » se coupait dans 320 px)
-                  className="min-w-0 max-w-full sm:w-auto sm:min-w-80"
-                />
-              )}
-              <OpenPortfolioModal triggerVariant="secondary" />
-            </div>
+            <OpenPortfolioModal triggerVariant="secondary" />
           ) : undefined
         }
       />
@@ -120,41 +105,18 @@ export function PortfoliosPage() {
           action={<OpenPortfolioModal triggerLabel="Ouvrir mon premier portefeuille" />}
         />
       )}
-      {portfolios !== null && hasSeveral && (
-        <section aria-labelledby="synthese-portefeuilles" className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 id="synthese-portefeuilles" className="text-lg text-text">
-              Synthèse
-            </h2>
-            <HintedExplanationsContext.Provider value>
-              <div aria-live="polite">
-                <TakeawayLine>{summarize(portfolios)}</TakeawayLine>
-              </div>
-            </HintedExplanationsContext.Provider>
-          </div>
-          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {portfolios.map((portfolio) => (
-              <li key={portfolio.id}>
-                <PortfolioCard
-                  portfolio={portfolio}
-                  isSelected={portfolio.id === selected?.id}
-                  onSelect={() => {
-                    select(portfolio.id);
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {selected !== null && (
         // Descriptions des cartes et phrases « À retenir » derrière ⓘ (EXT-231 : moins de prose)
         <QuietCardsContext value={true}>
           <HintedExplanationsContext.Provider value>
-            <section aria-labelledby="portefeuille-affiche" className="mt-4 flex flex-col gap-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                {/* Seul, le portefeuille n'a pas de carte de synthèse : son nom mène alors à sa fiche */}
-                <h2 id="portefeuille-affiche" className="text-xl text-text hyphens-auto">
+            <section aria-labelledby="portefeuille-affiche" className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* Seul, le portefeuille n'a pas de carte de synthèse : son nom mène alors à sa fiche.
+                Avec le choix, le nom est dans la liste : le titre reste pour les lecteurs d'écran */}
+                <h2
+                  id="portefeuille-affiche"
+                  className={classNames("text-xl text-text hyphens-auto", hasSeveral && "sr-only")}
+                >
                   {hasSeveral ? (
                     selected.name
                   ) : (
@@ -169,50 +131,116 @@ export function PortfoliosPage() {
                     {selected.referenceCurrency}
                   </span>
                 </h2>
-                <Link
-                  to={`/portfolios/${selected.id}`}
-                  className="inline-flex items-center gap-1 text-sm font-medium text-accent-text underline-offset-4 hover:underline"
-                >
-                  Fiche complète
-                  <ChevronRight aria-hidden="true" className="size-4" />
-                </Link>
+                {/* Le choix du portefeuille sur sa ligne (EXT-243, partie C) : l'en-tête reste sur
+                une ligne, les positions remontent */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {hasSeveral && (
+                    <SelectField
+                      label="Portefeuille affiché"
+                      isLabelHidden
+                      value={selected.id}
+                      options={portfolios.map((portfolio) => ({
+                        value: portfolio.id,
+                        label: `${portfolio.name} · ${portfolio.referenceCurrency}`,
+                      }))}
+                      onChange={(event) => {
+                        select(event.target.value);
+                      }}
+                      // Largeur du nom le plus long (« Concours : … · USD » se coupait dans 320 px)
+                      className="min-w-0 max-w-full sm:w-auto sm:min-w-80"
+                    />
+                  )}
+                  <Link
+                    to={`/portfolios/${selected.id}`}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-accent-text underline-offset-4 hover:underline"
+                  >
+                    Fiche complète
+                    <ChevronRight aria-hidden="true" className="size-4" />
+                  </Link>
+                </div>
               </div>
               <PortfolioKpis key={`kpi-${selected.id}`} portfolio={selected} />
-              {/* Hauteurs naturelles : la répartition et les transactions récentes, l'une sous l'autre à
-              côté de la performance ; le risque, qui a besoin de largeur, sur toute la ligne */}
-              <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
-                {/* 7/5 (EXT-231) : la répartition et les transactions récentes ont la place de leurs
-                montants ; le risque, sur toute la ligne, garde ses quatre chiffres entiers */}
-                <div className="min-w-0 xl:col-span-7">
-                  <PerformanceCard
-                    portfolioId={selected.id}
-                    currency={selected.referenceCurrency}
-                  />
-                </div>
-                <div className="flex min-w-0 flex-col gap-6 xl:col-span-5">
-                  <AllocationDonutCard
-                    portfolioId={selected.id}
-                    currency={selected.referenceCurrency}
-                  />
-                  <RecentTransactionsWidget
-                    portfolioId={selected.id}
-                    title="Transactions récentes"
-                  />
-                </div>
-              </div>
-              <DeferredSection>
-                <div className="flex flex-col gap-6">
+              {/* Les positions juste sous les chiffres clés, la performance compacte à côté
+              (EXT-243, A.2 n° 2) ; la répartition, les transactions et le risque ensuite */}
+              <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] xl:items-start">
+                <div className="min-w-0" data-primary>
                   <PositionsCard
                     portfolioId={selected.id}
                     currency={selected.referenceCurrency}
                     totalValue={selected.totalValue}
                   />
-                  <RiskCard portfolioId={selected.id} currency={selected.referenceCurrency} />
                 </div>
+                <PerformanceCompactCard
+                  portfolioId={selected.id}
+                  currency={selected.referenceCurrency}
+                />
+              </div>
+              {/* Le reste du portefeuille en onglets (EXT-243, partie C) : la page tient en deux
+              écrans ; la fiche complète garde tout, déplié */}
+              <DeferredSection>
+                <Tabs
+                  label="Le reste du portefeuille"
+                  items={[
+                    {
+                      value: "repartition",
+                      label: "Répartition",
+                      content: (
+                        <AllocationDonutCard
+                          portfolioId={selected.id}
+                          currency={selected.referenceCurrency}
+                        />
+                      ),
+                    },
+                    {
+                      value: "risque",
+                      label: "Risque",
+                      content: (
+                        <RiskCard portfolioId={selected.id} currency={selected.referenceCurrency} />
+                      ),
+                    },
+                    {
+                      value: "transactions",
+                      label: "Transactions récentes",
+                      content: (
+                        <RecentTransactionsWidget
+                          portfolioId={selected.id}
+                          title="Transactions récentes"
+                        />
+                      ),
+                    },
+                  ]}
+                />
               </DeferredSection>
             </section>
           </HintedExplanationsContext.Provider>
         </QuietCardsContext>
+      )}
+      {portfolios !== null && hasSeveral && (
+        <section aria-labelledby="synthese-portefeuilles" className="mt-4 flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id="synthese-portefeuilles" className="text-lg text-text">
+              Synthèse
+            </h2>
+            <HintedExplanationsContext.Provider value>
+              <div aria-live="polite">
+                <TakeawayLine>{summarize(portfolios)}</TakeawayLine>
+              </div>
+            </HintedExplanationsContext.Provider>
+          </div>
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+            {portfolios.map((portfolio) => (
+              <li key={portfolio.id}>
+                <PortfolioCard
+                  portfolio={portfolio}
+                  isSelected={portfolio.id === selected?.id}
+                  onSelect={() => {
+                    select(portfolio.id);
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

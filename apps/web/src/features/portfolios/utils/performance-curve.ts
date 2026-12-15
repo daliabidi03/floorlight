@@ -17,6 +17,18 @@ export const PERIOD_LABELS: Record<PeriodPerformanceResponsePeriod, string> = {
   SINCE_START: "Depuis l'ouverture",
 };
 
+/** Les mêmes périodes en court, pour le choix de la carte compacte (EXT-243, A.2 n° 2). */
+export const SHORT_PERIOD_LABELS: Record<PeriodPerformanceResponsePeriod, string> = {
+  ONE_DAY: "1 j",
+  ONE_WEEK: "1 sem.",
+  ONE_MONTH: "1 mois",
+  THREE_MONTHS: "3 mois",
+  YEAR_TO_DATE: "Année",
+  ONE_YEAR: "1 an",
+  FIVE_YEARS: "5 ans",
+  SINCE_START: "Origine",
+};
+
 const PERIOD_ORDER = Object.keys(PERIOD_LABELS) as PeriodPerformanceResponsePeriod[];
 
 /** Rendements triés de la plus courte période à « depuis le début ». */

@@ -29,7 +29,10 @@ export function InstrumentOverview({
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
         <div className="flex min-w-0 flex-col gap-6 xl:col-span-8">
-          <InstrumentChartCard instrument={instrument} />
+          {/* Le graphique, objet principal de la fiche (EXT-243, partie C) */}
+          <div className="min-w-0" data-primary>
+            <InstrumentChartCard instrument={instrument} />
+          </div>
           <DayStatsRow instrument={instrument} />
           {/* Les informations clés sous le graphique : à sa largeur, l'ISIN et le LEI tiennent sur
               leur ligne, et les deux colonnes finissent à la même hauteur */}

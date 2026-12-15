@@ -12,6 +12,7 @@ import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 import { useGameRoom } from "../hooks/useGameRoom";
 import { useStartGameRun } from "../hooks/useStartGameRun";
 import { GAME_ROOM_LEADERBOARD_PATH } from "../utils/game-room-paths";
+import { currentChapterNumberOf } from "../utils/level-state";
 import { ChapterSection } from "./ChapterSection";
 import { GameBriefingModal } from "./GameBriefingModal";
 import { GameRoomProgress } from "./GameRoomProgress";
@@ -37,6 +38,7 @@ export function GameRoomPage() {
     room?.chapters
       .flatMap((chapter) => chapter.levels)
       .find((level) => !level.isOpen && level.isEnabled)?.code ?? null;
+  const currentChapter = room === null ? null : currentChapterNumberOf(room.chapters);
   const briefed = room?.chapters
     .flatMap((chapter) => chapter.levels)
     .find((level) => level.code === briefedCode && level.isOpen);
@@ -100,12 +102,15 @@ export function GameRoomPage() {
       )}
       {room !== null && (
         <>
-          <GameRoomProgress
-            room={room}
-            onPlay={(code) => {
-              setParams({ niveau: code });
-            }}
-          />
+          {/* La progression et le niveau à jouer : l'objet principal (EXT-243, partie C) */}
+          <div className="min-w-0" data-primary>
+            <GameRoomProgress
+              room={room}
+              onPlay={(code) => {
+                setParams({ niveau: code });
+              }}
+            />
+          </div>
           {/* Les chapitres d'abord, puis les règles et le classement ; sur grand écran, les
               chapitres à gauche, les règles et le classement à droite. Les règles d'un niveau se
               relisent aussi dans son briefing, avant chaque partie */}
@@ -121,6 +126,7 @@ export function GameRoomPage() {
                   onStart={(code) => {
                     setParams({ niveau: code });
                   }}
+                  isInitiallyOpen={chapter.number === currentChapter}
                 />
               ))}
             </div>

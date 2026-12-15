@@ -11,6 +11,7 @@ import {
   sessionHandlers,
   stubPlatform,
 } from "@/test/fake-api";
+import { fakeCommandCenter } from "@/test/fake-command-center";
 import { jsonResponse, renderAppAt, renderWithQueryClient } from "@/test/render";
 
 import { PriceAlertCard } from "./PriceAlertCard";
@@ -209,6 +210,26 @@ describe("cloche et notifications (EXT-53)", () => {
     await user.click(screen.getByRole("button", { name: /Non lues seulement/ }));
 
     expect(await screen.findByText("Rien avec ces filtres")).toBeInTheDocument();
+  });
+});
+
+describe("le Radar dans le centre des notifications (EXT-243, partie C)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("montre les événements du Radar au-dessus des notifications", async () => {
+    stubPlatform({
+      ...sessionHandlers(fakeAccount()),
+      "GET /api/v1/me/notifications/unread-count": () => jsonResponse(200, { unreadCount: 0 }),
+      "GET /api/v1/me/notifications": () => jsonResponse(200, page([], 0)),
+      "GET /api/v1/dashboard/command-center": () => jsonResponse(200, fakeCommandCenter()),
+    });
+    await renderAppAt("/notifications");
+
+    const radar = await screen.findByRole("region", { name: "Radar" });
+    expect(await within(radar).findByText("HPQ")).toBeVisible();
+    expect(screen.getByText("Aucune notification")).toBeInTheDocument();
   });
 });
 

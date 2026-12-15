@@ -94,7 +94,9 @@ export function TopBar() {
               // Le nom reste celui de l'action ; « Ordre », visible quand la barre est étroite, en
               // fait partie (WCAG 2.5.3)
               aria-label="Passer un ordre"
-              className="hidden h-(--control-md) items-center justify-center gap-2 rounded-field bg-gain px-3 text-sm font-semibold text-bg shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:inline-flex @min-[46rem]:px-4"
+              // Un bouton secondaire au contour émeraude (EXT-243, jury) : le bouton principal de chaque page
+              // reste le seul plein de l'écran
+              className="hidden h-(--control-md) items-center justify-center gap-2 rounded-field border border-accent px-3 text-sm font-semibold text-text hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:inline-flex @min-[46rem]:px-4"
             >
               <Send size={16} aria-hidden="true" className="shrink-0 @min-[46rem]:hidden" />
               <span className="@min-[46rem]:hidden">Ordre</span>

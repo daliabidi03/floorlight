@@ -268,7 +268,7 @@ function PositionFigures({ active }: { active: ActivePortfolioResponse }) {
     <>
       <div>
         <p className="text-xs text-text-muted">Valeur du portefeuille</p>
-        <p className="font-numeric text-[2.5rem] leading-none font-medium tracking-tight text-text">
+        <p className="font-numeric text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none font-medium tracking-tight text-text">
           <MutedDecimals text={money(active.totalValue, currency)} />
         </p>
         {change !== null && (

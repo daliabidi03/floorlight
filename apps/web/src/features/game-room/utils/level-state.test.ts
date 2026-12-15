@@ -5,6 +5,7 @@ import { FAKE_ROOM } from "@/test/fake-game-room";
 import {
   allowedLossRangeOf,
   chapterProgressOf,
+  currentChapterNumberOf,
   finishedChaptersOf,
   levelStateOf,
   lockReasonOf,
@@ -72,5 +73,37 @@ describe("suite de la salle (EXT-239 § 5.3)", () => {
     expect(nextLevelToPlay(room)?.code).toBe(second.code);
     expect(finishedChaptersOf(room)).toBe(0);
     expect(lockReasonOf(third)).toBe(`S'ouvre après le niveau ${String(third.position - 1)}.`);
+  });
+});
+
+describe("chapitre en cours (EXT-243, A.2 n° 8)", () => {
+  const closed = { ...LEVEL, isOpen: false, isPassed: false };
+  const playable = { ...LEVEL, isOpen: true, isPassed: false };
+  const passed = { ...LEVEL, isOpen: true, isPassed: true };
+
+  it("prend le premier chapitre qui a un niveau ouvert et pas encore réussi", () => {
+    expect(
+      currentChapterNumberOf([
+        { number: 1, levels: [passed, passed] },
+        { number: 2, levels: [passed, playable] },
+        { number: 3, levels: [closed] },
+      ]),
+    ).toBe(2);
+  });
+
+  it("sans niveau jouable, prend le premier chapitre non terminé, sinon le dernier", () => {
+    expect(
+      currentChapterNumberOf([
+        { number: 1, levels: [passed] },
+        { number: 2, levels: [closed] },
+      ]),
+    ).toBe(2);
+    expect(
+      currentChapterNumberOf([
+        { number: 1, levels: [passed] },
+        { number: 2, levels: [passed] },
+      ]),
+    ).toBe(2);
+    expect(currentChapterNumberOf([])).toBeNull();
   });
 });
