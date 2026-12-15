@@ -10,7 +10,7 @@ import { INTERFACE_PORTFOLIO_ID, mockPortfolios } from "./interface-portfolios";
 import { INTERFACE_RUN_ID, mockScenarios } from "./interface-scenarios";
 import { mockTrading } from "./interface-trading";
 import { isAgainstRunningStack, mockGlossary, openAdminSession } from "./session";
-import { mockAdminDashboard } from "./interface-admin-dashboard";
+import { ADMIN_DASHBOARD_READS, mockAdminDashboard } from "./interface-admin-dashboard";
 import { auditText, FIRST_SCREEN_WORD_BUDGET } from "./text-audit";
 
 /**
@@ -37,6 +37,9 @@ async function mockDaliSuggestions(page: Page): Promise<void> {
  * Toutes les routes de l'inventaire (`audited-screens.ts`) sont auditées : une route ajoutée à
  * l'application y entre d'office.
  */
+/** Plus que la mesure n'attendait avant EXT-243 : les lectures arrivent après le titre. */
+const SLOW_READ_MS = 1_500;
+
 const WIDTHS = [
   { width: 1440, height: 900 },
   { width: 768, height: 1024 },
@@ -113,3 +116,39 @@ for (const viewport of WIDTHS) {
     }
   });
 }
+
+/**
+ * L'échec intermittent d'EXT-242 (§ 6), reproduit (EXT-243, D.2) : les quatre lectures du
+ * tableau de bord de l'administrateur arrivent tard, et la mesure attend leurs réponses. Sans les
+ * réponses simulées, ces lectures échouaient, et la mesure prise après les nouvelles tentatives
+ * comptait les messages d'erreur : plus de mots que le budget.
+ */
+test.describe("tableau de bord de l'administrateur, lectures lentes", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test.skip(isAgainstRunningStack, "Interface seule : les réponses simulées de chaque écran.");
+
+  test("reste sous le budget de mots quand ses lectures arrivent après le titre", async ({
+    page,
+  }) => {
+    await mockGlossary(page);
+    await Promise.all([mockPortfolios(page), mockTrading(page), mockAi(page)]);
+    await openAdminSession(page);
+    await mockAdminDashboard(page, SLOW_READ_MS);
+    const responses = ADMIN_DASHBOARD_READS.map((address) =>
+      page.waitForResponse((response) => address.test(response.url()) && response.ok()),
+    );
+
+    await page.goto("/dashboard");
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await Promise.all(responses);
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
+    const report = await auditText(page, { isApp: true, expectsHeader: true });
+
+    await expect(page.getByText("Impossible d'afficher ces données")).toHaveCount(0);
+    expect(
+      report.firstScreenWords,
+      `mots au premier écran : ${report.firstScreenTexts.join(" | ")}`,
+    ).toBeLessThanOrEqual(FIRST_SCREEN_WORD_BUDGET);
+  });
+});

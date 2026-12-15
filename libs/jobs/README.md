@@ -7,6 +7,7 @@ Calculs longs des services Python (backtest, entraînement, stress test, provisi
 3. Le calcul dit où il en est (`ProgressReporter.report`) : la base garde l'avancement et le battement de cœur, Redis `jobs.events` le publie, core-api le relaie au propriétaire sur `/user/queue/jobs`.
 4. Le job finit `SUCCEEDED` (avec l'identifiant de son résultat), `FAILED` (avec une explication) ou `CANCELLED` (annulation demandée par l'utilisateur, prise en compte au point d'avancement suivant).
 5. Un job `RUNNING` sans battement de cœur depuis 2 minutes passe `FAILED` (« interrompu ») : il peut être relancé.
+6. Base indisponible : le worker ne s'arrête pas. Il réessaie après 1, 2, 4, 8, 16 puis 30 s au plus, et ne donne plus signe de vie (`beat`) tant que la base ne répond pas : la vérification de santé du conteneur le voit. Quand la base revient, il reprend les jobs en attente ; un job coupé en plein calcul finit `FAILED` (« base de données indisponible ») au premier tour réussi, sans être relancé de lui-même (EXT-243, D.1).
 
 | Module | Rôle |
 |---|---|

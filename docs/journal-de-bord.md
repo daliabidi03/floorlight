@@ -5,6 +5,38 @@
 
 ---
 
+## 29/11/2026 — EXT-243 : Financial Command Center, toutes les pages à 8 sur 10
+
+Demande : [`docs/demandes/2026-11-29-ext243.md`](demandes/2026-11-29-ext243.md). Décisions : ADR-110. Maquette : [`docs/design/ext243/`](design/ext243/).
+
+### Fait
+
+- Partie P (PR #120, branche `chore/ext243-avertissements-java`) : 487 avertissements Java de VS Code → 0. Les 471 « conversion non vérifiée » de nullité par un réglage du compilateur de l'éditeur, versionné ; les 16 autres corrigés dans le code ; profil Maven `avertissements` (`-Xlint:rawtypes,unchecked -Werror`) lancé par `task lint:java` ; contrat OpenAPI inchangé (0 différence).
+- Partie A (branche `feat/ext243-identite`) : jetons « Command Center », toutes paires AA ; libellés de section ; trait émeraude du menu ; boutons et pastilles à 4 px ; plus d'image décorative sur une page de travail ; `DateField` (jj/mm/aaaa) sur neuf champs. ADR-110 A1, A2.
+- Partie B, en cours (branche `feat/ext243-command-center`) : pouls des marchés calculé par market-engine (F-MKT-23 à 26), lecture agrégée de core-api (module `commandcenter`), Radar (F-DSH-01, 02) et prochaine étape (F-DSH-03), écran à cinq zones ; à 1 440 × 900 les cinq zones tiennent dans un écran (bas à 897 px), à 1 366 × 768 le Pouls commence à 194 px. Tests : 20 unitaires et 8 d'intégration côté core-api, 22 côté market-engine, 117 côté écran.
+
+- Partie C, en cours (branches `fix/ext243-pages-salle`, `-labs`, `-admin`) : Trader sans instrument (portefeuille actif), bande de tête de l'Arène, Agent IA en trois onglets, barre d'étapes de l'Actuariat, Modèles IA en onglets avec versions paginées (la liste de 490 Ko n'est plus lue au premier affichage), Portefeuilles (positions sous les chiffres clés, performance compacte, rendements dans un volet), verdict en tête du stress testing, filtres de l'Historique dans le registre, chapitres repliables de la Salle des jeux, Horloge des places sur Marchés, Radar dans les notifications, Aperçu par rôle au Command Center, objet principal marqué sur chaque page. ADR-110 C1, C2.
+- Partie D, écrite : worker des calculs longs qui réessaie (1 à 30 s) et ne bat plus pendant une panne de base, avec son test d'intégration (base fermée puis rouverte) ; mesure du tableau de bord de l'administrateur après des lectures lentes ; sessions des comptes de démonstration fermées à la fin des tâches qui en ouvrent. ADR-110 D1 à D3.
+- Preuve de la PR #120 : lint:java vert ; test:java vert (gateway 95, core-api 1 184, 0 échec), le 29/11 à 19:20.
+
+### En cours
+
+- La preuve de la PR #120 attend 10 Go libres sur le Mac avant de construire : l'espace d'échange en prend 11,7 (8 Go libres à 19:20).
+- Sous-agent n° 2 : relecture de la route agrégée et du worker.
+
+### Prochaine étape
+
+- Preuve et fusion de la PR #120, puis A, puis B (mise en ligne, série réelle, garde, Lighthouse), puis les pages de la partie C.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | La charge de fond de la plateforme reste près de 4 : la règle des 10 minutes de calme retarde chaque série | attendre ; aucune règle assouplie |
+| 2 | Sessions des comptes de démonstration ouvertes hors des séries (trader 121, admin 57) : captures, mesures, audits | fermées désormais à la fin de chaque tâche ; les anciennes expirent en 7 jours, ou « Fermer les autres sessions » la veille (ADR-110 D3) |
+
+---
+
 ## 26/11/2026 — EXT-242 : finir la stabilisation, rendre l'application lisible d'un coup d'œil
 
 Demande : [`docs/demandes/2026-11-26-ext242.md`](demandes/2026-11-26-ext242.md). Décisions : ADR-109. Registre : [`docs/audit/ext242/reste.md`](audit/ext242/reste.md).

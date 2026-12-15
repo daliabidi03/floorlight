@@ -25,21 +25,29 @@ const STATISTICS: StatisticsResponse = {
  * « Impossible d'afficher ces données » après ses nouvelles tentatives, et la mesure du texte
  * comptait ces messages quand elle tombait après : l'échec intermittent de text-density-app.
  */
-export async function mockAdminDashboard(page: Page): Promise<void> {
-  await page.route("**/api/v1/admin/users/summary", (route) =>
-    route.fulfill({
+export async function mockAdminDashboard(page: Page, delayMs = 0): Promise<void> {
+  // Une réponse lente, au besoin : le test d'EXT-243 D.2 mesure après leur arrivée tardive
+  const later = () =>
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, delayMs);
+    });
+  await page.route("**/api/v1/admin/users/summary", async (route) => {
+    await later();
+    await route.fulfill({
       json: {
         activeByRole: { ADMIN: 1, INSTRUCTOR: 1, ANALYST: 1, TRADER: 12 },
         createdRecently: 2,
         windowDays: 7,
       },
-    }),
-  );
-  await page.route("**/api/v1/admin/audit-logs?**", (route) =>
-    route.fulfill({ json: { items: [], page: 0, size: 5, totalCount: 0 } }),
-  );
-  await page.route("**/api/v1/admin/statistics/dali", (route) =>
-    route.fulfill({
+    });
+  });
+  await page.route("**/api/v1/admin/audit-logs?**", async (route) => {
+    await later();
+    await route.fulfill({ json: { items: [], page: 0, size: 5, totalCount: 0 } });
+  });
+  await page.route("**/api/v1/admin/statistics/dali", async (route) => {
+    await later();
+    await route.fulfill({
       json: {
         conversationCount: 4,
         exchangeCount: 12,
@@ -47,9 +55,18 @@ export async function mockAdminDashboard(page: Page): Promise<void> {
         isModelEnabled: false,
         models: [],
       },
-    }),
-  );
-  await page.route(/\/api\/v1\/admin\/statistics(\?.*)?$/, (route) =>
-    route.fulfill({ json: STATISTICS }),
-  );
+    });
+  });
+  await page.route(/\/api\/v1\/admin\/statistics(\?.*)?$/, async (route) => {
+    await later();
+    await route.fulfill({ json: STATISTICS });
+  });
 }
+
+/** Les adresses des quatre lectures, pour attendre leurs réponses. */
+export const ADMIN_DASHBOARD_READS: RegExp[] = [
+  /\/api\/v1\/admin\/users\/summary$/,
+  /\/api\/v1\/admin\/audit-logs\?/,
+  /\/api\/v1\/admin\/statistics\/dali$/,
+  /\/api\/v1\/admin\/statistics(\?.*)?$/,
+];

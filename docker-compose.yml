@@ -262,7 +262,8 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}
-      # Touché à chaque tour de boucle (chaque seconde sans job) et à chaque étape d'un calcul
+      # Touché après chaque tour réussi (chaque seconde sans job) et à chaque étape d'un calcul ;
+      # base indisponible, plus touché : le conteneur passe « unhealthy » (EXT-243, D.1)
       HEARTBEAT_FILE: /tmp/market-jobs.heartbeat
     healthcheck:
       # Vivant si le fichier a moins de 30 s : un calcul donne des nouvelles bien plus souvent
@@ -368,7 +369,8 @@ services:
       MPLCONFIGDIR: /tmp/matplotlib
       # Poids de FinBERT (440 Mo), téléchargés une fois au premier usage
       HF_HOME: /models/huggingface
-      # Touché à chaque tour de boucle et à chaque bloc de la validation walk-forward
+      # Touché après chaque tour réussi et à chaque bloc de la validation walk-forward ; base
+      # indisponible, plus touché : le conteneur passe « unhealthy » (EXT-243, D.1)
       HEARTBEAT_FILE: /tmp/ai-jobs.heartbeat
     volumes:
       - ai-models:/models
@@ -431,6 +433,8 @@ services:
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
+      # Touché après chaque tour réussi et à chaque étape d'un calcul ; base indisponible, plus
+      # touché : le conteneur passe « unhealthy » (EXT-243, D.1)
       HEARTBEAT_FILE: /tmp/risk-jobs.heartbeat
     healthcheck:
       test: ["CMD-SHELL", "test -n \"$$(find /tmp/risk-jobs.heartbeat -newermt '-60 seconds' 2>/dev/null)\""]
