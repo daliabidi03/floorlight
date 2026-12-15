@@ -307,6 +307,61 @@ describe("Stress testing compris en 5 secondes (EXT-91)", () => {
     expect(verdict).toHaveTextContent("Sous le minimum réglementaire de solvabilité");
   });
 
+  it("après un calcul, met le verdict en tête et la configuration juste dessous (EXT-243)", async () => {
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
+    });
+    await renderAppAt("/stress-testing");
+
+    const verdict = await screen.findByRole("article", {
+      name: "Banques islamiques tunisiennes (3) : Fragile",
+    });
+    const form = screen.getByRole("form", { name: "Lancer un stress test" });
+    // Le verdict précède la configuration dans la page
+    expect(verdict.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector("[data-primary]")?.contains(verdict)).toBe(true);
+  });
+
+  it("attend le dernier test avant de montrer la configuration : rien ne descend à son arrivée (EXT-243)", async () => {
+    let answerRun: () => void = () => undefined;
+    let isRunAsked = false;
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => {
+        isRunAsked = true;
+        return new Promise<Response>((resolve) => {
+          answerRun = () => {
+            resolve(jsonResponse(200, RUN));
+          };
+        });
+      },
+    });
+    await renderAppAt("/stress-testing");
+
+    // La liste est lue, le dernier test pas encore : ni la configuration ni l'invitation à lancer
+    // un premier test, que le verdict pousserait ensuite vers le bas (décalage de 0,35 relevé)
+    await waitFor(() => {
+      expect(isRunAsked).toBe(true);
+    });
+    expect(screen.queryByRole("form", { name: "Lancer un stress test" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Aucun stress test pour l'instant")).not.toBeInTheDocument();
+
+    answerRun();
+    await screen.findByRole("article", { name: "Banques islamiques tunisiennes (3) : Fragile" });
+    expect(screen.getByRole("form", { name: "Lancer un stress test" })).toBeInTheDocument();
+    expect(screen.queryByText("Aucun stress test pour l'instant")).not.toBeInTheDocument();
+  });
+
+  it("sans test, met la configuration d'abord, pour lancer le premier (EXT-243)", async () => {
+    stubBanks();
+    await renderAppAt("/stress-testing");
+
+    const form = await screen.findByRole("form", { name: "Lancer un stress test" });
+    expect(document.querySelector("[data-primary]")?.contains(form)).toBe(true);
+    expect(screen.getByText("Aucun stress test pour l'instant")).toBeInTheDocument();
+  });
+
   it("la démo guidée lance la hausse des taux, puis montre les quatre étapes une par une", async () => {
     const user = userEvent.setup();
     const fetchSpy = stubBanks({

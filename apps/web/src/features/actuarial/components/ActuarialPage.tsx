@@ -41,7 +41,10 @@ export function ActuarialPage() {
             label: "Produits",
             content: (
               <div className="flex flex-col gap-6">
-                <ProductsCard />
+                {/* Le tableau des produits : l'objet principal de la première étape (EXT-243, A.2 n° 3) */}
+                <div className="min-w-0" data-primary>
+                  <ProductsCard />
+                </div>
                 <InsuranceDatasetCard />
               </div>
             ),

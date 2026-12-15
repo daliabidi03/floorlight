@@ -118,10 +118,12 @@ export function MyAnalysesPage() {
     jobs: myJobs.jobs,
   };
   const entries = indexAnalyses(sources);
-  // L'analyse dont l'aperçu est ouvert (`?apercu=`) ; d'abord la plus récente de la liste
+  // L'analyse dont l'aperçu est ouvert (`?apercu=`) ; sinon la première de la liste affichée,
+  // filtres compris : le détail ne montre jamais une analyse que la liste cache (EXT-243, partie C)
   const previewParam = params.get(PREVIEW_PARAM);
+  const shown = shownAnalyses(entries, params);
   const previewed =
-    entries.find((entry) => entryKeyOf(entry) === previewParam) ?? entries[0] ?? null;
+    entries.find((entry) => entryKeyOf(entry) === previewParam) ?? shown[0] ?? entries[0] ?? null;
 
   function previewEntry(key: string) {
     setParams(
@@ -276,7 +278,7 @@ export function MyAnalysesPage() {
               droite (66 %), collant ; sur un écran étroit, l'historique d'abord */}
           {/* La liste et l'aperçu à parts égales : les filtres tiennent sur une ligne (EXT-242) */}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
-            <div className="min-w-0">
+            <div className="min-w-0" data-primary>
               <Card isPanel title="Historique des analyses" headingLevel={2}>
                 <AllAnalysesPanel
                   entries={entries}
@@ -308,7 +310,7 @@ export function MyAnalysesPage() {
             <h2 id="exports-detailles" className="text-base font-semibold text-text">
               Exports détaillés
             </h2>
-            <DetailedExport entries={shownAnalyses(entries, params)} />
+            <DetailedExport entries={shown} />
           </section>
         </div>
       ),

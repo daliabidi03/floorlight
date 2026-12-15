@@ -173,8 +173,9 @@ function StressLibrary({
 }
 
 /**
- * Le terminal, une fois le panel et les scénarios lus : la barre d'étapes, la rangée de
- * configuration, le dernier test (ou une invitation à lancer le premier), puis la bibliothèque.
+ * Le terminal, une fois le panel et les scénarios lus : la barre d'étapes, le verdict du dernier
+ * test et son évolution, la rangée de configuration, le reste du test, puis la bibliothèque. Sans
+ * test, la configuration d'abord et une invitation à lancer le premier.
  */
 function StressTerminal({
   banks,
@@ -204,22 +205,35 @@ function StressTerminal({
     hasResult: run !== null,
     hasExplanations: explanations !== null,
   });
+  const form = (
+    <StressTestForm
+      launch={launch}
+      banks={banks}
+      scenarios={scenarios}
+      onReloadBanks={onReloadBanks}
+    />
+  );
+  // Après un calcul, le verdict en tête et la configuration juste dessous (EXT-243, partie C) ;
+  // sans test, la configuration d'abord, pour lancer le premier
   return (
     <>
       <TerminalSteps statuses={steps} />
-      <StressTestForm
-        launch={launch}
-        banks={banks}
-        scenarios={scenarios}
-        onReloadBanks={onReloadBanks}
-      />
       {run === null ? (
-        <EmptyState
-          title="Aucun stress test pour l'instant"
-          description="Lancez un premier test : son verdict, ses indicateurs et ses explications s'afficheront ici."
-        />
+        <>
+          <div data-primary>{form}</div>
+          <EmptyState
+            title="Aucun stress test pour l'instant"
+            description="Lancez un premier test : son verdict, ses indicateurs et ses explications s'afficheront ici."
+          />
+        </>
       ) : (
-        <RunView key={run.id} run={run} banks={banks} isPublished={isPublished} />
+        <RunView
+          key={run.id}
+          run={run}
+          banks={banks}
+          isPublished={isPublished}
+          afterVerdict={form}
+        />
       )}
       <StressLibrary
         banks={banks}
@@ -240,10 +254,14 @@ function StressTerminal({
 export function StressTestingPage() {
   const { banks, problem, retry } = useBanks();
   const { scenarios } = useStressScenarios();
-  const { runs } = useStressRuns();
+  const { runs, isLoading: isRunListLoading } = useStressRuns();
   const [params] = useSearchParams();
   const chosen = params.get("run") ?? runs?.[0]?.id ?? null;
-  const { run } = useStressRun(chosen);
+  const { run, isLoading: isRunLoading } = useStressRun(chosen);
+  // Le terminal attend aussi le dernier test : sans cela, la configuration s'affichait d'abord en
+  // tête, puis descendait sous le verdict à son arrivée, et se remontait (une bulle ouverte se
+  // refermait, EXT-243)
+  const isRunSettled = !isRunListLoading && !isRunLoading;
   const [isGuideOpen, setIsGuideOpen] = useState(params.get("onglet") === GUIDE_TAB);
   // Une relance (adresse) ou la crise choisie dans sa fiche (EXT-188) : le terminal repart avec elle
   const [start, setStart] = useState<LaunchStart>(() => relaunchStart(params));
@@ -261,7 +279,7 @@ export function StressTestingPage() {
           setIsGuideOpen(true);
         }}
       />
-      {banks !== null && scenarios !== null && (
+      {banks !== null && scenarios !== null && isRunSettled && (
         <StressTerminal
           key={startKey}
           banks={banks}
@@ -285,7 +303,9 @@ export function StressTestingPage() {
           onRetry={retry}
         />
       )}
-      {banks === null && problem === null && <Skeleton className="h-96 w-full" />}
+      {(banks === null || !isRunSettled) && problem === null && (
+        <Skeleton className="h-96 w-full" />
+      )}
       <SidePanel open={isGuideOpen} onOpenChange={setIsGuideOpen} title="Guide & Documentation">
         <div className="flex flex-col gap-6">
           {/* La démonstration guidée d'abord : le principe en cinq secondes (EXT-91, EXT-161) */}
