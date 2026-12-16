@@ -16,6 +16,7 @@ Simulateur de salle de marché pédagogique · Projet Intégré ESPRIT · Option
 | `PROMPTS.md` | Plan de construction phase par phase | moi |
 | `docs/matrice-tracabilite.md` | Exigence → module → écran/endpoint → test → statut | toi, à chaque étape |
 | `docs/journal-de-bord.md` | Fait / en cours / prochaine étape / problèmes ouverts | toi, à chaque fin d'étape |
+| `AI_HANDOFF.md` · `AI_SETUP.md` · `AGENTS.md` | Reprise rapide entre agents (état réel, prochaine action), configuration OpenCode/Ollama et modèles gratuits, contexte de travail | toi, à chaque fin d'étape |
 | `docs/formules.md` | Chaque formule financière ou actuarielle : définition, unité, source, test associé | toi |
 | `docs/decisions/ADR-XXX-titre.md` | Chaque décision technique structurante : contexte, options, choix, conséquences | toi |
 | `docs/architecture.md` · `docs/modele-de-donnees.md` | Diagrammes C4, flux, entités par service | toi, à chaque évolution |
@@ -321,6 +322,7 @@ Couverture visée : ≥ 80 % sur `domain/` et sur les formules. Tests Playwright
 - **Ordre** : étapes dans l'ordre où je les donne, puis phases dans l'ordre de `PROMPTS.md` ; chaque étape est terminée et vérifiée avant la suivante (règle d'or 11).
 - **Pas de raccourci** : un test, un linter ou un contrôle de CI en échec se corrige à sa cause, jamais en le désactivant ou en l'affaiblissant (règle d'or 12).
 - **Rituel de fin de phase** : relire les identifiants de la phase dans `docs/01` **et** les passages correspondants du PDF original `docs/00` (règle d'or 13).
+- **Outils IA** : au début d'une session, lire `AI_HANDOFF.md` (reprise immédiate) et `AGENTS.md` (contexte détaillé) ; pour la configuration OpenCode, Ollama et les modèles gratuits, voir `AI_SETUP.md`. Ne jamais mettre de secret dans un prompt ; ne pas charger `docs/journal-de-bord.md` en entier dans un modèle local ; ne pas pousser sans demande explicite.
 - **Tranches verticales** (règles d'or 14 à 17) :
   - chaque phase est découpée en tranches, construites de bout en bout ;
   - une tranche n'est terminée que lorsque la plateforme réelle, l'écran ouvert et la console propre l'ont prouvé ;

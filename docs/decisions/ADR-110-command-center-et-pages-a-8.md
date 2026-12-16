@@ -1,6 +1,6 @@
 # ADR-110 — Financial Command Center, système visuel commun et toutes les pages à 8 sur 10
 
-- **Statut :** accepté (29/11/2026)
+- **Statut :** accepté (29/11/2026) ; intégration locale documentée le 15/12/2026, mission encore en cours
 - **Exigence :** EXT-243 ([`docs/demandes/2026-11-29-ext243.md`](../demandes/2026-11-29-ext243.md)). Cette mission peut ajouter des composants, une route de lecture agrégée et des calculs dérivés de données existantes. Elle n'ajoute aucune donnée inventée.
 - **Rapport :** [`docs/rapport/rapport-ext243.md`](../rapport/rapport-ext243.md). Audit : [`docs/audit/ext243/`](../audit/ext243/).
 
@@ -230,3 +230,12 @@ Les quatre lectures du tableau de bord de l'administrateur ont leur réponse sim
 **Choix.** La fermeture des sessions nées depuis le début d'une tâche passe dans son propre script (`close_demo_sessions.sql`) et une tâche interne (`db:close-demo-sessions:run`), lancée à la fin de la série (comme avant), de `lighthouse:session`, `requests:measure`, `load:sessions` et `audit:site`, même après un échec. Les scripts de captures de la mission se déconnectent eux-mêmes.
 
 **Ce qui n'est pas fait, et pourquoi.** Les sessions déjà ouvertes avant ce changement ne sont pas fermées d'office : certaines peuvent être celles d'une personne, et un navigateur qui présente le jeton d'une session fermée fait écrire une « réutilisation de jeton » au journal d'audit (comportement existant de core-api, aussi après « Fermer les autres sessions »). Elles expirent seules en 7 jours ; avant la soutenance, « Fermer les autres sessions » dans le profil de chaque compte les ferme.
+
+## E1 — Intégration locale et limite de la preuve (15/12/2026)
+
+- **Branche.** Intégration locale sur `integration/ext243-reprise`, dernier commit de code `50b62429`. Les parties P et A étaient déjà sur `main` (PR #120 et #121) ; les branches B (`feat/ext243-command-center`), C (`fix/ext243-pages-salle`, `-labs`, `-admin`) et D (`fix/ext243-ouverts`) ont été fusionnées dans la branche d'intégration. `main` reste à `fc6d4cd3`.
+- **Corrections de l'intégration.** Le parcours de densité du tableau de bord administrateur ouvre « Supervision et usage » avant de capturer les réponses lentes (`text-density-app.spec.ts`) ; le test conserve la lecture lente et les 120 mots. La Salle des jeux ramène sa copie visible du premier écran à 120 mots et garde le nom accessible complet du bouton (`GameRoomProgress.tsx`). Commit `50b62429`.
+- **Vérifications locales.** Suite Playwright d'interface : 475 réussis, 181 sautés. Vitest web : 383 fichiers, 2 032 tests. Typecheck, lint et format web verts. `core-api` : `./mvnw -B -q verify` vert (1 215 tests Surefire, 0 échec) et `spotless:check` vert. `libs/jobs` : 20 tests, Ruff et mypy verts. `market-engine` : 1 526 tests, couverture du domaine 98,34 %, Ruff et mypy verts.
+- **Limite de la preuve.** La pile Docker locale utilise encore des images antérieures à l'intégration. `task test:e2e:stack`, Lighthouse, `public-pixels`, `task audit:site`, l'évaluation Dali, la mesure finale de densité et la preuve de démonstration n'ont pas été rejoués sur la pile finale. `task seed` relancé le 15/12 sur la pile locale a recréé les exemples manquants (analyse de l'agent du Trader, partie de scénario du Formateur) et `task demo:check` y est **prêt** ; il reste à le reconfirmer sur la pile finale reconstruite.
+- **Jury.** Le résultat consigné en C3 reste 3 pages à 8 sur les quatre critères et 3 pages à un point ; la grille page par page n'est pas archivée. Le seuil « 8 sur chaque critère, sur chaque page » n'est pas démontré par les artefacts locaux.
+- **Décision.** EXT-243 reste **en cours**. Ne pas déclarer la mission terminée avant la fusion revue, la reconstruction et la mise en ligne de la pile finale, la série réelle complète, les mesures finales, `task demo:check` « prêt » sur la pile finale, la grille du jury et les captures de soutenance. Le rapport [`docs/rapport/rapport-ext243.md`](../rapport/rapport-ext243.md) détaille ce qui reste.

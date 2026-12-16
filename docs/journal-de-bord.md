@@ -5,6 +5,69 @@
 
 ---
 
+## 15/12/2026 — Poste de développement IA : OpenCode + Ollama local
+
+### Fait
+
+- OpenCode `1.19.6` configuré en schéma V1 dans `~/.config/opencode/opencode.jsonc` : modèle par défaut `ollama/qwen3.5:4b`, fournisseur Ollama `http://127.0.0.1:11434/v1`, contexte 32 768, sortie 8192, compaction et sortie d'outil limitée.
+- Ollama configuré pour la machine (16 Go) : `qwen3.5:4b` téléchargé (4,0 Go) ; cache KV `q8_0`, flash attention, parallélisme 1, un seul modèle chargé, 32 768 de contexte ; cloud Ollama désactivé dans `~/.ollama/server.json`. Modèle chargé : environ 4,1 à 4,6 Go, 100 % GPU (MLX). Les variables `launchctl` sont à reposer après redémarrage.
+- Modèles cloud gratuits conservés via OpenCode (`opencode/*-free`) ; **pas de fallback automatique** en 1.19.6 : bascule manuelle par `-m` ou `/models`.
+- `AI_HANDOFF.md` (reprise immédiate) et `AI_SETUP.md` (configuration, lancement, dépannage) créés ; `AGENTS.md` et `CLAUDE.md` complétés ; ce journal mis à jour. Ces documents sont locaux, non commités.
+- Limite constatée : Antigravity App `2.41.1` ne supporte pas Ollama ; seul le SDK séparé expose `LocalOpenAIAgentConfig`.
+
+### En cours
+
+- Aucune vérification supplémentaire de code pendant cette étape ; la branche et la documentation EXT-243 restent dans l'état décrit dans l'entrée ci-dessous.
+
+### Prochaine étape
+
+- Reprendre EXT-243 : voir l'entrée du 15/12/2026 sur l'intégration locale et `AI_HANDOFF.md` (revue/fusion de la branche, pile finale, preuves et grille du jury).
+
+### Problèmes ouverts
+
+- Le modèle local est plus lent qu'un modèle cloud (environ 1,5 à 3 minutes par petite tâche) et peut sauter une action dans un prompt multi-étapes ; donner une action par prompt et vérifier le disque.
+- `launchctl setenv` ne survit pas au redémarrage : rejouer les commandes de `AI_SETUP.md` §3 puis relancer Ollama.
+
+---
+
+## 15/12/2026 — EXT-243 : intégration locale du Command Center et des pages à 8 sur 10
+
+Reprise sur `integration/ext243-reprise` depuis `main` `fc6d4cd3`. Demande : [`docs/demandes/2026-11-29-ext243.md`](demandes/2026-11-29-ext243.md). Décisions : ADR-110. Rapport : [`docs/rapport/rapport-ext243.md`](rapport/rapport-ext243.md). Audit du jury : [`docs/audit/ext243/jury.md`](audit/ext243/jury.md).
+
+### Fait
+
+- **Intégration locale** : parties B (`feat/ext243-command-center`), C (`fix/ext243-pages-salle`, `-labs`, `-admin`), D (`fix/ext243-ouverts`) et leurs corrections fusionnées dans la branche d'intégration, avec résolution des conflits ; les parties P et A étaient déjà sur `main` (PR #120 et #121). Dernier commit de code : `50b62429`. `main` reste à `fc6d4cd3`.
+- **Corrections de l'intégration** :
+  - le parcours de densité du tableau de bord administrateur ouvre l'espace « Supervision et usage » avant de capturer les réponses lentes ; le test conserve la lecture lente et les 120 mots (`text-density-app.spec.ts`) ;
+  - la Salle des jeux ramène sa copie visible du premier écran à 120 mots en gardant le nom accessible complet du bouton (`GameRoomProgress.tsx`).
+- **Données de démonstration** : `task seed` relancé sur la pile locale a recréé les exemples manquants (analyse de l'agent pour `Trader (démo)`, partie de scénario pour `Formateur (démo)`) ; `task demo:check` est **prêt** sur cette pile locale (20 services, charge 3,4). À reconfirmer sur la pile finale reconstruite.
+- **Vérifications locales de la branche** : suite Playwright d'interface **475 réussis, 181 sautés** ; Vitest web **383 fichiers, 2 032 tests** ; typecheck, lint et format web verts ; `core-api` `./mvnw -B -q verify` vert (1 215 tests Surefire, 0 échec) et `spotless:check` vert ; `libs/jobs` 20 tests, Ruff et mypy verts ; `market-engine` 1 526 tests, couverture du domaine 98,34 %, Ruff et mypy verts.
+- **Documentation mise à jour** : `docs/rapport/rapport-ext243.md` créé, `docs/audit/ext243/jury.md` créé à partir des faits d'ADR-110 C3, matrice complétée avec la ligne EXT-243 et le décompte remis à jour, ADR-110 complété par E1, `AGENTS.md` actualisé. Ces vérifications sont locales à l'interface et aux services : **ce n'est pas la preuve finale sur la pile reconstruite**.
+
+### En cours
+
+- La pile Docker locale tourne sur des images antérieures à l'intégration ; elle reste intacte et ne sert pas de preuve finale.
+- `task demo:check` est « prêt » sur la pile locale après le seed, mais doit être reconfirmé sur la pile finale reconstruite.
+- Le jury n'a pas de grille finale démontrant 8 sur chaque critère sur chaque page : ADR-110 C3 consigne 3 pages à 8 sur les quatre critères et 3 pages à un point.
+
+### Prochaine étape
+
+- Revue puis fusion de la branche d'intégration selon la procédure du projet ; reconstruction et mise en ligne de la pile finale.
+- Lancer la série réelle complète d'un seul tenant (`task test:e2e:stack`), la garde de provenance, la densité aux quatre tailles, Lighthouse (17 pages, accueil, Modèles IA), `public-pixels`, `task audit:site` et Dali avec ses marges.
+- Reconfirmer `task demo:check` « prêt » sur la pile finale (déjà prêt sur la pile locale le 15/12 après `task seed` ; relancer le seed idempotent si besoin).
+- Dernière notation du jury et grille page par page, capture 1 920 × 1 080 du Command Center, mise à jour du scénario et de la liste de contrôle ; ensuite seulement mettre EXT-243 à ✅.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | La pile locale utilise des images antérieures à l'intégration ; `task test:e2e:stack` n'a pas été lancée | reconstruire/mettre en ligne sur le commit final après revue, puis série réelle complète et garde à 0 |
+| 2 | `task demo:check` est « prêt » sur la pile locale depuis `task seed` du 15/12, mais pas encore reconfirmé sur la pile finale | reconstruire la pile finale, relancer le seed idempotent si besoin, puis reconfirmer « prêt » |
+| 3 | Le seuil du jury (8 sur chaque critère, sur chaque page) n'est pas démontré par les artefacts locaux | produire la dernière itération, la grille complète et les captures finales dans `docs/audit/ext243/` |
+| 4 | Mesures finales et documents de soutenance non rejoués | densité finale, Lighthouse, audit du site, Dali, `public-pixels`, capture 1 920 × 1 080, scénario et liste de contrôle |
+
+---
+
 ## 29/11/2026 — EXT-243 : Financial Command Center, toutes les pages à 8 sur 10
 
 Demande : [`docs/demandes/2026-11-29-ext243.md`](demandes/2026-11-29-ext243.md). Décisions : ADR-110. Maquette : [`docs/design/ext243/`](design/ext243/).
