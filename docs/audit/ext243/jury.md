@@ -192,4 +192,6 @@ Claude a relu les 34 captures (pages et tableaux de bord de rôle) sur la platef
 
 Après le changement de seuil, l’Académie et la Salle des jeux montrent aussi plus de contenu à 1 366. Cette relecture porte sur les proportions, faite par un seul relecteur sur captures : elle ne remplace pas une notation complète des quatre critères par le jury. Le rendu de « Stress tests publiés » avec des publications reste à évaluer. [Captures](jury-2026-12-23/)
 
-Après les retouches de textes, l'application reconstruite a été relue à 1 280 × 720 (34 captures). Un écart trouvé et corrigé : sur les tableaux de bord, le nom « S&P 500 » était coupé quand l'état « pré-ouverture » s'affichait. L'audit du site (`task audit:site`) réussit 5 parcours sur 5. Restent : la notation des quatre critères par un jury indépendant et « Stress tests publiés » avec des publications.
+Après les retouches de textes, l'application reconstruite a été relue à 1 280 × 720 (34 captures). Un écart trouvé et corrigé : sur les tableaux de bord, le nom « S&P 500 » était coupé quand l'état « pré-ouverture » s'affichait. L'audit du site (`task audit:site`) réussit 5 parcours sur 5. Reste la notation des quatre critères par un jury indépendant.
+
+« Stress tests publiés » avec une publication : rendu vérifié à 1 280, 1 366 et 390 px sans débordement ni erreur, la publication étant simulée à la lecture (aucune donnée écrite) à partir d'un vrai calcul de l'analyste. Le verdict et la courbe se lisent au premier écran à 1 280. [Capture](jury-2026-12-23/stress-publie-avec-publication-1280.jpg)
