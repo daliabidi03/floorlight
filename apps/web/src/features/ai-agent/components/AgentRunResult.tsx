@@ -27,10 +27,12 @@ import {
   beatsReferences,
   comparisonTakeaway,
   contradictsRegimeRule,
+  noTradeReason,
   sessionsText,
 } from "../utils/agent-text";
 import { AgentDecisionsChartCard } from "./AgentDecisionsChartCard";
 import { AgentModelCard, AgentModelFacts } from "./AgentModelCard";
+import { AgentReasonsCard } from "./AgentReasonsCard";
 import { AgentScoreboard } from "./AgentScoreboard";
 import { DecisionJournal } from "./DecisionJournal";
 
@@ -86,6 +88,7 @@ export function AgentPerformancePanel({ run }: { run: AgentRunResponse }) {
   const isBetter = beatsReferences(run.comparison);
   const period = `du ${formatDate(run.testFirstDay)} au ${formatDate(run.testLastDay)}`;
   const takeaway = comparisonTakeaway(run.comparison);
+  const inactivity = noTradeReason(run.comparison);
   return (
     <QuietCardsContext value={false}>
       <Card
@@ -116,6 +119,7 @@ export function AgentPerformancePanel({ run }: { run: AgentRunResponse }) {
                   : "Ne bat pas sa référence sur le test"}
               </span>
             </p>
+            {inactivity !== null && <p className="text-sm text-text-muted">{inactivity}</p>}
             {/* Le régime en légende : la carte « Ce qu'il fait selon le marché » en dit la règle */}
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted">
               <span>
@@ -324,9 +328,10 @@ export function AgentRunSources({ run }: { run: AgentRunResponse }) {
 export function AgentRunSummary({ run }: { run: AgentRunResponse }) {
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:[@media(max-height:800px)]:grid-cols-[minmax(0,5fr)_minmax(0,2fr)] xl:[@media(max-height:800px)]:gap-4">
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:[@media(max-height:800px)]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:[@media(max-height:800px)]:gap-4">
         <AgentPerformancePanel run={run} />
         <div className="flex min-w-0 flex-col gap-6">
+          <AgentReasonsCard run={run} />
           <FoldedPanel title="Explicabilité et limites du modèle" mountsOnOpen>
             <AgentModelCard run={run} />
           </FoldedPanel>

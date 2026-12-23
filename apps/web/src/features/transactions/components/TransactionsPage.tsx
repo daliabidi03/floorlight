@@ -47,7 +47,8 @@ export function TransactionsPage() {
     <div className="flex flex-col gap-6">
       <WorkspaceHeader
         trail={[{ label: "Mon capital" }, { label: "Historique" }]}
-        icon={<History size={30} />}
+        icon={<History size={22} />}
+        isCompact
         title="Historique des transactions"
         description={
           <>

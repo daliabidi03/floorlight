@@ -100,12 +100,6 @@ export function StressThresholdsCard({ canChange }: { canChange: boolean }) {
               render: (threshold) => formatRate(threshold.red, RATE_DIGITS),
             },
             {
-              key: "basis",
-              header: "D'où vient ce seuil",
-              render: (threshold) => <ThresholdBasisNote threshold={threshold} />,
-              csvValue: (threshold) => threshold.basisText,
-            },
-            {
               key: "conventional",
               header: `Conventionnelles fin ${String(thresholds[0]?.baseYear ?? "")}`,
               isNumeric: true,
@@ -116,6 +110,12 @@ export function StressThresholdsCard({ canChange }: { canChange: boolean }) {
               header: `Islamiques fin ${String(thresholds[0]?.baseYear ?? "")}`,
               isNumeric: true,
               render: (threshold) => startingValue(threshold.islamicValue),
+            },
+            {
+              key: "basis",
+              header: "D'où vient ce seuil",
+              render: (threshold) => <ThresholdBasisNote threshold={threshold} />,
+              csvValue: (threshold) => threshold.basisText,
             },
             {
               key: "changed",

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, BookOpen } from "lucide-react";
 import { Link } from "react-router";
 
 import type { DaliAnswerResponse, DaliCitationResponse } from "@/shared/lib/api/generated/core-api";
@@ -108,7 +108,8 @@ export function DaliAnswer({ reply, onChoose }: DaliAnswerProps) {
         </details>
       )}
       {answer !== null && (
-        <p className="text-xs text-text-muted">
+        <p className="flex items-start gap-2 rounded-field bg-surface-2 px-3 py-2 text-xs text-text-muted">
+          <BookOpen size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-info-text" />
           <Source citation={answer} />
         </p>
       )}

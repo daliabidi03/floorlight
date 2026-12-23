@@ -80,7 +80,8 @@ export function MarketsPage() {
     <div className="flex flex-col gap-6">
       <WorkspaceHeader
         trail={[{ label: "Salle de marché" }, { label: "Marchés" }]}
-        icon={<ChartCandlestick size={30} />}
+        icon={<ChartCandlestick size={22} />}
+        isCompact
         title="Les marchés"
         {...(status === null ? {} : { badges: <DataModeBadge status={status} /> })}
         // L'heure des cours sur la ligne d'objectif : les actions tiennent sur la ligne du titre
@@ -117,11 +118,6 @@ export function MarketsPage() {
           onRetry={markets.retry}
         />
       )}
-      <MarketsOverview
-        totals={totals.totals}
-        markets={markets.markets}
-        isMarketsLoading={markets.isLoading}
-      />
       {/* Les phrases d'explication des cartes passent derrière ⓘ (EXT-231 : moins de prose) */}
       <QuietCardsContext value={true}>
         {/* Le catalogue absorbe l’espace disponible. La veille garde une largeur de lecture. */}
@@ -173,6 +169,12 @@ export function MarketsPage() {
           </div>
         </div>
       </QuietCardsContext>
+      {/* La recherche passe avant les totaux : ils la suivent (audit de design) */}
+      <MarketsOverview
+        totals={totals.totals}
+        markets={markets.markets}
+        isMarketsLoading={markets.isLoading}
+      />
       <FoldedPanel title="Places et veille" mountsOnOpen>
         {/* Les phrases d'explication des cartes passent derrière ⓘ (EXT-226 : moins de prose) */}
         <QuietCardsContext value={true}>

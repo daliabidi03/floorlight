@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import type { CompetitionResponse } from "@/shared/lib/api/generated/core-api";
 import type { ReactNode } from "react";
 
-import { formatPoints, formatRate } from "@/shared/i18n/format";
+import { formatDate, formatPoints, formatRate } from "@/shared/i18n/format";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 
 import { useLeaderboard } from "../hooks/useCompetitions";
@@ -77,6 +77,9 @@ function RunningStanding({ competition }: { competition: CompetitionResponse }) 
         >
           {competition.title}
         </Link>
+        <p className="font-numeric text-xs text-text-muted">
+          Du {formatDate(competition.startsAt)} au {formatDate(competition.endsAt)}
+        </p>
       </div>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
         {figures.map((figure) => (

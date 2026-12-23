@@ -147,7 +147,9 @@ for (const viewport of VIEWPORTS) {
         if (path === "/dashboard") {
           // Le Command Center (EXT-243) : mesuré une fois ses zones arrivées
           await expect(page.getByRole("region", { name: "Pouls des marchés" })).toBeVisible();
-          await expect(page.getByRole("region", { name: "Radar" })).toBeVisible();
+          await expect(
+            page.getByRole("region", { name: /^(Radar|Votre prochaine étape)$/ }),
+          ).toBeVisible();
         }
         if (path === "/dashboard?vue=detail") {
           // Tout le tableau de bord est mesuré : les blocs lus à l'approche aussi (ADR-094). L'en-tête

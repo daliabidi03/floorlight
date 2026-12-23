@@ -1,9 +1,8 @@
-import { FlaskConical, LineChart, MessageCircleQuestion, Zap } from "lucide-react";
+import { FlaskConical, LineChart, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { useCanOpen } from "@/features/auth/hooks/useCanOpen";
-import { useDaliPanelStore } from "@/features/dali/hooks/dali-panel-store";
 
 import { AssistantCard } from "./AssistantCard";
 
@@ -28,31 +27,15 @@ const RESOURCES: { to: string; label: string; icon: ReactNode }[] = [
 
 /**
  * La colonne d'aide de l'Académie (EXT-09, EXT-239 § 4.8) : « Besoin d'une explication ? ». Un mot
- * de vocabulaire, le glossaire répond ici ; une question plus large, Dali s'ouvre à côté, avec ses
- * suggestions pour cette page. Puis les autres espaces de la formation, chacun dit en une ligne,
+ * de vocabulaire, le glossaire répond ici ; une question plus large va à
+ * Dali, dans la barre du haut. Puis les autres espaces de la formation, chacun dit en une ligne,
  * pour qui peut les ouvrir. À droite sur grand écran ; sous les parcours ailleurs.
  */
 export function AcademyAside() {
   const canOpen = useCanOpen();
-  const setDaliOpen = useDaliPanelStore((state) => state.setOpen);
   return (
     <aside aria-label="Aide et ressources" className="flex flex-col gap-6 xl:self-start">
-      <div className="flex flex-col gap-3">
-        <AssistantCard isStacked />
-        <div className="flex flex-col items-start gap-2 rounded-card border border-border bg-surface-1 p-4">
-          <p className="text-sm text-text">Une question plus large ? Demandez à Dali.</p>
-          <button
-            type="button"
-            onClick={() => {
-              setDaliOpen(true);
-            }}
-            className="inline-flex min-h-10 items-center gap-2 rounded-field border border-border px-3 text-sm text-text hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <MessageCircleQuestion size={16} aria-hidden="true" className="text-accent-text" />
-            Ouvrir Dali
-          </button>
-        </div>
-      </div>
+      <AssistantCard isStacked />
       <nav aria-label="Autres espaces de la formation" className="flex flex-col gap-2">
         <h2 className="text-base font-semibold text-text">Pour aller plus loin</h2>
         <ul className="flex flex-col gap-2">

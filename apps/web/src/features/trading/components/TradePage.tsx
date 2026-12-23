@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Wallet } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
@@ -7,6 +7,7 @@ import { SessionStateBadge } from "@/features/markets/components/SessionStateBad
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
 import { usePortfolioPositions, usePortfolios } from "@/features/portfolios/hooks/usePortfolios";
+import { portfolioName } from "@/features/portfolios/utils/portfolio-label";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { DataBadge } from "@/shared/ui/DataBadge";
@@ -25,7 +26,7 @@ import { WatchlistStrip } from "./WatchlistStrip";
 
 /**
  * Terminal de trading (TRD-01, TRD-02), refondu en terminal (EXT-227) : l'en-tête dit l'exécution
- * simulée, le portefeuille actif et l'état de la place de l'instrument ; la bande de suivi ; le
+ * simulée et l'état de la place de l'instrument ; la bande de suivi ; le
  * ticket (5 colonnes sur 12) à côté de l'analyse du marché (7) ; les ordres du portefeuille sur
  * toute la largeur. Ouvert depuis une fiche actif : `?symbol=AIR` choisit l'instrument.
  */
@@ -85,17 +86,6 @@ export function TradePage() {
         badges={
           <>
             <DataBadge kind="simulated-execution" />
-            {portfolio !== null && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 text-xs text-text">
-                <Wallet size={14} aria-hidden="true" />
-                <span className="sr-only">Portefeuille actif : </span>
-                {/* Borné : un nom long renvoyait la place à la ligne et poussait le bouton
-                    d'envoi sous le premier écran à 1 280 × 720 */}
-                <span className="max-w-56 truncate" title={portfolio.name}>
-                  {portfolio.name}
-                </span>
-              </span>
-            )}
             {/* L'instrument choisi : son cours, sa variation et l'origine du cours (EXT-231) */}
             {instrument !== undefined && (
               <span className="inline-flex items-center gap-2 rounded-full border border-border px-2.5 py-0.5">
@@ -188,7 +178,7 @@ export function TradePage() {
             </div>
           </div>
           <OrdersPanel
-            portfolioName={portfolio.name}
+            portfolioName={portfolioName(portfolio.name)}
             orders={orders.orders}
             isLoading={orders.isLoading}
             error={orders.error}

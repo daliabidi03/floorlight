@@ -2,7 +2,6 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useDaliPanelStore } from "@/features/dali/hooks/dali-panel-store";
 import { getListCoursesQueryKey } from "@/shared/lib/api/generated/core-api";
 import { academyHandlers, FAKE_COURSES, fakeProgress } from "@/test/fake-academy";
 import {
@@ -252,13 +251,12 @@ describe("Académie : états, onglets et aide (EXT-239)", () => {
     ).toHaveAttribute("href", "/academy/evaluations/avance");
   });
 
-  it("ouvre Dali depuis « Besoin d'une explication ? », et garde les autres espaces de la formation", async () => {
+  it("répond à « Besoin d'une explication ? » sans second bouton Dali, et garde les autres espaces de la formation", async () => {
     openAcademy();
 
     const aside = await screen.findByRole("complementary", { name: "Aide et ressources" });
-    await userEvent.click(within(aside).getByRole("button", { name: "Ouvrir Dali" }));
-    expect(useDaliPanelStore.getState().isOpen).toBe(true);
-    useDaliPanelStore.getState().setOpen(false);
+    // Dali n'a qu'un bouton, dans la barre du haut (audit de design)
+    expect(within(aside).queryByRole("button", { name: "Ouvrir Dali" })).toBeNull();
     for (const [name, href] of [
       ["Scénarios de marché", "/academy/scenarios"],
       ["Stratégies avancées", "/academy/advanced-strategies"],

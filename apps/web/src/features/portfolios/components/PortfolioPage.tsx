@@ -15,6 +15,7 @@ import { DataBadge } from "@/shared/ui/DataBadge";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { useLiveValuation } from "../hooks/useLiveValuation";
+import { portfolioName } from "../utils/portfolio-label";
 import { usePortfolio, usePortfolioPositions } from "../hooks/usePortfolios";
 import { cashShare, profitRatio } from "../utils/performance";
 import { AllocationCard } from "./AllocationCard";
@@ -97,7 +98,7 @@ export function PortfolioPage() {
               {/* La nature des données suit toujours le titre (ADR-049 D2) */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <h1 data-entity-title="" className="text-2xl hyphens-auto">
-                  {portfolio.name}
+                  {portfolioName(portfolio.name)}
                 </h1>
                 <DataBadge kind="simulated-execution" />
                 {portfolio.kind === "EXAMPLE" && <DataBadge kind="example" />}

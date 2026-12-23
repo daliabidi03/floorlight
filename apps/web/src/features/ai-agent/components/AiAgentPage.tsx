@@ -98,11 +98,10 @@ export function AiAgentPage() {
             icon={<Bot size={22} />}
             isCompact
             title="Agent de trading IA"
+            description={<LabDisclaimer />}
             purpose="Entraînez et évaluez un agent de trading sur des données historiques."
             badges={<DataBadge kind="simulated-execution" />}
           />
-          {/* Ce que l'agent est, et n'est pas, dit dès l'en-tête (§ 5.A de la demande) */}
-          <LabDisclaimer />
         </div>
         {/* Les trois onglets et leur contenu : l'objet principal (EXT-243, partie C) */}
         <div className="min-w-0" data-primary>

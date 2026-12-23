@@ -1,3 +1,4 @@
+import { portfolioName } from "@/features/portfolios/utils/portfolio-label";
 import type {
   OrderResponse,
   PortfolioResponse,
@@ -73,7 +74,7 @@ export function TraderStartPanel({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="trader-start" className="section-label">
           <span className="sr-only">Portefeuille actif : </span>
-          {portfolio.name}
+          {portfolioName(portfolio.name)}
         </h2>
         <p className="text-xs text-text-muted">Choisissez une position ou un instrument suivi</p>
       </div>

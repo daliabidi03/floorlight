@@ -149,10 +149,7 @@ export function LearningProgressView({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card title="Compétences acquises">
           {progress.skills.length === 0 ? (
-            <EmptyState
-              title="Pas encore de compétence"
-              description={wording.noSkill}
-            />
+            <EmptyState title="Pas encore de compétence" description={wording.noSkill} />
           ) : (
             <ul className="flex flex-col gap-2">
               {progress.skills.map((skill) => (

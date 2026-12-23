@@ -8,6 +8,8 @@ import { ChartReveal } from "@/shared/ui/motion/ChartReveal";
 /** La hauteur par défaut ; la carte compacte des portefeuilles en prend une plus basse. */
 const CHART_HEIGHT = 280;
 const LINE_WIDTH = 2;
+/** Au-delà, les centimes ne servent plus à lire l'axe et poussent les chiffres sur la courbe. */
+const WHOLE_UNITS_FROM = 1_000;
 
 interface ValueChartProps {
   points: { time: string; value: number }[];
@@ -55,20 +57,19 @@ export function ValueChart({
         grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
         localization: {
           locale: "fr-FR",
-          priceFormatter: (price: number) => formatNumber(price, decimals),
+          priceFormatter: (price: number) =>
+            formatNumber(price, Math.abs(price) >= WHOLE_UNITS_FROM ? 0 : decimals),
         },
       });
       const portfolio = chart.addSeries(LineSeries, {
         color: colors.palette[0],
         lineWidth: LINE_WIDTH,
-        title: "Portefeuille",
       });
       portfolio.setData(points);
       const benchmark = chart.addSeries(LineSeries, {
         color: colors.palette[1],
         lineWidth: LINE_WIDTH,
         lineStyle: LineStyle.Dashed,
-        title: "Indice",
       });
       benchmark.setData(benchmarkPoints);
       chart.timeScale().fitContent();
@@ -92,6 +93,17 @@ export function ValueChart({
       <ChartReveal>
         <div ref={containerRef} className="min-w-0" style={{ height }} />
       </ChartReveal>
+      {/* La légende sous la courbe : dans l'axe, elle recouvrait ses chiffres */}
+      <p aria-hidden="true" className="flex flex-wrap gap-x-4 text-xs text-text-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-5 border-t-2 border-chart-1" />
+          Portefeuille
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-5 border-t-2 border-dashed border-chart-2" />
+          Indice
+        </span>
+      </p>
     </figure>
   );
 }

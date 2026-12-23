@@ -8,6 +8,7 @@ import {
 } from "@/shared/i18n/format";
 import type { StructuredValuationResponse } from "@/shared/lib/api/generated/market-engine";
 import { Card } from "@/shared/ui/Card";
+import { LineChart } from "@/shared/ui/charts/LineChart";
 import { KpiCard } from "@/shared/ui/KpiCard";
 import { StepChain } from "@/shared/ui/StepChain";
 
@@ -55,9 +56,9 @@ function stepsOf(result: StructuredValuationResponse) {
 }
 
 /**
- * Un produit structuré décomposé pas à pas (EXT-145, F-OPT-05 et F-OPT-06) : le chiffre clé, les étapes
- * de l'obligation et des options, ce qu'il rend à l'échéance selon le sous-jacent, et les données
- * du modèle avec leurs sources.
+ * Un produit structuré décomposé pas à pas (EXT-145, F-OPT-05 et F-OPT-06) : le chiffre clé, ce
+ * qu'il rend à l'échéance (courbe et tableau) avec les hypothèses juste dessous, puis les étapes de
+ * l'obligation et des options.
  */
 export function StructuredProductResult({ result }: { result: StructuredValuationResponse }) {
   const currency = result.currency as CurrencyCode;
@@ -79,10 +80,31 @@ export function StructuredProductResult({ result }: { result: StructuredValuatio
           value={formatMoney(result.optionPrice, currency)}
         />
       </div>
-      <Card isPanel title={`${result.name} : la décomposition`} headingLevel={3}>
-        <StepChain label="Décomposition du produit" steps={stepsOf(result)} />
-      </Card>
       <Card isPanel title="À l'échéance" headingLevel={3}>
+        <div className="mb-4">
+          <LineChart
+            label="Ce que rend le produit selon le sous-jacent, face à l'action seule"
+            dates={result.payoff.map((point) => String(point.move))}
+            series={[
+              {
+                key: "product",
+                label: "Le produit",
+                values: result.payoff.map((point) => point.product),
+              },
+              {
+                key: "underlying",
+                label: "L'action seule",
+                values: result.payoff.map((point) => point.underlying),
+              },
+            ]}
+            formatValue={(value) => formatMoney(value, currency)}
+            formatAxisValue={(value) => formatNumber(value, 0)}
+            formatAxisDate={(move) => formatPercent(Number(move), 0)}
+            formatDate={(move) => `Sous-jacent : ${formatPercent(Number(move), 0)}`}
+            keyboardHint="Flèches gauche et droite : évolution précédente ou suivante."
+            height={200}
+          />
+        </div>
         <div
           className="relative overflow-x-auto"
           tabIndex={0}
@@ -125,6 +147,9 @@ export function StructuredProductResult({ result }: { result: StructuredValuatio
         </div>
       </Card>
       <OptionInputsCard result={result} />
+      <Card isPanel title={`${result.name} : la décomposition`} headingLevel={3}>
+        <StepChain label="Décomposition du produit" steps={stepsOf(result)} />
+      </Card>
     </div>
   );
 }

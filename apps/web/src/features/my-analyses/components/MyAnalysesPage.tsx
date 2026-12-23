@@ -537,7 +537,12 @@ export function MyAnalysesPage() {
         icon={<FolderSearch size={22} />}
         isCompact
         title="Mes analyses"
-        description="Rouvrez, comparez, exportez en CSV ou en PDF."
+        description={
+          <>
+            Rouvrez, comparez, exportez en CSV ou en PDF.
+            <LabDisclaimer />
+          </>
+        }
         badges={
           isIndexSettled && entries.length > 0 ? (
             <span className="rounded-full border border-border px-2.5 py-0.5 font-numeric text-xs text-text-muted">
@@ -546,8 +551,6 @@ export function MyAnalysesPage() {
           ) : undefined
         }
       />
-      {/* Le bandeau commun de l'Intelligence Lab (EXT-243, jury) */}
-      <LabDisclaimer />
       {!canBacktest && (
         <Notice tone="info" title="Pas de backtest pour votre rôle">
           Les backtests sont réservés aux rôles qui testent des stratégies : trader, analyste et

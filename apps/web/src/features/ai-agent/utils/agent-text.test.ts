@@ -10,6 +10,7 @@ import {
   reviewSummary,
   sessionsText,
   contradictsRegimeRule,
+  noTradeReason,
 } from "./agent-text";
 
 const normalized = (text: string | null) => text?.replace(/[\u202f\u00a0]/g, " ");
@@ -129,5 +130,26 @@ describe("la règle prudente d'un régime face à ce que l'agent a fait (EXT-236
     expect(contradictsRegimeRule("AGITATED_RISE", 0.2)).toBe(true);
     expect(contradictsRegimeRule("CALM_RISE", 0.5)).toBe(false);
     expect(contradictsRegimeRule("AGITATED_RISE", 1)).toBe(false);
+  });
+});
+
+describe("noTradeReason", () => {
+  const idle = {
+    code: "AGENT",
+    label: "Agent PPO",
+    totalReturn: 0,
+    annualVolatility: 0,
+    sharpe: 0,
+    maxDrawdown: 0,
+    trades: 0,
+    exposure: 0,
+  };
+
+  it("explique un agent resté en liquidités", () => {
+    expect(noTradeReason([idle])).toMatch(/aucun ordre/);
+  });
+
+  it("se tait quand l'agent a investi", () => {
+    expect(noTradeReason([{ ...idle, trades: 3 }])).toBeNull();
   });
 });

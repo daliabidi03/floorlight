@@ -31,6 +31,7 @@ import {
   UNCERTAINTY_STUDY_PARAM,
 } from "@/features/strategies/hooks/useRobustnessStudy";
 
+import { agentResult, backtestResult, pairsResult, stressResult } from "./analysis-result";
 import { ASSET_ANALYSIS_LABELS } from "./asset-analysis-labels";
 
 /** Les sortes d'analyses de l'écran, dans l'ordre du filtre « Type ». */
@@ -106,6 +107,8 @@ export interface AnalysisEntry {
   isSynthetic: boolean;
   /** Raison d'un échec, ou état d'un calcul en cours. */
   detail: string | null;
+  /** Le résultat en quelques mots, quand le résumé reçu en porte un. */
+  result?: string | null;
   reopen: Reopen;
   record: AnalysisRecord;
 }
@@ -217,6 +220,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         at: backtest.createdAt,
         isSynthetic: backtest.isSynthetic,
         reopen: { kind: "link", to: `/strategies?backtest=${backtest.id}` },
+        result: backtestResult(backtest),
         record: { kind: "backtest", id: backtest.id },
       }),
     ),
@@ -246,6 +250,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
           kind: "link",
           to: `/academy/advanced-strategies?onglet=paires&resultat=${pair.id}`,
         },
+        result: pairsResult(pair),
         record: { kind: "pairs", id: pair.id },
       }),
     ),
@@ -312,6 +317,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         at: run.computedAt,
         isSynthetic: run.isSynthetic,
         reopen: { kind: "link", to: `/ai-agent?run=${run.id}` },
+        result: agentResult(run),
         record: { kind: "agent", id: run.id },
       }),
     ),
@@ -323,6 +329,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         instrument: null,
         at: run.computedAt,
         reopen: { kind: "link", to: resultsPath(run.id) },
+        result: stressResult(run),
         record: { kind: "stress", id: run.id },
       }),
     ),

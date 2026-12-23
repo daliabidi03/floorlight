@@ -71,7 +71,9 @@ function columnsOf(
         ) : (
           // Sur une ligne : la date ne se coupe pas, la ligne garde sa hauteur (dix lignes tiennent)
           <span className="flex items-center gap-2 whitespace-nowrap">
-            {formatDateTime(row.lastActivityAt)}
+            <span className="font-numeric font-medium text-text">
+              {formatDateTime(row.lastActivityAt)}
+            </span>
             {windowDays !== null && isActive(row, windowDays, now) && (
               <span className="rounded-full border border-gain/50 px-2 py-0.5 text-xs text-gain-text">
                 Actif

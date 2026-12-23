@@ -26,7 +26,7 @@ export function BacktestEmptyWorkspace() {
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 2xl:col-span-1">
         <section
           aria-labelledby="backtest-vide"
-          className="flex flex-col gap-6 rounded-card border border-dashed border-border px-6 py-10 sm:px-10"
+          className="flex flex-col gap-4 rounded-card border border-dashed border-border px-6 py-6"
         >
           <div className="flex flex-col gap-2">
             <h2 id="backtest-vide" className="text-lg font-semibold text-text">
@@ -36,7 +36,7 @@ export function BacktestEmptyWorkspace() {
               Un backtest rejoue une stratégie sur le passé d'un instrument, frais compris.
             </p>
           </div>
-          <ol className="flex flex-col gap-4">
+          <ol className="flex flex-col gap-3">
             {STEPS.map((step, index) => (
               <li key={step.title} className="flex gap-4">
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-accent font-numeric text-sm text-accent-text">

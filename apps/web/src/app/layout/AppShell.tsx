@@ -23,6 +23,9 @@ import { LiveDisclaimerBanner } from "./LiveDisclaimerBanner";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
+/** Les écrans où l'on suit des prix : la bande des cotations n'est que là (audit du 23/12/2026). */
+const TICKER_PATHS = ["/dashboard", "/markets", "/trade", "/portfolios", "/transactions"];
+
 /** Un téléphone : la navigation passe en bas de l'écran (docs/02 §7). */
 const PHONE_QUERY = "(max-width: 767px)";
 
@@ -47,7 +50,7 @@ export function AppShell() {
   useStressJobNotices(hasPermission("stress_test:run"));
   // La rubrique de la page ouverte, la même que l'emplacement de la barre du haut (EXT-242, B.3)
   const { pathname } = useLocation();
-  const isAdministration = pathname.startsWith("/admin");
+  const hasTicker = TICKER_PATHS.some((path) => pathname.startsWith(path));
   const steps = screenLocation(pathname, (path) => canOpen(path, hasPermission));
   const section = steps.length > 1 ? (steps[0]?.label ?? null) : null;
   // Sans le profil, les permissions sont inconnues : navigation, bandeau et horloge apparaîtraient
@@ -80,8 +83,12 @@ export function AppShell() {
           <DisclaimerBanner status={null} />
         )}
         <TopBar />
-        {/* L'administration garde sa hauteur pour l'état et l'action : pas de cours qui défilent */}
-        {hasPermission("market:read") && !isAdministration && <TickerBand />}
+        {/* Ailleurs, la hauteur va à l'état et à l'action ; sur téléphone, à Marchés seulement */}
+        {hasPermission("market:read") && hasTicker && (
+          <div className={pathname.startsWith("/markets") ? undefined : "max-md:hidden"}>
+            <TickerBand />
+          </div>
+        )}
         {/* isolate : la grille de terminal reste derrière le contenu, sans passer devant le texte */}
         <main
           id="main-content"

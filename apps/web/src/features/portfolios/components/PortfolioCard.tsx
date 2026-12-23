@@ -13,6 +13,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { usePortfolioPerformance } from "../hooks/usePortfolioPerformance";
+import { portfolioName } from "../utils/portfolio-label";
 import { ProfitLine } from "./ProfitLine";
 
 /**
@@ -46,7 +47,7 @@ export function PortfolioCard({
             to={`/portfolios/${portfolio.id}`}
             className="text-text underline-offset-4 hover:underline"
           >
-            {portfolio.name}
+            {portfolioName(portfolio.name)}
           </Link>
         </h2>
         <span className="flex shrink-0 gap-2">

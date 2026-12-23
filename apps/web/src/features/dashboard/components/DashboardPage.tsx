@@ -22,9 +22,11 @@ import { AdminBriefing } from "./AdminBriefing";
 import { AdminStatusStrip } from "./AdminStatusStrip";
 import { AdminOverview } from "./AdminOverview";
 import { AnalystDashboard } from "./AnalystDashboard";
+import { AnalystStatusStrip } from "./AnalystStatusStrip";
 import { CommandPost } from "./CommandPost";
 import { DashboardContext } from "./DashboardContext";
 import { CommandCenterView } from "./command-center/CommandCenterView";
+import { LearnerExploration } from "./command-center/LearnerExploration";
 import { DashboardGuide } from "./DashboardGuide";
 import { DashboardHeroPlaceholder } from "./DashboardHeroPlaceholder";
 import { DashboardWidgets } from "./DashboardWidgets";
@@ -32,6 +34,7 @@ import { DashboardToolbar } from "./DashboardToolbar";
 import { DeferredWidgets } from "./DeferredWidgets";
 import { FoldedWidgets } from "./FoldedWidgets";
 import { DashboardWidgetView, type PortfolioStatus } from "./DashboardWidgetView";
+import { InstructorStatusStrip } from "./InstructorStatusStrip";
 import { InstructorDashboard } from "./InstructorDashboard";
 import { LearnerJourneyRow } from "./LearnerJourneyRow";
 import { QuickActions } from "./QuickActions";
@@ -252,6 +255,8 @@ export function DashboardPage() {
         {!isDetailed && (
           <>
             {isSupervisor && <AdminStatusStrip />}
+            {role === "ANALYST" && <AnalystStatusStrip />}
+            {role === "INSTRUCTOR" && <InstructorStatusStrip />}
             <CommandCenterView
               role={role}
               roleContent={
@@ -273,6 +278,7 @@ export function DashboardPage() {
             <DashboardToolbar />
             {roleSpace}
             {role === "TRADER" && <LearnerJourneyRow />}
+            {role === "TRADER" && <LearnerExploration portfolioId={search.get("portfolio")} />}
             {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
             {/* La panne se dit hors du repli « Mes widgets » : jamais un tableau de bord muet (CLAUDE.md §12) */}
             {portfolioStatus === "failed" && (

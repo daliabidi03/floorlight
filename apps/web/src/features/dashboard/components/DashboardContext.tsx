@@ -1,3 +1,4 @@
+import { portfolioName } from "@/features/portfolios/utils/portfolio-label";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { DataBadge } from "@/shared/ui/DataBadge";
 
@@ -43,7 +44,7 @@ export function DashboardContext({
           </span>
         </label>
       ) : (
-        <p className="text-sm font-medium text-text">{portfolio.name}</p>
+        <p className="text-sm font-medium text-text">{portfolioName(portfolio.name)}</p>
       )}
       {portfolio.kind === "EXAMPLE" && <DataBadge kind="example" />}
       <span className="rounded-full border border-border px-2.5 py-0.5 font-numeric text-xs text-text-muted">
