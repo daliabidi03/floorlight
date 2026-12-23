@@ -13,9 +13,8 @@ const HomeBelowFold = lazy(async () => ({
 }));
 
 /**
- * Page d'accueil publique, « scroll-chorégraphiée » (ADR-063) : trois étages épinglés (l'ouverture,
- * la révélation du port de nuit, les quatre marchés) entre des bandes sur fonds alternés (la
- * phrase, le résumé des marchés, l'économie, « Ce que vous trouvez ici », les questions). Un seul gestionnaire de défilement écrit les
+ * Page d'accueil publique, « scroll-chorégraphiée » (ADR-063) : deux étages épinglés (l'ouverture,
+ * les quatre marchés) entre des bandes sur fonds alternés (le risque avant l'achat, la phrase, le résumé des marchés, l'économie, « Ce que vous trouvez ici », les questions). Un seul gestionnaire de défilement écrit les
  * valeurs animées, un seul IntersectionObserver fait apparaître les éléments. Avec moins
  * d'animations : des sections ordinaires, sans épinglage ni mots découpés.
  */

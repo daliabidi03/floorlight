@@ -19,13 +19,28 @@ export const SCRIPT_MOMENTS = {
 } as const;
 
 export const HERO_LEDE =
-  "Un simulateur de salle de marché : de l'argent virtuel, de vraies règles, et le coût de chaque ordre sous vos yeux.";
+  "Un simulateur de salle de marché qui montre le risque avant l'achat, avec de l'argent virtuel et de vraies règles.";
 
 /** Les bandeaux du bas de l'ouverture ; le premier dit à quoi sert la page (EXT-62). */
 export const HERO_STRAPS = [
   "Argent virtuel, aucun conseil en investissement",
   "0 €, sans carte bancaire",
 ];
+
+export const RISK_FIRST_TITLE: WordsPart[] = [
+  { text: "Voyez le risque" },
+  { text: "avant d'acheter.", voice: "italic" },
+];
+
+/** Trois tailles d'ordre pour la même action fictive : le feu passe du vert au rouge. */
+export const RISK_QUANTITIES = [100, 450, 900] as const;
+
+/** Le seul nombre écrit ici : le groupe « Banques conventionnelles tunisiennes (19) » de risk-lab. */
+export const BANKS_TITLE = "Un choc sur 19 banques tunisiennes";
+export const BANKS_TEXT =
+  "Récession, retraits massifs, défauts en chaîne : choisissez une crise et voyez si les banques tiennent. Les ratios de départ sont calculés d'après la Banque centrale de Tunisie.";
+export const TUNIS_TEXT =
+  "Des valeurs de la Bourse de Tunis en dinars, marquées « Simulé » faute de source autorisée, et les chiffres officiels de l'économie tunisienne.";
 
 export const STATEMENT: WordsPart[] = [
   { text: "Comprendre les marchés" },

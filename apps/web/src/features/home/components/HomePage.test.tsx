@@ -62,7 +62,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     const hero = screen.getByRole("region", { name: "Floorlight" });
     expect(within(hero).getByText("la lumière du trading floor")).toBeInTheDocument();
     expect(normalized(hero.textContent)).toContain(
-      "Un simulateur de salle de marché : de l'argent virtuel, de vraies règles",
+      "Un simulateur de salle de marché qui montre le risque avant l'achat",
     );
     expect(within(hero).getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
@@ -87,7 +87,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     ).toBeInTheDocument();
   });
 
-  it("trois étages épinglés, entre des bandes ; la police script trois fois, pas une de plus", async () => {
+  it("deux étages épinglés, entre des bandes ; la police script trois fois, pas une de plus", async () => {
     visitorPlatform();
     const { container } = await renderAppAt("/");
     await belowFold();
@@ -95,9 +95,9 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     const stages = [...container.querySelectorAll("[data-stage]")].map(
       (stage) => (stage as HTMLElement).dataset.stage,
     );
-    expect(stages).toEqual(["hero", "reveal", "markets"]);
+    expect(stages).toEqual(["hero", "markets"]);
     expect(
-      screen.getByRole("heading", { level: 2, name: "Une salle de marché, ouverte à tous." }),
+      screen.getByRole("heading", { level: 2, name: "Voyez le risque avant d'acheter." }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
@@ -111,17 +111,20 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     expect(container.querySelectorAll(".d-script")).toHaveLength(3);
   });
 
-  it("la légende de la vidéo cite le vrai nombre de places suivies", async () => {
+  it("le risque passe avant tout : le feu et la perte possible viennent de core-api (EXT-244)", async () => {
     visitorPlatform();
     await renderAppAt("/");
     await belowFold();
 
-    const reveal = screen.getByRole("region", { name: "Une salle de marché, ouverte à tous." });
+    const risk = screen.getByRole("region", { name: "Voyez le risque avant d'acheter." });
     await waitFor(() => {
-      expect(normalized(reveal.textContent)).toContain(
-        "Sa Bourse est l'une des 30 places boursières dont Floorlight suit les horaires.",
-      );
+      expect(normalized(risk.textContent)).toContain("Feu vert");
     });
+    expect(normalized(risk.textContent)).toContain("la perte reste sous 196,87");
+    expect(risk).toHaveTextContent("19 banques tunisiennes");
+    const choice = within(risk).getByRole("button", { name: "900" });
+    await userEvent.setup().click(choice);
+    expect(choice).toHaveAttribute("aria-pressed", "true");
   });
 
   it("les quatre marchés : leur vrai nombre d'instruments, dans l'ordre, et « ? » au clic seulement (EXT-20)", async () => {

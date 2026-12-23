@@ -26,7 +26,8 @@ const PERIOD = "ONE_DAY";
 const EARLY_MARGIN = "300% 0px 300% 0px";
 const SKELETON_INDICES = 5;
 const SKELETON_LISTS = 4;
-const SKELETON_ROWS = 5;
+/** Trois lignes par liste : le reste est dans « Marchés » (EXT-244). */
+const SHOWN_ROWS = 3;
 const CARD_STEP_MS = 50;
 /** Cartes par rangée : grand écran et tablette (mêmes valeurs que home.css). */
 const INDEX_COLUMNS = { wide: 5, medium: 3 };
@@ -100,7 +101,7 @@ function SummarySkeleton() {
             <div className="d-summary__list-head">
               <Skeleton className="h-6 w-40" />
             </div>
-            {Array.from({ length: SKELETON_ROWS }, (_, row) => (
+            {Array.from({ length: SHOWN_ROWS }, (_, row) => (
               <div key={row} className="d-summary__row">
                 <Skeleton className="h-5 w-32" />
                 <Skeleton className="h-5 w-16" />
@@ -201,7 +202,7 @@ function SummaryList({
         <p className="d-summary__empty">{emptyText}</p>
       ) : (
         <ol>
-          {items.map((item) => (
+          {items.slice(0, SHOWN_ROWS).map((item) => (
             <li key={item.symbol} className="d-summary__row">
               <span className="d-summary__name">
                 {item.kind === "RATE" ? (

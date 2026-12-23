@@ -21,7 +21,7 @@ import { collectConsoleProblems, isAgainstRunningStack, openAdminSession } from 
  */
 const TITLE = "Floorlight";
 const MARKETS = "Quatre marchés, une seule salle.";
-const REVEAL = "Une salle de marché, ouverte à tous.";
+const RISK = "Voyez le risque avant d'acheter.";
 const WIDTHS = [320, 390, 768, 1280, 1440];
 const QUICK_WHEEL_PX = 600;
 const CAREFUL_WHEEL_PX = 240;
@@ -107,7 +107,7 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     }
   });
 
-  test("le mot-logo, puis les trois étages et les bandes, sur les vrais chiffres", async ({
+  test("le mot-logo, puis les deux étages et les bandes, sur les vrais chiffres", async ({
     page,
   }) => {
     const problems = collectConsoleProblems(page);
@@ -131,7 +131,7 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     await expect(page.getByRole("region", { name: "Ce que vous trouvez ici" })).toBeAttached();
     await scrollThrough(page);
 
-    await expect(page.getByRole("heading", { level: 2, name: REVEAL })).toBeAttached();
+    await expect(page.getByRole("heading", { level: 2, name: RISK })).toBeAttached();
     const markets = page.getByRole("region", { name: MARKETS });
     await expect(markets.getByRole("listitem")).toHaveCount(4);
     await expect(markets.getByRole("listitem").first()).toContainText(/\d\s*instruments/);
@@ -231,9 +231,7 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     });
   }
 
-  test("le défilement anime les étages : texte effacé, vidéo révélée, lignes allumées", async ({
-    page,
-  }) => {
+  test("le défilement anime les étages : texte effacé, lignes allumées", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
 
@@ -246,14 +244,6 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
         .getByRole("region", { name: TITLE })
         .getByRole("link", { name: "Commencer gratuitement" }),
     ).toBeHidden();
-
-    await scrollStageTo(page, "reveal", 0.2);
-    const media = page.locator(".d-reveal__media");
-    await expect(media).toHaveCSS("clip-path", /^inset\(80(\.\d+)?% 0px( 0px){1,2}\)$/);
-    await expect(page.locator(".d-reveal__title")).toHaveCSS("mix-blend-mode", "difference");
-    await expect(page.locator(".d-reveal__caption")).toHaveCSS("opacity", "0");
-    await scrollStageTo(page, "reveal", 0.7);
-    await expect(page.locator(".d-reveal__caption")).toHaveCSS("opacity", "1");
 
     const markets = page.locator("[data-stage='markets']");
     await scrollStageTo(page, "markets", 0.1);
@@ -269,9 +259,7 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
       .toBeGreaterThan(0);
   });
 
-  test("avec moins d'animations : ni épinglage ni mots découpés, la révélation sans masque", async ({
-    page,
-  }) => {
+  test("avec moins d'animations : ni épinglage ni mots découpés", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
@@ -287,11 +275,7 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
         return element.getBoundingClientRect().height - pin.getBoundingClientRect().height;
       }),
     );
-    expect(stages).toEqual([0, 0, 0]);
-    await expect(page.locator(".d-reveal__media")).toHaveCSS("clip-path", "none");
-    // Le titre revient à un mélange normal, sinon il disparaîtrait
-    await expect(page.locator(".d-reveal__title")).toHaveCSS("mix-blend-mode", "normal");
-    await expect(page.locator(".d-reveal__title")).toHaveCSS("opacity", "1");
+    expect(stages).toEqual([0, 0]);
     await expect(
       page.getByRole("region", { name: MARKETS }).getByRole("listitem").last(),
     ).toHaveCSS("color", "rgb(247, 247, 244)");
