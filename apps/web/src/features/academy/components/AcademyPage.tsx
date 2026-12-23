@@ -21,6 +21,7 @@ import { AssetClassSheets } from "./AssetClassSheets";
 import { HowToLearn } from "./HowToLearn";
 import { CourseCard } from "./CourseCard";
 import { LevelOverview } from "./LevelOverview";
+import { MyHomework } from "./MyHomework";
 import { NextStepCard } from "./NextStepCard";
 import { NextStepCardPlaceholder } from "./NextStepCardPlaceholder";
 
@@ -129,6 +130,7 @@ export function AcademyPage() {
               />
             </div>
           )}
+          {courses !== null && <MyHomework />}
           {isContentPending && (
             <>
               <NextStepCardPlaceholder />

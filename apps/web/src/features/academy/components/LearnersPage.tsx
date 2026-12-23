@@ -25,6 +25,7 @@ import {
   filterLearners,
   isActive,
 } from "../utils/learner-activity";
+import { HomeworkManager } from "./HomeworkManager";
 
 /** Dix lignes par page : toutes tiennent dans la zone du tableau, sans défilement caché. */
 const PAGE_SIZE = 10;
@@ -365,6 +366,7 @@ export function LearnersPage() {
           />
         )}
       </section>
+      <HomeworkManager includeTrialAccounts={includeTrialAccounts} />
     </div>
   );
 }

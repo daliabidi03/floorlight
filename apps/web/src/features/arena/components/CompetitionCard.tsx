@@ -21,6 +21,7 @@ import {
   participantsText,
   periodText,
 } from "../utils/competition-text";
+import { JoinCode } from "./JoinCode";
 import { StatusPill } from "./StatusPill";
 
 interface CompetitionCardProps {
@@ -79,6 +80,11 @@ export function CompetitionCard({
                 Brouillon
               </span>
             )}
+            {competition.isPrivate && (
+              <span className="rounded-full border border-border px-2 py-0.5 text-xs text-text-muted">
+                Privé
+              </span>
+            )}
             {competition.myEntry !== null && (
               <span className="inline-flex items-center gap-1 rounded-full border border-accent/60 px-2 py-0.5 text-xs text-accent-text">
                 <CircleCheck size={14} aria-hidden="true" />
@@ -99,6 +105,9 @@ export function CompetitionCard({
         )}
       </header>
       <p className="text-sm text-text">{competition.description}</p>
+      {competition.isPrivate && competition.joinCode !== null && canEnter && (
+        <JoinCode code={competition.joinCode} />
+      )}
       <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         <div className="flex flex-col gap-0.5">
           <dt className="text-text-muted">Capital de départ</dt>

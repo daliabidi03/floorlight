@@ -21,6 +21,7 @@ import { byMonth, primaryActionOf, SIMULATION_NOTE } from "../utils/competition-
 import { CompetitionCard } from "./CompetitionCard";
 import { CompetitionEditorModal } from "./CompetitionEditorModal";
 import { ParticipationStatus } from "./ParticipationStatus";
+import { PrivateCompetitionPanel } from "./PrivateCompetitionPanel";
 import { ScoreExplanation } from "./ScoreExplanation";
 
 /** Les terminés, du plus récent au plus ancien : l'historique des concours (EXT-156). */
@@ -125,6 +126,7 @@ export function CompetitionsSection({
             </div>
           )
         ))}
+      {canJoin && <PrivateCompetitionPanel />}
       {!canJoin && (
         <Notice tone="info" title="Vous suivez les concours sans y concourir">
           Concourir, c'est trader le portefeuille dédié pendant le concours : l'inscription est
