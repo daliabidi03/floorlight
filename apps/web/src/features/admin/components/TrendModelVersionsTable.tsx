@@ -16,22 +16,30 @@ import { TrendModelDetailModal } from "./TrendModelDetailModal";
  * référence, la nature des données. Une version en attente s'active après confirmation ; l'ancienne
  * reste gardée et peut être réactivée.
  */
-export function TrendModelVersionsTable({ models }: { models: TrendModelResponse[] }) {
+export function TrendModelVersionsTable({
+  models,
+  caption,
+}: {
+  models: TrendModelResponse[];
+  /** Le titre du tableau, lu par les lecteurs d'écran. */
+  caption: string;
+}) {
   const timezone = usePreferencesStore((state) => state.timezone);
   const [detailed, setDetailed] = useState<TrendModelResponse | null>(null);
   const [toActivate, setToActivate] = useState<TrendModelResponse | null>(null);
   const { activate, isActivating } = useActivateModel(() => {
     setToActivate(null);
   });
-  const [first] = models;
-
   return (
     <>
       <div className="relative overflow-x-auto">
         <table className="w-full min-w-[40rem] text-sm">
-          <caption className="sr-only">Versions des modèles de {first?.symbol}</caption>
+          <caption className="sr-only">{caption}</caption>
           <thead>
             <tr className="border-b border-border text-left text-text-muted">
+              <th scope="col" className="py-2 font-medium">
+                Instrument
+              </th>
               <th scope="col" className="py-2 font-medium">
                 Version
               </th>
@@ -57,6 +65,7 @@ export function TrendModelVersionsTable({ models }: { models: TrendModelResponse
               const verdict = verdictOf(model);
               return (
                 <tr key={model.id} className="border-b border-border last:border-0">
+                  <td className="py-2 font-numeric">{model.symbol}</td>
                   <th scope="row" className="py-2 text-left font-numeric font-normal">
                     v{model.version}
                   </th>

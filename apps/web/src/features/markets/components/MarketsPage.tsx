@@ -2,7 +2,6 @@ import { ChartCandlestick, ChevronRight, Eye, Globe2, Newspaper } from "lucide-r
 import { lazy, Suspense } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
-import { DeferredSection } from "@/features/dashboard/components/DeferredSection";
 import { LatestHeadlines } from "@/features/dashboard/components/LatestHeadlines";
 import { toProblem } from "@/shared/lib/api/problem";
 import { QuietCardsContext, useSurfaceClasses } from "@/shared/lib/surface";
@@ -10,6 +9,7 @@ import { Button } from "@/shared/ui/Button";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { Tabs } from "@/shared/ui/Tabs";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 import { classNames } from "@/shared/lib/class-names";
@@ -25,6 +25,7 @@ import { LastUpdateNote } from "./LastUpdateNote";
 import { MacroIndicatorsCard } from "./MacroIndicatorsCard";
 import { MarketIntelligence } from "./MarketIntelligence";
 import { MarketsCatalogue } from "./MarketsCatalogue";
+import { MarketsClockCard } from "./MarketsClockCard";
 import { MarketsNewsTab } from "./MarketsNewsTab";
 import { MarketsOverview } from "./MarketsOverview";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -123,11 +124,12 @@ export function MarketsPage() {
       />
       {/* Les phrases d'explication des cartes passent derrière ⓘ (EXT-231 : moins de prose) */}
       <QuietCardsContext value={true}>
-        {/* Le catalogue d'abord, sur 9 colonnes ; la veille plus étroite à droite (EXT-242, B.4) */}
-        <div className="grid gap-4 xl:grid-cols-12">
+        {/* Le catalogue absorbe l’espace disponible. La veille garde une largeur de lecture. */}
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_12rem] 2xl:grid-cols-[minmax(0,1fr)_15rem]">
           <section
             aria-label="Exploration des marchés"
-            className={classNames("min-w-0 rounded-card p-(--card-padding) xl:col-span-9", surface)}
+            className={classNames("min-w-0 rounded-card p-(--card-padding)", surface)}
+            data-primary
           >
             <Tabs
               label="Rubriques des marchés"
@@ -162,7 +164,7 @@ export function MarketsPage() {
               ]}
             />
           </section>
-          <div className="min-w-0 xl:col-span-3">
+          <div className="min-w-0">
             <MarketIntelligence
               gainers={gainers}
               losers={losers}
@@ -171,9 +173,13 @@ export function MarketsPage() {
           </div>
         </div>
       </QuietCardsContext>
-      <DeferredSection>
+      <FoldedPanel title="Places et veille" mountsOnOpen>
         {/* Les phrases d'explication des cartes passent derrière ⓘ (EXT-226 : moins de prose) */}
         <QuietCardsContext value={true}>
+          {/* L'Horloge des places du Command Center, sous le catalogue (EXT-243, partie C) */}
+          <div className="mb-6">
+            <MarketsClockCard markets={markets.markets} isLoading={markets.isLoading} />
+          </div>
           <div className="grid gap-6 xl:grid-cols-12">
             <div className="min-w-0 xl:col-span-7">
               <Suspense fallback={<Skeleton className="h-[34rem] w-full" />}>
@@ -197,7 +203,7 @@ export function MarketsPage() {
             </div>
           </div>
         </QuietCardsContext>
-      </DeferredSection>
+      </FoldedPanel>
     </div>
   );
 }

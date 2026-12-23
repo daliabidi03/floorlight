@@ -186,6 +186,13 @@ floorlight:
     connect-timeout: 2s
     read-timeout: 5s
     catalogue-refresh: 1m
+  # Command Center (EXT-243, B.7, ADR-110 B7) : routes publiques des services, lues avec le jeton de
+  # l'utilisateur (chacun garde ses droits) ; délais courts, une zone en retard reste vide
+  command-center:
+    ai-service-url: ${AI_SERVICE_INTERNAL_URL:http://ai-service:8000}
+    risk-lab-url: ${RISK_LAB_INTERNAL_URL:http://risk-lab:8000}
+    connect-timeout: 2s
+    read-timeout: 4s
   # Modèle de rédaction de Dali (ADR-074), facultatif : vide, le moteur du site répond seul.
   # Groq : https://api.groq.com/openai/v1 avec une clé ; Ollama : http://host.docker.internal:11434/v1
   dali:

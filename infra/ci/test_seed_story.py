@@ -35,6 +35,43 @@ from seed_story import (
 
 
 class SeedStoryTest(unittest.TestCase):
+    def test_beginner_story_resumes_without_repeating_completed_steps(self) -> None:
+        session = mock.Mock()
+        responses = {
+            "/api/v1/portfolios": [{"id": "demo", "name": seed_story.BEGINNER_PORTFOLIO}],
+            "/api/v1/orders?portfolioId=demo": [
+                {"symbol": "KO", "side": "BUY", "orderType": "MARKET", "status": "FILLED"}
+            ],
+            "/api/v1/me/learning-progress": {
+                "courses": [
+                    {
+                        "level": "BEGINNER",
+                        "lessons": [
+                            {"lesson": {"slug": "premiere"}, "isPassed": True},
+                            {"lesson": {"slug": "deuxieme"}, "isPassed": False},
+                        ],
+                    }
+                ]
+            },
+        }
+        session.get.side_effect = responses.__getitem__
+        with (
+            mock.patch.object(seed_story, "sign_in", return_value=session),
+            mock.patch.object(seed_story, "place_market_order") as place_order,
+            mock.patch.object(seed_story, "finish_lesson") as finish_lesson,
+        ):
+            seed_story.tell_beginner_story("mot-de-passe-fictif")
+
+        session.post.assert_not_called()
+        self.assertEqual(
+            place_order.call_args_list,
+            [
+                mock.call(session, "demo", ("EURUSD", "5000", "BUY")),
+                mock.call(session, "demo", ("GC", "1", "BUY")),
+            ],
+        )
+        finish_lesson.assert_called_once_with(session, "deuxieme")
+
     def test_a_beginner_ticks_the_first_choice_of_every_question(self) -> None:
         self.assertEqual(first_guess(3), [0, 0, 0])
 

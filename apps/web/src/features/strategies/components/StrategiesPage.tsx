@@ -11,6 +11,7 @@ import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { buttonClassNames } from "@/shared/ui/button-styles";
 import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
+import { LabDisclaimer } from "@/shared/ui/LabDisclaimer";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { JobProgress } from "@/shared/ui/JobProgress";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -116,19 +117,24 @@ export function StrategiesPage() {
             </>
           }
         />
+        {/* Le bandeau commun de l'Intelligence Lab (EXT-243, jury) */}
+        <LabDisclaimer />
         {/* L'espace de travail (EXT-232, EXT-236 ; composition de l'image 1, EXT-236-R2) : la
             configuration à gauche, collante, qui défile dans son cadre ; les résultats au centre,
             qui dominent (courbe, chiffres, onglets d'analyse) ; le journal de stratégie et la
-            robustesse à droite. Dès 1 280 px, 24, 51 et 25 % (ADR-105 D3) ; de 1 024 à 1 280 px
+            robustesse à droite. Dès 1 536 px, 24, 51 et 25 % (ADR-105 D3) ; de 1 024 à 1 536 px
             (5 et 7 douzièmes), la droite passe sous les résultats ; plus étroit, tout s'empile,
             configuration d'abord. */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start xl:grid-cols-[minmax(0,24fr)_minmax(0,51fr)_minmax(0,25fr)]">
+        <div
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start 2xl:grid-cols-[minmax(0,24fr)_minmax(0,51fr)_minmax(0,25fr)]"
+          data-primary
+        >
           {/* Sur un écran étroit, un résultat ouvert passe avant la configuration : l'essentiel
               d'abord (EXT-236) ; sans résultat, la configuration reste en tête */}
           <div
             id="reglages-du-backtest"
             className={classNames(
-              "min-w-0 scroll-mt-4 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:overscroll-contain xl:col-span-1",
+              "min-w-0 scroll-mt-4 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[clamp(19rem,calc(100dvh-21rem),44rem)] lg:overflow-y-auto lg:overscroll-contain 2xl:col-span-1",
               isResultRequested && "order-last lg:order-none",
             )}
           >
@@ -162,7 +168,7 @@ export function StrategiesPage() {
           ) : isEmpty ? (
             templates.templates !== null && <BacktestEmptyWorkspace />
           ) : (
-            <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 xl:col-span-2">
+            <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 2xl:col-span-2">
               {jobId !== null && followed.job !== null && (
                 <Card>
                   <JobProgress

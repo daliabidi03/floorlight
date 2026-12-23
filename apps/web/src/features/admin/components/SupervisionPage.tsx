@@ -58,11 +58,12 @@ export function SupervisionPage() {
         }
       />
 
-      <div aria-live="polite">
+      <div aria-live="polite" className="text-sm max-sm:min-h-[calc(2lh_+_var(--spacing)_*_3)]">
         <TakeawayLine>{summarize(services)}</TakeawayLine>
       </div>
 
-      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {/* L'objet principal : l'état de chaque service (EXT-243, partie C) */}
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4" data-primary>
         {services.map((service) => (
           <li key={service.name}>
             <ServiceStatusCard service={service} />

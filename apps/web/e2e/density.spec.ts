@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { ADMIN_ACCOUNT, isAgainstRunningStack, signIn } from "./session";
 
@@ -11,14 +11,17 @@ import { ADMIN_ACCOUNT, isAgainstRunningStack, signIn } from "./session";
  * (bandeau, barre du haut, bande des cours), celle de l'en-tête de page, le haut de l'objet
  * principal (`data-primary`), les lignes de tableau visibles sans défiler, le nombre d'écrans, les
  * tailles de police et la hauteur des lignes, boutons et champs. Lancé à la demande :
- * `E2E_DENSITY=avant task test:e2e:stack -- e2e/density.spec.ts` ; résultats dans
- * `docs/audit/ext242/mesure-<avant|apres>.jsonl`, captures à 1 366 × 768 et à 390 px
- * hors du dépôt (`test-results/densite/<série>/<largeur>/`).
+ * `E2E_DENSITY=avant task test:e2e:stack -- e2e/density.spec.ts` (`E2E_DENSITY_OUTPUT` choisit
+ * le JSONL, par défaut `docs/audit/ext242/mesure-<série>.jsonl`) ; captures à 1 366 × 768 et à
+ * 390 px hors du dépôt (`test-results/densite/<série>/<largeur>/`).
  */
 const SERIES = process.env.E2E_DENSITY;
-const OUTPUT = fileURLToPath(
-  new URL(`../../../docs/audit/ext242/mesure-${SERIES ?? "aucune"}.jsonl`, import.meta.url),
-);
+const ONLY_PATHS = process.env.E2E_DENSITY_PATHS?.split(",");
+const OUTPUT =
+  process.env.E2E_DENSITY_OUTPUT ??
+  fileURLToPath(
+    new URL(`../../../docs/audit/ext242/mesure-${SERIES ?? "aucune"}.jsonl`, import.meta.url),
+  );
 const CAPTURES = fileURLToPath(
   new URL(`../test-results/densite/${SERIES ?? "aucune"}/`, import.meta.url),
 );
@@ -114,6 +117,7 @@ interface Measure {
   headerBottom: number | null;
   primaryTop: number | null;
   rowsVisible: number;
+  scrollHeight: number;
   screens: number;
   fonts: Record<string, number | null>;
   heights: Record<string, number | null>;
@@ -159,6 +163,7 @@ function measureInPage(fallback: string): Measure {
     headerBottom: header === null ? null : Math.round(header.getBoundingClientRect().bottom),
     primaryTop: primary === null ? null : Math.round(primary.getBoundingClientRect().top),
     rowsVisible: rows.length,
+    scrollHeight: document.documentElement.scrollHeight,
     screens: Math.round((document.documentElement.scrollHeight / window.innerHeight) * 10) / 10,
     fonts: {
       h1: fontOf("main h1"),
@@ -212,6 +217,8 @@ test.describe("densité de l'application connectée (EXT-242)", () => {
   );
 
   for (const role of ROLES) {
+    const paths = role.pages.filter((path) => ONLY_PATHS?.includes(path) ?? true);
+    if (paths.length === 0) continue;
     // L'administrateur passe dans son projet (@admin), comme les autres parcours qui l'utilisent
     const options = role.name === "administrateur" ? ADMIN_ACCOUNT : {};
     test(`pages vues par le rôle ${role.name}`, options, async ({ page }) => {
@@ -220,8 +227,13 @@ test.describe("densité de l'application connectée (EXT-242)", () => {
         mkdirSync(`${CAPTURES}${String(width)}/`, { recursive: true });
       }
       await signIn(page, role.email);
-      for (const path of role.pages) {
-        await measure(page, role.name, path);
+      try {
+        for (const path of paths) {
+          await measure(page, role.name, path);
+        }
+      } finally {
+        const logout = await page.request.post("/api/v1/auth/logout");
+        expect(logout.ok()).toBe(true);
       }
     });
   }

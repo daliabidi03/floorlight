@@ -13,12 +13,14 @@ import { Tabs } from "@/shared/ui/Tabs";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { useArenaGuide } from "../hooks/useArenaGuide";
+import { useCompetitions } from "../hooks/useCompetitions";
 
 import { ArenaGuideCard } from "./ArenaGuideCard";
 import { ArenaTabGuide } from "./ArenaTabGuide";
 import { ChallengesSection } from "./ChallengesSection";
 import { CompetitionsSection } from "./CompetitionsSection";
 import { GameRoomLeaderboardSection } from "./GameRoomLeaderboardSection";
+import { MyStandingBand } from "./MyStandingBand";
 
 /** L'onglet ouvert vit dans l'adresse (`?onglet=defis`) : un lien y mène directement. */
 const TAB_PARAMETER = "onglet";
@@ -66,13 +68,12 @@ export function ArenaPage() {
   ];
   const asked = params.get(TAB_PARAMETER) ?? COMPETITIONS_TAB;
   const tab = tabs.includes(asked) ? asked : COMPETITIONS_TAB;
-  // Le guide, puis les onglets, arrivent ensemble : la carte du guide et le « vous êtes ici » de
-  // chaque onglet ne poussent plus vers le bas un contenu déjà affiché (analyse du 14/11/2026 :
-  // jusqu'à 150 px de décalage). Un guide en erreur n'empêche pas d'ouvrir les onglets.
+  // Le guide et le bandeau éventuel doivent être connus avant de placer les onglets.
   const { guide, problem, retry } = useArenaGuide();
-  const isGuidePending = guide === null && problem === null;
+  const competitionList = useCompetitions();
+  const isLayoutPending = (guide === null && problem === null) || !competitionList.isFetched;
   return (
-    <div className="flex flex-col gap-6" aria-busy={isGuidePending}>
+    <div className="flex flex-col gap-6" aria-busy={isLayoutPending}>
       <WorkspaceHeader
         trail={[{ label: "Formation" }, { label: "Arène" }]}
         icon={<Trophy size={30} />}
@@ -93,47 +94,52 @@ export function ArenaPage() {
           ) : undefined
         }
       />
-      {isGuidePending ? (
+      {isLayoutPending ? (
         <Skeleton className="h-96 w-full" />
       ) : (
         <>
-          <Tabs
-            label="Arène"
-            value={tab}
-            onValueChange={(value) => {
-              setParams({ [TAB_PARAMETER]: value }, { replace: true });
-            }}
-            items={[
-              {
-                value: COMPETITIONS_TAB,
-                label: "Concours",
-                content: (
-                  <CompetitionsSection
-                    guide={<ArenaTabGuide guide={guide} code={COMPETITIONS_TAB} />}
-                    explanation={<ArenaGuideCard guide={guide} problem={problem} retry={retry} />}
-                  />
-                ),
-              },
-              {
-                value: CHALLENGES_TAB,
-                label: "Défis et badges",
-                content: (
-                  <TabWithGuide guide={guide} code={CHALLENGES_TAB}>
-                    <ChallengesSection />
-                  </TabWithGuide>
-                ),
-              },
-              {
-                value: GAME_ROOM_TAB,
-                label: "Salle des jeux",
-                content: (
-                  <TabWithGuide guide={guide} code={GAME_ROOM_TAB}>
-                    <GameRoomLeaderboardSection />
-                  </TabWithGuide>
-                ),
-              },
-            ].filter((item) => tabs.includes(item.value))}
-          />
+          <MyStandingBand competitions={competitionList.competitions} />
+          {/* Sans concours en cours, les onglets de l'Arène sont l'objet principal (EXT-243) */}
+          <div className="min-w-0" data-primary>
+            <Tabs
+              label="Arène"
+              value={tab}
+              onValueChange={(value) => {
+                setParams({ [TAB_PARAMETER]: value }, { replace: true });
+              }}
+              items={[
+                {
+                  value: COMPETITIONS_TAB,
+                  label: "Concours",
+                  content: (
+                    <CompetitionsSection
+                      competitionList={competitionList}
+                      guide={<ArenaTabGuide guide={guide} code={COMPETITIONS_TAB} />}
+                      explanation={<ArenaGuideCard guide={guide} problem={problem} retry={retry} />}
+                    />
+                  ),
+                },
+                {
+                  value: CHALLENGES_TAB,
+                  label: "Défis et badges",
+                  content: (
+                    <TabWithGuide guide={guide} code={CHALLENGES_TAB}>
+                      <ChallengesSection />
+                    </TabWithGuide>
+                  ),
+                },
+                {
+                  value: GAME_ROOM_TAB,
+                  label: "Salle des jeux",
+                  content: (
+                    <TabWithGuide guide={guide} code={GAME_ROOM_TAB}>
+                      <GameRoomLeaderboardSection />
+                    </TabWithGuide>
+                  ),
+                },
+              ].filter((item) => tabs.includes(item.value))}
+            />
+          </div>
           {/* Le guide complet, replié : dans la colonne des explications des concours, après les
               onglets ailleurs ; la page s'ouvre sur les concours */}
           {tab !== COMPETITIONS_TAB && (

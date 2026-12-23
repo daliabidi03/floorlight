@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
-import { formatDateTime, formatPercent } from "@/shared/i18n/format";
+import { formatDateTime } from "@/shared/i18n/format";
+import { ChangeValue } from "@/shared/ui/ChangeValue";
 import type { AgentRunSummaryResponse } from "@/shared/lib/api/generated/ai-service";
 import { classNames } from "@/shared/lib/class-names";
 import { Card } from "@/shared/ui/Card";
@@ -47,9 +48,8 @@ export function AgentRunsNav({
                         {run.symbol} · {run.algorithm}
                       </span>
                       {agent !== undefined && (
-                        <span className="font-numeric text-text">
-                          {formatPercent(agent.totalReturn)}
-                        </span>
+                        // Gain ou perte : signe, flèche et couleur (EXT-243, jury)
+                        <ChangeValue ratio={agent.totalReturn} fractionDigits={1} />
                       )}
                     </span>
                     <span className="flex items-baseline justify-between gap-2 text-xs text-text-muted">

@@ -1,0 +1,11 @@
+    display_name     | familles
+---------------------+----------
+ Admin (démo)        |       12
+ Analyste (démo)     |        9
+ Concurrent 1 (démo) |        0
+ Concurrent 2 (démo) |        0
+ Concurrent 3 (démo) |        0
+ Débutant (démo)     |        9
+ Formateur (démo)    |        9
+ Trader (démo)       |       10
+(8 rows)

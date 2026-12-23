@@ -20,10 +20,12 @@ import {
 const TECHNICAL_ID = "identifiant technique";
 const ENGLISH_NUMBER = "nombre au format anglais";
 /**
- * Titres de presse cités dans leur langue : « 1,418.9 g/t » reste tel que l'éditeur l'a écrit. Seul
- * le format des nombres leur est épargné : Floorlight formate ses chiffres, pas ceux qu'il cite.
+ * Les titres externes restent dans la langue de leur éditeur. Les textes de Floorlight sont
+ * toujours contrôlés, y compris quand ils suivent immédiatement un titre de presse.
  */
-const FOREIGN_QUOTES = 'body [lang]:not([lang="fr"])';
+const FOREIGN_QUOTES = '[lang]:not([lang="fr"])';
+const EXTERNAL_TITLES = "[data-external-title]";
+const ENGLISH_MESSAGE = "message en anglais";
 /** Le journal d'audit montre l'identifiant de chaque cible : c'est sa raison d'être. */
 const AUDIT_LOG = "/admin/audit-log";
 const TEXT_DEFECTS: [string, RegExp][] = [
@@ -38,10 +40,7 @@ const TEXT_DEFECTS: [string, RegExp][] = [
   // « 98,493 » est un prix français à trois décimales : seul un groupement net est anglais
   [ENGLISH_NUMBER, /\b\d{1,3}(,\d{3}){2,}\b|\b\d{1,3},\d{3}\.\d+\b/],
   [TECHNICAL_ID, /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-/],
-  [
-    "message en anglais",
-    /\b(Loading|Submit|Failed to|Not found|Unauthorized|Something went wrong)\b/,
-  ],
+  [ENGLISH_MESSAGE, /\b(Loading|Submit|Failed to|Not found|Unauthorized|Something went wrong)\b/],
 ];
 const NOT_FOUND = "Page introuvable";
 /**
@@ -129,11 +128,41 @@ async function internalLinks(page: Page): Promise<string[]> {
 }
 
 async function auditText(page: Page, path: string, findings: Finding[]): Promise<void> {
-  const text = await page.locator("body").innerText();
-  const quotes = await page.locator(FOREIGN_QUOTES).allInnerTexts();
-  const ownText = quotes.reduce((rest, quote) => rest.replace(quote, ""), text);
+  const { text, withoutTitles, withoutForeignQuotes } = await page.locator("body").evaluate(
+    (body, { externalTitles, foreignQuotes }) => {
+      if (!(body instanceof HTMLBodyElement)) throw new Error("Corps de page introuvable");
+      const pageBody = body;
+      // Masque les nœuds pendant la lecture pour préserver une chaîne identique ailleurs dans l’UI.
+      function visibleTextWithout(selector: string) {
+        const excluded = [...pageBody.querySelectorAll<HTMLElement>(selector)].map((node) => ({
+          node,
+          previousStyle: node.getAttribute("style"),
+        }));
+        try {
+          for (const { node } of excluded) node.style.setProperty("visibility", "hidden");
+          return pageBody.innerText;
+        } finally {
+          for (const { node, previousStyle } of excluded) {
+            if (previousStyle === null) node.removeAttribute("style");
+            else node.setAttribute("style", previousStyle);
+          }
+        }
+      }
+      return {
+        text: pageBody.innerText,
+        withoutTitles: visibleTextWithout(externalTitles),
+        withoutForeignQuotes: visibleTextWithout(`${externalTitles}, ${foreignQuotes}`),
+      };
+    },
+    { externalTitles: EXTERNAL_TITLES, foreignQuotes: FOREIGN_QUOTES },
+  );
   for (const [kind, pattern] of TEXT_DEFECTS) {
-    const audited = kind === ENGLISH_NUMBER ? ownText : text;
+    const audited =
+      kind === ENGLISH_NUMBER
+        ? withoutForeignQuotes
+        : kind === ENGLISH_MESSAGE
+          ? withoutTitles
+          : text;
     const match = pattern.exec(audited);
     const isTraceableId = path === AUDIT_LOG && kind === TECHNICAL_ID;
     if (match !== null && !isTraceableId) {
@@ -267,8 +296,9 @@ test.describe("mêmes chiffres partout", () => {
     expect(Math.abs(cash + invested - total)).toBeLessThanOrEqual(CENT);
 
     // D'un écran à l'autre, seul le cours a pu bouger
-    // Le tableau de bord (EXT-89) : « Valeur du portefeuille », en très grand
-    await page.goto("/dashboard");
+    // Le tableau de bord (EXT-89) : « Valeur du portefeuille », en très grand, dans la vue détaillée
+    // (EXT-243, ADR-110 B1)
+    await page.goto("/dashboard?vue=detail");
     // La courbe est lue à l'approche (AUD-13, EXT-241)
     await revealDeferredSections(page);
     await expect(page.getByText(/^Valeur du portefeuille/).first()).toBeVisible();
@@ -303,4 +333,20 @@ test.describe("audit du site, écran par écran", () => {
     await signIn(page, "admin@floorlight.test");
     await crawl(page, ADMIN_START, testInfo);
   });
+});
+
+test("l’audit distingue un titre cité d’un message d’interface identique", async ({ page }) => {
+  await page.setContent("<main><cite data-external-title>Loading</cite></main>");
+  const findings: Finding[] = [];
+
+  await auditText(page, "/audit", findings);
+  expect(findings).toEqual([]);
+
+  await page.locator("main").evaluate((main) => {
+    main.append(" Loading");
+  });
+  await auditText(page, "/audit", findings);
+  expect(findings).toEqual([
+    { page: "/audit", kind: ENGLISH_MESSAGE, excerpt: expect.stringMatching(/^\s*Loading$/) },
+  ]);
 });

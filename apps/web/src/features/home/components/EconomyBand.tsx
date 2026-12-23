@@ -231,7 +231,7 @@ export function EconomyBand() {
           <section aria-labelledby="economie-calendrier" className="d-summary__list">
             <div className="d-summary__list-head">
               <h3 id="economie-calendrier">À venir</h3>
-              <DataBadge kind="official" />
+              <DataBadge kind="official" loadsDefinition={isNear} />
             </div>
             {knownCalendar.value !== null && events.length === 0 && (
               <p className="d-summary__empty">Aucune publication dans les deux semaines.</p>

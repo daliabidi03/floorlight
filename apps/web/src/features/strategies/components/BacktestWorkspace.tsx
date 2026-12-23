@@ -30,7 +30,7 @@ export function BacktestWorkspace({ backtest, templates, canGoLive }: BacktestWo
     backtest.strategies.find((strategy) => strategy.key === detailedKey) ?? backtest.strategies[0];
   return (
     <>
-      <div className="min-w-0 lg:col-span-7 xl:col-span-1">
+      <div className="min-w-0 lg:col-span-7 2xl:col-span-1">
         {detailed !== undefined && (
           <BacktestResultView
             backtest={backtest}
@@ -39,7 +39,7 @@ export function BacktestWorkspace({ backtest, templates, canGoLive }: BacktestWo
           />
         )}
       </div>
-      <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 lg:col-start-6 xl:col-span-1 xl:col-start-auto">
+      <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 lg:col-start-6 2xl:col-span-1 2xl:col-start-auto">
         <StrategyJournalCard backtest={backtest} detailed={detailed ?? null} />
         {templates !== null && (
           <RobustnessCard backtest={backtest} templates={templates} canGoLive={canGoLive} />

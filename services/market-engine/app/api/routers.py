@@ -46,6 +46,7 @@ from app.api import (
     macro,
     market_opening,
     market_overview,
+    market_pulse,
     market_status,
     model_parameters,
     my_analyses,
@@ -96,6 +97,7 @@ protected_router.include_router(curve_lab.router)
 protected_router.include_router(islamic_screening.router)
 protected_router.include_router(islamic_screening.admin_router)
 protected_router.include_router(market_overview.router)
+protected_router.include_router(market_pulse.router)
 protected_router.include_router(candles.router)
 protected_router.include_router(order_book.router)
 protected_router.include_router(trading_guide.router)

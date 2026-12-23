@@ -1,0 +1,248 @@
+{
+  "observations": [
+    {
+      "path": "/dashboard",
+      "title": "Bonjour, Admin",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/users",
+      "title": "Utilisateurs et rôles",
+      "theme": "dark",
+      "tabs": [
+        "Comptes",
+        "Rôles et permissions"
+      ],
+      "dialogs": [
+        "Inviter un collaborateur"
+      ],
+      "internalOverflow": [
+        {
+          "caption": "Comptes utilisateurs",
+          "px": 8
+        }
+      ],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/market-data",
+      "title": "Données de marché",
+      "theme": "dark",
+      "tabs": [
+        "Instruments",
+        "Flux d'actualités",
+        "Sources de données",
+        "Registre des places"
+      ],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/learning-content",
+      "title": "Contenus pédagogiques",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [
+        "Parcours Débutant"
+      ],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/learning-content/new-lesson",
+      "title": "Nouvelle leçon",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/learning-content/lessons/moyennes-mobiles",
+      "title": "Les moyennes mobiles et leurs croisements",
+      "theme": "dark",
+      "tabs": [
+        "Contenu",
+        "Quiz (5)",
+        "Exercices (0)"
+      ],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/ai-data",
+      "title": "Données IA",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/ai-models",
+      "title": "Modèles IA",
+      "theme": "dark",
+      "tabs": [
+        "Entraîner",
+        "Versions entraînées",
+        "Score des actifs",
+        "Sentiment",
+        "Agent de trading",
+        "Stress testing"
+      ],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/market-scenarios",
+      "title": "Scénarios de marché",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/simulation-settings",
+      "title": "Paramètres de simulation",
+      "theme": "dark",
+      "tabs": [
+        "Mode et rejeu",
+        "Modèles de prix",
+        "Courbes des taux",
+        "Exécution",
+        "Conformité islamique",
+        "Historique"
+      ],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/players",
+      "title": "Suivi des joueurs",
+      "theme": "dark",
+      "tabs": [
+        "Joueurs",
+        "Niveaux"
+      ],
+      "dialogs": [],
+      "internalOverflow": [
+        {
+          "caption": "Joueurs",
+          "px": 295
+        }
+      ],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/announcements",
+      "title": "Annonces de la plateforme",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/results",
+      "title": "Résultats des simulations",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/statistics",
+      "title": "Statistiques d'usage",
+      "theme": "dark",
+      "tabs": [
+        "Vue d'ensemble",
+        "Clients et performances",
+        "Arène"
+      ],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/supervision",
+      "title": "Supervision des services",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/audit-log",
+      "title": "Journal d'audit",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/role-preview",
+      "title": "Aperçu par rôle",
+      "theme": "dark",
+      "tabs": [
+        "Apprenant",
+        "Formateur",
+        "Analyste"
+      ],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/academy/learners",
+      "title": "Suivi des apprenants",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/stress-testing/scenarios-and-thresholds",
+      "title": "Scénarios et seuils",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [
+        "Publier un scénario"
+      ],
+      "internalOverflow": [
+        {
+          "caption": "Seuils des zones",
+          "px": 84
+        }
+      ],
+      "documentWidth": 1280
+    },
+    {
+      "path": "/admin/learning-content/lessons/la-salle-de-marche",
+      "title": "Ce qui se passe sur un marché",
+      "theme": "dark",
+      "tabs": [
+        "Contenu",
+        "Quiz (5)",
+        "Exercices (0)"
+      ],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280
+    }
+  ],
+  "errors": [],
+  "publicTheme": "light"
+}

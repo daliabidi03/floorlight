@@ -5,6 +5,8 @@ import { Link } from "react-router";
 import { formatDateTime } from "@/shared/i18n/format";
 import type { LessonEntryResponse } from "@/shared/lib/api/generated/core-api";
 import { normalizeForSearch } from "@/shared/lib/search-text";
+import { QuietCardsContext } from "@/shared/lib/surface";
+import { SHORT_DESKTOP_QUERY, useMediaQuery } from "@/shared/lib/use-media-query";
 import { Button } from "@/shared/ui/Button";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
@@ -34,6 +36,7 @@ export function LearningContentPage() {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState(ALL);
   const [status, setStatus] = useState(ALL);
+  const isShortDesktop = useMediaQuery(SHORT_DESKTOP_QUERY);
   const isPending = (lessons === null || catalogue === null) && error === null;
   const minQuestions = catalogue?.minQuizQuestions ?? 0;
   const shown = (lessons ?? []).filter(
@@ -60,7 +63,11 @@ export function LearningContentPage() {
       key: "title",
       header: "Leçon",
       render: (row) => (
-        <Link to={lessonEditorPath(row.slug)} className="font-medium text-accent-text underline">
+        <Link
+          to={lessonEditorPath(row.slug)}
+          // Le nom en texte, souligné au survol, comme les autres tableaux (EXT-243, jury)
+          className="font-medium text-text underline-offset-4 hover:underline"
+        >
           {row.title}
         </Link>
       ),
@@ -162,25 +169,32 @@ export function LearningContentPage() {
           ne poussent plus la liste vers le bas à leur arrivée (analyse du 14/11/2026) */}
       {isPending && <Skeleton className="h-[36rem] w-full" />}
       {!isPending && catalogue !== null && (
-        <section aria-label="Parcours" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {catalogue.courses.map((course) => (
-            <Card
-              key={course.level}
-              title={course.title}
-              actions={
-                <CourseEditorModal
-                  course={course}
-                  isSaving={order.isSavingCourse}
-                  problem={order.problem}
-                  onSave={(title, summary, onSaved) => {
-                    order.updateCourse(course.level, title, summary, onSaved);
-                  }}
-                />
-              }
-            >
-              <p className="text-sm text-text-muted">{course.summary}</p>
-            </Card>
-          ))}
+        <section
+          aria-label="Parcours"
+          className="grid grid-cols-1 gap-4 lg:grid-cols-3"
+          data-primary
+        >
+          <QuietCardsContext value={isShortDesktop}>
+            {catalogue.courses.map((course) => (
+              <Card
+                key={course.level}
+                title={course.title}
+                description={isShortDesktop ? course.summary : undefined}
+                actions={
+                  <CourseEditorModal
+                    course={course}
+                    isSaving={order.isSavingCourse}
+                    problem={order.problem}
+                    onSave={(title, summary, onSaved) => {
+                      order.updateCourse(course.level, title, summary, onSaved);
+                    }}
+                  />
+                }
+              >
+                {!isShortDesktop && <p className="text-sm text-text-muted">{course.summary}</p>}
+              </Card>
+            ))}
+          </QuietCardsContext>
         </section>
       )}
       {!isPending && (

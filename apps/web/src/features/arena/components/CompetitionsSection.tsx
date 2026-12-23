@@ -14,7 +14,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import {
   useCompetitionChanges,
   useCompetitionNotices,
-  useCompetitions,
+  type useCompetitions,
   useJoinCompetitionAction,
 } from "../hooks/useCompetitions";
 import { byMonth, primaryActionOf, SIMULATION_NOTE } from "../utils/competition-text";
@@ -43,16 +43,18 @@ type Editing = { competition: CompetitionResponse | null } | null;
  * d'un concours, montrées à côté de la liste.
  */
 export function CompetitionsSection({
+  competitionList,
   guide = null,
   explanation = null,
 }: {
+  competitionList: ReturnType<typeof useCompetitions>;
   guide?: ReactNode;
   explanation?: ReactNode;
 }) {
   const { hasPermission } = useCurrentUser();
   const canManage = hasPermission("competition:manage");
   const canJoin = hasPermission("order:place");
-  const { competitions, error, retry } = useCompetitions();
+  const { competitions, error, retry } = competitionList;
   const join = useJoinCompetitionAction();
   const notices = useCompetitionNotices();
   const [params] = useSearchParams();

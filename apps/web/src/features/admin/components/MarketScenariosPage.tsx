@@ -12,6 +12,7 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { StatusPill } from "@/shared/ui/StatusPill";
 import { TextField } from "@/shared/ui/TextField";
 
 import {
@@ -134,7 +135,13 @@ export function MarketScenariosPage() {
               {
                 key: "status",
                 header: "État",
-                render: (scenario) => (scenario.isArchived ? "Archivé" : "Jouable"),
+                // Une pastille d'état, comme les autres tableaux (EXT-243, jury)
+                render: (scenario) =>
+                  scenario.isArchived ? (
+                    <StatusPill tone="neutral">Archivé</StatusPill>
+                  ) : (
+                    <StatusPill tone="positive">Jouable</StatusPill>
+                  ),
                 sortValue: (scenario) => (scenario.isArchived ? 1 : 0),
                 csvValue: (scenario) => (scenario.isArchived ? "Archivé" : "Jouable"),
               },

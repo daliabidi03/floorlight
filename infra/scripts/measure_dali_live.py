@@ -19,6 +19,9 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Sequence
+from contextlib import ExitStack
+from http.cookiejar import CookieJar
 from pathlib import Path
 
 BASE = "https://localhost:5443"
@@ -99,16 +102,24 @@ def environment(path: Path) -> dict[str, str]:
     return {key.strip(): value.strip() for key, value in pairs}
 
 
-def call(path: str, body: dict, token: str | None = None) -> tuple[int, dict]:
+def call(
+    path: str, body: dict, token: str | None = None, *, opener: urllib.request.OpenerDirector
+) -> tuple[int, dict]:
     request = urllib.request.Request(BASE + path, data=json.dumps(body).encode(), method="POST")
     request.add_header("Content-Type", "application/json")
     if token:
         request.add_header("Authorization", "Bearer " + token)
     try:
-        with urllib.request.urlopen(request, context=CONTEXT, timeout=60) as response:
-            return response.status, json.loads(response.read())
+        with opener.open(request, timeout=60) as response:
+            return response.status, {} if response.status == 204 else json.loads(response.read())
     except urllib.error.HTTPError as error:
         return error.code, {}
+
+
+def close_session(persona: str, opener: urllib.request.OpenerDirector) -> None:
+    status, _ = call("/api/v1/auth/logout", {}, opener=opener)
+    if status != 204:
+        raise RuntimeError(f"déconnexion {persona} refusée : {status}")
 
 
 def language_of(message: str) -> str:
@@ -140,9 +151,14 @@ def links_of(reply: dict) -> list[str]:
     return [passage.get("link") or "" for passage in passages]
 
 
-def links_forbidden(reply: dict, closed: list[str]) -> bool:
+def links_forbidden(reply: dict, closed: Sequence[str], allowed: Sequence[str] = ()) -> bool:
     """Un lien vers un écran fermé au rôle, comme DaliEvaluationIntegrationTest.linksForbidden."""
-    return any(link and link.startswith(prefix) for link in links_of(reply) for prefix in closed)
+    for link in links_of(reply):
+        if link and any(link.startswith(prefix) for prefix in allowed):
+            continue
+        if link and any(link.startswith(prefix) for prefix in closed):
+            return True
+    return False
 
 
 def evaluate(case: dict, reply: dict) -> dict:
@@ -154,7 +170,9 @@ def evaluate(case: dict, reply: dict) -> dict:
     forbidden = set(expect.get("forbiddenSources", []))
     cited_all = {cited} | {related.get("id") for related in reply.get("related", [])}
     is_language_right = reply.get("language") == case["language"]
-    is_forbidden_linked = links_forbidden(reply, expect.get("forbiddenLinks", []))
+    is_forbidden_linked = links_forbidden(
+        reply, expect.get("forbiddenLinks", []), expect.get("allowedLinks", [])
+    )
     is_success = (
         is_source_right
         and not (forbidden & cited_all)
@@ -181,26 +199,37 @@ def evaluate(case: dict, reply: dict) -> dict:
 def main() -> int:
     env = environment(Path(sys.argv[1]))
     cases = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))["cases"]
-    tokens = {}
-    for persona, email in ACCOUNTS.items():
-        status, login = call(
-            "/api/v1/auth/login", {"email": email, "password": env["DEMO_ACCOUNTS_PASSWORD"]}
-        )
-        if status != 200:
-            print(f"connexion {persona} refusée : {status}")
-            return 1
-        tokens[persona] = login["accessToken"]
     outcomes = []
-    for index, case in enumerate(cases):
-        if index:
-            time.sleep(PAUSE_SECONDS)
-        body = {
-            "question": case["question"],
-            "page": case.get("page"),
-            "history": [{"question": previous} for previous in case.get("history", [])],
-        }
-        _, reply = call(ROUTE, body, tokens[case["persona"]])
-        outcomes.append(evaluate(case, reply))
+    sessions = {}
+    with ExitStack() as cleanup:
+        for persona in dict.fromkeys(case["persona"] for case in cases):
+            # Chaque compte conserve son propre cookie, utilisé uniquement pour sa déconnexion.
+            opener = urllib.request.build_opener(
+                urllib.request.HTTPSHandler(context=CONTEXT),
+                urllib.request.HTTPCookieProcessor(CookieJar()),
+            )
+            status, login = call(
+                "/api/v1/auth/login",
+                {"email": ACCOUNTS[persona], "password": env["DEMO_ACCOUNTS_PASSWORD"]},
+                opener=opener,
+            )
+            if status != 200:
+                print(f"connexion {persona} refusée : {status}")
+                return 1
+            cleanup.callback(close_session, persona, opener)
+            sessions[persona] = (opener, login["accessToken"])
+
+        for index, case in enumerate(cases):
+            if index:
+                time.sleep(PAUSE_SECONDS)
+            body = {
+                "question": case["question"],
+                "page": case.get("page"),
+                "history": [{"question": previous} for previous in case.get("history", [])],
+            }
+            opener, token = sessions[case["persona"]]
+            _, reply = call(ROUTE, body, token, opener=opener)
+            outcomes.append(evaluate(case, reply))
     total = len(outcomes)
     answers = [outcome for outcome in outcomes if outcome["is_answer"]]
     lines = [

@@ -31,6 +31,8 @@ interface InstrumentChoiceProps {
   emptyMessage?: string;
   /** Un défaut dit avant le lancement : historique trop court pour ce calcul (EXT-33). */
   warning?: string | null;
+  /** Sur un formulaire ouvert sans instrument, lire le catalogue à la première recherche. */
+  loadsOnOpen?: boolean;
 }
 
 const TRADABLE_CLASSES: readonly AssetClass[] = ["EQUITY", "BOND", "COMMODITY", "FOREX"];
@@ -50,6 +52,7 @@ export function InstrumentChoice({
   searchTitle = "Choisir l'instrument du backtest",
   emptyMessage = "Aucun instrument négociable ne correspond. Essayez un symbole (KO) ou un nom.",
   warning = null,
+  loadsOnOpen = false,
 }: InstrumentChoiceProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -61,7 +64,7 @@ export function InstrumentChoice({
   const errorId = useId();
   // Le catalogue entier (380 Ko) après le premier affichage (EXT-233) : il ne le retarde plus
   const hasPainted = useHasPainted();
-  const catalogue = useInstrumentCatalogue(hasPainted);
+  const catalogue = useInstrumentCatalogue(hasPainted && (!loadsOnOpen || isOpen || symbol !== ""));
   const tradable = catalogue.instruments.filter((instrument) =>
     assetClasses.includes(instrument.assetClass),
   );

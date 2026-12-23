@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CompetitionRequest, CompetitionResponse } from "@/shared/lib/api/generated/core-api";
+import { getGetArenaGuideQueryKey } from "@/shared/lib/api/generated/core-api";
 import {
   fakeAccount,
   type FakeHandler,
@@ -21,7 +22,7 @@ import {
   FAKE_RUNNING_BOARD,
   FAKE_TRADER_COMPETITIONS,
 } from "@/test/fake-arena";
-import { jsonResponse, renderAppAt } from "@/test/render";
+import { createTestQueryClient, jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 const INSTRUCTOR = fakeAccount({ roles: ["INSTRUCTOR"], permissions: INSTRUCTOR_PERMISSIONS });
@@ -90,22 +91,36 @@ describe("L'Arène : concours (FOR-06)", () => {
     expect(screen.getByRole("region", { name: "Où vous êtes : Concours" })).toBeVisible();
   });
 
-  it("réserve la place de ma participation pendant la lecture des concours : la liste ne descend pas à son arrivée (EXT-241)", async () => {
+  it("attend le bandeau du concours avant d'afficher les onglets (EXT-243)", async () => {
     let answerCompetitions: (response: Response) => void = () => undefined;
-    await open(TRADER, {
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(getGetArenaGuideQueryKey(), {
+      status: 200,
+      data: FAKE_ARENA_GUIDE,
+      headers: new Headers(),
+    });
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...arenaHandlers(),
       "GET /api/v1/competitions": () =>
         new Promise<Response>((resolve) => {
           answerCompetitions = resolve;
         }),
     });
+    await renderAppAt("/arena", queryClient);
 
-    expect(await screen.findByRole("tab", { name: "Concours" })).toBeVisible();
-    // Le bandeau n'est pas encore là, mais sa place est prise, au-dessus de la liste
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Arène des traders" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("tab", { name: "Concours" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Mon concours en cours" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Ma participation" })).toBeNull();
-    const placeholder = document.querySelector("[data-participation-placeholder]");
-    expect(placeholder).not.toBeNull();
 
     answerCompetitions(jsonResponse(200, FAKE_TRADER_COMPETITIONS));
+    const band = await screen.findByRole("region", { name: "Mon concours en cours" });
+    const tab = screen.getByRole("tab", { name: "Concours" });
+    expect(tab).toBeVisible();
+    expect(band.compareDocumentPosition(tab) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(await screen.findByRole("region", { name: "Ma participation" })).toBeVisible();
     expect(document.querySelector("[data-participation-placeholder]")).toBeNull();
   });

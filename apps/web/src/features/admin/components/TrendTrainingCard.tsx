@@ -41,6 +41,7 @@ export function TrendTrainingCard() {
           symbol={symbol}
           onChoose={setSymbol}
           assetClasses={ALL_CLASSES}
+          loadsOnOpen
           searchTitle="Choisir l'instrument à modéliser"
           emptyMessage="Aucun instrument ne correspond. Essayez un symbole (KO) ou un nom."
         />

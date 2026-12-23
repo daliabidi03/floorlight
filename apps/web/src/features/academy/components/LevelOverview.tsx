@@ -59,7 +59,7 @@ function LevelCard({
   return (
     <li
       className={classNames(
-        "flex flex-col gap-4 rounded-card border bg-surface-1 p-5 @min-[46rem]:row-span-4 @min-[46rem]:grid @min-[46rem]:grid-rows-subgrid",
+        "flex flex-col gap-4 rounded-card border bg-surface-1 p-5 @min-[39rem]:row-span-4 @min-[39rem]:grid @min-[39rem]:grid-rows-subgrid",
         isSelected ? "border-accent/60" : "border-border",
       )}
     >
@@ -120,7 +120,7 @@ function LevelCard({
           </>
         )}
       </div>
-      <div className="flex flex-col items-start gap-3 @min-[46rem]:self-end">
+      <div className="flex flex-col items-start gap-3 @min-[39rem]:self-end">
         <p className="text-sm text-text-muted">
           {next.kind === "LESSON" ? (
             <>
@@ -154,7 +154,7 @@ function LevelCard({
 }
 
 /**
- * Les trois parcours : côte à côte dès que leur zone fait 46 rem (736 px), sinon l'un sous
+ * Les trois parcours : côte à côte dès que leur zone fait 39 rem (624 px), sinon l'un sous
  * l'autre (une requête de conteneur : c'est la place réelle qui compte, pas l'écran).
  */
 export function LevelOverview({
@@ -172,7 +172,7 @@ export function LevelOverview({
     <div className="@container">
       <ul
         aria-label="Les parcours, par niveau"
-        className="grid grid-cols-1 gap-4 @min-[46rem]:grid-cols-3 @min-[46rem]:grid-rows-[auto_auto_auto_1fr]"
+        className="grid grid-cols-1 gap-4 @min-[39rem]:grid-cols-3 @min-[39rem]:grid-rows-[auto_auto_auto_1fr]"
       >
         {courses.map((course) => (
           <LevelCard

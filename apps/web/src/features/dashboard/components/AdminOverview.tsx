@@ -28,7 +28,7 @@ export function AdminOverview() {
   const { accounts, audit, dali } = overview;
   return (
     <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-3">
-      <Card title="Qui utilise la plateforme ?" description="Comptes actifs de chaque rôle.">
+      <Card title="Utilisateurs actifs" description="Comptes actifs de chaque rôle.">
         {accounts !== null && (
           <>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
@@ -74,7 +74,7 @@ export function AdminOverview() {
               to="/admin/audit-log"
               className="mt-3 inline-block text-sm text-text underline underline-offset-2"
             >
-              Tout le journal d'audit
+              Journal complet
             </Link>
           </>
         )}
@@ -87,9 +87,7 @@ export function AdminOverview() {
         {dali !== null && (
           <>
             {!dali.isModelEnabled && (
-              <p className="text-sm text-text">
-                Aucun modèle de rédaction : le moteur du site répond seul.
-              </p>
+              <p className="text-sm text-text">Aucun modèle : moteur du site.</p>
             )}
             <ul className="flex flex-col divide-y divide-border">
               {dali.models.map((model) => (

@@ -1,8 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { WeekCurve } from "@/features/markets/components/WeekCurve";
-import { useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
+import { InstrumentLogo } from "@/features/markets/components/InstrumentLogo";
+import {
+  useFeaturedInstruments,
+  useInstrumentCatalogue,
+} from "@/features/markets/hooks/useInstrumentCatalogue";
 import { ASSET_CLASS_LABELS, DATA_KIND_OF_SOURCE } from "@/features/markets/utils/labels";
 import { formatPrice } from "@/features/markets/utils/price-format";
 import { formatAmount, type ReferenceCurrency } from "@/shared/i18n/currencies";
@@ -14,7 +19,11 @@ import {
   formatTime,
 } from "@/shared/i18n/format";
 import type { PositionResponse } from "@/shared/lib/api/generated/core-api";
-import type { AssetClass, DataSource } from "@/shared/lib/api/generated/market-engine";
+import type {
+  AssetClass,
+  DataSource,
+  InstrumentSummary,
+} from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { classNames } from "@/shared/lib/class-names";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
@@ -41,7 +50,6 @@ import { debriefKey } from "../utils/debrief";
 import { positionWeightOf } from "../utils/position-weight";
 import { formatHoldingDuration } from "../utils/holding";
 import { PositionDebriefButton } from "./PositionDebriefButton";
-import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
 import { TrendIcon } from "@/shared/ui/TrendIcon";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 
@@ -67,10 +75,15 @@ function SignedAmount({ amount, currency }: { amount: string; currency: Referenc
   );
 }
 
-function instrumentCell(position: PositionResponse) {
+function instrumentCell(position: PositionResponse, instrument: InstrumentSummary | undefined) {
   return (
     <span className="flex items-center gap-2">
-      <SymbolLogo symbol={position.symbol} size="row" />
+      <InstrumentLogo
+        logoUrl={instrument?.logoUrl}
+        name={instrument?.name ?? position.symbol}
+        symbol={position.symbol}
+        size="row"
+      />
       <span className="flex flex-col">
         <span className="font-numeric">{position.symbol}</span>
         <span className="text-xs text-text-muted">
@@ -88,12 +101,13 @@ function classesOf(positions: readonly PositionResponse[]): string[] {
 
 /** Passer un ordre depuis une position : seulement pour un compte qui peut trader. */
 const TRADE_PERMISSION = "order:place";
+const SUMMARY_COLUMNS = new Set(["symbol", "marketValue", "unrealizedPnl", "weight", "lastPrice"]);
 
 function openColumns(
   portfolioId: string,
   currency: ReferenceCurrency,
   timezone: string,
-  tickSizes: Record<string, string>,
+  instruments: ReadonlyMap<string, InstrumentSummary>,
   protections: Record<string, ProtectionResponse>,
   canTrade: boolean,
   totalValue: string | null,
@@ -116,50 +130,11 @@ function openColumns(
           },
         ];
   return [
-    { key: "symbol", header: "Instrument", render: instrumentCell, sortValue: (row) => row.symbol },
     {
-      // Le prix moyen sous la quantité, l'investi sous la valeur : le tableau tient dans la largeur
-      // d'un écran de 1 440 px avec la mini-courbe et « Acheter » (EXT-68)
-      key: "quantity",
-      header: "Quantité",
-      isNumeric: true,
-      render: (row) => (
-        <span className="flex flex-col items-end gap-1">
-          {formatPlainNumber(row.quantity, 8)}
-          <span className="text-xs whitespace-nowrap text-text-muted">
-            <span className="sr-only">prix moyen </span>à{" "}
-            {priceText(row.averagePrice, tickSizes[row.symbol])} {row.currency}
-          </span>
-        </span>
-      ),
-      sortValue: (row) => Number(row.quantity),
-    },
-    {
-      key: "lastPrice",
-      header: "Dernier cours",
-      glossaryCode: "last-price",
-      isNumeric: true,
-      render: (row) =>
-        row.lastPrice === null ? (
-          <span className="text-text-muted">pas encore reçu</span>
-        ) : (
-          <span className="flex flex-col items-end gap-1">
-            <span className="whitespace-nowrap">
-              {priceText(row.lastPrice, tickSizes[row.symbol])} {row.currency}
-            </span>
-            <span className="flex items-center gap-1 text-xs text-text-muted">
-              {row.lastPriceAt !== null && formatTime(new Date(row.lastPriceAt), timezone)}
-              {row.lastPriceSource !== null && row.lastPriceSource !== "REAL_DELAYED" && (
-                <DataBadge kind={DATA_KIND_OF_SOURCE[row.lastPriceSource as DataSource]} />
-              )}
-            </span>
-          </span>
-        ),
-    },
-    {
-      key: "week",
-      header: "7 jours",
-      render: (row) => <WeekCurve symbol={row.symbol} width={64} height={28} />,
+      key: "symbol",
+      header: "Instrument",
+      render: (row) => instrumentCell(row, instruments.get(row.symbol)),
+      sortValue: (row) => row.symbol,
     },
     {
       key: "marketValue",
@@ -175,7 +150,6 @@ function openColumns(
       ),
       sortValue: (row) => Number(row.marketValue ?? row.costBasis),
     },
-    ...weightColumn,
     {
       key: "unrealizedPnl",
       header: "P&L latent",
@@ -200,6 +174,51 @@ function openColumns(
         ),
       sortValue: (row) => Number(row.unrealizedPnl ?? 0),
     },
+    ...weightColumn,
+    {
+      // Le prix moyen sous la quantité, l'investi sous la valeur : le tableau tient dans la largeur
+      // d'un écran de 1 440 px avec la mini-courbe et « Acheter » (EXT-68)
+      key: "quantity",
+      header: "Quantité",
+      isNumeric: true,
+      render: (row) => (
+        <span className="flex flex-col items-end gap-1">
+          {formatPlainNumber(row.quantity, 8)}
+          <span className="text-xs whitespace-nowrap text-text-muted">
+            <span className="sr-only">prix moyen </span>à{" "}
+            {priceText(row.averagePrice, instruments.get(row.symbol)?.tickSize)} {row.currency}
+          </span>
+        </span>
+      ),
+      sortValue: (row) => Number(row.quantity),
+    },
+    {
+      key: "lastPrice",
+      header: "Dernier cours",
+      glossaryCode: "last-price",
+      isNumeric: true,
+      render: (row) =>
+        row.lastPrice === null ? (
+          <span className="text-text-muted">pas encore reçu</span>
+        ) : (
+          <span className="flex flex-col items-end gap-1">
+            <span className="whitespace-nowrap">
+              {priceText(row.lastPrice, instruments.get(row.symbol)?.tickSize)} {row.currency}
+            </span>
+            <span className="flex items-center gap-1 text-xs text-text-muted">
+              {row.lastPriceAt !== null && formatTime(new Date(row.lastPriceAt), timezone)}
+              {row.lastPriceSource !== null && row.lastPriceSource !== "REAL_DELAYED" && (
+                <DataBadge kind={DATA_KIND_OF_SOURCE[row.lastPriceSource as DataSource]} />
+              )}
+            </span>
+          </span>
+        ),
+    },
+    {
+      key: "week",
+      header: "7 jours",
+      render: (row) => <WeekCurve symbol={row.symbol} width={64} height={28} />,
+    },
     {
       key: "protection",
       header: "Protection",
@@ -208,7 +227,7 @@ function openColumns(
         <span className="flex flex-col items-start gap-2">
           <ProtectionSummary
             protection={protections[row.symbol]}
-            tickSize={tickSizes[row.symbol] ?? "0.01"}
+            tickSize={instruments.get(row.symbol)?.tickSize ?? "0.01"}
           />
           <ProtectionModal
             portfolioId={portfolioId}
@@ -242,11 +261,16 @@ function openColumns(
 function closedColumns(
   currency: ReferenceCurrency,
   timezone: string,
-  tickSizes: Record<string, string>,
+  instruments: ReadonlyMap<string, InstrumentSummary>,
   debriefs: Record<string, PositionDebriefResponse>,
 ): DataTableColumn<PositionResponse>[] {
   return [
-    { key: "symbol", header: "Instrument", render: instrumentCell, sortValue: (row) => row.symbol },
+    {
+      key: "symbol",
+      header: "Instrument",
+      render: (row) => instrumentCell(row, instruments.get(row.symbol)),
+      sortValue: (row) => row.symbol,
+    },
     {
       key: "dates",
       header: "Ouverte → fermée",
@@ -281,10 +305,10 @@ function closedColumns(
       isNumeric: true,
       render: (row) => (
         <span className="sm:whitespace-nowrap">
-          {priceText(row.averagePrice, tickSizes[row.symbol])} →{" "}
+          {priceText(row.averagePrice, instruments.get(row.symbol)?.tickSize)} →{" "}
           {row.averageExitPrice === null
             ? "retirée"
-            : priceText(row.averageExitPrice, tickSizes[row.symbol])}{" "}
+            : priceText(row.averageExitPrice, instruments.get(row.symbol)?.tickSize)}{" "}
           {row.currency}
         </span>
       ),
@@ -321,13 +345,16 @@ export function PositionsCard({
   portfolioId,
   currency,
   totalValue = null,
+  isSummary = false,
 }: {
   portfolioId: string;
   currency: ReferenceCurrency;
   /** La valeur totale du portefeuille : le tableau dit alors le poids de chaque position (EXT-228). */
   totalValue?: string | null;
+  isSummary?: boolean;
 }) {
   const [assetClass, setAssetClass] = useState<string | null>(null);
+  const [showsAllColumns, setShowsAllColumns] = useState(false);
   const { hasPermission } = useCurrentUser();
   const open = usePortfolioPositions(portfolioId, "OPEN");
   const closed = usePortfolioPositions(portfolioId, "CLOSED");
@@ -339,21 +366,57 @@ export function PositionsCard({
     ]),
   );
   const timezone = usePreferencesStore((state) => state.timezone);
-  const tickSizes = useTickSizes();
+  const featured = useFeaturedInstruments();
+  const instruments = new Map(
+    featured.instruments.map((instrument) => [instrument.symbol, instrument]),
+  );
+  // Le bandeau du terminal lit déjà ces instruments, avec leur logo et leur pas de cotation.
+  const needsCatalogue =
+    !featured.isLoading &&
+    [...(open.positions ?? []), ...(closed.positions ?? [])].some(
+      (position) => !instruments.has(position.symbol),
+    );
+  const catalogue = useInstrumentCatalogue(needsCatalogue);
+  for (const instrument of catalogue.instruments) {
+    instruments.set(instrument.symbol, instrument);
+  }
   const { protections } = useProtections(portfolioId);
   const protectionBySymbol = Object.fromEntries(
     (protections ?? []).map((protection) => [protection.symbol, protection]),
   );
   const problem = open.error ?? closed.error;
+  const positionColumns = openColumns(
+    portfolioId,
+    currency,
+    timezone,
+    instruments,
+    protectionBySymbol,
+    hasPermission(TRADE_PERMISSION),
+    totalValue,
+  );
 
   return (
     <Card
       title="Positions"
       description="Ce que contient le portefeuille, mis à jour à chaque nouveau cours."
       actions={
-        <ButtonLink to={`/trade?portfolioId=${portfolioId}`} variant="secondary" size="sm">
-          Passer un ordre
-        </ButtonLink>
+        <>
+          {isSummary && (open.positions?.length ?? 0) > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={showsAllColumns}
+              onClick={() => {
+                setShowsAllColumns(!showsAllColumns);
+              }}
+            >
+              Toutes les colonnes
+            </Button>
+          )}
+          <ButtonLink to={`/trade?portfolioId=${portfolioId}`} variant="secondary" size="sm">
+            Passer un ordre
+          </ButtonLink>
+        </>
       }
     >
       {(open.isLoading || closed.isLoading) && <Skeleton className="h-40 w-full" />}
@@ -384,15 +447,12 @@ export function PositionsCard({
                   <DataTable
                     caption="Positions ouvertes"
                     hasCardsOnPhone
-                    columns={openColumns(
-                      portfolioId,
-                      currency,
-                      timezone,
-                      tickSizes,
-                      protectionBySymbol,
-                      hasPermission(TRADE_PERMISSION),
-                      totalValue,
-                    )}
+                    isDense={isSummary}
+                    columns={
+                      isSummary && !showsAllColumns
+                        ? positionColumns.filter((column) => SUMMARY_COLUMNS.has(column.key))
+                        : positionColumns
+                    }
                     rows={open.positions.filter(
                       (row) => assetClass === null || row.assetClass === assetClass,
                     )}
@@ -414,7 +474,7 @@ export function PositionsCard({
                 <DataTable
                   caption="Positions fermées"
                   hasCardsOnPhone
-                  columns={closedColumns(currency, timezone, tickSizes, debriefs)}
+                  columns={closedColumns(currency, timezone, instruments, debriefs)}
                   rows={closed.positions}
                   getRowId={(row) => `${row.symbol}-${row.openedAt}`}
                   emptyState={

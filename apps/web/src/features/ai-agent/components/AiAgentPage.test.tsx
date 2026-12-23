@@ -43,7 +43,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
   it("dit quelle IA, où elle tourne, comment elle décide et ses réglages, à la première ouverture (EXT-78)", async () => {
     const guide = vi.fn(() => jsonResponse(200, fakeAiGuide()));
     stubAgent({ "GET /api/v1/ai/guide": guide });
-    await renderAppAt("/ai-agent");
+    await renderAppAt("/ai-agent?onglet=configuration");
     const user = userEvent.setup();
 
     await user.click(await screen.findByText("Comprendre l'agent"));
@@ -60,7 +60,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
 
   it("explique chaque méthode : ce qu'elle apprend, ses forces, ses limites, quand la choisir (EXT-36)", async () => {
     stubAgent();
-    await renderAppAt("/ai-agent");
+    await renderAppAt("/ai-agent?onglet=configuration");
     const user = userEvent.setup();
 
     const ppo = await screen.findByRole("region", { name: "La méthode PPO en bref" });
@@ -88,7 +88,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
           isSynthetic: false,
         }),
     });
-    await renderAppAt("/ai-agent");
+    await renderAppAt("/ai-agent?onglet=configuration");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "KO n'a que 213 séances d'historique ; il en faut 554 pour entraîner l'agent.",
@@ -104,7 +104,9 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     const takeaway = screen.getByText(/^L'agent fait moins bien que l'achat conservé/);
     expect(takeaway).toHaveTextContent("avec une baisse maximale plus faible");
     expect(screen.getByText(/pas un conseil en investissement/)).toHaveAttribute("role", "note");
-    expect(screen.getByText(/investi 100\s%\sde 1 séance$/)).toBeInTheDocument();
+    // Ce qu'il fait selon le marché : l'onglet des décisions (EXT-243, A.2 n° 7)
+    await userEvent.click(screen.getByRole("tab", { name: "Décisions expliquées" }));
+    expect(await screen.findByText(/investi 100\s%\sde 1 séance$/)).toBeInTheDocument();
     expect(screen.getByText(/investi 20\s%\sde 120 séances$/)).toBeInTheDocument();
   });
 
@@ -132,7 +134,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
       ],
     });
     stubAgent({ "GET /api/v1/ai/agent-runs/run-1": () => jsonResponse(200, contradicted) });
-    await renderAppAt("/ai-agent");
+    await renderAppAt("/ai-agent?onglet=decisions");
 
     // Le régime en cours est marqué ; sa phrase est une règle, à côté de ce que l'agent a fait
     expect(await screen.findByText("En cours")).toBeInTheDocument();
@@ -163,7 +165,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
         ],
       }),
     });
-    await renderAppAt("/ai-agent");
+    await renderAppAt("/ai-agent?onglet=decisions");
 
     // Au centre : le cours de la période de test, un repère à chaque changement de position
     expect(await screen.findByRole("region", { name: "Cours et décisions" })).toHaveTextContent(
@@ -177,8 +179,9 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
         ["V", "arrowDown"],
       ]);
     });
-    // Le verdict en mots, l'aide à la décision, et la navigation dans les entraînements
-    expect(screen.getByText("Ne bat pas sa référence sur le test")).toBeInTheDocument();
+    // Le verdict en mots, l'aide à la décision, et la navigation : l'onglet des entraînements
+    await userEvent.click(screen.getByRole("tab", { name: "Entraînements" }));
+    expect(await screen.findByText("Ne bat pas sa référence sur le test")).toBeInTheDocument();
     expect(screen.getByText("Aide à la décision, pas un ordre.")).toBeInTheDocument();
     const runs = screen.getByRole("navigation", { name: "Entraînements de l'agent" });
     expect(within(runs).getByRole("link", { current: "page" })).toHaveAttribute(
@@ -186,6 +189,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
       "/ai-agent?run=run-1",
     );
     // À droite : rendement et baisse maximale face aux références
+    await userEvent.click(await screen.findByText("Rendement et baisse maximale"));
     expect(
       screen.getByRole("list", { name: "Rendement de l'agent et de ses références" }),
     ).toHaveTextContent("Achat conservé");
@@ -195,17 +199,20 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     stubAgent();
     await renderAppAt("/ai-agent");
 
+    await userEvent.click(await screen.findByText("Méthode et configuration du modèle"));
     const card = await screen.findByRole("region", { name: "Fiche du modèle" });
     // La récompense et les coûts sont repliés sous « Configuration technique » (EXT-236)
     await userEvent.click(within(card).getByText("Configuration technique"));
     expect(within(card).getByText("Récompense")).toBeVisible();
     expect(within(card).getByText(/λ = 1/)).toBeVisible();
     expect(within(card).getByText("a1b2c3")).toBeVisible();
+    await userEvent.click(await screen.findByText("Explicabilité et limites du modèle"));
     expect(screen.getByRole("region", { name: "Ses limites" })).toHaveTextContent(
       "Une seule graine",
     );
     // Le tableau comparatif est inversé (EXT-236) : « Temps investi » est une ligne, plus une colonne
-    expect(screen.getByRole("row", { name: /Temps investi/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Toutes les mesures comparées"));
+    expect(await screen.findByRole("row", { name: /Temps investi/ })).toBeInTheDocument();
   });
 
   it("explique SHAP et LIME par leur fiche du glossaire, publication d'origine comprise (AUD-09)", async () => {
@@ -213,6 +220,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     await renderAppAt("/ai-agent");
     const user = userEvent.setup();
 
+    await user.click(await screen.findByText("Explicabilité et limites du modèle"));
     const explainability = await screen.findByRole("region", { name: "Explicabilité" });
     await user.click(
       within(explainability).getByRole("button", { name: "C'est quoi : Contribution SHAP ?" }),
@@ -227,7 +235,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
   it("ouvre le journal sur les changements de position, le plus récent d'abord", async () => {
     const user = userEvent.setup();
     stubAgent();
-    await renderAppAt("/ai-agent");
+    await renderAppAt("/ai-agent?onglet=decisions");
 
     const journal = await screen.findByRole("table", { name: "Journal des décisions de l'agent" });
     const rows = within(journal).getAllByRole("row").slice(1);
@@ -243,7 +251,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
   it("explique la dernière décision, puis celle que l'on choisit, avec SHAP et LIME", async () => {
     const user = userEvent.setup();
     stubAgent();
-    await renderAppAt("/ai-agent");
+    await renderAppAt("/ai-agent?onglet=decisions");
 
     expect(
       await screen.findByRole("heading", { name: "Pourquoi « Vendre » le 05/11/2026 ?" }),
@@ -272,7 +280,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
       "GET /api/v1/ai/agent-runs/run-1": () =>
         jsonResponse(200, { ...RUN, decisions, explanationMethod: "Occultation des variables." }),
     });
-    await renderAppAt("/ai-agent");
+    await renderAppAt("/ai-agent?onglet=decisions");
 
     expect(await screen.findByText("Occultation des variables.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /^Pourquoi « / })).not.toBeInTheDocument();
@@ -284,7 +292,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
       "PUT /api/v1/ai/agent-runs/run-1/decisions/2026-11-05/review": () =>
         jsonResponse(200, { ...RUN.decisions[2], review: "AGREE" }),
     });
-    await renderAppAt("/ai-agent");
+    await renderAppAt("/ai-agent?onglet=decisions");
 
     await user.click(
       await screen.findByRole("button", { name: "D'accord avec la décision du 05/11/2026" }),
@@ -298,7 +306,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
 
   it("invite à un premier entraînement quand il n'y en a aucun", async () => {
     stubAgent({ "GET /api/v1/ai/agent-runs": () => jsonResponse(200, []) });
-    await renderAppAt("/ai-agent");
+    await renderAppAt("/ai-agent?onglet=entrainements");
 
     expect(await screen.findByText("Pas encore d'entraînement")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -313,7 +321,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
           detail: "L'agent ne décide que sur un instrument négociable.",
         }),
     });
-    await renderAppAt("/ai-agent");
+    await renderAppAt("/ai-agent?onglet=configuration");
 
     await user.click(await screen.findByRole("button", { name: "Entraîner" }));
 

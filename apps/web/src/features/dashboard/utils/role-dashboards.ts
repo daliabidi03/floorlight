@@ -18,7 +18,8 @@ import type { DashboardRole } from "./dashboard-role";
 
 /** L'objectif de chaque tableau de bord (12 mots au plus, EXT-62). */
 export const ROLE_PURPOSES: Record<DashboardRole, string> = {
-  ADMIN: "Vérifier la santé de la plateforme, puis le portefeuille d'exemple.",
+  // Le Command Center s'ouvre sur les marchés ; le portefeuille d'exemple est dans la vue détaillée
+  ADMIN: "Marchés et plateforme.",
   INSTRUCTOR: "Suivre la classe, ses concours et ses derniers contenus.",
   ANALYST: "Lire le dernier stress test et le dernier calcul actuariel.",
   TRADER: "Suivre son portefeuille, sa progression et ses concours.",
@@ -67,7 +68,57 @@ export function quickActionsOf(
   }
 }
 
+/**
+ * Au Command Center, l'espace propre à chaque rôle, replié sous le Pouls et le Radar : il se lit à
+ * l'ouverture, pour que le premier affichage garde 8 requêtes au plus (EXT-243, B.7 et B.8).
+ */
+export const ROLE_SPACES: Record<Exclude<DashboardRole, "TRADER">, string> = {
+  ADMIN: "Supervision et usage",
+  INSTRUCTOR: "Votre classe",
+  ANALYST: "Vos stress tests",
+};
+
 /** Les questions auxquelles répond chaque tableau de bord, dans l'ordre de la page. */
+/** Une zone du Command Center, et le droit qui l'ouvre (EXT-243, B.1) ; sans droit : toujours là. */
+export interface CommandCenterZoneSpec {
+  title: string;
+  content: string;
+  permission: string | null;
+}
+
+/**
+ * Les cinq zones du Command Center, le tableau de bord de tous les rôles (EXT-243, A.2 n° 1) :
+ * core-api ne lit une zone que si le compte a le droit qu'elle demande.
+ */
+export const COMMAND_CENTER_ZONES: CommandCenterZoneSpec[] = [
+  {
+    title: "Pouls des marchés",
+    content: "régime du marché, grands indices, Horloge des places",
+    permission: "market:read",
+  },
+  {
+    title: "Votre position",
+    content: "portefeuille actif, gain ou perte, risque",
+    permission: "portfolio:manage",
+  },
+  {
+    title: "Radar",
+    content: "mouvements, anomalies, ordres proches, actualités, agenda",
+    permission: "market:read",
+  },
+  {
+    title: "Votre prochaine étape",
+    content: "leçon, concours et actions ouvertes par ses droits",
+    permission: null,
+  },
+  {
+    title: "Espace d'intelligence",
+    content: "dernières analyses IA, backtest, stress test, modèles",
+    permission: null,
+  },
+];
+
+/** Les blocs de la vue détaillée (« Vue détaillée » du tableau de bord), rôle par rôle. */
 export const ROLE_BLOCKS: Record<DashboardRole, string[]> = {
   TRADER: [
     "Où en suis-je ? Académie, Salle des jeux, Arène",

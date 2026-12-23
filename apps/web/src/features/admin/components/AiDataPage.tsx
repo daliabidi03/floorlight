@@ -27,7 +27,9 @@ export function AiDataPage() {
       {datasets !== null && (
         <>
           <TakeawayLine>{datasetsSummary(datasets)}</TakeawayLine>
-          <div className="flex flex-col gap-6">
+          {/* Deux jeux de front sur un grand écran (EXT-243, partie C) : la page tient en moins
+          d'écrans, chaque jeu garde ses faits */}
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start" data-primary>
             {datasets.map((dataset) => (
               <AiDatasetCard key={dataset.code} dataset={dataset} />
             ))}

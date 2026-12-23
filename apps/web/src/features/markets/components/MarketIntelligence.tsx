@@ -1,4 +1,4 @@
-import { Radar, Star, TrendingDown, TrendingUp } from "lucide-react";
+import { Star, TrendingDown, TrendingUp } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
@@ -124,7 +124,6 @@ export function MarketIntelligence({
   return (
     <Card
       title="Veille des marchés"
-      icon={<Radar size={18} />}
       description={`Les ${String(MOVERS_COUNT)} plus fortes hausses et baisses depuis la clôture de la veille, classées par le serveur, puis les instruments que vous suivez.`}
       className="flex h-full flex-col"
     >

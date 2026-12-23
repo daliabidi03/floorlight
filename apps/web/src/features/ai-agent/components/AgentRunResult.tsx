@@ -12,11 +12,13 @@ import type { AgentRunResponse } from "@/shared/lib/api/generated/ai-service";
 import { classNames } from "@/shared/lib/class-names";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { QuietCardsContext } from "@/shared/lib/surface";
+import { SHORT_DESKTOP_QUERY, useMediaQuery } from "@/shared/lib/use-media-query";
 import { Card } from "@/shared/ui/Card";
 import { LineChart } from "@/shared/ui/charts/LineChart";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { MoreDetails } from "@/shared/ui/MoreDetails";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
@@ -80,13 +82,19 @@ const COMPARISON_MEASURES: ComparisonMeasure[] = [
  * le tableau des mesures ; « À retenir » ; l'avertissement.
  */
 export function AgentPerformancePanel({ run }: { run: AgentRunResponse }) {
+  const isShortDesktop = useMediaQuery(SHORT_DESKTOP_QUERY);
   const isBetter = beatsReferences(run.comparison);
   const period = `du ${formatDate(run.testFirstDay)} au ${formatDate(run.testLastDay)}`;
   const takeaway = comparisonTakeaway(run.comparison);
   return (
     <QuietCardsContext value={false}>
-      <Card isPanel title="Performance comparée" headingLevel={2}>
-        <div className="flex flex-col gap-4">
+      <Card
+        isPanel
+        title="Performance comparée"
+        headingLevel={2}
+        className="xl:[@media(max-height:800px)]:[--panel-padding:0.75rem]"
+      >
+        <div className="flex flex-col gap-4 xl:[@media(max-height:800px)]:gap-2">
           <div className="flex flex-col gap-2.5">
             {/* Le verdict, l'information la plus importante, en mots, avec son icône */}
             <p
@@ -137,56 +145,58 @@ export function AgentPerformancePanel({ run }: { run: AgentRunResponse }) {
             formatAxisDate={axisMonth}
             formatDate={formatDayWithWeekday}
             isToggleable
-            height={300}
+            height={isShortDesktop ? 176 : 240}
           />
           {takeaway !== null && <TakeawayLine>{takeaway}</TakeawayLine>}
           {/* Le rendement et la baisse maximale en barres, l'une sous l'autre sur toute la largeur */}
-          <div className="border-t border-border pt-4">
+          <FoldedPanel title="Rendement et baisse maximale" mountsOnOpen>
             <AgentScoreboard run={run} isEmbedded />
-          </div>
+          </FoldedPanel>
           {/* Les mesures en lignes, les stratégies en colonnes (critique du 23/11/2026) */}
-          <DataTable<ComparisonMeasure>
-            caption="L'agent face à ses références"
-            rows={COMPARISON_MEASURES}
-            getRowId={(measure) => measure.key}
-            isDense
-            hasCardsOnPhone
-            // Les libellés restent en place si le tableau défile de côté (EXT-236-R2)
-            hasStickyFirstColumn
-            csvFileName={`agent-${run.symbol}-${run.algorithm}-comparaison.csv`}
-            emptyState={
-              <EmptyState title="Aucune mesure" isCompact description="Relancez l'agent." />
-            }
-            columns={[
-              {
-                key: "measure",
-                header: "Mesure",
-                // La bulle dans le fil du libellé : il peut passer à la ligne sans que la bulle soit
-                // rejetée au bord (sur une seule ligne, la troisième colonne débordait)
-                render: (measure) => (
-                  // Le libellé peut passer à la ligne : la colonne coupée du passage 3 était pire
-                  <span>
-                    {measure.label}
-                    {measure.glossaryCode !== undefined && (
-                      <span className="ml-1 inline-block align-middle">
-                        <InfoBubble code={measure.glossaryCode} label={measure.label} />
-                      </span>
-                    )}
-                  </span>
-                ),
-                csvValue: (measure) => measure.label,
-              },
-              ...run.comparison.map((line) => ({
-                key: line.code,
-                header: line.label,
-                isNumeric: true,
-                // « Croisement de moyennes » passe sur deux lignes au lieu d'élargir le tableau
-                isHeaderWrapped: true,
-                render: (measure: ComparisonMeasure) => measure.text(line),
-                csvValue: (measure: ComparisonMeasure) => measure.text(line),
-              })),
-            ]}
-          />
+          <FoldedPanel title="Toutes les mesures comparées" mountsOnOpen>
+            <DataTable<ComparisonMeasure>
+              caption="L'agent face à ses références"
+              rows={COMPARISON_MEASURES}
+              getRowId={(measure) => measure.key}
+              isDense
+              hasCardsOnPhone
+              // Les libellés restent en place si le tableau défile de côté (EXT-236-R2)
+              hasStickyFirstColumn
+              csvFileName={`agent-${run.symbol}-${run.algorithm}-comparaison.csv`}
+              emptyState={
+                <EmptyState title="Aucune mesure" isCompact description="Relancez l'agent." />
+              }
+              columns={[
+                {
+                  key: "measure",
+                  header: "Mesure",
+                  // La bulle dans le fil du libellé : il peut passer à la ligne sans que la bulle soit
+                  // rejetée au bord (sur une seule ligne, la troisième colonne débordait)
+                  render: (measure) => (
+                    // Le libellé peut passer à la ligne : la colonne coupée du passage 3 était pire
+                    <span>
+                      {measure.label}
+                      {measure.glossaryCode !== undefined && (
+                        <span className="ml-1 inline-block align-middle">
+                          <InfoBubble code={measure.glossaryCode} label={measure.label} />
+                        </span>
+                      )}
+                    </span>
+                  ),
+                  csvValue: (measure) => measure.label,
+                },
+                ...run.comparison.map((line) => ({
+                  key: line.code,
+                  header: line.label,
+                  isNumeric: true,
+                  // « Croisement de moyennes » passe sur deux lignes au lieu d'élargir le tableau
+                  isHeaderWrapped: true,
+                  render: (measure: ComparisonMeasure) => measure.text(line),
+                  csvValue: (measure: ComparisonMeasure) => measure.text(line),
+                })),
+              ]}
+            />
+          </FoldedPanel>
           {/* Ce que le verdict n'est pas, en une ligne discrète : le bandeau de l'en-tête dit déjà
               la simulation */}
           <div className="flex flex-wrap gap-x-2 gap-y-0.5 border-t border-border pt-3 text-xs text-text-muted">
@@ -307,43 +317,45 @@ export function AgentRunSources({ run }: { run: AgentRunResponse }) {
 }
 
 /**
- * Un entraînement de l'agent, figé tel qu'il a été calculé (IA-AGT-01 à 04), dans l'espace de
- * travail de la page (EXT-233, EXT-236 ; composition de l'image 2, EXT-236-R2) : au centre, la
- * performance comparée, le cours avec ses décisions et ce qu'il fait selon le marché ; à droite,
- * l'analyse du modèle ; dessous, la provenance de l'entraînement puis le journal des décisions et
- * l'explication de la décision choisie.
+ * Un entraînement de l'agent, figé tel qu'il a été calculé (IA-AGT-01 à 04) : l'onglet
+ * « Entraînements » de la page (EXT-243, A.2 n° 7). La performance comparée à l'achat-conservation,
+ * l'analyse du modèle, puis la provenance de l'entraînement.
  */
-export function AgentRunResult({
-  run,
-  hasModelFacts = false,
-}: {
-  run: AgentRunResponse;
-  /** Écran étroit : la fiche du modèle vient ici, après l'analyse, au lieu de la colonne de gauche. */
-  hasModelFacts?: boolean;
-}) {
+export function AgentRunSummary({ run }: { run: AgentRunResponse }) {
   return (
-    <>
-      <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 xl:col-span-1">
+    <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:[@media(max-height:800px)]:grid-cols-[minmax(0,5fr)_minmax(0,2fr)] xl:[@media(max-height:800px)]:gap-4">
         <AgentPerformancePanel run={run} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 lg:col-start-6 xl:col-span-1 xl:col-start-auto">
-        <AgentModelCard run={run} />
-        {hasModelFacts && <AgentModelFacts run={run} />}
-      </div>
-      {/* Sous les trois colonnes, comme sur la référence : la bande de provenance, puis le cours et
-          le comportement selon le marché côte à côte, puis le journal (critique du 24/11/2026) */}
-      <div className="flex min-w-0 flex-col gap-6 lg:col-span-12 xl:col-span-3">
-        <AgentProvenanceStrip run={run} />
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <div className="min-w-0 xl:col-span-2">
-            <AgentDecisionsChartCard run={run} />
-          </div>
-          <div className="min-w-0">
-            <AgentRegimesCard run={run} />
-          </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <FoldedPanel title="Explicabilité et limites du modèle" mountsOnOpen>
+            <AgentModelCard run={run} />
+          </FoldedPanel>
+          <FoldedPanel title="Méthode et configuration du modèle" mountsOnOpen>
+            <AgentModelFacts run={run} />
+          </FoldedPanel>
         </div>
-        <DecisionJournal run={run} />
       </div>
-    </>
+      <AgentProvenanceStrip run={run} />
+    </div>
+  );
+}
+
+/**
+ * Les décisions de l'agent, expliquées (EXT-243, A.2 n° 7) : le cours et ses décisions, ce qu'il
+ * fait selon le marché, puis le journal des décisions et l'explication de celle choisie.
+ */
+export function AgentRunDecisions({ run }: { run: AgentRunResponse }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
+          <AgentDecisionsChartCard run={run} />
+        </div>
+        <div className="min-w-0">
+          <AgentRegimesCard run={run} />
+        </div>
+      </div>
+      <DecisionJournal run={run} />
+    </div>
   );
 }

@@ -56,6 +56,9 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
     await expect(orders.getByRole("table", { name: "Ordres passés par jour" })).toBeVisible();
     await expect(page.getByRole("list", { name: "Répartition des rendements" })).toBeVisible();
     // Les actions par module, ou la ligne qui le dit quand la population n'en a aucune (ADR-109 D20)
+    await page
+      .getByText("Volumes, activité des modules et alertes de risque", { exact: true })
+      .click();
     const modules = page.getByRole("region", { name: "Usage des modules" });
     await expect(
       modules
@@ -124,18 +127,18 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
     await page.goto("/admin/statistics");
     await page.getByRole("tab", { name: "Clients et performances" }).click();
 
-    // Toute plateforme a les clients de démonstration de « task seed » ; la page s'ouvre sur les
-    // clients réels (EXT-241), qu'une base de démonstration n'a pas (ADR-109 D20) : on les demande
-    const demo = page.waitForResponse((response) => {
+    // Les comptes créés par « task seed » sont des comptes de test (ADR-109 D4) : la page s'ouvre
+    // sur les clients réels (EXT-241), qu'une base de démonstration n'a pas (ADR-109 D20)
+    const testAccounts = page.waitForResponse((response) => {
       const url = new URL(response.url());
       return (
         url.pathname === "/api/v1/admin/client-performances" &&
-        url.searchParams.get("population") === "DEMO"
+        url.searchParams.get("population") === "TEST"
       );
     });
-    await page.getByLabel("Clients", { exact: true }).selectOption("DEMO");
+    await page.getByLabel("Clients", { exact: true }).selectOption("TEST");
     await page.getByRole("button", { name: "Filtrer" }).click();
-    expect((await demo).ok()).toBe(true);
+    expect((await testAccounts).ok()).toBe(true);
     const table = page.getByRole("table", { name: "Clients et leurs performances" });
     await expect(table.getByRole("row").nth(1)).toBeVisible();
     const withPortfolio = table

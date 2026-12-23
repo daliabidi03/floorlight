@@ -3,12 +3,13 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from datetime import date
 
-from demo_check import competition_check, history_check, session_hours_check, sessions_check
+from demo_check import account_checks, competition_check, history_check, session_hours_check, sessions_check
 
 
 class SessionHoursCheckTest(unittest.TestCase):
@@ -56,6 +57,20 @@ class CompetitionCheckTest(unittest.TestCase):
 
 
 class SessionsCheckTest(unittest.TestCase):
+    def test_demo_check_closes_only_the_session_it_opened(self) -> None:
+        with (
+            patch("demo_check.demo_password", return_value="mot-de-passe-de-test"),
+            patch("demo_check.DEMO_ACCOUNTS", {"Admin (démo)": "admin@example.test"}),
+            patch("demo_check.http", side_effect=[200, 204]) as http,
+        ):
+            self.assertTrue(account_checks()[0].is_ok)
+
+        self.assertEqual([call.args[:2] for call in http.call_args_list], [
+            ("POST", "/api/v1/auth/login"),
+            ("POST", "/api/v1/auth/logout"),
+        ])
+        self.assertIs(http.call_args_list[0].kwargs["opener"], http.call_args_list[1].kwargs["opener"])
+
     def test_a_long_session_list_is_reported_with_the_account(self) -> None:
         # V-30 : 978 sessions ouvertes sur l'administrateur de démonstration
         check = sessions_check({"Admin (démo)": 978, "Trader (démo)": 3})

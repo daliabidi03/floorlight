@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
-import { DeferredSection } from "@/features/dashboard/components/DeferredSection";
 import type { BankSummaryResponse, StressRunResponse } from "@/shared/lib/api/generated/risk-lab";
 import { QuietCardsContext } from "@/shared/lib/surface";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useStressGuide } from "../../hooks/useStressGuide";
@@ -27,11 +27,17 @@ export function RunView({
   banks,
   isPublished = false,
   isReadOnly = false,
+  afterVerdict,
 }: {
   run: StressRunResponse;
   banks: BankSummaryResponse[];
   isPublished?: boolean;
   isReadOnly?: boolean;
+  /**
+   * Ce qui vient juste sous le verdict et l'évolution : au terminal, la bande de configuration
+   * (EXT-243, partie C : le verdict en tête après le calcul, la configuration plus bas).
+   */
+  afterVerdict?: ReactNode;
 }) {
   const { guide, problem, retry } = useStressGuide();
   // Une vraie banque d'abord : une banque fictive reste réservée à la démonstration (EXT-181)
@@ -51,7 +57,7 @@ export function RunView({
   return (
     <div className="flex flex-col gap-6">
       <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-5">
+        <div className="min-w-0 xl:col-span-5" data-primary>
           {guide === null ? (
             <ErrorState
               message="Les seuils des indicateurs ne se sont pas chargés : le verdict attend."
@@ -70,31 +76,39 @@ export function RunView({
           <IndicatorEvolution run={run} bank={bank} guide={indicators} />
         </div>
       </div>
-      <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-3">
-          <LossChannelsDonut bank={bank} />
-        </div>
-        <div className={isReadOnly ? "min-w-0 xl:col-span-9" : "min-w-0 xl:col-span-5"}>
-          <BankComparison run={run} banks={banks} guide={indicators} highlighted={bank.bankCode} />
-        </div>
-        {!isReadOnly && (
-          <div className="min-w-0 md:col-span-2 xl:col-span-4">
-            <KeyDrivers runId={run.id} bankCode={bank.bankCode} />
+      {afterVerdict}
+      <FoldedPanel title="Comparer les banques et expliquer les pertes" mountsOnOpen>
+        <div className="flex flex-col gap-6">
+          <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-12">
+            <div className="min-w-0 xl:col-span-3">
+              <LossChannelsDonut bank={bank} />
+            </div>
+            <div className={isReadOnly ? "min-w-0 xl:col-span-9" : "min-w-0 xl:col-span-5"}>
+              <BankComparison
+                run={run}
+                banks={banks}
+                guide={indicators}
+                highlighted={bank.bankCode}
+              />
+            </div>
+            {!isReadOnly && (
+              <div className="min-w-0 md:col-span-2 xl:col-span-4">
+                <KeyDrivers runId={run.id} bankCode={bank.bankCode} />
+              </div>
+            )}
           </div>
-        )}
-      </div>
-      {/* L'ancre hors du bloc différé : « Voir plus » la trouve avant que le bloc soit lu */}
-      <div id={XAI_ANCHOR} className="scroll-mt-24">
-        <DeferredSection>
-          {/* Chaque réponse reste visible ; la phrase sous chaque titre passe derrière ⓘ */}
           {!isReadOnly && (
-            <QuietCardsContext.Provider value>
-              <StressQuestions run={run} banks={banks} />
-            </QuietCardsContext.Provider>
+            <div id={XAI_ANCHOR} className="scroll-mt-24">
+              <QuietCardsContext.Provider value>
+                <StressQuestions run={run} banks={banks} />
+              </QuietCardsContext.Provider>
+            </div>
           )}
-          <RunDetails run={run} isPublished={isPublished} isReadOnly={isReadOnly} />
-        </DeferredSection>
-      </div>
+        </div>
+      </FoldedPanel>
+      <FoldedPanel title="Explorer les données du stress test" mountsOnOpen>
+        <RunDetails run={run} isPublished={isPublished} isReadOnly={isReadOnly} />
+      </FoldedPanel>
     </div>
   );
 }

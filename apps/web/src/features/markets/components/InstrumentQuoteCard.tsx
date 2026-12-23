@@ -19,6 +19,7 @@ export function InstrumentQuoteCard({
   instrument,
   hasDayFigures = true,
   hasPrice = true,
+  isCompact = false,
 }: {
   instrument: InstrumentDetail;
   /** Faux dans l'Aperçu : le cours est déjà dans l'en-tête, une seule fois au premier écran (EXT-242). */
@@ -28,6 +29,7 @@ export function InstrumentQuoteCard({
    * (`DayStatsRow`) ; la carte garde le dernier cours, sa variation, son heure et sa fraîcheur.
    */
   hasDayFigures?: boolean;
+  isCompact?: boolean;
 }) {
   const { quotes, isLoading } = useLiveQuotes([instrument.symbol]);
   const { status } = useMarketFeedStatus();
@@ -48,23 +50,17 @@ export function InstrumentQuoteCard({
 
   const quote = live.quote;
   const figures = dayFiguresOf(quote, instrument.tickSize);
+  const source =
+    status === null ? null : (
+      <span className="inline-flex items-center gap-1">
+        <DataModeBadge status={status} source={quote.source} provider={instrument.quoteProvider} />
+        <InfoBubble code="data-mode" label="Mode des données" />
+      </span>
+    );
 
   return (
-    <Card
-      title="Cotation"
-      actions={
-        status === null ? undefined : (
-          <span className="inline-flex items-center gap-1">
-            <DataModeBadge
-              status={status}
-              source={quote.source}
-              provider={instrument.quoteProvider}
-            />
-            <InfoBubble code="data-mode" label="Mode des données" />
-          </span>
-        )
-      }
-    >
+    <Card title="Cotation" actions={isCompact ? undefined : source}>
+      {isCompact && source !== null && <div className="mb-2">{source}</div>}
       {hasPrice && (
         <p className="flex flex-wrap items-center gap-x-4 text-sm text-text-muted">
           <TermLabel label="Dernier cours" code="last-price" />

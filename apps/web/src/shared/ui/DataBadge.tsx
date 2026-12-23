@@ -19,15 +19,18 @@ const EXPLAINED_KINDS: ReadonlySet<DataKind> = new Set(["simulated", "fictional"
 export function DataBadge({
   kind,
   isCompact = false,
+  loadsDefinition = true,
   labelClassName,
 }: {
   kind: DataKind;
   isCompact?: boolean;
+  /** La définition peut attendre l’approche d’une section située hors du premier écran. */
+  loadsDefinition?: boolean;
   /** Classes du libellé : « max-[419px]:sr-only » le réserve aux lecteurs d'écran sur un petit écran. */
   labelClassName?: string;
 }) {
   const { label, glossaryCode, Icon } = DATA_KIND_LABELS[kind];
-  const { term } = useGlossaryTerm(glossaryCode);
+  const { term } = useGlossaryTerm(glossaryCode, loadsDefinition);
   if (isCompact) {
     // Variante compacte (bandeau des cotations) : l'icône seule, dans un carré de taille fixe ;
     // le libellé reste lu par les lecteurs d'écran et affiché au survol

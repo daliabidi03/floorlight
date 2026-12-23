@@ -69,6 +69,22 @@ function stubActuarial(handlers: Record<string, FakeHandler> = {}) {
 }
 
 describe("Actuariat : les produits (ACT-00)", () => {
+  it("place les contrats de référence après la lecture du tableau des produits", async () => {
+    let answerProducts: (response: Response) => void = () => undefined;
+    const pendingProducts = new Promise<Response>((resolve) => {
+      answerProducts = resolve;
+    });
+    stubActuarial({ [`GET ${ROUTE}/products`]: () => pendingProducts });
+    await renderAppAt("/actuarial");
+
+    expect(await screen.findByRole("region", { name: "Mes produits" })).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Contrats de référence" })).toBeNull();
+
+    answerProducts(jsonResponse(200, [PRODUCT]));
+    expect(await screen.findByRole("table", { name: "Mes produits d'assurance" })).toBeVisible();
+    expect(await screen.findByRole("region", { name: "Contrats de référence" })).toBeVisible();
+  });
+
   it("montre mes produits et leurs conditions, devise comprise", async () => {
     stubActuarial();
     await renderAppAt("/actuarial");
@@ -829,8 +845,14 @@ describe("Actuariat : de la donnée à la ruine, pas à pas (EXT-142)", () => {
     });
     await renderAppAt("/actuarial");
 
-    const card = await screen.findByRole("region", { name: "De la donnée à la ruine" });
-    expect(await within(card).findByText("Les données")).toBeVisible();
+    // Une barre d'étapes repliée (EXT-243, A.2 n° 3) : ses étapes nommées, le parcours se déplie
+    const bar = await screen.findByRole("region", { name: "De la donnée à la ruine" });
+    expect(await within(bar).findByRole("list", { name: "Étapes du calcul" })).toHaveTextContent(
+      "Le modèle",
+    );
+    await user.click(within(bar).getByRole("button", { name: "Voir le parcours" }));
+    const card = within(bar).getByRole("region", { name: "Parcours guidé" });
+    expect(within(card).getByText("Les données")).toBeVisible();
     expect(within(card).getByText("Source : freMTPL2")).toBeVisible();
     await user.click(within(card).getByRole("button", { name: /Étape suivante/ }));
     expect(within(card).getByText("7,60 % x 1 959 EUR = 148,93 EUR")).toBeVisible();

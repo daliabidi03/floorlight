@@ -12,6 +12,7 @@ import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
+import { LabDisclaimer } from "@/shared/ui/LabDisclaimer";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
@@ -118,10 +119,11 @@ export function MyAnalysesPage() {
     jobs: myJobs.jobs,
   };
   const entries = indexAnalyses(sources);
-  // L'analyse dont l'aperçu est ouvert (`?apercu=`) ; d'abord la plus récente de la liste
+  // L'analyse dont l'aperçu est ouvert (`?apercu=`) ; sinon la première de la liste affichée,
+  // filtres compris : le détail ne montre jamais une analyse que la liste cache (EXT-243, partie C)
   const previewParam = params.get(PREVIEW_PARAM);
-  const previewed =
-    entries.find((entry) => entryKeyOf(entry) === previewParam) ?? entries[0] ?? null;
+  const shown = shownAnalyses(entries, params);
+  const previewed = shown.find((entry) => entryKeyOf(entry) === previewParam) ?? shown[0] ?? null;
 
   function previewEntry(key: string) {
     setParams(
@@ -270,13 +272,9 @@ export function MyAnalysesPage() {
               </span>
             </Notice>
           )}
-          {/* L'historique, fonction principale, à gauche (en haut sur un téléphone) ; l'aperçu
-              de l'analyse choisie à droite, collant (EXT-234) */}
-          {/* EXT-236 : l'historique compact à gauche (34 %), le détail de l'analyse choisie à
-              droite (66 %), collant ; sur un écran étroit, l'historique d'abord */}
-          {/* La liste et l'aperçu à parts égales : les filtres tiennent sur une ligne (EXT-242) */}
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
-            <div className="min-w-0">
+          {/* L’historique donne la largeur aux filtres. Le détail reste collant sur grand écran. */}
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start">
+            <div className="min-w-0" data-primary>
               <Card isPanel title="Historique des analyses" headingLevel={2}>
                 <AllAnalysesPanel
                   entries={entries}
@@ -308,7 +306,7 @@ export function MyAnalysesPage() {
             <h2 id="exports-detailles" className="text-base font-semibold text-text">
               Exports détaillés
             </h2>
-            <DetailedExport entries={shownAnalyses(entries, params)} />
+            <DetailedExport entries={shown} />
           </section>
         </div>
       ),
@@ -548,6 +546,8 @@ export function MyAnalysesPage() {
           ) : undefined
         }
       />
+      {/* Le bandeau commun de l'Intelligence Lab (EXT-243, jury) */}
+      <LabDisclaimer />
       {!canBacktest && (
         <Notice tone="info" title="Pas de backtest pour votre rôle">
           Les backtests sont réservés aux rôles qui testent des stratégies : trader, analyste et

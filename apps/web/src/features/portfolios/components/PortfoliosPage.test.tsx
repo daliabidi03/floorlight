@@ -10,7 +10,8 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
-import { fakeJournalLine, fakePortfolio } from "@/test/fake-portfolios";
+import { FAKE_INSTRUMENTS } from "@/test/fake-market";
+import { fakeJournalLine, fakePortfolio, fakePosition } from "@/test/fake-portfolios";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -25,6 +26,50 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
+
+  it("garde les onglets de détail accessibles sous la vue du portefeuille", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      [LIST_ROUTE]: () => jsonResponse(200, [fakePortfolio()]),
+    });
+    await renderAppAt("/portfolios");
+
+    const disclosure = await screen.findByText("Analyse détaillée");
+    expect(screen.queryByRole("tab", { name: "Répartition" })).toBeNull();
+    await userEvent.click(disclosure);
+    for (const name of ["Répartition", "Risque", "Transactions récentes"]) {
+      expect(await screen.findByRole("tab", { name })).toBeVisible();
+    }
+  });
+
+  it.each([true, false])(
+    "lit le catalogue complet uniquement pour une position absente du bandeau (présente : %s)",
+    async (isFeatured) => {
+      const portfolio = fakePortfolio();
+      const catalogue = FAKE_INSTRUMENTS.map((instrument) =>
+        instrument.symbol === "KO" ? { ...instrument, isFeatured, tickSize: "0.01" } : instrument,
+      );
+      const readFull = vi.fn(() => jsonResponse(200, catalogue));
+      stubPlatform({
+        ...sessionHandlers(TRADER),
+        [LIST_ROUTE]: () => jsonResponse(200, [portfolio]),
+        [`GET /api/v1/portfolios/${portfolio.id}/positions`]: (_init, url) =>
+          jsonResponse(200, url.searchParams.get("status") === "OPEN" ? [fakePosition()] : []),
+        "GET /api/v1/market/instruments": (_init, url) =>
+          url.searchParams.get("featuredOnly") === "true"
+            ? jsonResponse(
+                200,
+                catalogue.filter((instrument) => instrument.isFeatured),
+              )
+            : readFull(),
+      });
+      await renderAppAt("/portfolios");
+
+      const table = await screen.findByRole("table", { name: "Positions ouvertes" });
+      expect(await within(table).findByText("112,00 USD")).toBeVisible();
+      expect(readFull).toHaveBeenCalledTimes(isFeatured ? 0 : 1);
+    },
+  );
 
   it("explique la liste vide et ouvre un premier portefeuille en dinars, puis affiche sa page", async () => {
     const opened = fakePortfolio({
@@ -165,6 +210,7 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
     });
     await renderAppAt("/portfolios");
 
+    await userEvent.setup().click(await screen.findByText("Comparer les portefeuilles"));
     const growth = await screen.findByRole("link", { name: "Croissance" });
     const growthCard = normalizeSpaces(growth.closest("article")?.textContent ?? null);
     expect(growthCard).toContain("101 500,00 USD");
@@ -209,6 +255,7 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
     });
     await renderAppAt("/portfolios");
 
+    await userEvent.setup().click(await screen.findByText("Comparer les portefeuilles"));
     await screen.findByRole("link", { name: "Yens" });
     const shown = await screen.findByRole("button", { name: /^Affiché « Croissance »$/ });
     expect(shown).toHaveAttribute("aria-current", "true");

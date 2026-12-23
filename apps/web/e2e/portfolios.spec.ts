@@ -65,8 +65,8 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
     await expectNoAccessibilityViolation(page);
 
     // Tableau de bord (UI-02, EXT-89) : la vue d'ensemble, puis les widgets du portefeuille dans
-    // leur onglet et le mode « Personnaliser »
-    await page.goto("/dashboard");
+    // leur onglet et le mode « Personnaliser » ; la vue détaillée, derrière le Command Center (EXT-243)
+    await page.goto("/dashboard?vue=detail");
     // L'administrateur supervise d'abord : son portefeuille est plus bas, lu à l'approche (ADR-094)
     await revealDeferredSections(page);
     await expect(page.getByRole("region", { name: /Valeur du portefeuille/ })).toBeVisible();
@@ -252,6 +252,7 @@ test.describe("portefeuilles sur la plateforme démarrée", () => {
     await dialog.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Tunisie" })).toBeVisible();
     await page.getByRole("link", { name: "Tous mes portefeuilles" }).click();
+    await page.getByText("Comparer les portefeuilles", { exact: true }).click();
     await expect(page.getByRole("link", { name: "Actions européennes" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Tunisie" })).toBeVisible();
     // La phrase « À retenir » de la synthèse s'ouvre derrière ⓘ (EXT-231, ADR-102 D8)

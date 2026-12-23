@@ -19,7 +19,8 @@ test.describe("sentiment sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "admin@floorlight.test");
 
-    await page.goto("/admin/ai-models");
+    // Une famille de modèles par onglet (EXT-243, A.2 n° 9)
+    await page.goto("/admin/ai-models?onglet=sentiment");
     const panel = page.getByRole("region", { name: "Sentiment des actualités" });
     await panel.getByRole("button", { name: "Analyser les titres" }).click();
     await expect(panel.getByText("Terminé").first()).toBeVisible({ timeout: ANALYSIS_TIMEOUT_MS });

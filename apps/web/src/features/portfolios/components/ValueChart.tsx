@@ -5,6 +5,7 @@ import { readChartColors } from "@/features/markets/utils/chart-theme";
 import { formatNumber } from "@/shared/i18n/format";
 import { ChartReveal } from "@/shared/ui/motion/ChartReveal";
 
+/** La hauteur par défaut ; la carte compacte des portefeuilles en prend une plus basse. */
 const CHART_HEIGHT = 280;
 const LINE_WIDTH = 2;
 
@@ -15,13 +16,21 @@ interface ValueChartProps {
   decimals: number;
   /** Ce que montre le graphique, pour les lecteurs d'écran */
   description: string;
+  /** Hauteur en pixels, réservée avant le dessin (aucun décalage de mise en page). */
+  height?: number;
 }
 
 /**
  * Courbe de valeur du portefeuille et de l'indice ramené au même départ (UI-05) : deux lignes, l'une
  * pleine, l'autre en tirets (la couleur n'est jamais le seul signal).
  */
-export function ValueChart({ points, benchmarkPoints, decimals, description }: ValueChartProps) {
+export function ValueChart({
+  points,
+  benchmarkPoints,
+  decimals,
+  description,
+  height = CHART_HEIGHT,
+}: ValueChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,7 +43,7 @@ export function ValueChart({ points, benchmarkPoints, decimals, description }: V
       chart?.remove();
       const colors = readChartColors();
       chart = createChart(container, {
-        height: CHART_HEIGHT,
+        height,
         autoSize: true,
         // Logo TradingView gardé : attribution exigée par la licence (ADR-001)
         layout: {
@@ -75,13 +84,13 @@ export function ValueChart({ points, benchmarkPoints, decimals, description }: V
       themeObserver.disconnect();
       chart?.remove();
     };
-  }, [points, benchmarkPoints, decimals]);
+  }, [points, benchmarkPoints, decimals, height]);
 
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="sr-only">{description}</figcaption>
       <ChartReveal>
-        <div ref={containerRef} className="min-w-0" />
+        <div ref={containerRef} className="min-w-0" style={{ height }} />
       </ChartReveal>
     </figure>
   );

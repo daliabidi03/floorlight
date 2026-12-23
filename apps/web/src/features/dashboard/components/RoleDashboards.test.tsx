@@ -170,7 +170,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
           ],
         }),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     expect(await screen.findByRole("heading", { level: 1, name: "Bonjour, Samia" })).toBeVisible();
     expect(document.querySelector("[data-role-badge='INSTRUCTOR']")).toHaveTextContent("Formateur");
@@ -231,7 +231,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
       "GET /api/v1/risk-lab/supervisory-comparisons": () =>
         jsonResponse(200, { medianEbaDepletion: 2.5, medianOurDepletion: 3.7, banks: [{}, {}] }),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Yassine" }),
@@ -275,7 +275,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
       "GET /api/v1/risk-lab/stress-guide": () => jsonResponse(200, FAKE_STRESS_GUIDE),
       "GET /api/v1/risk-lab/scenarios": () => jsonResponse(200, []),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     // EXT-204 : la carte vide le dit, et propose de lancer un test
     expect(await screen.findByText("Aucun test sur la période")).toBeVisible();
@@ -340,7 +340,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
           ],
         }),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     expect(await screen.findByRole("heading", { level: 1, name: "Bonjour, Amira" })).toBeVisible();
     expect(document.querySelector("[data-role-badge='TRADER']")).toHaveTextContent("Apprenant");
@@ -409,7 +409,7 @@ describe("Chaque rôle, son tableau de bord (EXT-125 à EXT-127)", () => {
           ],
         }),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     expect(await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" })).toBeVisible();
     expect(document.querySelector("[data-role-badge='ADMIN']")).toHaveTextContent("Administrateur");
@@ -466,6 +466,8 @@ describe("Aperçu par rôle (EXT-127)", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "Aperçu par rôle" })).toBeVisible();
     expect(screen.getByText("Lecture seule")).toBeVisible();
+    await user.click(await screen.findByText(/^Son menu ·/));
+    await user.click(screen.getByText(/^Ses droits ·/));
     const learn = await screen.findByRole("list", { name: "Menu : Formation" });
     expect(within(learn).getByText("Suivi des apprenants")).toBeVisible();
     expect(within(learn).queryByText("Salle des jeux")).not.toBeInTheDocument();
@@ -473,13 +475,50 @@ describe("Aperçu par rôle (EXT-127)", () => {
     // Aucune action : les actions rapides sont nommées, jamais des liens
     const preview = screen.getByRole("tabpanel");
     expect(within(preview).queryByRole("link")).not.toBeInTheDocument();
-    expect(within(preview).queryByRole("button")).not.toBeInTheDocument();
+    expect(
+      within(preview)
+        .queryAllByRole("button")
+        .filter((button) => button.closest("summary") === null),
+    ).toHaveLength(0);
 
     await user.click(screen.getByRole("tab", { name: "Analyste" }));
+    const analystMenu = await screen.findByText(/^Son menu ·/);
+    if (!analystMenu.closest("details")?.open) await user.click(analystMenu);
     expect(await screen.findByRole("list", { name: "Menu : Risk & Quant Lab" })).toBeVisible();
     await waitFor(() => {
       expect(opened).toEqual(["INSTRUCTOR", "ANALYST"]);
     });
+  });
+
+  it("décrit le Command Center zone par zone, ouverte ou fermée selon les droits du rôle (EXT-243)", async () => {
+    stubPlatform({
+      ...sessionHandlers(fakeAccount({ permissions: EVERY_PERMISSION })),
+      "POST /api/v1/admin/role-previews/INSTRUCTOR": () =>
+        jsonResponse(200, {
+          code: "INSTRUCTOR",
+          label: "Formateur",
+          description: "",
+          permissions: [...INSTRUCTOR_PERMISSIONS].sort(),
+        }),
+      "GET /api/v1/admin/permissions": () => jsonResponse(200, []),
+    });
+    await renderAppAt("/admin/role-preview?role=INSTRUCTOR");
+
+    const zones = await screen.findByRole("list", { name: "Zones du Command Center" });
+    const lines = within(zones)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent);
+    // Le formateur lit les marchés, sans portefeuille à gérer
+    expect(INSTRUCTOR_PERMISSIONS).toContain("market:read");
+    expect(INSTRUCTOR_PERMISSIONS).not.toContain("portfolio:manage");
+    expect(lines).toEqual([
+      "Pouls des marchés : régime du marché, grands indices, Horloge des places",
+      "Votre position : fermée pour ce rôle",
+      "Radar : mouvements, anomalies, ordres proches, actualités, agenda",
+      "Votre prochaine étape : leçon, concours et actions ouvertes par ses droits",
+      "Espace d'intelligence : dernières analyses IA, backtest, stress test, modèles",
+    ]);
+    expect(screen.getByText("Sa vue détaillée, bloc par bloc")).toBeVisible();
   });
 
   it("reste fermé à un autre rôle", async () => {

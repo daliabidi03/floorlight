@@ -1,6 +1,7 @@
 import { formatDayIn } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { KpiCard } from "@/shared/ui/KpiCard";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -61,7 +62,8 @@ export function StatisticsOverview() {
           className={`flex flex-col gap-4 transition-opacity ${statistics.isRefreshing ? "opacity-60" : ""}`}
           aria-busy={statistics.isRefreshing}
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {/* Les chiffres clés, objet principal de la vue d'ensemble (EXT-243, partie C) */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" data-primary>
             <KpiCard label="Clients actifs aujourd'hui" value={count(data.activeClients.today)} />
             <KpiCard
               label="Clients actifs sur 7 jours"
@@ -76,16 +78,22 @@ export function StatisticsOverview() {
               value={count(data.days.reduce((sum, day) => sum + day.ordersPlaced, 0))}
             />
           </div>
-          <OrdersPerDayCard days={data.days} />
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <OrdersPerDayCard days={data.days} />
             <ActiveClientsCard days={data.days} />
+          </div>
+          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
             <PerformanceDistributionCard buckets={data.performance} />
             <TopInstrumentsCard instruments={data.topInstruments} />
-            <ModuleUsageCard modules={data.moduleUsage} />
-            <RiskAlertsCard alerts={data.riskAlerts} />
-            <TradedAmountsCard totals={data.tradedByCurrency} days={data.volumes} />
-            <DaliUsageCard />
           </div>
+          <FoldedPanel title="Volumes, activité des modules et alertes de risque" mountsOnOpen>
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+              <TradedAmountsCard totals={data.tradedByCurrency} days={data.volumes} />
+              <RiskAlertsCard alerts={data.riskAlerts} />
+              <ModuleUsageCard modules={data.moduleUsage} />
+              <DaliUsageCard />
+            </div>
+          </FoldedPanel>
           <p className="text-xs text-text-muted">
             Jours en UTC. Les jours jusqu'au {lastClosedDay(data.closedUntil)} inclus sont rangés
             chaque nuit ; la suite est calculée à la demande et recalculée toutes les{" "}

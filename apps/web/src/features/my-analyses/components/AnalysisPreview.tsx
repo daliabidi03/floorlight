@@ -103,6 +103,24 @@ export function AnalysisPreview({
   return (
     <Card isPanel hasLargeTitle title={entry.title} headingLevel={2} actions={actions}>
       <div className="flex flex-col gap-5">
+        {/* Le résultat d'abord, puis le résumé de l'objet (EXT-243, jury : la valeur arrivait sous
+            140 px de métadonnées) */}
+        {parts.length === 1 && parts[0] !== undefined && (
+          <GroupGrid groups={parts[0].groups} isHeadlined={parts[0].value === "overview"} />
+        )}
+        {parts.length > 1 && (
+          // Une analyse, ses onglets : en changer revient à « Vue d'ensemble » (un onglet absent de la
+          // suivante laissait le détail vide)
+          <Tabs
+            key={entryKeyOf(entry)}
+            label={`Détail de ${entry.title}`}
+            items={parts.map((part) => ({
+              value: part.value,
+              label: part.label,
+              content: <GroupGrid groups={part.groups} isHeadlined={part.value === "overview"} />,
+            }))}
+          />
+        )}
         {/* Le résumé de l'objet en lignes libellé / valeur (image 3, section « Résumé ») */}
         <section aria-labelledby={`resume-${entryKeyOf(entry)}`} className="flex flex-col gap-2">
           <h3 id={`resume-${entryKeyOf(entry)}`} className="text-base font-semibold text-text">
@@ -150,22 +168,6 @@ export function AnalysisPreview({
             )}
           </dl>
         </section>
-        {parts.length === 1 && parts[0] !== undefined && (
-          <GroupGrid groups={parts[0].groups} isHeadlined={parts[0].value === "overview"} />
-        )}
-        {parts.length > 1 && (
-          // Une analyse, ses onglets : en changer revient à « Vue d'ensemble » (un onglet absent de la
-          // suivante laissait le détail vide)
-          <Tabs
-            key={entryKeyOf(entry)}
-            label={`Détail de ${entry.title}`}
-            items={parts.map((part) => ({
-              value: part.value,
-              label: part.label,
-              content: <GroupGrid groups={part.groups} isHeadlined={part.value === "overview"} />,
-            }))}
-          />
-        )}
       </div>
     </Card>
   );
@@ -269,7 +271,7 @@ function GroupGrid({
       {headline !== undefined && (
         <section aria-label={headline.title} className="flex flex-col gap-3">
           <h3 className="text-base font-semibold text-text">{headline.title}</h3>
-          <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border @md:grid-cols-2 @2xl:grid-cols-3">
+          <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border @[22rem]:grid-cols-2 @2xl:grid-cols-3">
             {headline.figures.map((figure, rank) => (
               // La première valeur est le résultat de l'analyse, plus grande ; les suivantes, ses
               // références ou ses compléments. Sur deux colonnes, un nombre impair de valeurs
@@ -282,7 +284,7 @@ function GroupGrid({
                   rank === 0 &&
                     headline.figures.length % 2 === 1 &&
                     headline.figures.length > 1 &&
-                    "@md:col-span-2 @2xl:col-span-1",
+                    "@[22rem]:col-span-2 @2xl:col-span-1",
                 )}
               >
                 {/* Le libellé prend la hauteur qui reste : les valeurs d'une rangée s'alignent,

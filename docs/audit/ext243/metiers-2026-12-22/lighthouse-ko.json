@@ -1,0 +1,27 @@
+{
+  "avant": {
+    "url": "https://localhost:5443/markets/KO",
+    "version": "13.5.0",
+    "profil": "mobile",
+    "performance": 81,
+    "accessibilite": 100,
+    "lcp_ms": 4005,
+    "cls": 0,
+    "javascript_octets_transferes": 513739,
+    "modules_de_graphique": [
+      "PriceChart-C8yLqCiF.js",
+      "chart-theme-DLbHAVcz.js"
+    ]
+  },
+  "apres": {
+    "url": "https://localhost:5443/markets/KO",
+    "version": "13.5.0",
+    "profil": "mobile",
+    "performance": 90,
+    "accessibilite": 100,
+    "lcp_ms": 3077,
+    "cls": 0,
+    "javascript_octets_transferes": 336617,
+    "modules_de_graphique": []
+  }
+}

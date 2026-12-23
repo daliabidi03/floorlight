@@ -68,6 +68,8 @@ const PAGES = [
   "/login",
   "/register",
   "/dashboard",
+  // La vue d'avant le Command Center, derrière « Vue détaillée » (EXT-243, ADR-110 B1)
+  "/dashboard?vue=detail",
   "/markets",
   "/markets#actualites",
   "/markets#economie",
@@ -94,8 +96,10 @@ const PAGES = [
   "/admin/simulation-settings?onglet=modeles",
   "/admin/market-data",
   "/admin/market-scenarios",
-  // Le tableau le plus large de l'IA : versions des modèles et leur comparaison (ADM-07)
   "/admin/ai-models",
+  // Le tableau le plus large de l'IA : versions des modèles et leur comparaison (ADM-07), dans son
+  // onglet depuis EXT-243 (A.2 n° 9)
+  "/admin/ai-models?onglet=versions&instrument=KO",
   "/design",
   "/about",
   // Site public (ADR-029) : la page des sources et celle d'Apprendre
@@ -112,7 +116,7 @@ const TABLES_LOADED_AFTER_TITLE: Record<string, string> = {
   "/admin/simulation-settings?onglet=modeles": "Paramètres des modèles de prix : Actions",
   "/admin/market-data": "Instruments du catalogue",
   "/admin/market-scenarios": "Scénarios de marché",
-  "/admin/ai-models": "Versions des modèles de KO",
+  "/admin/ai-models?onglet=versions&instrument=KO": "Versions des modèles de KO",
   "/academy/scenarios": "Mes parties",
   [`/arena/competitions/${INTERFACE_COMPETITION_ID}`]: "Classement",
   [`/portfolios/${INTERFACE_PORTFOLIO_ID}`]: "Journal des mouvements de liquidités",
@@ -141,6 +145,11 @@ for (const viewport of VIEWPORTS) {
           await expect(page.getByRole("table", { name: loadedTable })).toBeVisible();
         }
         if (path === "/dashboard") {
+          // Le Command Center (EXT-243) : mesuré une fois ses zones arrivées
+          await expect(page.getByRole("region", { name: "Pouls des marchés" })).toBeVisible();
+          await expect(page.getByRole("region", { name: "Radar" })).toBeVisible();
+        }
+        if (path === "/dashboard?vue=detail") {
           // Tout le tableau de bord est mesuré : les blocs lus à l'approche aussi (ADR-094). L'en-tête
           // arrive après le titre ; sa valeur défile depuis zéro : on mesure à la fin
           await revealDeferredSections(page);
@@ -388,7 +397,8 @@ test("les dates de la courbe de valeur ne se chevauchent pas, du téléphone au 
   await openAdminSession(page);
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/dashboard");
+    // La courbe est dans la vue détaillée, derrière le Command Center (EXT-243, ADR-110 B1)
+    await page.goto("/dashboard?vue=detail");
     await revealDeferredSections(page);
     // Depuis le début : la période que l'API simulée connaît (deux jours)
     await page

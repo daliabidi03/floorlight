@@ -47,19 +47,14 @@ export function ServiceStatusCard({ service }: { service: ServiceHealthView }) {
     <article
       aria-busy={isChecking}
       aria-labelledby={`service-${service.name}`}
-      className="flex h-full min-w-0 flex-col gap-3 rounded-card surface-glass border p-5"
+      className="flex h-full min-w-0 flex-col gap-3 rounded-card surface-glass border p-5 xl:gap-2 xl:p-3"
     >
       {/* Sur un écran étroit, l'état passe sous le nom plutôt que d'élargir la carte (NFR-03). */}
-      <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <h2 id={`service-${service.name}`} className="font-numeric text-base font-medium">
-            {service.name}
-          </h2>
-          <p className="mt-1 text-sm text-text-muted">{service.role}</p>
-        </div>
-        <p
-          className={classNames("flex shrink-0 items-center gap-1 text-sm font-medium", className)}
-        >
+      <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+        <h2 id={`service-${service.name}`} className="font-numeric text-base font-medium">
+          {service.name}
+        </h2>
+        <p className={classNames("flex items-center gap-1 text-sm font-medium", className)}>
           <Icon
             size={16}
             aria-hidden="true"
@@ -67,10 +62,14 @@ export function ServiceStatusCard({ service }: { service: ServiceHealthView }) {
           />
           {label}
         </p>
+        <p className="basis-full text-sm text-text-muted">{service.role}</p>
       </header>
 
       {isChecking ? (
-        <Skeleton className="h-5 w-2/3" />
+        <>
+          <Skeleton className="h-[1lh] w-2/3 text-sm" />
+          <Skeleton className="mt-auto h-[1lh] w-1/2 text-xs max-md:h-[calc(2lh_+_var(--spacing))]" />
+        </>
       ) : (
         <>
           {Object.keys(service.checks).length > 0 && (
@@ -83,7 +82,7 @@ export function ServiceStatusCard({ service }: { service: ServiceHealthView }) {
           {service.state === "unreachable" && (
             <p className="text-sm text-text">Aucune réponse ; vérifier avec « task ps ».</p>
           )}
-          <dl className="mt-auto flex flex-wrap gap-x-6 gap-y-1 text-xs text-text-muted">
+          <dl className="mt-auto flex flex-wrap content-start gap-x-6 gap-y-1 text-xs text-text-muted max-md:min-h-[calc(2lh_+_var(--spacing))]">
             {service.version !== null && (
               <div className="flex gap-1">
                 <dt>Version</dt>

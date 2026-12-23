@@ -42,10 +42,31 @@ export function Sidebar() {
     pathname,
   );
   // L'entrée de la page ouverte reste visible, même loin dans la liste (Risk Lab, administration)
+  // Le défilement s'arrête au début de sa rubrique, jamais au milieu d'une ligne (EXT-243, jury)
   useEffect(() => {
-    entries.current
-      ?.querySelector<HTMLElement>("[aria-current='page']")
-      ?.scrollIntoView({ block: "nearest" });
+    const menu = entries.current;
+    const active = menu?.querySelector<HTMLElement>("[aria-current='page']");
+    if (menu === null || active === null || active === undefined) {
+      return;
+    }
+    const menuBox = menu.getBoundingClientRect();
+    const activeBox = active.getBoundingClientRect();
+    if (activeBox.top < menuBox.top || activeBox.bottom > menuBox.bottom) {
+      const group = active.closest<HTMLElement>("[data-sidebar-group]") ?? active;
+      menu.scrollTop += group.getBoundingClientRect().top - menuBox.top;
+    }
+    // En bas de la liste, le défilement s'arrête où il peut : la ligne coupée en haut est alors
+    // ramenée à son début, pour qu'aucune demi-ligne ne reste visible
+    const top = menu.getBoundingClientRect().top;
+    for (const line of menu.querySelectorAll<HTMLElement>("h2, li")) {
+      const box = line.getBoundingClientRect();
+      if (box.bottom > top + 1) {
+        if (box.top < top - 1) {
+          menu.scrollTop += box.top - top;
+        }
+        break;
+      }
+    }
   }, [pathname]);
 
   return (
@@ -83,6 +104,7 @@ export function Sidebar() {
         {groups.map((group, index) => (
           <div
             key={group.label}
+            data-sidebar-group=""
             className={classNames(isCollapsed && index > 0 && "mt-3 border-t border-border pt-3")}
           >
             <h2 className={classNames("section-label px-3 pt-5 pb-1.5", isCollapsed && "sr-only")}>

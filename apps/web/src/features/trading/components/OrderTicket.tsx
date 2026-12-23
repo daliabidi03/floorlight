@@ -220,14 +220,14 @@ export function OrderTicket({
   return (
     <section
       aria-labelledby={titleId}
-      className="rounded-card surface-glass flex flex-col border xl:max-h-[calc(100dvh-2rem)]"
+      className="rounded-card surface-glass flex flex-col border xl:max-h-[calc(100dvh-2rem)] xl:[@media(max-height:800px)]:max-h-[max(21rem,calc(100dvh-23rem))]"
     >
       <form
         noValidate
         onSubmit={(event) => void submit(event)}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 xl:[@media(max-height:800px)]:gap-2 xl:[@media(max-height:800px)]:p-3">
           <header className="flex flex-wrap items-center justify-between gap-2">
             <h2 id={titleId} className="text-lg text-text">
               Votre ordre
@@ -270,6 +270,44 @@ export function OrderTicket({
               />
             )}
           />
+          {/* La quantité reste à portée du sens et du bouton sur les écrans de projection. */}
+          <div className="contents xl:[@media(max-height:800px)]:grid xl:[@media(max-height:800px)]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:[@media(max-height:800px)]:items-end xl:[@media(max-height:800px)]:gap-3">
+            <Controller
+              control={form.control}
+              name="side"
+              render={({ field }) => (
+                <div className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <SegmentedControl
+                      label="Sens de l'ordre"
+                      size="large"
+                      value={field.value}
+                      options={[
+                        { value: "BUY", label: "Acheter" },
+                        { value: "SELL", label: "Vendre" },
+                      ]}
+                      onChange={field.onChange}
+                    />
+                  </div>
+                  <InfoBubble code="order-side" label="Sens de l'ordre" />
+                </div>
+              )}
+            />
+            <TextField
+              label="Quantité"
+              glossaryCode="lot-size"
+              inputMode="decimal"
+              autoComplete="off"
+              {...(instrument === undefined
+                ? {}
+                : { hint: `Multiple de ${instrument.lotSize.replace(".", ",")}` })}
+              error={
+                form.formState.errors.quantity?.message ??
+                (values.quantity === "" ? undefined : problems.quantity)
+              }
+              {...form.register("quantity")}
+            />
+          </div>
           {instrument !== undefined && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-live="polite">
               {/* Le logo seul : le champ au-dessus dit déjà le symbole et le nom */}
@@ -309,27 +347,6 @@ export function OrderTicket({
               {market.name} est fermée : l'ordre attendra son ouverture.
             </p>
           )}
-          <Controller
-            control={form.control}
-            name="side"
-            render={({ field }) => (
-              <div className="flex items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <SegmentedControl
-                    label="Sens de l'ordre"
-                    size="large"
-                    value={field.value}
-                    options={[
-                      { value: "BUY", label: "Acheter" },
-                      { value: "SELL", label: "Vendre" },
-                    ]}
-                    onChange={field.onChange}
-                  />
-                </div>
-                <InfoBubble code="order-side" label="Sens de l'ordre" />
-              </div>
-            )}
-          />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:[&_select]:text-sm">
             <SelectField
               label="Type d'ordre"
@@ -350,20 +367,6 @@ export function OrderTicket({
               {...form.register("timeInForce")}
             />
           </div>
-          <TextField
-            label="Quantité"
-            glossaryCode="lot-size"
-            inputMode="decimal"
-            autoComplete="off"
-            {...(instrument === undefined
-              ? {}
-              : { hint: `Multiple de ${instrument.lotSize.replace(".", ",")}` })}
-            error={
-              form.formState.errors.quantity?.message ??
-              (values.quantity === "" ? undefined : problems.quantity)
-            }
-            {...form.register("quantity")}
-          />
           {needsStop(values.orderType) && (
             <TextField
               label={`Seuil de déclenchement${instrument === undefined ? "" : ` (${instrument.currency})`}`}
@@ -492,7 +495,7 @@ export function OrderTicket({
         barre de navigation, il en cachait les champs (ADR-102 D9) */}
         <div
           data-ticket-footer
-          className="z-10 flex flex-col gap-2 rounded-b-card border-t border-border bg-surface-1 px-5 py-4 md:sticky md:bottom-0 lg:static lg:bg-transparent"
+          className="z-10 flex flex-col gap-2 rounded-b-card border-t border-border bg-surface-1 px-5 py-4 md:sticky md:bottom-0 lg:static lg:bg-transparent xl:[@media(max-height:800px)]:gap-1 xl:[@media(max-height:800px)]:px-3 xl:[@media(max-height:800px)]:py-2"
         >
           <p className="flex min-h-8 items-baseline justify-between gap-3" aria-live="polite">
             <span className="text-sm text-text-muted">Total estimé</span>

@@ -97,7 +97,7 @@ describe("Modèles d'IA (ADM-07)", () => {
 
   it("montre aussi les modèles du stress testing, et dit qu'ils ne s'activent pas", async () => {
     stubModels();
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=stress-testing");
 
     const section = await screen.findByRole("region", { name: "Modèles du stress testing" });
     expect(section).toHaveTextContent("la régression, vérifiable à la main, reste en service");
@@ -132,7 +132,7 @@ describe("Modèles d'IA (ADM-07)", () => {
           },
         }),
     });
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=sentiment");
 
     const table = await screen.findByRole("table", { name: "Mesures du sentiment par langue" });
     expect(table).toHaveTextContent("Français");
@@ -144,7 +144,7 @@ describe("Modèles d'IA (ADM-07)", () => {
 
   it("montre les derniers entraînements de l'agent, face à l'achat conservé", async () => {
     stubModels();
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=agent");
 
     const table = await screen.findByRole("table", { name: "Derniers entraînements de l'agent" });
     expect(table).toHaveTextContent("KO");
@@ -155,7 +155,7 @@ describe("Modèles d'IA (ADM-07)", () => {
 
   it("dit qu'aucune version du score des actifs n'existe encore", async () => {
     stubModels();
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=scores");
 
     const card = await screen.findByRole("region", { name: "Score des actifs" });
     expect(await within(card).findByText("Aucune version entraînée")).toBeInTheDocument();
@@ -172,7 +172,7 @@ describe("Modèles d'IA (ADM-07)", () => {
         ]),
       "POST /api/v1/ai/asset-score-models/a2/activate": activate,
     });
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=scores");
     const user = userEvent.setup();
 
     const table = await screen.findByRole("table", { name: "Versions du score des actifs" });
@@ -203,7 +203,7 @@ describe("Modèles d'IA (ADM-07)", () => {
           fakeAssetScoreModel(),
         ]),
     });
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=scores");
 
     const table = await screen.findByRole("table", { name: "Versions du score des actifs" });
     const firstRow = within(table).getAllByRole("row")[1];
@@ -218,7 +218,7 @@ describe("Modèles d'IA (ADM-07)", () => {
       "POST /api/v1/ai/asset-score-models/trainings": start,
       "GET /api/v1/ai/jobs/j1": () => jsonResponse(200, fakeAiJob()),
     });
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=scores");
     const user = userEvent.setup();
 
     const card = await screen.findByRole("region", { name: "Score des actifs" });
@@ -234,7 +234,7 @@ describe("Modèles d'IA (ADM-07)", () => {
 
   it("liste les versions par instrument : laquelle prédit, le modèle retenu, face à la référence", async () => {
     stubModels();
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=versions&instrument=KO");
 
     const versions = await screen.findByRole("table", { name: "Versions des modèles de KO" });
     const waiting = within(versions).getByRole("row", { name: /v2/ });
@@ -249,7 +249,7 @@ describe("Modèles d'IA (ADM-07)", () => {
   it("montre le détail d'une version : comparaison des modèles, importance, reproductibilité", async () => {
     const user = userEvent.setup();
     stubModels();
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=versions&instrument=KO");
 
     const versions = await screen.findByRole("table", { name: "Versions des modèles de KO" });
     await user.click(within(versions).getByRole("button", { name: "Détails de la version 1" }));
@@ -271,7 +271,7 @@ describe("Modèles d'IA (ADM-07)", () => {
       "POST /api/v1/ai/trend-models/m2/activate": () =>
         jsonResponse(200, { ...WAITING, isActive: true }),
     });
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=versions&instrument=KO");
 
     const versions = await screen.findByRole("table", { name: "Versions des modèles de KO" });
     await user.click(within(versions).getByRole("button", { name: "Activer la version 2" }));
@@ -339,7 +339,7 @@ describe("Modèles d'IA (ADM-07)", () => {
 
   it("sans version, invite à lancer le premier entraînement", async () => {
     stubModels({ "GET /api/v1/ai/trend-models": () => jsonResponse(200, []) });
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=versions");
 
     expect(await screen.findByText("Aucun modèle entraîné")).toBeInTheDocument();
   });
@@ -349,10 +349,65 @@ describe("Modèles d'IA (ADM-07)", () => {
       "GET /api/v1/ai/trend-models": () =>
         jsonResponse(503, { status: 503, detail: "Service indisponible" }),
     });
-    await renderAppAt("/admin/ai-models");
+    await renderAppAt("/admin/ai-models?onglet=versions");
 
     expect(
       await screen.findByText("Les modèles sont indisponibles pour le moment."),
     ).toBeInTheDocument();
+  });
+
+  it("ne lit pas le catalogue des versions au premier affichage (EXT-243, A.2 n° 9)", async () => {
+    const fetchSpy = stubModels();
+    await renderAppAt("/admin/ai-models");
+    const user = userEvent.setup();
+
+    expect(
+      await screen.findByRole("button", { name: "Lancer l'entraînement" }),
+    ).toBeInTheDocument();
+    expect(fetchSpy.mock.calls.some(([input]) => input.endsWith("/ai/trend-models"))).toBe(false);
+    await user.click(screen.getByRole("tab", { name: "Versions entraînées" }));
+
+    expect(await screen.findByRole("table", { name: "Versions entraînées" })).toBeInTheDocument();
+    expect(fetchSpy.mock.calls.some(([input]) => input.endsWith("/ai/trend-models"))).toBe(true);
+  });
+
+  it("pagine les versions par dix, les actives en tête, et filtre un instrument", async () => {
+    // Douze versions de KO, la v3 active ; deux d'AAPL, la v1 active
+    const ko = Array.from({ length: 12 }, (_, index) =>
+      fakeTrendModel({
+        id: `ko${String(index + 1)}`,
+        version: index + 1,
+        isActive: index === 2,
+        trainedAt: `2026-11-${String(index + 10)}T08:00:00Z`,
+      }),
+    );
+    const aapl = [1, 2].map((version) =>
+      fakeTrendModel({
+        id: `aapl${String(version)}`,
+        symbol: "AAPL",
+        version,
+        isActive: version === 1,
+        trainedAt: `2026-10-0${String(version)}T08:00:00Z`,
+      }),
+    );
+    stubModels({ "GET /api/v1/ai/trend-models": () => jsonResponse(200, [...ko, ...aapl]) });
+    await renderAppAt("/admin/ai-models?onglet=versions");
+    const user = userEvent.setup();
+
+    const table = await screen.findByRole("table", { name: "Versions entraînées" });
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows).toHaveLength(10);
+    // Les deux actives d'abord (la plus récente en tête), puis KO v12, v11…
+    expect(rows[0]).toHaveTextContent(/KO.*v3/);
+    expect(rows[1]).toHaveTextContent(/AAPL.*v1/);
+    expect(rows[2]).toHaveTextContent(/KO.*v12/);
+    expect(screen.getByText(/Page 1 sur 2/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Suivante/ }));
+    expect(within(table).getAllByRole("row").slice(1)).toHaveLength(4);
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Instrument" }), "AAPL");
+    const filtered = await screen.findByRole("table", { name: "Versions des modèles de AAPL" });
+    expect(within(filtered).getAllByRole("row").slice(1)).toHaveLength(2);
+    expect(screen.queryByRole("navigation", { name: "Pagination" })).toBeNull();
   });
 });

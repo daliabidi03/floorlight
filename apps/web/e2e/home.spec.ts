@@ -69,6 +69,36 @@ function sectionHeights(page: Page): Promise<Record<string, number>> {
 }
 
 test.describe("page d'accueil scroll-chorégraphiée", () => {
+  test("le référentiel des sources est lu à l'approche du tableau des modules", async ({
+    page,
+  }) => {
+    test.skip(!isAgainstRunningStack, "Vérifie les lectures sur la pile réelle.");
+    await page.setViewportSize({ width: 390, height: 844 });
+    const isSources = (url: string) => new URL(url).pathname === "/api/v1/market/public/sources";
+    const isGlossary = (url: string) => new URL(url).pathname === "/api/v1/glossary";
+    const requests: string[] = [];
+    page.on("request", (request) => {
+      if (isSources(request.url()) || isGlossary(request.url())) requests.push(request.url());
+    });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: TITLE, exact: true, level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect(requests).toHaveLength(0);
+
+    const sources = page.waitForResponse((response) => isSources(response.url()) && response.ok());
+    const glossary = page.waitForResponse(
+      (response) => isGlossary(response.url()) && response.ok(),
+    );
+    await page.getByRole("heading", { name: "Ce que vous trouvez ici" }).scrollIntoViewIfNeeded();
+    await sources;
+    await glossary;
+    const modules = page.getByRole("region", { name: "Ce que vous trouvez ici" });
+    const official = modules.getByRole("row").filter({
+      has: page.getByRole("rowheader", { name: "Sources officielles" }),
+    });
+    await expect(official.getByRole("button", { name: /institutions/ })).toBeVisible();
+  });
+
   test.describe.configure({ timeout: WHOLE_PAGE_TIMEOUT_MS });
 
   test.beforeEach(async ({ page }) => {
@@ -97,6 +127,8 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     );
     // La recherche d'actif n'est pas sur les pages publiques (elle reste dans l'application)
     await expect(page.getByRole("combobox", { name: /Rechercher/ })).toHaveCount(0);
+    // Le segment différé doit être monté avant de mesurer la hauteur à parcourir.
+    await expect(page.getByRole("region", { name: "Ce que vous trouvez ici" })).toBeAttached();
     await scrollThrough(page);
 
     await expect(page.getByRole("heading", { level: 2, name: REVEAL })).toBeAttached();

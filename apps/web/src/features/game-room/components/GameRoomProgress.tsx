@@ -67,13 +67,13 @@ export function GameRoomProgress({
           <p className="text-xs text-text-muted">
             {room.isTester
               ? "En test : ces chiffres ne comptent pas au classement."
-              : "Somme des meilleurs scores des niveaux réussis."}
+              : "Somme des meilleurs scores."}
           </p>
         </div>
         {next !== null && (
           <div className="flex flex-col items-start gap-1.5 @min-[60rem]:items-end">
             <p className="text-sm text-text-muted">
-              Prochain niveau : <span className="text-text">{next.title}</span>
+              Prochain : <span className="text-text">{next.title}</span>
             </p>
             <Button
               onClick={() => {
@@ -82,8 +82,19 @@ export function GameRoomProgress({
               icon={<Play size={16} aria-hidden="true" />}
               className="whitespace-nowrap"
             >
-              {isFirstGame ? "Commencer le niveau" : "Continuer au niveau"} {next.position}{" "}
-              <span className="sr-only">: {next.title}</span>
+              {isFirstGame ? (
+                <>
+                  Commencer le niveau {next.position}{" "}
+                  <span className="sr-only">: {next.title}</span>
+                </>
+              ) : (
+                <>
+                  Continuer{" "}
+                  <span className="sr-only">
+                    au niveau {next.position} : {next.title}
+                  </span>
+                </>
+              )}
             </Button>
           </div>
         )}

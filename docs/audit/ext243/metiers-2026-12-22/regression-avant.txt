@@ -1,0 +1,2 @@
+ FAIL  src/features/my-analyses/components/MyAnalysesPage.test.tsx > Mes analyses : toutes sur une liste (EXT-30) > masque l’aperçu choisi quand un filtre exclut son analyse
+TestingLibraryElementError: Unable to find role="region" and name "KO à 5 000 USD"

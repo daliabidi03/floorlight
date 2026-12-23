@@ -20,6 +20,7 @@ import { OrderBookCard } from "./OrderBookCard";
 import { OrdersPanel } from "./OrdersPanel";
 import { OrderTicket } from "./OrderTicket";
 import { TradeChartPanel } from "./TradeChartPanel";
+import { TraderStartPanel } from "./TraderStartPanel";
 import { WatchlistStrip } from "./WatchlistStrip";
 
 /**
@@ -75,7 +76,7 @@ export function TradePage() {
   return (
     // Sous les ordres, la hauteur d'une notification : la dernière ligne (et ses boutons Modifier,
     // Annuler) remonte au-dessus de l'avis « Ordre modifié » qui s'affiche en bas à droite
-    <div className="flex flex-col gap-6 pb-32">
+    <div className="flex flex-col gap-6 pb-32 xl:[@media(max-height:800px)]:gap-4">
       <WorkspaceHeader
         trail={[{ label: "Salle de marché" }, { label: "Trader" }]}
         icon={<ArrowLeftRight size={30} />}
@@ -139,7 +140,8 @@ export function TradePage() {
           {/* Deux colonnes dès 1 280 px seulement : plus étroite, l'analyse du marché était écrasée
               (critique de design). Le ticket reste à l'écran pendant qu'on parcourt le graphique et
               le carnet : son bouton aussi */}
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
+          {/* Le ticket et le graphique : l'objet principal du Trader (EXT-243, partie C) */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start" data-primary>
             <div className="min-w-0 xl:sticky xl:top-4 xl:col-span-5">
               <OrderTicket
                 key={`${portfolio.id}-${String(picked?.count ?? 0)}`}
@@ -165,8 +167,20 @@ export function TradePage() {
               />
             </div>
             <div className="flex min-w-0 flex-col gap-6 xl:col-span-7">
-              <TradeChartPanel symbol={symbol} />
-              {symbol !== "" && <OrderBookCard symbol={symbol} />}
+              {symbol === "" ? (
+                // Sans instrument choisi : le portefeuille actif plutôt qu'un graphique vide (EXT-243, A.2 n° 5)
+                <TraderStartPanel
+                  portfolio={portfolio}
+                  positions={positions ?? []}
+                  orders={orders.orders}
+                  onPick={pick}
+                />
+              ) : (
+                <>
+                  <TradeChartPanel symbol={symbol} />
+                  <OrderBookCard symbol={symbol} />
+                </>
+              )}
             </div>
           </div>
           <OrdersPanel

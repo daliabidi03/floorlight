@@ -158,6 +158,8 @@ describe("Suivi des joueurs (EXT-48, EXT-49)", () => {
     const alice = within(table).getByRole("row", { name: /Alice B\./ });
     expect(alice).toHaveTextContent("155");
     expect(alice).toHaveTextContent("Niveau 1");
+    expect(within(table).queryByRole("columnheader", { name: "Temps passé" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Colonnes détaillées" }));
     expect(alice).toHaveTextContent("1 h 05 min");
     expect(screen.getByRole("button", { name: /CSV/ })).toBeInTheDocument();
 

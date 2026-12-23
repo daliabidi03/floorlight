@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+export const SHORT_DESKTOP_QUERY = "(min-width: 80rem) and (max-height: 800px)";
+
 /** Vrai si la requête média correspond (ex. « (min-width: 1024px) »), mis à jour en direct. */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(

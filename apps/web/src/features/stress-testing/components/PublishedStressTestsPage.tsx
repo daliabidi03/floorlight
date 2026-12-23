@@ -56,14 +56,18 @@ export function PublishedStressTestsPage() {
       {problem !== null && <ErrorState message={problem.detail} onRetry={retry} />}
       {publications === null && problem === null && <Skeleton className="h-40 w-full" />}
       {publications !== null && publications.length === 0 && (
-        <EmptyState
-          title="Aucun stress test publié pour l'instant"
-          description="Quand un analyste publie un de ses tests, il apparaît ici, en lecture seule."
-        />
+        <div data-primary>
+          {/* Sur une ligne (EXT-243) : le parcours de transparence reste au premier écran */}
+          <EmptyState
+            isCompact
+            title="Aucun stress test publié pour l'instant"
+            description="Quand un analyste publie un de ses tests, il apparaît ici, en lecture seule."
+          />
+        </div>
       )}
       {publications !== null && publications.length > 0 && (
         <nav aria-label="Stress tests publiés">
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
             {publications.map((item) => (
               <li key={item.runId}>
                 <button
@@ -73,19 +77,23 @@ export function PublishedStressTestsPage() {
                     setParams({ test: item.runId });
                   }}
                   className={classNames(
-                    "flex w-full flex-col gap-1 rounded-card border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                    "flex min-h-11 w-full min-w-0 flex-col justify-center gap-0.5 rounded-card border px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                     item.runId === chosen
                       ? "border-accent bg-surface-2"
                       : "border-border bg-surface-1 hover:bg-surface-2",
                   )}
                 >
-                  <span className="font-medium text-text">{item.title}</span>
-                  <span className="text-sm text-text-muted">
-                    {item.scenarioName} · {SEVERITY_LABELS[item.severity]}
+                  {/* Une publication sur deux lignes (EXT-243, partie C) : le verdict remonte */}
+                  <span className="flex min-w-0 items-baseline justify-between gap-2">
+                    <span className="truncate text-sm font-medium text-text">{item.title}</span>
+                    <span className="shrink-0 text-xs text-text-muted">
+                      <span className="sr-only">Publié le </span>
+                      {formatDateTime(item.publishedAt, timezone)}
+                    </span>
                   </span>
-                  <span className="text-sm text-text">{resilienceOf(item)}</span>
-                  <span className="text-xs text-text-muted">
-                    Publié le {formatDateTime(item.publishedAt, timezone)}
+                  <span className="truncate text-xs text-text-muted">
+                    {item.scenarioName} · {SEVERITY_LABELS[item.severity]} ·{" "}
+                    <span className="text-text">{resilienceOf(item)}</span>
                   </span>
                 </button>
               </li>

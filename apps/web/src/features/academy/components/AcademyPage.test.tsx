@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useDaliPanelStore } from "@/features/dali/hooks/dali-panel-store";
+import { getListCoursesQueryKey } from "@/shared/lib/api/generated/core-api";
 import { academyHandlers, FAKE_COURSES, fakeProgress } from "@/test/fake-academy";
 import {
   fakeAccount,
@@ -11,7 +12,7 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
-import { jsonResponse, renderAppAt } from "@/test/render";
+import { createTestQueryClient, jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 
@@ -23,6 +24,34 @@ function openAcademy(handlers = academyHandlers(), account = TRADER) {
 describe("Académie (FOR-01, FOR-02)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("place ensemble la leçon à reprendre et les parcours quand la progression arrive", async () => {
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(getListCoursesQueryKey(), {
+      status: 200,
+      data: FAKE_COURSES,
+      headers: new Headers(),
+    });
+    let answerProgress: (response: Response) => void = () => undefined;
+    const progress = new Promise<Response>((resolve) => {
+      answerProgress = resolve;
+    });
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...academyHandlers(),
+      "GET /api/v1/me/learning-progress": () => progress,
+    });
+    await renderAppAt("/academy", queryClient);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Académie Floorlight" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Mes parcours" })).toBeNull();
+
+    answerProgress(jsonResponse(200, fakeProgress()));
+    expect(await screen.findByRole("region", { name: "Mes parcours" })).toBeVisible();
+    expect(screen.getByRole("list", { name: "Leçons du parcours Débutant" })).toBeVisible();
   });
 
   it("présente les trois parcours, leurs leçons dans l'ordre, chacune un lien", async () => {
@@ -51,6 +80,7 @@ describe("Académie (FOR-01, FOR-02)", () => {
   it("donne un accès direct aux quatre fiches des classes d'actifs", async () => {
     openAcademy();
 
+    await userEvent.click(await screen.findByText("Fiches par classe"));
     const sheets = await screen.findByRole("region", { name: "Fiches des classes d'actifs" });
     const links = within(sheets).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
@@ -103,6 +133,7 @@ describe("Académie (FOR-01, FOR-02)", () => {
     beginner.evaluation = { bestScore: 8, questionCount: 10, isPassed: true };
     openAcademy(academyHandlers(progress));
 
+    await userEvent.click(await screen.findByText("Comparer mes niveaux"));
     const bar = await screen.findByRole("progressbar", {
       name: "Progression du parcours Débutant",
     });
@@ -135,6 +166,7 @@ describe("Académie (FOR-01, FOR-02)", () => {
       within(start).getByRole("link", { name: "Commencer la première leçon" }),
     ).toHaveAttribute("href", "/academy/lessons/la-salle-de-marche");
     // Chaque parcours a sa carte, nommée par son niveau (EXT-239 § 4.4)
+    await userEvent.click(await screen.findByText("Comparer mes niveaux"));
     expect(screen.getByRole("heading", { level: 3, name: "Niveau Débutant" })).toBeVisible();
   });
 

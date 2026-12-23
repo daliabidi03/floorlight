@@ -54,6 +54,44 @@ test.describe("Supervision avec des réponses simulées", () => {
 test.describe("Supervision sur la plateforme démarrée (task up)", ADMIN_ACCOUNT, () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple http://localhost:5173.");
 
+  test("les cartes restent en place sur téléphone à l’arrivée des états", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openAdminSession(page);
+
+    let release: () => void = () => undefined;
+    const ready = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/\/api\/v1\/(?:market\/|ai\/|risk-lab\/)?health$/, async (route) => {
+      await ready;
+      await route.continue();
+    });
+
+    const cards = () =>
+      page
+        .locator("[data-primary] article")
+        .evaluateAll((articles) => articles.map((article) => article.getBoundingClientRect().top));
+    try {
+      await page.goto("/admin/supervision");
+      await expect(page.getByText(/vérification des services en cours/)).toBeVisible();
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      const before = await cards();
+      expect(before).toHaveLength(SERVICES.length);
+
+      release();
+      await expect(page.getByText(/les 4 services répondent/)).toBeVisible();
+      const after = await cards();
+      expect(after.map((top, index) => Math.abs(top - (before[index] ?? Number.NaN)))).toEqual([
+        0, 0, 0, 0,
+      ]);
+    } finally {
+      release();
+      await page.getByRole("button", { name: /Mon compte/ }).click();
+      await page.getByRole("button", { name: "Se déconnecter" }).click();
+      await page.waitForURL("**/login*");
+    }
+  });
+
   test("les 4 services et leurs bases répondent à travers le gateway", async ({
     page,
   }, testInfo) => {
@@ -83,12 +121,14 @@ test.describe("Supervision sur la plateforme démarrée (task up)", ADMIN_ACCOUN
       "core-api",
     );
     await expect(metrics).toContainText(/API au gateway : 95e centile/);
+    await page.getByText(/^Sources de données ·/).click();
     const sources = page.getByRole("region", { name: "Les sources de données répondent-elles ?" });
     await expect(sources.getByRole("listitem").filter({ hasText: "Fil des prix" })).toContainText(
       "Répond",
     );
     // Le suivi des requêtes et ses droits (02-suivi-des-requetes.sql) sont en place pour core-api
     const database = page.getByRole("region", { name: "La base de données tient-elle ?" });
+    await page.getByText("Examiner les requêtes SQL lentes", { exact: true }).click();
     await expect(
       page.getByRole("table", { name: "Requêtes qui ont pris le plus de temps" }),
     ).toBeVisible();

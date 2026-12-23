@@ -8,23 +8,20 @@ import { useDaliPanelStore } from "@/features/dali/hooks/dali-panel-store";
 import { AssistantCard } from "./AssistantCard";
 
 /** Ce que l'Académie propose à côté des parcours, toujours les mêmes portes. */
-const RESOURCES: { to: string; label: string; text: string; icon: ReactNode }[] = [
+const RESOURCES: { to: string; label: string; icon: ReactNode }[] = [
   {
     to: "/academy/scenarios",
     label: "Scénarios de marché",
-    text: "Rejouer une crise réelle, pas à pas.",
     icon: <Zap size={18} aria-hidden="true" />,
   },
   {
     to: "/academy/advanced-strategies",
     label: "Stratégies avancées",
-    text: "Options, couverture, trading de paires.",
     icon: <FlaskConical size={18} aria-hidden="true" />,
   },
   {
     to: "/academy/progress",
     label: "Ma progression",
-    text: "Leçons, quiz, exercices et badges.",
     icon: <LineChart size={18} aria-hidden="true" />,
   },
 ];
@@ -72,7 +69,6 @@ export function AcademyAside() {
                 >
                   {resource.label}
                 </Link>
-                <span className="text-sm text-text-muted">{resource.text}</span>
               </span>
             </li>
           ))}

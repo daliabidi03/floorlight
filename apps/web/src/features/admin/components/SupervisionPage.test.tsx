@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SupervisionResponse } from "@/shared/lib/api/generated/core-api";
@@ -189,6 +190,7 @@ describe("Supervision (ADM-12)", () => {
   it("dit l'état de chaque source par un mot, pas seulement par une couleur", async () => {
     renderWithQueryClient(<SupervisionPage />);
 
+    await userEvent.click(await screen.findByText(/^Sources de données ·/));
     const sources = await screen.findByRole("region", {
       name: "Les sources de données répondent-elles ?",
     });
@@ -201,6 +203,7 @@ describe("Supervision (ADM-12)", () => {
   it("dit combien d'instruments chaque fournisseur couvre et combien ont un vrai cours", async () => {
     renderWithQueryClient(<SupervisionPage />);
 
+    await userEvent.click(await screen.findByText(/^Sources de données ·/));
     const sources = await screen.findByRole("region", {
       name: "Les sources de données répondent-elles ?",
     });
@@ -227,7 +230,8 @@ describe("Supervision (ADM-12)", () => {
 
     const database = await screen.findByRole("region", { name: "La base de données tient-elle ?" });
     expect(database).toHaveTextContent(/500,0\sMo/);
-    const slowQueries = screen.getByRole("table", {
+    await userEvent.click(screen.getByText("Examiner les requêtes SQL lentes"));
+    const slowQueries = await screen.findByRole("table", {
       name: "Requêtes qui ont pris le plus de temps",
     });
     expect(slowQueries).toHaveTextContent("market_app");
@@ -253,6 +257,7 @@ describe("Supervision (ADM-12)", () => {
     renderWithQueryClient(<SupervisionPage />);
 
     expect(await screen.findByText("Prometheus ne répond pas")).toBeInTheDocument();
+    await userEvent.click(await screen.findByText(/^Sources de données ·/));
     expect(
       screen.getByRole("region", { name: "Les sources de données répondent-elles ?" }),
     ).toBeInTheDocument();

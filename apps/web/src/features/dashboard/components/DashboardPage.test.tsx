@@ -74,7 +74,7 @@ const PORTFOLIOS_FAILED = /Vos portefeuilles ne se sont pas chargés : le tablea
 
 async function showDashboard(
   handlers: Record<string, FakeHandler>,
-  path = "/dashboard?onglet=widgets",
+  path = "/dashboard?vue=detail&onglet=widgets",
 ) {
   stubPlatform({
     ...sessionHandlers(TRADER),
@@ -114,7 +114,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
         "GET /api/v1/portfolios": () => jsonResponse(200, [small]),
         [`GET /api/v1/portfolios/${PORTFOLIO.id}`]: () => jsonResponse(200, small),
       },
-      "/dashboard?onglet=apercu",
+      "/dashboard?vue=detail&onglet=apercu",
     );
 
     expect(await screen.findByText("+0,03 % depuis l'ouverture")).toBeInTheDocument();
@@ -382,7 +382,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
         [`GET /api/v1/portfolios/${PORTFOLIO.id}/risk-snapshots`]: () =>
           jsonResponse(200, { referenceCurrency: "USD", snapshots: [] }),
       },
-      "/dashboard",
+      "/dashboard?vue=detail",
     );
 
     expect(
@@ -571,7 +571,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       ...marketHandlers(),
       "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["MARKETS_PLANET"], true)),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
@@ -606,7 +606,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
             tradeCount: 3,
           }),
       },
-      "/dashboard",
+      "/dashboard?vue=detail",
     );
 
     // EXT-202 : sous le Poste de commande, repliée, à un clic
@@ -640,7 +640,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
   });
 
   it("le pouls du Poste de commande garde les plus fortes variations de chaque classe (EXT-202)", async () => {
-    await showDashboard({ ...quoteHandlers() }, "/dashboard");
+    await showDashboard({ ...quoteHandlers() }, "/dashboard?vue=detail");
 
     const pulse = await screen.findByRole("region", { name: "Pouls du marché" });
     const equities = await within(pulse).findByRole("region", { name: "Actions" });
@@ -669,7 +669,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
         }),
       )
       .mockReturnValue(jsonResponse(200, [PORTFOLIO]));
-    await showDashboard({ "GET /api/v1/portfolios": portfolios }, "/dashboard");
+    await showDashboard({ "GET /api/v1/portfolios": portfolios }, "/dashboard?vue=detail");
 
     const message = await screen.findByText(PORTFOLIOS_FAILED, undefined, { timeout: 5000 });
     const failure = message.closest<HTMLElement>("[role='alert']");
@@ -736,19 +736,17 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
           checkedAt: "2026-11-06T10:00:00Z",
         }),
     });
-    await renderAppAt("/dashboard");
+    await renderAppAt("/dashboard?vue=detail");
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
     // L'objectif dit ce que fait un superviseur ici, pas « votre argent »
-    expect(
-      screen.getByText("Vérifier la santé de la plateforme, puis le portefeuille d'exemple."),
-    ).toBeVisible();
+    expect(screen.getByText("Marchés et plateforme.")).toBeVisible();
     const glance = await screen.findByRole("region", { name: "En un coup d'œil" });
     expect(await within(glance).findByText("1/1")).toBeVisible();
     expect(await within(glance).findByText("62 exécutés, 0 refusés.")).toBeVisible();
-    expect(within(glance).getByText("48 sur 7 jours, clients réels seulement.")).toBeVisible();
+    expect(within(glance).getByText("48 sur 7 jours, clients réels.")).toBeVisible();
     expect(within(glance).getByRole("link", { name: "Voir les sources" })).toHaveAttribute(
       "href",
       "/admin/market-data",

@@ -61,6 +61,16 @@ function rowOf(element: HTMLElement) {
 }
 
 describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
+  it("garde le catalogue en tête et rend l’horloge accessible à la demande", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    await renderAppAt("/markets");
+
+    const disclosure = await screen.findByText("Places et veille");
+    expect(screen.queryByRole("region", { name: "Horloge des places" })).toBeNull();
+    await userEvent.click(disclosure);
+    expect(await screen.findByRole("region", { name: "Horloge des places" })).toBeVisible();
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });

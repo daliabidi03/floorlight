@@ -84,6 +84,7 @@ export function StressThresholdsCard({ canChange }: { canChange: boolean }) {
           getRowId={(threshold) => threshold.code}
           emptyState={null}
           hasCardsOnPhone
+          isDense
           columns={[
             { key: "label", header: "Indicateur", render: (threshold) => threshold.label },
             {

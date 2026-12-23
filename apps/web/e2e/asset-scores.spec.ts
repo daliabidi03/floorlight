@@ -18,7 +18,8 @@ test.describe("score des actifs sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "admin@floorlight.test");
 
-    await page.goto("/admin/ai-models");
+    // Une famille de modèles par onglet (EXT-243, A.2 n° 9)
+    await page.goto("/admin/ai-models?onglet=scores");
     const models = page.getByRole("region", { name: "Score des actifs" });
     await models.getByRole("button", { name: "Nouvelle version" }).click();
     await expect(models.getByText("Terminé").first()).toBeVisible({ timeout: TRAINING_TIMEOUT_MS });

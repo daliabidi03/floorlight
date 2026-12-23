@@ -1,3 +1,6 @@
+import { ChevronDown } from "lucide-react";
+import { useId, useState } from "react";
+
 import type { GameChapterResponse } from "@/shared/lib/api/generated/market-engine";
 import { classNames } from "@/shared/lib/class-names";
 
@@ -23,7 +26,8 @@ function availabilityText(
 
 /**
  * Un chapitre de la Salle des jeux (EXT-239 § 5.6) : un grand groupe à part, avec son numéro, son
- * nom, sa description, ce qui est réussi et ouvert, puis ses niveaux en grille.
+ * nom, sa description, ce qui est réussi et ouvert, puis ses niveaux en grille. Repliable (EXT-243,
+ * A.2 n° 8) : seul le chapitre en cours est déplié à l'arrivée, les autres gardent leur en-tête.
  */
 export function ChapterSection({
   chapter,
@@ -31,13 +35,17 @@ export function ChapterSection({
   nextToOpenCode,
   startingCode,
   onStart,
+  isInitiallyOpen,
 }: {
   chapter: GameChapterResponse;
   isTester: boolean;
   nextToOpenCode: string | null;
   startingCode: string | null;
   onStart: (code: string) => void;
+  isInitiallyOpen: boolean;
 }) {
+  const [isOpen, setIsOpen] = useState(isInitiallyOpen);
+  const levelsId = useId();
   const { passed, open, total } = chapterProgressOf(chapter.levels);
   const titleId = `chapitre-${String(chapter.number)}`;
   return (
@@ -60,7 +68,8 @@ export function ChapterSection({
             <h2 id={titleId} className="text-lg font-semibold text-text">
               Chapitre {chapter.number} : {chapter.title}
             </h2>
-            <p className="max-w-prose text-sm text-text-muted">{chapter.summary}</p>
+            {/* Le résumé accompagne les niveaux : replié, l'en-tête reste court (EXT-243) */}
+            {isOpen && <p className="max-w-prose text-sm text-text-muted">{chapter.summary}</p>}
             <p className="text-xs text-text-muted">
               {availabilityText(passed, open, total, chapter.levels[0]?.position ?? 1)}
             </p>
@@ -84,15 +93,37 @@ export function ChapterSection({
           <p className="text-sm text-text">
             {passed} {passed > 1 ? "réussis" : "réussi"} sur {total}
           </p>
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls={levelsId}
+            aria-label={`${isOpen ? "Replier" : "Voir"} les niveaux du chapitre ${String(chapter.number)}`}
+            onClick={() => {
+              setIsOpen(!isOpen);
+            }}
+            className="inline-flex min-h-8 items-center gap-1 rounded-field px-2 text-sm whitespace-nowrap font-medium text-accent-text hover:bg-surface-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            {/* Un mot à l'écran, la phrase entière dans le nom du bouton (EXT-243, jury) */}
+            {isOpen ? "Replier" : "Voir les niveaux"}
+            <ChevronDown
+              size={16}
+              aria-hidden="true"
+              className={classNames(
+                "transition-transform motion-reduce:transition-none",
+                isOpen && "rotate-180",
+              )}
+            />
+          </button>
         </div>
       </header>
-      <ol className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <ol id={levelsId} hidden={!isOpen} className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {chapter.levels.map((level) => (
           <LevelCard
             key={level.code}
             level={level}
             isTester={isTester}
             isNextToOpen={level.code === nextToOpenCode}
+            isOnlyOpen={open === 1}
             onStart={() => {
               onStart(level.code);
             }}

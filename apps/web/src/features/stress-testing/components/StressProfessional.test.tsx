@@ -49,6 +49,8 @@ describe("Risk Lab professionnel (EXT-135 à EXT-141)", () => {
     });
     await renderAppAt("/stress-testing");
 
+    // Après un premier test, la configuration est repliée (EXT-243)
+    await user.click(await screen.findByText("Configurer un nouveau stress test"));
     const levels = await screen.findByRole("radiogroup", { name: "Niveau de sévérité" });
     await user.click(within(levels).getByRole("radio", { name: "Sévère" }));
     // Les trajectoires du niveau choisi, année par année (EXT-169), dans la bulle de la case (EXT-216)
@@ -70,6 +72,7 @@ describe("Risk Lab professionnel (EXT-135 à EXT-141)", () => {
     stubAnalyst();
     await renderAppAt("/stress-testing");
     // Un onglet des données détaillées (EXT-223)
+    await user.click(await screen.findByText("Explorer les données du stress test"));
     await user.click(await screen.findByRole("tab", { name: "Analyses du superviseur" }));
 
     const card = await screen.findByRole("region", { name: "Ce qu'un superviseur regarde" });
@@ -103,6 +106,7 @@ describe("Risk Lab professionnel (EXT-135 à EXT-141)", () => {
     });
     await renderAppAt("/stress-testing");
     // La publication est avec le scénario joué, dans « Résultats complets » (EXT-223)
+    await user.click(await screen.findByText("Explorer les données du stress test"));
     await user.click(await screen.findByRole("tab", { name: "Résultats complets" }));
 
     await user.click(await screen.findByRole("button", { name: "Publier" }));
@@ -175,6 +179,7 @@ describe("Stress tests publiés, en lecture seule (EXT-138)", () => {
 
     expect(await screen.findByText("1 sur 1 sous le minimum")).toBeVisible();
     // Un onglet des données détaillées (EXT-223)
+    await user.click(await screen.findByText("Explorer les données du stress test"));
     await user.click(await screen.findByRole("tab", { name: "Analyses du superviseur" }));
     expect(
       await screen.findByRole("region", { name: "Ce qu'un superviseur regarde" }),
@@ -218,7 +223,9 @@ describe("Stress tests publiés, en lecture seule (EXT-138)", () => {
     stubTrader({ "GET /api/v1/risk-lab/published-stress-tests": () => jsonResponse(200, []) });
     await renderAppAt("/stress-testing/published");
 
-    expect(await screen.findByText("Aucun stress test publié pour l'instant")).toBeVisible();
+    const emptyState = await screen.findByText("Aucun stress test publié pour l'instant");
+    expect(emptyState).toBeVisible();
+    expect(emptyState.closest("[data-primary]")).toBeVisible();
   });
 
   it("dit quand la liste ne se charge pas, et propose de réessayer", async () => {

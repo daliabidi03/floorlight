@@ -126,6 +126,7 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
     );
     expect(verdict).toHaveTextContent("Sous le minimum réglementaire de solvabilité");
     // Pertes : 900 + 120 + 40 = 1 060 MDT, la baisse des fonds propres ; parts 84,9 + 11,3 + 3,8 = 100
+    await userEvent.click(await screen.findByText("Comparer les banques et expliquer les pertes"));
     const losses = screen.getByRole("region", { name: "Pertes par canal" });
     const legend = within(losses).getByRole("list", { name: "Légende" });
     expect(

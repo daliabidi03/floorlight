@@ -1,0 +1,3 @@
+KO : cours réservé, logo local et thème clair
+KO : données et liens rendus à l’ouverture des onglets
+TUNINDEX : cours public et graphique affiché

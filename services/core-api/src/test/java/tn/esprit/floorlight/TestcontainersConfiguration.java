@@ -28,6 +28,7 @@ import tn.esprit.floorlight.support.ScriptedGameRoomScores;
 import tn.esprit.floorlight.support.ScriptedLiveStrategyEngine;
 import tn.esprit.floorlight.support.ScriptedOidcClient;
 import tn.esprit.floorlight.support.ScriptedPerformanceCalculator;
+import tn.esprit.floorlight.support.ScriptedRelayedReadings;
 import tn.esprit.floorlight.support.ScriptedReportRenderer;
 import tn.esprit.floorlight.support.ScriptedRiskCalculator;
 import tn.esprit.floorlight.support.TestClock;
@@ -162,6 +163,13 @@ public class TestcontainersConfiguration {
     @Primary
     ScriptedGameRoomPlayers scriptedGameRoomPlayers() {
         return new ScriptedGameRoomPlayers();
+    }
+
+    /** Lectures du Command Center chez les autres services, scriptées (EXT-243, B.7). */
+    @Bean
+    @Primary
+    ScriptedRelayedReadings scriptedRelayedReadings() {
+        return new ScriptedRelayedReadings();
     }
 
     @Bean

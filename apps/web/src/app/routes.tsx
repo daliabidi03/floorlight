@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import { type ComponentType, lazy, Suspense } from "react";
 import { Navigate, type RouteObject } from "react-router";
 
 import { loadSocialProviders } from "@/features/auth/api/load-social-providers";
@@ -205,23 +205,22 @@ function screenRoute(screen: Screen): RouteObject {
 /** Une adresse ouverte à tous : l'écran protégé par sa permission, ou sa vue publique. */
 function sessionAwareRoute(screen: Screen, loadVisitor: ScreenLoader): RouteObject {
   const load = BUILT_SCREENS[screen.path];
+  const SignedIn = load === undefined ? null : lazy(async () => ({ default: await load() }));
+  const Visitor = lazy(async () => ({ default: await loadVisitor() }));
   return {
     path: screen.path,
-    lazy: async () => {
-      const [SignedIn, Visitor] = await Promise.all([load?.() ?? null, loadVisitor()]);
-      return {
-        element: (
-          <SessionAwareScreen
-            signedIn={
-              <RequirePermission permission={screen.permission} title={screen.title}>
-                {SignedIn === null ? <PlannedScreen screen={screen} /> : <SignedIn />}
-              </RequirePermission>
-            }
-            visitor={<Visitor />}
-          />
-        ),
-      };
-    },
+    element: (
+      <Suspense fallback={<PageLoading />}>
+        <SessionAwareScreen
+          signedIn={
+            <RequirePermission permission={screen.permission} title={screen.title}>
+              {SignedIn === null ? <PlannedScreen screen={screen} /> : <SignedIn />}
+            </RequirePermission>
+          }
+          visitor={<Visitor />}
+        />
+      </Suspense>
+    ),
   };
 }
 

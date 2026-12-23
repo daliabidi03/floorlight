@@ -21,9 +21,8 @@ interface HistoryFiltersBarProps {
 }
 
 /**
- * Filtres de l'historique (TRD-05) : portefeuille, période, instrument, sens, type d'ordre ; sur
- * une seule ligne avec leurs deux boutons dès 1 536 px, les boutons dessous avant : à 1 440 px, une
- * seule ligne coupait les choix (« Tous mes port… ») (EXT-229).
+ * Filtres de l'historique (TRD-05) : une rangée quand le registre offre assez de largeur pour
+ * les dates et les libellés complets, plusieurs rangées ailleurs.
  */
 export function HistoryFiltersBar({ filters, portfolios, onApply }: HistoryFiltersBarProps) {
   const [draft, setDraft] = useState<HistoryFilters>(filters);
@@ -38,7 +37,7 @@ export function HistoryFiltersBar({ filters, portfolios, onApply }: HistoryFilte
           onApply({ ...draft, symbol: draft.symbol.trim().toUpperCase() });
         }
       }}
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr] xl:items-end 2xl:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_1fr_auto]"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 @[57rem]:grid-cols-[minmax(11rem,1.4fr)_minmax(6.75rem,1fr)_minmax(6.75rem,1fr)_minmax(4.5rem,.65fr)_minmax(8.75rem,1fr)_minmax(7.75rem,1fr)_auto] @[57rem]:items-end @[57rem]:gap-2"
     >
       <SelectField
         label="Portefeuille"
@@ -47,7 +46,7 @@ export function HistoryFiltersBar({ filters, portfolios, onApply }: HistoryFilte
           setDraft({ ...draft, portfolioId: event.target.value });
         }}
         options={[
-          { value: "", label: "Tous mes portefeuilles" },
+          { value: "", label: "Tous" },
           ...portfolios.map((portfolio) => ({
             value: portfolio.id,
             label: portfolioOptionLabel(portfolio),
@@ -84,7 +83,7 @@ export function HistoryFiltersBar({ filters, portfolios, onApply }: HistoryFilte
           setDraft({ ...draft, side: event.target.value as ListExecutionsSide | "" });
         }}
         options={[
-          { value: "", label: "Achats et ventes" },
+          { value: "", label: "Achat / vente" },
           ...(["BUY", "SELL"] as const).map((side) => ({ value: side, label: SIDE_LABELS[side] })),
         ]}
       />
@@ -95,26 +94,28 @@ export function HistoryFiltersBar({ filters, portfolios, onApply }: HistoryFilte
           setDraft({ ...draft, orderType: event.target.value as ListExecutionsOrderType | "" });
         }}
         options={[
-          { value: "", label: "Tous les types" },
+          { value: "", label: "Tous" },
           ...(["MARKET", "LIMIT", "STOP", "STOP_LIMIT"] as const).map((type) => ({
             value: type,
             label: ORDER_TYPE_LABELS[type],
           })),
         ]}
       />
-      <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3 xl:col-span-6 2xl:col-span-1 2xl:flex-nowrap">
-        <Button type="submit" disabled={problem !== null}>
+      <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3 @[57rem]:col-span-1 @[57rem]:flex-nowrap">
+        <Button type="submit" size="sm" disabled={problem !== null}>
           Filtrer
         </Button>
         <Button
           type="button"
           variant="secondary"
+          size="sm"
           onClick={() => {
             setDraft(NO_FILTERS);
             onApply(NO_FILTERS);
           }}
         >
-          Effacer les filtres
+          {/* Un mot à l'écran, la phrase entière pour un lecteur d'écran : la rangée tient à 1 280 px */}
+          Effacer<span className="sr-only"> les filtres</span>
         </Button>
       </div>
     </form>

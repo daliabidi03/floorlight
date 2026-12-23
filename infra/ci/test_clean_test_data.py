@@ -8,6 +8,9 @@ SCRIPT = (Path(__file__).resolve().parents[1] / "scripts" / "clean_test_data.sql
     encoding="utf-8"
 )
 SQL = "\n".join(line for line in SCRIPT.splitlines() if not line.startswith("--"))
+CLOSE_SESSIONS = (Path(__file__).resolve().parents[1] / "scripts" / "close_demo_sessions.sql").read_text(
+    encoding="utf-8"
+)
 APPEND_ONLY_TABLES = ("audit_logs", "executions", "portfolio_transactions", "risk_snapshots")
 
 
@@ -144,12 +147,19 @@ class CleanTestDataTest(unittest.TestCase):
         # EXT-242, V-30 : 978 sessions ouvertes sur l'administrateur de démonstration, laissées par
         # les parcours ; elles sont fermées comme une déconnexion, jamais supprimées
         self.assertRegex(
-            SQL,
+            CLOSE_SESSIONS,
             r"UPDATE core\.refresh_tokens SET revoked_at = now\(\)\s+WHERE revoked_at IS NULL\s+"
-            r"AND user_id IN \(SELECT id FROM seed_accounts\)\s+"
+            r"AND user_id IN \(SELECT id FROM core\.users "
+            r"WHERE NOT is_demo AND display_name LIKE '% \(démo\)'\)\s+"
             r"AND family_id IN \(SELECT family_id FROM core\.refresh_tokens\s+"
             r"GROUP BY family_id HAVING min\(created_at\) >= :'since'\);",
         )
+        self.assertNotIn("DELETE", CLOSE_SESSIONS)
+        # le nettoyage d'après série lance bien ce script
+        taskfile = (Path(__file__).resolve().parents[2] / "Taskfile.yml").read_text(encoding="utf-8")
+        cleanup = taskfile[taskfile.index("\n  db:clean-test:run:") :]
+        cleanup = cleanup[: cleanup.index("\n  db:close-demo-sessions:run:")]
+        self.assertIn("task: db:close-demo-sessions:run", cleanup)
 
     def test_a_threshold_set_during_a_series_goes_back_to_the_rule(self) -> None:
         # EXT-242 : « réglé le 26/11/2026 12:09 » par un parcours ; sans ligne, le seuil est celui

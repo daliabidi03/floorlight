@@ -1,0 +1,13 @@
+{"path": "/ai-agent", "width": 1280, "height": 720, "targets": {"courbe": [539, 715]}, "document": [1280, 1199], "accessibilite": []}
+{"path": "/academy", "width": 1280, "height": 720, "targets": {"première leçon": [613, 715]}, "document": [1280, 1461], "accessibilite": []}
+{"path": "/game-room", "width": 1280, "height": 720, "targets": {"niveau jouable": [576, 608]}, "document": [1280, 1531], "accessibilite": []}
+{"path": "/ai-agent", "width": 1366, "height": 768, "targets": {"courbe": [601, 841]}, "document": [1366, 1399]}
+{"path": "/academy", "width": 1366, "height": 768, "targets": {"première leçon": [685, 787]}, "document": [1366, 1510]}
+{"path": "/game-room", "width": 1366, "height": 768, "targets": {"niveau jouable": [638, 670]}, "document": [1366, 1518]}
+{"path": "/admin/simulation-settings", "width": 1280, "height": 720, "targets": {"appliquer": [646, 682]}, "document": [1280, 723], "accessibilite": []}
+{"path": "/admin/learning-content", "width": 1280, "height": 720, "targets": {"troisième leçon": [636, 693]}, "document": [1280, 1003], "accessibilite": []}
+{"path": "/admin/simulation-settings", "width": 1366, "height": 768, "targets": {"appliquer": [645, 681]}, "document": [1366, 768]}
+{"path": "/admin/learning-content", "width": 1366, "height": 768, "targets": {"troisième leçon": [698, 754]}, "document": [1366, 1068]}
+{"path": "/markets/AAPL", "width": 1280, "height": 720, "targets": {"graphique": [472, 708], "créer l’alerte": [507, 543]}, "document": [1280, 1220], "accessibilite": []}
+{"path": "/markets/AAPL", "width": 1366, "height": 768, "targets": {"graphique": [517, 847], "créer l’alerte": [762, 798]}, "document": [1366, 1376]}
+{"path": "/markets/AAPL", "width": 390, "height": 844, "targets": {"graphique": [772, 1102], "créer l’alerte": [2128, 2164]}, "document": [390, 2668]}

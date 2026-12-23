@@ -5,7 +5,8 @@ import { isAgainstRunningStack, signIn } from "./session";
 /**
  * Requêtes par page et navigation rapide (NFR-01, SEC-06, ADR-094), sur la plateforme réelle et
  * pour chaque rôle :
- * - chaque écran demande au plus 15 requêtes authentifiées à son premier affichage ;
+ * - chaque écran demande au plus 15 requêtes authentifiées à son premier affichage, le tableau
+ *   de bord 8 (EXT-243) ;
  * - cinq écrans ouverts en trois secondes, par des chargements complets (le pire cas : chacun relit
  *   le cadre de l'application), ne reçoivent pas un seul « Trop de requêtes » (429).
  * Le quota du compte (20 requêtes par seconde, rafale de 80, ADR-005 §9) n'est pas relevé : ce sont
@@ -15,6 +16,9 @@ import { isAgainstRunningStack, signIn } from "./session";
 
 /** Requêtes authentifiées au plus, au premier affichage d'un écran (demande du 18/11/2026). */
 const MAX_AUTHENTICATED_REQUESTS = 15;
+/** Le tableau de bord, une seule lecture agrégée : 8 au plus, cadre compris (EXT-243, B.7). */
+const DASHBOARD_MAX_AUTHENTICATED_REQUESTS = 8;
+const DASHBOARD = "/dashboard";
 /** Cinq écrans en trois secondes : un toutes les 450 ms au moins, pause comprise. */
 const FAST_NAVIGATION_STEP_MS = 450;
 const FAST_NAVIGATION_WINDOW_MS = 3_000;
@@ -79,6 +83,11 @@ async function expectScreen(page: Page): Promise<void> {
 test.describe("Requêtes par page et navigation rapide (plateforme réelle)", () => {
   test.skip(!isAgainstRunningStack, "Le quota du gateway décide : plateforme réelle seulement.");
 
+  test.afterEach(async ({ page }) => {
+    const logout = await page.request.post("/api/v1/auth/logout");
+    expect(logout.ok()).toBe(true);
+  });
+
   for (const journey of JOURNEYS) {
     test(`le compte ${journey.role} : au plus ${String(MAX_AUTHENTICATED_REQUESTS)} requêtes par écran`, async ({
       page,
@@ -101,7 +110,9 @@ test.describe("Requêtes par page et navigation rapide (plateforme réelle)", ()
         contentType: "application/json",
       });
       for (const [path, count] of Object.entries(counts)) {
-        expect(count, path).toBeLessThanOrEqual(MAX_AUTHENTICATED_REQUESTS);
+        expect(count, path).toBeLessThanOrEqual(
+          path === DASHBOARD ? DASHBOARD_MAX_AUTHENTICATED_REQUESTS : MAX_AUTHENTICATED_REQUESTS,
+        );
       }
     });
 

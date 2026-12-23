@@ -127,6 +127,16 @@ class Movers:
 
 
 @dataclass(frozen=True, slots=True)
+class DayMoves:
+    """Les instruments classés du jour, comme dans les classements : la largeur du marché."""
+
+    items: list[OverviewItem]
+    measured_at: datetime | None
+    # Instruments actifs du catalogue
+    followed: int
+
+
+@dataclass(frozen=True, slots=True)
 class MarketSummary:
     period: OverviewPeriod
     measured_at: datetime | None
@@ -208,6 +218,22 @@ class MarketOverviewService:
                 ranking: [items[entry.symbol] for entry in entries]
                 for ranking, entries in chosen.items()
             },
+        )
+
+    def day_moves(self) -> DayMoves:
+        """La variation du jour de chaque instrument classable (Command Center, EXT-243) : les
+        mêmes que les classements du jour, à la dernière clôture du moment."""
+        followed = self.catalogue.list_instruments(None)
+        stored = self.statistics.of_period(OverviewPeriod.ONE_DAY)
+        measured = self._comparable([i for i in followed if i.symbol in stored])
+        live = self._live_closes([instrument.symbol for instrument in measured])
+        return DayMoves(
+            items=[
+                self._item(instrument, stored[instrument.symbol], live, OverviewPeriod.ONE_DAY)
+                for instrument in measured
+            ],
+            measured_at=_measured_at(stored.values()),
+            followed=len(followed),
         )
 
     def _comparable(self, measured: list[Instrument]) -> list[Instrument]:

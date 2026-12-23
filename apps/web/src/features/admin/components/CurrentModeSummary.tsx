@@ -15,7 +15,7 @@ export function CurrentModeSummary({ settings }: { settings: EngineSettingsRespo
   const timezone = usePreferencesStore((state) => state.timezone);
   const interruption = interruptionExplanation(status?.realDelayed, timezone);
   return (
-    <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 xl:grid-cols-1">
       <div>
         <dt className="text-text-muted">Mode actif, visible par tous</dt>
         <dd className="mt-1">
@@ -29,7 +29,7 @@ export function CurrentModeSummary({ settings }: { settings: EngineSettingsRespo
         </dd>
       </div>
       {status?.realDelayed != null && (
-        <div className="sm:col-span-2">
+        <div className="sm:col-span-2 xl:col-span-1">
           <dt className="text-text-muted">Fournisseurs des cotations réelles</dt>
           <dd className="mt-1 text-text">
             <ul aria-label="Fournisseurs des cotations réelles" className="flex flex-col gap-1">

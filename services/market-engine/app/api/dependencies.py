@@ -42,6 +42,7 @@ from app.services.live_strategy_service import LiveStrategyService
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import MacroService
 from app.services.market_overview_service import MarketOverviewService
+from app.services.market_pulse_service import MarketPulseService
 from app.services.market_status_service import MarketStatusService
 from app.services.model_parameters_service import ModelParametersService
 from app.services.news_feed_admin_service import NewsFeedAdminService
@@ -526,6 +527,16 @@ def get_market_overview_service(
     )
 
 
+def get_market_pulse_service(
+    overview: Annotated[MarketOverviewService, Depends(get_market_overview_service)],
+    calendar: Annotated[EconomicCalendarService, Depends(get_economic_calendar_service)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> MarketPulseService:
+    simulation = SimulationRepository(engine)
+    return MarketPulseService(overview, calendar, clock, lambda: simulation.engine_settings().mode)
+
+
 def get_strategy_showcases(
     engine: Annotated[Engine, Depends(get_database_engine)],
 ) -> StrategyShowcaseRepository:
@@ -550,6 +561,7 @@ def get_structured_product_service(option_lab: OptionLab) -> StructuredProductSe
 StructuredProducts = Annotated[StructuredProductService, Depends(get_structured_product_service)]
 HedgeLab = Annotated[HedgeLabService, Depends(get_hedge_lab_service)]
 MarketOverview = Annotated[MarketOverviewService, Depends(get_market_overview_service)]
+MarketPulses = Annotated[MarketPulseService, Depends(get_market_pulse_service)]
 StrategyShowcases = Annotated[StrategyShowcaseRepository, Depends(get_strategy_showcases)]
 CountryIndicators = Annotated[CountryIndicatorRepository, Depends(get_country_indicators)]
 PublicResponses = Annotated[PublicResponseCache, Depends(get_public_responses)]
