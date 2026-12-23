@@ -5,6 +5,23 @@
 
 ---
 
+## 23/12/2026 — EXT-244, audit de direction artistique : fondations et administration
+
+**Fait**
+- Palette, police, rayons et durées de l'audit, en clair et en sombre (ADR-111).
+- Barre d'outils de tableau et état vide communs ; un seul bouton Dali par écran ; pas de bande de cotations dans l'administration.
+- Tableau de bord administrateur : l'état des services avant les marchés, titres du Radar sur deux lignes.
+- Registre des places : séance, heures locales et fuseau sur la même ligne. Scénarios : choc, durée et portée. Comptes : rôle, statut et « Gérer » côte à côte. Audit : événement, acteur, heure. Résultats : filtre par période. Données IA : un tableau pour comparer source, fraîcheur et couverture.
+- Statistiques sans activité : un seul état, avec « Compter tous les clients ». Simulation : résumés courts, sources dans le panneau voisin.
+
+**En cours** : Trading, portefeuilles, stratégies, Risk Lab, tableaux de bord par rôle.
+
+**Prochaine étape** : partie publique, Dali, données de démonstration, puis les nouveautés (concours par code, ordre depuis le graphique, ETF, devoirs).
+
+**Problèmes ouverts** : la série e2e et les captures de référence sont à rejouer avec la nouvelle palette.
+
+---
+
 ## 23/12/2026 — Petites corrections après la revue du site
 
 **Fait**

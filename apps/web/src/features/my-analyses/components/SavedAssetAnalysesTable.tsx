@@ -32,7 +32,6 @@ export function SavedAssetAnalysesTable({ analyses, onOpen }: SavedAssetAnalyses
       emptyState={
         <EmptyState
           isCompact
-          image="ordinateur-ibm-704"
           title="Rien de gardé pour l'instant"
           description="Sur la fiche d'un instrument, « Garder dans Mes analyses » fige le régime ou les notes du jour."
           action={

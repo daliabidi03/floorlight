@@ -41,3 +41,19 @@ export function resultKey(row: MergedResult): string {
 export function ownerText(row: ResultRow): string {
   return row.ownerName ?? "Compte supprimé ou inconnu";
 }
+
+export type ResultPeriod = "week" | "month" | "all";
+
+export const RESULT_PERIODS: { value: ResultPeriod; label: string }[] = [
+  { value: "week", label: "7 jours" },
+  { value: "month", label: "30 jours" },
+  { value: "all", label: "Tout" },
+];
+
+const PERIOD_DAYS: Record<ResultPeriod, number | null> = { week: 7, month: 30, all: null };
+
+/** L'instant où commence la période, au format des dates des services ; `null` : sans limite. */
+export function periodStart(period: ResultPeriod, now: Date): string | null {
+  const days = PERIOD_DAYS[period];
+  return days === null ? null : new Date(now.getTime() - days * 86_400_000).toISOString();
+}

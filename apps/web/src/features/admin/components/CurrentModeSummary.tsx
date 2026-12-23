@@ -2,9 +2,17 @@ import { DataModeBadge } from "@/features/markets/components/DataModeBadge";
 import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
 import { MODE_LABELS } from "@/features/markets/utils/labels";
 import { interruptionExplanation } from "@/features/markets/utils/real-delayed";
-import type { EngineSettingsResponse } from "@/shared/lib/api/generated/market-engine";
+import { type EngineSettingsResponse, MarketMode } from "@/shared/lib/api/generated/market-engine";
 import { formatClock, formatDateTime, formatDayIn, formatTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
+
+/** Ce que chaque mode fait des prix, source par source : le résumé court est dans le formulaire. */
+const MODE_DETAILS: Record<MarketMode, string> = {
+  SIMULATED: "Modèles GBM, Merton et Vasicek, au rythme des séances.",
+  HISTORICAL_REPLAY: "Ouverture, extrêmes et clôture réels, rejoués depuis une date choisie.",
+  REAL_DELAYED:
+    "Yahoo Finance et BCT ; obligations calculées sur les courbes officielles ; BTA et TUNINDEX simulés. Une source muette repasse au Simulé.",
+};
 
 /**
  * Le mode actif, visible par tous, et la santé de chaque fournisseur en Réel différé (ADM-06) :
@@ -20,6 +28,19 @@ export function CurrentModeSummary({ settings }: { settings: EngineSettingsRespo
         <dt className="text-text-muted">Mode actif, visible par tous</dt>
         <dd className="mt-1">
           {status === null ? MODE_LABELS[settings.mode] : <DataModeBadge status={status} />}
+        </dd>
+      </div>
+      <div>
+        <dt className="text-text-muted">D'où viennent les prix</dt>
+        <dd className="mt-1 text-text">
+          <ul aria-label="D'où viennent les prix" className="flex flex-col gap-2">
+            {Object.values(MarketMode).map((mode) => (
+              <li key={mode}>
+                <span className="font-medium">{MODE_LABELS[mode]} : </span>
+                {MODE_DETAILS[mode]}
+              </li>
+            ))}
+          </ul>
         </dd>
       </div>
       <div>

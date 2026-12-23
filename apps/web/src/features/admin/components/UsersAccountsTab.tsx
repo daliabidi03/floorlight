@@ -1,4 +1,4 @@
-import { Lock, ShieldCheck } from "lucide-react";
+import { Lock, Settings2, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
@@ -15,6 +15,7 @@ import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { parseTableView, useTableState } from "@/shared/lib/table-state";
 import { AdminTable, type AdminTableColumn } from "@/shared/ui/AdminTable";
+import { Button } from "@/shared/ui/Button";
 import { ActiveFilterChips } from "@/shared/ui/ActiveFilterChips";
 import { CardHint } from "@/shared/ui/CardHint";
 import { ColumnPicker } from "@/shared/ui/ColumnPicker";
@@ -25,6 +26,8 @@ import { FilterPanel } from "@/shared/ui/FilterPanel";
 import { Pagination } from "@/shared/ui/Pagination";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { StatusPill } from "@/shared/ui/StatusPill";
+import { TableToolbar } from "@/shared/ui/TableToolbar";
 import { TextField } from "@/shared/ui/TextField";
 
 import {
@@ -127,22 +130,16 @@ export function UsersAccountsTab() {
       isRequired: true,
       sortKey: SearchUsersSort.DISPLAY_NAME,
       render: (user) => (
-        <span className="inline-flex flex-wrap items-center gap-2">
-          <span className="whitespace-nowrap">{user.displayName}</span>
-          {user.isDemo && <DataBadge kind="demo" />}
+        <span className="flex flex-col">
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <span className="whitespace-nowrap">{user.displayName}</span>
+            {user.isDemo && <DataBadge kind="demo" />}
+          </span>
+          <span className="text-xs font-normal whitespace-nowrap text-text-muted">
+            {user.email ?? "—"}
+          </span>
         </span>
       ),
-    },
-    {
-      key: "email",
-      header: "E-mail",
-      // Sur une ligne : sur téléphone, le tableau défile dans son cadre plutôt que de couper l'adresse
-      render: (user) => <span className="whitespace-nowrap">{user.email ?? "—"}</span>,
-    },
-    {
-      key: "accountType",
-      header: "Type",
-      render: (user) => ACCOUNT_TYPE_LABELS[user.accountType] ?? user.accountType,
     },
     {
       key: "roles",
@@ -154,7 +151,9 @@ export function UsersAccountsTab() {
       header: "Statut",
       render: (user) => (
         <span className="inline-flex items-center gap-1">
-          {STATUS_LABELS[user.status] ?? user.status}
+          <StatusPill tone={user.status === "ACTIVE" ? "positive" : "neutral"}>
+            {STATUS_LABELS[user.status] ?? user.status}
+          </StatusPill>
           {user.isLocked && (
             <span className="inline-flex items-center gap-1 text-warning-text">
               <Lock size={14} aria-hidden="true" />
@@ -162,6 +161,24 @@ export function UsersAccountsTab() {
             </span>
           )}
         </span>
+      ),
+    },
+    {
+      key: "manage",
+      header: "Action",
+      isRequired: true,
+      render: (user) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={`Gérer ${user.displayName}`}
+          icon={<Settings2 size={16} aria-hidden="true" />}
+          onClick={() => {
+            setOpenedUserId(user.id);
+          }}
+        >
+          Gérer
+        </Button>
       ),
     },
     {
@@ -184,7 +201,11 @@ export function UsersAccountsTab() {
       sortKey: SearchUsersSort.LAST_LOGIN,
       firstDirection: "DESC",
       render: (user) =>
-        user.lastLoginAt === null ? "jamais" : formatDateTime(user.lastLoginAt, timezone),
+        user.lastLoginAt === null ? (
+          "jamais"
+        ) : (
+          <span className="whitespace-nowrap">{formatDateTime(user.lastLoginAt, timezone)}</span>
+        ),
     },
     {
       key: "createdAt",
@@ -199,6 +220,11 @@ export function UsersAccountsTab() {
         </span>
       ),
     },
+    {
+      key: "accountType",
+      header: "Type",
+      render: (user) => ACCOUNT_TYPE_LABELS[user.accountType] ?? user.accountType,
+    },
   ];
 
   return (
@@ -209,50 +235,54 @@ export function UsersAccountsTab() {
       <FilterPanel
         activeCount={advancedCount}
         toolbar={
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-            <div className="flex items-end gap-1 lg:w-72 2xl:w-96">
-              <TextField
-                label="Rechercher un compte"
-                type="search"
-                value={filters.query}
-                maxLength={100}
-                onChange={(event) => {
-                  table.setFilters({ ...filters, query: event.target.value });
-                }}
-                placeholder="Pseudonyme, ou e-mail complet"
-                className="min-w-0 flex-1"
-              />
-              <span className="pb-1.5">
-                <CardHint
-                  title="la recherche d'un compte"
-                  text="Partie du pseudonyme, ou adresse e-mail complète : les e-mails sont chiffrés, une partie d'adresse ne se cherche pas."
+          <TableToolbar
+            search={
+              <>
+                <TextField
+                  label="Rechercher un compte"
+                  type="search"
+                  value={filters.query}
+                  maxLength={100}
+                  onChange={(event) => {
+                    table.setFilters({ ...filters, query: event.target.value });
+                  }}
+                  placeholder="Pseudonyme, ou e-mail complet"
+                  className="min-w-0 flex-1"
                 />
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
-              <SavedViewsMenu
-                screen="ADMIN_USERS"
-                current={{ ...table.view }}
-                onApply={(state) => {
-                  const view = parseTableView(state, USER_FILTERS_SCHEMA);
-                  if (view !== null) {
-                    table.apply(view);
-                  }
-                  return view !== null;
-                }}
-              />
-              <ColumnPicker
-                columns={columns}
-                visibleColumns={table.columns}
-                onChange={table.setColumns}
-              />
-              <ExportCsvButton
-                url={directory.exportUrl}
-                fileName="comptes-floorlight.csv"
-                itemLabels={{ one: "compte", other: "comptes" }}
-              />
-            </div>
-          </div>
+                <span className="pb-1.5">
+                  <CardHint
+                    title="la recherche d'un compte"
+                    text="Partie du pseudonyme, ou adresse e-mail complète : les e-mails sont chiffrés, une partie d'adresse ne se cherche pas."
+                  />
+                </span>
+              </>
+            }
+            tools={
+              <>
+                <SavedViewsMenu
+                  screen="ADMIN_USERS"
+                  current={{ ...table.view }}
+                  onApply={(state) => {
+                    const view = parseTableView(state, USER_FILTERS_SCHEMA);
+                    if (view !== null) {
+                      table.apply(view);
+                    }
+                    return view !== null;
+                  }}
+                />
+                <ColumnPicker
+                  columns={columns}
+                  visibleColumns={table.columns}
+                  onChange={table.setColumns}
+                />
+                <ExportCsvButton
+                  url={directory.exportUrl}
+                  fileName="comptes-floorlight.csv"
+                  itemLabels={{ one: "compte", other: "comptes" }}
+                />
+              </>
+            }
+          />
         }
       >
         <SelectField
@@ -355,7 +385,6 @@ export function UsersAccountsTab() {
               <EmptyState
                 title="Aucun compte ne correspond"
                 description="Retirez un filtre, ou invitez un collaborateur."
-                image="registre"
               />
             }
           />

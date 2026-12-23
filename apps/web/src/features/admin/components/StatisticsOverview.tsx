@@ -1,5 +1,10 @@
+import { ChartNoAxesColumn } from "lucide-react";
+
 import { formatDayIn } from "@/shared/i18n/format";
+import type { StatisticsResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
+import { Button } from "@/shared/ui/Button";
+import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { KpiCard } from "@/shared/ui/KpiCard";
@@ -17,6 +22,16 @@ import { RiskAlertsCard } from "./RiskAlertsCard";
 import { StatisticsFiltersBar } from "./StatisticsFiltersBar";
 import { TopInstrumentsCard } from "./TopInstrumentsCard";
 import { TradedAmountsCard } from "./TradedAmountsCard";
+
+/** Aucun client, aucun ordre, aucun rendement : les mêmes zéros ne se répètent pas de carte en carte. */
+function hasNoActivity(data: StatisticsResponse): boolean {
+  return (
+    data.activeClients.last30Days === 0 &&
+    data.topInstruments.length === 0 &&
+    data.days.every((day) => day.ordersPlaced === 0) &&
+    data.performance.every((bucket) => bucket.clients === 0)
+  );
+}
 
 const MILLISECONDS_PER_SECOND = 1000;
 const MILLISECONDS_PER_DAY = 86_400_000;
@@ -57,7 +72,29 @@ export function StatisticsOverview() {
           onRetry={statistics.retry}
         />
       )}
-      {data !== null && statistics.error === null && (
+      {data !== null && statistics.error === null && hasNoActivity(data) && (
+        <div data-primary>
+          <EmptyState
+            icon={ChartNoAxesColumn}
+            title="Aucune activité pour ces clients"
+            description={`Aucun client actif ni ordre passé sur ${String(data.days.length)} jours. Changez la période ou les clients comptés.`}
+            action={
+              statistics.population !== "ALL" && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    statistics.setPopulation("ALL");
+                  }}
+                >
+                  Compter tous les clients
+                </Button>
+              )
+            }
+          />
+        </div>
+      )}
+      {data !== null && statistics.error === null && !hasNoActivity(data) && (
         <div
           className={`flex flex-col gap-4 transition-opacity ${statistics.isRefreshing ? "opacity-60" : ""}`}
           aria-busy={statistics.isRefreshing}

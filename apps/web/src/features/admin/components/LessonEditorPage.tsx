@@ -158,6 +158,23 @@ export function LessonEditorPage() {
                   glossaryOptions={glossaryOptions}
                   initial={toFormValues(lesson)}
                   isNew={false}
+                  status={
+                    <>
+                      <span className="text-sm text-text-muted">
+                        {STATUS_LABELS[lesson.status]}
+                      </span>
+                      {lesson.status === "PUBLISHED" && (
+                        <ButtonLink
+                          to={lessonPath(lesson.slug)}
+                          variant="ghost"
+                          size="sm"
+                          icon={<Eye size={16} aria-hidden="true" />}
+                        >
+                          Aperçu
+                        </ButtonLink>
+                      )}
+                    </>
+                  }
                   isSaving={changes.isSaving}
                   problem={null}
                   onSubmit={(values) => {

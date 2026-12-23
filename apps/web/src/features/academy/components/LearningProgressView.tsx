@@ -152,7 +152,6 @@ export function LearningProgressView({
             <EmptyState
               title="Pas encore de compétence"
               description={wording.noSkill}
-              image="salle-de-lecture"
             />
           ) : (
             <ul className="flex flex-col gap-2">

@@ -150,7 +150,6 @@ export function AcademyPage() {
             <EmptyState
               title="Aucun parcours pour l'instant"
               description="Les parcours apparaissent ici dès qu'un formateur les publie."
-              image="salle-de-lecture"
             />
           )}
           {!isContentPending && courses !== null && courses.length > 0 && (

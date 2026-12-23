@@ -91,7 +91,6 @@ export function SettingsHistory() {
           <EmptyState
             title="Aucune modification"
             description="Les paramètres de simulation sont ceux de l'installation : aucun administrateur ne les a changés."
-            image="registre"
           />
         }
       />

@@ -148,6 +148,16 @@ export function RolePreviewPage() {
       <Tabs
         label="Rôle montré"
         value={role}
+        stickyTopClassName="top-0"
+        isAsideAlwaysShown
+        aside={
+          <p role="status" className="flex items-center gap-2 text-sm text-text">
+            <Eye size={16} aria-hidden="true" className="shrink-0 text-info-text" />
+            <span>
+              Rôle simulé : <span className="font-semibold">{ROLE_LABELS[role]}</span>
+            </span>
+          </p>
+        }
         onValueChange={(value) => {
           setParams({ [ROLE_PARAMETER]: value }, { replace: true });
         }}

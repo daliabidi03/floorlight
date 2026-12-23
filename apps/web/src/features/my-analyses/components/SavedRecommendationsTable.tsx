@@ -24,7 +24,6 @@ export function SavedRecommendationsTable({
       emptyState={
         <EmptyState
           isCompact
-          image="monnaies-romaines"
           title="Aucune recommandation"
           description="Demandez une proposition depuis un portefeuille : elle se retrouve ici."
           action={

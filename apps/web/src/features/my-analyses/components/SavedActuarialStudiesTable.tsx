@@ -17,7 +17,6 @@ export function SavedActuarialStudiesTable({ studies }: { studies: StudySummaryR
       emptyState={
         <EmptyState
           isCompact
-          image="machine-a-calculer"
           title="Aucune étude actuarielle"
           description="Tarifez un produit ou provisionnez un triangle : le résultat se retrouve ici."
           action={

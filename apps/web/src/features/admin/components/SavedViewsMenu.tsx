@@ -33,9 +33,9 @@ export function SavedViewsMenu({ screen, current, onApply }: SavedViewsMenuProps
   const saveProblem = savedViews.saveError === null ? null : toProblem(savedViews.saveError).detail;
   return (
     <Popover.Root modal open={isOpen} onOpenChange={setOpen}>
-      <Popover.Trigger className={buttonClassNames("secondary", "sm")}>
-        <Bookmark size={16} aria-hidden="true" />
-        Vues ({savedViews.views.length})
+      <Popover.Trigger title="Vues enregistrées" className={buttonClassNames("secondary", "sm")}>
+        <Bookmark size={18} aria-hidden="true" />
+        <span className="max-2xl:sr-only">Vues ({savedViews.views.length})</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

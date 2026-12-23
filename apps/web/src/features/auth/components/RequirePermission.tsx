@@ -60,7 +60,6 @@ export function RequirePermission({ permission, title, children }: RequirePermis
           purpose={`« ${title} » ne fait pas partie de votre rôle.`}
         />
         <EmptyState
-          image="chambre-forte-1967"
           title="Cet écran n'est pas ouvert à votre rôle"
           description="Votre tableau de bord mène à tout ce que votre rôle permet. Un administrateur peut changer votre rôle."
           action={<ButtonLink to="/dashboard">Retour à mon tableau de bord</ButtonLink>}

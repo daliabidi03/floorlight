@@ -51,14 +51,14 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("liste les comptes avec leur type, leurs rôles et leur état", async () => {
+  it("liste les comptes avec leur adresse, leurs rôles et leur état", async () => {
     platform();
     await renderAppAt("/admin/users");
 
     const table = await screen.findByRole("table", { name: "Comptes utilisateurs" });
     const clientRow = within(table).getByText("Trader (démo)").closest("tr");
     expect(clientRow).not.toBeNull();
-    expect(clientRow).toHaveTextContent("Client");
+    expect(clientRow).toHaveTextContent("trader@floorlight.test");
     expect(clientRow).toHaveTextContent("Apprenant");
     expect(clientRow).toHaveTextContent("verrouillé");
     expect(screen.getByText(/2 comptes/)).toBeInTheDocument();
@@ -130,8 +130,8 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
       "ascending",
     );
     await user.click(screen.getByRole("button", { name: /^Colonnes/ }));
-    await user.click(screen.getByRole("checkbox", { name: "E-mail" }));
-    expect(within(table).queryByRole("columnheader", { name: "E-mail" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "2FA" }));
+    expect(within(table).queryByRole("columnheader", { name: "2FA" })).not.toBeInTheDocument();
   });
 
   it("exporte en CSV toute la liste filtrée, rédigée par le serveur", async () => {
@@ -201,7 +201,7 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
       ).toBe(true);
     });
     expect(
-      within(await accountsTable()).queryByRole("columnheader", { name: "E-mail" }),
+      within(await accountsTable()).queryByRole("columnheader", { name: "2FA" }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Vues (2)" }));
     await user.click(await screen.findByRole("button", { name: "Ancienne vue" }));
@@ -216,7 +216,7 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
     await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
-    const dialog = await openAccount(/Trader \(démo\)/);
+    const dialog = await openAccount(/^Trader \(démo\)/);
     await user.click(within(dialog).getByRole("tab", { name: "Rôles" }));
     expect(within(dialog).getByRole("checkbox", { name: /Administrateur/ })).toBeDisabled();
     expect(within(dialog).getByRole("checkbox", { name: /Formateur/ })).toBeDisabled();
@@ -236,7 +236,7 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
     await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
-    const dialog = await openAccount(/Trader \(démo\)/);
+    const dialog = await openAccount(/^Trader \(démo\)/);
     await user.click(within(dialog).getByRole("button", { name: "Déverrouiller" }));
 
     await waitFor(() => {
@@ -256,7 +256,7 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
     await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
-    const dialog = await openAccount(/Trader \(démo\)/);
+    const dialog = await openAccount(/^Trader \(démo\)/);
     await user.click(within(dialog).getByRole("tab", { name: "Rôles" }));
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer les rôles" }));
 

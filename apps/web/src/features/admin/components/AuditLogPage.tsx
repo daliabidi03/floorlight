@@ -22,6 +22,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pagination } from "@/shared/ui/Pagination";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { TableToolbar } from "@/shared/ui/TableToolbar";
 import { TextField } from "@/shared/ui/TextField";
 
 import {
@@ -143,7 +144,8 @@ export function AuditLogPage() {
   ];
 
   const columns: AdminTableColumn<AuditLogEntryResponse>[] = [
-    { key: "id", header: "N°", isNumeric: true, isRequired: true, render: (entry) => entry.id },
+    { key: "action", header: "Événement", isRequired: true, render: (entry) => entry.actionLabel },
+    { key: "actor", header: "Acteur", render: actorOf },
     {
       key: "occurredAt",
       header: "Date",
@@ -155,8 +157,6 @@ export function AuditLogPage() {
         <span className="whitespace-nowrap">{formatDateTime(entry.occurredAt, timezone)}</span>
       ),
     },
-    { key: "action", header: "Action", render: (entry) => entry.actionLabel },
-    { key: "actor", header: "Acteur", render: actorOf },
     { key: "target", header: "Cible", render: targetOf },
     {
       key: "details",
@@ -169,6 +169,7 @@ export function AuditLogPage() {
         </span>
       ),
     },
+    { key: "id", header: "N°", isNumeric: true, render: (entry) => entry.id },
     {
       key: "hash",
       header: "Empreinte",
@@ -202,50 +203,54 @@ export function AuditLogPage() {
         <FilterPanel
           activeCount={chips.filter((chip) => chip.key !== "query").length}
           toolbar={
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-              <div className="flex items-end gap-1 lg:w-72 2xl:w-96">
-                <TextField
-                  label="Rechercher"
-                  type="search"
-                  value={filters.query}
-                  maxLength={100}
-                  onChange={(event) => {
-                    table.setFilters({ ...filters, query: event.target.value });
-                  }}
-                  placeholder="Action, acteur, cible…"
-                  className="min-w-0 flex-1"
-                />
-                <span className="pb-1.5">
-                  <CardHint
-                    title="la recherche du journal"
-                    text="Action, pseudonyme de l'acteur, détail, cible ou identifiant de corrélation."
+            <TableToolbar
+              search={
+                <>
+                  <TextField
+                    label="Rechercher"
+                    type="search"
+                    value={filters.query}
+                    maxLength={100}
+                    onChange={(event) => {
+                      table.setFilters({ ...filters, query: event.target.value });
+                    }}
+                    placeholder="Action, acteur, cible…"
+                    className="min-w-0 flex-1"
                   />
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
-                <SavedViewsMenu
-                  screen="ADMIN_AUDIT"
-                  current={{ ...table.view }}
-                  onApply={(state) => {
-                    const view = parseTableView(state, AUDIT_FILTERS_SCHEMA);
-                    if (view !== null) {
-                      table.apply(view);
-                    }
-                    return view !== null;
-                  }}
-                />
-                <ColumnPicker
-                  columns={columns}
-                  visibleColumns={table.columns}
-                  onChange={table.setColumns}
-                />
-                <ExportCsvButton
-                  url={audit.exportUrl}
-                  fileName="journal-d-audit-floorlight.csv"
-                  itemLabels={{ one: "ligne", other: "lignes" }}
-                />
-              </div>
-            </div>
+                  <span className="pb-1.5">
+                    <CardHint
+                      title="la recherche du journal"
+                      text="Action, pseudonyme de l'acteur, détail, cible ou identifiant de corrélation."
+                    />
+                  </span>
+                </>
+              }
+              tools={
+                <>
+                  <SavedViewsMenu
+                    screen="ADMIN_AUDIT"
+                    current={{ ...table.view }}
+                    onApply={(state) => {
+                      const view = parseTableView(state, AUDIT_FILTERS_SCHEMA);
+                      if (view !== null) {
+                        table.apply(view);
+                      }
+                      return view !== null;
+                    }}
+                  />
+                  <ColumnPicker
+                    columns={columns}
+                    visibleColumns={table.columns}
+                    onChange={table.setColumns}
+                  />
+                  <ExportCsvButton
+                    url={audit.exportUrl}
+                    fileName="journal-d-audit-floorlight.csv"
+                    itemLabels={{ one: "ligne", other: "lignes" }}
+                  />
+                </>
+              }
+            />
           }
         >
           <SelectField
@@ -322,7 +327,6 @@ export function AuditLogPage() {
                 <EmptyState
                   title="Aucune ligne"
                   description="Aucune opération ne correspond à ces filtres : élargissez la période ou retirez un filtre."
-                  image="registre"
                 />
               }
             />

@@ -17,7 +17,6 @@ export function SavedAgentRunsTable({ runs }: { runs: AgentRunSummaryResponse[] 
       emptyState={
         <EmptyState
           isCompact
-          image="ordinateur-ibm-704"
           title="Aucun entraînement"
           description="Entraînez l'agent sur un instrument : son journal se retrouve ici."
           action={

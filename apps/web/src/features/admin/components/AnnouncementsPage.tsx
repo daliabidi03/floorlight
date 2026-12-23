@@ -15,6 +15,7 @@ import { Notice } from "@/shared/ui/Notice";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { StatusPill } from "@/shared/ui/StatusPill";
 import { TextAreaField } from "@/shared/ui/TextAreaField";
 import { TextField } from "@/shared/ui/TextField";
 
@@ -119,14 +120,22 @@ export function AnnouncementsPage() {
         {history !== null && history.length > 0 && (
           <ul aria-label="Annonces envoyées" className="flex flex-col divide-y divide-border">
             {history.map((announcement) => (
-              <li key={announcement.id} className="flex flex-col gap-1 py-3">
+              <li key={announcement.id} className="flex flex-col gap-1.5 py-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <StatusPill tone="positive">Envoyée</StatusPill>
+                  <span className="text-xs text-text-muted">
+                    {audienceLabelOf(announcement.audience)} ·{" "}
+                    {formatNumber(announcement.recipients, 0)}{" "}
+                    {announcement.recipients === 1 ? "destinataire" : "destinataires"}
+                  </span>
+                  <time
+                    dateTime={announcement.sentAt}
+                    className="ml-auto font-numeric text-xs text-text-muted"
+                  >
+                    {formatDateTime(announcement.sentAt)}
+                  </time>
+                </div>
                 <p className="font-medium">{announcement.title}</p>
-                <p className="text-xs text-text-muted">
-                  {audienceLabelOf(announcement.audience)} ·{" "}
-                  {formatNumber(announcement.recipients, 0)}{" "}
-                  {announcement.recipients === 1 ? "destinataire" : "destinataires"} ·{" "}
-                  {formatDateTime(announcement.sentAt)}
-                </p>
                 <p className="text-sm whitespace-pre-line text-text-muted">{announcement.body}</p>
               </li>
             ))}

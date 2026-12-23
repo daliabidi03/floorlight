@@ -22765,6 +22765,38 @@
             "title": "Runcount",
             "description": "Parties jouées, en cours ou terminées"
           },
+          "shockAsset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shockasset",
+            "description": "L'actif qui perd le plus en une phase ; vide pour une crise réelle"
+          },
+          "shockMove": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shockmove",
+            "description": "Son mouvement sur cette phase (-0.30 = -30 %)"
+          },
+          "assetNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assetnames",
+            "description": "La portée : les actifs du scénario"
+          },
           "definition": {
             "$ref": "#/components/schemas/ScenarioDefinitionSchema-Output"
           }
@@ -22779,6 +22811,9 @@
           "isHistorical",
           "updatedAt",
           "runCount",
+          "shockAsset",
+          "shockMove",
+          "assetNames",
           "definition"
         ],
         "title": "AdminScenarioResponse"
@@ -22819,6 +22854,38 @@
             "type": "integer",
             "title": "Runcount",
             "description": "Parties jouées, en cours ou terminées"
+          },
+          "shockAsset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shockasset",
+            "description": "L'actif qui perd le plus en une phase ; vide pour une crise réelle"
+          },
+          "shockMove": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shockmove",
+            "description": "Son mouvement sur cette phase (-0.30 = -30 %)"
+          },
+          "assetNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assetnames",
+            "description": "La portée : les actifs du scénario"
           }
         },
         "type": "object",
@@ -22830,7 +22897,10 @@
           "isArchived",
           "isHistorical",
           "updatedAt",
-          "runCount"
+          "runCount",
+          "shockAsset",
+          "shockMove",
+          "assetNames"
         ],
         "title": "AdminScenarioSummaryResponse"
       },

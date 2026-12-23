@@ -37,20 +37,27 @@ export function TrendTrainingCard() {
           }
         }}
       >
-        <InstrumentChoice
-          symbol={symbol}
-          onChoose={setSymbol}
-          assetClasses={ALL_CLASSES}
-          loadsOnOpen
-          searchTitle="Choisir l'instrument à modéliser"
-          emptyMessage="Aucun instrument ne correspond. Essayez un symbole (KO) ou un nom."
-        />
-        <p className="text-sm text-text-muted">
-          <TermLabel label="Validation walk-forward" code="walk-forward" /> : le modèle ne voit
-          jamais les séances qu&apos;il prédit. Une à trois minutes.
-        </p>
-        <div>
-          <Button type="submit" disabled={symbol === "" || isStarting || isRunning}>
+        <div className="max-w-md">
+          <InstrumentChoice
+            symbol={symbol}
+            onChoose={setSymbol}
+            assetClasses={ALL_CLASSES}
+            loadsOnOpen
+            searchTitle="Choisir l'instrument à modéliser"
+            emptyMessage="Aucun instrument ne correspond. Essayez un symbole (KO) ou un nom."
+          />
+        </div>
+        {/* L'explication à côté de l'action qu'elle éclaire */}
+        <div className="flex flex-col gap-x-4 gap-y-2 md:flex-row-reverse md:items-center md:justify-end">
+          <p className="text-sm text-text-muted">
+            <TermLabel label="Validation walk-forward" code="walk-forward" /> : le modèle ne voit
+            jamais les séances qu&apos;il prédit. Une à trois minutes.
+          </p>
+          <Button
+            className="self-start"
+            type="submit"
+            disabled={symbol === "" || isStarting || isRunning}
+          >
             {isStarting ? "Envoi…" : "Lancer l'entraînement"}
           </Button>
         </div>

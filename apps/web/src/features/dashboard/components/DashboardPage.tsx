@@ -19,6 +19,7 @@ import type { WidgetCode } from "../utils/dashboard-layout";
 import { dashboardRoleOf, firstNameOf } from "../utils/dashboard-role";
 import { quickActionsOf, ROLE_PURPOSES, ROLE_SPACES } from "../utils/role-dashboards";
 import { AdminBriefing } from "./AdminBriefing";
+import { AdminStatusStrip } from "./AdminStatusStrip";
 import { AdminOverview } from "./AdminOverview";
 import { AnalystDashboard } from "./AnalystDashboard";
 import { CommandPost } from "./CommandPost";
@@ -157,7 +158,8 @@ export function DashboardPage() {
   // Le contenu propre au rôle : ouvert dans la vue détaillée, replié au Command Center
   const roleSpace = isSupervisor ? (
     <>
-      <AdminBriefing />
+      {/* Au Command Center, la bande d'état le dit déjà, avant les marchés */}
+      {isDetailed && <AdminBriefing />}
       <AdminOverview />
       <RolePreviewLinks />
     </>
@@ -249,6 +251,7 @@ export function DashboardPage() {
         </PageSectionContext.Provider>
         {!isDetailed && (
           <>
+            {isSupervisor && <AdminStatusStrip />}
             <CommandCenterView
               role={role}
               roleContent={

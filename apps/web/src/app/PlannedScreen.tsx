@@ -13,7 +13,6 @@ export function PlannedScreen({ screen }: { screen: Screen }) {
     <div className="flex flex-col gap-6">
       <PageHeader title={screen.title} description={screen.description} />
       <EmptyState
-        image="telescripteur"
         title="Écran en préparation"
         description="Cet écran n'est pas encore ouvert : il arrive dans une prochaine étape du projet. En attendant, suivez les marchés en direct."
         action={

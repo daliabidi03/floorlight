@@ -300,7 +300,6 @@ export function MarginsPanel() {
     return (
       <Card title="Mesurer la marge">
         <EmptyState
-          image="monnaies-romaines"
           title="Il faut un tarif et un produit"
           description="Entraînez un tarif, et créez un produit automobile en euros."
         />

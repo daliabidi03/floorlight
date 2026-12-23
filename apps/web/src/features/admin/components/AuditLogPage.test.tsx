@@ -47,12 +47,13 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
     platform({});
     await renderAppAt("/admin/audit-log");
 
-    const row = (await screen.findByText("Rôles modifiés", { selector: "td" })).closest("tr");
+    const row = (await screen.findByRole("button", { name: "Rôles modifiés" })).closest("tr");
     // Le rôle après le nom, sans parenthèses doublées ; les rôles en français (EXT-242)
     expect(row).toHaveTextContent("Admin (démo) · Administrateur");
     expect(row).toHaveTextContent("Trader (démo)");
     expect(row).toHaveTextContent("Avant : Apprenant");
-    expect(row).toHaveTextContent("abababababab…");
+    // L'empreinte et le numéro sont dans le détail de la ligne
+    expect(row).not.toHaveTextContent("abababababab…");
     expect(row).not.toHaveTextContent("@");
   });
 
@@ -78,7 +79,7 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
     );
     await renderAppAt("/admin/audit-log");
 
-    const row = (await screen.findByText("Seuil de stress modifié", { selector: "td" })).closest(
+    const row = (await screen.findByRole("button", { name: "Seuil de stress modifié" })).closest(
       "tr",
     );
     expect(row).toHaveTextContent("Analyste (démo)");
@@ -114,7 +115,7 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
       // Les plus récentes d'abord par défaut ; un clic sur « Date » donne les plus anciennes
       expect(urls.some((url) => url.includes("direction=ASC"))).toBe(true);
     });
-    await user.click(within(table).getByRole("button", { name: "42" }));
+    await user.click(within(table).getByRole("button", { name: "Rôles modifiés" }));
     const panel = await screen.findByRole("dialog", { name: "Ligne n° 42" });
     expect(panel).toHaveTextContent("ab".repeat(32));
     expect(panel).toHaveTextContent("0".repeat(64));

@@ -152,7 +152,6 @@ export function CompetitionsSection({
             </div>
           ) : competitions.length === 0 ? (
             <EmptyState
-              image="joueurs-d-echecs"
               title="Aucun concours pour l'instant"
               description={
                 canManage

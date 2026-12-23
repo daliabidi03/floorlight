@@ -8,6 +8,7 @@ Phase 1 (5 séances) : A +10 %, soit 110 ; phase 2 (5 séances) : A -20 %, soit 
 import json
 import math
 from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from app.domain.instrument import AssetClass
 from app.domain.scenarios.debrief import debrief_of, reference_values
 from app.domain.scenarios.definition import (
     AssetMove,
+    HistoricalReplay,
     Objective,
     ObjectiveKind,
     Phase,
@@ -88,6 +90,20 @@ def play_to_the_end(state: RunState, target: Scenario = HAND) -> RunState:
     while state.step < target.session_count:
         state = advance(state, target, CLOSES, PARAMETERS, 5)
     return state
+
+
+class TestWorstMove:
+    """Le choc montré à l'administrateur (audit du 23/12/2026)."""
+
+    def test_is_the_deepest_fall_of_a_phase(self) -> None:
+        assert HAND.worst_move == (HAND.assets[0], -0.20)
+
+    def test_is_empty_when_nothing_falls(self) -> None:
+        assert scenario(phases=(HAND.phases[0], HAND.phases[0])).worst_move is None
+
+    def test_a_real_crisis_has_no_shock_of_ours(self) -> None:
+        history = HistoricalReplay(date(2020, 2, 19), date(2020, 3, 4), {"A": "SPY", "B": "TLT"})
+        assert scenario(history=history).worst_move is None
 
 
 class TestDefinition:

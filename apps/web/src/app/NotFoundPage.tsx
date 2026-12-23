@@ -17,7 +17,6 @@ export function NotFoundPage() {
         <PurposeLine purpose={NOT_FOUND_PURPOSE} image={null} />
       </header>
       <EmptyState
-        image="carte-du-monde-1689"
         title="Cette adresse n'existe pas"
         description="Elle est mal écrite, ou la page a changé de place."
         action={<ButtonLink to="/">Revenir à l'accueil</ButtonLink>}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { formatDateTime } from "@/shared/i18n/format";
 import { Button } from "@/shared/ui/Button";
@@ -8,7 +8,9 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { FilterPills } from "@/shared/ui/FilterPills";
 import { Notice } from "@/shared/ui/Notice";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { TableToolbar } from "@/shared/ui/TableToolbar";
 import { TextField } from "@/shared/ui/TextField";
 
 import { useAdminResults } from "../hooks/useAdminResults";
@@ -17,6 +19,9 @@ import {
   RESULT_MODULES,
   type ResultModule,
   type ResultRow,
+  RESULT_PERIODS,
+  type ResultPeriod,
+  periodStart,
   resultKey,
 } from "../utils/admin-results";
 
@@ -29,7 +34,11 @@ export function ResultsPage() {
   const [query, setQuery] = useState("");
   const [moduleChoice, setModuleChoice] = useState<ResultModule | null>(null);
   const { rows, missing, isLoading, retry } = useAdminResults(query);
-  const shown = rows.filter((row) => moduleChoice === null || row.module === moduleChoice);
+  const [period, setPeriod] = useState<ResultPeriod>("all");
+  // Le début de la période ne bouge qu'avec le choix : la liste ne change pas toute seule
+  const start = useMemo(() => periodStart(period, new Date()), [period]);
+  const inPeriod = rows.filter((row) => start === null || row.createdAt >= start);
+  const shown = inPeriod.filter((row) => moduleChoice === null || row.module === moduleChoice);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -50,25 +59,36 @@ export function ResultsPage() {
       <div className="min-w-0" data-primary>
         <Card>
           <div className="mb-4 flex flex-col gap-4">
-            <div className="max-w-sm">
-              <TextField
-                label="Chercher un résultat"
-                placeholder="KO, Récession, Tarif…"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                }}
-              />
-            </div>
+            <TableToolbar
+              search={
+                <TextField
+                  label="Chercher un résultat"
+                  placeholder="KO, Récession, Tarif…"
+                  value={query}
+                  className="min-w-0 flex-1"
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                  }}
+                />
+              }
+              filters={
+                <SegmentedControl
+                  label="Période"
+                  value={period}
+                  options={RESULT_PERIODS}
+                  onChange={setPeriod}
+                />
+              }
+            />
             <FilterPills<ResultModule>
               label="Module"
               value={moduleChoice}
               onChange={setModuleChoice}
-              allOption={{ label: "Tous", count: rows.length }}
+              allOption={{ label: "Tous", count: inPeriod.length }}
               options={RESULT_MODULES.map((value) => ({
                 value,
                 label: value,
-                count: rows.filter((row) => row.module === value).length,
+                count: inPeriod.filter((row) => row.module === value).length,
               }))}
             />
           </div>
@@ -84,7 +104,6 @@ export function ResultsPage() {
               pageSize={20}
               emptyState={
                 <EmptyState
-                  image="registre"
                   title="Aucun résultat"
                   description="Rien ne correspond : essayez un autre mot, ou un autre module."
                 />
@@ -93,9 +112,20 @@ export function ResultsPage() {
                 {
                   key: "name",
                   header: "Résultat",
-                  render: (row) => row.name,
+                  render: (row) => <span className="font-medium">{row.name}</span>,
                   sortValue: (row) => row.name,
                   csvValue: (row) => row.name,
+                },
+                {
+                  key: "date",
+                  header: "Calculé le",
+                  render: (row) => (
+                    <span className="font-numeric whitespace-nowrap">
+                      {formatDateTime(row.createdAt)}
+                    </span>
+                  ),
+                  sortValue: (row) => row.createdAt,
+                  csvValue: (row) => row.createdAt,
                 },
                 {
                   key: "kind",
@@ -116,13 +146,6 @@ export function ResultsPage() {
                   render: ownerText,
                   sortValue: ownerText,
                   csvValue: ownerText,
-                },
-                {
-                  key: "date",
-                  header: "Calculé le",
-                  render: (row) => formatDateTime(row.createdAt),
-                  sortValue: (row) => row.createdAt,
-                  csvValue: (row) => row.createdAt,
                 },
               ]}
             />
