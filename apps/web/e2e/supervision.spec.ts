@@ -81,7 +81,9 @@ test.describe("Supervision sur la plateforme démarrée (task up)", ADMIN_ACCOUN
       release();
       await expect(page.getByText(/les 4 services répondent/)).toBeVisible();
       const after = await cards();
-      expect(after.map((top, index) => Math.abs(top - before[index]!))).toEqual([0, 0, 0, 0]);
+      expect(after.map((top, index) => Math.abs(top - (before[index] ?? Number.NaN)))).toEqual([
+        0, 0, 0, 0,
+      ]);
     } finally {
       release();
       await page.getByRole("button", { name: /Mon compte/ }).click();
