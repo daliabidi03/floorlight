@@ -334,7 +334,8 @@ export function LearnersPage() {
           )}
         </div>
         <p aria-live="polite" className="text-sm text-text">
-          {isFallback && "Aucun client réel pour le moment : voici les comptes de démonstration. "}
+          {isFallback &&
+            "Aucun client réel pour le moment : voici les comptes de démonstration et d'essai. "}
           {learners === null
             ? "Chargement…"
             : `${formatNumber(shown.length, 0)} ${shown.length > 1 ? "apprenants affichés" : "apprenant affiché"}${isFiltered ? ` sur ${formatNumber(learners.length, 0)}` : ""}${includeTrialAccounts ? "" : ", hors démos et essais"}, le plus récemment actif en tête ; l'export reprend ces lignes.`}

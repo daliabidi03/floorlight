@@ -23,7 +23,10 @@ export function ChallengeCard({ challenge }: { challenge: ChallengeResponse }) {
           </p>
         </div>
       </div>
-      <BriefText title={challenge.title} text={challenge.description} className="text-sm" />
+      {/* Un défi réussi ne redit pas sa consigne : ce qui reste à faire passe devant (EXT-244) */}
+      {!challenge.isCompleted && (
+        <BriefText title={challenge.title} text={challenge.description} className="text-sm" />
+      )}
       <div className="mt-auto flex flex-col gap-1">
         <div
           role="progressbar"

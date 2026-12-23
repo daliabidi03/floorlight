@@ -45,7 +45,7 @@ describe("Concours privés entre amis (EXT-244)", () => {
         return jsonResponse(201, PRIVATE_COMPETITION);
       },
     });
-    await user.click(within(panel).getByRole("button", { name: "Créer un concours privé" }));
+    await user.click(within(panel).getByRole("button", { name: "Créer un concours" }));
     await user.click(screen.getByRole("button", { name: "Créer et obtenir le code" }));
     expect(await screen.findByText("Titre : à remplir.")).toBeInTheDocument();
     await user.type(screen.getByLabelText("Titre"), "Entre amis");

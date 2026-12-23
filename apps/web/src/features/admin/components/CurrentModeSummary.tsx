@@ -11,7 +11,7 @@ const MODE_DETAILS: Record<MarketMode, string> = {
   SIMULATED: "Modèles GBM, Merton et Vasicek, au rythme des séances.",
   HISTORICAL_REPLAY: "Ouverture, extrêmes et clôture réels, rejoués depuis une date choisie.",
   REAL_DELAYED:
-    "Yahoo Finance et BCT ; obligations calculées sur les courbes officielles ; BTA et TUNINDEX simulés. Une source muette repasse au Simulé.",
+    "Yahoo Finance et BCT. Obligations calculées sur les courbes officielles. BTA et TUNINDEX simulés. Une source muette repasse au Simulé.",
 };
 
 /**

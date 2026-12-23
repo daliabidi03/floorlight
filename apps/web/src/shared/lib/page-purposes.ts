@@ -44,7 +44,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/my-analyses": "Retrouvez, consultez et exportez vos travaux d'analyse.",
   // Apprendre
   "/academy": "Apprendre la finance de marché, leçon par leçon.",
-  "/academy/lessons/:slug": "Lire, manipuler, puis répondre au quiz.",
+  "/academy/lessons/:slug": "Lire, manipuler, répondre.",
   "/academy/evaluations/:level": "Vérifier vos acquis sur tout un parcours.",
   "/academy/progress": "Voir vos leçons validées, vos scores et vos compétences.",
   "/academy/scenarios": "Jouer une crise de marché et voir comment vous réagissez.",

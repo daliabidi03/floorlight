@@ -514,10 +514,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     );
     await renderAppAt("/trade?symbol=KO");
     const user = userEvent.setup();
-    await user.selectOptions(
-      await screen.findByLabelText("Un clic sur le graphique sert à"),
-      pending.id,
-    );
+    await user.selectOptions(await screen.findByLabelText("Clic au graphique"), pending.id);
     expect(currentChart().series[0]?.priceLines).toMatchObject([{ price: 90, title: "Achat 10" }]);
     act(() => {
       currentChart().click(89.5);

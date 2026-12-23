@@ -142,7 +142,11 @@ for (const viewport of VIEWPORTS) {
         await expect(page.getByRole("heading", { level: 1, name: "Erreur" })).toHaveCount(0);
         const loadedTable = TABLES_LOADED_AFTER_TITLE[path];
         if (loadedTable !== undefined) {
-          await expect(page.getByRole("table", { name: loadedTable })).toBeVisible();
+          // Au téléphone, certaines listes deviennent des cartes du même nom (EXT-244)
+          const cards = page.getByRole("list", { name: loadedTable, exact: true });
+          await expect(
+            page.getByRole("table", { name: loadedTable }).or(cards).first(),
+          ).toBeVisible();
         }
         if (path === "/dashboard") {
           // Le Command Center (EXT-243) : mesuré une fois ses zones arrivées

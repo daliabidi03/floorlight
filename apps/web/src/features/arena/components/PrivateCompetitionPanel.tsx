@@ -62,7 +62,7 @@ export function PrivateCompetitionPanel() {
             setIsCreating(true);
           }}
         >
-          Créer un concours privé
+          Créer un concours
         </Button>
       </div>
       {isCreating && (

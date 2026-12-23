@@ -85,7 +85,7 @@ describe("Paramètres de simulation : mode et rejeu (ADM-06)", () => {
     // Le détail des sources est dans le panneau voisin, à côté du choix
     // Les obligations y sont calculées sur les courbes officielles, pas simulées (EXT-241, V-38)
     expect(screen.getByRole("list", { name: "D'où viennent les prix" })).toHaveTextContent(
-      /Yahoo Finance et BCT ; obligations calculées sur les courbes officielles ; BTA et TUNINDEX simulés. Une source muette repasse au Simulé/,
+      /Yahoo Finance et BCT. Obligations calculées sur les courbes officielles. BTA et TUNINDEX simulés. Une source muette repasse au Simulé/,
     );
     expect(screen.queryByLabelText("Vitesse du rejeu")).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Mode et rejeu" })).toHaveAttribute(

@@ -24,7 +24,7 @@ export function ChartOrderTools({
     <div className="mb-2 flex flex-wrap items-end gap-x-4 gap-y-2">
       {orders.length > 0 && (
         <SelectField
-          label="Un clic sur le graphique sert à"
+          label="Clic au graphique"
           value={target}
           options={[
             { value: NEW_ORDER, label: "préparer un nouvel ordre" },

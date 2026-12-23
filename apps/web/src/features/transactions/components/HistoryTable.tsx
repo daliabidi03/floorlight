@@ -103,10 +103,7 @@ export function HistoryTable({
         <>
           <span className="block whitespace-nowrap">{ORDER_TYPE_LABELS[item.orderType]}</span>
           {item.source !== "MANUAL" && (
-            <span
-              className="block max-w-24 truncate text-xs text-text-muted"
-              title={SOURCE_LABELS[item.source]}
-            >
+            <span className="block max-w-32 text-xs whitespace-normal text-text-muted">
               {SOURCE_LABELS[item.source]}
             </span>
           )}
