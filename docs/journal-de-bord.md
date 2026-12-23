@@ -13,7 +13,9 @@
 - 34 captures relues à 1 366 × 768. L'état vide de « Stress tests publiés » tient sur une ligne ; le seuil des écrans bas passe de 740 à 800 px (fiche AAPL, Agent IA). [Jury](audit/ext243/jury.md)
 - Web : 2 043 tests, lint, types et format réussis.
 
-**Prochaine étape** : lire la CI de la PR 124, puis décider de la fusion dans `main`.
+- La CI a ensuite lancé les parcours d'interface : textes et libellés ramenés sous les budgets (Marchés, fiche, Portefeuilles, Académie, Salle des jeux, administration). Il reste 3 échecs sur 476, propres à Linux : 2 comparaisons au pixel sans référence Linux et un débordement d'un pixel de `/portfolios` à 320 px.
+
+**Prochaine étape** : traiter ces 3 échecs, puis décider de la fusion dans `main`.
 
 **Problèmes ouverts** : notation complète des quatre critères par le jury ; rendu de « Stress tests publiés » avec des publications ; l'image locale déployée ne contient pas encore ces retouches.
 
