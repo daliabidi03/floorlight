@@ -5,6 +5,20 @@
 
 ---
 
+## 23/12/2026 — EXT-243, CI, série intégrale et proportions à 1 366 × 768
+
+**Fait**
+- CI réparée : deux tests d'`infra/ci` suivaient un script et un fichier de test déplacés ; une assertion non nulle, deux fichiers mal formatés et un test de stress testing antérieur au repli de la configuration.
+- Série intégrale sur la pile isolée : 313 réussites, 2 échecs de parcours, 8 non lancés. Les 2 parcours corrigés et les 8 de `request-budget` réussissent au rejeu. [Résultats](audit/ext243/serie-finale-2026-12-23/README.md)
+- 34 captures relues à 1 366 × 768. L'état vide de « Stress tests publiés » tient sur une ligne ; le seuil des écrans bas passe de 740 à 800 px (fiche AAPL, Agent IA). [Jury](audit/ext243/jury.md)
+- Web : 2 043 tests, lint, types et format réussis.
+
+**Prochaine étape** : lire la CI de la PR 124, puis décider de la fusion dans `main`.
+
+**Problèmes ouverts** : notation complète des quatre critères par le jury ; rendu de « Stress tests publiés » avec des publications ; l'image locale déployée ne contient pas encore ces retouches.
+
+---
+
 ## 22/12/2026 — EXT-243, tableaux de bord et listes métiers
 
 - Les volets métiers remontent, le Radar gagne une colonne et la frise du Pouls se déplie à la demande. Le graphe de portefeuille tient intégralement à 1 280 × 720 et la synthèse des positions ne défile plus horizontalement. Les filtres du registre sont lisibles, le détail reste accessible. Les actions des produits d’assurance tiennent en largeur. Le bouton de backtest se termine à 683 px.

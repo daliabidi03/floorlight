@@ -137,9 +137,9 @@ Branche `integration/ext243-reprise`, commit de code `50b62429` (avant la prése
 |---|---|
 | Audit responsive | Les reproductions Portefeuilles, Actuariat, ticket d’ordre et Supervision passent. L’audit global passe 5/5 sur l’image finale avec les parcours aux quatre largeurs. |
 | Lighthouse | Les quatre pages remesurées le 20/12 atteignent les seuils. Les résultats antérieurs restent disponibles pour les routes préservées. |
-| Jury et densité | 31/31 tiennent en deux écrans à 1 366 × 768. Stress testing et Supervision atteignent 8 sur chacun des quatre critères lors de la relecture du 20/12. D’autres vues gardent des écarts de proportions à 1 280 × 720. |
-| Livraison et série finale | L’image du 20/12 a passé le contrôle de santé des 20 services et la connexion, la navigation et la déconnexion des quatre rôles. La série intégrale réussit d’un seul tenant sur la même image dans la pile isolée. |
-| Intégration | La branche locale est conservée. La fusion dans `main` et le push demandent une autorisation séparée. Les minutes CI GitHub Actions restent épuisées selon ADR-032. |
+| Jury et densité | 31/31 tiennent en deux écrans à 1 366 × 768. Le 23/12, les écarts de proportions relevés sur captures à cette taille sont corrigés (Stress tests publiés, fiche AAPL, Agent IA). La notation complète des quatre critères reste à faire. |
+| Livraison et série finale | Série du 23/12 sur la pile isolée : 313 réussites, puis les 2 parcours corrigés et les 8 non lancés réussissent au rejeu ([résultats](../audit/ext243/serie-finale-2026-12-23/README.md)). Les retouches d'interface du 23/12 ne sont pas encore dans l'image déployée. |
+| Intégration | La branche est poussée (PR 124) et la CI GitHub Actions s'exécute de nouveau. La fusion dans `main` demande une autorisation séparée. |
 
 ## Lecture frontend
 

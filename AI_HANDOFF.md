@@ -6,6 +6,12 @@
 >
 > Dernière mise à jour le 23/12/2026.
 
+## Reprise du 23/12 — CI, série intégrale, proportions
+
+- Branche `integration/ext243-reprise` poussée (PR 124). Ne rien fusionner dans `main` sans accord.
+- Série intégrale terminée et pile habituelle restaurée ; aucun programme de test ne tourne plus. [Résultats](docs/audit/ext243/serie-finale-2026-12-23/README.md)
+- Proportions à 1 366 × 768 corrigées ([jury](docs/audit/ext243/jury.md)). Reste : notation complète par le jury, « Stress tests publiés » avec des publications, reconstruction de l'image locale.
+
 ## Reprise du 22/12 — tableaux de bord, listes métiers et validation isolée
 
 - L’image de livraison corrige le Pouls et le Radar, la synthèse des positions, le registre, les produits d’assurance et le lancement du backtest. Sept vues remesurées à six tailles, sans débordement horizontal de page. Axe sans violation relevée sur les sept vues à 1 280 × 720. Les 74 tests du premier lot et les 43 du dernier passent, ainsi que TypeScript et ESLint ciblé.
