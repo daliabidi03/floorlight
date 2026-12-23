@@ -45,7 +45,6 @@ export function NotificationsPage() {
           </Button>
         }
       />
-      <MarketRadarCard />
       <Card>
         <div className="mb-4 flex flex-wrap items-end gap-4">
           <div className="w-full sm:w-64">
@@ -100,6 +99,8 @@ export function NotificationsPage() {
           </>
         )}
       </Card>
+      {/* Ce qui attend une lecture d'abord ; le Radar du marché ensuite (audit de design) */}
+      <MarketRadarCard />
     </div>
   );
 }

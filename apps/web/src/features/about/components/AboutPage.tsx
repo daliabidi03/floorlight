@@ -6,6 +6,7 @@ import { ARCHIVE_IMAGES, archiveImageUrl } from "@/shared/lib/archive-images";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { SectionNav } from "@/shared/ui/SectionNav";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePlatformInfo } from "../hooks/usePlatformInfo";
@@ -23,6 +24,12 @@ const PEOPLE: { name: string; role: string; initials: string }[] = [
   { name: "Mme Shema Essaddi", role: "Encadrante", initials: "SE" },
   { name: "M. Mustapha Trabelsi", role: "Encadrant", initials: "MT" },
 ];
+
+const SECTIONS = [
+  { id: "le-projet", title: "Le projet" },
+  { id: "les-personnes", title: "Les personnes" },
+  { id: "technologies", title: "Les technologies" },
+] as const;
 
 /** Le site officiel de l'école (consulté le 13/11/2026). */
 const ESPRIT_URL = "https://esprit.tn";
@@ -87,6 +94,8 @@ export function AboutPage() {
         title="À propos de Floorlight"
         description="Une salle de marché simulée, sur le web, pour apprendre sans risquer d'argent réel."
       />
+
+      <SectionNav label="Sommaire d'À propos" sections={SECTIONS} topClassName="top-16" />
 
       <AboutSection id="le-projet" title="Le projet">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center">

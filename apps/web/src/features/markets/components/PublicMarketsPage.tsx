@@ -81,12 +81,9 @@ export function PublicMarketsPage() {
           </>
         }
         actions={
-          <>
-            <ButtonLink to="/markets/places" variant="ghost">
-              Places du monde
-            </ButtonLink>
-            <ButtonLink to="/register">Commencer gratuitement</ButtonLink>
-          </>
+          <ButtonLink to="/markets/places" variant="ghost">
+            Places du monde
+          </ButtonLink>
         }
       />
 
@@ -106,7 +103,7 @@ export function PublicMarketsPage() {
           aria-label="Filtres des instruments"
           className="glass-bar flex flex-col gap-2 rounded-card border border-border p-2 lg:flex-row lg:flex-wrap lg:items-center"
         >
-          <label className="relative block lg:w-56 lg:shrink-0">
+          <label className="relative block lg:basis-full">
             <span className="sr-only">Rechercher un instrument</span>
             <Search
               size={16}
@@ -121,7 +118,7 @@ export function PublicMarketsPage() {
               onChange={(event) => {
                 show({ ...query, text: event.target.value });
               }}
-              className="min-h-11 w-full rounded-field border border-border bg-surface-1 pr-3 pl-9 text-sm text-text placeholder:text-text-muted"
+              className="min-h-12 w-full rounded-field border border-border bg-surface-1 pr-3 pl-9 text-base text-text placeholder:text-text-muted"
             />
           </label>
           <div className="min-w-0 flex-1">

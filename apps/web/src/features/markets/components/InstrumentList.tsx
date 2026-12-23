@@ -134,7 +134,7 @@ const InstrumentRow = memo(function InstrumentRow({
           logoUrl={instrument.logoUrl}
           name={instrument.name}
           symbol={instrument.symbol}
-          size="inline"
+          size="row"
           isPaced
         />
         {/* Sur une ligne dès que la liste a la place : le nom, puis le symbole */}

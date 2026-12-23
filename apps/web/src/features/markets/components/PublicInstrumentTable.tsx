@@ -14,6 +14,7 @@ import { ariaSortOf, type CatalogueSort } from "../utils/catalogue-query";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
 import { formatPrice } from "../utils/price-format";
 import { changeRatioOf, QUOTE_SOURCE_BADGES } from "../utils/public-quote";
+import { InstrumentLogo } from "./InstrumentLogo";
 import { NonTradableBadge } from "./NonTradableBadge";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { SortHeader } from "./SortHeader";
@@ -126,8 +127,14 @@ export function PublicInstrumentTable({
                 <th scope="row" className="py-3 pr-4 text-left font-normal">
                   <Link
                     to={`/markets/${instrument.symbol}`}
-                    className="font-medium text-text hover:text-accent-text"
+                    className="inline-flex items-center gap-2 font-medium text-text hover:text-accent-text"
                   >
+                    <InstrumentLogo
+                      logoUrl={instrument.logoUrl}
+                      name={instrument.name}
+                      symbol={instrument.symbol}
+                      size="row"
+                    />
                     {instrument.name}
                   </Link>
                   <span className="mt-0.5 flex items-center gap-2">

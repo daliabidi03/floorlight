@@ -8,8 +8,15 @@ import { CreditsSection } from "./CreditsSection";
 import { DataNatures } from "./DataNatures";
 import { MethodList } from "./MethodList";
 import { SourceGroupSection } from "./SourceGroupSection";
+import { SectionNav } from "@/shared/ui/SectionNav";
 import { PageHeader } from "@/shared/ui/PageHeader";
 
+const SECTIONS = [
+  { id: "natures", title: "Les badges" },
+  { id: "sources", title: "Les sources" },
+  { id: "methodes", title: "Les méthodes" },
+  { id: "credits", title: "Les crédits" },
+] as const;
 const SKELETON_GROUPS = 3;
 
 /**
@@ -25,6 +32,8 @@ export function SourcesPage() {
   return (
     <div className="public-frame flex flex-col gap-16 py-12 md:py-16">
       <PageHeader title="Sources et méthodologie" />
+
+      <SectionNav label="Sommaire des sources" sections={SECTIONS} topClassName="top-16" />
 
       <DataNatures />
 

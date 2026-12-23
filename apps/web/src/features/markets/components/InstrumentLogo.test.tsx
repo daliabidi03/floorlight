@@ -16,7 +16,7 @@ describe("petite image d'un instrument (EXT-65)", () => {
 
     const image = container.querySelector("img");
     expect(image).toHaveAttribute("src", "/api/v1/market/public/logos/KO");
-    expect(image).toHaveAttribute("width", "32");
+    expect(image).toHaveAttribute("width", "24");
     expect(image).toHaveAttribute("loading", "lazy");
   });
 

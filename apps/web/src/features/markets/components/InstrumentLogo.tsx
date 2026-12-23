@@ -4,12 +4,13 @@ import { classNames } from "@/shared/lib/class-names";
 import { Monogram } from "@/shared/ui/Monogram";
 
 import { useLogoTurn } from "../hooks/useLogoTurn";
+import { measureLogoScale } from "../utils/logo-fit";
 import { LOGO_SIZES, type LogoSize } from "../utils/logo-sizes";
 import { monogramOf } from "../utils/monogram";
 
 /**
  * La petite image d'un instrument (EXT-65) : logo de la société, drapeau ou matière première,
- * servie par Floorlight (jamais par Wikimedia depuis le navigateur), en carré qui remplit le rond ;
+ * servie par Floorlight (jamais par Wikimedia depuis le navigateur), agrandie selon sa forme ;
  * sans image, une pastille à initiales, jamais un vide. Décorative : le nom est écrit à côté.
  * Taille réservée, rien ne bouge.
  */
@@ -33,6 +34,7 @@ export function InstrumentLogo({
   isPaced?: boolean;
 }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [scale, setScale] = useState(1);
   const isTurn = useLogoTurn(isPaced ? logoUrl : null);
   const size = LOGO_SIZES[sizeName];
   if (logoUrl == null || logoUrl === failedUrl) {
@@ -52,7 +54,8 @@ export function InstrumentLogo({
       aria-hidden="true"
       style={{ width: size, height: size }}
       className={classNames(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-white",
+        // Un carré arrondi : un logo en largeur y garde toute sa largeur, qu'un rond coupait
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded border border-border bg-white",
         className,
       )}
     >
@@ -66,6 +69,10 @@ export function InstrumentLogo({
         onError={() => {
           setFailedUrl(logoUrl);
         }}
+        onLoad={(event) => {
+          setScale(measureLogoScale(logoUrl, event.currentTarget));
+        }}
+        style={scale === 1 ? undefined : { transform: `scale(${String(scale)})` }}
         className="size-full object-contain"
       />
     </span>

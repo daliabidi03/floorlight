@@ -33,10 +33,11 @@ describe("fiche d'un instrument pour un visiteur (ADR-029 D2, D3)", () => {
       "href",
       "/login?redirection=%2Fmarkets%2FKO",
     );
-    expect(within(quote).getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
-      "href",
-      "/register",
-    );
+    // Une seule invitation dans la page (audit de design), et un aperçu étiqueté « Simulé »
+    expect(within(quote).queryByRole("link", { name: "Commencer gratuitement" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Se connecter pour trader" })).toBeNull();
+    const demo = screen.getByRole("region", { name: "Aperçu avec un cours simulé" });
+    expect(within(demo).getByText("Simulé")).toBeInTheDocument();
     // Les bougies d'un cours réservé ne sont jamais demandées
     expect(fetchSpy.mock.calls.some(([input]) => input.includes("/KO/candles"))).toBe(false);
     expect(screen.queryByRole("region", { name: "Un an de séances" })).not.toBeInTheDocument();

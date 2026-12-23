@@ -15,6 +15,7 @@ import type { usePublicInstrumentSheet } from "../hooks/usePublicInstrumentSheet
 import { chartTakeaway } from "../utils/chart-data";
 import { formatPrice } from "../utils/price-format";
 import { changeRatioOf, QUOTE_SOURCE_BADGES } from "../utils/public-quote";
+import { SimulatedDemoCard } from "./SimulatedDemoCard";
 import { SourcesLine } from "./SourcesLine";
 import { priceUnitOf } from "../utils/price-unit";
 
@@ -74,15 +75,16 @@ export function PublicInstrumentOverview({
                 </Link>
               </span>
             </p>
-            <span className="flex shrink-0 flex-wrap gap-2">
-              <ButtonLink to={loginPath} variant="secondary">
-                Se connecter
-              </ButtonLink>
-              <ButtonLink to="/register">Commencer gratuitement</ButtonLink>
-            </span>
+            <ButtonLink to={loginPath} variant="secondary" className="shrink-0">
+              Se connecter
+            </ButtonLink>
           </div>
         </Card>
       ) : null}
+
+      {instrument.isQuoteReserved && (
+        <SimulatedDemoCard symbol={instrument.symbol} name={instrument.name} />
+      )}
 
       {/* Une seule carte : le graphique remplace son squelette, sans la recréer */}
       {!instrument.isQuoteReserved &&

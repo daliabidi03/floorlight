@@ -179,6 +179,11 @@
   }
 }
 
+/* Une seule famille de pictogrammes, un seul trait (audit de design) */
+.lucide {
+  stroke-width: 1.75;
+}
+
 /* Mouvement (docs/02 §8 bis) : durées et courbes nommées, lues dans les tokens */
 @utility duration-fast {
   transition-duration: var(--duration-fast);

@@ -81,6 +81,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-MKT-20 | Amplitude du jour | UI-06 | `market_overview.py::period_statistics` | `test_market_overview.py` | ✅ |
 | F-MKT-21 | Volatilité annualisée d'une période | UI-06 | `market_overview.py::period_statistics` (F-RSK-01) | `test_market_overview.py` | ✅ |
 | F-MKT-22 | Activité relative (volume de la période sur son habitude) | UI-06 | `market_overview.py::relative_volume` | `test_market_overview.py` | ✅ |
+| F-MKT-27 | Courbe d'exemple d'une fiche publique (Simulé) | UI-06, EXT-244 | `apps/web …/markets/utils/simulated-demo.ts` | `simulated-demo.test.ts` | ✅ |
 | F-ANA-01 | Moyennes mobiles simple (SMA) et exponentielle (EMA) | ANA-01, UI-07 | `indicators.py::sma`, `ema` | `test_indicators.py::TestMovingAverages` | ✅ |
 | F-ANA-02 | RSI de Wilder | ANA-01 | `indicators.py::rsi`, `wilder` | `TestRelativeStrengthIndex` | ✅ |
 | F-ANA-03 | MACD, signal et histogramme | ANA-01 | `indicators.py::macd` | `TestMacd` | ✅ |
@@ -621,6 +622,14 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
 - **À l'écran :** un libellé court, une pastille, une flèche, la mention « Calculé », et une phrase construite par règles à partir des trois mesures, sans IA générative. Jamais une recommandation d'investissement.
 - **Implémentation :** `market_pulse.py::market_regime` · **Test :** `TestMarketRegime`, `test_market_pulse_service.py`.
 ---
+
+### F-MKT-27 — Courbe d'exemple d'une fiche publique
+
+- **Exigence :** EXT-244 (audit de design) ; règle d'or 19 : jamais présentée comme un cours réel.
+- **Définition :** le GBM de F-MKT-01 sans dérive, en base 100, sur 120 séances : $P_{t+1} = P_t \exp(\sigma Z - \sigma^2/2)$, $\sigma = 1{,}2\,\%$ par séance, $Z$ gaussien (Box-Muller) tiré par une graine calculée sur le symbole : la même fiche montre toujours la même courbe.
+- **À l'écran :** « Simulé », sans devise, « sans lien avec le vrai cours », seulement quand le fournisseur réserve le cours aux inscrits.
+- **Exemple calculé à la main :** $P = 100$, $Z = 1$ : $100 \times e^{0{,}012 - 0{,}000072} = 101{,}20$.
+- **Implémentation :** `simulated-demo.ts` · **Test :** `simulated-demo.test.ts`.
 
 ## Analyse technique (F-ANA)
 
