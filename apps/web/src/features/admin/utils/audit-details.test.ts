@@ -22,6 +22,7 @@ describe("détails du journal d'audit", () => {
     expect(normalized(auditDetailText("cashAfter", "97584.25"))).toBe(
       "Liquidités après : 97 584,25",
     );
+    expect(normalized(auditDetailText("commission", "0.46785000 USD"))).toBe("Frais : 0,46785 USD");
     expect(auditDetailText("occurredAt", "2026-11-04T22:23:21.686774Z")).toMatch(
       /^Survenu le : 04\/11\/2026 /,
     );

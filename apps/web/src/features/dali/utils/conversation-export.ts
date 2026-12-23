@@ -1,6 +1,8 @@
 import { formatDateTime } from "@/shared/i18n/format";
 import type { DaliConversationResponse } from "@/shared/lib/api/generated/core-api";
 
+import { passageTitle, sourceLabel } from "./source-label";
+
 /** Le nom du fichier d'une conversation exportée : son titre, sans signes qui gênent un fichier. */
 export function conversationFileName(title: string): string {
   const slug = title
@@ -29,7 +31,7 @@ export function conversationText(conversation: DaliConversationResponse, timezon
     lines.push("**Dali** :", "", exchange.answer.message);
     const source = exchange.answer.answer;
     if (source !== null) {
-      lines.push("", `Source : ${source.title} (${source.source})`);
+      lines.push("", `Source : ${passageTitle(source.title)} (${sourceLabel(source.source)})`);
     }
     lines.push("");
   }

@@ -14,7 +14,8 @@ QUERY = text(
         UNION ALL
         SELECT id, 'Backtest de paires', name, owner_id, created_at FROM pairs_backtests
         UNION ALL
-        SELECT id, 'Scénario de marché', scenario_code, owner_id, started_at AS created_at
+        SELECT id, 'Scénario de marché', coalesce(scenario ->> 'title', scenario_code), owner_id,
+            started_at AS created_at
         FROM scenario_runs
     ) AS results
     WHERE CAST(:query AS text) IS NULL OR name ILIKE '%' || CAST(:query AS text) || '%'

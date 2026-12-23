@@ -14,6 +14,7 @@ import { fakePortfolio } from "@/test/fake-portfolios";
 import { emitRealtime } from "@/test/fake-realtime";
 import { fakeExecution } from "@/test/fake-transactions";
 import { jsonResponse, renderAppAt } from "@/test/render";
+import { simulatePhoneScreen, simulateWideScreen } from "@/test/screen-size";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 const PORTFOLIO = fakePortfolio({ id: "p-1", name: "Croissance" });
@@ -87,6 +88,22 @@ describe("Historique des transactions (TRD-05)", () => {
     expect(rows[2]).toHaveTextContent("Déclenché par le stop-loss");
     expect(screen.getByText("2 transactions")).toBeInTheDocument();
   });
+  it("montre sur un téléphone l'instrument, le sens et le montant de chaque exécution", async () => {
+    simulatePhoneScreen();
+    try {
+      await showHistory(() => page([fakeExecution(), SALE]));
+
+      const list = await screen.findByRole("list", { name: "Historique des transactions" });
+      const [first] = within(list).getAllByRole("listitem");
+      expect(first).toHaveTextContent("AAPL");
+      expect(first).toHaveTextContent("Achat");
+      expect(first).toHaveTextContent(/1\s823,50 USD/);
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    } finally {
+      simulateWideScreen();
+    }
+  });
+
   it("donne ses quatre chiffres en une bande, chacun avec sa portée écrite (EXT-242)", async () => {
     await showHistory(() => page([fakeExecution(), SALE]));
     await screen.findByRole("table", { name: "Historique des transactions" });

@@ -12,6 +12,7 @@ import {
   keyFigures,
   resilienceSentence,
   verdictCounts,
+  verdictLabel,
   verdictOf,
   verdictReason,
   watchNote,
@@ -98,6 +99,12 @@ describe("verdict d'un stress test (EXT-91)", () => {
       isBreached: true,
     });
     expect(solvency?.explanation).toContain("minimum réglementaire de 10 %");
+  });
+
+  it("nuance un verdict tenu avec presque plus de marge, sans changer la règle", () => {
+    expect(verdictLabel(bank({ resilienceScore: 15 }), "RESISTS")).toBe("Résiste de justesse");
+    expect(verdictLabel(bank({ resilienceScore: 25 }), "RESISTS")).toBe("Résiste");
+    expect(verdictLabel(bank({ resilienceScore: 0 }), "FRAGILE")).toBe("Fragile");
   });
 
   it("dit en mots simples le seuil franchi et l'année", () => {

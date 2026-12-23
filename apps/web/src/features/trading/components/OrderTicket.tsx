@@ -220,14 +220,14 @@ export function OrderTicket({
   return (
     <section
       aria-labelledby={titleId}
-      className="rounded-card surface-glass flex flex-col border xl:max-h-[calc(100dvh-2rem)] xl:[@media(max-height:800px)]:max-h-[max(21rem,calc(100dvh-23rem))]"
+      className="rounded-card surface-glass flex flex-col border xl:max-h-[max(21rem,calc(100dvh-23rem))]"
     >
       <form
         noValidate
         onSubmit={(event) => void submit(event)}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 xl:[@media(max-height:800px)]:gap-2 xl:[@media(max-height:800px)]:p-3">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 xl:[@media(max-height:950px)]:gap-2 xl:[@media(max-height:950px)]:p-3">
           <header className="flex flex-wrap items-center justify-between gap-2">
             <h2 id={titleId} className="text-lg text-text">
               Votre ordre
@@ -271,7 +271,7 @@ export function OrderTicket({
             )}
           />
           {/* La quantité reste à portée du sens et du bouton sur les écrans de projection. */}
-          <div className="contents xl:[@media(max-height:800px)]:grid xl:[@media(max-height:800px)]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:[@media(max-height:800px)]:items-end xl:[@media(max-height:800px)]:gap-3">
+          <div className="contents xl:[@media(max-height:950px)]:grid xl:[@media(max-height:950px)]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:[@media(max-height:950px)]:items-end xl:[@media(max-height:950px)]:gap-3">
             <Controller
               control={form.control}
               name="side"
@@ -495,7 +495,7 @@ export function OrderTicket({
         barre de navigation, il en cachait les champs (ADR-102 D9) */}
         <div
           data-ticket-footer
-          className="z-10 flex flex-col gap-2 rounded-b-card border-t border-border bg-surface-1 px-5 py-4 md:sticky md:bottom-0 lg:static lg:bg-transparent xl:[@media(max-height:800px)]:gap-1 xl:[@media(max-height:800px)]:px-3 xl:[@media(max-height:800px)]:py-2"
+          className="z-10 flex flex-col gap-2 rounded-b-card border-t border-border bg-surface-1 px-5 py-4 md:sticky md:bottom-0 lg:static lg:bg-transparent xl:[@media(max-height:950px)]:gap-1 xl:[@media(max-height:950px)]:px-3 xl:[@media(max-height:950px)]:py-2"
         >
           <p className="flex min-h-8 items-baseline justify-between gap-3" aria-live="polite">
             <span className="text-sm text-text-muted">Total estimé</span>

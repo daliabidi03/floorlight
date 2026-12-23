@@ -1,6 +1,7 @@
 import { BookOpen, Search } from "lucide-react";
 
 import type { DaliPending } from "../hooks/useDali";
+import { passageTitle, sourceLabel } from "../utils/source-label";
 
 /**
  * La question en cours (EXT-117) : posée, puis ce que Dali fait, au fur et à mesure — il cherche
@@ -27,8 +28,8 @@ export function DaliPendingExchange({ pending }: { pending: DaliPending }) {
           <ul aria-label="Ce que lit Dali" className="flex flex-col gap-1 pl-6">
             {pending.readings.map((reading) => (
               <li key={`${reading.source}-${reading.title}`} className="truncate">
-                <span className="text-text">{reading.title}</span>{" "}
-                <span className="text-xs">({reading.source})</span>
+                <span className="text-text">{passageTitle(reading.title)}</span>{" "}
+                <span className="text-xs">({sourceLabel(reading.source)})</span>
               </li>
             ))}
           </ul>
