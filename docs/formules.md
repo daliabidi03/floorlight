@@ -262,6 +262,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-EXT-15 | Sous-périodes (walk-forward) | EXT-35 | `backtest/uncertainty.py::walk_forward_windows` | `test_uncertainty.py` | ✅ |
 | F-EXT-16 | Probabilité de perte, moyenne des 5 % pires | EXT-35 | `backtest/uncertainty.py::loss_probability`, `worst_share_average` | `test_uncertainty.py` | ✅ |
 | F-EXT-17 | Verdict « robuste » ou « fragile » | EXT-35 | `backtest/uncertainty.py::verdict_of` | `test_uncertainty.py`, `test_strategy_studies_integration.py` | ✅ |
+| F-EXT-19 | La note d'un devoir sur 20 | EXT-244 | `core-api learning/domain/HomeworkGrade.java#of` | `HomeworkGradeTest`, `Homework.test.tsx` | ✅ |
 | F-EXT-18 | La classe en un coup d'œil : apprenants actifs, progression moyenne d'un parcours, apprenants en difficulté | EXT-126 | `core-api learning/domain/ClassroomOverview.java#of` | `ClassroomOverviewTest`, `ClassroomOverviewIntegrationTest` | ✅ |
 | F-GAM-01 | Un niveau réussi | EXT-40 | `market-engine/app/domain/game_room.py::outcome_of`, `unlocked_levels` | `test_game_room.py`, `test_game_room_integration.py` | ✅ |
 | F-GAM-02 | Score d'un niveau, score cumulé | EXT-40 | `game_room.py::level_score`, `total_score` | `test_game_room.py` | ✅ |
@@ -2746,6 +2747,14 @@ Prix d'une obligation au coupon de 5 %, à deux ans, sur une courbe plate à 5 %
 **Exemple à la main.** Rendements (0,05 ; 0,10 ; −0,02 ; 0,08 ; 0,01) : 20 % ≤ 40 % ; sous-périodes (0,02 ; −0,01 ; 0,03 ; 0,01) : 3 sur 4 ; frais doublés : +4 % ; voisins (+3 % ; +1 %) : robuste. Sous-périodes (0,02 ; −0,01 ; −0,03 ; −0,01) et frais doublés −0,5 % : fragile (sous-périodes, frais doublés).
 
 **Unité :** sans unité. **Source :** seuils choisis par l'équipe, à valider par l'encadrant (ADR-046). **Test :** `test_uncertainty.py`, `test_strategy_studies_integration.py`.
+
+### F-EXT-19 — La note d'un devoir
+
+**Définition.** Un devoir a $L$ leçons. Pour chacune, le meilleur essai du quiz rendu avant la date limite donne $q_i$ bonnes réponses sur $n_i$ ; une leçon sans essai compte zéro. La note est $20 \times \frac{1}{L}\sum_i q_i / n_i$, à une décimale, arrondie au plus proche (0,05 vers le haut). Aucun quiz rendu : pas de note (« non rendu »), et non zéro.
+
+**Exemple à la main.** Deux leçons, un quiz à 4 sur 5, l'autre pas encore passé : $(16 + 0)/2 = 8{,}0$ sur 20.
+
+**Unité :** points sur 20. **Source :** barème scolaire usuel, choisi dans l'ADR-112. **Test :** `HomeworkGradeTest`.
 
 ### F-EXT-18 — La classe en un coup d'œil (tableau de bord du formateur)
 

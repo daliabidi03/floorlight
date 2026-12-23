@@ -610,3 +610,5 @@ Cette partie prime sur les valeurs plus anciennes de ce document.
 - **Tableaux** : `TableToolbar`, recherche large, filtres, puis outils secondaires groupés. L'objet, son état et son action d'abord.
 - **États vides** : petite icône, cause, action suivante. Aucune photographie dans les espaces de travail.
 - **Mouvement** : 140, 180 et 220 ms. Révélations au défilement sur la partie publique seulement.
+- **Accueil** : le risque avant l'achat ouvre la page, puis les 19 banques tunisiennes. Une section sans contenu à lire n'a pas sa place.
+- **Graphique du Trader** : un clic donne un cours au ticket ; il n'envoie rien (ADR-113). Achat en tirets, vente en pointillés.

@@ -14,11 +14,15 @@
 - Registre des places : séance, heures locales et fuseau sur la même ligne. Scénarios : choc, durée et portée. Comptes : rôle, statut et « Gérer » côte à côte. Audit : événement, acteur, heure. Résultats : filtre par période. Données IA : un tableau pour comparer source, fraîcheur et couverture.
 - Statistiques sans activité : un seul état, avec « Compter tous les clients ». Simulation : résumés courts, sources dans le panneau voisin.
 
-**En cours** : Trading, portefeuilles, stratégies, Risk Lab, tableaux de bord par rôle.
+- Écrans métier : tableaux de bord par rôle, Trading, Portefeuilles, Stratégies, Risk Lab, Académie et Arène recomposés autour de la décision ou du graphique.
+- Partie publique : logos lisibles, navigation allégée, accueil ouvert sur le risque avant l'achat et les 19 banques (9 435 px au lieu de 15 387 à 1 440 px), aperçu « Simulé » sur la fiche d'un visiteur.
+- Dali : « comment acheter » donne les étapes et le lien ; « pourquoi mon portefeuille a baissé » lit les positions. Actualités : signe de vie pendant la collecte.
+- Démonstration : exemple d'agent qui agit, stress test publié, titre de concours au mois de départ, comptes de test hors des listes. À charger avec `task seed`.
+- Nouveautés : concours privés avec un code et devoirs notés par les quiz (ADR-112) ; ordre depuis le graphique et huit ETF (ADR-113).
 
-**Prochaine étape** : partie publique, Dali, données de démonstration, puis les nouveautés (concours par code, ordre depuis le graphique, ETF, devoirs).
+**Prochaine étape** : relire la demande de fusion ; reconstruire les services et relancer `task seed` pour voir les nouveautés.
 
-**Problèmes ouverts** : la série e2e et les captures de référence sont à rejouer avec la nouvelle palette.
+**Problèmes ouverts** : captures de référence e2e à refaire avec la nouvelle palette. `DaliPageButton`, `RevealStage` et `RevealVideo` ne servent plus : à supprimer avec accord.
 
 ---
 
