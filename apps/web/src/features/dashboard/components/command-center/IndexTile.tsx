@@ -32,7 +32,8 @@ export function IndexTile({
   const isSimulated = index.item.provider === null;
   return (
     <div className="flex min-w-0 flex-col gap-0.5 bg-surface-2 px-2.5 py-2 @[42rem]:px-3.5">
-      <div className="flex items-center justify-between gap-2 text-xs text-text-muted">
+      {/* L’état de la place passe à la ligne plutôt que de couper le nom de l’indice */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs text-text-muted">
         <span className="truncate font-medium text-text">{index.item.name}</span>
         {isSimulated ? (
           <DataBadge kind="simulated" isCompact />

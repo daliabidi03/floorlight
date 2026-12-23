@@ -15,7 +15,9 @@
 
 - La CI a ensuite lancé les parcours d'interface : textes et libellés ramenés sous les budgets (Marchés, fiche, Portefeuilles, Académie, Salle des jeux, administration). Il reste 3 échecs sur 476, propres à Linux : 2 comparaisons au pixel sans référence Linux et un débordement d'un pixel de `/portfolios` à 320 px.
 
-**Prochaine étape** : traiter ces 3 échecs, puis décider de la fusion dans `main`.
+- Ces 3 échecs sont traités : références Linux des pages publiques ajoutées après comparaison avec les références macOS, montants des portefeuilles réduits sur téléphone. L'application locale est reconstruite (image précédente gardée sous `floorlight-web:avant-retouches-23-12`) ; audit du site 5/5.
+
+**Prochaine étape** : lire la CI, puis décider de la fusion dans `main`.
 
 **Problèmes ouverts** : notation complète des quatre critères par le jury ; rendu de « Stress tests publiés » avec des publications ; l'image locale déployée ne contient pas encore ces retouches.
 

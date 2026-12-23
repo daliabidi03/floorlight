@@ -9,9 +9,9 @@
 ## Reprise du 23/12 — CI, série intégrale, proportions
 
 - Branche `integration/ext243-reprise` poussée (PR 124). Ne rien fusionner dans `main` sans accord.
-- CI : seul « Interface web » échoue (3 sur 476) : `public-pixels` sans référence Linux (2) et `responsive` 320 px `/portfolios` (1).
+- Les 3 derniers échecs de CI sont traités ; vérifier le dernier passage avec `gh pr checks 124`. Image locale reconstruite le 23/12.
 - Série intégrale terminée et pile habituelle restaurée ; aucun programme de test ne tourne plus. [Résultats](docs/audit/ext243/serie-finale-2026-12-23/README.md)
-- Proportions à 1 366 × 768 corrigées ([jury](docs/audit/ext243/jury.md)). Reste : notation complète par le jury, « Stress tests publiés » avec des publications, reconstruction de l'image locale.
+- Proportions à 1 366 × 768 corrigées ([jury](docs/audit/ext243/jury.md)). Reste : notation complète par le jury, « Stress tests publiés » avec des publications.
 
 ## Reprise du 22/12 — tableaux de bord, listes métiers et validation isolée
 
