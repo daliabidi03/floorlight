@@ -61,7 +61,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Tests (10 à 15 min selon la machine) et parcours d'interface (14 min) : 30 min étaient dépassées
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: apps/web
