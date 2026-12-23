@@ -7,11 +7,11 @@
 /** Durées, en secondes. */
 export const DURATION = {
   /** Survol, pression, focus. */
-  fast: 0.12,
-  /** Apparition d'un élément, changement d'état. */
-  standard: 0.22,
-  /** Transition de page, graphique qui se dessine, compteur. */
-  ample: 0.42,
+  fast: 0.14,
+  /** Menu, dialogue, changement d'état. */
+  standard: 0.18,
+  /** Apparition éditoriale, transition de page, graphique. */
+  ample: 0.22,
 } as const;
 
 /** Courbes d'accélération nommées (cubic-bezier). */
