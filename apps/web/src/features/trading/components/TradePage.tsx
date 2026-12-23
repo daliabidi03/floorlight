@@ -59,10 +59,13 @@ export function TradePage() {
   // symbole tout de suite (l'adresse suit un instant après). Un instrument tapé dans le ticket ne
   // change rien ici : rien de ce qui est saisi ne se perd
   const [picked, setPicked] = useState<{ symbol: string; count: number } | null>(null);
+  const [pricePick, setPricePick] = useState<{ price: string; count: number } | null>(null);
   const pick = (next: string) => {
     if (!tradableSymbols.has(next)) {
       return;
     }
+    // Le cours cliqué est celui de l'instrument quitté : il ne suit pas le suivant
+    setPricePick(null);
     setSearchParams(
       (current) => {
         current.set("symbol", next);
@@ -149,7 +152,9 @@ export function TradePage() {
                     return current;
                   });
                 }}
+                pricePick={pricePick}
                 onSymbolChange={(next) => {
+                  setPricePick(null);
                   setSearchParams(
                     (current) => {
                       current.set("symbol", next);
@@ -171,7 +176,13 @@ export function TradePage() {
                 />
               ) : (
                 <>
-                  <TradeChartPanel symbol={symbol} />
+                  <TradeChartPanel
+                    symbol={symbol}
+                    orders={orders.orders}
+                    onPricePick={(price) => {
+                      setPricePick((current) => ({ price, count: (current?.count ?? 0) + 1 }));
+                    }}
+                  />
                   <OrderBookCard symbol={symbol} />
                 </>
               )}

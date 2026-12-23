@@ -4,6 +4,7 @@
  */
 
 type LogicalRange = { from: number; to: number } | null;
+type ClickListener = (event: { point: { x: number; y: number }; paneIndex: number }) => void;
 type RangeListener = (range: LogicalRange) => void;
 
 export interface FakeSeries {
@@ -26,6 +27,8 @@ export interface FakeChart {
   isRemoved: boolean;
   /** Nombre d'appels à fitContent (tout l'historique visible) */
   fitCount: number;
+  /** Un clic à cette hauteur : le faux graphique lit la hauteur comme un cours. */
+  click: (y: number) => void;
 }
 
 export const fakeCharts: FakeChart[] = [];
@@ -68,7 +71,12 @@ function fakeSeries(definition: { type: string }, options: unknown, pane: number
       },
       createPriceLine: (options: Record<string, unknown>) => {
         series.priceLines.push(options);
+        return options;
       },
+      removePriceLine: (line: Record<string, unknown>) => {
+        series.priceLines = series.priceLines.filter((item) => item !== line);
+      },
+      coordinateToPrice: (y: number) => y,
     },
   };
 }
@@ -87,6 +95,7 @@ export function createSeriesMarkers(
 }
 
 export function createChart(_container: HTMLElement, options: Record<string, unknown>) {
+  const clickListeners = new Set<ClickListener>();
   const chart: FakeChart = {
     options: [options],
     series: [],
@@ -94,6 +103,11 @@ export function createChart(_container: HTMLElement, options: Record<string, unk
     visibleRange: null,
     isRemoved: false,
     fitCount: 0,
+    click: (y) => {
+      clickListeners.forEach((listener) => {
+        listener({ point: { x: 0, y }, paneIndex: 0 });
+      });
+    },
   };
   fakeCharts.push(chart);
   const listeners = new Set<RangeListener>();
@@ -124,6 +138,8 @@ export function createChart(_container: HTMLElement, options: Record<string, unk
         },
       })),
     timeScale: () => timeScale,
+    subscribeClick: (listener: ClickListener) => clickListeners.add(listener),
+    unsubscribeClick: (listener: ClickListener) => clickListeners.delete(listener),
     applyOptions: (next: Record<string, unknown>) => {
       chart.options.push(next);
     },
