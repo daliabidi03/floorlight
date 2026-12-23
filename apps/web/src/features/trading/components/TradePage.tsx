@@ -89,7 +89,11 @@ export function TradePage() {
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 text-xs text-text">
                 <Wallet size={14} aria-hidden="true" />
                 <span className="sr-only">Portefeuille actif : </span>
-                {portfolio.name}
+                {/* Borné : un nom long renvoyait la place à la ligne et poussait le bouton
+                    d'envoi sous le premier écran à 1 280 × 720 */}
+                <span className="max-w-56 truncate" title={portfolio.name}>
+                  {portfolio.name}
+                </span>
               </span>
             )}
             {/* L'instrument choisi : son cours, sa variation et l'origine du cours (EXT-231) */}
