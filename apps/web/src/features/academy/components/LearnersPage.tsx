@@ -32,6 +32,7 @@ const CSV_FILE_NAME = "suivi-des-apprenants.csv";
 // « ?comptes=tous » : les comptes de démonstration et d'essai avec les clients réels (EXT-242)
 const TRIAL_ACCOUNTS_PARAMETER = "comptes";
 const TRIAL_ACCOUNTS_SHOWN = "tous";
+const TRIAL_ACCOUNTS_HIDDEN = "reels";
 
 function columnsOf(
   /** La fenêtre d'activité de core-api ; `null` tant qu'elle n'est pas lue (pas d'« Actif »). */
@@ -162,14 +163,14 @@ export function LearnersPage() {
   // Les comptes de démonstration et d'essai, absents par défaut comme dans les statistiques, se
   // montrent sur demande ; le choix est gardé dans l'adresse (EXT-242)
   const [params, setParams] = useSearchParams();
-  const includeTrialAccounts = params.get(TRIAL_ACCOUNTS_PARAMETER) === TRIAL_ACCOUNTS_SHOWN;
+  const requested = params.get(TRIAL_ACCOUNTS_PARAMETER);
+  // Aucun client réel encore : la page s'ouvre sur les comptes d'essai, et le dit (EXT-244)
+  const real = useLearners(false);
+  const isFallback = requested === null && real.learners?.length === 0;
+  const includeTrialAccounts = requested === TRIAL_ACCOUNTS_SHOWN || isFallback;
   const setIncludeTrialAccounts = (isShown: boolean) => {
     const next = new URLSearchParams(params);
-    if (isShown) {
-      next.set(TRIAL_ACCOUNTS_PARAMETER, TRIAL_ACCOUNTS_SHOWN);
-    } else {
-      next.delete(TRIAL_ACCOUNTS_PARAMETER);
-    }
+    next.set(TRIAL_ACCOUNTS_PARAMETER, isShown ? TRIAL_ACCOUNTS_SHOWN : TRIAL_ACCOUNTS_HIDDEN);
     setParams(next, { replace: true });
   };
   const { learners, error, retry } = useLearners(includeTrialAccounts);
@@ -194,7 +195,7 @@ export function LearnersPage() {
     }),
   );
   const columns = columnsOf(windowDays, strugglingIds, now);
-  const isFiltered = query !== "" || activity !== "ALL" || includeTrialAccounts;
+  const isFiltered = query !== "" || activity !== "ALL" || requested === TRIAL_ACCOUNTS_SHOWN;
   const total = overview.overview?.learnerCount ?? null;
   const exportShown = () => {
     const csvColumns = columns.map((column) => ({
@@ -332,6 +333,7 @@ export function LearnersPage() {
           )}
         </div>
         <p aria-live="polite" className="text-sm text-text">
+          {isFallback && "Aucun client réel pour le moment : voici les comptes de démonstration. "}
           {learners === null
             ? "Chargement…"
             : `${formatNumber(shown.length, 0)} ${shown.length > 1 ? "apprenants affichés" : "apprenant affiché"}${isFiltered ? ` sur ${formatNumber(learners.length, 0)}` : ""}${includeTrialAccounts ? "" : ", hors démos et essais"}, le plus récemment actif en tête ; l'export reprend ces lignes.`}

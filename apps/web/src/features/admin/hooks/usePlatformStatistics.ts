@@ -6,6 +6,7 @@ import {
   useGetPlatformStatistics,
 } from "@/shared/lib/api/generated/core-api";
 
+import { hasNoActivity } from "../utils/statistics-text";
 import { STATISTICS_REFRESH_INTERVAL_MS } from "./useClientPerformances";
 
 export type StatisticsPeriod = "7" | "30" | "90";
@@ -17,7 +18,16 @@ export type StatisticsPeriod = "7" | "30" | "90";
  */
 export function usePlatformStatistics() {
   const [period, setPeriod] = useState<StatisticsPeriod>("30");
-  const [population, setPopulation] = useState<GetPlatformStatisticsPopulation>("REAL");
+  const [chosen, setPopulation] = useState<GetPlatformStatisticsPopulation | null>(null);
+  // Tant qu'aucun client réel n'a agi, la page s'ouvre sur les comptes de test, et le dit : jamais
+  // un écran de zéros ; le choix de la personne l'emporte toujours (EXT-244)
+  const real = useGetPlatformStatistics(
+    { days: Number(period), population: "REAL" },
+    { query: { enabled: chosen === null } },
+  );
+  const realData = real.data?.status === 200 ? real.data.data : null;
+  const isFallback = chosen === null && realData !== null && hasNoActivity(realData);
+  const population = chosen ?? (isFallback ? "TEST" : "REAL");
   const result = useGetPlatformStatistics(
     { days: Number(period), population },
     {
@@ -25,6 +35,7 @@ export function usePlatformStatistics() {
     },
   );
   return {
+    isFallback,
     period,
     setPeriod,
     population,

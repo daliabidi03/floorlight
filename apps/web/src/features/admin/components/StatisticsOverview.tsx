@@ -1,7 +1,6 @@
 import { ChartNoAxesColumn } from "lucide-react";
 
 import { formatDayIn } from "@/shared/i18n/format";
-import type { StatisticsResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -12,7 +11,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePlatformStatistics } from "../hooks/usePlatformStatistics";
 import { STATISTICS_REFRESH_INTERVAL_MS } from "../hooks/useClientPerformances";
-import { count } from "../utils/statistics-text";
+import { count, hasNoActivity } from "../utils/statistics-text";
 import { ActiveClientsCard } from "./ActiveClientsCard";
 import { DaliUsageCard } from "./DaliUsageCard";
 import { ModuleUsageCard } from "./ModuleUsageCard";
@@ -22,16 +21,6 @@ import { RiskAlertsCard } from "./RiskAlertsCard";
 import { StatisticsFiltersBar } from "./StatisticsFiltersBar";
 import { TopInstrumentsCard } from "./TopInstrumentsCard";
 import { TradedAmountsCard } from "./TradedAmountsCard";
-
-/** Aucun client, aucun ordre, aucun rendement : les mêmes zéros ne se répètent pas de carte en carte. */
-function hasNoActivity(data: StatisticsResponse): boolean {
-  return (
-    data.activeClients.last30Days === 0 &&
-    data.topInstruments.length === 0 &&
-    data.days.every((day) => day.ordersPlaced === 0) &&
-    data.performance.every((bucket) => bucket.clients === 0)
-  );
-}
 
 const MILLISECONDS_PER_SECOND = 1000;
 const MILLISECONDS_PER_DAY = 86_400_000;
@@ -59,6 +48,11 @@ export function StatisticsOverview() {
         population={statistics.population}
         onPopulationChange={statistics.setPopulation}
       />
+      {statistics.isFallback && (
+        <p role="status" className="text-sm text-text-muted">
+          Aucun client réel n'a encore agi sur cette période : voici les comptes de test.
+        </p>
+      )}
       {statistics.isLoading && (
         <div aria-busy="true" className="flex flex-col gap-3">
           <Skeleton className="h-24 w-full" />

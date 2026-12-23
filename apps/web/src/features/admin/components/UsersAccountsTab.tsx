@@ -337,6 +337,11 @@ export function UsersAccountsTab() {
           table.setFilters(NO_USER_FILTERS);
         }}
       />
+      {filters.query.trim() === "" && (
+        <p className="text-xs text-text-muted">
+          Les comptes des tests automatiques sont masqués ; cherchez « Parcours » pour les voir.
+        </p>
+      )}
       {directory.isLoading && (
         <div aria-busy="true">
           <Skeleton className="h-64 w-full" />

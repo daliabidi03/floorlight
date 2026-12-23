@@ -86,6 +86,11 @@ RATE_SCENARIO = "RATE_SHOCK"
 # lancent plus (EXT-181, ADR-097 D1), et aucune vraie banque n'y est montrée fragile
 FRAGILE_BANKS = ("CONVENTIONAL-C",)
 
+PUBLISHED_STRESS_TEST = {
+    "title": "Exemple — Banque fictive C face à une hausse des taux",
+    "note": "Banque fictive aux données synthétiques : un exemple de lecture, pas une vraie banque.",
+}
+
 PRICING_MODEL_NAME = "Tarif par arbres de décision"
 PRICING_ALGORITHM = "GRADIENT_BOOSTING"
 DEFICIT_PRODUCT = {
@@ -193,7 +198,10 @@ EXAMPLE_SCENARIO_QUANTITY = 10
 EXAMPLE_LEARNERS = (ADMIN_EMAIL, ANALYST_EMAIL, INSTRUCTOR_EMAIL, TRADER_EMAIL)
 EXAMPLE_LESSONS = 2
 EXAMPLE_AGENT_OWNERS = (ADMIN_EMAIL, ANALYST_EMAIL, TRADER_EMAIL, BEGINNER_EMAIL)
-EXAMPLE_AGENT = {"symbol": "KO", "algorithm": "PPO"}
+# Apple et DQN : une année de test où l'agent entre et sort souvent, donc des décisions à lire et à
+# expliquer (mesuré le 23/12/2026 : 58 mouvements ; il reste un peu sous l'achat conservé, et l'écran
+# le dit). KO et PPO pouvait finir sans aucun achat, selon l'historique (EXT-244)
+EXAMPLE_AGENT = {"symbol": "AAPL", "algorithm": "DQN"}
 EXAMPLE_ADMIN_PRODUCT = {
     **DEFICIT_PRODUCT,
     "name": f"{EXAMPLE_PREFIX}Auto avec chargements",
@@ -586,8 +594,11 @@ def example_scenario_run(session: Session) -> None:
 
 
 def example_agent_run(session: Session) -> None:
-    """Un entraînement de l'agent sur KO, face à l'achat conservé."""
-    if session.get("/api/v1/ai/agent-runs"):
+    """L'entraînement d'exemple de l'agent, face à l'achat conservé, une seule fois."""
+    if any(
+        all(run[key] == value for key, value in EXAMPLE_AGENT.items())
+        for run in session.get("/api/v1/ai/agent-runs")
+    ):
         return
     job = session.post("/api/v1/ai/agent-runs", EXAMPLE_AGENT)
     wait_for_job(session, job, "ai")
@@ -685,6 +696,11 @@ def competition_period(now: datetime) -> tuple[datetime, datetime]:
     return starts, ends
 
 
+def competition_title(starts: datetime) -> str:
+    """Le mois du début : un concours ouvert le 15 décembre ne s'appelle pas « janvier » (EXT-244)."""
+    return f"{COMPETITION_TITLE} — {FRENCH_MONTHS[starts.month - 1]} {starts.year}"
+
+
 def lasts_for_the_demonstration(competition: dict[str, Any], now: datetime) -> bool:
     """Un concours en cours à qui il reste au moins une semaine."""
     ends = datetime.fromisoformat(str(competition["endsAt"]).replace("Z", "+00:00"))
@@ -712,8 +728,7 @@ def open_competition(session: Session) -> dict[str, Any]:
     competition: dict[str, Any] = session.post(
         "/api/v1/competitions",
         {
-            # Le mois de fin dans le titre : jamais deux « Concours de la promotion » en même temps
-            "title": f"{COMPETITION_TITLE} — {FRENCH_MONTHS[ends.month - 1]} {ends.year}",
+            "title": competition_title(starts),
             "description": "Un mois pour faire le meilleur score ajusté du risque.",
             "rules": "Toutes les classes d'actifs. Le classement tient compte du risque pris.",
             "startsAt": starts.isoformat(),
@@ -753,14 +768,21 @@ def tell_competition_story(password: str) -> str:
 def tell_bank_story(password: str) -> str:
     analyst = sign_in(ANALYST_EMAIL, password)
     runs = analyst.get("/api/v1/risk-lab/stress-tests")
-    if any(run["scenarioCode"] == RATE_SCENARIO for run in runs):
-        return "déjà calculée"
-    job = analyst.post(
-        "/api/v1/risk-lab/stress-tests",
-        {"bankCodes": list(FRAGILE_BANKS), "scenarioCodes": [RATE_SCENARIO]},
-    )
-    wait_for_job(analyst, job)
-    return f"{len(FRAGILE_BANKS)} banques face à {RATE_SCENARIO}"
+    known = next((run for run in runs if run["scenarioCode"] == RATE_SCENARIO), None)
+    if known is None:
+        job = analyst.post(
+            "/api/v1/risk-lab/stress-tests",
+            {"bankCodes": list(FRAGILE_BANKS), "scenarioCodes": [RATE_SCENARIO]},
+        )
+        wait_for_job(analyst, job)
+        runs = analyst.get("/api/v1/risk-lab/stress-tests")
+        known = next(run for run in runs if run["scenarioCode"] == RATE_SCENARIO)
+    # « Stress tests publiés » n'est jamais vide : la banque fictive, dite fictive (EXT-244)
+    if not known["isPublished"]:
+        analyst.put(
+            f"/api/v1/risk-lab/stress-tests/{known['id']}/publication", PUBLISHED_STRESS_TEST
+        )
+    return f"{len(FRAGILE_BANKS)} banque face à {RATE_SCENARIO}, résultat publié"
 
 
 def pricing_variables(session: Session) -> list[str]:
