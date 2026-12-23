@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.portfolio.application;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.Optional;
 import tn.esprit.floorlight.market.LatestPrice;
@@ -29,6 +30,18 @@ public record PositionView(
             return Optional.empty();
         }
         return unrealizedPnl.map(pnl -> pnl.divide(basis, RATIO_SCALE, RoundingMode.HALF_EVEN));
+    }
+
+    /**
+     * Ce que la position a gagné ou perdu depuis la clôture précédente, au taux du moment : valeur ×
+     * (cours − clôture) / cours. Vide sans cours, sans taux ou sans clôture précédente.
+     */
+    Optional<BigDecimal> dayChange() {
+        return lastPrice
+                .filter(price -> price.previousClose() != null && price.price().signum() != 0)
+                .flatMap(price ->
+                        marketValue.map(value -> value.multiply(price.price().subtract(price.previousClose()))
+                                .divide(price.price(), MathContext.DECIMAL64)));
     }
 
     static PositionView closed(Position position) {

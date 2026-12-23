@@ -18,6 +18,8 @@ import tn.esprit.floorlight.learning.domain.LearningProgress;
 import tn.esprit.floorlight.learning.domain.LearningProgress.CourseProgress;
 import tn.esprit.floorlight.portfolio.OwnerPortfolioValues;
 import tn.esprit.floorlight.portfolio.OwnerPortfolioValues.OwnedPortfolioValue;
+import tn.esprit.floorlight.portfolio.OwnerPortfolioValues.PortfolioMove;
+import tn.esprit.floorlight.portfolio.OwnerPortfolioValues.PositionMove;
 import tn.esprit.floorlight.portfolio.OwnerPositions;
 import tn.esprit.floorlight.trading.OwnerTrading;
 import tn.esprit.floorlight.trading.OwnerTrading.OrderSummary;
@@ -31,6 +33,7 @@ import tn.esprit.floorlight.trading.OwnerTrading.OrderSummary;
 class DaliPersonalFacts {
 
     static final String PORTFOLIOS_ID = "data:portfolios";
+    static final String MOVES_ID = "data:portfolio-moves";
     static final String LEARNING_ID = "data:learning-progress";
     static final String ORDERS_ID = "data:pending-orders";
     private static final String ORDER_PERMISSION = "order:place";
@@ -49,6 +52,7 @@ class DaliPersonalFacts {
     private static final String LEARNING_PERMISSION = "academy:learn";
     private static final String SOURCE = "Vos données, lues à l'instant";
     private static final int MAX_PORTFOLIOS = 3;
+    private static final int MAX_MOVES = 3;
     private static final int PERCENT_SCALE = 4;
     private static final Locale FRENCH = Locale.FRANCE;
 
@@ -73,6 +77,8 @@ class DaliPersonalFacts {
         return switch (topic) {
             case PORTFOLIOS ->
                 permissions.contains(PORTFOLIO_PERMISSION) ? Optional.of(portfoliosOf(userId)) : Optional.empty();
+            case PORTFOLIO_MOVES ->
+                permissions.contains(PORTFOLIO_PERMISSION) ? Optional.of(movesOf(userId)) : Optional.empty();
             case LEARNING ->
                 permissions.contains(LEARNING_PERMISSION) ? Optional.of(learningOf(userId)) : Optional.empty();
             case ORDERS -> permissions.contains(ORDER_PERMISSION) ? Optional.of(ordersOf(userId)) : Optional.empty();
@@ -92,6 +98,56 @@ class DaliPersonalFacts {
                         .collect(Collectors.joining(" "));
         return new Passage(
                 PORTFOLIOS_ID, "DATA", "Vos portefeuilles", text, "/portfolios", SOURCE, PORTFOLIO_PERMISSION);
+    }
+
+    private Passage movesOf(UUID userId) {
+        List<PortfolioMove> moves = portfolios.movesOf(userId).stream()
+                .sorted(Comparator.comparing((PortfolioMove move) -> !move.isPersonal()))
+                .toList();
+        String text = moves.isEmpty()
+                ? "Vous n'avez pas encore de portefeuille. Ouvrez-en un dans « Portefeuilles »."
+                : moves.stream()
+                        .limit(MAX_PORTFOLIOS)
+                        .map(DaliPersonalFacts::moveLineOf)
+                        .collect(Collectors.joining(" "));
+        return new Passage(
+                MOVES_ID,
+                "DATA",
+                "Ce qui a fait bouger vos portefeuilles",
+                text,
+                "/portfolios",
+                SOURCE,
+                PORTFOLIO_PERMISSION);
+    }
+
+    /**
+     * « « Croissance » : -120,00 USD depuis la clôture précédente. En baisse : KO (-90,00 USD), … » ;
+     * une position sans cours est dite, jamais devinée.
+     */
+    static String moveLineOf(PortfolioMove move) {
+        String name = "« " + move.name() + " » : ";
+        if (move.positions().isEmpty()) {
+            return name
+                    + (move.unknownSymbols().isEmpty()
+                            ? "aucune position ouverte, donc rien ne bouge avec les marchés."
+                            : "je ne sais pas ce qui l'a fait bouger, il me manque les cours de "
+                                    + String.join(", ", move.unknownSymbols()) + ".");
+        }
+        BigDecimal total =
+                move.positions().stream().map(PositionMove::dayChange).reduce(BigDecimal.ZERO, BigDecimal::add);
+        String falling = move.positions().stream()
+                .filter(position -> position.dayChange().signum() < 0)
+                .sorted(Comparator.comparing(PositionMove::dayChange))
+                .limit(MAX_MOVES)
+                .map(position -> position.symbol() + " (" + money(position.dayChange(), move.currency()) + ")")
+                .collect(Collectors.joining(", "));
+        String unknown = move.unknownSymbols().isEmpty()
+                ? ""
+                : " Sans cours récent, non comptés : " + String.join(", ", move.unknownSymbols()) + ".";
+        return name + signed(money(total, move.currency()), total)
+                + " sur vos positions actuelles depuis la clôture précédente. "
+                + (falling.isEmpty() ? "Aucune position n'est en baisse." : "En baisse : " + falling + ".")
+                + unknown;
     }
 
     /** « « Croissance » : 10 250,00 USD, dont 2 000,00 USD de liquidités ; +250,00 USD (+2,50 %) depuis le début. » */

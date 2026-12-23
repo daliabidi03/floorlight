@@ -13,6 +13,7 @@ import logging.config
 import signal
 import threading
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from types import FrameType
@@ -47,8 +48,14 @@ def run_news_feed(settings: Settings, stop: threading.Event) -> None:
             while not stop.is_set():
                 _heartbeat(redis, last_run_at, last, settings.heartbeat_file)
                 try:
-                    # La pause de politesse entre deux flux s'interrompt si le conteneur s'arrête
-                    last = collect_news(engine, client, datetime.now(UTC), stop.wait)
+                    last = collect_news(
+                        engine,
+                        client,
+                        datetime.now(UTC),
+                        _pause_between_feeds(
+                            redis, last_run_at, last, settings.heartbeat_file, stop
+                        ),
+                    )
                     last_run_at = datetime.now(UTC)
                 except SQLAlchemyError:
                     # Base momentanément indisponible : nouvel essai à la prochaine collecte
@@ -63,6 +70,26 @@ def run_news_feed(settings: Settings, stop: threading.Event) -> None:
         redis.close()
         engine.dispose()
         _logger.info("collecte des actualités arrêtée")
+
+
+def _pause_between_feeds(
+    redis: Redis,
+    last_run_at: datetime | None,
+    report: NewsCollectionReport | None,
+    heartbeat_file: Path | None,
+    stop: threading.Event,
+) -> Callable[[float], object]:
+    """La pause de politesse entre deux flux : un battement, puis une attente interruptible.
+
+    Une collecte longue dépassait les 120 secondes de la vérification de santé sans battement :
+    Docker disait « unhealthy » un service qui travaillait (EXT-244).
+    """
+
+    def pause(seconds: float) -> object:
+        _heartbeat(redis, last_run_at, report, heartbeat_file)
+        return stop.wait(seconds)
+
+    return pause
 
 
 def _heartbeat(

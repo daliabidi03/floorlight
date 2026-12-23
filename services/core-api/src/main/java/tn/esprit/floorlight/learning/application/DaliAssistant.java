@@ -161,7 +161,9 @@ public class DaliAssistant {
         if (reading.isAdvice()) {
             return fixed(Kind.NO_ADVICE, reading.language());
         }
-        if (!writer.isEnabled()) {
+        // Passer un ordre, ou la baisse de son portefeuille : une réponse exacte, sans le modèle (EXT-244)
+        boolean isExact = reading.isOrderHowTo() || reading.personalTopic() == PersonalTopic.PORTFOLIO_MOVES;
+        if (isExact || !writer.isEnabled()) {
             return engineAlone(asked, permissions, userId, role, Optional.empty());
         }
         List<Passage> all = dali.passages();

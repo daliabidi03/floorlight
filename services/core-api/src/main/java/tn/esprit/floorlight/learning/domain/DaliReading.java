@@ -26,7 +26,8 @@ public record DaliReading(
         boolean isPageContext,
         boolean isCalculation,
         PersonalTopic personalTopic,
-        boolean isFollowUp) {
+        boolean isFollowUp,
+        boolean isOrderHowTo) {
 
     /** Les données propres au compte qu'une question demande. */
     public enum PersonalTopic {
@@ -34,7 +35,9 @@ public record DaliReading(
         PORTFOLIOS,
         LEARNING,
         /** Ses ordres en attente (ADR-078) ; le moteur seul ne les reconnaît pas, le modèle si. */
-        ORDERS
+        ORDERS,
+        /** Pourquoi son portefeuille a baissé : les positions qui l'ont fait bouger (EXT-244). */
+        PORTFOLIO_MOVES
     }
 
     private static final Set<String> GREETINGS = Set.of(
@@ -102,6 +105,7 @@ public record DaliReading(
 
     private static final Pattern NAVIGATION = Pattern.compile(
             "^ou |^où | ou (je|se|sont|est|trouver|voir)|ou se trouve|ou trouver|je veux|comment (je )?(fai[st]|peux)"
+                    + "|comment (?!lire|calculer|interpreter|comprendre)(je |on )?[a-z]+(er|ir|re)\\b"
                     + "|where|how (do|can) i|win |nal9a|nalka|aller (a|au|sur)|activer|changer|go to");
 
     private static final Pattern PAGE_CONTEXT = Pattern.compile(
@@ -113,6 +117,24 @@ public record DaliReading(
 
     private static final Set<String> PORTFOLIO_WORDS =
             Set.of("solde", "gain", "gagne", "valeur", "vaut", "liquidites", "argent", "perte", "combien");
+
+    /** Une baisse, dite en français, en anglais ou en derja. */
+    private static final Pattern FALL = Pattern.compile(
+            "\\b(baiss|perd|chut|recul|diminu|descend|drop|fell|fall|declin)[a-z]*\\b|\\b(down|hbat|habat|habet|nzel|ta7|n9as|na9es)\\b");
+
+    /** « La baisse maximale de mon portefeuille » : un indicateur, pas une question sur sa journée. */
+    private static final Pattern MAXIMUM = Pattern.compile("maxim|drawdown");
+
+    /** « Comment », « kifech », « how to » : la question demande la marche à suivre. */
+    private static final Pattern HOW = Pattern.compile("\\bcomment\\b|\\bkif(ech|eh|ach|ah)\\b|\\bhow (do|can|to)\\b");
+
+    private static final Pattern BUY_OR_SELL = Pattern.compile("\\b(achet|vend)[a-z]*\\b");
+    /** Une question plus précise que l'achat ou la vente : elle garde sa propre recherche. */
+    private static final Pattern SPECIAL_ORDER =
+            Pattern.compile("decouvert|option|call|put|strategie|limite|stop|frais|agent|calcul");
+
+    /** Au-delà, la question porte sur autre chose que passer un ordre. */
+    private static final int MAX_HOW_TO_WORDS = 8;
 
     private static final Set<String> LEARNING_WORDS =
             Set.of("lecons", "lecon", "progression", "academie", "lu", "lues");
@@ -139,7 +161,8 @@ public record DaliReading(
                 PAGE_CONTEXT.matcher(plain).find(),
                 CALCULATION.matcher(plain).find(),
                 personalTopicOf(words, french),
-                hasHistory && !words.isEmpty() && FOLLOW_UP_STARTS.contains(words.getFirst()));
+                hasHistory && !words.isEmpty() && FOLLOW_UP_STARTS.contains(words.getFirst()),
+                isOrderHowTo(plain, french));
     }
 
     /**
@@ -162,7 +185,17 @@ public record DaliReading(
                 isPageContext,
                 isCalculation || previous.isCalculation(),
                 personalTopic,
-                isFollowUp);
+                isFollowUp,
+                isOrderHowTo);
+    }
+
+    /** « Comment acheter une action ? », « kifech nechri action ? » : la marche à suivre d'un ordre. */
+    private static boolean isOrderHowTo(String plain, List<String> french) {
+        String subject = String.join(" ", french);
+        return french.size() <= MAX_HOW_TO_WORDS
+                && HOW.matcher(plain).find()
+                && BUY_OR_SELL.matcher(subject).find()
+                && !SPECIAL_ORDER.matcher(subject).find();
     }
 
     /**
@@ -176,6 +209,12 @@ public record DaliReading(
                         .contains(word));
         if (!isFirstPerson || isWhere) {
             return PersonalTopic.NONE;
+        }
+        String plain = String.join(" ", words);
+        if (french.contains("portefeuille")
+                && FALL.matcher(plain).find()
+                && !MAXIMUM.matcher(plain).find()) {
+            return PersonalTopic.PORTFOLIO_MOVES;
         }
         if (french.stream().anyMatch(LEARNING_WORDS::contains)) {
             return PersonalTopic.LEARNING;
