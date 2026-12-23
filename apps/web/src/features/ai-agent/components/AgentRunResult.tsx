@@ -92,9 +92,9 @@ export function AgentPerformancePanel({ run }: { run: AgentRunResponse }) {
         isPanel
         title="Performance comparée"
         headingLevel={2}
-        className="xl:[@media(max-height:740px)]:[--panel-padding:0.75rem]"
+        className="xl:[@media(max-height:800px)]:[--panel-padding:0.75rem]"
       >
-        <div className="flex flex-col gap-4 xl:[@media(max-height:740px)]:gap-2">
+        <div className="flex flex-col gap-4 xl:[@media(max-height:800px)]:gap-2">
           <div className="flex flex-col gap-2.5">
             {/* Le verdict, l'information la plus importante, en mots, avec son icône */}
             <p
@@ -324,7 +324,7 @@ export function AgentRunSources({ run }: { run: AgentRunResponse }) {
 export function AgentRunSummary({ run }: { run: AgentRunResponse }) {
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:[@media(max-height:740px)]:grid-cols-[minmax(0,5fr)_minmax(0,2fr)] xl:[@media(max-height:740px)]:gap-4">
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:[@media(max-height:800px)]:grid-cols-[minmax(0,5fr)_minmax(0,2fr)] xl:[@media(max-height:800px)]:gap-4">
         <AgentPerformancePanel run={run} />
         <div className="flex min-w-0 flex-col gap-6">
           <FoldedPanel title="Explicabilité et limites du modèle" mountsOnOpen>

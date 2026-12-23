@@ -57,7 +57,9 @@ export function PublishedStressTestsPage() {
       {publications === null && problem === null && <Skeleton className="h-40 w-full" />}
       {publications !== null && publications.length === 0 && (
         <div data-primary>
+          {/* Sur une ligne (EXT-243) : le parcours de transparence reste au premier écran */}
           <EmptyState
+            isCompact
             title="Aucun stress test publié pour l'instant"
             description="Quand un analyste publie un de ses tests, il apparaît ici, en lecture seule."
           />

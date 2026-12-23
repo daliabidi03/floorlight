@@ -166,7 +166,7 @@ export function InstrumentPage() {
   const isHeaderOnScreen = useIsOnScreen(header);
 
   return (
-    <div className="flex flex-col gap-6 xl:[@media(max-height:740px)]:gap-3">
+    <div className="flex flex-col gap-6 xl:[@media(max-height:800px)]:gap-3">
       {sheet.instrument === null && <BackLink to="/markets" label="Tous les marchés" />}
       {/* Sans fiche (chargement, erreur), la page garde un en-tête : le symbole demandé (EXT-87) */}
       {sheet.instrument === null && <PageHeader title={symbol} isEntityTitle />}
@@ -241,7 +241,7 @@ export function InstrumentPage() {
               )}
             </div>
             <PagePurpose
-              className="text-sm xl:[@media(max-height:740px)]:hidden"
+              className="text-sm xl:[@media(max-height:800px)]:hidden"
               hasImage={false}
             />
           </header>

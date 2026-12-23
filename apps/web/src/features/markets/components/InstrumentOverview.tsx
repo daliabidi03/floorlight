@@ -40,8 +40,8 @@ export function InstrumentOverview({
   );
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start xl:[@media(max-height:740px)]:gap-4">
-        <div className="flex min-w-0 flex-col gap-6 xl:col-span-8 xl:[@media(max-height:740px)]:col-span-9 xl:[@media(max-height:740px)]:gap-4">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start xl:[@media(max-height:800px)]:gap-4">
+        <div className="flex min-w-0 flex-col gap-6 xl:col-span-8 xl:[@media(max-height:800px)]:col-span-9 xl:[@media(max-height:800px)]:gap-4">
           {/* Le graphique, objet principal de la fiche (EXT-243, partie C) */}
           <div className="min-w-0" data-primary>
             <InstrumentChartCard instrument={instrument} priceHeight={isShortDesktop ? 196 : 290} />
@@ -58,7 +58,7 @@ export function InstrumentOverview({
           </QuietCardsContext>
         </div>
         <QuietCardsContext value={true}>
-          <div className="grid min-w-0 gap-6 md:grid-cols-2 xl:col-span-4 xl:grid-cols-1 xl:[@media(max-height:740px)]:col-span-3 xl:[@media(max-height:740px)]:gap-4">
+          <div className="grid min-w-0 gap-6 md:grid-cols-2 xl:col-span-4 xl:grid-cols-1 xl:[@media(max-height:800px)]:col-span-3 xl:[@media(max-height:800px)]:gap-4">
             {isShortDesktop ? [alert, quote] : [quote, alert]}
             <FoldedPanel title="Horaires de la place" mountsOnOpen>
               <TradingHoursCard market={instrument.market} />

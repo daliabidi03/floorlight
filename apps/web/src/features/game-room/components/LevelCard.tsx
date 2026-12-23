@@ -163,7 +163,7 @@ export function LevelCard({
       className={classNames(
         "flex flex-col gap-3 rounded-card border bg-surface-1 p-4",
         isOnlyOpen &&
-          "md:col-span-2 xl:[@media(max-height:740px)]:grid xl:[@media(max-height:740px)]:grid-cols-[minmax(0,1fr)_auto] xl:[@media(max-height:740px)]:items-center",
+          "md:col-span-2 xl:[@media(max-height:800px)]:grid xl:[@media(max-height:800px)]:grid-cols-[minmax(0,1fr)_auto] xl:[@media(max-height:800px)]:items-center",
         level.isPassed ? "border-gain/40" : "border-border",
       )}
     >
@@ -195,7 +195,7 @@ export function LevelCard({
       <dl
         className={classNames(
           "flex flex-wrap gap-x-5 gap-y-1 text-sm",
-          isOnlyOpen && "xl:[@media(max-height:740px)]:col-start-1",
+          isOnlyOpen && "xl:[@media(max-height:800px)]:col-start-1",
         )}
       >
         <div className="flex gap-1.5">
@@ -220,7 +220,7 @@ export function LevelCard({
         className={classNames(
           "mt-auto pt-1",
           isOnlyOpen &&
-            "xl:[@media(max-height:740px)]:col-start-2 xl:[@media(max-height:740px)]:row-span-2 xl:[@media(max-height:740px)]:row-start-1 xl:[@media(max-height:740px)]:m-0",
+            "xl:[@media(max-height:800px)]:col-start-2 xl:[@media(max-height:800px)]:row-span-2 xl:[@media(max-height:800px)]:row-start-1 xl:[@media(max-height:800px)]:m-0",
         )}
       >
         <Button

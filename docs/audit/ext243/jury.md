@@ -180,3 +180,14 @@ Ces notes couvrent les proportions du format mesuré. [Mesures, captures et inte
 | Stress tests publiés | 8 | 7 | 8 | 8 | L’état vide est explicite. Sa hauteur repousse le parcours de transparence. Le rendu avec des publications reste à évaluer. |
 
 [Captures à 1 280 et à 1 366](finalisation-metiers-2026-12-22/jury-reprise/)
+
+## Relecture des 31 vues à 1 366 × 768 le 23/12
+
+Claude a relu les 34 captures (pages et tableaux de bord de rôle) sur la plateforme locale. Deux écarts restaient :
+
+| Vue | Constat avant correction | Proportions après |
+|---|---|---:|
+| Stress tests publiés | Le cadre de l’état vide repoussait le parcours de transparence. Il tient désormais sur une ligne. | 8 |
+| Fiche AAPL et Agent IA | Les graphiques dépassaient le premier écran : la mise en page basse s’arrêtait à 740 px de haut. Le seuil passe à 800 px. | 8 |
+
+Après le changement de seuil, l’Académie et la Salle des jeux montrent aussi plus de contenu à 1 366. Cette relecture porte sur les proportions, faite par un seul relecteur sur captures : elle ne remplace pas une notation complète des quatre critères par le jury. Le rendu de « Stress tests publiés » avec des publications reste à évaluer. [Captures](jury-2026-12-23/)

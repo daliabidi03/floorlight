@@ -81,9 +81,11 @@ test.describe("ordres sur la plateforme démarrée", () => {
       for (const route of ["/trade", "/trade?symbol=KO"]) {
         await page.goto(route);
         const ticket = page.getByRole("region", { name: "Votre ordre" });
-        await expect(ticket.getByRole("textbox", { name: "Quantité", exact: true })).toBeInViewport({
-          ratio: 1,
-        });
+        await expect(ticket.getByRole("textbox", { name: "Quantité", exact: true })).toBeInViewport(
+          {
+            ratio: 1,
+          },
+        );
         await expect(ticket.locator('button[type="submit"]')).toBeInViewport({ ratio: 1 });
       }
     } finally {

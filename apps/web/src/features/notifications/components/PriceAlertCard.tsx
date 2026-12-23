@@ -69,7 +69,7 @@ export function PriceAlertCard({ symbol, currency }: PriceAlertCardProps) {
         onSubmit={(event) => void onSubmit(event)}
         className="flex flex-wrap items-end gap-3"
       >
-        <div className="min-w-0 w-full sm:w-44 xl:[@media(max-height:740px)]:w-full">
+        <div className="min-w-0 w-full sm:w-44 xl:[@media(max-height:800px)]:w-full">
           <SelectField
             label="Seuil de prix"
             options={(["ABOVE", "BELOW"] as const).map((value) => ({
@@ -79,7 +79,7 @@ export function PriceAlertCard({ symbol, currency }: PriceAlertCardProps) {
             {...form.register("direction")}
           />
         </div>
-        <div className="min-w-0 w-full sm:w-40 xl:[@media(max-height:740px)]:w-full">
+        <div className="min-w-0 w-full sm:w-40 xl:[@media(max-height:800px)]:w-full">
           <TextField
             label={`Seuil (${currency})`}
             inputMode="decimal"

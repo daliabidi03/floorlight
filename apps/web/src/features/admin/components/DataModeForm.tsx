@@ -149,7 +149,7 @@ export function DataModeForm({ settings }: { settings: EngineSettingsResponse })
 
   return (
     <form noValidate onSubmit={(event) => void check(event)} className="flex flex-col gap-4">
-      <fieldset className="flex flex-col gap-2 xl:[@media(max-height:740px)]:grid xl:[@media(max-height:740px)]:grid-cols-3">
+      <fieldset className="flex flex-col gap-2 xl:[@media(max-height:800px)]:grid xl:[@media(max-height:800px)]:grid-cols-3">
         <legend className="mb-2 text-sm font-medium text-text">
           <span className="inline-flex items-center gap-1">
             Mode des données
@@ -161,7 +161,7 @@ export function DataModeForm({ settings }: { settings: EngineSettingsResponse })
           return (
             <label
               key={option}
-              className="flex min-w-0 gap-3 rounded-field border border-border px-3 py-2 has-checked:border-accent has-disabled:opacity-60 xl:[@media(max-height:740px)]:gap-2 xl:[@media(max-height:740px)]:px-2"
+              className="flex min-w-0 gap-3 rounded-field border border-border px-3 py-2 has-checked:border-accent has-disabled:opacity-60 xl:[@media(max-height:800px)]:gap-2 xl:[@media(max-height:800px)]:px-2"
             >
               <input
                 type="radio"

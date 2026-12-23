@@ -49,6 +49,8 @@ describe("Risk Lab professionnel (EXT-135 à EXT-141)", () => {
     });
     await renderAppAt("/stress-testing");
 
+    // Après un premier test, la configuration est repliée (EXT-243)
+    await user.click(await screen.findByText("Configurer un nouveau stress test"));
     const levels = await screen.findByRole("radiogroup", { name: "Niveau de sévérité" });
     await user.click(within(levels).getByRole("radio", { name: "Sévère" }));
     // Les trajectoires du niveau choisi, année par année (EXT-169), dans la bulle de la case (EXT-216)

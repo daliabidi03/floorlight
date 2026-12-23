@@ -28,7 +28,7 @@ export function CourseCard({
   const evaluation = progress?.evaluation ?? null;
   const level = LEVEL_LABELS[course.level];
   return (
-    <div className="flex flex-col gap-4 pt-4 xl:[@media(max-height:740px)]:pt-2">
+    <div className="flex flex-col gap-4 pt-4 xl:[@media(max-height:800px)]:pt-2">
       <ol
         aria-label={`Leçons du parcours ${course.title}`}
         className="grid grid-cols-1 gap-1 xl:grid-cols-2 xl:gap-x-4"

@@ -116,8 +116,8 @@ export function AcademyPage() {
           ) : undefined
         }
       />
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:[@media(max-height:740px)]:grid-cols-[minmax(0,1fr)_17rem]">
-        <div className="flex min-w-0 flex-col gap-6 xl:[@media(max-height:740px)]:gap-4">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:[@media(max-height:800px)]:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="flex min-w-0 flex-col gap-6 xl:[@media(max-height:800px)]:gap-4">
           {/* La leçon à reprendre attend la progression : sans elle, la carte montrerait la
               première leçon, puis sauterait à la bonne */}
           {recommended !== null && !isProgressLoading && (

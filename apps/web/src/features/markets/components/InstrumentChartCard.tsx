@@ -79,7 +79,7 @@ export function InstrumentChartCard({
         </div>
       }
     >
-      <div className="mb-3 flex flex-wrap items-center gap-3 xl:[@media(max-height:740px)]:mb-2 xl:[@media(max-height:740px)]:gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-3 xl:[@media(max-height:800px)]:mb-2 xl:[@media(max-height:800px)]:gap-2">
         <span className="inline-flex items-center gap-1">
           <SegmentedControl
             label="Unité de temps"
