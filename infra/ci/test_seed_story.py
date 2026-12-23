@@ -229,6 +229,24 @@ class PriceWaitTest(unittest.TestCase):
         self.assertEqual(session.post.call_count, 1)
 
 
+class ScenarioStoryTest(unittest.TestCase):
+    """Une plateforme neuve n'a pas l'historique des crises réelles : on joue un scénario simulé."""
+
+    def test_a_real_crisis_is_skipped(self) -> None:
+        assets = [{"code": "ACTIONS"}]
+        session = mock.Mock()
+        session.get.side_effect = [
+            [],
+            [
+                {"code": "reelle", "history": {"firstDay": "2008-09-01"}, "assets": assets},
+                {"code": "krach", "history": None, "assets": assets},
+            ],
+        ]
+        session.post.return_value = {"id": "partie"}
+        seed_story.example_scenario_run(session)
+        self.assertEqual(session.post.call_args_list[0].args[1], {"scenarioCode": "krach"})
+
+
 class CompetitionPeriodTest(unittest.TestCase):
     """EXT-242 : « Concours de la promotion » finissait le 28/11, à « 06:27 → 06:32 »."""
 

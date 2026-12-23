@@ -568,7 +568,9 @@ def example_scenario_run(session: Session) -> None:
     """Une partie de scénario : un achat sur le premier actif, puis cinq séances jouées."""
     if session.get("/api/v1/market/scenario-runs"):
         return
-    scenario = session.get("/api/v1/market/scenarios")[0]
+    # Une crise réelle demande l'historique importé, absent d'une plateforme neuve
+    scenarios = session.get("/api/v1/market/scenarios")
+    scenario = next(item for item in scenarios if item.get("history") is None)
     run = session.post("/api/v1/market/scenario-runs", {"scenarioCode": scenario["code"]})
     session.post(
         f"/api/v1/market/scenario-runs/{run['id']}/orders",
