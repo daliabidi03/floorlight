@@ -12,7 +12,7 @@ import { SessionStateBadge } from "@/features/markets/components/SessionStateBad
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
 import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
-import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import { instrumentKind } from "@/features/markets/utils/labels";
 import { formatAmount } from "@/shared/i18n/currencies";
 import { formatPlainNumber } from "@/shared/i18n/format";
 import type {
@@ -274,7 +274,7 @@ export function OrderTicket({
                 options={tradable.map((item) => ({
                   value: item.symbol,
                   label: `${item.symbol} · ${item.name}`,
-                  detail: `${ASSET_CLASS_LABELS[item.assetClass].singular} · ${item.currency}`,
+                  detail: `${instrumentKind(item)} · ${item.currency}`,
                 }))}
                 value={field.value}
                 onChange={(next) => {

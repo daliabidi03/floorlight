@@ -25951,6 +25951,31 @@
         ],
         "title": "Frequency"
       },
+      "FundTerms": {
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "title": "Issuer",
+            "examples": [
+              "iShares (BlackRock)"
+            ]
+          },
+          "trackedIndex": {
+            "type": "string",
+            "title": "Trackedindex",
+            "examples": [
+              "S&P 500"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "issuer",
+          "trackedIndex"
+        ],
+        "title": "FundTerms",
+        "description": "Un ETF : ce qu'il suit et qui le gère (EXT-244)."
+      },
       "FundamentalMetric": {
         "type": "string",
         "enum": [
@@ -27324,6 +27349,12 @@
               "Consommation de base"
             ]
           },
+          "isEtf": {
+            "type": "boolean",
+            "title": "Isetf",
+            "description": "Vrai : un ETF, fonds coté qui suit un indice ; il s'échange comme une action",
+            "default": false
+          },
           "isFeatured": {
             "type": "boolean",
             "title": "Isfeatured",
@@ -27380,6 +27411,17 @@
                 "type": "null"
               }
             ]
+          },
+          "fund": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundTerms"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pour un ETF seulement"
           },
           "officialLinks": {
             "items": {
@@ -27801,6 +27843,12 @@
             "examples": [
               "Consommation de base"
             ]
+          },
+          "isEtf": {
+            "type": "boolean",
+            "title": "Isetf",
+            "description": "Vrai : un ETF, fonds coté qui suit un indice ; il s'échange comme une action",
+            "default": false
           },
           "isFeatured": {
             "type": "boolean",
@@ -33106,6 +33154,12 @@
             "examples": [
               "Consommation de base"
             ]
+          },
+          "isEtf": {
+            "type": "boolean",
+            "title": "Isetf",
+            "description": "Vrai : un ETF, fonds coté qui suit un indice ; il s'échange comme une action",
+            "default": false
           },
           "isFeatured": {
             "type": "boolean",

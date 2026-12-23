@@ -197,6 +197,7 @@ def test_the_catalogue_covers_every_asset_class_on_several_markets(
         # Aucun logo téléchargé dans cette base de test : monogramme à l'écran (EXT-65)
         "logoUrl": None,
         "sector": "CONSUMER_STAPLES",
+        "isEtf": False,
         "sectorLabel": "Consommation de base",
         # Catalogue d'origine : dans le bandeau des cotations
         "isFeatured": True,
@@ -206,9 +207,14 @@ def test_the_catalogue_covers_every_asset_class_on_several_markets(
 def test_equities_are_spread_across_regions_and_sectors(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:
-    equities = api.get(
+    listed = api.get(
         "/api/v1/market/instruments", params={"assetClass": "EQUITY"}, headers=authorization()
     ).json()
+    funds = {item["symbol"]: item for item in listed if item["isEtf"]}
+    # Un ETF s'échange comme une action, sans secteur : il en regroupe plusieurs (EXT-244)
+    assert set(funds) == {"QQQ", "ACWI", "VXUS", "SOXX", "SXR8", "EUNL", "CAC", "CW8"}
+    assert {fund["sector"] for fund in funds.values()} == {None}
+    equities = [item for item in listed if not item["isEtf"]]
     currencies = Counter(equity["currency"] for equity in equities)
     sectors = Counter(equity["sector"] for equity in equities)
 
@@ -426,6 +432,17 @@ def test_a_sheet_gives_its_official_links_with_their_last_check(
     assert [link["outcome"] for link in oil["officialLinks"]] == ["BOT_PROTECTED", "BOT_PROTECTED"]
     assert [link["kind"] for link in bta["officialLinks"]] == ["CENTRAL_BANK", "MARKET"]
     assert "certificat" in bta["linkNote"]
+
+
+def test_an_etf_sheet_names_its_index_and_its_issuer(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    sheet = api.get("/api/v1/market/instruments/SXR8", headers=authorization()).json()
+
+    assert sheet["fund"] == {"issuer": "iShares (BlackRock)", "trackedIndex": "S&P 500"}
+    assert sheet["isTradable"] is True
+    assert sheet["equity"] is None
+    assert sheet["officialLinks"][0]["url"] == "https://www.ishares.com/"
 
 
 def test_a_bond_sheet_gives_its_coupon_and_maturity(

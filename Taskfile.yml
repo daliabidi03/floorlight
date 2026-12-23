@@ -370,6 +370,17 @@ tasks:
         market-engine python -m app.commands.build_catalogue
         --cache /data/catalogue-build --output /out/catalogue_elargi.json
 
+  data:etf:
+    desc: Relever le cours de départ des ETF du catalogue (Yahoo, 20 secondes ; ADR-113)
+    cmds:
+      # Le fichier écrit est relu par la migration 0056
+      - >-
+        docker compose run --rm --no-deps --user root
+        -v "{{.ROOT_DIR}}/data/raw/etf-build:/data/etf-build"
+        -v "{{.ROOT_DIR}}/services/market-engine/alembic/data:/out"
+        market-engine python -m app.commands.build_etf
+        --cache /data/etf-build --output /out/etf.json
+
   data:logos:
     desc: Télécharger le logo, le drapeau ou l'image de chaque instrument dans la base (EXT-65 ; -- --refresh pour tout reprendre)
     cmds:

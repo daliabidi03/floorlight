@@ -3,6 +3,7 @@ import type {
   MarketResponse,
 } from "@/shared/lib/api/generated/market-engine";
 import { ActiveFilterChips } from "@/shared/ui/ActiveFilterChips";
+import { Button } from "@/shared/ui/Button";
 import { FilterPills } from "@/shared/ui/FilterPills";
 import { TextField } from "@/shared/ui/TextField";
 
@@ -11,6 +12,8 @@ import { countOf } from "../utils/catalogue-filter-options";
 import { type CatalogueQuery, EMPTY_CATALOGUE_QUERY } from "../utils/catalogue-query";
 import { ASSET_CLASS_LABELS, ASSET_CLASSES } from "../utils/labels";
 import { CatalogueFiltersDialog } from "./CatalogueFiltersDialog";
+
+const ETF_SEARCH = "ETF";
 
 interface CatalogueFilterBarProps {
   query: CatalogueQuery;
@@ -68,27 +71,40 @@ export function CatalogueFilterBar({
             onChange={onChange}
           />
         </div>
-        <FilterPills
-          label="Classe d'actif"
-          layout="wrap"
-          isCompact
-          value={query.assetClass}
-          allOption={{
-            label: "Toutes",
-            count:
-              assetClassCounts === null
-                ? null
-                : assetClassCounts.reduce((sum, item) => sum + item.count, 0),
-          }}
-          options={ASSET_CLASSES.map((assetClass) => ({
-            value: assetClass,
-            label: ASSET_CLASS_LABELS[assetClass].plural,
-            count: countOf(assetClassCounts, assetClass),
-          }))}
-          onChange={(assetClass) => {
-            onChange({ ...query, assetClass });
-          }}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterPills
+            label="Classe d'actif"
+            layout="wrap"
+            isCompact
+            value={query.assetClass}
+            allOption={{
+              label: "Toutes",
+              count:
+                assetClassCounts === null
+                  ? null
+                  : assetClassCounts.reduce((sum, item) => sum + item.count, 0),
+            }}
+            options={ASSET_CLASSES.map((assetClass) => ({
+              value: assetClass,
+              label: ASSET_CLASS_LABELS[assetClass].plural,
+              count: countOf(assetClassCounts, assetClass),
+            }))}
+            onChange={(assetClass) => {
+              onChange({ ...query, assetClass });
+            }}
+          />
+          {/* Un ETF est une action pour les ordres : ce raccourci les retrouve par leur nom (EXT-244) */}
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={query.text === ETF_SEARCH}
+            onClick={() => {
+              onChange({ ...query, text: query.text === ETF_SEARCH ? "" : ETF_SEARCH });
+            }}
+          >
+            Voir les ETF
+          </Button>
+        </div>
       </div>
       <ActiveFilterChips
         filters={chips.map((chip) => ({

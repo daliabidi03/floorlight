@@ -64,3 +64,9 @@ Les cinq scénarios de marché livrés avec la plateforme (FOR-05, ADR-025) : kr
 **Données synthétiques :** les cours des scénarios sont fictifs (actifs génériques à base 100) et générés à chaque partie avec sa graine (F-SCN-01) ; l'écran porte le badge « Simulé ». Les mouvements ne prétendent pas reproduire les chiffres des épisodes réels.
 
 **Vérification :** `tests/domain/scenarios/test_scenarios.py` relit le fichier par le codec et les bornes du domaine.
+
+## `etf.json`
+
+Les huit ETF du catalogue (EXT-244, ADR-113), écrits par `task data:etf` et relus par la migration
+0056. Nom, indice suivi et émetteur : pages des émetteurs. Cours de départ (dernière séance finie),
+volatilité et volume moyen : Yahoo Finance, au jour écrit dans chaque ligne.

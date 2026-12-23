@@ -109,6 +109,14 @@ function termsOf(instrument: InstrumentTerms): Term[] {
       ...common,
     ];
   }
+  if (instrument.fund != null) {
+    return [
+      { label: "Type", code: "stock-index", value: "ETF : fonds coté qui suit un indice" },
+      { label: "Indice suivi", code: "stock-index", value: instrument.fund.trackedIndex },
+      { label: "Émetteur", code: "issuer", value: instrument.fund.issuer },
+      ...common,
+    ];
+  }
   if (!instrument.isTradable) {
     return [
       { label: "Négociable", code: "stock-index", value: "Non : point de comparaison" },
