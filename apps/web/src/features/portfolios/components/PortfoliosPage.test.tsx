@@ -34,7 +34,7 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
     });
     await renderAppAt("/portfolios");
 
-    const disclosure = await screen.findByText("Répartition, risque et transactions");
+    const disclosure = await screen.findByText("Analyse détaillée");
     expect(screen.queryByRole("tab", { name: "Répartition" })).toBeNull();
     await userEvent.click(disclosure);
     for (const name of ["Répartition", "Risque", "Transactions récentes"]) {

@@ -163,7 +163,7 @@ const JOURNEYS: RoleJourney[] = [
     email: "admin@floorlight.test",
     menu: ADMIN_MENU,
     forbidden: [],
-    block: "Qui utilise la plateforme ?",
+    block: "Utilisateurs actifs",
     space: "Supervision et usage",
     absent: "Progression par parcours",
   },

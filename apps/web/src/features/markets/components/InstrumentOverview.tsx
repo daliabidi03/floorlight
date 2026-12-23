@@ -60,14 +60,14 @@ export function InstrumentOverview({
         <QuietCardsContext value={true}>
           <div className="grid min-w-0 gap-6 md:grid-cols-2 xl:col-span-4 xl:grid-cols-1 xl:[@media(max-height:800px)]:col-span-3 xl:[@media(max-height:800px)]:gap-4">
             {isShortDesktop ? [alert, quote] : [quote, alert]}
-            <FoldedPanel title="Horaires de la place" mountsOnOpen>
+            <FoldedPanel title="Horaires" mountsOnOpen>
               <TradingHoursCard market={instrument.market} />
             </FoldedPanel>
           </div>
         </QuietCardsContext>
       </div>
       <ProvenanceBand instrument={instrument} />
-      <FoldedPanel title="Aperçus des analyses de l’instrument" mountsOnOpen>
+      <FoldedPanel title="Aperçus d’analyse" mountsOnOpen>
         <OverviewPreviews instrument={instrument} canUseAi={canUseAi} />
       </FoldedPanel>
     </div>

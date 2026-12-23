@@ -171,7 +171,7 @@ export function AcademyPage() {
                     }))}
                   />
                 </div>
-                <FoldedPanel title="Comparer ma progression par niveau" mountsOnOpen>
+                <FoldedPanel title="Comparer mes niveaux" mountsOnOpen>
                   <LevelOverview
                     courses={courses}
                     progressOf={progressOf}
@@ -186,7 +186,7 @@ export function AcademyPage() {
                 </FoldedPanel>
               </section>
               {sheets.length > 0 && (
-                <FoldedPanel title="Consulter les fiches des classes d’actifs" mountsOnOpen>
+                <FoldedPanel title="Fiches par classe" mountsOnOpen>
                   <AssetClassSheets
                     sheets={sheets}
                     stateOf={(slug) =>

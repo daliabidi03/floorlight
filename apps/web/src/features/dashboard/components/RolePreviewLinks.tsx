@@ -14,7 +14,7 @@ export function RolePreviewLinks() {
       aria-label="Tableaux de bord des autres rôles"
       className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-text-muted"
     >
-      <span>Voir le tableau de bord d'un autre rôle :</span>
+      <span>Voir un autre rôle :</span>
       {PREVIEWED.map((role) => (
         <Link
           key={role}

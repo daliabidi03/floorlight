@@ -106,7 +106,7 @@ function LockedLevelRow({
           </div>
           <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
             <div className="flex gap-1.5">
-              <dt className="text-text-muted">Perte maximale autorisée</dt>
+              <dt className="text-text-muted">Perte maximale</dt>
               <dd className="font-numeric">{formatRate(level.maxDrawdown, 0)}</dd>
             </div>
             {level.places.length > 0 && <LevelPlaces level={level} />}
@@ -199,7 +199,7 @@ export function LevelCard({
         )}
       >
         <div className="flex gap-1.5">
-          <dt className="text-text-muted">Perte maximale autorisée</dt>
+          <dt className="text-text-muted">Perte maximale</dt>
           <dd className="font-numeric">{formatRate(level.maxDrawdown, 0)}</dd>
         </div>
         {level.bestScore !== null && (

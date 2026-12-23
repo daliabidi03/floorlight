@@ -178,7 +178,7 @@ export function PortfoliosPage() {
               </div>
               {/* Le reste du portefeuille en onglets (EXT-243, partie C) : la page tient en deux
               écrans ; la fiche complète garde tout, déplié */}
-              <FoldedPanel title="Répartition, risque et transactions" mountsOnOpen>
+              <FoldedPanel title="Analyse détaillée" mountsOnOpen>
                 <Tabs
                   label="Le reste du portefeuille"
                   items={[

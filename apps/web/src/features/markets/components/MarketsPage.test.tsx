@@ -65,7 +65,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     await renderAppAt("/markets");
 
-    const disclosure = await screen.findByText("Horloge des places et veille des marchés");
+    const disclosure = await screen.findByText("Places et veille");
     expect(screen.queryByRole("region", { name: "Horloge des places" })).toBeNull();
     await userEvent.click(disclosure);
     expect(await screen.findByRole("region", { name: "Horloge des places" })).toBeVisible();

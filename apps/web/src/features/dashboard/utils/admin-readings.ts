@@ -89,7 +89,7 @@ function clientsReading(statistics: StatisticsResponse | null): AdminReading {
     detail:
       active === undefined
         ? ""
-        : `${formatPlainNumber(active.last7Days)} sur 7 jours, clients réels seulement.`,
+        : `${formatPlainNumber(active.last7Days)} sur 7 jours, clients réels.`,
     tone: "neutral",
     code: "active-clients",
     action: { label: "Voir les statistiques", to: "/admin/statistics" },

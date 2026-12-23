@@ -173,7 +173,7 @@ export function MarketsPage() {
           </div>
         </div>
       </QuietCardsContext>
-      <FoldedPanel title="Horloge des places et veille des marchés" mountsOnOpen>
+      <FoldedPanel title="Places et veille" mountsOnOpen>
         {/* Les phrases d'explication des cartes passent derrière ⓘ (EXT-226 : moins de prose) */}
         <QuietCardsContext value={true}>
           {/* L'Horloge des places du Command Center, sous le catalogue (EXT-243, partie C) */}

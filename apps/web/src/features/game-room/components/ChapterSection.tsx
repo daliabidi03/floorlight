@@ -68,7 +68,8 @@ export function ChapterSection({
             <h2 id={titleId} className="text-lg font-semibold text-text">
               Chapitre {chapter.number} : {chapter.title}
             </h2>
-            <p className="max-w-prose text-sm text-text-muted">{chapter.summary}</p>
+            {/* Le résumé accompagne les niveaux : replié, l'en-tête reste court (EXT-243) */}
+            {isOpen && <p className="max-w-prose text-sm text-text-muted">{chapter.summary}</p>}
             <p className="text-xs text-text-muted">
               {availabilityText(passed, open, total, chapter.levels[0]?.position ?? 1)}
             </p>

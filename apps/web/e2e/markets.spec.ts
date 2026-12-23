@@ -175,7 +175,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
       await expect(terms.getByRole("link", { name: index })).toBeVisible();
     }
     await expect(terms.getByRole("link", { name: "Wikidata" })).toBeVisible();
-    await page.getByText("Horaires de la place", { exact: true }).click();
+    await page.getByText("Horaires", { exact: true }).click();
     await expect(page.getByRole("list", { name: "Séances de la semaine" })).toContainText(
       "lundi 09:00 → lundi 17:30",
     );
@@ -238,7 +238,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await indices.getByRole("link", { name: /TUNINDEX/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: /TUNINDEX/ })).toBeVisible();
     await expect(page.getByText("Non négociable", { exact: true })).toBeVisible();
-    await page.getByText("Horaires de la place", { exact: true }).click();
+    await page.getByText("Horaires", { exact: true }).click();
     await expect(page.getByText(/Source : Bourse de Tunis, « Jours fériés » 2026/)).toBeVisible();
     // Le prix de départ, un détail du moteur, est dans « Données et provenance » (EXT-242)
     await page.getByRole("tab", { name: "Données et provenance" }).click();
@@ -254,7 +254,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     // Tokyo : deux séances par jour, séparées par la pause de midi
     await page.goto("/markets/7203");
     await expect(page.getByRole("heading", { level: 1, name: /Toyota Motor/ })).toBeVisible();
-    await page.getByText("Horaires de la place", { exact: true }).click();
+    await page.getByText("Horaires", { exact: true }).click();
     const sessions = page.getByRole("list", { name: "Séances de la semaine" });
     await expect(sessions).toContainText("lundi 09:00 → lundi 11:30");
     await expect(sessions).toContainText("lundi 12:30 → lundi 15:30");
@@ -263,7 +263,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
 
     // New York : jours fériés et séances écourtées, avec la source du calendrier
     await page.goto("/markets/KO");
-    await page.getByText("Horaires de la place", { exact: true }).click();
+    await page.getByText("Horaires", { exact: true }).click();
     await expect(page.getByText(/Source : exchange_calendars .*calendrier XNYS/)).toBeVisible();
 
     // Une paire avec le dinar : la zone Tunisie est suivie (BCT, INS ; étape 3, ADR-014 D5)

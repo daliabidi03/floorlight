@@ -80,7 +80,7 @@ describe("Académie (FOR-01, FOR-02)", () => {
   it("donne un accès direct aux quatre fiches des classes d'actifs", async () => {
     openAcademy();
 
-    await userEvent.click(await screen.findByText("Consulter les fiches des classes d’actifs"));
+    await userEvent.click(await screen.findByText("Fiches par classe"));
     const sheets = await screen.findByRole("region", { name: "Fiches des classes d'actifs" });
     const links = within(sheets).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
@@ -133,7 +133,7 @@ describe("Académie (FOR-01, FOR-02)", () => {
     beginner.evaluation = { bestScore: 8, questionCount: 10, isPassed: true };
     openAcademy(academyHandlers(progress));
 
-    await userEvent.click(await screen.findByText("Comparer ma progression par niveau"));
+    await userEvent.click(await screen.findByText("Comparer mes niveaux"));
     const bar = await screen.findByRole("progressbar", {
       name: "Progression du parcours Débutant",
     });
@@ -166,7 +166,7 @@ describe("Académie (FOR-01, FOR-02)", () => {
       within(start).getByRole("link", { name: "Commencer la première leçon" }),
     ).toHaveAttribute("href", "/academy/lessons/la-salle-de-marche");
     // Chaque parcours a sa carte, nommée par son niveau (EXT-239 § 4.4)
-    await userEvent.click(await screen.findByText("Comparer ma progression par niveau"));
+    await userEvent.click(await screen.findByText("Comparer mes niveaux"));
     expect(screen.getByRole("heading", { level: 3, name: "Niveau Débutant" })).toBeVisible();
   });
 

@@ -79,9 +79,7 @@ describe("la plateforme en un coup d'œil", () => {
 
     expect(byKey(readings, "clients")).toMatchObject({ value: "12" });
     // Le filtre est écrit (EXT-242)
-    expect(normalized(byKey(readings, "clients")?.detail)).toBe(
-      "48 sur 7 jours, clients réels seulement.",
-    );
+    expect(normalized(byKey(readings, "clients")?.detail)).toBe("48 sur 7 jours, clients réels.");
     expect(normalized(byKey(readings, "orders")?.value)).toBe("1 234");
     expect(normalized(byKey(readings, "orders")?.detail)).toBe("1 200 exécutés, 4 refusés.");
   });

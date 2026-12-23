@@ -51,7 +51,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
 
     expect(await screen.findByRole("region", { name: "Données et provenance" })).toBeVisible();
     expect(screen.queryByRole("region", { name: "Technique" })).toBeNull();
-    await userEvent.click(screen.getByText("Aperçus des analyses de l’instrument"));
+    await userEvent.click(screen.getByText("Aperçus d’analyse"));
     expect(await screen.findByRole("region", { name: "Technique" })).toBeVisible();
   });
 
@@ -209,7 +209,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([TREASURY_2035]) });
     await renderAppAt("/markets/UST-2035");
 
-    await userEvent.click(await screen.findByText("Horaires de la place"));
+    await userEvent.click(await screen.findByText("Horaires"));
     const sessions = await screen.findByRole("list", { name: "Séances de la semaine" });
     expect(sessions).toHaveTextContent("lundi 09:30 → lundi 16:00");
     expect(sessions).toHaveTextContent("pré-ouverture 180 min avant");
@@ -221,7 +221,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([TREASURY_2035]) });
     await renderAppAt("/markets/UST-2035");
 
-    await userEvent.click(await screen.findByText("Horaires de la place"));
+    await userEvent.click(await screen.findByText("Horaires"));
     const days = await screen.findByRole("list", { name: "Jours fériés et séances écourtées" });
     expect(days).toHaveTextContent("jeudi 26/11/2026 : fermé toute la journée");
     // 18:00 UTC = 13:00 à New York (UTC-5) = 19:00 à Tunis (UTC+1)
@@ -263,7 +263,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([toyota]) });
     await renderAppAt("/markets/7203");
 
-    await userEvent.click(await screen.findByText("Horaires de la place"));
+    await userEvent.click(await screen.findByText("Horaires"));
     const sessions = await screen.findByRole("list", { name: "Séances de la semaine" });
     // Le matin avant l'après-midi, même si le serveur les envoie dans l'autre ordre
     expect(sessions.textContent).toMatch(/lundi 09:00 → lundi 11:30.*lundi 12:30 → lundi 15:30/);
@@ -320,7 +320,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
       await user.click(await screen.findByRole("tab", { name: tab }));
       if (tab === "Aperçu") {
         await user.click(screen.getByText("Caractéristiques de l’instrument"));
-        await user.click(screen.getByText("Horaires de la place"));
+        await user.click(screen.getByText("Horaires"));
       }
       for (const heading of headings) {
         expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument();

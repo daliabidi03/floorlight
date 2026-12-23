@@ -19,7 +19,7 @@ import type { DashboardRole } from "./dashboard-role";
 /** L'objectif de chaque tableau de bord (12 mots au plus, EXT-62). */
 export const ROLE_PURPOSES: Record<DashboardRole, string> = {
   // Le Command Center s'ouvre sur les marchés ; le portefeuille d'exemple est dans la vue détaillée
-  ADMIN: "Les marchés et la santé de la plateforme.",
+  ADMIN: "Marchés et plateforme.",
   INSTRUCTOR: "Suivre la classe, ses concours et ses derniers contenus.",
   ANALYST: "Lire le dernier stress test et le dernier calcul actuariel.",
   TRADER: "Suivre son portefeuille, sa progression et ses concours.",
