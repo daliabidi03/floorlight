@@ -211,6 +211,24 @@ class SessionReuseTest(unittest.TestCase):
         self.assertEqual(call.call_count, 2)
 
 
+class PriceWaitTest(unittest.TestCase):
+    """Au démarrage, un titre sans prix reçu faisait échouer `task seed` chaque nuit."""
+
+    def test_an_order_waits_for_the_first_price(self) -> None:
+        session = mock.Mock()
+        session.post.side_effect = [seed_story.StoryError("422 PRICE_UNAVAILABLE"), None]
+        with mock.patch.object(seed_story.time, "sleep"):
+            seed_story.post_order(session, {"symbol": "KO"})
+        self.assertEqual(session.post.call_count, 2)
+
+    def test_another_refusal_is_not_retried(self) -> None:
+        session = mock.Mock()
+        session.post.side_effect = seed_story.StoryError("422 INSUFFICIENT_CASH")
+        with self.assertRaises(seed_story.StoryError):
+            seed_story.post_order(session, {"symbol": "KO"})
+        self.assertEqual(session.post.call_count, 1)
+
+
 class CompetitionPeriodTest(unittest.TestCase):
     """EXT-242 : « Concours de la promotion » finissait le 28/11, à « 06:27 → 06:32 »."""
 
