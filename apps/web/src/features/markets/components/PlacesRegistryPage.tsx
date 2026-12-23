@@ -3,7 +3,13 @@ import { Link } from "react-router";
 
 import type { RegisteredPlaceResponse } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
-import { formatDate, formatPlainNumber, formatTimeZoneName } from "@/shared/i18n/format";
+import {
+  formatDate,
+  formatDateTime,
+  formatPlainNumber,
+  formatTimeZoneName,
+} from "@/shared/i18n/format";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Card } from "@/shared/ui/Card";
 import { DataTable } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -37,6 +43,7 @@ function placeColumn(place: RegisteredPlaceResponse) {
  */
 export function PlacesRegistryPage() {
   const { registry, error, retry } = usePlaceRegistry();
+  const timezone = usePreferencesStore((state) => state.timezone);
   const [text, setText] = useState("");
   const [isOpenNow, setIsOpenNow] = useState(false);
   const [isWfeMember, setIsWfeMember] = useState(false);
@@ -77,7 +84,7 @@ export function PlacesRegistryPage() {
                 }}
                 placeholder="Nom, ville, pays, code MIC, indice…"
                 maxLength={50}
-                className="min-w-0 md:w-80"
+                className="min-w-0 md:flex-1"
               />
               <TogglePill
                 label="Ouvertes maintenant"
@@ -135,8 +142,18 @@ export function PlacesRegistryPage() {
                 },
                 {
                   key: "state",
-                  header: "État",
-                  render: (place) => <PlaceStateMark state={place.sessionState} />,
+                  // L'horaire avec l'état (EXT-244) : ouverte jusqu'à quand, ou fermée jusqu'à quand
+                  header: "État et horaire",
+                  render: (place) => (
+                    <span className="flex flex-col items-start gap-1">
+                      <PlaceStateMark state={place.sessionState} />
+                      {place.nextChangeAt !== null && (
+                        <span className="text-xs text-text-muted">
+                          jusqu'au {formatDateTime(place.nextChangeAt, timezone)} (votre heure)
+                        </span>
+                      )}
+                    </span>
+                  ),
                   sortValue: (place) => place.sessionState ?? "",
                   csvValue: (place) =>
                     place.sessionState === null
