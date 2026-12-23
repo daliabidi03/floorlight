@@ -1,5 +1,7 @@
 # AI_SETUP.md — Configurer et utiliser les outils IA de Floorlight
 
+> Pour la reprise du 17/12/2026, le développement se fait depuis Codex dans l'interface ChatGPT avec le compte Pro de l'utilisateur. Les commandes locales et Docker sont pilotés depuis la conversation. La configuration historique ci-dessous est conservée comme référence du poste.
+>
 > Poste de développement 100 % gratuit : OpenCode + Ollama local, avec modèles cloud gratuits en secours manuel.
 > Vérifié le 15/12/2026 sur MacBook Pro M2 Pro, 16 Go de RAM, OpenCode 1.19.6, Ollama, Antigravity 2.41.1.
 
@@ -113,5 +115,5 @@ opencode -m opencode/flint-v1.1-free
 - Ne jamais afficher `.env`, les clés, les jetons ou les mots de passe ; ne jamais les mettre dans un prompt (surtout cloud).
 - Ne pas pousser sur GitHub sans demande explicite.
 - Ne pas supprimer de fichiers, volumes, sauvegardes ou données ; pas de `docker system/volume/image prune -a` ; ne pas réduire le disque Docker.
-- Une seule opération lourde à la fois ; pas de série lourde sur batterie ou machine chargée.
+- Une seule opération lourde à la fois, sur batterie comme sur secteur. Lancer les opérations sans attendre un seuil de charge. Réduire le parallélisme en cas de saturation mémoire constatée.
 - `CLAUDE.md` reste la constitution du projet ; pour reprendre une session, lire aussi `AI_HANDOFF.md` et `AGENTS.md`.

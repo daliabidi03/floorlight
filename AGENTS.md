@@ -1,6 +1,8 @@
 # AGENTS.md — Contexte de travail Floorlight
 
 > Fichier de reprise pour les futures sessions. **`CLAUDE.md` reste la constitution du projet et prime sur ce fichier.** Ce document résume l'état vérifié le 15/12/2026 et la feuille de route ; il ne remplace ni `docs/journal-de-bord.md` ni `docs/matrice-tracabilite.md`.
+>
+> Reprise du 17/12/2026 : utiliser Codex depuis l'interface ChatGPT. Lire l'état actuel dans `AI_HANDOFF.md` et le journal avant d'appliquer la feuille de route historique ci-dessous.
 
 ## 1. Projet
 
@@ -68,7 +70,7 @@ Adresses : interface `https://localhost:5443`, gateway `http://localhost:8080/ap
 - **Docker** : 20 services démarrés et sains au dernier contrôle (ai-jobs, ai-service, backup, core-api, gateway, grafana, mailpit, market-engine, market-feed, market-jobs, mlflow, news-feed, official-data, oidc-fake, postgres, prometheus, redis, risk-jobs, risk-lab, web). Les images en service sont antérieures à l'intégration : ne pas les utiliser comme preuve finale et ne pas traiter la pile locale comme définitive.
 - **Outils** : Node `v26.15.0`, OpenJDK `21.0.13.1`, uv `0.13.13`, Task `3.55.0`, mkcert présent. OpenCode `1.19.6` (schéma V1) avec Ollama local `qwen3.5:4b` (contexte 32 768, environ 4,1 à 4,6 Go chargé) et modèles cloud gratuits en secours manuel ; Antigravity App `2.41.1` ne supporte pas Ollama. Détail dans `AI_SETUP.md`.
 - **Configuration locale** : `.env` présent (ignoré par git) avec les clés générées en plus de `.env.example` (chaîne d'audit, JWT, chiffrement, token interne, OIDC). Certificat `infra/certs/localhost.crt` et `.key` présents. Ne jamais afficher les secrets.
-- **Machine** : environ 324 Go libres sur `/` au dernier contrôle ; Mac sur secteur au moment de la mise à jour documentaire (15/12). Ne pas lancer de série lourde sous charge élevée ; une seule opération lourde à la fois.
+- **Machine** : environ 324 Go libres sur `/` au contrôle du 15/12. Une seule opération lourde à la fois. Depuis la décision du 17/12, le lancement ne dépend plus d'un seuil de charge.
 - **Sauvegardes** : `backups/20261215T111703Z-before-import` et `backups/20261215T122003Z-before-reprise-ext243` présentes, ignorées par git.
 - **Vérifications locales de la branche** : Playwright d'interface 475 réussis, 181 sautés ; Vitest web 2 032 tests ; typecheck, lint et format web verts ; `core-api` 1 215 tests Surefire (0 échec) et `spotless:check` ; `libs/jobs` 20 tests, Ruff et mypy ; `market-engine` 1 526 tests, couverture du domaine 98,34 %, Ruff et mypy. **Ce n'est pas la preuve finale sur la pile reconstruite.**
 - **Documentation mise à jour le 15/12** : entrée EXT-243 du journal, ligne EXT-243 et décompte de la matrice, `docs/rapport/rapport-ext243.md`, `docs/audit/ext243/jury.md`, ADR-110 E1. `task test:e2e:stack`, Lighthouse, `public-pixels`, `task audit:site`, Dali, la mesure finale de densité et `task demo:check` « prêt » restent à produire sur la pile finale. Sur la pile locale (images antérieures), `task seed` relancé le 15/12 a recréé les exemples manquants et `task demo:check` est **prêt** ; à reconfirmer sur la pile finale.
@@ -113,7 +115,7 @@ La matrice compte **373 exigences ✅, 6 🟨, 2 🟡, 3 ⏸, 0 ⬜ et 1 ➖** (
 - **Données de démonstration** : `task seed` relancé le 15/12 sur la pile locale a recréé les exemples manquants (`Trader (démo)` analyse de l'agent, `Formateur (démo)` partie de scénario) et `task demo:check` est **prêt** ; à reconfirmer sur la pile finale reconstruite (relancer le seed idempotent si besoin).
 - **Performance** : Lighthouse < 95 sur Marchés (92), Stratégies (93), Agent IA (93), accueil (90) ; Modèles IA à 73 avant EXT-243 ; courbe de performance portefeuille 1,8 s p95 sous 30 sessions ; tableau de bord trader 13 requêtes sur téléphone (cible 10, budget 15).
 - **UI/UX** : pages restantes de EXT-242 §6 (densité, hauteur > 2 écrans, projecteur 1 280 × 720) traitées par EXT-243 partie C.
-- **Risques machine** : ne pas lancer de série lourde sur batterie ou machine chargée ; surveiller l'espace disque avant les builds ; ne jamais réduire le disque virtuel Docker.
+- **Risques machine** : surveiller l’espace disque avant les builds et conserver le disque virtuel Docker. L’alimentation et la charge initiale ne conditionnent pas le lancement.
 - **Sécurité** : ne jamais afficher `.env`, les clés ou les mots de passe ; sauvegardes hors dépôt et clés à conserver séparément.
 
 ## 8. Feuille de route recommandée
@@ -148,7 +150,7 @@ La matrice compte **373 exigences ✅, 6 🟨, 2 🟡, 3 ⏸, 0 ⬜ et 1 ➖** (
 - Ne jamais commiter `.env`, les secrets, ni pousser sans demande explicite.
 - Ne pas lancer de build complet `task check` en journée ; préférer `lint`, `typecheck`, `test`, `test:e2e`, puis constructions ciblées.
 - Ne pas utiliser `docker system prune`, `docker volume prune` ni `docker image prune -a` ; seulement `docker builder prune` si nécessaire. Ne jamais réduire le disque virtuel de Docker Desktop.
-- Une seule opération lourde à la fois ; attendre une charge < 10 (et idéalement < 4 pour les séries de preuve) ; ne pas lancer de série sur batterie ou couvercle fermé.
+- Une seule opération lourde à la fois, sur batterie comme sur secteur. Adapter le parallélisme en cas de saturation mémoire constatée.
 - Aucun raccourci : ne pas affaiblir un test, un linter ou un contrôle CI. Chaque correction de bug commence par un test qui échoue avant.
 - Chaque exigence touchée doit être reliée à une preuve (test, commande, capture) et répercutée dans la matrice et le journal.
 - Signaler toute erreur trouvée dans le code existant avant de la corriger, avec un test de reproduction.
