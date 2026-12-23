@@ -364,7 +364,7 @@
    "id": "page:/game-room",
    "kind": "PAGE",
    "title": "Salle des jeux",
-   "text": "S'entraîner sur des niveaux de marché, en temps accéléré. Vingt niveaux de crises réelles et de mondes inventés : finir en gain sans dépasser la perte annoncée.",
+   "text": "S'entraîner sur des marchés accélérés. Vingt niveaux de crises réelles et de mondes inventés : finir en gain sans dépasser la perte annoncée.",
    "link": "/game-room",
    "source": "La page Salle des jeux",
    "audience": "game_room:play"
@@ -622,6 +622,15 @@
    "audience": "actuarial:use"
   },
   {
+   "id": "section:/admin/ai-models",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Modèles IA",
+   "text": "La page Modèles IA se lit en onglets : « Entraîner », « Versions entraînées », « Score des actifs », « Sentiment », « Agent de trading », « Stress testing ».",
+   "link": "/admin/ai-models",
+   "source": "La page Modèles IA",
+   "audience": "ai_model:manage"
+  },
+  {
    "id": "section:/admin/learning-content/lessons/:slug",
    "kind": "PAGE",
    "title": "Les onglets de la page Leçon",
@@ -685,6 +694,15 @@
    "audience": "user:read"
   },
   {
+   "id": "section:/ai-agent",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Agent de trading IA",
+   "text": "La page Agent de trading IA se lit en onglets : « Configuration », « Entraînements », « Décisions expliquées ».",
+   "link": "/ai-agent",
+   "source": "La page Agent de trading IA",
+   "audience": "ai:use"
+  },
+  {
    "id": "section:/arena",
    "kind": "PAGE",
    "title": "Les onglets de la page Arène des traders",
@@ -728,6 +746,15 @@
    "link": "/my-analyses",
    "source": "La page Mes analyses",
    "audience": "strategy:run|ai:use|stress_test:run|actuarial:use"
+  },
+  {
+   "id": "section:/portfolios",
+   "kind": "PAGE",
+   "title": "Les onglets de la page Mes portefeuilles",
+   "text": "La page Mes portefeuilles se lit en onglets : « Répartition », « Risque », « Transactions récentes ».",
+   "link": "/portfolios",
+   "source": "La page Mes portefeuilles",
+   "audience": "portfolio:manage"
   },
   {
    "id": "section:/stress-testing",
@@ -3214,6 +3241,42 @@
    "audience": "ALL"
   },
   {
+   "id": "formula:F-MKT-23",
+   "kind": "FORMULA",
+   "title": "F-MKT-23 — Largeur du marché",
+   "text": "Exigence : EXT-243, B.2 (Command Center, zone « Pouls des marchés ») ; ADR-110 B2. Définition : chaque instrument classable du jour (les mêmes que les classements du jour ; en Réel différé, sans cours simulé mêlé aux cours réels, règle d'or 19) compte une hausse si sa variation du jour (F-MKT-19) est > 0, une baisse si elle est < 0, sinon il est inchangé. Part des hausses : h / (h + b) ; aucune si rien n'a bougé. Exemple calculé à la main : variations +1,2%, −0,4%, 0, +3%, −1%, +0,2% → 3 hausses, 2 baisses, 1 inchangé ; part des hausses 3/5 = 60%. À l'écran : « Calculé », avec les nombres de …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-MKT-23",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-MKT-24",
+   "kind": "FORMULA",
+   "title": "F-MKT-24 — Volatilité réalisée sur 20 séances",
+   "text": "Définition : écart-type (estimateur sans biais, n−1) des 20 derniers rendements simples journaliers, annualisé par √(252) (TRADINGDAYSPERYEAR). Il faut 21 clôtures ; sinon, aucune mesure. Les clôtures sont celles du relevé d'un mois (periodstatistics), la dernière à la clôture du moment. Exemple calculé à la main (3 séances) : clôtures 100, 102, 101, 103 → rendements +2%, −0,9804%, +1,9802% ; moyenne 0,99994% ; écart-type 1,71504% ; ×√(252) = 27,225%. À l'écran : « Volatilité S&P 500 · 20 séances », « Calculé ». Implémentation : marketpulse.py::realizedvolatility · Test : …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-MKT-24",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-MKT-25",
+   "kind": "FORMULA",
+   "title": "F-MKT-25 — Tendance sur 20 séances",
+   "text": "Définition : rendement simple de la clôture d'il y a 20 séances à la dernière : Ct / C t−20 − 1. Aucun sans 21 clôtures, ou si la clôture de départ n'est pas positive. Exemple calculé à la main : 100, dix-neuf clôtures à 101, puis 103 → 103/100 − 1 = +3%. Implémentation : marketpulse.py::trendreturn · Test : TestTrendReturn.",
+   "link": "",
+   "source": "docs/formules.md, fiche F-MKT-25",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-MKT-26",
+   "kind": "FORMULA",
+   "title": "F-MKT-26 — Régime du marché",
+   "text": "Définition : deux votes, chacun −1, 0 ou +1 : - la largeur (F-MKT-23) : part des hausses ≥ 60% → +1 ; ≤ 40% → −1 ; sinon 0 ; - la tendance moyenne (F-MKT-25) des grands indices des places réelles (S&P 500, Euro Stoxx 50, CAC 40 ; jamais le TUNINDEX simulé) : ≥ +2% → +1 ; ≤ −2% → −1 ; sinon 0. Leur somme s donne le sens (s > 0 haussier, s < 0 baissier, s = 0 « sans tendance nette ») et la force (|s| = 2 marqué, |s| = 1 modéré). Une mesure absente ne vote pas ; sans aucune mesure, aucun régime. La volatilité du S&P 500 (F-MKT-24) ne vote pas : elle qualifie le régime, basse sous 15 %, élevée …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-MKT-26",
+   "audience": "ALL"
+  },
+  {
    "id": "formula:F-ANA-01",
    "kind": "FORMULA",
    "title": "F-ANA-01 — Moyennes mobiles simple (SMA) et exponentielle (EMA)",
@@ -4978,6 +5041,33 @@
    "audience": "ALL"
   },
   {
+   "id": "formula:F-DSH-01",
+   "kind": "FORMULA",
+   "title": "F-DSH-01 — Importance d'un événement du Radar",
+   "text": "Exigence : EXT-243, B.4. Définition : un nombre entier, d'autant plus grand que l'événement mérite l'attention : - seuil d'un ordre ou d'une protection à l'écart d (F-DSH-02) : 100 − 10 × (100 d), arrondi ; de 100 (seuil atteint) à 70 (à 3 %) ; - alertes de risque ouvertes : 85 ; - séance inhabituelle d'une position détenue : 80 ; - variation du jour r : 40 + min (arrondi(2 × 100 |r|), 30), plus 10 si l'activité relative (F-MKT-22) atteint 2, plus 10 si l'actif est détenu ; - actualité d'une position détenue : 35, plus 10 si son ton n'est pas neutre, plus 10 (détenue) ; - publication de …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-DSH-01",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-DSH-02",
+   "kind": "FORMULA",
+   "title": "F-DSH-02 — Écart d'un seuil au dernier cours",
+   "text": "Définition : d = |C − S| / C, où C est le dernier cours et S le seuil (prix limite d'un ordre en attente, stop-loss ou prise de bénéfice d'une position) ; aucun écart si C ≤ 0. Le seuil entre au Radar si d ≤ 3 % (EXT-243, B.4). Calcul en BigDecimal, précision décimale 64. Exemple calculé à la main : stop-loss à 294,71 USD, dernier cours 301,04 USD : 6,33 / 301,04 = 2,10 % → au Radar. Prise de bénéfice à 102,50 pour un cours de 100 : 2,5 %. Implémentation : TriggerProximity.java · Test : TriggerProximityTest.",
+   "link": "",
+   "source": "docs/formules.md, fiche F-DSH-02",
+   "audience": "ALL"
+  },
+  {
+   "id": "formula:F-DSH-03",
+   "kind": "FORMULA",
+   "title": "F-DSH-03 — Ordre de « Votre prochaine étape »",
+   "text": "Définition : la leçon à reprendre (la première non validée du premier parcours, par niveau, qui n'est pas fini ; ses leçons toutes validées, son évaluation), puis le concours en cours (inscrit et en cours, sinon inscrit et à venir), puis, dans cet ordre : analyser un instrument (la plus grande position au dernier cours, sinon le S&P 500), comparer des stratégies, lancer un stress test, explorer la répartition, relire une analyse IA. L'écran garde les cinq premières que le rôle peut ouvrir. Exemple : une leçon en cours, un concours en cours et 7 positions sur 4 classes d'actifs → leçon, …",
+   "link": "",
+   "source": "docs/formules.md, fiche F-DSH-03",
+   "audience": "ALL"
+  },
+  {
    "id": "decision:ADR-001",
    "kind": "DECISION",
    "title": "ADR-001 — Versions de la stack technique",
@@ -5956,6 +6046,15 @@
    "text": "Exigence : EXT-242 (docs/demandes/2026-11-26-ext242.md). Aucune fonctionnalité nouvelle. Registre : docs/audit/ext242/reste.md. Rapport : docs/rapport/rapport-ext242.md. D1 — L'historique réel est prolongé chaque jour (R-01) Contexte. L'historique réel s'importe à la main (task data:download, puis task data:import). Rien ne le prolongeait : le backtest, les stratégies et les données des modèles d'IA s'arrêtaient au 03/11/2026, jour de l'import. Les graphiques continuaient grâce aux bougies du fil des prix, d'où l'impression qu'« un import ne tournait plus ». Choix. Le service official-data …",
    "link": "",
    "source": "docs/decisions/ADR-109-stabilisation-et-densite.md",
+   "audience": "ALL"
+  },
+  {
+   "id": "decision:ADR-110",
+   "kind": "DECISION",
+   "title": "ADR-110 — Financial Command Center, système visuel commun et toutes les pages à 8 sur 10",
+   "text": "Exigence : EXT-243 (docs/demandes/2026-11-29-ext243.md). Cette mission peut ajouter des composants, une route de lecture agrégée et des calculs dérivés de données existantes. Elle n'ajoute aucune donnée inventée. Rapport : docs/rapport/rapport-ext243.md. Audit : docs/audit/ext243/. P1 — Les avertissements de nullité de l'éditeur (partie P) Constat. VS Code montrait 487 avertissements Java le 29/11/2026, et aucune erreur : 473 dans core-api, 14 dans le gateway ; 398 dans src/main, 89 dans src/test. 471 sont du même type, « Null type safety … needs unchecked conversion to conform to '@NonNull …",
+   "link": "",
+   "source": "docs/decisions/ADR-110-command-center-et-pages-a-8.md",
    "audience": "ALL"
   },
   {
