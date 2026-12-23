@@ -75,35 +75,16 @@ jobs:
           MARKET_SESSION_HOURS: ignored
         run: task up
       # Les crises réelles et les backtests sur historique réel l'exigent (ADR-007)
-      # Gardé une semaine : les sources publiques répondent parfois 503, et le téléchargement
-      # prend plus de dix minutes
-      - name: Semaine de l'historique
-        id: week
-        run: echo "number=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
-      - name: Historique gardé
-        id: history
-        uses: actions/cache/restore@v6
-        with:
-          path: data/raw/market-history
-          key: market-history-${{ steps.week.outputs.number }}
-          restore-keys: market-history-
-      - name: Téléchargement de l'historique réel
-        if: steps.history.outputs.cache-hit != 'true'
+      # Les seuls cours qu'exigent les parcours : la crise de 2022 et les backtests sur Coca-Cola.
+      # Les données macroéconomiques et les comptes annuels ne sont pas couverts par la CI
+      - name: Historique réel des parcours
         run: |
           for attempt in 1 2 3; do
-            task data:download && exit 0
-            sleep 120
+            task data:download -- --since 2021-01-01 --only SPX KO GC EURUSD && break
+            test "$attempt" = 3 && exit 1
+            sleep 60
           done
-          # Sans téléchargement complet, un historique gardé d'une semaine précédente convient
-          test -f data/raw/market-history/manifest.json
-      - name: Mise de côté de l'historique
-        if: steps.history.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: data/raw/market-history
-          key: market-history-${{ steps.week.outputs.number }}
-      - name: Import de l'historique réel
-        run: task data:import
+          task data:import
       - name: Comptes de démonstration
         run: task seed
       - name: Version de Playwright
