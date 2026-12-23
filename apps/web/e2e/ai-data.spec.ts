@@ -26,6 +26,7 @@ test.describe("données des modèles d'IA sur la plateforme démarrée", () => {
 
       const history = page.getByRole("region", { name: "Historique quotidien des marchés" });
       await expect(history).toContainText("séances, du");
+      await history.getByRole("button", { name: "Préparation et sources" }).click();
       await expect(history).toContainText("Agent de trading");
       await expect(history.getByRole("button", { name: /^Écarter/ })).toHaveCount(0);
       await expect(

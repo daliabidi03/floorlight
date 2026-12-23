@@ -73,7 +73,8 @@ test.describe("stratégies sur la plateforme démarrée", () => {
 
     await details.getByRole("button", { name: "Arrêter la stratégie" }).click();
     await expect(details.getByRole("button", { name: "Arrêter la stratégie" })).toBeHidden();
-    await page.keyboard.press("Escape");
+    // Par le bouton : Échap ferme d'abord l'éventuel avis d'ordre exécuté, arrivé entre-temps
+    await details.getByRole("button", { name: "Fermer" }).click();
     await expect(
       page.getByRole("table", { name: "Mes stratégies en direct" }).getByText("Arrêtée"),
     ).toBeVisible();
