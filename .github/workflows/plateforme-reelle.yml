@@ -43,7 +43,8 @@ jobs:
     needs: freshness
     if: needs.freshness.outputs.is_needed == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    # Historique réel, parcours complets (plus de 70 min) et preuves de restauration
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
       - uses: go-task/setup-task@v2
@@ -73,6 +74,11 @@ jobs:
         env:
           MARKET_SESSION_HOURS: ignored
         run: task up
+      # Les crises réelles et les backtests sur historique réel l'exigent (ADR-007)
+      - name: Historique réel
+        run: |
+          task data:download
+          task data:import
       - name: Comptes de démonstration
         run: task seed
       - name: Version de Playwright
