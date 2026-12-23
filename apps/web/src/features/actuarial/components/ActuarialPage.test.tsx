@@ -69,6 +69,22 @@ function stubActuarial(handlers: Record<string, FakeHandler> = {}) {
 }
 
 describe("Actuariat : les produits (ACT-00)", () => {
+  it("place les contrats de référence après la lecture du tableau des produits", async () => {
+    let answerProducts: (response: Response) => void = () => undefined;
+    const pendingProducts = new Promise<Response>((resolve) => {
+      answerProducts = resolve;
+    });
+    stubActuarial({ [`GET ${ROUTE}/products`]: () => pendingProducts });
+    await renderAppAt("/actuarial");
+
+    expect(await screen.findByRole("region", { name: "Mes produits" })).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Contrats de référence" })).toBeNull();
+
+    answerProducts(jsonResponse(200, [PRODUCT]));
+    expect(await screen.findByRole("table", { name: "Mes produits d'assurance" })).toBeVisible();
+    expect(await screen.findByRole("region", { name: "Contrats de référence" })).toBeVisible();
+  });
+
   it("montre mes produits et leurs conditions, devise comprise", async () => {
     stubActuarial();
     await renderAppAt("/actuarial");

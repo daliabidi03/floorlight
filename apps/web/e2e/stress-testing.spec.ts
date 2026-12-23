@@ -1,13 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
-import {
-  ADMIN_ACCOUNT,
-  collectConsoleProblems,
-  isAgainstRunningStack,
-  revealDeferredSections,
-  signIn,
-} from "./session";
+import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
+import { openStressConfiguration } from "./story-runs";
 
 const ANALYST_EMAIL = "analyste@floorlight.test";
 const RUN_TIMEOUT_MS = 30_000;
@@ -102,6 +97,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
+    await openStressConfiguration(page);
 
     // Les scénarios sont dans le tiroir « Paramètres » de la case du scénario (EXT-215)
     await page.getByRole("button", { name: "Paramètres" }).click();
@@ -124,7 +120,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await page.waitForLoadState("networkidle");
     // EXT-223 : l'espace XAI et les données détaillées sont lus à l'approche ; chaque banque, avant
     // et après, est dans l'onglet « Résultats complets »
-    await revealDeferredSections(page);
+    await page.getByText("Explorer les données du stress test", { exact: true }).click();
     await page.getByRole("tab", { name: "Résultats complets" }).click();
 
     const result = page.getByRole("table", {
@@ -147,6 +143,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await expect(page.getByRole("table", { name: "Comparaison par type de banque" })).toContainText(
       "Islamiques",
     );
+    await page.getByText("Comparer les banques et expliquer les pertes", { exact: true }).click();
     const questions = page.getByRole("region", { name: "Explainable AI & vulnérabilité" });
     await expect(questions.getByText(/explique \d+\s% de la baisse de solvabilité/)).toBeVisible({
       timeout: 15_000,

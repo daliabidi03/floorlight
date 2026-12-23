@@ -1,0 +1,98 @@
+{
+  "observations": [
+    {
+      "path": "/dashboard",
+      "title": "Bonjour, Admin",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280,
+      "axe": []
+    },
+    {
+      "path": "/admin/ai-data",
+      "title": "Données IA",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [
+        "Écarter : Sentiment des actualités"
+      ],
+      "internalOverflow": [],
+      "documentWidth": 1280,
+      "axe": []
+    },
+    {
+      "path": "/admin/players",
+      "title": "Suivi des joueurs",
+      "theme": "dark",
+      "tabs": [
+        "Joueurs",
+        "Niveaux"
+      ],
+      "dialogs": [
+        "Admin (démo)"
+      ],
+      "internalOverflow": [],
+      "documentWidth": 1280,
+      "axe": []
+    },
+    {
+      "path": "/admin/statistics",
+      "title": "Statistiques d'usage",
+      "theme": "dark",
+      "tabs": [
+        "Vue d'ensemble",
+        "Clients et performances",
+        "Arène"
+      ],
+      "dialogs": [],
+      "internalOverflow": [
+        {
+          "caption": "Ordres passés par jour",
+          "px": 30
+        }
+      ],
+      "documentWidth": 1280,
+      "axe": []
+    },
+    {
+      "path": "/admin/role-preview",
+      "title": "Aperçu par rôle",
+      "theme": "dark",
+      "tabs": [
+        "Apprenant",
+        "Formateur",
+        "Analyste"
+      ],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280,
+      "axe": []
+    },
+    {
+      "path": "/academy/learners",
+      "title": "Suivi des apprenants",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [],
+      "internalOverflow": [],
+      "documentWidth": 1280,
+      "axe": []
+    },
+    {
+      "path": "/stress-testing/scenarios-and-thresholds",
+      "title": "Scénarios et seuils",
+      "theme": "dark",
+      "tabs": [],
+      "dialogs": [
+        "Publier un scénario"
+      ],
+      "internalOverflow": [],
+      "documentWidth": 1280,
+      "axe": []
+    }
+  ],
+  "errors": [],
+  "publicTheme": "light"
+}

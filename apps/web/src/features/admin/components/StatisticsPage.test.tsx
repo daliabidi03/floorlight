@@ -272,6 +272,7 @@ describe("Statistiques : la vue d'ensemble de la plateforme (ADM-11)", () => {
     expect(screen.getByRole("list", { name: "Répartition des rendements" })).toHaveTextContent(
       /moins de -20\s%/,
     );
+    await userEvent.click(screen.getByText("Volumes, activité des modules et alertes de risque"));
     expect(screen.getByRole("list", { name: "Usage des modules" })).toHaveTextContent("Trading");
     expect(screen.getByRole("region", { name: "Montants échangés" })).toHaveTextContent(
       /210\s000,75\sUSD/,
@@ -320,6 +321,7 @@ describe("Statistiques : la vue d'ensemble de la plateforme (ADM-11)", () => {
     const orders = await screen.findByRole("region", { name: "Ordres passés par jour" });
     expect(within(orders).getByText("Aucun ordre sur la période")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Graphique : ordres passés par jour" })).toBeNull();
+    await userEvent.click(screen.getByText("Volumes, activité des modules et alertes de risque"));
     // Les listes de barres vides aussi (série du 27/11 : « Usage des modules » restait vide)
     const emptyCards: [string, string][] = [
       ["Ordres passés par jour", "Aucun ordre sur la période"],
@@ -402,6 +404,9 @@ describe("Statistiques : l'usage de Dali (EXT-116)", () => {
     platform();
     await renderAppAt("/admin/statistics");
 
+    await userEvent.click(
+      await screen.findByText("Volumes, activité des modules et alertes de risque"),
+    );
     const usage = await screen.findByRole("region", { name: "Usage de Dali" });
     expect(usage).toHaveTextContent("Conversations1 234");
     expect(usage).toHaveTextContent("Échanges5 678");

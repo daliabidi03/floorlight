@@ -81,7 +81,7 @@ export function TransactionsPage() {
       {/* Le registre, ses filtres et son tableau : l'objet principal (EXT-243, partie C) */}
       <div className="min-w-0" data-primary>
         <Card title="Registre des exécutions" icon={<ScrollText size={18} />}>
-          <div className="mb-4 border-b border-hairline pb-4">
+          <div className="@container mb-3 border-b border-hairline pb-3">
             <PhoneFolded
               activeCount={
                 Object.values(history.view.filters).filter((value) => value !== "").length

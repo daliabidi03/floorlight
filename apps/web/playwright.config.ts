@@ -41,6 +41,7 @@ const REQUEST_BUDGET_SPEC = /request-budget\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./e2e",
+  outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR ?? "test-results",
   fullyParallel: true,
   forbidOnly: isContinuousIntegration,
   retries: isContinuousIntegration ? 1 : 0,

@@ -5,6 +5,195 @@
 
 ---
 
+## 22/12/2026 — EXT-243, tableaux de bord et listes métiers
+
+- Les volets métiers remontent, le Radar gagne une colonne et la frise du Pouls se déplie à la demande. Le graphe de portefeuille tient intégralement à 1 280 × 720 et la synthèse des positions ne défile plus horizontalement. Les filtres du registre sont lisibles, le détail reste accessible. Les actions des produits d’assurance tiennent en largeur. Le bouton de backtest se termine à 683 px.
+- Sept vues remesurées à six tailles, zéro débordement de page et zéro violation Axe sur les sept vues à 1 280. Les 74 tests du premier lot et les 43 du dernier passent. Quatre logos ajoutés avec provenance, 861 fichiers conservés à l’octet près.
+- Le contrôle de démonstration fermait zéro session après ses connexions. Il ferme désormais ses cinq sessions, vérifié par réponses 204 et comptage identique avant/après. Les douze familles Admin déjà actives sont préservées.
+- Série intégrale en cours sur la pile isolée et la même image web que celle déployée. Restauration des vingt conteneurs habituels prévue en sortie. [Captures, mesures et inventaire](audit/ext243/finalisation-metiers-2026-12-22/README.md)
+
+---
+
+## 22/12/2026 — EXT-243, Marchés, Mes analyses et fiche publique
+
+- À 1 280 × 720, les six classes d’actifs tiennent sur une rangée. Les filtres de Mes analyses restent lisibles et le volet ne présente plus de résultat exclu par la recherche. La grille cible les proportions de ces deux vues.
+- Les versions publique et connectée se chargent selon la session. Le graphique public se charge sur les cours affichables. KO passe de 81 à 90 en performance mobile. Accessibilité à 100 et CLS nul. TUNINDEX garde son graphique public.
+- TypeScript, ESLint ciblé et les tests passent. Douze mesures aux six tailles donnent zéro débordement, Axe ne relève aucune violation sur les deux vues à 1 280 × 720. L’image est déployée avec vingt services sains et les quatre comptes vérifiés. `demo:check` donne « prêt » avec avertissement sur les sessions Admin de démonstration. [Mesures, captures et tests](audit/ext243/metiers-2026-12-22/README.md)
+
+---
+
+## 22/12/2026 — EXT-243, vérification finale du lot administrateur
+
+- L’image validée est en service avec les vingt conteneurs sains, les montages préservés et les quatre comptes de démonstration vérifiés. `demo:check` donne « prêt ». KO passe le contrôle clavier, TUNINDEX affiche son graphique public et la fiche de progression affiche les compétences d’un apprenant de démonstration.
+- Lighthouse mobile donne 81 en performance sur KO pour un objectif de 90, 100 en accessibilité et un CLS de 0. Le chargement différé testé n’a pas amélioré le score et a été retiré. [Preuves](audit/ext243/admin-2026-12-21/README.md)
+
+---
+
+## 21/12/2026 — EXT-243, audit administrateur et visuels d’instruments
+
+- 20 vues et 32 onglets administrateur parcourus sur la plateforme. Sept vues ajustées à 1 280 × 720 et relues dans la grille. Zéro violation Axe sur les vues ciblées. Le défilement horizontal du tableau des joueurs passe de 295 px à 0 et celui des seuils de 84 px à 0. À 768 px, la barre du haut passe en affichage compact. Zéro débordement de page sur 42 mesures à six tailles. Le thème clair public et le thème sombre connecté sont documentés.
+- 1 105 instruments inventoriés. Le cache média passe de 0 à 861 images décodables et attribuées. Les 244 actions restantes gardent leur monogramme. Huit images publiques vérifiées dans le navigateur.
+- La dernière image web est en service sur la pile habituelle. Les montages, les vingt services et les quatre comptes ont été vérifiés. Les preuves globales du 20/12 restent liées à l’image testée. EXT-243 reste 🟨 avec le seuil global du jury et la preuve sur `main` encore ouverts. [Audit et preuves](audit/ext243/admin-2026-12-21/README.md)
+
+---
+
+## 21/12/2026 — EXT-243 : proportions des six vues ciblées
+
+- À 1 280 × 720, le graphique AAPL et l’alerte sont lisibles ensemble. La comparaison Agent IA, la première leçon de l’Académie et l’action Jouer tiennent dans l’écran. Le bouton Appliquer se retrouve sous les trois modes, et la troisième ligne de leçon apparaît dans les Contenus pédagogiques. Les descriptions des parcours restent accessibles.
+- Six vues revues avec des captures avant/après. Les cibles mesurées sont intégralement dans le premier écran. Zéro violation axe relevée sur les six vues à 1 280, aucun débordement de page à 1 280 ou 1 366. Le rejeu et la fenêtre d’édition ont été ouverts sans enregistrer. AAPL a été vérifiée aussi à 390 px et le passage en graphique Ligne fonctionne.
+- TypeScript application et Playwright et les tests ciblés passent. L’image est déployée, les vingt services et les quatre comptes répondent. `demo:check` donne « prêt » avec avertissement de charge. Les résultats intégraux du 20/12 restent attachés à leur image. EXT-243 reste 🟨. [Grille et captures](audit/ext243/jury.md)
+
+---
+
+## 21/12/2026 — EXT-243 : version locale vérifiée après restauration
+
+- La pile habituelle sert l’image web validée. Les 20 conteneurs sont sains. Les API Core, Marchés, IA et Risk Lab et leurs bases répondent. Les quatre comptes de démonstration se connectent, parcourent leurs écrans et se déconnectent. Les montages sont inchangés et la pile isolée est arrêtée.
+- `task demo:check` retourne « prêt » sur localhost. Les preuves de densité, du passage E2E, de l’audit du site, de Lighthouse et de la capture sont archivées. Les proportions à 1 280 × 720 restent sous 8 sur plusieurs vues de la grille. La preuve obligatoire sur `main` reste à produire. EXT-243 demeure 🟨. [Rapport](rapport/rapport-ext243.md)
+
+---
+
+## 20/12/2026 — EXT-243 : densité vérifiée et reprise de la suite intégrale
+
+- Les cinq vues signalées tiennent en deux écrans à 1 366 × 768. La mesure exacte a détecté 1 550 px sur la Salle des jeux, malgré un ancien affichage arrondi à 2,0 écrans. Les chapitres rapprochés passent à 1 518 px. Le relevé consolidé atteint 31/31 au premier écran aux quatre tailles et 31/31 en deux écrans à 1 366 × 768. [Mesures et captures](audit/ext243/mesure-apres.md)
+- Le verdict du stress test conserve son graphique et ouvre la configuration à la demande après un résultat. Le parcours prérempli ouvre directement ses paramètres. À 1 280 × 720, la relecture donne 8 ou plus sur chaque critère pour Stress testing et Supervision. L’Académie, la Salle des jeux, AAPL et l’Agent IA gardent des écarts de proportions. [Grille](audit/ext243/jury.md)
+- Le passage réel commencé le 19/12 a duré 12,1 h après plusieurs mises en veille. Résultat brut de 259 réussites, 47 échecs, 342 ignorés et 15 non exécutés. Garde de provenance à 0. Le scénario Marchés qui cherchait le calendrier à volet fermé réussit après ouverture du volet sur Tunis et New York. Les six parcours ciblés et 57 tests unitaires passent sur l’image suivante. La suite intégrale est reprise sur cette image.
+- Le CLS mobile de Supervision passe de 0,115 à 0,001 après stabilisation du résumé et des cartes. Le test de régression observe 0 px de mouvement à l’arrivée des états, contre 21,7 à 182,8 px auparavant. Les vingt services et les quatre comptes ont été vérifiés sur l’image déployée avant de relancer les 664 cas de la série réelle.
+- Le passage suivant détecte deux écarts reproductibles. Le scénario d’administration du stress test cherche ses paramètres sans ouvrir la configuration. L’audit confond une citation de presse du Radar avec un texte de l’interface. Les deux corrections passent en reprise, puis dans la série intégrale. Sur l’image corrigée, 323 réussites, 342 ignorés, zéro échec et zéro cas bloqué en 32,3 min. Les huit cas de budget passent et la garde de provenance vaut 0. [Preuve E2E](audit/ext243/preuves/e2e-2026-12-20.md)
+- `task audit:site` passe ses cinq contrôles en 10,6 min, dont les pages client et administrateur auditées aux quatre largeurs. Le contrôle des citations détecte une chaîne anglaise dans l’interface même quand un titre de presse contient la même chaîne. Le tableau de bord remesuré obtient 98 en performance, 100 en accessibilité et un CLS de 0,000.
+
+---
+
+## 19/12/2026 — EXT-243 : dernière image déployée et reprises terminées
+
+- La dernière image web a passé TypeScript, les contrôles mobiles, les trois parcours UI ciblés, les deux comparaisons de pixels publics et les neuf parcours fonctionnels ciblés. Elle a été mise en ligne sur localhost et vérifiée avec les quatre comptes.
+- La série réelle donne 310 réussites, 3 échecs, 342 ignorés et 8 non exécutés. Les deux scénarios des nouveaux volets et le parcours de l’agent après navigation passent en reprise. Les huit contrôles de budget passent, sans 429. Garde de provenance à 0 sur les deux passages. Audit du site 4/4 dans la série intégrale.
+- Les neuf routes Lighthouse rejouées atteignent leurs seuils. Accueil 90, Portefeuilles 99 et Actuariat 100 avec CLS 0,000. Les captures, la relecture du jury et les [mesures de densité](audit/ext243/mesure-apres.md) sont archivées. À 1 366 × 768, 26 pages sur 31 tiennent en deux écrans. Le seuil du jury et la série verte d’un seul tenant restent ouverts.
+
+---
+
+## 19/12/2026 — EXT-243 : série réelle et densité des pages longues
+
+- La série isolée prend 34,5 minutes. Elle donne 311 réussites, 2 échecs, 342 cas ignorés et 8 tests de budget écartés par la dépendance Playwright. Aucune exécution à un prix d’un autre mode. Le p95 global ressort à 51 ms, avec un maximum de 75 ms sur les 23 lectures.
+- Les quatre scénarios de l’audit passent dans cette série, dont la cohérence des montants de Portefeuilles. Les deux échecs concernent l’accueil parcouru avant le montage des sections différées et le chargement de l’Académie, mesuré à 0,14854 de CLS. Le scénario de l’accueil attend désormais le montage. Le test de l’Académie reproduit l’arrivée des parcours avant la progression, puis passe après synchronisation.
+- Les huit pages longues ont reçu des ajustements ciblés. L’horloge et la veille de Marchés, les aperçus d’un instrument, les comparatifs du portefeuille et les mesures de l’agent s’ouvrent à la demande. Les leçons occupent deux colonnes à grande largeur. Les données détaillées du stress test, l’activité détaillée des statistiques et les requêtes SQL lentes restent accessibles derrière un volet. Les principaux chiffres restent visibles.
+- Portefeuilles réutilise le catalogue réduit déjà lu par le bandeau pour ses instruments connus. Le test confirme que le catalogue complet est réutilisé pour les autres instruments, avec la précision des cotations conservée. Les preuves navigateur des pages affectées et le nouveau déploiement restent en cours.
+
+---
+
+## 19/12/2026 — EXT-243 : ticket court et livraison locale
+
+- La nouvelle image confirme les quatre contrôles ciblés. Quantité et envoi restent entièrement visibles à 1 280 × 720, avec et sans KO. Les sources de l’accueil sont lues à l’approche du tableau. Portefeuilles et Actuariat restent sans débordement sur mobile.
+- TypeScript, les deux comparaisons de pixels publics, Dali 12/12 sans modèle externe et `task demo:check` passent sur la pile isolée. La garde de provenance vaut 0 lors de l’exécution interrompue.
+- Lighthouse mesure un CLS à 0,000 sur l’Arène (0,161 avant), et Modèles IA obtient 99 en performance (88 avant). Trader et Statistiques restent conformes. Les mises en veille du Mac ont interrompu le test de latence dont dépend la série E2E, l’audit et une partie des captures et mesures. Les rapports incomplets restent disponibles dans `ext243-validation-reprise/`.
+- Cette image a été déployée sur localhost avec ses 20 services sains et ses montages conservés. Les quatre comptes ont parcouru les routes de contrôle puis se sont déconnectés. La reprise isolée donne la priorité à la série E2E complète dans `/private/tmp/floorlight-ext243.uVeuVV/ext243-serie-reelle-20261219/`.
+
+---
+
+## 18/12/2026 — EXT-243 : premier déploiement validé, nouvelle itération frontend
+
+- L’utilisateur a levé les conditions d’alimentation et de charge. Les pilotes d’attente liés à ces conditions ne sont plus utilisés. Les protections natives, les contrôles de disque et l’isolement Docker sont conservés.
+- Sur la première image reconstruite, les tests Playwright ne détectent plus de débordement dans Portefeuilles et Actuariat à 390 et 320 px. Le parcours réel de l’Arène crée et publie un concours, inscrit un joueur, vérifie son classement puis archive le concours. La garde de provenance reste à 0. La restauration des vingt services habituels a réussi.
+- L’image a été déployée sur localhost. Le même volume de certificats est monté avec les fichiers en lecture seule du dépôt actif. HTTPS, l’API, la base et les quatre comptes de démonstration ont été vérifiés après le déploiement.
+- Le navigateur a reproduit le champ Quantité partiellement coupé à 1 280 × 720 et la requête du référentiel des sources avant défilement sur l’accueil. Le ticket court regroupe désormais sens et quantité et garde son pied accessible. L’accueil demande les ressources du tableau des modules à son approche. Les positions placent valeur et P&L en tête, et les formulaires et grilles d’administration sont plus compacts. 127 tests ciblés passent. La seconde image est construite et la validation sur la pile isolée a démarré.
+
+---
+
+## 18/12/2026 — EXT-243 : audit frontend et contrôle de localhost
+
+- Sur la pile isolée, `task demo:check` donne « prêt ». Les 68 captures de la [grille](audit/ext243/jury.md) couvrent 34 vues aux deux tailles. Neuf vues atteignent 8 sur les quatre critères. La [capture du Command Center](rapport/captures/20-command-center-1920x1080.jpg) est en 1 920 × 1 080.
+- [Lighthouse mobile](audit/ext243/lighthouse-2026-12-18.md) donne 15 routes conformes sur 19 et 100 en accessibilité partout. Les Portefeuilles et l’accueil obtiennent 89 en performance, Modèles IA 88. L’Arène a un CLS de 0,161 lorsque son bandeau de concours apparaît après les onglets.
+- L’audit du site passe deux contrôles sur quatre. Le navigateur reproduit un débordement sur Portefeuilles après réduction à 390 et 320 px et un bouton coupé sur Actuariat à 320 px. La grille Portefeuilles et le libellé d’Actuariat sont corrigés. Sur l’Arène, un test reproduit le décalage et passe après synchronisation du bandeau et des onglets. 45 tests Arène/Actuariat et 11 tests Portefeuilles réussissent. Le contrôle TypeScript passe. La reprise navigateur sur le nouveau build reste requise.
+- Localhost répond en HTTPS, Core API voit sa base et les 20 services sont sains. Chromium vérifie la connexion, 63 couples rôle-route sur 30 routes distinctes et la déconnexion des quatre comptes de démonstration. Le Trader reçoit l’écran de refus sur la gestion des utilisateurs. Aucune exception JavaScript ni réponse API 5xx n’est observée pendant ce contrôle.
+- Le contrôleur matériel signale que le Mac est sur batterie. Le build ciblé et la bascule isolée attendent le secteur. La pile habituelle reste disponible avec son image précédente. Le pilote de reprise et la trace de localhost sont dans `/private/tmp/floorlight-ext243.uVeuVV/ext243-mobile-20261218/`.
+
+---
+
+## 18/12/2026 — EXT-243 : résultat brut de la série isolée
+
+- Playwright rapporte 302 réussites, 6 échecs, 342 cas ignorés et 11 non exécutés. La garde compte 0 exécution à un prix d'un autre mode. Les traces restent dans `/private/tmp/floorlight-ext243.uVeuVV/e2e-complet-20261217/`.
+- Sur 23 lectures API et 40 mesures par lecture, le p95 global atteint 57 ms. Le plus élevé des p95 est de 101 ms, sous le seuil de 300 ms. Les parcours des quatre rôles, les trois cas de renouvellement de session et les cinq cas OIDC passent.
+- Les reprises ciblent le changement de mode, le parcours administrateur de l'audit du site, deux cas des statistiques, l'administration du stress testing et les mesures de supervision. Les traces et le journal macOS confirment plusieurs mises en veille pendant ce groupe. Une réponse 401 sur la lecture des places a été suivie d'un renouvellement réussi et d'une réponse 200. Ces échecs doivent être reproduits sur une machine éveillée avant de conclure à une régression.
+- La restauration automatique de la pile habituelle s'est terminée avec succès. L'exécution de la capture en parallèle de cette pile a été bloquée par le contrôle d'autorisation compte tenu de l'incident mémoire.
+- Après autorisation de la seconde interruption temporaire, les 9 reprises ciblées passent : les 6 échecs et les 3 cas de simulation restés bloqués. Les 8 tests du budget de requêtes passent ensuite. La garde vaut 0 pour les deux étapes.
+- La mesure réelle confirme 31/31 au premier écran aux quatre tailles, dont 1 366 × 768. « Stress tests publiés » commence à 227 px, et huit pages dépassent deux écrans à cette taille. Les 124 lignes sont archivées dans [la preuve de densité](audit/ext243/mesure-2026-12-18.jsonl).
+
+---
+
+## 17/12/2026 — EXT-243 : peuplement isolé réussi et suite réelle démarrée
+
+- L'import intégral a été interrompu. PostgreSQL isolé contenait néanmoins des cotations réelles pour KO, EURUSD et GC. Le script corrigé a repris l'histoire débutant et terminé les trois ordres et les quatre leçons.
+- Docker a signalé un manque de mémoire avec les deux piles actives. Le contrôle d'autorisation a bloqué l'arrêt de la pile habituelle sans accord explicite, puis un démarrage complet de la validation sans isolement mémoire suffisant. Un lot réduit et plafonné a validé trois parcours d'identité et le contrôle public du fournisseur OIDC. Cinq parcours ont atteint leurs assertions fonctionnelles puis échoué sur les réponses 503 du service Marchés absent de ce lot. Deux cas de la série de rafraîchissement n'ont pas tourné.
+- L'utilisateur a autorisé l'interruption temporaire de la pile habituelle pour la suite complète. Aucun calcul n'y était en cours au contrôle préalable. La pile de validation a démarré seule, son peuplement complet a réussi et `task test:e2e:stack` a lancé Playwright avec un seul navigateur. Les conteneurs habituels sont conservés et leur redémarrage est prévu à la sortie, avec un veilleur indépendant.
+- Traces dans `/private/tmp/floorlight-ext243.uVeuVV/e2e-complet-20261217/`. La suite réelle et la garde de provenance restent en cours.
+
+---
+
+## 17/12/2026 — EXT-243 : build web réussi et démarrage de la pile de validation
+
+- Docker a construit `floorlight-ext243-web:local` avec le correctif de densité. La trace de construction est dans `/private/tmp/floorlight-ext243.uVeuVV/build-web.log`.
+- L'utilisateur a levé l'attente liée au seuil de charge. La dérogation est inscrite dans `CLAUDE.md` et dans la demande EXT-243. Le pilote d'attente a cédé la place à `run-isolated-immediate.sh`, qui enchaîne les étapes sur secteur et les exécute une à la fois.
+- Les 20 services de validation ont démarré sur `floorlight-ext243`. Le premier peuplement a révélé une cotation KO indisponible et un défaut de reprise de l'histoire débutant : un portefeuille vide suffisait à marquer l'histoire complète. Le correctif reprend les achats et les leçons manquants. Le test de régression échouait avant la correction et les 23 tests du script passent après.
+- Import de l'historique local depuis le dossier de référence monté en lecture seule. Le peuplement corrigé et la série sont enchaînés après la réussite de l'import sur le volume de validation.
+
+---
+
+## 17/12/2026 — EXT-243 : Prometheus rétabli, attente E2E confirmée
+
+- Les processus de surveillance de charge, de construction web et de démarrage de la suite sont toujours actifs. Lors de la vérification, le build et la suite n'avaient pas démarré. La dernière fenêtre favorable avait duré 6 min 20 s sur les 10 minutes requises.
+- Seul le conteneur Prometheus a été recréé avec les montages du dépôt actuel. Son volume `floorlight_prometheus-data` est identique avant et après. La pile habituelle compte 20 services sains, Prometheus voit 6 cibles sur 6 et le contrôle HTTPS sur `https://localhost:5443/healthz` répond `ok`.
+- PostgreSQL de validation reste sain dans `floorlight-ext243`. Les validations E2E et les preuves finales restent en attente.
+
+---
+
+## 17/12/2026 — EXT-243 : base isolée et densité des stress tests publiés
+
+### Fait
+
+- Compose déclare 20 services sur la pile habituelle. Le conteneur Prometheus référence encore l'ancien dépôt sous `Projects/floorlight`. Le chemin monté comme fichier y est un répertoire, ce qui explique l'arrêt 127. Le fichier de configuration est présent dans le dépôt actuel.
+- PostgreSQL de vérification est sain dans le projet `floorlight-ext243`. Son volume est neuf et le catalogue ne contient aucune table métier avant migrations. Le réseau, les huit ports locaux et le volume de sauvegarde sont séparés de la pile habituelle.
+- Le test de « Stress tests publiés » échouait car la carte vide n'était pas identifiée comme contenu principal. Après correction, les huit tests du fichier passent. Chromium place toute la carte entre 199 et 446 px à 1 366 × 768 avec les réponses simulées de l'analyste. La carte et son texte conservent leur mise en page.
+- Le parcours de captures utilisait le même navigateur pour changer de compte alors que la page de connexion redirige les comptes déjà connectés. Ce comportement a été reproduit dans Chromium. Les captures utilisent désormais un parcours par rôle avec fermeture de la session. Le lint et le chargement des cinq parcours Playwright passent.
+
+### En cours
+
+- Attente de dix minutes continues sous 4 sur une et cinq minutes, sur secteur. La construction de l'image web isolée et l'enchaînement jusqu'à la série E2E sont préparés et attendent la fenêtre. Les artefacts historiques sont protégés par des chemins de sortie distincts.
+
+### Prochaine étape
+
+- Démarrer la pile isolée sur HTTPS 15443, préparer ses données de démonstration, puis lancer la suite réelle et sa garde sur cette pile. Refaire la mesure de densité, Lighthouse, l'audit, les captures, la grille du jury et le contrôle de démonstration sur le candidat validé.
+
+### Problèmes ouverts
+
+- Les preuves du 16/12 précèdent le correctif de l'état vide. Le score de 31 pages sur 31 sur la pile réelle reste à confirmer.
+- Le relevé brut du 16/12 montre aussi huit pages dépassant deux écrans à 1 366 × 768. Les éventuelles exceptions de lecture longue restent à qualifier dans l'évaluation finale.
+- Le contrôle final sur `main` dépend d'une fusion autorisée. La branche de validation sert aux mesures locales.
+
+---
+
+## 17/12/2026 — EXT-243 : reprise dans Codex et sessions de la mesure Dali
+
+### Fait
+
+- Reprise sur `integration/ext243-reprise` à partir d'`a9a30ef3`. L'arbre contenait déjà les corrections web et Playwright, un parcours de captures et deux séries locales du 16/12.
+- La [densité](audit/ext243/mesure-apres.md) couvre 31 pages sur quatre tailles. Le JSONL confirme 30 pages sur 31 avec un objet principal au premier écran à 1 366 × 768. La page « Stress tests publiés » était vide et n'avait pas d'objet mesurable. Le seuil à cette taille reste à atteindre.
+- La [mesure Dali](evaluations/dali-2026-12-16-mesure-finale.md) rapporte six jeux au seuil, en mode recherche. Les résultats sont ceux de la branche locale avec correctifs du 16/12.
+- La mesure Dali laissait quatre sessions ouvertes par exécution. Le test a reproduit le défaut. Le script ouvre désormais une session par rôle interrogé, conserve son cookie séparément et ferme chaque session ouverte, y compris si une question échoue. Les sept tests du script, le typecheck, le format des fichiers web modifiés et les 411 tests Vitest ciblés passent.
+- Docker Desktop relancé depuis Codex, 19 services sains. Sur cette pile existante, le jeu des rôles Dali passe à 12/12 en mode recherche. PostgreSQL confirme 3 sessions créées et 3 révoquées pendant la mesure. Le lint ciblé passe et `public-pixels.spec.ts` passe à 1 440 et 390 px sur l'aperçu du build local du 16/12.
+
+### En cours
+
+- Revue des corrections locales. EXT-243 reste en cours.
+
+### Prochaine étape
+
+- Préparer une base de vérification isolée avant la série réelle car son nettoyage peut toucher des données existantes. Rejouer les contrôles de la partie E sur le commit de validation et compléter la grille et les captures de soutenance.
+
+### Problèmes ouverts
+
+- Charge à 6,38 sur une minute et 6,61 sur cinq minutes au dernier relevé. La fenêtre sous 4 exigée par EXT-243 pour la série lourde reste à obtenir.
+
+---
+
 ## 15/12/2026 — Poste de développement IA : OpenCode + Ollama local
 
 ### Fait

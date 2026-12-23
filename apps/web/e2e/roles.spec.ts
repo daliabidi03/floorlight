@@ -14,16 +14,9 @@ import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } 
  * base décident. Aucune question à Dali (quota du fournisseur).
  */
 
-const CAPTURES = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "..",
-  "..",
-  "docs",
-  "rapport",
-  "captures",
-  "roles",
-);
+const CAPTURES =
+  process.env.E2E_ROLE_CAPTURES_FOLDER ??
+  join(dirname(fileURLToPath(import.meta.url)), "../../../docs/rapport/captures/roles");
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 

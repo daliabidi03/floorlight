@@ -76,7 +76,7 @@ export function TradePage() {
   return (
     // Sous les ordres, la hauteur d'une notification : la dernière ligne (et ses boutons Modifier,
     // Annuler) remonte au-dessus de l'avis « Ordre modifié » qui s'affiche en bas à droite
-    <div className="flex flex-col gap-6 pb-32">
+    <div className="flex flex-col gap-6 pb-32 xl:[@media(max-height:800px)]:gap-4">
       <WorkspaceHeader
         trail={[{ label: "Salle de marché" }, { label: "Trader" }]}
         icon={<ArrowLeftRight size={30} />}

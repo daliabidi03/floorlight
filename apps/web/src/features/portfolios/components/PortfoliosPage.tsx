@@ -1,7 +1,6 @@
 import { ChevronRight, Wallet } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 
-import { DeferredSection } from "@/features/dashboard/components/DeferredSection";
 import { RecentTransactionsWidget } from "@/features/dashboard/components/RecentTransactionsWidget";
 import { formatPercent } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
@@ -11,6 +10,7 @@ import { classNames } from "@/shared/lib/class-names";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
@@ -162,12 +162,13 @@ export function PortfoliosPage() {
               <PortfolioKpis key={`kpi-${selected.id}`} portfolio={selected} />
               {/* Les positions juste sous les chiffres clés, la performance compacte à côté
               (EXT-243, A.2 n° 2) ; la répartition, les transactions et le risque ensuite */}
-              <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] xl:items-start">
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] xl:items-start">
                 <div className="min-w-0" data-primary>
                   <PositionsCard
                     portfolioId={selected.id}
                     currency={selected.referenceCurrency}
                     totalValue={selected.totalValue}
+                    isSummary
                   />
                 </div>
                 <PerformanceCompactCard
@@ -177,7 +178,7 @@ export function PortfoliosPage() {
               </div>
               {/* Le reste du portefeuille en onglets (EXT-243, partie C) : la page tient en deux
               écrans ; la fiche complète garde tout, déplié */}
-              <DeferredSection>
+              <FoldedPanel title="Répartition, risque et transactions" mountsOnOpen>
                 <Tabs
                   label="Le reste du portefeuille"
                   items={[
@@ -210,36 +211,38 @@ export function PortfoliosPage() {
                     },
                   ]}
                 />
-              </DeferredSection>
+              </FoldedPanel>
             </section>
           </HintedExplanationsContext.Provider>
         </QuietCardsContext>
       )}
       {portfolios !== null && hasSeveral && (
-        <section aria-labelledby="synthese-portefeuilles" className="mt-4 flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 id="synthese-portefeuilles" className="text-lg text-text">
-              Synthèse
-            </h2>
-            <HintedExplanationsContext.Provider value>
-              <div aria-live="polite">
-                <TakeawayLine>{summarize(portfolios)}</TakeawayLine>
-              </div>
-            </HintedExplanationsContext.Provider>
-          </div>
-          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-            {portfolios.map((portfolio) => (
-              <li key={portfolio.id}>
-                <PortfolioCard
-                  portfolio={portfolio}
-                  isSelected={portfolio.id === selected?.id}
-                  onSelect={() => {
-                    select(portfolio.id);
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="synthese-portefeuilles">
+          <h2 id="synthese-portefeuilles" className="sr-only">
+            Synthèse
+          </h2>
+          <FoldedPanel title="Comparer les portefeuilles" mountsOnOpen>
+            <div className="flex flex-col gap-3">
+              <HintedExplanationsContext.Provider value>
+                <div aria-live="polite">
+                  <TakeawayLine>{summarize(portfolios)}</TakeawayLine>
+                </div>
+              </HintedExplanationsContext.Provider>
+              <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+                {portfolios.map((portfolio) => (
+                  <li key={portfolio.id}>
+                    <PortfolioCard
+                      portfolio={portfolio}
+                      isSelected={portfolio.id === selected?.id}
+                      onSelect={() => {
+                        select(portfolio.id);
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </FoldedPanel>
         </section>
       )}
     </div>

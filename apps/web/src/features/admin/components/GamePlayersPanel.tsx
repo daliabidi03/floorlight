@@ -8,7 +8,7 @@ import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
-import { DataTable } from "@/shared/ui/DataTable";
+import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { SelectField } from "@/shared/ui/SelectField";
@@ -53,6 +53,31 @@ function matches(player: PlayerFollowUpResponse, query: string, role: string, ac
   return activity === "never" ? player.attempts === 0 : true;
 }
 
+const detailLessons = {
+  key: "lessons",
+  header: "Leçons lues",
+  isNumeric: true,
+  render: (player) => formatNumber(player.lessonsRead, 0),
+  sortValue: (player) => player.lessonsRead,
+  csvValue: (player) => String(player.lessonsRead),
+} satisfies DataTableColumn<PlayerFollowUpResponse>;
+const detailAttempts = {
+  key: "attempts",
+  header: "Tentatives",
+  isNumeric: true,
+  render: (player) => formatNumber(player.attempts, 0),
+  sortValue: (player) => player.attempts,
+  csvValue: (player) => String(player.attempts),
+} satisfies DataTableColumn<PlayerFollowUpResponse>;
+const detailTime = {
+  key: "time",
+  header: "Temps passé",
+  isNumeric: true,
+  render: (player) => formatDuration(player.timeSpentSeconds),
+  sortValue: (player) => player.timeSpentSeconds,
+  csvValue: (player) => String(Math.round(player.timeSpentSeconds / 60)),
+} satisfies DataTableColumn<PlayerFollowUpResponse>;
+
 /** La liste des joueurs : recherche par pseudonyme, filtres par rôle et activité, export CSV. */
 export function GamePlayersPanel() {
   const { players, isLoading, error, retry } = useGamePlayers();
@@ -60,6 +85,7 @@ export function GamePlayersPanel() {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("");
   const [activity, setActivity] = useState<Activity>("all");
+  const [showDetails, setShowDetails] = useState(false);
   const [selected, setSelected] = useState<PlayerFollowUpResponse | null>(null);
   const shown = useMemo(
     () => (players ?? []).filter((player) => matches(player, query.trim(), role, activity)),
@@ -71,7 +97,7 @@ export function GamePlayersPanel() {
   return (
     <Card>
       {/* Champs alignés par le bas : un libellé sur deux lignes (768 px) ne décale plus son champ */}
-      <div className="mb-4 grid gap-4 md:grid-cols-3 md:items-end">
+      <div className="mb-4 grid gap-4 md:grid-cols-2 md:items-end xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
         <TextField
           label="Chercher un joueur"
           placeholder="Pseudonyme"
@@ -96,6 +122,16 @@ export function GamePlayersPanel() {
             setActivity(event.target.value as Activity);
           }}
         />
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-pressed={showDetails}
+          onClick={() => {
+            setShowDetails(!showDetails);
+          }}
+        >
+          Colonnes détaillées
+        </Button>
       </div>
       {isLoading ? (
         <Skeleton className="h-80 w-full" />
@@ -106,7 +142,16 @@ export function GamePlayersPanel() {
           getRowId={(player) => player.playerId}
           rows={shown}
           hasCardsOnPhone
-          csvOnlyColumns={[{ header: "Rôles", value: rolesOf }]}
+          isDense
+          csvOnlyColumns={[
+            { header: "Rôles", value: rolesOf },
+            ...(showDetails
+              ? []
+              : [detailLessons, detailAttempts, detailTime].map((column) => ({
+                  header: column.header,
+                  value: column.csvValue,
+                }))),
+          ]}
           emptyState={
             <EmptyState
               title="Aucun joueur ne correspond"
@@ -118,7 +163,7 @@ export function GamePlayersPanel() {
               key: "player",
               header: "Joueur",
               render: (player) => (
-                <span className="flex min-w-40 flex-col">
+                <span className="flex min-w-28 flex-col">
                   <span className="font-medium">{player.displayName}</span>
                   <span className="text-xs text-text-muted">
                     {rolesOf(player)}
@@ -129,14 +174,7 @@ export function GamePlayersPanel() {
               sortValue: (player) => player.displayName.toLocaleLowerCase("fr"),
               csvValue: (player) => player.displayName,
             },
-            {
-              key: "lessons",
-              header: "Leçons lues",
-              isNumeric: true,
-              render: (player) => formatNumber(player.lessonsRead, 0),
-              sortValue: (player) => player.lessonsRead,
-              csvValue: (player) => String(player.lessonsRead),
-            },
+            ...(showDetails ? [detailLessons] : []),
             {
               key: "levels",
               header: "Niveaux joués",
@@ -145,14 +183,7 @@ export function GamePlayersPanel() {
               sortValue: (player) => player.levelsPlayed,
               csvValue: (player) => String(player.levelsPlayed),
             },
-            {
-              key: "attempts",
-              header: "Tentatives",
-              isNumeric: true,
-              render: (player) => formatNumber(player.attempts, 0),
-              sortValue: (player) => player.attempts,
-              csvValue: (player) => String(player.attempts),
-            },
+            ...(showDetails ? [detailAttempts] : []),
             {
               key: "score",
               header: "Score",
@@ -171,14 +202,7 @@ export function GamePlayersPanel() {
               sortValue: (player) => player.highestPassedPosition ?? 0,
               csvValue: (player) => player.highestPassedLevel ?? "",
             },
-            {
-              key: "time",
-              header: "Temps passé",
-              isNumeric: true,
-              render: (player) => formatDuration(player.timeSpentSeconds),
-              sortValue: (player) => player.timeSpentSeconds,
-              csvValue: (player) => String(Math.round(player.timeSpentSeconds / 60)),
-            },
+            ...(showDetails ? [detailTime] : []),
             {
               key: "last",
               header: "Dernière activité",

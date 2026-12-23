@@ -83,6 +83,11 @@ async function expectScreen(page: Page): Promise<void> {
 test.describe("Requêtes par page et navigation rapide (plateforme réelle)", () => {
   test.skip(!isAgainstRunningStack, "Le quota du gateway décide : plateforme réelle seulement.");
 
+  test.afterEach(async ({ page }) => {
+    const logout = await page.request.post("/api/v1/auth/logout");
+    expect(logout.ok()).toBe(true);
+  });
+
   for (const journey of JOURNEYS) {
     test(`le compte ${journey.role} : au plus ${String(MAX_AUTHENTICATED_REQUESTS)} requêtes par écran`, async ({
       page,

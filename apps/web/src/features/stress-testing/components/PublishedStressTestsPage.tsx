@@ -56,10 +56,12 @@ export function PublishedStressTestsPage() {
       {problem !== null && <ErrorState message={problem.detail} onRetry={retry} />}
       {publications === null && problem === null && <Skeleton className="h-40 w-full" />}
       {publications !== null && publications.length === 0 && (
-        <EmptyState
-          title="Aucun stress test publié pour l'instant"
-          description="Quand un analyste publie un de ses tests, il apparaît ici, en lecture seule."
-        />
+        <div data-primary>
+          <EmptyState
+            title="Aucun stress test publié pour l'instant"
+            description="Quand un analyste publie un de ses tests, il apparaît ici, en lecture seule."
+          />
+        </div>
       )}
       {publications !== null && publications.length > 0 && (
         <nav aria-label="Stress tests publiés">

@@ -319,8 +319,10 @@ export interface GlossaryEntry {
 }
 
 /** Un terme du glossaire. Le glossaire est lu une seule fois et gardé tant que la page reste ouverte. */
-export function useGlossaryTerm(code: GlossaryCode): GlossaryEntry {
-  const glossary = useGetGlossary({ query: { staleTime: Infinity, gcTime: Infinity } });
+export function useGlossaryTerm(code: GlossaryCode, isEnabled = true): GlossaryEntry {
+  const glossary = useGetGlossary({
+    query: { enabled: isEnabled, staleTime: Infinity, gcTime: Infinity },
+  });
   const terms = glossary.data?.status === 200 ? glossary.data.data.terms : [];
   return {
     term: terms.find((candidate) => candidate.code === code),

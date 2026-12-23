@@ -1,4 +1,5 @@
 import { Lock } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { Link } from "react-router";
 
 import type { PublicInstrumentDetail } from "@/shared/lib/api/generated/market-engine";
@@ -14,11 +15,11 @@ import type { usePublicInstrumentSheet } from "../hooks/usePublicInstrumentSheet
 import { chartTakeaway } from "../utils/chart-data";
 import { formatPrice } from "../utils/price-format";
 import { changeRatioOf, QUOTE_SOURCE_BADGES } from "../utils/public-quote";
-import { PriceChart } from "./PriceChart";
 import { SourcesLine } from "./SourcesLine";
 import { priceUnitOf } from "../utils/price-unit";
 
 const VISIBLE_DAYS = 130;
+const PriceChart = lazy(async () => ({ default: (await import("./PriceChart")).PriceChart }));
 
 interface PublicInstrumentOverviewProps {
   instrument: PublicInstrumentDetail;
@@ -93,15 +94,23 @@ export function PublicInstrumentOverview({
               </div>
             ) : (
               <>
-                <PriceChart
-                  bars={sheet.bars}
-                  chartType="line"
-                  timeframe="D1"
-                  tickSize={instrument.tickSize}
-                  timezone={timezone}
-                  visibleBars={VISIBLE_DAYS}
-                  description={`Graphique en ligne du cours de ${instrument.name}, une séance par point, sur un an.`}
-                />
+                <Suspense
+                  fallback={
+                    <div aria-busy="true">
+                      <Skeleton className="h-90 w-full" />
+                    </div>
+                  }
+                >
+                  <PriceChart
+                    bars={sheet.bars}
+                    chartType="line"
+                    timeframe="D1"
+                    tickSize={instrument.tickSize}
+                    timezone={timezone}
+                    visibleBars={VISIBLE_DAYS}
+                    description={`Graphique en ligne du cours de ${instrument.name}, une séance par point, sur un an.`}
+                  />
+                </Suspense>
                 <TakeawayLine>
                   {chartTakeaway(
                     sheet.bars,

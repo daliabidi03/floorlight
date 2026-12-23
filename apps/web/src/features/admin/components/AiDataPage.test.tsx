@@ -83,6 +83,7 @@ describe("Données IA (ADM-04)", () => {
       name: "Historique quotidien des marchés",
     });
     expect(history).toHaveTextContent(/2\s500 séances, du 04\/01\/2021 au 30\/10\/2026/);
+    await userEvent.click(within(history).getByText("Préparation et sources", { exact: true }));
     expect(history).toHaveTextContent("Cours différés, usage pédagogique");
     expect(history).toHaveTextContent("Prédiction de tendance, Agent de trading");
     expect(within(history).queryByRole("button", { name: /^Écarter/ })).not.toBeInTheDocument();
@@ -95,6 +96,7 @@ describe("Données IA (ADM-04)", () => {
     const phrases = await screen.findByRole("region", {
       name: "Financial PhraseBank en français",
     });
+    await userEvent.click(within(phrases).getByText("Préparation et sources", { exact: true }));
     expect(within(phrases).getByText("0e1a06c4900f")).toHaveAttribute(
       "title",
       expect.stringMatching(/^0e1a06c4/),

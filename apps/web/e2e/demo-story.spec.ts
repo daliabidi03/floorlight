@@ -29,6 +29,7 @@ test.describe("histoire de démonstration sur la plateforme démarrée", () => {
     await expect(page.getByText(/5 sur 5/).first()).toBeVisible();
 
     await page.goto("/portfolios");
+    await page.getByText("Comparer les portefeuilles", { exact: true }).click();
     await expect(page.getByRole("link", { name: /Mes premiers pas/ }).first()).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });

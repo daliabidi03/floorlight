@@ -22,6 +22,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
+from http.cookiejar import CookieJar
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +32,7 @@ MAX_LOAD_ONE_MINUTE = 6.0
 MIN_FREE_DISK_GB = 10
 BYTES_PER_GB = 1024**3
 HTTP_OK = 200
+HTTP_NO_CONTENT = 204
 REQUEST_TIMEOUT_S = 15
 EXPECTED_MODE = "REAL_DELAYED"
 DEMO_ACCOUNTS = {
@@ -159,11 +161,25 @@ def demo_password() -> str:
     return ""
 
 
-def http(method: str, path: str, body: dict | None = None) -> int:
+def http_opener() -> urllib.request.OpenerDirector:
     # Certificat autosigné du poste de développement : la démonstration locale le connaît
     context = ssl.create_default_context()
     context.check_hostname = False
     context.verify_mode = ssl.CERT_NONE
+    return urllib.request.build_opener(
+        urllib.request.HTTPSHandler(context=context),
+        urllib.request.HTTPCookieProcessor(CookieJar()),
+    )
+
+
+def http(
+    method: str,
+    path: str,
+    body: dict | None = None,
+    *,
+    opener: urllib.request.OpenerDirector | None = None,
+) -> int:
+    client = http_opener() if opener is None else opener
     request = urllib.request.Request(  # noqa: S310 — adresse locale fixe
         f"{BASE}{path}",
         method=method,
@@ -171,9 +187,7 @@ def http(method: str, path: str, body: dict | None = None) -> int:
         headers={"Content-Type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(  # noqa: S310 — adresse locale fixe
-            request, timeout=REQUEST_TIMEOUT_S, context=context
-        ) as response:
+        with client.open(request, timeout=REQUEST_TIMEOUT_S) as response:
             return response.status
     except urllib.error.HTTPError as error:
         return error.code
@@ -246,9 +260,20 @@ def account_checks() -> list[Check]:
         return [Check("Mot de passe des comptes", False, ".env absent ou sans DEMO_ACCOUNTS_PASSWORD")]
     checks = []
     for name, email in DEMO_ACCOUNTS.items():
-        status = http("POST", "/api/v1/auth/login", {"email": email, "password": password})
+        opener = http_opener()
+        status = http(
+            "POST", "/api/v1/auth/login", {"email": email, "password": password}, opener=opener
+        )
+        if status != HTTP_OK:
+            checks.append(Check(f"Connexion « {name} »", False, f"{email} : réponse {status}"))
+            continue
+        logout = http("POST", "/api/v1/auth/logout", opener=opener)
         checks.append(
-            Check(f"Connexion « {name} »", status == HTTP_OK, f"{email} : réponse {status}")
+            Check(
+                f"Connexion « {name} »",
+                logout == HTTP_NO_CONTENT,
+                f"{email} : connexion {status}, déconnexion {logout}",
+            )
         )
     return checks
 
@@ -327,7 +352,7 @@ def sessions_check(open_sessions: dict[str, int]) -> Check:
     return Check(
         "Sessions des comptes de démonstration",
         False,
-        f"listes trop longues ({listed}) : Profil › « Fermer les autres sessions » sur chaque compte",
+        f"listes trop longues ({listed}) : vérifier les appareils dans Profil › Sessions actives",
         is_blocking=False,
     )
 

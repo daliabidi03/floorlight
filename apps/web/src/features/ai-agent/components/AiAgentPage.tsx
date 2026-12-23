@@ -209,7 +209,7 @@ export function AiAgentPage() {
                 value: RUNS_TAB,
                 label: "Entraînements",
                 content: (
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:items-start">
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:items-start xl:[@media(max-height:740px)]:grid-cols-[11rem_minmax(0,1fr)] xl:[@media(max-height:740px)]:gap-4">
                     {list.runs !== null && list.runs.length > 0 && (
                       <AgentRunsNav runs={list.runs} chosenId={chosen} />
                     )}

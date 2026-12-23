@@ -1,0 +1,6 @@
+Image web en service : sha256:f8baf7f2b3a855b1a4978c856a01e7a229d2905a2239c664668e8b7d42c4917a
+Services sains : 20
+Montages web avant/après : identiques
+HTTPS /healthz : ok
+Core API et PostgreSQL : UP
+demo:check : prêt

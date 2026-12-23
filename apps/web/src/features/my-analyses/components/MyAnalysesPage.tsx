@@ -123,8 +123,7 @@ export function MyAnalysesPage() {
   // filtres compris : le détail ne montre jamais une analyse que la liste cache (EXT-243, partie C)
   const previewParam = params.get(PREVIEW_PARAM);
   const shown = shownAnalyses(entries, params);
-  const previewed =
-    entries.find((entry) => entryKeyOf(entry) === previewParam) ?? shown[0] ?? entries[0] ?? null;
+  const previewed = shown.find((entry) => entryKeyOf(entry) === previewParam) ?? shown[0] ?? null;
 
   function previewEntry(key: string) {
     setParams(
@@ -273,12 +272,8 @@ export function MyAnalysesPage() {
               </span>
             </Notice>
           )}
-          {/* L'historique, fonction principale, à gauche (en haut sur un téléphone) ; l'aperçu
-              de l'analyse choisie à droite, collant (EXT-234) */}
-          {/* EXT-236 : l'historique compact à gauche (34 %), le détail de l'analyse choisie à
-              droite (66 %), collant ; sur un écran étroit, l'historique d'abord */}
-          {/* La liste et l'aperçu à parts égales : les filtres tiennent sur une ligne (EXT-242) */}
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
+          {/* L’historique donne la largeur aux filtres. Le détail reste collant sur grand écran. */}
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start">
             <div className="min-w-0" data-primary>
               <Card isPanel title="Historique des analyses" headingLevel={2}>
                 <AllAnalysesPanel

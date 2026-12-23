@@ -625,7 +625,7 @@ tasks:
     # Mot de passe des comptes de démonstration (DEMO_ACCOUNTS_PASSWORD), lu dans .env
     dotenv: ["../../.env"]
     env:
-      E2E_BASE_URL: https://localhost:5443
+      E2E_BASE_URL: '{{.FLOORLIGHT_STACK_URL | default "https://localhost:5443"}}'
     cmds:
       # Comptes et analyses des parcours retirés même après un échec (EXT-18) ; sur les comptes de
       # démonstration, seulement ce qui est né pendant la série (ADR-107 D15) : les données de
@@ -666,16 +666,16 @@ tasks:
     # Le mot de passe des comptes de démonstration, pour les parties client et administrateur (AUD-26)
     dotenv: ["../../.env"]
     env:
-      E2E_BASE_URL: https://localhost:5443
+      E2E_BASE_URL: '{{.FLOORLIGHT_STACK_URL | default "https://localhost:5443"}}'
       E2E_SITE_AUDIT: "1"
       # Rapport à part : celui des parcours (playwright-report) sert au budget de latence
-      PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-audit
+      PLAYWRIGHT_HTML_OUTPUT_DIR: '{{.FLOORLIGHT_AUDIT_REPORT | default "playwright-report-audit"}}'
     vars:
       # Début de la tâche, en UTC : ses sessions sont fermées à la fin (EXT-243 D.3)
       SESSIONS_SINCE: { sh: date -u +%Y-%m-%dT%H:%M:%SZ }
     cmds:
       - defer: { task: db:close-demo-sessions:run, vars: { SINCE: "{{.SESSIONS_SINCE}}" } }
-      - npx playwright test e2e/site-audit.spec.ts --no-deps --workers=1
+      - npx playwright test e2e/site-audit.spec.ts --no-deps --workers=1 {{.CLI_ARGS}}
 
   perf:reference:
     desc: "Relevé de référence du budget de latence, depuis une exécution réussie de la CI dont le job « Plateforme réelle » a été relancé une fois (task perf:reference RUN=<numéro>)"

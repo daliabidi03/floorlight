@@ -4,8 +4,8 @@ import { useGetPublicAcademy } from "@/shared/lib/api/generated/core-api";
 const STALE_TIME_MS = 5 * 60_000;
 
 /** L'aperçu public de l'Académie (ADR-029 D2) : les parcours et le plan de leurs leçons publiées. */
-export function usePublicAcademy() {
-  const query = useGetPublicAcademy({ query: { staleTime: STALE_TIME_MS } });
+export function usePublicAcademy(isEnabled = true) {
+  const query = useGetPublicAcademy({ query: { enabled: isEnabled, staleTime: STALE_TIME_MS } });
   return {
     courses: query.data?.status === 200 ? query.data.data.courses : null,
     hasError: query.isError,

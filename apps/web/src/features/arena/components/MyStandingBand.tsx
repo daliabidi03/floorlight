@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { formatPoints, formatRate } from "@/shared/i18n/format";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 
-import { useCompetitions, useLeaderboard } from "../hooks/useCompetitions";
+import { useLeaderboard } from "../hooks/useCompetitions";
 import { competitionPath } from "../utils/competition-text";
 
 /** Les décimales du classement, les mêmes que son tableau (F-ARN-01). */
@@ -95,8 +95,7 @@ function RunningStanding({ competition }: { competition: CompetitionResponse }) 
  * forte baisse de l'apprenant dans son concours en cours, avec les données du classement. Rien
  * sans concours en cours où il est inscrit.
  */
-export function MyStandingBand() {
-  const { competitions } = useCompetitions();
+export function MyStandingBand({ competitions }: { competitions: CompetitionResponse[] | null }) {
   const running =
     competitions?.find(
       (competition) =>

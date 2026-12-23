@@ -10,7 +10,7 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
-import { fakeCommandCenter } from "@/test/fake-command-center";
+import { fakeCommandCenter, fakeMoveEvent } from "@/test/fake-command-center";
 import { marketHandlers, quoteHandlers } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -75,6 +75,29 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
       await screen.findByText("Pouls des marchés : données indisponibles pour le moment."),
     ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Votre position" })).toBeInTheDocument();
+  });
+
+  it("distingue le titre d’un article cité de l’explication en français", async () => {
+    const title = "Here Are 5 Stocks I'm Loading Up On";
+    const radar = [
+      fakeMoveEvent({
+        kind: "NEWS",
+        subject: "KO",
+        move: null,
+        news: {
+          title,
+          publisher: "Yahoo Finance",
+          publishedAt: "2026-11-27T21:15:00Z",
+          tone: "neutral",
+          link: null,
+        },
+      }),
+    ];
+    await openCommandCenter(TRADER, () => jsonResponse(200, fakeCommandCenter({ radar })));
+
+    const panel = await screen.findByRole("region", { name: "Radar" });
+    expect(within(panel).getByText(title, { selector: "cite[data-external-title]" })).toBeVisible();
+    expect(within(panel).getByText(/Ton neutre · Yahoo Finance/)).toBeVisible();
   });
 
   it("une lecture en échec propose de réessayer", async () => {

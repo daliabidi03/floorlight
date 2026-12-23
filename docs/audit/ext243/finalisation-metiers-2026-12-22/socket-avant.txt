@@ -1,0 +1,2 @@
+9: FAIL  src/shared/lib/realtime/realtime-client.test.ts > évite les envois quand le WebSocket se ferme avant le signal de déconnexion STOMP
+10:AssertionError: expected "vi.fn()" to not be called at all, but actually been called 2 times

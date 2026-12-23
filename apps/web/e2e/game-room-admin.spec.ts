@@ -96,6 +96,7 @@ test.describe("Salle des jeux administrée (plateforme réelle)", () => {
 
     await page.goto("/game-room");
     await expect(page.getByText("Mode test de l'administration")).toBeVisible();
+    await page.getByRole("button", { name: "Voir les niveaux du chapitre 5" }).click();
     await expect(page.getByRole("button", { name: /Jouer le niveau 20/ })).toBeVisible();
     expect(problems).toEqual([]);
   });

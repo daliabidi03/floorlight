@@ -40,11 +40,14 @@ export function QuoteRowList({
 }) {
   const platformSource = useMarketFeedStatus().status?.source;
   return (
-    <ol aria-label={label} className="flex flex-col divide-y divide-border">
+    <ol aria-label={label} className="@container flex flex-col divide-y divide-border">
       {rows.map((row) => {
         const live = quotes[row.symbol];
         return (
-          <li key={row.symbol} className="flex min-h-12 items-center gap-3 py-1.5">
+          <li
+            key={row.symbol}
+            className="grid min-h-12 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 py-1.5 @[17rem]:grid-cols-[auto_minmax(0,1fr)_auto]"
+          >
             <InstrumentLogo
               logoUrl={row.logoUrl}
               name={row.name}
@@ -57,16 +60,16 @@ export function QuoteRowList({
               className="flex min-w-0 flex-1 flex-col hover:text-accent-text"
             >
               <span className="truncate text-sm font-medium text-text">{row.name}</span>
-              <span className="flex items-center gap-2">
+              <span className="flex flex-wrap items-center gap-x-2">
                 <span className="font-numeric text-xs text-text-muted">{row.symbol}</span>
                 {!row.isTradable && <NonTradableBadge />}
               </span>
             </Link>
             {live === undefined ? (
-              <span className="text-sm text-text-muted">—</span>
+              <span className="col-start-2 text-sm text-text-muted @[17rem]:col-start-auto">—</span>
             ) : (
-              <span className="flex shrink-0 flex-col items-end text-sm">
-                <span className="inline-flex items-center gap-1">
+              <span className="col-span-full flex min-w-0 flex-wrap items-center justify-between gap-x-1 text-sm @[17rem]:col-span-1 @[17rem]:flex-col @[17rem]:items-end">
+                <span className="inline-flex flex-wrap items-center gap-1 @[17rem]:justify-end">
                   <QuoteSourceMark
                     source={live.quote.source}
                     provider={row.provider}

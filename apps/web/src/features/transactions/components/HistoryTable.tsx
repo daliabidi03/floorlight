@@ -92,7 +92,7 @@ export function HistoryTable({
       render: (item) => {
         const name = portfolioNames.get(item.portfolioId) ?? "—";
         return (
-          <span className="block max-w-56 truncate" title={name}>
+          <span className="block max-w-40 truncate" title={name}>
             {name}
           </span>
         );
@@ -209,7 +209,8 @@ export function HistoryTable({
                         : "none"
                   }
                   className={classNames(
-                    "sticky top-0 border-b border-border bg-surface-2 px-4 py-2 font-medium text-text-muted",
+                    "sticky top-0 z-10 border-b border-border bg-surface-2 px-2.5 py-2 font-medium text-text-muted",
+                    column.key === "detail" && "right-0 z-20 border-l",
                     column.isNumeric === true ? "text-right" : "text-left",
                   )}
                 >
@@ -250,7 +251,8 @@ export function HistoryTable({
                   key={column.key}
                   className={classNames(
                     // Un tableau dense : l'historique se lit ligne à ligne (EXT-242, B.2)
-                    "px-3 py-1 text-text",
+                    "px-2.5 py-1 text-text",
+                    column.key === "detail" && "sticky right-0 border-l border-border bg-surface-1",
                     column.isNumeric === true ? "text-right font-numeric" : "text-left",
                   )}
                 >

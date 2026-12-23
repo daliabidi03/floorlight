@@ -466,6 +466,8 @@ describe("Aperçu par rôle (EXT-127)", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "Aperçu par rôle" })).toBeVisible();
     expect(screen.getByText("Lecture seule")).toBeVisible();
+    await user.click(await screen.findByText(/^Son menu ·/));
+    await user.click(screen.getByText(/^Ses droits ·/));
     const learn = await screen.findByRole("list", { name: "Menu : Formation" });
     expect(within(learn).getByText("Suivi des apprenants")).toBeVisible();
     expect(within(learn).queryByText("Salle des jeux")).not.toBeInTheDocument();
@@ -473,9 +475,15 @@ describe("Aperçu par rôle (EXT-127)", () => {
     // Aucune action : les actions rapides sont nommées, jamais des liens
     const preview = screen.getByRole("tabpanel");
     expect(within(preview).queryByRole("link")).not.toBeInTheDocument();
-    expect(within(preview).queryByRole("button")).not.toBeInTheDocument();
+    expect(
+      within(preview)
+        .queryAllByRole("button")
+        .filter((button) => button.closest("summary") === null),
+    ).toHaveLength(0);
 
     await user.click(screen.getByRole("tab", { name: "Analyste" }));
+    const analystMenu = await screen.findByText(/^Son menu ·/);
+    if (!analystMenu.closest("details")?.open) await user.click(analystMenu);
     expect(await screen.findByRole("list", { name: "Menu : Risk & Quant Lab" })).toBeVisible();
     await waitFor(() => {
       expect(opened).toEqual(["INSTRUCTOR", "ANALYST"]);

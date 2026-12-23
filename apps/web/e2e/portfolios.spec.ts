@@ -252,6 +252,7 @@ test.describe("portefeuilles sur la plateforme démarrée", () => {
     await dialog.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Tunisie" })).toBeVisible();
     await page.getByRole("link", { name: "Tous mes portefeuilles" }).click();
+    await page.getByText("Comparer les portefeuilles", { exact: true }).click();
     await expect(page.getByRole("link", { name: "Actions européennes" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Tunisie" })).toBeVisible();
     // La phrase « À retenir » de la synthèse s'ouvre derrière ⓘ (EXT-231, ADR-102 D8)

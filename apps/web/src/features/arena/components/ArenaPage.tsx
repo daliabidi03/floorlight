@@ -13,6 +13,7 @@ import { Tabs } from "@/shared/ui/Tabs";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { useArenaGuide } from "../hooks/useArenaGuide";
+import { useCompetitions } from "../hooks/useCompetitions";
 
 import { ArenaGuideCard } from "./ArenaGuideCard";
 import { ArenaTabGuide } from "./ArenaTabGuide";
@@ -67,13 +68,12 @@ export function ArenaPage() {
   ];
   const asked = params.get(TAB_PARAMETER) ?? COMPETITIONS_TAB;
   const tab = tabs.includes(asked) ? asked : COMPETITIONS_TAB;
-  // Le guide, puis les onglets, arrivent ensemble : la carte du guide et le « vous êtes ici » de
-  // chaque onglet ne poussent plus vers le bas un contenu déjà affiché (analyse du 14/11/2026 :
-  // jusqu'à 150 px de décalage). Un guide en erreur n'empêche pas d'ouvrir les onglets.
+  // Le guide et le bandeau éventuel doivent être connus avant de placer les onglets.
   const { guide, problem, retry } = useArenaGuide();
-  const isGuidePending = guide === null && problem === null;
+  const competitionList = useCompetitions();
+  const isLayoutPending = (guide === null && problem === null) || !competitionList.isFetched;
   return (
-    <div className="flex flex-col gap-6" aria-busy={isGuidePending}>
+    <div className="flex flex-col gap-6" aria-busy={isLayoutPending}>
       <WorkspaceHeader
         trail={[{ label: "Formation" }, { label: "Arène" }]}
         icon={<Trophy size={30} />}
@@ -94,12 +94,11 @@ export function ArenaPage() {
           ) : undefined
         }
       />
-      {/* Ma place dans le concours en cours, en tête (EXT-243, A.2 n° 6) */}
-      <MyStandingBand />
-      {isGuidePending ? (
+      {isLayoutPending ? (
         <Skeleton className="h-96 w-full" />
       ) : (
         <>
+          <MyStandingBand competitions={competitionList.competitions} />
           {/* Sans concours en cours, les onglets de l'Arène sont l'objet principal (EXT-243) */}
           <div className="min-w-0" data-primary>
             <Tabs
@@ -114,6 +113,7 @@ export function ArenaPage() {
                   label: "Concours",
                   content: (
                     <CompetitionsSection
+                      competitionList={competitionList}
                       guide={<ArenaTabGuide guide={guide} code={COMPETITIONS_TAB} />}
                       explanation={<ArenaGuideCard guide={guide} problem={problem} retry={retry} />}
                     />

@@ -23,7 +23,7 @@ import { RiskDataBadges } from "./RiskDataBadges";
 import { ValueChart } from "./ValueChart";
 
 /** Plus basse que la carte complète : les positions restent dans le premier écran. */
-const COMPACT_CHART_HEIGHT = 168;
+const COMPACT_CHART_HEIGHT = 156;
 
 function signedMoney(amount: string, currency: ReferenceCurrency): string {
   return `${Number(amount) > 0 ? "+" : ""}${formatAmount(amount, currency)}`;
@@ -56,7 +56,10 @@ export function PerformanceCompactCard({
     [performance],
   );
   return (
-    <Card title="Performance">
+    <Card
+      title="Performance"
+      actions={performance === null ? undefined : <RiskDataBadges risk={performance} />}
+    >
       {isLoading && <Skeleton className="h-80 w-full" />}
       {problem !== null && (
         <ErrorState
@@ -66,8 +69,7 @@ export function PerformanceCompactCard({
         />
       )}
       {performance !== null && (
-        <div className="flex flex-col gap-3">
-          <RiskDataBadges risk={performance} />
+        <div className="flex flex-col gap-2">
           {returns.length > 0 && period !== undefined && (
             <>
               <SegmentedControl

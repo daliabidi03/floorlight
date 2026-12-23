@@ -31,7 +31,7 @@ export function IndexTile({
   const trend = change === null ? "flat" : trendOf(change);
   const isSimulated = index.item.provider === null;
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 bg-surface-2 px-3.5 py-2">
+    <div className="flex min-w-0 flex-col gap-0.5 bg-surface-2 px-2.5 py-2 @[42rem]:px-3.5">
       <div className="flex items-center justify-between gap-2 text-xs text-text-muted">
         <span className="truncate font-medium text-text">{index.item.name}</span>
         {isSimulated ? (
@@ -41,7 +41,7 @@ export function IndexTile({
         )}
       </div>
       {/* Jamais coupée : la valeur garde sa taille où quatre tuiles tiennent sur une ligne (EXT-243) */}
-      <p className="font-numeric text-base leading-tight font-medium whitespace-nowrap text-text sm:text-lg xl:text-xl">
+      <p className="font-numeric text-base leading-tight font-medium text-text @[32rem]:text-lg @[42rem]:text-xl">
         {value === null ? "—" : formatNumber(value)}
         <span className="ml-1 text-xs text-text-muted">pts</span>
       </p>
@@ -56,7 +56,7 @@ export function IndexTile({
           {change === null ? "—" : formatPercent(change, 2)}
         </span>
         {/* Sur téléphone, la variation et sa flèche suffisent : la courbe garde sa place dès 640 px */}
-        <span className="hidden sm:block">
+        <span className="hidden min-w-0 overflow-hidden sm:block">
           <Sparkline
             values={index.closes.map((close) => close.close)}
             trend={trendOf((index.closes.at(-1)?.close ?? 0) - (index.closes[0]?.close ?? 0))}

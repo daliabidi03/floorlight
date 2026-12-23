@@ -5,11 +5,11 @@
 ## La veille
 
 1. **Fermer les autres projets lourds.** Un simulateur iOS, un émulateur Android, Maestro ou une construction d'un autre projet ont porté la charge du Mac à 300 et plus pendant la préparation (25/11/2026) : réponses lentes, et même des déconnexions avant le correctif V-16. Quitter Xcode, le simulateur, l'émulateur Android et les autres serveurs de développement. Aucun émulateur ni simulateur ne doit tourner pendant la démonstration.
-2. **Le Mac sur secteur, couvercle ouvert.** Sur batterie, couvercle fermé, le Mac s'endort toutes les quinze minutes et la plateforme s'arrête avec lui (constaté le 27/11/2026 : les calculs restaient en suspens pendant des heures). Brancher le chargeur la veille au soir et le garder branché jusqu'à la fin.
-3. **Charge et disque.** `sysctl -n vm.loadavg` : le premier nombre doit rester sous 6. `df -h /` : 10 Go libres au moins. Le 28/11/2026, `task demo:check` a refusé à 8,3 Go : l'espace d'échange du Mac en occupait 13 (`sysctl vm.swapusage`). Il a dit « prêt » une fois l'échange redescendu à 11 Go (10 Go libres, 49 minutes plus tard). Redémarrer le Mac la veille le libère ; relancer ensuite `task up`. Ne jamais réduire le disque virtuel de Docker Desktop (40 Go) : cela efface la base.
+2. **Mac accessible pendant la démonstration.** Garder le couvercle ouvert pour éviter l’interruption de la démonstration et des calculs si macOS met la machine en veille. Les contrôles peuvent être lancés sur batterie comme sur secteur.
+3. **Espace disque et mémoire.** Garder au moins 10 Go libres. Le 28/11/2026, les 13 Go d'échange mémoire avaient fait passer l'espace disponible sous ce minimum. En cas de saturation constatée, libérer de la mémoire avant la démonstration. Ne jamais réduire le disque virtuel de Docker Desktop : cette opération efface la base.
 4. **Démarrer la plateforme** : `task up` (sans `MARKET_SESSION_HOURS=ignored` : les horaires de séance doivent être appliqués, sinon « Ouverts maintenant » compte tout le catalogue). Attendre que tous les services soient en bonne santé (`task ps`).
 5. **Lancer `task demo:check`.** Il vérifie :
-   - la charge (avertissement au-dessus de 6) et le disque (10 Go) ;
+   - l'espace disque (10 Go minimum) et la charge à titre indicatif ;
    - qu'aucune série de tests ne tourne (une série change le mode du moteur et les horaires) ;
    - les services démarrés et en bonne santé, le site en HTTPS, l'API par le gateway ;
    - le mode du moteur (Réel différé) et les horaires appliqués ;
@@ -25,7 +25,7 @@
 
 ## Le matin
 
-1. Le chargeur branché, le couvercle ouvert. `sysctl -n vm.loadavg`, puis `task demo:check` : il doit dire « prêt ».
+1. Garder le chargeur branché et le couvercle ouvert. Le contrôle `task demo:check` doit indiquer « prêt ».
 2. **Le tunnel des enseignants.** Il passe par le **transfert de port de VS Code** : panneau « Ports », port **5443**, visibilité **publique**. VS Code doit **rester ouvert** pendant toute la soutenance (le fermer coupe le tunnel). Ouvrir l'adresse publique depuis un téléphone en 4G pour vérifier.
 3. Ouvrir à l'avance, dans deux fenêtres : `https://localhost:5443` (Floorlight, déjà connecté en trader) et le diaporama.
 4. Couper les notifications du Mac (mode « Ne pas déranger »).

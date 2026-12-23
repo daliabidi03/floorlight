@@ -78,6 +78,7 @@ export function OrdersPerDayCard({ days }: { days: DayActivityResponse[] }) {
           columns={TABLE_COLUMNS}
           rows={[...days].reverse()}
           getRowId={(day) => day.day}
+          isDense
           csvFileName="ordres-par-jour.csv"
           emptyState={
             <EmptyState title="Aucun jour" description="La période ne compte aucun jour." />

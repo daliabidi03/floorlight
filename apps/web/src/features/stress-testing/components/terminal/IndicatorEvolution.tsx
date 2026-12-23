@@ -66,7 +66,7 @@ export function IndicatorEvolution({
         formatAxisDate={trajectoryYear}
         formatDate={trajectoryYear}
         keyboardHint="Flèches gauche et droite : une année à la fois."
-        height={340}
+        height={280}
         showEndValues
         isToggleable
         {...(minimum === null

@@ -51,7 +51,7 @@ function ZoneUnavailable({ title, className }: { title: string; className: strin
  * où en est le capital, ce qui mérite l'attention, ce qu'on peut explorer et quoi faire ensuite.
  * Une mise en page asymétrique sur 12 colonnes : le Pouls des marchés (8) et la position (4), puis
  * le Radar (5), la prochaine étape (3) et l'espace d'intelligence (4). Les autres rôles gardent le
- * Pouls et le Radar en tête ; leur contenu propre suit, replié (`roleContent`).
+ * Pouls et le Radar. L'administrateur accède d'abord à la supervision.
  */
 export function CommandCenterView({
   role,
@@ -66,6 +66,7 @@ export function CommandCenterView({
   const now = useNow(CLOCK_TICK_MS);
   const timeZone = usePreferencesStore((state) => state.timezone);
   const isLearner = role === "TRADER";
+  const pulseWidth = isLearner ? "lg:col-span-8" : "lg:col-span-7";
   const choosePortfolio = (portfolioId: string) => {
     setSearch((current) => {
       const next = new URLSearchParams(current);
@@ -85,30 +86,31 @@ export function CommandCenterView({
     center === null ? (
       <ZoneSkeleton
         label="Pouls des marchés en chargement"
-        className="min-h-[23rem] lg:col-span-8"
+        className={`min-h-[18rem] ${pulseWidth}`}
       />
     ) : center.pulse === null ? (
-      <ZoneUnavailable title="Pouls des marchés" className="min-h-[23rem] lg:col-span-8" />
+      <ZoneUnavailable title="Pouls des marchés" className={`min-h-[18rem] ${pulseWidth}`} />
     ) : (
-      <MarketPulseZone pulse={center.pulse} now={now} timeZone={timeZone} />
+      <MarketPulseZone pulse={center.pulse} now={now} timeZone={timeZone} className={pulseWidth} />
     );
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+      {!isLearner && roleContent}
+      <div className="grid grid-cols-1 gap-x-3 gap-y-2 lg:grid-cols-12">
         {pulse}
         {isLearner ? (
           center === null ? (
             <ZoneSkeleton
               label="Votre position en chargement"
-              className="min-h-[23rem] lg:col-span-4"
+              className="min-h-[18rem] lg:col-span-4"
             />
           ) : center.position === null ? null : (
             <PositionZone position={center.position} onChoosePortfolio={choosePortfolio} />
           )
         ) : center === null ? (
-          <ZoneSkeleton label="Radar en chargement" className="min-h-[23rem] lg:col-span-4" />
+          <ZoneSkeleton label="Radar en chargement" className="min-h-[18rem] lg:col-span-5" />
         ) : (
-          <RadarZone events={center.radar} className="lg:col-span-4" />
+          <RadarZone events={center.radar} className="lg:col-span-5" />
         )}
         {isLearner &&
           (center === null ? (
@@ -124,7 +126,6 @@ export function CommandCenterView({
             </>
           ))}
       </div>
-      {roleContent}
     </div>
   );
 }

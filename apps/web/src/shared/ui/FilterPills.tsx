@@ -1,6 +1,7 @@
 import { ToggleGroup } from "radix-ui";
 import type { ReactNode } from "react";
 
+import { classNames } from "@/shared/lib/class-names";
 import { countedName } from "@/shared/lib/counted-name";
 
 import { FilterCount } from "./FilterCount";
@@ -26,6 +27,8 @@ interface FilterPillsProps<T extends string> {
   layout?: "wrap" | "line";
   /** Faux quand le nombre de résultats n'a pas de sens : aucune place n'est réservée à un compte. */
   hasCounts?: boolean;
+  /** Resserre les libellés sur grand écran en conservant la hauteur des contrôles. */
+  isCompact?: boolean;
 }
 
 const LAYOUT_CLASSES = {
@@ -49,6 +52,7 @@ export function FilterPills<T extends string>({
   onChange,
   layout = "wrap",
   hasCounts = true,
+  isCompact = false,
 }: FilterPillsProps<T>) {
   const current = value ?? (allOption === undefined ? "" : ALL);
   const pills: { value: string; label: string; count: number | null; icon?: ReactNode }[] = [
@@ -75,7 +79,10 @@ export function FilterPills<T extends string>({
           key={pill.value}
           value={pill.value}
           aria-label={countedName(pill.label, pill.count)}
-          className="inline-flex min-h-(--control-sm) shrink-0 items-center gap-2 rounded-field border border-border px-3 text-sm whitespace-nowrap text-text-muted transition-colors duration-[var(--duration-fast)] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=on]:border-text data-[state=on]:bg-text data-[state=on]:text-bg motion-reduce:transition-none"
+          className={classNames(
+            "inline-flex min-h-(--control-sm) shrink-0 items-center gap-2 rounded-field border border-border px-3 text-sm whitespace-nowrap text-text-muted transition-colors duration-[var(--duration-fast)] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=on]:border-text data-[state=on]:bg-text data-[state=on]:text-bg motion-reduce:transition-none",
+            isCompact && "xl:gap-1 xl:px-1.5 xl:text-xs",
+          )}
         >
           {pill.icon}
           {pill.label}

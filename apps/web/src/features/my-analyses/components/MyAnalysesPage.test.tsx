@@ -224,6 +224,24 @@ describe("Mes analyses : toutes sur une liste (EXT-30)", () => {
     expect(screen.queryByRole("region", { name: "Tendance prévue de AAPL" })).toBeNull();
   });
 
+  it("masque l’aperçu choisi quand un filtre exclut son analyse", async () => {
+    stubAnalyses();
+    await renderAppAt("/my-analyses");
+    const user = userEvent.setup();
+    const table = await screen.findByRole("table", { name: "Toutes mes analyses" });
+
+    await user.click(within(table).getByRole("button", { name: `Voir l'aperçu de ${FIRST.name}` }));
+    expect(await screen.findByRole("region", { name: FIRST.name })).toBeVisible();
+
+    await user.type(screen.getByLabelText("Instrument ou titre"), SECOND.name);
+    expect(await screen.findByRole("region", { name: SECOND.name })).toBeVisible();
+    expect(screen.queryByRole("region", { name: FIRST.name })).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Instrument ou titre"), " introuvable");
+    expect(await screen.findByText("Aucune analyse choisie")).toBeVisible();
+    expect(screen.queryByRole("region", { name: SECOND.name })).not.toBeInTheDocument();
+  });
+
   it("un compte neuf apprend où ses calculs apparaîtront", async () => {
     stubAnalyses({ "GET /api/v1/market/backtests": () => jsonResponse(200, []) });
     await renderAppAt("/my-analyses");

@@ -71,6 +71,7 @@ export function CatalogueFilterBar({
         <FilterPills
           label="Classe d'actif"
           layout="wrap"
+          isCompact
           value={query.assetClass}
           allOption={{
             label: "Toutes",

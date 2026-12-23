@@ -816,7 +816,7 @@ export function collectConsoleProblems(page: Page): string[] {
 }
 
 /** Boîte aux lettres de développement : les e-mails ne quittent jamais la machine. */
-const MAILPIT_URL = "http://localhost:8025";
+const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? "http://localhost:8025";
 
 /** Phrase de passe des comptes créés par les parcours réels. */
 export const E2E_PASSPHRASE = "les cours montent au printemps";

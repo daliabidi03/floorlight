@@ -1,0 +1,6 @@
+{"instrument":"KO","cours":"réservé","theme":"light","logo":96,"chartModules":[]}
+KO : données et liens rendus à l’ouverture des onglets
+TUNINDEX : cours public et graphique affiché
+{"path":"/markets","theme":"light","heading":"Les marchés"}
+{"path":"/markets/places","theme":"light","heading":"Places boursières du monde"}
+{"path":"/markets/places/XNAS","theme":"light","heading":"Nasdaq"}

@@ -1,0 +1,30 @@
+trader /dashboard Bonjour, Trader
+trader /markets Les marchés
+trader /trade Terminal de trading
+trader /portfolios Mes portefeuilles
+trader /strategies Stratégies et backtesting
+trader /ai-agent Agent de trading IA
+trader /arena Arène des traders
+trader /game-room Salle des jeux
+trader /markets/AAPL Apple
+AAPL
+trader accès administrateur refusé
+trader connexion, navigation et déconnexion vérifiées
+analyste /dashboard Bonjour, Analyste
+analyste /markets Les marchés
+analyste /stress-testing Stress testing bancaire
+analyste /actuarial Actuariat de l'assurance
+analyste /my-analyses Mes analyses
+analyste connexion, navigation et déconnexion vérifiées
+instructeur /dashboard Bonjour, Formateur
+instructeur /academy Académie Floorlight
+instructeur /academy/learners Suivi des apprenants
+instructeur /arena Arène des traders
+instructeur connexion, navigation et déconnexion vérifiées
+admin /dashboard Bonjour, Admin
+admin /admin/users Utilisateurs et rôles
+admin /admin/statistics Statistiques d'usage
+admin /admin/ai-models Modèles IA
+admin /admin/audit-log Journal d'audit
+admin /admin/supervision Supervision des services
+admin connexion, navigation et déconnexion vérifiées

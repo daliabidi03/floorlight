@@ -25,6 +25,7 @@ export function useCompetitions() {
   const query = useListCompetitions();
   return {
     competitions: query.data?.status === 200 ? query.data.data : null,
+    isFetched: query.isFetched,
     error: query.error,
     retry: () => void query.refetch(),
   };

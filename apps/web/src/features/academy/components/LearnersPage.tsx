@@ -242,7 +242,7 @@ export function LearnersPage() {
           />
         ) : (
           // La même rangée pendant la lecture, chiffres en squelette : rien ne bouge à l'arrivée
-          <dl className="grid grid-cols-2 gap-4 rounded-card border border-border bg-surface-1 px-4 py-2.5 sm:w-fit sm:grid-cols-[repeat(2,minmax(0,16rem))] sm:gap-x-10">
+          <dl className="grid grid-cols-2 divide-x divide-border rounded-card border border-border bg-surface-1 py-2.5 [&>div]:px-4">
             <ClassroomFigure
               label="Actifs"
               value={overview.overview?.activeLearnerCount ?? null}

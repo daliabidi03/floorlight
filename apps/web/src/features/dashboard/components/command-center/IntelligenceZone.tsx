@@ -55,7 +55,7 @@ function Tile({
   return (
     <Link
       to={to}
-      className="flex min-w-0 flex-col gap-1 rounded-card border border-border bg-surface-1 p-3 text-text hover:border-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="flex min-w-0 flex-col gap-1 rounded-card border border-border bg-surface-1 p-2.5 text-text hover:border-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <span className="flex items-center justify-between gap-2">
         <span className="section-label text-accent-text">{section}</span>
@@ -327,7 +327,7 @@ export function IntelligenceZone({ intelligence }: { intelligence: IntelligenceR
   return (
     <section
       aria-labelledby="zone-intelligence"
-      className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-4"
+      className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-4"
     >
       <h2 id="zone-intelligence" className="sr-only">
         Espace d'intelligence

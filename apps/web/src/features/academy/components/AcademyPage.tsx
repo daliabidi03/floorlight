@@ -6,6 +6,7 @@ import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
@@ -39,6 +40,8 @@ export function AcademyPage() {
   const { courses, isLoading, error, retry } = useCourses();
   // La progression enrichit les parcours ; sans elle, ils restent lisibles
   const { progress, isLoading: isProgressLoading } = useLearningProgress();
+  const isContentPending =
+    isLoading || (courses !== null && courses.length > 0 && isProgressLoading);
   const [params, setParams] = useSearchParams();
   // La prochaine étape suit la progression ; sans elle (chargement, erreur), le début du premier parcours
   const recommended = courses === null ? null : recommendedStep(courses, progress?.courses ?? null);
@@ -66,7 +69,7 @@ export function AcademyPage() {
     );
   };
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <WorkspaceHeader
         trail={[{ label: "Formation" }, { label: "Académie" }]}
         icon={<GraduationCap size={30} />}
@@ -113,8 +116,8 @@ export function AcademyPage() {
           ) : undefined
         }
       />
-      <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-8">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:[@media(max-height:740px)]:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="flex min-w-0 flex-col gap-6 xl:[@media(max-height:740px)]:gap-4">
           {/* La leçon à reprendre attend la progression : sans elle, la carte montrerait la
               première leçon, puis sauterait à la bonne */}
           {recommended !== null && !isProgressLoading && (
@@ -126,17 +129,15 @@ export function AcademyPage() {
               />
             </div>
           )}
-          {(isLoading || (courses !== null && courses.length > 0 && isProgressLoading)) && (
-            <NextStepCardPlaceholder />
-          )}
-          {/* Statique, juste sous la leçon à reprendre : la méthode, repliée (EXT-81, EXT-87) */}
-          <HowToLearn />
-          {isLoading && (
-            <div aria-busy="true" className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {Array.from({ length: SKELETON_COURSES }, (_, index) => (
-                <Skeleton key={index} className="h-72 w-full" />
-              ))}
-            </div>
+          {isContentPending && (
+            <>
+              <NextStepCardPlaceholder />
+              <div aria-busy="true" className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                {Array.from({ length: SKELETON_COURSES }, (_, index) => (
+                  <Skeleton key={index} className="h-72 w-full" />
+                ))}
+              </div>
+            </>
           )}
           {error !== null && (
             <ErrorState
@@ -152,23 +153,12 @@ export function AcademyPage() {
               image="salle-de-lecture"
             />
           )}
-          {courses !== null && courses.length > 0 && (
+          {!isContentPending && courses !== null && courses.length > 0 && (
             <>
               <section aria-labelledby="mes-parcours" className="flex flex-col gap-4">
                 <h2 id="mes-parcours" className="text-lg font-semibold text-text">
                   Mes parcours
                 </h2>
-                <LevelOverview
-                  courses={courses}
-                  progressOf={progressOf}
-                  selectedLevel={selectedLevel}
-                  onShowLessons={(level) => {
-                    selectLevel(level);
-                    document
-                      .getElementById(LESSONS_ANCHOR)
-                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  }}
-                />
                 <div id={LESSONS_ANCHOR} className="scroll-mt-24">
                   <Tabs
                     label="Leçons par parcours"
@@ -181,19 +171,35 @@ export function AcademyPage() {
                     }))}
                   />
                 </div>
+                <FoldedPanel title="Comparer ma progression par niveau" mountsOnOpen>
+                  <LevelOverview
+                    courses={courses}
+                    progressOf={progressOf}
+                    selectedLevel={selectedLevel}
+                    onShowLessons={(level) => {
+                      selectLevel(level);
+                      document
+                        .getElementById(LESSONS_ANCHOR)
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                  />
+                </FoldedPanel>
               </section>
               {sheets.length > 0 && (
-                <AssetClassSheets
-                  sheets={sheets}
-                  stateOf={(slug) =>
-                    lessonProgress === null
-                      ? null
-                      : lessonStateOf(lessonProgress.find((state) => state.lesson.slug === slug))
-                  }
-                />
+                <FoldedPanel title="Consulter les fiches des classes d’actifs" mountsOnOpen>
+                  <AssetClassSheets
+                    sheets={sheets}
+                    stateOf={(slug) =>
+                      lessonProgress === null
+                        ? null
+                        : lessonStateOf(lessonProgress.find((state) => state.lesson.slug === slug))
+                    }
+                  />
+                </FoldedPanel>
               )}
             </>
           )}
+          {!isContentPending && <HowToLearn />}
         </div>
         <AcademyAside />
       </div>

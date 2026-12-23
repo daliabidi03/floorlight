@@ -1,0 +1,3 @@
+Deuxième passage sur l’image corrigée.
+Journal partiel : 156 réussites, aucun échec, 149 ignorés.
+La mise à jour de l’application a arrêté le processus de validation. La pile habituelle a été rétablie et revérifiée. Le passage suivant dispose d’un processus indépendant de l’application.

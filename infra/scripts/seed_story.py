@@ -626,24 +626,42 @@ def finish_lesson(session: Session, slug: str) -> None:
 def tell_beginner_story(password: str) -> str:
     session = sign_in(BEGINNER_EMAIL, password)
     portfolios = session.get("/api/v1/portfolios")
-    if any(item["name"] == BEGINNER_PORTFOLIO for item in portfolios):
-        return "déjà en place"
-    portfolio = session.post(
-        "/api/v1/portfolios",
-        {
-            "name": BEGINNER_PORTFOLIO,
-            "referenceCurrency": "USD",
-            "initialCapital": BEGINNER_CAPITAL,
-        },
-    )
+    portfolio = next((item for item in portfolios if item["name"] == BEGINNER_PORTFOLIO), None)
+    if portfolio is None:
+        portfolio = session.post(
+            "/api/v1/portfolios",
+            {
+                "name": BEGINNER_PORTFOLIO,
+                "referenceCurrency": "USD",
+                "initialCapital": BEGINNER_CAPITAL,
+            },
+        )
+
+    portfolio_id = portfolio["id"]
+    placed_symbols = {
+        order["symbol"]
+        for order in session.get(f"/api/v1/orders?portfolioId={portfolio_id}")
+        if order["side"] == "BUY"
+        and order["orderType"] == "MARKET"
+        and order["status"] in {"PENDING", "PARTIALLY_FILLED", "FILLED"}
+    }
+    orders_added = 0
     for symbol, quantity in BEGINNER_ORDERS:
-        place_market_order(session, portfolio["id"], (symbol, quantity, "BUY"))
-    courses = session.get("/api/v1/courses")["courses"]
+        if symbol not in placed_symbols:
+            place_market_order(session, portfolio_id, (symbol, quantity, "BUY"))
+            orders_added += 1
+
+    courses = session.get("/api/v1/me/learning-progress")["courses"]
     beginner = next(course for course in courses if course["level"] == BEGINNER_COURSE)
     lessons = beginner["lessons"][:LESSONS_TO_FINISH]
+    lessons_finished = 0
     for lesson in lessons:
-        finish_lesson(session, lesson["slug"])
-    return f"{len(lessons)} leçons réussies au deuxième essai, 3 ordres"
+        if not lesson["isPassed"]:
+            finish_lesson(session, lesson["lesson"]["slug"])
+            lessons_finished += 1
+    if orders_added == 0 and lessons_finished == 0:
+        return "déjà en place"
+    return f"leçons terminées : {lessons_finished}, ordres ajoutés : {orders_added}"
 
 
 def competition_period(now: datetime) -> tuple[datetime, datetime]:

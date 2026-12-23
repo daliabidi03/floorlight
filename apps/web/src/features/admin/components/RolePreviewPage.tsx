@@ -12,6 +12,7 @@ import {
 import { toProblem } from "@/shared/lib/api/problem";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
@@ -44,23 +45,10 @@ function RolePreview({ role }: { role: PreviewedRole }) {
   const permissions = preview.role.permissions;
   const menu = visibleNavigation((permission) => permissions.includes(permission));
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-3" data-primary>
-      <Card title="Son menu">
-        <div className="flex flex-col gap-4">
-          {menu.map((group) => (
-            <div key={group.label} className="flex flex-col gap-1">
-              <h3 className="text-sm text-text-muted">{group.label}</h3>
-              <ul className="flex flex-col gap-1" aria-label={`Menu : ${group.label}`}>
-                {group.screens.map((screen) => (
-                  <li key={screen.path} className="text-text">
-                    {screen.label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </Card>
+    <div
+      className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+      data-primary
+    >
       <Card title="Son tableau de bord">
         <p className="text-text">{ROLE_PURPOSES[role]}</p>
         {/* Le Command Center, le même pour tous : chaque zone dit si ses droits l'ouvrent (EXT-243) */}
@@ -102,15 +90,33 @@ function RolePreview({ role }: { role: PreviewedRole }) {
           ))}
         </ul>
       </Card>
-      <Card title="Ses droits">
-        <ul className="flex flex-col gap-2">
-          {permissions.map((permission) => (
-            <li key={permission} className="text-sm text-text">
-              {preview.descriptions.get(permission) ?? permission}
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <div className="flex min-w-0 flex-col gap-3">
+        <FoldedPanel
+          title={`Son menu · ${String(menu.reduce((total, group) => total + group.screens.length, 0))} écrans`}
+        >
+          <div className="flex flex-col gap-4">
+            {menu.map((group) => (
+              <div key={group.label} className="flex flex-col gap-1">
+                <h3 className="text-sm text-text-muted">{group.label}</h3>
+                <ul className="flex flex-col gap-1" aria-label={`Menu : ${group.label}`}>
+                  {group.screens.map((screen) => (
+                    <li key={screen.path}>{screen.label}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </FoldedPanel>
+        <FoldedPanel title={`Ses droits · ${String(permissions.length)} autorisations`}>
+          <ul className="flex flex-col gap-2">
+            {permissions.map((permission) => (
+              <li key={permission} className="text-sm text-text">
+                {preview.descriptions.get(permission) ?? permission}
+              </li>
+            ))}
+          </ul>
+        </FoldedPanel>
+      </div>
     </div>
   );
 }

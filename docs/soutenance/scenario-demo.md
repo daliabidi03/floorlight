@@ -16,21 +16,21 @@
 
 Relevé du 28/11/2026 par `task demo:check` (à refaire le jour même : il liste les nombres compte par compte). Le compte `debutant@floorlight.test` (« Débutant (démo) », Apprenant) existe aussi ; il n'est pas utilisé dans ce déroulé.
 
-## Les écrans tels qu'ils sont (28/11/2026)
+## Captures du candidat EXT-243 (18/12/2026)
 
-Captures de la mesure finale de densité, sur `main` `06fcc959`, à 1 366 × 768 (le dossier voisin `1280/` a les mêmes au format du projecteur) :
+Captures de la pile de validation isolée à 1 366 × 768. Le dossier voisin `1280/` contient l'équivalent au format du projecteur.
 
 | Moment | Capture |
 |---|---|
-| Tableau de bord de l'apprenant | [`trader-dashboard.webp`](../audit/ext242/captures/final/1366/trader-dashboard.webp) |
-| Marchés | [`trader-markets.webp`](../audit/ext242/captures/final/1366/trader-markets.webp) |
-| Fiche d'un instrument (AAPL ; KO a la même mise en page) | [`trader-markets-AAPL.webp`](../audit/ext242/captures/final/1366/trader-markets-AAPL.webp) |
-| Trader | [`trader-trade.webp`](../audit/ext242/captures/final/1366/trader-trade.webp) |
-| Portefeuilles | [`trader-portfolios.webp`](../audit/ext242/captures/final/1366/trader-portfolios.webp) |
-| Agent IA | [`trader-ai-agent.webp`](../audit/ext242/captures/final/1366/trader-ai-agent.webp) |
-| Stress tests | [`analyste-stress-testing.webp`](../audit/ext242/captures/final/1366/analyste-stress-testing.webp), [publiés](../audit/ext242/captures/final/1366/analyste-stress-testing-published.webp) |
-| Suivi des apprenants, Arène | [`formateur-academy-learners.webp`](../audit/ext242/captures/final/1366/formateur-academy-learners.webp), [`trader-arena.webp`](../audit/ext242/captures/final/1366/trader-arena.webp) |
-| Journal d'audit, paramètres de simulation | [`administrateur-admin-audit-log.webp`](../audit/ext242/captures/final/1366/administrateur-admin-audit-log.webp), [`administrateur-admin-simulation-settings.webp`](../audit/ext242/captures/final/1366/administrateur-admin-simulation-settings.webp) |
+| Command Center de l'apprenant | [1 366 × 768](../audit/ext243/captures/1366/apprenant-dashboard.jpg), [1 920 × 1 080](../rapport/captures/20-command-center-1920x1080.jpg) |
+| Marchés | [Marchés](../audit/ext243/captures/1366/apprenant-markets.jpg) |
+| Fiche d'un instrument | [AAPL](../audit/ext243/captures/1366/apprenant-markets-AAPL.jpg) |
+| Trader | [Terminal de trading](../audit/ext243/captures/1366/apprenant-trade.jpg) |
+| Portefeuilles | [Mes portefeuilles](../audit/ext243/captures/1366/apprenant-portfolios.jpg) |
+| Agent IA | [Agent de trading IA](../audit/ext243/captures/1366/apprenant-ai-agent.jpg) |
+| Stress tests | [Stress testing](../audit/ext243/captures/1366/analyste-stress-testing.jpg), [Stress tests publiés](../audit/ext243/captures/1366/analyste-stress-testing-published.jpg) |
+| Suivi des apprenants, Arène | [Suivi des apprenants](../audit/ext243/captures/1366/formateur-academy-learners.jpg), [Arène](../audit/ext243/captures/1366/apprenant-arena.jpg) |
+| Journal d'audit, paramètres de simulation | [Journal d'audit](../audit/ext243/captures/1366/administrateur-admin-audit-log.jpg), [Paramètres de simulation](../audit/ext243/captures/1366/administrateur-admin-simulation-settings.jpg) |
 
 Le suivi des apprenants est capturé sans la pastille « Démos et essais » : la classe y est vide, comme le dit l'écran ; la démonstration active la pastille.
 

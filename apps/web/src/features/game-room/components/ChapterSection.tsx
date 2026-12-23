@@ -122,6 +122,7 @@ export function ChapterSection({
             level={level}
             isTester={isTester}
             isNextToOpen={level.code === nextToOpenCode}
+            isOnlyOpen={open === 1}
             onStart={() => {
               onStart(level.code);
             }}

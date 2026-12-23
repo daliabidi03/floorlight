@@ -55,7 +55,7 @@ export function PublicInstrumentPage() {
           instrument === null ? (
             symbol
           ) : (
-            <span className="inline-flex items-center gap-3">
+            <span className="inline-flex items-center gap-3 align-top">
               <InstrumentLogo
                 logoUrl={instrument.logoUrl}
                 name={instrument.name}

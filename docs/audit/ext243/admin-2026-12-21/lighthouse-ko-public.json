@@ -1,0 +1,26 @@
+{
+  "image_deployee": {
+    "url": "https://localhost:5443/markets/KO",
+    "version": "13.5.0",
+    "profil": "mobile",
+    "performance": 81,
+    "accessibilite": 100,
+    "lcp_ms": 4005,
+    "fcp_ms": 3077,
+    "tbt_ms": 5,
+    "cls": 0,
+    "cible_performance": 90
+  },
+  "essai_chargement_differe_ecarte": {
+    "url": "https://localhost:5443/markets/KO",
+    "version": "13.5.0",
+    "profil": "mobile",
+    "performance": 81,
+    "accessibilite": 100,
+    "lcp_ms": 4079,
+    "fcp_ms": 3079,
+    "tbt_ms": 1,
+    "cls": 0,
+    "cible_performance": 90
+  }
+}

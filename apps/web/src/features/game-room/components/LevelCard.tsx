@@ -139,6 +139,7 @@ export function LevelCard({
   level,
   isTester,
   isNextToOpen,
+  isOnlyOpen,
   onStart,
   isStarting,
   isBusy,
@@ -147,6 +148,7 @@ export function LevelCard({
   isTester: boolean;
   /** Le premier niveau verrouillé, dans l'ordre : le prochain à s'ouvrir. */
   isNextToOpen: boolean;
+  isOnlyOpen: boolean;
   onStart: () => void;
   isStarting: boolean;
   isBusy: boolean;
@@ -160,6 +162,8 @@ export function LevelCard({
       data-audit-content=""
       className={classNames(
         "flex flex-col gap-3 rounded-card border bg-surface-1 p-4",
+        isOnlyOpen &&
+          "md:col-span-2 xl:[@media(max-height:740px)]:grid xl:[@media(max-height:740px)]:grid-cols-[minmax(0,1fr)_auto] xl:[@media(max-height:740px)]:items-center",
         level.isPassed ? "border-gain/40" : "border-border",
       )}
     >
@@ -188,7 +192,12 @@ export function LevelCard({
           </div>
         </div>
       </div>
-      <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+      <dl
+        className={classNames(
+          "flex flex-wrap gap-x-5 gap-y-1 text-sm",
+          isOnlyOpen && "xl:[@media(max-height:740px)]:col-start-1",
+        )}
+      >
         <div className="flex gap-1.5">
           <dt className="text-text-muted">Perte maximale autorisée</dt>
           <dd className="font-numeric">{formatRate(level.maxDrawdown, 0)}</dd>
@@ -207,7 +216,13 @@ export function LevelCard({
         )}
         {level.places.length > 0 && <LevelPlaces level={level} />}
       </dl>
-      <div className="mt-auto pt-1">
+      <div
+        className={classNames(
+          "mt-auto pt-1",
+          isOnlyOpen &&
+            "xl:[@media(max-height:740px)]:col-start-2 xl:[@media(max-height:740px)]:row-span-2 xl:[@media(max-height:740px)]:row-start-1 xl:[@media(max-height:740px)]:m-0",
+        )}
+      >
         <Button
           variant="secondary"
           size="sm"

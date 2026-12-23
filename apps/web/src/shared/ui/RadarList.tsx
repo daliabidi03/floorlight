@@ -61,7 +61,13 @@ export function RadarList({ events, now }: { events: RadarEventResponse[]; now?:
                   title={line.what}
                   className="block truncate text-sm font-medium"
                 >
-                  <span>{line.what}</span>
+                  {event.news === null ? (
+                    <span>{line.what}</span>
+                  ) : (
+                    <cite className="not-italic" data-external-title="">
+                      {line.what}
+                    </cite>
+                  )}
                 </span>
                 <span className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-text-muted">
                   <span data-truncatable="" title={line.why} className="min-w-0 truncate">

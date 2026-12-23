@@ -64,11 +64,13 @@ export function MarketClock({
   now,
   timeZone,
   changes = {},
+  isCollapsible = false,
 }: {
   markets: MarketResponse[];
   now: Date;
   timeZone: string;
   changes?: Partial<Record<MarketRegion, RegionChange>>;
+  isCollapsible?: boolean;
 }) {
   const captionId = useId();
   const timelines = regionTimelines(markets, now, timeZone);
@@ -81,7 +83,8 @@ export function MarketClock({
   // prochaine ouverture (EXT-243, jury) ; elle reste dépliable, et dépliée dès qu'une place ouvre
   const isQuiet = openPlaces === 0;
   const [isExpanded, setIsExpanded] = useState(false);
-  const isShown = !isQuiet || isExpanded;
+  const canCollapse = isQuiet || isCollapsible;
+  const isShown = !canCollapse || isExpanded;
   const next = timelines
     .flatMap((timeline) => timeline.segments)
     .filter((segment) => segment.state === "upcoming")
@@ -101,7 +104,7 @@ export function MarketClock({
             {openPlaces > 1 ? "ouvertes" : "ouverte"} sur{" "}
             <span className="font-numeric">{totalPlaces}</span>
           </span>
-          {isQuiet && (
+          {canCollapse && (
             <button
               type="button"
               aria-expanded={isShown}
@@ -115,7 +118,7 @@ export function MarketClock({
           )}
         </span>
       </figcaption>
-      {!isShown && (
+      {isQuiet && !isShown && (
         <p className="text-xs text-text-muted">
           Aucune place en séance
           {next === undefined

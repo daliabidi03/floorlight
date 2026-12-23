@@ -25,7 +25,7 @@ export function ActuarialGuidedPath() {
   return (
     <section aria-labelledby={`${panelId}-titre`} className="flex flex-col gap-3">
       <div className="flex min-h-10 max-h-12 items-center gap-3 rounded-field border border-border bg-surface-1 px-3">
-        <h2 id={`${panelId}-titre`} className="section-label shrink-0">
+        <h2 id={`${panelId}-titre`} className="section-label min-w-0 sm:shrink-0">
           De la donnée à la ruine
         </h2>
         {steps === null ? (

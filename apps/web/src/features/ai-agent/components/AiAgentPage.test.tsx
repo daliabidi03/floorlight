@@ -189,6 +189,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
       "/ai-agent?run=run-1",
     );
     // À droite : rendement et baisse maximale face aux références
+    await userEvent.click(await screen.findByText("Rendement et baisse maximale"));
     expect(
       screen.getByRole("list", { name: "Rendement de l'agent et de ses références" }),
     ).toHaveTextContent("Achat conservé");
@@ -198,17 +199,20 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     stubAgent();
     await renderAppAt("/ai-agent");
 
+    await userEvent.click(await screen.findByText("Méthode et configuration du modèle"));
     const card = await screen.findByRole("region", { name: "Fiche du modèle" });
     // La récompense et les coûts sont repliés sous « Configuration technique » (EXT-236)
     await userEvent.click(within(card).getByText("Configuration technique"));
     expect(within(card).getByText("Récompense")).toBeVisible();
     expect(within(card).getByText(/λ = 1/)).toBeVisible();
     expect(within(card).getByText("a1b2c3")).toBeVisible();
+    await userEvent.click(await screen.findByText("Explicabilité et limites du modèle"));
     expect(screen.getByRole("region", { name: "Ses limites" })).toHaveTextContent(
       "Une seule graine",
     );
     // Le tableau comparatif est inversé (EXT-236) : « Temps investi » est une ligne, plus une colonne
-    expect(screen.getByRole("row", { name: /Temps investi/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Toutes les mesures comparées"));
+    expect(await screen.findByRole("row", { name: /Temps investi/ })).toBeInTheDocument();
   });
 
   it("explique SHAP et LIME par leur fiche du glossaire, publication d'origine comprise (AUD-09)", async () => {
@@ -216,6 +220,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     await renderAppAt("/ai-agent");
     const user = userEvent.setup();
 
+    await user.click(await screen.findByText("Explicabilité et limites du modèle"));
     const explainability = await screen.findByRole("region", { name: "Explicabilité" });
     await user.click(
       within(explainability).getByRole("button", { name: "C'est quoi : Contribution SHAP ?" }),

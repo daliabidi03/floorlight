@@ -32,7 +32,9 @@ describe("Contenus pédagogiques : la liste (ADM-03, ADR-027)", () => {
     await renderAppAt("/admin/learning-content");
 
     const courses = await screen.findByRole("region", { name: "Parcours" });
-    expect(within(courses).getByText("Options, couverture, stratégies.")).toBeInTheDocument();
+    await userEvent.click(within(courses).getByRole("button", { name: "C'est quoi : Avancé" }));
+    expect(await screen.findByText("Options, couverture, stratégies.")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
     const table = screen.getByRole("table", { name: "Leçons de l'Académie" });
     const draft = within(table).getByRole("link", { name: "La fourchette, en séance" });
     expect(draft).toHaveAttribute(

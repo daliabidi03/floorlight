@@ -189,7 +189,7 @@ export function PositionZone({
   return (
     <section
       aria-labelledby="zone-position"
-      className="flex min-w-0 flex-col gap-2.5 rounded-card border border-border bg-surface-2 px-5 pt-4 pb-3 lg:col-span-4"
+      className="flex min-w-0 flex-col gap-1.5 rounded-card border border-border bg-surface-2 px-5 pt-3 pb-3 lg:col-span-4"
     >
       <ZoneHeading id="zone-position" title="Votre position">
         {active !== null && (
@@ -301,7 +301,7 @@ function PositionFigures({ active }: { active: ActivePortfolioResponse }) {
             unit: currency,
           },
         ].map((cell) => (
-          <div key={cell.label} className="min-w-0 bg-surface-2 px-3 py-2.5">
+          <div key={cell.label} className="min-w-0 bg-surface-2 px-3 py-1.5">
             <dt className="truncate text-xs text-text-muted">{cell.label}</dt>
             <dd className="font-numeric text-sm whitespace-nowrap text-text">
               {cell.value === null ? "—" : formatNumber(cell.value)}

@@ -45,6 +45,16 @@ const TREASURY_2035 = fakeInstrumentDetail({
 });
 
 describe("Fiche actif (TRD-01, UI-07)", () => {
+  it("garde la provenance visible et charge les aperçus à l’ouverture du volet", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    await renderAppAt("/markets/EURUSD");
+
+    expect(await screen.findByRole("region", { name: "Données et provenance" })).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Technique" })).toBeNull();
+    await userEvent.click(screen.getByText("Aperçus des analyses de l’instrument"));
+    expect(await screen.findByRole("region", { name: "Technique" })).toBeVisible();
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -56,8 +66,9 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: /Trésor US 4,25 % 2035/ }),
     ).toBeInTheDocument();
+    await userEvent.click(await screen.findByText("Caractéristiques de l’instrument"));
     expect(screen.getByText("Trésor des États-Unis")).toBeInTheDocument();
-    // Les caractéristiques, pas l'analyse fondamentale, qui reprend aussi le coupon
+    // Les caractéristiques, pas l’analyse fondamentale, qui reprend aussi le coupon.
     const terms = screen.getByRole("region", { name: "Caractéristiques" });
     expect(
       within(terms).getByText("Coupon annuel").closest("div")?.querySelector("dd"),
@@ -114,6 +125,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([lvmh]) });
     await renderAppAt("/markets/MC");
 
+    await userEvent.click(await screen.findByText("Caractéristiques de l’instrument"));
     const terms = await screen.findByRole("region", { name: "Caractéristiques" });
     const valueOf = (label: string) =>
       within(terms).getByText(label).closest("div")?.querySelector("dd");
@@ -147,6 +159,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([coca]) });
     await renderAppAt("/markets/KO");
 
+    await userEvent.click(await screen.findByText("Caractéristiques de l’instrument"));
     const terms = await screen.findByRole("region", { name: "Caractéristiques" });
     expect(within(terms).getByText("Secteur")).toBeInTheDocument();
     for (const absent of ["Activité", "Indices", "Code ISIN", "LEI"]) {
@@ -171,6 +184,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([apple]) });
     await renderAppAt("/markets/AAPL");
 
+    await userEvent.click(await screen.findByText("Caractéristiques de l’instrument"));
     const terms = await screen.findByRole("region", { name: "Caractéristiques" });
     expect(within(terms).getByText("Secteur")).toBeInTheDocument();
     expect(within(terms).queryByText("Activité")).not.toBeInTheDocument();
@@ -181,6 +195,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([TREASURY_2035]) });
     await renderAppAt("/markets/UST-2035");
 
+    await userEvent.click(await screen.findByText("Caractéristiques de l’instrument"));
     const terms = await screen.findByRole("region", { name: "Caractéristiques" });
     const labels = within(terms).getAllByRole("term");
     expect(labels.length).toBeGreaterThanOrEqual(6);
@@ -194,6 +209,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([TREASURY_2035]) });
     await renderAppAt("/markets/UST-2035");
 
+    await userEvent.click(await screen.findByText("Horaires de la place"));
     const sessions = await screen.findByRole("list", { name: "Séances de la semaine" });
     expect(sessions).toHaveTextContent("lundi 09:30 → lundi 16:00");
     expect(sessions).toHaveTextContent("pré-ouverture 180 min avant");
@@ -205,6 +221,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([TREASURY_2035]) });
     await renderAppAt("/markets/UST-2035");
 
+    await userEvent.click(await screen.findByText("Horaires de la place"));
     const days = await screen.findByRole("list", { name: "Jours fériés et séances écourtées" });
     expect(days).toHaveTextContent("jeudi 26/11/2026 : fermé toute la journée");
     // 18:00 UTC = 13:00 à New York (UTC-5) = 19:00 à Tunis (UTC+1)
@@ -246,6 +263,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([toyota]) });
     await renderAppAt("/markets/7203");
 
+    await userEvent.click(await screen.findByText("Horaires de la place"));
     const sessions = await screen.findByRole("list", { name: "Séances de la semaine" });
     // Le matin avant l'après-midi, même si le serveur les envoie dans l'autre ordre
     expect(sessions.textContent).toMatch(/lundi 09:00 → lundi 11:30.*lundi 12:30 → lundi 15:30/);
@@ -281,6 +299,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
 
     expect(await screen.findByText("Non négociable")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "C'est quoi : Non négociable ?" })).toBeVisible();
+    await userEvent.click(await screen.findByText("Caractéristiques de l’instrument"));
     expect(screen.getByText("Négociable").closest("div")?.querySelector("dd")).toHaveTextContent(
       "Non : point de comparaison",
     );
@@ -299,6 +318,10 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
 
     for (const [tab, headings] of TABS_AND_CARDS) {
       await user.click(await screen.findByRole("tab", { name: tab }));
+      if (tab === "Aperçu") {
+        await user.click(screen.getByText("Caractéristiques de l’instrument"));
+        await user.click(screen.getByText("Horaires de la place"));
+      }
       for (const heading of headings) {
         expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument();
       }

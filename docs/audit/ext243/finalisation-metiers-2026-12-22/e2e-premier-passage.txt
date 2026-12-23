@@ -1,0 +1,7 @@
+Running 665 tests using 1 worker
+  60 failed
+  341 skipped
+  9 did not run
+  255 passed (13.7h)
+Garde de provenance depuis 2026-12-22T19:20:55Z : 0 exécution(s) à un prix d'un autre mode que leur ordre
+Mises en veille confirmées dans le journal macOS. Image du premier passage antérieure au correctif WebSocket.

@@ -6,6 +6,7 @@ import {
   isAgainstRunningStack,
   openAdminSession,
 } from "./session";
+import { openStressConfiguration } from "./story-runs";
 
 const AUDIT_READ_MS = 3_000;
 const AUDIT_DELIVERY_MS = 30_000;
@@ -37,6 +38,7 @@ test.describe("administration du stress testing sur la plateforme démarrée", (
       await expect(scenarios).toContainText("Partagé");
 
       await page.goto("/stress-testing");
+      await openStressConfiguration(page);
       // Le scénario partagé est dans le tiroir « Paramètres », onglet « Scénarios publiés » (EXT-215)
       await page.getByRole("button", { name: "Paramètres" }).click();
       await page.getByRole("tab", { name: "Scénarios publiés" }).click();

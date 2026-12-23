@@ -70,31 +70,29 @@ export function AiDatasetCard({ dataset }: { dataset: AiDatasetResponse }) {
         <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
           <Fact label="Nature">{dataset.kind}</Fact>
           {contents !== null && <Fact label="Contenu">{contents}</Fact>}
-          {mainSource !== undefined && (
-            <Fact label="Source principale">
-              {mainSource.name} : {mainSource.licence}
-            </Fact>
-          )}
-          {dataset.fingerprint !== null && (
-            <Fact
-              label={
-                <span className="inline-flex items-center gap-1">
-                  Empreinte
-                  <InfoBubble code="data-fingerprint" label="Empreinte d'un fichier" />
-                </span>
-              }
-            >
-              <span className="font-numeric" title={dataset.fingerprint}>
-                {shortFingerprint(dataset.fingerprint)}
-              </span>
-            </Fact>
-          )}
+          {mainSource !== undefined && <Fact label="Source principale">{mainSource.name}</Fact>}
           {dataset.updatedAt !== null && (
             <Fact label="Dernière mise à jour">{formatDate(dataset.updatedAt)}</Fact>
           )}
-          <Fact label="Nourrit">{dataset.usedBy.join(", ")}</Fact>
         </dl>
         <MoreDetails label="Préparation et sources">
+          <dl className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Fact label="Nourrit">{dataset.usedBy.join(", ")}</Fact>
+            {dataset.fingerprint !== null && (
+              <Fact
+                label={
+                  <span className="inline-flex items-center gap-1">
+                    Empreinte
+                    <InfoBubble code="data-fingerprint" label="Empreinte d'un fichier" />
+                  </span>
+                }
+              >
+                <span className="font-numeric" title={dataset.fingerprint}>
+                  {shortFingerprint(dataset.fingerprint)}
+                </span>
+              </Fact>
+            )}
+          </dl>
           <p className="text-sm text-text-muted">{dataset.transformation}</p>
           <ul className="flex flex-col gap-2 text-sm">
             {dataset.sources.map((source) => (

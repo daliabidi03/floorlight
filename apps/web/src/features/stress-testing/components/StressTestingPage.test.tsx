@@ -317,10 +317,23 @@ describe("Stress testing compris en 5 secondes (EXT-91)", () => {
     const verdict = await screen.findByRole("article", {
       name: "Banques islamiques tunisiennes (3) : Fragile",
     });
-    const form = screen.getByRole("form", { name: "Lancer un stress test" });
+    expect(screen.queryByRole("form", { name: "Lancer un stress test" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText("Configurer un nouveau stress test"));
+    const form = await screen.findByRole("form", { name: "Lancer un stress test" });
     // Le verdict précède la configuration dans la page
     expect(verdict.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(document.querySelector("[data-primary]")?.contains(verdict)).toBe(true);
+  });
+
+  it("ouvre la configuration pour une relance préremplie par l’adresse", async () => {
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
+    });
+    await renderAppAt(`/stress-testing?scenarios=${SCENARIO.code}`);
+
+    const form = await screen.findByRole("form", { name: "Lancer un stress test" });
+    expect(within(form).getByText(SCENARIO.name)).toBeVisible();
   });
 
   it("attend le dernier test avant de montrer la configuration : rien ne descend à son arrivée (EXT-243)", async () => {
@@ -349,7 +362,8 @@ describe("Stress testing compris en 5 secondes (EXT-91)", () => {
 
     answerRun();
     await screen.findByRole("article", { name: "Banques islamiques tunisiennes (3) : Fragile" });
-    expect(screen.getByRole("form", { name: "Lancer un stress test" })).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Configurer un nouveau stress test"));
+    expect(await screen.findByRole("form", { name: "Lancer un stress test" })).toBeInTheDocument();
     expect(screen.queryByText("Aucun stress test pour l'instant")).not.toBeInTheDocument();
   });
 
@@ -583,6 +597,7 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     });
     await renderAppAt("/stress-testing");
     // Chaque banque, avant et après : l'onglet « Résultats complets » des données détaillées (EXT-223)
+    await user.click(await screen.findByText("Explorer les données du stress test"));
     await user.click(await screen.findByRole("tab", { name: "Résultats complets" }));
 
     const table = await screen.findByRole("table", {
@@ -621,6 +636,7 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     });
     await renderAppAt("/stress-testing");
 
+    await user.click(await screen.findByText("Explorer les données du stress test"));
     expect(
       await screen.findByRole("heading", { name: "Comment chaque indicateur évolue" }),
     ).toBeInTheDocument();
@@ -648,6 +664,7 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     });
     await renderAppAt("/stress-testing");
 
+    await userEvent.click(await screen.findByText("Comparer les banques et expliquer les pertes"));
     const panel = await screen.findByRole("region", { name: "Explainable AI & vulnérabilité" });
     expect(
       await within(panel).findByText(/Le choc « taux d'intérêt » explique 74 %/),
@@ -682,9 +699,14 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     });
     await renderAppAt("/stress-testing");
 
+    await userEvent.click(await screen.findByText("Comparer les banques et expliquer les pertes"));
     const panel = await screen.findByRole("region", { name: "Explainable AI & vulnérabilité" });
     expect(await within(panel).findByRole("button", { name: /Réessayer/ })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Comment chaque indicateur évolue" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Évolution des indicateurs" })).toBeVisible();
+    await userEvent.click(screen.getByText("Explorer les données du stress test"));
+    expect(
+      await screen.findByRole("heading", { name: "Comment chaque indicateur évolue" }),
+    ).toBeVisible();
   });
 
   it("n'affiche pas de comparaison quand le test ne compte qu'un type de banque", async () => {
@@ -694,7 +716,12 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     });
     await renderAppAt("/stress-testing");
 
-    await screen.findByRole("heading", { name: "Comment chaque indicateur évolue" });
+    const user = userEvent.setup();
+    await user.click(await screen.findByText("Explorer les données du stress test"));
+    await user.click(await screen.findByRole("tab", { name: "Par type de banque" }));
+    expect(
+      screen.getByText("Ce test ne compte qu'un type de banque : rien à comparer."),
+    ).toBeVisible();
     expect(
       screen.queryByRole("table", { name: "Comparaison par type de banque" }),
     ).not.toBeInTheDocument();

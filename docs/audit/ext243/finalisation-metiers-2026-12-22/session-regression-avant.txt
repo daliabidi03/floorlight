@@ -1,0 +1,27 @@
+F
+======================================================================
+FAIL: test_demo_check_closes_only_the_session_it_opened (infra.ci.test_demo_check.SessionsCheckTest.test_demo_check_closes_only_the_session_it_opened)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/abidimedali/Documents/floorlight/infra/ci/test_demo_check.py", line 68, in test_demo_check_closes_only_the_session_it_opened
+    self.assertEqual([call.args[:2] for call in http.call_args_list], [
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ("POST", "/api/v1/auth/login"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ("POST", "/api/v1/auth/logout"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ])
+    ^^
+AssertionError: Lists differ: [('POST', '/api/v1/auth/login')] != [('POST', '/api/v1/auth/login'), ('POST', '/api/v1/auth/logout')]
+
+Second list contains 1 additional elements.
+First extra element 1:
+('POST', '/api/v1/auth/logout')
+
+- [('POST', '/api/v1/auth/login')]
++ [('POST', '/api/v1/auth/login'), ('POST', '/api/v1/auth/logout')]
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

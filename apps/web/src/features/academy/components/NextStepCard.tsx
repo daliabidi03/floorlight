@@ -29,9 +29,9 @@ export function NextStepCard({
   return (
     <section
       aria-labelledby="next-step-title"
-      className="grid grid-cols-1 overflow-hidden rounded-card border border-accent/60 bg-surface-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+      className="grid grid-cols-1 overflow-hidden rounded-card border border-accent/60 bg-surface-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:[@media(max-height:740px)]:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]"
     >
-      <div className="flex flex-col gap-5 p-5 sm:p-6">
+      <div className="flex flex-col gap-5 p-5 sm:p-6 xl:[@media(max-height:740px)]:gap-2.5 xl:[@media(max-height:740px)]:p-4">
         <div className="flex flex-col gap-1">
           <h2 id="next-step-title" className="text-lg font-semibold text-text">
             {heading}
@@ -77,7 +77,7 @@ export function NextStepCard({
         // L'aperçu de la leçon : ce qu'on va lire, sans le redire à gauche
         <aside
           aria-label="Aperçu de la leçon"
-          className="flex flex-col gap-3 border-t border-border bg-surface-2/60 p-6 lg:border-t-0 lg:border-l"
+          className="flex flex-col gap-3 border-t border-border bg-surface-2/60 p-6 lg:border-t-0 lg:border-l xl:[@media(max-height:740px)]:p-4"
         >
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
             <span className="inline-flex items-center gap-1">

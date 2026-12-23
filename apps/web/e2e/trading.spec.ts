@@ -8,6 +8,7 @@ import {
   INTERFACE_STRUCTURE_ONLY,
   isAgainstRunningStack,
   openAdminSession,
+  signIn,
   signInAsNewClient,
 } from "./session";
 
@@ -72,6 +73,25 @@ test.describe("écran Trader (interface seule)", () => {
  */
 test.describe("ordres sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  test("quantité et envoi du ticket au premier écran à 1 280 × 720", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await signIn(page, "trader@floorlight.test");
+    try {
+      for (const route of ["/trade", "/trade?symbol=KO"]) {
+        await page.goto(route);
+        const ticket = page.getByRole("region", { name: "Votre ordre" });
+        await expect(ticket.getByRole("textbox", { name: "Quantité", exact: true })).toBeInViewport({
+          ratio: 1,
+        });
+        await expect(ticket.locator('button[type="submit"]')).toBeInViewport({ ratio: 1 });
+      }
+    } finally {
+      await page.getByRole("button", { name: /Mon compte/ }).click();
+      await page.getByRole("button", { name: "Se déconnecter" }).click();
+      await expect(page.getByRole("heading", { name: "Se connecter", level: 1 })).toBeVisible();
+    }
+  });
 
   /** Un client neuf et son portefeuille en dollars, ouvert depuis la navigation de l'application. */
   async function openDollarPortfolio(page: Page, prefix: string, name: string) {

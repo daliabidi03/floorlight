@@ -32,10 +32,10 @@ export function InstrumentLogo({
    */
   isPaced?: boolean;
 }) {
-  const [hasFailed, setHasFailed] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const isTurn = useLogoTurn(isPaced ? logoUrl : null);
   const size = LOGO_SIZES[sizeName];
-  if (logoUrl == null || hasFailed) {
+  if (logoUrl == null || logoUrl === failedUrl) {
     return <Monogram symbol={symbol} letters={monogramOf(name, symbol)} size={size} />;
   }
   if (!isTurn) {
@@ -64,9 +64,9 @@ export function InstrumentLogo({
         loading="lazy"
         decoding="async"
         onError={() => {
-          setHasFailed(true);
+          setFailedUrl(logoUrl);
         }}
-        className="size-full object-cover"
+        className="size-full object-contain"
       />
     </span>
   );

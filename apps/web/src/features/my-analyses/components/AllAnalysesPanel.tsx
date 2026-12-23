@@ -162,7 +162,6 @@ export function AllAnalysesPanel({
       />
       <SelectField
         label="Période"
-        className="@xs:col-span-2 @md:col-span-1"
         value={filters.days}
         onChange={(event) => {
           setFilter("days", event.target.value);
@@ -172,17 +171,14 @@ export function AllAnalysesPanel({
     </>
   );
   return (
-    // Les filtres suivent la largeur de la liste (EXT-234) : quatre de front quand elle a la place
-    <div className="@container flex flex-col gap-4">
-      {/* La recherche d'abord, puis les filtres (EXT-236) : deux de front dans la colonne,
-          trois quand elle a la place */}
+    <div className="@container flex flex-col gap-3">
+      {/* La recherche garde toute la rangée jusqu’à ce que les quatre champs soient lisibles ensemble. */}
       <div
         role="group"
         aria-label="Filtres des analyses"
-        // Une barre de filtres de front dès que la liste a 28 rem (EXT-242, B.4)
-        className="grid gap-3 @xs:grid-cols-2 @md:grid-cols-4"
+        className="grid items-end gap-2 sm:@sm:grid-cols-3 @2xl:grid-cols-[1.2fr_1.1fr_1fr_1fr]"
       >
-        <div className="@xs:col-span-2 @md:col-span-1">
+        <div className="col-span-full @2xl:col-span-1">
           <TextField
             label="Instrument ou titre"
             type="search"
@@ -197,7 +193,7 @@ export function AllAnalysesPanel({
         {isPhone ? (
           // Sur un téléphone, les trois listes repliées sous « Filtres » : la première analyse
           // reste dans le premier écran (critique du 24/11/2026) ; leurs libellés restent visibles
-          <details className="group rounded-field border border-border">
+          <details className="group col-span-full rounded-field border border-border">
             <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-text">
               <span>
                 Filtres
@@ -231,6 +227,7 @@ export function AllAnalysesPanel({
         getRowId={entryKeyOf}
         csvFileName="mes-analyses"
         hasCardsOnPhone
+        isDense
         selectedRowId={previewedKey ?? null}
         csvOnlyColumns={[
           { header: "Date", value: (entry) => entry.at },

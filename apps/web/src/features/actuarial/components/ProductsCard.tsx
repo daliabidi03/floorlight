@@ -12,7 +12,7 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
-import { useProductChanges, useProducts } from "../hooks/useProducts";
+import { useProductChanges, type useProducts } from "../hooks/useProducts";
 import { limitText, moneyOf } from "../utils/product-text";
 import { ProductEditorModal } from "./ProductEditorModal";
 
@@ -23,8 +23,7 @@ interface EditedProduct {
 }
 
 /** Mes produits d'assurance (ACT-00) : les conditions que le reste du module réutilise. */
-export function ProductsCard() {
-  const { products, problem, retry } = useProducts();
+export function ProductsCard({ products, problem, retry }: ReturnType<typeof useProducts>) {
   const changes = useProductChanges(() => undefined);
   const [edited, setEdited] = useState<EditedProduct | null>(null);
   return (
@@ -50,6 +49,7 @@ export function ProductsCard() {
           rows={products}
           getRowId={(product) => product.id}
           hasCardsOnPhone
+          isDense
           emptyState={
             <EmptyState
               image="machine-a-calculer"

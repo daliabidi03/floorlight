@@ -64,6 +64,7 @@ test.describe("Académie", () => {
   }, testInfo) => {
     const consoleProblems = collectConsoleProblems(page);
     await page.goto("/academy");
+    await page.getByText("Consulter les fiches des classes d’actifs", { exact: true }).click();
     const sheets = page.getByRole("region", { name: "Fiches des classes d'actifs" });
     await expect(sheets.getByRole("link")).toHaveCount(4);
     // Un onglet par parcours (EXT-239 § 4.4) : les leçons de l'Avancé s'ouvrent dans le leur
@@ -164,6 +165,7 @@ test.describe("Académie : quiz, progression et évaluation", () => {
 
     if (isAgainstRunningStack) {
       await page.goto("/academy");
+      await page.getByText("Comparer ma progression par niveau", { exact: true }).click();
       await expect(
         page.getByRole("progressbar", { name: "Progression du parcours Débutant" }),
       ).toHaveAttribute("aria-valuetext", "1 leçon validée sur 8");

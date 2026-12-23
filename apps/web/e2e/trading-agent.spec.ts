@@ -25,16 +25,22 @@ test.describe("agent de trading sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "agent");
     await page.goto("/ai-agent");
+    await page.getByRole("tab", { name: "Entraînements" }).click();
     await expect(page.getByText("Pas encore d'entraînement")).toBeVisible();
 
+    await page.getByRole("tab", { name: "Configuration" }).click();
     await page.getByRole("button", { name: "Entraîner", exact: true }).click();
-    const journal = page.getByRole("table", { name: "Journal des décisions de l'agent" });
-    await expect(journal).toBeVisible({ timeout: TRAINING_TIMEOUT_MS });
-
+    await page.getByRole("tab", { name: "Entraînements" }).click();
     // L'agent face à ses deux références, sur une année qu'il n'a jamais vue
-    await expect(page.getByText(/une période qu'il n'a jamais vue/)).toBeVisible();
+    await expect(page.getByText(/une période qu'il n'a jamais vue/)).toBeVisible({
+      timeout: TRAINING_TIMEOUT_MS,
+    });
     await expect(page.getByText(/L'agent fait (mieux|moins bien) que/)).toBeVisible();
     await expect(page.getByRole("note").filter({ hasText: "pas un conseil" })).toBeVisible();
+
+    await page.getByRole("tab", { name: "Décisions expliquées" }).click();
+    const journal = page.getByRole("table", { name: "Journal des décisions de l'agent" });
+    await expect(journal).toBeVisible();
 
     // La dernière décision s'explique, et SHAP s'additionne jusqu'à la confiance
     await expect(page.getByRole("heading", { name: /^Pourquoi « / })).toBeVisible();
@@ -60,6 +66,8 @@ test.describe("agent de trading sur la plateforme démarrée", () => {
       .getByRole("link", { name: "KO" })
       .click();
     await expect(page).toHaveURL(/\/ai-agent\?run=/);
+    await expect(page.getByRole("region", { name: "Performance comparée" })).toBeVisible();
+    await page.getByRole("tab", { name: "Décisions expliquées" }).click();
     await expect(journal).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
@@ -75,20 +83,30 @@ test.describe("agent de trading sur la plateforme démarrée", () => {
     const runs = page.getByRole("navigation", { name: "Entraînements de l'agent" });
     await expect(runs.getByRole("link").first()).toBeVisible();
     await expect(runs.locator("[aria-current='page']")).toHaveCount(1);
-    // Au centre : le cours de la période de test, ses décisions, le verdict en mots
-    const chart = page.getByRole("region", { name: "Cours et décisions" });
-    await expect(chart).toContainText(/changements? de position/);
-    await expect(chart.getByRole("list", { name: "Sources des données" })).toBeVisible();
+    // Le suivi face aux références, le verdict en mots, puis la fiche du modèle et ses limites
+    await page.getByText("Rendement et baisse maximale", { exact: true }).click();
+    await expect(
+      page.getByRole("list", { name: "Rendement de l'agent et de ses références" }),
+    ).toBeVisible();
     await expect(
       page.getByText(/^(Bat ses références|Ne bat pas sa référence) sur le test$/),
     ).toBeVisible();
     await expect(page.getByText("Aide à la décision, pas un ordre.")).toBeVisible();
-    // À droite : le suivi face aux références, puis la fiche du modèle et ses limites
-    await expect(
-      page.getByRole("list", { name: "Rendement de l'agent et de ses références" }),
-    ).toBeVisible();
+    await page.getByText("Méthode et configuration du modèle", { exact: true }).click();
+    await page.getByText("Explicabilité et limites du modèle", { exact: true }).click();
     await expect(page.getByRole("region", { name: "Fiche du modèle" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Ses limites" })).toBeVisible();
+    const runsAccessibility = await analyzeAccessibility(page);
+    expect(
+      runsAccessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length })),
+    ).toEqual([]);
+
+    // Dans « Décisions expliquées » : le cours de la période de test, ses décisions et le journal
+    await page.getByRole("tab", { name: "Décisions expliquées" }).click();
+    const chart = page.getByRole("region", { name: "Cours et décisions" });
+    await expect(chart).toContainText(/changements? de position/);
+    await expect(chart.getByRole("list", { name: "Sources des données" })).toBeVisible();
+    await page.getByRole("radio", { name: "Toutes les séances" }).click();
     await expect(
       page.getByRole("table", { name: "Journal des décisions de l'agent" }),
     ).toBeVisible();

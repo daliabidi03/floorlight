@@ -37,7 +37,7 @@ export function NewsArticleItem({
         lang={article.language}
         className="inline-flex items-start gap-1 font-medium text-text underline-offset-4 hover:underline"
       >
-        {article.title}
+        <span data-external-title="">{article.title}</span>
         <ExternalLink size={14} aria-hidden="true" className="mt-1 shrink-0" />
         <span className="sr-only"> (nouvel onglet)</span>
       </a>

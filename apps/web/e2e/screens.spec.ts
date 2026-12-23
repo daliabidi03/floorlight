@@ -16,6 +16,7 @@ import {
   watchLoadShifts,
 } from "./rendering";
 import { isAgainstRunningStack, signIn, signInAsNewClient } from "./session";
+import { openStressConfiguration } from "./story-runs";
 
 /**
  * Tous les écrans, en sombre et en clair, sur la plateforme démarrée (feuille de route, étape 2d ;
@@ -60,6 +61,7 @@ const STRESS_RUN_TIMEOUT_MS = 60_000;
 
 async function launchedStressRun(page: Page): Promise<string> {
   await page.goto("/stress-testing");
+  await openStressConfiguration(page);
   await page.getByRole("button", { name: "Lancer le test" }).click();
   await page.waitForURL(/\/stress-testing\/results\//, { timeout: STRESS_RUN_TIMEOUT_MS });
   return new URL(page.url()).pathname;

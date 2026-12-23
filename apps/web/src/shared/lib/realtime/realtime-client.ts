@@ -46,7 +46,7 @@ async function freshAccessToken(): Promise<string | null> {
 }
 
 function subscribeOnServer(stomp: Client, destination: string): void {
-  if (subscriptions.has(destination)) {
+  if (stomp.webSocket?.readyState !== WebSocket.OPEN || subscriptions.has(destination)) {
     return;
   }
   const subscription = stomp.subscribe(destination, (message: IMessage) => {
@@ -156,7 +156,10 @@ export function subscribeRealtime(destination: string, listener: Listener): () =
       return;
     }
     listeners.delete(destination);
-    subscriptions.get(destination)?.unsubscribe();
+    // STOMP reste connecté jusqu’à son événement de fermeture. Le transport peut déjà être fermé.
+    if (client?.webSocket?.readyState === WebSocket.OPEN) {
+      subscriptions.get(destination)?.unsubscribe();
+    }
     subscriptions.delete(destination);
   };
 }

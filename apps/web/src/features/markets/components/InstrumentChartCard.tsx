@@ -35,7 +35,13 @@ const CHART_TYPES = [
  * ou ligne, zoom, volumes, indicateurs techniques ; badge et source de chaque donnée (règle
  * d'or 6), ligne « À retenir ».
  */
-export function InstrumentChartCard({ instrument }: { instrument: InstrumentDetail }) {
+export function InstrumentChartCard({
+  instrument,
+  priceHeight = 360,
+}: {
+  instrument: InstrumentDetail;
+  priceHeight?: number;
+}) {
   const [timeframe, setTimeframe] = useState<Timeframe>(DEFAULT_TIMEFRAME);
   const [chartType, setChartType] = useState<ChartType>("candles");
   const [visibleRange, setVisibleRange] = useState<VisibleRange | null>(null);
@@ -73,7 +79,7 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
         </div>
       }
     >
-      <div className="mb-3 flex flex-wrap items-center gap-3">
+      <div className="mb-3 flex flex-wrap items-center gap-3 xl:[@media(max-height:740px)]:mb-2 xl:[@media(max-height:740px)]:gap-2">
         <span className="inline-flex items-center gap-1">
           <SegmentedControl
             label="Unité de temps"
@@ -114,8 +120,8 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
         </Notice>
       )}
       {chart.isLoading && (
-        <div aria-busy="true">
-          <CandleSkeleton className="h-[360px] w-full" />
+        <div aria-busy="true" style={{ height: priceHeight }}>
+          <CandleSkeleton className="h-full w-full" />
         </div>
       )}
       {problem !== null && (
@@ -138,6 +144,7 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
       {chart.bars.length > 0 && (
         <>
           <PriceChart
+            priceHeight={priceHeight}
             bars={chart.bars}
             chartType={chartType}
             timeframe={timeframe}

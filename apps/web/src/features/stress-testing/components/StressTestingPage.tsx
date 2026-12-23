@@ -10,6 +10,7 @@ import type {
 } from "@/shared/lib/api/generated/risk-lab";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { SidePanel } from "@/shared/ui/SidePanel";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
@@ -213,8 +214,8 @@ function StressTerminal({
       onReloadBanks={onReloadBanks}
     />
   );
-  // Après un calcul, le verdict en tête et la configuration juste dessous (EXT-243, partie C) ;
-  // sans test, la configuration d'abord, pour lancer le premier
+  const isRelaunch = start.banks != null || start.scenarios != null || start.severity != null;
+  // Ouvre la configuration si le parcours commence par une relance préremplie.
   return (
     <>
       <TerminalSteps statuses={steps} />
@@ -232,7 +233,15 @@ function StressTerminal({
           run={run}
           banks={banks}
           isPublished={isPublished}
-          afterVerdict={form}
+          afterVerdict={
+            <FoldedPanel
+              title="Configurer un nouveau stress test"
+              initiallyOpen={isRelaunch}
+              mountsOnOpen
+            >
+              {form}
+            </FoldedPanel>
+          }
         />
       )}
       <StressLibrary

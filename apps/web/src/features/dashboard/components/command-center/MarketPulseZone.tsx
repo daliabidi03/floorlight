@@ -77,10 +77,12 @@ export function MarketPulseZone({
   pulse,
   now,
   timeZone,
+  className,
 }: {
   pulse: PulseResponse;
   now: Date;
   timeZone: string;
+  className: string;
 }) {
   const { markets } = useMarketStatuses();
   const changes: Partial<Record<MarketRegion, RegionChange>> = {};
@@ -97,7 +99,7 @@ export function MarketPulseZone({
     <section
       aria-labelledby="zone-pulse"
       data-primary=""
-      className="flex min-w-0 flex-col gap-2.5 rounded-card border border-border bg-surface-1 px-5 pt-4 pb-3 lg:col-span-8"
+      className={`flex min-w-0 flex-col gap-2.5 rounded-card border border-border bg-surface-1 px-5 pt-4 pb-3 ${className}`}
     >
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -117,14 +119,16 @@ export function MarketPulseZone({
         )}
       </div>
       <figure className="m-0 flex flex-col gap-1">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-field border border-border bg-border md:grid-cols-4">
-          {pulse.indices.map((index) => (
-            <IndexTile
-              key={index.item.symbol}
-              index={index}
-              placeState={placeStateOf(index.item.symbol, markets)}
-            />
-          ))}
+        <div className="@container overflow-hidden rounded-field border border-border">
+          <div className="grid grid-cols-2 gap-px bg-border @[32rem]:grid-cols-4">
+            {pulse.indices.map((index) => (
+              <IndexTile
+                key={index.item.symbol}
+                index={index}
+                placeState={placeStateOf(index.item.symbol, markets)}
+              />
+            ))}
+          </div>
         </div>
         {pulse.measuredAt !== null && (
           <figcaption className="text-xs text-text-muted">
@@ -132,7 +136,13 @@ export function MarketPulseZone({
           </figcaption>
         )}
       </figure>
-      <MarketClock markets={markets} now={now} timeZone={timeZone} changes={changes} />
+      <MarketClock
+        markets={markets}
+        now={now}
+        timeZone={timeZone}
+        changes={changes}
+        isCollapsible
+      />
       <div className="grid grid-cols-1 items-end gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto]">
         <BreadthBar breadth={pulse.breadth} />
         <p className="flex flex-wrap gap-x-4 text-xs text-text-muted">

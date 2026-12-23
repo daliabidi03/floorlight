@@ -36,5 +36,13 @@ describe("petite image d'un instrument (EXT-65)", () => {
       fireEvent.error(image);
     }
     expect(container).toHaveTextContent("CC");
+
+    rerender(
+      <InstrumentLogo logoUrl="/api/v1/market/public/logos/AAPL" name="Apple" symbol="AAPL" />,
+    );
+    expect(container.querySelector("img")).toHaveAttribute(
+      "src",
+      "/api/v1/market/public/logos/AAPL",
+    );
   });
 });

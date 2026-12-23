@@ -4,6 +4,7 @@ import { usePublicAcademy } from "@/features/learn/hooks/usePublicAcademy";
 import type { Provenance } from "@/shared/lib/provenance";
 import { ExplainedFigure } from "@/shared/ui/ExplainedFigure";
 
+import { useChapterVisibility } from "../hooks/useChapterVisibility";
 import { useOfficialSources } from "../hooks/useOfficialSources";
 import { usePublicFigures } from "../hooks/usePublicFacts";
 import { usePublicGameRoomFigures } from "../hooks/usePublicGameRoomFigures";
@@ -50,11 +51,12 @@ interface ModuleLine {
  * vrai chiffre dans l'accent, lu dans l'API. Chaque chiffre s'explique au clic sur « ? » (EXT-20).
  */
 export function ModulesTable() {
+  const { ref, isNear } = useChapterVisibility();
   const figures = usePublicFigures();
-  const academy = usePublicAcademy();
-  const official = useOfficialSources(true);
-  const strategies = useStrategyShowcase();
-  const gameRoom = usePublicGameRoomFigures();
+  const academy = usePublicAcademy(isNear);
+  const official = useOfficialSources(isNear);
+  const strategies = useStrategyShowcase(isNear);
+  const gameRoom = usePublicGameRoomFigures(isNear);
   const { courses } = academy;
   const { sources } = official;
   const { showcase } = strategies;
@@ -116,7 +118,7 @@ export function ModulesTable() {
     },
   ];
   return (
-    <section aria-labelledby="home-modules" className="d-band d-band--paper">
+    <section ref={ref} aria-labelledby="home-modules" className="d-band d-band--paper">
       <div className="d-band__inner">
         <BandRule />
         <Words
