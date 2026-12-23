@@ -3,6 +3,7 @@ package tn.esprit.floorlight.challenges.api;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.List;
 import java.util.Set;
@@ -24,9 +25,12 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.floorlight.challenges.api.CompetitionContracts.CompetitionAnnouncementRequest;
 import tn.esprit.floorlight.challenges.api.CompetitionContracts.CompetitionRequest;
 import tn.esprit.floorlight.challenges.api.CompetitionContracts.CompetitionResponse;
+import tn.esprit.floorlight.challenges.api.CompetitionContracts.JoinByCodeRequest;
 import tn.esprit.floorlight.challenges.api.CompetitionContracts.LeaderboardResponse;
+import tn.esprit.floorlight.challenges.api.CompetitionContracts.PrivateCompetitionRequest;
 import tn.esprit.floorlight.challenges.application.ArenaUser;
 import tn.esprit.floorlight.challenges.application.CompetitionService;
+import tn.esprit.floorlight.challenges.application.PrivateCompetitionService;
 
 /**
  * Concours de l'Arène (FOR-06, ADR-026) : les lire et s'y inscrire (`arena:compete`), lire le
@@ -40,10 +44,13 @@ public class CompetitionController {
     private static final String MANAGE = "competition:manage";
 
     private final CompetitionService competitions;
+    private final PrivateCompetitionService privateCompetitions;
     private final Clock clock;
 
-    public CompetitionController(CompetitionService competitions, Clock clock) {
+    public CompetitionController(
+            CompetitionService competitions, PrivateCompetitionService privateCompetitions, Clock clock) {
         this.competitions = competitions;
+        this.privateCompetitions = privateCompetitions;
         this.clock = clock;
     }
 
@@ -85,6 +92,33 @@ public class CompetitionController {
             summary = "S'inscrire : un portefeuille dédié s'ouvre, tradé seulement pendant le concours")
     public CompetitionResponse join(@PathVariable UUID competitionId, @AuthenticationPrincipal Jwt jwt) {
         return CompetitionResponse.of(competitions.join(userOf(jwt), competitionId), clock.instant());
+    }
+
+    @PostMapping("/private")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('arena:compete') and hasAuthority('order:place')")
+    @Operation(
+            operationId = "openPrivateCompetition",
+            summary = "Ouvrir un concours privé entre amis : il commence tout de suite, avec un code à partager")
+    public CompetitionResponse openPrivate(
+            @Valid @RequestBody PrivateCompetitionRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return CompetitionResponse.of(
+                privateCompetitions.open(
+                        userOf(jwt),
+                        request.title(),
+                        request.days(),
+                        new BigDecimal(request.initialCapital()),
+                        request.referenceCurrency()),
+                clock.instant());
+    }
+
+    @PostMapping("/private/entries")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('arena:compete') and hasAuthority('order:place')")
+    @Operation(operationId = "joinPrivateCompetition", summary = "S'inscrire à un concours privé avec son code")
+    public CompetitionResponse joinPrivate(
+            @Valid @RequestBody JoinByCodeRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return CompetitionResponse.of(privateCompetitions.joinWith(userOf(jwt), request.code()), clock.instant());
     }
 
     @PostMapping

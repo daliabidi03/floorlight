@@ -55,6 +55,29 @@ final class CompetitionContracts {
         }
     }
 
+    record PrivateCompetitionRequest(
+            @NotBlank @Size(max = CompetitionRules.MAX_TITLE_LENGTH)
+            String title,
+
+            @Schema(description = "Durée en jours, à partir de maintenant : 7, 14 ou 30", example = "7") @NotNull
+            Integer days,
+
+            @Schema(description = "Capital de chaque portefeuille dédié", example = "100000")
+            @NotNull
+            @Pattern(regexp = AMOUNT_PATTERN, message = "un montant positif, 3 décimales au plus")
+            String initialCapital,
+
+            @Schema(allowableValues = {"USD", "EUR", "GBP", "JPY", "CHF", "TND"})
+            @NotBlank
+            @Pattern(regexp = "USD|EUR|GBP|JPY|CHF|TND")
+            String referenceCurrency) {}
+
+    record JoinByCodeRequest(
+            @Schema(description = "Le code reçu de l'auteur du concours", example = "K7QM2XWP")
+            @NotBlank
+            @Size(max = 20)
+            String code) {}
+
     record MyEntryResponse(
             @Schema(description = "Le portefeuille dédié, à trader pendant le concours")
             UUID portfolioId,
@@ -112,7 +135,15 @@ final class CompetitionContracts {
             boolean isOpenForEntries,
 
             @Schema(description = "Les annonces du formateur, la plus récente d'abord ; vide dans une liste")
-            List<CompetitionAnnouncementResponse> announcements) {
+            List<CompetitionAnnouncementResponse> announcements,
+
+            @Schema(description = "Concours privé entre amis : on y entre avec son code (EXT-244)")
+            boolean isPrivate,
+
+            @Schema(
+                    description = "Le code à partager, pour ses participants ; null pour un concours public",
+                    types = {"string", "null"})
+            String joinCode) {
 
         static CompetitionResponse of(CompetitionView view, Instant now) {
             Competition competition = view.competition();
@@ -137,7 +168,9 @@ final class CompetitionContracts {
                     view.publishedAt().isPresent() && competition.isOpenForEntriesAt(now),
                     view.announcements().stream()
                             .map(item -> new CompetitionAnnouncementResponse(item.message(), item.createdAt()))
-                            .toList());
+                            .toList(),
+                    competition.isPrivate(),
+                    view.myEntry().isPresent() ? competition.joinCode() : null);
         }
     }
 

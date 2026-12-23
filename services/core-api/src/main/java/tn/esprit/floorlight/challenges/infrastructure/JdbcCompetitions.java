@@ -19,7 +19,8 @@ import tn.esprit.floorlight.challenges.domain.Competitions;
 class JdbcCompetitions implements Competitions {
 
     private static final String COLUMNS = "id, title, description, rules, starts_at, ends_at, initial_capital,"
-            + " reference_currency, created_by, created_at, updated_at, archived_at, finalized_at";
+            + " reference_currency, created_by, created_at, updated_at, archived_at, finalized_at,"
+            + " join_code";
 
     private final JdbcClient jdbc;
 
@@ -32,7 +33,7 @@ class JdbcCompetitions implements Competitions {
         CompetitionDraft draft = competition.draft();
         jdbc.sql("INSERT INTO core.competitions (" + COLUMNS + ") VALUES (:id, :title, :description, :rules,"
                         + " :startsAt, :endsAt, :initialCapital, :currency, :createdBy, :createdAt, :updatedAt,"
-                        + " :archivedAt, :finalizedAt)")
+                        + " :archivedAt, :finalizedAt, :joinCode)")
                 .param("id", competition.id())
                 .param("title", draft.title())
                 .param("description", draft.description())
@@ -46,6 +47,7 @@ class JdbcCompetitions implements Competitions {
                 .param("updatedAt", utc(competition.updatedAt()))
                 .param("archivedAt", utc(competition.archivedAt()))
                 .param("finalizedAt", utc(competition.finalizedAt()))
+                .param("joinCode", competition.joinCode())
                 .update();
     }
 
@@ -75,6 +77,24 @@ class JdbcCompetitions implements Competitions {
                 .param("id", id)
                 .query(JdbcCompetitions::competition)
                 .optional();
+    }
+
+    @Override
+    public Optional<Competition> findByJoinCode(String joinCode) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM core.competitions WHERE join_code = :joinCode")
+                .param("joinCode", joinCode)
+                .query(JdbcCompetitions::competition)
+                .optional();
+    }
+
+    @Override
+    public int countOpenPrivateBy(UUID authorId, Instant now) {
+        return jdbc.sql("SELECT count(*) FROM core.competitions WHERE created_by = :authorId"
+                        + " AND join_code IS NOT NULL AND archived_at IS NULL AND ends_at > :now")
+                .param("authorId", authorId)
+                .param("now", utc(now))
+                .query(Integer.class)
+                .single();
     }
 
     @Override
@@ -126,7 +146,8 @@ class JdbcCompetitions implements Competitions {
                 instant(row, "created_at"),
                 instant(row, "updated_at"),
                 instant(row, "archived_at"),
-                instant(row, "finalized_at"));
+                instant(row, "finalized_at"),
+                row.getString("join_code"));
     }
 
     private static Instant instant(ResultSet row, String column) throws SQLException {

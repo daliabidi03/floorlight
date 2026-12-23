@@ -285,6 +285,56 @@ class CompetitionIntegrationTest {
                 .isEqualTo(2);
     }
 
+    private static Map<String, Object> privateCompetition(int days) {
+        return Map.of("title", "Entre amis", "days", days, "initialCapital", "10000", "referenceCurrency", "TND");
+    }
+
+    @Test
+    void aPrivateCompetitionIsSeenAndJoinedOnlyWithItsCode() {
+        assertThat(api.post(ROUTE + "/private", privateCompetition(5), alice)).hasStatus(400);
+        MvcTestResult opened = api.post(ROUTE + "/private", privateCompetition(7), alice);
+        assertThat(opened).hasStatus(201);
+        JsonNode competition = api.body(opened);
+        String page = ROUTE + "/" + competition.get("id").asString();
+        String code = competition.get("joinCode").asString();
+        assertThat(competition.get("isPrivate").asBoolean()).isTrue();
+        assertThat(competition.get("status").asString()).isEqualTo("RUNNING");
+        assertThat(competition.get("myEntry").isNull()).isFalse();
+        assertThat(code).hasSize(8);
+
+        // Sans le code : introuvable, par sa page comme par la liste
+        assertThat(api.get(page, bob)).hasStatus(404);
+        assertThat(api.get(page + "/leaderboard", bob)).hasStatus(404);
+        assertThat(api.post(page + "/entries", Map.of(), bob)).hasStatus(404);
+        assertThat(api.body(api.get(ROUTE, bob)).toString()).doesNotContain(code, "Entre amis");
+        assertThat(api.post(ROUTE + "/private/entries", Map.of("code", "AAAAAAAA"), bob))
+                .hasStatus(404);
+        // Qui gère les concours le voit, sans son code
+        assertThat(api.body(api.get(page, instructor)).get("joinCode").isNull()).isTrue();
+
+        // Avec le code, tapé en minuscules et coupé par un tiret
+        String typed = code.substring(0, 4).toLowerCase(java.util.Locale.ROOT) + "-" + code.substring(4);
+        assertThat(api.post(ROUTE + "/private/entries", Map.of("code", typed), bob))
+                .hasStatus(201);
+        assertThat(api.post(ROUTE + "/private/entries", Map.of("code", code), bob))
+                .hasStatus(409);
+        assertThat(api.body(api.get(page + "/leaderboard", bob))
+                        .get("standings")
+                        .size())
+                .isEqualTo(2);
+    }
+
+    @Test
+    void oneAccountKeepsAtMostThreePrivateCompetitionsOpen() {
+        for (int opened = 0; opened < 3; opened++) {
+            assertThat(api.post(ROUTE + "/private", privateCompetition(14), alice))
+                    .hasStatus(201);
+        }
+        MvcTestResult fourth = api.post(ROUTE + "/private", privateCompetition(14), alice);
+        assertThat(fourth).hasStatus(422);
+        assertThat(api.body(fourth).get("code").asString()).isEqualTo("TOO_MANY_PRIVATE_COMPETITIONS");
+    }
+
     private String publishedCompetition(Instant startsAt, Instant endsAt) {
         String competitionId = api.body(api.post(ROUTE, competition(startsAt, endsAt), instructor))
                 .get("id")

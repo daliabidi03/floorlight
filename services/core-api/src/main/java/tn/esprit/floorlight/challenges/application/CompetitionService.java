@@ -88,6 +88,8 @@ public class CompetitionService {
         // Un brouillon n'existe que pour qui gère les concours (EXT-156)
         return all.stream()
                 .filter(competition -> canManage || published.containsKey(competition.id()))
+                // Un concours privé ne se montre qu'à ses participants (EXT-244)
+                .filter(competition -> canManage || !competition.isPrivate() || mine.containsKey(competition.id()))
                 .map(competition -> new CompetitionView(
                         competition,
                         competition.statusAt(now),
@@ -100,7 +102,7 @@ public class CompetitionService {
 
     @Transactional(readOnly = true)
     public CompetitionView get(ArenaUser viewer, UUID competitionId, boolean canManage) {
-        return viewOf(visible(competitionId, canManage), viewer.id());
+        return viewOf(visible(viewer, competitionId, canManage), viewer.id());
     }
 
     @Transactional
@@ -115,7 +117,7 @@ public class CompetitionService {
 
     @Transactional
     public CompetitionView update(ArenaUser author, UUID competitionId, CompetitionDraft draft) {
-        Competition current = visible(competitionId, true);
+        Competition current = visible(author, competitionId, true);
         Instant now = clock.instant();
         if (!current.isEditableAt(now)) {
             throw new BusinessException(
@@ -133,7 +135,7 @@ public class CompetitionService {
 
     @Transactional
     public CompetitionView archive(ArenaUser author, UUID competitionId) {
-        Competition current = visible(competitionId, true);
+        Competition current = visible(author, competitionId, true);
         Instant now = clock.instant();
         Competition archived = new Competition(
                 current.id(),
@@ -142,7 +144,8 @@ public class CompetitionService {
                 current.createdAt(),
                 now,
                 current.isArchived() ? current.archivedAt() : now,
-                current.finalizedAt());
+                current.finalizedAt(),
+                current.joinCode());
         competitions.update(archived);
         audit(author, AuditAction.COMPETITION_ARCHIVED, archived);
         return viewOf(archived, author.id());
@@ -151,7 +154,7 @@ public class CompetitionService {
     /** Publier un brouillon (EXT-156) : les élèves le voient et peuvent s'y inscrire. */
     @Transactional
     public CompetitionView publish(ArenaUser author, UUID competitionId) {
-        Competition competition = visible(competitionId, true);
+        Competition competition = visible(author, competitionId, true);
         if (competition.isArchived()) {
             throw new BusinessException(
                     Kind.RULE_VIOLATION, "COMPETITION_ARCHIVED", "Un concours archivé ne se publie plus.");
@@ -164,7 +167,7 @@ public class CompetitionService {
     /** Une annonce du formateur sur un concours publié (EXT-156), lue sur la page du concours. */
     @Transactional
     public CompetitionView announce(ArenaUser author, UUID competitionId, String message) {
-        Competition competition = visible(competitionId, true);
+        Competition competition = visible(author, competitionId, true);
         if (!notices.publishedAt(List.of(competitionId)).containsKey(competitionId)) {
             throw new BusinessException(
                     Kind.RULE_VIOLATION,
@@ -188,7 +191,12 @@ public class CompetitionService {
      */
     @Transactional
     public CompetitionView join(ArenaUser player, UUID competitionId) {
-        Competition competition = visible(competitionId, false);
+        return enter(player, visible(player, competitionId, false));
+    }
+
+    /** L'inscription elle-même, une fois le concours trouvé : par sa page ou par son code. */
+    CompetitionView enter(ArenaUser player, Competition competition) {
+        UUID competitionId = competition.id();
         Instant now = clock.instant();
         if (!competition.isOpenForEntriesAt(now)) {
             throw new BusinessException(
@@ -225,7 +233,7 @@ public class CompetitionService {
      */
     @Transactional(readOnly = true)
     public LeaderboardView leaderboard(ArenaUser viewer, UUID competitionId, boolean canManage) {
-        Competition competition = visible(competitionId, canManage);
+        Competition competition = visible(viewer, competitionId, canManage);
         List<CompetitionEntry> registered = entries.findByCompetition(competitionId);
         Map<UUID, String> names = users.displayNames(
                 registered.stream().map(CompetitionEntry::userId).toList());
@@ -316,19 +324,22 @@ public class CompetitionService {
 
     /**
      * Un concours archivé ou en brouillon n'existe pas pour les élèves (404, EXT-156) ; qui gère les
-     * concours le voit encore.
+     * concours le voit encore. Un concours privé n'existe que pour ses participants (EXT-244).
      */
-    private Competition visible(UUID competitionId, boolean canManage) {
+    private Competition visible(ArenaUser viewer, UUID competitionId, boolean canManage) {
         return competitions
                 .findById(competitionId)
                 .filter(competition -> canManage
                         || !competition.isArchived()
-                                && notices.publishedAt(List.of(competitionId)).containsKey(competitionId))
+                                && notices.publishedAt(List.of(competitionId)).containsKey(competitionId)
+                                && (!competition.isPrivate()
+                                        || entries.find(competitionId, viewer.id())
+                                                .isPresent()))
                 .orElseThrow(() -> new BusinessException(
                         Kind.NOT_FOUND, "COMPETITION_NOT_FOUND", "Aucun concours ne porte cet identifiant."));
     }
 
-    private void audit(ArenaUser author, AuditAction action, Competition competition) {
+    void audit(ArenaUser author, AuditAction action, Competition competition) {
         CompetitionDraft draft = competition.draft();
         events.publishEvent(new AuditableAction(
                 author.id(),

@@ -14,7 +14,25 @@ public record Competition(
         Instant createdAt,
         Instant updatedAt,
         Instant archivedAt,
-        Instant finalizedAt) {
+        Instant finalizedAt,
+        /** Le code d'invitation d'un concours privé entre amis (EXT-244) ; null pour un concours public. */
+        String joinCode) {
+
+    /** Un concours public, écrit par un formateur. */
+    public Competition(
+            UUID id,
+            CompetitionDraft draft,
+            UUID createdBy,
+            Instant createdAt,
+            Instant updatedAt,
+            Instant archivedAt,
+            Instant finalizedAt) {
+        this(id, draft, createdBy, createdAt, updatedAt, archivedAt, finalizedAt, null);
+    }
+
+    public boolean isPrivate() {
+        return joinCode != null;
+    }
 
     public CompetitionStatus statusAt(Instant now) {
         if (now.isBefore(draft.startsAt())) {
