@@ -90,7 +90,7 @@ function HistoryCard({
  */
 export function HistoryCards({ items, portfolioNames, visibleColumns, onOpen }: HistoryCardsProps) {
   return (
-    <ul aria-label="Historique des transactions" className="flex flex-col gap-2">
+    <ul aria-label="Historique des transactions" className="grid grid-cols-1 gap-2 md:grid-cols-2">
       {items.map((item) => (
         <HistoryCard
           key={item.executionId}

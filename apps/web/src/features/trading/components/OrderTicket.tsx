@@ -235,7 +235,7 @@ export function OrderTicket({
   return (
     <section
       aria-labelledby={titleId}
-      className="rounded-card surface-glass flex flex-col border xl:max-h-[max(21rem,calc(100dvh-23rem))]"
+      className="rounded-card surface-glass flex flex-col border xl:max-h-[max(26rem,calc(100dvh-23rem))]"
     >
       <form
         noValidate

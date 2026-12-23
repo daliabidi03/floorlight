@@ -56,6 +56,13 @@ function lastQuery(handler: ReturnType<typeof vi.fn<FakeHandler>>): URLSearchPar
   return call[1].searchParams;
 }
 
+async function showColumn(header: string) {
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: /^Colonnes/ }));
+  await user.click(screen.getByRole("checkbox", { name: header }));
+  await user.keyboard("{Escape}");
+}
+
 describe("Historique des transactions (TRD-05)", () => {
   const blobs: Blob[] = [];
 
@@ -81,6 +88,9 @@ describe("Historique des transactions (TRD-05)", () => {
     await showHistory(() => page([fakeExecution(), SALE]));
 
     const table = await screen.findByRole("table", { name: "Historique des transactions" });
+    // Le portefeuille est dans « Colonnes » et dans le détail : il coupait le tableau (EXT-244)
+    expect(within(table).queryByRole("columnheader", { name: /Portefeuille/ })).toBeNull();
+    await showColumn("Portefeuille");
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(3);
     expect(rows[1]).toHaveTextContent("Croissance");
@@ -340,6 +350,7 @@ describe("Historique des transactions (TRD-05)", () => {
     const user = userEvent.setup();
 
     const table = await screen.findByRole("table", { name: "Historique des transactions" });
+    await showColumn("Source du prix");
     expect(within(table).getByRole("columnheader", { name: "Source du prix" })).toBeInTheDocument();
     const rows = within(table).getAllByRole("row");
     expect(rows[1]).toHaveTextContent("Réel différé");
