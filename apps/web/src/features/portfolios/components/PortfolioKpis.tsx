@@ -30,7 +30,7 @@ function Figure({
         <TermLabel label={label} code={code} />
       </dt>
       <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-        <span className="font-numeric text-lg leading-tight text-text">{value}</span>
+        <span className="font-numeric text-base leading-tight text-text sm:text-lg">{value}</span>
         <span className="text-xs text-text-muted">{context}</span>
       </dd>
     </div>
