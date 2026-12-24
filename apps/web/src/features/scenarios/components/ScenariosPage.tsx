@@ -120,7 +120,9 @@ function ScenarioGroup({
             setIsExpanded(true);
           }}
         >
-          Voir {hiddenCount} autres scénarios
+          {hiddenCount === 1
+            ? "Voir 1 autre scénario"
+            : `Voir ${String(hiddenCount)} autres scénarios`}
         </Button>
       )}
     </section>

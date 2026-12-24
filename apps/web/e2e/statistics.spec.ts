@@ -28,10 +28,14 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
     const statistics = page.waitForResponse(
       (response) => new URL(response.url()).pathname === "/api/v1/admin/statistics",
     );
+    // Le corps se lit dès son arrivée : plus tard, le navigateur a pu le libérer
+    const firstBody = statistics.then(
+      async (response) => (await response.json()) as { closedUntil: string },
+    );
     await page.goto("/admin/statistics");
 
     // Les vues des jours clos ont été rafraîchies au démarrage de core-api (REFRESH CONCURRENTLY)
-    const body = (await (await statistics).json()) as { closedUntil: string };
+    const body = await firstBody;
     const startOfTodayUtc = new Date();
     startOfTodayUtc.setUTCHours(0, 0, 0, 0);
     // Puis dès qu'un jour UTC s'est clos (DailyStatisticsRefresh vérifie toutes les cinq minutes,
