@@ -58,7 +58,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
       for (let step = 1; step < 4; step += 1) {
         await intro.getByRole("button", { name: "Étape suivante" }).click();
       }
-      await expect(chain).toContainText(/(Résiste|Fragile) : /);
+      await expect(chain).toContainText(/(Résiste|Résiste de justesse|Fragile) : /);
       const verdict = intro.getByRole("article", { name: /Banques conventionnelles tunisiennes/ });
       await expect(verdict).toContainText(/Résiste|Fragile/);
       await expect(verdict).toContainText("Minimum réglementaire");

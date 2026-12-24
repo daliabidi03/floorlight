@@ -4,15 +4,15 @@ import type { ReactNode } from "react";
 import { SidePill } from "@/features/trading/components/SidePill";
 import { Button } from "@/shared/ui/Button";
 import { ORDER_TYPE_LABELS, SOURCE_LABELS } from "@/features/trading/utils/labels";
-import { formatDateTime, formatNumber, formatPlainNumber } from "@/shared/i18n/format";
+import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
 import type {
   ExecutionHistoryItemResponse,
   ListExecutionsSort,
 } from "@/shared/lib/api/generated/core-api";
 import { classNames } from "@/shared/lib/class-names";
-import { minorUnitsOf } from "@/shared/i18n/currencies";
 import { DataBadge } from "@/shared/ui/DataBadge";
 
+import { fees, money } from "../utils/execution-amounts";
 import { priceProvenanceOf } from "../utils/price-provenance";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
@@ -39,33 +39,6 @@ interface Column {
   render: (item: ExecutionHistoryItemResponse) => ReactNode;
 }
 
-/** Au plus de décimales d'un prix ou de frais (une paire de devises en a cinq, des frais quatre). */
-const MAX_DECIMALS = 6;
-
-/**
- * Un montant dans la devise de cotation : « 1 823,50 USD ». Au moins deux décimales, pour qu'une
- * colonne se lise d'un coup d'œil (docs/02 §11), et jamais moins que la valeur exacte n'en a
- * (« 1,08345 » reste entier, règle d'or 19).
- */
-function money(value: string, currency: string): string {
-  return `${formatNumber(value, 2, MAX_DECIMALS)} ${currency}`;
-}
-
-/**
- * Des frais aux décimales de leur devise, comme dans le journal du portefeuille (AUD-33) ; leur
- * valeur exacte reste dans le panneau d'une exécution.
- */
-function fees(value: string, currency: string): string {
-  const units = minorUnitsOf(currency);
-  // Arrondi au pair le plus proche, comme le journal tenu par core-api (CLAUDE.md § 9)
-  const rounded = new Intl.NumberFormat("fr-FR", {
-    minimumFractionDigits: units,
-    maximumFractionDigits: units,
-    roundingMode: "halfEven",
-  }).format(Number(value));
-  return `${rounded} ${currency}`;
-}
-
 /** Transactions d'une page, triées par le serveur (TRD-05) ; chiffres à droite, en police mono. */
 export function HistoryTable({
   items,
@@ -85,33 +58,8 @@ export function HistoryTable({
         <span className="whitespace-nowrap">{formatDateTime(item.executedAt)}</span>
       ),
     },
-    {
-      key: "portfolio",
-      header: "Portefeuille",
-      // Sur une ligne : un nom de concours long ne fait plus une ligne de 110 px (EXT-242)
-      render: (item) => {
-        const name = portfolioNames.get(item.portfolioId) ?? "—";
-        return (
-          <span className="block max-w-40 truncate" title={name}>
-            {name}
-          </span>
-        );
-      },
-    },
     { key: "symbol", header: "Instrument", sort: "SYMBOL", render: (item) => item.symbol },
     { key: "side", header: "Sens", render: (item) => <SidePill side={item.side} /> },
-    {
-      key: "orderType",
-      header: "Type d'ordre",
-      render: (item) => (
-        <>
-          <span className="block whitespace-nowrap">{ORDER_TYPE_LABELS[item.orderType]}</span>
-          {item.source !== "MANUAL" && (
-            <span className="block text-xs text-text-muted">{SOURCE_LABELS[item.source]}</span>
-          )}
-        </>
-      ),
-    },
     {
       key: "quantity",
       header: "Quantité",
@@ -127,21 +75,6 @@ export function HistoryTable({
       render: (item) => (
         <span className="whitespace-nowrap">{money(item.price, item.currency)}</span>
       ),
-    },
-    {
-      // ADR-107 D1 (AUD-04) : la source du prix de chaque exécution, jamais devinée après coup
-      key: "priceSource",
-      header: "Source du prix",
-      render: (item) => {
-        const provenance = priceProvenanceOf(item.priceSource, item.priceMode);
-        return provenance.isRecorded ? (
-          <DataBadge kind={provenance.kind} />
-        ) : (
-          <span className="text-xs whitespace-nowrap text-text-muted" title={provenance.label}>
-            Non enregistrée
-          </span>
-        );
-      },
     },
     {
       key: "notional",
@@ -160,6 +93,46 @@ export function HistoryTable({
       render: (item) => (
         <span className="whitespace-nowrap">{fees(item.commission, item.currency)}</span>
       ),
+    },
+    {
+      key: "orderType",
+      header: "Type d'ordre",
+      render: (item) => (
+        <>
+          <span className="block whitespace-nowrap">{ORDER_TYPE_LABELS[item.orderType]}</span>
+          {item.source !== "MANUAL" && (
+            <span className="block text-xs text-text-muted">{SOURCE_LABELS[item.source]}</span>
+          )}
+        </>
+      ),
+    },
+    {
+      key: "portfolio",
+      header: "Portefeuille",
+      // Sur une ligne : un nom de concours long ne fait plus une ligne de 110 px (EXT-242)
+      render: (item) => {
+        const name = portfolioNames.get(item.portfolioId) ?? "—";
+        return (
+          <span className="block max-w-40 truncate" title={name}>
+            {name}
+          </span>
+        );
+      },
+    },
+    {
+      // ADR-107 D1 (AUD-04) : la source du prix de chaque exécution, jamais devinée après coup
+      key: "priceSource",
+      header: "Source du prix",
+      render: (item) => {
+        const provenance = priceProvenanceOf(item.priceSource, item.priceMode);
+        return provenance.isRecorded ? (
+          <DataBadge kind={provenance.kind} />
+        ) : (
+          <span className="text-xs whitespace-nowrap text-text-muted" title={provenance.label}>
+            Non enregistrée
+          </span>
+        );
+      },
     },
     {
       key: "detail",

@@ -193,12 +193,12 @@
 /*
  * Ce qui distingue les deux espaces au-delà des couleurs (EXT-88). Ils partagent le logo, l'or et
  * la police des titres (Bodoni Moda) : tout le site reste une seule famille.
- * - Public : une seule famille serif pour le texte, des filets, aucun arrondi, aucune ombre.
+ * - Public : titres en Bodoni Moda, texte en Inter comme l'application, des filets, aucun arrondi, aucune ombre.
  * - Application : texte en Atkinson Hyperlegible, cartes aux grands rayons, bordures d'un pixel.
  */
 [data-space="public"] {
   --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
-  --font-sans: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
   --radius-field: 0;
   --radius-card: 0;
   --radius-dialog: 0;

@@ -1,6 +1,7 @@
 /*
  * Le registre « Didone » de la partie publique (EXT-88, ADR-064), né sur l'accueil (ADR-063) :
- * plâtre, papiers, encre presque noire, l'or du logo rationné ; Bodoni Moda pour tout ; des filets,
+ * plâtre, papiers, encre presque noire, l'or du logo rationné ; Bodoni Moda pour les titres et les
+ * grands chiffres, Inter pour le texte courant (ses pleins et déliés se lisaient mal en petit) ; des filets,
  * aucun arrondi, aucune ombre, aucun dégradé. Tout vaut sous html[data-space="public"], posé avant
  * le premier affichage (public/space-init.js) et confirmé par le cadre des pages publiques. Les
  * jetons du site (fond, texte, accent, polices, rayons) sont dans tokens.css ; ici, les nuances et
@@ -80,11 +81,30 @@ html[data-home] .site-footer > div {
 }
 
 .didone {
-  font-family: var(--d-serif);
+  font-family: var(--font-sans);
   color: var(--d-ink);
   background: var(--d-ground);
   font-optical-sizing: auto;
   font-variant-numeric: lining-nums;
+}
+
+/* Les pièces de grande taille de l'accueil gardent la police des titres, comme h1, h2 et h3 */
+.didone
+  :is(
+    .d-title,
+    .d-reveal__title,
+    .d-statement,
+    .d-market-row__name,
+    .d-market-row__count,
+    .d-column__title,
+    .d-table__name,
+    .d-table__figure .d-numeral,
+    .d-faq__aside,
+    .d-zone__name
+  ),
+/* Inter n'a pas d'italique dans le site : un mot en italique prend celle de Bodoni Moda */
+html[data-space="public"] :is(em, i) {
+  font-family: var(--d-serif);
 }
 
 .didone a {

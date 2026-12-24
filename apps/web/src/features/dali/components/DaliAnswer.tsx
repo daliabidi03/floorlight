@@ -4,6 +4,8 @@ import { Link } from "react-router";
 import type { DaliAnswerResponse, DaliCitationResponse } from "@/shared/lib/api/generated/core-api";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 
+import { passageTitle, sourceLabel } from "../utils/source-label";
+
 /** La langue de la réponse pour les lecteurs d'écran : la derja s'écrit ici en lettres latines. */
 const LANGUAGE_TAGS: Readonly<Record<string, string>> = {
   fr: "fr",
@@ -13,10 +15,10 @@ const LANGUAGE_TAGS: Readonly<Record<string, string>> = {
 
 function Source({ citation }: { citation: DaliCitationResponse }) {
   return citation.link === "" ? (
-    <span>Source : {citation.source}</span>
+    <span>Source : {sourceLabel(citation.source)}</span>
   ) : (
     <Link to={citation.link} className="text-accent-text underline underline-offset-4">
-      Source : {citation.source}
+      Source : {sourceLabel(citation.source)}
     </Link>
   );
 }
@@ -30,11 +32,12 @@ function Related({ items }: { items: DaliCitationResponse[] }) {
           <li key={item.id}>
             {item.link === "" ? (
               <span className="text-text">
-                {item.title} <span className="text-text-muted">({item.source})</span>
+                {passageTitle(item.title)}{" "}
+                <span className="text-text-muted">({sourceLabel(item.source)})</span>
               </span>
             ) : (
               <Link to={item.link} className="text-accent-text underline underline-offset-4">
-                {item.title}
+                {passageTitle(item.title)}
               </Link>
             )}
           </li>
@@ -99,7 +102,7 @@ export function DaliAnswer({ reply, onChoose }: DaliAnswerProps) {
       {answer !== null && answer.kind !== "DATA" && (
         <details className="group rounded-field border border-border px-3 py-2">
           <summary className="cursor-pointer text-xs text-text-muted group-open:mb-2">
-            Lire le passage : {answer.title}
+            Lire le passage : {passageTitle(answer.title)}
           </summary>
           <p className="text-text">{answer.text}</p>
         </details>

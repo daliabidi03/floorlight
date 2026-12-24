@@ -5,6 +5,22 @@
 
 ---
 
+## 23/12/2026 — Petites corrections après la revue du site
+
+**Fait**
+- Trader : le ticket s'arrête au bas de l'écran, « Acheter » reste visible à 1 366 × 768, 1 440 × 900, 1 536 × 864 et 1 920 × 1 080 (il sortait de l'écran aux trois plus grandes tailles).
+- Historique : une carte par exécution sur téléphone (instrument, sens, montant d'abord) ; dans le tableau, montant et frais passent avant l'origine, le montant n'est plus coupé à 1 440 px.
+- Stress testing : « Résiste de justesse », en orange, quand le score de résilience est sous 25. La règle du verdict ne change pas.
+- Dali : plus aucun nom de fichier ni code de fiche dans les sources. Journal d'audit : montants au format français. Résultats : le titre du scénario au lieu de son code.
+- Téléphone : le nom sous chaque icône de la barre du bas, à partir de 375 px.
+- Partie publique : texte courant en Inter, titres et grands chiffres en Bodoni Moda (écart à l'ADR-064, à valider).
+
+**Prochaine étape** : relire la demande de fusion.
+
+**Problèmes ouverts** : les autres points de la revue (accueil, réponses de Dali, tableau de bord, données de démonstration) attendent un choix.
+
+---
+
 ## 23/12/2026 — EXT-243, CI, série intégrale et proportions à 1 366 × 768
 
 **Fait**

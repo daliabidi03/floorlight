@@ -167,7 +167,7 @@ describe("Dali, l'assistant du site (EXT-84, EXT-103)", () => {
       "href",
       "/academy/lessons/la-var",
     );
-    expect(within(panel).getByText(/docs\/formules\.md, fiche F-RSK-02/)).toBeVisible();
+    expect(within(panel).getByText(/Méthodes de calcul de Floorlight/)).toBeVisible();
 
     await ask("Dois-je acheter Coca-Cola ?");
     expect(await within(panel).findByText(/Je ne donne pas de conseil/)).toBeVisible();

@@ -24,7 +24,7 @@ const PLAIN_NAMES: Record<string, string> = {
 /** Le verdict d'une banque face à un scénario : elle tient, ou elle franchit un seuil clé. */
 export type Verdict = "RESISTS" | "FRAGILE";
 
-export const VERDICT_LABELS: Record<Verdict, string> = {
+const VERDICT_LABELS: Record<Verdict, string> = {
   RESISTS: "Résiste",
   FRAGILE: "Fragile",
 };
@@ -101,6 +101,27 @@ export function verdictOf(bank: BankResultResponse, figures: KeyFigure[]): Verdi
   return bank.breachYear !== null || figures.some((figure) => figure.isBreached)
     ? "FRAGILE"
     : "RESISTS";
+}
+
+/** Sous ce score (F-ST-11), la banque tient mais a perdu plus des trois quarts de sa marge. */
+const NARROW_SCORE = 25;
+
+/** Vrai si la banque résiste avec presque plus de marge : le verdict ne change pas, il se nuance. */
+export function isNarrowPass(bank: BankResultResponse, verdict: Verdict): boolean {
+  return verdict === "RESISTS" && bank.resilienceScore < NARROW_SCORE;
+}
+
+/** Le verdict écrit : « Résiste », « Résiste de justesse » ou « Fragile ». */
+export function verdictLabel(bank: BankResultResponse, verdict: Verdict): string {
+  return isNarrowPass(bank, verdict) ? "Résiste de justesse" : VERDICT_LABELS[verdict];
+}
+
+/** La couleur du verdict : vert, orange de justesse, rouge. */
+export function verdictTone(bank: BankResultResponse, verdict: Verdict): string {
+  if (isNarrowPass(bank, verdict)) {
+    return "text-warning-text";
+  }
+  return verdict === "RESISTS" ? "text-gain-text" : "text-loss-text";
 }
 
 /** « 13,4 % » : un ratio du verdict, au dixième de point. */
@@ -218,6 +239,6 @@ export function demoSteps(run: StressRunResponse, guide: IndicatorGuideResponse[
     solvency === undefined
       ? "Les pertes réduisent ses fonds propres."
       : `Sa solvabilité tombe à ${ratioText(solvency.worst)} au plus bas${minimum}.`,
-    `${VERDICT_LABELS[verdictOf(bank, figures)]} : ${lowerFirst(verdictReason(bank, figures, run.years))}`,
+    `${verdictLabel(bank, verdictOf(bank, figures))} : ${lowerFirst(verdictReason(bank, figures, run.years))}`,
   ];
 }

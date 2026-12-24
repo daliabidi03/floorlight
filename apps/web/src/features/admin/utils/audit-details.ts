@@ -7,6 +7,10 @@ import { CHANGE_SEPARATOR, settingLabel, settingValue } from "./settings-history
 
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const AMOUNT = /^-?\d+(\.\d+)?$/;
+/** Un montant suivi de sa devise, tel que core-api l'écrit : « 0.46785000 USD ». */
+const AMOUNT_WITH_CURRENCY = /^(-?\d+(?:\.\d+)?) ([A-Z]{3})$/;
+/** Assez pour ne jamais arrondir un montant du journal. */
+const MAX_AMOUNT_DECIMALS = 8;
 const PERCENT = 100;
 
 const DETAIL_LABELS: Record<string, string> = {
@@ -137,7 +141,14 @@ function readableValue(name: string, value: string): string {
   if (ISO_INSTANT.test(value)) {
     return formatDateTime(value);
   }
-  return NUMERIC_DETAILS.has(name) && AMOUNT.test(value) ? formatPlainNumber(value) : value;
+  if (!NUMERIC_DETAILS.has(name)) {
+    return value;
+  }
+  const [, amount, currency] = AMOUNT_WITH_CURRENCY.exec(value) ?? [];
+  if (amount !== undefined && currency !== undefined) {
+    return `${formatPlainNumber(amount, MAX_AMOUNT_DECIMALS)} ${currency}`;
+  }
+  return AMOUNT.test(value) ? formatPlainNumber(value) : value;
 }
 
 /**
