@@ -6,7 +6,8 @@ import { InfoBubble } from "./InfoBubble";
 export type { DataKind } from "./data-kinds";
 
 /**
- * Les étiquettes expliquées partout par une bulle ⓘ utilisable au clavier (EXT-36) : « Simulé »,
+ * Les étiquettes expliquées partout par une bulle utilisable au clavier, ouverte par l'étiquette
+ * elle-même, sans ⓘ à côté (EXT-36, ADR-115) : « Simulé »,
  * puis « Fictif » et « Historique réel » (lot 9, ADR-049 D3), qui disent la nature d'un niveau ou
  * d'une crise ; la phrase du glossaire dit ce que chacune veut dire.
  */
@@ -59,9 +60,9 @@ export function DataBadge({
     return badge;
   }
   return (
-    <span className="inline-flex items-center gap-0.5">
+    <span className="relative inline-flex items-center">
       {badge}
-      <InfoBubble code={glossaryCode} label={label} />
+      <InfoBubble code={glossaryCode} label={label} isOverText />
     </span>
   );
 }

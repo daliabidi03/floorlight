@@ -26,7 +26,7 @@ export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 // d'interface autour, plus de listes déroulantes qui crient (EXT-241, partie D). Hauteur en jeton :
 // 44 px dans la partie publique, 36 px dans l'application (EXT-242, ADR-109 D16)
 export const FIELD_CLASSES =
-  "min-h-(--field-height) w-full rounded-field border bg-surface-2 px-3 text-input sm:text-sm text-text placeholder:text-text-muted " +
+  "min-h-(--field-height) w-full rounded-field border bg-surface-1 px-3 text-input sm:text-sm text-text placeholder:text-text-muted " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** Champ de saisie avec libellé, aide et erreur reliés au champ pour les lecteurs d'écran (docs/02 §8). */
@@ -77,7 +77,7 @@ export function TextField({
           aria-describedby={describedBy === "" ? undefined : describedBy}
           className={classNames(
             FIELD_CLASSES,
-            error === undefined ? "border-border" : "border-loss",
+            error === undefined ? "border-field-border" : "border-loss",
             trailing !== undefined && "pr-12",
           )}
           {...inputProps}

@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
 import { withFrenchSpacing } from "../utils/choreography";
-import { FAQ, SCRIPT_MOMENTS } from "../utils/home-content";
+import { FAQ } from "../utils/home-content";
 import { revealProps } from "../utils/reveal";
 import { BandRule } from "./BandRule";
 import { Words } from "./Words";
@@ -25,7 +25,6 @@ export function HomeFaq() {
             className="d-title"
             parts={[{ text: "Questions fréquentes" }]}
           />
-          <p className="d-script d-faq__aside">{SCRIPT_MOMENTS.faq}</p>
         </div>
         <div className="d-faq__list">
           {FAQ.map((entry, index) => (

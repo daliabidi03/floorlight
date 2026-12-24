@@ -22,7 +22,7 @@ export function InstrumentQuoteCard({
   isCompact = false,
 }: {
   instrument: InstrumentDetail;
-  /** Faux dans l'Aperçu : le cours est déjà dans l'en-tête, une seule fois au premier écran (EXT-242). */
+  /** Faux dans l'Aperçu : le cours et sa nature sont déjà dans l'en-tête, une seule fois (EXT-242, ADR-115). */
   hasPrice?: boolean;
   /**
    * Faux dans l'Aperçu (EXT-230) : les chiffres de la séance y forment une rangée sous le graphique
@@ -59,8 +59,8 @@ export function InstrumentQuoteCard({
     );
 
   return (
-    <Card title="Cotation" actions={isCompact ? undefined : source}>
-      {isCompact && source !== null && <div className="mb-2">{source}</div>}
+    <Card title="Cotation" actions={isCompact || !hasPrice ? undefined : source}>
+      {isCompact && hasPrice && source !== null && <div className="mb-2">{source}</div>}
       {hasPrice && (
         <p className="flex flex-wrap items-center gap-x-4 text-sm text-text-muted">
           <TermLabel label="Dernier cours" code="last-price" />

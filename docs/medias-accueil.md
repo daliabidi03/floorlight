@@ -27,7 +27,18 @@
 | `hero-poster-1280.webp` | 45 Ko |
 | `hero-poster-640.webp` | 18 Ko |
 
+# Capture du ticket d'ordre, à l'ouverture (ADR-115)
+
+| | |
+|---|---|
+| Sujet | L'écran « Passer un ordre » de Floorlight : 9 000 Délice Holding, feu de risque à l'orange, graphique du cours |
+| Données | Compte de démonstration ; cours **simulés** et étiquetés comme tels, aucun cours de fournisseur ; aucun ordre envoyé |
+| Prise | 24/12/2026, Chromium, 1 360 px de large à l'échelle 2, recadrée sous la barre du haut (2 288 × 1 656) |
+| Fichiers | `ordre-feu-de-risque-800.webp`, `-1440.webp`, `-2288.webp` (qualité 82) |
+
 # Photo de l'ouverture et capture du tableau de bord (ADR-063)
+
+> La photo n'est plus affichée depuis l'ADR-115 ; ses fichiers restent dans le dépôt.
 
 | | |
 |---|---|

@@ -88,7 +88,7 @@ export function GlossaryBrowser() {
             onChange={(event) => {
               setText(event.target.value);
             }}
-            className="min-h-11 w-full rounded-field border border-border bg-surface-1 pr-3 pl-9 text-sm text-text placeholder:text-text-muted"
+            className="min-h-11 w-full rounded-field border border-field-border bg-surface-1 pr-3 pl-9 text-sm text-text placeholder:text-text-muted"
           />
         </label>
         <FilterPills<GlossaryTermResponseCategory>

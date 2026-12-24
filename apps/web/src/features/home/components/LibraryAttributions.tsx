@@ -21,6 +21,11 @@ const ATTRIBUTIONS = [
     notice: "",
   },
   {
+    name: "Hanken Grotesk (chiffres de tout le site)",
+    licence: "SIL Open Font License 1.1",
+    notice: "The Hanken Grotesk Project Authors. Réduite aux dix chiffres.",
+  },
+  {
     name: "Bodoni Moda, Caveat Brush (titres du site, partie publique)",
     licence: "SIL Open Font License 1.1",
     notice:

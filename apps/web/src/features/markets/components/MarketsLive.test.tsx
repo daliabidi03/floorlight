@@ -48,7 +48,9 @@ describe("Cotations en direct (UI-06)", () => {
     expect(
       within(day).getByText("Volume de la séance").closest("div")?.querySelector("dd"),
     ).toHaveTextContent("non disponible");
-    expect(within(card).getByText("Simulé")).toBeInTheDocument();
+    // La nature du cours, une seule fois : à côté du prix, dans l'en-tête (ADR-115)
+    expect(within(await findHeaderQuote()).getByText("Simulé")).toBeInTheDocument();
+    expect(within(card).queryByText("Simulé")).not.toBeInTheDocument();
   });
 
   it("une action reçoit son volume et se met à jour en direct sur sa fiche", async () => {

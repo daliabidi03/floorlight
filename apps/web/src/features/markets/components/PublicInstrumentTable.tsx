@@ -63,6 +63,12 @@ export function PublicInstrumentTable({
   sort,
   onSortChange,
 }: PublicInstrumentTableProps) {
+  // Une page dont tous les cours sont réservés n'affiche pas deux colonnes de cadenas (ADR-115) ;
+  // triée par cours ou variation, elle les garde : le tri se change dans leur en-tête
+  const hasQuotes =
+    rows.some((row) => row.quote !== null) ||
+    sort?.column === "LAST_PRICE" ||
+    sort?.column === "DAY_CHANGE";
   return (
     <div className="relative overflow-x-auto">
       <table className="w-full text-sm">
@@ -72,30 +78,34 @@ export function PublicInstrumentTable({
             <th scope="col" aria-sort={ariaSortOf(sort, "NAME")} className="py-2 pr-4 font-medium">
               <SortHeader label="Instrument" column="NAME" sort={sort} onChange={onSortChange} />
             </th>
-            <th
-              scope="col"
-              aria-sort={ariaSortOf(sort, "LAST_PRICE")}
-              className="py-2 pr-4 text-right font-medium md:text-left"
-            >
-              <SortHeader
-                label="Dernier cours"
-                column="LAST_PRICE"
-                sort={sort}
-                onChange={onSortChange}
-              />
-            </th>
-            <th
-              scope="col"
-              aria-sort={ariaSortOf(sort, "DAY_CHANGE")}
-              className="hidden py-2 pr-4 font-medium md:table-cell"
-            >
-              <SortHeader
-                label="Variation"
-                column="DAY_CHANGE"
-                sort={sort}
-                onChange={onSortChange}
-              />
-            </th>
+            {hasQuotes && (
+              <>
+                <th
+                  scope="col"
+                  aria-sort={ariaSortOf(sort, "LAST_PRICE")}
+                  className="py-2 pr-4 text-right font-medium md:text-left"
+                >
+                  <SortHeader
+                    label="Dernier cours"
+                    column="LAST_PRICE"
+                    sort={sort}
+                    onChange={onSortChange}
+                  />
+                </th>
+                <th
+                  scope="col"
+                  aria-sort={ariaSortOf(sort, "DAY_CHANGE")}
+                  className="hidden py-2 pr-4 font-medium md:table-cell"
+                >
+                  <SortHeader
+                    label="Variation"
+                    column="DAY_CHANGE"
+                    sort={sort}
+                    onChange={onSortChange}
+                  />
+                </th>
+              </>
+            )}
             <th
               scope="col"
               aria-sort={ariaSortOf(sort, "MARKET")}
@@ -140,16 +150,20 @@ export function PublicInstrumentTable({
                     {!instrument.isTradable && <NonTradableBadge />}
                   </span>
                 </th>
-                <td className="py-3 pr-4 text-right md:text-left">
-                  <PriceCell row={row} />
-                </td>
-                <td className="hidden py-3 pr-4 md:table-cell">
-                  {quote === null ? (
-                    NO_VALUE
-                  ) : (
-                    <ChangeValue ratio={changeRatioOf(quote.price, quote.previousClose)} />
-                  )}
-                </td>
+                {hasQuotes && (
+                  <>
+                    <td className="py-3 pr-4 text-right md:text-left">
+                      <PriceCell row={row} />
+                    </td>
+                    <td className="hidden py-3 pr-4 md:table-cell">
+                      {quote === null ? (
+                        NO_VALUE
+                      ) : (
+                        <ChangeValue ratio={changeRatioOf(quote.price, quote.previousClose)} />
+                      )}
+                    </td>
+                  </>
+                )}
                 <td className="hidden py-3 pr-4 lg:table-cell">
                   <span className="flex flex-col items-start gap-1">
                     <span>{place?.name ?? instrument.marketCode}</span>

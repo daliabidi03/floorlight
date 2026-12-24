@@ -1,17 +1,10 @@
 // Polices du premier écran, préchargées avant le premier rendu (ADR-054, ADR-063 D3, ADR-064) :
-// - la partie publique écrit en Atkinson Hyperlegible, titres compris ; l'accueil y ajoute Bodoni
-//   Moda pour le mot FLOORLIGHT et Caveat Brush pour sa première phrase, les marchés, le design system, Découvrir et la leçon d'exemple la police mono
-//   de leurs chiffres
-//   (sur Découvrir, les nombres des filtres d'activités sont au premier écran : sans elle, leur
-//   largeur réservée en « ch » changeait à l'arrivée de la police, 14/11/2026) ;
-// - l'application écrit en Atkinson Hyperlegible, titres compris, et ses chiffres dans sa version
-//   à chasse fixe.
+// tout le site écrit en Atkinson Hyperlegible ; ses chiffres viennent de Hanken Grotesk, dont le zéro
+// n'est pas barré (ADR-115), préchargée là où le premier écran en montre.
 // Mêmes adresses que public/space-init.js. Une police préchargée sans servir ferait perdre de la
 // bande passante au premier écran, et la console du navigateur le signalerait.
 (function preloadFirstScreenFonts() {
-  var BODONI = "bodoni-moda-latin-normal.woff2";
-  var CAVEAT = "caveat-brush-french.woff2";
-  var MONO = "atkinson-hyperlegible-mono-latin-wght-normal.woff2";
+  var FIGURES = "hanken-grotesk-figures.woff2";
   var TEXT = "atkinson-hyperlegible-next-latin-wght-normal.woff2";
   var APP_PREFIXES = [
     "/dashboard",
@@ -33,7 +26,14 @@
     "/admin",
   ];
   var PUBLIC_FIGURE_PREFIXES = ["/markets", "/design"];
-  var PUBLIC_FIGURE_PATHS = ["/discover", "/learn/lecon-exemple"];
+  var PUBLIC_FIGURE_PATHS = [
+    "/",
+    "/about",
+    "/discover",
+    "/learn",
+    "/learn/lecon-exemple",
+    "/register",
+  ];
   var path = window.location.pathname;
   function startsWith(prefix) {
     return path === prefix || path.indexOf(prefix + "/") === 0;
@@ -46,11 +46,9 @@
   }
   var files = [TEXT];
   if (APP_PREFIXES.some(startsWith) || (hasSession && startsWith("/markets"))) {
-    files = [TEXT, MONO];
-  } else if (path === "/") {
-    files = [BODONI, TEXT, CAVEAT];
+    files = [TEXT, FIGURES];
   } else if (PUBLIC_FIGURE_PREFIXES.some(startsWith) || PUBLIC_FIGURE_PATHS.indexOf(path) >= 0) {
-    files = [TEXT, MONO];
+    files = [TEXT, FIGURES];
   }
   files.forEach(function addPreload(file) {
     var link = document.createElement("link");

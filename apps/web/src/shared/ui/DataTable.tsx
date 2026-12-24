@@ -1,4 +1,11 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronsUpDown,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+} from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
@@ -115,7 +122,7 @@ function compareValues(first: string | number, second: string | number): number 
 
 function SortIcon({ direction }: { direction: SortDirection | undefined }) {
   const Icon =
-    direction === "ascending" ? ArrowUp : direction === "descending" ? ArrowDown : ArrowUpDown;
+    direction === "ascending" ? ArrowUp : direction === "descending" ? ArrowDown : ChevronsUpDown;
   return <Icon size={14} aria-hidden="true" />;
 }
 

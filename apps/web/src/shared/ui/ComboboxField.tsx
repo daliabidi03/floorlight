@@ -126,7 +126,7 @@ export function ComboboxField({
           onKeyDown={onKeyDown}
           className={classNames(
             FIELD_CLASSES,
-            error === undefined ? "border-border" : "border-loss",
+            error === undefined ? "border-field-border" : "border-loss",
           )}
         />
         <ul

@@ -76,6 +76,15 @@ export function TradePage() {
     setPicked((current) => ({ symbol: next, count: (current?.count ?? 0) + 1 }));
   };
 
+  const ordersPanel = portfolio !== null && (
+    <OrdersPanel
+      portfolioName={portfolioName(portfolio.name)}
+      orders={orders.orders}
+      isLoading={orders.isLoading}
+      error={orders.error}
+      onRetry={orders.retry}
+    />
+  );
   const isReady = portfolios !== null && portfolio !== null && !catalogue.isLoading;
   return (
     // Sous les ordres, la hauteur d'une notification : la dernière ligne (et ses boutons Modifier,
@@ -168,12 +177,16 @@ export function TradePage() {
             <div className="flex min-w-0 flex-col gap-6 xl:col-span-7">
               {symbol === "" ? (
                 // Sans instrument choisi : le portefeuille actif plutôt qu'un graphique vide (EXT-243, A.2 n° 5)
-                <TraderStartPanel
-                  portfolio={portfolio}
-                  positions={positions ?? []}
-                  orders={orders.orders}
-                  onPick={pick}
-                />
+                // Les ordres le suivent, à côté du ticket : la colonne n'a plus de vide (ADR-115)
+                <>
+                  <TraderStartPanel
+                    portfolio={portfolio}
+                    positions={positions ?? []}
+                    orders={orders.orders}
+                    onPick={pick}
+                  />
+                  {ordersPanel}
+                </>
               ) : (
                 <>
                   <TradeChartPanel
@@ -188,13 +201,7 @@ export function TradePage() {
               )}
             </div>
           </div>
-          <OrdersPanel
-            portfolioName={portfolioName(portfolio.name)}
-            orders={orders.orders}
-            isLoading={orders.isLoading}
-            error={orders.error}
-            onRetry={orders.retry}
-          />
+          {symbol !== "" && ordersPanel}
         </>
       )}
     </div>

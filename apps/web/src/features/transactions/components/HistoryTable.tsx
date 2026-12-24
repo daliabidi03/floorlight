@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { SidePill } from "@/features/trading/components/SidePill";
@@ -171,7 +171,7 @@ export function HistoryTable({
           <tr>
             {columns.map((column) => {
               const isSorted = column.sort === sort;
-              const Icon = isSorted ? (isAscending ? ArrowUp : ArrowDown) : ArrowUpDown;
+              const Icon = isSorted ? (isAscending ? ArrowUp : ArrowDown) : ChevronsUpDown;
               return (
                 <th
                   key={column.key}

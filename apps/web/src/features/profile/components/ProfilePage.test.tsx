@@ -80,7 +80,7 @@ describe("Mon profil (NFR-04, SEC-01, SEC-05)", () => {
     await user.click(confirm);
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Floorlight" }),
+      await screen.findByRole("heading", { level: 1, name: "Voyez le risque avant d'acheter." }),
     ).toBeInTheDocument();
     expect(deletion).toHaveBeenCalledTimes(1);
   });

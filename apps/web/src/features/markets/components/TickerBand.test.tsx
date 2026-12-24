@@ -18,12 +18,10 @@ import { jsonResponse, renderAppAt } from "@/test/render";
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 
 /**
- * Le bandeau fait partie du cadre de l'application : il est sur chaque écran. Les tests ouvrent un
- * écran léger, l'historique sans transaction. Le bandeau rend ses cotations en priorité basse
- * (useDeferredValue), après le reste de l'écran : sur le tableau de bord, l'attente du test
- * mesurait d'abord le rendu de tous ses widgets, plus d'une seconde sur une machine chargée.
+ * Le bandeau n'est que sur le tableau de bord et les marchés (ADR-115) : les tests ouvrent le
+ * premier, sans portefeuille.
  */
-const SHELL_SCREEN = "/transactions";
+const SHELL_SCREEN = "/dashboard";
 const EMPTY_HISTORY = {
   "GET /api/v1/portfolios": () => jsonResponse(200, []),
   "GET /api/v1/executions": () =>

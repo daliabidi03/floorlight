@@ -221,8 +221,9 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     await renderAppAt("/markets/KO");
 
     const card = await screen.findByRole("region", { name: "Cotation" });
-    expect(await within(await findHeaderQuote()).findByText("91,62")).toBeInTheDocument();
-    expect(within(card).getByText("Réel différé")).toBeInTheDocument();
+    const header = await findHeaderQuote();
+    expect(await within(header).findByText("91,62")).toBeInTheDocument();
+    expect(within(header).getByText("Réel différé")).toBeInTheDocument();
     // 13:45 UTC = 14:45 à Tunis ; reçu à 14:00:01 UTC = 15:00:01. Yahoo ne publie pas le délai
     // du NYSE : l'écran le dit et donne l'heure du cours
     expect(card).toHaveTextContent("Mis à jour à 15:00:01");

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
@@ -56,7 +56,7 @@ interface AdminTableProps<Row> {
 const CHECKBOX = "size-5 accent-[var(--accent)]";
 
 function SortIcon({ direction }: { direction: TableSort["direction"] | null }) {
-  const Icon = direction === "ASC" ? ArrowUp : direction === "DESC" ? ArrowDown : ArrowUpDown;
+  const Icon = direction === "ASC" ? ArrowUp : direction === "DESC" ? ArrowDown : ChevronsUpDown;
   return <Icon size={14} aria-hidden="true" />;
 }
 

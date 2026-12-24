@@ -14,7 +14,7 @@ import {
   ClipboardCheck,
   Database,
   FileChartColumn,
-  FlaskConical,
+  Workflow,
   FolderSearch,
   Gamepad2,
   Gauge,
@@ -152,7 +152,7 @@ export const NAVIGATION: NavigationGroup[] = [
           "Bibliothèque de stratégies, constructeur sans code, comparaison des performances.",
         requirements: ["ANA-03", "ANA-04", "ANA-05"],
         phase: 5,
-        icon: FlaskConical,
+        icon: Workflow,
         permission: "strategy:run",
       },
       {

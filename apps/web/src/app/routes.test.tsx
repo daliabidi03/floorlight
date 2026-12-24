@@ -21,7 +21,9 @@ describe("navigation de l'application", () => {
   it("présente Floorlight sur la page d'accueil, l'avertissement NFR-10 dans le pied de page", async () => {
     await renderAppAt("/");
 
-    expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Voyez le risque avant d'acheter." }),
+    ).toBeInTheDocument();
     // Décision du 05/11/2026 (ADR-033 D8) : plus de bandeau au-dessus de l'accueil
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toHaveTextContent("aucun conseil en investissement");

@@ -9,6 +9,7 @@
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
   --color-hairline: var(--hairline);
+  --color-field-border: var(--field-border);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-accent: var(--accent);
@@ -43,7 +44,7 @@
   /* Polices : titres, interface, chiffres (docs/02 §3) */
   --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+  --font-mono: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
 
   /* Échelle typographique imposée : 12 · 14 · 16 · 20 · 24 · 32 · 44 px (et 28 px, `text-page`). Interlignes (ADR-054) :
      de l'air pour le texte courant, plus serrés pour les titres */
@@ -92,7 +93,7 @@
   filter: grayscale(1) contrast(1.05) brightness(0.85);
 }
 
-/* Chiffres et prix : police mono à chasse fixe, pour que les colonnes s'alignent */
+/* Chiffres et prix : la police du texte, à chasse fixe, pour que les colonnes s'alignent */
 @utility font-numeric {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -580,6 +581,7 @@
     --surface-2: #00523b;
     --border: #2f8268;
     --hairline: #2f8268;
+    --field-border: #8fcfb4;
     --accent: #b6f5d8;
     --button-primary: #ffffff;
     --button-primary-text: #004d37;

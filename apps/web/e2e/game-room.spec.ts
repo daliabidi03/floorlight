@@ -20,7 +20,7 @@ test.describe("Salle des jeux sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "salle-des-jeux");
     await page.goto("/academy");
-    await page.getByRole("main").getByRole("link", { name: "Salle des jeux" }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "Salle des jeux" }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: "Salle des jeux" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Jouer le niveau/ })).toHaveCount(1);
@@ -81,7 +81,7 @@ test.describe("Salle des jeux sur la plateforme démarrée", () => {
     expect(reportAxe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath("salle-des-jeux.png"), fullPage: true });
 
-    await page.getByRole("main").getByRole("link", { name: "Salle des jeux" }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "Salle des jeux" }).click();
     await expect(page.getByRole("button", { name: "Jouer le niveau 2 : La rumeur" })).toBeVisible();
     // Exact : « Rang 1 sur 205 » du résumé du classement contient aussi « 1 sur 20 » (EXT-239)
     await expect(page.getByText("1 sur 20", { exact: true })).toBeVisible();

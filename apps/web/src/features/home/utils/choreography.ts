@@ -15,14 +15,6 @@ export const ATOM_STAGGER_MS = { min: 40, max: 90 } as const;
 /** Part visible d'un élément pour qu'il apparaisse (un seul IntersectionObserver). */
 export const REVEAL_THRESHOLD = 0.12;
 
-/** Au-delà de cette progression, le bloc de texte de l'ouverture est effacé : il ne se tabule plus. */
-export const HERO_FADED_AT = 0.7;
-
-/** Largeur moyenne d'une capitale de Bodoni Moda, en em : sert à tenir le mot-logo sur une ligne. */
-const BODONI_AVERAGE_ADVANCE = 0.6;
-/** Part de la largeur de l'écran que le mot-logo peut occuper. */
-const WORDMARK_WIDTH_VW = 88;
-
 function clamp(value: number, low: number, high: number): number {
   return Math.min(Math.max(value, low), high);
 }
@@ -77,16 +69,6 @@ export function litRowCount(progress: number, rows: number = MARKET_ROWS): numbe
   return clamp(Math.floor(clamp(progress, 0, 1) * rows) + 1, 1, rows);
 }
 
-/**
- * Taille du mot-logo selon son nombre de caractères : jamais coupé, quelle que soit la largeur de
- * l'écran. Bodoni est large (environ 0,6 em par lettre) : une taille en vw qui convient à cinq
- * lettres déborderait avec dix.
- */
-export function wordmarkFontSize(text: string): string {
-  const width = text.length * BODONI_AVERAGE_ADVANCE;
-  return `min(clamp(3.5rem, 34vw, 20rem), calc(${String(WORDMARK_WIDTH_VW)}vw / ${width.toFixed(2)}))`;
-}
-
 /** Délai d'apparition d'un élément selon son rang parmi ses voisins (`--d`), en millisecondes. */
 export function atomDelay(index: number, stepMs: number = ATOM_STAGGER_MS.min): number {
   return Math.max(index, 0) * clamp(stepMs, ATOM_STAGGER_MS.min, ATOM_STAGGER_MS.max);
@@ -97,7 +79,7 @@ const SPACE_BEFORE_HIGH_PUNCTUATION = / ([:;?!»])/g;
 /** Seules les espaces ordinaires séparent deux mots : l'espace insécable les garde ensemble. */
 const BREAKING_SPACES = /[ \t\n]+/;
 
-/** Les règles de l'espace insécable du français, avec l'espace que Bodoni Moda dessine (U+00A0). */
+/** Les règles de l'espace insécable du français, avec l'espace insécable (U+00A0). */
 export function withFrenchSpacing(text: string): string {
   return text.replace(SPACE_BEFORE_HIGH_PUNCTUATION, "\u00a0$1");
 }

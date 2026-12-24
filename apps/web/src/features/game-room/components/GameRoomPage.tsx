@@ -1,7 +1,6 @@
-import { Gamepad2, GraduationCap, Trophy } from "lucide-react";
+import { Gamepad2, Trophy } from "lucide-react";
 import { useSearchParams } from "react-router";
 
-import { useCanOpen } from "@/features/auth/hooks/useCanOpen";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -27,7 +26,6 @@ const SKELETON_CHAPTERS = 2;
  * nature. En haut, ma progression ; à côté des chapitres, les règles et mon classement.
  */
 export function GameRoomPage() {
-  const canOpen = useCanOpen();
   const { room, isLoading, error, retry } = useGameRoom();
   const starting = useStartGameRun();
   // Le briefing du niveau choisi (EXT-152) vit dans l'adresse : « Niveau suivant » y mène aussi
@@ -65,16 +63,6 @@ export function GameRoomPage() {
             >
               Classement
             </ButtonLink>
-            {canOpen("/academy") && (
-              <ButtonLink
-                to="/academy"
-                variant="secondary"
-                size="sm"
-                icon={<GraduationCap size={16} aria-hidden="true" />}
-              >
-                Académie
-              </ButtonLink>
-            )}
           </div>
         }
       />

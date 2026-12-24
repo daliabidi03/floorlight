@@ -21,12 +21,7 @@ import { useIsOnScreen } from "@/shared/lib/use-is-on-screen";
 import { useUrlTab } from "@/shared/lib/use-url-tab";
 
 import { useInstrumentSheet } from "../hooks/useInstrumentSheet";
-import {
-  ASSET_CLASS_GLOSSARY_CODES,
-  ASSET_CLASS_LABELS,
-  SESSION_STATE_GLOSSARY_CODES,
-  SESSION_STATE_LABELS,
-} from "../utils/labels";
+import { ASSET_CLASS_GLOSSARY_CODES, ASSET_CLASS_LABELS } from "../utils/labels";
 import { instrumentTransitionName } from "../utils/view-transition";
 import { InstrumentBarQuote } from "./InstrumentBarQuote";
 import { InstrumentChartCard } from "./InstrumentChartCard";
@@ -226,13 +221,7 @@ export function InstrumentPage() {
                 </span>
               </h1>
               <InstrumentBarQuote instrument={sheet.instrument} isLarge />
-              <span className="inline-flex items-center gap-1">
-                <SessionStateBadge state={sheet.instrument.market.sessionState} />
-                <InfoBubble
-                  code={SESSION_STATE_GLOSSARY_CODES[sheet.instrument.market.sessionState]}
-                  label={SESSION_STATE_LABELS[sheet.instrument.market.sessionState]}
-                />
-              </span>
+              <SessionStateBadge state={sheet.instrument.market.sessionState} />
               {!sheet.instrument.isTradable && (
                 <span className="inline-flex items-center gap-1">
                   <NonTradableBadge />

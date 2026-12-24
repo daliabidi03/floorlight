@@ -2,7 +2,7 @@ import {
   BookOpen,
   Eye,
   FileText,
-  FlaskConical,
+  Gauge,
   type LucideIcon,
   Shield,
   Trophy,
@@ -57,7 +57,7 @@ export function quickActionsOf(
       ];
     case "ANALYST":
       return [
-        { label: "Lancer un stress test", to: "/stress-testing", icon: FlaskConical },
+        { label: "Lancer un stress test", to: "/stress-testing", icon: Gauge },
         { label: "Ouvrir l'actuariat", to: "/actuarial", icon: Shield },
       ];
     case "ADMIN":

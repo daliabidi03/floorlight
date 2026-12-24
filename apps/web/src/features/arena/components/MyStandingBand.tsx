@@ -9,7 +9,7 @@ import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 
 import { useLeaderboard } from "../hooks/useCompetitions";
-import { competitionPath } from "../utils/competition-text";
+import { competitionPath, standingCompetitionOf } from "../utils/competition-text";
 
 /** Les décimales du classement, les mêmes que son tableau (F-ARN-01). */
 const RATIO_DECIMALS = 2;
@@ -111,10 +111,6 @@ function RunningStanding({ competition }: { competition: CompetitionResponse }) 
  * sans concours en cours où il est inscrit.
  */
 export function MyStandingBand({ competitions }: { competitions: CompetitionResponse[] | null }) {
-  const running =
-    competitions?.find(
-      (competition) =>
-        !competition.isArchived && competition.status === "RUNNING" && competition.myEntry !== null,
-    ) ?? null;
+  const running = competitions === null ? null : standingCompetitionOf(competitions);
   return running === null ? null : <RunningStanding competition={running} />;
 }

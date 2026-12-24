@@ -264,11 +264,8 @@ describe("Académie : états, onglets et aide (EXT-239)", () => {
     ]) {
       expect(within(aside).getByRole("link", { name })).toHaveAttribute("href", href);
     }
-    // La Salle des jeux et l'Arène sont dans l'en-tête (EXT-239 § 4.2)
-    expect(within(screen.getByRole("main")).getByRole("link", { name: "Arène" })).toHaveAttribute(
-      "href",
-      "/arena",
-    );
+    // La Salle des jeux et l'Arène sont dans le menu, pas une seconde fois dans la page (ADR-115)
+    expect(within(screen.getByRole("main")).queryByRole("link", { name: "Arène" })).toBeNull();
   });
 });
 
@@ -279,8 +276,7 @@ describe("Académie selon le rôle (EXT-121)", () => {
 
   it("envoie l'apprenant à la Salle des jeux, pas le formateur, qui ne joue pas", async () => {
     openAcademy();
-    const page = await screen.findByRole("main");
-    expect(await within(page).findByRole("link", { name: "Salle des jeux" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Salle des jeux" })).toHaveAttribute(
       "href",
       "/game-room",
     );

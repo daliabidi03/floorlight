@@ -45,6 +45,21 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/*
+ * Les chiffres 0 à 9 (ADR-115) : Hanken Grotesk, dont le zéro n'est pas barré, sous le nom de la
+ * police du texte. Atkinson barre toujours son zéro, sans réglage pour l'éviter : « 100 005 » se
+ * lisait mal. Déclarée après elle, cette face sert seule ces dix signes, partout, graphiques compris.
+ * Fontsource 5.3.1, réduite aux dix chiffres (5 Ko), licence OFL-hanken-grotesk.txt.
+ */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/hanken-grotesk-figures.woff2") format("woff2-variations");
+  unicode-range: U+0030-0039;
+}
+
 /* --- Latin étendu : affichage « optional » ------------------------------------------------- */
 
 @font-face {

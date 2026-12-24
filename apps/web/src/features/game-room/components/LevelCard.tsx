@@ -93,7 +93,6 @@ function LockedLevelRow({
           {level.position}
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
-          {/* La bulle du résumé à côté du titre, pas sur une ligne à elle (EXT-243, jury) */}
           <div className="flex flex-wrap items-center gap-x-1.5">
             <h3 className="leading-snug font-medium text-text-muted">
               <span className="sr-only">Niveau {level.position} :</span> {level.title}
@@ -101,6 +100,7 @@ function LockedLevelRow({
             <BriefText
               title={level.title}
               text={level.summary}
+              hasHint={false}
               className="text-sm text-text-muted"
             />
           </div>
@@ -175,7 +175,6 @@ export function LevelCard({
           <p aria-hidden="true" className="font-numeric text-xs text-text-muted">
             Niveau {level.position}
           </p>
-          {/* La bulle du résumé à côté du titre, pas sur une ligne vide à elle (EXT-243, jury) */}
           <div className="flex flex-wrap items-center gap-x-1.5">
             <h3 className="leading-snug font-medium text-text">
               <span className="sr-only">Niveau {level.position} :</span> {level.title}
@@ -183,6 +182,7 @@ export function LevelCard({
             <BriefText
               title={level.title}
               text={level.summary}
+              hasHint={false}
               className="text-sm text-text-muted"
             />
           </div>

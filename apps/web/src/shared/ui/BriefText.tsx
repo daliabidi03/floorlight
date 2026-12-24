@@ -12,14 +12,20 @@ export function BriefText({
   text,
   title,
   className,
+  hasHint = true,
 }: {
   text: string;
   /** Le nom de l'élément, pour la bulle : « C'est quoi : <title> ». */
   title: string;
   className?: string;
+  /** Faux quand l'écran ouvert par l'élément commence par ce texte : pas de ⓘ répété à chaque ligne. */
+  hasHint?: boolean;
 }) {
   if (wordCount(text) <= BRIEF_MAX_WORDS) {
     return <span className={classNames("block", className)}>{text}</span>;
+  }
+  if (!hasHint) {
+    return null;
   }
   return (
     <span className="relative z-10 inline-flex">

@@ -48,12 +48,14 @@ export function InstrumentBarQuote({
       <LivePrice live={live} tickSize={instrument.tickSize} />
       <span className="text-xs text-text-muted">{priceUnitOf(instrument)}</span>
       <PriceChange quote={live.quote} />
-      <QuoteSourceMark
-        source={live.quote.source}
-        provider={instrument.quoteProvider}
-        platformSource={platformSource}
-        isCompact
-      />
+      {!isLarge && (
+        <QuoteSourceMark
+          source={live.quote.source}
+          provider={instrument.quoteProvider}
+          platformSource={platformSource}
+          isCompact
+        />
+      )}
       {/* L'heure et la source à côté du cours, sur l'en-tête de la fiche (audit de design) */}
       {isLarge && (
         <span className="inline-flex items-center gap-2 text-xs text-text-muted">

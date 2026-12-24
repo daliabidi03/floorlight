@@ -35,9 +35,11 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
     await renderAppAt("/portfolios");
 
     const disclosure = await screen.findByText("Analyse détaillée");
-    expect(screen.queryByRole("tab", { name: "Répartition" })).toBeNull();
+    // La répartition est visible sous les positions, pas dans un onglet (ADR-115)
+    expect(screen.getByRole("region", { name: "Répartition" })).toBeVisible();
+    expect(screen.queryByRole("tab", { name: "Risque" })).toBeNull();
     await userEvent.click(disclosure);
-    for (const name of ["Répartition", "Risque", "Transactions récentes"]) {
+    for (const name of ["Risque", "Transactions récentes"]) {
       expect(await screen.findByRole("tab", { name })).toBeVisible();
     }
   });

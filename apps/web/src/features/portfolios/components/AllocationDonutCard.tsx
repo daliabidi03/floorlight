@@ -55,14 +55,17 @@ export function AllocationDonutCard({
             totalLabel="Valeur totale"
             size={DONUT_SIZE}
           />
-          {/* L'exposition par devise : la même valeur totale, vue autrement */}
-          <AllocationBars
-            title="Par devise"
-            slices={allocation.byCurrency}
-            currency={currency}
-            labelOf={allocationCurrencyLabel}
-            isCash={() => false}
-          />
+          {/* L'exposition par devise : la même valeur totale, vue autrement ; une seule devise
+              n'apprend rien (100 %) */}
+          {allocation.byCurrency.length > 1 && (
+            <AllocationBars
+              title="Par devise"
+              slices={allocation.byCurrency}
+              currency={currency}
+              labelOf={allocationCurrencyLabel}
+              isCash={() => false}
+            />
+          )}
           {!allocation.isValuationComplete && (
             <p className="text-xs text-text-muted">
               Valeur estimée : un cours ou un taux manque, la position concernée compte pour ce

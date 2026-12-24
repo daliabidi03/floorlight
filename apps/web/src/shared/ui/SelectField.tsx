@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { type Ref, type SelectHTMLAttributes, useId } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
@@ -51,25 +52,32 @@ export function SelectField({
           </TermLabel>
         )}
       </span>
-      <select
-        id={id}
-        ref={ref}
-        aria-invalid={error === undefined ? undefined : true}
-        aria-describedby={error === undefined ? undefined : errorId}
-        // min-w-0 : une option très longue (ex. un fuseau horaire) n'élargit jamais la page
-        className={classNames(
-          FIELD_CLASSES,
-          "min-w-0",
-          error === undefined ? "border-border" : "border-loss",
-        )}
-        {...selectProps}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <div className="relative min-w-0">
+        <select
+          id={id}
+          ref={ref}
+          aria-invalid={error === undefined ? undefined : true}
+          aria-describedby={error === undefined ? undefined : errorId}
+          // min-w-0 : une option très longue (ex. un fuseau horaire) n'élargit jamais la page
+          className={classNames(
+            FIELD_CLASSES,
+            "min-w-0 cursor-pointer appearance-none truncate pr-10",
+            error === undefined ? "border-field-border" : "border-loss",
+          )}
+          {...selectProps}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          size={16}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-text-muted"
+        />
+      </div>
       {error !== undefined && (
         <p id={errorId} className="text-sm text-loss-text">
           {error}

@@ -8,9 +8,9 @@ import {
   FlaskConical,
   History,
   Landmark,
+  Layers,
   Lightbulb,
   Presentation,
-  Sparkles,
 } from "lucide-react";
 
 import type { GlossaryCode } from "@/shared/lib/glossary";
@@ -65,7 +65,7 @@ export const DATA_KIND_LABELS: Record<
   synthetic: {
     label: "Synthétique",
     glossaryCode: "synthetic-history",
-    Icon: Sparkles,
+    Icon: Layers,
   },
   replay: {
     label: "Rejeu",

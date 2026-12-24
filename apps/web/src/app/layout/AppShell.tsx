@@ -24,8 +24,8 @@ import { LiveDisclaimerBanner } from "./LiveDisclaimerBanner";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
-/** Les écrans où l'on suit des prix : la bande des cotations n'est que là (audit du 23/12/2026). */
-const TICKER_PATHS = ["/dashboard", "/markets", "/trade", "/portfolios", "/transactions"];
+/** Les écrans où l'on suit le marché : la bande des cotations n'est que là (ADR-115). */
+const TICKER_PATHS = ["/dashboard", "/markets"];
 
 /** Un téléphone : la navigation passe en bas de l'écran (docs/02 §7). */
 const PHONE_QUERY = "(max-width: 767px)";

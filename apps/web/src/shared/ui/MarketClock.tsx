@@ -99,11 +99,14 @@ export function MarketClock({
           Horloge des places · heure de {cityOf(timeZone)}
         </span>
         <span className="flex items-center gap-3">
-          <span>
-            <span className="font-numeric text-text">{openPlaces}</span>{" "}
-            {openPlaces > 1 ? "ouvertes" : "ouverte"} sur{" "}
-            <span className="font-numeric">{totalPlaces}</span>
-          </span>
+          {/* Repliable sur le tableau de bord, où la barre du haut donne déjà ce compte (ADR-115) */}
+          {!isCollapsible && (
+            <span>
+              <span className="font-numeric text-text">{openPlaces}</span>{" "}
+              {openPlaces > 1 ? "ouvertes" : "ouverte"} sur{" "}
+              <span className="font-numeric">{totalPlaces}</span>
+            </span>
+          )}
           {canCollapse && (
             <button
               type="button"

@@ -88,7 +88,7 @@ export function PublicMarketsPage() {
       />
 
       <p id="cours-reserves" className="max-w-3xl border-l-2 border-accent pl-4 text-sm">
-        <span className="text-text">Certains cours sont visibles après connexion.</span>{" "}
+        <span className="text-text">Connectez-vous pour voir tous les cours.</span>{" "}
         <Link
           to="/sources#cours-reserves"
           className="text-accent-text underline underline-offset-4"
@@ -118,7 +118,7 @@ export function PublicMarketsPage() {
               onChange={(event) => {
                 show({ ...query, text: event.target.value });
               }}
-              className="min-h-12 w-full rounded-field border border-border bg-surface-1 pr-3 pl-9 text-base text-text placeholder:text-text-muted"
+              className="min-h-12 w-full rounded-field border border-field-border bg-surface-1 pr-3 pl-9 text-base text-text placeholder:text-text-muted"
             />
           </label>
           <div className="min-w-0 flex-1">

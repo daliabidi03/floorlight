@@ -80,7 +80,7 @@ export function FilterPills<T extends string>({
           value={pill.value}
           aria-label={countedName(pill.label, pill.count)}
           className={classNames(
-            "inline-flex min-h-(--control-sm) shrink-0 items-center gap-2 rounded-field border border-border px-3 text-sm whitespace-nowrap text-text-muted transition-colors duration-[var(--duration-fast)] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=on]:border-text data-[state=on]:bg-text data-[state=on]:text-bg motion-reduce:transition-none",
+            "inline-flex min-h-(--control-sm) shrink-0 items-center gap-2 rounded-field border border-border px-3 text-sm whitespace-nowrap text-text-muted transition-colors duration-[var(--duration-fast)] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=on]:border-accent data-[state=on]:bg-accent data-[state=on]:text-accent-contrast motion-reduce:transition-none",
             isCompact && "xl:gap-1 xl:px-1.5 xl:text-xs",
           )}
         >
