@@ -24,7 +24,7 @@ export function RiskMethodNote({
       ? `aucun taux directeur n'est suivi pour le ${currency}, il compte pour 0 %.`
       : `${formatRate(risk.riskFreeRate, 2)}, taux directeur (${ZONE_NAMES[zone] ?? zone}, ${risk.riskFreeRatePeriod ?? ""})${riskFreeSource === undefined ? "" : `, source : ${riskFreeSource.name}`}.`;
   return (
-    <div className="mt-4 flex flex-col gap-1 text-xs text-text-muted">
+    <div className="mt-4 flex flex-col gap-2.5 text-xs text-text-muted">
       {risk.firstDay !== null && risk.lastDay !== null && (
         <p>
           <TermLabel label="Simulation historique" code="historical-simulation" /> :{" "}
