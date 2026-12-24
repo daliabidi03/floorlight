@@ -40,6 +40,7 @@ export function PlacementResult({ correction }: { correction: PlacementCorrectio
     return <Skeleton className="h-80 w-full max-w-3xl" />;
   }
   const { placement } = correction;
+  const rule = correction.blocks[0];
   const next = room === null ? null : nextLevelToPlay(room);
   const start =
     next ??
@@ -111,10 +112,12 @@ export function PlacementResult({ correction }: { correction: PlacementCorrectio
             );
           })}
         </ul>
-        <p className="text-sm text-text-muted">
-          Un chapitre est acquis avec 3 bonnes réponses sur 4. Le départ suit le dernier chapitre
-          acquis dans l&apos;ordre.
-        </p>
+        {rule !== undefined && (
+          <p className="text-sm text-text-muted">
+            Un chapitre est acquis avec {countOf(rule.required, "bonne réponse", "bonnes réponses")}{" "}
+            sur {rule.total}. Le départ suit le dernier chapitre acquis dans l&apos;ordre.
+          </p>
+        )}
       </section>
       <FoldedPanel title="Voir la correction">
         <PlacementAnswers answers={correction.answers} />

@@ -11,6 +11,7 @@ from sqlalchemy import Engine, text
 
 from app.domain.placement_questions import PLACEMENT_QUESTIONS
 from floorlight_auth.testing import TokenFactory
+from tests.integration.test_game_room_integration import FIRST_LEVEL, play_to_the_end
 
 ROUTE = "/api/v1/market/game-room"
 PLACEMENT = f"{ROUTE}/placement"
@@ -112,6 +113,25 @@ def test_the_start_level_is_played_at_once_and_the_next_one_waits(
     assert started.status_code == 201, started.text
     locked = api.post(f"{ROUTE}/levels/panique-bancaire/runs", headers=headers)
     assert locked.json()["code"] == "LEVEL_LOCKED"
+
+
+def test_a_player_who_already_passed_a_level_keeps_everything(
+    api: TestClient, player: Callable[[UUID], Headers]
+) -> None:
+    headers = player(uuid4())
+    run = api.post(f"{ROUTE}/levels/{FIRST_LEVEL}/runs", headers=headers).json()
+    play_to_the_end(api, headers, run["scenarioRunId"])
+    assert api.get(f"{ROUTE}/runs/{run['id']}", headers=headers).json()["status"] == "PASSED"
+    before = api.get(ROUTE, headers=headers).json()
+
+    # Aucune bonne réponse : le test donne le niveau 1, le niveau 2 déjà gagné reste ouvert
+    api.post(PLACEMENT, json=answer_up_to(api, headers, 0), headers=headers)
+
+    after = api.get(ROUTE, headers=headers).json()
+    assert after["placement"]["startLevelPosition"] == 1
+    assert after["chapters"] == before["chapters"]
+    assert after["totalScore"] == before["totalScore"] > 0
+    assert open_levels(api, headers) == [1, 2]
 
 
 def test_a_lower_second_result_never_lowers_the_start(
