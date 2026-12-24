@@ -12,7 +12,7 @@ export const OTHERS_KEY = "others";
  * vert-bleu (`--chart-3`), tout près du vert des gains et des pastilles « Prête », seulement à
  * partir de cinq parts ; le bleu foncé (`--chart-5`), proche du premier bleu, en dernier.
  */
-const CHART_COLORS = ["--chart-1", "--chart-2", "--chart-4", "--chart-6", "--chart-3", "--chart-5"];
+const CHART_COLORS = ["--chart-3", "--chart-1", "--chart-2", "--chart-4", "--chart-6", "--chart-5"];
 
 /**
  * La couleur d'une part d'après son rang dans l'anneau : la même dans l'anneau, sa légende, la

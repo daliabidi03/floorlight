@@ -41,7 +41,8 @@ const COMPACT_RING_PX = 180;
 const RING_WIDTH = 22;
 /** L'espace de surface entre deux parts (skill dataviz : 2 px). */
 const SLICE_GAP = 2;
-const COLORS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
+/** Le vert du thème d'abord ; la palette reste celle d'Okabe-Ito, lisible par les daltoniens. */
+const COLORS = ["--chart-3", "--chart-1", "--chart-2", "--chart-4", "--chart-5", "--chart-6"];
 
 function colorOf(rank: number): string {
   return `var(${COLORS[rank % COLORS.length] ?? "--chart-5"})`;

@@ -59,6 +59,9 @@ export function ModelComparison({
           ))}
         </tbody>
       </table>
+      <p className="pt-2 text-xs text-text-muted">
+        VaR : la perte dépassée un jour sur vingt. Diversification au-dessus de 1 : moins de risque.
+      </p>
     </div>
   );
 }

@@ -10,6 +10,7 @@ export const GLOSSARY_CODES = [
   "instrument",
   "symbol",
   "asset-class",
+  "etf",
   "equity",
   "bond",
   "commodity",
