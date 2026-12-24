@@ -20,14 +20,14 @@ function startingValue(value: number | null): string {
 }
 
 /**
- * Le texte des repères de lecture, le même pour chacun : dit une fois sous le tableau, pas à chaque
- * ligne (EXT-250) ; null si le serveur en distingue plusieurs.
+ * Le texte que plusieurs repères de lecture partagent : dit une fois sous le tableau, pas à chaque
+ * ligne (EXT-250) ; null quand aucun ne se répète.
  */
 function sharedReadingNote(thresholds: ThresholdResponse[]): string | null {
-  const texts = new Set(
-    thresholds.filter((item) => item.basis !== "REGULATORY").map((item) => item.basisText),
-  );
-  return texts.size === 1 ? ([...texts][0] ?? null) : null;
+  const texts = thresholds
+    .filter((item) => item.basis !== "REGULATORY")
+    .map((item) => item.basisText);
+  return texts.find((text, index) => texts.indexOf(text) !== index) ?? null;
 }
 
 /** Règle de la BCT (avec son lien) ou repère de lecture, puis la raison en une phrase (EXT-71). */

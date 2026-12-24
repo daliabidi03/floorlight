@@ -25,7 +25,8 @@ export function EmptyState({
     return (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-field border border-dashed border-border px-4 py-3">
         <Icon size={20} aria-hidden="true" className="shrink-0 text-text-muted" />
-        <div className="min-w-0 flex-1 text-sm">
+        {/* Une largeur minimale : sur téléphone, l'action passe à la ligne au lieu d'écraser le texte */}
+        <div className="min-w-48 flex-1 text-sm">
           <p className="font-medium text-text">{title}</p>
           <p className="text-text-muted">{description}</p>
         </div>
