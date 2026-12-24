@@ -35,7 +35,7 @@
 - Démonstration : exemple d'agent qui agit, stress test publié, titre de concours au mois de départ, comptes de test hors des listes. À charger avec `task seed`.
 - Nouveautés : concours privés avec un code et devoirs notés par les quiz (ADR-112) ; ordre depuis le graphique et huit ETF (ADR-113).
 
-- Plateforme réelle : le glossaire de l'accueil attend la bande du risque, la supervision ne bouge plus au téléphone, le parcours des totaux lit la notification d'ordre en une fois.
+- Plateforme réelle : le glossaire de l'accueil attend la bande du risque, la supervision ne bouge plus au téléphone, le parcours des totaux lit la notification d’ordre en une fois, le pouls des marchés ne relit plus des cours que le tableau de bord donne déjà (budget de 8 requêtes).
 
 **Prochaine étape** : reconstruire les services et relancer `task seed` pour voir les nouveautés.
 
