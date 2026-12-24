@@ -15,7 +15,7 @@ import { PositionZone } from "./PositionZone";
 import { RadarZone } from "./RadarZone";
 import { ZONE_PANEL } from "./zone-styles";
 
-/** Les indices du pouls, suivis en direct dès l'ouverture (une seule photo, puis le WebSocket). */
+/** Les indices du pouls, suivis en direct : leurs valeurs viennent du tableau de bord, puis du WebSocket. */
 const PULSE_SYMBOLS = ["CAC40", "SPX", "SX5E", "TUNINDEX"];
 /** L'Horloge des places avance d'une minute en une minute. */
 const CLOCK_TICK_MS = 60_000;
@@ -61,7 +61,7 @@ export function CommandCenterView({
 }) {
   const [search, setSearch] = useSearchParams();
   const { center, isLoading, problem, retry } = useCommandCenter(search.get("portfolio"));
-  useQuoteSubscriptions(PULSE_SYMBOLS);
+  useQuoteSubscriptions(PULSE_SYMBOLS, { withSnapshot: false });
   const now = useNow(CLOCK_TICK_MS);
   const timeZone = usePreferencesStore((state) => state.timezone);
   const isLearner = role === "TRADER";

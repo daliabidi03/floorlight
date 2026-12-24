@@ -25,17 +25,16 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
   }, testInfo) => {
     const consoleProblems = collectConsoleProblems(page);
     await openAdminSession(page);
+    // Le tableau de bord de l'administrateur lit la même route : on le quitte d'abord, pour que la
+    // réponse attendue soit bien celle de la page des statistiques
+    await page.goto("about:blank");
     const statistics = page.waitForResponse(
       (response) => new URL(response.url()).pathname === "/api/v1/admin/statistics",
-    );
-    // Le corps se lit dès son arrivée : plus tard, le navigateur a pu le libérer
-    const firstBody = statistics.then(
-      async (response) => (await response.json()) as { closedUntil: string },
     );
     await page.goto("/admin/statistics");
 
     // Les vues des jours clos ont été rafraîchies au démarrage de core-api (REFRESH CONCURRENTLY)
-    const body = await firstBody;
+    const body = (await (await statistics).json()) as { closedUntil: string };
     const startOfTodayUtc = new Date();
     startOfTodayUtc.setUTCHours(0, 0, 0, 0);
     // Puis dès qu'un jour UTC s'est clos (DailyStatisticsRefresh vérifie toutes les cinq minutes,
