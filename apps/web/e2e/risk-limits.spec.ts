@@ -55,8 +55,6 @@ test.describe("limites de risque sur la plateforme démarrée", () => {
   test("un ordre concentré est signalé, un ordre trop concentré bloqué, puis permis quand le client relève son seuil", async ({
     page,
   }, testInfo) => {
-    // Parcours long (compte neuf, plusieurs écrans, audit d'accessibilité) : 34 s sur la CI
-    test.setTimeout(60_000);
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "limites");
     await page
