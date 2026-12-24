@@ -76,12 +76,24 @@ export function allowedLossRangeOf(
   return { min: Math.min(...losses), max: Math.max(...losses) };
 }
 
-/** Le niveau à jouer ensuite : le premier, dans l'ordre, ouvert et pas encore réussi. */
+/**
+ * Le niveau à jouer ensuite : le premier, dans l'ordre, ouvert et pas encore réussi, à partir du
+ * départ donné par le test de niveau (EXT-249) ; une fois la suite finie, ceux d'avant le départ.
+ */
 export function nextLevelToPlay(room: GameRoomResponse): GameLevelResponse | null {
+  const start = room.placement?.startLevelPosition ?? 1;
+  const playable = room.chapters
+    .flatMap((chapter) => chapter.levels)
+    .filter((level) => level.isOpen && !level.isPassed);
+  return playable.find((level) => level.position >= start) ?? playable[0] ?? null;
+}
+
+/** Un joueur qui n'a encore rien joué ni passé le test (EXT-249) : on le lui propose d'abord. */
+export function isNewPlayer(room: GameRoomResponse): boolean {
   return (
-    room.chapters
-      .flatMap((chapter) => chapter.levels)
-      .find((level) => level.isOpen && !level.isPassed) ?? null
+    !room.isTester &&
+    (room.placement ?? null) === null &&
+    room.chapters.every((chapter) => chapter.levels.every((level) => level.attempts === 0))
   );
 }
 

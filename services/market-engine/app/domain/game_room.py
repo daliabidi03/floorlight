@@ -119,12 +119,16 @@ def outcome_of(debrief: Debrief, level: Level) -> LevelOutcome:
     )
 
 
-def unlocked_levels(levels: Sequence[Level], passed: set[str]) -> set[str]:
-    """Le premier niveau est ouvert ; chaque niveau réussi ouvre le suivant, dans l'ordre."""
+def unlocked_levels(
+    levels: Sequence[Level], passed: set[str], start_position: int | None = None
+) -> set[str]:
+    """Le premier niveau est ouvert ; chaque niveau réussi ouvre le suivant, dans l'ordre. Le test
+    de niveau (EXT-249) ouvre en plus tous les niveaux jusqu'à celui du départ."""
     ordered = sorted(levels, key=lambda level: level.position)
     opened: set[str] = set()
     for index, level in enumerate(ordered):
-        if index == 0 or ordered[index - 1].code in passed:
+        is_before_start = start_position is not None and level.position <= start_position
+        if index == 0 or is_before_start or ordered[index - 1].code in passed:
             opened.add(level.code)
     return opened
 

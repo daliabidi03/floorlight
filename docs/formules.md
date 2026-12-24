@@ -272,6 +272,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-GAM-06 | Ce que décident les stratégies | EXT-39 | `game_tools.py::strategy_advice` | `test_game_tools.py` | ✅ |
 | F-GAM-07 | Ce que choisit l'agent (Q-learning) | EXT-39 | `game_tools.py::train_agent` | `test_game_tools.py` | ✅ |
 | F-GAM-08 | Durée choisie d'une partie : séances et rythme de l'horloge | EXT-153 | `market-engine/app/domain/game_session.py::sessions_for`, `seconds_per_session` | `test_game_session.py`, `test_game_room_integration.py` | ✅ |
+| F-GAM-09 | Niveau de départ donné par le test | EXT-249 | `market-engine/app/domain/placement.py::start_chapter_of`, `start_level_of` | `test_placement.py`, `test_placement_integration.py` | ✅ |
 
 ## Marché (F-MKT)
 
@@ -2833,6 +2834,14 @@ Prix d'une obligation au coupon de 5 %, à deux ans, sur une courbe plate à 5 %
 - **Exemple calculé à la main :** deux phases de 5 séances ($n_0 = 10$). 30 minutes : $10 \times 30 / 15 = $ **20 séances**, 10 par phase. 25 minutes : $16{,}7 \to$ **17**. 40 séances en 30 minutes : une toutes les **45 s**.
 - **Implémentation :** `market-engine app/domain/game_session.py` (`sessions_for`, `with_duration`, `seconds_per_session`), `services/game_room_service.py::start`
 - **Test :** `test_game_session.py`, `test_a_longer_game_has_more_sessions_and_a_clock_that_ends_on_time`
+
+### F-GAM-09 — Le niveau de départ donné par le test
+
+**Définition.** Seize questions, quatre par bloc ; le bloc k vérifie les notions du chapitre k, de 1 à 4. Un bloc est validé avec 3 bonnes réponses sur 4 ; « Je ne sais pas » compte comme une réponse fausse. Départ de l'essai : 1 + le nombre de blocs validés sans interruption depuis le premier. Le départ du joueur est le meilleur de ses essais depuis sa dernière remise à zéro : le premier niveau activé de ce chapitre. Tous les niveaux jusqu'à lui sont ouverts, sans être réussis ni notés.
+
+**Exemple à la main.** 4, 3, 2 et 4 bonnes réponses : blocs 1 et 2 validés, bloc 3 manqué, le bloc 4 ne compte pas ; départ au chapitre 3, niveau 8. Répondre au hasard à quatre questions de quatre choix valide un bloc avec une probabilité de 4 × 0,25³ × 0,75 + 0,25⁴ = 5,1 %.
+
+**Unité :** un chapitre, de 1 à 5. **Source :** seuil choisi par l'équipe, à valider par l'encadrant (ADR-118 D2). **Test :** `test_placement.py`, `test_placement_integration.py`.
 
 ---
 

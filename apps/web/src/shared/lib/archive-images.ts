@@ -171,6 +171,7 @@ export const PAGE_IMAGES: Record<string, ArchiveSlug> = {
   "/academy/learners": "salle-de-lecture",
   "/academy/learners/:userId": "salle-de-lecture",
   "/game-room": "parquet-toronto-1937",
+  "/game-room/placement": "parquet-toronto-1937",
   "/game-room/runs/:gameRunId": "parquet-toronto-1937",
   "/arena": "joueurs-d-echecs",
   "/arena/competitions/:competitionId": "joueurs-d-echecs",

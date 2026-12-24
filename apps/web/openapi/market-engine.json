@@ -15053,6 +15053,394 @@
         }
       }
     },
+    "/api/v1/market/game-room/placement": {
+      "get": {
+        "tags": [
+          "Salle des jeux"
+        ],
+        "summary": "Le test de niveau : ses questions, mon départ actuel, et quand le repasser",
+        "operationId": "getPlacementTest",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementTestResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Salle des jeux"
+        ],
+        "summary": "Envoyer mes réponses : la correction, et le niveau où commencer",
+        "operationId": "submitPlacementTest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitPlacementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementCorrectionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/market/admin/game-room/levels": {
       "get": {
         "tags": [
@@ -26301,6 +26689,44 @@
         ],
         "title": "GamePlaceResponse"
       },
+      "GamePlacementResponse": {
+        "properties": {
+          "startChapter": {
+            "type": "integer",
+            "title": "Startchapter"
+          },
+          "startLevelCode": {
+            "type": "string",
+            "title": "Startlevelcode",
+            "examples": [
+              "la-bulle"
+            ]
+          },
+          "startLevelPosition": {
+            "type": "integer",
+            "title": "Startlevelposition"
+          },
+          "startLevelTitle": {
+            "type": "string",
+            "title": "Startleveltitle"
+          },
+          "takenAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Takenat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "startChapter",
+          "startLevelCode",
+          "startLevelPosition",
+          "startLevelTitle",
+          "takenAt"
+        ],
+        "title": "GamePlacementResponse",
+        "description": "Où le test de niveau fait commencer (EXT-249) ; les niveaux d'avant restent à jouer."
+      },
       "GameRoomResponse": {
         "properties": {
           "chapters": {
@@ -26327,6 +26753,17 @@
             "type": "boolean",
             "title": "Istester",
             "description": "Un administrateur qui teste (EXT-47) : tout est ouvert, rien n'est classé"
+          },
+          "placement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GamePlacementResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Le départ donné par le test de niveau ; aucun s'il n'est pas passé"
           },
           "disclaimer": {
             "type": "string",
@@ -32228,6 +32665,265 @@
         ],
         "title": "PlaceRegistryResponse"
       },
+      "PlacementAnswerRequest": {
+        "properties": {
+          "questionCode": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Questioncode"
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMaximum": 4.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice",
+            "description": "Le rang du choix ; vide : « Je ne sais pas »"
+          }
+        },
+        "type": "object",
+        "required": [
+          "questionCode",
+          "choice"
+        ],
+        "title": "PlacementAnswerRequest"
+      },
+      "PlacementAnswerResponse": {
+        "properties": {
+          "questionCode": {
+            "type": "string",
+            "title": "Questioncode"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Choices"
+          },
+          "chosenIndex": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosenindex",
+            "description": "Vide : « Je ne sais pas »"
+          },
+          "answerIndex": {
+            "type": "integer",
+            "title": "Answerindex"
+          },
+          "isCorrect": {
+            "type": "boolean",
+            "title": "Iscorrect"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "questionCode",
+          "prompt",
+          "choices",
+          "chosenIndex",
+          "answerIndex",
+          "isCorrect",
+          "explanation"
+        ],
+        "title": "PlacementAnswerResponse"
+      },
+      "PlacementBlockResponse": {
+        "properties": {
+          "chapter": {
+            "type": "integer",
+            "title": "Chapter"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "correct": {
+            "type": "integer",
+            "title": "Correct"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "required": {
+            "type": "integer",
+            "title": "Required"
+          },
+          "isValidated": {
+            "type": "boolean",
+            "title": "Isvalidated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chapter",
+          "title",
+          "correct",
+          "total",
+          "required",
+          "isValidated"
+        ],
+        "title": "PlacementBlockResponse"
+      },
+      "PlacementCorrectionResponse": {
+        "properties": {
+          "correctCount": {
+            "type": "integer",
+            "title": "Correctcount"
+          },
+          "questionCount": {
+            "type": "integer",
+            "title": "Questioncount"
+          },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementBlockResponse"
+            },
+            "type": "array",
+            "title": "Blocks"
+          },
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementAnswerResponse"
+            },
+            "type": "array",
+            "title": "Answers"
+          },
+          "attemptChapter": {
+            "type": "integer",
+            "title": "Attemptchapter",
+            "description": "Le chapitre de départ donné par cet essai seul"
+          },
+          "placement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GamePlacementResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Le départ qui compte : le meilleur essai"
+          },
+          "nextAttemptAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextattemptat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "correctCount",
+          "questionCount",
+          "blocks",
+          "answers",
+          "attemptChapter",
+          "placement",
+          "nextAttemptAt"
+        ],
+        "title": "PlacementCorrectionResponse"
+      },
+      "PlacementQuestionResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "une-action"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Choices"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "prompt",
+          "choices"
+        ],
+        "title": "PlacementQuestionResponse"
+      },
+      "PlacementTestResponse": {
+        "properties": {
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementQuestionResponse"
+            },
+            "type": "array",
+            "title": "Questions",
+            "description": "Les questions de cet essai ; aucune tant que le délai court"
+          },
+          "placement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GamePlacementResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mon départ actuel, s'il existe"
+          },
+          "nextAttemptAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextattemptat",
+            "description": "Quand repasser le test ; vide s'il peut se passer maintenant"
+          }
+        },
+        "type": "object",
+        "required": [
+          "questions",
+          "placement",
+          "nextAttemptAt"
+        ],
+        "title": "PlacementTestResponse"
+      },
       "PlatformPulseResponse": {
         "properties": {
           "quotesPerSecond": {
@@ -36552,6 +37248,24 @@
           "createdAt"
         ],
         "title": "StudySummaryResponse"
+      },
+      "SubmitPlacementRequest": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementAnswerRequest"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Answers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answers"
+        ],
+        "title": "SubmitPlacementRequest"
       },
       "TemplateParameterResponse": {
         "properties": {
