@@ -69,7 +69,7 @@ function sectionHeights(page: Page): Promise<Record<string, number>> {
 }
 
 test.describe("page d'accueil scroll-chorégraphiée", () => {
-  test("l'accueil ne lit jamais le référentiel des sources, ni au départ ni au défilement", async ({
+  test("l'accueil ne lit le référentiel des sources qu'à l'approche du pied de page", async ({
     page,
   }) => {
     test.skip(!isAgainstRunningStack, "Vérifie les lectures sur la pile réelle.");
@@ -85,9 +85,10 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     await page.waitForLoadState("networkidle");
     expect(requests).toHaveLength(0);
 
+    // Le pied de page liste les sources officielles : une seule lecture, quand il approche
     await scrollThrough(page);
     await page.waitForLoadState("networkidle");
-    expect(requests.filter(isSources)).toHaveLength(0);
+    await expect.poll(() => requests.filter(isSources).length).toBe(1);
   });
 
   test.describe.configure({ timeout: WHOLE_PAGE_TIMEOUT_MS });
