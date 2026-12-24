@@ -16,7 +16,7 @@ from app.domain.game_tools import (
     StrategyAdvice,
 )
 from app.schemas.catalogue import CamelModel
-from app.services.game_room_service import GameOverview, GameRunView, GameTools
+from app.services.game_room_service import GameOverview, GamePlacement, GameRunView, GameTools
 
 DISCLAIMER = "Simulation éducative — pas un conseil en investissement."
 TOOLS_METHOD = (
@@ -85,6 +85,16 @@ class GameChapterResponse(CamelModel):
     levels: list[GameLevelResponse]
 
 
+class GamePlacementResponse(CamelModel):
+    """Où le test de niveau fait commencer (EXT-249) ; les niveaux d'avant restent à jouer."""
+
+    start_chapter: int
+    start_level_code: str = Field(examples=["la-bulle"])
+    start_level_position: int
+    start_level_title: str
+    taken_at: datetime
+
+
 class GameRoomResponse(CamelModel):
     chapters: list[GameChapterResponse]
     total_score: int = Field(description="Le meilleur score de chaque niveau réussi, additionnés")
@@ -92,6 +102,10 @@ class GameRoomResponse(CamelModel):
     level_count: int
     is_tester: bool = Field(
         description="Un administrateur qui teste (EXT-47) : tout est ouvert, rien n'est classé"
+    )
+    placement: GamePlacementResponse | None = Field(
+        default=None,
+        description="Le départ donné par le test de niveau ; aucun s'il n'est pas passé",
     )
     disclaimer: str = DISCLAIMER
 
@@ -155,6 +169,18 @@ def _level_response(
     }
 
 
+def to_game_placement_response(placement: GamePlacement | None) -> GamePlacementResponse | None:
+    if placement is None:
+        return None
+    return GamePlacementResponse(
+        start_chapter=placement.start_chapter,
+        start_level_code=placement.start_level.code,
+        start_level_position=placement.start_level.position,
+        start_level_title=placement.start_level_title,
+        taken_at=placement.taken_at,
+    )
+
+
 def to_game_room_response(overview: GameOverview) -> GameRoomResponse:
     chapters = [
         GameChapterResponse(
@@ -203,6 +229,7 @@ def to_game_room_response(overview: GameOverview) -> GameRoomResponse:
         passed_levels=sum(1 for item in overview.levels if item.is_passed),
         level_count=len(overview.levels),
         is_tester=overview.is_tester,
+        placement=to_game_placement_response(overview.placement),
     )
 
 

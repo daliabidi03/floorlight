@@ -56,6 +56,8 @@ from app.services.pairs_backtest_repository import PairsBacktestRepository
 from app.services.pairs_backtest_service import PairsBacktestService
 from app.services.performance_service import PerformanceService
 from app.services.period_statistics_repository import PeriodStatisticsRepository
+from app.services.placement_repository import PlacementRepository
+from app.services.placement_service import PlacementService
 from app.services.platform_pulse import PlatformPulseReader
 from app.services.price_move_service import PriceMoveService
 from app.services.public_catalogue_service import PublicCatalogueService
@@ -380,7 +382,17 @@ def get_game_room_service(
     scenarios: Annotated[ScenarioService, Depends(get_scenario_service)],
     clock: Annotated[Callable[[], datetime], Depends(get_clock)],
 ) -> GameRoomService:
-    return GameRoomService(GameRoomRepository(engine), scenarios, clock)
+    return GameRoomService(
+        GameRoomRepository(engine), scenarios, PlacementRepository(engine), clock
+    )
+
+
+def get_placement_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    game_room: Annotated[GameRoomService, Depends(get_game_room_service)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> PlacementService:
+    return PlacementService(PlacementRepository(engine), game_room, clock)
 
 
 def get_game_room_admin_service(
@@ -508,6 +520,7 @@ StrategyStudies = Annotated[StrategyStudyService, Depends(get_strategy_study_ser
 PairsBacktests = Annotated[PairsBacktestService, Depends(get_pairs_backtest_service)]
 Scenarios = Annotated[ScenarioService, Depends(get_scenario_service)]
 GameRoom = Annotated[GameRoomService, Depends(get_game_room_service)]
+Placement = Annotated[PlacementService, Depends(get_placement_service)]
 GameRoomAdmin = Annotated[GameRoomAdministration, Depends(get_game_room_admin_service)]
 ScenarioAdmin = Annotated[ScenarioAdminService, Depends(get_scenario_admin_service)]
 

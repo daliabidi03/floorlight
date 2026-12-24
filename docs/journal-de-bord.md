@@ -5,6 +5,19 @@
 
 ---
 
+## 24/12/2026 — EXT-249, test de niveau de la Salle des jeux
+
+**Fait**
+- Seize questions tirées de vingt-quatre, corrigées par le serveur ; le joueur commence au chapitre qui suit ses acquis (ADR-118, F-GAM-09).
+- Proposé à un nouveau joueur dans la Salle des jeux, facultatif ; à qui a déjà joué, un simple lien.
+- Migration 0057, essayée sur une copie de la base ; aucune partie ni aucun score modifié.
+
+**Prochaine étape** : suites complètes dans la CI, puis parcours sur la plateforme réelle.
+
+**Problèmes ouverts** : seuil de 3 bonnes réponses sur 4 à valider par l'encadrant.
+
+---
+
 ## 24/12/2026 — EXT-246, typographie, champs, mise en page et icônes
 
 **Fait**
