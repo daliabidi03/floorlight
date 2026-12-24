@@ -93,10 +93,12 @@ export function MarketsCatalogue({
               <Skeleton isInline className="h-4 w-28" />
             ) : (
               // L'espace fine insécable de fr-FR n'a presque pas de largeur : l'espace insécable se voit
-              `${formatNumber(String(pages.totalCount), 0)} ${pages.totalCount > 1 ? "instruments" : "instrument"}`.replaceAll(
-                "\u202f",
-                "\u00a0",
-              )
+              <span>
+                {`${formatNumber(String(pages.totalCount), 0)} ${pages.totalCount > 1 ? "instruments" : "instrument"}`.replaceAll(
+                  "\u202f",
+                  "\u00a0",
+                )}
+              </span>
             )}
             {!pages.isLoading && realShare !== null && (
               <span> · {formatRate(realShare, 1)} de valeurs réelles</span>

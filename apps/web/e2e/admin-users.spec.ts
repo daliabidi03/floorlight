@@ -40,7 +40,9 @@ test.describe("gestion des utilisateurs sur la plateforme démarrée", () => {
 
       // Le premier client : déconnecté de partout, puis un lien de réinitialisation par e-mail
       await search.fill(firstEmail);
-      await rowOf(firstEmail).getByRole("button", { name: "Parcours gestion-un" }).click();
+      await rowOf(firstEmail)
+        .getByRole("button", { name: /^Parcours gestion-un/ })
+        .click();
       const panel = page.getByRole("dialog");
       await panel.getByRole("button", { name: "Déconnecter partout" }).click();
       await expect(
@@ -96,7 +98,9 @@ test.describe("gestion des utilisateurs sur la plateforme démarrée", () => {
 
       // Le second supprimé, après la recopie de son adresse : il disparaît de la liste
       await search.fill(secondEmail);
-      await rowOf(secondEmail).getByRole("button", { name: "Parcours gestion-deux" }).click();
+      await rowOf(secondEmail)
+        .getByRole("button", { name: /^Parcours gestion-deux/ })
+        .click();
       await panel.getByRole("button", { name: "Supprimer le compte…" }).click();
       const confirm = page.getByRole("dialog", {
         name: "Supprimer le compte de Parcours gestion-deux ?",

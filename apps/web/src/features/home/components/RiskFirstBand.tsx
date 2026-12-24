@@ -52,7 +52,7 @@ export function RiskFirstBand() {
               <h3 id="home-risk-demo" className="d-column__title">
                 Combien d'actions achetez-vous ?
               </h3>
-              <DataBadge kind="simulated" />
+              <DataBadge kind="simulated" loadsDefinition={isNear} />
             </div>
             <div role="group" aria-labelledby="home-risk-demo" className="d-risk__choices">
               {RISK_QUANTITIES.map((choice) => (
