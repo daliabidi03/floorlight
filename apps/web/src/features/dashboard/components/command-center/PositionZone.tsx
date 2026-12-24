@@ -137,8 +137,24 @@ function ExposureBar({ active }: { active: ActivePortfolioResponse }) {
   const investedShare = invested.reduce((sum, share) => sum + Number(share.share), 0);
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex justify-between text-xs text-text-muted">
-        <span>Exposition</span>
+      {/* La légende sur la ligne du libellé : les trois blocs tiennent dans 1 440 × 900 (EXT-246) */}
+      <div className="flex flex-wrap justify-between gap-x-3 text-xs text-text-muted">
+        <div className="flex flex-wrap gap-x-3">
+          <span>Exposition</span>
+          <ul className="flex flex-wrap gap-x-2 gap-y-0.5">
+            {invested.map((share) => (
+              <li key={share.assetClass} className="inline-flex items-center gap-1">
+                <span
+                  aria-hidden="true"
+                  className="inline-block size-2.5 rounded-[2px]"
+                  style={{ background: rayColorOf(share.assetClass) }}
+                />
+                {ASSET_CLASS_LABELS[share.assetClass as keyof typeof ASSET_CLASS_LABELS].plural}{" "}
+                <span className="font-numeric">{formatRate(Number(share.share), 0)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
         <span>
           <span className="font-numeric text-text">{formatRate(investedShare, 0)}</span> investi
         </span>
@@ -157,19 +173,6 @@ function ExposureBar({ active }: { active: ActivePortfolioResponse }) {
           />
         ))}
       </div>
-      <ul className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-text-muted">
-        {invested.map((share) => (
-          <li key={share.assetClass} className="inline-flex items-center gap-1">
-            <span
-              aria-hidden="true"
-              className="inline-block size-2.5 rounded-[2px]"
-              style={{ background: rayColorOf(share.assetClass) }}
-            />
-            {ASSET_CLASS_LABELS[share.assetClass as keyof typeof ASSET_CLASS_LABELS].plural}{" "}
-            <span className="font-numeric">{formatRate(Number(share.share), 0)}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
