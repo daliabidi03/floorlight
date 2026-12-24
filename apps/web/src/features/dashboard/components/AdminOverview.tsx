@@ -46,7 +46,7 @@ export function AdminOverview() {
                 {countOf(accounts.createdRecently, "nouveau compte", "nouveaux comptes")}
               </Link>
               {/* Sans la démonstration ni les comptes d'essai (EXT-242) */}
-              {` réels ces ${String(accounts.windowDays)} derniers jours.`}
+              {` en ${String(accounts.windowDays)} jours`}
             </p>
           </>
         )}
@@ -57,7 +57,7 @@ export function AdminOverview() {
           <Skeleton className="h-36 w-full" />
         )}
       </Card>
-      <Card title="Que vient-il de se passer ?">
+      <Card title="Événements">
         {audit !== null && (
           <>
             <ul className="flex flex-col divide-y divide-border">
@@ -74,7 +74,7 @@ export function AdminOverview() {
               to="/admin/audit-log"
               className="mt-3 inline-block text-sm text-text underline underline-offset-2"
             >
-              Journal complet
+              Journal
             </Link>
           </>
         )}
@@ -83,12 +83,10 @@ export function AdminOverview() {
         )}
         {audit === null && overview.auditError === null && <Skeleton className="h-36 w-full" />}
       </Card>
-      <Card title="Dali répond-il ?">
+      <Card title="Dali">
         {dali !== null && (
           <>
-            {!dali.isModelEnabled && (
-              <p className="text-sm text-text">Aucun modèle : moteur du site.</p>
-            )}
+            {!dali.isModelEnabled && <p className="text-sm text-text">Moteur interne.</p>}
             <ul className="flex flex-col divide-y divide-border">
               {dali.models.map((model) => (
                 <li

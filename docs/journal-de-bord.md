@@ -22,7 +22,7 @@
 
 **Prochaine étape** : relire la demande de fusion ; reconstruire les services et relancer `task seed` pour voir les nouveautés.
 
-**Problèmes ouverts** : captures de référence e2e à refaire avec la nouvelle palette. `DaliPageButton`, `RevealStage` et `RevealVideo` ne servent plus : à supprimer avec accord.
+**Problèmes ouverts** : captures de référence Linux à prendre dans la CI ; parcours de la plateforme réelle à lancer. `DaliPageButton`, `RevealStage` et `RevealVideo` ne servent plus : à supprimer avec accord.
 
 ---
 

@@ -164,7 +164,8 @@ export function DashboardPage() {
       {/* Au Command Center, la bande d'état le dit déjà, avant les marchés */}
       {isDetailed && <AdminBriefing />}
       <AdminOverview />
-      <RolePreviewLinks />
+      {/* Au Command Center, « Aperçu par rôle » est déjà dans l'en-tête */}
+      {isDetailed && <RolePreviewLinks />}
     </>
   ) : role === "INSTRUCTOR" ? (
     <InstructorDashboard />

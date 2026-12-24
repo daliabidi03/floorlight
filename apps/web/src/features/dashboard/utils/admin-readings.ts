@@ -52,7 +52,7 @@ function servicesReading(supervision: SupervisionResponse | null): AdminReading 
   return {
     key: "services",
     // Le gateway compris : la page Supervision montre les 4 services derrière lui (EXT-243, jury)
-    label: "Services et gateway",
+    label: "Services",
     value:
       services.length === 0 ? NOT_KNOWN : `${services.length - down.length}/${services.length}`,
     detail:
@@ -83,7 +83,7 @@ function clientsReading(statistics: StatisticsResponse | null): AdminReading {
   const active = statistics?.activeClients;
   return {
     key: "clients",
-    label: "Clients actifs aujourd'hui",
+    label: "Clients du jour",
     value: active === undefined ? NOT_KNOWN : formatPlainNumber(active.today),
     // Le filtre est dit : clients réels, sans la démonstration ni les comptes d'essai (EXT-242)
     detail:

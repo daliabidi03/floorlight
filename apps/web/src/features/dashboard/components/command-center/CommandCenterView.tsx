@@ -48,8 +48,9 @@ function ZoneUnavailable({ title, className }: { title: string; className: strin
 /**
  * Le Financial Command Center (EXT-243, partie B). L'apprenant y voit trois blocs, dans l'ordre de
  * sa décision (audit du 23/12/2026) : sa position, sa prochaine étape, puis les marchés. Le Radar et
- * l'espace d'intelligence sont dans la vue détaillée. Les autres rôles voient d'abord leur état
- * (`roleContent`), puis le Pouls des marchés (7 colonnes sur 12) et le Radar (5).
+ * l'espace d'intelligence sont dans la vue détaillée. Les autres rôles voient
+ * le Pouls des marchés (7 colonnes sur 12) et le Radar (5), puis leur espace à ouvrir
+ * (`roleContent`) : leur état tient déjà dans la bande au-dessus.
  */
 export function CommandCenterView({
   role,
@@ -93,7 +94,6 @@ export function CommandCenterView({
     );
   return (
     <div className="flex flex-col gap-4">
-      {!isLearner && roleContent}
       <div className="grid grid-cols-1 gap-x-3 gap-y-2 lg:grid-cols-12">
         {isLearner ? (
           <>
@@ -123,6 +123,7 @@ export function CommandCenterView({
           </>
         )}
       </div>
+      {!isLearner && roleContent}
     </div>
   );
 }
