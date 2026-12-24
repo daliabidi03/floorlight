@@ -87,7 +87,6 @@ export function StrategiesPage() {
           isCompact
           title="Stratégies et backtesting"
           badges={<DataBadge kind="simulated-execution" />}
-          purpose="Concevez, testez et comparez vos stratégies sur des données historiques."
           description={
             <>
               Comparez des stratégies sur l'historique d'un actif, frais compris : un{" "}

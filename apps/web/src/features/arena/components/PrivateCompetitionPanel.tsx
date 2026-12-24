@@ -25,7 +25,7 @@ export function PrivateCompetitionPanel() {
   return (
     <section
       aria-labelledby="concours-prives"
-      className="flex flex-col gap-3 rounded-card border border-border bg-surface-1 px-4 py-3 lg:flex-row lg:items-end lg:justify-between"
+      className="flex flex-col gap-3 rounded-card border border-border bg-surface-1 px-4 py-3 2xl:flex-row 2xl:items-end 2xl:justify-between"
     >
       <div className="flex flex-col gap-1">
         <h2 id="concours-prives" className="text-base font-semibold text-text">

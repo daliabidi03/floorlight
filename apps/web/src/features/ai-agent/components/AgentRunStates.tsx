@@ -28,7 +28,7 @@ export function AgentRunStates({
       {isEmpty && (
         <EmptyState
           title="Pas encore d'entraînement"
-          description="Choisissez un instrument dans la configuration : l'agent apprend en une minute environ."
+          description="Ouvrez « Entraîner un agent » et choisissez un actif : il apprend en une minute environ."
         />
       )}
     </div>

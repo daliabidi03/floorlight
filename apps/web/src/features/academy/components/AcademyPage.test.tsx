@@ -70,16 +70,16 @@ describe("Académie (FOR-01, FOR-02)", () => {
       const lessons = await screen.findByRole("list", { name: `Leçons du parcours ${course}` });
       expect(within(lessons).getAllByRole("listitem").length).toBeGreaterThanOrEqual(6);
     }
-    // Comment apprendre ici (EXT-81) : les quatre gestes de chaque leçon
-    const how = screen.getByRole("list", { name: "Les quatre gestes de chaque leçon" });
-    expect(within(how).getAllByText(/^Étape \d sur 4$/)).toHaveLength(4);
-    expect(how).toHaveTextContent("Manipuler le schéma");
+    // Comment apprendre ici : les trois gestes, sous le titre (EXT-250)
+    const how = screen.getByRole("list", { name: "Comment faire" });
+    expect(within(how).getAllByRole("listitem")).toHaveLength(3);
+    expect(how).toHaveTextContent("Répondez au quiz, corrigé et expliqué");
   });
 
   it("donne un accès direct aux quatre fiches des classes d'actifs", async () => {
     openAcademy();
 
-    await userEvent.click(await screen.findByText("Fiches par classe"));
+    await userEvent.click(await screen.findByText("Fiches par actif"));
     const sheets = await screen.findByRole("region", { name: "Fiches des classes d'actifs" });
     const links = within(sheets).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([

@@ -1,11 +1,13 @@
 // Polices du premier écran, préchargées avant le premier rendu (ADR-054, ADR-063 D3, ADR-064) :
 // tout le site écrit en Atkinson Hyperlegible ; ses chiffres viennent de Hanken Grotesk, dont le zéro
 // n'est pas barré (ADR-115), préchargée là où le premier écran en montre.
+// Les titres de la partie publique sont en Bodoni Moda (ADR-116).
 // Mêmes adresses que public/space-init.js. Une police préchargée sans servir ferait perdre de la
 // bande passante au premier écran, et la console du navigateur le signalerait.
 (function preloadFirstScreenFonts() {
   var FIGURES = "hanken-grotesk-figures.woff2";
   var TEXT = "atkinson-hyperlegible-next-latin-wght-normal.woff2";
+  var TITLES = "bodoni-moda-latin-normal.woff2";
   var APP_PREFIXES = [
     "/dashboard",
     "/trade",
@@ -48,7 +50,9 @@
   if (APP_PREFIXES.some(startsWith) || (hasSession && startsWith("/markets"))) {
     files = [TEXT, FIGURES];
   } else if (PUBLIC_FIGURE_PREFIXES.some(startsWith) || PUBLIC_FIGURE_PATHS.indexOf(path) >= 0) {
-    files = [TEXT, FIGURES];
+    files = [TEXT, FIGURES, TITLES];
+  } else {
+    files = [TEXT, TITLES];
   }
   files.forEach(function addPreload(file) {
     var link = document.createElement("link");

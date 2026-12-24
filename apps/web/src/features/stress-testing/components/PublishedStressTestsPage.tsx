@@ -1,5 +1,6 @@
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { formatDateTime } from "@/shared/i18n/format";
 import { classNames } from "@/shared/lib/class-names";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
@@ -37,6 +38,7 @@ export function PublishedStressTestsPage() {
   const { published, problem: runProblem, retry: retryRun } = usePublishedStressTest(chosen);
   const timezone = usePreferencesStore((state) => state.timezone);
   const { guide } = useStressGuide();
+  const canRun = useCurrentUser().hasPermission("stress_test:run");
   return (
     <div className="flex flex-col gap-6">
       <TerminalHeader
@@ -61,7 +63,21 @@ export function PublishedStressTestsPage() {
           <EmptyState
             isCompact
             title="Aucun stress test publié pour l'instant"
-            description="Quand un analyste publie un de ses tests, il apparaît ici, en lecture seule."
+            description={
+              canRun
+                ? "Ouvrez un de vos tests, puis publiez-le : tous pourront le lire ici."
+                : "Quand un analyste publie un test, il apparaît ici. En attendant, voyez comment on le calcule."
+            }
+            action={
+              canRun ? (
+                <Link
+                  to="/stress-testing"
+                  className="font-medium text-accent-text underline underline-offset-2"
+                >
+                  Ouvrir mes stress tests
+                </Link>
+              ) : undefined
+            }
           />
         </div>
       )}

@@ -28,7 +28,7 @@ describe("à retenir de l'agent", () => {
     ]);
 
     expect(normalized(text)).toBe(
-      "L'agent fait moins bien que l'achat conservé (+8,0 % contre +12,0 %), avec une baisse maximale plus faible.",
+      "L'agent fait moins bien qu'acheter et garder (+8,0 % contre +12,0 %), avec une baisse maximale plus faible.",
     );
   });
 
@@ -39,7 +39,7 @@ describe("à retenir de l'agent", () => {
     ]);
 
     expect(normalized(text)).toBe(
-      "L'agent fait mieux que l'achat conservé (+20,0 % contre +12,0 %), sans moins de risque.",
+      "L'agent fait mieux qu'acheter et garder (+20,0 % contre +12,0 %), sans moins de risque.",
     );
   });
 
@@ -146,7 +146,7 @@ describe("noTradeReason", () => {
   };
 
   it("explique un agent resté en liquidités", () => {
-    expect(noTradeReason([idle])).toMatch(/aucun ordre/);
+    expect(noTradeReason([idle])).toMatch(/n'a rien acheté/);
   });
 
   it("se tait quand l'agent a investi", () => {

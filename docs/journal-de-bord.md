@@ -5,6 +5,41 @@
 
 ---
 
+## 24/12/2026 — EXT-250, Analyse et IA, Formation, Risques
+
+- **Fait :** les douze pages des trois groupes, pour chaque rôle : « Comment faire » sous le titre, la réponse en clair sur Agent IA, Stratégies et Stress testing, onglets, tableaux et textes en trop retirés (ADR-119).
+- **Vérifié :** types, ESLint, Prettier, tests unitaires du web, captures sur la plateforme démarrée.
+- **Reste :** les parcours Playwright sur la plateforme réelle (libellés mis à jour, non exécutés ici) ; `HowToLearn.tsx` n'est plus utilisé, à supprimer après accord.
+- **Constaté :** les devoirs répondent 404 sur les services locaux, plus anciens que le code.
+
+---
+
+## 24/12/2026 — EXT-247, accueil du jour à la nuit
+
+**Fait**
+- Nouvelle page d'accueil, validée par l'utilisateur comme version finale : vidéo d'ouverture, application approchée en trois étapes, quatre marchés en photos, golfe de Tunis, nuit de Hong Kong (ADR-116).
+- Bodoni Moda de retour sur les grands titres publics ; signature manuscrite en pied de page de l'accueil.
+- Pages derrière les boutons dans le même thème : inscription, connexion, marchés, découvrir, salle de marché, apprendre, sources, à propos.
+- Six médias sous licence Pexels, crédités sur la page des sources.
+
+**Vérifié** : CI et parcours sur la plateforme réelle au vert sur la PR 132 ; captures de référence Linux reprises de la CI.
+
+**Problèmes ouverts** : photo `papiers-de-cotation` sans usage, à supprimer avec accord.
+
+---
+
+## 24/12/2026 — EXT-248, tableau de bord de chaque rôle
+
+**Fait**
+- Administrateur, analyste et formateur : une carte vedette verte, trois étapes « À faire », puis les marchés et le Radar, comme l'apprenant (ADR-117).
+- Vue simple sans volet répété ; vue détaillée sans carte vide, sans période sans effet, boutons de même hauteur.
+- Apprenant : montants de la courbe de valeur lisibles (le trait les barrait), activité sur toute la largeur.
+- Invitation à la visite sur une seule ligne.
+
+**Prochaine étape** : parcours complet sur la plateforme réelle après la fusion des demandes précédentes.
+
+---
+
 ## 24/12/2026 — EXT-249, test de niveau de la Salle des jeux
 
 **Fait**
@@ -26,7 +61,7 @@
 - Champs sur fond blanc à bordure nette, chevron sur les listes, choix sélectionné en vert.
 - Vides comblés sur Trader, Portefeuilles et Stratégies (la liste des stratégies choisies s'ouvre d'un clic) ; boutons, badges et ⓘ répétés retirés. Logos des sociétés inchangés, à la demande de l'utilisateur.
 
-**Prochaine étape** : parcours sur la plateforme réelle ; captures de référence Linux à reprendre dans la CI.
+**Vérifié** : CI et parcours sur la plateforme réelle au vert sur la PR 132 ; captures de référence Linux reprises de la CI.
 
 **Problèmes ouverts** : polices Bodoni Moda, Caveat Brush et Atkinson Mono, et photo `papiers-de-cotation`, sans usage : à supprimer avec accord.
 

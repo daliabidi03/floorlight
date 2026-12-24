@@ -176,6 +176,34 @@ export function MyAnalysesPage() {
   ];
   const [tab, selectTab] = useUrlTab(tabs);
 
+  // Un onglet par type d'analyse déjà faite (EXT-250) : jusqu'à onze onglets, vides pour la
+  // plupart, cachaient la liste. Un type illisible garde le sien, qui dit ce qui manque, comme
+  // l'onglet demandé dans l'adresse.
+  const listOfTab: Record<string, { data: unknown[] | null; failure: unknown }> = {
+    backtests: { data: saved.backtests, failure: saved.error },
+    robustesse: { data: studies.studies, failure: studies.error },
+    paires: { data: pairs.backtests, failure: pairs.error },
+    predictions: { data: predictions.analyses, failure: predictions.error },
+    signaux: { data: assetAnalyses.analyses, failure: assetAnalyses.error },
+    rapports: { data: weeklyReports.reports, failure: weeklyReports.error },
+    recommandations: {
+      data: recommendations.recommendations,
+      failure: recommendations.problem,
+    },
+    agent: { data: agentRuns.runs, failure: agentRuns.problem },
+    "stress-tests": { data: stressRuns.runs, failure: stressRuns.problem },
+    actuariat: { data: actuarial.studies, failure: actuarial.problem },
+  };
+  const hasTab = (value: string) => {
+    const list = listOfTab[value];
+    return (
+      value === tab ||
+      // Onglet sans liste propre (« Toutes »), ou liste illisible : il reste
+      list?.failure !== null ||
+      (list.data?.length ?? 0) > 0
+    );
+  };
+
   useEffect(() => {
     if ((params.get(COMPARE_PARAM) ?? "") !== compareParam) {
       // Les autres paramètres (onglet, filtres) restent : seule la comparaison change
@@ -551,7 +579,12 @@ export function MyAnalysesPage() {
           administrateur.
         </Notice>
       )}
-      <Tabs label="Mes analyses par type" items={items} value={tab} onValueChange={selectTab} />
+      <Tabs
+        label="Mes analyses par type"
+        items={items.filter((item) => hasTab(item.value))}
+        value={tab}
+        onValueChange={selectTab}
+      />
       <SavedAssetAnalysisModal
         analysisId={openedAssetAnalysisId}
         onClose={() => {

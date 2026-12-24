@@ -7,7 +7,6 @@ import { ChartCard } from "@/shared/ui/ChartCard";
 import { LineChart } from "@/shared/ui/charts/LineChart";
 import { DataTable } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
-import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { axisAmount, axisMonth, money } from "../utils/backtest-format";
 import { comparisonTakeaway, curveOf } from "../utils/backtest-text";
@@ -98,8 +97,6 @@ export function EquityCurvesCard({
           </h3>
           <p className="text-xs text-text-muted">{subtitle}</p>
         </div>
-        {/* La conclusion d'abord (critique du 23/11/2026), puis la courbe qui la montre */}
-        <TakeawayLine>{takeaway}</TakeawayLine>
         {chart}
         <details className="text-sm">
           <summary className="cursor-pointer text-text-muted hover:text-text">

@@ -19,8 +19,25 @@ function startingValue(value: number | null): string {
   return value === null ? "—" : formatRate(value, RATE_DIGITS);
 }
 
+/**
+ * Le texte que plusieurs repères de lecture partagent : dit une fois sous le tableau, pas à chaque
+ * ligne (EXT-250) ; null quand aucun ne se répète.
+ */
+function sharedReadingNote(thresholds: ThresholdResponse[]): string | null {
+  const texts = thresholds
+    .filter((item) => item.basis !== "REGULATORY")
+    .map((item) => item.basisText);
+  return texts.find((text, index) => texts.indexOf(text) !== index) ?? null;
+}
+
 /** Règle de la BCT (avec son lien) ou repère de lecture, puis la raison en une phrase (EXT-71). */
-function ThresholdBasisNote({ threshold }: { threshold: ThresholdResponse }) {
+function ThresholdBasisNote({
+  threshold,
+  sharedNote,
+}: {
+  threshold: ThresholdResponse;
+  sharedNote: string | null;
+}) {
   const isRule = threshold.basis === "REGULATORY";
   return (
     <span className="flex max-w-sm flex-col gap-0.5">
@@ -28,7 +45,7 @@ function ThresholdBasisNote({ threshold }: { threshold: ThresholdResponse }) {
         {isRule ? "Règle de la BCT" : "Repère de lecture"}
       </span>
       <span className="text-xs text-text-muted">
-        {threshold.basisText}
+        {threshold.basisText !== sharedNote && threshold.basisText}
         {threshold.sourceUrl !== null && (
           <>
             {" "}
@@ -54,6 +71,7 @@ function ThresholdBasisNote({ threshold }: { threshold: ThresholdResponse }) {
  */
 export function StressThresholdsCard({ canChange }: { canChange: boolean }) {
   const { thresholds, problem, retry } = useStressThresholds();
+  const sharedNote = thresholds === null ? null : sharedReadingNote(thresholds);
   const [edited, setEdited] = useState<ThresholdResponse | null>(null);
   const actions: DataTableColumn<ThresholdResponse> = {
     key: "actions",
@@ -114,7 +132,9 @@ export function StressThresholdsCard({ canChange }: { canChange: boolean }) {
             {
               key: "basis",
               header: "D'où vient ce seuil",
-              render: (threshold) => <ThresholdBasisNote threshold={threshold} />,
+              render: (threshold) => (
+                <ThresholdBasisNote threshold={threshold} sharedNote={sharedNote} />
+              ),
               csvValue: (threshold) => threshold.basisText,
             },
             {
@@ -128,6 +148,11 @@ export function StressThresholdsCard({ canChange }: { canChange: boolean }) {
             ...(canChange ? [actions] : []),
           ]}
         />
+      )}
+      {sharedNote !== null && (
+        <p className="mt-3 text-sm text-text-muted">
+          <span className="font-medium text-text">Repère de lecture</span> : {sharedNote}
+        </p>
       )}
       {problem !== null && (
         <ErrorState

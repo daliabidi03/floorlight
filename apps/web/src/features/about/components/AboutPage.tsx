@@ -73,7 +73,7 @@ function PlatformVersion() {
 function AboutSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-5">
-      <h2 id={id} className="font-display text-3xl font-bold">
+      <h2 id={id} className="font-display text-2xl font-bold md:text-3xl">
         {title}
       </h2>
       {children}
@@ -126,7 +126,7 @@ export function AboutPage() {
             height={540}
             loading="lazy"
             decoding="async"
-            className="archive-image aspect-[4/3] w-full object-cover"
+            className="archive-image aspect-[4/3] w-full rounded-card object-cover"
           />
         </div>
       </AboutSection>
@@ -138,7 +138,7 @@ export function AboutPage() {
             <li key={person.name} className="flex items-center gap-4 border-t border-border pt-4">
               <span
                 aria-hidden="true"
-                className="inline-flex size-14 shrink-0 items-center justify-center border border-border font-display text-xl"
+                className="inline-flex size-14 shrink-0 items-center justify-center rounded-field border border-border font-display text-xl"
               >
                 {person.initials}
               </span>

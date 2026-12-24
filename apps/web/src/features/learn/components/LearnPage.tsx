@@ -38,7 +38,7 @@ export function LearnPage() {
 
       <section aria-labelledby="parcours" className="flex flex-col gap-6">
         <div className="flex max-w-3xl flex-col gap-2">
-          <h2 id="parcours" className="text-2xl">
+          <h2 id="parcours" className="font-display text-2xl font-bold md:text-3xl">
             Les parcours de l'Académie
           </h2>
           <p className="text-text-muted">À suivre dans l'ordre.</p>
@@ -61,7 +61,7 @@ export function LearnPage() {
       </section>
 
       <section aria-labelledby="lecon-exemple" className="flex flex-col gap-6">
-        <h2 id="lecon-exemple" className="text-2xl">
+        <h2 id="lecon-exemple" className="font-display text-2xl font-bold md:text-3xl">
           Une leçon, sans compte
         </h2>
         <SampleLessonCard />
@@ -69,7 +69,7 @@ export function LearnPage() {
 
       <section aria-labelledby="glossaire" className="flex flex-col gap-6">
         <div className="flex max-w-3xl flex-col gap-2">
-          <h2 id="glossaire" className="text-2xl">
+          <h2 id="glossaire" className="font-display text-2xl font-bold md:text-3xl">
             Le glossaire
           </h2>
           <p className="text-text-muted">
@@ -84,7 +84,7 @@ export function LearnPage() {
           aria-labelledby="inscription"
           className="flex flex-col items-start gap-4 border-t border-border pt-10"
         >
-          <h2 id="inscription" className="font-display text-3xl font-bold">
+          <h2 id="inscription" className="font-display text-2xl font-bold md:text-3xl">
             Votre progression, leçon par leçon
           </h2>
           <p className="text-text-muted">Quiz, exercices et suivi : un compte gratuit suffit.</p>

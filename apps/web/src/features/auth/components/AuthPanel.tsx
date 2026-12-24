@@ -21,7 +21,7 @@ interface AuthPanelProps {
  */
 export function AuthPanel({ title, description, reason, children, footer }: AuthPanelProps) {
   return (
-    <div className="auth-panel flex max-h-full w-full max-w-[26rem] flex-col gap-4 overflow-y-auto border border-border bg-[var(--d-paper)] px-5 py-5 sm:gap-5 sm:px-8 sm:py-6">
+    <div className="auth-panel flex max-h-full w-full max-w-[32rem] flex-col gap-4 overflow-y-auto rounded-card border border-border bg-[var(--d-paper)] px-5 py-5 sm:gap-5 sm:px-8 sm:py-6">
       <PageHeader title={title} description={description} />
       {reason !== undefined && reason !== null && (
         <p className="border-l-2 border-accent-text pl-3 text-sm">{reason}</p>

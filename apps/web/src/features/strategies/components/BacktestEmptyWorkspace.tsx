@@ -1,24 +1,31 @@
+import { Scale, TrendingDown, TrendingUp } from "lucide-react";
+
+import { LastBacktestLink } from "./LastBacktestLink";
 import { LiveStrategiesCard } from "./LiveStrategiesCard";
 import { StrategyJournalCard } from "./StrategyJournalCard";
 
-/** Les étapes de l'état vide : les quatre sections numérotées de la colonne de gauche, puis le lancement. */
-const STEPS = [
-  { title: "Instrument", text: "L'actif à rejouer, dans son historique." },
+/** Ce que dira le résultat : les trois questions d'un débutant (EXT-250). */
+const ANSWERS = [
   {
-    title: "Stratégies",
-    text: "Un préréglage, la bibliothèque, ou la vôtre, construite sans code.",
+    icon: TrendingUp,
+    title: "Combien aurait-elle gagné ?",
+    text: "La valeur de votre capital, jour après jour, frais compris.",
   },
-  { title: "Paramètres du backtest", text: "La période et le capital de départ." },
-  { title: "Gestion du risque", text: "Des protections communes, si vous le souhaitez." },
   {
-    title: "Lancer le backtest",
-    text: "Les performances, la courbe et les ordres s'affichent ici.",
+    icon: TrendingDown,
+    title: "Quelle aurait été la pire chute ?",
+    text: "La plus grosse baisse à supporter en chemin.",
+  },
+  {
+    icon: Scale,
+    title: "Mieux qu'acheter et garder ?",
+    text: "La comparaison avec un achat gardé sans y toucher.",
   },
 ];
 
 /**
  * Le centre et la droite de l'espace de travail avant tout résultat (EXT-236) : ni chiffres vides ni
- * graphique artificiel ; les trois étapes du formulaire de gauche, puis, à droite, le journal de
+ * graphique artificiel ; ce que le résultat dira, sans répéter les étapes du formulaire de gauche, puis, à droite, le journal de
  * stratégie avec la frise des derniers backtests (EXT-236-R2). Les stratégies en direct remplissent la
  * place sous les étapes, à côté du long formulaire (ADR-115).
  */
@@ -32,25 +39,24 @@ export function BacktestEmptyWorkspace({ hasLiveStrategies }: { hasLiveStrategie
         >
           <div className="flex flex-col gap-2">
             <h2 id="backtest-vide" className="text-lg font-semibold text-text">
-              Aucun backtest affiché
+              Votre résultat s'affichera ici
             </h2>
             <p className="max-w-prose text-sm text-text-muted">
-              Un backtest rejoue une stratégie sur le passé d'un instrument, frais compris.
+              Un backtest rejoue une stratégie dans le passé. Il répond à trois questions.
             </p>
           </div>
-          <ol className="flex flex-col gap-3">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="flex gap-4">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-accent font-numeric text-sm text-accent-text">
-                  {index + 1}
-                </span>
-                <span className="flex flex-col gap-0.5 pt-0.5">
-                  <span className="text-sm font-medium text-text">{step.title}</span>
-                  <span className="text-sm text-text-muted">{step.text}</span>
+          <ul className="flex flex-col gap-4">
+            {ANSWERS.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex gap-3">
+                <Icon size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text" />
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-sm font-medium text-text">{title}</span>
+                  <span className="text-sm text-text-muted">{text}</span>
                 </span>
               </li>
             ))}
-          </ol>
+          </ul>
+          <LastBacktestLink />
         </section>
         {hasLiveStrategies && <LiveStrategiesCard />}
       </div>

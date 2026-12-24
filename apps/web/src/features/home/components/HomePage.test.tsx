@@ -43,8 +43,10 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
       screen.getByRole("heading", { level: 1, name: "Voyez le risque avant d'acheter." }),
     ).toBeInTheDocument();
     const hero = screen.getByRole("region", { name: "Voyez le risque avant d'acheter." });
+    // La capture monte sur l'ouverture, dans son propre étage (ADR-116)
+    const product = screen.getByRole("region", { name: "Un ordre, en trois regards." });
     expect(
-      within(hero).getByRole("img", { name: /le feu de risque passe à l'orange/ }),
+      within(product).getByRole("img", { name: /le feu de risque passe à l'orange/ }),
     ).toHaveAttribute("src", "/media/accueil/ordre-feu-de-risque-1440.webp");
     expect(normalized(hero.textContent)).toContain(
       "Un simulateur de salle de marché, avec de l'argent virtuel et de vraies règles",
@@ -67,7 +69,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     ).toBeInTheDocument();
   });
 
-  it("un étage épinglé, entre des bandes ; chaque titre une seule fois", async () => {
+  it("quatre étages épinglés, entre des bandes ; chaque titre une seule fois", async () => {
     visitorPlatform();
     const { container } = await renderAppAt("/");
     await belowFold();
@@ -75,7 +77,9 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     const stages = [...container.querySelectorAll("[data-stage]")].map(
       (stage) => (stage as HTMLElement).dataset.stage,
     );
-    expect(stages).toEqual(["markets"]);
+    expect(stages).toEqual(["product", "markets", "tunisia", "reveal"]);
+    const titles = screen.getAllByRole("heading", { level: 2 }).map((title) => title.textContent);
+    expect(new Set(titles).size).toBe(titles.length);
     expect(
       screen.getByRole("heading", { level: 2, name: "Essayez le feu de risque." }),
     ).toBeInTheDocument();
@@ -100,7 +104,8 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
       expect(normalized(risk.textContent)).toContain("Feu vert");
     });
     expect(normalized(risk.textContent)).toContain("la perte reste sous 196,87");
-    expect(risk).toHaveTextContent("19 banques tunisiennes");
+    const tunisia = screen.getByRole("region", { name: "La Tunisie, au cœur de la salle." });
+    expect(tunisia).toHaveTextContent("19 banques tunisiennes");
     const choice = within(risk).getByRole("button", { name: "900" });
     await userEvent.setup().click(choice);
     expect(choice).toHaveAttribute("aria-pressed", "true");

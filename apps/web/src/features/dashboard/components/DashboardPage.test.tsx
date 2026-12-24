@@ -742,7 +742,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       await screen.findByRole("heading", { level: 1, name: "Bonjour, Admin" }),
     ).toBeInTheDocument();
     // L'objectif dit ce que fait un superviseur ici, pas « votre argent »
-    expect(screen.getByText("Marchés et plateforme.")).toBeVisible();
+    expect(screen.getByText("Voir l'état de la plateforme.")).toBeVisible();
     const glance = await screen.findByRole("region", { name: "En un coup d'œil" });
     expect(await within(glance).findByText("1/1")).toBeVisible();
     expect(await within(glance).findByText("62 exécutés, 0 refusés.")).toBeVisible();
@@ -753,8 +753,10 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     );
     // Le nombre de sources à revoir reste visible ; leurs noms, souvent longs, derrière ⓘ
     // Le nombre n'apparaît qu'une fois la supervision et les sources lues (EXT-241, V-22)
-    const review = await within(glance).findByText(/^À revoir : 1 source/);
-    expect(await readHint(userEvent.setup(), review, "À revoir")).toBe("Actualités (dégradée).");
+    const review = await within(glance).findByText(/^En retard ou en panne/);
+    expect(await readHint(userEvent.setup(), review, "Sources à revoir")).toBe(
+      "Actualités (dégradée).",
+    );
   });
 
   it("garde l'explication repliée, et l'ouvre à la demande", async () => {

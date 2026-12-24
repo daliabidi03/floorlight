@@ -25,20 +25,20 @@ test.describe("agent de trading sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "agent");
     await page.goto("/ai-agent");
-    await page.getByRole("tab", { name: "Entraînements" }).click();
+    await page.getByRole("tab", { name: "Résultat" }).click();
     await expect(page.getByText("Pas encore d'entraînement")).toBeVisible();
 
-    await page.getByRole("tab", { name: "Configuration" }).click();
+    await page.getByRole("tab", { name: "Entraîner un agent" }).click();
     await page.getByRole("button", { name: "Entraîner", exact: true }).click();
-    await page.getByRole("tab", { name: "Entraînements" }).click();
+    await page.getByRole("tab", { name: "Résultat" }).click();
     // L'agent face à ses deux références, sur une année qu'il n'a jamais vue
     await expect(page.getByText(/une période qu'il n'a jamais vue/)).toBeVisible({
       timeout: TRAINING_TIMEOUT_MS,
     });
-    await expect(page.getByText(/L'agent fait (mieux|moins bien) que/)).toBeVisible();
+    await expect(page.getByText(/L'agent fait (mieux|moins bien) qu/)).toBeVisible();
     await expect(page.getByRole("note").filter({ hasText: "pas un conseil" })).toBeVisible();
 
-    await page.getByRole("tab", { name: "Décisions expliquées" }).click();
+    await page.getByRole("tab", { name: "Ses décisions" }).click();
     const journal = page.getByRole("table", { name: "Journal des décisions de l'agent" });
     await expect(journal).toBeVisible();
 
@@ -66,8 +66,10 @@ test.describe("agent de trading sur la plateforme démarrée", () => {
       .getByRole("link", { name: "KO" })
       .click();
     await expect(page).toHaveURL(/\/ai-agent\?run=/);
-    await expect(page.getByRole("region", { name: "Performance comparée" })).toBeVisible();
-    await page.getByRole("tab", { name: "Décisions expliquées" }).click();
+    await expect(
+      page.getByRole("region", { name: /^L'agent a-t-il fait mieux sur / }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Ses décisions" }).click();
     await expect(journal).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
@@ -88,9 +90,7 @@ test.describe("agent de trading sur la plateforme démarrée", () => {
     await expect(
       page.getByRole("list", { name: "Rendement de l'agent et de ses références" }),
     ).toBeVisible();
-    await expect(
-      page.getByText(/^(Bat ses références|Ne bat pas sa référence) sur le test$/),
-    ).toBeVisible();
+    await expect(page.getByText(/^(Oui, sur|Non, pas sur) ce test$/)).toBeVisible();
     await expect(
       page.getByRole("note").filter({ hasText: "pas un conseil en investissement" }),
     ).toBeVisible();
@@ -103,8 +103,8 @@ test.describe("agent de trading sur la plateforme démarrée", () => {
       runsAccessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length })),
     ).toEqual([]);
 
-    // Dans « Décisions expliquées » : le cours de la période de test, ses décisions et le journal
-    await page.getByRole("tab", { name: "Décisions expliquées" }).click();
+    // Dans « Ses décisions » : le cours de la période de test, ses décisions et le journal
+    await page.getByRole("tab", { name: "Ses décisions" }).click();
     const chart = page.getByRole("region", { name: "Cours et décisions" });
     await expect(chart).toContainText(/changements? de position/);
     await expect(chart.getByRole("list", { name: "Sources des données" })).toBeVisible();

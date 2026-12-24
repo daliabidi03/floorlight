@@ -111,6 +111,19 @@ describe("Suivi des apprenants (ADR-027 D5)", () => {
     expect(screen.queryByText(/client inscrit/)).toBeNull();
   });
 
+  it("mène d'un indicateur à la liste des apprenants qu'il compte (EXT-250)", async () => {
+    platform();
+    await renderAppAt("/academy/learners");
+    const table = await screen.findByRole("table", { name: "Apprenants et leur apprentissage" });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Voir la liste : En difficulté" }),
+    );
+
+    expect(within(table).getByRole("link", { name: "Amira" })).toBeInTheDocument();
+    expect(within(table).queryByText("Démo Élève 007")).not.toBeInTheDocument();
+  });
+
   it("montre les indicateurs de core-api, filtre par activité, compte les résultats et exporte (EXT-239 § 7)", async () => {
     platform();
     await renderAppAt("/academy/learners");

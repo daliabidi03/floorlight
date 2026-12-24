@@ -112,9 +112,6 @@ export function StressScenariosPage() {
           change les scénarios et les seuils.
         </p>
       )}
-      <FoldedPanel title="Comprendre cet écran">
-        <ScenariosAndThresholdsGuide />
-      </FoldedPanel>
       <StressThresholdsCard canChange={canChange} />
       {changes.problem !== null && (
         <Notice tone="error" title="Changement refusé">
@@ -201,6 +198,9 @@ export function StressScenariosPage() {
         {list.scenarios === null && list.problem === null && <Skeleton className="h-48 w-full" />}
       </Card>
       {/* Le mode d'emploi après les valeurs : elles tiennent dans le premier écran */}
+      <FoldedPanel title="Comprendre cet écran">
+        <ScenariosAndThresholdsGuide />
+      </FoldedPanel>
       {edited !== null && (
         <StressScenarioModal
           edited={edited}

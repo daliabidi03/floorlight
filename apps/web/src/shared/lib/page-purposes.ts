@@ -39,9 +39,9 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/dali": "Poser vos questions au site, avec ses sources.",
   "/profile": "Votre identité, vos résultats, votre sécurité et vos données.",
   // Laboratoire
-  "/strategies": "Concevez, testez et comparez vos stratégies sur des données historiques.",
-  "/ai-agent": "Entraînez et évaluez un agent de trading sur des données historiques.",
-  "/my-analyses": "Retrouvez, consultez et exportez vos travaux d'analyse.",
+  "/strategies": "Voir ce qu'une stratégie aurait gagné ou perdu dans le passé.",
+  "/ai-agent": "Entraîner une IA à trader, puis vérifier si elle fait mieux.",
+  "/my-analyses": "Retrouver, rouvrir et exporter tout ce que vous avez calculé.",
   // Apprendre
   "/academy": "Apprendre la finance de marché, leçon par leçon.",
   "/academy/lessons/:slug": "Lire, manipuler, répondre.",
@@ -50,20 +50,19 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/academy/scenarios": "Jouer une crise de marché et voir comment vous réagissez.",
   "/academy/scenarios/runs/:runId": "Jouer une crise séance par séance, puis lire le débriefing.",
   "/academy/advanced-strategies": "Comprendre les options et la couverture, avec des graphiques.",
-  "/academy/learners": "Suivre la progression de vos apprenants.",
+  "/academy/learners": "Voir qui avance, qui décroche, et donner un devoir.",
   "/academy/learners/:userId": "Suivre la progression d'un élève.",
   "/game-room": "S'entraîner sur des marchés accélérés.",
   "/game-room/placement": "Seize questions, environ cinq minutes, pour commencer au bon niveau.",
   "/game-room/runs/:gameRunId": "Jouer un niveau, avec ses outils, jusqu'au rapport final.",
-  "/arena": "Participer à des concours et comparer vos résultats.",
+  "/arena": "Vous mesurer aux autres, à capital égal.",
   "/arena/competitions/:competitionId": "Lire les règles d'un concours et suivre le classement.",
-  "/structuring":
-    "Construisez et consultez des modèles de portefeuille et des produits structurés.",
+  "/structuring": "Voir comment répartir son argent sans tout miser au même endroit.",
   // Risk Lab
-  "/stress-testing": "Choisir une banque et une crise, puis lire le verdict.",
-  "/stress-testing/published": "Lire comment les banques tiennent les crises publiées.",
+  "/stress-testing": "Voir si une banque résisterait à une crise.",
+  "/stress-testing/published": "Voir quelles banques résisteraient à une crise.",
   "/stress-testing/results/:runId": "Lire le verdict d'un test, puis ce qui l'explique.",
-  "/actuarial": "Tarifer une assurance et provisionner ses sinistres.",
+  "/actuarial": "Fixer le prix d'une assurance et vérifier qu'elle tient.",
   // Administration
   "/admin/users": "Gérer les comptes, les rôles et les permissions.",
   "/admin/role-preview": "Voir ce que chaque rôle voit, sans agir à sa place.",
@@ -75,7 +74,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/admin/ai-models": "Comparer, activer et réentraîner les modèles d'IA.",
   "/admin/market-scenarios": "Créer et régler les scénarios de crise de marché.",
   "/stress-testing/scenarios-and-thresholds":
-    "Publier les scénarios de stress et régler les seuils des zones.",
+    "Voir les crises testées et les limites qui classent une banque.",
   "/admin/simulation-settings": "Choisir le mode des prix et régler la simulation.",
   "/admin/players": "Suivre les joueurs de la Salle des jeux.",
   "/admin/announcements": "Envoyer une annonce à tous ou à un rôle.",

@@ -15,6 +15,7 @@ import { Logotype } from "./Logotype";
 import { PageTransition } from "./PageTransition";
 import { NAV_LINK_CLASSES } from "./nav-link-classes";
 import { type PublicNavItem, PublicNavLink } from "./PublicNavLink";
+import { PublicBackdrop } from "./PublicBackdrop";
 import { PublicHeaderActions } from "./PublicHeaderActions";
 import { SiteFooter } from "./SiteFooter";
 import { useAcknowledgeSignOut } from "./useAcknowledgeSignOut";
@@ -161,10 +162,7 @@ export function PublicLayout() {
         </nav>
       </header>
       <main id="main-content" tabIndex={-1} className="relative isolate flex-1 outline-none">
-        <div
-          aria-hidden="true"
-          className="terminal-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-96"
-        />
+        <PublicBackdrop pathname={location.pathname} />
         <GlassSurface>
           <PageTransition>
             <Outlet />

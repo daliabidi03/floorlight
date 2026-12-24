@@ -845,13 +845,9 @@ describe("Actuariat : de la donnée à la ruine, pas à pas (EXT-142)", () => {
     });
     await renderAppAt("/actuarial");
 
-    // Une barre d'étapes repliée (EXT-243, A.2 n° 3) : ses étapes nommées, le parcours se déplie
-    const bar = await screen.findByRole("region", { name: "Le calcul, étape par étape" });
-    expect(await within(bar).findByRole("list", { name: "Étapes du calcul" })).toHaveTextContent(
-      "Le modèle",
-    );
-    await user.click(within(bar).getByRole("button", { name: "Voir le parcours" }));
-    const card = within(bar).getByRole("region", { name: "Parcours guidé" });
+    // Un volet replié en bas de page (EXT-250) : il se déplie sur le parcours
+    await user.click(await screen.findByText("Le calcul, étape par étape"));
+    const card = await screen.findByRole("region", { name: "Parcours guidé" });
     expect(within(card).getByText("Les données")).toBeVisible();
     expect(within(card).getByText("Source : freMTPL2")).toBeVisible();
     await user.click(within(card).getByRole("button", { name: /Étape suivante/ }));

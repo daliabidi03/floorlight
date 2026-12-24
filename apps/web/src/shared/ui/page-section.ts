@@ -8,5 +8,11 @@ import { createContext, type ReactNode } from "react";
  */
 export const PageSectionContext = createContext<string | null | undefined>(undefined);
 
+/** « Comment faire » : les gestes de la page ouverte pour ce lecteur (EXT-250) ; null sans gestes. */
+export const PageStepsContext = createContext<{
+  pathname: string;
+  steps: readonly string[];
+} | null>(null);
+
 /** L'icône de la page dans la barre latérale : l'en-tête la montre quand l'écran n'en donne pas. */
 export const PageIconContext = createContext<ReactNode>(null);

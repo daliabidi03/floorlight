@@ -133,7 +133,6 @@ export function CompetitionsSection({
             </div>
           )
         ))}
-      {canJoin && <PrivateCompetitionPanel />}
       {!canJoin && (
         <Notice tone="info" title="Vous suivez les concours sans y concourir">
           Concourir, c'est trader le portefeuille dédié pendant le concours : l'inscription est
@@ -151,47 +150,51 @@ export function CompetitionsSection({
         </Notice>
       )}
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_24rem]">
-        <section aria-label="Concours" className="flex flex-col gap-4">
-          {error !== null ? (
-            <ErrorState message={toProblem(error).detail} onRetry={retry} />
-          ) : competitions === null ? (
-            <div aria-busy="true" className="flex flex-col gap-4">
-              <Skeleton className="h-48 w-full" />
-              <Skeleton className="h-48 w-full" />
-            </div>
-          ) : competitions.length === 0 ? (
-            <EmptyState
-              title="Aucun concours pour l'instant"
-              description={
-                canManage
-                  ? "Écrivez le premier avec « Nouveau concours » : titre, règles, dates et capital."
-                  : "Quand un formateur en ouvrira un, il apparaîtra ici, avec ses dates et ses règles."
-              }
-            />
-          ) : (
-            <>
-              {/* Le calendrier (EXT-155) : en cours et à venir, par mois de début */}
-              {byMonth(competitions.filter((competition) => competition.status !== "FINISHED")).map(
-                (group) => (
+        <div className="flex min-w-0 flex-col gap-4">
+          <section aria-label="Concours" className="flex flex-col gap-4">
+            {error !== null ? (
+              <ErrorState message={toProblem(error).detail} onRetry={retry} />
+            ) : competitions === null ? (
+              <div aria-busy="true" className="flex flex-col gap-4">
+                <Skeleton className="h-48 w-full" />
+                <Skeleton className="h-48 w-full" />
+              </div>
+            ) : competitions.length === 0 ? (
+              <EmptyState
+                title="Aucun concours pour l'instant"
+                description={
+                  canManage
+                    ? "Écrivez le premier avec « Nouveau concours » : titre, règles, dates et capital."
+                    : "Quand un formateur en ouvrira un, il apparaîtra ici, avec ses dates et ses règles."
+                }
+              />
+            ) : (
+              <>
+                {/* Le calendrier (EXT-155) : en cours et à venir, par mois de début */}
+                {byMonth(
+                  competitions.filter((competition) => competition.status !== "FINISHED"),
+                ).map((group) => (
                   <div key={group.month} className="flex flex-col gap-4">
                     <h2 className="text-sm font-medium text-text-muted first-letter:uppercase">
                       {group.month}
                     </h2>
                     {group.competitions.map(renderCard)}
                   </div>
-                ),
-              )}
-              {/* Ce que la simulation garantit, le même pour tous les concours : dit une fois */}
-              <p className="text-xs text-text-muted">{SIMULATION_NOTE}</p>
-              {pastOnes(competitions).length > 0 && (
-                <div className="flex flex-col gap-4">
-                  <h2 className="text-sm font-medium text-text-muted">Concours passés</h2>
-                  {pastOnes(competitions).map(renderCard)}
-                </div>
-              )}
-            </>
-          )}
-        </section>
+                ))}
+                {/* Ce que la simulation garantit, le même pour tous les concours : dit une fois */}
+                <p className="text-xs text-text-muted">{SIMULATION_NOTE}</p>
+                {pastOnes(competitions).length > 0 && (
+                  <div className="flex flex-col gap-4">
+                    <h2 className="text-sm font-medium text-text-muted">Concours passés</h2>
+                    {pastOnes(competitions).map(renderCard)}
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+          {/* Après les concours ouverts à tous : le premier regard va à la liste (EXT-250) */}
+          {canJoin && <PrivateCompetitionPanel />}
+        </div>
         {/* À côté de la liste : comment participer, puis comment se joue le classement ; sous la
             liste sur un écran plus étroit, pour que les concours restent en haut (EXT-239 § 6.1) */}
         <div className="flex flex-col gap-6">

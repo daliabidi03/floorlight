@@ -1,6 +1,12 @@
 import { type RefObject, useEffect } from "react";
 
-import { litRowCount, pageProgress, stageProgress, viewProgress } from "../utils/choreography";
+import {
+  litRowCount,
+  pageProgress,
+  productStep,
+  stageProgress,
+  viewProgress,
+} from "../utils/choreography";
 
 /** Ce qui glisse pendant son passage dans l'écran : photos en parallaxe, ruban du résumé (EXT-93). */
 const VIEW_ELEMENTS = "[data-view]";
@@ -31,6 +37,8 @@ function setPropertyOnChange(element: HTMLElement, name: string, value: string) 
 function applyStageState(stage: HTMLElement, progress: number) {
   if (stage.dataset.stage === "markets") {
     setAttributeOnChange(stage, "data-lit", String(litRowCount(progress)));
+  } else if (stage.dataset.stage === "product") {
+    setAttributeOnChange(stage, "data-lit", String(productStep(progress)));
   }
 }
 

@@ -60,6 +60,10 @@ export function ModelDetail({ model }: { model: ModelPortfolioResponse }) {
           }
         >
           <div className="flex flex-col gap-5">
+            <p className="text-xs text-text-muted">
+              {model.isPublished ? "Publié" : "Brouillon"}
+              {model.isMine ? " · le mien" : ""} · {model.referenceCurrency}
+            </p>
             {model.description !== "" && (
               <p className="text-sm text-text-muted">{model.description}</p>
             )}

@@ -2,9 +2,16 @@ import { formatPercent } from "@/shared/i18n/format";
 import type { ComparisonResponse, DecisionResponse } from "@/shared/lib/api/generated/ai-service";
 
 const REFERENCE_NAMES: Record<string, string> = {
-  BUY_AND_HOLD: "l'achat conservé",
-  CROSSOVER: "le croisement de moyennes",
+  BUY_AND_HOLD: "qu'acheter et garder",
+  CROSSOVER: "que le croisement de moyennes",
 };
+
+/** Le nom de chaque ligne en mots de tous les jours : « Achat conservé » se lit mal (EXT-250). */
+const PLAIN_LABELS: Record<string, string> = { BUY_AND_HOLD: "Acheter et garder" };
+
+export function comparisonLabel(line: ComparisonResponse): string {
+  return PLAIN_LABELS[line.code] ?? line.label;
+}
 
 /**
  * L'agent fait-il au moins aussi bien que la meilleure de ses références, en rendement sur la
@@ -24,12 +31,12 @@ export function comparisonTakeaway(comparison: ComparisonResponse[]): string | n
   if (agent === undefined || best === undefined) {
     return null;
   }
-  const verb = agent.totalReturn >= best.totalReturn ? "fait mieux que" : "fait moins bien que";
+  const verb = agent.totalReturn >= best.totalReturn ? "fait mieux" : "fait moins bien";
   const risk =
     agent.maxDrawdown < best.maxDrawdown
       ? "avec une baisse maximale plus faible"
       : "sans moins de risque";
-  return `L'agent ${verb} ${REFERENCE_NAMES[best.code] ?? best.label} (${formatPercent(agent.totalReturn)} contre ${formatPercent(best.totalReturn)}), ${risk}.`;
+  return `L'agent ${verb} ${REFERENCE_NAMES[best.code] ?? `que ${best.label}`} (${formatPercent(agent.totalReturn)} contre ${formatPercent(best.totalReturn)}), ${risk}.`;
 }
 
 /**
@@ -41,7 +48,7 @@ export function noTradeReason(comparison: ComparisonResponse[]): string | null {
   if (agent === undefined || agent.trades > 0) {
     return null;
   }
-  return "L'agent n'a passé aucun ordre : il est resté en liquidités. Sa récompense pénalise chaque point de baisse maximale autant qu'elle paie un point de gain ; à l'entraînement, il a donc appris à rester à l'écart. Essayez un autre instrument ou l'autre méthode.";
+  return "L'agent n'a rien acheté. Une baisse lui coûte autant qu'un gain lui rapporte : il a appris à rester à l'écart.";
 }
 
 /** Combien de décisions l'utilisateur a jugées, et avec combien il est d'accord. */

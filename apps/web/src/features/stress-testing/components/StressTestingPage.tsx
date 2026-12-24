@@ -1,5 +1,5 @@
 import { ChevronDown, Library } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
@@ -16,7 +16,6 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
 
 import { useBanks } from "../hooks/useBanks";
-import { useStressExplanations } from "../hooks/useStressExplanations";
 import { type LaunchStart, useStressLaunch } from "../hooks/useStressLaunch";
 import { useStressRun, useStressRuns, useStressScenarios } from "../hooks/useStressTests";
 import { relaunchStart, terminalSteps } from "../utils/terminal";
@@ -174,7 +173,7 @@ function StressLibrary({
 }
 
 /**
- * Le terminal, une fois le panel et les scénarios lus : la barre d'étapes, le verdict du dernier
+ * Le terminal, une fois le panel et les scénarios lus : le verdict du dernier
  * test et son évolution, la rangée de configuration, le reste du test, puis la bibliothèque. Sans
  * test, la configuration d'abord et une invitation à lancer le premier.
  */
@@ -184,6 +183,7 @@ function StressTerminal({
   run,
   isPublished,
   start,
+  newTestRequests,
   onReloadBanks,
   libraryTab,
   onReplay,
@@ -193,18 +193,26 @@ function StressTerminal({
   run: StressRunResponse | null;
   isPublished: boolean;
   start: LaunchStart;
+  /** Combien de fois « Nouveau test » a été demandé dans l'en-tête : chaque demande ouvre le formulaire. */
+  newTestRequests: number;
   onReloadBanks: () => void;
   libraryTab: LibraryTab | null;
   onReplay: (code: string) => void;
 }) {
   const launch = useStressLaunch(banks, scenarios, start);
-  const { explanations } = useStressExplanations(run?.id ?? "");
+  const formRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (newTestRequests > 0) {
+      formRef.current?.scrollIntoView({ block: "start" });
+      formRef.current?.querySelector<HTMLElement>("summary, input, button")?.focus();
+    }
+  }, [newTestRequests]);
   const steps = terminalSteps({
     hasBanks: launch.chosenBanks.length > 0,
     hasScenario: launch.scenarioCodes.length > 0,
     isRunning: launch.isRunning,
     hasResult: run !== null,
-    hasExplanations: explanations !== null,
+    hasExplanations: false,
   });
   const form = (
     <StressTestForm
@@ -218,10 +226,13 @@ function StressTerminal({
   // Ouvre la configuration si le parcours commence par une relance préremplie.
   return (
     <>
-      <TerminalSteps statuses={steps} />
+      {/* Les étapes seulement pendant un calcul : toutes cochées, elles ne disaient rien (EXT-250) */}
+      {launch.isRunning && <TerminalSteps statuses={steps} />}
       {run === null ? (
         <>
-          <div data-primary>{form}</div>
+          <div ref={formRef} data-primary>
+            {form}
+          </div>
           <EmptyState
             title="Aucun stress test pour l'instant"
             description="Lancez un premier test : son verdict, ses indicateurs et ses explications s'afficheront ici."
@@ -234,13 +245,16 @@ function StressTerminal({
           banks={banks}
           isPublished={isPublished}
           afterVerdict={
-            <FoldedPanel
-              title="Configurer un nouveau stress test"
-              initiallyOpen={isRelaunch}
-              mountsOnOpen
-            >
-              {form}
-            </FoldedPanel>
+            <div ref={formRef} className="scroll-mt-4">
+              <FoldedPanel
+                key={newTestRequests}
+                title="Lancer un nouveau test"
+                initiallyOpen={isRelaunch || newTestRequests > 0}
+                mountsOnOpen
+              >
+                {form}
+              </FoldedPanel>
+            </div>
           }
         />
       )}
@@ -256,8 +270,8 @@ function StressTerminal({
 
 /**
  * Stress testing bancaire (ST-00), en « terminal de risque bancaire » (EXT-212 à EXT-223) : de vraies
- * banques seulement (EXT-181). L'en-tête, la barre d'étapes, les quatre cases de configuration, le
- * dernier résultat (verdict, évolution, pertes, comparaison, questions clés), l'espace XAI et les
+ * banques seulement (EXT-181). L'en-tête et « Nouveau test », le
+ * dernier résultat (verdict, évolution), le formulaire, puis les pertes et la comparaison, l'espace XAI et les
  * données détaillées, puis la bibliothèque. Le guide et la démonstration s'ouvrent dans un panneau.
  */
 export function StressTestingPage() {
@@ -275,6 +289,7 @@ export function StressTestingPage() {
   // Une relance (adresse) ou la crise choisie dans sa fiche (EXT-188) : le terminal repart avec elle
   const [start, setStart] = useState<LaunchStart>(() => relaunchStart(params));
   const [startKey, setStartKey] = useState(0);
+  const [newTestRequests, setNewTestRequests] = useState(0);
   const isPublished =
     run !== null && runs?.find((item) => item.id === run.id)?.isPublished === true;
   return (
@@ -287,6 +302,13 @@ export function StressTestingPage() {
         onOpenGuide={() => {
           setIsGuideOpen(true);
         }}
+        {...(run === null
+          ? {}
+          : {
+              onNewTest: () => {
+                setNewTestRequests(newTestRequests + 1);
+              },
+            })}
       />
       {banks !== null && scenarios !== null && isRunSettled && (
         <StressTerminal
@@ -296,6 +318,7 @@ export function StressTestingPage() {
           run={run}
           isPublished={isPublished}
           start={start}
+          newTestRequests={newTestRequests}
           onReloadBanks={retry}
           libraryTab={libraryTabOf(params.get("onglet"))}
           onReplay={(code) => {
@@ -315,7 +338,7 @@ export function StressTestingPage() {
       {(banks === null || !isRunSettled) && problem === null && (
         <Skeleton className="h-96 w-full" />
       )}
-      <SidePanel open={isGuideOpen} onOpenChange={setIsGuideOpen} title="Guide & Documentation">
+      <SidePanel open={isGuideOpen} onOpenChange={setIsGuideOpen} title="Guide">
         <div className="flex flex-col gap-6">
           {/* La démonstration guidée d'abord : le principe en cinq secondes (EXT-91, EXT-161) */}
           <StressIntro />

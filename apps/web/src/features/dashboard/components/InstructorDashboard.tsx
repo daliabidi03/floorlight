@@ -37,6 +37,15 @@ function ReadingError({ error, onRetry }: { error: unknown; onRetry: () => void 
 /** La progression moyenne de chaque parcours, en barres qui partent de 0 (docs/02 §6). */
 function CourseProgress({ overview }: { overview: ClassroomOverviewResponse }) {
   const weakest = weakestCourse(overview.courses);
+  if (overview.courses.length === 0) {
+    return (
+      <EmptyState
+        isCompact
+        title="Aucun parcours commencé"
+        description="La progression s'affiche dès la première leçon validée."
+      />
+    );
+  }
   return (
     <>
       <ul className="flex flex-col gap-4">
@@ -185,7 +194,7 @@ export function InstructorDashboard() {
     <div className="flex flex-col gap-6">
       <section
         aria-label="La classe en quatre chiffres"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-2 gap-4 xl:grid-cols-4"
       >
         <GlanceTile
           module="/academy/learners"
@@ -219,7 +228,7 @@ export function InstructorDashboard() {
                 ? "—"
                 : formatRate(average, 0)
           }
-          detail="Leçons validées, par parcours commencé"
+          detail="Leçons validées en moyenne"
         />
         <GlanceTile
           module="/academy/learners"

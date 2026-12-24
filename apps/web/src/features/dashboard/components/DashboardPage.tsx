@@ -17,12 +17,12 @@ import { Tabs } from "@/shared/ui/Tabs";
 import { useLearnerJourney } from "../hooks/useLearnerJourney";
 import type { WidgetCode } from "../utils/dashboard-layout";
 import { dashboardRoleOf, firstNameOf } from "../utils/dashboard-role";
-import { quickActionsOf, ROLE_PURPOSES, ROLE_SPACES } from "../utils/role-dashboards";
+import { quickActionsOf, ROLE_PURPOSES } from "../utils/role-dashboards";
 import { AdminBriefing } from "./AdminBriefing";
-import { AdminStatusStrip } from "./AdminStatusStrip";
+import { AdminHero } from "./AdminHero";
 import { AdminOverview } from "./AdminOverview";
 import { AnalystDashboard } from "./AnalystDashboard";
-import { AnalystStatusStrip } from "./AnalystStatusStrip";
+import { AnalystHero } from "./AnalystHero";
 import { CommandPost } from "./CommandPost";
 import { DashboardContext } from "./DashboardContext";
 import { CommandCenterView } from "./command-center/CommandCenterView";
@@ -34,7 +34,7 @@ import { DashboardToolbar } from "./DashboardToolbar";
 import { DeferredWidgets } from "./DeferredWidgets";
 import { FoldedWidgets } from "./FoldedWidgets";
 import { DashboardWidgetView, type PortfolioStatus } from "./DashboardWidgetView";
-import { InstructorStatusStrip } from "./InstructorStatusStrip";
+import { InstructorHero } from "./InstructorHero";
 import { InstructorDashboard } from "./InstructorDashboard";
 import { LearnerJourneyRow } from "./LearnerJourneyRow";
 import { QuickActions } from "./QuickActions";
@@ -158,14 +158,12 @@ export function DashboardPage() {
     />
   );
 
-  // Le contenu propre au rôle : ouvert dans la vue détaillée, replié au Command Center
+  // Le contenu propre au rôle : la vue détaillée seulement, sa carte vedette le résume au-dessus
   const roleSpace = isSupervisor ? (
     <>
-      {/* Au Command Center, la bande d'état le dit déjà, avant les marchés */}
-      {isDetailed && <AdminBriefing />}
+      <AdminBriefing />
       <AdminOverview />
-      {/* Au Command Center, « Aperçu par rôle » est déjà dans l'en-tête */}
-      {isDetailed && <RolePreviewLinks />}
+      <RolePreviewLinks />
     </>
   ) : role === "INSTRUCTOR" ? (
     <InstructorDashboard />
@@ -245,9 +243,6 @@ export function DashboardPage() {
                   ) : (
                     <QuickActions actions={quickActionsOf(role)} />
                   ))}
-                {!isDetailed && role !== "TRADER" && (
-                  <QuickActions actions={quickActionsOf(role)} />
-                )}
                 <ButtonLink
                   variant="secondary"
                   size="sm"
@@ -261,27 +256,24 @@ export function DashboardPage() {
         </PageSectionContext.Provider>
         {!isDetailed && (
           <>
-            {isSupervisor && <AdminStatusStrip />}
-            {role === "ANALYST" && <AnalystStatusStrip />}
-            {role === "INSTRUCTOR" && <InstructorStatusStrip />}
-            <CommandCenterView
-              role={role}
-              roleContent={
-                role !== "TRADER" &&
-                roleSpace !== null && (
-                  // Hors du premier écran, l'espace du rôle se lit à l'ouverture : le tableau de bord
-                  // garde 8 requêtes au plus (EXT-243, B.7) ; la vue détaillée le montre ouvert
-                  <FoldedWidgets label={ROLE_SPACES[role]}>{roleSpace}</FoldedWidgets>
-                )
-              }
-            />
+            {isSupervisor && <AdminHero />}
+            {role === "ANALYST" && <AnalystHero />}
+            {role === "INSTRUCTOR" && <InstructorHero />}
+            <CommandCenterView role={role} />
             <TourInvitation />
           </>
         )}
         {isDetailed && (
           <>
-            {/* La période, l'heure de la dernière mise à jour et « Actualiser » (EXT-201) */}
-            <DashboardToolbar />
+            {/* L'heure de la dernière mise à jour, « Actualiser », et la période si elle change un bloc */}
+            <DashboardToolbar
+              hasPeriod={
+                role === "TRADER" ||
+                role === "ANALYST" ||
+                search.has("onglet") ||
+                search.has("portfolio")
+              }
+            />
             {roleSpace}
             {role === "TRADER" && <LearnerJourneyRow />}
             {role === "TRADER" && <LearnerExploration portfolioId={search.get("portfolio")} />}

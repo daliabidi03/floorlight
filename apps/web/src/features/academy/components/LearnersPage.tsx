@@ -126,11 +126,14 @@ function ClassroomFigure({
   label,
   value,
   context,
+  onShow,
 }: {
   label: string;
   /** `null` pendant la lecture : la même place, un squelette à la place du chiffre. */
   value: number | null;
   context: string | null;
+  /** Montre ces apprenants dans le tableau ; absent quand il n'y en a aucun (EXT-250). */
+  onShow?: (() => void) | undefined;
 }) {
   return (
     <div className="flex flex-col gap-0.5">
@@ -146,6 +149,16 @@ function ClassroomFigure({
           <Skeleton className="h-8 w-40 sm:h-4 sm:w-48" />
         ) : (
           <span className="text-xs text-text-muted">{context}</span>
+        )}
+        {onShow !== undefined && (
+          <button
+            type="button"
+            aria-label={`Voir la liste : ${label}`}
+            onClick={onShow}
+            className="mt-1 self-start text-sm font-medium text-accent-text underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Voir la liste
+          </button>
         )}
       </dd>
     </div>
@@ -198,6 +211,14 @@ export function LearnersPage() {
   const columns = columnsOf(windowDays, strugglingIds, now);
   const isFiltered = query !== "" || activity !== "ALL" || requested === TRIAL_ACCOUNTS_SHOWN;
   const total = overview.overview?.learnerCount ?? null;
+  // Un chiffre mène aux apprenants qu'il compte ; à zéro, il n'y a rien à montrer
+  const showOnly = (filter: ActivityFilter, count: number | undefined) =>
+    count === undefined || count === 0
+      ? undefined
+      : () => {
+          setQuery("");
+          setActivity(filter);
+        };
   const exportShown = () => {
     const csvColumns = columns.map((column) => ({
       header: column.header,
@@ -227,6 +248,7 @@ export function LearnersPage() {
         }
         actions={
           <Button
+            variant="secondary"
             icon={<Download size={16} aria-hidden="true" />}
             disabled={learners === null || shown.length === 0}
             onClick={exportShown}
@@ -255,6 +277,7 @@ export function LearnersPage() {
                   ? null
                   : `connexion, action ou leçon ces ${String(overview.overview.activeWindowDays)} derniers jours`
               }
+              onShow={showOnly("ACTIVE", overview.overview?.activeLearnerCount)}
             />
             <ClassroomFigure
               label="En difficulté"
@@ -264,6 +287,7 @@ export function LearnersPage() {
                   ? null
                   : `au moins ${String(overview.overview.strugglingFailedQuizzes)} quiz tentés sans réussite`
               }
+              onShow={showOnly("STRUGGLING", overview.overview?.struggling.length)}
             />
           </dl>
         )}

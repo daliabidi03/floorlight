@@ -12,7 +12,7 @@ import { DASHBOARD_PERIODS, type DashboardPeriod } from "../utils/dashboard-peri
  * La barre commune des tableaux de bord (EXT-201) : la période, l'heure de la dernière mise à jour
  * des données affichées, et « Actualiser », qui relit toutes les cases de la page.
  */
-export function DashboardToolbar() {
+export function DashboardToolbar({ hasPeriod = true }: { hasPeriod?: boolean }) {
   const [period, choose] = useDashboardPeriod();
   const queryClient = useQueryClient();
   // Relu à chaque fin de lecture : l'heure de la plus récente réponse affichée
@@ -24,13 +24,15 @@ export function DashboardToolbar() {
   const updatedAt = latest === 0 ? null : new Date(latest);
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <SegmentedControl<DashboardPeriod>
-        label="Période"
-        value={period}
-        onChange={choose}
-        options={DASHBOARD_PERIODS.map(({ code, label }) => ({ value: code, label }))}
-      />
-      <div className="flex items-center gap-3 text-xs text-text-muted">
+      {hasPeriod && (
+        <SegmentedControl<DashboardPeriod>
+          label="Période"
+          value={period}
+          onChange={choose}
+          options={DASHBOARD_PERIODS.map(({ code, label }) => ({ value: code, label }))}
+        />
+      )}
+      <div className="ml-auto flex items-center gap-3 text-xs text-text-muted">
         {updatedAt !== null && (
           <span>
             Mis à jour à{" "}

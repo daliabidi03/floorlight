@@ -4,7 +4,7 @@ import type {
   CompetitionResponse,
 } from "@/shared/lib/api/generated/core-api";
 
-import type { StatusReading } from "../components/StatusStrip";
+import type { StatusReading } from "./role-overview";
 import { weakestCourse } from "./instructor-dashboard";
 
 const LEARNERS = { label: "Suivre les apprenants", to: "/academy/learners" };

@@ -5,6 +5,7 @@ import {
   litRowCount,
   countEasing,
   pageProgress,
+  productStep,
   stageProgress,
   viewProgress,
   wordOffsets,
@@ -25,6 +26,15 @@ describe("chorégraphie de l'accueil (ADR-063)", () => {
   it("un étage sans course (mouvement réduit) vaut 0 avant d'arriver en haut, 1 ensuite", () => {
     expect(stageProgress(10, 800, 800)).toBe(0);
     expect(stageProgress(0, 600, 800)).toBe(1);
+  });
+
+  it("la capture arrive d'abord, puis s'approche en trois étapes (ADR-116)", () => {
+    expect(productStep(0)).toBe(0);
+    expect(productStep(0.09)).toBe(0);
+    expect(productStep(0.25)).toBe(1);
+    expect(productStep(0.55)).toBe(2);
+    expect(productStep(0.95)).toBe(3);
+    expect(productStep(1)).toBe(3);
   });
 
   it("la barre de progression suit toute la page", () => {

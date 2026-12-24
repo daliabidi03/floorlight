@@ -41,7 +41,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
       await signIn(page, "admin@floorlight.test");
       await page.goto("/stress-testing");
       // Le guide et la démonstration s'ouvrent dans un panneau, depuis l'en-tête (EXT-212)
-      await page.getByRole("button", { name: "Guide & Documentation" }).click();
+      await page.getByRole("button", { name: "Guide", exact: true }).click();
 
       const intro = page.locator("section[aria-labelledby='stress-en-bref']");
       await expect(

@@ -11,7 +11,7 @@ export function OrderLifeDiagram() {
   return (
     <ol
       aria-label="La vie d'un ordre"
-      className="grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-6"
+      className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 lg:grid-cols-6"
     >
       {ORDER_STEPS.map((step, index) => (
         <li key={step.title} className="flex flex-col gap-2 bg-surface-1 p-4">
