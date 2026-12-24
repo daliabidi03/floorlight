@@ -338,6 +338,19 @@ def post_order(session: Session, body: dict[str, Any]) -> None:
         time.sleep(PRICE_POLL_SECONDS)
 
 
+def first_price(session: Session, symbol: str) -> str:
+    """Le cours du titre, en attendant le premier : sur une plateforme neuve, le fil n'est pas encore
+    passé par tous les titres (constaté en CI le 24/12/2026, JPM)."""
+    limit = time.monotonic() + PRICE_WAIT_SECONDS
+    while True:
+        try:
+            return str(session.get(f"/api/v1/quotes/{symbol}")["price"])
+        except StoryError as error:
+            if "QUOTE_NOT_FOUND" not in str(error) or time.monotonic() >= limit:
+                raise
+        time.sleep(PRICE_POLL_SECONDS)
+
+
 def place_market_order(session: Session, portfolio_id: str, line: tuple[str, str, str]) -> None:
     symbol, quantity, side = line
     post_order(
@@ -442,7 +455,7 @@ def fill_example_portfolio(email: str, password: str) -> str:
     if session.get(f"/api/v1/portfolios/{portfolio_id}/positions"):
         return "déjà en place"
     symbols = {EXAMPLE_LIMIT_BUY[0], EXAMPLE_STOP_SELL[0]}
-    prices = {symbol: session.get(f"/api/v1/quotes/{symbol}")["price"] for symbol in symbols}
+    prices = {symbol: first_price(session, symbol) for symbol in symbols}
     lines = example_order_lines(prices)
     for line in lines:
         post_order(session, {"portfolioId": portfolio_id, **line})

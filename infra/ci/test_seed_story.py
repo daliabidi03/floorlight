@@ -222,6 +222,19 @@ class PriceWaitTest(unittest.TestCase):
             seed_story.post_order(session, {"symbol": "KO"})
         self.assertEqual(session.post.call_count, 2)
 
+    def test_a_quote_not_yet_received_is_awaited(self) -> None:
+        session = mock.Mock()
+        session.get.side_effect = [seed_story.StoryError("404 QUOTE_NOT_FOUND"), {"price": "309.31"}]
+        with mock.patch.object(seed_story.time, "sleep"):
+            self.assertEqual(seed_story.first_price(session, "JPM"), "309.31")
+
+    def test_another_quote_error_is_not_retried(self) -> None:
+        session = mock.Mock()
+        session.get.side_effect = seed_story.StoryError("403 FORBIDDEN")
+        with self.assertRaises(StoryError):
+            seed_story.first_price(session, "JPM")
+        self.assertEqual(session.get.call_count, 1)
+
     def test_another_refusal_is_not_retried(self) -> None:
         session = mock.Mock()
         session.post.side_effect = seed_story.StoryError("422 INSUFFICIENT_CASH")

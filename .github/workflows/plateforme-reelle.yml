@@ -75,12 +75,13 @@ jobs:
           MARKET_SESSION_HOURS: ignored
         run: task up
       # Les crises réelles et les backtests sur historique réel l'exigent (ADR-007)
-      # Les seuls cours qu'exigent les parcours : la crise de 2022 et les backtests sur Coca-Cola.
+      # Les seuls cours qu'exigent les parcours : la crise de 2022 et les backtests sur Coca-Cola,
+      # l'agent d'exemple sur Apple.
       # Les données macroéconomiques et les comptes annuels ne sont pas couverts par la CI
       - name: Historique réel des parcours
         run: |
           for attempt in 1 2 3; do
-            task data:download -- --since 2021-01-01 --only SPX KO GC EURUSD && break
+            task data:download -- --since 2021-01-01 --only SPX KO AAPL GC EURUSD && break
             test "$attempt" = 3 && exit 1
             sleep 60
           done
