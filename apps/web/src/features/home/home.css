@@ -16,12 +16,20 @@
   position: relative;
 }
 
+.d-stage--product {
+  height: 380svh;
+}
+
 .d-stage--reveal {
-  height: 320svh;
+  height: 260svh;
 }
 
 .d-stage--markets {
-  height: 160svh;
+  height: 300svh;
+}
+
+.d-stage--tunisia {
+  height: 240svh;
 }
 
 .d-stage__pin {
@@ -34,50 +42,93 @@
 
 /* Sur téléphone, des étages plus courts : moins de défilement pour la même histoire */
 @media (max-width: 699px) {
+  .d-stage--product {
+    height: 300svh;
+  }
+
   .d-stage--reveal {
-    height: 220svh;
+    height: 200svh;
   }
 
   .d-stage--markets {
-    height: 140svh;
+    height: 220svh;
+  }
+
+  .d-stage--tunisia {
+    height: 200svh;
   }
 }
 
 /* --- 1. L'ouverture ------------------------------------------------------------------------------ */
 
+/* `--away` : 0 tant que l'ouverture est entière, 1 quand elle a quitté l'écran (--v vaut environ 0,48
+   en haut de la page). Elle dépasse sous l'étage suivant, qui monte par-dessus. */
 .d-hero {
+  --away: clamp(0, (var(--v, 0.5) - 0.5) * 2.2, 1);
+  position: relative;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   /* Le premier écran, sous la barre du haut (4 rem et son filet) */
   min-height: calc(100svh - 4rem - 1px);
+  padding: 3rem var(--d-edge) 10rem;
   overflow: hidden;
+  isolation: isolate;
+  background: var(--d-night);
+  color: var(--d-night-ink);
+}
+
+.d-hero__video,
+.d-hero__video img,
+.d-hero__film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.d-hero__video {
+  z-index: -1;
+  transform: scale(calc(1 + var(--away) * 0.12));
+}
+
+/* Le voile : vert profond du côté du texte, la façade et le ciel de l'autre. Contraste
+   mesuré sur les images de la vidéo : 6:1 au moins sous le texte à 1 440 px */
+.d-hero__video::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
-    to bottom,
-    var(--bg),
-    color-mix(in oklab, var(--accent) 14%, var(--bg))
+    100deg,
+    color-mix(in srgb, var(--d-night) 94%, transparent) 0%,
+    color-mix(in srgb, var(--d-night) 84%, transparent) 48%,
+    color-mix(in srgb, var(--d-night) 28%, transparent) 88%
   );
 }
 
-.d-hero__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  flex: 1;
-  align-items: center;
-  gap: clamp(2rem, 4vw, 4rem);
-  padding: clamp(2rem, 6vh, 4rem) var(--d-edge);
+.d-hero__film {
+  opacity: 0;
+  transition: opacity 1.2s var(--d-ease);
+}
+
+.d-hero__film.is-playing {
+  opacity: 1;
 }
 
 .d-hero__type {
   display: flex;
   min-width: 0;
+  max-width: 46rem;
   flex-direction: column;
   gap: clamp(1rem, 2.6vh, 1.75rem);
+  opacity: calc(1 - var(--away) * 1.4);
+  transform: translate3d(0, calc(var(--away) * -5rem), 0);
 }
 
 .d-hero__title {
-  font-size: clamp(2.25rem, 4.3vw, 4rem);
-  font-weight: 700;
-  line-height: 1.06;
+  font-size: clamp(2.75rem, 6.6vw, 6.25rem);
+  font-weight: 500;
+  line-height: 0.98;
   letter-spacing: -0.03em;
 }
 
@@ -85,24 +136,8 @@
   display: block;
 }
 
-/* La capture garde une taille où son texte se lit ; ce qui dépasse sort de l'écran, à droite */
-.d-hero__capture img {
-  width: 42rem;
-  max-width: none;
-  height: auto;
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  box-shadow: 0 2rem 4.5rem -1.25rem color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
-@media (min-width: 1024px) {
-  .d-hero__body {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-
-  .d-hero__capture img {
-    width: max(100%, min(60rem, 92svh));
-  }
+html[data-space="public"] .d-hero em {
+  color: var(--d-night-accent);
 }
 
 .d-lede {
@@ -119,34 +154,180 @@
   gap: 0.75rem 1.75rem;
 }
 
-.d-straps {
-  display: grid;
-  border-top: 1px solid var(--d-rule);
-  background: color-mix(in oklab, var(--d-ground) 72%, transparent);
+/* Le bouton de l'action, posé sur une image sombre : la même couleur, en clair */
+.d-button--bright {
+  background: #65deb2;
+  color: #06281d;
+  font-weight: 700;
 }
 
-.d-strap {
-  padding: 0.55rem var(--d-edge);
-  color: var(--d-strap);
+.d-button--bright:hover {
+  background: #8bebc8;
+}
+
+.d-hero__notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  color: #d5efe4;
+  font-size: 0.9375rem;
+}
+
+/* --- 1 bis. L'application ------------------------------------------------------------------------- */
+
+/* `--rise` : 0 quand la capture dépasse en bas de l'ouverture, 1 quand l'étage s'épingle */
+.d-stage--product {
+  --rise: clamp(0, var(--v, 0) * 4.8, 1);
+  --top: clamp(7rem, 16svh, 11rem);
+  z-index: 1;
+  /* La capture dépasse de 8 rem en bas du premier écran */
+  margin-top: calc(-8rem - var(--top));
+  pointer-events: none;
+}
+
+.d-product {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: start;
+  gap: clamp(2rem, 4vw, 4rem);
+  padding: var(--top) var(--d-edge) 0;
+  perspective: 90rem;
+}
+
+.d-product__text {
+  opacity: clamp(0, (var(--p) - 0.05) * 14, 1);
+}
+
+.d-product__window {
+  width: min(100%, calc((100svh - var(--top) - 3rem) * 1.38));
+  justify-self: end;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--d-ground);
+  box-shadow: 0 2.5rem 5rem -1.5rem color-mix(in srgb, var(--d-night) 55%, transparent);
+  transform: rotateX(calc((1 - var(--rise)) * 16deg)) scale(calc(0.94 + var(--rise) * 0.06));
+  transform-origin: 50% 0;
+}
+
+.d-product__capture {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 0 0;
+  transition: transform 1s var(--d-ease);
+}
+
+/* Le ticket, puis le feu de risque, puis le graphique avec ses badges « Simulé » */
+.d-stage--product[data-lit="1"] .d-product__capture {
+  transform: scale(2.2) translate(0, -24.5%);
+}
+
+.d-stage--product[data-lit="2"] .d-product__capture {
+  transform: scale(2.2) translate(0, -54.5%);
+}
+
+.d-stage--product[data-lit="3"] .d-product__capture {
+  transform: scale(1.76) translate(-42.6%, -15.5%);
+}
+
+.d-steps {
+  margin-top: clamp(1.5rem, 5vh, 3rem);
+}
+
+.d-step {
+  position: relative;
+  padding: 0 0 1.75rem 1.5rem;
+  border-left: 2px solid var(--d-rule);
+  color: var(--d-ink-muted);
+}
+
+.d-step::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2px;
+  width: 2px;
+  background: var(--d-accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.9s var(--d-ease);
+}
+
+.d-step__title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.d-step__text {
+  margin-top: 0.25rem;
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 
-.d-strap + .d-strap {
-  border-top: 1px solid var(--d-rule);
+.d-stage--product[data-lit="1"] .d-step:nth-child(-n + 1)::before,
+.d-stage--product[data-lit="2"] .d-step:nth-child(-n + 2)::before,
+.d-stage--product[data-lit="3"] .d-step::before {
+  transform: scaleY(1);
 }
 
-@media (min-width: 900px) {
-  .d-straps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.d-stage--product[data-lit="1"] .d-step:nth-child(1),
+.d-stage--product[data-lit="2"] .d-step:nth-child(2),
+.d-stage--product[data-lit="3"] .d-step:nth-child(3) {
+  color: var(--d-ink);
+}
+
+@media (max-width: 1023px) {
+  .d-hero {
+    padding-bottom: 9rem;
   }
 
-  .d-strap {
-    padding-block: 0.85rem;
+  /* Le texte prend toute la largeur : le voile est égal sous les lignes, clair au-dessus et dessous */
+  .d-hero__video::after {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--d-night) 45%, transparent) 0%,
+      color-mix(in srgb, var(--d-night) 76%, transparent) 20%,
+      color-mix(in srgb, var(--d-night) 76%, transparent) 72%,
+      color-mix(in srgb, var(--d-night) 30%, transparent) 95%
+    );
   }
 
-  .d-strap + .d-strap {
-    border-top: 0;
-    border-left: 1px solid var(--d-rule);
+  .d-stage--product {
+    --top: 5.5rem;
+    margin-top: -11.5rem;
+  }
+
+  /* La capture d'abord, les étapes dessous */
+  .d-product {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1.5rem;
+  }
+
+  .d-product__window {
+    grid-row: 1;
+    width: min(100%, calc((100svh - 27rem) * 1.38));
+    justify-self: center;
+  }
+
+  .d-steps {
+    margin-top: 1rem;
+  }
+
+  .d-step {
+    padding-bottom: 0.875rem;
+  }
+
+  .d-step__title {
+    font-size: 1.125rem;
+  }
+
+  .d-step__text {
+    margin-top: 0;
+    font-size: 1rem;
   }
 }
 
@@ -161,12 +342,12 @@
   inset: 0;
   /* Du bas vers le haut : le bord haut de la vidéo descend de 100 % à 0 */
   clip-path: inset(calc(100% - var(--p) * 100%) 0 0 0);
-  /*
-   * Contraste mesuré (ADR-063 D7) : à 30 % de luminosité, le titre en « différence » garde 4,1:1
-   * au moins sur toute l'image ; le titre effacé, la vidéo remonte à 45 %, où la légende blanche
-   * garde 4,7:1 au moins.
-   */
-  filter: brightness(calc(0.3 + clamp(0, (var(--p) - 0.8) * 5, 1) * 0.15));
+  background: var(--d-night);
+}
+
+/* Assombrie : le titre blanc y garde son contraste partout (mesure dans l'ADR-116) */
+.d-reveal__video {
+  filter: brightness(0.45);
 }
 
 .d-reveal__video,
@@ -196,15 +377,29 @@
   width: min(92vw, 68rem);
   transform: translate(-50%, -50%);
   margin: 0;
-  color: #ffffff;
-  mix-blend-mode: difference;
+  color: var(--d-ink);
   font-size: clamp(2.5rem, 8vw, 8rem);
   font-weight: 500;
   line-height: 0.95;
   letter-spacing: -0.04em;
   text-align: center;
   text-wrap: balance;
-  opacity: clamp(0, calc((1 - var(--p)) * 5), 1);
+}
+
+.d-reveal__title--night {
+  color: #ffffff;
+}
+
+.d-reveal__action {
+  position: absolute;
+  inset: auto auto 24% 50%;
+  z-index: 1;
+  transform: translate(-50%, calc((1 - clamp(0, (var(--p) - 0.55) * 4, 1)) * 2rem));
+  opacity: clamp(0, calc((var(--p) - 0.55) * 4), 1);
+}
+
+.d-reveal__action:focus-within {
+  opacity: 1;
 }
 
 .d-reveal__caption {
@@ -312,17 +507,30 @@ html[data-space="public"] .d-markets em {
   line-height: 1.5;
 }
 
-.d-frame {
+/* Une photo par marché, l'une sur l'autre */
+.d-frames {
   position: relative;
   justify-self: end;
-  width: min(100%, 30rem);
-  margin: 0;
-}
-
-.d-frame__window {
+  width: min(100%, 30rem, 62svh);
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--d-night-ink) 28%, transparent);
+  border-radius: 1.25rem;
+}
+
+.d-frame {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1s var(--d-ease);
+}
+
+.d-frame:first-child,
+.d-stage[data-lit="2"] .d-frame:nth-child(-n + 2),
+.d-stage[data-lit="3"] .d-frame:nth-child(-n + 3),
+.d-stage[data-lit="4"] .d-frame {
+  clip-path: inset(0);
 }
 
 .d-frame__picture img {
@@ -332,11 +540,9 @@ html[data-space="public"] .d-markets em {
   object-fit: cover;
   /* Le bras levé qui tient l'ordre reste dans le cadre, en portrait comme en paysage */
   object-position: 60% 35%;
-  /* Parallaxe légère (EXT-93) : la photo monte un peu moins vite que son cadre ; la marge du
-     zoom couvre toujours le cadre */
+  /* Parallaxe légère (EXT-93) ; la marge du zoom couvre toujours le cadre */
   transform: translate3d(0, calc(var(--p) * -3%), 0) scale(calc(1.08 - var(--p) * 0.04));
   transform-origin: top center;
-  will-change: transform;
 }
 
 /* L'étiquette pleine, dans l'accent, au coin bas gauche */
@@ -349,6 +555,17 @@ html[data-space="public"] .d-markets em {
   background: var(--d-night-accent);
   color: #070707;
   line-height: 1.4;
+  visibility: hidden;
+  transition: visibility 0s 1s;
+}
+
+/* Une seule étiquette à la fois, celle de la photo du dessus ; l'autre part une fois recouverte */
+.d-stage:not([data-lit="2"], [data-lit="3"], [data-lit="4"]) .d-frame:first-child .d-frame__label,
+.d-stage[data-lit="2"] .d-frame:nth-child(2) .d-frame__label,
+.d-stage[data-lit="3"] .d-frame:nth-child(3) .d-frame__label,
+.d-stage[data-lit="4"] .d-frame:nth-child(4) .d-frame__label {
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 @media (max-width: 1023px) {
@@ -359,13 +576,10 @@ html[data-space="public"] .d-markets em {
   }
 
   /* L'étage tient dans un écran : l'image passe en pleine largeur, recadrée en paysage */
-  .d-frame {
+  .d-frames {
     justify-self: stretch;
     width: 100%;
-  }
-
-  .d-frame__window {
-    height: min(26svh, 18rem);
+    height: min(30svh, 22rem);
     aspect-ratio: auto;
   }
 
@@ -393,12 +607,117 @@ html[data-space="public"] .d-markets em {
   }
 }
 
+/* --- 4. La Tunisie -------------------------------------------------------------------------------- */
+
+/* `--open` : le cadre s'ouvre jusqu'aux bords ; `--cards` : les deux cartes montent ensuite */
+.d-stage--tunisia {
+  --open: clamp(0, var(--p) * 2.2, 1);
+  --cards: clamp(0, (var(--p) - 0.35) * 3.4, 1);
+}
+
+.d-tunisia {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7.5rem var(--d-edge) clamp(1.5rem, 6vh, 4rem);
+  background: var(--d-ground);
+}
+
+.d-tunisia__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: inset(
+    calc((1 - var(--open)) * 5.5rem) calc((1 - var(--open)) * var(--d-edge))
+      calc((1 - var(--open)) * 3rem) round calc((1 - var(--open)) * 1.75rem)
+  );
+}
+
+.d-tunisia__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
+  transform: scale(calc(1.14 - var(--open) * 0.14));
+}
+
+/* Le ciel s'éclaire derrière le titre : l'encre y garde 9:1 au moins, le vert 3,9:1 (grand titre) */
+.d-tunisia__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 45%;
+  background: linear-gradient(to bottom, #f5fafb 35%, transparent);
+}
+
+.d-tunisia__title {
+  max-width: 16ch;
+  /* Une translation, jamais une marge : la page ne se recalcule pas à chaque image */
+  transform: translate3d(calc((1 - var(--open)) * clamp(1rem, 3vw, 3rem)), 0, 0);
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  line-height: 1;
+}
+
+.d-tunisia__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 24rem));
+  gap: 1rem;
+  opacity: var(--cards);
+  transform: translate3d(0, calc((1 - var(--cards)) * 5rem), 0);
+}
+
+.d-tunisia__cards:focus-within {
+  opacity: 1;
+}
+
+.d-tunisia__card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--d-paper);
+  line-height: 1.5;
+}
+
+.d-tunisia__card .d-link {
+  margin-top: auto;
+  color: var(--d-accent);
+}
+
+@media (max-width: 699px) {
+  .d-tunisia {
+    padding-top: 6.5rem;
+  }
+
+  /* Une taille qui laisse au titre ses deux lignes pendant que la photo s'ouvre */
+  .d-tunisia__title {
+    font-size: clamp(2rem, 10vw, 2.75rem);
+  }
+
+  .d-tunisia__cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .d-tunisia__card {
+    padding: 1rem 1.25rem 0.5rem;
+  }
+}
+
+/* --- Les bandes ordinaires ------------------------------------------------------------------------ */
+
 .d-statement {
-  max-width: 22ch;
-  font-size: clamp(1.9rem, 4.2vw, 3.5rem);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
+  max-width: 20ch;
+  font-size: clamp(2.25rem, 6vw, 5.5rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+/* Les mots s'éclairent l'un après l'autre pendant le passage de la bande ; éteints, ils gardent
+   3:1 (grand texte, WCAG 1.4.3) */
+html[data-choreography] .d-statement--lit .d-word {
+  --lit: clamp(0, (var(--v, 1) - 0.18) / 0.3 * (var(--n) + 2) - var(--i), 1);
+  color: color-mix(in srgb, currentcolor calc(var(--lit) * 100%), #6f8a7e);
 }
 
 .d-columns {
@@ -433,27 +752,28 @@ html[data-space="public"] .d-markets em {
   }
 }
 
-/* Le risque avant l'achat, à côté des banques tunisiennes (EXT-244) */
+/* L'essai du feu de risque : la question à gauche, la carte qui répond à droite */
 .d-risk {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
   gap: clamp(2rem, 6vw, 6rem);
-  margin-top: clamp(2rem, 6vh, 3.5rem);
+}
+
+.d-risk__head .d-lede {
+  margin-top: 1.25rem;
+  color: var(--d-ink-muted);
+}
+
+.d-risk__demo {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: 1.5rem;
+  background: var(--d-ground);
   font-size: 1.0625rem;
   line-height: 1.6;
 }
 
-.d-risk__demo,
-.d-risk__banks {
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--d-rule);
-}
-
-.d-risk__banks p + .d-column__title {
-  margin-top: 2rem;
-}
-
-.d-risk__head,
+.d-risk__question,
 .d-risk__choices {
   display: flex;
   flex-wrap: wrap;
@@ -462,16 +782,20 @@ html[data-space="public"] .d-markets em {
 }
 
 .d-risk__choice {
-  min-width: 5rem;
-  min-height: 2.75rem;
-  margin-top: 0.75rem;
-  border: 1px solid var(--d-rule);
+  min-width: 5.5rem;
+  min-height: 3rem;
+  margin-top: 1rem;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-field);
+  background: var(--d-paper);
   font-variant-numeric: lining-nums tabular-nums;
+  cursor: pointer;
 }
 
 .d-risk__choice[aria-pressed="true"] {
-  border-color: var(--d-accent);
-  box-shadow: inset 0 0 0 1px var(--d-accent);
+  border-color: var(--button-primary);
+  background: var(--button-primary);
+  color: var(--button-primary-text);
   font-weight: 700;
 }
 
@@ -490,10 +814,11 @@ html[data-space="public"] .d-markets em {
 
 .d-risk__note {
   min-height: 2lh;
+  color: var(--d-ink-muted);
   font-size: 0.9375rem;
 }
 
-@media (max-width: 799px) {
+@media (max-width: 899px) {
   .d-risk {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -834,16 +1159,69 @@ html[data-choreography] .d-band__rule[data-rev]:not([data-in]) {
     min-height: 100svh;
   }
 
-  .d-reveal__media {
-    clip-path: none;
-    /* Titre blanc toujours visible : 4,7:1 au moins sur la vidéo à 45 % */
-    filter: brightness(0.45);
+  .d-hero__video,
+  .d-hero__type,
+  .d-product__window,
+  .d-product__capture,
+  .d-stage--product .d-product__capture {
+    transform: none;
+    opacity: 1;
   }
 
-  /* Sans révélation, le titre reviendrait au blanc sur blanc : mélange normal, sur la vidéo */
-  .d-reveal__title {
-    mix-blend-mode: normal;
+  .d-stage--product {
+    margin-top: 0;
+  }
+
+  .d-stage--product .d-stage__pin,
+  .d-stage--tunisia .d-stage__pin {
+    min-height: 0;
+  }
+
+  .d-product {
+    padding-block: 4rem;
+  }
+
+  .d-product__text,
+  .d-reveal__action {
     opacity: 1;
+  }
+
+  .d-step,
+  .d-step__title {
+    color: var(--d-ink);
+  }
+
+  .d-stage--tunisia {
+    --open: 1;
+    --cards: 1;
+  }
+
+  .d-tunisia {
+    gap: 14rem;
+  }
+
+  /* Rien ne se dévoile : les quatre photos sont côte à côte */
+  .d-frames {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .d-frame {
+    position: relative;
+    clip-path: none;
+  }
+
+  .d-frame .d-frame__label {
+    visibility: visible;
+  }
+
+  .d-reveal__action {
+    transform: translate(-50%, 0);
+  }
+
+  .d-reveal__media {
+    clip-path: none;
   }
 
   .d-reveal__caption {

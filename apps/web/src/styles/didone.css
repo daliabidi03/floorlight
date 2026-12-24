@@ -91,15 +91,26 @@ html[data-home] .site-footer > div {
     .d-reveal__title,
     .d-statement,
     .d-market-row__name,
-    .d-market-row__count,
-    .d-column__title,
     .d-table__name,
     .d-table__figure .d-numeral,
-    .d-faq__aside,
-    .d-zone__name
+    .d-faq__aside
   ) {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 500;
+}
+
+/* Bodoni pour les grands titres seulement (ADR-116) : ses déliés disparaissent en petit. Un titre de
+   carte, de colonne ou de ligne reste dans la police du texte, en gras. */
+html[data-space="public"] :is(h3, h4, .site-footer h2) {
+  font-family: var(--font-sans);
+}
+
+/* Le dessin « 28 points » de Bodoni, à toutes les tailles : ses déliés épais gardent les virgules et les
+   barres visibles. Le dessin d'affiche, choisi d'office au-delà, les réduit à un cheveu. */
+html[data-space="public"] :is(h1, h2, .font-display),
+.didone .d-market-row__name {
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 24;
 }
 
 /* Un mot mis en avant : le vert du site, droit et dans la même police que sa phrase */
@@ -130,9 +141,9 @@ html[data-space="public"] :is(em, i) {
 }
 
 .d-title {
-  font-size: clamp(1.9rem, 3.8vw, 3.25rem);
-  font-weight: 700;
-  line-height: 1.08;
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1.02;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
@@ -140,6 +151,11 @@ html[data-space="public"] :is(em, i) {
 .d-title em,
 .d-statement em {
   font-weight: inherit;
+}
+
+/* La seconde moitié d'un titre a sa propre ligne */
+.d-title em {
+  display: block;
 }
 
 .d-numeral {
@@ -158,6 +174,7 @@ html[data-space="public"] :is(em, i) {
   font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .d-button:hover {
@@ -195,8 +212,8 @@ html[data-space="public"] :is(em, i) {
 
 /* L'en-tête commun des pages publiques (EXT-87) : le titre en Didone d'affiche */
 html[data-space="public"] .page-header h1 {
-  font-size: clamp(2rem, 4vw, 3.25rem);
-  font-weight: 700;
+  font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+  font-weight: 500;
   line-height: 1.04;
   letter-spacing: -0.03em;
 }
@@ -241,6 +258,48 @@ html[data-space="public"] .auth-panel .page-header h1 {
 /* Devant la vidéo, la vignette de la page n'ajoute rien : la ligne d'objectif reste, sans elle */
 .auth-panel .page-header .archive-image {
   display: none;
+}
+
+/* Un même titre de section sur toutes les pages publiques : la graisse de ceux de l'accueil */
+html[data-space="public"] main h2 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Les tours de l'accueil derrière le titre des pages d'entrée : presque blanches, fondues à gauche et
+   en bas */
+.public-backdrop {
+  opacity: 0.16;
+  -webkit-mask-image:
+    linear-gradient(to left, #000 30%, transparent), linear-gradient(to top, transparent, #000 60%);
+  mask-image:
+    linear-gradient(to left, #000 30%, transparent), linear-gradient(to top, transparent, #000 60%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Les sections des pages d'entrée montent en entrant dans l'écran. Le texte garde son opacité : il
+   reste lisible à tout moment, même là où l'animation au défilement n'existe pas. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html[data-space="public"] main .public-frame > section:not(:first-child) {
+      animation: section-rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes section-rise {
+  from {
+    translate: 0 3.5rem;
+  }
+}
+
+/* La signature du site, écrite à la main. La police est réduite aux minuscules. */
+.footer-closing__phrase {
+  font-family: "Caveat Brush", cursive;
+  text-transform: lowercase;
 }
 
 /* Le bandeau « En pleine lumière » du pied de page (EXT-92) : sur l'accueil, sa photo glisse un peu

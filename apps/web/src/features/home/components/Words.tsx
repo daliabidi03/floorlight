@@ -69,8 +69,14 @@ export function Words({
       </Fragment>
     );
   });
+  const count = parts.reduce((total, part) => total + wordsOf(part.text).length, 0);
   return (
-    <Tag id={id} className={className} style={style} data-words={isReduced ? undefined : ""}>
+    <Tag
+      id={id}
+      className={className}
+      style={isReduced ? style : { ...cssVariables({ "--n": count }), ...style }}
+      data-words={isReduced ? undefined : ""}
+    >
       {content}
     </Tag>
   );

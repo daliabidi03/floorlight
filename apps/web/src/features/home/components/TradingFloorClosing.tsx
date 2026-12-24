@@ -8,7 +8,7 @@ export function TradingFloorClosing() {
   return (
     <section
       aria-labelledby="essayer-title"
-      className="mx-auto mt-16 mb-20 flex max-w-6xl flex-col items-start gap-4 px-4 md:px-6"
+      className="public-frame mt-16 mb-20 flex flex-col items-start gap-4"
     >
       <h2
         id="essayer-title"

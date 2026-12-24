@@ -16,6 +16,8 @@ function details(name: RegExp): HTMLDetailsElement {
   return summary;
 }
 
+import { PEXELS_MEDIA } from "../utils/credits";
+
 describe("Sources et méthodologie (ADR-029 D4)", () => {
   // jsdom ne fait pas défiler la page : le défilement vers l'ancre est simplement enregistré
   const scrollIntoView = vi.fn();
@@ -36,12 +38,13 @@ describe("Sources et méthodologie (ADR-029 D4)", () => {
       "href",
       "https://www.pexels.com/video/hong-kong-city-at-night-7206746/",
     );
-    // Les deux vidéos (l'accueil, la connexion et l'inscription, EXT-67) et la photo de l'accueil
+    // La vidéo de fin, celle de la connexion (EXT-67), puis les autres médias, crédités un à un (ADR-116)
     expect(within(credits).getAllByText(/Licence Pexels/)).toHaveLength(3);
-    expect(within(credits).getByRole("link", { name: "Kindel Media, sur Pexels" })).toHaveAttribute(
-      "href",
-      "https://www.pexels.com/photo/magnifying-glass-on-top-of-document-6801648/",
-    );
+    for (const media of PEXELS_MEDIA) {
+      expect(
+        within(credits).getByRole("link", { name: `${media.author}, sur Pexels` }),
+      ).toHaveAttribute("href", media.url);
+    }
     expect(within(credits).getByText(/Bodoni Moda, Caveat Brush/)).toBeInTheDocument();
     expect(
       within(credits).getByRole("link", { name: "Tima Miroshnichenko, sur Pexels" }),

@@ -1,4 +1,4 @@
-# Vidéo du premier écran
+# Vidéo de fin (premier écran avant l'ADR-116)
 
 | | |
 |---|---|
@@ -90,3 +90,19 @@ Avec Pillow (environnement uv de market-engine) :
 | `fronton-nyse-nuit-2400.avif` / `.webp` | 33 / 37 Ko |
 | `fronton-nyse-nuit-1600.avif` / `.webp` | 20 / 21 Ko |
 | `fronton-nyse-nuit-960.avif` / `.webp` | 10 / 11 Ko |
+
+# Médias de l'accueil et d'Apprendre (ADR-116)
+
+Licence Pexels, lue le 24/12/2026 sur https://www.pexels.com/license/ : usage gratuit, modification permise, attribution non requise. Crédits affichés par choix sur la page des sources.
+
+| Fichiers (`public/media/accueil/`) | Sujet | Auteur | Source |
+|---|---|---|---|
+| `tours-1920`, `tours-810` (`.mp4`, `.webp`) | Tours vues du sol | Sergey Meshkov | https://www.pexels.com/video/low-angle-shot-of-high-rise-buildings-8477689/ |
+| `golfe-de-tunis-960/1600/2400` | Le golfe de Tunis, à Carthage selon la page | Mahmoud Yahyaoui | https://www.pexels.com/photo/harbor-in-tunis-in-sunlight-20190784/ |
+| `colonnes-560/880` | Colonnes d'un musée de Londres | Kate Strilchuk | https://www.pexels.com/photo/columns-in-a-bank-museum-of-england-19582434/ |
+| `ble-560/880` | Champ de blé | Disha Sheta | https://www.pexels.com/photo/golden-spikes-in-field-under-serene-sky-3112754/ |
+| `billets-560/880` | Billets de plusieurs pays | Pratikxox | https://www.pexels.com/photo/close-up-shot-of-baknotes-7116354/ |
+| `bibliotheque-720/1280` | Bibliothèque centrale de Liverpool | Michael D Beckwith | https://www.pexels.com/photo/elegant-dome-of-liverpool-central-library-31376504/ |
+
+- **Vidéo** : secondes 8 à 20, boucle par un fondu de 1,2 s, 24 images par seconde, bruit réduit (`hqdn3d`), H.264 (CRF 30 et 31), sans son. La version 810 est recadrée en 3:4 pour le téléphone. 2,3 Mo et 0,8 Mo.
+- **Photos** : AVIF et WebP ; marchés recadrés en 4:5, bibliothèque en 4:3.

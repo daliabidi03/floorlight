@@ -7,14 +7,20 @@ const COLUMN_STEP_MS = 90;
 
 /**
  * La bande de la phrase (ADR-063 D1) : ce qu'on fait ici, en une phrase, puis trois colonnes à
- * titre gras, Apprendre, Trader, Analyser. Sur la teinte claire tirée de l'accent du logo.
+ * titre gras, Apprendre, Trader, Analyser. Les mots de la phrase s'éclairent l'un après l'autre au
+ * défilement (ADR-116).
  */
 export function StatementBand() {
   return (
-    <section aria-labelledby="home-statement" className="d-band d-band--tint">
+    <section aria-labelledby="home-statement" className="d-band d-band--tint" data-view="">
       <div className="d-band__inner">
         <BandRule />
-        <Words as="h2" id="home-statement" className="d-statement" parts={STATEMENT} />
+        <Words
+          as="h2"
+          id="home-statement"
+          className="d-statement d-statement--lit"
+          parts={STATEMENT}
+        />
         <div className="d-columns">
           {STATEMENT_COLUMNS.map((column, index) => (
             <div key={column.title} className="d-column" {...revealProps(index, COLUMN_STEP_MS)}>

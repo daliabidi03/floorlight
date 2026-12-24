@@ -5,6 +5,20 @@
 
 ---
 
+## 24/12/2026 — EXT-247, accueil du jour à la nuit
+
+**Fait**
+- Nouvelle page d'accueil, validée par l'utilisateur comme version finale : vidéo d'ouverture, application approchée en trois étapes, quatre marchés en photos, golfe de Tunis, nuit de Hong Kong (ADR-116).
+- Bodoni Moda de retour sur les grands titres publics ; signature manuscrite en pied de page de l'accueil.
+- Pages derrière les boutons dans le même thème : inscription, connexion, marchés, découvrir, salle de marché, apprendre, sources, à propos.
+- Six médias sous licence Pexels, crédités sur la page des sources.
+
+**Prochaine étape** : parcours sur la plateforme réelle ; captures de référence Linux à reprendre dans la CI.
+
+**Problèmes ouverts** : photo `papiers-de-cotation` sans usage, à supprimer avec accord.
+
+---
+
 ## 24/12/2026 — EXT-246, typographie, champs, mise en page et icônes
 
 **Fait**

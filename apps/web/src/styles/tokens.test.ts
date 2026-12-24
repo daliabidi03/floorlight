@@ -85,12 +85,12 @@ describe("tokens de docs/02 §3 (EXT-88)", () => {
     });
   });
 
-  it("les deux espaces partagent la police des titres ; des titres droits et lisibles", () => {
+  it("la partie publique titre en Bodoni Moda, l'application en Atkinson Hyperlegible (ADR-116)", () => {
     const publicSpace = block('[data-space="public"]');
     const appSpace = block('[data-space="app"]');
 
-    expect(publicSpace["--font-display"]).toBe(appSpace["--font-display"]);
-    expect(publicSpace["--font-display"]).toMatch(/^"Atkinson Hyperlegible Next Variable"/);
+    expect(publicSpace["--font-display"]).toMatch(/^"Bodoni Moda Variable"/);
+    expect(appSpace["--font-display"]).toMatch(/^"Atkinson Hyperlegible Next Variable"/);
     expect(publicSpace).toMatchObject({ "--radius-card": "14px", "--radius-field": "8px" });
     expect(appSpace["--radius-card"]).toBe("18px");
   });

@@ -17,26 +17,64 @@ export const HERO_TITLE: WordsPart[] = [
 export const HERO_LEDE =
   "Un simulateur de salle de marché, avec de l'argent virtuel et de vraies règles, pour apprendre sans risquer le vôtre.";
 
-/** Les bandeaux du bas de l'ouverture ; le premier dit à quoi sert la page (EXT-62). */
-export const HERO_STRAPS = [
+/** Sous les boutons de l'ouverture : l'argent virtuel et la gratuité. */
+export const HERO_NOTES = [
   "Argent virtuel, aucun conseil en investissement",
   "0 €, sans carte bancaire",
 ];
+
+export const PRODUCT_TITLE: WordsPart[] = [
+  { text: "Un ordre," },
+  { text: "en trois regards.", voice: "italic" },
+];
+
+/** Les trois approches de la capture, dans l'ordre du zoom (home.css). */
+export const PRODUCT_STEPS = [
+  {
+    title: "La valeur",
+    text: "Une action, une quantité. Le prix dit toujours s'il est réel ou simulé.",
+  },
+  {
+    title: "Le risque",
+    text: "Le feu passe au vert, à l'orange ou au rouge avant l'envoi, jamais après.",
+  },
+  {
+    title: "Le marché",
+    text: "Six mois de cours sous les yeux. Ensuite, c'est vous qui décidez.",
+  },
+] as const;
 
 export const RISK_FIRST_TITLE: WordsPart[] = [
   { text: "Essayez" },
   { text: "le feu de risque.", voice: "italic" },
 ];
 
+export const RISK_FIRST_LEDE =
+  "Changez la quantité : le feu et la perte possible sont recalculés aussitôt.";
+
 /** Trois tailles d'ordre pour la même action fictive : le feu passe du vert au rouge. */
 export const RISK_QUANTITIES = [100, 450, 900] as const;
 
+export const TUNISIA_TITLE: WordsPart[] = [
+  { text: "La Tunisie," },
+  { text: "au cœur de la salle.", voice: "italic" },
+];
+
 /** Le seul nombre écrit ici : le groupe « Banques conventionnelles tunisiennes (19) » de risk-lab. */
-export const BANKS_TITLE = "Un choc sur 19 banques tunisiennes";
-export const BANKS_TEXT =
-  "Récession, retraits massifs, défauts en chaîne : choisissez une crise et voyez si les banques tiennent. Les ratios de départ sont calculés d'après la Banque centrale de Tunisie.";
-export const TUNIS_TEXT =
-  "Des valeurs de la Bourse de Tunis en dinars, marquées « Simulé » faute de source autorisée, et les chiffres officiels de l'économie tunisienne.";
+export const TUNISIA_CARDS = [
+  {
+    title: "19 banques tunisiennes",
+    text: "Récession, retraits massifs, défauts en chaîne : choisissez une crise et voyez si elles tiennent.",
+    action: "Tester les banques",
+    to: "/stress-testing",
+  },
+  {
+    title: "La Bourse de Tunis",
+    text: "Ses valeurs en dinars, marquées «\u00a0Simulé\u00a0» faute de source autorisée.",
+    action: "Voir ses valeurs",
+    to: "/markets?place=BVMT",
+  },
+] as const;
 
 export const STATEMENT: WordsPart[] = [
   { text: "Comprendre les marchés" },
@@ -59,7 +97,7 @@ export const STATEMENT_COLUMNS = [
   },
 ] as const;
 
-export const REVEAL_TITLE: WordsPart[] = [{ text: "Une salle de marché, ouverte à tous." }];
+export const REVEAL_TITLE = "Une salle de marché, ouverte à tous.";
 
 export const MARKETS_TITLE: WordsPart[] = [
   { text: "Quatre marchés," },

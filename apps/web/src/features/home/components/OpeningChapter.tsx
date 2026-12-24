@@ -10,7 +10,7 @@ import { ChapterContents } from "./ChapterContents";
 export function OpeningChapter() {
   return (
     <section id="ouverture" aria-labelledby="ouverture-title" className="pt-10 pb-16 md:pt-14">
-      <div className="mx-auto max-w-6xl px-4 md:px-6">
+      <div className="public-frame">
         <PageHeader
           title={<span id="ouverture-title">La salle de marché</span>}
           description="Quatre chapitres : les trois bureaux, les métiers, la vie d'un ordre et le rôle du risque. Les deux derniers se jouent avec les vrais modèles de Floorlight, en argent virtuel."

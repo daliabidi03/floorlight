@@ -69,6 +69,17 @@ export function litRowCount(progress: number, rows: number = MARKET_ROWS): numbe
   return clamp(Math.floor(clamp(progress, 0, 1) * rows) + 1, 1, rows);
 }
 
+/** Les trois approches de la capture de l'application, après son arrivée (ADR-116). */
+const PRODUCT_STEPS = 3;
+const PRODUCT_ARRIVAL = 0.1;
+
+/** L'étape en cours de l'étage de l'application : 0 pendant son arrivée, puis de 1 à 3. */
+export function productStep(progress: number): number {
+  return progress < PRODUCT_ARRIVAL
+    ? 0
+    : litRowCount((progress - PRODUCT_ARRIVAL) / (1 - PRODUCT_ARRIVAL), PRODUCT_STEPS);
+}
+
 /** Délai d'apparition d'un élément selon son rang parmi ses voisins (`--d`), en millisecondes. */
 export function atomDelay(index: number, stepMs: number = ATOM_STAGGER_MS.min): number {
   return Math.max(index, 0) * clamp(stepMs, ATOM_STAGGER_MS.min, ATOM_STAGGER_MS.max);

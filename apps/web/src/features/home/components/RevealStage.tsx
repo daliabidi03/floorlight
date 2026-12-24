@@ -3,12 +3,12 @@ import { formatCount } from "../utils/format-count";
 import { usePublicFigures } from "../hooks/usePublicFacts";
 import { REVEAL_TITLE } from "../utils/home-content";
 import { RevealVideo } from "./RevealVideo";
-import { Words } from "./Words";
+import { StartLink } from "./StartLink";
 
 /**
- * Le deuxième étage (ADR-063 D1) : la vidéo du port de Hong Kong la nuit, révélée du bas vers le
- * haut au défilement. Le grand titre, en mélange « différence », s'inverse sur le fond clair puis
- * sur la vidéo, et s'efface à la fin. La légende n'apparaît qu'après 45 % de la révélation.
+ * La fin de l'accueil (ADR-063 D1, ADR-116) : le port de Hong Kong la nuit, révélé du bas vers le haut
+ * au défilement. Le grand titre est en encre sur le fond clair ; sa copie blanche, posée sur la vidéo et
+ * découpée avec elle, prend le relais à mesure que l'image monte. La légende et l'action arrivent quand l'image est presque entière.
  */
 export function RevealStage() {
   const { figures } = usePublicFigures();
@@ -21,8 +21,16 @@ export function RevealStage() {
       <div className="d-stage__pin d-reveal">
         <div className="d-reveal__media">
           <RevealVideo />
+          <p aria-hidden="true" className="d-reveal__title d-reveal__title--night">
+            {REVEAL_TITLE}
+          </p>
         </div>
-        <Words as="h2" id="home-reveal-title" className="d-reveal__title" parts={REVEAL_TITLE} />
+        <h2 id="home-reveal-title" className="d-reveal__title">
+          {REVEAL_TITLE}
+        </h2>
+        <div className="d-reveal__action">
+          <StartLink />
+        </div>
         <p className="d-reveal__caption">
           Le port de Hong Kong, la nuit.
           {figures !== null && (
