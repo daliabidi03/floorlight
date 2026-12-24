@@ -1,5 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -144,7 +143,7 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
     expect(screen.queryByRole("region", { name: "Votre position" })).toBeNull();
   });
 
-  it("l'analyste lit ses stress tests avant les marchés ; la suite n'est lue qu'à l'ouverture", async () => {
+  it("l'analyste lit son dernier stress test avant les marchés ; le détail n'est pas lu", async () => {
     const comparison = vi.fn<FakeHandler>(() => jsonResponse(200, null));
     await openCommandCenter(
       ANALYST,
@@ -155,13 +154,29 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
       },
     );
 
-    const strip = await screen.findByRole("navigation", { name: "Vos analyses en bref" });
-    expect(await within(strip).findByText("Aucun stress test lancé.")).toBeInTheDocument();
+    const hero = await screen.findByRole("region", { name: "Votre dernier stress test" });
+    expect(await within(hero).findByText("Aucun test lancé")).toBeInTheDocument();
+    const steps = screen.getByRole("region", { name: "À faire" });
+    expect(
+      within(steps)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/stress-testing", "/stress-testing/scenarios-and-thresholds", "/actuarial"]);
+    const pulse = await screen.findByRole("region", { name: "Les marchés aujourd'hui" });
+    expect(hero.compareDocumentPosition(pulse) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(comparison).not.toHaveBeenCalled();
+  });
 
-    await userEvent.click(screen.getByRole("button", { name: "Vos stress tests" }));
-    await waitFor(() => {
-      expect(comparison).toHaveBeenCalled();
-    });
+  it("la carte de l'analyste dit une lecture en échec et propose de réessayer", async () => {
+    await openCommandCenter(
+      ANALYST,
+      () => jsonResponse(200, fakeCommandCenter({ position: null, nextSteps: [] })),
+      { "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(404, { title: "Erreur" }) },
+    );
+
+    const hero = await screen.findByRole("region", { name: "Votre dernier stress test" });
+    expect(
+      await within(hero).findByRole("button", { name: "Réessayer" }, { timeout: 4000 }),
+    ).toBeInTheDocument();
   });
 });

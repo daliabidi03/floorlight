@@ -115,7 +115,7 @@ export function MarketPulseZone({
           ))}
         </div>
         {pulse.regime !== null && (
-          <p className="text-sm text-text-muted">{regimeSentence(pulse.regime)}</p>
+          <p className="max-w-none text-sm text-text-muted">{regimeSentence(pulse.regime)}</p>
         )}
       </div>
       <figure className="m-0 flex flex-col gap-1">

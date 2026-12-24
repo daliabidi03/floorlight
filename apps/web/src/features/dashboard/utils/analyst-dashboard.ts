@@ -13,7 +13,7 @@ import type {
   Zone,
 } from "@/shared/lib/api/generated/risk-lab";
 
-import type { StatusReading } from "../components/StatusStrip";
+import type { StatusReading } from "./role-overview";
 import { isInPeriod } from "./dashboard-period";
 
 const SOLVENCY = "SOLVENCY_RATIO";

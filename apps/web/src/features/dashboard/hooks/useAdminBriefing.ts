@@ -20,6 +20,7 @@ export function useAdminBriefing() {
   return {
     supervision,
     sources,
+    isSupervisionLoading,
     // Les deux lectures sont faites (ou en échec) : le nombre de sources à revoir est définitif
     areSourcesRead: !isSupervisionLoading && !areSourcesLoading,
     statistics: statistics.data?.status === 200 ? statistics.data.data : null,

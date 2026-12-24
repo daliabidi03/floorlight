@@ -1,13 +1,4 @@
-import {
-  BookOpen,
-  Eye,
-  FileText,
-  Gauge,
-  type LucideIcon,
-  Shield,
-  Trophy,
-  Users,
-} from "lucide-react";
+import { BookOpen, FileText, Gauge, type LucideIcon, Shield, Trophy, Users } from "lucide-react";
 
 import type { DashboardRole } from "./dashboard-role";
 
@@ -18,10 +9,9 @@ import type { DashboardRole } from "./dashboard-role";
 
 /** L'objectif de chaque tableau de bord (12 mots au plus, EXT-62). */
 export const ROLE_PURPOSES: Record<DashboardRole, string> = {
-  // Le Command Center s'ouvre sur les marchés ; le portefeuille d'exemple est dans la vue détaillée
-  ADMIN: "Marchés et plateforme.",
-  INSTRUCTOR: "Suivre la classe, ses concours et ses derniers contenus.",
-  ANALYST: "Lire le dernier stress test et le dernier calcul actuariel.",
+  ADMIN: "Voir l'état de la plateforme.",
+  INSTRUCTOR: "Suivre la classe et ses concours.",
+  ANALYST: "Lire ses derniers stress tests.",
   TRADER: "Suivre son portefeuille, sa progression et ses concours.",
 };
 
@@ -61,22 +51,10 @@ export function quickActionsOf(
         { label: "Ouvrir l'actuariat", to: "/actuarial", icon: Shield },
       ];
     case "ADMIN":
-      return [
-        { label: "Utilisateurs et rôles", to: "/admin/users", icon: Users },
-        { label: "Aperçu par rôle", to: "/admin/role-preview", icon: Eye },
-      ];
+      // L'aperçu des autres rôles a déjà ses trois liens dans la vue détaillée
+      return [{ label: "Utilisateurs et rôles", to: "/admin/users", icon: Users }];
   }
 }
-
-/**
- * Au Command Center, l'espace propre à chaque rôle, replié sous le Pouls et le Radar : il se lit à
- * l'ouverture, pour que le premier affichage garde 8 requêtes au plus (EXT-243, B.7 et B.8).
- */
-export const ROLE_SPACES: Record<Exclude<DashboardRole, "TRADER">, string> = {
-  ADMIN: "Usage par rôle",
-  INSTRUCTOR: "Votre classe",
-  ANALYST: "Vos stress tests",
-};
 
 /** Les questions auxquelles répond chaque tableau de bord, dans l'ordre de la page. */
 /** Une zone du Command Center, et le droit qui l'ouvre (EXT-243, B.1) ; sans droit : toujours là. */

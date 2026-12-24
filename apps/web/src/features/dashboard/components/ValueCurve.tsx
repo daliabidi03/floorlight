@@ -136,14 +136,14 @@ export function ValueCurve({
         {/* Les repères : le plus haut et le plus bas à droite, les dates de début et de fin dessous */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 font-numeric text-xs text-text-muted"
+          className="pointer-events-none absolute left-full ml-2 whitespace-nowrap font-numeric text-xs text-text-muted"
           style={{ top: `${String(percentY(high))}%`, transform: "translateY(-50%)" }}
         >
           {formatAmount(high, currency)}
         </span>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 font-numeric text-xs text-text-muted"
+          className="pointer-events-none absolute left-full ml-2 whitespace-nowrap font-numeric text-xs text-text-muted"
           style={{ top: `${String(percentY(low))}%`, transform: "translateY(-50%)" }}
         >
           {formatAmount(low, currency)}
