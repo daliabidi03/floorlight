@@ -3,7 +3,9 @@ import { Link } from "react-router";
 import type { CompetitionResponse } from "@/shared/lib/api/generated/core-api";
 import type { ReactNode } from "react";
 
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { formatDate, formatPoints, formatRate } from "@/shared/i18n/format";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 
 import { useLeaderboard } from "../hooks/useCompetitions";
@@ -14,6 +16,8 @@ const RATIO_DECIMALS = 2;
 
 /** Mon concours en cours et mes chiffres, lus sur son classement (une seule requête de plus). */
 function RunningStanding({ competition }: { competition: CompetitionResponse }) {
+  const { hasPermission } = useCurrentUser();
+  const canTrade = hasPermission("order:place");
   const { leaderboard } = useLeaderboard(competition.id);
   const mine = leaderboard?.standings.find((standing) => standing.isMe) ?? null;
   // Gain ou perte : signe, flèche et couleur (EXT-243, jury) ; la plus forte baisse est une perte
@@ -64,7 +68,7 @@ function RunningStanding({ competition }: { competition: CompetitionResponse }) 
   return (
     <section
       aria-labelledby="my-standing"
-      className="flex flex-col gap-3 rounded-card border border-border bg-surface-2 px-4 py-3 lg:flex-row lg:items-center lg:justify-between"
+      className="hero-panel flex flex-col gap-4 rounded-card p-5 lg:flex-row lg:items-center lg:justify-between"
       data-primary
     >
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -89,6 +93,14 @@ function RunningStanding({ competition }: { competition: CompetitionResponse }) 
           </div>
         ))}
       </dl>
+      {canTrade && competition.myEntry !== null && (
+        <ButtonLink
+          to={`/trade?portfolioId=${competition.myEntry.portfolioId}`}
+          className="w-full lg:w-auto lg:shrink-0"
+        >
+          Trader dans ce concours
+        </ButtonLink>
+      )}
     </section>
   );
 }

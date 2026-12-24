@@ -705,7 +705,15 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     await renderAppAt("/trade?symbol=KO");
 
     const quantity = await screen.findByLabelText("Quantité");
-    const light = screen.getByRole("region", { name: "Feu de risque" });
+    // Sans quantité, une seule phrase tient la place des deux cadres vides
+    expect(
+      screen.getByText(
+        "Choisissez l'instrument et la quantité : le risque et le coût s'affichent ici.",
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Feu de risque" })).toBeNull();
+    await userEvent.type(quantity, "10");
+    const light = await screen.findByRole("region", { name: "Feu de risque" });
     const cost = screen.getByRole("region", { name: "Coût estimé" });
     const reason = screen.getByText("Raison (facultatif)");
     const follows = (first: Node, second: Node) =>
@@ -713,10 +721,6 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(follows(quantity, light)).toBe(true);
     expect(follows(light, cost)).toBe(true);
     expect(follows(cost, reason)).toBe(true);
-    // L'instrument est choisi : le feu ne demande plus que la quantité (relecture n° 3)
-    expect(light).toHaveTextContent(
-      "Saisissez la quantité : le feu de risque dira l'effet de l'ordre.",
-    );
   });
 
   it("montre le feu de risque avant de confirmer : score, avant → après, raisons", async () => {

@@ -846,7 +846,7 @@ describe("Actuariat : de la donnée à la ruine, pas à pas (EXT-142)", () => {
     await renderAppAt("/actuarial");
 
     // Une barre d'étapes repliée (EXT-243, A.2 n° 3) : ses étapes nommées, le parcours se déplie
-    const bar = await screen.findByRole("region", { name: "De la donnée à la ruine" });
+    const bar = await screen.findByRole("region", { name: "Le calcul, étape par étape" });
     expect(await within(bar).findByRole("list", { name: "Étapes du calcul" })).toHaveTextContent(
       "Le modèle",
     );

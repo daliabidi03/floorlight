@@ -1,13 +1,11 @@
-import { Gamepad2, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
 import { canAccess } from "@/app/access";
-import { useCanOpen } from "@/features/auth/hooks/useCanOpen";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import type { ArenaGuideResponse } from "@/shared/lib/api/generated/core-api";
 import { DataBadge } from "@/shared/ui/DataBadge";
-import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
@@ -58,7 +56,6 @@ function TabWithGuide({
  */
 export function ArenaPage() {
   const { hasPermission } = useCurrentUser();
-  const canOpen = useCanOpen();
   const [params, setParams] = useSearchParams();
   // Un onglet n'existe que pour le rôle qui peut le lire : ni plus, ni moins (EXT-121)
   const tabs = [
@@ -80,19 +77,7 @@ export function ArenaPage() {
         iconTone="info"
         title="Arène des traders"
         badges={<DataBadge kind="simulated-execution" />}
-        description="Participez à des concours et comparez vos performances : même capital, mêmes dates, un classement qui tient compte du risque pris ; des défis personnels, chacun avec son badge ; et le classement de la Salle des jeux."
-        actions={
-          canOpen("/game-room") ? (
-            <ButtonLink
-              to="/game-room"
-              variant="secondary"
-              size="sm"
-              icon={<Gamepad2 size={16} aria-hidden="true" />}
-            >
-              Salle des jeux
-            </ButtonLink>
-          ) : undefined
-        }
+        description="Même capital, mêmes dates : le classement tient compte du risque pris."
       />
       {isLayoutPending ? (
         <Skeleton className="h-96 w-full" />
@@ -114,7 +99,6 @@ export function ArenaPage() {
                   content: (
                     <CompetitionsSection
                       competitionList={competitionList}
-                      guide={<ArenaTabGuide guide={guide} code={COMPETITIONS_TAB} />}
                       explanation={<ArenaGuideCard guide={guide} problem={problem} retry={retry} />}
                     />
                   ),

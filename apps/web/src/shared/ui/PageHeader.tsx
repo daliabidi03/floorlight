@@ -34,11 +34,6 @@ interface PageHeaderProps {
   /** 1 pour un écran ; 3 pour le montrer en exemple dans une page (/design). */
   headingLevel?: 1 | 3;
   /**
-   * Une page de données (le tableau de bord, EXT-134) : ni bandeau ni vignette d'archive, les
-   * chiffres montent d'autant.
-   */
-  isDataFirst?: boolean;
-  /**
    * Les actions sous le titre jusqu'à 1 280 px, à côté ensuite (espaces de travail, EXT-231) : à
    * 1 024 px, à côté du titre, elles le resserraient sur deux lignes.
    */
@@ -74,7 +69,6 @@ export function PageHeader({
   isEntityTitle = false,
   purpose,
   headingLevel = 1,
-  isDataFirst = false,
   hasActionsBesideFromXl = false,
   isCompactTitle = false,
   icon,
@@ -135,7 +129,7 @@ export function PageHeader({
                 "min-w-0 text-balance",
                 isCompactTitle
                   ? "text-xl font-semibold tracking-[-0.01em] sm:text-page"
-                  : "text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.015em]",
+                  : "text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-bold tracking-[-0.015em]",
               )}
             >
               {typeof title === "string" ? <FrenchText>{title}</FrenchText> : title}
@@ -165,10 +159,10 @@ export function PageHeader({
         {/* L'objectif, puis, dans l'application, le bouton qui ouvre Dali sur cette page (EXT-119) */}
         {headingLevel === 1 &&
           (assistant === null ? (
-            <PagePurpose className="mt-2" purpose={purpose} hasImage={!isDataFirst} />
+            <PagePurpose className="mt-2" purpose={purpose} hasImage={false} />
           ) : (
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <PagePurpose purpose={purpose} hasImage={!isDataFirst} />
+              <PagePurpose purpose={purpose} hasImage={false} />
               {assistant}
             </div>
           ))}

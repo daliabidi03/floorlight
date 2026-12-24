@@ -16,15 +16,12 @@ import { SidebarWatchlist } from "./SidebarWatchlist";
 
 /** Écrans larges (≥ 1024 px) : barre latérale complète si l'utilisateur ne l'a pas repliée. */
 const WIDE_SCREEN_QUERY = "(min-width: 1024px)";
-/** La devise courte de Floorlight, sous le logo (la même que l'accueil). */
-const MOTTO = "la lumière du trading floor";
 
 /**
- * Barre latérale de l'application (EXT-89, ADR-065 D1) : le logo et la devise, la recherche en
- * pilule, les entrées sous des groupes titrés, l'entrée active dans une
+ * Barre latérale de l'application (EXT-89, ADR-065 D1) : le logo, les entrées sous des groupes titrés, l'entrée active dans une
  * fond élevé marqué d'un trait bleu (« Terminal institutionnel », ADR-096), et la liste de suivi aux vrais cours. Icônes Lucide au trait, toutes
- * de 18 px et de même épaisseur (EXT-133). Un seul bord intérieur pour
- * tout (24 px). Repliable à 76 px : les icônes seules, chaque libellé gardé pour le lecteur
+ * de 18 px et de même épaisseur (EXT-133). Étroite (216 px) : la
+ * place va au contenu. Repliable à 64 px : les icônes seules, chaque libellé gardé pour le lecteur
  * d'écran. Seuls les écrans permis sont proposés ; le serveur refuse les autres (SEC-02).
  */
 export function Sidebar() {
@@ -82,24 +79,19 @@ export function Sidebar() {
           fondu en haut et en bas dit qu'elle continue (EXT-241, partie D) */}
       <Link
         to="/"
-        className="flex min-h-16 flex-col justify-center border-b border-border px-6 pt-3 pb-3 text-text"
+        className="flex min-h-14 flex-col justify-center border-b border-border px-5 text-text"
       >
         <span className="flex items-center gap-3">
           <BrandMark />
           {!isCollapsed && <Logotype height={19} />}
           <span className="sr-only">Floorlight, page d'accueil</span>
         </span>
-        {!isCollapsed && (
-          <span aria-hidden="true" className="mt-1 text-xs text-text-muted">
-            {MOTTO}
-          </span>
-        )}
       </Link>
 
       <div
         ref={entries}
         data-sidebar-menu=""
-        className="flex-1 overflow-y-auto px-3 pb-8 [mask-image:linear-gradient(to_bottom,transparent,black_1rem,black_calc(100%-1.5rem),transparent)]"
+        className="flex-1 overflow-y-auto px-2 pb-8 [mask-image:linear-gradient(to_bottom,transparent,black_1rem,black_calc(100%-1.5rem),transparent)]"
       >
         {groups.map((group, index) => (
           <div
@@ -107,7 +99,7 @@ export function Sidebar() {
             data-sidebar-group=""
             className={classNames(isCollapsed && index > 0 && "mt-3 border-t border-border pt-3")}
           >
-            <h2 className={classNames("section-label px-3 pt-5 pb-1.5", isCollapsed && "sr-only")}>
+            <h2 className={classNames("section-label px-3 pt-4 pb-1", isCollapsed && "sr-only")}>
               {group.label}
             </h2>
             <ul className="flex flex-col gap-0.5">
@@ -119,7 +111,7 @@ export function Sidebar() {
                     aria-current={path === current ? "page" : undefined}
                     className={classNames(
                       // Ramenée dans la liste, l'entrée garde 1,5 rem au bord : jamais sous un fondu
-                      "group relative flex min-h-10 scroll-my-6 items-center gap-3 rounded-field px-3 text-sm font-medium",
+                      "group relative flex min-h-9 scroll-my-6 items-center gap-2.5 rounded-field px-3 text-sm font-medium",
                       isCollapsed && "justify-center",
                       // L'entrée active : un fond élevé et un fin trait émeraude à gauche (ADR-110, A.1)
                       path === current
@@ -148,7 +140,7 @@ export function Sidebar() {
           aria-label={isCollapsed ? "Déplier la barre latérale" : "Replier la barre latérale"}
           aria-expanded={!isCollapsed}
           className={classNames(
-            "flex min-h-11 items-center gap-3 border-t border-border px-6 text-sm text-text-muted hover:text-text",
+            "flex min-h-11 items-center gap-3 border-t border-border px-5 text-sm text-text-muted hover:text-text",
             isCollapsed && "justify-center px-0",
           )}
         >

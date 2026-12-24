@@ -68,15 +68,15 @@ describe("tokens de docs/02 §3 (EXT-88)", () => {
     });
   });
 
-  it("la partie publique : papier chaud, encre verte, vert pour l'action, laiton pour l'accent", () => {
+  it("la partie publique : blanc à peine vert, surfaces blanches, vert pour l'action et l'accent", () => {
     expect(light).toMatchObject({
-      "--bg": "#f7f4ec",
-      "--surface-1": "#fffdf8",
-      "--surface-2": "#efece3",
-      "--text": "#182523",
-      "--text-muted": "#4f625b",
-      "--accent": "#00694d",
-      "--accent-text": "#765617",
+      "--bg": "#f3f7f5",
+      "--surface-1": "#ffffff",
+      "--surface-2": "#e9f1ed",
+      "--text": "#10221c",
+      "--text-muted": "#4a5f56",
+      "--accent": "#00704f",
+      "--accent-text": "#006548",
       "--gain": "#00694d",
       "--loss": "#a1273c",
       "--warning": "#c76a12",
@@ -85,13 +85,13 @@ describe("tokens de docs/02 §3 (EXT-88)", () => {
     });
   });
 
-  it("les deux espaces partagent la police des titres ; le public n'a que de petits arrondis", () => {
+  it("les deux espaces partagent la police des titres ; des titres droits et lisibles", () => {
     const publicSpace = block('[data-space="public"]');
     const appSpace = block('[data-space="app"]');
 
     expect(publicSpace["--font-display"]).toBe(appSpace["--font-display"]);
-    expect(publicSpace["--font-display"]).toMatch(/^"Bodoni Moda Variable"/);
-    expect(publicSpace).toMatchObject({ "--radius-card": "10px", "--radius-field": "6px" });
+    expect(publicSpace["--font-display"]).toMatch(/^"Atkinson Hyperlegible Next Variable"/);
+    expect(publicSpace).toMatchObject({ "--radius-card": "14px", "--radius-field": "8px" });
     expect(appSpace["--radius-card"]).toBe("18px");
   });
 });

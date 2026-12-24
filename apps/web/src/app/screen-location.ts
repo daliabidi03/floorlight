@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import { matchPath } from "react-router";
 
 import { ALL_SCREENS, NAVIGATION, type Screen } from "./navigation";
@@ -18,6 +19,11 @@ function screenAt(pathname: string): Screen | undefined {
   return ALL_SCREENS.filter((screen) => matchPath(screen.path, pathname) !== null).sort(
     (first, second) => fixedSegments(second.path) - fixedSegments(first.path),
   )[0];
+}
+
+/** L'icône de l'écran de l'adresse, celle de la barre latérale. */
+export function screenIconAt(pathname: string): LucideIcon | undefined {
+  return screenAt(pathname)?.icon;
 }
 
 /** La rubrique de la barre latérale qui contient l'écran, ou son parent le plus proche. */

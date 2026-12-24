@@ -6,7 +6,7 @@ import { useSurfaceClasses } from "@/shared/lib/surface";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
 import { type CardIconTone, ICON_TONES } from "./icon-tones";
-import { InfoBubble } from "./InfoBubble";
+import { TermLabel } from "./TermLabel";
 import { trendOf } from "@/shared/lib/trend";
 
 import { TrendIcon } from "./TrendIcon";
@@ -111,8 +111,7 @@ export function KpiCard({
               {icon}
             </span>
           )}
-          {label}
-          {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={label} />}
+          {glossaryCode === undefined ? label : <TermLabel label={label} code={glossaryCode} />}
           {info}
         </p>
         {badge}

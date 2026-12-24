@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { BACKTEST_PARAMETERS, openBacktestSection } from "./backtest-form";
 import { E2E_PASSPHRASE, isAgainstRunningStack, linkFromMailpit, signIn } from "./session";
-
 /**
  * Vidéo de démonstration du rapport (docs/rapport/demo.webm, 2 à 3 minutes) : le parcours
  * principal d'un client, de la page d'accueil au backtest, sur la plateforme démarrée.
@@ -118,6 +118,7 @@ test.describe("vidéo de démonstration", () => {
 
     // 7. Le laboratoire : quatre stratégies comparées sur l'historique
     await page.goto("/strategies");
+    await openBacktestSection(page, BACKTEST_PARAMETERS);
     await expect(page.getByLabel("Début")).not.toHaveValue("");
     await pause(page, 1_500);
     await page.getByRole("button", { name: "Lancer le backtest" }).click();

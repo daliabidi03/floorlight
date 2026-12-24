@@ -18,9 +18,9 @@ const TABS_AND_CARDS: [string, RegExp[]][] = [
   ["Graphique", [/^Cours : /]],
   ["Technique", [/^Lecture des indicateurs/]],
   ["Fondamentaux", [/Analyse fondamentale/]],
-  ["Actualités et sentiment", [/^Actualités/]],
-  ["Données et provenance", [/^Historique/, /^Prix de départ/]],
-  ["Liens officiels", [/Liens officiels/]],
+  ["Actualités", [/^Actualités/]],
+  ["Données", [/^Historique/, /^Prix de départ/]],
+  ["Liens utiles", [/Liens officiels/]],
 ];
 
 const TREASURY_2035 = fakeInstrumentDetail({
@@ -303,8 +303,8 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     expect(screen.getByText("Négociable").closest("div")?.querySelector("dd")).toHaveTextContent(
       "Non : point de comparaison",
     );
-    // Le prix de départ, un détail du moteur, est dans « Données et provenance » (EXT-242)
-    await userEvent.setup().click(screen.getByRole("tab", { name: "Données et provenance" }));
+    // Le prix de départ, un détail du moteur, est dans « Données » (EXT-242)
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Données" }));
     expect(
       await screen.findByText(/au 02\/10\/2026\. Source : Clôture du 02\/10\/2026/),
       // Un indice se compte en points, pas dans la devise de sa place (EXT-242, V-34)
@@ -332,7 +332,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     const { router } = await renderAppAt("/markets/EURUSD?onglet=liens");
 
-    expect(await screen.findByRole("tab", { name: "Liens officiels" })).toHaveAttribute(
+    expect(await screen.findByRole("tab", { name: "Liens utiles" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -352,7 +352,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     const asked = () => fetchSpy.mock.calls.map(([input]) => input);
     expect(asked().some((url) => url.includes("/market/news"))).toBe(false);
 
-    await userEvent.setup().click(screen.getByRole("tab", { name: "Actualités et sentiment" }));
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Actualités" }));
 
     await waitFor(() => {
       expect(asked().some((url) => url.includes("/market/news"))).toBe(true);

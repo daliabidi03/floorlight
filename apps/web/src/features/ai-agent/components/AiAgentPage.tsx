@@ -38,9 +38,6 @@ const AgentRunSummary = lazy(async () => ({
 const AgentRunDecisions = lazy(async () => ({
   default: (await import("./AgentRunResult")).AgentRunDecisions,
 }));
-const AgentRunSources = lazy(async () => ({
-  default: (await import("./AgentRunResult")).AgentRunSources,
-}));
 
 /** Les trois onglets de la page (EXT-243, A.2 n° 7), dans l'adresse (`?onglet=`). */
 const TAB_PARAMETER = "onglet";
@@ -94,7 +91,7 @@ export function AiAgentPage() {
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-3">
           <WorkspaceHeader
-            trail={[{ label: "Intelligence Lab" }, { label: "Agent IA" }]}
+            trail={[{ label: "Analyse et IA" }, { label: "Agent IA" }]}
             icon={<Bot size={22} />}
             isCompact
             title="Agent de trading IA"
@@ -210,15 +207,15 @@ export function AiAgentPage() {
                 content: (
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:items-start xl:[@media(max-height:800px)]:grid-cols-[11rem_minmax(0,1fr)] xl:[@media(max-height:800px)]:gap-4">
                     {list.runs !== null && list.runs.length > 0 && (
-                      <AgentRunsNav runs={list.runs} chosenId={chosen} />
+                      // Enveloppée : la carte garde sa hauteur au lieu de remplir la ligne
+                      <div className="min-w-0">
+                        <AgentRunsNav runs={list.runs} chosenId={chosen} />
+                      </div>
                     )}
                     <div className="min-w-0">
                       {run !== null ? (
                         <Suspense fallback={<Skeleton className="h-96 w-full" />}>
                           <AgentRunSummary key={run.id} run={run} />
-                          <div className="mt-6">
-                            <AgentRunSources run={run} />
-                          </div>
                         </Suspense>
                       ) : (
                         <AgentRunStates

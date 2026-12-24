@@ -54,7 +54,7 @@ export function GuidedPath({
                 setIndex(position);
               }}
               className={classNames(
-                "block h-1.5 w-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                "block h-6 w-full rounded-full border-y-9 border-transparent bg-clip-padding focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                 position <= index ? "bg-accent" : "bg-surface-2",
               )}
             />

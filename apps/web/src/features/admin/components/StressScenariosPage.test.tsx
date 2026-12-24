@@ -101,6 +101,7 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
     stubAdmin();
     await renderAppAt("/stress-testing/scenarios-and-thresholds");
 
+    await userEvent.click(await screen.findByText("Comprendre cet écran"));
     const guide = await screen.findByRole("region", { name: "Comprendre cet écran" });
     for (const question of [
       "Pourquoi cet écran ?",

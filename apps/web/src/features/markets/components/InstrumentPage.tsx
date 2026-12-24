@@ -111,7 +111,7 @@ function instrumentTabs(instrument: InstrumentDetail, canUseAi: boolean): TabIte
     },
     {
       value: "actualites",
-      label: canUseAi ? "Actualités et sentiment" : "Actualités",
+      label: "Actualités",
       content: (
         <div className="flex flex-col gap-6">
           {canUseAi && <SentimentCard symbol={symbol} />}
@@ -126,7 +126,7 @@ function instrumentTabs(instrument: InstrumentDetail, canUseAi: boolean): TabIte
     ...(canUseAi ? [predictionTab] : []),
     {
       value: "donnees",
-      label: "Données et provenance",
+      label: "Données",
       content: (
         <div className="flex flex-col gap-6">
           <InstrumentHistoryCard instrument={instrument} />
@@ -143,7 +143,7 @@ function instrumentTabs(instrument: InstrumentDetail, canUseAi: boolean): TabIte
     },
     {
       value: "liens",
-      label: "Liens officiels",
+      label: "Liens utiles",
       content: <OfficialLinksCard instrument={instrument} />,
     },
   ];

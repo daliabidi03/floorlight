@@ -68,7 +68,7 @@ export function SampleLessonPage() {
             aria-labelledby="suite"
             className="flex max-w-prose flex-col items-start gap-4 border-t border-border pt-8"
           >
-            <h2 id="suite" className="font-display text-3xl font-normal">
+            <h2 id="suite" className="font-display text-3xl font-bold">
               La suite, avec un compte
             </h2>
             <p className="text-text-muted">

@@ -25,6 +25,9 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
   }, testInfo) => {
     const consoleProblems = collectConsoleProblems(page);
     await openAdminSession(page);
+    // Le tableau de bord de l'administrateur lit la même route : on le quitte d'abord, pour que la
+    // réponse attendue soit bien celle de la page des statistiques
+    await page.goto("about:blank");
     const statistics = page.waitForResponse(
       (response) => new URL(response.url()).pathname === "/api/v1/admin/statistics",
     );

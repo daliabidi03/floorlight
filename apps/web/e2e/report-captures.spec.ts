@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { BACKTEST_PARAMETERS, openBacktestSection } from "./backtest-form";
 import { isAgainstRunningStack, signIn, signInAsNewClient } from "./session";
-
 /**
  * Captures du rapport technique et de la présentation (docs/rapport/) : le parcours d'un client
  * de l'inscription au portefeuille, le laboratoire et l'administration, sur la plateforme démarrée.
@@ -108,6 +108,7 @@ test.describe("captures du rapport", () => {
     await shoot(page, "09-historique");
 
     await open(page, "/strategies");
+    await openBacktestSection(page, BACKTEST_PARAMETERS);
     await expect(page.getByLabel("Début")).not.toHaveValue("");
     await page.getByRole("button", { name: "Lancer le backtest" }).click();
     await expect(page).toHaveURL(/\?backtest=/, { timeout: BACKTEST_TIMEOUT_MS });

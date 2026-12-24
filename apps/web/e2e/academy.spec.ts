@@ -79,7 +79,9 @@ test.describe("Académie", () => {
       page.getByRole("heading", { level: 1, name: "Fiche : les obligations" }),
     ).toBeVisible();
     for (const part of ["Définition", "Fonctionnement", "Risques", "Exemple chiffré"]) {
-      await expect(page.getByRole("heading", { level: 2, name: part, exact: true })).toBeVisible();
+      await expect(
+        page.getByRole("main").getByRole("heading", { level: 2, name: part, exact: true }),
+      ).toBeVisible();
     }
     const diagram = page.getByRole("region", { name: "Schéma interactif" });
     await expect(diagram).toContainText("Au pair");

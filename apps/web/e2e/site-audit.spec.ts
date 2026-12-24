@@ -199,8 +199,8 @@ async function auditWidths(page: Page, path: string, findings: Finding[]): Promi
 }
 
 /**
- * axe-core sur la page réelle, dans le thème de son espace : clair pour la partie publique, sombre
- * pour l'application (EXT-88). Un thème forcé que personne ne voit donnait de faux constats (AUD-26).
+ * axe-core sur la page réelle, dans le thème de son espace : clair partout (EXT-88,
+ * décision du 24/12/2026). Un thème forcé que personne ne voit donnait de faux constats (AUD-26).
  */
 async function auditAccessibility(page: Page, path: string, findings: Finding[]): Promise<void> {
   const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? "dark");

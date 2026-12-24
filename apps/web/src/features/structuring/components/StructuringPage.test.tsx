@@ -148,9 +148,7 @@ describe("Structuration (EXT-145, EXT-146)", () => {
       expect(flat(comparison.textContent)).toContain("21,4 %");
     });
     expect(flat(comparison.textContent)).toContain("1,21");
-    expect(screen.getByRole("list", { name: "Répartition par secteur" })).toHaveTextContent(
-      "Technologie",
-    );
+    expect(screen.getByRole("list", { name: "Légende" })).toHaveTextContent("Technologie");
     await user.click(screen.getByRole("button", { name: "Publier" }));
 
     await waitFor(() => {
@@ -333,7 +331,7 @@ describe("Structuration (EXT-145, EXT-146)", () => {
     await renderAppAt("/structuring");
 
     // À gauche, les pastilles du risque ; à droite, l'anneau, sa légende en % et leur somme
-    expect(await screen.findByRole("list", { name: "Répartition par secteur" })).toBeVisible();
+    expect(await screen.findByRole("list", { name: "Légende" })).toBeVisible();
     expect(screen.getByLabelText("Résumé du risque")).toHaveTextContent("Volatilité annuelle");
     const ring = screen.getByRole("img", { name: /^Répartition par secteur, en anneau/ });
     expect(flat(ring.getAttribute("aria-label"))).toContain("Technologie 60,0 %");

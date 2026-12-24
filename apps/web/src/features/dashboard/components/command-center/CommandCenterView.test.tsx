@@ -42,7 +42,7 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
   it("montre trois blocs, dans l'ordre de la décision : capital, prochaine étape, marchés", async () => {
     await openCommandCenter(TRADER, () => jsonResponse(200, fakeCommandCenter()));
 
-    const pulse = await screen.findByRole("region", { name: "Pouls des marchés" });
+    const pulse = await screen.findByRole("region", { name: "Les marchés aujourd'hui" });
     expect(within(pulse).getByText("Régime haussier modéré")).toBeInTheDocument();
     expect(within(pulse).getByText("Calculé")).toBeInTheDocument();
     expect(within(pulse).getByText("TUNINDEX")).toBeInTheDocument();
@@ -50,7 +50,7 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
 
     const position = screen.getByRole("region", { name: "Votre position" });
     expect(within(position).getByText(/100\s290/)).toBeInTheDocument();
-    expect(within(position).getByText("VaR 95 % · 1 j")).toBeInTheDocument();
+    expect(within(position).getByText("Risque 1 jour")).toBeInTheDocument();
 
     const next = screen.getByRole("region", { name: "Votre prochaine étape" });
     expect(within(next).getAllByRole("link")[0]).toHaveTextContent("Reprendre la leçon");
@@ -137,7 +137,9 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
       jsonResponse(200, fakeCommandCenter({ position: null, nextSteps: [] })),
     );
 
-    expect(await screen.findByRole("region", { name: "Pouls des marchés" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("region", { name: "Les marchés aujourd'hui" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Radar" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Votre position" })).toBeNull();
   });

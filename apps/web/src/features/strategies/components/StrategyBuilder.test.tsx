@@ -43,6 +43,11 @@ const checkRules = vi.fn<FakeHandler>((init) => {
   });
 });
 
+/** Les paramètres (période, capital) sont repliés à l'ouverture : un clic les montre. */
+async function openParameters() {
+  await userEvent.click(await screen.findByRole("button", { name: /^3 Paramètres du backtest/ }));
+}
+
 async function openBuilder(handlers: Record<string, FakeHandler> = {}) {
   const user = userEvent.setup();
   stubPlatform({
@@ -54,6 +59,7 @@ async function openBuilder(handlers: Record<string, FakeHandler> = {}) {
     ...handlers,
   });
   await renderAppAt("/strategies");
+  await openParameters();
   await screen.findByLabelText("Début");
   await user.click(screen.getByRole("button", { name: "Construire une stratégie" }));
   const builder = await screen.findByRole("dialog", { name: "Construire une stratégie" });

@@ -10,6 +10,7 @@ import { Card } from "@/shared/ui/Card";
 import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { Notice } from "@/shared/ui/Notice";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -17,8 +18,8 @@ import { TextField } from "@/shared/ui/TextField";
 
 import { useManagedStressScenarios, useStressScenarioChanges } from "../hooks/useStressAdmin";
 import { ArchiveButton } from "./ArchiveButton";
-import { type EditedStressScenario, StressScenarioModal } from "./StressScenarioModal";
 import { ScenariosAndThresholdsGuide } from "./ScenariosAndThresholdsGuide";
+import { type EditedStressScenario, StressScenarioModal } from "./StressScenarioModal";
 import { StressThresholdsCard } from "./StressThresholdsCard";
 
 const KIND_LABELS: Record<string, string> = {
@@ -111,6 +112,9 @@ export function StressScenariosPage() {
           change les scénarios et les seuils.
         </p>
       )}
+      <FoldedPanel title="Comprendre cet écran">
+        <ScenariosAndThresholdsGuide />
+      </FoldedPanel>
       <StressThresholdsCard canChange={canChange} />
       {changes.problem !== null && (
         <Notice tone="error" title="Changement refusé">
@@ -197,7 +201,6 @@ export function StressScenariosPage() {
         {list.scenarios === null && list.problem === null && <Skeleton className="h-48 w-full" />}
       </Card>
       {/* Le mode d'emploi après les valeurs : elles tiennent dans le premier écran */}
-      <ScenariosAndThresholdsGuide />
       {edited !== null && (
         <StressScenarioModal
           edited={edited}

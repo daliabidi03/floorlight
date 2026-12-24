@@ -84,7 +84,7 @@ export function TradePage() {
       <WorkspaceHeader
         trail={[{ label: "Salle de marché" }, { label: "Trader" }]}
         icon={<ArrowLeftRight size={30} />}
-        title="Terminal de trading"
+        title="Passer un ordre"
         description="Le coût estimé s'affiche avant l'envoi."
         badges={
           <>
@@ -139,7 +139,7 @@ export function TradePage() {
               le carnet : son bouton aussi */}
           {/* Le ticket et le graphique : l'objet principal du Trader (EXT-243, partie C) */}
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start" data-primary>
-            <div className="min-w-0 xl:sticky xl:top-4 xl:col-span-5">
+            <div className="min-w-0 xl:col-span-5 xl:[@media(min-height:900px)]:sticky xl:[@media(min-height:900px)]:top-4">
               <OrderTicket
                 key={`${portfolio.id}-${String(picked?.count ?? 0)}`}
                 portfolios={portfolios}

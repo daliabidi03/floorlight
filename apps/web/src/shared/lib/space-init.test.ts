@@ -34,14 +34,14 @@ afterEach(() => {
 });
 
 describe("espace posé avant le premier affichage (EXT-88)", () => {
-  it("chaque écran de l'application s'ouvre en sombre", () => {
+  it("chaque écran de l'application s'ouvre en clair", () => {
     const paths = appPaths();
 
     expect(paths.length).toBeGreaterThan(40);
     for (const path of paths) {
       expect({ path, space: spaceAt(path) }).toEqual({ path, space: "app" });
     }
-    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 
   it("les pages publiques, la connexion et une adresse inconnue s'ouvrent en clair", () => {

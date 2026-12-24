@@ -106,7 +106,7 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
       "/stress-testing?banques=CONVENTIONAL-SECTOR&scenarios=RECESSION&severite=SEVERE",
     );
     expect(screen.getByRole("navigation", { name: "Fil d'Ariane" })).toHaveTextContent(
-      /Accueil.*Risk & Quant Lab.*Stress testing.*Résultats/,
+      /Accueil.*Risques.*Stress testing.*Résultats/,
     );
   });
 

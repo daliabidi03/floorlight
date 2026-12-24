@@ -7,11 +7,11 @@ const OPENS_EVERYTHING = () => true;
 describe("emplacement de la barre du haut (EXT-236-R2, ADR-105 D2)", () => {
   it("dit la rubrique puis la page d'un écran de la barre latérale", () => {
     expect(screenLocation("/strategies", OPENS_EVERYTHING)).toEqual([
-      { label: "Intelligence Lab" },
+      { label: "Analyse et IA" },
       { label: "Stratégies" },
     ]);
     expect(screenLocation("/stress-testing/scenarios-and-thresholds", OPENS_EVERYTHING)).toEqual([
-      { label: "Risk & Quant Lab" },
+      { label: "Risques" },
       { label: "Scénarios et seuils" },
     ]);
   });
@@ -23,7 +23,7 @@ describe("emplacement de la barre du haut (EXT-236-R2, ADR-105 D2)", () => {
       { label: "Fiche actif" },
     ]);
     expect(screenLocation("/stress-testing/results/42", () => false)).toEqual([
-      { label: "Risk & Quant Lab" },
+      { label: "Risques" },
       { label: "Stress testing" },
       { label: "Résultats du stress test" },
     ]);

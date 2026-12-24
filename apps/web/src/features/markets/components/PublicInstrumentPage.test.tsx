@@ -66,12 +66,12 @@ describe("fiche d'un instrument pour un visiteur (ADR-029 D2, D3)", () => {
     await renderAppAt("/markets/UST-2031");
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("tab", { name: "Données et provenance" }));
+    await user.click(await screen.findByRole("tab", { name: "Données" }));
     expect(await screen.findByRole("heading", { name: /^Caractéristiques/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Horaires/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Historique/ })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: "Liens officiels" }));
+    await user.click(screen.getByRole("tab", { name: "Liens utiles" }));
     expect(await screen.findByRole("heading", { name: "Liens officiels" })).toBeInTheDocument();
     // Trader reste à portée de vue, quel que soit l'onglet
     expect(screen.getByRole("link", { name: "Se connecter pour trader" })).toBeInTheDocument();

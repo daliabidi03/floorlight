@@ -86,7 +86,7 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
     expect(row).not.toHaveTextContent("Analyste (démo) · Analyste");
     expect(row).not.toHaveTextContent("ffe263a8-e806");
     expect(row).toHaveTextContent("Scénario de stress ffe263a8…");
-    expect(row).toHaveTextContent("rouge 10 % · orange 12 % · Service : Risk Lab");
+    expect(row).toHaveTextContent("rouge 10 % · orange 12 % · Service : Risques");
     expect(
       within(row ?? document.body).getByRole("button", {
         name: "Copier l'identifiant complet : Scénario de stress",

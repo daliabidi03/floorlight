@@ -19,7 +19,7 @@ export function TypographyScale() {
       <dl className="grid gap-4 md:grid-cols-3">
         <div className="rounded-card border border-border bg-surface-1 p-4">
           <dt className="text-xs text-text-muted">Titres</dt>
-          <dd className="mt-1 font-display text-xl font-medium">Bodoni Moda</dd>
+          <dd className="mt-1 font-display text-xl font-bold">Atkinson Hyperlegible</dd>
         </div>
         <div className="rounded-card border border-border bg-surface-1 p-4">
           <dt className="text-xs text-text-muted">Interface</dt>

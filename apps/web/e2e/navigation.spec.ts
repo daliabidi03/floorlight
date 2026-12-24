@@ -84,8 +84,8 @@ test("la barre latérale se replie et reste repliée après rechargement", async
 
   await expect(page.getByRole("button", { name: "Déplier la barre latérale" })).toBeVisible();
   const widthAfter = (await sidebar.boundingBox())?.width ?? 0;
-  expect(widthBefore).toBe(256);
-  expect(widthAfter).toBe(76);
+  expect(widthBefore).toBe(216);
+  expect(widthAfter).toBe(64);
 });
 
 test("chaque espace a son thème fixe, sans aucun bouton de thème (NFR-04, EXT-88)", async ({
@@ -98,14 +98,13 @@ test("chaque espace a son thème fixe, sans aucun bouton de thème (NFR-04, EXT-
   await expect(page.locator("html")).toHaveAttribute("data-space", "public");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
-  // Le système demande du clair : l'application reste sombre, même rechargée
-  await page.emulateMedia({ colorScheme: "light" });
+  // Le système demande toujours du sombre : l'application reste claire, même rechargée
   await openAdminSession(page);
   await page.goto("/dashboard");
   await expect(page.locator("html")).toHaveAttribute("data-space", "app");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.getByRole("button", { name: /Passer au thème/ })).toHaveCount(0);
   // Plus de panneau de préférences, ni de Mode Pro, ni de palette daltonien
   await expect(page.getByRole("button", { name: "Préférences d'affichage" })).toHaveCount(0);

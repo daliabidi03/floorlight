@@ -229,20 +229,21 @@ export function OrderTicket({
     );
   });
 
+  // Rien à évaluer encore : une seule phrase, au lieu de deux cadres vides
+  const isBlank =
+    risk.check === null &&
+    risk.problem === null &&
+    !risk.isLoading &&
+    requestText === "" &&
+    currentEstimate === null;
+
   // Un seuil saisi reste visible : il compte dans l'ordre et peut porter une erreur
   const hasProtection =
     values.stopLossPrice !== "" || values.takeProfitPrice !== "" || values.trailingPercent !== "";
   return (
-    <section
-      aria-labelledby={titleId}
-      className="rounded-card surface-glass flex flex-col border xl:max-h-[max(26rem,calc(100dvh-23rem))]"
-    >
-      <form
-        noValidate
-        onSubmit={(event) => void submit(event)}
-        className="flex min-h-0 flex-1 flex-col"
-      >
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 xl:[@media(max-height:950px)]:gap-2 xl:[@media(max-height:950px)]:p-3">
+    <section aria-labelledby={titleId} className="rounded-card surface-glass flex flex-col border">
+      <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col">
+        <div className="flex flex-col gap-4 p-5 xl:[@media(max-height:950px)]:gap-2 xl:[@media(max-height:950px)]:p-3">
           <header className="flex flex-wrap items-center justify-between gap-2">
             <h2 id={titleId} className="text-lg text-text">
               Votre ordre
@@ -410,30 +411,38 @@ export function OrderTicket({
           )}
           {/* Le feu de risque juste après la quantité, avant les champs facultatifs : visible sans
           faire défiler le ticket à 1 440 × 900, au-dessus du pied fixe (AUD-31) */}
-          <section aria-label="Feu de risque" className={RESULT_PANEL}>
-            <h3 className="mb-2 text-sm font-medium text-text-muted">
-              <TermLabel label="Feu de risque" code="risk-light" />
-            </h3>
-            <RiskLight
-              check={risk.check}
-              problem={risk.problem}
-              isLoading={risk.isLoading}
-              symbol={instrument?.symbol ?? ""}
-            />
-          </section>
-          <section aria-label="Coût estimé" className={RESULT_PANEL}>
-            <h3 className="mb-2 text-sm font-medium text-text-muted">
-              Coût estimé, au prix du moment
-            </h3>
-            <OrderEstimate
-              preview={currentEstimate?.preview ?? null}
-              problem={currentEstimate?.problem ?? null}
-              isLoading={isEstimating || (requestText !== "" && currentEstimate === null)}
-              currency={instrument?.currency ?? ""}
-              tickSize={instrument?.tickSize ?? "0.01"}
-            />
-            {instrument !== undefined && <EstimateSources symbol={instrument.symbol} />}
-          </section>
+          {isBlank ? (
+            <p className="rounded-field bg-surface-2 px-3 py-2.5 text-sm text-text-muted">
+              Choisissez l'instrument et la quantité : le risque et le coût s'affichent ici.
+            </p>
+          ) : (
+            <>
+              <section aria-label="Feu de risque" className={RESULT_PANEL}>
+                <h3 className="mb-2 text-sm font-medium text-text-muted">
+                  <TermLabel label="Feu de risque" code="risk-light" />
+                </h3>
+                <RiskLight
+                  check={risk.check}
+                  problem={risk.problem}
+                  isLoading={risk.isLoading}
+                  symbol={instrument?.symbol ?? ""}
+                />
+              </section>
+              <section aria-label="Coût estimé" className={RESULT_PANEL}>
+                <h3 className="mb-2 text-sm font-medium text-text-muted">
+                  Coût estimé, au prix du moment
+                </h3>
+                <OrderEstimate
+                  preview={currentEstimate?.preview ?? null}
+                  problem={currentEstimate?.problem ?? null}
+                  isLoading={isEstimating || (requestText !== "" && currentEstimate === null)}
+                  currency={instrument?.currency ?? ""}
+                  tickSize={instrument?.tickSize ?? "0.01"}
+                />
+                {instrument !== undefined && <EstimateSources symbol={instrument.symbol} />}
+              </section>
+            </>
+          )}
           {values.side === "BUY" && (
             <details
               open={isProtectionOpen || hasProtection}
@@ -504,13 +513,12 @@ export function OrderTicket({
           </details>
           {place.isError && <ProblemNotice problem={toProblem(place.error)} />}
         </div>
-        {/* Le bouton reste visible : sur grand écran, le détail du ticket défile au-dessus de lui ;
-        sur tablette, le pied du ticket reste collé en bas de l'écran tant que le ticket est à
-        l'écran (lot 9, ADR-049 D4). Sur un téléphone, il suit le formulaire : collé au-dessus de la
+        {/* Le bouton reste visible : sur tablette et sur grand écran, le pied du ticket reste collé en
+        bas de l'écran tant que le ticket est à l'écran (lot 9, ADR-049 D4). Sur un téléphone, il suit le formulaire : collé au-dessus de la
         barre de navigation, il en cachait les champs (ADR-102 D9) */}
         <div
           data-ticket-footer
-          className="z-10 flex flex-col gap-2 rounded-b-card border-t border-border bg-surface-1 px-5 py-4 md:sticky md:bottom-0 lg:static lg:bg-transparent xl:[@media(max-height:950px)]:gap-1 xl:[@media(max-height:950px)]:px-3 xl:[@media(max-height:950px)]:py-2"
+          className="z-10 flex flex-col gap-2 rounded-b-card border-t border-border bg-surface-1 px-5 py-4 md:sticky md:bottom-0 xl:[@media(max-height:950px)]:gap-1 xl:[@media(max-height:950px)]:px-3 xl:[@media(max-height:950px)]:py-2"
         >
           <p className="flex min-h-8 items-baseline justify-between gap-3" aria-live="polite">
             <span className="text-sm text-text-muted">Total estimé</span>

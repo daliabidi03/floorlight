@@ -19,7 +19,7 @@ export function SimulatedDemoCard({ symbol, name }: { symbol: string; name: stri
         series={[{ key: "demo", label: "Cours simulé", values }]}
         formatValue={(value) => formatNumber(value, 1)}
         formatAxisValue={(value) => formatNumber(value, 0)}
-        formatAxisDate={(session) => `Séance ${session}`}
+        formatAxisDate={(session) => session}
         formatDate={(session) => `Séance ${session}`}
         height={220}
       />

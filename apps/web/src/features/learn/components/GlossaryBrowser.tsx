@@ -29,7 +29,7 @@ const CATEGORY_LABELS: Record<GlossaryTermResponseCategory, string> = {
   ARTIFICIAL_INTELLIGENCE: "Intelligence artificielle",
 };
 /** Assez pour voir la forme du glossaire sans le dérouler en entier. */
-const FIRST_TERMS = 12;
+const FIRST_TERMS = 6;
 
 function matches(term: GlossaryTermResponse, search: string): boolean {
   return normalizeForSearch(`${term.term} ${term.definition}`).includes(search);

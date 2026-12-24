@@ -4,7 +4,7 @@ import { classNames } from "@/shared/lib/class-names";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
 import { type ComboboxOption, matchingOptions } from "./combobox-options";
-import { InfoBubble } from "./InfoBubble";
+import { TermLabel } from "./TermLabel";
 import { FIELD_CLASSES } from "./TextField";
 
 interface ComboboxFieldProps {
@@ -85,10 +85,17 @@ export function ComboboxField({
   return (
     <div className="flex flex-col gap-1">
       <span className="inline-flex items-center gap-1">
-        <label htmlFor={id} className="text-sm font-medium text-text">
-          {label}
-        </label>
-        {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={label} />}
+        {glossaryCode === undefined ? (
+          <label htmlFor={id} className="text-sm font-medium text-text">
+            {label}
+          </label>
+        ) : (
+          <TermLabel label={label} code={glossaryCode}>
+            <label htmlFor={id} className="text-sm font-medium text-text">
+              {label}
+            </label>
+          </TermLabel>
+        )}
       </span>
       <div className="relative">
         <input

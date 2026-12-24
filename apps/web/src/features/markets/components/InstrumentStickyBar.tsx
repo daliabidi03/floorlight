@@ -2,6 +2,7 @@ import { ArrowLeftRight } from "lucide-react";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import type { InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
+import { classNames } from "@/shared/lib/class-names";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 
 import { InstrumentBarQuote } from "./InstrumentBarQuote";
@@ -25,7 +26,8 @@ export function InstrumentStickyBar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="flex min-w-0 items-center gap-2">
+        {/* L'en-tête, juste au-dessus, dit déjà le nom : la rangée ne le répète qu'une fois collée */}
+        <span className={classNames("flex min-w-0 items-center gap-2", !isQuoteShown && "sr-only")}>
           <InstrumentLogo
             logoUrl={instrument.logoUrl}
             name={instrument.name}

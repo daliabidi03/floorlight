@@ -51,7 +51,7 @@ describe("Résultats des simulations (ADM-08)", () => {
     const table = await screen.findByRole("table", { name: "Résultats de la plateforme" });
     const [, first, second] = within(table).getAllByRole("row");
     expect(first).toHaveTextContent("Récession");
-    expect(first).toHaveTextContent("Risk Lab");
+    expect(first).toHaveTextContent("Risques");
     expect(first).toHaveTextContent("Compte supprimé ou inconnu");
     expect(second).toHaveTextContent("KO sur cinq ans");
     await waitFor(() => {

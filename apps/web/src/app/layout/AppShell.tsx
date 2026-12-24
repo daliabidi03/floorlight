@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { Outlet, useLocation } from "react-router";
 
 import { SessionPending } from "@/features/auth/components/SessionPending";
@@ -11,11 +12,11 @@ import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
 import { TERMINAL_SHELL, useSpace, useTerminalShell } from "@/shared/lib/space";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
-import { PageSectionContext } from "@/shared/ui/page-section";
+import { PageIconContext, PageSectionContext } from "@/shared/ui/page-section";
 import { ReadingProgress } from "@/shared/ui/motion/ReadingProgress";
 
 import { canOpen } from "../navigation";
-import { screenLocation } from "../screen-location";
+import { screenIconAt, screenLocation } from "../screen-location";
 import { BottomNavigation } from "./BottomNavigation";
 import { DisclaimerBanner } from "./DisclaimerBanner";
 import { PageTransition } from "./PageTransition";
@@ -52,6 +53,7 @@ export function AppShell() {
   const { pathname } = useLocation();
   const hasTicker = TICKER_PATHS.some((path) => pathname.startsWith(path));
   const steps = screenLocation(pathname, (path) => canOpen(path, hasPermission));
+  const pageIcon = screenIconAt(pathname);
   const section = steps.length > 1 ? (steps[0]?.label ?? null) : null;
   // Sans le profil, les permissions sont inconnues : navigation, bandeau et horloge apparaîtraient
   // après coup et feraient tout bouger. Le cadre attend la première réponse du profil, et seulement
@@ -103,7 +105,11 @@ export function AppShell() {
               <PageTransition>
                 {/* La rubrique de la page en sur-titre de son en-tête (EXT-242, B.3) */}
                 <PageSectionContext.Provider value={section}>
-                  <Outlet />
+                  <PageIconContext.Provider
+                    value={pageIcon === undefined ? null : createElement(pageIcon)}
+                  >
+                    <Outlet />
+                  </PageIconContext.Provider>
                 </PageSectionContext.Provider>
               </PageTransition>
             </GlassSurface>

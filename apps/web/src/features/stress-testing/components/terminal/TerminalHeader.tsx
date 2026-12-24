@@ -72,9 +72,9 @@ export function TerminalHeader({
   const canOpenTerminal = useCurrentUser().hasPermission("stress_test:run");
   const trail =
     currentCrumb === undefined
-      ? [{ label: "Risk & Quant Lab" }, { label: "Stress testing" }]
+      ? [{ label: "Risques" }, { label: "Stress testing" }]
       : [
-          { label: "Risk & Quant Lab" },
+          { label: "Risques" },
           canOpenTerminal
             ? { label: "Stress testing", to: "/stress-testing" }
             : { label: "Stress testing" },

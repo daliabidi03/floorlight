@@ -39,15 +39,15 @@ export function SourcesPage() {
 
       <section aria-labelledby="sources" className="flex flex-col gap-6">
         <div className="flex max-w-3xl flex-col gap-2">
-          <h2 id="sources" className="font-display text-2xl font-normal">
+          <h2 id="sources" className="font-display text-2xl font-bold">
             Les sources
           </h2>
           <p className="text-text-muted">Ouvrez une famille pour lire ses sources.</p>
         </div>
         {sources !== null ? (
           <div className="border-b border-border">
-            {groupSources(sources).map((group, index) => (
-              <SourceGroupSection key={group.kind} group={group} isInitiallyOpen={index === 0} />
+            {groupSources(sources).map((group) => (
+              <SourceGroupSection key={group.kind} group={group} isInitiallyOpen={false} />
             ))}
           </div>
         ) : hasError ? (

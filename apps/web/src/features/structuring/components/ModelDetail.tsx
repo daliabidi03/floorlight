@@ -14,7 +14,6 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useModelPortfolioActions, useModelRisk } from "../hooks/useModelPortfolios";
 import { DIMENSION_LABELS } from "../utils/structuring-text";
-import { AllocationBars } from "./AllocationBars";
 import { AllocationRing } from "./AllocationRing";
 import { ModelRiskPills } from "./ModelRiskPills";
 
@@ -102,12 +101,6 @@ export function ModelDetail({ model }: { model: ModelPortfolioResponse }) {
             </div>
             <AllocationRing
               label={`Répartition par ${DIMENSION_LABELS[dimension].toLowerCase()}, en anneau`}
-              lines={group.lines}
-            />
-            {/* Le détail ligne par ligne, une section à part : il ne se lit pas comme une répétition */}
-            <h4 className="border-t border-border pt-4 text-sm font-semibold text-text">Détail</h4>
-            <AllocationBars
-              label={`Répartition par ${DIMENSION_LABELS[dimension].toLowerCase()}`}
               lines={group.lines}
             />
           </div>

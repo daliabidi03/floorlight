@@ -5,6 +5,20 @@
 
 ---
 
+## 24/12/2026 — EXT-245, site clair et épuré
+
+**Fait**
+- Application connectée en clair, même palette que la partie publique ; une carte vedette verte par écran (ADR-114).
+- 60 écrans relus, tous rôles : textes répétés retirés, détails dans des volets fermés, cadres vides remplacés par une phrase.
+- Barre latérale de 216 px au lieu de 256. Montants coupés sur téléphone corrigés (Trader, tableau de bord).
+- Accueil et pages publiques plus courts ; titres en Atkinson Hyperlegible.
+
+**Prochaine étape**
+- Second passage sur la plateforme réelle. Le premier (24/12/2026) : 266 réussis, 41 échecs, surtout le contraste de la pastille de notifications ; causes corrigées, à confirmer.
+
+**Supprimés avec l'accord de l'utilisateur (24/12/2026)**
+- `home/components/ModulesTable.tsx` et `structuring/components/AllocationBars.tsx` : plus aucun écran ne s'en servait.
+
 ## 24/12/2026 — EXT-243 : la « Plateforme réelle » nocturne
 
 ### Fait

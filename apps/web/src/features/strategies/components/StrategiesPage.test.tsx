@@ -34,6 +34,11 @@ function stubStrategies(handlers: Record<string, FakeHandler> = {}) {
   });
 }
 
+/** Les paramètres (période, capital) sont repliés à l'ouverture : un clic les montre. */
+async function openParameters() {
+  await userEvent.click(await screen.findByRole("button", { name: /^3 Paramètres du backtest/ }));
+}
+
 /** Les fichiers que le navigateur aurait téléchargés, et leurs noms. */
 function captureDownloads() {
   const files: Blob[] = [];
@@ -74,6 +79,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
       "3. RSI : survente et surachat",
       "4. Momentum",
     ]);
+    await openParameters();
     expect(await screen.findByLabelText("Début")).toHaveValue("26/10/2021");
     expect(screen.getByLabelText("Fin")).toHaveValue("26/10/2026");
     expect(screen.getByText("Aucun backtest affiché")).toBeInTheDocument();
@@ -120,6 +126,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     const start = vi.fn<FakeHandler>(() => jsonResponse(202, fakeJob()));
     stubStrategies({ "POST /api/v1/market/backtests": start });
     await renderAppAt("/strategies");
+    await openParameters();
     // L'historique de l'instrument arrivé : la période se calcule sur lui
     await waitFor(async () => {
       expect(await screen.findByLabelText("Début")).toHaveValue("26/10/2021");
@@ -130,6 +137,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     const chosen = screen.getByRole("list", { name: "Stratégies choisies" });
     expect(within(chosen).getAllByRole("listitem")[0]).toHaveTextContent("Achat-conservation");
     expect(screen.getByLabelText("Début")).toHaveValue("26/10/2025");
+    await user.click(screen.getByRole("button", { name: /^4 Gestion du risque/ }));
     expect(screen.getByLabelText("Stop-loss (%)")).toHaveValue("5");
     expect(screen.getByLabelText("Take-profit (%)")).toHaveValue("10");
     await user.click(screen.getByRole("button", { name: "Lancer le backtest" }));
@@ -147,6 +155,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     const user = userEvent.setup();
     stubStrategies();
     await renderAppAt("/strategies");
+    await openParameters();
     const capital = await screen.findByLabelText("Capital de départ");
     await user.clear(capital);
     await user.type(capital, "50000");
@@ -162,6 +171,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     const start = vi.fn<FakeHandler>(() => jsonResponse(202, fakeJob()));
     stubStrategies({ "POST /api/v1/market/backtests": start });
     await renderAppAt("/strategies");
+    await openParameters();
     const capital = await screen.findByLabelText("Capital de départ");
     await user.clear(capital);
     await user.type(capital, "50");
@@ -196,6 +206,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
         ),
     });
     await renderAppAt("/strategies");
+    await openParameters();
     await screen.findByLabelText("Début");
 
     await user.click(screen.getByRole("button", { name: "Lancer le backtest" }));
@@ -444,6 +455,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
         }),
     });
     await renderAppAt("/strategies");
+    await openParameters();
     await screen.findByLabelText("Début");
 
     await user.click(screen.getByRole("button", { name: "Lancer le backtest" }));
@@ -459,6 +471,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     const start = vi.fn<FakeHandler>(() => jsonResponse(202, fakeJob()));
     stubStrategies({ "POST /api/v1/market/backtests": start });
     await renderAppAt("/strategies");
+    await openParameters();
     const capital = await screen.findByLabelText("Capital de départ");
 
     await user.clear(capital);

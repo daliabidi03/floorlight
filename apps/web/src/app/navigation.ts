@@ -107,7 +107,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/trade",
         label: "Trader",
-        title: "Terminal de trading",
+        title: "Passer un ordre",
         description: "Ticket d'ordre et feu de risque avant chaque transaction.",
         requirements: ["TRD-01", "TRD-02", "RSK-01"],
         phase: 4,
@@ -142,7 +142,7 @@ export const NAVIGATION: NavigationGroup[] = [
     ],
   },
   {
-    label: "Intelligence Lab",
+    label: "Analyse et IA",
     screens: [
       {
         path: "/strategies",
@@ -245,7 +245,7 @@ export const NAVIGATION: NavigationGroup[] = [
     ],
   },
   {
-    label: "Risk & Quant Lab",
+    label: "Risques",
     screens: [
       {
         path: "/stress-testing",

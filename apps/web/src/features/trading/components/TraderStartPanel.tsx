@@ -79,15 +79,18 @@ export function TraderStartPanel({
         <p className="text-xs text-text-muted">Choisissez une position ou un instrument suivi</p>
       </div>
       {/* Ce qui décide d'un ordre : l'argent disponible, d'abord (EXT-243, jury) */}
-      <dl className="grid grid-cols-3 divide-x divide-border rounded-field border border-border bg-surface-2">
+      <dl className="grid grid-cols-1 divide-y divide-border rounded-field border sm:grid-cols-3 sm:divide-x sm:divide-y-0 border-border bg-surface-2">
         {[
           { label: "Liquidités disponibles", value: formatAmount(portfolio.cash, currency) },
           { label: "Valeur totale", value: formatAmount(portfolio.totalValue, currency) },
           { label: "Investi", value: formatAmount(portfolio.investedValue, currency) },
         ].map((figure) => (
-          <div key={figure.label} className="min-w-0 px-3 py-2">
+          <div
+            key={figure.label}
+            className="flex min-w-0 items-baseline justify-between gap-3 px-3 py-2 sm:block"
+          >
             <dt className="truncate text-xs text-text-muted">{figure.label}</dt>
-            <dd className="truncate font-numeric text-sm text-text">{figure.value}</dd>
+            <dd className="font-numeric whitespace-nowrap text-sm text-text">{figure.value}</dd>
           </div>
         ))}
       </dl>
@@ -146,7 +149,7 @@ export function TraderStartPanel({
                     key={order.id}
                     className="flex min-h-10 items-center gap-3 border-t border-hairline text-sm first:border-t-0"
                   >
-                    <span className="w-20 shrink-0 font-numeric text-text">{order.symbol}</span>
+                    <span className="min-w-14 shrink-0 font-numeric text-text">{order.symbol}</span>
                     <span className="min-w-0 flex-1 truncate text-xs text-text-muted">
                       {SIDE_LABELS[order.side]} · {ORDER_TYPE_LABELS[order.orderType]} ·{" "}
                       {formatPlainNumber(order.remainingQuantity)}
@@ -172,8 +175,8 @@ export function TraderStartPanel({
                     key={order.id}
                     className="flex min-h-10 items-center gap-3 border-t border-hairline text-sm first:border-t-0"
                   >
-                    <span className="w-20 shrink-0 font-numeric text-text">{order.symbol}</span>
-                    <span className="min-w-0 flex-1 truncate text-xs text-text-muted">
+                    <span className="min-w-14 shrink-0 font-numeric text-text">{order.symbol}</span>
+                    <span className="min-w-0 flex-1 text-xs text-text-muted">
                       {SIDE_LABELS[order.side]} · {formatPlainNumber(order.filledQuantity)}
                       {order.averageFillPrice !== null &&
                         ` à ${formatPlainNumber(order.averageFillPrice, 4)}`}

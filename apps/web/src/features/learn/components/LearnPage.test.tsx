@@ -39,13 +39,13 @@ describe("Apprendre, ouvert à tous (ADR-029 D1, D2)", () => {
     await renderAppAt("/learn");
 
     const glossary = await screen.findByRole("region", { name: "Le glossaire" });
-    // Les douze premiers termes, puis la suite à la demande
+    // Les six premiers termes, puis la suite à la demande
     expect(await within(glossary).findByText("Achat-conservation")).toBeInTheDocument();
-    expect(within(glossary).getAllByRole("term")).toHaveLength(12);
+    expect(within(glossary).getAllByRole("term")).toHaveLength(6);
     await userEvent.click(
       within(glossary).getByRole("button", { name: /^Voir les \d+ autres termes$/ }),
     );
-    expect(within(glossary).getAllByRole("term").length).toBeGreaterThan(12);
+    expect(within(glossary).getAllByRole("term").length).toBeGreaterThan(6);
 
     await userEvent.click(within(glossary).getByRole("radio", { name: /Matières premières/ }));
     expect(within(glossary).getAllByRole("term")).toHaveLength(2);

@@ -17,6 +17,8 @@ export interface ProblemDetails {
 
 const UNREACHABLE_MESSAGE =
   "La plateforme ne répond pas. Vérifiez votre connexion, puis réessayez dans un instant.";
+/** « No static resource api/v1/… » : le message anglais de Spring pour une adresse inconnue. */
+const TECHNICAL_DETAIL = /^No (static resource|endpoint) /;
 const TIMEOUT = 504;
 const TOO_MANY_REQUESTS = 429;
 const UNAVAILABLE_STATUSES = new Set([502, 503]);
@@ -80,7 +82,9 @@ export function toProblem(error: unknown): ProblemDetails {
     };
   }
   const body: unknown = error.body;
-  const detail = isRecord(body) ? stringOf(body.detail) : null;
+  const written = isRecord(body) ? stringOf(body.detail) : null;
+  // Une phrase technique du serveur (une route absente) ne se montre pas à l'écran
+  const detail = written !== null && TECHNICAL_DETAIL.test(written) ? null : written;
   const violations = isRecord(body) && Array.isArray(body.violations) ? body.violations : [];
   return {
     status: error.status,

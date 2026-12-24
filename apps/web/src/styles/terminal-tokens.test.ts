@@ -85,12 +85,12 @@ describe("tokens « Command Center » (EXT-243, ADR-110 ; EXT-191, ADR-096 D2)",
     }
   });
 
-  it("garde les couleurs de l'audit de direction artistique telles quelles (23/12/2026)", () => {
+  it("garde les couleurs claires choisies par l'utilisateur telles quelles (24/12/2026)", () => {
     expect(
       ["--bg", "--surface-1", "--surface-2", "--border", "--text", "--text-muted"].map(
         (name) => tokens[name],
       ),
-    ).toEqual(["#101820", "#17242b", "#203239", "#30464a", "#edf5f1", "#a6b9b1"]);
+    ).toEqual(["#f3f7f5", "#ffffff", "#e9f1ed", "#d3dfd9", "#10221c", "#465a52"]);
     expect(
       [
         "--gain-text",
@@ -101,7 +101,7 @@ describe("tokens « Command Center » (EXT-243, ADR-110 ; EXT-191, ADR-096 D2)",
         "--accent",
         "--button-primary",
       ].map((name) => tokens[name]),
-    ).toEqual(["#67d8a6", "#ff9c9f", "#95c8f1", "#95c8f1", "#e9be76", "#65deb2", "#65deb2"]);
+    ).toEqual(["#005238", "#8f1428", "#134b7c", "#175a94", "#765617", "#007a57", "#007a57"]);
   });
 
   it("ne touche jamais la racine ni les pages publiques : un seul bloc, sous l'attribut de la coque", () => {

@@ -11,29 +11,29 @@
 /* --- Couleurs et polices --------------------------------------------------------------------- */
 
 html[data-space="public"] {
-  --d-ground: #f7f4ec;
-  --d-paper: #fffdf8;
-  --d-paper-2: #efece3;
+  --d-ground: #f3f7f5;
+  --d-paper: #ffffff;
+  --d-paper-2: #e9f1ed;
   /* Teinte claire tirée de l'accent du logo, pour les bandes (le rose de la référence est retiré) */
-  --d-band: #efe7d3;
-  --d-ink: #182523;
-  --d-ink-muted: #4f625b;
+  --d-band: #d9f1e5;
+  --d-ink: #10221c;
+  --d-ink-muted: #4a5f56;
   /* Bandeaux posés sur la photo : plus foncés que le texte gris, lisibles sur ses parties claires */
-  --d-strap: #2b2b27;
-  --d-sage: #b7baa9;
+  --d-strap: #1c332a;
+  --d-sage: #a9c4b7;
   /* La dalle allumée du logo (--gold du thème clair) : 5,4:1 sur le plâtre, 4,7:1 sur la bande */
-  --d-accent: #765617;
+  --d-accent: #006548;
   --d-on-accent: #ffffff;
   /* L'accent posé sur la photo : la nuance plus profonde du même or (--gold-strong), 3:1 au moins */
-  --d-accent-deep: #6e5210;
+  --d-accent-deep: #00523b;
   --d-rule: color-mix(in oklab, var(--d-ink) 22%, transparent);
   /* Le troisième étage, presque noir dans les deux thèmes */
-  --d-night: #070707;
-  --d-night-ink: #f7f7f4;
+  --d-night: #00402e;
+  --d-night-ink: #ffffff;
   /* Ligne éteinte : un gris qui garde 4,8:1 sur le presque noir (AA) */
-  --d-night-dim: #7c7c74;
-  --d-night-accent: #e3bd76;
-  --d-night-accent-dim: #9a7f45;
+  --d-night-dim: #9cc7b5;
+  --d-night-accent: #b6f5d8;
+  --d-night-accent-dim: #8fcfb4;
   --d-photo-blend: multiply;
   --d-photo-filter: none;
   --d-ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -101,10 +101,15 @@ html[data-home] .site-footer > div {
     .d-table__figure .d-numeral,
     .d-faq__aside,
     .d-zone__name
-  ),
-/* Atkinson n'a pas d'italique dans le site : un mot en italique prend celle de Bodoni Moda */
+  ) {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* Un mot mis en avant : le vert du site, droit et dans la même police que sa phrase */
 html[data-space="public"] :is(em, i) {
-  font-family: var(--d-serif);
+  font-style: normal;
+  color: var(--d-accent);
 }
 
 .didone a {
@@ -137,17 +142,16 @@ html[data-space="public"] :is(em, i) {
 }
 
 .d-title {
-  font-size: clamp(2.25rem, 5vw, 4.5rem);
-  font-weight: 500;
-  line-height: 1.02;
+  font-size: clamp(1.9rem, 3.8vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.08;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 .d-title em,
 .d-statement em {
-  font-style: italic;
-  font-weight: 400;
+  font-weight: inherit;
 }
 
 .d-numeral {
@@ -184,7 +188,7 @@ html[data-space="public"] :is(em, i) {
 /* --- Les bandes ----------------------------------------------------------------------------------- */
 
 .d-band {
-  padding: clamp(4rem, 12vh, 8rem) 0;
+  padding: clamp(3rem, 8vh, 5rem) 0;
 }
 
 .d-band--tint {
@@ -203,15 +207,15 @@ html[data-space="public"] :is(em, i) {
 
 /* L'en-tête commun des pages publiques (EXT-87) : le titre en Didone d'affiche */
 html[data-space="public"] .page-header h1 {
-  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
-  font-weight: 500;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 700;
   line-height: 1.04;
   letter-spacing: -0.03em;
 }
 
 /* Le nom d'un objet (une place, un instrument) tient sur deux lignes, même sur un téléphone (EXT-87) */
 html[data-space="public"] .page-header h1[data-entity-title] {
-  font-size: clamp(1.75rem, 5vw, 4.5rem);
+  font-size: clamp(1.75rem, 4vw, 3.25rem);
 }
 
 /* Sur un écran étroit, le nom arrive avec la réponse de l'API : ses deux lignes sont réservées

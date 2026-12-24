@@ -34,7 +34,7 @@ export function HomeSectionTitle({
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
       <div className="min-w-0">
-        <h2 id={id} className={classNames("font-display font-light text-balance", SIZES[size])}>
+        <h2 id={id} className={classNames("font-display font-bold text-balance", SIZES[size])}>
           {title}
         </h2>
         {lead !== undefined && <p className="mt-4 max-w-xl text-lg text-text-muted">{lead}</p>}

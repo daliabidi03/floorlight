@@ -17,7 +17,7 @@ export interface LadderRow {
 }
 
 /** Sur téléphone, l'échelle garde les cinq meilleurs prix de chaque côté. */
-export const PHONE_LEVELS = 5;
+export const SHOWN_LEVELS = 5;
 
 /** Les vendeurs du plus cher au moins cher, puis les acheteurs du plus cher au moins cher. */
 export function ladderRows(book: OrderBookResponse): LadderRow[] {

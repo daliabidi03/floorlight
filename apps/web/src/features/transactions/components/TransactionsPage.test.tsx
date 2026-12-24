@@ -114,7 +114,7 @@ describe("Historique des transactions (TRD-05)", () => {
     }
   });
 
-  it("donne ses quatre chiffres en une bande, chacun avec sa portée écrite (EXT-242)", async () => {
+  it("donne ses quatre chiffres en une bande, leur portée écrite une fois (EXT-242)", async () => {
     await showHistory(() => page([fakeExecution(), SALE]));
     await screen.findByRole("table", { name: "Historique des transactions" });
 
@@ -123,7 +123,7 @@ describe("Historique des transactions (TRD-05)", () => {
       .getAllByRole("term")
       .map((term) => term.textContent);
     expect(terms).toEqual(["Transactions", "Achats", "Ventes", "Dernière exécution"]);
-    expect(within(figures).getAllByText("Toute la période")).toHaveLength(3);
+    expect(within(figures).getAllByText("Toute la période")).toHaveLength(1);
   });
 
   it("envoie les filtres au serveur et revient à la première page", async () => {

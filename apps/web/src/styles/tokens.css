@@ -111,32 +111,32 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* La partie publique (audit du 23/12/2026) : papier chaud, encre verte presque noire ; le vert
-     profond porte l'action, le laiton (la dalle allumée du logo) la signature, le bleu l'information */
-  --bg: #f7f4ec;
-  --surface-1: #fffdf8;
-  --surface-2: #efece3;
-  --border: #d9e2db;
-  --text: #182523;
-  --text-muted: #4f625b;
-  --accent: #00694d;
-  --accent-contrast: #fffdf8;
-  --button-primary: #00694d;
-  --button-primary-text: #fffdf8;
+  /* La partie publique (audit du 23/12/2026) : la même que l'application connectée depuis
+     le 24/12/2026, un blanc à peine vert, des surfaces blanches ; le vert porte l'action */
+  --bg: #f3f7f5;
+  --surface-1: #ffffff;
+  --surface-2: #e9f1ed;
+  --border: #d3dfd9;
+  --text: #10221c;
+  --text-muted: #4a5f56;
+  --accent: #00704f;
+  --accent-contrast: #ffffff;
+  --button-primary: #007a57;
+  --button-primary-text: #ffffff;
   --gain: #00694d;
   --loss: #a1273c;
   --warning: #c76a12;
   --info: #235982;
 
   /* Assombries pour le texte : 4,5:1 au moins sur le plâtre et sur les deux papiers */
-  --accent-text: #765617;
+  --accent-text: #006548;
   --gain-text: #00694d;
   --loss-text: #a1273c;
   --warning-text: #8f4c0c;
   --info-text: #235982;
 
-  --planet-ocean: #fbfaf7;
-  --planet-land: #d9cfba;
+  --planet-ocean: #ffffff;
+  --planet-land: #bcd9cb;
   --planet-night: color-mix(in oklab, var(--text) 7%, transparent);
 
   --globe-ocean: #ecebff;
@@ -153,21 +153,21 @@
   --ray-commodity: #c98300;
   --ray-forex: #d4238f;
   --ray-cash: #77758f;
-  --beam: #182523;
+  --beam: #10221c;
 
   --night-0: #05040c;
   --night-1: #0b0a1e;
   --night-indigo: #17134a;
   --night-petrol: #0a2436;
   --night-plum: #260f3e;
-  /* Assombri : ce champagne colore aussi du petit texte sur fond clair (4,5:1 au moins) */
-  --gold: #765617;
-  --gold-strong: #6e5210;
+  /* La signature de la partie publique, en vert ; elle colore aussi du petit texte (4,5:1 au moins) */
+  --gold: #006548;
+  --gold-strong: #00523b;
   --dawn: #b7aef0;
   --hairline: color-mix(in srgb, var(--text) 12%, transparent);
-  --section-tint-1: color-mix(in srgb, #dcd8ff 55%, transparent);
-  --section-tint-2: color-mix(in srgb, #cfeaf6 55%, transparent);
-  --section-tint-3: color-mix(in srgb, #f4dcf0 45%, transparent);
+  --section-tint-1: color-mix(in srgb, #d5f0e3 70%, transparent);
+  --section-tint-2: color-mix(in srgb, #d5f0e3 70%, transparent);
+  --section-tint-3: color-mix(in srgb, #d8ecf6 60%, transparent);
 
   --grid-line: color-mix(in oklab, var(--border) 70%, transparent);
 
@@ -192,19 +192,20 @@
 /*
  * Ce qui distingue les deux espaces au-delà des couleurs (EXT-88). Ils partagent le logo, l'or et
  * la police des titres (Bodoni Moda) : tout le site reste une seule famille.
- * - Public : titres en Bodoni Moda, texte en Atkinson Hyperlegible comme l'application, des filets, petits arrondis, aucune ombre.
+ * - Public : titres et texte en Atkinson Hyperlegible comme l'application ; Bodoni Moda pour le mot FLOORLIGHT de l'accueil.
  * - Application : texte en Atkinson Hyperlegible, cartes aux grands rayons, bordures d'un pixel.
  */
 [data-space="public"] {
-  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  /* Des titres droits et gras, lisibles par tous ; Bodoni ne reste que sur le mot FLOORLIGHT */
+  --font-display: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --radius-field: 6px;
-  --radius-card: 10px;
-  --radius-dialog: 12px;
+  --radius-field: 8px;
+  --radius-card: 14px;
+  --radius-dialog: 16px;
 }
 
 [data-space="app"] {
-  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --font-display: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --radius-field: 10px;
   --radius-card: 18px;
   --radius-dialog: 20px;
@@ -212,8 +213,8 @@
 
 :root {
   /* Grille et barre latérale */
-  --sidebar-width: 256px;
-  --sidebar-width-collapsed: 76px;
+  --sidebar-width: 216px;
+  --sidebar-width-collapsed: 64px;
   --grid-gutter: 24px;
 
   /*

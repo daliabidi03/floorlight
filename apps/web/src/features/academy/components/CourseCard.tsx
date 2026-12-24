@@ -3,7 +3,6 @@ import { Link } from "react-router";
 
 import { BriefText } from "@/shared/ui/BriefText";
 
-import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import type { CourseProgressResponse, CourseResponse } from "@/shared/lib/api/generated/core-api";
 import { lessonPath } from "@/shared/lib/academy-links";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
@@ -31,18 +30,18 @@ export function CourseCard({
     <div className="flex flex-col gap-4 pt-4 xl:[@media(max-height:800px)]:pt-2">
       <ol
         aria-label={`Leçons du parcours ${course.title}`}
-        className="grid grid-cols-1 gap-1 xl:grid-cols-2 xl:gap-x-4"
+        className="grid grid-cols-1 gap-3 xl:grid-cols-2"
       >
         {course.lessons.map((lesson, index) => (
           // Le titre est le lien ; il couvre toute la ligne (le reste la décrit)
           <li
             key={lesson.slug}
-            className="relative grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-2 rounded-field px-2 py-2.5 focus-within:outline-2 focus-within:outline-accent hover:bg-surface-2"
+            className="relative grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-card border border-border bg-surface-1 px-4 py-3.5 focus-within:outline-2 focus-within:outline-accent hover:bg-surface-2"
           >
             <span aria-hidden="true" className="font-numeric text-sm text-text-muted">
-              {String(index + 1).padStart(2, "0")}
+              {index + 1}
             </span>
-            <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5">
               <Link
                 to={lessonPath(lesson.slug)}
                 className="font-medium text-text outline-none after:absolute after:inset-0 hover:underline"
@@ -52,14 +51,8 @@ export function CourseCard({
               <BriefText
                 title={lesson.title}
                 text={lesson.summary}
-                className="max-w-prose text-sm text-text-muted"
+                className="basis-full text-sm text-text-muted"
               />
-              {/* La catégorie, quand le serveur en donne une : la classe d'actifs d'une fiche */}
-              {lesson.assetClass !== null && (
-                <span className="mt-1 w-fit rounded-full border border-border px-2 py-0.5 text-xs text-text-muted">
-                  Fiche, {ASSET_CLASS_LABELS[lesson.assetClass].plural.toLowerCase()}
-                </span>
-              )}
             </span>
             <span className="flex flex-col items-end gap-1">
               <span className="inline-flex items-center gap-1 text-xs whitespace-nowrap text-text-muted">
@@ -89,7 +82,7 @@ export function CourseCard({
             {/* Disponible à tout moment : le serveur ne la conditionne à rien (FOR-08) */}
             <p className="text-sm text-text-muted">
               {evaluation === null
-                ? "Disponible à tout moment, sur tout le parcours. Pas encore passée."
+                ? "Quand vous voulez. Pas encore passée."
                 : `Meilleur résultat : ${String(evaluation.bestScore)} sur ${String(evaluation.questionCount)}${evaluation.isPassed ? ", réussie" : ", pas encore réussie"}.`}
             </p>
             {progress !== null && progress.exerciseCount > 0 && (

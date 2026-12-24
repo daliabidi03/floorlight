@@ -15,7 +15,9 @@ export function OfficesChapter() {
             Une salle de marché, c'est trois bureaux. Le front traite, le middle contrôle, le back
             règle.
           </p>
-          <DataBadge kind="editorial" />
+          <span className="w-fit">
+            <DataBadge kind="editorial" />
+          </span>
         </>
       }
       takeaway="aucune opération ne compte tant que les trois bureaux ne l'ont pas vue."

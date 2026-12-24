@@ -1,9 +1,13 @@
+import { useState } from "react";
+
 import type { OrderBookResponse } from "@/shared/lib/api/generated/market-engine";
 import { classNames } from "@/shared/lib/class-names";
 import { formatPlainNumber } from "@/shared/i18n/format";
 import { formatPrice } from "@/features/markets/utils/price-format";
 
-import { ladderRows, PHONE_LEVELS } from "../utils/order-book";
+import { Button } from "@/shared/ui/Button";
+
+import { ladderRows, SHOWN_LEVELS } from "../utils/order-book";
 
 const CELL = "px-3 py-1.5 text-right font-numeric";
 
@@ -12,7 +16,9 @@ const CELL = "px-3 py-1.5 text-right font-numeric";
  * profondeur jusqu'à ce prix ; le sens se lit aussi dans la colonne, jamais par la seule couleur.
  */
 export function OrderBookLadder({ book }: { book: OrderBookResponse }) {
-  const rows = ladderRows(book);
+  const [areAllShown, setAllShown] = useState(false);
+  const allRows = ladderRows(book);
+  const rows = areAllShown ? allRows : allRows.filter((row) => row.rank < SHOWN_LEVELS);
   return (
     <div className="relative overflow-x-auto">
       <table className="w-full min-w-[18rem] border-collapse text-sm">
@@ -42,7 +48,6 @@ export function OrderBookLadder({ book }: { book: OrderBookResponse }) {
                 className={classNames(
                   // La fourchette sépare les vendeurs (au-dessus) des acheteurs
                   isAsk && rows[index + 1]?.sellQuantity === null && "border-b-2 border-border",
-                  row.rank >= PHONE_LEVELS && "max-sm:hidden",
                 )}
               >
                 <td className={`${CELL} relative text-gain-text`}>
@@ -77,6 +82,18 @@ export function OrderBookLadder({ book }: { book: OrderBookResponse }) {
           })}
         </tbody>
       </table>
+      {allRows.length > rows.length && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mt-1 w-full"
+          onClick={() => {
+            setAllShown(true);
+          }}
+        >
+          Voir tous les prix
+        </Button>
+      )}
       <p className="mt-2 text-xs text-text-muted">
         Achat : ce que les acheteurs prennent jusqu'à ce prix si vous vendez. Vente : ce que les
         vendeurs offrent jusqu'à ce prix si vous achetez.

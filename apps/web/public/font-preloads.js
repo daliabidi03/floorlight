@@ -1,8 +1,6 @@
 // Polices du premier écran, préchargées avant le premier rendu (ADR-054, ADR-063 D3, ADR-064) :
-// - la partie publique a ses titres en Bodoni Moda et son texte en Atkinson Hyperlegible, l'italique de Bodoni en
-//   plus sur À propos ;
-//   l'accueil y ajoute Caveat Brush pour sa
-//   première phrase, les marchés, le design system, Découvrir et la leçon d'exemple la police mono
+// - la partie publique écrit en Atkinson Hyperlegible, titres compris ; l'accueil y ajoute Bodoni
+//   Moda pour le mot FLOORLIGHT et Caveat Brush pour sa première phrase, les marchés, le design system, Découvrir et la leçon d'exemple la police mono
 //   de leurs chiffres
 //   (sur Découvrir, les nombres des filtres d'activités sont au premier écran : sans elle, leur
 //   largeur réservée en « ch » changeait à l'arrivée de la police, 14/11/2026) ;
@@ -12,7 +10,6 @@
 // bande passante au premier écran, et la console du navigateur le signalerait.
 (function preloadFirstScreenFonts() {
   var BODONI = "bodoni-moda-latin-normal.woff2";
-  var BODONI_ITALIC = "bodoni-moda-latin-italic.woff2";
   var CAVEAT = "caveat-brush-french.woff2";
   var MONO = "atkinson-hyperlegible-mono-latin-wght-normal.woff2";
   var TEXT = "atkinson-hyperlegible-next-latin-wght-normal.woff2";
@@ -47,18 +44,13 @@
   } catch (unavailable) {
     hasSession = false;
   }
-  var files = [BODONI, TEXT];
+  var files = [TEXT];
   if (APP_PREFIXES.some(startsWith) || (hasSession && startsWith("/markets"))) {
     files = [TEXT, MONO];
   } else if (path === "/") {
     files = [BODONI, TEXT, CAVEAT];
   } else if (PUBLIC_FIGURE_PREFIXES.some(startsWith) || PUBLIC_FIGURE_PATHS.indexOf(path) >= 0) {
-    files = [BODONI, TEXT, MONO];
-  }
-  // À propos montre de l'italique dès le premier écran (« Trading floor », « light ») : sans
-  // préchargement, le texte se recomposerait à son arrivée
-  if (path === "/about") {
-    files.push(BODONI_ITALIC);
+    files = [TEXT, MONO];
   }
   files.forEach(function addPreload(file) {
     var link = document.createElement("link");

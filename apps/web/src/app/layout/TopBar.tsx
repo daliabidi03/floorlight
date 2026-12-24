@@ -50,7 +50,7 @@ export function TopBar() {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const isWide = useMediaQuery(WIDE_QUERY);
   return (
-    <header className="app-topbar @container flex h-11 min-w-0 items-center gap-2 border-b border-border bg-bg px-3 sm:px-4 lg:gap-5 lg:px-8">
+    <header className="app-topbar @container flex h-14 min-w-0 items-center gap-2 border-b border-border bg-surface-1 px-3 sm:px-4 lg:gap-5 lg:px-8">
       {/* Gauche : où l'on est (aligné sur le titre de la page, même marge). Sur un téléphone, la
           barre latérale n'est plus là : le logo mène à l'accueil */}
       <div className="flex min-w-0 shrink items-center">

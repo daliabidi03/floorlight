@@ -1,5 +1,4 @@
 import { Star } from "lucide-react";
-import { Link } from "react-router";
 
 import { InstrumentLogo } from "@/features/markets/components/InstrumentLogo";
 import { LivePrice } from "@/features/markets/components/LivePrice";
@@ -39,6 +38,10 @@ export function WatchlistStrip({
     .slice(0, MAX_SHOWN);
   const { quotes } = useLiveQuotes(picks.map((instrument) => instrument.symbol));
   const platformSource = useMarketFeedStatus().status?.source;
+  // Sans instrument suivi, pas de bande : elle n'apprenait rien
+  if (watchlist !== null && picks.length === 0) {
+    return null;
+  }
   return (
     <section
       aria-label="Instruments suivis"
@@ -49,14 +52,6 @@ export function WatchlistStrip({
       )}
     >
       <Star size={16} aria-hidden="true" className="shrink-0 text-info-text" />
-      {watchlist !== null && picks.length === 0 && (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
-          Aucun instrument suivi.
-          <Link to="/markets" className="font-medium text-accent-text underline underline-offset-2">
-            Suivre un instrument
-          </Link>
-        </p>
-      )}
       {/* relative : un texte pour lecteur d'écran (position absolue) reste dans la bande qui
       défile, au lieu d'élargir la page de 165 px à 390 px (audit du site, EXT-240) */}
       {picks.length > 0 && (

@@ -190,7 +190,7 @@ export function PositionZone({
   return (
     <section
       aria-labelledby="zone-position"
-      className="flex min-w-0 flex-col gap-1.5 rounded-card border border-border bg-surface-2 px-5 pt-3 pb-3 lg:col-span-7"
+      className="flex min-w-0 flex-col gap-1.5 rounded-card border hero-panel px-5 pt-4 pb-3 lg:col-span-7"
     >
       <ZoneHeading id="zone-position" title="Votre position">
         {active !== null && (
@@ -297,13 +297,19 @@ function PositionFigures({ active }: { active: ActivePortfolioResponse }) {
           { label: `Liquidités · ${currency}`, value: active.cash, unit: "" },
           { label: `Capital · ${currency}`, value: active.initialCapital, unit: "" },
           {
-            label: "VaR 95 % · 1 j",
+            label: "Risque 1 jour",
             value: active.valueAtRisk === null ? null : active.valueAtRisk.amount,
             unit: currency,
+            title: "VaR 95 % : la perte dépassée au plus un jour sur vingt",
           },
         ].map((cell) => (
           <div key={cell.label} className="min-w-0 bg-surface-2 px-3 py-1.5">
-            <dt className="truncate text-xs text-text-muted">{cell.label}</dt>
+            <dt
+              className="truncate text-xs text-text-muted"
+              {...("title" in cell ? { title: cell.title } : {})}
+            >
+              {cell.label}
+            </dt>
             <dd className="font-numeric text-sm whitespace-nowrap text-text">
               {cell.value === null ? "—" : formatNumber(cell.value)}
               {cell.value !== null && cell.unit !== "" && (

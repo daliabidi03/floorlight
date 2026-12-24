@@ -4,7 +4,6 @@ import { EconomyBand } from "./EconomyBand";
 import { HomeFaq } from "./HomeFaq";
 import { MarketsStage } from "./MarketsStage";
 import { MarketSummaryBand } from "./MarketSummaryBand";
-import { ModulesTable } from "./ModulesTable";
 import { RiskFirstBand } from "./RiskFirstBand";
 import { StatementBand } from "./StatementBand";
 
@@ -18,12 +17,11 @@ export function HomeBelowFold({ onReady }: { onReady: () => void }) {
   useLayoutEffect(onReady, [onReady]);
   return (
     <>
-      <RiskFirstBand />
       <StatementBand />
+      <RiskFirstBand />
       <MarketsStage />
       <MarketSummaryBand />
       <EconomyBand />
-      <ModulesTable />
       <HomeFaq />
     </>
   );

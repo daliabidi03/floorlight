@@ -484,7 +484,7 @@ describe("Aperçu par rôle (EXT-127)", () => {
     await user.click(screen.getByRole("tab", { name: "Analyste" }));
     const analystMenu = await screen.findByText(/^Son menu ·/);
     if (!analystMenu.closest("details")?.open) await user.click(analystMenu);
-    expect(await screen.findByRole("list", { name: "Menu : Risk & Quant Lab" })).toBeVisible();
+    expect(await screen.findByRole("list", { name: "Menu : Risques" })).toBeVisible();
     await waitFor(() => {
       expect(opened).toEqual(["INSTRUCTOR", "ANALYST"]);
     });

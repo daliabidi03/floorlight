@@ -150,7 +150,7 @@ for (const viewport of VIEWPORTS) {
         }
         if (path === "/dashboard") {
           // Le Command Center (EXT-243) : mesuré une fois ses zones arrivées
-          await expect(page.getByRole("region", { name: "Pouls des marchés" })).toBeVisible();
+          await expect(page.getByRole("region", { name: "Les marchés aujourd'hui" })).toBeVisible();
           await expect(
             page.getByRole("region", { name: /^(Radar|Votre prochaine étape)$/ }),
           ).toBeVisible();
@@ -273,7 +273,7 @@ test("sur tablette, la barre latérale est repliée en icônes et reste utilisab
   await page.goto("/dashboard");
 
   const sidebar = page.getByRole("navigation", { name: "Navigation principale" });
-  expect((await sidebar.boundingBox())?.width).toBe(76);
+  expect((await sidebar.boundingBox())?.width).toBe(64);
   await sidebar.getByRole("link", { name: "Portefeuilles" }).click();
   await expect(page).toHaveURL(/\/portfolios$/);
 });

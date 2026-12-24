@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 
 import { BackLink } from "./BackLink";
 import { Breadcrumb, type Crumb } from "./Breadcrumb";
 import { FrenchText } from "./FrenchText";
-import { type CardIconTone, ICON_TEXT_TONES } from "./icon-tones";
+import { type CardIconTone, ICON_TONES } from "./icon-tones";
+import { PageIconContext } from "./page-section";
 import { PageDetails } from "./PageDetails";
 import { PagePurpose } from "./PagePurpose";
 
@@ -19,7 +20,6 @@ import { PagePurpose } from "./PagePurpose";
  */
 export function AppPageHeader({
   title,
-  section,
   backLink,
   trail,
   icon,
@@ -49,35 +49,35 @@ export function AppPageHeader({
   /** Une indication de la page sur la ligne d'objectif (l'heure des cours d'un écran de marché). */
   note?: ReactNode;
 }) {
+  const defaultIcon = useContext(PageIconContext);
+  const shownIcon = icon ?? defaultIcon;
   // Le fil d'Ariane seulement s'il apporte plus que la rubrique : un lien vers la page parente
   // (résultats d'un stress test, tests publiés : ADR-105 D2, ADR-107 AUD-32)
   const linkedTrail = trail?.some((crumb) => crumb.to !== undefined) === true ? trail : undefined;
-  const sectionLabel = section ?? trail?.[0]?.label ?? null;
   return (
     <header data-page-header="" className="page-header flex min-w-0 items-stretch gap-6">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         {backLink !== undefined ? (
           <BackLink to={backLink.to} label={backLink.label} />
-        ) : linkedTrail !== undefined ? (
-          <Breadcrumb trail={linkedTrail} />
         ) : (
-          sectionLabel !== null && (
-            <p className="text-xs font-semibold text-text-faint">{sectionLabel}</p>
-          )
+          linkedTrail !== undefined && <Breadcrumb trail={linkedTrail} />
         )}
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <div className="flex min-w-0 items-center gap-2">
-            {icon !== undefined && icon !== null && (
+          <div className="flex min-w-0 items-center gap-3">
+            {shownIcon !== null && (
               <span
                 aria-hidden="true"
-                className={classNames("flex shrink-0 [&>svg]:size-5", ICON_TEXT_TONES[iconTone])}
+                className={classNames(
+                  "flex size-10 shrink-0 items-center justify-center rounded-field [&>svg]:size-5",
+                  ICON_TONES[iconTone],
+                )}
               >
-                {icon}
+                {shownIcon}
               </span>
             )}
             <h1
               data-entity-title={isEntityTitle ? "" : undefined}
-              className="min-w-0 text-xl leading-tight font-semibold tracking-[-0.01em] text-balance"
+              className="min-w-0 text-xl leading-tight font-bold tracking-[-0.02em] text-balance"
             >
               {typeof title === "string" ? <FrenchText>{title}</FrenchText> : title}
             </h1>

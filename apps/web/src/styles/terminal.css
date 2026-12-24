@@ -5,59 +5,56 @@
  * héritent. La partie publique ne monte jamais AppShell : aucune de ses règles ne change. Rien ici
  * n'est posé sur :root ni sur un style global partagé.
  *
- * Palette de l'audit de direction artistique du 23/12/2026 : fond #101820, surfaces #17242B et
- * #203239, bordures #30464A, texte #EDF5F1, secondaire #A6B9B1 ; menthe #65DEB2 pour l'action,
- * laiton #E9BE76 pour la signature et l'avertissement, bleu #95C8F1 pour l'information ; hausse
- * #67D8A6, baisse #FF9C9F. Ces teintes colorent le texte ; les fonds teintés et les tracés prennent
- * une nuance plus dense de la même couleur, pour que le texte y garde 4,5:1. Contrastes vérifiés par
- * terminal-tokens.test.ts, sur les quatre fonds et sur leurs fonds teintés.
+ * Palette claire (demande du 24/12/2026) : fond #F3F7F5, surfaces blanches, vert vif #007A57 pour
+ * l'action, bleu pour les liens, violet pour l'IA, laiton pour la signature. Les teintes `-text`
+ * écrivent ; les autres remplissent et tracent. Contrastes vérifiés par terminal-tokens.test.ts, sur
+ * les quatre fonds et sur leurs fonds teintés.
  */
 [data-shell="terminal"] {
-  --bg: #101820;
-  --surface-sidebar: #131d26;
-  --surface-1: #17242b;
-  --surface-2: #203239;
-  --border: #30464a;
-  --text: #edf5f1;
-  --text-muted: #a6b9b1;
-  --text-faint: #9aaea6;
-  /* La menthe marque l'action et l'élément actif ; un lien ou un texte d'accent est bleu clair */
-  --accent: #65deb2;
-  --accent-contrast: #0b1a14;
-  --accent-text: #95c8f1;
-  --pill-active: #203239;
-  --pill-active-text: #edf5f1;
-  --button-primary: #65deb2;
-  --button-primary-text: #0b1a14;
-  --gain: #4cc492;
-  --loss: #f0646c;
-  --warning: #d9a850;
-  --info: #6fa9dc;
-  --ai: #9d86e8;
+  --bg: #f3f7f5;
+  --surface-sidebar: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #e9f1ed;
+  --border: #d3dfd9;
+  --text: #10221c;
+  --text-muted: #465a52;
+  --text-faint: #51655d;
+  /* Le vert marque l'action et l'élément actif ; un lien ou un texte d'accent est bleu */
+  --accent: #007a57;
+  --accent-contrast: #ffffff;
+  --accent-text: #175a94;
+  --pill-active: #d9f0e6;
+  --pill-active-text: #004d37;
+  --button-primary: #007a57;
+  --button-primary-text: #ffffff;
+  --gain: #0a9a6a;
+  --loss: #d8384d;
+  --warning: #d98a12;
+  --info: #2b7fc7;
+  --ai: #7a58e0;
   /* Le laiton du logo : la signature éditoriale, jamais une action */
-  --gold: #e9be76;
-  --gold-strong: #e9be76;
-  /* Le texte coloré a ses propres teintes, plus claires : lisibles aussi sur un fond teinté de sa
+  --gold: #765617;
+  --gold-strong: #6e5210;
+  /* Le texte coloré a ses propres teintes, plus foncées : lisibles aussi sur un fond teinté de sa
      couleur (une case rouge, une pastille), pas seulement sur les fonds unis (ADR-096 D2) */
-  --gain-text: #67d8a6;
-  --loss-text: #ff9c9f;
-  --warning-text: #e9be76;
-  --info-text: #95c8f1;
-  --ai-text: #c4b2f5;
-  /* La série bleu sombre, éclaircie pour rester lisible sur la surface élevée */
-  --chart-5: #1f86c9;
+  --gain-text: #005238;
+  --loss-text: #8f1428;
+  --warning-text: #663f00;
+  --info-text: #134b7c;
+  --ai-text: #4a2fa3;
   --hairline: color-mix(in srgb, var(--border) 70%, transparent);
   --grid-line: color-mix(in oklab, var(--border) 45%, transparent);
 
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+  /* Les chiffres dans la police du texte, à chasse fixe (`tabular-nums`) : plus doux à lire */
+  --font-mono: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-display: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
 
   /* Forme : 6 px pour un champ ou un bouton, 10 px pour un panneau, 12 px pour une fenêtre ; aucune ombre
      lourde, la profondeur vient des deux niveaux de surface */
-  --radius-field: 6px;
-  --radius-card: 10px;
-  --radius-dialog: 12px;
+  --radius-field: 8px;
+  --radius-card: 14px;
+  --radius-dialog: 16px;
 
   /*
    * Échelle de densité de l'application (EXT-242, B.2, ADR-109 D16) : définie une seule fois, ici.
@@ -65,13 +62,13 @@
    * (`text-h3`), chiffres clés 24 px (`text-2xl`), un chiffre vedette 28 px (`text-3xl`), le cours
    * d'un instrument 32 px (`text-quote`) ; libellés secondaires 12 px au moins (`text-xs`).
    */
-  --text-base: 0.875rem;
+  --text-base: 0.9375rem;
   --text-base--line-height: 1.55;
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.4;
-  --text-page: 1.625rem;
+  --text-page: 1.75rem;
   --text-page--line-height: 1.25;
-  --text-h3: 0.9375rem;
+  --text-h3: 1rem;
   --text-h3--line-height: 1.4;
   --text-2xl: 1.5rem;
   --text-2xl--line-height: 1.25;
@@ -79,11 +76,11 @@
   --text-3xl--line-height: 1.2;
   /* Boutons 32 px (36 px pour l'action principale), champs 36 px, cibles de 24 px au moins (WCAG
      2.5.8) ; cartes 16 px de marge, 12 px dans les zones denses (panneaux, tableaux, ticket) */
-  --control-sm: 2rem;
-  --control-md: 2.25rem;
-  --field-height: 2.25rem;
-  --card-padding: 1rem;
-  --panel-padding: 0.75rem;
+  --control-sm: 2.25rem;
+  --control-md: 2.5rem;
+  --field-height: 2.5rem;
+  --card-padding: 1.25rem;
+  --panel-padding: 1rem;
   --panel-header-padding-y: 0.625rem;
   /* Habillage fixe de 96 px au plus (B.3) : bandeau NFR-10 sur une ligne de 24 px (18 px de texte, 2,5 px
      de marge, sa bordure), barre du haut de 44 px (TopBar), bande des cours de 28 px, bordure comprise

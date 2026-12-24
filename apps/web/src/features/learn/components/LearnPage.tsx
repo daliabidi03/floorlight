@@ -84,7 +84,7 @@ export function LearnPage() {
           aria-labelledby="inscription"
           className="flex flex-col items-start gap-4 border-t border-border pt-10"
         >
-          <h2 id="inscription" className="font-display text-3xl font-normal">
+          <h2 id="inscription" className="font-display text-3xl font-bold">
             Votre progression, leçon par leçon
           </h2>
           <p className="text-text-muted">Quiz, exercices et suivi : un compte gratuit suffit.</p>

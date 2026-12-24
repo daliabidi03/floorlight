@@ -11,6 +11,7 @@ import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { Notice } from "@/shared/ui/Notice";
 import { LabDisclaimer } from "@/shared/ui/LabDisclaimer";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
@@ -298,16 +299,9 @@ export function MyAnalysesPage() {
           </div>
           {/* L'export détaillé et son dictionnaire sous les deux colonnes (EXT-236) : la liste
               reste courte ; il porte sur les analyses affichées, filtres compris */}
-          {/* Une zone annexe : titre de panneau (16 px) sous un filet, jamais plus fort que le détail */}
-          <section
-            aria-labelledby="exports-detailles"
-            className="mt-4 flex flex-col gap-3 border-t border-border pt-6"
-          >
-            <h2 id="exports-detailles" className="text-base font-semibold text-text">
-              Exports détaillés
-            </h2>
+          <FoldedPanel title="Exports détaillés" mountsOnOpen>
             <DetailedExport entries={shown} />
-          </section>
+          </FoldedPanel>
         </div>
       ),
     },
@@ -533,7 +527,7 @@ export function MyAnalysesPage() {
   return (
     <div className="flex flex-col gap-8">
       <WorkspaceHeader
-        trail={[{ label: "Intelligence Lab" }, { label: "Mes analyses" }]}
+        trail={[{ label: "Analyse et IA" }, { label: "Mes analyses" }]}
         icon={<FolderSearch size={22} />}
         isCompact
         title="Mes analyses"

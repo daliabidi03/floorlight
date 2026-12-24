@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, type ReactNode } from "react";
 
 /**
  * La rubrique de la page ouverte (« Risk & Quant Lab »), fournie par le cadre de l'application
@@ -7,3 +7,6 @@ import { createContext } from "react";
  * publiques, exemples, tests d'un écran seul), l'en-tête garde sa mise en page d'avant.
  */
 export const PageSectionContext = createContext<string | null | undefined>(undefined);
+
+/** L'icône de la page dans la barre latérale : l'en-tête la montre quand l'écran n'en donne pas. */
+export const PageIconContext = createContext<ReactNode>(null);

@@ -29,7 +29,7 @@ test.describe("page /design", () => {
     await expect(page.locator("html")).toHaveAttribute("data-space", "public");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     // Les couleurs affichées sont celles du registre : le plâtre de l'accueil
-    await expect(page.getByText("--bg", { exact: true }).locator("..")).toContainText("#f7f4ec");
+    await expect(page.getByText("--bg", { exact: true }).locator("..")).toContainText("#f3f7f5");
     await expect(page.getByRole("button", { name: /Passer au thème/ })).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("design.png"), fullPage: true });
     expect(consoleErrors).toEqual([]);

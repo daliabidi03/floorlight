@@ -152,6 +152,9 @@ export function AgentPerformancePanel({ run }: { run: AgentRunResponse }) {
             height={isShortDesktop ? 176 : 240}
           />
           {takeaway !== null && <TakeawayLine>{takeaway}</TakeawayLine>}
+          <p role="note" className="text-xs text-text-muted">
+            {run.disclaimer}
+          </p>
           {/* Le rendement et la baisse maximale en barres, l'une sous l'autre sur toute la largeur */}
           <FoldedPanel title="Rendement et baisse maximale" mountsOnOpen>
             <AgentScoreboard run={run} isEmbedded />
@@ -201,12 +204,6 @@ export function AgentPerformancePanel({ run }: { run: AgentRunResponse }) {
               ]}
             />
           </FoldedPanel>
-          {/* Ce que le verdict n'est pas, en une ligne discrète : le bandeau de l'en-tête dit déjà
-              la simulation */}
-          <div className="flex flex-wrap gap-x-2 gap-y-0.5 border-t border-border pt-3 text-xs text-text-muted">
-            <p className="font-medium text-text">Aide à la décision, pas un ordre.</p>
-            <p role="note">{run.disclaimer}</p>
-          </div>
         </div>
       </Card>
     </QuietCardsContext>
@@ -268,44 +265,6 @@ export function AgentRegimesCard({ run }: { run: AgentRunResponse }) {
   );
 }
 
-/**
- * La provenance de l'entraînement, en bande sous l'espace de travail (image 2) : le type d'agent,
- * sa méthode, l'environnement, les références et les données, avec leur nature, tout lu dans la
- * réponse de l'ai-service.
- */
-export function AgentProvenanceStrip({ run }: { run: AgentRunResponse }) {
-  return (
-    <dl
-      aria-label="Provenance de l'entraînement"
-      className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-card border border-border bg-surface-1 px-5 py-3 text-sm sm:grid-cols-3 xl:grid-cols-6"
-    >
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <dt className="text-xs text-text-muted">Type</dt>
-        <dd className="text-text">Apprentissage par renforcement</dd>
-      </div>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <dt className="text-xs text-text-muted">Agent</dt>
-        <dd className="text-text">{run.algorithm}</dd>
-      </div>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <dt className="text-xs text-text-muted">Environnement</dt>
-        <dd className="text-text">Simulation, capital virtuel</dd>
-      </div>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <dt className="text-xs text-text-muted">Références</dt>
-        <dd className="text-text">Achat conservé, croisement de moyennes</dd>
-      </div>
-      <div className="col-span-2 flex min-w-0 flex-col gap-0.5 sm:col-span-3 xl:col-span-2">
-        <dt className="text-xs text-text-muted">Provenance des données</dt>
-        <dd className="flex flex-wrap items-center gap-1.5 text-text">
-          <DataBadge kind={run.isSynthetic ? "synthetic" : "historical"} />
-          {run.sources.map((source) => source.name).join(" ; ")}
-        </dd>
-      </div>
-    </dl>
-  );
-}
-
 /** La méthode et les sources d'un entraînement, rangées sous « Pour aller plus loin » (EXT-236). */
 export function AgentRunSources({ run }: { run: AgentRunResponse }) {
   return (
@@ -331,16 +290,20 @@ export function AgentRunSummary({ run }: { run: AgentRunResponse }) {
       <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:[@media(max-height:800px)]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:[@media(max-height:800px)]:gap-4">
         <AgentPerformancePanel run={run} />
         <div className="flex min-w-0 flex-col gap-6">
-          <AgentReasonsCard run={run} />
+          <div>
+            <AgentReasonsCard run={run} />
+          </div>
           <FoldedPanel title="Explicabilité et limites du modèle" mountsOnOpen>
             <AgentModelCard run={run} />
           </FoldedPanel>
           <FoldedPanel title="Méthode et configuration du modèle" mountsOnOpen>
             <AgentModelFacts run={run} />
+            <div className="mt-4">
+              <AgentRunSources run={run} />
+            </div>
           </FoldedPanel>
         </div>
       </div>
-      <AgentProvenanceStrip run={run} />
     </div>
   );
 }

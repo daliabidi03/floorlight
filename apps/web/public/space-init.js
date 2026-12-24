@@ -1,5 +1,5 @@
 // Espace et thème posés avant le premier affichage, sans éclair (EXT-88, ADR-064) : la partie
-// publique en clair, l'application connectée en sombre. Aucun choix de thème. Une adresse ouverte à
+// publique et l'application connectée, toutes deux en clair. Aucun choix de thème. Une adresse ouverte à
 // tous (les marchés et leurs fiches) est dans l'application pour une session ouverte dans ce
 // navigateur. Le cadre de la page confirme ensuite l'espace (shared/lib/space.ts). Fichier
 // externe : la politique de sécurité du site interdit les scripts en ligne.
@@ -37,5 +37,5 @@
   var isApp = APP_PREFIXES.some(startsWith) || (hasSession && startsWith(SHARED_PREFIX));
   var root = document.documentElement;
   root.setAttribute("data-space", isApp ? "app" : "public");
-  root.setAttribute("data-theme", isApp ? "dark" : "light");
+  root.setAttribute("data-theme", "light");
 })();

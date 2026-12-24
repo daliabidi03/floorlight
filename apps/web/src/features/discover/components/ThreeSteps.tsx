@@ -16,11 +16,11 @@ export function ThreeSteps() {
           <li key={title} className="flex flex-col gap-3">
             <span
               aria-hidden="true"
-              className="font-display text-[clamp(4rem,9vw,8rem)] leading-none font-light tracking-[-0.02em] text-accent-text"
+              className="font-display text-[clamp(3rem,5vw,4rem)] leading-none font-bold tracking-[-0.02em] text-accent-text"
             >
               {formatPlainNumber(index + 1)}
             </span>
-            <h3 className="font-display text-xl font-normal">{title}</h3>
+            <h3 className="font-display text-xl font-bold">{title}</h3>
             <p className="max-w-[38ch] text-text-muted">{description}</p>
           </li>
         ))}

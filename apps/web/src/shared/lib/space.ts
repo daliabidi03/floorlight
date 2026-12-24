@@ -1,8 +1,8 @@
 import { useLayoutEffect, useSyncExternalStore } from "react";
 
 /**
- * Deux espaces, chacun avec son thème fixe (EXT-88, ADR-064) : la partie publique en clair, dans le
- * registre de l'accueil ; l'application connectée en sombre. Aucun bouton de thème.
+ * Deux espaces, chacun avec son thème fixe (EXT-88, ADR-064), tous deux en clair depuis la
+ * demande du 24/12/2026. Aucun bouton de thème.
  *
  * `public/space-init.js` pose l'espace avant le premier affichage d'après l'adresse ; le cadre de
  * la page le confirme ensuite (`useSpace`).
@@ -10,7 +10,7 @@ import { useLayoutEffect, useSyncExternalStore } from "react";
 export type Space = "public" | "app";
 export type Theme = "dark" | "light";
 
-export const SPACE_THEMES: Record<Space, Theme> = { public: "light", app: "dark" };
+export const SPACE_THEMES: Record<Space, Theme> = { public: "light", app: "light" };
 
 /** Reporte l'espace et son thème sur <html> : les tokens CSS changent avec lui. */
 export function applySpace(space: Space, root: HTMLElement = document.documentElement): void {

@@ -31,7 +31,7 @@ export function NotificationsPage() {
     pageSize: PAGE_SIZE,
   });
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Toutes les notifications"
         description="Réglez chaque type dans votre profil."
@@ -45,62 +45,68 @@ export function NotificationsPage() {
           </Button>
         }
       />
-      <Card>
-        <div className="mb-4 flex flex-wrap items-end gap-4">
-          <div className="w-full sm:w-64">
-            <NotificationTypeFilter
-              value={type}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+        <Card>
+          <div className="mb-4 flex flex-wrap items-end gap-4">
+            <div className="w-full sm:w-64">
+              <NotificationTypeFilter
+                value={type}
+                onChange={(next) => {
+                  setType(next);
+                  setPageIndex(0);
+                }}
+              />
+            </div>
+            <TogglePill
+              label="Non lues seulement"
+              count={page === null ? null : page.unreadCount}
+              isPressed={isUnreadOnly}
               onChange={(next) => {
-                setType(next);
+                setIsUnreadOnly(next);
                 setPageIndex(0);
               }}
             />
           </div>
-          <TogglePill
-            label="Non lues seulement"
-            count={page === null ? null : page.unreadCount}
-            isPressed={isUnreadOnly}
-            onChange={(next) => {
-              setIsUnreadOnly(next);
-              setPageIndex(0);
-            }}
-          />
+          {isLoading && <Skeleton className="h-40 w-full" />}
+          {isError && (
+            <ErrorState message="Vos notifications n'ont pas pu être chargées." onRetry={retry} />
+          )}
+          {page !== null && page.items.length === 0 && (
+            <EmptyState
+              title={
+                isUnreadOnly || type !== null ? "Rien avec ces filtres" : "Aucune notification"
+              }
+              description={
+                isUnreadOnly || type !== null
+                  ? "Changez de type ou affichez aussi les notifications lues."
+                  : "Un ordre exécuté, une alerte de prix ou une annonce apparaîtront ici."
+              }
+            />
+          )}
+          {page !== null && page.items.length > 0 && (
+            <>
+              <ul className="flex flex-col gap-1">
+                {groupNotifications(page.items).map((group) => (
+                  <NotificationGroupItem key={group.key} group={group} onMarkRead={markRead} />
+                ))}
+              </ul>
+              <div className="mt-4">
+                <Pagination
+                  page={page.page}
+                  pageCount={Math.max(1, Math.ceil(page.total / PAGE_SIZE))}
+                  totalCount={page.total}
+                  itemLabel="notifications"
+                  onPageChange={setPageIndex}
+                />
+              </div>
+            </>
+          )}
+        </Card>
+        {/* Ce qui attend une lecture d'abord ; le Radar du marché ensuite (audit de design) */}
+        <div className="min-w-0">
+          <MarketRadarCard />
         </div>
-        {isLoading && <Skeleton className="h-40 w-full" />}
-        {isError && (
-          <ErrorState message="Vos notifications n'ont pas pu être chargées." onRetry={retry} />
-        )}
-        {page !== null && page.items.length === 0 && (
-          <EmptyState
-            title={isUnreadOnly || type !== null ? "Rien avec ces filtres" : "Aucune notification"}
-            description={
-              isUnreadOnly || type !== null
-                ? "Changez de type ou affichez aussi les notifications lues."
-                : "Un ordre exécuté, une alerte de prix ou une annonce apparaîtront ici."
-            }
-          />
-        )}
-        {page !== null && page.items.length > 0 && (
-          <>
-            <ul className="flex flex-col gap-1">
-              {groupNotifications(page.items).map((group) => (
-                <NotificationGroupItem key={group.key} group={group} onMarkRead={markRead} />
-              ))}
-            </ul>
-            <div className="mt-4">
-              <Pagination
-                page={page.page}
-                pageCount={Math.max(1, Math.ceil(page.total / PAGE_SIZE))}
-                totalCount={page.total}
-                itemLabel="notifications"
-                onPageChange={setPageIndex}
-              />
-            </div>
-          </>
-        )}
-      </Card>
-      {/* Ce qui attend une lecture d'abord ; le Radar du marché ensuite (audit de design) */}
-      <MarketRadarCard />
+      </div>
     </div>
   );
 }

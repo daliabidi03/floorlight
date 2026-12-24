@@ -1,6 +1,7 @@
 import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
@@ -47,7 +48,11 @@ export function OrderBookCard({ symbol }: { symbol: string }) {
             </div>
           </div>
           <TakeawayLine>{bookTakeaway(book)}</TakeawayLine>
-          <RecentMinutesTable book={book} />
+          {book.minutes.length > 0 && (
+            <FoldedPanel title="Dernières minutes de cotation">
+              <RecentMinutesTable book={book} />
+            </FoldedPanel>
+          )}
         </div>
       )}
     </Card>

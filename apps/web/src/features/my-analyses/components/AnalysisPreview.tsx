@@ -126,7 +126,7 @@ export function AnalysisPreview({
           <h3 id={`resume-${entryKeyOf(entry)}`} className="text-base font-semibold text-text">
             Résumé
           </h3>
-          <dl className="grid grid-cols-1 overflow-hidden rounded-card border border-border text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 overflow-hidden rounded-card border border-border text-sm">
             <SummaryRow label="Type">
               {ANALYSIS_TYPES[entry.type]}
               {entry.isSynthetic && <DataBadge kind="synthetic" />}
@@ -155,7 +155,7 @@ export function AnalysisPreview({
               )}
             </SummaryRow>
             {origin !== null && (
-              <SummaryRow label="Origine" isWide>
+              <SummaryRow label="Origine">
                 {/* Le badge, puis sa phrase une seule fois : elle n'est plus répétée pour les
                     lecteurs d'écran ni dans une bulle (EXT-242) */}
                 <span className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text">

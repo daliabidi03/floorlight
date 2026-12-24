@@ -3,7 +3,7 @@ import { type Ref, type SelectHTMLAttributes, useId } from "react";
 import { classNames } from "@/shared/lib/class-names";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
-import { InfoBubble } from "./InfoBubble";
+import { TermLabel } from "./TermLabel";
 import { FIELD_CLASSES } from "./TextField";
 
 export interface SelectOption {
@@ -39,10 +39,17 @@ export function SelectField({
   return (
     <div className={classNames("flex flex-col gap-1", className)}>
       <span className={classNames("inline-flex items-center gap-1", isLabelHidden && "sr-only")}>
-        <label htmlFor={id} className="text-sm font-medium text-text">
-          {label}
-        </label>
-        {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={label} />}
+        {glossaryCode === undefined ? (
+          <label htmlFor={id} className="text-sm font-medium text-text">
+            {label}
+          </label>
+        ) : (
+          <TermLabel label={label} code={glossaryCode}>
+            <label htmlFor={id} className="text-sm font-medium text-text">
+              {label}
+            </label>
+          </TermLabel>
+        )}
       </span>
       <select
         id={id}

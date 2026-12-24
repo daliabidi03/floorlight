@@ -50,8 +50,7 @@ export function AdvancedStrategiesPage() {
         }
       />
       <Notice tone="info" title="Simulation éducative — pas un conseil en investissement">
-        Ces laboratoires calculent sans passer d&apos;ordre : aucun argent virtuel n&apos;est
-        engagé.
+        Ces laboratoires calculent sans passer d&apos;ordre.
       </Notice>
       <Tabs
         label="Laboratoires"
