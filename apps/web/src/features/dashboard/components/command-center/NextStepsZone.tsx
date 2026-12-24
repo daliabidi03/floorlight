@@ -33,7 +33,10 @@ export function NextStepsZone({ steps }: { steps: NextStepResponse[] }) {
               to={line.to}
               className="flex items-center gap-4 rounded-field py-4 text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-pill-active font-numeric text-sm font-semibold text-pill-active-text">
+              <span
+                aria-hidden="true"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-pill-active font-numeric text-sm font-semibold text-pill-active-text"
+              >
                 {index + 1}
               </span>
               <span className="min-w-0 flex-1">

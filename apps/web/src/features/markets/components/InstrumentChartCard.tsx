@@ -170,8 +170,7 @@ export function InstrumentChartCard({
           />
           {markers.length > 0 && (
             <p className="text-sm text-text-muted">
-              Les repères orange marquent les séances inhabituelles relevées par le z-score ou
-              l'Isolation Forest.
+              Un point orange signale une séance inhabituelle.
             </p>
           )}
           <TakeawayLine>

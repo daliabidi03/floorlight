@@ -1,11 +1,10 @@
-import { ChartCandlestick, ChevronRight, Eye, Globe2, Newspaper } from "lucide-react";
+import { ChartCandlestick, ChevronRight, Globe2, Newspaper } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { LatestHeadlines } from "@/features/dashboard/components/LatestHeadlines";
 import { toProblem } from "@/shared/lib/api/problem";
 import { QuietCardsContext, useSurfaceClasses } from "@/shared/lib/surface";
-import { Button } from "@/shared/ui/Button";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -18,7 +17,6 @@ import { useCatalogueTotals } from "../hooks/useCatalogueTotals";
 import { useDayMovers } from "../hooks/useDayMovers";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { useMarketStatuses } from "../hooks/useMarketStatuses";
-import { catalogueQueryOf, searchParamsOf } from "../utils/catalogue-query";
 import { DataModeBadge } from "./DataModeBadge";
 import { EconomicCalendarCard } from "./EconomicCalendarCard";
 import { LastUpdateNote } from "./LastUpdateNote";
@@ -66,12 +64,6 @@ export function MarketsPage() {
   const losers = useDayMovers("DOWN");
   const surface = useSurfaceClasses();
   const marketsByCode = new Map(markets.markets.map((market) => [market.code, market]));
-  const query = catalogueQueryOf(new URLSearchParams(search));
-  const isShowingSimulated = query.priceNature === "SIMULATED";
-  const showSimulated = () => {
-    const next = searchParamsOf({ ...query, priceNature: "SIMULATED" });
-    void navigate({ search: next.toString(), hash: "" }, { replace: true });
-  };
   const findInstrument = () => {
     void navigate({ search, hash: "" }, { replace: true });
     document.querySelector<HTMLInputElement>(CATALOGUE_SEARCH)?.focus();
@@ -87,28 +79,14 @@ export function MarketsPage() {
         // L'heure des cours sur la ligne d'objectif : les actions tiennent sur la ligne du titre
         note={<LastUpdateNote status={status} />}
         actions={
-          <>
-            {!isShowingSimulated && (
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={<Eye size={16} aria-hidden="true" />}
-                onClick={showSimulated}
-                // Trois mots à l'écran (règle n° 1, EXT-87) ; la phrase entière pour un lecteur d'écran
-                aria-label="Voir les instruments simulés"
-              >
-                Instruments simulés
-              </Button>
-            )}
-            <ButtonLink
-              to="/markets/places"
-              variant="secondary"
-              size="sm"
-              icon={<Globe2 size={16} aria-hidden="true" />}
-            >
-              Toutes les places du monde
-            </ButtonLink>
-          </>
+          <ButtonLink
+            to="/markets/places"
+            variant="secondary"
+            size="sm"
+            icon={<Globe2 size={16} aria-hidden="true" />}
+          >
+            Places du monde
+          </ButtonLink>
         }
       />
       {markets.error !== null && (
@@ -121,7 +99,7 @@ export function MarketsPage() {
       {/* Les phrases d'explication des cartes passent derrière ⓘ (EXT-231 : moins de prose) */}
       <QuietCardsContext value={true}>
         {/* Le catalogue absorbe l’espace disponible. La veille garde une largeur de lecture. */}
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_12rem] 2xl:grid-cols-[minmax(0,1fr)_15rem]">
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
           <section
             aria-label="Exploration des marchés"
             className={classNames("min-w-0 rounded-card p-(--card-padding)", surface)}
@@ -169,13 +147,14 @@ export function MarketsPage() {
           </div>
         </div>
       </QuietCardsContext>
-      {/* La recherche passe avant les totaux : ils la suivent (audit de design) */}
-      <MarketsOverview
-        totals={totals.totals}
-        markets={markets.markets}
-        isMarketsLoading={markets.isLoading}
-      />
-      <FoldedPanel title="Places et veille" mountsOnOpen>
+      <FoldedPanel title="Voir plus : chiffres, horaires et agenda" mountsOnOpen>
+        <div className="mb-6">
+          <MarketsOverview
+            totals={totals.totals}
+            markets={markets.markets}
+            isMarketsLoading={markets.isLoading}
+          />
+        </div>
         {/* Les phrases d'explication des cartes passent derrière ⓘ (EXT-226 : moins de prose) */}
         <QuietCardsContext value={true}>
           {/* L'Horloge des places du Command Center, sous le catalogue (EXT-243, partie C) */}

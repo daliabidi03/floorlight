@@ -209,9 +209,10 @@ function SessionPill({ now, timezone }: { now: Date; timezone: string }) {
       </Popover.Root>
       {/* Quand tout va bien, le bandeau dit déjà d'où viennent les prix : le badge n'avertit que d'un
           fil interrompu ou d'un autre mode que le réel différé */}
-      {mode !== null && (mode.isDegraded || mode.label !== DATA_KIND_LABELS["real-delayed"].label) && (
-        <ProvenanceBadge mode={mode} />
-      )}
+      {mode !== null &&
+        (mode.isDegraded || mode.label !== DATA_KIND_LABELS["real-delayed"].label) && (
+          <ProvenanceBadge mode={mode} />
+        )}
     </>
   );
 }

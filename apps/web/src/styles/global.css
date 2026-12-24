@@ -582,6 +582,9 @@
     --border: #2f8268;
     --hairline: #2f8268;
     --accent: #b6f5d8;
+    --button-primary: #ffffff;
+    --button-primary-text: #004d37;
+    --warning: #ffd382;
     --accent-text: #d3f8e7;
     --gain: #8df0c2;
     --gain-text: #b6f5d8;

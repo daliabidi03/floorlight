@@ -9,18 +9,15 @@ import type {
 } from "@/shared/lib/api/generated/market-engine";
 import { formatNumber } from "@/shared/i18n/format";
 import type { GlossaryCode } from "@/shared/lib/glossary";
-import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { useFixedRowWindow } from "@/shared/lib/use-fixed-row-window";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
-import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import type { LiveQuote } from "../api/quote-store";
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { ariaSortOf, type CatalogueSort } from "../utils/catalogue-query";
 import { instrumentKind } from "../utils/labels";
-import { quoteFreshness } from "../utils/quote-freshness";
 import { instrumentTransitionName } from "../utils/view-transition";
 import { LivePrice } from "./LivePrice";
 import { NonTradableBadge } from "./NonTradableBadge";
@@ -38,7 +35,7 @@ import { priceUnitOf } from "../utils/price-unit";
  */
 // Une ligne d'un seul étage dès que la liste a la place (EXT-242, B.4 : au moins 10 lignes
 // visibles à 1 366 × 768) ; deux étages au téléphone
-const ROW_HEIGHT_PX = 36;
+const ROW_HEIGHT_PX = 48;
 const PHONE_ROW_HEIGHT_PX = 76;
 const TABLET_QUERY = "(min-width: 768px)";
 /** Lignes dessinées au-delà de l'écran, pour un défilement sans blanc. */
@@ -57,7 +54,7 @@ const SUBSCRIPTION_DELAY_MS = 150;
  * 24 px (WCAG 2.5.8).
  */
 const COLUMNS =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] @lg:grid-cols-[minmax(0,2fr)_7.5rem_minmax(0,1fr)_7rem] @[48rem]:grid-cols-[minmax(0,2fr)_7.5rem_minmax(0,1.1fr)_7rem_minmax(0,1.2fr)] @[60rem]:grid-cols-[minmax(0,2fr)_7.5rem_minmax(0,1.1fr)_7rem_minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-3 px-4";
+  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] @lg:grid-cols-[minmax(0,2fr)_10rem_7rem] @[48rem]:grid-cols-[minmax(0,2fr)_10rem_7rem_minmax(0,1.2fr)] @[60rem]:grid-cols-[minmax(0,2fr)_10rem_7rem_minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-3 px-4";
 const NO_QUOTE = <span className="text-text-muted">—</span>;
 /**
  * En-têtes, chacun avec sa bulle du glossaire central (EXT-08) ; 4 colonnes cachées sur mobile, le
@@ -76,8 +73,6 @@ const HEADERS: {
     className: "flex justify-end",
     column: "LAST_PRICE",
   },
-  // La source et son délai, dans leur colonne : jamais dans une bulle seule (EXT-242)
-  { label: "Source", code: "data-mode", className: "hidden @lg:flex", column: null },
   {
     label: "Variation",
     code: "price-change",
@@ -98,7 +93,6 @@ interface RowProps {
   live: LiveQuote | undefined;
   market: MarketResponse | undefined;
   feedStatus: MarketStatusResponse | null;
-  timezone: string;
 }
 
 /**
@@ -110,22 +104,14 @@ const InstrumentRow = memo(function InstrumentRow({
   live,
   market,
   feedStatus,
-  timezone,
 }: RowProps) {
-  const freshness =
-    live === undefined
-      ? null
-      : quoteFreshness(instrument, live.quote, feedStatus?.realDelayed, timezone).short;
-  const source =
+  const mark =
     live === undefined ? null : (
-      <>
-        <QuoteSourceMark
-          source={live.quote.source}
-          provider={instrument.quoteProvider}
-          platformSource={feedStatus?.source}
-        />
-        <span className="min-w-0 truncate">{freshness}</span>
-      </>
+      <QuoteSourceMark
+        source={live.quote.source}
+        provider={instrument.quoteProvider}
+        platformSource={feedStatus?.source}
+      />
     );
   return (
     <>
@@ -166,28 +152,20 @@ const InstrumentRow = memo(function InstrumentRow({
           </span>
         ) : (
           <>
-            <span className="whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+              {/* Un cours simulé le dit toujours, à côté de lui (règle d'or 19) */}
+              {mark}
               <LivePrice live={live} tickSize={instrument.tickSize} />{" "}
               {/* L'unité suit toujours le cours : un indice en points, sinon sa devise */}
               <span className="font-numeric text-xs text-text-muted">
                 {priceUnitOf(instrument)}
               </span>
             </span>
-            {/* Au téléphone, la source et la variation sous le cours */}
-            <span className="flex max-w-full min-w-0 items-center gap-1 text-sm whitespace-nowrap text-text-muted @lg:hidden">
-              {source}
-            </span>
             <span className="@lg:hidden">
               <PriceChange quote={live.quote} />
             </span>
           </>
         )}
-      </span>
-      <span
-        role="cell"
-        className="hidden min-w-0 items-center gap-1 text-sm whitespace-nowrap text-text-muted @lg:flex"
-      >
-        {source ?? NO_QUOTE}
       </span>
       <span role="cell" className="hidden text-right text-sm @lg:block">
         {live === undefined ? NO_QUOTE : <PriceChange quote={live.quote} />}
@@ -245,7 +223,6 @@ export function InstrumentList({
   sort,
   onSortChange,
 }: InstrumentListProps) {
-  const timezone = usePreferencesStore((state) => state.timezone);
   const listBody = useRef<HTMLDivElement>(null);
   const scrollArea = useRef<HTMLDivElement>(null);
   const rowHeight = useMediaQuery(TABLET_QUERY) ? ROW_HEIGHT_PX : PHONE_ROW_HEIGHT_PX;
@@ -308,7 +285,6 @@ export function InstrumentList({
                     onChange={onSortChange}
                   />
                 )}
-                <InfoBubble code={header.code} label={header.label} />
               </span>
             ))}
           </div>
@@ -337,7 +313,6 @@ export function InstrumentList({
                         live={quotes[instrument.symbol]}
                         market={marketsByCode.get(instrument.marketCode)}
                         feedStatus={feedStatus}
-                        timezone={timezone}
                       />
                     )}
                   </div>

@@ -13,6 +13,8 @@ export interface InfoBubbleProps {
   label: string;
   /** Précision propre à cet écran, ajoutée sous l'exemple (ex. « Ici : sur 14 bougies. »). */
   context?: string;
+  /** Un bouton sans icône, posé sur le mot qu'il explique (TermLabel). */
+  isOverText?: boolean;
 }
 
 /** Les quatre réponses d'une valeur calculée (EXT-73), dans cet ordre ; un mot du vocabulaire n'en a pas. */
@@ -43,7 +45,7 @@ function MethodFacts({ term }: { term: GlossaryTermResponse }) {
   );
 }
 
-function BubbleContent({ code, context }: Omit<InfoBubbleProps, "label">) {
+function BubbleContent({ code, context }: Pick<InfoBubbleProps, "code" | "context">) {
   const { term, isLoading } = useGlossaryTerm(code);
   const { pathname } = useLocation();
   if (term === undefined) {
@@ -81,16 +83,20 @@ function BubbleContent({ code, context }: Omit<InfoBubbleProps, "label">) {
  * précision propre à l'écran, lien vers la leçon de l'Académie qui l'explique (docs/02 §4, EXT-08,
  * CTX-03).
  */
-export function InfoBubble({ code, label, context }: InfoBubbleProps) {
+export function InfoBubble({ code, label, context, isOverText = false }: InfoBubbleProps) {
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
         <button
           type="button"
           aria-label={`C'est quoi : ${label} ?`}
-          className="-m-2 inline-flex size-10 items-center justify-center rounded-full text-text-muted hover:text-text"
+          className={
+            isOverText
+              ? "absolute inset-x-0 top-1/2 h-6 min-w-6 -translate-y-1/2 cursor-help rounded-sm"
+              : "-m-2 inline-flex size-10 items-center justify-center rounded-full text-text-muted hover:text-text"
+          }
         >
-          <Info size={16} aria-hidden="true" />
+          {!isOverText && <Info size={16} aria-hidden="true" />}
         </button>
       </Popover.Trigger>
       <Popover.Portal>
