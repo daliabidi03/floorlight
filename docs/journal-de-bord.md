@@ -16,8 +16,8 @@
 **Prochaine étape**
 - Parcours sur la plateforme réelle, une fois l'EXT-244 fusionnée.
 
-**Problèmes ouverts**
-- Fichiers qui ne servent plus, à supprimer avec accord : `home/components/ModulesTable.tsx`, `structuring/components/AllocationBars.tsx`.
+**Supprimés avec l'accord de l'utilisateur (24/12/2026)**
+- `home/components/ModulesTable.tsx` et `structuring/components/AllocationBars.tsx` : plus aucun écran ne s'en servait.
 
 ## 23/12/2026 — EXT-244, audit de direction artistique : fondations et administration
 
