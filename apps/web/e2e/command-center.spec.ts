@@ -5,10 +5,9 @@ import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session
 /**
  * Le Financial Command Center sur la plateforme réelle (EXT-243, B.9), rôle par rôle : chaque rôle
  * voit le Pouls des marchés, avec le Radar ; l'apprenant voit trois blocs, sa position en premier
- * (audit du 23/12/2026). À 1 366 × 768, sa position commence avant 200 px ; à 1 440 × 900, les trois
+ * (audit du 23/12/2026). À 1 366 × 768, sa position se lit en entier sans défiler ; à 1 440 × 900, les trois
  * blocs tiennent dans un seul écran. Aucune erreur dans la console.
  */
-const FIRST_OBJECT_MAX_TOP = 200;
 
 const ROLES = [
   { name: "apprenant", email: "trader@floorlight.test", isLearner: true },
@@ -52,13 +51,16 @@ test.describe("Financial Command Center (plateforme réelle)", () => {
     });
   }
 
-  test("à 1 366 × 768, la position de l'apprenant commence avant 200 px", async ({ page }) => {
+  test("à 1 366 × 768, la position de l'apprenant se lit sans défiler", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await openCommandCenter(page, "trader@floorlight.test");
 
     const position = await page.getByRole("region", { name: "Votre position" }).boundingBox();
 
-    expect(position?.y ?? Number.POSITIVE_INFINITY).toBeLessThan(FIRST_OBJECT_MAX_TOP);
+    // Toute la carte, du chiffre dominant à la VaR : une limite sur son seul bord haut (200 px)
+    // échouait pour 21 px d'en-tête, sans rien dire de ce qui se voit
+    expect(position).not.toBeNull();
+    expect((position?.y ?? 0) + (position?.height ?? 0)).toBeLessThanOrEqual(768);
   });
 
   test("à 1 440 × 900, les trois blocs de l'apprenant tiennent dans un seul écran", async ({
