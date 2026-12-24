@@ -120,7 +120,12 @@ class HistoryDownloader:
         self.skipped_sec: list[str] = []
 
     def download_all(
-        self, history_symbols: Mapping[str, str], since: date, today: date
+        self,
+        history_symbols: Mapping[str, str],
+        since: date,
+        today: date,
+        *,
+        prices_only: bool = False,
     ) -> list[DownloadedFile]:
         start = int(datetime.combine(since, day_time(0), tzinfo=UTC).timestamp())
         end = int(datetime.combine(today, day_time(0), tzinfo=UTC).timestamp())
@@ -155,6 +160,9 @@ class HistoryDownloader:
             {"startPeriod": since.isoformat()},
             BUNDESBANK_CSV,
         )
+        # Cours et courbes seulement : ni séries macroéconomiques ni comptes annuels
+        if prices_only:
+            return self.files
         for dataset in MACRO_DATASETS:
             self._fetch(
                 dataset.file,
