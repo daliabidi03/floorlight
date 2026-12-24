@@ -64,7 +64,8 @@ export function SupervisionSummary({
       className="flex flex-col gap-3 rounded-card border border-border bg-surface-1 px-5 py-3"
     >
       <div className="flex flex-wrap items-center gap-x-10 gap-y-3">
-        <dl className="flex flex-wrap gap-x-10 gap-y-3">
+        {/* Trois colonnes fixes au téléphone : une mesure qui arrive ne pousse rien */}
+        <dl className="grid w-full grid-cols-3 gap-x-4 sm:flex sm:w-auto sm:gap-x-10">
           <Reading label="Incidents" value={formatNumber(incidents, 0)} isAlert={incidents > 0} />
           <Reading
             label="Dernier relevé"
@@ -74,7 +75,7 @@ export function SupervisionSummary({
             isAlert={false}
           />
           <Reading
-            label="Latence p95 de l'API"
+            label="Latence p95"
             value={latency === null ? "—" : `${formatNumber(latency, 0)} ms`}
             isAlert={
               latency !== null &&

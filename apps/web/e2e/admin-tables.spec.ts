@@ -52,13 +52,14 @@ test.describe("tableaux d'administration sur la plateforme démarrée", ADMIN_AC
       "descending",
     );
 
-    // Colonnes choisies : l'e-mail se masque, puis revient
+    // Colonnes choisies : la double authentification se masque, puis revient. L'e-mail est sous le pseudonyme
+    await expect(table).toContainText("admin@floorlight.test");
     await page.getByRole("button", { name: /^Colonnes/ }).click();
-    await page.getByRole("checkbox", { name: "E-mail" }).uncheck();
-    await expect(table.getByRole("columnheader", { name: "E-mail" })).toHaveCount(0);
-    await page.getByRole("checkbox", { name: "E-mail" }).check();
+    await page.getByRole("checkbox", { name: "2FA" }).uncheck();
+    await expect(table.getByRole("columnheader", { name: "2FA" })).toHaveCount(0);
+    await page.getByRole("checkbox", { name: "2FA" }).check();
     await page.keyboard.press("Escape");
-    await expect(table.getByRole("columnheader", { name: "E-mail" })).toBeVisible();
+    await expect(table.getByRole("columnheader", { name: "2FA" })).toBeVisible();
 
     // Le détail d'un compte dans un panneau latéral, sans quitter la liste
     await page.getByLabel("Rechercher un compte").fill("trader@floorlight.test");
