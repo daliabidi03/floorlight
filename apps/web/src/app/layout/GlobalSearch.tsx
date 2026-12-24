@@ -60,7 +60,7 @@ const TRIGGER_CLASSES: Record<GlobalSearchVariant, string> = {
     "flex h-(--control-md) w-full items-center gap-2.5 rounded-field border border-border bg-surface-1 pr-3 pl-3 text-sm text-text-muted hover:border-text-faint hover:text-text @min-[13rem]/search:pr-14",
   square:
     "inline-flex size-10 items-center justify-center rounded-field border border-border bg-surface-1 text-text-muted hover:bg-surface-2 hover:text-text",
-  icon: "inline-flex size-10 items-center justify-center rounded-field text-text-muted hover:bg-surface-2 hover:text-text",
+  icon: "flex h-13 min-w-11 flex-col items-center justify-center gap-0.5 rounded-field px-0.5 text-text-muted hover:bg-surface-2 hover:text-text",
 };
 
 /** Où mène un résultat choisi. */
@@ -187,7 +187,10 @@ export function GlobalSearch({ variant }: { variant: GlobalSearchVariant }) {
           }
           className={TRIGGER_CLASSES[variant]}
         >
-          <Search size={16} aria-hidden="true" className="shrink-0" />
+          <Search size={variant === "icon" ? 22 : 16} aria-hidden="true" className="shrink-0" />
+          {variant === "icon" && (
+            <span className="hidden text-xs leading-none min-[375px]:block">Rechercher</span>
+          )}
           {variant === "header" && (
             <span className="hidden truncate @min-[8rem]/search:block">Rechercher</span>
           )}

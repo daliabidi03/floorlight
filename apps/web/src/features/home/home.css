@@ -224,7 +224,6 @@
   max-width: 30rem;
   color: #f7f7f4;
   font-size: clamp(1rem, 1.3vw, 1.125rem);
-  font-style: italic;
   line-height: 1.5;
   opacity: clamp(0, calc((var(--p) - 0.45) * 8), 1);
 }
@@ -315,7 +314,6 @@
   min-height: 3lh;
   margin-top: 1.25rem;
   color: #b9b9b1;
-  font-style: italic;
   line-height: 1.5;
 }
 
@@ -770,7 +768,6 @@ html[data-choreography] .d-band__rule[data-rev]:not([data-in]) {
 .d-tape__nature {
   color: var(--d-ink-muted);
   font-size: 0.8125rem;
-  font-style: italic;
 }
 
 /* --- Moins d'animations : des sections ordinaires ------------------------------------------------- */
@@ -883,7 +880,6 @@ html[data-choreography] .d-band__rule[data-rev]:not([data-in]) {
 }
 
 .d-figure__reserved {
-  font-style: italic;
   white-space: nowrap;
 }
 
@@ -961,7 +957,7 @@ html[data-choreography] .d-band__rule[data-rev]:not([data-in]) {
 
 /* La variation suit la police de la page, comme la valeur à côté d'elle */
 .d-figure .font-numeric {
-  font-family: var(--d-serif);
+  font-family: var(--font-sans);
 }
 
 .d-figure__value {

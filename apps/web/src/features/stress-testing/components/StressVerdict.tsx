@@ -10,9 +10,10 @@ import {
   type KeyFigure,
   keyFigures,
   ratioText,
-  VERDICT_LABELS,
+  verdictLabel,
   verdictOf,
   verdictReason,
+  verdictTone,
   watchNote,
 } from "../utils/verdict";
 
@@ -76,7 +77,7 @@ export function StressVerdict({ run }: { run: StressRunResponse }) {
         return (
           <article
             key={bank.bankCode}
-            aria-label={`${bank.bankName} : ${VERDICT_LABELS[verdict]}`}
+            aria-label={`${bank.bankName} : ${verdictLabel(bank, verdict)}`}
             className="grid min-w-0 gap-4 rounded-card border border-border bg-surface-1 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-8"
           >
             <div className="flex min-w-0 flex-col gap-2">
@@ -84,11 +85,11 @@ export function StressVerdict({ run }: { run: StressRunResponse }) {
               <p
                 className={classNames(
                   "flex items-center gap-3 font-display text-3xl",
-                  verdict === "RESISTS" ? "text-gain-text" : "text-loss-text",
+                  verdictTone(bank, verdict),
                 )}
               >
                 <Icon size={30} aria-hidden="true" />
-                {VERDICT_LABELS[verdict]}
+                {verdictLabel(bank, verdict)}
               </p>
               <p className="text-sm text-text">{verdictReason(bank, figures, run.years)}</p>
               {watch !== null && <p className="text-sm text-warning-text">{watch}</p>}

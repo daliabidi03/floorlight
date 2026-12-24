@@ -1,5 +1,6 @@
 // Polices du premier écran, préchargées avant le premier rendu (ADR-054, ADR-063 D3, ADR-064) :
-// - la partie publique est tout en Bodoni Moda (EXT-88), son italique en plus sur À propos ;
+// - la partie publique a ses titres en Bodoni Moda et son texte en Inter, l'italique de Bodoni en
+//   plus sur À propos ;
 //   l'accueil y ajoute Caveat Brush pour sa
 //   première phrase, les marchés, le design system, Découvrir et la leçon d'exemple la police mono
 //   de leurs chiffres
@@ -47,13 +48,13 @@
   } catch (unavailable) {
     hasSession = false;
   }
-  var files = [BODONI];
+  var files = [BODONI, APP_TEXT];
   if (APP_PREFIXES.some(startsWith) || (hasSession && startsWith("/markets"))) {
     files = [APP_TEXT, APP_MONO];
   } else if (path === "/") {
-    files = [BODONI, CAVEAT];
+    files = [BODONI, APP_TEXT, CAVEAT];
   } else if (PUBLIC_FIGURE_PREFIXES.some(startsWith) || PUBLIC_FIGURE_PATHS.indexOf(path) >= 0) {
-    files = [BODONI, MONO];
+    files = [BODONI, APP_TEXT, MONO];
   }
   // À propos montre de l'italique dès le premier écran (« Trading floor », « light ») : sans
   // préchargement, le texte se recomposerait à son arrivée

@@ -18,9 +18,10 @@ import { finalAndWorst, lossBreakdown, marginToThreshold } from "../../utils/ter
 import {
   keyFigures,
   resilienceSentence,
-  VERDICT_LABELS,
+  verdictLabel,
   verdictOf,
   verdictReason,
+  verdictTone,
   watchNote,
 } from "../../utils/verdict";
 
@@ -81,11 +82,7 @@ export function VerdictPanel({
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <VerdictIcon
-            size={44}
-            aria-hidden="true"
-            className={isResisting ? "text-gain-text" : "text-loss-text"}
-          />
+          <VerdictIcon size={44} aria-hidden="true" className={verdictTone(bank, verdict)} />
           <div className="min-w-0">
             <h2 id={titleId} className="text-lg text-text">
               Verdict du stress test
@@ -109,17 +106,12 @@ export function VerdictPanel({
         </div>
       </header>
       <article
-        aria-label={`${bank.bankName} : ${VERDICT_LABELS[verdict]}`}
+        aria-label={`${bank.bankName} : ${verdictLabel(bank, verdict)}`}
         className="flex flex-col gap-4"
       >
         <div className="flex flex-col gap-1">
-          <p
-            className={classNames(
-              "font-display text-3xl",
-              isResisting ? "text-gain-text" : "text-loss-text",
-            )}
-          >
-            {VERDICT_LABELS[verdict]}
+          <p className={classNames("font-display text-3xl", verdictTone(bank, verdict))}>
+            {verdictLabel(bank, verdict)}
           </p>
           <p className="text-sm text-text">{verdictReason(bank, figures, run.years)}</p>
           {/* Le verdict et le score de la pastille, reliés par une phrase (EXT-242) */}
@@ -186,7 +178,7 @@ export function VerdictPanel({
             }}
             options={run.banks.map((item) => ({
               value: item.bankCode,
-              label: `${item.bankName} — ${VERDICT_LABELS[verdictOf(item, keyFigures(item, guide))]}`,
+              label: `${item.bankName} — ${verdictLabel(item, verdictOf(item, keyFigures(item, guide)))}`,
             }))}
           />
         </div>

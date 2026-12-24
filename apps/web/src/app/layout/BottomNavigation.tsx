@@ -12,11 +12,15 @@ import { primaryDestinations, visibleNavigation } from "../navigation";
 import { NavIcon } from "./NavIcon";
 
 const ITEM_CLASSES =
-  "flex size-12 items-center justify-center rounded-full text-text-muted hover:bg-surface-2";
+  "flex h-13 min-w-11 flex-col items-center justify-center gap-0.5 rounded-field px-0.5 text-text-muted hover:bg-surface-2";
+/** Le nom sous l'icône, à 12 px ; sous 375 px de large, les six noms ne tiendraient pas. */
+const LABEL_CLASSES = "hidden text-xs leading-none whitespace-nowrap min-[375px]:block";
+/** Un nom plus court que celui de l'écran, dont il reste un morceau (nom lu et nom vu s'accordent). */
+const SHORT_LABELS: Record<string, string> = { "/dashboard": "Tableau" };
 
 /**
  * Le dock d'un téléphone (EXT-89, ADR-065 D1) : une pilule flottante en bas de l'écran, sous le
- * pouce. Les quatre écrans les plus utilisés, en icônes ; « Plus » ouvre toutes les rubriques
+ * pouce. Les quatre écrans les plus utilisés, icône et nom ; « Plus » ouvre toutes les rubriques
  * permises ; la recherche d'actif au bout. Chaque bouton est nommé pour le lecteur d'écran.
  */
 export function BottomNavigation() {
@@ -27,7 +31,7 @@ export function BottomNavigation() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-full border border-border bg-surface-1 px-2 py-1"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-dialog border border-border bg-surface-1 px-1 py-1"
     >
       <ul className="flex items-center justify-between">
         {primaryDestinations(groups).map(({ path, label }) => (
@@ -41,6 +45,7 @@ export function BottomNavigation() {
               }
             >
               <NavIcon path={path} size={22} />
+              <span className={LABEL_CLASSES}>{SHORT_LABELS[path] ?? label}</span>
             </NavLink>
           </li>
         ))}
@@ -48,6 +53,7 @@ export function BottomNavigation() {
           <Dialog.Root open={isMoreOpen} onOpenChange={setIsMoreOpen}>
             <Dialog.Trigger aria-label="Plus de rubriques" title="Plus" className={ITEM_CLASSES}>
               <Menu size={22} aria-hidden="true" />
+              <span className={LABEL_CLASSES}>Plus</span>
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />

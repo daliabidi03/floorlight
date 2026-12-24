@@ -4,6 +4,7 @@ import { Link } from "react-router";
 
 import type { ExecutionHistoryItemResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { ColumnPicker } from "@/shared/ui/ColumnPicker";
@@ -22,8 +23,11 @@ import { hasFilters, NO_FILTERS } from "../utils/history-view";
 import { ExecutionDetailPanel } from "./ExecutionDetailPanel";
 import { ColumnDictionaryPanel } from "./ColumnDictionaryPanel";
 import { HistoryFiltersBar } from "./HistoryFiltersBar";
+import { HistoryCards } from "./HistoryCards";
 import { HistoryKpis } from "./HistoryKpis";
 import { HistoryTable } from "./HistoryTable";
+
+const PHONE_QUERY = "(max-width: 639px)";
 
 /**
  * Historique des transactions (TRD-05), en registre (EXT-229) : l'en-tête et ses deux actions
@@ -37,6 +41,7 @@ export function TransactionsPage() {
   const isFiltered = hasFilters(history.view.filters);
   const kpis = useHistoryKpis(history.view, history.totalCount, history.items);
   const [visibleColumns, setVisibleColumns] = useState<string[]>([...ALL_HISTORY_COLUMNS]);
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const [opened, setOpened] = useState<ExecutionHistoryItemResponse | null>(null);
   return (
     <div className="flex flex-col gap-6">
@@ -152,15 +157,24 @@ export function TransactionsPage() {
                   onChange={setVisibleColumns}
                 />
               </div>
-              <HistoryTable
-                items={history.items}
-                portfolioNames={history.portfolioNames}
-                sort={history.view.sort}
-                isAscending={history.view.isAscending}
-                onSort={history.sortBy}
-                visibleColumns={visibleColumns}
-                onOpen={setOpened}
-              />
+              {isPhone ? (
+                <HistoryCards
+                  items={history.items}
+                  portfolioNames={history.portfolioNames}
+                  visibleColumns={visibleColumns}
+                  onOpen={setOpened}
+                />
+              ) : (
+                <HistoryTable
+                  items={history.items}
+                  portfolioNames={history.portfolioNames}
+                  sort={history.view.sort}
+                  isAscending={history.view.isAscending}
+                  onSort={history.sortBy}
+                  visibleColumns={visibleColumns}
+                  onOpen={setOpened}
+                />
+              )}
               <Pagination
                 page={history.view.page}
                 pageCount={history.pageCount}
