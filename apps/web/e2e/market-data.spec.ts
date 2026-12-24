@@ -115,7 +115,7 @@ test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, 
     await signIn(page, "admin@floorlight.test");
     await page.goto("/admin/market-data");
     const table = page.getByRole("table", { name: "Instruments du catalogue" });
-    // 1 105 instruments, 25 par page, triés par symbole : la recherche amène le cuivre. Aucun
+    // 1 113 instruments, 25 par page, triés par symbole : la recherche amène le cuivre. Aucun
     // autre parcours ne le lit pendant que celui-ci le renomme.
     await expect(table.getByRole("row").nth(1)).toBeVisible();
     const axe = await analyzeAccessibility(page);

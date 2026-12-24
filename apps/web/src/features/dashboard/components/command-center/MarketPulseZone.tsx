@@ -99,7 +99,7 @@ export function MarketPulseZone({
     <section
       aria-labelledby="zone-pulse"
       data-primary=""
-      className={`app-panel flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface-1 px-5 pt-4 pb-3 ${className}`}
+      className={`app-panel flex min-w-0 flex-col gap-2.5 rounded-card border border-border bg-surface-1 px-5 pt-4 pb-3 ${className}`}
     >
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -115,7 +115,7 @@ export function MarketPulseZone({
           ))}
         </div>
         {pulse.regime !== null && (
-          <p className="text-sm text-text-muted">{regimeSentence(pulse.regime)}</p>
+          <p className="max-w-none text-sm text-text-muted">{regimeSentence(pulse.regime)}</p>
         )}
       </div>
       <figure className="m-0 flex flex-col gap-1">

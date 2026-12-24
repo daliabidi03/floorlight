@@ -54,11 +54,12 @@ test.describe("marchés sur la plateforme démarrée", () => {
     // Catalogue de plus de 1 000 instruments (étape D, ADR-016), dont les indices des places du
     // monde (ADR-043) : le filtre de classe dit combien chaque classe en compte ; les indices se
     // suivent sans se négocier
-    await expect(page.getByText(/^1\s105 instruments$/)).toBeVisible();
+    await expect(page.getByText(/^1\s113 instruments$/)).toBeVisible();
     const classes = page.getByRole("radiogroup", { name: "Classe d'actif" });
     const classNames = [
-      /^Toutes, 1\s105 résultats$/,
-      "Actions, 956 résultats",
+      /^Toutes, 1\s113 résultats$/,
+      // Les huit ETF sont des actions négociables (ADR-113)
+      "Actions, 964 résultats",
       "Obligations, 31 résultats",
       "Matières premières, 25 résultats",
       "Devises, 44 résultats",
@@ -88,7 +89,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
       filtersDialog.getByLabel("Secteur", { exact: true }).locator("option"),
     ).toHaveCount(12);
     await expect(
-      filtersDialog.getByRole("button", { name: /^Voir 1\s105 instruments$/ }),
+      filtersDialog.getByRole("button", { name: /^Voir 1\s113 instruments$/ }),
     ).toBeVisible();
     const axeDialog = await analyzeAccessibility(page);
     expect(axeDialog.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
@@ -101,14 +102,14 @@ test.describe("marchés sur la plateforme démarrée", () => {
     // Liste virtuelle : 100 instruments reçus, seules les lignes du cadre et leur marge dessinées
     // (une quarantaine depuis les lignes de 36 px, EXT-242 ; une vingtaine avec celles de 68) ; la
     // page suivante arrive quand la fin approche
-    await expect(page.getByText(/^100 affichés sur 1\s105/)).toBeVisible();
+    await expect(page.getByText(/^100 affichés sur 1\s113/)).toBeVisible();
     expect(await table.getByRole("row").count()).toBeLessThan(VIRTUAL_ROWS_MAX);
     // La liste défile dans son cadre (EXT-226) : on fait défiler le cadre jusqu'à sa fin
     await table.evaluate((element) => {
       const frame = element.parentElement;
       frame?.scrollTo(0, frame.scrollHeight);
     });
-    await expect(page.getByText(/^200 affichés sur 1\s105/)).toBeVisible();
+    await expect(page.getByText(/^200 affichés sur 1\s113/)).toBeVisible();
     expect(await table.getByRole("row").count()).toBeLessThan(VIRTUAL_ROWS_MAX);
 
     // Recherche filtrée par le serveur : sans accents ni majuscules, dans le symbole ou le nom
@@ -126,7 +127,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await page.getByLabel("Rechercher un instrument").fill("zzzz");
     await expect(page.getByText("Aucun instrument ne correspond")).toBeVisible();
     await page.getByRole("button", { name: "Tout effacer" }).click();
-    await expect(page.getByText(/^1\s105 instruments$/)).toBeVisible();
+    await expect(page.getByText(/^1\s113 instruments$/)).toBeVisible();
 
     // Instruments négociables maintenant, puis en hausse depuis la veille : chaque option dit
     // combien elle en donne, la liste en montre autant ; les pastilles se retirent une à une
@@ -152,7 +153,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await chips.getByRole("button", { name: "Retirer le filtre : En hausse" }).click();
     await expect(page.getByText(instrumentsText(openCount))).toBeVisible();
     await chips.getByRole("button", { name: "Retirer le filtre : Ouvert maintenant" }).click();
-    await expect(page.getByText(/^1\s105 instruments$/)).toBeVisible();
+    await expect(page.getByText(/^1\s113 instruments$/)).toBeVisible();
 
     // Ctrl+K depuis n'importe quel écran, puis Entrée
     await page.keyboard.press("Control+k");
