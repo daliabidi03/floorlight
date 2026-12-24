@@ -29,6 +29,9 @@ CORE_API_INTERNAL_URL = os.environ.get("STORY_CORE_API_URL", "http://core-api:80
 REQUEST_TIMEOUT_SECONDS = 60
 JOB_POLL_SECONDS = 2
 JOB_TIMEOUT_SECONDS = 600
+# Juste après le démarrage, le moteur de marché n'a pas encore de prix pour tous les titres
+PRICE_WAIT_SECONDS = 180
+PRICE_POLL_SECONDS = 3
 HTTP_OK_LIMIT = 300
 
 BEGINNER_EMAIL = "debutant@floorlight.test"
@@ -314,10 +317,23 @@ def corrected_answers(graded: list[dict[str, Any]]) -> list[int]:
     return [int(answer["answerIndex"]) for answer in graded]
 
 
+def post_order(session: Session, body: dict[str, Any]) -> None:
+    """Passe un ordre, en attendant le premier prix du titre s'il n'est pas encore arrivé."""
+    limit = time.monotonic() + PRICE_WAIT_SECONDS
+    while True:
+        try:
+            session.post("/api/v1/orders", body, key=str(uuid.uuid4()))
+            return
+        except StoryError as error:
+            if "PRICE_UNAVAILABLE" not in str(error) or time.monotonic() >= limit:
+                raise
+        time.sleep(PRICE_POLL_SECONDS)
+
+
 def place_market_order(session: Session, portfolio_id: str, line: tuple[str, str, str]) -> None:
     symbol, quantity, side = line
-    session.post(
-        "/api/v1/orders",
+    post_order(
+        session,
         {
             "portfolioId": portfolio_id,
             "symbol": symbol,
@@ -326,7 +342,6 @@ def place_market_order(session: Session, portfolio_id: str, line: tuple[str, str
             "quantity": quantity,
             "timeInForce": "DAY",
         },
-        key=str(uuid.uuid4()),
     )
 
 
@@ -422,11 +437,7 @@ def fill_example_portfolio(email: str, password: str) -> str:
     prices = {symbol: session.get(f"/api/v1/quotes/{symbol}")["price"] for symbol in symbols}
     lines = example_order_lines(prices)
     for line in lines:
-        session.post(
-            "/api/v1/orders",
-            {"portfolioId": portfolio_id, **line},
-            key=str(uuid.uuid4()),
-        )
+        post_order(session, {"portfolioId": portfolio_id, **line})
     return f"{len(lines)} ordres"
 
 
@@ -557,7 +568,9 @@ def example_scenario_run(session: Session) -> None:
     """Une partie de scénario : un achat sur le premier actif, puis cinq séances jouées."""
     if session.get("/api/v1/market/scenario-runs"):
         return
-    scenario = session.get("/api/v1/market/scenarios")[0]
+    # Une crise réelle demande l'historique importé, absent d'une plateforme neuve
+    scenarios = session.get("/api/v1/market/scenarios")
+    scenario = next(item for item in scenarios if item.get("history") is None)
     run = session.post("/api/v1/market/scenario-runs", {"scenarioCode": scenario["code"]})
     session.post(
         f"/api/v1/market/scenario-runs/{run['id']}/orders",
