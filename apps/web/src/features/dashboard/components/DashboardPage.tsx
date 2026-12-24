@@ -230,7 +230,6 @@ export function DashboardPage() {
             }
             badges={<RoleBadge role={role} />}
             purpose={ROLE_PURPOSES[role]}
-            isDataFirst
             actions={
               <>
                 {isDetailed &&

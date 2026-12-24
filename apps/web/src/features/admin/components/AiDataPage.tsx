@@ -1,5 +1,6 @@
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
@@ -33,11 +34,13 @@ export function AiDataPage() {
           <div data-primary>
             <AiDatasetsComparison datasets={datasets} />
           </div>
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
-            {datasets.map((dataset) => (
-              <AiDatasetCard key={dataset.code} dataset={dataset} />
-            ))}
-          </div>
+          <FoldedPanel title="Le détail de chaque jeu">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
+              {datasets.map((dataset) => (
+                <AiDatasetCard key={dataset.code} dataset={dataset} />
+              ))}
+            </div>
+          </FoldedPanel>
         </>
       )}
       {problem !== null && (

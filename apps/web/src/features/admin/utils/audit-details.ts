@@ -82,7 +82,7 @@ const SERVICE_NAMES: Record<string, string> = {
   "core-api": "cœur métier",
   "market-engine": "moteur de marché",
   "ai-service": "service d'IA",
-  "risk-lab": "Risk Lab",
+  "risk-lab": "Risques",
   gateway: "passerelle",
 };
 

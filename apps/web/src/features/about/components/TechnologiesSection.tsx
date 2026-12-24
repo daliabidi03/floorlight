@@ -37,7 +37,7 @@ export function TechnologiesSection() {
   const { pulse, isLoading, hasError, correlationId, retry } = usePlatformPulse(isNear, isVisible);
   return (
     <section ref={ref} aria-labelledby="technologies" className="flex flex-col gap-6">
-      <h2 id="technologies" className="font-display text-3xl font-normal">
+      <h2 id="technologies" className="font-display text-3xl font-bold">
         Les technologies
       </h2>
       <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">

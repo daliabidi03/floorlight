@@ -165,7 +165,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     const coca = within(table).getByText("91,62").closest('[role="row"]');
     expect(bond).toHaveTextContent("Simulé");
     expect(coca).not.toHaveTextContent("Simulé");
-    expect(screen.getAllByRole("banner")[0]).toHaveTextContent("Réel différé");
+    expect(screen.getAllByRole("note")[0]).toHaveTextContent("Prix réels de sources publiques");
   });
 
   it("chaque ligne de la liste dit le délai de sa cotation, ou pourquoi elle est simulée", async () => {
@@ -265,7 +265,9 @@ describe("Paires du dinar : cours officiel de la BCT (ADR-010)", () => {
     expect(card).toHaveTextContent(
       "Cours officiel de la Banque centrale de Tunisie, journée du 26/10/2026",
     );
+    // Tout va bien : le bandeau dit d'où viennent les prix, sans pastille d'alerte dans la barre
+    expect(screen.getAllByRole("note")[0]).toHaveTextContent("Prix réels de sources publiques");
     const clock = screen.getByRole("group", { name: "Horloge de séance" });
-    expect(within(clock).getByText("Réel différé")).toBeInTheDocument();
+    expect(within(clock).queryByText(/interrompu/)).toBeNull();
   });
 });

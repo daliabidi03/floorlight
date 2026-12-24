@@ -4,21 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
 import { FAKE_COURSES } from "@/test/fake-academy";
-import {
-  FAKE_GAME_ROOM_FIGURES,
-  FAKE_OFFICIAL_SOURCES,
-  FAKE_SHOWCASE,
-  homeHandlers,
-  overviewHandlers,
-} from "@/test/fake-home";
+import { homeHandlers, overviewHandlers } from "@/test/fake-home";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 /** La suite de la page arrive dans un script à part (ADR-063 D10) : on l'attend. */
 async function belowFold() {
   await screen.findByRole("region", { name: "Questions fréquentes" });
 }
-
-const LESSONS = FAKE_COURSES.courses.reduce((total, course) => total + course.lessons.length, 0);
 
 function homePlatform(overrides = {}) {
   return {
@@ -37,23 +29,12 @@ function normalized(text: string | null): string {
   return (text ?? "").replace(/[\u00a0\u202f]/g, " ");
 }
 
-/** Le texte d'une ligne du tableau « Ce que vous trouvez ici », par son module. */
-function tableRow(name: string): HTMLElement {
-  const table = screen.getByRole("table");
-  const header = within(table).getByRole("rowheader", { name });
-  const row = header.closest("tr");
-  if (row === null) {
-    throw new Error(`Ligne introuvable : ${name}`);
-  }
-  return row;
-}
-
 describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("ouvre sur le mot-logo, sa phrase, l'inscription gratuite et à quoi sert la page", async () => {
+  it("ouvre sur le mot-logo, sa phrase, et l'inscription gratuite", async () => {
     visitorPlatform();
     await renderAppAt("/");
     await belowFold();
@@ -72,11 +53,6 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
       "href",
       "/markets",
     );
-    expect(
-      within(hero).getByText(
-        "À quoi sert cette page : Découvrir Floorlight et entrer dans la salle de marché.",
-      ),
-    ).toBeInTheDocument();
     expect(
       within(hero).getByText("Argent virtuel, aucun conseil en investissement"),
     ).toBeInTheDocument();
@@ -166,60 +142,6 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     expect(screen.getByText("New York, 1963 · T. J. O'Halloran")).toBeInTheDocument();
   });
 
-  it("« Ce que vous trouvez ici » : un vrai chiffre par module, lu dans l'API", async () => {
-    visitorPlatform();
-    await renderAppAt("/");
-    await belowFold();
-
-    await waitFor(() => {
-      expect(normalized(tableRow("Marchés").textContent)).toContain("1 082 instruments");
-    });
-    expect(normalized(tableRow("Places boursières").textContent)).toContain("30 places");
-    await waitFor(() => {
-      expect(normalized(tableRow("Académie").textContent)).toContain(`${String(LESSONS)} leçons`);
-    });
-    await waitFor(() => {
-      expect(normalized(tableRow("Stratégies").textContent)).toContain(
-        `${String(FAKE_SHOWCASE.strategies.length)} stratégies`,
-      );
-    });
-    await waitFor(() => {
-      expect(normalized(tableRow("Sources officielles").textContent)).toContain(
-        `${String(FAKE_OFFICIAL_SOURCES.length)} institutions`,
-      );
-    });
-    await waitFor(() => {
-      expect(normalized(tableRow("Salle des jeux").textContent)).toContain(
-        `${String(FAKE_GAME_ROOM_FIGURES.levels)} niveaux`,
-      );
-    });
-    // Chaque chiffre s'explique quand on le clique, sans bouton « ? » à côté (EXT-92)
-    const table = screen.getByRole("table");
-    expect(
-      within(table).getAllByRole("button", { name: /: d'où vient ce chiffre \?$/ }),
-    ).toHaveLength(6);
-    expect(within(table).queryByText("?")).not.toBeInTheDocument();
-  });
-
-  it("une source muette laisse un tiret, jamais un chiffre inventé", async () => {
-    visitorPlatform({
-      "GET /api/v1/market/public/figures": () =>
-        jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
-    });
-    await renderAppAt("/");
-    await belowFold();
-
-    await waitFor(() => {
-      expect(normalized(tableRow("Académie").textContent)).toContain(`${String(LESSONS)} leçons`);
-    });
-    expect(normalized(tableRow("Marchés").textContent)).toContain("— instruments");
-    expect(within(tableRow("Marchés")).queryByRole("button")).not.toBeInTheDocument();
-    // L'erreur est dite, avec de quoi réessayer
-    const status = await screen.findByRole("status", { name: "" });
-    expect(status).toHaveTextContent("Un chiffre n'a pas pu être lu, il reste un tiret.");
-    expect(within(status).getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
-  });
-
   it("les questions s'ouvrent comme des `details` natifs", async () => {
     visitorPlatform();
     const { container } = await renderAppAt("/");
@@ -255,9 +177,9 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     );
   });
 
-  it("chaque titre est découpé en mots, chaque ligne a son délai ; le document est marqué", async () => {
+  it("chaque titre est découpé en mots ; le document est marqué", async () => {
     visitorPlatform();
-    const { container } = await renderAppAt("/");
+    await renderAppAt("/");
     await belowFold();
 
     const title = screen.getByRole("heading", {
@@ -277,15 +199,6 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
       "salle.",
     ]);
     expect(title.querySelector("em")?.textContent).toBe("une seule salle.");
-    const rows = container.querySelectorAll<HTMLElement>(".d-table__row[data-rev]");
-    expect([...rows].map((row) => row.style.getPropertyValue("--d"))).toEqual([
-      "0ms",
-      "70ms",
-      "140ms",
-      "210ms",
-      "280ms",
-      "350ms",
-    ]);
     // Barre et pied de page apparaissent aussi à leur tour
     const navigation = screen.getByRole("navigation", { name: "Navigation du site" });
     expect(within(navigation).getByRole("link", { name: "Marchés" })).toHaveAttribute("data-rev");
@@ -347,9 +260,9 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
 
     expect(tape.style.getPropertyValue("--v")).toBe("0.5000");
     expect(footerBand.style.getPropertyValue("--v")).toBe("0.0000");
-    // Ailleurs, le pied de page reste immobile
+    // Ailleurs, le pied de page n'a pas cette image
     await act(() => router.navigate("/about"));
-    expect(footerBand.style.getPropertyValue("--v")).toBe("");
+    expect(footerBand.isConnected).toBe(false);
   });
 
   it("le ruban du résumé dit la nature de chaque chiffre, sans rien de focalisable (EXT-93)", async () => {

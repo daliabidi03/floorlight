@@ -15,19 +15,19 @@ describe("Résultats de la plateforme (ADM-08)", () => {
     const merged = mergedResults([
       { module: "Marché", results: [RESULT] },
       {
-        module: "Risk Lab",
+        module: "Risques",
         results: [{ ...RESULT, id: "r2", createdAt: "2026-11-06T10:00:00Z" }],
       },
       { module: "Intelligence artificielle", results: [] },
     ]);
 
-    expect(merged.map((row) => row.module)).toEqual(["Risk Lab", "Marché"]);
+    expect(merged.map((row) => row.module)).toEqual(["Risques", "Marché"]);
   });
 
   it("garde une clé unique même si deux services partagent un identifiant", () => {
     const [first, second] = mergedResults([
       { module: "Marché", results: [RESULT] },
-      { module: "Risk Lab", results: [RESULT] },
+      { module: "Risques", results: [RESULT] },
     ]);
 
     expect(first && resultKey(first)).not.toBe(second && resultKey(second));

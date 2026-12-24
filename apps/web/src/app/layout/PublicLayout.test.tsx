@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -56,9 +56,9 @@ describe("navigation d'un visiteur (ADR-029 D1)", () => {
     );
   });
 
-  it("le pied de page finit sur « En pleine lumière », devant une photo décorative chargée à l'approche (EXT-92)", async () => {
+  it("le pied de page de l'accueil finit sur « En pleine lumière », devant une photo décorative chargée à l'approche (EXT-92)", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...publicReadHandlers() });
-    await renderAppAt("/sources");
+    const { router } = await renderAppAt("/");
 
     const footer = screen.getByRole("contentinfo");
     const phrase = within(footer).getByText("En pleine lumière");
@@ -70,6 +70,9 @@ describe("navigation d'un visiteur (ADR-029 D1)", () => {
       "/media/pied-de-page/fronton-nyse-nuit-2400.webp 2400w",
     );
     expect(band?.querySelector("source")).toHaveAttribute("type", "image/avif");
+    // Une fois suffit : les autres pages finissent sur leurs liens
+    await act(() => router.navigate("/sources"));
+    expect(within(screen.getByRole("contentinfo")).queryByText("En pleine lumière")).toBeNull();
   });
 
   it("la description s'ouvre aussi au clavier", async () => {

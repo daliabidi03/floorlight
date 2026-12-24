@@ -63,8 +63,8 @@ export function HistoryKpis({
           value={isLoading ? WAITING : count(totalCount)}
           context={scope}
         />
-        <HistoryFigure label="Achats" value={count(buyCount)} context={scope} />
-        <HistoryFigure label="Ventes" value={count(sellCount)} context={scope} />
+        <HistoryFigure label="Achats" value={count(buyCount)} context="" />
+        <HistoryFigure label="Ventes" value={count(sellCount)} context="" />
         <HistoryFigure
           label="Dernière exécution"
           value={latest === null ? WAITING : latest.symbol}

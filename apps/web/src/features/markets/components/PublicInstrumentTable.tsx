@@ -33,9 +33,9 @@ const NO_VALUE = <span className="text-text-muted">—</span>;
 function PriceCell({ row }: { row: PublicInstrumentRow }) {
   if (row.isQuoteReserved) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm text-text-muted">
-        <Lock size={14} aria-hidden="true" />
-        Visible après connexion
+      <span title="Visible après connexion" className="inline-flex text-text-muted">
+        <Lock size={16} aria-hidden="true" />
+        <span className="sr-only">Visible après connexion</span>
       </span>
     );
   }
@@ -55,7 +55,8 @@ function PriceCell({ row }: { row: PublicInstrumentRow }) {
 
 /**
  * Le catalogue d'un visiteur (ADR-029 D2, D3) : chaque instrument mène à sa fiche publique ; un
- * cours de fournisseur tiers est nommé « Visible après connexion », jamais remplacé par un autre.
+ * cours de fournisseur tiers porte un cadenas, jamais remplacé par un autre ; la page dit une fois,
+ * au-dessus, qu'il est visible après connexion.
  */
 export function PublicInstrumentTable({
   rows,

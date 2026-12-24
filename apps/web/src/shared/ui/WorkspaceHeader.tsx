@@ -58,7 +58,6 @@ export function WorkspaceHeader({
         icon={icon}
         iconTone={iconTone}
         trail={trail}
-        isDataFirst
         isEntityTitle={isEntityTitle}
         {...(badges === undefined ? {} : { badges })}
         {...(description === undefined ? {} : { description })}
@@ -92,7 +91,6 @@ export function WorkspaceHeader({
             {title}
           </span>
         }
-        isDataFirst
         hasActionsBesideFromXl
         isEntityTitle={isEntityTitle}
         isCompactTitle={isCompact}

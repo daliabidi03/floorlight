@@ -40,7 +40,7 @@ export function PlatformSupervisionPanel() {
   return (
     <div className="flex flex-col gap-4">
       <ServiceMetricsCard metrics={supervision.metrics} />
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
         <FoldedPanel
           title={`Sources de données · ${supervision.sources.filter((source) => source.state !== "OK").length} à vérifier`}
           mountsOnOpen

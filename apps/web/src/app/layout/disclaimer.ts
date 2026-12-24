@@ -32,11 +32,6 @@ export function shortDisclaimerText(status: MarketStatusResponse | null): string
   return `${shortPricesDescription(status)} · argent virtuel · aucun conseil`;
 }
 
-/** Bandeau sur grand écran : une phrase courte ; le détail des sources est dans la pastille de séance. */
-export function bannerText(status: MarketStatusResponse | null): string {
-  return `${shortPricesDescription(status)} · ${DISCLAIMER_TAIL}`;
-}
-
 /**
  * D'où viennent les prix affichés, selon le mode du moteur de marché (règle d'or 6 : jamais un prix
  * simulé présenté comme réel). Décision du 28/10/2026 : le bandeau dit la vérité du mode actif.

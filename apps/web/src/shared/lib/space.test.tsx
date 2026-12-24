@@ -13,26 +13,27 @@ function AppFrame() {
 }
 
 describe("espaces à thème fixe (EXT-88)", () => {
-  it("la partie publique est claire, l'application sombre", () => {
+  it("la partie publique et l'application sont claires", () => {
     const root = document.createElement("html");
 
     applySpace("public", root);
     expect(root.dataset).toMatchObject({ space: "public", theme: "light" });
 
     applySpace("app", root);
-    expect(root.dataset).toMatchObject({ space: "app", theme: "dark" });
+    expect(root.dataset).toMatchObject({ space: "app", theme: "light" });
   });
 
   it("le cadre de l'application pose son espace, et les graphiques lisent son thème", async () => {
     applySpace("public");
+    document.documentElement.dataset.theme = "dark";
 
     render(<AppFrame />);
 
     expect(document.documentElement.dataset.space).toBe("app");
-    expect(await screen.findByText("dark")).toBeInTheDocument();
-    act(() => {
-      applySpace("public");
-    });
     expect(await screen.findByText("light")).toBeInTheDocument();
+    act(() => {
+      document.documentElement.dataset.theme = "dark";
+    });
+    expect(await screen.findByText("dark")).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 import { ArrowUpRight, Languages } from "lucide-react";
 import { useRef } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import { useSession } from "@/features/auth/hooks/useSession";
 import { useOfficialSources } from "@/features/home/hooks/useOfficialSources";
@@ -116,6 +116,8 @@ function signInFirst(to: string): string {
 
 export function SiteFooter() {
   const isSignedIn = useSession() === "authenticated";
+  // La grande image de clôture : une fois, sur l'accueil
+  const { pathname } = useLocation();
   return (
     <footer className="site-footer border-t border-[var(--hairline)] bg-surface-1">
       <div className="public-frame pt-14 pb-8">
@@ -182,7 +184,7 @@ export function SiteFooter() {
           </p>
         </div>
       </div>
-      <FooterClosing />
+      {pathname === "/" && <FooterClosing />}
     </footer>
   );
 }

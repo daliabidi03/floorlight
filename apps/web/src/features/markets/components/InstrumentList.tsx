@@ -9,6 +9,7 @@ import type {
 } from "@/shared/lib/api/generated/market-engine";
 import { formatNumber } from "@/shared/i18n/format";
 import type { GlossaryCode } from "@/shared/lib/glossary";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { useFixedRowWindow } from "@/shared/lib/use-fixed-row-window";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
@@ -18,6 +19,7 @@ import type { LiveQuote } from "../api/quote-store";
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { ariaSortOf, type CatalogueSort } from "../utils/catalogue-query";
 import { instrumentKind } from "../utils/labels";
+import { quoteFreshness } from "../utils/quote-freshness";
 import { instrumentTransitionName } from "../utils/view-transition";
 import { LivePrice } from "./LivePrice";
 import { NonTradableBadge } from "./NonTradableBadge";
@@ -93,18 +95,24 @@ interface RowProps {
   live: LiveQuote | undefined;
   market: MarketResponse | undefined;
   feedStatus: MarketStatusResponse | null;
+  timezone: string;
 }
 
 /**
- * Une ligne : nom et symbole, dernier cours en direct et son unité, source et délai, variation,
- * place et son état, secteur ; sur un seul étage de 36 px dès que la liste a la place (EXT-242).
+ * Une ligne de 48 px : nom et symbole, dernier cours en direct, son unité et le délai de sa source,
+ * variation, place et son état, secteur (EXT-242).
  */
 const InstrumentRow = memo(function InstrumentRow({
   instrument,
   live,
   market,
   feedStatus,
+  timezone,
 }: RowProps) {
+  const freshness =
+    live === undefined
+      ? ""
+      : quoteFreshness(instrument, live.quote, feedStatus?.realDelayed, timezone).short;
   const mark =
     live === undefined ? null : (
       <QuoteSourceMark
@@ -161,6 +169,12 @@ const InstrumentRow = memo(function InstrumentRow({
                 {priceUnitOf(instrument)}
               </span>
             </span>
+            {/* Le délai de la source, écrit sous le cours (EXT-242) */}
+            {freshness !== "" && (
+              <span className="hidden text-xs whitespace-nowrap text-text-muted @lg:block">
+                {freshness}
+              </span>
+            )}
             <span className="@lg:hidden">
               <PriceChange quote={live.quote} />
             </span>
@@ -223,6 +237,7 @@ export function InstrumentList({
   sort,
   onSortChange,
 }: InstrumentListProps) {
+  const timezone = usePreferencesStore((state) => state.timezone);
   const listBody = useRef<HTMLDivElement>(null);
   const scrollArea = useRef<HTMLDivElement>(null);
   const rowHeight = useMediaQuery(TABLET_QUERY) ? ROW_HEIGHT_PX : PHONE_ROW_HEIGHT_PX;
@@ -313,6 +328,7 @@ export function InstrumentList({
                         live={quotes[instrument.symbol]}
                         market={marketsByCode.get(instrument.marketCode)}
                         feedStatus={feedStatus}
+                        timezone={timezone}
                       />
                     )}
                   </div>

@@ -56,7 +56,7 @@ export function useAdminResults(query: string) {
   const lists = [
     { module: "Marché" as const, query: market },
     { module: "Intelligence artificielle" as const, query: ai },
-    { module: "Risk Lab" as const, query: risk },
+    { module: "Risques" as const, query: risk },
   ];
   const results = mergedResults(
     lists.map((list) => ({

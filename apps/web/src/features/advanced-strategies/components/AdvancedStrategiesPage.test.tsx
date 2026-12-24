@@ -68,6 +68,7 @@ describe("Stratégies avancées : laboratoire des options (FOR-04)", () => {
       plain(screen.getByText(/elle gagne si le cours finit au-dessus de/).textContent),
     ).toContain("Call couvert : à l'échéance, elle gagne si le cours finit au-dessus de 93,76 USD");
     expect(screen.getByText(/Pour un delta nul, vendez 64 actions\./)).toBeVisible();
+    await userEvent.click(screen.getByText("Données et hypothèses du modèle"));
     expect(screen.getByRole("link", { name: /Federal Reserve Bank of New York/ })).toBeVisible();
     expect(
       screen.getByRole("group", {

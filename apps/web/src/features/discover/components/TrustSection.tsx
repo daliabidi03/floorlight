@@ -40,7 +40,7 @@ export function TrustSection() {
           </Link>
         </div>
         <div className="flex flex-col gap-5">
-          <h3 className="font-display text-2xl font-normal">Un compte protégé</h3>
+          <h3 className="font-display text-2xl font-bold">Un compte protégé</h3>
           <ul className="flex flex-col gap-3">
             {SECURITY_FACTS.map((fact) => (
               <li key={fact} className="flex items-start gap-3 text-lg">

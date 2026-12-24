@@ -159,7 +159,7 @@ describe("Académie (FOR-01, FOR-02)", () => {
       name: "Nouveau ici ? Commencez par le début",
     });
     // Le titre de la leçon est sur sa propre ligne, en grand, sous sa place (EXT-239 § 4.3)
-    expect(start).toHaveTextContent("Parcours Débutant, leçon 1 sur 8");
+    expect(start).toHaveTextContent("Parcours Débutant · leçon 1 sur 8");
     expect(within(start).getByText("Ce qui se passe sur un marché")).toBeVisible();
     expect(
       within(start).getByRole("link", { name: "Commencer la première leçon" }),
@@ -183,7 +183,7 @@ describe("Académie (FOR-01, FOR-02)", () => {
     const next = await screen.findByRole("region", { name: "Votre prochaine étape" });
     expect(next).toHaveTextContent("leçon 2 sur 8");
     // Ce qui reste, ce sont des leçons à valider par leur quiz (relecture EXT-239, itération 1)
-    expect(next).toHaveTextContent("Il vous reste 7 leçons à valider dans ce parcours");
+    expect(next).toHaveTextContent("Encore 7 leçons à valider");
     expect(within(next).getByRole("link", { name: "Reprendre mon apprentissage" })).toBeVisible();
   });
 });

@@ -1,4 +1,5 @@
 import { BookOpen, CheckCircle2, ClipboardCheck, Dumbbell } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
 
 import { formatDateTime } from "@/shared/i18n/format";
@@ -8,6 +9,7 @@ import type {
 } from "@/shared/lib/api/generated/core-api";
 import { lessonPath } from "@/shared/lib/academy-links";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 
@@ -58,6 +60,9 @@ const WORDING = {
   },
 };
 
+/** Les dernières actions montrées d'emblée ; les autres sont à un clic. */
+const SHOWN_ACTIVITY = 6;
+
 /**
  * La progression d'un élève (FOR-07) : par parcours (leçons validées, exercices réussis,
  * évaluation finale), scores aux quiz, compétences acquises et activité. La même vue pour
@@ -71,6 +76,11 @@ export function LearningProgressView({
   isOwn: boolean;
 }) {
   const timezone = usePreferencesStore((state) => state.timezone);
+  const [isActivityOpen, setIsActivityOpen] = useState(false);
+  const shownActivity = isActivityOpen
+    ? progress.activity
+    : progress.activity.slice(0, SHOWN_ACTIVITY);
+  const hiddenCount = progress.activity.length - shownActivity.length;
   const wording = isOwn ? WORDING.own : WORDING.learner;
   const scored = progress.courses.flatMap((course) =>
     course.lessons.filter((state) => state.bestScore !== null).map((state) => ({ course, state })),
@@ -187,7 +197,7 @@ export function LearningProgressView({
             />
           ) : (
             <ol aria-label={wording.activityList} className="flex flex-col gap-2">
-              {progress.activity.map((entry, index) => {
+              {shownActivity.map((entry, index) => {
                 const Icon = ACTIVITY_ICONS[entry.kind];
                 return (
                   <li
@@ -209,6 +219,18 @@ export function LearningProgressView({
                 );
               })}
             </ol>
+          )}
+          {hiddenCount > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-3"
+              onClick={() => {
+                setIsActivityOpen(true);
+              }}
+            >
+              Voir {String(hiddenCount)} de plus
+            </Button>
           )}
         </Card>
       </div>

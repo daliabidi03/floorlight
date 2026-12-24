@@ -36,18 +36,6 @@ export function AllocationRing({
           color: allocationColorOf(rank),
         }))}
       />
-      <div aria-hidden="true" className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
-        {slices.map((slice, rank) => (
-          <span
-            key={slice.key}
-            className="block h-3 first:rounded-l-full last:rounded-r-full"
-            style={{
-              width: `${String(total > 0 ? (slice.weight / total) * 100 : 0)}%`,
-              background: allocationColorOf(rank),
-            }}
-          />
-        ))}
-      </div>
     </div>
   );
 }

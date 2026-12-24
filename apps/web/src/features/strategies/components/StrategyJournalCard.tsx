@@ -5,7 +5,6 @@ import type {
   StrategyResultResponse,
 } from "@/shared/lib/api/generated/market-engine";
 import { Card } from "@/shared/ui/Card";
-import { Notice } from "@/shared/ui/Notice";
 
 import { BacktestSecondaryFigures } from "./BacktestFigures";
 import { BacktestStatusBar } from "./BacktestStatusBar";
@@ -59,9 +58,6 @@ export function StrategyJournalCard({
         <JournalPart title="Derniers backtests">
           <RecentBacktestsTimeline currentId={backtest?.id ?? null} />
         </JournalPart>
-        <Notice tone="info" title="Simulation éducative">
-          Un résultat passé ne promet rien pour l'avenir. Aucun conseil en investissement.
-        </Notice>
       </div>
     </Card>
   );

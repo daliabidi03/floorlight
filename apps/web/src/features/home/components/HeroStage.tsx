@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 
 import { useSession } from "@/features/auth/hooks/useSession";
-import { purposeOf } from "@/shared/lib/page-purposes";
 
 import { wordmarkFontSize } from "../utils/choreography";
 import { HERO_LEDE, HERO_STRAPS, SCRIPT_MOMENTS, WORDMARK } from "../utils/home-content";
@@ -28,7 +27,6 @@ function sourceSet(format: "avif" | "webp"): string {
  */
 export function HeroStage() {
   const isSignedIn = useSession() === "authenticated";
-  const straps = [`À quoi sert cette page : ${purposeOf("/") ?? ""}`, ...HERO_STRAPS];
   return (
     <section data-stage="hero" aria-labelledby="home-title" className="d-stage d-stage--hero">
       <div className="d-stage__pin d-hero">
@@ -71,7 +69,7 @@ export function HeroStage() {
           </div>
         </div>
         <ul className="d-straps">
-          {straps.map((strap, index) => (
+          {HERO_STRAPS.map((strap, index) => (
             <li key={strap} className="d-strap" {...revealProps(index, STRAP_STEP_MS)}>
               {strap}
             </li>

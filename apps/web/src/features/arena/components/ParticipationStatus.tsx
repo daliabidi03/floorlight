@@ -1,11 +1,9 @@
-import { ArrowLeftRight } from "lucide-react";
 import { Link } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
-import { ButtonLink } from "@/shared/ui/ButtonLink";
 
 import { useCompetitions } from "../hooks/useCompetitions";
-import { competitionPath, primaryActionOf } from "../utils/competition-text";
+import { competitionPath } from "../utils/competition-text";
 
 /** Un titre de concours entre guillemets, sans retour à la ligne après « ni avant ». */
 function quoted(title: string): string {
@@ -15,8 +13,7 @@ function quoted(title: string): string {
 /**
  * Mon statut de participation (EXT-239 § 6.1, zone 1) : à quels concours en cours ou à venir je
  * suis inscrit, avec le lien vers mon classement, et ceux qui acceptent encore mon inscription.
- * Inscrit à un concours en cours, le seul bouton plein de la page est ici : trader dans ce
- * concours (dans le premier écran à toutes les largeurs). Lu sur la liste des concours, la même
+ * Le concours en cours est en tête de page (MyStandingBand). Lu sur la liste des concours, la même
  * lecture que celle de l'onglet (aucune requête de plus).
  */
 export function ParticipationStatus() {
@@ -32,11 +29,12 @@ export function ParticipationStatus() {
   const open = competitions.filter(
     (competition) => competition.myEntry === null && competition.isOpenForEntries,
   );
-  const primary = primaryActionOf(competitions, true);
-  const trading =
-    primary?.kind === "TRADE"
-      ? (competitions.find((competition) => competition.id === primary.competitionId) ?? null)
-      : null;
+  // Mon concours en cours est déjà en tête de page, avec son bouton : ici, le reste seulement
+  const running = entered.filter((competition) => competition.status === "RUNNING");
+  const upcoming = entered.filter((competition) => competition.status !== "RUNNING");
+  if (running.length > 0 && upcoming.length === 0 && open.length === 0) {
+    return null;
+  }
   return (
     <section
       aria-label="Ma participation"
@@ -49,7 +47,7 @@ export function ParticipationStatus() {
           <p className="text-text">Aucune inscription en cours ou à venir.</p>
         ) : (
           <ul className="flex flex-col gap-1">
-            {entered.map((competition) => (
+            {upcoming.map((competition) => (
               <li key={competition.id} className="flex flex-wrap items-baseline gap-x-3">
                 <span className="text-text">Inscrit à {quoted(competition.title)}</span>
                 <Link
@@ -62,11 +60,7 @@ export function ParticipationStatus() {
             ))}
           </ul>
         )}
-        {open[0] === undefined ? (
-          <p className="text-text-muted">
-            Aucun autre concours n'accepte d'inscription pour l'instant.
-          </p>
-        ) : (
+        {open[0] !== undefined && (
           // Le premier concours ouvert : sa carte, dans la liste, porte le bouton d'inscription
           <p className="text-text-muted">
             {String(open.length)} {open.length > 1 ? "concours acceptent" : "concours accepte"}{" "}
@@ -81,18 +75,6 @@ export function ParticipationStatus() {
           </p>
         )}
       </div>
-      {trading?.myEntry !== null && trading?.myEntry !== undefined && (
-        <ButtonLink
-          to={`/trade?portfolioId=${trading.myEntry.portfolioId}`}
-          // Sur un téléphone, le libellé seul, centré : il tient sur deux lignes sans icône isolée
-          icon={
-            <ArrowLeftRight size={18} aria-hidden="true" className="hidden shrink-0 sm:block" />
-          }
-          className="w-full lg:w-auto lg:shrink-0"
-        >
-          Trader dans {quoted(trading.title)}
-        </ButtonLink>
-      )}
     </section>
   );
 }

@@ -11,7 +11,7 @@ import {
 } from "@/shared/i18n/format";
 import type { OptionStrategyEvaluationResponse } from "@/shared/lib/api/generated/market-engine";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
-import { Card } from "@/shared/ui/Card";
+import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
@@ -51,7 +51,7 @@ export function OptionInputsCard({ result }: { result: ModelInputs }) {
     (source, index, all) => all.findIndex((other) => other.code === source.code) === index,
   );
   return (
-    <Card title="Données du modèle" headingLevel={3}>
+    <FoldedPanel title="Données et hypothèses du modèle">
       <dl className="flex flex-col gap-3 text-sm">
         <div>
           <dt className="font-medium">Cours de l&apos;action</dt>
@@ -119,6 +119,6 @@ export function OptionInputsCard({ result }: { result: ModelInputs }) {
         </div>
       </dl>
       <SourcesLine sources={sources} timezone={timezone} />
-    </Card>
+    </FoldedPanel>
   );
 }

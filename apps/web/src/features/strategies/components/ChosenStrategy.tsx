@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 
 import { formatPlainNumber } from "@/shared/i18n/format";
 import type { StrategyTemplateResponse } from "@/shared/lib/api/generated/market-engine";
@@ -50,23 +50,48 @@ export function ChosenStrategy({
           />
         )}
       </div>
-      {template.parameters.map((parameter) => {
-        const value = choice.parameters[parameter.name] ?? parameter.default;
-        return (
-          <RangeField
-            key={parameter.name}
-            label={parameter.label}
-            value={value}
-            min={parameter.minimum}
-            max={parameter.maximum}
-            step={parameter.step}
-            valueText={`${formatPlainNumber(value)} ${parameter.unit}`}
-            onChange={(next) => {
-              onChange({ ...choice.parameters, [parameter.name]: next });
-            }}
-          />
-        );
-      })}
+      {/* Les réglages repliés : leurs valeurs se lisent d'un coup d'œil, on les ouvre pour changer */}
+      {template.parameters.length > 0 && (
+        <details className="group text-sm">
+          <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 text-text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0">
+              {template.parameters
+                .map((parameter) => {
+                  const value = choice.parameters[parameter.name] ?? parameter.default;
+                  return `${parameter.label} : ${formatPlainNumber(value)}`;
+                })
+                .join(" · ")}
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 font-medium text-accent-text">
+              Régler
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                className="transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              />
+            </span>
+          </summary>
+          <div className="flex flex-col gap-3 pt-2">
+            {template.parameters.map((parameter) => {
+              const value = choice.parameters[parameter.name] ?? parameter.default;
+              return (
+                <RangeField
+                  key={parameter.name}
+                  label={parameter.label}
+                  value={value}
+                  min={parameter.minimum}
+                  max={parameter.maximum}
+                  step={parameter.step}
+                  valueText={`${formatPlainNumber(value)} ${parameter.unit}`}
+                  onChange={(next) => {
+                    onChange({ ...choice.parameters, [parameter.name]: next });
+                  }}
+                />
+              );
+            })}
+          </div>
+        </details>
+      )}
     </li>
   );
 }

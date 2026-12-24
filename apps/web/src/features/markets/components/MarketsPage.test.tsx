@@ -46,7 +46,7 @@ const LONG_CATALOGUE: InstrumentSummary[] = Array.from({ length: 150 }, (_, inde
 }));
 
 /** Hauteur fixe d'une ligne de la liste (InstrumentList), compacte sur écran large (EXT-226). */
-const ROW_HEIGHT_PX = 36;
+const ROW_HEIGHT_PX = 48;
 /** Les pages du catalogue (100 lignes), pas celles de la veille des marchés (5 lignes, EXT-226). */
 function isCataloguePage(url: URL): boolean {
   return url.searchParams.get("size") === "100";
@@ -65,7 +65,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     await renderAppAt("/markets");
 
-    const disclosure = await screen.findByText("Places et veille");
+    const disclosure = await screen.findByText("Voir plus : chiffres, horaires et agenda");
     expect(screen.queryByRole("region", { name: "Horloge des places" })).toBeNull();
     await userEvent.click(disclosure);
     expect(await screen.findByRole("region", { name: "Horloge des places" })).toBeVisible();
@@ -148,26 +148,21 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     expect(router.state.location.search).toBe("");
   });
 
-  it("explique chaque colonne par une bulle du glossaire central (EXT-08)", async () => {
+  it("nomme chaque colonne sans bouton d'aide : le glossaire est sur la fiche et dans Apprendre", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     await renderAppAt("/markets");
 
     const table = await instrumentTable();
     for (const header of [
-      "Instrument",
-      "Dernier cours",
-      // L'unité suit le cours ; la source et son délai ont leur colonne (EXT-242)
-      "Source",
-      "Variation",
-      "Place de cotation",
-      "Secteur",
+      /Instrument/,
+      /Dernier cours/,
+      /Variation/,
+      /Place de cotation/,
+      /Secteur/,
     ]) {
-      expect(
-        within(table).getByRole("button", { name: `C'est quoi : ${header} ?` }),
-      ).toBeInTheDocument();
+      expect(within(table).getByRole("columnheader", { name: header })).toBeInTheDocument();
     }
-    await userEvent.click(within(table).getByRole("button", { name: "C'est quoi : Variation ?" }));
-    expect(await screen.findByText(/Écart entre le dernier cours et la clôture/)).toBeVisible();
+    expect(within(table).queryByRole("button", { name: /^C'est quoi/ })).toBeNull();
   });
 
   it("filtre par classe d'actif en pilules, chacune disant son nombre d'instruments", async () => {
@@ -259,10 +254,18 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     const { router } = await renderAppAt("/markets");
     const user = userEvent.setup();
 
-    // 3 valeurs réelles sur 4, pour tout le catalogue : la case « Valeurs réelles » (EXT-226)
-    expect(await screen.findByText(/75,0\s%/)).toBeInTheDocument();
-    expect(screen.getByText("Valeurs réelles")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Voir les instruments simulés" }));
+    // 3 valeurs réelles sur 4, pour tout le catalogue, au-dessus de la liste (EXT-60)
+    expect(await screen.findByText(/75,0\s% de valeurs réelles/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Filtres" }));
+    await user.click(
+      within(
+        within(screen.getByRole("dialog", { name: "Filtrer les instruments" })).getByRole(
+          "radiogroup",
+          { name: "Nature de la valeur affichée" },
+        ),
+      ).getByRole("radio", { name: /^Simulée/ }),
+    );
+    await user.keyboard("{Escape}");
 
     const table = await instrumentTable();
     expect(
@@ -275,11 +278,8 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     expect(
       within(screen.getByRole("list", { name: "Filtres actifs" })).getByText("Valeur simulée"),
     ).toBeInTheDocument();
-    // La part reste celle du catalogue entier ; le raccourci disparaît une fois le filtre choisi
+    // La part reste celle du catalogue entier
     expect(screen.getByText(/75,0\s%/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Voir les instruments simulés" }),
-    ).not.toBeInTheDocument();
 
     // Dans la fenêtre : chaque nature dit combien d'instruments elle donnerait
     await user.click(screen.getByRole("button", { name: "Filtres (1)" }));

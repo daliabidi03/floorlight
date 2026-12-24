@@ -73,7 +73,7 @@ function PlatformVersion() {
 function AboutSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-5">
-      <h2 id={id} className="font-display text-3xl font-normal">
+      <h2 id={id} className="font-display text-3xl font-bold">
         {title}
       </h2>
       {children}

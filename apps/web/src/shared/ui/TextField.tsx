@@ -3,7 +3,7 @@ import { type InputHTMLAttributes, type ReactNode, type Ref, useId } from "react
 import { classNames } from "@/shared/lib/class-names";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
-import { InfoBubble } from "./InfoBubble";
+import { TermLabel } from "./TermLabel";
 
 export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -57,10 +57,17 @@ export function TextField({
   return (
     <div className={classNames("flex flex-col gap-1", className)}>
       <span className={isLabelHidden ? "sr-only" : "inline-flex items-center gap-1"}>
-        <label htmlFor={id} className="text-sm font-medium text-text">
-          {label}
-        </label>
-        {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={label} />}
+        {glossaryCode === undefined ? (
+          <label htmlFor={id} className="text-sm font-medium text-text">
+            {label}
+          </label>
+        ) : (
+          <TermLabel label={label} code={glossaryCode}>
+            <label htmlFor={id} className="text-sm font-medium text-text">
+              {label}
+            </label>
+          </TermLabel>
+        )}
       </span>
       <div className="relative">
         <input

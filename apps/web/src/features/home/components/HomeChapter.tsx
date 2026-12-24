@@ -26,7 +26,7 @@ function ChapterTitle({ id }: { id: ChapterId }) {
       <Parallax distance={24}>
         <span
           aria-hidden="true"
-          className="chapter-number block font-numeric text-[clamp(4.5rem,11vw,10rem)] leading-none font-medium"
+          className="chapter-number block font-numeric text-[clamp(3rem,6vw,5rem)] leading-none font-medium"
         >
           {number}
         </span>
@@ -36,7 +36,7 @@ function ChapterTitle({ id }: { id: ChapterId }) {
         as="h2"
         id={`${id}-title`}
         text={title}
-        className="mt-2 font-display text-[clamp(2.25rem,4.6vw,4.5rem)] leading-[1.06] font-light tracking-[-0.02em] text-balance"
+        className="mt-2 font-display text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.06] font-bold tracking-[-0.02em] text-balance"
       />
     </>
   );
@@ -73,7 +73,7 @@ export function HomeChapter({
       ref={sectionRef}
       aria-labelledby={`${id}-title`}
       tabIndex={-1}
-      className="scroll-mt-20 border-t border-border py-20 outline-none md:py-28"
+      className="scroll-mt-20 border-t border-border py-12 outline-none md:py-16"
     >
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 md:px-6 lg:grid-cols-12 lg:gap-12">
         {isWide ? (

@@ -182,7 +182,6 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     // Le verdict en mots, l'aide à la décision, et la navigation : l'onglet des entraînements
     await userEvent.click(screen.getByRole("tab", { name: "Entraînements" }));
     expect(await screen.findByText("Ne bat pas sa référence sur le test")).toBeInTheDocument();
-    expect(screen.getByText("Aide à la décision, pas un ordre.")).toBeInTheDocument();
     const runs = screen.getByRole("navigation", { name: "Entraînements de l'agent" });
     expect(within(runs).getByRole("link", { current: "page" })).toHaveAttribute(
       "href",

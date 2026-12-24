@@ -27,7 +27,7 @@ export function CreditsSection() {
       className="flex scroll-mt-24 flex-col gap-6"
     >
       <div className="flex max-w-3xl flex-col gap-2">
-        <h2 id="credits-title" className="font-display text-2xl font-normal">
+        <h2 id="credits-title" className="font-display text-2xl font-bold">
           Crédits
         </h2>
         <p className="text-text-muted">Ce que Floorlight doit aux autres, avec leurs licences.</p>

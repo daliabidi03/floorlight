@@ -153,7 +153,8 @@ describe("Mes analyses : toutes sur une liste (EXT-30)", () => {
     const user = userEvent.setup();
     await screen.findByRole("link", { name: FIRST.name });
 
-    await user.click(screen.getByRole("button", { name: "Export détaillé (CSV)" }));
+    await user.click(screen.getByText("Exports détaillés"));
+    await user.click(await screen.findByRole("button", { name: "Export détaillé (CSV)" }));
 
     await waitFor(() => {
       expect(downloads.names[0]).toMatch(/^mes-analyses-detail-\d{4}-\d{2}-\d{2}\.csv$/);

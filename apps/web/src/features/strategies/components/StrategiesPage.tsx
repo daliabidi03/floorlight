@@ -125,7 +125,7 @@ export function StrategiesPage() {
             (5 et 7 douzièmes), la droite passe sous les résultats ; plus étroit, tout s'empile,
             configuration d'abord. */}
         <div
-          className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start 2xl:grid-cols-[minmax(0,24fr)_minmax(0,51fr)_minmax(0,25fr)]"
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:items-start 2xl:grid-rows-none 2xl:grid-cols-[minmax(0,24fr)_minmax(0,51fr)_minmax(0,25fr)]"
           data-primary
         >
           {/* Sur un écran étroit, un résultat ouvert passe avant la configuration : l'essentiel
@@ -133,7 +133,7 @@ export function StrategiesPage() {
           <div
             id="reglages-du-backtest"
             className={classNames(
-              "min-w-0 scroll-mt-4 lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[clamp(19rem,calc(100dvh-21rem),44rem)] lg:overflow-y-auto lg:overscroll-contain 2xl:col-span-1",
+              "min-w-0 scroll-mt-4 lg:col-span-5 lg:row-span-2 2xl:col-span-1 2xl:row-span-1",
               isResultRequested && "order-last lg:order-none",
             )}
           >

@@ -19,7 +19,7 @@ export function AudienceSection() {
             key={audience.id}
             className="grid grid-cols-1 gap-x-10 gap-y-3 border-t border-[var(--hairline)] py-8 lg:grid-cols-12"
           >
-            <h3 className="font-display text-3xl font-light tracking-[-0.02em] lg:col-span-3">
+            <h3 className="font-display text-3xl font-bold tracking-[-0.02em] lg:col-span-3">
               {audience.name}
             </h3>
             <div className="flex flex-col gap-2 lg:col-span-6">

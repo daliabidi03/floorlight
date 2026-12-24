@@ -93,7 +93,7 @@ export function InfoBubble({ code, label, context, isOverText = false }: InfoBub
           className={
             isOverText
               ? "absolute inset-x-0 top-1/2 h-6 min-w-6 -translate-y-1/2 cursor-help rounded-sm"
-              : "-m-2 inline-flex size-10 items-center justify-center rounded-full text-text-muted hover:text-text"
+              : "-mx-1 -my-2 inline-flex size-8 items-center justify-center rounded-full text-text-muted hover:text-text"
           }
         >
           {!isOverText && <Info size={16} aria-hidden="true" />}

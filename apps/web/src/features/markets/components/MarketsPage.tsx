@@ -118,7 +118,13 @@ export function MarketsPage() {
                 {
                   value: INSTRUMENTS,
                   label: "Instruments",
-                  content: <MarketsCatalogue marketsByCode={marketsByCode} feedStatus={status} />,
+                  content: (
+                    <MarketsCatalogue
+                      marketsByCode={marketsByCode}
+                      feedStatus={status}
+                      realShare={totals.totals?.realShare ?? null}
+                    />
+                  ),
                 },
                 {
                   value: NEWS,

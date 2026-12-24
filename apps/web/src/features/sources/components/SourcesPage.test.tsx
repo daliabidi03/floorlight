@@ -89,9 +89,11 @@ describe("Sources et méthodologie (ADR-029 D4)", () => {
       "Cours visibles après connexion.",
     );
 
-    // La première famille est ouverte : à quoi ressemble une source
+    // Chaque famille s'ouvre à la demande
     const providers = await screen.findByRole("heading", { level: 3, name: /Cours en séance/ });
     expect(providers).toHaveTextContent("1 source");
+    expect(details(/Cours en séance/)).not.toHaveAttribute("open");
+    await userEvent.click(providers);
     expect(details(/Cours en séance/)).toHaveAttribute("open");
     expect(
       within(details(/Cours en séance/)).getByText(

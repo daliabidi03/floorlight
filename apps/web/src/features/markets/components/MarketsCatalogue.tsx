@@ -5,7 +5,7 @@ import type {
   MarketStatusResponse,
 } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
-import { formatNumber } from "@/shared/i18n/format";
+import { formatNumber, formatRate } from "@/shared/i18n/format";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -32,9 +32,12 @@ const TEXT_DELAY_MS = 250;
 export function MarketsCatalogue({
   marketsByCode,
   feedStatus,
+  realShare,
 }: {
   marketsByCode: Map<string, MarketResponse>;
   feedStatus: MarketStatusResponse | null;
+  /** La part du catalogue entier dont la valeur est réelle (EXT-60) ; null si inconnue. */
+  realShare: number | null;
 }) {
   const [search, setSearch] = useSearchParams();
   const query = catalogueQueryOf(search);
@@ -94,6 +97,9 @@ export function MarketsCatalogue({
                 "\u202f",
                 "\u00a0",
               )
+            )}
+            {!pages.isLoading && realShare !== null && (
+              <span> · {formatRate(realShare, 1)} de valeurs réelles</span>
             )}
           </p>
           <InstrumentList

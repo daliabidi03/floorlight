@@ -1,9 +1,9 @@
-export type ResultModule = "Marché" | "Intelligence artificielle" | "Risk Lab";
+export type ResultModule = "Marché" | "Intelligence artificielle" | "Risques";
 
 export const RESULT_MODULES: readonly ResultModule[] = [
   "Marché",
   "Intelligence artificielle",
-  "Risk Lab",
+  "Risques",
 ];
 
 /** Ce que chaque service renvoie : le même format, sans le module. */

@@ -6,7 +6,7 @@ import { ExplainedFigure } from "@/shared/ui/ExplainedFigure";
 const NOT_KNOWN = "—";
 
 function Figure({ value }: { value: string }) {
-  return <span className="font-display text-3xl font-light lining-nums tabular-nums">{value}</span>;
+  return <span className="font-display text-3xl font-bold lining-nums tabular-nums">{value}</span>;
 }
 
 /** Les chiffres de la plateforme, comptés par le serveur, chacun avec sa fiche de source au clic. */
