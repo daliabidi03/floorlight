@@ -7,23 +7,20 @@ import { useCanOpen } from "@/features/auth/hooks/useCanOpen";
 import { AssistantCard } from "./AssistantCard";
 
 /** Ce que l'Académie propose à côté des parcours, toujours les mêmes portes. */
-const RESOURCES: { to: string; label: string; text: string; icon: ReactNode }[] = [
+const RESOURCES: { to: string; label: string; icon: ReactNode }[] = [
   {
     to: "/academy/scenarios",
     label: "Scénarios de marché",
-    text: "Revivez une crise et voyez vos réflexes.",
     icon: <Zap size={18} aria-hidden="true" />,
   },
   {
     to: "/academy/advanced-strategies",
     label: "Stratégies avancées",
-    text: "Options, couverture et paires, avec des curseurs.",
     icon: <Workflow size={18} aria-hidden="true" />,
   },
   {
     to: "/academy/progress",
     label: "Ma progression",
-    text: "Vos leçons validées et vos scores.",
     icon: <LineChart size={18} aria-hidden="true" />,
   },
 ];
@@ -55,7 +52,6 @@ export function AcademyAside() {
                 >
                   {resource.label}
                 </Link>
-                <span className="text-sm text-text-muted">{resource.text}</span>
               </span>
             </li>
           ))}

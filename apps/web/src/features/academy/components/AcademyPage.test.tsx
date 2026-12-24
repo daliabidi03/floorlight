@@ -79,7 +79,7 @@ describe("Académie (FOR-01, FOR-02)", () => {
   it("donne un accès direct aux quatre fiches des classes d'actifs", async () => {
     openAcademy();
 
-    await userEvent.click(await screen.findByText("Fiches par type d'actif"));
+    await userEvent.click(await screen.findByText("Fiches par actif"));
     const sheets = await screen.findByRole("region", { name: "Fiches des classes d'actifs" });
     const links = within(sheets).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([

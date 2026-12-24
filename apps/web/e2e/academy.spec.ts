@@ -64,7 +64,7 @@ test.describe("Académie", () => {
   }, testInfo) => {
     const consoleProblems = collectConsoleProblems(page);
     await page.goto("/academy");
-    await page.getByText("Fiches par type d'actif", { exact: true }).click();
+    await page.getByText("Fiches par actif", { exact: true }).click();
     const sheets = page.getByRole("region", { name: "Fiches des classes d'actifs" });
     await expect(sheets.getByRole("link")).toHaveCount(4);
     // Un onglet par parcours (EXT-239 § 4.4) : les leçons de l'Avancé s'ouvrent dans le leur

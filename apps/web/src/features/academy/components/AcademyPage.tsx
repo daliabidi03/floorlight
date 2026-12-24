@@ -156,7 +156,7 @@ export function AcademyPage() {
                 </FoldedPanel>
               </section>
               {sheets.length > 0 && (
-                <FoldedPanel title="Fiches par type d'actif" mountsOnOpen>
+                <FoldedPanel title="Fiches par actif" mountsOnOpen>
                   <AssetClassSheets
                     sheets={sheets}
                     stateOf={(slug) =>
