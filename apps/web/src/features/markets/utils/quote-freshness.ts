@@ -106,7 +106,8 @@ function realFreshness(
   }
   if (delay === null) {
     return {
-      short: "délai Yahoo : non publié",
+      // La fiche le dit : sous chaque prix, la même phrase se répétait sur toute la liste
+      short: "",
       long: `Yahoo Finance ne publie pas le délai de cette place : cours du ${quotedAt}.`,
     };
   }

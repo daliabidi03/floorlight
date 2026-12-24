@@ -2,15 +2,15 @@ import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
-import { arePageStepsHidden, rememberPageSteps } from "@/shared/lib/hidden-page-steps";
+import { arePageStepsOpen, rememberPageSteps } from "@/shared/lib/hidden-page-steps";
 
 /**
  * « Comment faire » (EXT-250) : les gestes de la page, numérotés, sur une ligne sous le titre, en
- * colonne sur téléphone. Ouvert à la première visite ; replié, il le reste pour cette page. Il
+ * colonne sur téléphone. Replié tant que le lecteur ne l'ouvre pas ; ouvert, il le reste pour cette page. Il
  * remplace les modes d'emploi que chaque page écrivait à sa façon.
  */
 export function PageSteps({ pathname, steps }: { pathname: string; steps: readonly string[] }) {
-  const [isOpen, setIsOpen] = useState(() => !arePageStepsHidden(pathname));
+  const [isOpen, setIsOpen] = useState(() => arePageStepsOpen(pathname));
   const listId = useId();
   return (
     <div
@@ -22,7 +22,7 @@ export function PageSteps({ pathname, steps }: { pathname: string; steps: readon
         aria-expanded={isOpen}
         aria-controls={listId}
         onClick={() => {
-          rememberPageSteps(pathname, isOpen);
+          rememberPageSteps(pathname, !isOpen);
           setIsOpen(!isOpen);
         }}
         className="inline-flex min-h-(--control-sm) shrink-0 items-center gap-1 self-start rounded-field text-sm font-medium text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:self-auto"

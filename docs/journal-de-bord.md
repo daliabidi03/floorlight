@@ -11,6 +11,15 @@ Exception explicite (`ACCOUNTS_WITHOUT_MAIL`, désactivée par défaut, ADR-120)
 utilisable sans e-mail et lien d'invitation montré à l'administrateur. Tests ciblés verts ; suite
 complète laissée à GitHub.
 
+## 24/12/2026 — EXT-251, retouches avant le concours
+
+- **Fait :** titre final de l'accueil lisible pendant le défilement ; feu de risque nommé à côté du risque du tableau de bord et place du feu sur le ticket vide ; « délai Yahoo : non publié » n'est plus répété sous chaque prix (la fiche le dit) ; « Comment faire » replié tant qu'on ne l'ouvre pas ; image large par niveau ouvert de la Salle des jeux ; `HowToLearn.tsx` supprimé ; bandeau du parcours temps réel tolérant à l'absence des deux cours BCT.
+- **Vérifié :** types, ESLint, Prettier, tests unitaires des écrans touchés, captures sur la plateforme locale.
+- **Reste :** CI et « Plateforme réelle » ; sur le site en ligne, publier un stress test et masquer les comptes d'essai (données, pas de code).
+- **Constaté :** « Devoirs indisponibles » vient des services locaux, plus anciens que le code.
+
+---
+
 ## 24/12/2026 — EXT-250, Analyse et IA, Formation, Risques
 
 - **Fait :** les douze pages des trois groupes, pour chaque rôle : « Comment faire » sous le titre, la réponse en clair sur Agent IA, Stratégies et Stress testing, onglets, tableaux et textes en trop retirés (ADR-119).

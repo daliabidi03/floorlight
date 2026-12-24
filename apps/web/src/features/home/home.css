@@ -340,6 +340,8 @@ html[data-space="public"] .d-hero em {
 .d-reveal__media {
   position: absolute;
   inset: 0;
+  /* Devant le titre en encre : là où l'image est montée, seule la copie blanche se lit */
+  z-index: 1;
   /* Du bas vers le haut : le bord haut de la vidéo descend de 100 % à 0 */
   clip-path: inset(calc(100% - var(--p) * 100%) 0 0 0);
   background: var(--d-night);
@@ -373,7 +375,6 @@ html[data-space="public"] .d-hero em {
 .d-reveal__title {
   position: absolute;
   inset: 50% auto auto 50%;
-  z-index: 1;
   width: min(92vw, 68rem);
   transform: translate(-50%, -50%);
   margin: 0;
