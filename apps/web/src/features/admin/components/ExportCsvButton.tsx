@@ -22,11 +22,14 @@ export function ExportCsvButton({ url, fileName, itemLabels }: ExportCsvButtonPr
     <Button
       variant="secondary"
       size="sm"
-      icon={<Download size={16} aria-hidden="true" />}
+      title="Exporter en CSV"
+      icon={<Download size={18} aria-hidden="true" />}
       onClick={exportCsv}
       disabled={isExporting}
     >
-      {isExporting ? "Export en cours…" : "Exporter en CSV"}
+      <span className="max-2xl:sr-only">
+        {isExporting ? "Export en cours…" : "Exporter en CSV"}
+      </span>
     </Button>
   );
 }

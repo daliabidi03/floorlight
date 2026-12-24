@@ -75,7 +75,35 @@ function SignedAmount({ amount, currency }: { amount: string; currency: Referenc
   );
 }
 
-function instrumentCell(position: PositionResponse, instrument: InstrumentSummary | undefined) {
+/** Le dernier cours sous le symbole, dans le résumé : une colonne de moins, rien de coupé. */
+function SummaryPrice({
+  position,
+  instrument,
+}: {
+  position: PositionResponse;
+  instrument: InstrumentSummary | undefined;
+}) {
+  if (position.lastPrice === null) {
+    return <span className="text-xs text-text-muted">cours pas encore reçu</span>;
+  }
+  return (
+    <span className="flex items-center gap-1 text-xs whitespace-nowrap text-text-muted">
+      <span className="sr-only">dernier cours </span>
+      <span className="font-numeric">
+        {priceText(position.lastPrice, instrument?.tickSize)} {position.currency}
+      </span>
+      {position.lastPriceSource !== null && position.lastPriceSource !== "REAL_DELAYED" && (
+        <DataBadge kind={DATA_KIND_OF_SOURCE[position.lastPriceSource as DataSource]} />
+      )}
+    </span>
+  );
+}
+
+function instrumentCell(
+  position: PositionResponse,
+  instrument: InstrumentSummary | undefined,
+  showsPrice: boolean,
+) {
   return (
     <span className="flex items-center gap-2">
       <InstrumentLogo
@@ -86,9 +114,13 @@ function instrumentCell(position: PositionResponse, instrument: InstrumentSummar
       />
       <span className="flex flex-col">
         <span className="font-numeric">{position.symbol}</span>
-        <span className="text-xs text-text-muted">
-          {ASSET_CLASS_LABELS[position.assetClass as AssetClass].singular}
-        </span>
+        {showsPrice ? (
+          <SummaryPrice position={position} instrument={instrument} />
+        ) : (
+          <span className="text-xs text-text-muted">
+            {ASSET_CLASS_LABELS[position.assetClass as AssetClass].singular}
+          </span>
+        )}
       </span>
     </span>
   );
@@ -101,7 +133,7 @@ function classesOf(positions: readonly PositionResponse[]): string[] {
 
 /** Passer un ordre depuis une position : seulement pour un compte qui peut trader. */
 const TRADE_PERMISSION = "order:place";
-const SUMMARY_COLUMNS = new Set(["symbol", "marketValue", "unrealizedPnl", "weight", "lastPrice"]);
+const SUMMARY_COLUMNS = new Set(["symbol", "marketValue", "unrealizedPnl", "weight"]);
 
 function openColumns(
   portfolioId: string,
@@ -111,6 +143,7 @@ function openColumns(
   protections: Record<string, ProtectionResponse>,
   canTrade: boolean,
   totalValue: string | null,
+  isShort: boolean,
 ): DataTableColumn<PositionResponse>[] {
   // Le poids de chaque position (F-PRF-04), quand la valeur totale du portefeuille est connue
   const weightColumn: DataTableColumn<PositionResponse>[] =
@@ -133,7 +166,7 @@ function openColumns(
     {
       key: "symbol",
       header: "Instrument",
-      render: (row) => instrumentCell(row, instruments.get(row.symbol)),
+      render: (row) => instrumentCell(row, instruments.get(row.symbol), isShort),
       sortValue: (row) => row.symbol,
     },
     {
@@ -268,7 +301,7 @@ function closedColumns(
     {
       key: "symbol",
       header: "Instrument",
-      render: (row) => instrumentCell(row, instruments.get(row.symbol)),
+      render: (row) => instrumentCell(row, instruments.get(row.symbol), false),
       sortValue: (row) => row.symbol,
     },
     {
@@ -393,6 +426,7 @@ export function PositionsCard({
     protectionBySymbol,
     hasPermission(TRADE_PERMISSION),
     totalValue,
+    isSummary && !showsAllColumns,
   );
 
   return (

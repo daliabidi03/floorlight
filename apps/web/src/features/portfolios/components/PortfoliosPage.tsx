@@ -19,6 +19,7 @@ import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { usePortfolios } from "../hooks/usePortfolios";
 import { profitRatio } from "../utils/performance";
+import { portfolioName } from "../utils/portfolio-label";
 import { AllocationDonutCard } from "./AllocationDonutCard";
 import { OpenPortfolioModal } from "./OpenPortfolioModal";
 import { PerformanceCompactCard } from "./PerformanceCompactCard";
@@ -118,13 +119,13 @@ export function PortfoliosPage() {
                   className={classNames("text-xl text-text hyphens-auto", hasSeveral && "sr-only")}
                 >
                   {hasSeveral ? (
-                    selected.name
+                    portfolioName(selected.name)
                   ) : (
                     <Link
                       to={`/portfolios/${selected.id}`}
                       className="underline-offset-4 hover:underline"
                     >
-                      {selected.name}
+                      {portfolioName(selected.name)}
                     </Link>
                   )}
                   <span className="ml-2 font-numeric text-sm text-text-muted">
@@ -141,7 +142,7 @@ export function PortfoliosPage() {
                       value={selected.id}
                       options={portfolios.map((portfolio) => ({
                         value: portfolio.id,
-                        label: `${portfolio.name} · ${portfolio.referenceCurrency}`,
+                        label: `${portfolioName(portfolio.name)} · ${portfolio.referenceCurrency}`,
                       }))}
                       onChange={(event) => {
                         select(event.target.value);
@@ -160,9 +161,9 @@ export function PortfoliosPage() {
                 </div>
               </div>
               <PortfolioKpis key={`kpi-${selected.id}`} portfolio={selected} />
-              {/* Les positions juste sous les chiffres clés, la performance compacte à côté
-              (EXT-243, A.2 n° 2) ; la répartition, les transactions et le risque ensuite */}
-              <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] xl:items-start">
+              {/* Les positions juste sous les chiffres clés, la performance à côté, à parts
+              égales : sa courbe se lit (EXT-243, A.2 n° 2 ; EXT-244) ; la répartition, les transactions et le risque ensuite */}
+              <div className="grid grid-cols-1 gap-4 min-[90rem]:grid-cols-2 min-[90rem]:items-start">
                 <div className="min-w-0" data-primary>
                   <PositionsCard
                     portfolioId={selected.id}

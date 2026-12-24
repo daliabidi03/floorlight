@@ -143,7 +143,7 @@ export function MarketPulseZone({
         changes={changes}
         isCollapsible
       />
-      <div className="grid grid-cols-1 items-end gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="grid grid-cols-1 items-end gap-x-6 gap-y-2 sm:grid-cols-[minmax(12rem,1fr)_auto]">
         <BreadthBar breadth={pulse.breadth} />
         <p className="flex flex-wrap gap-x-4 text-xs text-text-muted">
           <span>

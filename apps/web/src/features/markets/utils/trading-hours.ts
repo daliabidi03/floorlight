@@ -23,3 +23,22 @@ export function hasLunchBreak(sessions: SessionWindowResponse[]): boolean {
   const days = sameDay.map((session) => session.opens.split(" ")[0]);
   return new Set(days).size < days.length;
 }
+
+/** Les heures d'un jour ordinaire, en heure locale : « 09:00–11:30, 12:30–15:30 » ; null si inconnues. */
+export function dailyHours(sessions: SessionWindowResponse[]): string | null {
+  const sorted = sortedSessions(sessions);
+  const firstDay =
+    sorted.find((session) => session.opens.startsWith("MON"))?.opens.split(" ")[0] ??
+    sorted[0]?.opens.split(" ")[0];
+  if (firstDay === undefined) {
+    return null;
+  }
+  return sorted
+    .filter((session) => session.opens.startsWith(firstDay))
+    .map((session) => {
+      const [, opens = ""] = session.opens.split(" ");
+      const [, closes = ""] = session.closes.split(" ");
+      return `${opens}–${closes}`;
+    })
+    .join(", ");
+}

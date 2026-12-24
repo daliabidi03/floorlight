@@ -170,7 +170,7 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
     await renderAppAt(`/portfolios/${FAKE_COMPETITION_PORTFOLIO.id}`);
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: FAKE_COMPETITION_PORTFOLIO.name }),
+      await screen.findByRole("heading", { level: 1, name: "Concours de novembre" }),
     ).toBeVisible();
     expect(screen.getByText(/^Portefeuille de concours : il se trade du /)).toBeVisible();
     expect(screen.getByRole("link", { name: "Voir l'Arène" })).toHaveAttribute("href", "/arena");

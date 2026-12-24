@@ -2,6 +2,7 @@ package tn.esprit.floorlight.challenges.domain;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.Set;
 
 /** Les bornes d'un concours (FOR-06, ADR-026). */
 public final class CompetitionRules {
@@ -22,6 +23,11 @@ public final class CompetitionRules {
      * rejoint pas un concours presque fini pour décrocher un rang sur un seul ordre heureux.
      */
     public static final double LATE_ENTRY_SHARE = 0.2;
+
+    /** Concours privés non terminés qu'un même compte peut avoir ouverts (EXT-244). */
+    public static final int MAX_OPEN_PRIVATE = 3;
+    /** Durées proposées pour un concours privé, en jours. */
+    public static final Set<Integer> PRIVATE_DURATIONS_DAYS = Set.of(7, 14, 30);
 
     private CompetitionRules() {}
 }

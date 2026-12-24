@@ -97,7 +97,7 @@ export function GamePlayersPanel() {
   return (
     <Card>
       {/* Champs alignés par le bas : un libellé sur deux lignes (768 px) ne décale plus son champ */}
-      <div className="mb-4 grid gap-4 md:grid-cols-2 md:items-end xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+      <div className="mb-4 grid gap-4 md:grid-cols-2 md:items-end xl:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))_auto]">
         <TextField
           label="Chercher un joueur"
           placeholder="Pseudonyme"
@@ -218,7 +218,7 @@ export function GamePlayersPanel() {
               header: "Actions",
               render: (player) => (
                 <Button
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
                   icon={<Settings2 size={16} aria-hidden="true" />}
                   onClick={() => {

@@ -10,6 +10,7 @@ import type {
   DayActivityResponse,
   ModuleUsageResponseModule,
   PerformanceBucketResponse,
+  StatisticsResponse,
 } from "@/shared/lib/api/generated/core-api";
 
 const COUNT_DIGITS = 0;
@@ -100,4 +101,14 @@ export function distributionTakeaway(buckets: PerformanceBucketResponse[]): stri
     .reduce((sum, bucket) => sum + bucket.clients, 0);
   const atLeastZero = total - below;
   return `Sur ${countOf(total, "client qui a", "clients qui ont")} un portefeuille, ${count(atLeastZero)} ${atLeastZero < 2 ? "est" : "sont"} à 0 % ou plus, ${count(below)} en dessous.`;
+}
+
+/** Aucun client, aucun ordre, aucun rendement : les mêmes zéros ne se répètent pas de carte en carte. */
+export function hasNoActivity(data: StatisticsResponse): boolean {
+  return (
+    data.activeClients.last30Days === 0 &&
+    data.topInstruments.length === 0 &&
+    data.days.every((day) => day.ordersPlaced === 0) &&
+    data.performance.every((bucket) => bucket.clients === 0)
+  );
 }

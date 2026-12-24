@@ -1,15 +1,13 @@
 /**
- * Le bandeau de l'Intelligence Lab (§ 5.A de la demande EXT-235, repris partout par EXT-243) : ce
- * que ses pages sont, et ne sont pas, sur une ligne, sous leur en-tête. Le même texte sur l'Agent IA,
- * Mes analyses et la Structuration.
+ * Ce que les pages de l'Intelligence Lab sont, et ne sont pas (§ 5.A de la demande EXT-235). Dans
+ * l'information de l'en-tête depuis l'audit du 23/12/2026 : la barre d'avertissement, tout en haut,
+ * le dit déjà sur chaque écran.
  */
 export function LabDisclaimer() {
   return (
-    <p className="flex w-full max-w-none flex-wrap items-center gap-x-2 gap-y-1 rounded-field border border-border bg-surface-1 px-4 py-2.5 text-sm text-text-muted">
-      <span className="font-medium text-text">
-        Simulation : capital virtuel, aucune exécution réelle.
-      </span>
-      <span>Aide à la décision et à l'analyse — ne constitue pas un ordre de trading.</span>
-    </p>
+    <span className="mt-2 block">
+      Simulation : capital virtuel, aucune exécution réelle. Aide à la décision et à l'analyse, pas
+      un ordre de trading.
+    </span>
   );
 }

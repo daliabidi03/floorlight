@@ -104,7 +104,8 @@ export function PublicLayout() {
               aria-label="Navigation du site"
               className="ml-auto hidden items-center gap-1 xl:flex"
             >
-              {MENU.map((item, index) => (
+              {/* À propos reste dans le menu d'un petit écran et le pied de page (audit de design) */}
+              {MENU.filter((item) => item.to !== "/about").map((item, index) => (
                 <PublicNavLink key={item.to} item={item} index={index} />
               ))}
             </nav>

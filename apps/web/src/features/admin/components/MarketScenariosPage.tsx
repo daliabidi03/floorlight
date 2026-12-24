@@ -1,7 +1,7 @@
 import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 
-import { formatDateTime, formatNumber } from "@/shared/i18n/format";
+import { formatDateTime, formatNumber, formatPercent } from "@/shared/i18n/format";
 import type { AdminScenarioSummaryResponse } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
@@ -90,6 +90,7 @@ export function MarketScenariosPage() {
         {list.scenarios !== null ? (
           <DataTable<AdminScenarioSummaryResponse>
             caption="Scénarios de marché"
+            hasCardsOnPhone
             rows={list.scenarios}
             getRowId={(scenario) => scenario.code}
             csvFileName="scenarios-de-marche.csv"
@@ -105,24 +106,55 @@ export function MarketScenariosPage() {
                 header: "Scénario",
                 render: (scenario) => (
                   // Le titre seul : le code interne (« crise-2008 ») ne dit rien de plus (EXT-242)
-                  <span className="font-medium">{scenario.title}</span>
+                  <span className="flex min-w-48 flex-col">
+                    <span className="font-medium">{scenario.title}</span>
+                    <span className="text-xs text-text-muted">{scenario.objectiveText}</span>
+                  </span>
                 ),
                 sortValue: (scenario) => scenario.title,
-                csvValue: (scenario) => scenario.title,
+                csvValue: (scenario) => `${scenario.title} : ${scenario.objectiveText}`,
               },
               {
-                key: "objective",
-                header: "Objectif",
-                render: (scenario) => scenario.objectiveText,
-                csvValue: (scenario) => scenario.objectiveText,
+                key: "shock",
+                header: "Choc",
+                render: (scenario) =>
+                  scenario.shockAsset === null || scenario.shockMove === null ? (
+                    <span className="text-text-muted">
+                      {scenario.isHistorical ? "Cours réels" : "Aucune baisse"}
+                    </span>
+                  ) : (
+                    <span className="flex flex-col">
+                      <span className="font-numeric text-loss-text">
+                        {formatPercent(scenario.shockMove, 0)}
+                      </span>
+                      <span className="text-xs text-text-muted">{scenario.shockAsset}</span>
+                    </span>
+                  ),
+                sortValue: (scenario) => scenario.shockMove ?? 0,
+                csvValue: (scenario) => String(scenario.shockMove ?? ""),
               },
               {
                 key: "sessions",
-                header: "Séances",
+                header: "Durée",
                 isNumeric: true,
-                render: (scenario) => formatNumber(scenario.sessionCount, 0),
+                render: (scenario) => (
+                  <span className="whitespace-nowrap">
+                    {formatNumber(scenario.sessionCount, 0)} séances
+                  </span>
+                ),
                 sortValue: (scenario) => scenario.sessionCount,
                 csvValue: (scenario) => String(scenario.sessionCount),
+              },
+              {
+                key: "scope",
+                header: "Portée",
+                render: (scenario) => (
+                  <span className="whitespace-nowrap" title={scenario.assetNames.join(", ")}>
+                    {String(scenario.assetNames.length)}{" "}
+                    {scenario.assetNames.length > 1 ? "actifs" : "actif"}
+                  </span>
+                ),
+                csvValue: (scenario) => scenario.assetNames.join(", "),
               },
               {
                 key: "runs",

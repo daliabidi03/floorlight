@@ -125,6 +125,10 @@ class InstrumentSummary(CamelModel):
         description="Secteur commun d'une action (11 secteurs GICS) ; vide pour les autres classes"
     )
     sector_label: str | None = Field(examples=["Consommation de base"])
+    is_etf: bool = Field(
+        default=False,
+        description="Vrai : un ETF, fonds coté qui suit un indice ; il s'échange comme une action",
+    )
     is_featured: bool = Field(
         description="Instrument du catalogue d'origine, montré dans le bandeau des cotations"
     )
@@ -172,6 +176,13 @@ class CurrencyPairTerms(CamelModel):
 
 class CommodityTerms(CamelModel):
     unit: str = Field(description="Unité de cotation", examples=["baril"])
+
+
+class FundTerms(CamelModel):
+    """Un ETF : ce qu'il suit et qui le gère (EXT-244)."""
+
+    issuer: str = Field(examples=["iShares (BlackRock)"])
+    tracked_index: str = Field(examples=["S&P 500"])
 
 
 class ReferencePriceResponse(CamelModel):
@@ -229,6 +240,7 @@ class InstrumentDetail(InstrumentSummary):
     bond: BondTerms | None
     currency_pair: CurrencyPairTerms | None
     commodity: CommodityTerms | None
+    fund: FundTerms | None = Field(default=None, description="Pour un ETF seulement")
     official_links: list[OfficialLinkResponse] = Field(
         description="Pages officielles de l'émetteur, du contrat, de l'indice, des banques "
         "centrales et de la place, avec leur dernière vérification (vérifiées chaque semaine)"
@@ -308,6 +320,7 @@ def to_instrument_summary(instrument: Instrument) -> InstrumentSummary:
         logo_url=logo_url_of(instrument),
         sector=sector,
         sector_label=None if sector is None else SECTOR_LABELS[sector],
+        is_etf=instrument.is_etf,
         is_featured=instrument.is_featured,
     )
 
@@ -368,6 +381,7 @@ def to_instrument_detail(view: InstrumentView) -> InstrumentDetail:
         commodity=CommodityTerms.model_validate(attributes)
         if asset_class is AssetClass.COMMODITY
         else None,
+        fund=FundTerms.model_validate(attributes) if instrument.is_etf else None,
         official_links=[to_official_link(checked) for checked in view.origin.links],
         link_note=view.origin.link_note,
         history=None if view.origin.history is None else to_history_response(view.origin.history),

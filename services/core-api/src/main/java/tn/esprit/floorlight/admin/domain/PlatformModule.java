@@ -132,6 +132,8 @@ public enum PlatformModule {
                     GAME_PROGRESS_RESET,
                     GAME_LEVEL_PASSED,
                     COURSE_UPDATED,
+                    HOMEWORK_CREATED,
+                    HOMEWORK_ARCHIVED,
                     LESSON_CREATED,
                     LESSON_UPDATED,
                     LESSON_PUBLISHED,

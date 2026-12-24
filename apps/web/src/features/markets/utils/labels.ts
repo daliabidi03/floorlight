@@ -123,3 +123,8 @@ export const SOURCE_LABELS: Record<DataSource, string> = {
   REAL_DELAYED: "Réel différé",
   COMPUTED_FROM_CURVE: "calculé sur la courbe officielle",
 };
+
+/** « ETF » pour un fonds coté (EXT-244), sinon la classe d'actif : « Action », « Devise »… */
+export function instrumentKind(instrument: { assetClass: AssetClass; isEtf?: boolean }): string {
+  return instrument.isEtf === true ? "ETF" : ASSET_CLASS_LABELS[instrument.assetClass].singular;
+}

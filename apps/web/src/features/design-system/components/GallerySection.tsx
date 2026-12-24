@@ -1,16 +1,18 @@
 import { type ReactNode, useId } from "react";
 
 interface GallerySectionProps {
+  /** L'ancre du sommaire. */
+  id: string;
   title: string;
   description: string;
   children: ReactNode;
 }
 
 /** Section de la page /design : un titre, à quoi sert l'élément, puis ses variantes. */
-export function GallerySection({ title, description, children }: GallerySectionProps) {
+export function GallerySection({ id, title, description, children }: GallerySectionProps) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="border-t border-border pt-8">
+    <section id={id} aria-labelledby={titleId} className="scroll-mt-32 border-t border-border pt-8">
       <h2 id={titleId} className="text-xl">
         {title}
       </h2>

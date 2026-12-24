@@ -39,7 +39,7 @@ export function DaliChat({ isFullPage = false }: { isFullPage?: boolean }) {
   // La dernière réponse reste en vue : la conversation descend jusqu'à elle
   useEffect(() => {
     const list = conversation.current;
-    if (list !== null) {
+    if (list !== null && (exchanges.length > 0 || pending !== null)) {
       list.scrollTop = list.scrollHeight;
     }
   }, [exchanges.length, pending]);
@@ -158,7 +158,10 @@ export function DaliChat({ isFullPage = false }: { isFullPage?: boolean }) {
                 setQuestion(event.target.value);
               }}
               placeholder="Votre question"
-              className="min-h-10 min-w-0 flex-1 rounded-field border border-border bg-surface-2 px-3 text-sm text-text"
+              className={classNames(
+                "min-w-0 flex-1 rounded-field border border-border bg-surface-2 px-3 text-text",
+                isFullPage ? "min-h-12 text-base" : "min-h-10 text-sm",
+              )}
             />
             <Button type="submit" disabled={isAsking || isResuming || question.trim() === ""}>
               {isAsking ? "Dali cherche…" : "Demander"}

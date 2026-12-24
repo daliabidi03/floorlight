@@ -12,7 +12,7 @@ import { SessionStateBadge } from "@/features/markets/components/SessionStateBad
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
 import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
-import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import { instrumentKind } from "@/features/markets/utils/labels";
 import { formatAmount } from "@/shared/i18n/currencies";
 import { formatPlainNumber } from "@/shared/i18n/format";
 import type {
@@ -57,6 +57,7 @@ import {
 import { EstimateSources } from "./EstimateSources";
 import { OrderEstimate } from "./OrderEstimate";
 import { ProtectionFields } from "./ProtectionFields";
+import { withChartPrice } from "../utils/chart-order";
 import { RiskLight } from "./RiskLight";
 import { TradingGuideModal } from "./TradingGuideModal";
 
@@ -77,6 +78,8 @@ interface OrderTicketProps {
   defaults: Pick<OrderValues, "portfolioId" | "symbol" | "side">;
   onPortfolioChange: (portfolioId: string) => void;
   onSymbolChange: (symbol: string) => void;
+  /** Cours cliqué sur le graphique (EXT-244) ; `count` distingue deux clics au même cours. */
+  pricePick: { price: string; count: number } | null;
 }
 
 /** Panneau de résultat du ticket : du verre clair, et non un champ grisé qui paraît désactivé. */
@@ -123,6 +126,7 @@ export function OrderTicket({
   defaults,
   onPortfolioChange,
   onSymbolChange,
+  pricePick,
 }: OrderTicketProps) {
   const titleId = useId();
   const notify = useToastStore((state) => state.notify);
@@ -165,6 +169,17 @@ export function OrderTicket({
   const currentEstimate = estimate?.request === requestText ? estimate : null;
   const risk = usePreTradeCheck(isComplete ? riskRequest(values) : null);
   const total = estimatedTotal(currentEstimate?.preview ?? null);
+
+  useEffect(() => {
+    if (pricePick === null) {
+      return;
+    }
+    const picked = withChartPrice(form.getValues("orderType"), pricePick.price);
+    for (const [field, value] of Object.entries(picked)) {
+      form.setValue(field as "limitPrice", value, { shouldDirty: true });
+      form.clearErrors(field as "limitPrice");
+    }
+  }, [pricePick, form]);
 
   useEffect(() => {
     if (requestText === "") {
@@ -220,7 +235,7 @@ export function OrderTicket({
   return (
     <section
       aria-labelledby={titleId}
-      className="rounded-card surface-glass flex flex-col border xl:max-h-[max(21rem,calc(100dvh-23rem))]"
+      className="rounded-card surface-glass flex flex-col border xl:max-h-[max(26rem,calc(100dvh-23rem))]"
     >
       <form
         noValidate
@@ -259,7 +274,7 @@ export function OrderTicket({
                 options={tradable.map((item) => ({
                   value: item.symbol,
                   label: `${item.symbol} · ${item.name}`,
-                  detail: `${ASSET_CLASS_LABELS[item.assetClass].singular} · ${item.currency}`,
+                  detail: `${instrumentKind(item)} · ${item.currency}`,
                 }))}
                 value={field.value}
                 onChange={(next) => {

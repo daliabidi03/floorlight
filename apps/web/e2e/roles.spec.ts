@@ -164,7 +164,7 @@ const JOURNEYS: RoleJourney[] = [
     menu: ADMIN_MENU,
     forbidden: [],
     block: "Utilisateurs actifs",
-    space: "Supervision et usage",
+    space: "Usage par rôle",
     absent: "Progression par parcours",
   },
 ];

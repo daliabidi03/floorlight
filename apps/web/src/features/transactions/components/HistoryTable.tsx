@@ -12,7 +12,7 @@ import type {
 import { classNames } from "@/shared/lib/class-names";
 import { DataBadge } from "@/shared/ui/DataBadge";
 
-import { fees, money } from "../utils/execution-amounts";
+import { fees, money, signedAmount } from "../utils/execution-amounts";
 import { priceProvenanceOf } from "../utils/price-provenance";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
@@ -55,7 +55,7 @@ export function HistoryTable({
       header: "Exécutée le",
       sort: "EXECUTED_AT",
       render: (item) => (
-        <span className="whitespace-nowrap">{formatDateTime(item.executedAt)}</span>
+        <span className="whitespace-nowrap tabular-nums">{formatDateTime(item.executedAt)}</span>
       ),
     },
     { key: "symbol", header: "Instrument", sort: "SYMBOL", render: (item) => item.symbol },
@@ -82,7 +82,9 @@ export function HistoryTable({
       sort: "NOTIONAL",
       isNumeric: true,
       render: (item) => (
-        <span className="whitespace-nowrap">{money(item.notional, item.currency)}</span>
+        <span className="whitespace-nowrap">
+          {signedAmount(item.notional, item.currency, item.side)}
+        </span>
       ),
     },
     {
@@ -101,7 +103,9 @@ export function HistoryTable({
         <>
           <span className="block whitespace-nowrap">{ORDER_TYPE_LABELS[item.orderType]}</span>
           {item.source !== "MANUAL" && (
-            <span className="block text-xs text-text-muted">{SOURCE_LABELS[item.source]}</span>
+            <span className="block max-w-32 text-xs whitespace-normal text-text-muted">
+              {SOURCE_LABELS[item.source]}
+            </span>
           )}
         </>
       ),
@@ -182,7 +186,7 @@ export function HistoryTable({
                         : "none"
                   }
                   className={classNames(
-                    "sticky top-0 z-10 border-b border-border bg-surface-2 px-2.5 py-2 font-medium text-text-muted",
+                    "sticky top-0 z-10 border-b border-border bg-surface-2 px-1.5 py-2 font-medium text-text-muted",
                     column.key === "detail" && "right-0 z-20 border-l",
                     column.isNumeric === true ? "text-right" : "text-left",
                   )}
@@ -224,7 +228,7 @@ export function HistoryTable({
                   key={column.key}
                   className={classNames(
                     // Un tableau dense : l'historique se lit ligne à ligne (EXT-242, B.2)
-                    "px-2.5 py-1 text-text",
+                    "px-1.5 py-1 text-text",
                     column.key === "detail" && "sticky right-0 border-l border-border bg-surface-1",
                     column.isNumeric === true ? "text-right font-numeric" : "text-left",
                   )}

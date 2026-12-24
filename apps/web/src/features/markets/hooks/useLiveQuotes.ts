@@ -27,8 +27,13 @@ function pickQuotes(quotes: Record<string, LiveQuote>, symbols: string): Record<
  * Abonnement aux cotations des instruments (UI-06) : la photo REST de core-api, puis chaque
  * mouvement poussé par WebSocket sur /topic/quotes/<SYMBOLE>, rangés dans le magasin des
  * cotations. Ne lit aucune cotation : le composant ne se redessine pas quand elles changent.
+ * `withSnapshot: false` quand l'écran tient déjà les valeurs d'une autre lecture : la photo ferait
+ * une requête de plus pour les mêmes chiffres (budget de requêtes, ADR-094).
  */
-export function useQuoteSubscriptions(symbols: string[]): { isLoading: boolean } {
+export function useQuoteSubscriptions(
+  symbols: string[],
+  { withSnapshot = true }: { withSnapshot?: boolean } = {},
+): { isLoading: boolean } {
   const subscriptionKey = [...symbols].sort().join(",");
   const applyQuotes = useQuoteStore((state) => state.applyQuotes);
   // La photo des seuls instruments suivis (plus de 1 000 au catalogue, ADR-016) ; ensuite, le
@@ -36,7 +41,7 @@ export function useQuoteSubscriptions(symbols: string[]): { isLoading: boolean }
   const requested = subscriptionKey === "" ? [] : subscriptionKey.split(",");
   const snapshot = useListQuotes(
     { symbol: requested.slice(0, MAX_SNAPSHOT_SYMBOLS) },
-    { query: { staleTime: Infinity, enabled: requested.length > 0 } },
+    { query: { staleTime: Infinity, enabled: withSnapshot && requested.length > 0 } },
   );
 
   useEffect(() => {

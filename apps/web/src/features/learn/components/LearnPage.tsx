@@ -7,8 +7,14 @@ import { usePublicAcademy } from "../hooks/usePublicAcademy";
 import { CourseOverview } from "./CourseOverview";
 import { GlossaryBrowser } from "./GlossaryBrowser";
 import { SampleLessonCard } from "./SampleLessonCard";
+import { SectionNav } from "@/shared/ui/SectionNav";
 import { PageHeader } from "@/shared/ui/PageHeader";
 
+const SECTIONS = [
+  { id: "parcours", title: "Les parcours" },
+  { id: "lecon-exemple", title: "Une leçon d'exemple" },
+  { id: "glossaire", title: "Le glossaire" },
+] as const;
 const SKELETON_COURSES = 3;
 
 /**
@@ -27,6 +33,8 @@ export function LearnPage() {
         // Un visiteur trouve l'inscription dans la barre et en bas de page (EXT-98)
         actions={isSignedIn ? <ButtonLink to="/academy">Ouvrir l'Académie</ButtonLink> : undefined}
       />
+
+      <SectionNav label="Sommaire d'Apprendre" sections={SECTIONS} topClassName="top-16" />
 
       <section aria-labelledby="parcours" className="flex flex-col gap-6">
         <div className="flex max-w-3xl flex-col gap-2">

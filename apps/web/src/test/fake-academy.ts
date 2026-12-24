@@ -103,6 +103,7 @@ export function academyHandlers(
   progress: LearningProgressResponse = fakeProgress(),
 ): Record<string, FakeHandler> {
   const handlers: Record<string, FakeHandler> = {
+    "GET /api/v1/homework": () => jsonResponse(200, { homework: [] }),
     "GET /api/v1/courses": () => jsonResponse(200, FAKE_COURSES),
     "GET /api/v1/me/learning-progress": () => jsonResponse(200, progress),
   };

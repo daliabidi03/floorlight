@@ -41,7 +41,7 @@ describe("registre des places dans l'administration (EXT-66)", () => {
     expect(await screen.findByText("2 places au registre, dont 1 au public.")).toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Registre des places" });
     expect(within(table).getByText("Amman Stock Exchange").closest("tr")).toHaveTextContent(
-      "Non, aucune donnée",
+      /Horaires non connus.*Non$/,
     );
     expect(within(table).getByText("Euronext Paris").closest("tr")).toHaveTextContent("Oui");
   });

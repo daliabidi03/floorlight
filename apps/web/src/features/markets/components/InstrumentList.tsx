@@ -19,7 +19,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import type { LiveQuote } from "../api/quote-store";
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { ariaSortOf, type CatalogueSort } from "../utils/catalogue-query";
-import { ASSET_CLASS_LABELS } from "../utils/labels";
+import { instrumentKind } from "../utils/labels";
 import { quoteFreshness } from "../utils/quote-freshness";
 import { instrumentTransitionName } from "../utils/view-transition";
 import { LivePrice } from "./LivePrice";
@@ -134,7 +134,7 @@ const InstrumentRow = memo(function InstrumentRow({
           logoUrl={instrument.logoUrl}
           name={instrument.name}
           symbol={instrument.symbol}
-          size="inline"
+          size="row"
           isPaced
         />
         {/* Sur une ligne dès que la liste a la place : le nom, puis le symbole */}
@@ -206,7 +206,7 @@ const InstrumentRow = memo(function InstrumentRow({
         )}
       </span>
       <span role="cell" className="hidden min-w-0 truncate text-sm text-text-muted @[60rem]:block">
-        {instrument.sectorLabel ?? ASSET_CLASS_LABELS[instrument.assetClass].singular}
+        {instrument.sectorLabel ?? instrumentKind(instrument)}
       </span>
     </>
   );

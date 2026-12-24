@@ -12,6 +12,7 @@ import { CardHint } from "@/shared/ui/CardHint";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { SelectField } from "@/shared/ui/SelectField";
 
+import { SEVERITY_LABELS } from "../../utils/analyses";
 import { millionsIn } from "../../utils/bank-format";
 import { yearSpan } from "../../utils/stress-results";
 import { finalAndWorst, lossBreakdown, marginToThreshold } from "../../utils/terminal";
@@ -88,6 +89,9 @@ export function VerdictPanel({
               Verdict du stress test
             </h2>
             <p className="text-sm text-text-muted [overflow-wrap:anywhere]">{bank.bankName}</p>
+            <p className="text-sm text-text [overflow-wrap:anywhere]">
+              {run.scenarioName} · niveau {SEVERITY_LABELS[run.severity].toLowerCase()}
+            </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">

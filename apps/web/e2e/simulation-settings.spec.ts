@@ -397,6 +397,10 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     ).toBeVisible();
     await client.goto(`/transactions?portfolio=${portfolioId}`);
     const table = client.getByRole("table", { name: "Historique des transactions" });
+    // La provenance de chaque prix est une colonne à la demande (EXT-244)
+    await client.getByRole("button", { name: /^Colonnes/ }).click();
+    await client.getByRole("checkbox", { name: "Source du prix" }).check();
+    await client.keyboard.press("Escape");
     await expect(table.getByRole("columnheader", { name: "Source du prix" })).toBeVisible();
     await expect(table.getByText("Simulé", { exact: true })).toBeVisible();
     await expect(table.getByText("Réel différé", { exact: true })).toBeVisible();

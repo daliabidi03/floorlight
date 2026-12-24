@@ -42,7 +42,7 @@ export function IndexTile({
         )}
       </div>
       {/* Jamais coupée : la valeur garde sa taille où quatre tuiles tiennent sur une ligne (EXT-243) */}
-      <p className="font-numeric text-base leading-tight font-medium text-text @[32rem]:text-lg @[42rem]:text-xl">
+      <p className="font-numeric text-base leading-tight font-medium text-text @[42rem]:text-xl">
         {value === null ? "—" : formatNumber(value)}
         <span className="ml-1 text-xs text-text-muted">pts</span>
       </p>

@@ -1,48 +1,31 @@
 import { render, screen } from "@testing-library/react";
+import { Bell } from "lucide-react";
 import { describe, expect, it } from "vitest";
-
-import { ARCHIVE_IMAGES } from "@/shared/lib/archive-images";
 
 import { EmptyState } from "./EmptyState";
 
-describe("état vide (EXT-64)", () => {
-  it("montre une petite image réelle plutôt qu'une icône décorative", () => {
-    // Une adresse sans image de page : un registre ouvert
-    window.history.pushState({}, "", "/adresse-sans-image");
+describe("état vide (EXT-64, audit du 23/12/2026)", () => {
+  it("montre une petite icône décorative, la cause et l'action suivante, sans photographie", () => {
     const { container } = render(
-      <EmptyState title="Aucun ordre" description="Passez votre premier ordre depuis Trader." />,
-    );
-
-    const image = screen.getByRole("img", { name: ARCHIVE_IMAGES.registre.alt });
-    expect(image).toHaveAttribute("src", "/images/archives/registre-192.webp");
-    expect(image).toHaveAttribute("loading", "lazy");
-    expect(container.querySelector("svg")).toBeNull();
-    window.history.pushState({}, "", "/");
-  });
-
-  it("prend par défaut l'image de la page ouverte (EXT-108)", () => {
-    window.history.pushState({}, "", "/notifications");
-    render(<EmptyState title="Aucune notification" description="Elles arriveront ici." />);
-
-    expect(screen.getByRole("img", { name: ARCHIVE_IMAGES.telescripteur.alt })).toHaveAttribute(
-      "src",
-      "/images/archives/telescripteur-192.webp",
-    );
-    window.history.pushState({}, "", "/");
-  });
-
-  it("prend l'image choisie pour son sujet, même en version compacte", () => {
-    render(
       <EmptyState
-        title="Aucun stress test"
-        description="Lancez-en un depuis Stress testing."
-        image="chambre-forte-1967"
-        isCompact
+        title="Aucun ordre"
+        description="Passez votre premier ordre depuis Trader."
+        action={<a href="/trade">Passer un ordre</a>}
       />,
     );
 
-    expect(
-      screen.getByRole("img", { name: ARCHIVE_IMAGES["chambre-forte-1967"].alt }),
-    ).toHaveAttribute("width", "40");
+    expect(screen.getByText("Aucun ordre")).toBeVisible();
+    expect(screen.getByText("Passez votre premier ordre depuis Trader.")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Passer un ordre" })).toBeVisible();
+    expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("prend l'icône de son sujet, même en version compacte", () => {
+    const { container } = render(
+      <EmptyState title="Aucune notification" description="À venir." icon={Bell} isCompact />,
+    );
+
+    expect(container.querySelector("svg")).toHaveClass("lucide-bell");
   });
 });

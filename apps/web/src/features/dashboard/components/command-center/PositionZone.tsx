@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 
+import { portfolioName } from "@/features/portfolios/utils/portfolio-label";
 import { rayColorOf } from "@/features/portfolios/utils/asset-class-rays";
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import type {
@@ -189,7 +190,7 @@ export function PositionZone({
   return (
     <section
       aria-labelledby="zone-position"
-      className="flex min-w-0 flex-col gap-1.5 rounded-card border border-border bg-surface-2 px-5 pt-3 pb-3 lg:col-span-4"
+      className="flex min-w-0 flex-col gap-1.5 rounded-card border border-border bg-surface-2 px-5 pt-3 pb-3 lg:col-span-7"
     >
       <ZoneHeading id="zone-position" title="Votre position">
         {active !== null && (
@@ -210,7 +211,7 @@ export function PositionZone({
             }}
             options={position.portfolios.map((choice) => ({
               value: choice.id,
-              label: choice.name,
+              label: portfolioName(choice.name),
             }))}
           />
         </div>

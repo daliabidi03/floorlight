@@ -4,7 +4,7 @@ Un changement de catalogue (nouvelle migration) met ces chiffres à jour, ici se
 """
 
 # 23 indices principaux ajoutés par la migration 0046 (ADR-043), 26 auparavant
-COUNT_BY_CLASS = {"EQUITY": 956, "BOND": 31, "COMMODITY": 25, "FOREX": 44, "INDEX": 49}
+COUNT_BY_CLASS = {"EQUITY": 964, "BOND": 31, "COMMODITY": 25, "FOREX": 44, "INDEX": 49}
 CATALOGUE_SIZE = sum(COUNT_BY_CLASS.values())
 # Places à l'écran, par région (migration 0026, MARKET_ORDER)
 MARKET_CODES = [

@@ -20,7 +20,6 @@ export function StatesGallery() {
         <Skeleton className="h-24 w-full" />
       </div>
       <EmptyState
-        image="monnaies-romaines"
         title="Aucune position ouverte"
         description="Vous n'avez encore rien acheté dans ce portefeuille. Passez un premier ordre pour commencer."
         action={<Button size="sm">Passer un ordre</Button>}

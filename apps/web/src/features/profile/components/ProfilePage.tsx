@@ -22,15 +22,15 @@ import { TwoFactorCard } from "./TwoFactorCard";
 /** Les sections de la page, dans l'ordre : leurs ancres servent aux liens (« /profile#securite »). */
 const SECTIONS = [
   { id: "identite", title: "Identité" },
-  { id: "droits", title: "Mes droits" },
   { id: "securite", title: "Sécurité" },
   { id: "preferences", title: "Préférences" },
   { id: "donnees", title: "Données" },
+  { id: "droits", title: "Mes droits" },
 ] as const;
 
 /**
  * Mon profil (EXT-08, EXT-102, NFR-04, SEC-01, SEC-05) : la photo et l'identité, les résultats en
- * un coup d'œil, puis cinq sections (identité, mes droits, sécurité, préférences, données), chacune
+ * un coup d'œil, puis cinq sections (identité, sécurité, préférences, données, mes droits), chacune
  * avec son ancre.
  */
 export function ProfilePage() {
@@ -64,9 +64,6 @@ export function ProfilePage() {
             <AccountCard account={account} />
             <EmailChangeCard currentEmail={account.email} />
           </ProfileSection>
-          <ProfileSection id="droits" title="Mes droits">
-            <MyRightsCard />
-          </ProfileSection>
           <ProfileSection id="securite" title="Sécurité">
             <ChangePasswordCard />
             <TwoFactorCard account={account} />
@@ -79,6 +76,9 @@ export function ProfilePage() {
           </ProfileSection>
           <ProfileSection id="donnees" title="Données">
             <PersonalDataCard account={account} />
+          </ProfileSection>
+          <ProfileSection id="droits" title="Mes droits">
+            <MyRightsCard />
           </ProfileSection>
         </>
       )}

@@ -599,3 +599,16 @@ Il remplace, pour l'application connectée seulement, les couleurs du § 3 et ce
 - **Signature** : un fin trait émeraude marque l'entrée active du menu ; l'Horloge des places et le Radar sont des composants communs.
 - **Pas d'image décorative** sur une page de travail (ADR-110 A2.4) ; la partie publique garde les siennes.
 - **Dates** : tout champ de date s'écrit « jj/mm/aaaa » (`DateField`), quelle que soit la langue du navigateur.
+
+## Audit de direction artistique (EXT-244, ADR-111, 23/12/2026)
+
+Cette partie prime sur les valeurs plus anciennes de ce document.
+
+- **Couleurs** : menthe pour l'action, laiton pour la signature, bleu pour l'information. Valeurs dans `styles/tokens.css` et `styles/terminal.css`. Dégradés seulement sur les surfaces d'accueil.
+- **Typographie** : Bodoni pour les grands titres publics ; Atkinson Hyperlegible pour les commandes, formulaires et textes de travail ; chiffres en Atkinson Hyperlegible Mono. Titre d'application 26 px, texte 14 à 15 px, métadonnées 12 px.
+- **Rayons** : 6 px pour les commandes, 10 à 12 px pour les panneaux. Ombres prononcées réservées aux menus et dialogues.
+- **Tableaux** : `TableToolbar`, recherche large, filtres, puis outils secondaires groupés. L'objet, son état et son action d'abord.
+- **États vides** : petite icône, cause, action suivante. Aucune photographie dans les espaces de travail.
+- **Mouvement** : 140, 180 et 220 ms. Révélations au défilement sur la partie publique seulement.
+- **Accueil** : le risque avant l'achat ouvre la page, puis les 19 banques tunisiennes. Une section sans contenu à lire n'a pas sa place.
+- **Graphique du Trader** : un clic donne un cours au ticket ; il n'envoie rien (ADR-113). Achat en tirets, vente en pointillés.

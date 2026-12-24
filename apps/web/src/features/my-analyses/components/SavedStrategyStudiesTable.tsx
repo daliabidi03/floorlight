@@ -37,7 +37,6 @@ export function SavedStrategyStudiesTable({ studies }: { studies: StudySummaryRe
       emptyState={
         <EmptyState
           isCompact
-          image="joueurs-d-echecs"
           title="Aucun test de robustesse"
           description="Après un backtest, demandez si le résultat tient : le test se retrouve ici."
           action={

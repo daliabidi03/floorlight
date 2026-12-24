@@ -1,8 +1,8 @@
 /*
  * Le registre « Didone » de la partie publique (EXT-88, ADR-064), né sur l'accueil (ADR-063) :
  * plâtre, papiers, encre presque noire, l'or du logo rationné ; Bodoni Moda pour les titres et les
- * grands chiffres, Inter pour le texte courant (ses pleins et déliés se lisaient mal en petit) ; des filets,
- * aucun arrondi, aucune ombre, aucun dégradé. Tout vaut sous html[data-space="public"], posé avant
+ * grands chiffres, Atkinson Hyperlegible pour le texte courant (ses pleins et déliés se lisaient mal en petit) ; des filets,
+ * petits arrondis, aucune ombre, aucun dégradé. Tout vaut sous html[data-space="public"], posé avant
  * le premier affichage (public/space-init.js) et confirmé par le cadre des pages publiques. Les
  * jetons du site (fond, texte, accent, polices, rayons) sont dans tokens.css ; ici, les nuances et
  * les pièces propres au registre, partagées par l'accueil et les autres pages publiques.
@@ -11,18 +11,18 @@
 /* --- Couleurs et polices --------------------------------------------------------------------- */
 
 html[data-space="public"] {
-  --d-ground: #f7f7f4;
-  --d-paper: #f1f1ed;
-  --d-paper-2: #e4e5e0;
+  --d-ground: #f7f4ec;
+  --d-paper: #fffdf8;
+  --d-paper-2: #efece3;
   /* Teinte claire tirée de l'accent du logo, pour les bandes (le rose de la référence est retiré) */
   --d-band: #efe7d3;
-  --d-ink: #070707;
-  --d-ink-muted: #5c5c56;
+  --d-ink: #182523;
+  --d-ink-muted: #4f625b;
   /* Bandeaux posés sur la photo : plus foncés que le texte gris, lisibles sur ses parties claires */
   --d-strap: #2b2b27;
   --d-sage: #b7baa9;
   /* La dalle allumée du logo (--gold du thème clair) : 5,4:1 sur le plâtre, 4,7:1 sur la bande */
-  --d-accent: #806014;
+  --d-accent: #765617;
   --d-on-accent: #ffffff;
   /* L'accent posé sur la photo : la nuance plus profonde du même or (--gold-strong), 3:1 au moins */
   --d-accent-deep: #6e5210;
@@ -102,7 +102,7 @@ html[data-home] .site-footer > div {
     .d-faq__aside,
     .d-zone__name
   ),
-/* Inter n'a pas d'italique dans le site : un mot en italique prend celle de Bodoni Moda */
+/* Atkinson n'a pas d'italique dans le site : un mot en italique prend celle de Bodoni Moda */
 html[data-space="public"] :is(em, i) {
   font-family: var(--d-serif);
 }
@@ -154,21 +154,22 @@ html[data-space="public"] :is(em, i) {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* Le seul bouton dans l'accent de la page */
+/* Le bouton principal : l'action est verte, le laiton reste à la signature */
 .d-button {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
   padding: 0 1.4rem;
-  background: var(--d-accent);
-  color: var(--d-on-accent);
+  border-radius: var(--radius-field);
+  background: var(--button-primary);
+  color: var(--button-primary-text);
   font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.02em;
 }
 
 .d-button:hover {
-  background: color-mix(in oklab, var(--d-accent) 86%, var(--d-ink));
+  background: color-mix(in oklab, var(--button-primary) 86%, var(--d-ink));
 }
 
 .d-link {
@@ -248,11 +249,6 @@ html[data-space="public"] .auth-panel .page-header h1 {
 /* Devant la vidéo, la vignette de la page n'ajoute rien : la ligne d'objectif reste, sans elle */
 .auth-panel .page-header .archive-image {
   display: none;
-}
-
-/* Aucun arrondi dans le registre public : pastilles, filtres et puces aussi (EXT-88) */
-html[data-space="public"] .rounded-full {
-  border-radius: 0;
 }
 
 /* Le bandeau « En pleine lumière » du pied de page (EXT-92) : sur l'accueil, sa photo glisse un peu

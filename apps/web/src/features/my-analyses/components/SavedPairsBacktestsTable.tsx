@@ -37,7 +37,6 @@ export function SavedPairsBacktestsTable({
       emptyState={
         <EmptyState
           isCompact
-          image="joueurs-d-echecs"
           title="Aucun backtest de paires"
           description="Testez deux instruments proches dans les stratégies avancées de l'Académie : le résultat se rangera ici."
           action={

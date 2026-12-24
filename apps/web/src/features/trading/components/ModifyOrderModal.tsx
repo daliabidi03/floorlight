@@ -23,15 +23,32 @@ interface ModifyValues {
  * Modifier un ordre en attente (TRD-01) : nouvelle quantité totale, nouveaux cours. Refusé si
  * l'ordre a changé entre-temps (exécution partielle) : la version lue est envoyée.
  */
-export function ModifyOrderModal({ order }: { order: OrderResponse }) {
-  const [isOpen, setIsOpen] = useState(false);
+export function ModifyOrderModal({
+  order,
+  movedTo,
+  onClose,
+}: {
+  order: OrderResponse;
+  /** Cours choisi d'un clic sur le graphique (EXT-244) : la fenêtre s'ouvre déjà remplie. */
+  movedTo?: string;
+  onClose?: () => void;
+}) {
+  const [isOpen, setIsOpenState] = useState(movedTo !== undefined);
+  const setIsOpen = (next: boolean) => {
+    setIsOpenState(next);
+    if (!next) {
+      onClose?.();
+    }
+  };
+  const moved = movedTo?.replace(".", ",");
   const modify = useModifyOrderAction();
   const notify = useToastStore((state) => state.notify);
   const form = useForm<ModifyValues>({
     defaultValues: {
       quantity: order.quantity,
-      limitPrice: order.limitPrice ?? "",
-      stopPrice: order.stopPrice ?? "",
+      limitPrice: order.limitPrice === null ? "" : (moved ?? order.limitPrice),
+      stopPrice:
+        order.limitPrice === null ? (moved ?? order.stopPrice ?? "") : (order.stopPrice ?? ""),
     },
   });
   const isStopEditable = order.stopPrice !== null && !order.isStopTriggered;
@@ -74,16 +91,20 @@ export function ModifyOrderModal({ order }: { order: OrderResponse }) {
       }}
       title={`Modifier l'ordre ${order.symbol}`}
       description="La quantité est le total de l'ordre, déjà exécuté compris."
-      trigger={
-        <Button
-          variant="secondary"
-          size="sm"
-          icon={<Pencil size={16} aria-hidden="true" />}
-          aria-label={`Modifier l'ordre ${order.symbol}`}
-        >
-          <span className="sr-only">Modifier</span>
-        </Button>
-      }
+      {...(movedTo === undefined
+        ? {
+            trigger: (
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Pencil size={16} aria-hidden="true" />}
+                aria-label={`Modifier l'ordre ${order.symbol}`}
+              >
+                <span className="sr-only">Modifier</span>
+              </Button>
+            ),
+          }
+        : {})}
     >
       <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
         <TextField

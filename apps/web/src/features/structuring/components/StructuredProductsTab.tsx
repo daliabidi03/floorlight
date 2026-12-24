@@ -18,13 +18,15 @@ export function StructuredProductsTab() {
     // Paramètres à gauche, résultat à droite (EXT-235) ; empilés sous 1 280 px
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
       <div className="flex min-w-0 flex-col gap-6 xl:col-span-5">
-        <Notice tone="info" title="Simulation éducative — pas un conseil en investissement" />
         <Card isPanel title="Paramètres du produit" headingLevel={2}>
           <StructuredProductForm isValuing={valuation.isValuing} onValue={valuation.value} />
         </Card>
+        <p className="text-xs text-text-muted">
+          Simulation éducative — pas un conseil en investissement
+        </p>
       </div>
       <div className="flex min-w-0 flex-col gap-6 xl:col-span-7">
-        <p role="status" className="min-h-5 text-sm text-text-muted">
+        <p role="status" className="text-sm text-text-muted empty:hidden">
           {valuation.isValuing ? "Calcul en cours…" : ""}
         </p>
         {valuation.problem !== null && <ErrorState message={valuation.problem.detail} />}

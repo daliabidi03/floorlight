@@ -24,11 +24,9 @@ import { EffectPreview } from "./EffectPreview";
 const MODES: MarketMode[] = ["SIMULATED", "HISTORICAL_REPLAY", "REAL_DELAYED"];
 
 const MODE_DESCRIPTIONS: Record<MarketMode, string> = {
-  SIMULATED: "Prix produits par les modèles (GBM, Merton, Vasicek), au rythme des séances.",
-  HISTORICAL_REPLAY:
-    "Les journées réelles rejouées en accéléré depuis une date. Ouverture, extrêmes et clôture réels.",
-  REAL_DELAYED:
-    "Cours réels différés (Yahoo Finance, BCT). Obligations calculées sur les courbes officielles ; BTA et TUNINDEX simulés. Une source muette repasse au Simulé.",
+  SIMULATED: "Prix des modèles, au rythme des séances.",
+  HISTORICAL_REPLAY: "Vraies journées passées, en accéléré.",
+  REAL_DELAYED: "Vrais cours publics, un peu en retard.",
 };
 
 /** Les bornes de la vitesse viennent du serveur : le formulaire refuse ce qu'il refuserait. */

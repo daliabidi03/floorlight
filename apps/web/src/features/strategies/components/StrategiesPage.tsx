@@ -93,6 +93,7 @@ export function StrategiesPage() {
               Comparez des stratégies sur l'historique d'un actif, frais compris : un{" "}
               <TermLabel label="backtest" code="backtest" /> rejoue chaque séance avec les seuls
               cours connus ce jour-là.
+              <LabDisclaimer />
             </>
           }
           actions={
@@ -117,8 +118,6 @@ export function StrategiesPage() {
             </>
           }
         />
-        {/* Le bandeau commun de l'Intelligence Lab (EXT-243, jury) */}
-        <LabDisclaimer />
         {/* L'espace de travail (EXT-232, EXT-236 ; composition de l'image 1, EXT-236-R2) : la
             configuration à gauche, collante, qui défile dans son cadre ; les résultats au centre,
             qui dominent (courbe, chiffres, onglets d'analyse) ; le journal de stratégie et la

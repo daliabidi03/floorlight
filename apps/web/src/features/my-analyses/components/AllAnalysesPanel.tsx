@@ -234,6 +234,7 @@ export function AllAnalysesPanel({
           { header: "Type", value: (entry) => ANALYSIS_TYPES[entry.type] },
           { header: "Instrument", value: (entry) => entry.instrument ?? "" },
           { header: "Statut", value: (entry) => ANALYSIS_STATUSES[entry.status] },
+          { header: "Résultat", value: (entry) => entry.result ?? "" },
         ]}
         emptyState={
           isFiltered ? (
@@ -316,9 +317,10 @@ export function AllAnalysesPanel({
                       {ANALYSIS_STATUSES[entry.status]}
                     </span>
                   </span>
-                  {entry.isSynthetic && (
-                    <span>
-                      <DataBadge kind="synthetic" />
+                  {(typeof entry.result === "string" || entry.isSynthetic) && (
+                    <span className="flex w-0 min-w-full flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text">
+                      {entry.result}
+                      {entry.isSynthetic && <DataBadge kind="synthetic" />}
                     </span>
                   )}
                   {entry.detail !== null && entry.status !== "DONE" && (

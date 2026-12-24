@@ -22,6 +22,7 @@ async function openCommandCenter(
   account: typeof TRADER,
   handler: FakeHandler,
   roleHandlers: Record<string, FakeHandler> = {},
+  path = "/dashboard",
 ) {
   stubPlatform({
     ...sessionHandlers(account),
@@ -30,7 +31,7 @@ async function openCommandCenter(
     ...roleHandlers,
     [ROUTE]: handler,
   });
-  await renderAppAt("/dashboard");
+  await renderAppAt(path);
 }
 
 describe("Financial Command Center (EXT-243, partie B)", () => {
@@ -38,7 +39,7 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("répond aux cinq questions : marchés, capital, attention, exploration, prochaine étape", async () => {
+  it("montre trois blocs, dans l'ordre de la décision : capital, prochaine étape, marchés", async () => {
     await openCommandCenter(TRADER, () => jsonResponse(200, fakeCommandCenter()));
 
     const pulse = await screen.findByRole("region", { name: "Pouls des marchés" });
@@ -51,7 +52,26 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
     expect(within(position).getByText(/100\s290/)).toBeInTheDocument();
     expect(within(position).getByText("VaR 95 % · 1 j")).toBeInTheDocument();
 
-    const radar = screen.getByRole("region", { name: "Radar" });
+    const next = screen.getByRole("region", { name: "Votre prochaine étape" });
+    expect(within(next).getAllByRole("link")[0]).toHaveTextContent("Reprendre la leçon");
+
+    expect(
+      screen.getAllByRole("region").map((zone) => zone.getAttribute("aria-labelledby")),
+    ).toEqual(expect.arrayContaining(["zone-position", "zone-next"]));
+    expect(position.compareDocumentPosition(pulse) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Radar" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Espace d'intelligence" })).toBeNull();
+  });
+
+  it("garde le Radar et l'espace d'intelligence dans la vue détaillée", async () => {
+    await openCommandCenter(
+      TRADER,
+      () => jsonResponse(200, fakeCommandCenter()),
+      {},
+      "/dashboard?vue=detail",
+    );
+
+    const radar = await screen.findByRole("region", { name: "Radar" });
     expect(
       within(radar).getByText("HP Inc. +11,49 %, plus forte hausse du jour"),
     ).toBeInTheDocument();
@@ -59,9 +79,6 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
       "href",
       "/notifications",
     );
-
-    const next = screen.getByRole("region", { name: "Votre prochaine étape" });
-    expect(within(next).getAllByRole("link")[0]).toHaveTextContent("Reprendre la leçon");
 
     const intelligence = screen.getByRole("region", { name: "Espace d'intelligence" });
     // Sans analyse encore, chaque aperçu est un exemple, et le dit
@@ -93,7 +110,12 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
         },
       }),
     ];
-    await openCommandCenter(TRADER, () => jsonResponse(200, fakeCommandCenter({ radar })));
+    await openCommandCenter(
+      TRADER,
+      () => jsonResponse(200, fakeCommandCenter({ radar })),
+      {},
+      "/dashboard?vue=detail",
+    );
 
     const panel = await screen.findByRole("region", { name: "Radar" });
     expect(within(panel).getByText(title, { selector: "cite[data-external-title]" })).toBeVisible();
@@ -120,21 +142,24 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
     expect(screen.queryByRole("region", { name: "Votre position" })).toBeNull();
   });
 
-  it("l'espace propre au rôle reste replié : rien n'en est lu avant l'ouverture (8 requêtes au plus)", async () => {
-    const stressTests = vi.fn<FakeHandler>(() => jsonResponse(200, []));
+  it("l'analyste lit ses stress tests avant les marchés ; la suite n'est lue qu'à l'ouverture", async () => {
+    const comparison = vi.fn<FakeHandler>(() => jsonResponse(200, null));
     await openCommandCenter(
       ANALYST,
       () => jsonResponse(200, fakeCommandCenter({ position: null, nextSteps: [] })),
-      { "GET /api/v1/risk-lab/stress-tests": stressTests },
+      {
+        "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, []),
+        "GET /api/v1/risk-lab/scenarios": comparison,
+      },
     );
 
-    expect(await screen.findByRole("region", { name: "Radar" })).toBeInTheDocument();
-    const space = screen.getByRole("button", { name: "Vos stress tests" });
-    expect(stressTests).not.toHaveBeenCalled();
+    const strip = await screen.findByRole("navigation", { name: "Vos analyses en bref" });
+    expect(await within(strip).findByText("Aucun stress test lancé.")).toBeInTheDocument();
+    expect(comparison).not.toHaveBeenCalled();
 
-    await userEvent.click(space);
+    await userEvent.click(screen.getByRole("button", { name: "Vos stress tests" }));
     await waitFor(() => {
-      expect(stressTests).toHaveBeenCalled();
+      expect(comparison).toHaveBeenCalled();
     });
   });
 });

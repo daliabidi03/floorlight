@@ -1,7 +1,6 @@
 import { Outlet, useLocation } from "react-router";
 
 import { SessionPending } from "@/features/auth/components/SessionPending";
-import { DaliPageButton } from "@/features/dali/components/DaliPageButton";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { TickerBand } from "@/features/markets/components/TickerBand";
 import { GuidedTour } from "@/features/tour/components/GuidedTour";
@@ -12,7 +11,6 @@ import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
 import { TERMINAL_SHELL, useSpace, useTerminalShell } from "@/shared/lib/space";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
-import { PageAssistantContext } from "@/shared/ui/page-assistant";
 import { PageSectionContext } from "@/shared/ui/page-section";
 import { ReadingProgress } from "@/shared/ui/motion/ReadingProgress";
 
@@ -24,6 +22,9 @@ import { PageTransition } from "./PageTransition";
 import { LiveDisclaimerBanner } from "./LiveDisclaimerBanner";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
+
+/** Les écrans où l'on suit des prix : la bande des cotations n'est que là (audit du 23/12/2026). */
+const TICKER_PATHS = ["/dashboard", "/markets", "/trade", "/portfolios", "/transactions"];
 
 /** Un téléphone : la navigation passe en bas de l'écran (docs/02 §7). */
 const PHONE_QUERY = "(max-width: 767px)";
@@ -48,7 +49,9 @@ export function AppShell() {
   // La fin d'un stress test, même après avoir quitté sa page (EXT-175)
   useStressJobNotices(hasPermission("stress_test:run"));
   // La rubrique de la page ouverte, la même que l'emplacement de la barre du haut (EXT-242, B.3)
-  const steps = screenLocation(useLocation().pathname, (path) => canOpen(path, hasPermission));
+  const { pathname } = useLocation();
+  const hasTicker = TICKER_PATHS.some((path) => pathname.startsWith(path));
+  const steps = screenLocation(pathname, (path) => canOpen(path, hasPermission));
   const section = steps.length > 1 ? (steps[0]?.label ?? null) : null;
   // Sans le profil, les permissions sont inconnues : navigation, bandeau et horloge apparaîtraient
   // après coup et feraient tout bouger. Le cadre attend la première réponse du profil, et seulement
@@ -80,7 +83,12 @@ export function AppShell() {
           <DisclaimerBanner status={null} />
         )}
         <TopBar />
-        {hasPermission("market:read") && <TickerBand />}
+        {/* Ailleurs, la hauteur va à l'état et à l'action ; sur téléphone, à Marchés seulement */}
+        {hasPermission("market:read") && hasTicker && (
+          <div className={pathname.startsWith("/markets") ? undefined : "max-md:hidden"}>
+            <TickerBand />
+          </div>
+        )}
         {/* isolate : la grille de terminal reste derrière le contenu, sans passer devant le texte */}
         <main
           id="main-content"
@@ -93,13 +101,10 @@ export function AppShell() {
           <div className="mx-auto w-full max-w-[1360px]">
             <GlassSurface>
               <PageTransition>
-                {/* Chaque en-tête de page ouvre Dali sur cette page (EXT-119) */}
-                <PageAssistantContext.Provider value={<DaliPageButton />}>
-                  {/* La rubrique de la page en sur-titre de son en-tête (EXT-242, B.3) */}
-                  <PageSectionContext.Provider value={section}>
-                    <Outlet />
-                  </PageSectionContext.Provider>
-                </PageAssistantContext.Provider>
+                {/* La rubrique de la page en sur-titre de son en-tête (EXT-242, B.3) */}
+                <PageSectionContext.Provider value={section}>
+                  <Outlet />
+                </PageSectionContext.Provider>
               </PageTransition>
             </GlassSurface>
           </div>

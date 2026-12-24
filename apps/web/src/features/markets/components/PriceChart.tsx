@@ -8,6 +8,7 @@ import {
   type ISeriesApi,
   type ISeriesMarkersPluginApi,
   LineSeries,
+  type MouseEventParams,
   type Time,
   type UTCTimestamp,
 } from "lightweight-charts";
@@ -33,6 +34,7 @@ import {
   ownPaneCount,
   setIndicatorData,
 } from "../utils/chart-indicators";
+import { type ChartOrderLine, drawOrderLines, priceAtTick } from "../utils/chart-orders";
 import { type ChartColors, readChartColors, volumeColor } from "../utils/chart-theme";
 import type { ChartIndicator } from "../utils/indicator-data";
 
@@ -56,10 +58,15 @@ interface PriceChartProps {
   onVisibleRangeChange?: (range: VisibleRange) => void;
   /** Hauteur du panneau des prix, 360 px par défaut ; plus haute dans un espace de travail (EXT-236). */
   priceHeight?: number;
+  /** Ordres en attente, tracés à leur cours (EXT-244) */
+  orderLines?: ChartOrderLine[];
+  /** Un clic sur le panneau des prix : le cours sous le curseur, au pas de cotation (EXT-244) */
+  onPricePick?: (price: string) => void;
 }
 
 const NO_INDICATORS: ChartIndicator[] = [];
 const NO_MARKERS: ChartMarker[] = [];
+const NO_ORDER_LINES: ChartOrderLine[] = [];
 
 /** Un repère au-dessus d'une bougie : `time` est exactement celui d'une bougie du graphique. */
 export interface ChartMarker {
@@ -246,6 +253,8 @@ export function PriceChart(props: PriceChartProps) {
   const { bars, chartType, timeframe, tickSize, timezone, visibleBars, description } = props;
   const indicators = props.indicators ?? NO_INDICATORS;
   const markers = props.markers ?? NO_MARKERS;
+  const orderLines = props.orderLines ?? NO_ORDER_LINES;
+  const isPickable = props.onPricePick !== undefined;
   const layout = indicatorLayout(indicators);
   const height =
     (props.priceHeight ?? CHART_HEIGHT) + ownPaneCount(indicators) * INDICATOR_PANE_HEIGHT;
@@ -256,6 +265,16 @@ export function PriceChart(props: PriceChartProps) {
   // Toujours la dernière fonction reçue, sans recréer le graphique quand elle change
   const notifyVisibleRange = useEffectEvent((range: VisibleRange) => {
     props.onVisibleRangeChange?.(range);
+  });
+  const pickPrice = useEffectEvent((parts: ChartParts, event: MouseEventParams) => {
+    if (event.point === undefined || (event.paneIndex ?? 0) !== 0) {
+      return;
+    }
+    const price = parts.price.coordinateToPrice(event.point.y);
+    const picked = price === null ? null : priceAtTick(price, tickSize);
+    if (picked !== null) {
+      props.onPricePick?.(picked);
+    }
   });
   // Indicateurs reçus au moment où le graphique est (re)créé : seule leur forme le recrée
   const currentIndicators = useEffectEvent(() => indicators);
@@ -301,7 +320,12 @@ export function PriceChart(props: PriceChartProps) {
       notifyVisibleRange({ first, last });
     };
     parts.chart.timeScale().subscribeVisibleLogicalRangeChange(reportVisibleRange);
+    const onClick = (event: MouseEventParams) => {
+      pickPrice(parts, event);
+    };
+    parts.chart.subscribeClick(onClick);
     return () => {
+      parts.chart.unsubscribeClick(onClick);
       parts.chart.timeScale().unsubscribeVisibleLogicalRangeChange(reportVisibleRange);
       themeObserver.disconnect();
       parts.chart.remove();
@@ -347,6 +371,24 @@ export function PriceChart(props: PriceChartProps) {
     }
   }, [markers, bars, chartType, timeframe, tickSize, timezone, hasVolume, layout]);
 
+  // Ordres en attente (EXT-244), retirés puis retracés quand ils changent ou que le graphique renaît
+  useEffect(() => {
+    const parts = partsRef.current;
+    const colors = colorsRef.current;
+    if (parts === null || colors === null) {
+      return undefined;
+    }
+    const drawn = drawOrderLines(parts.price, orderLines, colors);
+    return () => {
+      // Graphique détruit entre-temps : ses lignes sont parties avec lui
+      if (partsRef.current === parts) {
+        for (const line of drawn) {
+          parts.price.removePriceLine(line);
+        }
+      }
+    };
+  }, [orderLines, chartType, timeframe, tickSize, timezone, hasVolume, layout]);
+
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="sr-only">{description}</figcaption>
@@ -386,7 +428,11 @@ export function PriceChart(props: PriceChartProps) {
       </div>
       {/* Le graphique se dessine de gauche à droite à son apparition (docs/02 §8 bis) */}
       <ChartReveal>
-        <div ref={containerRef} className="min-w-0" style={{ height }} />
+        <div
+          ref={containerRef}
+          className={isPickable ? "min-w-0 cursor-crosshair" : "min-w-0"}
+          style={{ height }}
+        />
       </ChartReveal>
     </figure>
   );

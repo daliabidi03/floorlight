@@ -14,6 +14,9 @@ final class UserSearchSpecification {
 
     private static final char LIKE_ESCAPE = '\\';
 
+    /** Le nom des comptes que créent les parcours automatiques (V100). */
+    private static final String AUTOMATED_ACCOUNT_NAME = "Parcours %";
+
     private UserSearchSpecification() {}
 
     static Specification<UserAccount> matching(UserSearchCriteria criteria) {
@@ -29,6 +32,12 @@ final class UserSearchSpecification {
             }
             if (criteria.accountType() != null) {
                 predicates.add(builder.equal(root.get("accountType"), criteria.accountType()));
+            }
+            // Les comptes des parcours automatiques non plus : une recherche par nom les retrouve (EXT-244)
+            if (criteria.displayNameFragment() == null && criteria.emailLookup() == null) {
+                predicates.add(builder.or(
+                        builder.isFalse(root.get("isTestAccount")),
+                        builder.notLike(root.get("displayName"), AUTOMATED_ACCOUNT_NAME)));
             }
             // Les comptes supprimés n'apparaissent que si on les demande explicitement
             predicates.add(

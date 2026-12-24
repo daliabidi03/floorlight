@@ -17,6 +17,32 @@
 ### Problèmes ouverts
 
 - La CI ne couvre ni les données macroéconomiques ni les comptes annuels.
+
+---
+
+## 23/12/2026 — EXT-244, audit de direction artistique : fondations et administration
+
+**Fait**
+- Palette, police, rayons et durées de l'audit, en clair et en sombre (ADR-111).
+- Barre d'outils de tableau et état vide communs ; un seul bouton Dali par écran ; pas de bande de cotations dans l'administration.
+- Tableau de bord administrateur : l'état des services avant les marchés, titres du Radar sur deux lignes.
+- Registre des places : séance, heures locales et fuseau sur la même ligne. Scénarios : choc, durée et portée. Comptes : rôle, statut et « Gérer » côte à côte. Audit : événement, acteur, heure. Résultats : filtre par période. Données IA : un tableau pour comparer source, fraîcheur et couverture.
+- Statistiques sans activité : un seul état, avec « Compter tous les clients ». Simulation : résumés courts, sources dans le panneau voisin.
+
+- Écrans métier : tableaux de bord par rôle, Trading, Portefeuilles, Stratégies, Risk Lab, Académie et Arène recomposés autour de la décision ou du graphique.
+- Partie publique : logos lisibles, navigation allégée, accueil ouvert sur le risque avant l'achat et les 19 banques (9 435 px au lieu de 15 387 à 1 440 px), aperçu « Simulé » sur la fiche d'un visiteur.
+- Dali : « comment acheter » donne les étapes et le lien ; « pourquoi mon portefeuille a baissé » lit les positions. Actualités : signe de vie pendant la collecte.
+- Démonstration : exemple d'agent qui agit, stress test publié, titre de concours au mois de départ, comptes de test hors des listes. À charger avec `task seed`.
+- Nouveautés : concours privés avec un code et devoirs notés par les quiz (ADR-112) ; ordre depuis le graphique et huit ETF (ADR-113).
+
+- Plateforme réelle : le glossaire de l'accueil attend la bande du risque, la supervision ne bouge plus au téléphone, le parcours des totaux lit la notification d’ordre en une fois, le pouls des marchés ne relit plus des cours que le tableau de bord donne déjà (budget de 8 requêtes).
+
+**Prochaine étape** : reconstruire les services et relancer `task seed` pour voir les nouveautés.
+
+**Problèmes ouverts** : la lecture `/market/markets` est au bord de son budget en CI (91 à 179 ms au 95e centile pour 138 ms). `DaliPageButton`, `RevealStage` et `RevealVideo` ne servent plus : à supprimer avec accord.
+
+---
+
 ## 23/12/2026 — Petites corrections après la revue du site
 
 **Fait**

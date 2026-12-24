@@ -82,10 +82,9 @@ export function StructuringPage() {
         icon={<Blocks size={22} />}
         isCompact
         title="Structuration financière"
+        description={<LabDisclaimer />}
         badges={<DataBadge kind="computed" />}
       />
-      {/* Le bandeau commun de l'Intelligence Lab (EXT-243, jury) */}
-      <LabDisclaimer />
       {/* Les onglets métier, agrandis (ADR-104) : même style que partout, en plus lisible */}
       {/* Les onglets et leur contenu : l'objet principal (EXT-243, partie C) */}
       <div className="min-w-0" data-primary>

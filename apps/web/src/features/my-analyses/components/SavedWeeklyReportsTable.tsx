@@ -21,7 +21,6 @@ export function SavedWeeklyReportsTable({ reports }: { reports: WeeklyReportResp
       emptyState={
         <EmptyState
           isCompact
-          image="registre"
           title="Aucun rapport pour l'instant"
           description="Chaque lundi, un rapport par portefeuille se range ici automatiquement."
           action={

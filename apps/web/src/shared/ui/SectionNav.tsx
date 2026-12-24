@@ -53,11 +53,14 @@ export function SectionNav({
   label,
   sections,
   isNumbered = false,
+  topClassName = "top-0",
 }: {
   label: string;
   sections: readonly NavSection[];
   /** Un parcours dans l'ordre (les étapes d'une leçon) : chaque section porte son rang. */
   isNumbered?: boolean;
+  /** Où elle se colle : sous l'en-tête du site sur la partie publique. */
+  topClassName?: string;
 }) {
   const current = useCurrentSection(sections);
   const list = useRef<HTMLUListElement>(null);
@@ -81,7 +84,10 @@ export function SectionNav({
       aria-label={label}
       data-section-nav=""
       // D'un bord à l'autre du contenu : la marge de la page, 16 puis 24 px (EXT-242)
-      className="sticky top-0 z-20 -mx-4 border-b border-border bg-bg px-4 md:-mx-6 md:px-6"
+      className={classNames(
+        "sticky z-20 -mx-4 border-b border-border bg-bg px-4 md:-mx-6 md:px-6",
+        topClassName,
+      )}
     >
       <ul ref={list} className="relative flex gap-x-6 overflow-x-auto text-sm">
         {sections.map((section, index) => {

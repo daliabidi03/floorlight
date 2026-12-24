@@ -5,58 +5,63 @@
  * héritent. La partie publique ne monte jamais AppShell : aucune de ses règles ne change. Rien ici
  * n'est posé sur :root ni sur un style global partagé.
  *
- * Couleurs de la demande, toutes gardées telles quelles : fond #080D16, surfaces #101927 et
- * #121C2B, bordures #263244, texte #F5F7FA, secondaire #8493A7, émeraude #00C98B (hausse, action
- * principale), négatif #F04458, bleu #4C8DFF (information) et #7FB0FF (lien, texte coloré), ambre
- * #F5B94C (avertissement, démonstration). Contrastes vérifiés par terminal-tokens.test.ts (≥ 4,5:1
- * pour tout texte, sur les quatre fonds et sur leurs fonds teintés). Le négatif #F04458, éclairci en
- * EXT-191 (4,42:1 sur l'ancienne surface élevée), passe tel quel sur #121C2B (4,62:1).
+ * Palette de l'audit de direction artistique du 23/12/2026 : fond #101820, surfaces #17242B et
+ * #203239, bordures #30464A, texte #EDF5F1, secondaire #A6B9B1 ; menthe #65DEB2 pour l'action,
+ * laiton #E9BE76 pour la signature et l'avertissement, bleu #95C8F1 pour l'information ; hausse
+ * #67D8A6, baisse #FF9C9F. Ces teintes colorent le texte ; les fonds teintés et les tracés prennent
+ * une nuance plus dense de la même couleur, pour que le texte y garde 4,5:1. Contrastes vérifiés par
+ * terminal-tokens.test.ts, sur les quatre fonds et sur leurs fonds teintés.
  */
 [data-shell="terminal"] {
-  --bg: #080d16;
-  --surface-sidebar: #0b111c;
-  --surface-1: #101927;
-  --surface-2: #121c2b;
-  --border: #263244;
-  --text: #f5f7fa;
-  --text-muted: #8493a7;
-  --text-faint: #7b899e;
-  /* L'émeraude marque l'action et l'élément actif ; un lien ou un texte d'accent est bleu clair */
-  --accent: #00c98b;
-  --accent-contrast: #04140e;
-  --accent-text: #7fb0ff;
-  --pill-active: #121c2b;
-  --pill-active-text: #f5f7fa;
-  --button-primary: #00c98b;
-  --button-primary-text: #04140e;
-  --gain: #00c98b;
-  --loss: #f04458;
-  --warning: #f5b94c;
-  --info: #4c8dff;
-  --ai: #9574e9;
+  --bg: #101820;
+  --surface-sidebar: #131d26;
+  --surface-1: #17242b;
+  --surface-2: #203239;
+  --border: #30464a;
+  --text: #edf5f1;
+  --text-muted: #a6b9b1;
+  --text-faint: #9aaea6;
+  /* La menthe marque l'action et l'élément actif ; un lien ou un texte d'accent est bleu clair */
+  --accent: #65deb2;
+  --accent-contrast: #0b1a14;
+  --accent-text: #95c8f1;
+  --pill-active: #203239;
+  --pill-active-text: #edf5f1;
+  --button-primary: #65deb2;
+  --button-primary-text: #0b1a14;
+  --gain: #4cc492;
+  --loss: #f0646c;
+  --warning: #d9a850;
+  --info: #6fa9dc;
+  --ai: #9d86e8;
+  /* Le laiton du logo : la signature éditoriale, jamais une action */
+  --gold: #e9be76;
+  --gold-strong: #e9be76;
   /* Le texte coloré a ses propres teintes, plus claires : lisibles aussi sur un fond teinté de sa
      couleur (une case rouge, une pastille), pas seulement sur les fonds unis (ADR-096 D2) */
-  --gain-text: var(--gain);
-  --loss-text: #f57a88;
-  --warning-text: var(--warning);
-  --info-text: #7fb0ff;
-  --ai-text: #b097ef;
+  --gain-text: #67d8a6;
+  --loss-text: #ff9c9f;
+  --warning-text: #e9be76;
+  --info-text: #95c8f1;
+  --ai-text: #c4b2f5;
+  /* La série bleu sombre, éclaircie pour rester lisible sur la surface élevée */
+  --chart-5: #1f86c9;
   --hairline: color-mix(in srgb, var(--border) 70%, transparent);
   --grid-line: color-mix(in oklab, var(--border) 45%, transparent);
 
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
-  --font-display: "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+  --font-display: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
 
-  /* Forme (A.1) : 4 px pour un champ ou un bouton, 6 px pour un panneau ou une fenêtre ; aucune ombre
+  /* Forme : 6 px pour un champ ou un bouton, 10 px pour un panneau, 12 px pour une fenêtre ; aucune ombre
      lourde, la profondeur vient des deux niveaux de surface */
-  --radius-field: 4px;
-  --radius-card: 6px;
-  --radius-dialog: 6px;
+  --radius-field: 6px;
+  --radius-card: 10px;
+  --radius-dialog: 12px;
 
   /*
    * Échelle de densité de l'application (EXT-242, B.2, ADR-109 D16) : définie une seule fois, ici.
-   * Texte courant 14 px, H1 24 px (`text-xl`, `text-page`), H2 18 px (`text-lg`), H3 15 px
+   * Texte courant 14 px, H1 26 px (`text-page`), H2 18 px (`text-lg`), H3 15 px
    * (`text-h3`), chiffres clés 24 px (`text-2xl`), un chiffre vedette 28 px (`text-3xl`), le cours
    * d'un instrument 32 px (`text-quote`) ; libellés secondaires 12 px au moins (`text-xs`).
    */
@@ -64,7 +69,7 @@
   --text-base--line-height: 1.55;
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.4;
-  --text-page: 1.5rem;
+  --text-page: 1.625rem;
   --text-page--line-height: 1.25;
   --text-h3: 0.9375rem;
   --text-h3--line-height: 1.4;

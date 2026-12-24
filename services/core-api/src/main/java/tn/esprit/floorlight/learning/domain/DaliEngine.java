@@ -96,6 +96,9 @@ public final class DaliEngine {
     /** Une page du visiteur non connecté : jamais lue par Dali, qui répond à un compte connecté. */
     public static final String VISITOR = "VISITOR";
 
+    /** Le passage du guide qui dit comment passer un ordre. */
+    static final String ORDER_STEPS_ID = "guide:5";
+
     static final double MIN_COVERAGE = 0.5;
 
     /** Un mot qu'aucun contenu ne connaît (« Pérou ») signale une question hors du site. */
@@ -300,6 +303,12 @@ public final class DaliEngine {
         List<Passage> readable = passages.stream()
                 .filter(passage -> passage.isReadableWith(permissions))
                 .toList();
+        if (reading.isOrderHowTo()) {
+            Optional<Answer> steps = orderSteps(passages, readable, language);
+            if (steps.isPresent()) {
+                return steps.get();
+            }
+        }
         Index index = Index.of(readable);
         Set<String> asked = index.stemsOfQuestion(topicWords(reading));
         if (reading.isPageContext() && !question.page().isEmpty()) {
@@ -349,6 +358,19 @@ public final class DaliEngine {
         List<Passage> related =
                 ranked.stream().skip(1).limit(MAX_RELATED).map(Scored::passage).toList();
         return new Answer(Kind.ANSWER, ranked.getFirst().passage(), related, language, List.of(), PersonalTopic.NONE);
+    }
+
+    /**
+     * « Kifech nechri action ? » : les étapes d'un ordre, avec le lien vers Trader, pas la définition
+     * d'une action. Un rôle qui n'ouvre pas Trader l'apprend.
+     */
+    private static Optional<Answer> orderSteps(List<Passage> passages, List<Passage> readable, DaliLanguage language) {
+        return passages.stream()
+                .filter(passage -> ORDER_STEPS_ID.equals(passage.id()))
+                .findFirst()
+                .map(steps -> readable.contains(steps)
+                        ? new Answer(Kind.ANSWER, steps, List.of(), language, List.of(), PersonalTopic.NONE)
+                        : new Answer(Kind.RESTRICTED, null, List.of(), language, List.of(steps), PersonalTopic.NONE));
     }
 
     private record Scored(Passage passage, double score) {}

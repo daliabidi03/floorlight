@@ -5,7 +5,7 @@ import type { ExecutionHistoryItemResponse } from "@/shared/lib/api/generated/co
 import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
 
-import { fees, money } from "../utils/execution-amounts";
+import { fees, money, signedAmount } from "../utils/execution-amounts";
 import { priceProvenanceOf } from "../utils/price-provenance";
 
 interface HistoryCardsProps {
@@ -48,7 +48,7 @@ function HistoryCard({
         {shows("notional") && (
           <span className="font-numeric text-text">
             <span className="sr-only">Montant : </span>
-            {money(item.notional, item.currency)}
+            {signedAmount(item.notional, item.currency, item.side)}
           </span>
         )}
       </div>
@@ -90,7 +90,7 @@ function HistoryCard({
  */
 export function HistoryCards({ items, portfolioNames, visibleColumns, onOpen }: HistoryCardsProps) {
   return (
-    <ul aria-label="Historique des transactions" className="flex flex-col gap-2">
+    <ul aria-label="Historique des transactions" className="grid grid-cols-1 gap-2 md:grid-cols-2">
       {items.map((item) => (
         <HistoryCard
           key={item.executionId}

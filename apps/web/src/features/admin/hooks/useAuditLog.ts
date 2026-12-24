@@ -54,7 +54,8 @@ export const AUDIT_COLUMNS = ["id", "occurredAt", "action", "actor", "target", "
 export const DEFAULT_AUDIT_VIEW: TableView<AuditFilters> = {
   filters: NO_AUDIT_FILTERS,
   sort: { key: AUDIT_DATE_SORT_KEY, direction: "DESC" },
-  columns: AUDIT_COLUMNS,
+  // Le numéro et l'empreinte sont dans le détail d'une ligne ; « Colonnes » les rend au tableau
+  columns: AUDIT_COLUMNS.filter((column) => column !== "id" && column !== "hash"),
 };
 
 function exportParamsOf(filters: AuditFilters, sort: TableSort): ExportAuditLogsParams {

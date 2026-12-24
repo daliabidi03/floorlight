@@ -178,7 +178,8 @@ export function PublicInstrumentPage() {
             ]}
           />
 
-          {instrument.isTradable && (
+          {/* Une seule invitation à la fois : la carte du cours réservé porte déjà la sienne */}
+          {instrument.isTradable && !(instrument.isQuoteReserved && tab === "apercu") && (
             <p className="flex flex-wrap items-center gap-3 border-t border-border pt-6 text-text-muted">
               Passer un ordre sur {instrument.symbol} demande un compte gratuit, avec de l'argent
               virtuel.

@@ -68,30 +68,30 @@ describe("tokens de docs/02 §3 (EXT-88)", () => {
     });
   });
 
-  it("la partie publique : le plâtre, les papiers et l'encre de l'accueil, l'or pour l'accent", () => {
+  it("la partie publique : papier chaud, encre verte, vert pour l'action, laiton pour l'accent", () => {
     expect(light).toMatchObject({
-      "--bg": "#f7f7f4",
-      "--surface-1": "#f1f1ed",
-      "--surface-2": "#e4e5e0",
-      "--text": "#070707",
-      "--text-muted": "#5c5c56",
-      "--accent": "#070707",
-      "--accent-text": "#806014",
-      "--gain": "#0f8a6a",
-      "--loss": "#d64545",
+      "--bg": "#f7f4ec",
+      "--surface-1": "#fffdf8",
+      "--surface-2": "#efece3",
+      "--text": "#182523",
+      "--text-muted": "#4f625b",
+      "--accent": "#00694d",
+      "--accent-text": "#765617",
+      "--gain": "#00694d",
+      "--loss": "#a1273c",
       "--warning": "#c76a12",
-      "--info": "#3d3d38",
-      "--info-text": "#070707",
+      "--info": "#235982",
+      "--info-text": "#235982",
     });
   });
 
-  it("les deux espaces partagent la police des titres ; le public n'a aucun arrondi", () => {
+  it("les deux espaces partagent la police des titres ; le public n'a que de petits arrondis", () => {
     const publicSpace = block('[data-space="public"]');
     const appSpace = block('[data-space="app"]');
 
     expect(publicSpace["--font-display"]).toBe(appSpace["--font-display"]);
     expect(publicSpace["--font-display"]).toMatch(/^"Bodoni Moda Variable"/);
-    expect(publicSpace).toMatchObject({ "--radius-card": "0", "--radius-field": "0" });
+    expect(publicSpace).toMatchObject({ "--radius-card": "10px", "--radius-field": "6px" });
     expect(appSpace["--radius-card"]).toBe("18px");
   });
 });

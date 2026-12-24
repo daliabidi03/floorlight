@@ -122,7 +122,7 @@ describe("Gestion complète des utilisateurs (EXT-27)", () => {
     await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
-    const panel = await openAccount(/Trader \(démo\)/);
+    const panel = await openAccount(/^Trader \(démo\)/);
     expect(within(panel).getByText(/son historique reste, sans nom/)).toBeInTheDocument();
     await user.click(within(panel).getByRole("button", { name: "Supprimer le compte…" }));
     const confirm = await screen.findByRole("dialog", {
@@ -165,7 +165,7 @@ describe("Gestion complète des utilisateurs (EXT-27)", () => {
     await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
-    const panel = await openAccount(/Trader \(démo\)/);
+    const panel = await openAccount(/^Trader \(démo\)/);
     await user.click(
       within(panel).getByRole("button", { name: "Envoyer un lien de réinitialisation" }),
     );
@@ -184,7 +184,7 @@ describe("Gestion complète des utilisateurs (EXT-27)", () => {
     await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
-    const panel = await openAccount(/Trader \(démo\)/);
+    const panel = await openAccount(/^Trader \(démo\)/);
     const field = within(panel).getByLabelText("Pseudonyme");
     await user.clear(field);
     await user.type(field, "Sami");
@@ -201,7 +201,7 @@ describe("Gestion complète des utilisateurs (EXT-27)", () => {
     platform();
     await renderAppAt("/admin/users");
 
-    const panel = await openAccount(/Admin \(démo\)/);
+    const panel = await openAccount(/^Admin \(démo\)/);
 
     expect(within(panel).getByText("C'est votre compte")).toBeInTheDocument();
     for (const name of [

@@ -105,12 +105,11 @@ export function StressScenariosPage() {
           )
         }
       />
-      <ScenariosAndThresholdsGuide />
       {!canChange && (
-        <Notice tone="info" title="Lecture seule">
-          Les scénarios publiés et les seuils servent à tous les analystes : seule l'administration
-          les change.
-        </Notice>
+        <p className="text-sm text-text-muted">
+          <span className="font-medium text-text">Lecture seule</span> : seule l'administration
+          change les scénarios et les seuils.
+        </p>
       )}
       <StressThresholdsCard canChange={canChange} />
       {changes.problem !== null && (
@@ -197,6 +196,8 @@ export function StressScenariosPage() {
         )}
         {list.scenarios === null && list.problem === null && <Skeleton className="h-48 w-full" />}
       </Card>
+      {/* Le mode d'emploi après les valeurs : elles tiennent dans le premier écran */}
+      <ScenariosAndThresholdsGuide />
       {edited !== null && (
         <StressScenarioModal
           edited={edited}

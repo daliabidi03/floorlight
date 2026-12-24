@@ -111,30 +111,29 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* La partie publique, registre de l'accueil (ADR-063) : plâtre, papiers, encre presque noire. Le
-     bouton principal est à l'encre ; l'or (la dalle allumée du logo) colore le texte d'accent */
-  --bg: #f7f7f4;
-  --surface-1: #f1f1ed;
-  --surface-2: #e4e5e0;
-  --border: color-mix(in oklab, #070707 22%, transparent);
-  --text: #070707;
-  --text-muted: #5c5c56;
-  --accent: #070707;
-  --accent-contrast: #f7f7f4;
-  --button-primary: #070707;
-  --button-primary-text: #f7f7f4;
-  --gain: #0f8a6a;
-  --loss: #d64545;
+  /* La partie publique (audit du 23/12/2026) : papier chaud, encre verte presque noire ; le vert
+     profond porte l'action, le laiton (la dalle allumée du logo) la signature, le bleu l'information */
+  --bg: #f7f4ec;
+  --surface-1: #fffdf8;
+  --surface-2: #efece3;
+  --border: #d9e2db;
+  --text: #182523;
+  --text-muted: #4f625b;
+  --accent: #00694d;
+  --accent-contrast: #fffdf8;
+  --button-primary: #00694d;
+  --button-primary-text: #fffdf8;
+  --gain: #00694d;
+  --loss: #a1273c;
   --warning: #c76a12;
-  /* Aucun bleu dans le registre public : l'information et les liens sont à l'encre */
-  --info: #3d3d38;
+  --info: #235982;
 
   /* Assombries pour le texte : 4,5:1 au moins sur le plâtre et sur les deux papiers */
-  --accent-text: #806014;
-  --gain-text: #0b6e54;
-  --loss-text: #b42626;
+  --accent-text: #765617;
+  --gain-text: #00694d;
+  --loss-text: #a1273c;
   --warning-text: #8f4c0c;
-  --info-text: #070707;
+  --info-text: #235982;
 
   --planet-ocean: #fbfaf7;
   --planet-land: #d9cfba;
@@ -154,7 +153,7 @@
   --ray-commodity: #c98300;
   --ray-forex: #d4238f;
   --ray-cash: #77758f;
-  --beam: #070707;
+  --beam: #182523;
 
   --night-0: #05040c;
   --night-1: #0b0a1e;
@@ -162,7 +161,7 @@
   --night-petrol: #0a2436;
   --night-plum: #260f3e;
   /* Assombri : ce champagne colore aussi du petit texte sur fond clair (4,5:1 au moins) */
-  --gold: #806014;
+  --gold: #765617;
   --gold-strong: #6e5210;
   --dawn: #b7aef0;
   --hairline: color-mix(in srgb, var(--text) 12%, transparent);
@@ -193,15 +192,15 @@
 /*
  * Ce qui distingue les deux espaces au-delà des couleurs (EXT-88). Ils partagent le logo, l'or et
  * la police des titres (Bodoni Moda) : tout le site reste une seule famille.
- * - Public : titres en Bodoni Moda, texte en Inter comme l'application, des filets, aucun arrondi, aucune ombre.
+ * - Public : titres en Bodoni Moda, texte en Atkinson Hyperlegible comme l'application, des filets, petits arrondis, aucune ombre.
  * - Application : texte en Atkinson Hyperlegible, cartes aux grands rayons, bordures d'un pixel.
  */
 [data-space="public"] {
   --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-  --radius-field: 0;
-  --radius-card: 0;
-  --radius-dialog: 0;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --radius-field: 6px;
+  --radius-card: 10px;
+  --radius-dialog: 12px;
 }
 
 [data-space="app"] {
@@ -221,9 +220,9 @@
    * Mouvement (docs/02 §8 bis) : trois durées, quatre courbes nommées, un décalage de cascade.
    * Mêmes valeurs que shared/ui/motion/motion-tokens.ts (vérifié par motion-tokens.test.ts).
    */
-  --duration-fast: 120ms; /* survol, pression, focus */
-  --duration-standard: 220ms; /* apparition d'un élément, changement d'état */
-  --duration-ample: 420ms; /* transition de page, graphique qui se dessine, compteur */
+  --duration-fast: 140ms; /* survol, pression, focus */
+  --duration-standard: 180ms; /* menu, dialogue, changement d'état */
+  --duration-ample: 220ms; /* apparition éditoriale, transition de page, graphique */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* mouvement dans l'écran */
   --ease-enter: cubic-bezier(0, 0, 0.2, 1); /* ce qui arrive : décélère */
   --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* ce qui part : accélère */

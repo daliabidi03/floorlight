@@ -24,9 +24,11 @@ export function ColumnPicker({ columns, visibleColumns, onChange }: ColumnPicker
   const shownCount = optional.filter((column) => visibleColumns.includes(column.key)).length;
   return (
     <Popover.Root modal>
-      <Popover.Trigger className={buttonClassNames("secondary", "sm")}>
-        <Columns3 size={16} aria-hidden="true" />
-        Colonnes ({shownCount}/{optional.length})
+      <Popover.Trigger title="Colonnes" className={buttonClassNames("secondary", "sm")}>
+        <Columns3 size={18} aria-hidden="true" />
+        <span className="max-2xl:sr-only">
+          Colonnes ({shownCount}/{optional.length})
+        </span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

@@ -22,8 +22,8 @@ import { revealProps } from "../utils/reveal";
 import { BandRule } from "./BandRule";
 import { Words } from "./Words";
 
-/** Les grandes économies, la Tunisie avec les États-Unis et la zone euro en tête (EXT-90). */
-const ZONES: Zone[] = ["US", "EA", "TN", "GB", "JP", "CH"];
+/** La Tunisie d'abord, puis les deux grandes zones (EXT-244) ; les autres sont dans l'application. */
+const ZONES: Zone[] = ["TN", "EA", "US"];
 /** Les quatre chiffres de chaque zone, en libellés courts (EXT-87). */
 const KINDS: { kind: MacroIndicatorKind; label: string }[] = [
   { kind: "INFLATION", label: "Inflation annuelle" },
@@ -38,7 +38,7 @@ const KINDS: { kind: MacroIndicatorKind; label: string }[] = [
 const RESERVED_FOR_MEMBERS: { zone: Zone; kind: MacroIndicatorKind }[] = [
   { zone: "TN", kind: "POLICY_RATE" },
 ];
-const SHOWN_EVENTS = 6;
+const SHOWN_EVENTS = 3;
 /** Les chiffres partent trois écrans avant la bande : ils sont là quand elle apparaît. */
 const EARLY_MARGIN = "300% 0px 300% 0px";
 const ZONE_STEP_MS = 60;
@@ -55,7 +55,7 @@ const SOURCE_ACRONYMS: Record<string, string> = {
   BEA_CALENDAR: "BEA",
 };
 
-/** La bande pendant sa lecture : la place des six zones et de leurs quatre chiffres. */
+/** La bande pendant sa lecture : la place des trois zones et de leurs quatre chiffres. */
 function EconomySkeleton() {
   return (
     <div aria-busy="true">
@@ -184,7 +184,8 @@ export function EconomyBand() {
         <BandRule />
         <Words as="h2" id="economie" className="d-title" parts={[{ text: "Économie" }]} />
         <p className="d-summary__lede">
-          Les derniers chiffres officiels des grandes économies, et ce qui arrive.
+          Les derniers chiffres officiels de la Tunisie, de la zone euro et des États-Unis, et ce
+          qui arrive.
         </p>
         {lastKnownAt !== null && (
           <p className="d-summary__note" role="status">

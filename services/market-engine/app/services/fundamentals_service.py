@@ -80,6 +80,12 @@ FISCAL_YEAR_DAYS = 366
 ANNUAL_REPORT_DEADLINE_DAYS = 122
 
 
+def _why_no_accounts(instrument: Instrument) -> str | None:
+    if instrument.is_etf:
+        return "Un ETF est un fonds : il suit un indice et ne publie pas de comptes de société."
+    return ACCOUNTS_NOT_AVAILABLE.get(instrument.symbol)
+
+
 class RatiosStatus(StrEnum):
     COMPUTED = "COMPUTED"
     NO_PRICE = "NO_PRICE"  # aucun cours publié pour l'instant
@@ -285,7 +291,7 @@ class FundamentalsService:
                 self.sources.find_all(cited),
                 equity=equity,
                 accounts_unavailable_reason=(
-                    ACCOUNTS_NOT_AVAILABLE.get(instrument.symbol) if equity is None else None
+                    _why_no_accounts(instrument) if equity is None else None
                 ),
             )
         if instrument.asset_class is AssetClass.FOREX:

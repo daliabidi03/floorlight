@@ -1,5 +1,9 @@
+import { ChartNoAxesColumn } from "lucide-react";
+
 import { formatDayIn } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
+import { Button } from "@/shared/ui/Button";
+import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { KpiCard } from "@/shared/ui/KpiCard";
@@ -7,7 +11,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePlatformStatistics } from "../hooks/usePlatformStatistics";
 import { STATISTICS_REFRESH_INTERVAL_MS } from "../hooks/useClientPerformances";
-import { count } from "../utils/statistics-text";
+import { count, hasNoActivity } from "../utils/statistics-text";
 import { ActiveClientsCard } from "./ActiveClientsCard";
 import { DaliUsageCard } from "./DaliUsageCard";
 import { ModuleUsageCard } from "./ModuleUsageCard";
@@ -44,6 +48,11 @@ export function StatisticsOverview() {
         population={statistics.population}
         onPopulationChange={statistics.setPopulation}
       />
+      {statistics.isFallback && (
+        <p role="status" className="text-sm text-text-muted">
+          Aucun client réel n'a encore agi sur cette période : voici les comptes de test.
+        </p>
+      )}
       {statistics.isLoading && (
         <div aria-busy="true" className="flex flex-col gap-3">
           <Skeleton className="h-24 w-full" />
@@ -57,7 +66,29 @@ export function StatisticsOverview() {
           onRetry={statistics.retry}
         />
       )}
-      {data !== null && statistics.error === null && (
+      {data !== null && statistics.error === null && hasNoActivity(data) && (
+        <div data-primary>
+          <EmptyState
+            icon={ChartNoAxesColumn}
+            title="Aucune activité pour ces clients"
+            description={`Aucun client actif ni ordre passé sur ${String(data.days.length)} jours. Changez la période ou les clients comptés.`}
+            action={
+              statistics.population !== "ALL" && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    statistics.setPopulation("ALL");
+                  }}
+                >
+                  Compter tous les clients
+                </Button>
+              )
+            }
+          />
+        </div>
+      )}
+      {data !== null && statistics.error === null && !hasNoActivity(data) && (
         <div
           className={`flex flex-col gap-4 transition-opacity ${statistics.isRefreshing ? "opacity-60" : ""}`}
           aria-busy={statistics.isRefreshing}

@@ -34,7 +34,6 @@ export function SavedPredictionsTable({ analyses, onOpen }: SavedPredictionsTabl
       emptyState={
         <EmptyState
           isCompact
-          image="ordinateur-ibm-704"
           title="Aucune prédiction gardée"
           description="Ouvrez la fiche d'un instrument, puis « Garder dans Mes analyses » sous sa tendance prévue."
           action={

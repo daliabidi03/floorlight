@@ -23,7 +23,7 @@ import { RiskDataBadges } from "./RiskDataBadges";
 import { ValueChart } from "./ValueChart";
 
 /** Plus basse que la carte complète : les positions restent dans le premier écran. */
-const COMPACT_CHART_HEIGHT = 156;
+const COMPACT_CHART_HEIGHT = 200;
 
 function signedMoney(amount: string, currency: ReferenceCurrency): string {
   return `${Number(amount) > 0 ? "+" : ""}${formatAmount(amount, currency)}`;

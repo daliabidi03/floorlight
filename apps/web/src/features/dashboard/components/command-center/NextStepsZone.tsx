@@ -20,7 +20,7 @@ export function NextStepsZone({ steps }: { steps: NextStepResponse[] }) {
   return (
     <section
       aria-labelledby="zone-next"
-      className={`${ZONE_PANEL} bg-surface-1 px-5 py-3 lg:col-span-3`}
+      className={`${ZONE_PANEL} bg-surface-1 px-5 py-3 lg:col-span-5`}
     >
       <ZoneHeading id="zone-next" title="Votre prochaine étape" />
       <ol className="flex flex-col">
@@ -28,14 +28,14 @@ export function NextStepsZone({ steps }: { steps: NextStepResponse[] }) {
           <li key={line.to} className="border-t border-hairline first:border-t-0">
             <Link
               to={line.to}
-              className="flex items-center gap-3 py-0.5 text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="flex items-center gap-3 py-1.5 text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span aria-hidden="true" className="w-5 font-numeric text-xs text-gain-text">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium">{line.title}</span>
-                <span className="block truncate text-xs text-text-muted">{line.context}</span>
+                <span className="block text-xs text-text-muted">{line.context}</span>
               </span>
               <ArrowRight size={14} aria-hidden="true" className="text-text-muted" />
             </Link>

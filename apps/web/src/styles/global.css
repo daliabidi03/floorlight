@@ -8,6 +8,7 @@
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
+  --color-hairline: var(--hairline);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-accent: var(--accent);
@@ -176,6 +177,11 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Une seule famille de pictogrammes, un seul trait (audit de design) */
+.lucide {
+  stroke-width: 1.75;
 }
 
 /* Mouvement (docs/02 §8 bis) : durées et courbes nommées, lues dans les tokens */

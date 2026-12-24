@@ -32,6 +32,18 @@ export function comparisonTakeaway(comparison: ComparisonResponse[]): string | n
   return `L'agent ${verb} ${REFERENCE_NAMES[best.code] ?? best.label} (${formatPercent(agent.totalReturn)} contre ${formatPercent(best.totalReturn)}), ${risk}.`;
 }
 
+/**
+ * Pourquoi un agent n'a rien acheté : la règle de sa récompense (F-AI-17), pas une panne. Un écran
+ * à 0,0 % sans cette phrase laissait croire que l'agent ne marchait pas.
+ */
+export function noTradeReason(comparison: ComparisonResponse[]): string | null {
+  const [agent] = comparison;
+  if (agent === undefined || agent.trades > 0) {
+    return null;
+  }
+  return "L'agent n'a passé aucun ordre : il est resté en liquidités. Sa récompense pénalise chaque point de baisse maximale autant qu'elle paie un point de gain ; à l'entraînement, il a donc appris à rester à l'écart. Essayez un autre instrument ou l'autre méthode.";
+}
+
 /** Combien de décisions l'utilisateur a jugées, et avec combien il est d'accord. */
 export function reviewSummary(decisions: DecisionResponse[]): string | null {
   const reviewed = decisions.filter((decision) => decision.review !== null);

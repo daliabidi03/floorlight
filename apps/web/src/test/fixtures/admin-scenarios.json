@@ -8,7 +8,10 @@
       "isArchived": false,
       "updatedAt": "2026-11-03T01:27:41.434809Z",
       "runCount": 2,
-      "isHistorical": false
+      "isHistorical": false,
+      "shockAsset": "Panier d'actions",
+      "shockMove": -0.22,
+      "assetNames": ["Panier d'actions", "Obligation d'État à 10 ans", "Or", "Euro contre dollar"]
     },
     {
       "code": "hausse-des-taux",
@@ -18,7 +21,10 @@
       "isArchived": false,
       "updatedAt": "2026-11-03T01:27:41.434809Z",
       "runCount": 0,
-      "isHistorical": false
+      "isHistorical": false,
+      "shockAsset": "Obligation d'État à 10 ans",
+      "shockMove": -0.12,
+      "assetNames": ["Panier d'actions", "Obligation d'État à 10 ans", "Or", "Euro contre dollar"]
     },
     {
       "code": "bulle",
@@ -28,7 +34,10 @@
       "isArchived": false,
       "updatedAt": "2026-11-03T01:27:41.434809Z",
       "runCount": 0,
-      "isHistorical": false
+      "isHistorical": false,
+      "shockAsset": "Panier d'actions",
+      "shockMove": -0.45,
+      "assetNames": ["Panier d'actions", "Obligation d'État à 10 ans", "Or", "Euro contre dollar"]
     },
     {
       "code": "flash-crash",
@@ -38,7 +47,10 @@
       "isArchived": false,
       "updatedAt": "2026-11-03T01:27:41.434809Z",
       "runCount": 0,
-      "isHistorical": false
+      "isHistorical": false,
+      "shockAsset": "Panier d'actions",
+      "shockMove": -0.09,
+      "assetNames": ["Panier d'actions", "Obligation d'État à 10 ans", "Or", "Euro contre dollar"]
     },
     {
       "code": "crise-de-liquidite",
@@ -48,7 +60,10 @@
       "isArchived": false,
       "updatedAt": "2026-11-03T01:27:41.434809Z",
       "runCount": 0,
-      "isHistorical": false
+      "isHistorical": false,
+      "shockAsset": "Panier d'actions",
+      "shockMove": -0.25,
+      "assetNames": ["Panier d'actions", "Obligation d'État à 10 ans", "Or", "Euro contre dollar"]
     }
   ],
   "krach": {
@@ -173,7 +188,10 @@
         }
       ]
     },
-    "isHistorical": false
+    "isHistorical": false,
+    "shockAsset": "Panier d'actions",
+    "shockMove": -0.22,
+    "assetNames": ["Panier d'actions", "Obligation d'État à 10 ans", "Or", "Euro contre dollar"]
   },
   "refused": {
     "type": "about:blank",

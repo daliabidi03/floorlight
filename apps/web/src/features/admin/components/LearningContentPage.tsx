@@ -17,6 +17,7 @@ import { Notice } from "@/shared/ui/Notice";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { type StatusTone, StatusPill } from "@/shared/ui/StatusPill";
 import { TextField } from "@/shared/ui/TextField";
 
 import { useLearningContents, useLessonOrder } from "../hooks/useLearningContents";
@@ -24,6 +25,13 @@ import { LEVEL_LABELS, lessonEditorPath, STATUS_LABELS } from "../utils/lesson-c
 import { CourseEditorModal } from "./CourseEditorModal";
 
 const ALL = "";
+
+/** Publiée, brouillon, archivée : la pastille dit où en est la leçon. */
+const STATUS_TONES: Record<LessonEntryResponse["status"], StatusTone> = {
+  PUBLISHED: "positive",
+  DRAFT: "warning",
+  ARCHIVED: "neutral",
+};
 
 /**
  * Contenus pédagogiques (ADM-03, ADR-027) : les trois parcours, puis toutes les leçons, brouillons
@@ -47,19 +55,6 @@ export function LearningContentPage() {
   );
   const columns: DataTableColumn<LessonEntryResponse>[] = [
     {
-      key: "level",
-      header: "Parcours",
-      render: (row) => LEVEL_LABELS[row.level],
-      csvValue: (row) => LEVEL_LABELS[row.level],
-    },
-    {
-      key: "position",
-      header: "Rang",
-      isNumeric: true,
-      render: (row) => row.position,
-      csvValue: (row) => String(row.position),
-    },
-    {
       key: "title",
       header: "Leçon",
       render: (row) => (
@@ -77,8 +72,23 @@ export function LearningContentPage() {
     {
       key: "status",
       header: "État",
-      render: (row) => STATUS_LABELS[row.status],
+      render: (row) => (
+        <StatusPill tone={STATUS_TONES[row.status]}>{STATUS_LABELS[row.status]}</StatusPill>
+      ),
       csvValue: (row) => STATUS_LABELS[row.status],
+    },
+    {
+      key: "level",
+      header: "Parcours",
+      render: (row) => LEVEL_LABELS[row.level],
+      csvValue: (row) => LEVEL_LABELS[row.level],
+    },
+    {
+      key: "position",
+      header: "Rang",
+      isNumeric: true,
+      render: (row) => row.position,
+      csvValue: (row) => String(row.position),
     },
     {
       key: "questions",

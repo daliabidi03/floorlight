@@ -107,6 +107,8 @@ public enum AuditAction {
     COMPETITION_ANNOUNCED("Annonce d'un concours"),
     COMPETITION_JOINED("Inscription à un concours"),
     COURSE_UPDATED("Parcours modifié"),
+    HOMEWORK_CREATED("Devoir donné"),
+    HOMEWORK_ARCHIVED("Devoir archivé"),
     LESSON_CREATED("Leçon créée"),
     LESSON_UPDATED("Leçon modifiée"),
     LESSON_PUBLISHED("Leçon publiée"),

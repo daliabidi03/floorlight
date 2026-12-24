@@ -52,7 +52,6 @@ export function ProductsCard({ products, problem, retry }: ReturnType<typeof use
           isDense
           emptyState={
             <EmptyState
-              image="machine-a-calculer"
               title="Aucun produit"
               description="Créez un produit : ses conditions serviront au tarif et aux marges."
               action={

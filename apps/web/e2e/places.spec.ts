@@ -69,7 +69,8 @@ test.describe("places du monde sur la plateforme démarrée", () => {
     while ((await amman.count()) === 0 && (await next.isEnabled())) {
       await next.click();
     }
-    await expect(amman).toContainText("Non, aucune donnée");
+    await expect(amman).toContainText("Horaires non connus");
+    await expect(amman.getByRole("cell", { name: "Non", exact: true })).toBeVisible();
     expect((await analyzeAccessibility(page)).violations).toEqual([]);
     expect(consoleProblems).toEqual([]);
   });

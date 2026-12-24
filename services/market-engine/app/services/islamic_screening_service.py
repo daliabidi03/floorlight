@@ -15,6 +15,7 @@ from app.domain.islamic_screening import (
     CompanyBalance,
     Screening,
     ScreeningThresholds,
+    Verdict,
     screen,
 )
 from app.services.audit_outbox import Author, record_action
@@ -94,7 +95,11 @@ class IslamicScreeningService:
         return ScreenedInstrument(
             symbol,
             instrument.name,
-            screen(instrument.asset_class, instrument.sector, _balance_of(equity), thresholds),
+            Screening(
+                Verdict.NOT_ASSESSED, "Un ETF est un fonds : le filtre porte sur une société."
+            )
+            if instrument.is_etf
+            else screen(instrument.asset_class, instrument.sector, _balance_of(equity), thresholds),
             None if equity is None else equity.fiscal_year,
         )
 

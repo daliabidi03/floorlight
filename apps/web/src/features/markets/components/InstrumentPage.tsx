@@ -216,7 +216,7 @@ export function InstrumentPage() {
                   logoUrl={sheet.instrument.logoUrl}
                   name={sheet.instrument.name}
                   symbol={sheet.instrument.symbol}
-                  size="row"
+                  size="header"
                 />
                 <ViewTransition name={instrumentTransitionName(sheet.instrument.symbol)}>
                   <span className="min-w-0">{sheet.instrument.name}</span>

@@ -186,6 +186,20 @@ class Scenario:
     def session_count(self) -> int:
         return sum(phase.sessions for phase in self.phases)
 
+    @property
+    def worst_move(self) -> tuple[ScenarioAsset, float] | None:
+        """Le choc : l'actif qui perd le plus en une phase, et son mouvement. Vide si aucun actif ne
+        baisse, ou pour une crise réelle : ses cours sont ceux de l'histoire."""
+        if self.history is not None:
+            return None
+        moves = [
+            (asset, phase.moves[asset.code].total_return)
+            for phase in self.phases
+            for asset in self.assets
+        ]
+        asset, move = min(moves, key=lambda pair: pair[1])
+        return (asset, move) if move < 0 else None
+
     def phase_of(self, session: int) -> int:
         """La phase de la séance `session` (1 = première séance jouée)."""
         if not 1 <= session <= self.session_count:

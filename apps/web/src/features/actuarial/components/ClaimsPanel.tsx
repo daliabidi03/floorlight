@@ -224,7 +224,6 @@ export function ClaimsPanel() {
       {claims.models !== null && claims.models.length === 0 && (
         <Card title="Mes modèles">
           <EmptyState
-            image="machine-a-calculer"
             title="Aucun modèle"
             description="Entraînez un premier modèle : sa calibration se lira ici."
           />

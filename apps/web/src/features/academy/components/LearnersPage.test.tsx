@@ -51,6 +51,7 @@ const OVERVIEW: ClassroomOverviewResponse = {
 function platform(handlers: Record<string, FakeHandler> = {}) {
   return stubPlatform({
     ...sessionHandlers(fakeAccount({ roles: ["INSTRUCTOR"] })),
+    "GET /api/v1/homework": () => jsonResponse(200, { homework: [] }),
     "GET /api/v1/learners": () => jsonResponse(200, { learners: [AMIRA, NEWCOMER] }),
     "GET /api/v1/learners/overview": () => jsonResponse(200, OVERVIEW),
     "GET /api/v1/learners/a1/learning-progress": () => jsonResponse(200, fakeProgress()),

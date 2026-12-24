@@ -54,8 +54,6 @@ describe("page d'accueil, moins d'animations", () => {
     expect(document.documentElement).not.toHaveAttribute("data-choreography");
     const markets = container.querySelector<HTMLElement>("[data-stage='markets']");
     expect(markets?.style.getPropertyValue("--p")).toBe("");
-    // La vidéo ne joue pas : son image fixe reste
     expect(container.querySelector("video")).toBeNull();
-    expect(container.querySelector(".d-reveal__video img")).not.toBeNull();
   });
 });

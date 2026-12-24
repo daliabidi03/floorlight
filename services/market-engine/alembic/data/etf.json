@@ -1,0 +1,246 @@
+{
+ "description": "ETF du catalogue (EXT-244). Écrit par task data:etf ; cours, volatilité et volume : Yahoo Finance.",
+ "builtAt": "2026-12-23T20:38:34+00:00",
+ "funds": [
+  {
+   "symbol": "QQQ",
+   "name": "Invesco QQQ Trust (ETF)",
+   "marketCode": "NASDAQ",
+   "currency": "USD",
+   "tickSize": "0.01",
+   "description": "ETF : un fonds coté en bourse qui suit l'indice Nasdaq-100.",
+   "attributes": {
+    "isEtf": true,
+    "issuer": "Invesco",
+    "trackedIndex": "Nasdaq-100",
+    "officialWebsite": "https://www.invesco.com/qqq-etf/en/home.html"
+   },
+   "historySymbol": "QQQ",
+   "referencePrice": "677.989990",
+   "referencePriceAsOf": "2026-12-21",
+   "referencePriceSource": "Yahoo Finance, dernier cours du 21/12/2026",
+   "quoteProvider": "YAHOO_FINANCE",
+   "quoteDelayMinutes": 0,
+   "providerPriceScale": "1",
+   "model": "MERTON",
+   "parameters": {
+    "drift": 0.06,
+    "volatility": 0.24,
+    "jumpIntensity": 0.3,
+    "jumpMean": -0.05,
+    "jumpVolatility": 0.05,
+    "averageDailyVolume": 48340470
+   }
+  },
+  {
+   "symbol": "ACWI",
+   "name": "iShares MSCI ACWI ETF",
+   "marketCode": "NASDAQ",
+   "currency": "USD",
+   "tickSize": "0.01",
+   "description": "ETF : un fonds coté en bourse qui suit l'indice MSCI ACWI.",
+   "attributes": {
+    "isEtf": true,
+    "issuer": "iShares (BlackRock)",
+    "trackedIndex": "MSCI ACWI",
+    "officialWebsite": "https://www.ishares.com/"
+   },
+   "historySymbol": "ACWI",
+   "referencePrice": "150.139999",
+   "referencePriceAsOf": "2026-12-21",
+   "referencePriceSource": "Yahoo Finance, dernier cours du 21/12/2026",
+   "quoteProvider": "YAHOO_FINANCE",
+   "quoteDelayMinutes": 0,
+   "providerPriceScale": "1",
+   "model": "MERTON",
+   "parameters": {
+    "drift": 0.06,
+    "volatility": 0.17,
+    "jumpIntensity": 0.3,
+    "jumpMean": -0.05,
+    "jumpVolatility": 0.05,
+    "averageDailyVolume": 3238072
+   }
+  },
+  {
+   "symbol": "VXUS",
+   "name": "Vanguard Total International Stock ETF",
+   "marketCode": "NASDAQ",
+   "currency": "USD",
+   "tickSize": "0.01",
+   "description": "ETF : un fonds coté en bourse qui suit l'indice FTSE Global All Cap ex US.",
+   "attributes": {
+    "isEtf": true,
+    "issuer": "Vanguard",
+    "trackedIndex": "FTSE Global All Cap ex US",
+    "officialWebsite": "https://investor.vanguard.com/"
+   },
+   "historySymbol": "VXUS",
+   "referencePrice": "77.589996",
+   "referencePriceAsOf": "2026-12-21",
+   "referencePriceSource": "Yahoo Finance, dernier cours du 21/12/2026",
+   "quoteProvider": "YAHOO_FINANCE",
+   "quoteDelayMinutes": 0,
+   "providerPriceScale": "1",
+   "model": "MERTON",
+   "parameters": {
+    "drift": 0.06,
+    "volatility": 0.19,
+    "jumpIntensity": 0.3,
+    "jumpMean": -0.05,
+    "jumpVolatility": 0.05,
+    "averageDailyVolume": 6600265
+   }
+  },
+  {
+   "symbol": "SOXX",
+   "name": "iShares Semiconductor ETF",
+   "marketCode": "NASDAQ",
+   "currency": "USD",
+   "tickSize": "0.01",
+   "description": "ETF : un fonds coté en bourse qui suit l'indice NYSE Semiconductor Index.",
+   "attributes": {
+    "isEtf": true,
+    "issuer": "iShares (BlackRock)",
+    "trackedIndex": "NYSE Semiconductor Index",
+    "officialWebsite": "https://www.ishares.com/"
+   },
+   "historySymbol": "SOXX",
+   "referencePrice": "147.520004",
+   "referencePriceAsOf": "2026-12-21",
+   "referencePriceSource": "Yahoo Finance, dernier cours du 21/12/2026",
+   "quoteProvider": "YAHOO_FINANCE",
+   "quoteDelayMinutes": 0,
+   "providerPriceScale": "1",
+   "model": "MERTON",
+   "parameters": {
+    "drift": 0.06,
+    "volatility": 0.56,
+    "jumpIntensity": 0.3,
+    "jumpMean": -0.05,
+    "jumpVolatility": 0.05,
+    "averageDailyVolume": 36984705
+   }
+  },
+  {
+   "symbol": "SXR8",
+   "name": "iShares Core S&P 500 UCITS ETF",
+   "marketCode": "XETRA",
+   "currency": "EUR",
+   "tickSize": "0.01",
+   "description": "ETF : un fonds coté en bourse qui suit l'indice S&P 500.",
+   "attributes": {
+    "isEtf": true,
+    "issuer": "iShares (BlackRock)",
+    "trackedIndex": "S&P 500",
+    "officialWebsite": "https://www.ishares.com/"
+   },
+   "historySymbol": "SXR8.DE",
+   "referencePrice": "737.559998",
+   "referencePriceAsOf": "2026-12-22",
+   "referencePriceSource": "Yahoo Finance, dernier cours du 22/12/2026",
+   "quoteProvider": "YAHOO_FINANCE",
+   "quoteDelayMinutes": 15,
+   "providerPriceScale": "1",
+   "model": "MERTON",
+   "parameters": {
+    "drift": 0.06,
+    "volatility": 0.14,
+    "jumpIntensity": 0.3,
+    "jumpMean": -0.05,
+    "jumpVolatility": 0.05,
+    "averageDailyVolume": 40744
+   }
+  },
+  {
+   "symbol": "EUNL",
+   "name": "iShares Core MSCI World UCITS ETF",
+   "marketCode": "XETRA",
+   "currency": "EUR",
+   "tickSize": "0.01",
+   "description": "ETF : un fonds coté en bourse qui suit l'indice MSCI World.",
+   "attributes": {
+    "isEtf": true,
+    "issuer": "iShares (BlackRock)",
+    "trackedIndex": "MSCI World",
+    "officialWebsite": "https://www.ishares.com/"
+   },
+   "historySymbol": "EUNL.DE",
+   "referencePrice": "130.274994",
+   "referencePriceAsOf": "2026-12-22",
+   "referencePriceSource": "Yahoo Finance, dernier cours du 22/12/2026",
+   "quoteProvider": "YAHOO_FINANCE",
+   "quoteDelayMinutes": 15,
+   "providerPriceScale": "1",
+   "model": "MERTON",
+   "parameters": {
+    "drift": 0.06,
+    "volatility": 0.13,
+    "jumpIntensity": 0.3,
+    "jumpMean": -0.05,
+    "jumpVolatility": 0.05,
+    "averageDailyVolume": 363991
+   }
+  },
+  {
+   "symbol": "CAC",
+   "name": "Amundi CAC 40 UCITS ETF",
+   "marketCode": "EURONEXT_PARIS",
+   "currency": "EUR",
+   "tickSize": "0.01",
+   "description": "ETF : un fonds coté en bourse qui suit l'indice CAC 40.",
+   "attributes": {
+    "isEtf": true,
+    "issuer": "Amundi",
+    "trackedIndex": "CAC 40",
+    "officialWebsite": "https://www.amundietf.com/"
+   },
+   "historySymbol": "CAC.PA",
+   "referencePrice": "81.660004",
+   "referencePriceAsOf": "2026-12-22",
+   "referencePriceSource": "Yahoo Finance, dernier cours du 22/12/2026",
+   "quoteProvider": "YAHOO_FINANCE",
+   "quoteDelayMinutes": 15,
+   "providerPriceScale": "1",
+   "model": "MERTON",
+   "parameters": {
+    "drift": 0.06,
+    "volatility": 0.15,
+    "jumpIntensity": 0.3,
+    "jumpMean": -0.05,
+    "jumpVolatility": 0.05,
+    "averageDailyVolume": 67679
+   }
+  },
+  {
+   "symbol": "CW8",
+   "name": "Amundi MSCI World Swap UCITS ETF",
+   "marketCode": "EURONEXT_PARIS",
+   "currency": "EUR",
+   "tickSize": "0.01",
+   "description": "ETF : un fonds coté en bourse qui suit l'indice MSCI World.",
+   "attributes": {
+    "isEtf": true,
+    "issuer": "Amundi",
+    "trackedIndex": "MSCI World",
+    "officialWebsite": "https://www.amundietf.com/"
+   },
+   "historySymbol": "CW8.PA",
+   "referencePrice": "707.539978",
+   "referencePriceAsOf": "2026-12-22",
+   "referencePriceSource": "Yahoo Finance, dernier cours du 22/12/2026",
+   "quoteProvider": "YAHOO_FINANCE",
+   "quoteDelayMinutes": 15,
+   "providerPriceScale": "1",
+   "model": "MERTON",
+   "parameters": {
+    "drift": 0.06,
+    "volatility": 0.13,
+    "jumpIntensity": 0.3,
+    "jumpMean": -0.05,
+    "jumpVolatility": 0.05,
+    "averageDailyVolume": 8053
+   }
+  }
+ ]
+}

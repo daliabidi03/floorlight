@@ -85,25 +85,23 @@ describe("tokens « Command Center » (EXT-243, ADR-110 ; EXT-191, ADR-096 D2)",
     }
   });
 
-  it("garde les couleurs du Command Center telles que la demande les donne (EXT-243, A.1)", () => {
+  it("garde les couleurs de l'audit de direction artistique telles quelles (23/12/2026)", () => {
     expect(
       ["--bg", "--surface-1", "--surface-2", "--border", "--text", "--text-muted"].map(
         (name) => tokens[name],
       ),
-    ).toEqual(["#080d16", "#101927", "#121c2b", "#263244", "#f5f7fa", "#8493a7"]);
+    ).toEqual(["#101820", "#17242b", "#203239", "#30464a", "#edf5f1", "#a6b9b1"]);
     expect(
       [
-        "--gain",
-        "--loss",
-        "--info",
+        "--gain-text",
+        "--loss-text",
         "--info-text",
-        "--warning",
+        "--accent-text",
+        "--gold",
         "--accent",
         "--button-primary",
       ].map((name) => tokens[name]),
-    ).toEqual(["#00c98b", "#f04458", "#4c8dff", "#7fb0ff", "#f5b94c", "#00c98b", "#00c98b"]);
-    // EXT-191 : #718096 et #9270e8 échouaient sur la surface élevée (4,07 et 4,44:1), gardés éclaircis
-    expect([tokens["--text-faint"], tokens["--ai"]]).toEqual(["#7b899e", "#9574e9"]);
+    ).toEqual(["#67d8a6", "#ff9c9f", "#95c8f1", "#95c8f1", "#e9be76", "#65deb2", "#65deb2"]);
   });
 
   it("ne touche jamais la racine ni les pages publiques : un seul bloc, sous l'attribut de la coque", () => {

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
@@ -27,6 +28,8 @@ interface LessonContentFormProps {
   isSaving: boolean;
   problem: string | null;
   onSubmit: (values: LessonFormValues) => void;
+  /** L'état de la leçon et son aperçu, à côté du bouton d'enregistrement. */
+  status?: ReactNode;
 }
 
 /**
@@ -42,6 +45,7 @@ export function LessonContentForm({
   isSaving,
   problem,
   onSubmit,
+  status,
 }: LessonContentFormProps) {
   const form = useForm<LessonFormValues>({
     resolver: zodResolver(lessonFormSchema),
@@ -54,7 +58,7 @@ export function LessonContentForm({
     <form
       noValidate
       aria-label="Contenu de la leçon"
-      className="flex flex-col gap-5"
+      className="flex max-w-3xl flex-col gap-5"
       onSubmit={(event) => void handleSubmit(onSubmit)(event)}
     >
       {problem !== null && (
@@ -169,9 +173,13 @@ export function LessonContentForm({
           {...register("simulatorPath")}
         />
       </fieldset>
-      <Button type="submit" className="w-fit" disabled={isSaving}>
-        {isNew ? "Créer le brouillon" : "Enregistrer la leçon"}
-      </Button>
+      {/* L'état, l'aperçu et l'enregistrement restent à portée pendant le défilement */}
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-card border border-border bg-surface-2 px-4 py-3 max-md:bottom-20">
+        <Button type="submit" disabled={isSaving}>
+          {isNew ? "Créer le brouillon" : "Enregistrer la leçon"}
+        </Button>
+        {status}
+      </div>
     </form>
   );
 }

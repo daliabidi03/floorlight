@@ -1,10 +1,15 @@
+import { formatTime } from "@/shared/i18n/format";
 import type { InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
+
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { DataBadge } from "@/shared/ui/DataBadge";
 
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { LivePrice } from "./LivePrice";
 import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
+import { DATA_KIND_OF_SOURCE } from "../utils/labels";
 import { priceUnitOf } from "../utils/price-unit";
 
 /**
@@ -25,6 +30,7 @@ export function InstrumentBarQuote({
 }) {
   const { quotes } = useLiveQuotes([instrument.symbol]);
   const platformSource = useMarketFeedStatus().status?.source;
+  const timezone = usePreferencesStore((state) => state.timezone);
   const live = quotes[instrument.symbol];
   if (live === undefined) {
     return null;
@@ -48,6 +54,15 @@ export function InstrumentBarQuote({
         platformSource={platformSource}
         isCompact
       />
+      {/* L'heure et la source à côté du cours, sur l'en-tête de la fiche (audit de design) */}
+      {isLarge && (
+        <span className="inline-flex items-center gap-2 text-xs text-text-muted">
+          <time dateTime={live.quote.generatedAt} className="font-numeric">
+            {formatTime(new Date(live.quote.generatedAt), timezone)}
+          </time>
+          <DataBadge kind={DATA_KIND_OF_SOURCE[live.quote.source]} />
+        </span>
+      )}
     </p>
   );
 }

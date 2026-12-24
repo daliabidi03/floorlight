@@ -327,7 +327,7 @@ export function IntelligenceZone({ intelligence }: { intelligence: IntelligenceR
   return (
     <section
       aria-labelledby="zone-intelligence"
-      className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-4"
+      className="grid min-w-0 grid-cols-1 content-start gap-2 sm:grid-cols-2 xl:grid-cols-4"
     >
       <h2 id="zone-intelligence" className="sr-only">
         Espace d'intelligence
@@ -335,7 +335,7 @@ export function IntelligenceZone({ intelligence }: { intelligence: IntelligenceR
       {tiles.map((tile) => tile.node)}
       {(prediction !== null || agent !== null) && (
         // L'avertissement de toute prédiction affichée (CLAUDE.md §10)
-        <p className="text-xs text-text-muted sm:col-span-2">
+        <p className="text-xs text-text-muted sm:col-span-2 xl:col-span-4">
           Simulation éducative — pas un conseil en investissement
         </p>
       )}

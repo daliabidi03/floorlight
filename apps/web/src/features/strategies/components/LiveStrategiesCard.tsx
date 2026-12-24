@@ -39,7 +39,6 @@ export function LiveStrategiesCard() {
           getRowId={(strategy) => strategy.id}
           emptyState={
             <EmptyState
-              image="telescripteur"
               title="Aucune stratégie en direct"
               description="Après un backtest, branchez une stratégie sur un portefeuille."
             />

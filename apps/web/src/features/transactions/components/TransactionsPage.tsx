@@ -18,7 +18,11 @@ import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { useExecutionHistory } from "../hooks/useExecutionHistory";
 import { useHistoryKpis } from "../hooks/useHistoryKpis";
-import { ALL_HISTORY_COLUMNS, HISTORY_COLUMNS } from "../utils/history-columns";
+import {
+  ALL_HISTORY_COLUMNS,
+  HISTORY_COLUMNS,
+  TABLE_HISTORY_COLUMNS,
+} from "../utils/history-columns";
 import { hasFilters, NO_FILTERS } from "../utils/history-view";
 import { ExecutionDetailPanel } from "./ExecutionDetailPanel";
 import { ColumnDictionaryPanel } from "./ColumnDictionaryPanel";
@@ -27,7 +31,8 @@ import { HistoryCards } from "./HistoryCards";
 import { HistoryKpis } from "./HistoryKpis";
 import { HistoryTable } from "./HistoryTable";
 
-const PHONE_QUERY = "(max-width: 639px)";
+/** Sous 1 024 px, des cartes : le tableau y coupait le montant. */
+const CARDS_QUERY = "(max-width: 1023px)";
 
 /**
  * Historique des transactions (TRD-05), en registre (EXT-229) : l'en-tête et ses deux actions
@@ -40,14 +45,18 @@ export function TransactionsPage() {
   const problem = history.error === null ? null : toProblem(history.error);
   const isFiltered = hasFilters(history.view.filters);
   const kpis = useHistoryKpis(history.view, history.totalCount, history.items);
-  const [visibleColumns, setVisibleColumns] = useState<string[]>([...ALL_HISTORY_COLUMNS]);
-  const isPhone = useMediaQuery(PHONE_QUERY);
+  const [chosenColumns, setChosenColumns] = useState<string[] | null>(null);
+  const hasCards = useMediaQuery(CARDS_QUERY);
+  const visibleColumns = chosenColumns ?? [
+    ...(hasCards ? ALL_HISTORY_COLUMNS : TABLE_HISTORY_COLUMNS),
+  ];
   const [opened, setOpened] = useState<ExecutionHistoryItemResponse | null>(null);
   return (
     <div className="flex flex-col gap-6">
       <WorkspaceHeader
         trail={[{ label: "Mon capital" }, { label: "Historique" }]}
-        icon={<History size={30} />}
+        icon={<History size={22} />}
+        isCompact
         title="Historique des transactions"
         description={
           <>
@@ -150,14 +159,14 @@ export function TransactionsPage() {
                     : `${String(history.totalCount)} transactions`}
                   {isFiltered && " pour ces filtres"}
                 </p>
-                {/* Le choix des colonnes visibles (EXT-231) : aucune n'est retirée d'office */}
+                {/* Le choix des colonnes visibles (EXT-231) */}
                 <ColumnPicker
                   columns={[...HISTORY_COLUMNS]}
                   visibleColumns={visibleColumns}
-                  onChange={setVisibleColumns}
+                  onChange={setChosenColumns}
                 />
               </div>
-              {isPhone ? (
+              {hasCards ? (
                 <HistoryCards
                   items={history.items}
                   portfolioNames={history.portfolioNames}

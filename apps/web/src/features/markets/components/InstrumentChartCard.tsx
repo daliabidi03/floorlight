@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import type { InstrumentDetail, Timeframe } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -18,6 +18,7 @@ import { useAnomalyMarkers } from "@/features/predictions/hooks/useAnomalyMarker
 import { useInstrumentChart } from "../hooks/useInstrumentChart";
 import { useInstrumentIndicators } from "../hooks/useInstrumentIndicators";
 import { chartTakeaway, dataKindsOf, formatBarTime, visibleBarsOf } from "../utils/chart-data";
+import type { ChartOrderLine } from "../utils/chart-orders";
 import { DEFAULT_TIMEFRAME, TIMEFRAMES, isIntraday, timeframeChoice } from "../utils/timeframes";
 import { IndicatorLegend } from "./IndicatorLegend";
 import { IndicatorPicker } from "./IndicatorPicker";
@@ -38,9 +39,17 @@ const CHART_TYPES = [
 export function InstrumentChartCard({
   instrument,
   priceHeight = 360,
+  orderLines,
+  onPricePick,
+  orderTools,
 }: {
   instrument: InstrumentDetail;
   priceHeight?: number;
+  /** Ordres en attente à tracer, et ce que fait un clic sur les prix : le Trader (EXT-244). */
+  orderLines?: ChartOrderLine[];
+  onPricePick?: (price: string) => void;
+  /** Ce qui explique le clic, juste au-dessus du graphique. */
+  orderTools?: ReactNode;
 }) {
   const [timeframe, setTimeframe] = useState<Timeframe>(DEFAULT_TIMEFRAME);
   const [chartType, setChartType] = useState<ChartType>("candles");
@@ -143,7 +152,10 @@ export function InstrumentChartCard({
       )}
       {chart.bars.length > 0 && (
         <>
+          {orderTools}
           <PriceChart
+            {...(orderLines === undefined ? {} : { orderLines })}
+            {...(onPricePick === undefined ? {} : { onPricePick })}
             priceHeight={priceHeight}
             bars={chart.bars}
             chartType={chartType}

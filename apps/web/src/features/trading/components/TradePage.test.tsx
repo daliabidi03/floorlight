@@ -12,11 +12,13 @@ import {
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
 import {
+  AIRBUS_DAILY_CANDLES,
   candleHandlers,
   fakeInstrumentDetail,
   marketHandlers,
   quoteHandlers,
 } from "@/test/fake-market";
+import { currentChart } from "@/test/fake-chart";
 import { fakePortfolio } from "@/test/fake-portfolios";
 import { emitRealtime } from "@/test/fake-realtime";
 import { fakeOrder, fakePreTradeCheck, fakePreview } from "@/test/fake-trading";
@@ -26,7 +28,7 @@ import { jsonResponse, renderAppAt } from "@/test/render";
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 const PORTFOLIO = fakePortfolio();
 const CHARTED_INSTRUMENTS = [
-  fakeInstrumentDetail({ symbol: "KO", name: "Coca-Cola" }),
+  fakeInstrumentDetail({ symbol: "KO", name: "Coca-Cola", tickSize: "0.01" }),
   fakeInstrumentDetail({ symbol: "AIR", name: "Airbus" }),
 ];
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -470,6 +472,59 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
       await screen.findByText("Le cours limite doit être un multiple de 0,01."),
     ).toBeInTheDocument();
     expect(preview).not.toHaveBeenCalled();
+  });
+
+  it("un clic sur le graphique donne la limite du ticket, sans rien envoyer (EXT-244)", async () => {
+    const place = vi.fn<FakeHandler>(() => jsonResponse(201, fakeOrder()));
+    stubPlatform(
+      tradingHandlers({
+        ...candleHandlers("KO", { D1: AIRBUS_DAILY_CANDLES }),
+        "POST /api/v1/orders": place,
+      }),
+    );
+    await renderAppAt("/trade?symbol=KO");
+    await screen.findByText(/il devient la limite de votre ticket/);
+    act(() => {
+      currentChart().click(90.349);
+    });
+
+    expect(await screen.findByLabelText("Cours limite (USD)")).toHaveValue("90,35");
+    expect(screen.getByLabelText("Type d'ordre")).toHaveValue("LIMIT");
+    expect(place).not.toHaveBeenCalled();
+  });
+
+  it("montre l'ordre en attente sur le graphique et le déplace d'un clic (EXT-244)", async () => {
+    const pending = fakeOrder({
+      status: "PENDING",
+      filledQuantity: "0",
+      remainingQuantity: "10",
+      orderType: "LIMIT",
+      limitPrice: "90",
+    });
+    let sent: unknown = null;
+    stubPlatform(
+      tradingHandlers({
+        ...candleHandlers("KO", { D1: AIRBUS_DAILY_CANDLES }),
+        "GET /api/v1/orders": () => jsonResponse(200, [pending]),
+        [`PATCH /api/v1/orders/${pending.id}`]: (init) => {
+          sent = sentJson(init);
+          return jsonResponse(200, pending);
+        },
+      }),
+    );
+    await renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+    await user.selectOptions(await screen.findByLabelText("Clic au graphique"), pending.id);
+    expect(currentChart().series[0]?.priceLines).toMatchObject([{ price: 90, title: "Achat 10" }]);
+    act(() => {
+      currentChart().click(89.5);
+    });
+    const dialog = await screen.findByRole("dialog", { name: "Modifier l'ordre KO" });
+    expect(within(dialog).getByLabelText("Cours limite")).toHaveValue("89,50");
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
+    await waitFor(() => {
+      expect(sent).toMatchObject({ limitPrice: "89.50", version: 1 });
+    });
   });
 
   it("explique le refus de l'estimation : vente à découvert fermée", async () => {

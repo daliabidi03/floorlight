@@ -92,7 +92,6 @@ export function PairsLab() {
       {jobId === null && resultId === null && (
         <Card>
           <EmptyState
-            image="joueurs-d-echecs"
             title="Aucun backtest de paires affiché"
             description="Choisissez deux instruments proches et des seuils, puis lancez le backtest."
           />

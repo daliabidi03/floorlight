@@ -6,7 +6,7 @@ import type {
   StressRunResponse,
 } from "@/shared/lib/api/generated/risk-lab";
 
-import { stressReadingOf } from "./analyst-dashboard";
+import { analystReadings, stressReadingOf } from "./analyst-dashboard";
 
 const GUIDE = [
   { code: "SOLVENCY_RATIO", red: 0.1, orange: 0.12, isLowBad: true, basis: "REGULATORY" },
@@ -58,5 +58,24 @@ describe("le dernier stress test de l'analyste (EXT-127)", () => {
     expect(reading.light).toBe("GREEN");
     expect(reading.fragileCount).toBe(0);
     expect(reading.belowSolvency).toEqual([]);
+  });
+
+  it("dit le dernier résultat, les banques sous le seuil et le seuil, dans la bande", () => {
+    const run = {
+      id: "r1",
+      scenarioName: "Récession",
+      computedAt: "2026-12-15T10:00:00Z",
+      banks: [bank("B", [0.12, 0.095, 0.08], "RED")],
+    } as StressRunResponse;
+
+    const readings = analystReadings(
+      [],
+      { run, reading: stressReadingOf(run, GUIDE) },
+      new Date("2026-12-23T10:00:00Z"),
+    );
+
+    expect(readings[0]).toMatchObject({ value: "Zone rouge", tone: "bad" });
+    expect(readings[1]).toMatchObject({ value: "1/1", detail: "Banque B" });
+    expect(readings[2]?.value).toMatch(/10,0/);
   });
 });

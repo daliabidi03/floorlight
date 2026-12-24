@@ -93,6 +93,11 @@ class AdminScenarioSummaryResponse(CamelModel):
     is_historical: bool = Field(description="Une crise réelle : elle ne se modifie pas")
     updated_at: datetime
     run_count: int = Field(description="Parties jouées, en cours ou terminées")
+    shock_asset: str | None = Field(
+        description="L'actif qui perd le plus en une phase ; vide pour une crise réelle"
+    )
+    shock_move: float | None = Field(description="Son mouvement sur cette phase (-0.30 = -30 %)")
+    asset_names: list[str] = Field(description="La portée : les actifs du scénario")
 
 
 class AdminScenarioResponse(AdminScenarioSummaryResponse):
@@ -101,6 +106,7 @@ class AdminScenarioResponse(AdminScenarioSummaryResponse):
 
 def to_admin_summary(managed: ManagedScenario) -> AdminScenarioSummaryResponse:
     scenario = managed.stored.scenario
+    shock = scenario.worst_move
     return AdminScenarioSummaryResponse(
         code=scenario.code,
         title=scenario.title,
@@ -110,6 +116,9 @@ def to_admin_summary(managed: ManagedScenario) -> AdminScenarioSummaryResponse:
         is_historical=scenario.history is not None,
         updated_at=managed.stored.updated_at,
         run_count=managed.run_count,
+        shock_asset=None if shock is None else shock[0].name,
+        shock_move=None if shock is None else shock[1],
+        asset_names=[asset.name for asset in scenario.assets],
     )
 
 

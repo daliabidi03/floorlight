@@ -22,6 +22,7 @@ import { Pagination } from "@/shared/ui/Pagination";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { TableToolbar } from "@/shared/ui/TableToolbar";
 import { TextField } from "@/shared/ui/TextField";
 
 import {
@@ -172,9 +173,8 @@ export function InstrumentsPanel() {
     <div className="min-w-0" data-primary>
       <Card title="Instruments" description="Un instrument n'entre que par l'import du catalogue.">
         <div className="flex flex-col gap-4">
-          {/* Une barre : la recherche, l'état, les filtres, puis les outils du tableau à droite */}
-          <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end lg:min-w-[22rem] lg:flex-1 2xl:min-w-[32rem]">
+          <TableToolbar
+            search={
               <TextField
                 label="Rechercher un instrument"
                 type="search"
@@ -186,7 +186,9 @@ export function InstrumentsPanel() {
                 placeholder="Symbole, nom, ISIN : KO, Société Générale…"
                 className="min-w-0 flex-1"
               />
-              <div className="flex shrink-0 flex-wrap items-end gap-2">
+            }
+            filters={
+              <>
                 <SegmentedControl
                   label="État des instruments"
                   value={filters.status}
@@ -240,32 +242,34 @@ export function InstrumentsPanel() {
                     ]}
                   />
                 </FiltersDialog>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
-              <SavedViewsMenu
-                screen="ADMIN_INSTRUMENTS"
-                current={{ ...table.view }}
-                onApply={(state) => {
-                  const view = parseTableView(state, INSTRUMENT_FILTERS_SCHEMA);
-                  if (view !== null) {
-                    table.apply(view);
-                  }
-                  return view !== null;
-                }}
-              />
-              <ColumnPicker
-                columns={columns}
-                visibleColumns={table.columns}
-                onChange={table.setColumns}
-              />
-              <ExportCsvButton
-                url={list.exportUrl}
-                fileName="instruments-floorlight.csv"
-                itemLabels={{ one: "instrument", other: "instruments" }}
-              />
-            </div>
-          </div>
+              </>
+            }
+            tools={
+              <>
+                <SavedViewsMenu
+                  screen="ADMIN_INSTRUMENTS"
+                  current={{ ...table.view }}
+                  onApply={(state) => {
+                    const view = parseTableView(state, INSTRUMENT_FILTERS_SCHEMA);
+                    if (view !== null) {
+                      table.apply(view);
+                    }
+                    return view !== null;
+                  }}
+                />
+                <ColumnPicker
+                  columns={columns}
+                  visibleColumns={table.columns}
+                  onChange={table.setColumns}
+                />
+                <ExportCsvButton
+                  url={list.exportUrl}
+                  fileName="instruments-floorlight.csv"
+                  itemLabels={{ one: "instrument", other: "instruments" }}
+                />
+              </>
+            }
+          />
           <ActiveFilterChips
             filters={chips.map((chip) => ({
               key: chip.key,
@@ -308,7 +312,6 @@ export function InstrumentsPanel() {
                   <EmptyState
                     title="Aucun instrument ne correspond"
                     description="Essayez un autre mot, ou affichez tous les instruments, archivés compris."
-                    image="registre"
                   />
                 }
               />

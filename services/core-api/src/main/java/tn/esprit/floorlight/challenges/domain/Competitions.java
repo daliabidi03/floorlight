@@ -14,6 +14,12 @@ public interface Competitions {
 
     Optional<Competition> findById(UUID id);
 
+    /** Le concours privé qui porte ce code d'invitation (EXT-244). */
+    Optional<Competition> findByJoinCode(String joinCode);
+
+    /** Concours privés de cet auteur, ni terminés ni archivés. */
+    int countOpenPrivateBy(UUID authorId, Instant now);
+
     /** Tous les concours, du plus récent au plus ancien début ; archivés compris si demandé. */
     List<Competition> findAll(boolean includeArchived);
 

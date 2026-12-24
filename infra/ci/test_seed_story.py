@@ -22,6 +22,7 @@ from seed_story import (
     EXAMPLE_PREFIX,
     StoryError,
     competition_period,
+    competition_title,
     corrected_answers,
     defensive_model_steps,
     example_backtest_body,
@@ -221,6 +222,19 @@ class PriceWaitTest(unittest.TestCase):
             seed_story.post_order(session, {"symbol": "KO"})
         self.assertEqual(session.post.call_count, 2)
 
+    def test_a_quote_not_yet_received_is_awaited(self) -> None:
+        session = mock.Mock()
+        session.get.side_effect = [seed_story.StoryError("404 QUOTE_NOT_FOUND"), {"price": "309.31"}]
+        with mock.patch.object(seed_story.time, "sleep"):
+            self.assertEqual(seed_story.first_price(session, "JPM"), "309.31")
+
+    def test_another_quote_error_is_not_retried(self) -> None:
+        session = mock.Mock()
+        session.get.side_effect = seed_story.StoryError("403 FORBIDDEN")
+        with self.assertRaises(StoryError):
+            seed_story.first_price(session, "JPM")
+        self.assertEqual(session.get.call_count, 1)
+
     def test_another_refusal_is_not_retried(self) -> None:
         session = mock.Mock()
         session.post.side_effect = seed_story.StoryError("422 INSUFFICIENT_CASH")
@@ -256,6 +270,10 @@ class CompetitionPeriodTest(unittest.TestCase):
         self.assertEqual(starts, datetime(2026, 11, 26, 16, 0, tzinfo=UTC))
         self.assertEqual((starts.minute, starts.second, ends.minute, ends.second), (0, 0, 0, 0))
         self.assertGreaterEqual(ends - now, timedelta(days=30))
+
+    def test_a_competition_is_named_after_the_month_it_starts(self) -> None:
+        starts, _ = competition_period(datetime(2026, 12, 15, 10, 20, tzinfo=UTC))
+        self.assertEqual(competition_title(starts), "Concours de la promotion — décembre 2026")
 
     def test_a_running_competition_is_kept_while_a_week_is_left(self) -> None:
         now = datetime(2026, 11, 26, 16, tzinfo=UTC)

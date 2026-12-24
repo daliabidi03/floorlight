@@ -500,15 +500,12 @@ describe("Dali mis en valeur (EXT-119)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("l'en-tête de la page ouvre Dali sur cette page", async () => {
+  it("n'a qu'un bouton par écran, dans la barre du haut (audit du 23/12/2026)", async () => {
     stubSuggestions();
     await renderAppAt("/portfolios");
-    const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("button", { name: "Interroger Dali sur cette page" }));
-
-    const panel = await screen.findByRole("dialog", { name: "Dali, l'assistant du site" });
-    expect(await within(panel).findByRole("list", { name: "Questions proposées" })).toBeVisible();
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.getAllByRole("button", { name: /Dali/ })).toHaveLength(1);
   });
 });
 

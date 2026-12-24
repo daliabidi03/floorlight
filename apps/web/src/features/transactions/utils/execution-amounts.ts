@@ -14,6 +14,14 @@ export function money(value: string, currency: string): string {
 }
 
 /**
+ * Le montant avec son sens pour les liquidités : un achat les diminue (« -306,00 USD »), une vente
+ * les augmente (« +306,00 USD »). Le signe se lit sans la couleur.
+ */
+export function signedAmount(value: string, currency: string, side: string): string {
+  return `${side === "BUY" ? "-" : "+"}${money(value, currency)}`;
+}
+
+/**
  * Des frais aux décimales de leur devise, comme dans le journal du portefeuille (AUD-33) ; leur
  * valeur exacte reste dans le panneau d'une exécution.
  */

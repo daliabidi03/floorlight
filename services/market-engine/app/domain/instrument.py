@@ -96,6 +96,11 @@ class Instrument:
         """Faux pour un indice : on le suit, on ne l'achète pas."""
         return self.asset_class is not AssetClass.INDEX
 
+    @property
+    def is_etf(self) -> bool:
+        """Un fonds coté qui suit un indice : il s'échange comme une action (ADR-113)."""
+        return self.attributes.get("isEtf") is True
+
     def __post_init__(self) -> None:
         if not is_valid_symbol(self.symbol):
             raise ValueError(f"symbole invalide : {self.symbol!r}")

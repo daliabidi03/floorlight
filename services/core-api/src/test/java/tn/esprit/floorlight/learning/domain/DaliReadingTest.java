@@ -61,6 +61,37 @@ class DaliReadingTest {
     }
 
     @Test
+    void aFallOfOwnPortfolioReadsItsPositions() {
+        for (String question : List.of(
+                "Pourquoi mon portefeuille a baissé ?",
+                "why did my portfolio drop",
+                "3lech el portefeuille mte3i hbat")) {
+            assertThat(DaliReading.of(question, false).personalTopic())
+                    .as(question)
+                    .isEqualTo(PersonalTopic.PORTFOLIO_MOVES);
+        }
+        assertThat(DaliReading.of("la baisse maximale de mon portefeuille", false)
+                        .personalTopic())
+                .isNotEqualTo(PersonalTopic.PORTFOLIO_MOVES);
+    }
+
+    @Test
+    void howToBuyOrSellAsksForTheStepsOfAnOrder() {
+        for (String question : List.of(
+                "Kifech nechri action ?", "Comment acheter une action ?", "how do I sell a stock", "kifeh nbi3 KO")) {
+            assertThat(DaliReading.of(question, false).isOrderHowTo())
+                    .as(question)
+                    .isTrue();
+        }
+        for (String question : List.of(
+                "C'est quoi une action ?", "Comment vendre à découvert ?", "how much did I buy", "nechri wala le KO")) {
+            assertThat(DaliReading.of(question, false).isOrderHowTo())
+                    .as(question)
+                    .isFalse();
+        }
+    }
+
+    @Test
     void aFollowUpKeepsTheLanguageAndTheFormOfThePreviousQuestion() {
         DaliReading followUp = DaliReading.of("w el take profit?", true);
 

@@ -62,6 +62,7 @@ function emptyProgress() {
  */
 export async function mockAcademy(page: Page): Promise<void> {
   const quizzes: Record<string, { questions: InterfaceQuestion[] } | undefined> = academy.quizzes;
+  await page.route("**/api/v1/homework", (route) => route.fulfill({ json: { homework: [] } }));
   await page.route("**/api/v1/courses", (route) => route.fulfill({ json: academy.courses }));
   await page.route("**/api/v1/me/learning-progress", (route) =>
     route.fulfill({ json: emptyProgress() }),

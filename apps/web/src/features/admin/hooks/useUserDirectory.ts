@@ -39,7 +39,6 @@ export const USER_FILTERS_SCHEMA: z.ZodType<UserFilters> = z.object({
 
 export const USER_COLUMNS = [
   "displayName",
-  "email",
   "accountType",
   "roles",
   "status",
@@ -48,11 +47,11 @@ export const USER_COLUMNS = [
   "createdAt",
 ];
 
-/** Les comptes les plus récents d'abord, toutes les colonnes sauf la date de création. */
+/** Les comptes les plus récents d'abord, toutes les colonnes sauf le type et la date de création. */
 export const DEFAULT_USERS_VIEW: TableView<UserFilters> = {
   filters: NO_USER_FILTERS,
   sort: { key: SearchUsersSort.CREATED, direction: "DESC" },
-  columns: USER_COLUMNS.filter((column) => column !== "createdAt"),
+  columns: USER_COLUMNS.filter((column) => column !== "createdAt" && column !== "accountType"),
 };
 
 function isUserSort(key: string): key is SearchUsersSort {

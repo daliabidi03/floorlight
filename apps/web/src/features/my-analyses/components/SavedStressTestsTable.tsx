@@ -20,7 +20,6 @@ export function SavedStressTestsTable({ runs }: { runs: StressRunSummaryResponse
       emptyState={
         <EmptyState
           isCompact
-          image="chambre-forte-1967"
           title="Aucun stress test"
           description="Lancez un scénario sur le panel de banques : le résultat se retrouve ici."
           action={

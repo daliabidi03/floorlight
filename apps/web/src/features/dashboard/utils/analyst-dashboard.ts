@@ -1,9 +1,20 @@
-import { keyFigures, verdictOf, type Verdict } from "@/features/stress-testing/utils/verdict";
+import {
+  keyFigures,
+  ratioText,
+  verdictOf,
+  type Verdict,
+} from "@/features/stress-testing/utils/verdict";
+import { resultsPath } from "@/features/stress-testing/utils/launch-steps";
+import { countOf, formatDate, formatNumber } from "@/shared/i18n/format";
 import type {
   IndicatorGuideResponse,
   StressRunResponse,
+  StressRunSummaryResponse,
   Zone,
 } from "@/shared/lib/api/generated/risk-lab";
+
+import type { StatusReading } from "../components/StatusStrip";
+import { isInPeriod } from "./dashboard-period";
 
 const SOLVENCY = "SOLVENCY_RATIO";
 const ZONE_ORDER: Zone[] = ["GREEN", "ORANGE", "RED"];
@@ -59,4 +70,67 @@ export function stressReadingOf(
             .filter((bank) => bank.worstSolvency !== null && bank.worstSolvency < solvencyThreshold)
             .sort((first, second) => (first.worstSolvency ?? 0) - (second.worstSolvency ?? 0)),
   };
+}
+
+const LIGHTS: Record<Zone, { value: string; tone: StatusReading["tone"] }> = {
+  GREEN: { value: "Zone verte", tone: "good" },
+  ORANGE: { value: "Zone orange", tone: "warning" },
+  RED: { value: "Zone rouge", tone: "bad" },
+};
+const NOT_KNOWN = "—";
+const STRESS_TESTING = { label: "Ouvrir le stress testing", to: "/stress-testing" };
+
+/** La bande de l'analyste : dernier résultat, banques sous le seuil, seuil en vigueur, activité. */
+export function analystReadings(
+  runs: StressRunSummaryResponse[] | null,
+  stress: { run: StressRunResponse; reading: StressReading } | null | undefined,
+  now: Date,
+): StatusReading[] {
+  const reading = stress?.reading ?? null;
+  const pending = stress === undefined ? null : NOT_KNOWN;
+  const recent = runs?.filter((run) => isInPeriod(run.computedAt, "1M", now)).length ?? 0;
+  const result =
+    stress == null
+      ? STRESS_TESTING
+      : { label: "Rouvrir ce résultat", to: resultsPath(stress.run.id) };
+  return [
+    {
+      key: "latest",
+      label: "Dernier résultat",
+      value: reading === null ? pending : LIGHTS[reading.light].value,
+      detail:
+        stress == null
+          ? "Aucun stress test lancé."
+          : `${stress.run.scenarioName}, le ${formatDate(stress.run.computedAt)}`,
+      tone: reading === null ? "neutral" : LIGHTS[reading.light].tone,
+      action: result,
+    },
+    {
+      key: "below",
+      label: "Banques sous le seuil",
+      value:
+        reading === null
+          ? pending
+          : `${formatNumber(reading.belowSolvency.length, 0)}/${formatNumber(reading.banks.length, 0)}`,
+      detail: reading?.belowSolvency.map((bank) => bank.bankName).join(", ") ?? "",
+      tone: reading !== null && reading.belowSolvency.length > 0 ? "bad" : "neutral",
+      action: result,
+    },
+    {
+      key: "threshold",
+      label: "Seuil de solvabilité",
+      value: reading?.solvencyThreshold == null ? pending : ratioText(reading.solvencyThreshold),
+      detail: "Minimum de la BCT, zone rouge en dessous",
+      tone: "neutral",
+      action: { label: "Voir les seuils", to: "/stress-testing/scenarios-and-thresholds" },
+    },
+    {
+      key: "recent",
+      label: "Analyses du mois",
+      value: runs === null ? null : formatNumber(recent, 0),
+      detail: runs === null ? "" : `${countOf(runs.length, "stress test", "stress tests")} en tout`,
+      tone: "neutral",
+      action: { label: "Ouvrir Mes analyses", to: "/my-analyses?onglet=stress" },
+    },
+  ];
 }

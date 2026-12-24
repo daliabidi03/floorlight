@@ -35,10 +35,11 @@ describe("image de l'en-tête de page", () => {
     expect(headerAt("/stress-testing", "dark").container.querySelector("img")).toBeNull();
   });
 
-  it("la partie publique garde la vignette de sa page", () => {
-    const image = headerAt("/sources", "light").container.querySelector("img");
+  it("une page éditoriale garde sa vignette, une page de référence n'en a pas", () => {
+    expect(headerAt("/sources", "light").container.querySelector("img")).toBeNull();
+    const image = headerAt("/learn", "light").container.querySelector("img");
 
-    expect(image).toHaveAttribute("src", "/images/archives/telescripteur-192.webp");
+    expect(image).toHaveAttribute("src", "/images/archives/salle-de-lecture-192.webp");
     expect(image).toHaveAttribute("alt");
   });
 });

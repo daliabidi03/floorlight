@@ -13,7 +13,6 @@ const MENU = [
   { label: "Découvrir", href: "/discover", description: /Ce qu'est Floorlight, pour qui/ },
   { label: "Apprendre", href: "/learn", description: /parcours de l'Académie/ },
   { label: "Sources", href: "/sources", description: /D'où vient chaque donnée/ },
-  { label: "À propos", href: "/about", description: /Le projet/ },
 ];
 
 describe("navigation d'un visiteur (ADR-029 D1)", () => {
@@ -21,7 +20,7 @@ describe("navigation d'un visiteur (ADR-029 D1)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("cinq liens, chacun décrit au survol ; à droite, se connecter et un seul bouton coloré", async () => {
+  it("quatre liens, chacun décrit au survol ; à droite, se connecter et un seul bouton coloré", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...publicReadHandlers() });
     await renderAppAt("/sources");
 

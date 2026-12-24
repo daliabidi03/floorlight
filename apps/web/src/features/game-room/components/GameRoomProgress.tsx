@@ -67,7 +67,7 @@ export function GameRoomProgress({
           <p className="text-xs text-text-muted">
             {room.isTester
               ? "En test : ces chiffres ne comptent pas au classement."
-              : "Somme des meilleurs scores."}
+              : "Meilleurs scores additionnés."}
           </p>
         </div>
         {next !== null && (

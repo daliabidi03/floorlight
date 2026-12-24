@@ -21,6 +21,7 @@ import { AssetClassSheets } from "./AssetClassSheets";
 import { HowToLearn } from "./HowToLearn";
 import { CourseCard } from "./CourseCard";
 import { LevelOverview } from "./LevelOverview";
+import { MyHomework } from "./MyHomework";
 import { NextStepCard } from "./NextStepCard";
 import { NextStepCardPlaceholder } from "./NextStepCardPlaceholder";
 
@@ -129,6 +130,7 @@ export function AcademyPage() {
               />
             </div>
           )}
+          {courses !== null && <MyHomework />}
           {isContentPending && (
             <>
               <NextStepCardPlaceholder />
@@ -150,7 +152,6 @@ export function AcademyPage() {
             <EmptyState
               title="Aucun parcours pour l'instant"
               description="Les parcours apparaissent ici dès qu'un formateur les publie."
-              image="salle-de-lecture"
             />
           )}
           {!isContentPending && courses !== null && courses.length > 0 && (

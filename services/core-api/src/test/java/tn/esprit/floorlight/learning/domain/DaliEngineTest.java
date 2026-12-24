@@ -37,6 +37,22 @@ class DaliEngineTest {
     }
 
     @Test
+    void howToBuyAnswersWithTheStepsAndTheLinkToTheTerminalNeverWithADefinition() {
+        Passage steps = new Passage(
+                DaliEngine.ORDER_STEPS_ID, "GUIDE", "Passer un ordre", "1. Choisissez…", "/trade", "", "order:place");
+        Passage stock = passage("glossary:stock", "GLOSSARY", "Action", "Une part d'une société.", "ALL");
+        List<Passage> passages = List.of(stock, steps);
+
+        DaliEngine.Answer trader =
+                DaliEngine.answer(DaliEngine.Question.alone("Kifech nechri action ?"), passages, Set.of("order:place"));
+        DaliEngine.Answer other =
+                DaliEngine.answer(DaliEngine.Question.alone("Kifech nechri action ?"), passages, Set.of());
+
+        assertThat(trader.best()).isEqualTo(steps);
+        assertThat(other.kind()).isEqualTo(DaliEngine.Kind.RESTRICTED);
+    }
+
+    @Test
     void itAnswersWithThePassageWhoseTitleMatchesAndCitesIt() {
         DaliEngine.Answer answer = DaliEngine.answer(Question.alone("C'est quoi le ratio de Sharpe ?"), ALL, Set.of());
 
