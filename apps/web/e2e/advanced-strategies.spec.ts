@@ -66,6 +66,8 @@ test.describe("Stratégies avancées", () => {
     await page.getByRole("checkbox", { name: "Choisir ma volatilité" }).check();
     await expect(page.getByRole("slider", { name: "Volatilité annuelle" })).toBeVisible();
     if (isAgainstRunningStack) {
+      // Les données du modèle sont dans un volet replié (EXT-245)
+      await page.getByText("Données du modèle", { exact: true }).click();
       await expect(page.getByText(/par an, choisie par vous/)).toBeVisible();
     }
 

@@ -1,5 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 
+/** Le temps qu'un ordre au marché soit traité et annoncé, sur la plateforme de la CI. */
+const TOAST_TIMEOUT_MS = 30_000;
+
 /** Choisit un instrument dans le ticket : quelques lettres, puis sa proposition. */
 export async function chooseInstrument(page: Page, symbol: string): Promise<void> {
   await page.getByRole("combobox", { name: "Instrument" }).fill(symbol);
@@ -29,6 +32,6 @@ export async function marketOrder(
     .getByRole("status")
     .filter({ hasText: /Ordre exécuté|Ordre en attente/ })
     .last();
-  await expect(toast).toBeVisible();
-  return (await toast.textContent()) ?? "";
+  // Lu en une fois : la notification peut se fermer entre une vérification et une lecture
+  return (await toast.textContent({ timeout: TOAST_TIMEOUT_MS })) ?? "";
 }
