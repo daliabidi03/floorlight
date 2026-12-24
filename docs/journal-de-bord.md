@@ -14,18 +14,6 @@
 
 ---
 
-## 24/12/2026 — EXT-248, tableau de bord de chaque rôle
-
-**Fait**
-- Administrateur, analyste et formateur : une carte vedette verte, trois étapes « À faire », puis les marchés et le Radar, comme l'apprenant (ADR-117).
-- Vue simple sans volet répété ; vue détaillée sans carte vide, sans période sans effet, boutons de même hauteur.
-- Apprenant : montants de la courbe de valeur lisibles (le trait les barrait), activité sur toute la largeur.
-- Invitation à la visite sur une seule ligne.
-
-**Prochaine étape** : parcours complet sur la plateforme réelle après la fusion des demandes précédentes.
-
----
-
 ## 24/12/2026 — EXT-247, accueil du jour à la nuit
 
 **Fait**
@@ -37,6 +25,18 @@
 **Vérifié** : CI et parcours sur la plateforme réelle au vert sur la PR 132 ; captures de référence Linux reprises de la CI.
 
 **Problèmes ouverts** : photo `papiers-de-cotation` sans usage, à supprimer avec accord.
+
+---
+
+## 24/12/2026 — EXT-248, tableau de bord de chaque rôle
+
+**Fait**
+- Administrateur, analyste et formateur : une carte vedette verte, trois étapes « À faire », puis les marchés et le Radar, comme l'apprenant (ADR-117).
+- Vue simple sans volet répété ; vue détaillée sans carte vide, sans période sans effet, boutons de même hauteur.
+- Apprenant : montants de la courbe de valeur lisibles (le trait les barrait), activité sur toute la largeur.
+- Invitation à la visite sur une seule ligne.
+
+**Prochaine étape** : parcours complet sur la plateforme réelle après la fusion des demandes précédentes.
 
 ---
 
