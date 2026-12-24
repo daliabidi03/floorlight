@@ -83,7 +83,13 @@ function BankScenarioHeatmapCard({ runs }: { runs: StressRunSummaryResponse[] })
         // « relative » : les textes pour lecteurs d'écran (position absolue) restent dans la zone qui
         // défile ; sans lui, ils élargissaient la page de 108 px à 390 px (EXT-209)
         <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[32rem] border-separate border-spacing-0 text-sm">
+          <table
+            className={classNames(
+              "w-full border-separate border-spacing-0 text-sm",
+              // Un ou deux scénarios tiennent sur un téléphone : leurs cases ne sortent pas du cadre
+              heatmap.scenarios.length > 2 && "min-w-[32rem]",
+            )}
+          >
             <caption className="sr-only">
               Zone la plus grave et solvabilité au plus bas de chaque banque, par scénario
             </caption>
@@ -137,7 +143,7 @@ function RecentRuns({ runs }: { runs: StressRunSummaryResponse[] }) {
                   <span>{formatDate(run.computedAt)}</span>
                   <span>
                     {formatNumber(red, 0)}/{formatNumber(run.testedBanks.length, 0)}
-                    <span className="sr-only"> banques en zone rouge</span>
+                    {" en zone rouge"}
                   </span>
                 </span>
               </li>
@@ -167,7 +173,7 @@ export function AnalystDashboard() {
     <div className="flex flex-col gap-6">
       <section
         aria-label="Le stress testing en quatre chiffres"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-2 gap-4 xl:grid-cols-4"
       >
         <GlanceTile
           module="/stress-testing"
@@ -218,9 +224,9 @@ export function AnalystDashboard() {
       )}
       {runs === null && stressProblem === null && <Skeleton className="h-64 w-full" />}
       {runs !== null && (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-6">
           <BankScenarioHeatmapCard runs={inPeriod} />
-          <div className="flex flex-col gap-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <RecentRuns runs={inPeriod} />
             <Card title="Face au superviseur">
               {comparison === null ? (

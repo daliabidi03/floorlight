@@ -145,6 +145,10 @@ WHERE owner_id IN (SELECT id FROM test_accounts)
 DELETE FROM market.game_level_access
 WHERE owner_id IN (SELECT id FROM test_accounts)
    OR (owner_id IN (SELECT id FROM seed_accounts) AND updated_at >= :'since');
+-- Les tests de niveau (EXT-249)
+DELETE FROM market.game_placements
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND taken_at >= :'since');
 DELETE FROM market.game_progress_resets
 WHERE owner_id IN (SELECT id FROM test_accounts)
    OR (owner_id IN (SELECT id FROM seed_accounts) AND reset_at >= :'since');

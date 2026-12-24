@@ -114,7 +114,7 @@ export function MarketClock({
               onClick={() => {
                 setIsExpanded(!isExpanded);
               }}
-              className="min-h-6 rounded-field px-1.5 font-medium text-accent-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="-mx-1.5 min-h-6 rounded-field px-1.5 font-medium text-accent-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {isShown ? "Replier" : "Voir les séances"}
             </button>

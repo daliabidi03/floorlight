@@ -79,6 +79,7 @@ export function clientScreens(paths: ClientPaths): AuditedScreen[] {
     { name: "scénarios de marché", path: "/academy/scenarios" },
     { name: "débriefing d'un scénario", path: paths.scenarioRunPath },
     { name: "salle des jeux", path: "/game-room" },
+    { name: "test de niveau", path: "/game-room/placement" },
     { name: "partie de niveau", path: paths.gameRunPath },
     { name: "arène", path: "/arena" },
     { name: "défis et badges", path: "/arena?onglet=defis" },

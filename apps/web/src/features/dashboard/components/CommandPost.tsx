@@ -72,12 +72,10 @@ export function CommandPost({ portfolio }: { portfolio: PortfolioResponse }) {
           </div>
         </DeferredSection>
         <DeferredSection>
-          {/* Chaque case garde la hauteur de son contenu : un onglet court ne laisse pas de carte vide */}
-          <div className="grid min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-12">
-            <div className="min-w-0 xl:col-span-7 2xl:col-span-8">
-              <ActivityPanel portfolioId={portfolio.id} currency={currency} />
-            </div>
-            <div className="flex min-w-0 flex-col gap-6 xl:col-span-5 2xl:col-span-4">
+          {/* L'activité sur toute la largeur : un onglet court ne laisse ni carte vide, ni trou à côté */}
+          <div className="flex min-w-0 flex-col gap-6">
+            <ActivityPanel portfolioId={portfolio.id} currency={currency} />
+            <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
               <AiSignalCard symbol={positions === null ? null : heaviestSymbol(positions)} />
               <RiskSummaryWidget
                 portfolioId={portfolio.id}

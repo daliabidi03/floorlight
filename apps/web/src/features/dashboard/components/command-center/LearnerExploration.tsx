@@ -9,7 +9,7 @@ export function LearnerExploration({ portfolioId }: { portfolioId: string | null
     return null;
   }
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
       <RadarZone events={center.radar} className="" />
       <IntelligenceZone intelligence={center.intelligence} />
     </div>

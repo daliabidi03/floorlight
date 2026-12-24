@@ -12,6 +12,33 @@
 - **Reste :** les parcours Playwright sur la plateforme réelle (libellés mis à jour, non exécutés ici) ; `HowToLearn.tsx` n'est plus utilisé, à supprimer après accord.
 - **Constaté :** les devoirs répondent 404 sur les services locaux, plus anciens que le code.
 
+---
+
+## 24/12/2026 — EXT-248, tableau de bord de chaque rôle
+
+**Fait**
+- Administrateur, analyste et formateur : une carte vedette verte, trois étapes « À faire », puis les marchés et le Radar, comme l'apprenant (ADR-117).
+- Vue simple sans volet répété ; vue détaillée sans carte vide, sans période sans effet, boutons de même hauteur.
+- Apprenant : montants de la courbe de valeur lisibles (le trait les barrait), activité sur toute la largeur.
+- Invitation à la visite sur une seule ligne.
+
+**Prochaine étape** : parcours complet sur la plateforme réelle après la fusion des demandes précédentes.
+
+---
+
+## 24/12/2026 — EXT-249, test de niveau de la Salle des jeux
+
+**Fait**
+- Seize questions tirées de vingt-quatre, corrigées par le serveur ; le joueur commence au chapitre qui suit ses acquis (ADR-118, F-GAM-09).
+- Proposé à un nouveau joueur dans la Salle des jeux, facultatif ; à qui a déjà joué, un simple lien.
+- Migration 0057, essayée sur une copie de la base ; aucune partie ni aucun score modifié.
+
+**Prochaine étape** : suites complètes dans la CI, puis parcours sur la plateforme réelle.
+
+**Problèmes ouverts** : seuil de 3 bonnes réponses sur 4 à valider par l'encadrant.
+
+---
+
 ## 24/12/2026 — EXT-246, typographie, champs, mise en page et icônes
 
 **Fait**

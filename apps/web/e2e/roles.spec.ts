@@ -31,11 +31,8 @@ interface RoleJourney {
   absent: string;
   /** Un bloc propre à ce rôle dans la vue détaillée (`?vue=detail`, EXT-243, ADR-110 B1). */
   detailBlock?: string;
-  /**
-   * L'espace replié du rôle au Command Center, ouvert avant de chercher son bloc : il se lit à
-   * l'ouverture, pour que le tableau de bord garde 8 requêtes au plus (EXT-243, ADR-110 B8).
-   */
-  space?: string;
+  /** La carte vedette du rôle, en tête de la vue simple ; son bloc est alors dans la vue détaillée. */
+  hero?: string;
 }
 
 const ADMIN_MENU = [
@@ -125,7 +122,7 @@ const JOURNEYS: RoleJourney[] = [
       "/admin/users",
     ],
     block: "Progression par parcours",
-    space: "Votre classe",
+    hero: "Votre classe",
     // La zone propre à l'apprenant du Command Center (EXT-243)
     absent: "Votre prochaine étape",
   },
@@ -155,7 +152,7 @@ const JOURNEYS: RoleJourney[] = [
     ],
     // EXT-204 : la carte banques × scénarios remplace la liste du dernier test
     block: "Banques × scénarios",
-    space: "Vos stress tests",
+    hero: "Votre dernier stress test",
     absent: "Progression par parcours",
   },
   {
@@ -164,15 +161,16 @@ const JOURNEYS: RoleJourney[] = [
     menu: ADMIN_MENU,
     forbidden: [],
     block: "Utilisateurs actifs",
-    space: "Usage par rôle",
+    hero: "La plateforme",
     absent: "Progression par parcours",
   },
 ];
 
-/** Ouvre l'espace replié du rôle au Command Center, s'il en a un. */
+/** Vérifie la carte vedette du rôle, s'il en a une, puis ouvre la vue détaillée où est son bloc. */
 async function openRoleSpace(page: Page, journey: RoleJourney): Promise<void> {
-  if (journey.space !== undefined) {
-    await page.getByRole("button", { name: journey.space }).click();
+  if (journey.hero !== undefined) {
+    await expect(page.getByRole("region", { name: journey.hero })).toBeVisible();
+    await page.getByRole("link", { name: "Vue détaillée" }).click();
   }
 }
 
