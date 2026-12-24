@@ -104,7 +104,7 @@ jobs:
           npx playwright install chromium
           npx playwright install-deps chromium
       - name: Parcours réels (Playwright sur https://localhost:5443)
-        run: task test:e2e:stack -- e2e/positions.spec.ts e2e/scenarios.spec.ts e2e/strategies.spec.ts e2e/trading.spec.ts e2e/screens.spec.ts
+        run: task test:e2e:stack
       # Après les parcours : ce test vide puis restaure la base de la plateforme (ADR-031)
       - name: Sauvegarde et restauration prouvées de bout en bout
         run: task db:restore:test
