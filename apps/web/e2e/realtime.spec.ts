@@ -58,8 +58,9 @@ test.describe("cotations en temps réel sur la plateforme démarrée", () => {
     await page.goto("/markets/TN-2033");
     const card = page.getByRole("region", { name: "Cotation", exact: true });
     await expect(card.getByText(/Mis à jour à/)).toBeVisible();
+    // La nature du cours est dite une fois, dans l'en-tête, à côté du cours (ADR-115)
     await expect(
-      card.getByText("Simulé", { exact: true }),
+      page.locator('[data-instrument-quote="header"]').getByText("Simulé", { exact: true }),
       "Le marché doit bouger : lancer la plateforme avec MARKET_SESSION_HOURS=ignored hors séance",
     ).toBeVisible();
 
