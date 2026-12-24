@@ -1,5 +1,6 @@
 package tn.esprit.floorlight.identity.api;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -32,6 +33,17 @@ public final class AdminUserContracts {
 
             @NotEmpty(message = "Choisissez au moins un rôle")
             Set<@NotNull Role> roles) {}
+
+    public record InvitedUserResponse(
+            @JsonUnwrapped AccountContracts.AccountResponse account,
+
+            @Schema(
+                    types = {"string", "null"},
+                    description = "Lien à usage unique, valable 72 heures, donné seulement sans messagerie")
+            String invitationLink) {}
+
+    public record InvitationLinkResponse(
+            @Schema(types = {"string", "null"}) String invitationLink) {}
 
     public record RolesRequest(
             @NotEmpty(message = "Choisissez au moins un rôle")

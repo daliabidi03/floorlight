@@ -101,6 +101,9 @@ public class UserAccount {
     @Column(name = "is_test_account")
     private boolean isTestAccount;
 
+    @Column(name = "is_email_unconfirmed")
+    private boolean isEmailUnconfirmed;
+
     /** Numéro du rejeu qui a créé ce client de démonstration ; aucun pour un vrai compte. */
     @Column(name = "demo_cohort")
     private Integer demoCohort;
@@ -243,6 +246,16 @@ public class UserAccount {
         }
         status = AccountStatus.ACTIVE;
         updatedAt = now;
+    }
+
+    /** Site sans messagerie : le compte sert tout de suite, son adresse reste non confirmée. */
+    public void activateWithoutEmailConfirmation(Instant now) {
+        verifyEmail(now);
+        isEmailUnconfirmed = true;
+    }
+
+    public boolean isEmailUnconfirmed() {
+        return isEmailUnconfirmed;
     }
 
     public void acceptInvitation(String newPasswordHash, Instant now) {

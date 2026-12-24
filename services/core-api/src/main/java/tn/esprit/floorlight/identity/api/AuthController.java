@@ -22,6 +22,7 @@ import tn.esprit.floorlight.identity.api.AuthContracts.LoginResponse;
 import tn.esprit.floorlight.identity.api.AuthContracts.MessageResponse;
 import tn.esprit.floorlight.identity.api.AuthContracts.PasswordResetConfirmation;
 import tn.esprit.floorlight.identity.api.AuthContracts.RegisterRequest;
+import tn.esprit.floorlight.identity.api.AuthContracts.RegisterResponse;
 import tn.esprit.floorlight.identity.api.AuthContracts.TokenRequest;
 import tn.esprit.floorlight.identity.api.AuthContracts.TotpLoginRequest;
 import tn.esprit.floorlight.identity.application.AuthenticationService;
@@ -41,6 +42,9 @@ public class AuthController {
 
     private static final String CHECK_YOUR_INBOX =
             "Si l'adresse est valide, un e-mail vient de vous être envoyé. Pensez à vérifier vos courriers indésirables.";
+
+    private static final String SIGN_IN_NOW =
+            "Si cette adresse n'avait pas encore de compte, il est prêt : connectez-vous.";
 
     private final RegistrationService registrationService;
     private final AuthenticationService authenticationService;
@@ -68,10 +72,11 @@ public class AuthController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(
             operationId = "register",
-            summary = "Créer un compte client ; un lien de confirmation est envoyé par e-mail")
-    public MessageResponse register(@Valid @RequestBody RegisterRequest request) {
-        registrationService.register(request.email(), request.displayName(), request.password());
-        return new MessageResponse(CHECK_YOUR_INBOX);
+            summary = "Créer un compte client ; un lien de confirmation est envoyé par e-mail s'il y a une messagerie")
+    public RegisterResponse register(@Valid @RequestBody RegisterRequest request) {
+        boolean isConfirmationRequired =
+                registrationService.register(request.email(), request.displayName(), request.password());
+        return new RegisterResponse(isConfirmationRequired ? CHECK_YOUR_INBOX : SIGN_IN_NOW, isConfirmationRequired);
     }
 
     @PostMapping("/email-verification")

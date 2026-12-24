@@ -170,6 +170,9 @@ floorlight:
       audience: floorlight
       access-token-lifetime: 15m
   identity:
+    # Exception à SEC-01 / EXT-52 pour un site sans messagerie (docs/guides/connexion-sociale.md) ;
+    # sans effet dès que MAIL_HOST désigne un vrai serveur
+    accounts-without-mail: ${ACCOUNTS_WITHOUT_MAIL:false}
     refresh-token-lifetime: 7d
     # Fenêtre de grâce (ADR-005 §1) : un jeton remplacé depuis moins de 10 s, présenté de nouveau
     # (deux rechargements rapprochés), rend la même paire ; au-delà, c'est une réutilisation

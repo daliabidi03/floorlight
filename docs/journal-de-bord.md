@@ -5,6 +5,12 @@
 
 ---
 
+## 24/12/2026 — SEC-01, comptes sur un site sans messagerie
+
+Exception explicite (`ACCOUNTS_WITHOUT_MAIL`, désactivée par défaut, ADR-120) : inscription Trader
+utilisable sans e-mail et lien d'invitation montré à l'administrateur. Tests ciblés verts ; suite
+complète laissée à GitHub.
+
 ## 24/12/2026 — EXT-250, Analyse et IA, Formation, Risques
 
 - **Fait :** les douze pages des trois groupes, pour chaque rôle : « Comment faire » sous le titre, la réponse en clair sur Agent IA, Stratégies et Stress testing, onglets, tableaux et textes en trop retirés (ADR-119).

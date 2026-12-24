@@ -36,6 +36,11 @@ public class RecordingIdentityMailer implements IdentityMailer {
     }
 
     @Override
+    public String invitationLink(String token) {
+        return "https://floorlight.test/accept-invitation#token=" + token;
+    }
+
+    @Override
     public synchronized void sendAccountLockedAlert(String email, String displayName, Duration lockDuration) {
         sent.add(new SentEmail("ACCOUNT_LOCKED", email, displayName, null));
     }

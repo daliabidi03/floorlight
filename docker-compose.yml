@@ -84,6 +84,7 @@ services:
       # E-mails de vérification, de réinitialisation, d'invitation et de sécurité : Mailpit par
       # défaut ; un vrai serveur SMTP (Gmail) si .env le donne (docs/guides/connexion-sociale.md)
       MAIL_HOST: ${MAIL_HOST:-mailpit}
+      ACCOUNTS_WITHOUT_MAIL: ${ACCOUNTS_WITHOUT_MAIL:-false}
       MAIL_PORT: ${MAIL_PORT:-1025}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}

@@ -18,6 +18,9 @@ public interface IdentityMailer {
 
     void sendInvitation(String email, String displayName, String token);
 
+    /** L'adresse du lien d'invitation, pour le remettre à la main quand aucun e-mail ne part. */
+    String invitationLink(String token);
+
     void sendAccountLockedAlert(String email, String displayName, Duration lockDuration);
 
     /** Une liaison à un fournisseur attend la confirmation du titulaire (ADR-051 D2). */

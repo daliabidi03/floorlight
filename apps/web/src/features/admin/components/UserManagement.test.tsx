@@ -95,6 +95,24 @@ describe("Gestion complète des utilisateurs (EXT-27)", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("montre le lien à transmettre quand le site n'a pas de messagerie (SEC-01)", async () => {
+    const link = "https://floorlight.test/accept-invitation#token=abc";
+    platform({
+      "POST /api/v1/admin/users": () =>
+        jsonResponse(201, { ...CLIENT, status: "INVITED", invitationLink: link }),
+    });
+    await renderAppAt("/admin/users");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Inviter un collaborateur" }));
+    const modal = await screen.findByRole("dialog");
+    await user.type(within(modal).getByLabelText("Adresse e-mail"), "analyste@floorlight.test");
+    await user.type(within(modal).getByLabelText("Pseudonyme"), "Analyste");
+    await user.click(within(modal).getByRole("button", { name: "Envoyer l'invitation" }));
+
+    expect(await within(modal).findByText(link)).toBeInTheDocument();
+  });
+
   it("la case d'en-tête est mixte quand une partie de la page est cochée", async () => {
     platform();
     await renderAppAt("/admin/users");

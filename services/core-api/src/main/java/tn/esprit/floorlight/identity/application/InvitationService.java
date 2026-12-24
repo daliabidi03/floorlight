@@ -42,6 +42,7 @@ public class InvitationService {
     private final OneTimeTokens oneTimeTokens;
     private final IdentityAudit audit;
     private final Clock clock;
+    private final MailDelivery mailDelivery;
 
     InvitationService(
             UserAccounts accounts,
@@ -52,7 +53,8 @@ public class InvitationService {
             IdentityMailer mailer,
             OneTimeTokens oneTimeTokens,
             IdentityAudit audit,
-            Clock clock) {
+            Clock clock,
+            MailDelivery mailDelivery) {
         this.accounts = accounts;
         this.preferencesStore = preferencesStore;
         this.roleCatalog = roleCatalog;
@@ -62,10 +64,14 @@ public class InvitationService {
         this.oneTimeTokens = oneTimeTokens;
         this.audit = audit;
         this.clock = clock;
+        this.mailDelivery = mailDelivery;
     }
 
+    /** Le compte invité et, seulement sur un site sans messagerie, le lien à lui remettre. */
+    public record Invited(AccountView account, String link) {}
+
     @Transactional
-    public AccountView invite(Actor admin, String email, String displayName, Set<Role> roles) {
+    public Invited invite(Actor admin, String email, String displayName, Set<Role> roles) {
         Instant now = clock.instant();
         EmailIdentity emailIdentity = EmailIdentity.of(email, emailFingerprint);
         if (accounts.findByEmailLookup(emailIdentity.lookup()).isPresent()) {
@@ -76,25 +82,27 @@ public class InvitationService {
                 UserAccount.inviteCollaborator(UUID.randomUUID(), emailIdentity, displayName, roles, admin.id(), now);
         accounts.save(user);
         preferencesStore.save(UserPreferences.defaultsFor(user.id(), now));
-        sendInvitation(user, now);
+        String link = sendInvitation(user, now);
         audit.adminAction(admin, user, AuditAction.USER_INVITED, Map.of("roles", rolesText(user.roles())));
-        return new AccountView(user, roleCatalog.permissionsOf(user.roles()));
+        return new Invited(new AccountView(user, roleCatalog.permissionsOf(user.roles())), link);
     }
 
     @Transactional
-    public void resendInvitation(Actor admin, UUID userId) {
+    public String resendInvitation(Actor admin, UUID userId) {
         UserAccount user = accounts.findById(userId).orElseThrow(IdentityErrors::userNotFound);
         if (user.status() != AccountStatus.INVITED) {
             throw new BusinessException(
                     Kind.RULE_VIOLATION, "NOT_INVITED", "Ce compte n'attend plus d'invitation : il est déjà activé.");
         }
-        sendInvitation(user, clock.instant());
+        String link = sendInvitation(user, clock.instant());
         audit.adminAction(admin, user, AuditAction.USER_INVITED, Map.of("resent", "true"));
+        return link;
     }
 
-    private void sendInvitation(UserAccount user, Instant now) {
+    private String sendInvitation(UserAccount user, Instant now) {
         String token = oneTimeTokens.issue(user.id(), TokenPurpose.INVITATION, now);
         mailer.sendInvitation(user.email().orElseThrow(), user.displayName(), token);
+        return mailDelivery.isBypassed() ? mailer.invitationLink(token) : null;
     }
 
     @Transactional

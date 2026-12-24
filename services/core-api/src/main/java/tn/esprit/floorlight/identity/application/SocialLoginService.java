@@ -295,7 +295,7 @@ public class SocialLoginService {
         EmailIdentity email = EmailIdentity.of(identity.email(), emailFingerprint);
         Optional<UserAccount> existing = accounts.findByEmailLookup(email.lookup());
         if (existing.isPresent()) {
-            return identity.isEmailVerified()
+            return identity.isEmailVerified() && !existing.get().isEmailUnconfirmed()
                     ? linkVerified(existing.get(), identity, now)
                     : requestConfirmation(existing.get(), identity, now);
         }

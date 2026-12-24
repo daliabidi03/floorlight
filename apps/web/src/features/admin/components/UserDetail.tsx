@@ -15,6 +15,7 @@ import { useToastStore } from "@/shared/ui/toast-store";
 
 import { useUserActions } from "../hooks/useUserActions";
 import { DeleteUserModal } from "./DeleteUserModal";
+import { InvitationLink } from "./InvitationLink";
 import { RenameUserForm } from "./RenameUserForm";
 import { RoleCheckboxes } from "./RoleCheckboxes";
 import { UserAuditHistory } from "./UserAuditHistory";
@@ -44,6 +45,7 @@ export function UserDetail({ user, onDeleted }: UserDetailProps) {
   const actions = useUserActions();
   const [roles, setRoles] = useState<RoleCode[]>(user.roles.filter(isRoleCode));
   const target = { userId: user.id };
+  const resent = actions.resendInvitation.data;
   const done = (title: string) => ({
     onSuccess: () => {
       notify({ tone: "success", title, description: user.displayName });
@@ -89,6 +91,7 @@ export function UserDetail({ user, onDeleted }: UserDetailProps) {
           Profil.
         </Notice>
       )}
+      {resent?.data.invitationLink && <InvitationLink link={resent.data.invitationLink} />}
       {canManage && (
         <div className="flex flex-wrap gap-2">
           {user.status === "ACTIVE" && !isSelf && (
@@ -151,7 +154,13 @@ export function UserDetail({ user, onDeleted }: UserDetailProps) {
               size="sm"
               icon={<Mail size={16} aria-hidden="true" />}
               onClick={() => {
-                actions.resendInvitation.mutate(target, done("Invitation renvoyée"));
+                actions.resendInvitation.mutate(target, {
+                  onSuccess: (response) => {
+                    if (!response.data.invitationLink) {
+                      done("Invitation renvoyée").onSuccess();
+                    }
+                  },
+                });
               }}
             >
               Renvoyer l'invitation

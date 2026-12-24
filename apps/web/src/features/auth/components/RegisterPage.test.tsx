@@ -21,7 +21,9 @@ describe("inscription (SEC-01, CTX-01)", () => {
   });
 
   it("annonce l'e-mail de confirmation après l'inscription", async () => {
-    const register = vi.fn<FakeHandler>(() => jsonResponse(202, { message: "ok" }));
+    const register = vi.fn<FakeHandler>(() =>
+      jsonResponse(202, { message: "ok", isConfirmationRequired: true }),
+    );
     stubPlatform({ ...ANONYMOUS_HANDLERS, "POST /api/v1/auth/register": register });
     await renderAppAt("/register");
 
@@ -32,8 +34,23 @@ describe("inscription (SEC-01, CTX-01)", () => {
     expect(register).toHaveBeenCalledTimes(1);
   });
 
+  it("invite à se connecter quand le site n'a pas de messagerie", async () => {
+    stubPlatform({
+      ...ANONYMOUS_HANDLERS,
+      "POST /api/v1/auth/register": () =>
+        jsonResponse(202, { message: "ok", isConfirmationRequired: false }),
+    });
+    await renderAppAt("/register");
+
+    await fillForm("les cours montent au printemps", "les cours montent au printemps");
+
+    expect(await screen.findByRole("link", { name: "Connectez-vous" })).toBeInTheDocument();
+  });
+
   it("refuse deux mots de passe différents sans appeler le serveur", async () => {
-    const register = vi.fn<FakeHandler>(() => jsonResponse(202, { message: "ok" }));
+    const register = vi.fn<FakeHandler>(() =>
+      jsonResponse(202, { message: "ok", isConfirmationRequired: true }),
+    );
     stubPlatform({ ...ANONYMOUS_HANDLERS, "POST /api/v1/auth/register": register });
     await renderAppAt("/register");
 
