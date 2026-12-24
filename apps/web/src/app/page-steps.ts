@@ -71,7 +71,7 @@ export const PAGE_STEPS: Record<string, readonly StepsVariant[]> = {
   ],
   "/game-room": [
     {
-      steps: ["Choisissez un niveau", "Achetez et vendez", "Finissez en gain"],
+      steps: ["Choisissez un niveau", "Achetez, vendez", "Gagnez"],
     },
   ],
   "/arena": [
