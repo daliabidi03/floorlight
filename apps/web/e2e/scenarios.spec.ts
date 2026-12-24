@@ -73,7 +73,7 @@ test.describe("scénarios de marché sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "crise");
     await page.goto("/academy/scenarios");
-    const crises = page.getByRole("region", { name: "Remonter le temps : les crises réelles" });
+    const crises = page.getByRole("region", { name: "Crises réelles" });
     await expect(crises.getByText("Rejeu").first()).toBeVisible();
     await crises.getByRole("button", { name: "Jouer La hausse des taux de 2022" }).click();
     await expect(page.getByText(/Cours réels ramenés à 100 le 16\/08\/2022/)).toBeVisible();

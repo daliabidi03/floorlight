@@ -44,6 +44,9 @@ export default defineConfig({
   outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR ?? "test-results",
   fullyParallel: true,
   forbidOnly: isContinuousIntegration,
+  // Sur la plateforme réelle, un parcours enchaîne inscription, ordres, contrôles d'accessibilité
+  // et captures : les 30 s et 5 s par défaut ne tiennent pas sur la machine de la CI (24/12/2026)
+  ...(STACK_URL === undefined ? {} : { timeout: 90_000, expect: { timeout: 10_000 } }),
   retries: isContinuousIntegration ? 1 : 0,
   workers: Math.min(
     STACK_URL === undefined ? MAX_INTERFACE_WORKERS : MAX_STACK_WORKERS,

@@ -219,7 +219,14 @@ export function DashboardPage() {
   return (
     // Les données d'abord (EXT-134) : au tableau de bord, chaque description de carte passe derrière ⓘ
     <QuietCardsContext.Provider value>
-      <div className={isDetailed ? "flex flex-col gap-6" : "flex flex-col gap-5"}>
+      <div
+        className={
+          // Écran de portable bas : la première carte commence avant 200 px (EXT-243, B.9)
+          isDetailed
+            ? "flex flex-col gap-6"
+            : "flex flex-col gap-5 lg:[@media(max-height:800px)]:-mt-4 lg:[@media(max-height:800px)]:gap-3"
+        }
+      >
         {/* La rubrique est déjà dans la barre du haut : le Pouls des marchés monte de 20 px (EXT-243, B.9) */}
         <PageSectionContext.Provider value={isDetailed ? section : null}>
           <PageHeader

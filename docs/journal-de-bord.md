@@ -40,10 +40,25 @@
 - Accueil et pages publiques plus courts ; titres en Atkinson Hyperlegible.
 
 **Prochaine étape**
-- Parcours sur la plateforme réelle, une fois l'EXT-244 fusionnée.
+- Second passage sur la plateforme réelle. Le premier (24/12/2026) : 266 réussis, 41 échecs, surtout le contraste de la pastille de notifications ; causes corrigées, à confirmer.
 
 **Supprimés avec l'accord de l'utilisateur (24/12/2026)**
 - `home/components/ModulesTable.tsx` et `structuring/components/AllocationBars.tsx` : plus aucun écran ne s'en servait.
+
+## 24/12/2026 — EXT-243 : la « Plateforme réelle » nocturne
+
+### Fait
+
+- Seed : attente du premier prix d'un titre, partie d'exemple sur un scénario simulé.
+- Trader : un nom de portefeuille long ne pousse plus le bouton d'envoi sous le premier écran (1 280 × 720).
+- `task data:download -- --only …` : seuls les cours demandés et les courbes des taux ; la CI charge S&P 500, Coca-Cola, l'or et l'euro contre dollar depuis 2021.
+- CI : limite à 180 minutes ; parcours des positions à 120 s.
+
+### Problèmes ouverts
+
+- La CI ne couvre ni les données macroéconomiques ni les comptes annuels.
+
+---
 
 ## 23/12/2026 — EXT-244, audit de direction artistique : fondations et administration
 
@@ -60,9 +75,11 @@
 - Démonstration : exemple d'agent qui agit, stress test publié, titre de concours au mois de départ, comptes de test hors des listes. À charger avec `task seed`.
 - Nouveautés : concours privés avec un code et devoirs notés par les quiz (ADR-112) ; ordre depuis le graphique et huit ETF (ADR-113).
 
-**Prochaine étape** : relire la demande de fusion ; reconstruire les services et relancer `task seed` pour voir les nouveautés.
+- Plateforme réelle : le glossaire de l'accueil attend la bande du risque, la supervision ne bouge plus au téléphone, le parcours des totaux lit la notification d'ordre en une fois.
 
-**Problèmes ouverts** : captures de référence Linux à prendre dans la CI ; parcours de la plateforme réelle à lancer. `DaliPageButton`, `RevealStage` et `RevealVideo` ne servent plus : à supprimer avec accord.
+**Prochaine étape** : reconstruire les services et relancer `task seed` pour voir les nouveautés.
+
+**Problèmes ouverts** : la lecture `/market/markets` est au bord de son budget en CI (91 à 179 ms au 95e centile pour 138 ms). `DaliPageButton`, `RevealStage` et `RevealVideo` ne servent plus : à supprimer avec accord.
 
 ---
 
