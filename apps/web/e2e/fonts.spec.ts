@@ -6,7 +6,8 @@ import { isAgainstRunningStack } from "./session";
 /**
  * Polices préchargées (public/font-preloads.js, src/styles/fonts.css, ADR-013 D9, ADR-054, ADR-063
  * D3, ADR-064) : exactement les faces du premier écran des pages d'entrée publiques, sur mobile et
- * sur ordinateur. Le texte est en Atkinson Hyperlegible, ses chiffres en Hanken Grotesk (ADR-115).
+ * sur ordinateur. Le texte est en Atkinson Hyperlegible, ses chiffres en Hanken Grotesk (ADR-115),
+ * les titres en Bodoni Moda (ADR-116).
  * - Une face du premier écran qui ne serait pas préchargée arriverait après le premier rendu : en
  *   « optional », le texte garderait la police de secours ; en « swap », il en changerait sous les
  *   yeux (décalage).
@@ -30,6 +31,8 @@ const VIEWPORTS = [
 const FONT_FILES: Record<string, string> = {
   "Atkinson Hyperlegible Next Variable": "atkinson-hyperlegible-next-latin-wght-normal",
   "Atkinson Hyperlegible Next Variable figures": "hanken-grotesk-figures",
+  "Bodoni Moda Variable": "bodoni-moda-latin-normal",
+  "Bodoni Moda Variable figures": "bodoni-moda-latin-normal",
 };
 
 /** Le fichier qui sert une famille au premier écran. */

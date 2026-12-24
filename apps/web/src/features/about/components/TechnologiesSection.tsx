@@ -48,7 +48,7 @@ export function TechnologiesSection() {
           </div>
         ))}
       </dl>
-      <figure className="flex flex-col gap-4 border border-border bg-surface-1 p-5">
+      <figure className="flex flex-col gap-4 rounded-card border border-border bg-surface-1 p-5">
         <figcaption className="text-sm text-text-muted">
           Cinq services derrière une seule porte, mesurés en ce moment par Prometheus.
         </figcaption>

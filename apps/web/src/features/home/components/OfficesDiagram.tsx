@@ -20,7 +20,7 @@ export function OfficesDiagram() {
                 <ArrowDown className="size-6 md:hidden" />
               </li>
             )}
-            <li className="flex flex-col gap-3 border border-border bg-surface-1 p-5">
+            <li className="flex flex-col gap-3 rounded-card border border-border bg-surface-1 p-5">
               <span className="text-sm text-text-muted">{String(index + 1).padStart(2, "0")}</span>
               <span className="font-display text-3xl leading-tight">{office.name}</span>
               <span className="text-base">{office.role}</span>

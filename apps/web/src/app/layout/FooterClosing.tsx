@@ -13,8 +13,8 @@ function sourceSet(extension: "avif" | "webp"): string {
 }
 
 /**
- * Le bandeau final du pied de page (EXT-92) : « En pleine lumière » en grandes capitales, justifiée
- * sur toute la largeur, devant la façade du New York Stock Exchange éclairée la nuit. La photo est
+ * Le bandeau final du pied de page (EXT-92) : « En pleine lumière », la signature écrite
+ * à la main (ADR-116), devant la façade du New York Stock Exchange éclairée la nuit. La photo est
  * décorative (créditée dans Sources), passée en noir et blanc et assombrie dans le fichier même :
  * son pixel le plus clair (gris 96) laisse au texte ivoire un contraste de 5,9:1. Elle n'est
  * chargée qu'à l'approche (`loading="lazy"`) ; le fond nuit la remplace tant qu'elle manque.
@@ -44,7 +44,7 @@ export function FooterClosing() {
         <p
           lang="fr"
           {...revealProps(2)}
-          className="font-display text-[clamp(1.25rem,6vw,5.75rem)] leading-none font-light tracking-[0.16em] whitespace-nowrap text-[var(--d-night-ink)] uppercase [text-align-last:justify] text-justify"
+          className="footer-closing__phrase text-center text-[clamp(2.75rem,10vw,9rem)] leading-none whitespace-nowrap text-[var(--d-night-ink)]"
         >
           {CLOSING_PHRASE}
         </p>

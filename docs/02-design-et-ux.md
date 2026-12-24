@@ -619,10 +619,10 @@ Cette partie prime sur toutes les précédentes.
 
 - **Couleurs** (les deux espaces) : `--bg` `#F3F7F5`, `--surface-1` `#FFFFFF`, `--surface-2` `#E9F1ED`, `--border` `#D3DFD9`, `--text` `#10221C` ; vert de l'action `#007A57`. Aucun thème sombre.
 - **Carte vedette** (`hero-panel`) : dégradé vert, une par écran au plus, pour l'information qui décide.
-- **Titres et texte** : Atkinson Hyperlegible ; **chiffres** : Hanken Grotesk, zéro non barré (ADR-115).
+- **Titres et texte** : Atkinson Hyperlegible, sauf les grands titres publics (h1, h2), en Bodoni Moda (ADR-116) ; **chiffres** : Hanken Grotesk, zéro non barré (ADR-115).
 - **Tailles de l'application** : 13, 15 et 16 px (`text-xs`, `text-sm`, `text-base`).
 - **Champs** : fond blanc, bordure `--field-border` (3:1 au moins), chevron sur une liste ; un choix sélectionné est vert.
 - **Icônes** : lucide seulement ; `ChevronsUpDown` pour le tri, la fiole pour « Simulé », l'étincelle pour Dali.
-- **Accueil** : la promesse et une capture de l'application au premier écran, sans cours de fournisseur.
+- **Accueil** : du jour à la nuit, quatre étages épinglés (ADR-116). La promesse sur une vidéo, puis une capture de l'application, sans cours de fournisseur. Version finale validée le 24/12/2026.
 - **Texte** : chaque information une seule fois ; le détail dans un volet fermé ; libellés de trois mots au plus, phrases de quinze mots au plus.
 - **Proportions** : barre latérale 216 px ; pas de cadre vide, de carte étirée ni de défilement dans un panneau de saisie ; un montant ne se coupe jamais.

@@ -14,7 +14,7 @@ import {
 import { collectConsoleProblems, isAgainstRunningStack, openAdminSession } from "./session";
 
 /**
- * Page d'accueil scroll-chorégraphiée (ADR-063) : un étage épinglé entre des bandes, un seul
+ * Page d'accueil scroll-chorégraphiée (ADR-063) : quatre étages épinglés entre des bandes, un seul
  * gestionnaire de défilement, un seul IntersectionObserver ; vraies données avec E2E_BASE_URL. Dans
  * un vrai navigateur : WCAG 2.2 AA dans les deux thèmes, aucun débordement de 320 à 1 440 px, le
  * titre jamais coupé, moins d'animations respecté, aucun décalage, console propre.
@@ -154,8 +154,15 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
 
     // Tout révélé, chaque étage à mi-course : les lignes éteintes gardent 4,5:1
     await scrollThrough(page);
-    await scrollStageTo(page, "markets", 0.1);
-    expect((await analyzeAccessibility(page)).violations).toEqual([]);
+    for (const [stage, progress] of [
+      ["product", 0.55],
+      ["markets", 0.1],
+      ["tunisia", 0.8],
+      ["reveal", 1],
+    ] as const) {
+      await scrollStageTo(page, stage, progress);
+      expect((await analyzeAccessibility(page)).violations, stage).toEqual([]);
+    }
   });
 
   for (const isSignedIn of [false, true]) {
@@ -237,6 +244,26 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
       .toBeGreaterThan(0);
   });
 
+  test("le défilement approche la capture en trois étapes, puis ouvre la vidéo de fin (ADR-116)", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByRole("region", { name: MARKETS })).toBeAttached();
+    const product = page.locator("[data-stage='product']");
+    for (const [progress, step] of [
+      [0.25, "1"],
+      [0.55, "2"],
+      [0.95, "3"],
+    ] as const) {
+      await scrollStageTo(page, "product", progress);
+      await expect(product).toHaveAttribute("data-lit", step);
+    }
+    await scrollStageTo(page, "reveal", 1);
+    const closing = page.locator("[data-stage='reveal']");
+    await expect(closing).toHaveAttribute("style", /--p: (1\.0000|0\.99)/);
+    await expect(closing.getByRole("link", { name: "Commencer gratuitement" })).toBeInViewport();
+  });
+
   test("avec moins d'animations : ni épinglage ni mots découpés", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
@@ -253,7 +280,7 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
         return element.getBoundingClientRect().height - pin.getBoundingClientRect().height;
       }),
     );
-    expect(stages).toEqual([0]);
+    expect(stages).toEqual([0, 0, 0, 0]);
     await expect(
       page.getByRole("region", { name: MARKETS }).getByRole("listitem").last(),
     ).toHaveCSS("color", "rgb(255, 255, 255)");

@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Globe2, Search } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 
 import { methodHref, methodSourceName } from "@/features/sources/utils/methods";
@@ -81,7 +81,11 @@ export function PublicMarketsPage() {
           </>
         }
         actions={
-          <ButtonLink to="/markets/places" variant="ghost">
+          <ButtonLink
+            to="/markets/places"
+            variant="secondary"
+            icon={<Globe2 size={16} aria-hidden="true" />}
+          >
             Places du monde
           </ButtonLink>
         }

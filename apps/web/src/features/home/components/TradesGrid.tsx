@@ -17,7 +17,10 @@ export function TradesGrid() {
       className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
       {TRADES.map((trade) => (
-        <li key={trade.name} className="flex flex-col gap-2 border border-border bg-surface-1 p-3">
+        <li
+          key={trade.name}
+          className="flex flex-col gap-2 rounded-card border border-border bg-surface-1 p-3"
+        >
           <img
             src={archiveImageUrl(trade.image, 720)}
             alt={ARCHIVE_IMAGES[trade.image].alt}
@@ -25,7 +28,7 @@ export function TradesGrid() {
             height={IMAGE_HEIGHT}
             loading="lazy"
             decoding="async"
-            className="archive-image aspect-[4/3] w-full object-cover"
+            className="archive-image aspect-[4/3] w-full rounded-field object-cover"
           />
           <span className="px-1 text-xs text-text-muted">{OFFICE_NAMES[trade.office]}</span>
           <span className="px-1 text-lg font-semibold">{trade.name}</span>

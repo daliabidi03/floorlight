@@ -31,12 +31,12 @@ function ChapterTitle({ id }: { id: ChapterId }) {
           {number}
         </span>
       </Parallax>
-      <p className="mt-2 text-sm font-medium text-accent-text">Chapitre {number}</p>
+      <p className="sr-only">Chapitre {number}</p>
       <MaskReveal
         as="h2"
         id={`${id}-title`}
         text={title}
-        className="mt-2 font-display text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.06] font-bold tracking-[-0.02em] text-balance"
+        className="mt-8 font-display text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.06] font-bold tracking-[-0.02em] text-balance"
       />
     </>
   );
@@ -75,7 +75,7 @@ export function HomeChapter({
       tabIndex={-1}
       className="scroll-mt-20 border-t border-border py-12 outline-none md:py-16"
     >
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 md:px-6 lg:grid-cols-12 lg:gap-12">
+      <div className="public-frame grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         {isWide ? (
           <>
             <header className="lg:col-span-5">

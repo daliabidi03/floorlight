@@ -18,7 +18,9 @@ function isSettled(maxRevealMs: number): boolean {
     const isAmbient = timing?.iterations === Infinity || Number(timing?.endTime ?? 0) > maxRevealMs;
     const isPriceFlash =
       animation instanceof CSSAnimation && animation.animationName.startsWith("flash-");
-    return animation.playState !== "running" || isAmbient || isPriceFlash;
+    // Liée au défilement (ADR-116), une animation n'avance pas avec le temps : page immobile, elle l'est aussi
+    const isScrollDriven = !(animation.timeline instanceof DocumentTimeline);
+    return animation.playState !== "running" || isAmbient || isPriceFlash || isScrollDriven;
   });
   // Un fondu de Motion écrit l'opacité dans le style, image par image : getAnimations ne le voit pas
   const fades = [...document.querySelectorAll<HTMLElement>("[style*='opacity']")].every(

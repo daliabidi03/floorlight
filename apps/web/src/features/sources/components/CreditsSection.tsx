@@ -5,8 +5,8 @@ import {
   FLUENT_EMOJI_URL,
   FOOTER_PHOTO_URL,
   HERO_VIDEO_URL,
-  HOME_PHOTO_URL,
   NYSE_PHOTO_URL,
+  PEXELS_MEDIA,
 } from "@/features/sources/utils/credits";
 
 /** Les avatars de la galerie du profil (EXT-102), dans l'ordre de la galerie. */
@@ -34,7 +34,7 @@ export function CreditsSection() {
       </div>
       <dl className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
         <div className="flex flex-col gap-1 border-t border-border pt-4">
-          <dt className="font-medium">Vidéo de la page d'accueil</dt>
+          <dt className="font-medium">Vidéo de fin de l'accueil</dt>
           <dd className="text-text-muted">
             Le port de Hong Kong de nuit, par{" "}
             <a
@@ -64,19 +64,24 @@ export function CreditsSection() {
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">
-          <dt className="font-medium">Photo de l'ouverture de la page d'accueil</dt>
+          <dt className="font-medium">Médias de l'accueil et d'Apprendre</dt>
           <dd className="text-text-muted">
-            Des papiers de cotation, une loupe et des lunettes, par{" "}
-            <a
-              href={HOME_PHOTO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent-text underline underline-offset-4"
-            >
-              Kindel Media, sur Pexels
-            </a>
-            . Licence Pexels : usage gratuit, modification permise. Retouchée : marques floutées,
-            tons réchauffés et éclaircis.
+            <ul className="flex flex-col gap-1">
+              {PEXELS_MEDIA.map((media) => (
+                <li key={media.url}>
+                  {media.subject}, par{" "}
+                  <a
+                    href={media.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent-text underline underline-offset-4"
+                  >
+                    {media.author}, sur Pexels
+                  </a>
+                </li>
+              ))}
+            </ul>
+            Licence Pexels : usage gratuit, modification permise. Recadrés et compressés.
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">

@@ -195,12 +195,12 @@
 /*
  * Ce qui distingue les deux espaces au-delà des couleurs (EXT-88). Ils partagent le logo, l'or et
  * la police des titres (Bodoni Moda) : tout le site reste une seule famille.
- * - Public : titres et texte en Atkinson Hyperlegible comme l'application ; Bodoni Moda pour le mot FLOORLIGHT de l'accueil.
+ * - Public : grands titres en Bodoni Moda (ADR-116), texte et petits titres en Atkinson Hyperlegible.
  * - Application : texte en Atkinson Hyperlegible, cartes aux grands rayons, bordures d'un pixel.
  */
 [data-space="public"] {
-  /* Des titres droits et gras, lisibles par tous ; Bodoni ne reste que sur le mot FLOORLIGHT */
-  --font-display: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  /* Bodoni Moda signe les grands titres publics (ADR-116) ; didone.css garde les petits en Atkinson */
+  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --radius-field: 8px;
   --radius-card: 14px;
