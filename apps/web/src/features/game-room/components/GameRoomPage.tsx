@@ -67,7 +67,7 @@ export function GameRoomPage() {
                 size="sm"
                 icon={<Compass size={16} aria-hidden="true" />}
               >
-                Test de niveau
+                Me tester
               </ButtonLink>
             )}
             <ButtonLink

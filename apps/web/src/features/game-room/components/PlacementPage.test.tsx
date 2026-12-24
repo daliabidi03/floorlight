@@ -166,7 +166,7 @@ describe("Le test de niveau dans la salle (EXT-249)", () => {
   it("n'est plus qu'un lien pour qui a déjà joué", async () => {
     open("/game-room", { [ROOM]: () => jsonResponse(200, FAKE_ROOM_AFTER_PASS) });
 
-    expect(await screen.findByRole("link", { name: "Test de niveau" })).toBeVisible();
+    expect(await screen.findByRole("link", { name: "Me tester" })).toBeVisible();
     expect(screen.queryByRole("region", { name: /connaissez déjà/ })).not.toBeInTheDocument();
   });
 
