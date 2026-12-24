@@ -71,6 +71,7 @@ describe("Académie (FOR-01, FOR-02)", () => {
       expect(within(lessons).getAllByRole("listitem").length).toBeGreaterThanOrEqual(6);
     }
     // Comment apprendre ici : les trois gestes, sous le titre (EXT-250)
+    await userEvent.click(screen.getByRole("button", { name: "Comment faire" }));
     const how = screen.getByRole("list", { name: "Comment faire" });
     expect(within(how).getAllByRole("listitem")).toHaveLength(3);
     expect(how).toHaveTextContent("Répondez au quiz, corrigé et expliqué");

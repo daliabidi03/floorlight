@@ -11,13 +11,17 @@ describe("PageSteps", () => {
     localStorage.clear();
   });
 
-  it("montre les gestes numérotés à la première visite", () => {
+  it("reste replié à la première visite, puis montre les gestes numérotés", async () => {
+    const user = userEvent.setup();
     render(<PageSteps pathname="/strategies" steps={STEPS} />);
+    expect(screen.queryByRole("list", { name: "Comment faire" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Comment faire" }));
     expect(screen.getByRole("list", { name: "Comment faire" })).toBeVisible();
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
-  it("reste replié pour cette page une fois fermé", async () => {
+  it("reste ouvert pour cette page seulement une fois ouvert", async () => {
     const user = userEvent.setup();
     const first = render(<PageSteps pathname="/strategies" steps={STEPS} />);
     await user.click(screen.getByRole("button", { name: "Comment faire" }));
@@ -26,11 +30,14 @@ describe("PageSteps", () => {
     const again = render(<PageSteps pathname="/strategies" steps={STEPS} />);
     expect(screen.getByRole("button", { name: "Comment faire" })).toHaveAttribute(
       "aria-expanded",
-      "false",
+      "true",
     );
     again.unmount();
 
     render(<PageSteps pathname="/academy" steps={STEPS} />);
-    expect(screen.getByRole("list", { name: "Comment faire" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Comment faire" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   });
 });

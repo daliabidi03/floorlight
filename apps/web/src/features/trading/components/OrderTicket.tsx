@@ -412,9 +412,17 @@ export function OrderTicket({
           {/* Le feu de risque juste après la quantité, avant les champs facultatifs : visible sans
           faire défiler le ticket à 1 440 × 900, au-dessus du pied fixe (AUD-31) */}
           {isBlank ? (
-            <p className="rounded-field bg-surface-2 px-3 py-2.5 text-sm text-text-muted">
-              Choisissez l'instrument et la quantité : le risque et le coût s'affichent ici.
-            </p>
+            <div className="flex items-center gap-3 rounded-field bg-surface-2 px-3 py-2.5">
+              {/* La place du feu est visible avant l'ordre, éteinte tant que rien n'est mesuré */}
+              <span aria-hidden="true" className="flex shrink-0 gap-1">
+                <span className="size-3 rounded-full border border-border bg-surface-1" />
+                <span className="size-3 rounded-full border border-border bg-surface-1" />
+                <span className="size-3 rounded-full border border-border bg-surface-1" />
+              </span>
+              <p className="text-sm text-text-muted">
+                Choisissez l'instrument et la quantité : le risque et le coût s'affichent ici.
+              </p>
+            </div>
           ) : (
             <>
               <section aria-label="Feu de risque" className={RESULT_PANEL}>

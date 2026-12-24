@@ -26,6 +26,7 @@ import { TrendIcon } from "@/shared/ui/TrendIcon";
 
 import { natureKindsOf } from "../../utils/market-nature";
 import { ZONE_LINK } from "./zone-styles";
+import { PositionRiskLight } from "./PositionRiskLight";
 import { ZoneHeading } from "./ZoneHeading";
 
 const CASH = "CASH";
@@ -304,6 +305,7 @@ function PositionFigures({ active }: { active: ActivePortfolioResponse }) {
             value: active.valueAtRisk === null ? null : active.valueAtRisk.amount,
             unit: currency,
             title: "VaR 95 % : la perte dépassée au plus un jour sur vingt",
+            light: <PositionRiskLight portfolioId={active.portfolio.id} />,
           },
         ].map((cell) => (
           <div key={cell.label} className="min-w-0 bg-surface-2 px-3 py-1.5">
@@ -313,11 +315,15 @@ function PositionFigures({ active }: { active: ActivePortfolioResponse }) {
             >
               {cell.label}
             </dt>
-            <dd className="font-numeric text-sm whitespace-nowrap text-text">
-              {cell.value === null ? "—" : formatNumber(cell.value)}
-              {cell.value !== null && cell.unit !== "" && (
-                <span className="ml-1 font-sans text-xs text-text-muted">{cell.unit}</span>
-              )}
+            {/* Le feu sur la ligne du montant : la zone garde sa hauteur (EXT-243) */}
+            <dd className="flex flex-wrap items-center justify-between gap-x-2 font-numeric text-sm whitespace-nowrap text-text">
+              <span>
+                {cell.value === null ? "—" : formatNumber(cell.value)}
+                {cell.value !== null && cell.unit !== "" && (
+                  <span className="ml-1 font-sans text-xs text-text-muted">{cell.unit}</span>
+                )}
+              </span>
+              {"light" in cell && cell.light}
             </dd>
           </div>
         ))}
