@@ -7,7 +7,6 @@ import type {
 } from "@/shared/lib/api/generated/market-engine";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { DataBadge } from "@/shared/ui/DataBadge";
-import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { ariaSortOf, type CatalogueSort } from "../utils/catalogue-query";
@@ -72,7 +71,6 @@ export function PublicInstrumentTable({
           <tr className="border-b border-border text-left text-text-muted">
             <th scope="col" aria-sort={ariaSortOf(sort, "NAME")} className="py-2 pr-4 font-medium">
               <SortHeader label="Instrument" column="NAME" sort={sort} onChange={onSortChange} />
-              <InfoBubble code="instrument" label="Instrument" />
             </th>
             <th
               scope="col"
@@ -85,7 +83,6 @@ export function PublicInstrumentTable({
                 sort={sort}
                 onChange={onSortChange}
               />
-              <InfoBubble code="last-price" label="Dernier cours" />
             </th>
             <th
               scope="col"
@@ -98,7 +95,6 @@ export function PublicInstrumentTable({
                 sort={sort}
                 onChange={onSortChange}
               />
-              <InfoBubble code="price-change" label="Variation" />
             </th>
             <th
               scope="col"
@@ -111,7 +107,6 @@ export function PublicInstrumentTable({
                 sort={sort}
                 onChange={onSortChange}
               />
-              <InfoBubble code="exchange" label="Place de cotation" />
             </th>
             <th scope="col" className="hidden py-3 font-medium lg:table-cell">
               {/* La classe, ou le secteur d'une action : l'en-tête dit les deux (EXT-241, V-45) */}

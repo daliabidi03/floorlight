@@ -159,7 +159,7 @@ export function PublicInstrumentPage() {
               },
               {
                 value: "donnees",
-                label: "Données et provenance",
+                label: "Données",
                 content: (
                   <div className="flex flex-col gap-6">
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -172,7 +172,7 @@ export function PublicInstrumentPage() {
               },
               {
                 value: "liens",
-                label: "Liens officiels",
+                label: "Liens utiles",
                 content: <OfficialLinksCard instrument={instrument} />,
               },
             ]}
