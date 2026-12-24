@@ -11,7 +11,7 @@
 - Chiffres en Hanken Grotesk, sans zéro barré ; texte de l'application plus grand de 1 px (ADR-115).
 - Accueil : la promesse et une capture du ticket d'ordre, sur une valeur simulée.
 - Champs sur fond blanc à bordure nette, chevron sur les listes, choix sélectionné en vert.
-- Vides comblés sur Trader, Portefeuilles et Stratégies ; boutons, badges et ⓘ répétés retirés. Logos des sociétés inchangés, à la demande de l'utilisateur.
+- Vides comblés sur Trader, Portefeuilles et Stratégies (la liste des stratégies choisies s'ouvre d'un clic) ; boutons, badges et ⓘ répétés retirés. Logos des sociétés inchangés, à la demande de l'utilisateur.
 
 **Prochaine étape** : parcours sur la plateforme réelle ; captures de référence Linux à reprendre dans la CI.
 

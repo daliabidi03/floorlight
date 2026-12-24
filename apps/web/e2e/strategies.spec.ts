@@ -2,7 +2,12 @@ import { readFile } from "node:fs/promises";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { BACKTEST_PARAMETERS, BACKTEST_RISK, openBacktestSection } from "./backtest-form";
+import {
+  BACKTEST_PARAMETERS,
+  BACKTEST_RISK,
+  BACKTEST_STRATEGIES,
+  openBacktestSection,
+} from "./backtest-form";
 import { analyzeAccessibility } from "./accessibility";
 import { collectConsoleProblems, isAgainstRunningStack, signInAsNewClient } from "./session";
 
@@ -137,6 +142,7 @@ test.describe("stratégies sur la plateforme démarrée", () => {
 
     await openBacktestSection(page, BACKTEST_PARAMETERS);
     await expect(page.getByLabel("Début")).not.toHaveValue("");
+    await openBacktestSection(page, BACKTEST_STRATEGIES);
     await expect(
       page.getByRole("list", { name: "Stratégies choisies" }).getByRole("listitem"),
     ).toHaveCount(4);
@@ -197,6 +203,7 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     await openBacktestSection(page, BACKTEST_PARAMETERS);
     await expect(page.getByLabel("Début")).not.toHaveValue("");
 
+    await openBacktestSection(page, BACKTEST_STRATEGIES);
     await page.getByRole("button", { name: "Construire une stratégie" }).click();
     const builder = page.getByRole("dialog", { name: "Construire une stratégie" });
     await builder.getByLabel("Nom").fill("Tendance sur 50 séances");
@@ -305,6 +312,7 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     await expect(page.getByLabel("Début")).not.toHaveValue("");
 
     // Le catalogue s'ouvre dans un tiroir ; la stratégie ajoutée rejoint les quatre de départ
+    await openBacktestSection(page, BACKTEST_STRATEGIES);
     await page.getByRole("button", { name: "Bibliothèque" }).click();
     const library = page.getByRole("dialog", { name: "Bibliothèque de stratégies" });
     await library.getByRole("button", { name: "Ajouter Retour à la moyenne" }).click();

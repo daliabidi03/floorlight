@@ -39,6 +39,11 @@ async function openParameters() {
   await userEvent.click(await screen.findByRole("button", { name: /^3 Paramètres du backtest/ }));
 }
 
+/** Les stratégies choisies sont repliées à l'ouverture (EXT-246) : un clic les montre. */
+async function openStrategies() {
+  await userEvent.click(await screen.findByRole("button", { name: /^2 Stratégies/ }));
+}
+
 /** Les fichiers que le navigateur aurait téléchargés, et leurs noms. */
 function captureDownloads() {
   const files: Blob[] = [];
@@ -68,7 +73,8 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     // repliée, chacune résume ce qui est choisi (B3)
     expect(
       await screen.findByRole("button", { name: /^2 Stratégies, 4 sur 6 : Achat-conservation/ }),
-    ).toHaveAttribute("aria-expanded", "true");
+    ).toHaveAttribute("aria-expanded", "false");
+    await openStrategies();
     const chosen = screen.getByRole("list", { name: "Stratégies choisies" });
     const names = within(chosen)
       .getAllByRole("listitem")
@@ -91,6 +97,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     const user = userEvent.setup();
 
     // Le catalogue s'ouvre dans un tiroir (EXT-232)
+    await openStrategies();
     await user.click(await screen.findByRole("button", { name: "Bibliothèque" }));
     const library = await screen.findByRole("list", { name: "Bibliothèque de stratégies" });
     const cards = within(library).getAllByRole("listitem");
@@ -134,6 +141,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
 
     await user.click(screen.getByRole("button", { name: /^Jouer les retournements/ }));
 
+    await openStrategies();
     const chosen = screen.getByRole("list", { name: "Stratégies choisies" });
     expect(within(chosen).getAllByRole("listitem")[0]).toHaveTextContent("Achat-conservation");
     expect(screen.getByLabelText("Début")).toHaveValue("26/10/2025");

@@ -125,9 +125,9 @@ export function BacktestSetupForm({
   } | null>(null);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [openSections, setOpenSections] = useState<Set<Section>>(
-    // Les deux choix qui comptent ouverts ; la période, le capital et le risque ont une valeur de
-    // départ, dite dans leur résumé
-    () => new Set(["instrument", "strategies"]),
+    // L'instrument ouvert ; les autres sections ont une valeur de départ, dite dans leur résumé
+    // (EXT-246 : la liste dépliée faisait une colonne deux fois plus haute que sa voisine)
+    () => new Set(["instrument"]),
   );
   const isFull = strategies.fields.length >= MAX_STRATEGIES;
   const shortfall =
