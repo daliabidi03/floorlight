@@ -454,7 +454,7 @@ export function BacktestSetupForm({
           écran étroit, il suit le formulaire : collé, il recouvrait les préréglages (critique du
           23/11/2026). Marges du panneau (20 px) reprises de part et d'autre */}
       {/* Collé en bas du cadre, une ombre dit que le formulaire continue dessous */}
-      <div className="-mx-5 flex flex-col gap-2 border-t border-border bg-surface-1 px-5 py-3 lg:sticky lg:bottom-0 lg:z-10 lg:bg-surface-1/95 lg:shadow-[0_-10px_14px_-10px_rgb(0_0_0/0.12)] lg:backdrop-blur">
+      <div className="-mx-(--panel-padding,1.25rem) flex flex-col gap-2 border-t border-border bg-surface-1 px-(--panel-padding,1.25rem) py-3 lg:sticky lg:bottom-0 lg:z-10 lg:bg-surface-1/95 lg:shadow-[0_-10px_14px_-10px_rgb(0_0_0/0.12)] lg:backdrop-blur">
         <p className="text-xs text-text-muted">
           {String(strategies.fields.length)}{" "}
           {strategies.fields.length > 1 ? "stratégies" : "stratégie"} · {symbol} · {periodText}

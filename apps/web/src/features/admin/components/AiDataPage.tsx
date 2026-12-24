@@ -34,7 +34,7 @@ export function AiDataPage() {
           <div data-primary>
             <AiDatasetsComparison datasets={datasets} />
           </div>
-          <FoldedPanel title="Le détail de chaque jeu">
+          <FoldedPanel title="Détail par jeu">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
               {datasets.map((dataset) => (
                 <AiDatasetCard key={dataset.code} dataset={dataset} />

@@ -297,13 +297,19 @@ function PositionFigures({ active }: { active: ActivePortfolioResponse }) {
           { label: `Liquidités · ${currency}`, value: active.cash, unit: "" },
           { label: `Capital · ${currency}`, value: active.initialCapital, unit: "" },
           {
-            label: "Risque 1 jour (VaR)",
+            label: "Risque 1 jour",
             value: active.valueAtRisk === null ? null : active.valueAtRisk.amount,
             unit: currency,
+            title: "VaR 95 % : la perte dépassée au plus un jour sur vingt",
           },
         ].map((cell) => (
           <div key={cell.label} className="min-w-0 bg-surface-2 px-3 py-1.5">
-            <dt className="truncate text-xs text-text-muted">{cell.label}</dt>
+            <dt
+              className="truncate text-xs text-text-muted"
+              {...("title" in cell ? { title: cell.title } : {})}
+            >
+              {cell.label}
+            </dt>
             <dd className="font-numeric text-sm whitespace-nowrap text-text">
               {cell.value === null ? "—" : formatNumber(cell.value)}
               {cell.value !== null && cell.unit !== "" && (

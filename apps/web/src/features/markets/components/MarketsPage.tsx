@@ -153,7 +153,7 @@ export function MarketsPage() {
           </div>
         </div>
       </QuietCardsContext>
-      <FoldedPanel title="Voir plus : chiffres, horaires et agenda" mountsOnOpen>
+      <FoldedPanel title="Chiffres et horaires" mountsOnOpen>
         <div className="mb-6">
           <MarketsOverview
             totals={totals.totals}

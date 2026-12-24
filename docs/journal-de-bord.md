@@ -5,6 +5,20 @@
 
 ---
 
+## 24/12/2026 — EXT-245, site clair et épuré
+
+**Fait**
+- Application connectée en clair, même palette que la partie publique ; une carte vedette verte par écran (ADR-114).
+- 60 écrans relus, tous rôles : textes répétés retirés, détails dans des volets fermés, cadres vides remplacés par une phrase.
+- Barre latérale de 216 px au lieu de 256. Montants coupés sur téléphone corrigés (Trader, tableau de bord).
+- Accueil et pages publiques plus courts ; titres en Atkinson Hyperlegible.
+
+**Prochaine étape**
+- Parcours sur la plateforme réelle, une fois l'EXT-244 fusionnée.
+
+**Problèmes ouverts**
+- Fichiers qui ne servent plus, à supprimer avec accord : `home/components/ModulesTable.tsx`, `structuring/components/AllocationBars.tsx`.
+
 ## 23/12/2026 — EXT-244, audit de direction artistique : fondations et administration
 
 **Fait**

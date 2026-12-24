@@ -46,8 +46,8 @@ interface SourceAddress {
 
 /** Le survol de chaque chiffre de l'accueil, puis la vérification de chaque adresse en ligne. */
 const HINTS_TIMEOUT_MS = 300_000;
-/** Les quatre marchés et les six modules du tableau (ADR-063). */
-const MIN_SOURCE_QUESTIONS = 9;
+/** Les quatre marchés (ADR-063). */
+const MIN_SOURCE_QUESTIONS = 4;
 const LINK_TIMEOUT_MS = 15_000;
 const WHOLE_PAGE_PX = 11_000;
 const WHEEL_STEP_PX = 600;
@@ -205,7 +205,9 @@ test.describe("liens des pages publiques", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await scrollToTheEnd(page);
-    await expect(page.getByRole("table")).toContainText(/\d\s*instruments/);
+    await expect(
+      page.getByRole("list").filter({ hasText: "Matières premières" }).first(),
+    ).toContainText(/\d\s*instruments/);
 
     const questions = page.getByRole("button", { name: /: d'où vient ce chiffre \?$/ });
     const questionCount = await questions.count();

@@ -17,12 +17,12 @@ const ROLES = [
   { name: "administrateur", email: "admin@floorlight.test", isLearner: false },
 ];
 
-const LEARNER_ZONES = ["Votre position", "Votre prochaine étape", "Pouls des marchés"];
+const LEARNER_ZONES = ["Votre position", "Votre prochaine étape", "Les marchés aujourd'hui"];
 
 async function openCommandCenter(page: Page, email: string): Promise<void> {
   await signIn(page, email);
   await page.goto("/dashboard");
-  await expect(page.getByRole("region", { name: "Pouls des marchés" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Les marchés aujourd'hui" })).toBeVisible();
 }
 
 test.describe("Financial Command Center (plateforme réelle)", () => {

@@ -51,7 +51,7 @@ export function OptionInputsCard({ result }: { result: ModelInputs }) {
     (source, index, all) => all.findIndex((other) => other.code === source.code) === index,
   );
   return (
-    <FoldedPanel title="Données et hypothèses du modèle">
+    <FoldedPanel title="Données du modèle">
       <dl className="flex flex-col gap-3 text-sm">
         <div>
           <dt className="font-medium">Cours de l&apos;action</dt>

@@ -52,6 +52,8 @@ export function HeroStage() {
             isImmediate
             parts={[{ text: WORDMARK }]}
           />
+          {/* La phrase d'ouverture dit à quoi sert la page (EXT-62) ; son rôle est annoncé au lecteur d'écran */}
+          <p className="sr-only">À quoi sert cette page :</p>
           <Words className="d-lede" parts={[{ text: HERO_LEDE }]} isImmediate />
           <div className="d-hero__actions">
             {isSignedIn ? (

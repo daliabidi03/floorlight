@@ -69,7 +69,7 @@ function sectionHeights(page: Page): Promise<Record<string, number>> {
 }
 
 test.describe("page d'accueil scroll-chorégraphiée", () => {
-  test("le référentiel des sources est lu à l'approche du tableau des modules", async ({
+  test("l'accueil ne lit jamais le référentiel des sources, ni au départ ni au défilement", async ({
     page,
   }) => {
     test.skip(!isAgainstRunningStack, "Vérifie les lectures sur la pile réelle.");
@@ -85,18 +85,9 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     await page.waitForLoadState("networkidle");
     expect(requests).toHaveLength(0);
 
-    const sources = page.waitForResponse((response) => isSources(response.url()) && response.ok());
-    const glossary = page.waitForResponse(
-      (response) => isGlossary(response.url()) && response.ok(),
-    );
-    await page.getByRole("heading", { name: "Ce que vous trouvez ici" }).scrollIntoViewIfNeeded();
-    await sources;
-    await glossary;
-    const modules = page.getByRole("region", { name: "Ce que vous trouvez ici" });
-    const official = modules.getByRole("row").filter({
-      has: page.getByRole("rowheader", { name: "Sources officielles" }),
-    });
-    await expect(official.getByRole("button", { name: /institutions/ })).toBeVisible();
+    await scrollThrough(page);
+    await page.waitForLoadState("networkidle");
+    expect(requests.filter(isSources)).toHaveLength(0);
   });
 
   test.describe.configure({ timeout: WHOLE_PAGE_TIMEOUT_MS });
@@ -123,24 +114,18 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     // Le seul bouton plein porte la couleur de l'action, comme partout (EXT-244)
     await expect(hero.getByRole("link", { name: "Commencer gratuitement" })).toHaveCSS(
       "background-color",
-      /rgb\((0, 105, 77|101, 222, 178)\)/,
+      /rgb\((0, 122, 87|101, 222, 178)\)/,
     );
     // La recherche d'actif n'est pas sur les pages publiques (elle reste dans l'application)
     await expect(page.getByRole("combobox", { name: /Rechercher/ })).toHaveCount(0);
     // Le segment différé doit être monté avant de mesurer la hauteur à parcourir.
-    await expect(page.getByRole("region", { name: "Ce que vous trouvez ici" })).toBeAttached();
+    await expect(page.getByRole("region", { name: MARKETS })).toBeAttached();
     await scrollThrough(page);
 
     await expect(page.getByRole("heading", { level: 2, name: RISK })).toBeAttached();
     const markets = page.getByRole("region", { name: MARKETS });
     await expect(markets.getByRole("listitem")).toHaveCount(4);
     await expect(markets.getByRole("listitem").first()).toContainText(/\d\s*instruments/);
-    const table = page.getByRole("table");
-    await expect(table.getByRole("row")).toHaveCount(7);
-    await expect(table.getByRole("rowheader", { name: "Salle des jeux" })).toBeVisible();
-    await expect(table).toContainText(/\d+\s*niveaux/);
-    await expect(table.getByRole("rowheader", { name: "Marchés" })).toBeVisible();
-    await expect(table).toContainText(/\d[\d\u00a0]*\s*instruments/);
     await expect(page.getByRole("region", { name: "Questions fréquentes" })).toBeVisible();
     // L'avertissement est discret, dans le pied de page (NFR-10, ADR-033 D8)
     await expect(page.getByRole("note")).toHaveCount(0);
@@ -278,7 +263,7 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     expect(stages).toEqual([0, 0]);
     await expect(
       page.getByRole("region", { name: MARKETS }).getByRole("listitem").last(),
-    ).toHaveCSS("color", "rgb(247, 247, 244)");
+    ).toHaveCSS("color", "rgb(255, 255, 255)");
   });
 
   test("« Quatre marchés » : chaque chiffre s'explique quand on le clique, jamais au survol", async ({
@@ -373,7 +358,9 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
       const whileLoading = await sectionHeights(page);
       answerRequests();
       await page.waitForLoadState("networkidle");
-      await expect(page.getByRole("table")).toContainText(/\d\s*instruments/);
+      await expect(
+        page.getByRole("region", { name: MARKETS }).getByRole("listitem").first(),
+      ).toContainText(/\d\s*instruments/);
 
       expect(await sectionHeights(page)).toEqual(whileLoading);
     });

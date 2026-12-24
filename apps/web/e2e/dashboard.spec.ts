@@ -298,8 +298,8 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     );
     await expect(page.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
 
-    // Un seul thème dans l'application, le sombre (EXT-88)
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    // Un seul thème dans l'application, le clair (EXT-88, décision du 24/12/2026)
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await expectNoAccessibilityViolation(page);
     await page.screenshot({ path: testInfo.outputPath("tableau-vitrine.png"), fullPage: true });
     expect(consoleProblems).toEqual([]);

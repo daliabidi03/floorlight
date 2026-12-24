@@ -50,7 +50,7 @@ describe("Financial Command Center (EXT-243, partie B)", () => {
 
     const position = screen.getByRole("region", { name: "Votre position" });
     expect(within(position).getByText(/100\s290/)).toBeInTheDocument();
-    expect(within(position).getByText("Risque 1 jour (VaR)")).toBeInTheDocument();
+    expect(within(position).getByText("Risque 1 jour")).toBeInTheDocument();
 
     const next = screen.getByRole("region", { name: "Votre prochaine étape" });
     expect(within(next).getAllByRole("link")[0]).toHaveTextContent("Reprendre la leçon");

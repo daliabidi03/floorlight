@@ -23,7 +23,7 @@ Le nom **Floorlight** (« la lumière du *trading floor* ») porte le concept : 
 | Espace | Thème | Registre |
 |---|---|---|
 | **Partie publique** (accueil, Découvrir, Marchés et Places pour un visiteur, Apprendre, Sources, À propos, Design, connexion et inscription) | clair, fixe | « Didone » de l'accueil (ADR-063) : Bodoni Moda pour tout, plâtre, papiers, encre presque noire, or pour le texte d'accent, filets fins, aucun arrondi, aucune ombre, aucun dégradé |
-| **Application** (tout ce qui suit la connexion) | sombre, fixe | presque noir, cartes à peine plus claires, bordure d'un pixel, grands rayons, un seul accent or, titres en Bodoni Moda, texte en Atkinson Hyperlegible ; le cadre complet est celui du tableau de bord (EXT-89) |
+| **Application** (tout ce qui suit la connexion) | clair, fixe (ADR-114) | fond blanc à peine vert, cartes blanches, vert pour l'action, une carte vedette verte par écran au plus, titres et texte en Atkinson Hyperlegible ; le cadre complet est celui du tableau de bord (EXT-89) |
 
 - **Aucun bouton de thème** (EXT-88) : `public/space-init.js` pose `data-space` et `data-theme` sur `<html>` avant le premier affichage ; le cadre de la page le confirme.
 - Les deux espaces partagent le logo, l'or et la police des titres.
@@ -39,7 +39,7 @@ Globe three.js partout où WebGL le permet : accueil, tableau de bord, Découvri
 
 ## 3. Design tokens (`apps/web/src/styles/tokens.css`)
 
-### Couleurs — application (thème sombre, fixe)
+### Couleurs — application (thème sombre, fixe ; remplacé par l'ADR-114, voir la dernière section)
 
 | Token | Valeur | Usage |
 |---|---|---|
@@ -57,7 +57,7 @@ Globe three.js partout où WebGL le permet : accueil, tableau de bord, Découvri
 | `--info` | `#5AA9FF` | information |
 | `--gold` | `#F3DCAE` | détail précieux : logo, ligne fine ; jamais une couleur de marché |
 
-### Couleurs — partie publique (thème clair, fixe ; registre de l'accueil)
+### Couleurs — partie publique (valeurs remplacées par l'ADR-114, voir la dernière section)
 
 | Token | Valeur |
 |---|---|
@@ -148,7 +148,7 @@ Mêmes polices, aucune nouvelle.
 - Base 4 px : 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64.
 - Rayons : partie publique 0 partout ; application 10 px (champs), 18 px (cartes), 20 px (fenêtres), boutons en pilule.
 - Ombres minimales : la profondeur vient de la couleur des surfaces.
-- Grille de 12 colonnes, gouttière 24 px. Barre latérale 240 px, repliable à 72 px.
+- Grille de 12 colonnes, gouttière 24 px. Barre latérale 216 px, repliable à 64 px (ADR-114).
 
 ---
 
@@ -405,7 +405,7 @@ Un seul système de mouvement, réutilisé partout. **En cas de conflit, la lisi
 
 ## 11. Boucle de design : grille de relecture (règle d'or 18, ajoutée le 03/11/2026)
 
-Chaque écran construit ou modifié est ouvert dans le navigateur (serveur MCP Playwright), **dans le thème de son espace** (clair public, sombre application, EXT-88), à **1 440, 768 et 390 px**, puis relu point par point. Une remarque se corrige, puis l'écran est relu de nouveau, jusqu'à ce que plus rien ne reste à améliorer. Les écrans majeurs (accueil, tableau de bord, marchés, trader, portefeuille) sont aussi relus par un sous-agent « critique de design » qui ne voit que les captures et cette grille.
+Chaque écran construit ou modifié est ouvert dans le navigateur (serveur MCP Playwright), **dans son thème, clair partout** (ADR-114), à **1 440, 768 et 390 px**, puis relu point par point. Une remarque se corrige, puis l'écran est relu de nouveau, jusqu'à ce que plus rien ne reste à améliorer. Les écrans majeurs (accueil, tableau de bord, marchés, trader, portefeuille) sont aussi relus par un sous-agent « critique de design » qui ne voit que les captures et cette grille.
 
 | Critère | Ce que l'on vérifie | Signe d'un défaut |
 |---|---|---|
@@ -612,3 +612,13 @@ Cette partie prime sur les valeurs plus anciennes de ce document.
 - **Mouvement** : 140, 180 et 220 ms. Révélations au défilement sur la partie publique seulement.
 - **Accueil** : le risque avant l'achat ouvre la page, puis les 19 banques tunisiennes. Une section sans contenu à lire n'a pas sa place.
 - **Graphique du Trader** : un clic donne un cours au ticket ; il n'envoie rien (ADR-113). Achat en tirets, vente en pointillés.
+
+## Site clair et épuré (EXT-245, ADR-114, 24/12/2026)
+
+Cette partie prime sur toutes les précédentes.
+
+- **Couleurs** (les deux espaces) : `--bg` `#F3F7F5`, `--surface-1` `#FFFFFF`, `--surface-2` `#E9F1ED`, `--border` `#D3DFD9`, `--text` `#10221C` ; vert de l'action `#007A57`. Aucun thème sombre.
+- **Carte vedette** (`hero-panel`) : dégradé vert, une par écran au plus, pour l'information qui décide.
+- **Titres** : Atkinson Hyperlegible, gras. Bodoni Moda seulement pour le mot FLOORLIGHT.
+- **Texte** : chaque information une seule fois ; le détail dans un volet fermé ; libellés de trois mots au plus, phrases de quinze mots au plus.
+- **Proportions** : barre latérale 216 px ; pas de cadre vide, de carte étirée ni de défilement dans un panneau de saisie ; un montant ne se coupe jamais.

@@ -180,7 +180,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
       "lundi 09:00 → lundi 17:30",
     );
     // Liens officiels (étape 3e) : relations investisseurs et place, avec leur vérification
-    await page.getByRole("tab", { name: "Liens officiels" }).click();
+    await page.getByRole("tab", { name: "Liens utiles" }).click();
     const links = page.getByRole("list", { name: "Liens officiels : Airbus" });
     await expect(links.getByRole("link", { name: /Relations investisseurs/ })).toHaveAttribute(
       "href",
@@ -240,8 +240,8 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(page.getByText("Non négociable", { exact: true })).toBeVisible();
     await page.getByText("Horaires", { exact: true }).click();
     await expect(page.getByText(/Source : Bourse de Tunis, « Jours fériés » 2026/)).toBeVisible();
-    // Le prix de départ, un détail du moteur, est dans « Données et provenance » (EXT-242)
-    await page.getByRole("tab", { name: "Données et provenance" }).click();
+    // Le prix de départ, un détail du moteur, est dans « Données » (EXT-242)
+    await page.getByRole("tab", { name: "Données" }).click();
     await expect(
       page.getByText(/Source : Clôture du 02\/10\/2026 \(Tunisie Valeurs/),
     ).toBeVisible();
@@ -588,7 +588,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: /Dollar américain \/ Dinar tunisien/ }),
     ).toBeVisible();
-    await page.getByRole("tab", { name: "Actualités et sentiment" }).click();
+    await page.getByRole("tab", { name: "Actualités" }).click();
     const pairNews = page.getByRole("region", {
       name: "Actualités : Dollar américain / Dinar tunisien",
     });
@@ -618,10 +618,10 @@ test.describe("marchés sur la plateforme démarrée", () => {
       ["Graphique", "graphique"],
       ["Technique", "technique"],
       ["Fondamentaux", "fondamentaux"],
-      ["Actualités et sentiment", "actualites"],
+      ["Actualités", "actualites"],
       ["Prédiction IA", "prediction"],
-      ["Données et provenance", "donnees"],
-      ["Liens officiels", "liens"],
+      ["Données", "donnees"],
+      ["Liens utiles", "liens"],
     ] as const;
     // KO : cours réels différés et comptes publiés ; SIAME : Bourse de Tunis, toujours simulée
     for (const symbol of ["KO", "SIAME"]) {
@@ -713,7 +713,7 @@ test.describe("fiche à onglets et tri du catalogue (EXT-22, EXT-23)", () => {
       "RSI 14",
     );
 
-    await page.getByRole("tab", { name: "Liens officiels" }).click();
+    await page.getByRole("tab", { name: "Liens utiles" }).click();
     await expect(page).toHaveURL(/onglet=liens/);
     await expect(page.getByRole("heading", { name: "Liens officiels" })).toBeVisible();
     expect(consoleProblems).toEqual([]);
