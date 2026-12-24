@@ -103,7 +103,6 @@ export function InstrumentChartCard({
               setVisibleRange(null);
             }}
           />
-          <InfoBubble code="timeframe" label="Unité de temps" />
         </span>
         <span className="inline-flex items-center gap-1">
           <SegmentedControl

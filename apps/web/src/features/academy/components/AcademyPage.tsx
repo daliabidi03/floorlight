@@ -1,9 +1,7 @@
-import { Gamepad2, GraduationCap, Trophy } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { useSearchParams } from "react-router";
 
-import { useCanOpen } from "@/features/auth/hooks/useCanOpen";
 import { toProblem } from "@/shared/lib/api/problem";
-import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { FoldedPanel } from "@/shared/ui/FoldedPanel";
@@ -37,7 +35,6 @@ const LESSONS_ANCHOR = "lecons-des-parcours";
  * des jeux et Arène comprises, pour qui peut les ouvrir) à côté.
  */
 export function AcademyPage() {
-  const canOpen = useCanOpen();
   const { courses, isLoading, error, retry } = useCourses();
   // La progression enrichit les parcours ; sans elle, ils restent lisibles
   const { progress, isLoading: isProgressLoading } = useLearningProgress();
@@ -87,33 +84,6 @@ export function AcademyPage() {
             <span className="rounded-full border border-border px-2.5 py-0.5 text-xs text-text-muted">
               {passedText(overall.passedLessons, overall.lessons)}
             </span>
-          ) : undefined
-        }
-        actions={
-          // La Salle des jeux est pour qui joue (EXT-123) ; l'Arène, pour qui peut l'ouvrir
-          canOpen("/game-room") || canOpen("/arena") ? (
-            <div className="flex flex-wrap gap-2">
-              {canOpen("/game-room") && (
-                <ButtonLink
-                  to="/game-room"
-                  variant="secondary"
-                  size="sm"
-                  icon={<Gamepad2 size={16} aria-hidden="true" />}
-                >
-                  Salle des jeux
-                </ButtonLink>
-              )}
-              {canOpen("/arena") && (
-                <ButtonLink
-                  to="/arena"
-                  variant="secondary"
-                  size="sm"
-                  icon={<Trophy size={16} aria-hidden="true" />}
-                >
-                  Arène
-                </ButtonLink>
-              )}
-            </div>
           ) : undefined
         }
       />

@@ -1,4 +1,4 @@
-import { FlaskConical, LineChart, Zap } from "lucide-react";
+import { Workflow, LineChart, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -16,7 +16,7 @@ const RESOURCES: { to: string; label: string; icon: ReactNode }[] = [
   {
     to: "/academy/advanced-strategies",
     label: "Stratégies avancées",
-    icon: <FlaskConical size={18} aria-hidden="true" />,
+    icon: <Workflow size={18} aria-hidden="true" />,
   },
   {
     to: "/academy/progress",

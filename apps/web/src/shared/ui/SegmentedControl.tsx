@@ -27,12 +27,12 @@ const GROUP_CLASSES = {
   compact: "grid w-full auto-cols-fr grid-flow-col",
 } as const;
 
-// Choix large : texte et fond inversés, net sans emprunter les couleurs de gain et de perte
+// Choix large : l'accent, comme toute action ; le vert et le rouge des gains restent aux cours
 const ITEM_CLASSES = {
   regular:
     "min-h-(--control-sm) min-w-(--control-sm) px-3 text-sm hover:text-text data-[state=on]:bg-surface-1 data-[state=on]:font-medium data-[state=on]:text-text",
   large:
-    "min-h-12 px-4 text-base font-semibold hover:text-text data-[state=on]:bg-text data-[state=on]:text-bg",
+    "min-h-12 px-4 text-base font-semibold hover:text-text data-[state=on]:bg-accent data-[state=on]:text-accent-contrast",
   compact:
     "min-h-(--control-sm) min-w-0 px-1.5 text-xs hover:text-text data-[state=on]:bg-surface-1 data-[state=on]:font-medium data-[state=on]:text-text",
 } as const;

@@ -37,6 +37,8 @@ interface CompetitionCardProps {
   isPublishing?: boolean;
   /** Ce concours porte le seul bouton plein de la liste (trader ou s'inscrire). */
   isPrimary?: boolean;
+  /** Le bandeau « Mon concours en cours » porte déjà le bouton « Trader dans ce concours ». */
+  isInStandingBand?: boolean;
 }
 
 /**
@@ -54,6 +56,7 @@ export function CompetitionCard({
   onPublish = null,
   isPublishing = false,
   isPrimary = false,
+  isInStandingBand = false,
 }: CompetitionCardProps) {
   const timezone = usePreferencesStore((state) => state.timezone);
   const entry = myEntryText(competition);
@@ -136,7 +139,7 @@ export function CompetitionCard({
           <span className="sr-only">{competition.title}</span>
         </ButtonLink>
         {/* Inscrit, pendant le concours : trader son portefeuille dédié (étape « Trader ») */}
-        {competition.myEntry !== null && competition.status === "RUNNING" && (
+        {competition.myEntry !== null && competition.status === "RUNNING" && !isInStandingBand && (
           <ButtonLink
             to={`/trade?portfolioId=${competition.myEntry.portfolioId}`}
             variant={isPrimary ? "primary" : "secondary"}

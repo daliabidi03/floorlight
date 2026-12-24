@@ -2,9 +2,8 @@
  * Accueil « scroll-chorégraphié », registre « Didone » (ADR-063).
  *
  * Le registre (couleurs, polices, filets, bouton, bandes) est partagé par toute la partie publique
- * (styles/didone.css, EXT-88) ; ici, les étages et les pièces propres à l'accueil. Une police script
- * trois fois au plus. Un accent unique, celui du logo (la dalle allumée), rationné :
- * les moments script, les numéros, les chiffres du tableau, la barre de progression, un bouton.
+ * (styles/didone.css, EXT-88) ; ici, les étages et les pièces propres à l'accueil. Un accent
+ * unique, celui du logo (la dalle allumée), rationné : les mots mis en valeur, les numéros, les chiffres du tableau, la barre de progression, un bouton.
  *
  * Valeurs animées : `--p` (progression d'un étage, de 0 à 1) et `--page-p`, écrites par un seul
  * gestionnaire de défilement (useScrollChoreography) ; tout le reste est calculé ici.
@@ -15,12 +14,6 @@
 .d-stage {
   --p: 0;
   position: relative;
-}
-
-.d-stage--hero {
-  height: 130svh;
-  /* Sous la barre du haut (4 rem et son filet) : l'ouverture remplit tout le premier écran */
-  margin-top: calc(-4rem - 1px);
 }
 
 .d-stage--reveal {
@@ -41,10 +34,6 @@
 
 /* Sur téléphone, des étages plus courts : moins de défilement pour la même histoire */
 @media (max-width: 699px) {
-  .d-stage--hero {
-    height: 120svh;
-  }
-
   .d-stage--reveal {
     height: 220svh;
   }
@@ -57,55 +46,63 @@
 /* --- 1. L'ouverture ------------------------------------------------------------------------------ */
 
 .d-hero {
-  background: var(--d-ground);
+  display: flex;
+  flex-direction: column;
+  /* Le premier écran, sous la barre du haut (4 rem et son filet) */
+  min-height: calc(100svh - 4rem - 1px);
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    var(--bg),
+    color-mix(in oklab, var(--accent) 14%, var(--bg))
+  );
 }
 
-.d-hero__photo img {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  mix-blend-mode: var(--d-photo-blend);
-  filter: var(--d-photo-filter);
-  transform: translate3d(0, calc(var(--p) * -3%), 0) scale(calc(1.04 + var(--p) * 0.07));
-  will-change: transform;
+.d-hero__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+  padding: clamp(2rem, 6vh, 4rem) var(--d-edge);
 }
 
 .d-hero__type {
-  position: absolute;
-  inset: 0;
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  justify-content: center;
-  gap: clamp(0.75rem, 2.2vh, 1.5rem);
-  padding: 5rem var(--d-edge) 9rem;
-  transform: translate3d(0, calc(var(--p) * -46px), 0);
-  opacity: calc(1 - var(--p) / 0.7);
+  gap: clamp(1rem, 2.6vh, 1.75rem);
 }
 
-/* Effacé, il ne se tabule plus : rien d'invisible ne reçoit le focus */
-.d-stage[data-faded] .d-hero__type {
-  visibility: hidden;
+.d-hero__title {
+  font-size: clamp(2.25rem, 4.3vw, 4rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
 }
 
-.d-hero__overline {
-  color: var(--d-accent-deep);
-  font-size: clamp(1.5rem, 3.2vw, 2.5rem);
-  line-height: 1.1;
-  height: 1.1em;
+.d-hero__title em {
+  display: block;
 }
 
-.d-wordmark {
-  font-family: var(--d-serif);
-  font-weight: 600;
-  line-height: 0.8;
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  /* Le romain de grande taille : l'axe optique de Bodoni passe à son dessin d'affiche */
-  font-variation-settings: "opsz" 96;
+/* La capture garde une taille où son texte se lit ; ce qui dépasse sort de l'écran, à droite */
+.d-hero__capture img {
+  width: 42rem;
+  max-width: none;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 2rem 4.5rem -1.25rem color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+@media (min-width: 1024px) {
+  .d-hero__body {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .d-hero__capture img {
+    width: max(100%, min(60rem, 92svh));
+  }
 }
 
 .d-lede {
@@ -123,40 +120,33 @@
 }
 
 .d-straps {
-  position: absolute;
-  inset: auto 0 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--d-rule);
   background: color-mix(in oklab, var(--d-ground) 72%, transparent);
 }
 
 .d-strap {
-  padding: 0.85rem clamp(1rem, 2vw, 1.5rem);
+  padding: 0.55rem var(--d-edge);
   color: var(--d-strap);
   line-height: 1.5;
 }
 
 .d-strap + .d-strap {
-  border-left: 1px solid var(--d-rule);
+  border-top: 1px solid var(--d-rule);
 }
 
-@media (max-width: 899px) {
+@media (min-width: 900px) {
   .d-straps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .d-strap + .d-strap {
-    border-left: 0;
-    border-top: 1px solid var(--d-rule);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .d-strap {
-    padding-block: 0.55rem;
+    padding-block: 0.85rem;
   }
 
-  .d-hero__type {
-    padding-bottom: 10.5rem;
+  .d-strap + .d-strap {
+    border-top: 0;
+    border-left: 1px solid var(--d-rule);
   }
 }
 
@@ -411,11 +401,6 @@ html[data-space="public"] .d-markets em {
   letter-spacing: -0.04em;
 }
 
-.d-statement .d-script {
-  font-size: 1.05em;
-  letter-spacing: 0;
-}
-
 .d-columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -638,11 +623,6 @@ html[data-space="public"] .d-markets em {
   gap: clamp(2rem, 6vw, 6rem);
 }
 
-.d-faq__aside {
-  margin-top: 0.75rem;
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
-}
-
 .d-faq__list {
   border-top: 1px solid var(--d-ink);
 }
@@ -852,17 +832,6 @@ html[data-choreography] .d-band__rule[data-rev]:not([data-in]) {
     position: relative;
     height: auto;
     min-height: 100svh;
-  }
-
-  .d-hero__type {
-    position: relative;
-    min-height: 100svh;
-    transform: none;
-    opacity: 1;
-  }
-
-  .d-hero__photo img {
-    transform: none;
   }
 
   .d-reveal__media {

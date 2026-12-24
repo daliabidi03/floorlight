@@ -17,7 +17,12 @@ import {
   type useCompetitions,
   useJoinCompetitionAction,
 } from "../hooks/useCompetitions";
-import { byMonth, primaryActionOf, SIMULATION_NOTE } from "../utils/competition-text";
+import {
+  byMonth,
+  primaryActionOf,
+  SIMULATION_NOTE,
+  standingCompetitionOf,
+} from "../utils/competition-text";
 import { CompetitionCard } from "./CompetitionCard";
 import { CompetitionEditorModal } from "./CompetitionEditorModal";
 import { ParticipationStatus } from "./ParticipationStatus";
@@ -70,12 +75,14 @@ export function CompetitionsSection({
     setEditing({ competition });
   };
   const primary = competitions === null ? null : primaryActionOf(competitions, canJoin);
+  const inBand = competitions === null ? null : standingCompetitionOf(competitions);
   const renderCard = (competition: CompetitionResponse) => (
     <CompetitionCard
       key={competition.id}
       competition={competition}
       // Trader : le bouton plein est dans le bandeau de participation ; s'inscrire : sur la carte
       isPrimary={primary?.kind === "JOIN" && primary.competitionId === competition.id}
+      isInStandingBand={competition.id === inBand?.id}
       canJoin={canJoin}
       isJoining={join.joiningId === competition.id}
       onJoin={() => {

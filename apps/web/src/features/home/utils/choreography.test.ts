@@ -7,7 +7,6 @@ import {
   pageProgress,
   stageProgress,
   viewProgress,
-  wordmarkFontSize,
   wordOffsets,
   withFrenchSpacing,
   wordsOf,
@@ -59,14 +58,6 @@ describe("chorégraphie de l'accueil (ADR-063)", () => {
     expect(litRowCount(0.75)).toBe(4);
     expect(litRowCount(1)).toBe(4);
     expect(litRowCount(-1)).toBe(1);
-  });
-
-  it("le mot-logo prend sa taille de son nombre de caractères", () => {
-    // FLOORLIGHT : 10 caractères × 0,6 em = 6 em pour 88 vw
-    expect(wordmarkFontSize("FLOORLIGHT")).toBe(
-      "min(clamp(3.5rem, 34vw, 20rem), calc(88vw / 6.00))",
-    );
-    expect(wordmarkFontSize("ORRIS")).toBe("min(clamp(3.5rem, 34vw, 20rem), calc(88vw / 3.00))");
   });
 
   it("chaque voisin attend 40 à 90 ms de plus que le précédent", () => {

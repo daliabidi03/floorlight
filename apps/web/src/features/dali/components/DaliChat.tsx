@@ -159,7 +159,7 @@ export function DaliChat({ isFullPage = false }: { isFullPage?: boolean }) {
               }}
               placeholder="Votre question"
               className={classNames(
-                "min-w-0 flex-1 rounded-field border border-border bg-surface-2 px-3 text-text",
+                "min-w-0 flex-1 rounded-field border border-field-border bg-surface-1 px-3 text-text",
                 isFullPage ? "min-h-12 text-base" : "min-h-10 text-sm",
               )}
             />

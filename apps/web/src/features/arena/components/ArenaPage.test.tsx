@@ -178,10 +178,8 @@ describe("L'Arène : concours (FOR-06)", () => {
     expect(card).toHaveTextContent("virtuels, pour chacun");
     expect(screen.getByText(/^Capital virtuel\. Cours réels différés/)).toBeVisible();
     expect(within(card).getByText("Inscrit")).toBeVisible();
-    // Inscrit, pendant le concours : trader son portefeuille dédié (étape « Trader »)
-    expect(
-      within(card).getByRole("link", { name: "Trader dans ce concours : Concours de novembre" }),
-    ).toHaveAttribute("href", expect.stringMatching(/^\/trade\?portfolioId=/) as string);
+    // Le bouton « Trader » n'est que dans le bandeau de tête, pas une seconde fois sur la carte
+    expect(within(card).queryByRole("link", { name: /Trader dans ce concours/ })).toBeNull();
     // Le calcul du score, à part : la formule, un exemple présenté comme tel, les égalités
     const score = screen.getByText("Calcul du score").closest("details");
     if (score === null) throw new Error("volet « Calcul du score » absent");

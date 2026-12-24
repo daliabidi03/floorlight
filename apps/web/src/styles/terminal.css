@@ -16,6 +16,7 @@
   --surface-1: #ffffff;
   --surface-2: #e9f1ed;
   --border: #d3dfd9;
+  --field-border: #75907f;
   --text: #10221c;
   --text-muted: #465a52;
   --text-faint: #51655d;
@@ -58,11 +59,15 @@
 
   /*
    * Échelle de densité de l'application (EXT-242, B.2, ADR-109 D16) : définie une seule fois, ici.
-   * Texte courant 14 px, H1 26 px (`text-page`), H2 18 px (`text-lg`), H3 15 px
+   * Texte courant 15 px (ADR-115), H1 26 px (`text-page`), H2 18 px (`text-lg`), H3 15 px
    * (`text-h3`), chiffres clés 24 px (`text-2xl`), un chiffre vedette 28 px (`text-3xl`), le cours
-   * d'un instrument 32 px (`text-quote`) ; libellés secondaires 12 px au moins (`text-xs`).
+   * d'un instrument 32 px (`text-quote`) ; libellés secondaires 13 px (`text-xs`).
    */
-  --text-base: 0.9375rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
   --text-base--line-height: 1.55;
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.4;

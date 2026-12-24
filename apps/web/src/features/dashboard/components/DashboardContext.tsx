@@ -1,3 +1,5 @@
+import { ChevronDown } from "lucide-react";
+
 import { portfolioName } from "@/features/portfolios/utils/portfolio-label";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { DataBadge } from "@/shared/ui/DataBadge";
@@ -40,7 +42,7 @@ export function DashboardContext({
             aria-hidden="true"
             className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-xs text-text-muted"
           >
-            ▾
+            <ChevronDown size={16} />
           </span>
         </label>
       ) : (

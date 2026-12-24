@@ -1,9 +1,9 @@
-/** La teinte de la pastille d'icône d'une case (EXT-212) : bleu information, violet IA, etc. */
+/** La teinte de la pastille d'icône d'une case (EXT-212) : vert de l'action par défaut, violet IA, etc. */
 export type CardIconTone = "info" | "ai" | "gain" | "loss" | "warning" | "neutral";
 
 /** Fond teinté et couleur de l'icône, pour chaque teinte (jetons de l'ADR-096). */
 export const ICON_TONES: Record<CardIconTone, string> = {
-  info: "bg-info/15 text-info-text",
+  info: "bg-accent/12 text-accent",
   ai: "bg-ai/15 text-ai-text",
   gain: "bg-gain/15 text-gain-text",
   loss: "bg-loss/15 text-loss-text",

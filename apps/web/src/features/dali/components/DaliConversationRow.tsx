@@ -60,7 +60,7 @@ export function DaliConversationRow({
             onChange={(event) => {
               setTitle(event.target.value);
             }}
-            className="min-h-9 min-w-0 flex-1 rounded-field border border-border bg-surface-2 px-2 text-sm text-text"
+            className="min-h-9 min-w-0 flex-1 rounded-field border border-field-border bg-surface-1 px-2 text-sm text-text"
           />
           <Button type="submit" size="sm" disabled={isChanging || title.trim() === ""}>
             Enregistrer

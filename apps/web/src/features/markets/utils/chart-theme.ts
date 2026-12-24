@@ -24,7 +24,7 @@ const PALETTE_TOKENS = [
   "--chart-6",
 ];
 
-const FALLBACK_FONT = "Atkinson Hyperlegible Mono Variable, ui-monospace, monospace";
+const FALLBACK_FONT = "Atkinson Hyperlegible Next Variable, system-ui, sans-serif";
 
 /**
  * Valeurs des tokens au moment de l'appel (thème déjà appliqué), lues sur <body> : dans

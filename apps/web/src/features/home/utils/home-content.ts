@@ -8,18 +8,14 @@ import type { WordsPart } from "../types/words";
  * témoignage, partenaire ni prix : seulement ce que fait Floorlight.
  */
 
-/** Le mot-logo, écrit en capitales par le CSS : le nom reste « Floorlight » pour un lecteur d'écran. */
-export const WORDMARK = "Floorlight";
-
-/** Les trois moments en police script, et pas un de plus (spécification de l'accueil). */
-export const SCRIPT_MOMENTS = {
-  overline: "la lumière du trading floor",
-  statement: "virtuel.",
-  faq: "avant de commencer",
-} as const;
+/** L'ouverture : ce que Floorlight fait et que les autres simulateurs ne font pas (ADR-115). */
+export const HERO_TITLE: WordsPart[] = [
+  { text: "Voyez le risque" },
+  { text: "avant d'acheter.", voice: "italic" },
+];
 
 export const HERO_LEDE =
-  "Un simulateur de salle de marché qui montre le risque avant l'achat, avec de l'argent virtuel et de vraies règles.";
+  "Un simulateur de salle de marché, avec de l'argent virtuel et de vraies règles, pour apprendre sans risquer le vôtre.";
 
 /** Les bandeaux du bas de l'ouverture ; le premier dit à quoi sert la page (EXT-62). */
 export const HERO_STRAPS = [
@@ -28,8 +24,8 @@ export const HERO_STRAPS = [
 ];
 
 export const RISK_FIRST_TITLE: WordsPart[] = [
-  { text: "Voyez le risque" },
-  { text: "avant d'acheter.", voice: "italic" },
+  { text: "Essayez" },
+  { text: "le feu de risque.", voice: "italic" },
 ];
 
 /** Trois tailles d'ordre pour la même action fictive : le feu passe du vert au rouge. */
@@ -45,8 +41,7 @@ export const TUNIS_TEXT =
 export const STATEMENT: WordsPart[] = [
   { text: "Comprendre les marchés" },
   { text: "en y passant des ordres,", voice: "italic" },
-  { text: "avec de l'argent" },
-  { text: SCRIPT_MOMENTS.statement, voice: "script" },
+  { text: "avec de l'argent virtuel." },
 ];
 
 export const STATEMENT_COLUMNS = [

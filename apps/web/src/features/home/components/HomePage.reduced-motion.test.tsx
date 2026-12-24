@@ -40,7 +40,9 @@ describe("page d'accueil, moins d'animations", () => {
     const { container } = await renderAppAt("/");
     await belowFold();
 
-    expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Voyez le risque avant d'acheter." }),
+    ).toBeInTheDocument();
     expect(container.querySelectorAll(".d-word")).toHaveLength(0);
     expect(container.querySelectorAll("[data-words]")).toHaveLength(0);
     // Les titres restent entiers, l'italique compris

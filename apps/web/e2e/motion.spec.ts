@@ -34,7 +34,9 @@ test.describe("système de mouvement", () => {
       }) as typeof document.startViewTransition;
     });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: "Floorlight" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Voyez le risque avant d'acheter." }),
+    ).toBeVisible();
 
     // Le design system n'est plus dans le pied de page : on y va depuis « À propos » (EXT-97)
     await page.getByRole("contentinfo").getByRole("link", { name: "À propos" }).click();

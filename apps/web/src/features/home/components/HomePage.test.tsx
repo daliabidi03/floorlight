@@ -34,16 +34,20 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("ouvre sur le mot-logo, sa phrase, et l'inscription gratuite", async () => {
+  it("ouvre sur la promesse, l'application à côté, et l'inscription gratuite", async () => {
     visitorPlatform();
     await renderAppAt("/");
     await belowFold();
 
-    expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
-    const hero = screen.getByRole("region", { name: "Floorlight" });
-    expect(within(hero).getByText("la lumière du trading floor")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Voyez le risque avant d'acheter." }),
+    ).toBeInTheDocument();
+    const hero = screen.getByRole("region", { name: "Voyez le risque avant d'acheter." });
+    expect(
+      within(hero).getByRole("img", { name: /le feu de risque passe à l'orange/ }),
+    ).toHaveAttribute("src", "/media/accueil/ordre-feu-de-risque-1440.webp");
     expect(normalized(hero.textContent)).toContain(
-      "Un simulateur de salle de marché qui montre le risque avant l'achat",
+      "Un simulateur de salle de marché, avec de l'argent virtuel et de vraies règles",
     );
     expect(within(hero).getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
@@ -63,7 +67,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     ).toBeInTheDocument();
   });
 
-  it("deux étages épinglés, entre des bandes ; la police script trois fois, pas une de plus", async () => {
+  it("un étage épinglé, entre des bandes ; chaque titre une seule fois", async () => {
     visitorPlatform();
     const { container } = await renderAppAt("/");
     await belowFold();
@@ -71,9 +75,9 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     const stages = [...container.querySelectorAll("[data-stage]")].map(
       (stage) => (stage as HTMLElement).dataset.stage,
     );
-    expect(stages).toEqual(["hero", "markets"]);
+    expect(stages).toEqual(["markets"]);
     expect(
-      screen.getByRole("heading", { level: 2, name: "Voyez le risque avant d'acheter." }),
+      screen.getByRole("heading", { level: 2, name: "Essayez le feu de risque." }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
@@ -84,7 +88,6 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     for (const column of ["Apprendre", "Trader", "Analyser"]) {
       expect(screen.getByRole("heading", { level: 3, name: column })).toBeInTheDocument();
     }
-    expect(container.querySelectorAll(".d-script")).toHaveLength(3);
   });
 
   it("le risque passe avant tout : le feu et la perte possible viennent de core-api (EXT-244)", async () => {
@@ -92,7 +95,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     await renderAppAt("/");
     await belowFold();
 
-    const risk = screen.getByRole("region", { name: "Voyez le risque avant d'acheter." });
+    const risk = screen.getByRole("region", { name: "Essayez le feu de risque." });
     await waitFor(() => {
       expect(normalized(risk.textContent)).toContain("Feu vert");
     });
@@ -352,7 +355,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     await renderAppAt("/");
     await belowFold();
 
-    const hero = screen.getByRole("region", { name: "Floorlight" });
+    const hero = screen.getByRole("region", { name: "Voyez le risque avant d'acheter." });
     expect(await within(hero).findByRole("link", { name: "Ouvrir le simulateur" })).toHaveAttribute(
       "href",
       "/dashboard",

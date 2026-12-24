@@ -5,6 +5,20 @@
 
 ---
 
+## 24/12/2026 — EXT-246, typographie, champs, mise en page et icônes
+
+**Fait**
+- Chiffres en Hanken Grotesk, sans zéro barré ; texte de l'application plus grand de 1 px (ADR-115).
+- Accueil : la promesse et une capture du ticket d'ordre, sur une valeur simulée.
+- Champs sur fond blanc à bordure nette, chevron sur les listes, choix sélectionné en vert.
+- Vides comblés sur Trader, Portefeuilles et Stratégies (la liste des stratégies choisies s'ouvre d'un clic) ; boutons, badges et ⓘ répétés retirés. Logos des sociétés inchangés, à la demande de l'utilisateur.
+
+**Prochaine étape** : parcours sur la plateforme réelle ; captures de référence Linux à reprendre dans la CI.
+
+**Problèmes ouverts** : polices Bodoni Moda, Caveat Brush et Atkinson Mono, et photo `papiers-de-cotation`, sans usage : à supprimer avec accord.
+
+---
+
 ## 24/12/2026 — EXT-245, site clair et épuré
 
 **Fait**

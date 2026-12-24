@@ -6,8 +6,7 @@ import { isAgainstRunningStack } from "./session";
 /**
  * Polices préchargées (public/font-preloads.js, src/styles/fonts.css, ADR-013 D9, ADR-054, ADR-063
  * D3, ADR-064) : exactement les faces du premier écran des pages d'entrée publiques, sur mobile et
- * sur ordinateur. La partie publique a ses titres en Bodoni Moda et son texte en Atkinson Hyperlegible ; l'accueil y
- * ajoute sa police script.
+ * sur ordinateur. Le texte est en Atkinson Hyperlegible, ses chiffres en Hanken Grotesk (ADR-115).
  * - Une face du premier écran qui ne serait pas préchargée arriverait après le premier rendu : en
  *   « optional », le texte garderait la police de secours ; en « swap », il en changerait sous les
  *   yeux (décalage).
@@ -30,10 +29,7 @@ const VIEWPORTS = [
 /** Le fichier latin de chaque face (public/fonts) : un fichier par police variable et par style. */
 const FONT_FILES: Record<string, string> = {
   "Atkinson Hyperlegible Next Variable": "atkinson-hyperlegible-next-latin-wght-normal",
-  "Atkinson Hyperlegible Mono Variable": "atkinson-hyperlegible-mono-latin-wght-normal",
-  "Bodoni Moda Variable": "bodoni-moda-latin-normal",
-  "Bodoni Moda Variable italic": "bodoni-moda-latin-italic",
-  "Caveat Brush": "caveat-brush-french",
+  "Atkinson Hyperlegible Next Variable figures": "hanken-grotesk-figures",
 };
 
 /** Le fichier qui sert une famille au premier écran. */
@@ -60,6 +56,14 @@ async function firstScreenFamilies(page: Page): Promise<string[]> {
         const [family = ""] = style.fontFamily.split(",");
         const face = family.replaceAll('"', "").trim();
         families.push(style.fontStyle === "italic" ? `${face} italic` : face);
+        // Les chiffres de la même famille viennent d'un autre fichier (unicode-range)
+        const ownText = [...element.childNodes]
+          .filter((node) => node.nodeType === Node.TEXT_NODE)
+          .map((node) => node.textContent ?? "")
+          .join("");
+        if (/[0-9]/.test(ownText)) {
+          families.push(`${face} figures`);
+        }
       }
     }
     return families;

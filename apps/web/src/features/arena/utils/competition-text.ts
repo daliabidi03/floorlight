@@ -124,3 +124,15 @@ export function primaryActionOf(
     : undefined;
   return joinable === undefined ? null : { kind: "JOIN", competitionId: joinable.id };
 }
+
+/** Le concours de la bande « Mon concours en cours » : en cours, et l'apprenant y est inscrit. */
+export function standingCompetitionOf(
+  competitions: CompetitionResponse[],
+): CompetitionResponse | null {
+  return (
+    competitions.find(
+      (competition) =>
+        !competition.isArchived && competition.status === "RUNNING" && competition.myEntry !== null,
+    ) ?? null
+  );
+}

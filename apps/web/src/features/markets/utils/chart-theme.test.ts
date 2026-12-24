@@ -15,7 +15,7 @@ describe("couleurs des graphiques dans l'application connectée (EXT-241, partie
     document.documentElement.style.setProperty("--surface-1", "#131315");
     document.documentElement.style.setProperty(
       "--font-mono",
-      "Atkinson Hyperlegible Mono Variable",
+      "Atkinson Hyperlegible Next Variable",
     );
     document.body.style.setProperty("--surface-1", "#101927");
     document.body.style.setProperty("--font-mono", "JetBrains Mono Variable");

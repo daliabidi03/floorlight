@@ -43,7 +43,7 @@ export function TextAreaField({
         className={classNames(
           FIELD_CLASSES,
           "py-2",
-          error === undefined ? "border-border" : "border-loss",
+          error === undefined ? "border-field-border" : "border-loss",
         )}
         {...textAreaProps}
       />

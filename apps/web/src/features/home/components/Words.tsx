@@ -22,13 +22,6 @@ function voiced(part: WordsPart, content: ReactNode, key: number): ReactNode {
   if (part.voice === "italic") {
     return <em key={key}>{content}</em>;
   }
-  if (part.voice === "script") {
-    return (
-      <span key={key} className="d-script">
-        {content}
-      </span>
-    );
-  }
   return <Fragment key={key}>{content}</Fragment>;
 }
 

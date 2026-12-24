@@ -34,11 +34,7 @@ html[data-space="public"] {
   --d-night-dim: #9cc7b5;
   --d-night-accent: #b6f5d8;
   --d-night-accent-dim: #8fcfb4;
-  --d-photo-blend: multiply;
-  --d-photo-filter: none;
   --d-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --d-serif: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
-  --d-script-face: "Caveat Brush", "Bradley Hand", cursive;
 
   background: var(--d-ground);
 }
@@ -121,7 +117,7 @@ html[data-space="public"] :is(em, i) {
   outline-offset: 3px;
 }
 
-/* --- Les petits textes espacés, les moments script, les titres --------------------------------- */
+/* --- Les petits textes espacés, les titres --------------------------------- */
 
 .d-strap,
 .d-frame__label,
@@ -131,14 +127,6 @@ html[data-space="public"] :is(em, i) {
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-}
-
-.d-script {
-  display: inline-block;
-  font-family: var(--d-script-face);
-  font-weight: 400;
-  color: var(--d-accent);
-  transform: rotate(-1.5deg);
 }
 
 .d-title {

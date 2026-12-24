@@ -83,7 +83,7 @@ export function MultiCombobox({
         {label}
       </label>
       <div className="relative">
-        <div className="flex min-h-(--control-sm) flex-wrap items-center gap-1.5 rounded-field border border-border bg-surface-2 px-2 py-1 focus-within:outline-2 focus-within:outline-accent">
+        <div className="flex min-h-(--control-sm) flex-wrap items-center gap-1.5 rounded-field border border-field-border bg-surface-1 px-2 py-1 focus-within:outline-2 focus-within:outline-accent">
           {values.length > 0 && (
             <ul aria-label={`${label} : choisis`} className="contents">
               {values.map((value) => (

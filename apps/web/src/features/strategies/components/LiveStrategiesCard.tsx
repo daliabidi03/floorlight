@@ -35,6 +35,7 @@ export function LiveStrategiesCard() {
         <DataTable<LiveStrategyResponse>
           caption="Mes stratégies en direct"
           hasCardsOnPhone
+          isDense
           rows={strategies}
           getRowId={(strategy) => strategy.id}
           emptyState={

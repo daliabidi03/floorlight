@@ -61,6 +61,7 @@ async function openBuilder(handlers: Record<string, FakeHandler> = {}) {
   await renderAppAt("/strategies");
   await openParameters();
   await screen.findByLabelText("Début");
+  await user.click(screen.getByRole("button", { name: /^2 Stratégies/ }));
   await user.click(screen.getByRole("button", { name: "Construire une stratégie" }));
   const builder = await screen.findByRole("dialog", { name: "Construire une stratégie" });
   return { user, builder };

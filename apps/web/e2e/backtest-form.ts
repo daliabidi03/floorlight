@@ -9,6 +9,8 @@ export async function openBacktestSection(page: Page, name: RegExp): Promise<voi
   }
 }
 
+/** Les stratégies choisies, la bibliothèque et le constructeur : section 2 (repliée, EXT-246). */
+export const BACKTEST_STRATEGIES = /^2 Stratégies/;
 /** La période et le capital : section 3 du formulaire. */
 export const BACKTEST_PARAMETERS = /^3 Paramètres du backtest/;
 /** Le stop-loss et le take-profit communs : section 4. */

@@ -51,6 +51,7 @@ export function CourseCard({
               <BriefText
                 title={lesson.title}
                 text={lesson.summary}
+                hasHint={false}
                 className="basis-full text-sm text-text-muted"
               />
             </span>

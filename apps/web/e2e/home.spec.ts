@@ -14,14 +14,14 @@ import {
 import { collectConsoleProblems, isAgainstRunningStack, openAdminSession } from "./session";
 
 /**
- * Page d'accueil scroll-chorégraphiée (ADR-063) : trois étages épinglés entre des bandes, un seul
+ * Page d'accueil scroll-chorégraphiée (ADR-063) : un étage épinglé entre des bandes, un seul
  * gestionnaire de défilement, un seul IntersectionObserver ; vraies données avec E2E_BASE_URL. Dans
  * un vrai navigateur : WCAG 2.2 AA dans les deux thèmes, aucun débordement de 320 à 1 440 px, le
- * mot-logo jamais coupé, moins d'animations respecté, aucun décalage, console propre.
+ * titre jamais coupé, moins d'animations respecté, aucun décalage, console propre.
  */
-const TITLE = "Floorlight";
+const TITLE = "Voyez le risque avant d'acheter.";
 const MARKETS = "Quatre marchés, une seule salle.";
-const RISK = "Voyez le risque avant d'acheter.";
+const RISK = "Essayez le feu de risque.";
 const WIDTHS = [320, 390, 768, 1280, 1440];
 const QUICK_WHEEL_PX = 600;
 const CAREFUL_WHEEL_PX = 240;
@@ -99,7 +99,7 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     }
   });
 
-  test("le mot-logo, puis les deux étages et les bandes, sur les vrais chiffres", async ({
+  test("l'ouverture, puis l'étage des marchés et les bandes, sur les vrais chiffres", async ({
     page,
   }) => {
     const problems = collectConsoleProblems(page);
@@ -195,20 +195,20 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
   }
 
   for (const width of WIDTHS) {
-    test(`${String(width)} px : aucun débordement, le mot-logo jamais coupé`, async ({ page }) => {
+    test(`${String(width)} px : aucun débordement, le titre jamais coupé`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
       await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
 
-      const wordmark = await page.getByRole("heading", { level: 1 }).evaluate((title) => {
+      const title = await page.getByRole("heading", { level: 1 }).evaluate((heading) => {
         const range = document.createRange();
-        range.selectNodeContents(title);
+        range.selectNodeContents(heading);
         const box = range.getBoundingClientRect();
         return { left: box.left, right: box.right, lines: range.getClientRects().length };
       });
-      expect(wordmark.left).toBeGreaterThanOrEqual(0);
-      expect(wordmark.right).toBeLessThanOrEqual(width);
+      expect(title.left).toBeGreaterThanOrEqual(0);
+      expect(title.right).toBeLessThanOrEqual(width);
       await scrollThrough(page);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -217,21 +217,13 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     });
   }
 
-  test("le défilement anime les étages : texte effacé, lignes allumées", async ({ page }) => {
+  test("le défilement anime l'étage des marchés : lignes allumées", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
 
-    const hero = page.locator("[data-stage='hero']");
-    await scrollStageTo(page, "hero", 0.8);
-    await expect(hero).toHaveAttribute("data-faded", "");
-    // Effacé, le bouton ne se tabule plus
-    await expect(
-      page
-        .getByRole("region", { name: TITLE })
-        .getByRole("link", { name: "Commencer gratuitement" }),
-    ).toBeHidden();
-
     const markets = page.locator("[data-stage='markets']");
+    // La suite de la page arrive dans son propre script (ADR-063 D10)
+    await expect(markets).toBeAttached();
     await scrollStageTo(page, "markets", 0.1);
     await expect(markets).toHaveAttribute("data-lit", "1");
     await scrollStageTo(page, "markets", 0.6);
@@ -261,7 +253,7 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
         return element.getBoundingClientRect().height - pin.getBoundingClientRect().height;
       }),
     );
-    expect(stages).toEqual([0, 0]);
+    expect(stages).toEqual([0]);
     await expect(
       page.getByRole("region", { name: MARKETS }).getByRole("listitem").last(),
     ).toHaveCSS("color", "rgb(255, 255, 255)");

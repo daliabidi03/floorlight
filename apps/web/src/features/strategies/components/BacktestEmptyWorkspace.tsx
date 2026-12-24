@@ -1,3 +1,4 @@
+import { LiveStrategiesCard } from "./LiveStrategiesCard";
 import { StrategyJournalCard } from "./StrategyJournalCard";
 
 /** Les étapes de l'état vide : les quatre sections numérotées de la colonne de gauche, puis le lancement. */
@@ -18,9 +19,10 @@ const STEPS = [
 /**
  * Le centre et la droite de l'espace de travail avant tout résultat (EXT-236) : ni chiffres vides ni
  * graphique artificiel ; les trois étapes du formulaire de gauche, puis, à droite, le journal de
- * stratégie avec la frise des derniers backtests (EXT-236-R2).
+ * stratégie avec la frise des derniers backtests (EXT-236-R2). Les stratégies en direct remplissent la
+ * place sous les étapes, à côté du long formulaire (ADR-115).
  */
-export function BacktestEmptyWorkspace() {
+export function BacktestEmptyWorkspace({ hasLiveStrategies }: { hasLiveStrategies: boolean }) {
   return (
     <>
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 2xl:col-span-1">
@@ -50,6 +52,7 @@ export function BacktestEmptyWorkspace() {
             ))}
           </ol>
         </section>
+        {hasLiveStrategies && <LiveStrategiesCard />}
       </div>
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 lg:col-start-6 2xl:col-span-1 2xl:col-start-auto">
         <StrategyJournalCard />

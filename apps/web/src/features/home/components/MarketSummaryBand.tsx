@@ -22,8 +22,8 @@ import { SummaryTape } from "./SummaryTape";
 import { Words } from "./Words";
 
 const PERIOD = "ONE_DAY";
-/** Les chiffres partent trois écrans avant la bande : ils sont là quand elle apparaît. */
-const EARLY_MARGIN = "300% 0px 300% 0px";
+/** Les chiffres partent deux écrans avant la bande : ils sont là quand elle apparaît. */
+const EARLY_MARGIN = "200% 0px 200% 0px";
 const SKELETON_INDICES = 5;
 const SKELETON_LISTS = 4;
 /** Trois lignes par liste : le reste est dans « Marchés » (EXT-244). */
@@ -261,7 +261,7 @@ function RateSource({ item }: { item: OverviewItemResponse }) {
  */
 export function MarketSummaryBand() {
   const timezone = usePreferencesStore((state) => state.timezone);
-  // Lu trois écrans avant d'apparaître : les chiffres sont là à son arrivée, et la bande grandit
+  // Lu deux écrans avant d'apparaître : les chiffres sont là à son arrivée, et la bande grandit
   // hors de la vue (ADR-015 D8, ADR-013 D9, EXT-92)
   const { ref, isNear } = useChapterVisibility(EARLY_MARGIN);
   const summaryQuery = useMarketSummary(PERIOD, isNear);

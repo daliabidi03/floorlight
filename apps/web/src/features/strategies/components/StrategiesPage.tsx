@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { FlaskConical, History, SlidersHorizontal } from "lucide-react";
+import { Workflow, History, SlidersHorizontal } from "lucide-react";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
@@ -83,7 +83,7 @@ export function StrategiesPage() {
       <div className="flex flex-col gap-8">
         <WorkspaceHeader
           trail={[{ label: "Analyse et IA" }, { label: "Stratégies" }]}
-          icon={<FlaskConical size={22} />}
+          icon={<Workflow size={22} />}
           isCompact
           title="Stratégies et backtesting"
           badges={<DataBadge kind="simulated-execution" />}
@@ -165,7 +165,7 @@ export function StrategiesPage() {
               canGoLive={canTrade}
             />
           ) : isEmpty ? (
-            templates.templates !== null && <BacktestEmptyWorkspace />
+            templates.templates !== null && <BacktestEmptyWorkspace hasLiveStrategies={canTrade} />
           ) : (
             <div className="flex min-w-0 flex-col gap-6 lg:col-span-7 2xl:col-span-2">
               {jobId !== null && followed.job !== null && (
@@ -201,8 +201,8 @@ export function StrategiesPage() {
             uncertaintyId={uncertaintyStudyId}
           />
         )}
-        {/* Les stratégies en direct, en pleine largeur : leur tableau a six colonnes */}
-        {canTrade && <LiveStrategiesCard />}
+        {/* À côté d'un résultat, la place manque : les stratégies en direct passent dessous */}
+        {canTrade && !isEmpty && <LiveStrategiesCard />}
       </div>
     </QuietCardsContext>
   );
