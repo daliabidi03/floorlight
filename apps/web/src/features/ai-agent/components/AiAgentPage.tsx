@@ -39,7 +39,7 @@ const AgentRunDecisions = lazy(async () => ({
   default: (await import("./AgentRunResult")).AgentRunDecisions,
 }));
 
-/** Les trois onglets de la page (EXT-243, A.2 n° 7), dans l'adresse (`?onglet=`). */
+/** Les trois onglets de la page, dans l'adresse (`?onglet=`) : le résultat d'abord (EXT-250). */
 const TAB_PARAMETER = "onglet";
 const CONFIGURATION_TAB = "configuration";
 const RUNS_TAB = "entrainements";
@@ -48,7 +48,7 @@ const TABS: string[] = [CONFIGURATION_TAB, RUNS_TAB, DECISIONS_TAB];
 
 const ALGORITHMS: { value: AgentAlgorithm; label: string }[] = (
   Object.keys(AGENT_METHODS) as AgentAlgorithm[]
-).map((value) => ({ value, label: value }));
+).map((value) => ({ value, label: AGENT_METHODS[value].label }));
 
 /**
  * L'agent de trading (IA-AGT-01 à 04) : il apprend sur le passé d'un instrument, puis décide seul
@@ -96,7 +96,6 @@ export function AiAgentPage() {
             isCompact
             title="Agent de trading IA"
             description={<LabDisclaimer />}
-            purpose="Entraînez et évaluez un agent de trading sur des données historiques."
             badges={<DataBadge kind="simulated-execution" />}
           />
         </div>
@@ -108,30 +107,59 @@ export function AiAgentPage() {
             onValueChange={selectTab}
             items={[
               {
+                value: RUNS_TAB,
+                label: "Résultat",
+                content: (
+                  <div className="min-w-0">
+                    {run !== null ? (
+                      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+                        <AgentRunSummary
+                          key={run.id}
+                          run={run}
+                          runsNav={
+                            list.runs !== null &&
+                            list.runs.length > 0 && (
+                              <AgentRunsNav runs={list.runs} chosenId={chosen} />
+                            )
+                          }
+                        />
+                      </Suspense>
+                    ) : (
+                      <AgentRunStates
+                        isLoading={list.isLoading || isLoading}
+                        problem={list.problem ?? problem}
+                        onRetry={list.problem === null ? retry : list.retry}
+                        isEmpty={list.runs?.length === 0 && chosen === null}
+                      />
+                    )}
+                  </div>
+                ),
+              },
+              {
+                value: DECISIONS_TAB,
+                label: "Ses décisions",
+                content:
+                  run !== null ? (
+                    <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+                      <AgentRunDecisions key={run.id} run={run} />
+                    </Suspense>
+                  ) : (
+                    <AgentRunStates
+                      isLoading={list.isLoading || isLoading}
+                      problem={list.problem ?? problem}
+                      onRetry={list.problem === null ? retry : list.retry}
+                      isEmpty={list.runs?.length === 0 && chosen === null}
+                    />
+                  ),
+              },
+              {
                 value: CONFIGURATION_TAB,
-                label: "Configuration",
+                label: "Entraîner un agent",
                 content: (
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
                     {/* Le formulaire en tête sur téléphone : rien ne le déplace à l'arrivée d'un entraînement */}
                     <div id="entrainer-l-agent" className="flex min-w-0 scroll-mt-4 flex-col gap-6">
-                      <Card isPanel title="Configuration du modèle" headingLevel={2}>
-                        {/* L'identité du modèle configuré, en tête (image 2) */}
-                        <div className="mb-4 flex items-center gap-3 rounded-field border border-border bg-surface-2 px-3 py-2.5">
-                          <span
-                            aria-hidden="true"
-                            className="flex size-9 shrink-0 items-center justify-center rounded-field bg-ai/15 text-ai-text"
-                          >
-                            <Bot size={18} />
-                          </span>
-                          <span className="flex min-w-0 flex-col">
-                            <span className="text-sm font-semibold text-text">
-                              Agent {algorithm}
-                            </span>
-                            <span className="text-xs text-text-muted">
-                              Apprentissage par renforcement
-                            </span>
-                          </span>
-                        </div>
+                      <Card isPanel title="Entraîner un agent" headingLevel={2}>
                         <form
                           className="flex flex-col gap-4"
                           onSubmit={(event) => {
@@ -200,51 +228,6 @@ export function AiAgentPage() {
                     </div>
                   </div>
                 ),
-              },
-              {
-                value: RUNS_TAB,
-                label: "Entraînements",
-                content: (
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:items-start xl:[@media(max-height:800px)]:grid-cols-[11rem_minmax(0,1fr)] xl:[@media(max-height:800px)]:gap-4">
-                    {list.runs !== null && list.runs.length > 0 && (
-                      // Enveloppée : la carte garde sa hauteur au lieu de remplir la ligne
-                      <div className="min-w-0">
-                        <AgentRunsNav runs={list.runs} chosenId={chosen} />
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      {run !== null ? (
-                        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
-                          <AgentRunSummary key={run.id} run={run} />
-                        </Suspense>
-                      ) : (
-                        <AgentRunStates
-                          isLoading={list.isLoading || isLoading}
-                          problem={list.problem ?? problem}
-                          onRetry={list.problem === null ? retry : list.retry}
-                          isEmpty={list.runs?.length === 0 && chosen === null}
-                        />
-                      )}
-                    </div>
-                  </div>
-                ),
-              },
-              {
-                value: DECISIONS_TAB,
-                label: "Décisions expliquées",
-                content:
-                  run !== null ? (
-                    <Suspense fallback={<Skeleton className="h-96 w-full" />}>
-                      <AgentRunDecisions key={run.id} run={run} />
-                    </Suspense>
-                  ) : (
-                    <AgentRunStates
-                      isLoading={list.isLoading || isLoading}
-                      problem={list.problem ?? problem}
-                      onRetry={list.problem === null ? retry : list.retry}
-                      isEmpty={list.runs?.length === 0 && chosen === null}
-                    />
-                  ),
               },
             ]}
           />

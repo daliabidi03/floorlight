@@ -3,6 +3,8 @@ import type { AgentRunResponse } from "@/shared/lib/api/generated/ai-service";
 import { Card } from "@/shared/ui/Card";
 import { DivergingBars } from "@/shared/ui/charts/DivergingBars";
 
+import { comparisonLabel } from "../utils/agent-text";
+
 /**
  * Le suivi de l'entraînement ouvert (EXT-233, colonne de droite) : deux petits graphiques tirés de
  * la comparaison que l'ai-service calcule, le rendement et la baisse maximale de l'agent et de ses
@@ -36,7 +38,7 @@ export function AgentScoreboard({
           scaleMaximum={scaleMaximum}
           bars={run.comparison.map((line) => ({
             key: line.code,
-            label: line.label,
+            label: comparisonLabel(line),
             value: line.totalReturn,
             valueText: formatPercent(line.totalReturn),
           }))}
@@ -53,7 +55,7 @@ export function AgentScoreboard({
           scaleMaximum={scaleMaximum}
           bars={run.comparison.map((line) => ({
             key: line.code,
-            label: line.label,
+            label: comparisonLabel(line),
             value: -line.maxDrawdown,
             valueText: formatRate(line.maxDrawdown, 1),
           }))}

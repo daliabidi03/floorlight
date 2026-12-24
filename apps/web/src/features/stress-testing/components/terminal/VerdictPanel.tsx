@@ -44,7 +44,7 @@ function SubTile({ label, value, context }: { label: string; value: string; cont
 }
 
 /**
- * « Verdict du stress test » (EXT-218) : « Résiste » ou « Fragile » en très grand, selon la règle
+ * « La banque résiste-t-elle ? » (EXT-218, EXT-250) : « Résiste » ou « Fragile » en très grand, selon la règle
  * existante (règle de la BCT pour la solvabilité, seuil pour la liquidité), la phrase qui le
  * justifie, la conformité au minimum réglementaire dite à part de la résilience globale (« À
  * surveiller » pour un autre indicateur en zone rouge), le score F-ST-11 et la marge au minimum, et
@@ -76,7 +76,7 @@ export function VerdictPanel({
   const isResisting = verdict === "RESISTS";
   const VerdictIcon = isResisting ? ShieldCheck : ShieldAlert;
   return (
-    // La région « Verdict du stress test », titre de niveau 2 ; dedans, le verdict de la banque lue
+    // La région « La banque résiste-t-elle ? », titre de niveau 2 ; dedans, le verdict de la banque lue
     <section
       aria-labelledby={titleId}
       className="flex h-full min-w-0 flex-col gap-4 rounded-card border border-border bg-surface-1 p-6"
@@ -86,7 +86,7 @@ export function VerdictPanel({
           <VerdictIcon size={44} aria-hidden="true" className={verdictTone(bank, verdict)} />
           <div className="min-w-0">
             <h2 id={titleId} className="text-lg text-text">
-              Verdict du stress test
+              La banque résiste-t-elle ?
             </h2>
             <p className="text-sm text-text-muted [overflow-wrap:anywhere]">{bank.bankName}</p>
             <p className="text-sm text-text [overflow-wrap:anywhere]">
@@ -105,7 +105,10 @@ export function VerdictPanel({
                 · marge {formatPoints(margin, RATE_DIGITS)}
               </span>
             )}
-            <CardHint title="Score de résilience" text={SCORE_HINT} />
+            <CardHint
+              title="Score de résilience"
+              text={`${resilienceSentence(bank.resilienceScore)} ${SCORE_HINT}`}
+            />
           </p>
         </div>
       </header>
@@ -118,23 +121,22 @@ export function VerdictPanel({
             {verdictLabel(bank, verdict)}
           </p>
           <p className="text-sm text-text">{verdictReason(bank, figures, run.years)}</p>
-          {/* Le verdict et le score de la pastille, reliés par une phrase (EXT-242) */}
-          <p className="text-sm text-text-muted">{resilienceSentence(bank.resilienceScore)}</p>
-          {/* Conformité réglementaire, dite à part de la résilience globale (rentabilité, liquidité) */}
+          {/* La règle, puis ce qu'elle veut dire : sans le mot « coussin », « solvabilité » ne dit rien à
+              un débutant (EXT-250) */}
           <p
             className={classNames(
-              "mt-1 flex items-center gap-1.5 text-sm",
+              "mt-1 flex items-start gap-1.5 text-sm",
               isCompliant ? "text-gain-text" : "text-loss-text",
             )}
           >
             {isCompliant ? (
-              <CircleCheck size={16} aria-hidden="true" />
+              <CircleCheck size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
             ) : (
-              <OctagonX size={16} aria-hidden="true" />
+              <OctagonX size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
             )}
             {isCompliant
-              ? "Conforme au minimum réglementaire de solvabilité"
-              : "Sous le minimum réglementaire de solvabilité"}
+              ? "Conforme au minimum réglementaire de solvabilité : le coussin qui absorbe ses pertes tient."
+              : "Sous le minimum réglementaire de solvabilité : le coussin qui absorbe ses pertes est trop mince."}
           </p>
         </div>
         {/* Trois sous-cases côte à côte quand la case est assez large, l'une sous l'autre sinon */}

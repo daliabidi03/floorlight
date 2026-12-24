@@ -12,7 +12,7 @@ import { GuideSources } from "./guide/GuideSources";
  */
 export function StressTransparency({ guide }: { guide: StressGuideResponse }) {
   return (
-    <Card title="Transparence" headingLevel={2}>
+    <Card title="Comprendre le calcul" headingLevel={2}>
       <div className="flex flex-col gap-4">
         <GuidedPath
           steps={guide.calculation}

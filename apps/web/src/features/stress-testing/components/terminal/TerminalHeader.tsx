@@ -1,4 +1,4 @@
-import { BookOpen, FileDown, ShieldCheck } from "lucide-react";
+import { BookOpen, FileDown, Play, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
@@ -50,6 +50,7 @@ export function TerminalHeader({
   run,
   isPublished = false,
   onOpenGuide,
+  onNewTest,
   extraActions,
   currentCrumb,
   badges,
@@ -60,6 +61,8 @@ export function TerminalHeader({
   /** Lu dans « Stress tests publiés » : le rapport vient de la route en lecture seule. */
   isPublished?: boolean;
   onOpenGuide?: () => void;
+  /** L'action principale quand un résultat est déjà affiché : ouvrir le formulaire (EXT-250). */
+  onNewTest?: () => void;
   extraActions?: ReactNode;
   /** La page courante, après « Stress testing » (« Résultats », « Stress tests publiés »). */
   currentCrumb?: string;
@@ -99,7 +102,7 @@ export function TerminalHeader({
                 icon={<BookOpen size={16} aria-hidden="true" />}
                 onClick={onOpenGuide}
               >
-                Guide & Documentation
+                Guide
               </Button>
             )}
             {run === null ? (
@@ -114,6 +117,11 @@ export function TerminalHeader({
               </Button>
             ) : (
               <ExportButton run={run} isPublished={isPublished} />
+            )}
+            {onNewTest !== undefined && (
+              <Button size="sm" icon={<Play size={16} aria-hidden="true" />} onClick={onNewTest}>
+                Nouveau test
+              </Button>
             )}
           </div>
           {run !== null && (

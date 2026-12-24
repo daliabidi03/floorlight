@@ -6,7 +6,7 @@ const RUN_TIMEOUT_MS = 5_000;
 
 /** Après un résultat, ouvre la configuration. Au premier passage, elle est déjà affichée. */
 export async function openStressConfiguration(page: Page) {
-  const configuration = page.getByText("Configurer un nouveau stress test", { exact: true });
+  const configuration = page.getByText("Lancer un nouveau test", { exact: true });
   const launch = page.getByRole("button", { name: "Lancer le test", exact: true });
   await expect(configuration.or(launch).first()).toBeVisible();
   if (await configuration.isVisible()) await configuration.click();

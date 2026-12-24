@@ -5,6 +5,13 @@
 
 ---
 
+## 24/12/2026 — EXT-250, Analyse et IA, Formation, Risques
+
+- **Fait :** les douze pages des trois groupes, pour chaque rôle : « Comment faire » sous le titre, la réponse en clair sur Agent IA, Stratégies et Stress testing, onglets, tableaux et textes en trop retirés (ADR-119).
+- **Vérifié :** types, ESLint, Prettier, tests unitaires du web, captures sur la plateforme démarrée.
+- **Reste :** les parcours Playwright sur la plateforme réelle (libellés mis à jour, non exécutés ici) ; `HowToLearn.tsx` n'est plus utilisé, à supprimer après accord.
+- **Constaté :** les devoirs répondent 404 sur les services locaux, plus anciens que le code.
+
 ## 24/12/2026 — EXT-246, typographie, champs, mise en page et icônes
 
 **Fait**

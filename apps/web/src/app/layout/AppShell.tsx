@@ -12,10 +12,11 @@ import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
 import { TERMINAL_SHELL, useSpace, useTerminalShell } from "@/shared/lib/space";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
-import { PageIconContext, PageSectionContext } from "@/shared/ui/page-section";
+import { PageIconContext, PageSectionContext, PageStepsContext } from "@/shared/ui/page-section";
 import { ReadingProgress } from "@/shared/ui/motion/ReadingProgress";
 
 import { canOpen } from "../navigation";
+import { pageStepsOf } from "../page-steps";
 import { screenIconAt, screenLocation } from "../screen-location";
 import { BottomNavigation } from "./BottomNavigation";
 import { DisclaimerBanner } from "./DisclaimerBanner";
@@ -54,6 +55,8 @@ export function AppShell() {
   const hasTicker = TICKER_PATHS.some((path) => pathname.startsWith(path));
   const steps = screenLocation(pathname, (path) => canOpen(path, hasPermission));
   const pageIcon = screenIconAt(pathname);
+  // Le mode d'emploi de la page, celui du rôle qui la lit (EXT-250)
+  const pageSteps = pageStepsOf(pathname, hasPermission);
   const section = steps.length > 1 ? (steps[0]?.label ?? null) : null;
   // Sans le profil, les permissions sont inconnues : navigation, bandeau et horloge apparaîtraient
   // après coup et feraient tout bouger. Le cadre attend la première réponse du profil, et seulement
@@ -108,7 +111,11 @@ export function AppShell() {
                   <PageIconContext.Provider
                     value={pageIcon === undefined ? null : createElement(pageIcon)}
                   >
-                    <Outlet />
+                    <PageStepsContext.Provider
+                      value={pageSteps === null ? null : { pathname, steps: pageSteps }}
+                    >
+                      <Outlet />
+                    </PageStepsContext.Provider>
                   </PageIconContext.Provider>
                 </PageSectionContext.Provider>
               </PageTransition>

@@ -9,6 +9,19 @@ export function curveOf(strategy: StrategyResultResponse): (number | null)[] {
 }
 
 /**
+ * Une stratégie active a-t-elle fait mieux que l'achat-conservation ? `null` quand la question ne
+ * se pose pas : pas de référence, ou elle seule.
+ */
+export function beatsBuyAndHold(strategies: StrategyResultResponse[]): boolean | null {
+  const reference = strategies.find((strategy) => strategy.templateId === BUY_AND_HOLD);
+  const active = strategies.filter((strategy) => strategy !== reference);
+  if (reference === undefined || active.length === 0) {
+    return null;
+  }
+  return active.some((strategy) => strategy.metrics.totalReturn > reference.metrics.totalReturn);
+}
+
+/**
  * La phrase « À retenir » (docs/02 §6) : la stratégie en tête, comparée à la référence simple
  * (achat-conservation, CLAUDE.md §10), frais compris.
  */

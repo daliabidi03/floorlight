@@ -88,10 +88,12 @@ test.describe("structuration sur la plateforme démarrée", () => {
     await opening.getByRole("button", { name: "Ouvrir" }).click();
     await expect(client.getByRole("heading", { level: 1, name: "Politique" })).toBeVisible();
     await openStructuring(client);
+    // Le tableau comparatif n'existe qu'à partir de deux modèles : seul, le modèle est ouvert
     await expect(
       client
-        .getByRole("region", { name: "Comparaison des modèles" })
-        .getByRole("button", { name: modelName }),
+        .getByRole("button", { name: modelName })
+        .or(client.getByRole("heading", { name: modelName }))
+        .first(),
     ).toBeVisible();
     await expect(client.getByRole("button", { name: "Construire un modèle" })).toHaveCount(0);
     await client.getByRole("tab", { name: "Politiques" }).click();

@@ -54,7 +54,10 @@ export function ModelPortfoliosTab({
       )}
       {models !== null && models.length > 0 && chosen !== null && (
         <>
-          <ModelComparison models={models} chosenId={chosen.id} onChoose={setChosenId} />
+          {/* Un seul modèle : rien à comparer, son détail dit déjà ses chiffres (EXT-250) */}
+          {models.length > 1 && (
+            <ModelComparison models={models} chosenId={chosen.id} onChoose={setChosenId} />
+          )}
           <ModelDetail key={chosen.id} model={chosen} />
         </>
       )}

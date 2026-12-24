@@ -50,7 +50,7 @@ describe("Risk Lab professionnel (EXT-135 à EXT-141)", () => {
     await renderAppAt("/stress-testing");
 
     // Après un premier test, la configuration est repliée (EXT-243)
-    await user.click(await screen.findByText("Configurer un nouveau stress test"));
+    await user.click(await screen.findByText("Lancer un nouveau test"));
     const levels = await screen.findByRole("radiogroup", { name: "Niveau de sévérité" });
     await user.click(within(levels).getByRole("radio", { name: "Sévère" }));
     // Les trajectoires du niveau choisi, année par année (EXT-169), dans la bulle de la case (EXT-216)
@@ -186,7 +186,7 @@ describe("Stress tests publiés, en lecture seule (EXT-138)", () => {
     ).toBeVisible();
     expect(screen.queryByRole("button", { name: "Publier" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Lancer le test" })).not.toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Transparence" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Comprendre le calcul" })).toBeVisible();
   });
 
   it("garde la place du test choisi pendant sa lecture, et dit s'il ne se charge pas (EXT-240)", async () => {

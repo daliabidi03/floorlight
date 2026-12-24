@@ -88,7 +88,7 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     await openParameters();
     expect(await screen.findByLabelText("Début")).toHaveValue("26/10/2021");
     expect(screen.getByLabelText("Fin")).toHaveValue("26/10/2026");
-    expect(screen.getByText("Aucun backtest affiché")).toBeInTheDocument();
+    expect(screen.getByText("Votre résultat s'affichera ici")).toBeInTheDocument();
   });
 
   it("chaque stratégie de la bibliothèque est expliquée, et une copie identique n'est pas proposée (EXT-32)", async () => {

@@ -6,9 +6,10 @@ import { BackLink } from "./BackLink";
 import { Breadcrumb, type Crumb } from "./Breadcrumb";
 import { FrenchText } from "./FrenchText";
 import { type CardIconTone, ICON_TONES } from "./icon-tones";
-import { PageIconContext } from "./page-section";
+import { PageIconContext, PageStepsContext } from "./page-section";
 import { PageDetails } from "./PageDetails";
 import { PagePurpose } from "./PagePurpose";
+import { PageSteps } from "./PageSteps";
 
 /**
  * L'en-tête de page de l'application connectée (EXT-242, B.3) : un seul composant pour toutes les
@@ -50,6 +51,7 @@ export function AppPageHeader({
   note?: ReactNode;
 }) {
   const defaultIcon = useContext(PageIconContext);
+  const pageSteps = useContext(PageStepsContext);
   const shownIcon = icon ?? defaultIcon;
   // Le fil d'Ariane seulement s'il apporte plus que la rubrique : un lien vers la page parente
   // (résultats d'un stress test, tests publiés : ADR-105 D2, ADR-107 AUD-32)
@@ -106,6 +108,13 @@ export function AppPageHeader({
           <PagePurpose className="text-sm" purpose={purpose} hasImage={false} />
           {note}
         </div>
+        {pageSteps !== null && (
+          <PageSteps
+            key={pageSteps.pathname}
+            pathname={pageSteps.pathname}
+            steps={pageSteps.steps}
+          />
+        )}
         {children}
       </div>
     </header>

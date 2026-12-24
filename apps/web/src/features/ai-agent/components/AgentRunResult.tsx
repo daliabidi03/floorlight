@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { axisMonth } from "@/features/strategies/utils/backtest-format";
 import {
   formatDate,
@@ -6,13 +8,13 @@ import {
   formatPercent,
   formatRate,
 } from "@/shared/i18n/format";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 
 import type { AgentRunResponse } from "@/shared/lib/api/generated/ai-service";
-import { classNames } from "@/shared/lib/class-names";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { QuietCardsContext } from "@/shared/lib/surface";
 import { SHORT_DESKTOP_QUERY, useMediaQuery } from "@/shared/lib/use-media-query";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 import { LineChart } from "@/shared/ui/charts/LineChart";
 import { DataBadge } from "@/shared/ui/DataBadge";
@@ -21,19 +23,13 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { FoldedPanel } from "@/shared/ui/FoldedPanel";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { MoreDetails } from "@/shared/ui/MoreDetails";
-import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
-import {
-  beatsReferences,
-  comparisonTakeaway,
-  contradictsRegimeRule,
-  noTradeReason,
-  sessionsText,
-} from "../utils/agent-text";
+import { comparisonLabel, contradictsRegimeRule, sessionsText } from "../utils/agent-text";
 import { AgentDecisionsChartCard } from "./AgentDecisionsChartCard";
 import { AgentModelCard, AgentModelFacts } from "./AgentModelCard";
 import { AgentReasonsCard } from "./AgentReasonsCard";
 import { AgentScoreboard } from "./AgentScoreboard";
+import { AgentVerdict } from "./AgentVerdict";
 import { DecisionJournal } from "./DecisionJournal";
 
 const START_VALUE = 100;
@@ -77,67 +73,35 @@ const COMPARISON_MEASURES: ComparisonMeasure[] = [
 ];
 
 /**
- * La performance comparée (EXT-233, EXT-236 ; composition de l'image 2, EXT-236-R2) : un panneau
- * au centre. Le régime en cours et le verdict d'abord, en mots, jamais derrière ⓘ ; la règle du
- * régime confrontée à ce que l'agent a fait ; puis la grande courbe de l'agent et de ses deux
- * références, sur une période qu'il n'a jamais vue ; le rendement et la baisse maximale en barres ;
- * le tableau des mesures ; « À retenir » ; l'avertissement.
+ * La performance comparée (EXT-233, EXT-250) : une question, sa réponse en mots, les trois
+ * rendements, puis la courbe de l'agent et de ses deux références sur une période qu'il n'a jamais
+ * vue. Les barres et le tableau des mesures sont repliés ; le régime en cours est dans « Ses
+ * décisions », à côté de ce que l'agent a fait.
  */
 export function AgentPerformancePanel({ run }: { run: AgentRunResponse }) {
   const isShortDesktop = useMediaQuery(SHORT_DESKTOP_QUERY);
-  const isBetter = beatsReferences(run.comparison);
   const period = `du ${formatDate(run.testFirstDay)} au ${formatDate(run.testLastDay)}`;
-  const takeaway = comparisonTakeaway(run.comparison);
-  const inactivity = noTradeReason(run.comparison);
   return (
     <QuietCardsContext value={false}>
       <Card
         isPanel
-        title="Performance comparée"
+        title={`L'agent a-t-il fait mieux sur ${run.symbol} ?`}
         headingLevel={2}
         className="xl:[@media(max-height:800px)]:[--panel-padding:0.75rem]"
       >
         <div className="flex flex-col gap-4 xl:[@media(max-height:800px)]:gap-2">
-          <div className="flex flex-col gap-2.5">
-            {/* Le verdict, l'information la plus importante, en mots, avec son icône */}
-            <p
-              className={classNames(
-                "flex items-center gap-2 rounded-field border px-3 py-2 text-base font-medium",
-                isBetter
-                  ? "border-gain/40 bg-gain/10 text-gain-text"
-                  : "border-warning/50 bg-warning/10 text-warning-text",
-              )}
-            >
-              {isBetter ? (
-                <CheckCircle2 size={18} aria-hidden="true" className="shrink-0" />
-              ) : (
-                <AlertTriangle size={18} aria-hidden="true" className="shrink-0" />
-              )}
-              <span>
-                {isBetter
-                  ? "Bat ses références sur le test"
-                  : "Ne bat pas sa référence sur le test"}
-              </span>
-            </p>
-            {inactivity !== null && <p className="text-sm text-text-muted">{inactivity}</p>}
-            {/* Le régime en légende : la carte « Ce qu'il fait selon le marché » en dit la règle */}
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted">
-              <span>
-                Régime en cours sur {run.symbol} :{" "}
-                <span className="font-medium text-text">{run.currentRegimeLabel ?? "inconnu"}</span>
-              </span>
-              <InfoBubble code="market-regime" label="Régime de marché" />
-              <DataBadge kind={run.isSynthetic ? "synthetic" : "historical"} />
-              <span>Sur 100 au départ, {period}, une période qu'il n'a jamais vue</span>
-            </p>
-          </div>
+          <AgentVerdict run={run} />
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted">
+            <span>Pour 100 investis, {period}, une période qu'il n'a jamais vue</span>
+            <DataBadge kind={run.isSynthetic ? "synthetic" : "historical"} />
+          </p>
           {/* La courbe, pièce maîtresse du panneau (image 2) */}
           <LineChart
             label={`L'agent et ses références, ${period}`}
             dates={run.curves.days}
             series={[
               { key: "agent", label: `Agent ${run.algorithm}`, values: curve(run.curves.agent) },
-              { key: "held", label: "Achat conservé", values: curve(run.curves.buyAndHold) },
+              { key: "held", label: "Acheter et garder", values: curve(run.curves.buyAndHold) },
               {
                 key: "crossing",
                 label: "Croisement de moyennes",
@@ -151,10 +115,15 @@ export function AgentPerformancePanel({ run }: { run: AgentRunResponse }) {
             isToggleable
             height={isShortDesktop ? 176 : 240}
           />
-          {takeaway !== null && <TakeawayLine>{takeaway}</TakeawayLine>}
-          <p role="note" className="text-xs text-text-muted">
-            {run.disclaimer}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p role="note" className="text-xs text-text-muted">
+              {run.disclaimer}
+            </p>
+            {/* Et ensuite ? Un autre actif ou l'autre méthode, dans l'onglet qui entraîne */}
+            <ButtonLink to="/ai-agent?onglet=configuration" variant="secondary" size="sm">
+              Essayer autre chose
+            </ButtonLink>
+          </div>
           {/* Le rendement et la baisse maximale en barres, l'une sous l'autre sur toute la largeur */}
           <FoldedPanel title="Rendement et baisse maximale" mountsOnOpen>
             <AgentScoreboard run={run} isEmbedded />
@@ -194,7 +163,7 @@ export function AgentPerformancePanel({ run }: { run: AgentRunResponse }) {
                 },
                 ...run.comparison.map((line) => ({
                   key: line.code,
-                  header: line.label,
+                  header: comparisonLabel(line),
                   isNumeric: true,
                   // « Croisement de moyennes » passe sur deux lignes au lieu d'élargir le tableau
                   isHeaderWrapped: true,
@@ -280,29 +249,31 @@ export function AgentRunSources({ run }: { run: AgentRunResponse }) {
 }
 
 /**
- * Un entraînement de l'agent, figé tel qu'il a été calculé (IA-AGT-01 à 04) : l'onglet
- * « Entraînements » de la page (EXT-243, A.2 n° 7). La performance comparée à l'achat-conservation,
- * l'analyse du modèle, puis la provenance de l'entraînement.
+ * Un entraînement de l'agent, figé tel qu'il a été calculé (IA-AGT-01 à 04) : l'onglet « Résultat »
+ * de la page. La réponse et la courbe au centre ; à côté, ce qui a pesé, les autres entraînements,
+ * puis le détail du modèle, replié.
  */
-export function AgentRunSummary({ run }: { run: AgentRunResponse }) {
+export function AgentRunSummary({ run, runsNav }: { run: AgentRunResponse; runsNav: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:[@media(max-height:800px)]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:[@media(max-height:800px)]:gap-4">
+    <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start">
+      {/* Enveloppée : un panneau étiré laisserait un vide sous ses volets */}
+      <div className="min-w-0">
         <AgentPerformancePanel run={run} />
-        <div className="flex min-w-0 flex-col gap-6">
-          <div>
-            <AgentReasonsCard run={run} />
-          </div>
-          <FoldedPanel title="Explicabilité et limites du modèle" mountsOnOpen>
-            <AgentModelCard run={run} />
-          </FoldedPanel>
-          <FoldedPanel title="Méthode et configuration du modèle" mountsOnOpen>
-            <AgentModelFacts run={run} />
-            <div className="mt-4">
-              <AgentRunSources run={run} />
-            </div>
-          </FoldedPanel>
+      </div>
+      <div className="flex min-w-0 flex-col gap-6">
+        <div>
+          <AgentReasonsCard run={run} />
         </div>
+        {runsNav}
+        <FoldedPanel title="Explicabilité et limites du modèle" mountsOnOpen>
+          <AgentModelCard run={run} />
+        </FoldedPanel>
+        <FoldedPanel title="Méthode et configuration du modèle" mountsOnOpen>
+          <AgentModelFacts run={run} />
+          <div className="mt-4">
+            <AgentRunSources run={run} />
+          </div>
+        </FoldedPanel>
       </div>
     </div>
   );

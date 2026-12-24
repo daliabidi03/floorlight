@@ -11,7 +11,10 @@ import { PremiumCalculator } from "./PremiumCalculator";
 import { PricingComparison } from "./PricingComparison";
 import { TrainingCard } from "./TrainingCard";
 
-/** Tarifer (ACT-01) : entraîner, comparer aux autres tarifs, calculer une prime expliquée. */
+/**
+ * Tarifer (ACT-01) : calculer une prime expliquée, dès qu'un tarif existe (EXT-250) ; puis en
+ * entraîner un autre et les comparer.
+ */
 export function PricingPanel() {
   const { variables, problem, retry } = usePricingVariables();
   const pricing = usePricingModels();
@@ -20,27 +23,6 @@ export function PricingPanel() {
   const shownProblem = problem ?? pricing.problem;
   return (
     <div className="flex flex-col gap-6">
-      {variables !== null && (
-        <TrainingCard
-          title="Entraîner un tarif"
-          description="Appris sur 80 % des contrats, jugé sur les 20 % mis de côté, face à une prime unique."
-          nameLabel="Nom du tarif"
-          submitLabel="Entraîner le tarif"
-          doneTitle="Tarif entraîné"
-          algorithms={ALGORITHM_OPTIONS}
-          variables={variables}
-          starting={starting}
-        />
-      )}
-      {pricing.models !== null && pricing.models.length === 0 && (
-        <Card title="Mes tarifs">
-          <EmptyState
-            title="Aucun tarif"
-            description="Entraînez un premier tarif : il se comparera à une prime unique."
-          />
-        </Card>
-      )}
-      {pricing.models !== null && <PricingComparison models={pricing.models} />}
       {variables !== null &&
         pricing.models !== null &&
         pricing.models.length > 0 &&
@@ -55,6 +37,27 @@ export function PricingPanel() {
             />
           </Card>
         ))}
+      {pricing.models !== null && pricing.models.length === 0 && (
+        <Card title="Mes tarifs">
+          <EmptyState
+            title="Aucun tarif"
+            description="Entraînez un premier tarif : il se comparera à une prime unique."
+          />
+        </Card>
+      )}
+      {variables !== null && (
+        <TrainingCard
+          title="Entraîner un tarif"
+          description="Appris sur 80 % des contrats, jugé sur les 20 % mis de côté, face à une prime unique."
+          nameLabel="Nom du tarif"
+          submitLabel="Entraîner le tarif"
+          doneTitle="Tarif entraîné"
+          algorithms={ALGORITHM_OPTIONS}
+          variables={variables}
+          starting={starting}
+        />
+      )}
+      {pricing.models !== null && <PricingComparison models={pricing.models} />}
       {shownProblem !== null && (
         <ErrorState
           message={shownProblem.detail}

@@ -15,6 +15,7 @@ import { BacktestFigures } from "./BacktestFigures";
 import { BacktestGuide } from "./BacktestGuide";
 import { BacktestMetricsTable } from "./BacktestMetricsTable";
 import { BacktestReportButton } from "./BacktestReportButton";
+import { BacktestVerdict } from "./BacktestVerdict";
 import { DrawdownCard } from "./DrawdownCard";
 import { EquityCurvesCard } from "./EquityCurvesCard";
 import { MonthlyReturnsCard } from "./MonthlyReturnsCard";
@@ -70,6 +71,7 @@ export function BacktestResultView({
                 la ligne de l'instrument, il laisse sa place au nom du backtest (critique du 23/11) */}
             <StatusPill tone="positive">Terminé</StatusPill>
           </p>
+          <BacktestVerdict strategies={backtest.strategies} />
           <EquityCurvesCard backtest={backtest} isEmbedded height={CURVE_HEIGHT} />
           {/* Les six chiffres sous la courbe, séparés d'elle par un filet (image 1) ; le choix de la
               stratégie détaillée dans l'en-tête du résumé : il dit de qui parlent les chiffres */}

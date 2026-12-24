@@ -16,7 +16,6 @@ import { lessonStateOf, overallProgressOf } from "../utils/lesson-state";
 import { LEVEL_LABELS, recommendedStep } from "../utils/next-step";
 import { AcademyAside } from "./AcademyAside";
 import { AssetClassSheets } from "./AssetClassSheets";
-import { HowToLearn } from "./HowToLearn";
 import { CourseCard } from "./CourseCard";
 import { LevelOverview } from "./LevelOverview";
 import { MyHomework } from "./MyHomework";
@@ -157,7 +156,7 @@ export function AcademyPage() {
                 </FoldedPanel>
               </section>
               {sheets.length > 0 && (
-                <FoldedPanel title="Fiches par classe" mountsOnOpen>
+                <FoldedPanel title="Fiches par type d'actif" mountsOnOpen>
                   <AssetClassSheets
                     sheets={sheets}
                     stateOf={(slug) =>
@@ -170,7 +169,6 @@ export function AcademyPage() {
               )}
             </>
           )}
-          {!isContentPending && <HowToLearn />}
         </div>
         <AcademyAside />
       </div>

@@ -52,7 +52,7 @@ export function IndicatorEvolution({
   return (
     <Card
       headingLevel={2}
-      title="Évolution des indicateurs"
+      title="Solidité année par année"
       icon={<LineChartIcon size={18} />}
       className="flex h-full flex-col"
       description={`${bank.bankName} : solvabilité et liquidité en %, de fin ${String(run.baseYear)} à fin ${String(run.years.at(-1) ?? run.baseYear)}. Le minimum réglementaire de solvabilité est en tirets.`}
@@ -66,7 +66,7 @@ export function IndicatorEvolution({
         formatAxisDate={trajectoryYear}
         formatDate={trajectoryYear}
         keyboardHint="Flèches gauche et droite : une année à la fois."
-        height={280}
+        height={400}
         showEndValues
         isToggleable
         {...(minimum === null

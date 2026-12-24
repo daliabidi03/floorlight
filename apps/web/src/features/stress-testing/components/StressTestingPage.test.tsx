@@ -256,8 +256,8 @@ function stubBanks(handlers: Record<string, FakeHandler> = {}) {
 
 /** Le guide et la démonstration s'ouvrent dans un panneau, depuis l'en-tête (EXT-212). */
 async function openGuide(user: UserEvent) {
-  await user.click(await screen.findByRole("button", { name: "Guide & Documentation" }));
-  return screen.findByRole("dialog", { name: "Guide & Documentation" });
+  await user.click(await screen.findByRole("button", { name: "Guide" }));
+  return screen.findByRole("dialog", { name: "Guide" });
 }
 
 /** La bibliothèque est repliée sous le terminal (EXT-223) : l'ouvrir, puis l'un de ses onglets. */
@@ -318,7 +318,7 @@ describe("Stress testing compris en 5 secondes (EXT-91)", () => {
       name: "Banques islamiques tunisiennes (3) : Fragile",
     });
     expect(screen.queryByRole("form", { name: "Lancer un stress test" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByText("Configurer un nouveau stress test"));
+    await userEvent.click(screen.getByText("Lancer un nouveau test"));
     const form = await screen.findByRole("form", { name: "Lancer un stress test" });
     // Le verdict précède la configuration dans la page
     expect(verdict.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -362,7 +362,7 @@ describe("Stress testing compris en 5 secondes (EXT-91)", () => {
 
     answerRun();
     await screen.findByRole("article", { name: "Banques islamiques tunisiennes (3) : Fragile" });
-    await userEvent.click(screen.getByText("Configurer un nouveau stress test"));
+    await userEvent.click(screen.getByText("Lancer un nouveau test"));
     expect(await screen.findByRole("form", { name: "Lancer un stress test" })).toBeInTheDocument();
     expect(screen.queryByText("Aucun stress test pour l'instant")).not.toBeInTheDocument();
   });
@@ -702,7 +702,7 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     await userEvent.click(await screen.findByText("Comparer les banques et expliquer les pertes"));
     const panel = await screen.findByRole("region", { name: "Explainable AI & vulnérabilité" });
     expect(await within(panel).findByRole("button", { name: /Réessayer/ })).toBeVisible();
-    expect(screen.getByRole("region", { name: "Évolution des indicateurs" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Solidité année par année" })).toBeVisible();
     await userEvent.click(screen.getByText("Explorer les données du stress test"));
     expect(
       await screen.findByRole("heading", { name: "Comment chaque indicateur évolue" }),

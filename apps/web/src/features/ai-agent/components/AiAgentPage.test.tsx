@@ -101,11 +101,11 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     await renderAppAt("/ai-agent");
 
     expect(await screen.findByText(/une période qu'il n'a jamais vue/)).toBeInTheDocument();
-    const takeaway = screen.getByText(/^L'agent fait moins bien que l'achat conservé/);
+    const takeaway = screen.getByText(/^L'agent fait moins bien qu'acheter et garder/);
     expect(takeaway).toHaveTextContent("avec une baisse maximale plus faible");
     expect(screen.getByText(/pas un conseil en investissement/)).toHaveAttribute("role", "note");
     // Ce qu'il fait selon le marché : l'onglet des décisions (EXT-243, A.2 n° 7)
-    await userEvent.click(screen.getByRole("tab", { name: "Décisions expliquées" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Ses décisions" }));
     expect(await screen.findByText(/investi 100\s%\sde 1 séance$/)).toBeInTheDocument();
     expect(screen.getByText(/investi 20\s%\sde 120 séances$/)).toBeInTheDocument();
   });
@@ -180,8 +180,8 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
       ]);
     });
     // Le verdict en mots, l'aide à la décision, et la navigation : l'onglet des entraînements
-    await userEvent.click(screen.getByRole("tab", { name: "Entraînements" }));
-    expect(await screen.findByText("Ne bat pas sa référence sur le test")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "Résultat" }));
+    expect(await screen.findByText("Non, pas sur ce test")).toBeInTheDocument();
     const runs = screen.getByRole("navigation", { name: "Entraînements de l'agent" });
     expect(within(runs).getByRole("link", { current: "page" })).toHaveAttribute(
       "href",
@@ -191,7 +191,7 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     await userEvent.click(await screen.findByText("Rendement et baisse maximale"));
     expect(
       screen.getByRole("list", { name: "Rendement de l'agent et de ses références" }),
-    ).toHaveTextContent("Achat conservé");
+    ).toHaveTextContent("Acheter et garder");
   });
 
   it("montre la fiche du modèle et ses limites (EXT-148)", async () => {

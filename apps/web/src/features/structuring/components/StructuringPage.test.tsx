@@ -143,11 +143,13 @@ describe("Structuration (EXT-145, EXT-146)", () => {
     });
     await renderAppAt("/structuring");
 
-    const comparison = await screen.findByRole("region", { name: "Comparaison des modèles" });
-    await waitFor(() => {
-      expect(flat(comparison.textContent)).toContain("21,4 %");
-    });
-    expect(flat(comparison.textContent)).toContain("1,21");
+    // Un seul modèle : pas de tableau comparatif, son résumé du risque dit ses chiffres (EXT-250)
+    const summary = await screen.findByLabelText("Résumé du risque");
+    expect(flat(summary.textContent)).toContain("21,4 %");
+    expect(flat(summary.textContent)).toContain("1,21");
+    expect(
+      screen.queryByRole("region", { name: "Comparaison des modèles" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Légende" })).toHaveTextContent("Technologie");
     await user.click(screen.getByRole("button", { name: "Publier" }));
 
@@ -158,6 +160,20 @@ describe("Structuration (EXT-145, EXT-146)", () => {
         ),
       ).toBe(true);
     });
+  });
+
+  it("compare les modèles côte à côte dès qu'il y en a deux (EXT-250)", async () => {
+    stub(ANALYST, {
+      "GET /api/v1/structuring/model-portfolios": () =>
+        jsonResponse(200, [MODEL, { ...MODEL, id: "model-2", name: "Second modèle" }]),
+    });
+    await renderAppAt("/structuring");
+
+    const comparison = await screen.findByRole("region", { name: "Comparaison des modèles" });
+    await waitFor(() => {
+      expect(flat(comparison.textContent)).toContain("21,4 %");
+    });
+    expect(within(comparison).getByRole("button", { name: "Second modèle" })).toBeVisible();
   });
 
   it("construit un modèle dont les parts font 100 %", async () => {
@@ -214,7 +230,7 @@ describe("Structuration (EXT-145, EXT-146)", () => {
     });
     await renderAppAt("/structuring");
 
-    await screen.findByRole("region", { name: "Comparaison des modèles" });
+    await screen.findByLabelText("Résumé du risque");
     expect(screen.queryByRole("button", { name: "Construire un modèle" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Publier" })).not.toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "Produits structurés" })).not.toBeInTheDocument();

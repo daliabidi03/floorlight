@@ -38,7 +38,7 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
 
     // 19/11/2026, Lighthouse : les banques du verdict (h3) suivaient le h1 sans h2
     expect(
-      await screen.findByRole("heading", { level: 2, name: "Verdict du stress test" }),
+      await screen.findByRole("heading", { level: 2, name: "La banque résiste-t-elle ?" }),
     ).toBeInTheDocument();
     const levels = screen
       .getAllByRole("heading")
@@ -70,7 +70,7 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: FULL_RUN.scenarioName }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Verdict du stress test" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "La banque résiste-t-elle ?" })).toBeInTheDocument();
   });
 
   it("montre le test même si le guide des indicateurs ne répond pas", async () => {
@@ -83,7 +83,7 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: FULL_RUN.scenarioName }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Évolution des indicateurs" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Solidité année par année" })).toBeInTheDocument();
   });
   it("donne deux chiffres clairs : banques fragiles et banques à surveiller (EXT-181)", async () => {
     stubAnalyst(() => jsonResponse(200, FAKE_STRESS_GUIDE));
@@ -116,14 +116,16 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
     await renderAppAt(RESULTS_PATH);
 
     // FULL_RUN : 14,5 % → 9,8 % au plus bas, minimum 10 % : « Fragile », score 0, marge −0,2 point
-    const verdict = await screen.findByRole("region", { name: "Verdict du stress test" });
+    const verdict = await screen.findByRole("region", { name: "La banque résiste-t-elle ?" });
     expect(within(verdict).getByText("Fragile")).toBeVisible();
     expect(verdict).toHaveTextContent(/Résilience\s*0 \/ 100/);
     expect(verdict).toHaveTextContent(/marge -0,2\spts/);
-    // Le verdict et le score reliés par une phrase (EXT-242)
-    expect(verdict).toHaveTextContent(
-      "Au plus bas, la banque n'a plus de marge au-dessus du minimum.",
-    );
+    // La phrase qui relie le verdict au score (EXT-242), derrière le ⓘ de la pastille (EXT-250)
+    await user.click(within(verdict).getByRole("button", { name: /Score de résilience/ }));
+    expect(
+      await screen.findByText(/Au plus bas, la banque n'a plus de marge au-dessus du minimum\./),
+    ).toBeVisible();
+    await user.keyboard("{Escape}");
     expect(verdict).toHaveTextContent("Sous le minimum réglementaire de solvabilité");
     // Pertes : 900 + 120 + 40 = 1 060 MDT, la baisse des fonds propres ; parts 84,9 + 11,3 + 3,8 = 100
     await userEvent.click(await screen.findByText("Comparer les banques et expliquer les pertes"));
@@ -145,7 +147,7 @@ describe("page des résultats d'un stress test (EXT-176)", () => {
     expect(comparison).toHaveTextContent("Groupe conv. (19)");
     expect(comparison).toHaveTextContent("Groupe : agrégat publié par la BCT.");
     // La légende de l'évolution masque une courbe, jamais la dernière
-    const evolution = screen.getByRole("region", { name: "Évolution des indicateurs" });
+    const evolution = screen.getByRole("region", { name: "Solidité année par année" });
     const solvency = within(evolution).getByRole("button", { name: "Solvabilité" });
     const liquidity = within(evolution).getByRole("button", { name: "Liquidité" });
     await user.click(liquidity);
