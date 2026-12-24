@@ -23,6 +23,7 @@ export function QuickActions({ actions }: { actions: QuickActionSpec[] }) {
           key={action.label}
           to={action.to}
           variant="secondary"
+          size="sm"
           icon={<action.icon size={ICON_SIZE} aria-hidden="true" />}
         >
           {action.label}

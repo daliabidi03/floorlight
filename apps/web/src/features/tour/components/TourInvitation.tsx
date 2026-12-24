@@ -18,8 +18,11 @@ export function TourInvitation() {
   }
   const { start, dismissInvitation } = tour;
   return (
-    <Card title="Première visite ?" description="Faites le tour de Floorlight en deux minutes.">
-      <div className="flex flex-wrap gap-2">
+    <Card>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
+        <div className="min-w-0 flex-1 basis-60">
+          <h2 className="text-lg font-semibold">Première visite ?</h2>
+        </div>
         <Button
           variant="secondary"
           icon={<Compass size={16} aria-hidden="true" />}

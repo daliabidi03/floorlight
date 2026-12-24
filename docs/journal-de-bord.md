@@ -19,6 +19,18 @@
 
 ---
 
+## 24/12/2026 — EXT-248, tableau de bord de chaque rôle
+
+**Fait**
+- Administrateur, analyste et formateur : une carte vedette verte, trois étapes « À faire », puis les marchés et le Radar, comme l'apprenant (ADR-117).
+- Vue simple sans volet répété ; vue détaillée sans carte vide, sans période sans effet, boutons de même hauteur.
+- Apprenant : montants de la courbe de valeur lisibles (le trait les barrait), activité sur toute la largeur.
+- Invitation à la visite sur une seule ligne.
+
+**Prochaine étape** : parcours complet sur la plateforme réelle après la fusion des demandes précédentes.
+
+---
+
 ## 24/12/2026 — EXT-249, test de niveau de la Salle des jeux
 
 **Fait**

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
 import { useQuoteSubscriptions } from "@/features/markets/hooks/useLiveQuotes";
@@ -49,16 +48,9 @@ function ZoneUnavailable({ title, className }: { title: string; className: strin
  * Le Financial Command Center (EXT-243, partie B). L'apprenant y voit trois blocs, dans l'ordre de
  * sa décision (audit du 23/12/2026) : sa position, sa prochaine étape, puis les marchés. Le Radar et
  * l'espace d'intelligence sont dans la vue détaillée. Les autres rôles voient
- * le Pouls des marchés (7 colonnes sur 12) et le Radar (5), puis leur espace à ouvrir
- * (`roleContent`) : leur état tient déjà dans la bande au-dessus.
+ * le Pouls des marchés (7 colonnes sur 12) et le Radar (5), sous leur carte vedette (ADR-117).
  */
-export function CommandCenterView({
-  role,
-  roleContent,
-}: {
-  role: DashboardRole;
-  roleContent: ReactNode;
-}) {
+export function CommandCenterView({ role }: { role: DashboardRole }) {
   const [search, setSearch] = useSearchParams();
   const { center, isLoading, problem, retry } = useCommandCenter(search.get("portfolio"));
   useQuoteSubscriptions(PULSE_SYMBOLS, { withSnapshot: false });
@@ -93,37 +85,34 @@ export function CommandCenterView({
       <MarketPulseZone pulse={center.pulse} now={now} timeZone={timeZone} className={pulseWidth} />
     );
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {isLearner ? (
-          <>
-            {center === null ? (
-              <ZoneSkeleton
-                label="Votre position et votre prochaine étape en chargement"
-                className="min-h-[18rem] lg:col-span-12"
-              />
-            ) : (
-              <>
-                {center.position !== null && (
-                  <PositionZone position={center.position} onChoosePortfolio={choosePortfolio} />
-                )}
-                <NextStepsZone steps={center.nextSteps} />
-              </>
-            )}
-            {pulse}
-          </>
-        ) : (
-          <>
-            {pulse}
-            {center === null ? (
-              <ZoneSkeleton label="Radar en chargement" className="min-h-[18rem] lg:col-span-5" />
-            ) : (
-              <RadarZone events={center.radar} className="lg:col-span-5" />
-            )}
-          </>
-        )}
-      </div>
-      {!isLearner && roleContent}
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      {isLearner ? (
+        <>
+          {center === null ? (
+            <ZoneSkeleton
+              label="Votre position et votre prochaine étape en chargement"
+              className="min-h-[18rem] lg:col-span-12"
+            />
+          ) : (
+            <>
+              {center.position !== null && (
+                <PositionZone position={center.position} onChoosePortfolio={choosePortfolio} />
+              )}
+              <NextStepsZone steps={center.nextSteps} />
+            </>
+          )}
+          {pulse}
+        </>
+      ) : (
+        <>
+          {pulse}
+          {center === null ? (
+            <ZoneSkeleton label="Radar en chargement" className="min-h-[18rem] lg:col-span-5" />
+          ) : (
+            <RadarZone events={center.radar} className="lg:col-span-5" />
+          )}
+        </>
+      )}
     </div>
   );
 }
