@@ -142,7 +142,7 @@ export const NAVIGATION: NavigationGroup[] = [
     ],
   },
   {
-    label: "Intelligence Lab",
+    label: "Analyse et IA",
     screens: [
       {
         path: "/strategies",
@@ -245,7 +245,7 @@ export const NAVIGATION: NavigationGroup[] = [
     ],
   },
   {
-    label: "Risk & Quant Lab",
+    label: "Risques",
     screens: [
       {
         path: "/stress-testing",

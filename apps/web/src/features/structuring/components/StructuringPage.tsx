@@ -78,7 +78,7 @@ export function StructuringPage() {
   return (
     <div className="flex flex-col gap-8">
       <WorkspaceHeader
-        trail={[{ label: "Intelligence Lab" }, { label: "Structuration" }]}
+        trail={[{ label: "Analyse et IA" }, { label: "Structuration" }]}
         icon={<Blocks size={22} />}
         isCompact
         title="Structuration financière"

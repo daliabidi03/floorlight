@@ -82,7 +82,7 @@ export function StrategiesPage() {
     <QuietCardsContext value={true}>
       <div className="flex flex-col gap-8">
         <WorkspaceHeader
-          trail={[{ label: "Intelligence Lab" }, { label: "Stratégies" }]}
+          trail={[{ label: "Analyse et IA" }, { label: "Stratégies" }]}
           icon={<FlaskConical size={22} />}
           isCompact
           title="Stratégies et backtesting"

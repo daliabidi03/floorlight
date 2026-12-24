@@ -16,12 +16,9 @@ import { SidebarWatchlist } from "./SidebarWatchlist";
 
 /** Écrans larges (≥ 1024 px) : barre latérale complète si l'utilisateur ne l'a pas repliée. */
 const WIDE_SCREEN_QUERY = "(min-width: 1024px)";
-/** La devise courte de Floorlight, sous le logo (la même que l'accueil). */
-const MOTTO = "la lumière du trading floor";
 
 /**
- * Barre latérale de l'application (EXT-89, ADR-065 D1) : le logo et la devise, la recherche en
- * pilule, les entrées sous des groupes titrés, l'entrée active dans une
+ * Barre latérale de l'application (EXT-89, ADR-065 D1) : le logo, les entrées sous des groupes titrés, l'entrée active dans une
  * fond élevé marqué d'un trait bleu (« Terminal institutionnel », ADR-096), et la liste de suivi aux vrais cours. Icônes Lucide au trait, toutes
  * de 18 px et de même épaisseur (EXT-133). Un seul bord intérieur pour
  * tout (24 px). Repliable à 76 px : les icônes seules, chaque libellé gardé pour le lecteur
@@ -89,11 +86,6 @@ export function Sidebar() {
           {!isCollapsed && <Logotype height={19} />}
           <span className="sr-only">Floorlight, page d'accueil</span>
         </span>
-        {!isCollapsed && (
-          <span aria-hidden="true" className="mt-1 text-xs text-text-muted">
-            {MOTTO}
-          </span>
-        )}
       </Link>
 
       <div

@@ -533,7 +533,7 @@ export function MyAnalysesPage() {
   return (
     <div className="flex flex-col gap-8">
       <WorkspaceHeader
-        trail={[{ label: "Intelligence Lab" }, { label: "Mes analyses" }]}
+        trail={[{ label: "Analyse et IA" }, { label: "Mes analyses" }]}
         icon={<FolderSearch size={22} />}
         isCompact
         title="Mes analyses"

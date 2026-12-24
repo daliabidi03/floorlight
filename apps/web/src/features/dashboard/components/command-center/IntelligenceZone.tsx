@@ -291,7 +291,7 @@ export function IntelligenceZone({ intelligence }: { intelligence: IntelligenceR
         <Tile
           key="risk"
           to={stressPath}
-          section="Risk & Quant Lab"
+          section="Risques"
           title={stressTest === null ? "Stress test des banques" : stressTest.title}
           meta={
             stressTest === null

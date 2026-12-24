@@ -563,6 +563,42 @@
     background-color: var(--surface-1);
   }
 
+  /* Dans l'application, une ombre très douce détache les cartes blanches du fond clair */
+  html[data-space="app"] .surface-glass,
+  html[data-space="app"] .app-panel {
+    box-shadow:
+      0 1px 2px color-mix(in srgb, var(--text) 5%, transparent),
+      0 6px 20px color-mix(in srgb, var(--text) 5%, transparent);
+  }
+
+  /* La carte vedette d'un écran (une seule) : vert profond, textes clairs ; elle attire l'œil sur le
+     chiffre qui compte. Les tokens changent pour tout ce qu'elle contient */
+  .hero-panel {
+    --text: #ffffff;
+    --text-muted: #d5efe4;
+    --text-faint: #d5efe4;
+    --surface-1: #00523b;
+    --surface-2: #00523b;
+    --border: #2f8268;
+    --hairline: #2f8268;
+    --accent: #b6f5d8;
+    --accent-text: #d3f8e7;
+    --gain: #8df0c2;
+    --gain-text: #b6f5d8;
+    --loss: #ffb3ba;
+    --loss-text: #ffd5d8;
+    --warning-text: #ffe2ad;
+    --info-text: #d4e9ff;
+    --ray-equity: #b6f5d8;
+    --ray-bond: #9ed0ff;
+    --ray-commodity: #ffd382;
+    --ray-forex: #ffb6e4;
+    color: var(--text);
+    border-color: transparent;
+    background: linear-gradient(135deg, #004d37 0%, #006a4c 62%, #007a57 100%);
+    box-shadow: 0 10px 28px color-mix(in srgb, #004d37 26%, transparent);
+  }
+
   /* Barre latérale et barres du haut : pleines */
   .glass-bar {
     background-color: var(--surface-1);
@@ -617,8 +653,8 @@
    du lot 2), la ligne d'objectif collée dessous et sa vignette réduite ; le premier écran laisse la
    place aux chiffres */
 html[data-space="app"] .page-header h1 {
-  font-size: var(--text-xl);
-  line-height: var(--text-xl--line-height);
+  font-size: var(--text-page);
+  line-height: var(--text-page--line-height);
 }
 
 /* Les logos d'un en-tête de page (une page de travail n'a plus d'image décorative, ADR-110) */

@@ -94,7 +94,7 @@ export function AiAgentPage() {
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-3">
           <WorkspaceHeader
-            trail={[{ label: "Intelligence Lab" }, { label: "Agent IA" }]}
+            trail={[{ label: "Analyse et IA" }, { label: "Agent IA" }]}
             icon={<Bot size={22} />}
             isCompact
             title="Agent de trading IA"

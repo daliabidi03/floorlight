@@ -1,7 +1,7 @@
 import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
 import type { PulseResponse } from "@/shared/lib/api/generated/core-api";
 import type { MarketResponse } from "@/shared/lib/api/generated/market-engine";
-import { formatDateTime, formatNumber, formatRate } from "@/shared/i18n/format";
+import { formatDateTime } from "@/shared/i18n/format";
 import type { MarketRegion } from "@/shared/lib/market-clock";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { MarketClock, type RegionChange } from "@/shared/ui/MarketClock";
@@ -99,11 +99,11 @@ export function MarketPulseZone({
     <section
       aria-labelledby="zone-pulse"
       data-primary=""
-      className={`flex min-w-0 flex-col gap-2.5 rounded-card border border-border bg-surface-1 px-5 pt-4 pb-3 ${className}`}
+      className={`app-panel flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface-1 px-5 pt-4 pb-3 ${className}`}
     >
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <ZoneHeading id="zone-pulse" title="Pouls des marchés" />
+          <ZoneHeading id="zone-pulse" title="Les marchés aujourd'hui" />
           {pulse.regime !== null && (
             <>
               <RegimeBadge regime={pulse.regime} />
@@ -143,31 +143,7 @@ export function MarketPulseZone({
         changes={changes}
         isCollapsible
       />
-      <div className="grid grid-cols-1 items-end gap-x-6 gap-y-2 sm:grid-cols-[minmax(12rem,1fr)_auto]">
-        <BreadthBar breadth={pulse.breadth} />
-        <p className="flex flex-wrap gap-x-4 text-xs text-text-muted">
-          <span>
-            Volatilité S&amp;P 500{" "}
-            <span className="font-numeric text-sm text-text">
-              {pulse.benchmarkVolatility === null
-                ? "—"
-                : formatRate(pulse.benchmarkVolatility.value, 1)}
-            </span>{" "}
-            sur 20 séances
-            {pulse.benchmarkVolatility?.hasSyntheticHistory === true && (
-              <span className="ml-1.5 inline-flex align-middle">
-                <DataBadge kind="synthetic" />
-              </span>
-            )}
-          </span>
-          <span>
-            <span className="font-numeric text-sm text-text">
-              {formatNumber(pulse.instrumentsFollowed, 0)}
-            </span>{" "}
-            instruments suivis
-          </span>
-        </p>
-      </div>
+      <BreadthBar breadth={pulse.breadth} />
     </section>
   );
 }
