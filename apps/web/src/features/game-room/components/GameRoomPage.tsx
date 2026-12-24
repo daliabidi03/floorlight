@@ -1,4 +1,4 @@
-import { Gamepad2, Trophy } from "lucide-react";
+import { Compass, Gamepad2, Trophy } from "lucide-react";
 import { useSearchParams } from "react-router";
 
 import { toProblem } from "@/shared/lib/api/problem";
@@ -10,13 +10,14 @@ import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
 import { useGameRoom } from "../hooks/useGameRoom";
 import { useStartGameRun } from "../hooks/useStartGameRun";
-import { GAME_ROOM_LEADERBOARD_PATH } from "../utils/game-room-paths";
-import { currentChapterNumberOf } from "../utils/level-state";
+import { GAME_ROOM_LEADERBOARD_PATH, PLACEMENT_PATH } from "../utils/game-room-paths";
+import { currentChapterNumberOf, isNewPlayer, nextLevelToPlay } from "../utils/level-state";
 import { ChapterSection } from "./ChapterSection";
 import { GameBriefingModal } from "./GameBriefingModal";
 import { GameRoomProgress } from "./GameRoomProgress";
 import { GameRoomRules } from "./GameRoomRules";
 import { GameRoomStanding } from "./GameRoomStanding";
+import { PlacementInvite } from "./PlacementInvite";
 
 const SKELETON_CHAPTERS = 2;
 
@@ -36,7 +37,11 @@ export function GameRoomPage() {
     room?.chapters
       .flatMap((chapter) => chapter.levels)
       .find((level) => !level.isOpen && level.isEnabled)?.code ?? null;
-  const currentChapter = room === null ? null : currentChapterNumberOf(room.chapters);
+  const currentChapter =
+    room === null
+      ? null
+      : (nextLevelToPlay(room)?.chapter ?? currentChapterNumberOf(room.chapters));
+  const isInvited = room !== null && isNewPlayer(room);
   const briefed = room?.chapters
     .flatMap((chapter) => chapter.levels)
     .find((level) => level.code === briefedCode && level.isOpen);
@@ -55,6 +60,16 @@ export function GameRoomPage() {
         }
         actions={
           <div className="flex flex-wrap gap-2">
+            {room !== null && !isInvited && (
+              <ButtonLink
+                to={PLACEMENT_PATH}
+                variant="secondary"
+                size="sm"
+                icon={<Compass size={16} aria-hidden="true" />}
+              >
+                Me tester
+              </ButtonLink>
+            )}
             <ButtonLink
               to={GAME_ROOM_LEADERBOARD_PATH}
               variant="secondary"
@@ -90,10 +105,12 @@ export function GameRoomPage() {
       )}
       {room !== null && (
         <>
+          {isInvited && <PlacementInvite />}
           {/* La progression et le niveau à jouer : l'objet principal (EXT-243, partie C) */}
           <div className="min-w-0" data-primary>
             <GameRoomProgress
               room={room}
+              isInvited={isInvited}
               onPlay={(code) => {
                 setParams({ niveau: code });
               }}
