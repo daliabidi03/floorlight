@@ -53,11 +53,11 @@ function pick(readings: StatusReading[], keys: string[]): StatusReading[] {
 function sourcesStep(problems: SourceProblem[]): NextStepLine {
   const to = "/admin/market-data";
   if (problems.length === 0) {
-    return { title: "Suivre les sources", context: "Données de marché", to };
+    return { title: "Suivre les sources", context: "Marchés", to };
   }
   return {
     title: `Revoir ${countOf(problems.length, "source", "sources")}`,
-    context: "Données de marché",
+    context: "Marchés",
     to,
   };
 }
@@ -125,12 +125,12 @@ export function adminOverview({
       sourcesStep(problems),
       {
         title: "Gérer les utilisateurs",
-        context: "Comptes, rôles et invitations",
+        context: "Comptes et rôles",
         to: "/admin/users",
       },
       {
         title: "Voir un autre rôle",
-        context: "Aperçu en lecture seule",
+        context: "Lecture seule",
         to: "/admin/role-preview",
       },
     ],

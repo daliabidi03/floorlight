@@ -22,7 +22,6 @@ export function TourInvitation() {
       <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
         <div className="min-w-0 flex-1 basis-60">
           <h2 className="text-lg font-semibold">Première visite ?</h2>
-          <p className="text-sm text-text-muted">Le tour de Floorlight en deux minutes.</p>
         </div>
         <Button
           variant="secondary"
