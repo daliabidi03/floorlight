@@ -13,9 +13,22 @@
 - Pages derrière les boutons dans le même thème : inscription, connexion, marchés, découvrir, salle de marché, apprendre, sources, à propos.
 - Six médias sous licence Pexels, crédités sur la page des sources.
 
-**Prochaine étape** : parcours sur la plateforme réelle ; captures de référence Linux à reprendre dans la CI.
+**Vérifié** : CI et parcours sur la plateforme réelle au vert sur la PR 132 ; captures de référence Linux reprises de la CI.
 
 **Problèmes ouverts** : photo `papiers-de-cotation` sans usage, à supprimer avec accord.
+
+---
+
+## 24/12/2026 — EXT-249, test de niveau de la Salle des jeux
+
+**Fait**
+- Seize questions tirées de vingt-quatre, corrigées par le serveur ; le joueur commence au chapitre qui suit ses acquis (ADR-118, F-GAM-09).
+- Proposé à un nouveau joueur dans la Salle des jeux, facultatif ; à qui a déjà joué, un simple lien.
+- Migration 0057, essayée sur une copie de la base ; aucune partie ni aucun score modifié.
+
+**Prochaine étape** : suites complètes dans la CI, puis parcours sur la plateforme réelle.
+
+**Problèmes ouverts** : seuil de 3 bonnes réponses sur 4 à valider par l'encadrant.
 
 ---
 
@@ -27,7 +40,7 @@
 - Champs sur fond blanc à bordure nette, chevron sur les listes, choix sélectionné en vert.
 - Vides comblés sur Trader, Portefeuilles et Stratégies (la liste des stratégies choisies s'ouvre d'un clic) ; boutons, badges et ⓘ répétés retirés. Logos des sociétés inchangés, à la demande de l'utilisateur.
 
-**Prochaine étape** : parcours sur la plateforme réelle ; captures de référence Linux à reprendre dans la CI.
+**Vérifié** : CI et parcours sur la plateforme réelle au vert sur la PR 132 ; captures de référence Linux reprises de la CI.
 
 **Problèmes ouverts** : polices Bodoni Moda, Caveat Brush et Atkinson Mono, et photo `papiers-de-cotation`, sans usage : à supprimer avec accord.
 

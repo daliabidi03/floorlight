@@ -57,6 +57,7 @@ from app.api import (
     pairs_backtests,
     place_registry,
     place_registry_admin,
+    placement,
     price_moves,
     public_catalogue,
     public_demo,
@@ -114,6 +115,7 @@ protected_router.include_router(structured_products.router)
 protected_router.include_router(pairs_backtests.router)
 protected_router.include_router(scenarios.router)
 protected_router.include_router(game_room.router)
+protected_router.include_router(placement.router)
 protected_router.include_router(game_room_admin.router)
 protected_router.include_router(scenario_admin.router)
 protected_router.include_router(jobs.router)

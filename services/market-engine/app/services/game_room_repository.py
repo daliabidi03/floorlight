@@ -303,10 +303,18 @@ class GameRoomRepository:
     def reset_progress(
         self, connection: Connection, owner_id: UUID, author_id: UUID, now: datetime
     ) -> None:
-        """La progression repart de zéro : les parties d'avant sont marquées, pas effacées."""
+        """La progression repart de zéro : les parties et les tests de niveau d'avant sont marqués,
+        pas effacés."""
         connection.execute(
             text(
                 "UPDATE game_runs SET reset_at = :now "
+                "WHERE owner_id = :owner_id AND reset_at IS NULL"
+            ),
+            {"owner_id": owner_id, "now": now},
+        )
+        connection.execute(
+            text(
+                "UPDATE game_placements SET reset_at = :now "
                 "WHERE owner_id = :owner_id AND reset_at IS NULL"
             ),
             {"owner_id": owner_id, "now": now},

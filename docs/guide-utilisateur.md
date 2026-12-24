@@ -331,6 +331,8 @@ Dans **Laboratoire › Structuration** :
 
 ## 17. La Salle des jeux : briefing et durée
 
+**Passer le test de niveau** (facultatif) : 16 questions, environ cinq minutes. Le résultat dit à quel niveau commencer. Les niveaux d'avant restent ouverts, et rien de ce que vous avez réussi ne change. Le test se repasse après 24 heures ; seul votre meilleur départ compte.
+
 **Jouer** ouvre d'abord le **briefing** :
 
 - le contexte ;

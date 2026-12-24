@@ -53,6 +53,7 @@ export const PAGE_PURPOSES: Record<string, string> = {
   "/academy/learners": "Suivre la progression de vos apprenants.",
   "/academy/learners/:userId": "Suivre la progression d'un élève.",
   "/game-room": "S'entraîner sur des marchés accélérés.",
+  "/game-room/placement": "Seize questions, environ cinq minutes, pour commencer au bon niveau.",
   "/game-room/runs/:gameRunId": "Jouer un niveau, avec ses outils, jusqu'au rapport final.",
   "/arena": "Participer à des concours et comparer vos résultats.",
   "/arena/competitions/:competitionId": "Lire les règles d'un concours et suivre le classement.",

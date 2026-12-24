@@ -41,6 +41,7 @@ from app.domain.game_tools import (
     strategy_advice,
     train_agent,
 )
+from app.domain.placement import start_level_of
 from app.domain.scenarios.definition import Scenario
 from app.services.audit_outbox import Author, record_action
 from app.services.errors import NotFoundError, RuleViolationError
@@ -51,6 +52,7 @@ from app.services.game_room_repository import (
     LeaderboardLine,
     ListingPlace,
 )
+from app.services.placement_repository import PlacementRepository
 from app.services.scenario_service import RunView, ScenarioService
 
 PLAYING = "PLAYING"
@@ -89,12 +91,24 @@ class LevelProgress:
 
 
 @dataclass(frozen=True, slots=True)
+class GamePlacement:
+    """Le départ donné par le test de niveau (EXT-249) : le meilleur essai qui compte."""
+
+    start_chapter: int
+    start_level: Level
+    start_level_title: str
+    taken_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class GameOverview:
     chapters: list[Chapter]
     levels: list[LevelProgress]
     total_score: int
     # Un administrateur qui teste (EXT-47) : tout est ouvert, rien n'est classé
     is_tester: bool = False
+    # Aucun tant que le test de niveau n'est pas passé
+    placement: GamePlacement | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,9 +140,11 @@ class GameRoomService:
         self,
         repository: GameRoomRepository,
         scenarios: ScenarioService,
+        placements: PlacementRepository,
         clock: Callable[[], datetime],
     ) -> None:
         self.repository = repository
+        self.placements = placements
         self.scenarios = scenarios
         self.clock = clock
 
@@ -141,11 +157,14 @@ class GameRoomService:
         for run in runs:
             if run.status == PASSED and run.score is not None:
                 best[run.level_code] = max(best.get(run.level_code, 0), run.score)
-        opened = unlocked_levels(levels, set(best))
         # Un scénario archivé par un administrateur ferme son niveau, sans casser la liste
         definitions = {
             stored.scenario.code: stored.scenario for stored in self.scenarios.playable()
         }
+        placement = self._placement_of(owner_id, levels, definitions)
+        opened = unlocked_levels(
+            levels, set(best), None if placement is None else placement.start_level.position
+        )
         places = self.repository.places_of(
             [
                 symbol
@@ -179,6 +198,27 @@ class GameRoomService:
             ],
             total_score=total_score(best),
             is_tester=is_tester,
+            placement=placement,
+        )
+
+    def _placement_of(
+        self, owner_id: UUID, levels: list[Level], definitions: dict[str, Scenario]
+    ) -> GamePlacement | None:
+        """Le départ de ce joueur, sur un niveau activé et jouable."""
+        history = self.placements.history_of(owner_id)
+        if history.best_start_chapter is None or history.last_taken_at is None:
+            return None
+        offered = [
+            level for level in levels if level.is_enabled and level.scenario_code in definitions
+        ]
+        start = start_level_of(offered, history.best_start_chapter)
+        if start is None:
+            return None
+        return GamePlacement(
+            start_chapter=start.chapter,
+            start_level=start,
+            start_level_title=_title_of(definitions, start),
+            taken_at=history.last_taken_at,
         )
 
     def start(

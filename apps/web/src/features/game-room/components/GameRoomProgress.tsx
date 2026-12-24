@@ -13,9 +13,12 @@ import { finishedChaptersOf, nextLevelToPlay } from "../utils/level-state";
  */
 export function GameRoomProgress({
   room,
+  isInvited,
   onPlay,
 }: {
   room: GameRoomResponse;
+  /** Le test de niveau est proposé juste au-dessus : son bouton est alors le principal. */
+  isInvited: boolean;
   onPlay: (code: string) => void;
 }) {
   const share = room.levelCount === 0 ? 0 : (room.passedLevels / room.levelCount) * 100;
@@ -67,7 +70,9 @@ export function GameRoomProgress({
           <p className="text-xs text-text-muted">
             {room.isTester
               ? "En test : ces chiffres ne comptent pas au classement."
-              : "Meilleurs scores additionnés."}
+              : room.placement != null
+                ? `Meilleurs scores additionnés. Départ au niveau ${String(room.placement.startLevelPosition)}, donné par votre test.`
+                : "Meilleurs scores additionnés."}
           </p>
         </div>
         {next !== null && (
@@ -76,6 +81,7 @@ export function GameRoomProgress({
               Prochain : <span className="text-text">{next.title}</span>
             </p>
             <Button
+              variant={isInvited ? "secondary" : "primary"}
               onClick={() => {
                 onPlay(next.code);
               }}
