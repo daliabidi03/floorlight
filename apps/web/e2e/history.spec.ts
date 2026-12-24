@@ -44,6 +44,8 @@ test.describe("historique des transactions sur la plateforme démarrée", () => 
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
   test("un client filtre, trie et exporte son historique", async ({ page }, testInfo) => {
+    // Parcours long (compte neuf, plusieurs écrans, audit d'accessibilité) : 34 s sur la CI
+    test.setTimeout(60_000);
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "historique");
     await openFromSidebar(page, "Historique");
