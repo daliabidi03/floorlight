@@ -357,6 +357,7 @@ tasks:
         docker compose run --rm --no-deps --user root
         -v "{{.ROOT_DIR}}/data/raw/market-history:/data/market-history"
         market-engine python -m app.commands.download_history --output /data/market-history
+        {{.CLI_ARGS}}
 
   data:catalogue:
     desc: Reconstruire les données du catalogue élargi (Wikipédia, Wikidata, Yahoo ; environ 35 min la première fois ; ADR-016)

@@ -20,6 +20,8 @@ test.describe("positions et répartition sur la plateforme démarrée", () => {
   test("un client voit ses positions ouvertes et fermées et la répartition de son portefeuille", async ({
     page,
   }, testInfo) => {
+    // Inscription, trois ordres et deux captures : plus que les 30 s par défaut sur la CI
+    test.setTimeout(120_000);
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "positions");
     await page.goto("/portfolios");

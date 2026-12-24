@@ -109,6 +109,21 @@ def test_every_file_is_written_with_its_source_and_fingerprint(tmp_path: Path) -
     assert all(request.headers["User-Agent"] == USER_AGENT for request in others)
 
 
+def test_prices_only_skips_macro_data_and_company_accounts(tmp_path: Path) -> None:
+    client, _ = serve({})
+    downloader = HistoryDownloader(client, tmp_path, pause=lambda _: None, sec_contact=SEC_CONTACT)
+
+    files = downloader.download_all({"KO": "KO"}, SINCE, TODAY, prices_only=True)
+
+    assert [file.path for file in files] == [
+        yahoo_file("KO"),
+        treasury_file(2025),
+        treasury_file(2026),
+        ECB_FILE,
+        BUNDESBANK_FILE,
+    ]
+
+
 def test_without_a_contact_address_the_sec_is_not_asked(tmp_path: Path) -> None:
     client, received = serve({})
     downloader = HistoryDownloader(client, tmp_path, pause=lambda _: None)

@@ -33,7 +33,12 @@ def main() -> None:
     now = datetime.now(UTC)
     with http_client() as client:
         downloader = HistoryDownloader(client, folder, sec_contact=settings.sec_contact_email)
-        files = downloader.download_all(history_symbols, arguments.since, now.date())
+        only = arguments.only
+        if only:
+            history_symbols = {symbol: history_symbols[symbol] for symbol in only}
+        files = downloader.download_all(
+            history_symbols, arguments.since, now.date(), prices_only=bool(only)
+        )
         downloader.write_manifest(now)
     _give_to_folder_owner(folder)
     sys.stdout.write(f"{len(files)} fichiers téléchargés dans {folder} (voir manifest.json).\n")
@@ -50,6 +55,12 @@ def _arguments() -> argparse.Namespace:
     parser.add_argument("--output", type=Path, required=True, help="dossier des fichiers bruts")
     parser.add_argument(
         "--since", type=date.fromisoformat, default=HISTORY_START, help="première date (ISO)"
+    )
+    parser.add_argument(
+        "--only",
+        nargs="+",
+        metavar="SYMBOLE",
+        help="ces instruments et les courbes des taux seulement, sans données macroéconomiques",
     )
     return parser.parse_args()
 

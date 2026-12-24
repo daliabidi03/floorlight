@@ -5,6 +5,18 @@
 
 ---
 
+## 24/12/2026 — EXT-243 : la « Plateforme réelle » nocturne
+
+### Fait
+
+- Seed : attente du premier prix d'un titre, partie d'exemple sur un scénario simulé.
+- Trader : un nom de portefeuille long ne pousse plus le bouton d'envoi sous le premier écran (1 280 × 720).
+- `task data:download -- --only …` : seuls les cours demandés et les courbes des taux ; la CI charge S&P 500, Coca-Cola, l'or et l'euro contre dollar depuis 2021.
+- CI : limite à 180 minutes ; parcours des positions à 120 s.
+
+### Problèmes ouverts
+
+- La CI ne couvre ni les données macroéconomiques ni les comptes annuels.
 ## 23/12/2026 — Petites corrections après la revue du site
 
 **Fait**
