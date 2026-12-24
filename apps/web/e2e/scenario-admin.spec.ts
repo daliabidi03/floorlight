@@ -49,6 +49,12 @@ test.describe(
       });
 
       await page.goto("/academy/scenarios");
+      // Au-delà de six scénarios inventés, les suivants s'ouvrent d'un clic (EXT-245)
+      await expect(page.getByRole("region", { name: "Scénarios inventés" })).toBeVisible();
+      const more = page.getByRole("button", { name: /^Voir \d+ autres? scénarios?$/ });
+      if (await more.isVisible()) {
+        await more.click();
+      }
       await expect(page.getByRole("heading", { level: 3, name: title })).toBeVisible();
 
       await page.goto("/admin/market-scenarios");
