@@ -91,7 +91,9 @@ test.describe("agent de trading sur la plateforme démarrée", () => {
     await expect(
       page.getByText(/^(Bat ses références|Ne bat pas sa référence) sur le test$/),
     ).toBeVisible();
-    await expect(page.getByText("Aide à la décision, pas un ordre.")).toBeVisible();
+    await expect(
+      page.getByRole("note").filter({ hasText: "pas un conseil en investissement" }),
+    ).toBeVisible();
     await page.getByText("Méthode et configuration du modèle", { exact: true }).click();
     await page.getByText("Explicabilité et limites du modèle", { exact: true }).click();
     await expect(page.getByRole("region", { name: "Fiche du modèle" })).toBeVisible();

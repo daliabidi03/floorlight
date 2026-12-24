@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { BACKTEST_PARAMETERS, BACKTEST_RISK, openBacktestSection } from "./backtest-form";
 import { analyzeAccessibility } from "./accessibility";
 import { collectConsoleProblems, isAgainstRunningStack, signInAsNewClient } from "./session";
 
@@ -52,6 +53,7 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Direct" })).toBeVisible();
 
     await page.goto("/strategies");
+    await openBacktestSection(page, BACKTEST_PARAMETERS);
     await expect(page.getByLabel("Début")).not.toHaveValue("");
     await runBacktest(page);
     await page.getByLabel("Stratégie à tester").selectOption({ label: "Momentum" });
@@ -88,6 +90,7 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "robustesse");
     await page.goto("/strategies");
+    await openBacktestSection(page, BACKTEST_PARAMETERS);
     await expect(page.getByLabel("Début")).not.toHaveValue("");
     const name = await runBacktest(page);
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
@@ -132,12 +135,14 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     await signInAsNewClient(page, "strategies");
     await page.goto("/strategies");
 
+    await openBacktestSection(page, BACKTEST_PARAMETERS);
     await expect(page.getByLabel("Début")).not.toHaveValue("");
     await expect(
       page.getByRole("list", { name: "Stratégies choisies" }).getByRole("listitem"),
     ).toHaveCount(4);
     // Un préréglage remplit stratégies, période et protections ; « Les classiques » revient au départ
     await page.getByRole("button", { name: /^Jouer les retournements/ }).click();
+    await openBacktestSection(page, BACKTEST_RISK);
     await expect(page.getByLabel("Stop-loss (%)", { exact: true })).toHaveValue("5");
     await expect(
       page.getByRole("list", { name: "Stratégies choisies" }).getByRole("listitem"),
@@ -189,6 +194,7 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "constructeur");
     await page.goto("/strategies");
+    await openBacktestSection(page, BACKTEST_PARAMETERS);
     await expect(page.getByLabel("Début")).not.toHaveValue("");
 
     await page.getByRole("button", { name: "Construire une stratégie" }).click();
@@ -237,6 +243,7 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "analyses");
     await page.goto("/strategies");
+    await openBacktestSection(page, BACKTEST_PARAMETERS);
     await expect(page.getByLabel("Début")).not.toHaveValue("");
     const fiveYears = await runBacktest(page);
     // Le second sur une période plus courte : un autre nom, des périodes différentes
@@ -294,6 +301,7 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "espace-backtest");
     await page.goto("/strategies");
+    await openBacktestSection(page, BACKTEST_PARAMETERS);
     await expect(page.getByLabel("Début")).not.toHaveValue("");
 
     // Le catalogue s'ouvre dans un tiroir ; la stratégie ajoutée rejoint les quatre de départ

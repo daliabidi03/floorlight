@@ -168,10 +168,11 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     });
     await expect(clock.getByLabel(/^Heure rejouée : /)).toHaveCount(0);
 
-    // Réel différé : cotations du fournisseur, ou fil interrompu s'il ne répond pas (ADR-053 D1)
+    // Réel différé : cotations du fournisseur, ou fil interrompu s'il ne répond pas (ADR-053 D1).
+    // La barre n'affiche une pastille que pour un autre mode ou un fil interrompu (EXT-245)
     await page.getByRole("radio", { name: /Réel différé/ }).check();
     await applyAndConfirm(page);
-    await expect(clock.getByText(/^(Réel différé|Fil interrompu)$/)).toBeVisible({
+    await expect(clock.getByText("Simulé", { exact: true })).toHaveCount(0, {
       timeout: MODE_SWITCH_TIMEOUT_MS,
     });
     // Chaque fournisseur et sa santé : Yahoo Finance et la Banque centrale de Tunisie (ADR-010)
@@ -210,7 +211,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     if (wasRealDelayed) {
       await page.getByRole("radio", { name: /Réel différé/ }).check();
       await applyAndConfirm(page);
-      await expect(clock.getByText(/^(Réel différé|Fil interrompu)$/)).toBeVisible({
+      await expect(clock.getByText("Simulé", { exact: true })).toHaveCount(0, {
         timeout: MODE_SWITCH_TIMEOUT_MS,
       });
     }
