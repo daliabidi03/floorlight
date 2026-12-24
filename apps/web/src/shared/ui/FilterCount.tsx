@@ -12,7 +12,7 @@ export function FilterCount({ count }: { count: number | null }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex min-h-[1lh] min-w-[5ch] items-center justify-center rounded-full bg-current/10 px-1 font-numeric text-xs tabular-nums"
+      className="inline-flex min-h-[1lh] min-w-[5ch] items-center justify-center rounded-full bg-current/5 px-1 font-numeric text-xs tabular-nums"
     >
       {count === null ? (
         <Skeleton isInline className="h-3 w-full" />

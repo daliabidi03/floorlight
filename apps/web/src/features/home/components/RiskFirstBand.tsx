@@ -26,7 +26,7 @@ const LIGHT_WORDS: Record<RiskPreviewResponseLight, string> = {
  * réponse est réservée : rien ne bouge à son arrivée.
  */
 export function RiskFirstBand() {
-  const { ref, isNear } = useChapterVisibility();
+  const { ref, isNear, isVisible } = useChapterVisibility();
   const [quantity, setQuantity] = useState<number>(RISK_QUANTITIES[1]);
   const { preview, isUpdating, hasError, retry } = useRiskPreview(
     quantity,
@@ -47,7 +47,7 @@ export function RiskFirstBand() {
               <h3 id="home-risk-demo" className="d-column__title">
                 Combien d'actions achetez-vous ?
               </h3>
-              <DataBadge kind="simulated" loadsDefinition={isNear} />
+              <DataBadge kind="simulated" loadsDefinition={isVisible} />
             </div>
             <div role="group" aria-labelledby="home-risk-demo" className="d-risk__choices">
               {RISK_QUANTITIES.map((choice) => (

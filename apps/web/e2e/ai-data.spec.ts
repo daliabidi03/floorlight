@@ -24,6 +24,8 @@ test.describe("données des modèles d'IA sur la plateforme démarrée", () => {
       await openAdminSession(page);
       await page.goto("/admin/ai-data");
 
+      // Le détail de chaque jeu est dans un volet replié (EXT-245)
+      await page.getByText("Détail par jeu", { exact: true }).click();
       const history = page.getByRole("region", { name: "Historique quotidien des marchés" });
       await expect(history).toContainText("séances, du");
       await history.getByRole("button", { name: "Préparation et sources" }).click();
