@@ -36,9 +36,10 @@ test.describe("pages publiques identiques au pixel près (EXT-198)", () => {
         }),
       );
 
+      // « soft » : les deux écrans sont comparés, et montrés par le rapport, même si le premier diffère
       await page.goto("/");
       await page.waitForLoadState("networkidle");
-      await expect(page).toHaveScreenshot(`accueil-${String(width)}.png`, {
+      await expect.soft(page).toHaveScreenshot(`accueil-${String(width)}.png`, {
         animations: "disabled",
         maxDiffPixels: MAX_DIFF_PIXELS,
       });
@@ -46,7 +47,7 @@ test.describe("pages publiques identiques au pixel près (EXT-198)", () => {
       await page.goto("/login");
       await expect(page.getByRole("heading", { level: 1, name: "Se connecter" })).toBeVisible();
       await page.waitForLoadState("networkidle");
-      await expect(page).toHaveScreenshot(`connexion-${String(width)}.png`, {
+      await expect.soft(page).toHaveScreenshot(`connexion-${String(width)}.png`, {
         animations: "disabled",
         maxDiffPixels: MAX_DIFF_PIXELS,
       });
