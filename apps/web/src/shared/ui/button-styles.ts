@@ -24,8 +24,9 @@ const BASE =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-button-primary text-button-primary-text hover:opacity-90 " +
-    "disabled:bg-surface-2 disabled:hover:opacity-100 aria-disabled:bg-surface-2 aria-disabled:hover:opacity-100",
+    // Au survol, le bouton fonce : un fond rendu transparent passerait sous 4,5:1 (WCAG 1.4.3)
+    "bg-button-primary text-button-primary-text hover:brightness-90 " +
+    "disabled:bg-surface-2 disabled:hover:brightness-100 aria-disabled:bg-surface-2 aria-disabled:hover:brightness-100",
   secondary:
     "border border-border bg-surface-2 text-text hover:border-text-muted " +
     "disabled:bg-transparent disabled:hover:border-border aria-disabled:bg-transparent aria-disabled:hover:border-border",
