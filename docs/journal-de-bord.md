@@ -11,6 +11,14 @@ Exception explicite (`ACCOUNTS_WITHOUT_MAIL`, désactivée par défaut, ADR-120)
 utilisable sans e-mail et lien d'invitation montré à l'administrateur. Tests ciblés verts ; suite
 complète laissée à GitHub.
 
+## 25/12/2026 — EXT-251, finitions
+
+- **Fait :** une phrase simple sur les chiffres de chaque onglet d'Actuariat et sous la comparaison des modèles ; couleurs des classes d'actifs et des anneaux accordées au vert ; terme « ETF » au glossaire (V108), pour que Dali et l'assistant répondent.
+- **Vérifié :** types, ESLint, Prettier, tests unitaires des écrans touchés, budget de mots sur Actuariat et Structuration.
+- **Reste :** CI et « Plateforme réelle » ; puis site local, Azure et vidéo.
+
+---
+
 ## 24/12/2026 — EXT-251, retouches avant le concours
 
 - **Fait :** titre final de l'accueil lisible pendant le défilement ; feu de risque nommé à côté du risque du tableau de bord et place du feu sur le ticket vide ; « délai Yahoo : non publié » n'est plus répété sous chaque prix (la fiche le dit) ; « Comment faire » replié tant qu'on ne l'ouvre pas ; image large par niveau ouvert de la Salle des jeux ; `HowToLearn.tsx` supprimé ; bandeau du parcours temps réel tolérant à l'absence des deux cours BCT.

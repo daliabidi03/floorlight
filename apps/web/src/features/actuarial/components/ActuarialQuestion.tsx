@@ -6,14 +6,20 @@ import type { ReactNode } from "react";
  */
 export function ActuarialQuestion({
   question,
+  reading,
   children,
 }: {
   question: string;
+  /** Une phrase de tous les jours sur les chiffres de l'onglet. */
+  reading: string;
   children: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-base font-medium text-text">{question}</p>
+      <div className="flex flex-col gap-1">
+        <p className="text-base font-medium text-text">{question}</p>
+        <p className="text-sm text-text-muted">{reading}</p>
+      </div>
       {children}
     </div>
   );

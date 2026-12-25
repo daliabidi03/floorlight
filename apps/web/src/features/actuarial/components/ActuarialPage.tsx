@@ -55,7 +55,10 @@ export function ActuarialPage() {
             value: "products",
             label: "Produits",
             content: (
-              <ActuarialQuestion question="Quelles assurances vendez-vous, et que couvrent-elles ?">
+              <ActuarialQuestion
+                question="Quelles assurances vendez-vous, et que couvrent-elles ?"
+                reading="La franchise reste à l'assuré ; le plafond limite ce qui est payé."
+              >
                 <ProductsPanel />
               </ActuarialQuestion>
             ),
@@ -64,7 +67,10 @@ export function ActuarialPage() {
             value: "pricing",
             label: "Tarification",
             content: (
-              <ActuarialQuestion question="Quel prix demander à cet assuré ?">
+              <ActuarialQuestion
+                question="Quel prix demander à cet assuré ?"
+                reading="La prime pure couvre les accidents ; frais et bénéfice s'ajoutent."
+              >
                 <PricingPanel />
               </ActuarialQuestion>
             ),
@@ -73,7 +79,10 @@ export function ActuarialPage() {
             value: "margins",
             label: "Marges",
             content: (
-              <ActuarialQuestion question="Ce prix laisse-t-il un bénéfice ?">
+              <ActuarialQuestion
+                question="Ce prix laisse-t-il un bénéfice ?"
+                reading="La marge est ce qui reste après les accidents et les frais."
+              >
                 <MarginsPanel />
               </ActuarialQuestion>
             ),
@@ -82,7 +91,10 @@ export function ActuarialPage() {
             value: "claims",
             label: "Sinistralité",
             content: (
-              <ActuarialQuestion question="Combien d'accidents faut-il attendre ?">
+              <ActuarialQuestion
+                question="Combien d'accidents faut-il attendre ?"
+                reading="Fréquence : accidents par contrat et par an. Coût moyen : prix d'un accident."
+              >
                 <ClaimsPanel />
               </ActuarialQuestion>
             ),
@@ -91,7 +103,10 @@ export function ActuarialPage() {
             value: "reserving",
             label: "Provisions",
             content: (
-              <ActuarialQuestion question="Combien garder pour les accidents déjà survenus ?">
+              <ActuarialQuestion
+                question="Combien garder pour les accidents déjà survenus ?"
+                reading="La provision est l'argent gardé pour les accidents pas encore payés."
+              >
                 <ReservingPanel studyId={studyId} />
               </ActuarialQuestion>
             ),
@@ -100,7 +115,10 @@ export function ActuarialPage() {
             value: "ruin",
             label: "Risques",
             content: (
-              <ActuarialQuestion question="L'assureur peut-il manquer d'argent ?">
+              <ActuarialQuestion
+                question="L'assureur peut-il manquer d'argent ?"
+                reading="La probabilité de ruine est la chance que l'argent ne suffise pas."
+              >
                 <RuinPanel studyId={studyId} />
               </ActuarialQuestion>
             ),

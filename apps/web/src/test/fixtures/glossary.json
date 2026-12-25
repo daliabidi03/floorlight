@@ -3191,6 +3191,18 @@
       "data": "Les échanges publiés par la place ; une paire de devises n'a pas de volume publié.",
       "source": "Yahoo Finance (cotation différée, retard affiché pour chaque place) ; à défaut, le moteur de marché de Floorlight, en mode Simulé ou Rejeu, signalé à l'écran",
       "standard": "Volume de la bougie (F-MKT-08, F-MKT-11)."
+    },
+    {
+      "code": "etf",
+      "term": "ETF",
+      "definition": "Un fonds coté en bourse qui suit un panier d'actifs, souvent un indice. Il s'achète et se vend comme une action, et une seule part répartit l'argent sur tout le panier.",
+      "example": "Une part d'un ETF sur un indice de 500 sociétés, à 100 USD, suit les 500 à la fois.",
+      "category": "MARKETS",
+      "lessonSlug": null,
+      "method": "Le prix d'une part suit la valeur du panier ; il change au fil des échanges en bourse.",
+      "data": "Le cours de la part et la composition du panier suivi.",
+      "source": "Définition rédigée pour Floorlight.",
+      "standard": "Directive 2009/65/CE sur les fonds collectifs (OPCVM) et orientations de l'ESMA sur les fonds cotés (ESMA/2014/937)."
     }
   ]
 }

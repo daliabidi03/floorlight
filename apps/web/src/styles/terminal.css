@@ -33,6 +33,13 @@
   --warning: #d98a12;
   --info: #2b7fc7;
   --ai: #7a58e0;
+  /* Les classes d'actifs suivent le vert de l'application ; les cinq se distinguent aussi par leur
+     clarté, pour les daltoniens */
+  --ray-equity: #00704f;
+  --ray-bond: #3c9cd0;
+  --ray-commodity: #b77900;
+  --ray-forex: #7a2e5d;
+  --ray-cash: #8a9a92;
   /* Le laiton du logo : la signature éditoriale, jamais une action */
   --gold: #765617;
   --gold-strong: #6e5210;
