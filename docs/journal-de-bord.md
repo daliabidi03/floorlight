@@ -11,6 +11,11 @@ Exception explicite (`ACCOUNTS_WITHOUT_MAIL`, désactivée par défaut, ADR-120)
 utilisable sans e-mail et lien d'invitation montré à l'administrateur. Tests ciblés verts ; suite
 complète laissée à GitHub.
 
+## 25/12/2026 — EXT-252, audit avant le jury
+
+- Constats d'un audit externe vérifiés sur le code, puis corrigés : ticket d'ordre, liens vers un onglet, résumé Admin, leçon VaR (migration V109, le fichier chargé par V40 ne change pas), messages précisés.
+- Vérifié sur le Mac : tests web ciblés (296), types, lint et format. Le reste passe par la CI et « Plateforme réelle ».
+
 ## 25/12/2026 — EXT-251, finitions
 
 - **Fait :** une phrase simple sur les chiffres de chaque onglet d'Actuariat et sous la comparaison des modèles ; couleurs des classes d'actifs et des anneaux accordées au vert ; terme « ETF » au glossaire (V108), pour que Dali et l'assistant répondent.

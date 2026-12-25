@@ -178,7 +178,7 @@ export function AnalystDashboard() {
         <GlanceTile
           module="/stress-testing"
           label="Stress tests lancés"
-          to="/my-analyses?onglet=stress"
+          to="/my-analyses?onglet=stress-tests"
           value={runs === null ? null : formatNumber(inPeriod.length, 0)}
           detail={`Sur ${periodName}`}
         />

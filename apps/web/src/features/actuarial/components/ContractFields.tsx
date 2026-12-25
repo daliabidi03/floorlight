@@ -2,7 +2,7 @@ import type { ContractRequest, PricingVariableResponse } from "@/shared/lib/api/
 import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
 
-import { contractKey } from "../utils/contract-fields";
+import { contractKey, isInBounds } from "../utils/contract-fields";
 
 interface ContractFieldsProps {
   variables: PricingVariableResponse[];
@@ -33,6 +33,11 @@ export function ContractFields({ variables, contract, onChange }: ContractFields
             inputMode="numeric"
             value={String(contract[key])}
             hint={`De ${String(variable.minimum)} à ${String(variable.maximum)}`}
+            error={
+              isInBounds(variable, Number(contract[key]))
+                ? undefined
+                : "Saisissez un nombre entier dans cette plage."
+            }
             onChange={(event) => {
               onChange({ ...contract, [key]: Number(event.target.value) });
             }}

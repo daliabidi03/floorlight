@@ -31,7 +31,7 @@ describe("la carte vedette de l'administrateur (ADR-117)", () => {
   it("dit que tout fonctionne et compte les sources à revoir", () => {
     const overview = adminOverview(ADMIN);
 
-    expect(overview.main.value).toBe("Tout fonctionne");
+    expect(overview.main.value).toBe("Tous accessibles");
     expect(overview.gauge).toMatchObject({ value: "2/2", share: 1 });
     expect(overview.steps[0]?.title).toMatch(/Revoir 1\ssource/);
   });
@@ -100,7 +100,7 @@ describe("la carte vedette du formateur", () => {
 
     const overview = instructorOverview(empty, null, true);
 
-    expect(overview.main.detail).toBe("Aucun apprenant pour l'instant.");
+    expect(overview.main.detail).toBe("Aucun apprenant réel pour l'instant.");
     expect(overview.gauge).toBeNull();
     expect(overview.cells.at(-1)).toMatchObject({ value: "—", detail: "Lecture impossible." });
   });

@@ -75,7 +75,7 @@ function sourcesReading(problems: SourceProblem[]): AdminReading {
     detail: problems.length === 0 ? "Toutes à jour." : "En retard ou en panne.",
     tone: problems.length === 0 ? "good" : "warning",
     code: "data-source-state",
-    action: { label: "Voir les sources", to: "/admin/market-data" },
+    action: { label: "Voir les sources", to: "/admin/market-data?onglet=sources" },
   };
 }
 

@@ -7,7 +7,7 @@ export function contractKey(code: string): keyof ContractRequest {
   ) as keyof ContractRequest;
 }
 
-function isInBounds(variable: PricingVariableResponse, value: number): boolean {
+export function isInBounds(variable: PricingVariableResponse, value: number): boolean {
   const { minimum, maximum } = variable;
   return (
     Number.isInteger(value) &&
