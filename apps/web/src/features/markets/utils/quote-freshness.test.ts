@@ -64,7 +64,7 @@ describe("fraîcheur de chaque cotation (ADR-010)", () => {
     };
 
     expect(quoteFreshness(cocaCola, REAL, YAHOO_OK, TUNIS)).toEqual({
-      short: "délai Yahoo : non publié",
+      short: "",
       long: "Yahoo Finance ne publie pas le délai de cette place : cours du 27/10/2026 14:45:00.",
     });
   });

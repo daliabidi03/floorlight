@@ -22,6 +22,8 @@ public final class AuthContracts {
 
     private AuthContracts() {}
 
+    public record RegisterResponse(String message, boolean isConfirmationRequired) {}
+
     public record RegisterRequest(
             @NotBlank @Email(message = "Adresse e-mail invalide") @Size(max = MAX_EMAIL_LENGTH)
             String email,

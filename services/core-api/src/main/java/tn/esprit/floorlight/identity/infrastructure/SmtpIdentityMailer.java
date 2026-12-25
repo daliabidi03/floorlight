@@ -99,7 +99,12 @@ class SmtpIdentityMailer implements IdentityMailer {
                 "Bonjour " + displayName + ",\n\n"
                         + "Un administrateur vous a créé un compte collaborateur sur Floorlight.\n"
                         + "Choisissez votre mot de passe en ouvrant ce lien (valable 72 heures) :\n\n"
-                        + link("/accept-invitation", token));
+                        + invitationLink(token));
+    }
+
+    @Override
+    public String invitationLink(String token) {
+        return link("/accept-invitation", token);
     }
 
     @Override

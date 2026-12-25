@@ -194,8 +194,8 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
       (await within(table).findByText(price)).closest('[role="row"]');
     expect(await row("192,74")).toHaveTextContent("délai Yahoo : 15 min");
     expect(await row("1,11300")).toHaveTextContent("délai Yahoo : aucun");
-    // Yahoo ne publie pas le délai du NYSE : la ligne le dit, la fiche donne l'heure du cours
-    expect(await row("91,62")).toHaveTextContent("délai Yahoo : non publié");
+    // Yahoo ne publie pas le délai du NYSE : la fiche le dit, la ligne ne le répète pas
+    expect(await row("91,62")).not.toHaveTextContent("délai Yahoo");
     expect(await row("98,512")).toHaveTextContent("Simulé");
   });
 

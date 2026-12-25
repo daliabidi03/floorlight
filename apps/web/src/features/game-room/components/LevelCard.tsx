@@ -5,7 +5,7 @@ import { scenarioImage } from "@/features/scenarios/utils/scenario-images";
 import { formatNumber, formatRate } from "@/shared/i18n/format";
 import type { GameLevelResponse } from "@/shared/lib/api/generated/market-engine";
 import { classNames } from "@/shared/lib/class-names";
-import { ArchivePicture } from "@/shared/ui/ArchivePicture";
+import { ArchiveBanner } from "@/shared/ui/ArchivePicture";
 import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { BriefText } from "@/shared/ui/BriefText";
@@ -17,8 +17,6 @@ import {
   levelStateOf,
   lockReasonOf,
 } from "../utils/level-state";
-
-const IMAGE_SIZE = 56;
 
 /** L'état d'un niveau : une icône et un mot, jamais la couleur seule (WCAG 1.4.1). */
 const STATE_STYLES: Record<LevelState, { icon: typeof Lock; className: string }> = {
@@ -167,10 +165,8 @@ export function LevelCard({
         level.isPassed ? "border-gain/40" : "border-border",
       )}
     >
-      <div className="flex gap-3">
-        <div className="shrink-0">
-          <ArchivePicture slug={scenarioImage(level.scenarioCode)} size={IMAGE_SIZE} />
-        </div>
+      <div className="flex flex-col gap-3">
+        <ArchiveBanner slug={scenarioImage(level.scenarioCode)} />
         <div className="flex min-w-0 flex-col gap-1">
           <p aria-hidden="true" className="font-numeric text-xs text-text-muted">
             Niveau {level.position}

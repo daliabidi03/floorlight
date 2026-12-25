@@ -7,7 +7,6 @@ import { z } from "zod";
 import { useRegister } from "@/shared/lib/api/generated/core-api";
 import { type ProblemDetails, toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
-import { Notice } from "@/shared/ui/Notice";
 import { PasswordField } from "@/shared/ui/PasswordField";
 import { TextField } from "@/shared/ui/TextField";
 
@@ -15,6 +14,7 @@ import { showServerFieldErrors } from "../utils/form-errors";
 import { displayNameSchema, emailSchema, newPasswordSchema, PASSWORD_HINT } from "../utils/schemas";
 import { AuthPanel } from "./AuthPanel";
 import { ProblemNotice } from "./ProblemNotice";
+import { RegisterOutcome } from "./RegisterOutcome";
 import { SocialLoginButtons } from "./SocialLoginButtons";
 
 const registerSchema = z
@@ -37,11 +37,12 @@ type RegisterValues = z.infer<typeof registerSchema>;
 const SHORT_SCREEN_HINT = "[@media(max-height:900px)]:sr-only";
 
 /**
- * Inscription d'un client (SEC-01, CTX-01) : il reçoit le rôle Trader et doit confirmer son e-mail.
+ * Inscription d'un client (SEC-01, CTX-01) : il reçoit le rôle Trader et confirme son e-mail,
+ * sauf sur un site sans messagerie.
  * Les collaborateurs, eux, sont invités par un administrateur.
  */
 export function RegisterPage() {
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sent, setSent] = useState<{ email: string; needsConfirmation: boolean } | null>(null);
   const [problem, setProblem] = useState<ProblemDetails | null>(null);
   const register = useRegister();
   const form = useForm<RegisterValues>({
@@ -52,8 +53,8 @@ export function RegisterPage() {
   const onSubmit = form.handleSubmit(async ({ displayName, email, password }) => {
     setProblem(null);
     try {
-      await register.mutateAsync({ data: { displayName, email, password } });
-      setSentTo(email);
+      const answer = await register.mutateAsync({ data: { displayName, email, password } });
+      setSent({ email, needsConfirmation: answer.data.isConfirmationRequired });
     } catch (error) {
       const failure = toProblem(error);
       setProblem(failure);
@@ -73,7 +74,7 @@ export function RegisterPage() {
         </p>
       }
     >
-      {sentTo === null ? (
+      {sent === null ? (
         <div className="flex flex-col gap-4 sm:gap-5">
           <SocialLoginButtons redirection="/dashboard" />
           <form
@@ -125,13 +126,7 @@ export function RegisterPage() {
           </form>
         </div>
       ) : (
-        <Notice tone="success" title="Vérifiez votre boîte aux lettres">
-          <p>
-            Si l'adresse <strong>{sentTo}</strong> est valide, un lien de confirmation vient d'y
-            être envoyé (valable 24 heures). Ouvrez-le pour activer votre compte, puis
-            connectez-vous.
-          </p>
-        </Notice>
+        <RegisterOutcome {...sent} />
       )}
     </AuthPanel>
   );

@@ -34,7 +34,9 @@ import tn.esprit.floorlight.identity.api.AdminUserContracts.BulkOutcomeResponse;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.BulkUserActionRequest;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.BulkUserActionResponse;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.DeleteUserRequest;
+import tn.esprit.floorlight.identity.api.AdminUserContracts.InvitationLinkResponse;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.InviteUserRequest;
+import tn.esprit.floorlight.identity.api.AdminUserContracts.InvitedUserResponse;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.PermissionResponse;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.RenameUserRequest;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.RoleResponse;
@@ -173,21 +175,20 @@ public class AdminUserController {
     @Operation(
             operationId = "inviteUser",
             summary = "Inviter un collaborateur (il choisira son mot de passe par e-mail)")
-    public ResponseEntity<AccountResponse> inviteUser(
+    public ResponseEntity<InvitedUserResponse> inviteUser(
             @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody InviteUserRequest request) {
-        AccountView invited = invitationService.invite(
+        InvitationService.Invited invited = invitationService.invite(
                 CurrentUser.actorOf(jwt), request.email(), request.displayName(), request.roles());
-        return ResponseEntity.created(
-                        URI.create("/api/v1/admin/users/" + invited.account().id()))
-                .body(response(invited));
+        return ResponseEntity.created(URI.create(
+                        "/api/v1/admin/users/" + invited.account().account().id()))
+                .body(new InvitedUserResponse(response(invited.account()), invited.link()));
     }
 
     @PostMapping("/users/{userId}/invitation")
     @PreAuthorize("hasAuthority('user:manage')")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(operationId = "resendInvitation", summary = "Renvoyer l'e-mail d'invitation")
-    public void resendInvitation(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID userId) {
-        invitationService.resendInvitation(CurrentUser.actorOf(jwt), userId);
+    @Operation(operationId = "resendInvitation", summary = "Renvoyer l'invitation (nouveau lien)")
+    public InvitationLinkResponse resendInvitation(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID userId) {
+        return new InvitationLinkResponse(invitationService.resendInvitation(CurrentUser.actorOf(jwt), userId));
     }
 
     @PutMapping("/users/{userId}/roles")

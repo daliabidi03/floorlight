@@ -148,3 +148,9 @@ Revenir à Mailpit : supprimer ces lignes de `.env` et relancer `task up`.
 | Une adresse de retour en `http://` hors de `localhost` | le code d'autorisation passerait en clair |
 | Relier un compte sur une adresse non vérifiée | ADR-051 D2 : confirmation par e-mail obligatoire |
 | Montrer le fournisseur de test au public | il laisse choisir n'importe quelle adresse « vérifiée » : réservé aux tests (EXT-94) |
+
+### Site public sans messagerie
+
+`ACCOUNTS_WITHOUT_MAIL=true` dans `.env` active les inscriptions sans confirmation et montre les liens
+d'invitation à l'administrateur (exception à SEC-01 et EXT-52, ADR-120). Désactivé par défaut, et sans
+effet dès qu'un vrai `MAIL_HOST` est réglé.

@@ -34,6 +34,7 @@ public class RegistrationService {
     private final OneTimeTokens oneTimeTokens;
     private final IdentityAudit audit;
     private final Clock clock;
+    private final MailDelivery mailDelivery;
 
     RegistrationService(
             UserAccounts accounts,
@@ -43,7 +44,8 @@ public class RegistrationService {
             IdentityMailer mailer,
             OneTimeTokens oneTimeTokens,
             IdentityAudit audit,
-            Clock clock) {
+            Clock clock,
+            MailDelivery mailDelivery) {
         this.accounts = accounts;
         this.preferencesStore = preferencesStore;
         this.passwordHasher = passwordHasher;
@@ -52,10 +54,11 @@ public class RegistrationService {
         this.oneTimeTokens = oneTimeTokens;
         this.audit = audit;
         this.clock = clock;
+        this.mailDelivery = mailDelivery;
     }
 
     @Transactional
-    public void register(String email, String displayName, String password) {
+    public boolean register(String email, String displayName, String password) {
         List<String> violations = PasswordPolicy.violations(password, EmailIdentity.normalize(email), displayName);
         if (!violations.isEmpty()) {
             throw IdentityErrors.passwordPolicy(violations);
@@ -66,16 +69,23 @@ public class RegistrationService {
                 .ifPresentOrElse(
                         existing -> warnExistingAccount(existing, now),
                         () -> createAccount(emailIdentity, displayName, password, now));
+        return !mailDelivery.isBypassed();
     }
 
     private void createAccount(EmailIdentity emailIdentity, String displayName, String password, Instant now) {
         UserAccount user = UserAccount.registerClient(
                 UUID.randomUUID(), emailIdentity, displayName, passwordHasher.hash(password), now);
+        if (mailDelivery.isBypassed()) {
+            user.activateWithoutEmailConfirmation(now);
+        }
         accounts.save(user);
         preferencesStore.save(UserPreferences.defaultsFor(user.id(), now));
+        audit.ownAction(user, AuditAction.USER_REGISTERED);
+        if (mailDelivery.isBypassed()) {
+            return;
+        }
         String token = oneTimeTokens.issue(user.id(), TokenPurpose.EMAIL_VERIFICATION, now);
         mailer.sendEmailVerification(emailIdentity.encryptedValue().value(), user.displayName(), token);
-        audit.ownAction(user, AuditAction.USER_REGISTERED);
     }
 
     /** Adresse déjà inscrite : on renvoie le lien si elle n'est pas vérifiée, sinon on prévient le titulaire. */

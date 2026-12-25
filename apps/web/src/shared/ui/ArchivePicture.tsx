@@ -19,3 +19,18 @@ export function ArchivePicture({ slug, size }: { slug: ArchiveSlug; size: number
     />
   );
 }
+
+/** La même image en bandeau, sur toute la largeur d'une carte : elle dit le niveau d'un coup d'œil. */
+export function ArchiveBanner({ slug }: { slug: ArchiveSlug }) {
+  return (
+    <img
+      src={archiveImageUrl(slug, 720)}
+      alt={ARCHIVE_IMAGES[slug].alt}
+      width={720}
+      height={160}
+      loading="lazy"
+      decoding="async"
+      className="archive-image h-24 w-full rounded-field object-cover sm:h-28"
+    />
+  );
+}
