@@ -192,7 +192,10 @@ function unfinishedJobs(jobs: ServiceJob[]): AnalysisEntry[] {
         status: job.status as AnalysisStatus,
         at: job.createdAt,
         isSynthetic: false,
-        detail: job.status === "FAILED" ? job.error : job.message,
+        detail:
+          job.status === "FAILED"
+            ? `${job.error ?? "Calcul interrompu"} · Référence : ${job.jobId}`
+            : job.message,
         reopen: { kind: "none" },
         record: {
           kind: "summary",

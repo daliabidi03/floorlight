@@ -94,7 +94,7 @@ describe("Suivi des apprenants (ADR-027 D5)", () => {
     const user = userEvent.setup();
 
     const trials = await screen.findByRole("button", {
-      name: "Démos et essais",
+      name: "Inclure les démos et essais",
     });
     expect(trials).toHaveAttribute("aria-pressed", "false");
     await user.click(trials);

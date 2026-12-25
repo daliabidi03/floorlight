@@ -58,6 +58,7 @@ import { EstimateSources } from "./EstimateSources";
 import { OrderEstimate } from "./OrderEstimate";
 import { ProtectionFields } from "./ProtectionFields";
 import { withChartPrice } from "../utils/chart-order";
+import { closedWindowReason } from "../utils/trading-window";
 import { RiskLight } from "./RiskLight";
 import { TradingGuideModal } from "./TradingGuideModal";
 
@@ -129,6 +130,7 @@ export function OrderTicket({
   pricePick,
 }: OrderTicketProps) {
   const titleId = useId();
+  const reasonId = useId();
   const notify = useToastStore((state) => state.notify);
   const place = usePlaceOrderAction();
   const { mutate: requestPreview, isPending: isEstimating } = useOrderPreview();
@@ -163,6 +165,12 @@ export function OrderTicket({
   const held = positions.find((position) => position.symbol === values.symbol)?.quantity ?? "0";
   const portfolio = portfolios.find((item) => item.id === values.portfolioId);
   const problems = instrument === undefined ? {} : orderProblems(values, instrument);
+  // Heure d'ouverture de l'écran : le serveur vérifie de nouveau à l'envoi
+  const [openedAt] = useState(() => Date.now());
+  const closedReason = portfolio === undefined ? null : closedWindowReason(portfolio, openedAt);
+  const blockedReason =
+    closedReason ??
+    (instrument !== undefined && values.quantity === "" ? "Indiquez une quantité." : null);
   const isComplete =
     instrument !== undefined && portfolio !== undefined && Object.keys(problems).length === 0;
   const requestText = isComplete ? JSON.stringify(toRequest(values)) : "";
@@ -538,10 +546,22 @@ export function OrderTicket({
               </span>
             )}
           </p>
+          {blockedReason !== null && (
+            <p id={reasonId} className="text-sm text-warning-text">
+              {blockedReason}
+            </p>
+          )}
           <Button
             type="submit"
             className="w-full"
-            disabled={place.isPending || instrument === undefined || risk.check?.isBlocked === true}
+            aria-describedby={blockedReason === null ? undefined : reasonId}
+            disabled={
+              place.isPending ||
+              instrument === undefined ||
+              closedReason !== null ||
+              problems.quantity !== undefined ||
+              risk.check?.isBlocked === true
+            }
           >
             {values.side === "BUY" ? "Acheter" : "Vendre"}
             {instrument === undefined || values.quantity === ""

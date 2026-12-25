@@ -51,7 +51,7 @@ function pick(readings: StatusReading[], keys: string[]): StatusReading[] {
 }
 
 function sourcesStep(problems: SourceProblem[]): NextStepLine {
-  const to = "/admin/market-data";
+  const to = "/admin/market-data?onglet=sources";
   if (problems.length === 0) {
     return { title: "Suivre les sources", context: "Marchés", to };
   }
@@ -88,7 +88,7 @@ export function adminOverview({
       label: "État des services",
       value: isKnown
         ? down === 0
-          ? "Tout fonctionne"
+          ? "Tous accessibles"
           : countOf(down, "service en panne", "services en panne")
         : isSupervisionLoading
           ? null
@@ -217,7 +217,7 @@ export function instructorOverview(
         overview === null
           ? ""
           : isEmpty
-            ? "Aucun apprenant pour l'instant."
+            ? "Aucun apprenant réel pour l'instant."
             : `Ces ${String(overview.activeWindowDays)} derniers jours`,
       tone: "neutral",
     },

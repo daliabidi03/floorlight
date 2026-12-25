@@ -1,3 +1,4 @@
+import { useUrlTab } from "@/shared/lib/use-url-tab";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Tabs } from "@/shared/ui/Tabs";
 
@@ -11,6 +12,7 @@ import { PlaceRegistryPanel } from "./PlaceRegistryPanel";
  * et les sources citées. Chaque action est inscrite au journal d'audit (ADR-007 D19, D20).
  */
 export function MarketDataPage() {
+  const [tab, selectTab] = useUrlTab(["instruments", "news", "sources", "places"]);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -24,6 +26,8 @@ export function MarketDataPage() {
       />
       <Tabs
         label="Données gérées"
+        value={tab}
+        onValueChange={selectTab}
         items={[
           { value: "instruments", label: "Instruments", content: <InstrumentsPanel /> },
           { value: "news", label: "Flux d'actualités", content: <NewsFeedsPanel /> },

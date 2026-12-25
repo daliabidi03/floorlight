@@ -87,7 +87,7 @@ describe("toutes mes analyses sur une liste (EXT-30)", () => {
     expect(failed).toMatchObject({
       type: "STRESS_TEST",
       status: "FAILED",
-      detail: "Scénario introuvable",
+      detail: "Scénario introuvable · Référence : j-failed",
     });
     expect(ENTRIES.find((entry) => entry.id === "j-done")).toBeUndefined();
     expect(ENTRIES.find((entry) => entry.id === "j-running")?.status).toBe("RUNNING");

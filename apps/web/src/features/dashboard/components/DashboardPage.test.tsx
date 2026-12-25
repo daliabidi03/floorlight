@@ -749,7 +749,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(within(glance).getByText("48 sur 7 jours, clients réels.")).toBeVisible();
     expect(within(glance).getByRole("link", { name: "Voir les sources" })).toHaveAttribute(
       "href",
-      "/admin/market-data",
+      "/admin/market-data?onglet=sources",
     );
     // Le nombre de sources à revoir reste visible ; leurs noms, souvent longs, derrière ⓘ
     // Le nombre n'apparaît qu'une fois la supervision et les sources lues (EXT-241, V-22)

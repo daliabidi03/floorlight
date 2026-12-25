@@ -339,7 +339,7 @@ export function LearnersPage() {
             />
           </div>
           <TogglePill
-            label="Démos et essais"
+            label="Inclure les démos et essais"
             isPressed={includeTrialAccounts}
             onChange={setIncludeTrialAccounts}
           />
