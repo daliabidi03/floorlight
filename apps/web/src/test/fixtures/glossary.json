@@ -3199,10 +3199,10 @@
       "example": "Une part d'un ETF sur un indice de 500 sociétés, à 100 USD, suit les 500 à la fois.",
       "category": "MARKETS",
       "lessonSlug": null,
-      "method": null,
-      "data": null,
-      "source": null,
-      "standard": null
+      "method": "Le prix d'une part suit la valeur du panier ; il change au fil des échanges en bourse.",
+      "data": "Le cours de la part et la composition du panier suivi.",
+      "source": "Définition rédigée pour Floorlight.",
+      "standard": "Directive 2009/65/CE sur les fonds collectifs (OPCVM) et orientations de l'ESMA sur les fonds cotés (ESMA/2014/937)."
     }
   ]
 }
