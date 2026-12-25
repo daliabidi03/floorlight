@@ -16,6 +16,7 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { WorkspaceHeader } from "@/shared/ui/WorkspaceHeader";
 
+import { closedWindowReason } from "../utils/trading-window";
 import { useOrders } from "../hooks/useOrders";
 import { OrderBookCard } from "./OrderBookCard";
 import { OrdersPanel } from "./OrdersPanel";
@@ -36,8 +37,13 @@ export function TradePage() {
   const catalogue = useInstrumentCatalogue();
   const { markets } = useMarketStatuses();
   const requestedPortfolio = searchParams.get("portfolioId");
+  // Sans choix dans l'adresse, un portefeuille qui accepte des ordres avant un concours terminé
+  const [openedAt] = useState(() => Date.now());
   const portfolio =
-    portfolios?.find((item) => item.id === requestedPortfolio) ?? portfolios?.[0] ?? null;
+    portfolios?.find((item) => item.id === requestedPortfolio) ??
+    portfolios?.find((item) => closedWindowReason(item, openedAt) === null) ??
+    portfolios?.[0] ??
+    null;
   const portfolioId = portfolio?.id ?? null;
   const { positions } = usePortfolioPositions(portfolioId);
   const orders = useOrders(portfolioId);

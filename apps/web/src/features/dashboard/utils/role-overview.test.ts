@@ -92,7 +92,10 @@ describe("la carte vedette du formateur", () => {
 
     expect(overview.main.value).toBe("3 sur 12");
     expect(overview.gauge?.share).toBe(0.5);
-    expect(overview.steps[0]).toMatchObject({ context: "Brahim", to: "/academy/learners" });
+    expect(overview.steps[0]).toMatchObject({
+      context: "Brahim",
+      to: "/academy/learners?filtre=difficulte",
+    });
   });
 
   it("dit une classe vide sans jauge, et une lecture des concours en échec", () => {

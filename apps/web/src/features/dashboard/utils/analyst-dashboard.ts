@@ -130,7 +130,7 @@ export function analystReadings(
       value: runs === null ? null : formatNumber(recent, 0),
       detail: runs === null ? "" : `${countOf(runs.length, "stress test", "stress tests")} en tout`,
       tone: "neutral",
-      action: { label: "Ouvrir Mes analyses", to: "/my-analyses?onglet=stress-tests" },
+      action: { label: "Ouvrir Mes analyses", to: "/my-analyses?type=STRESS_TEST&periode=30" },
     },
   ];
 }

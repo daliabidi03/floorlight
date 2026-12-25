@@ -12,9 +12,11 @@ import { SessionStateBadge } from "@/features/markets/components/SessionStateBad
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
 import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
+import { quoteFreshness } from "@/features/markets/utils/quote-freshness";
 import { instrumentKind } from "@/features/markets/utils/labels";
 import { formatAmount } from "@/shared/i18n/currencies";
 import { formatPlainNumber } from "@/shared/i18n/format";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import type {
   OrderPreviewResponse,
   OrderResponse,
@@ -160,8 +162,15 @@ export function OrderTicket({
   const instrument = tradable.find((item) => item.symbol === values.symbol);
   const market = markets.find((item) => item.code === instrument?.marketCode);
   const { quotes } = useLiveQuotes(instrument === undefined ? [] : [instrument.symbol]);
-  const platformSource = useMarketFeedStatus().status?.source;
+  const feed = useMarketFeedStatus().status;
+  const platformSource = feed?.source;
+  const timezone = usePreferencesStore((state) => state.timezone);
   const live = instrument === undefined ? undefined : quotes[instrument.symbol];
+  // Le délai du fournisseur, à côté du prix qui décide de l'ordre
+  const delayNote =
+    instrument === undefined || live === undefined
+      ? ""
+      : quoteFreshness(instrument, live.quote, feed?.realDelayed, timezone).short;
   const held = positions.find((position) => position.symbol === values.symbol)?.quantity ?? "0";
   const portfolio = portfolios.find((item) => item.id === values.portfolioId);
   const problems = instrument === undefined ? {} : orderProblems(values, instrument);
@@ -172,7 +181,10 @@ export function OrderTicket({
     closedReason ??
     (instrument !== undefined && values.quantity === "" ? "Indiquez une quantité." : null);
   const isComplete =
-    instrument !== undefined && portfolio !== undefined && Object.keys(problems).length === 0;
+    closedReason === null &&
+    instrument !== undefined &&
+    portfolio !== undefined &&
+    Object.keys(problems).length === 0;
   const requestText = isComplete ? JSON.stringify(toRequest(values)) : "";
   const currentEstimate = estimate?.request === requestText ? estimate : null;
   const risk = usePreTradeCheck(isComplete ? riskRequest(values) : null);
@@ -353,6 +365,7 @@ export function OrderTicket({
                         provider={instrument.quoteProvider}
                         platformSource={platformSource}
                       />
+                      {delayNote !== "" && <span className="text-text-muted"> · {delayNote}</span>}
                     </>
                   )}
                 </span>
@@ -419,7 +432,7 @@ export function OrderTicket({
           )}
           {/* Le feu de risque juste après la quantité, avant les champs facultatifs : visible sans
           faire défiler le ticket à 1 440 × 900, au-dessus du pied fixe (AUD-31) */}
-          {isBlank ? (
+          {closedReason !== null ? null : isBlank ? (
             <div className="flex items-center gap-3 rounded-field bg-surface-2 px-3 py-2.5">
               {/* La place du feu est visible avant l'ordre, éteinte tant que rien n'est mesuré */}
               <span aria-hidden="true" className="flex shrink-0 gap-1">
