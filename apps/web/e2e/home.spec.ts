@@ -115,7 +115,7 @@ test.describe("page d'accueil scroll-chorégraphiée", () => {
     // Le seul bouton plein porte la couleur de l'action, comme partout (EXT-244)
     await expect(hero.getByRole("link", { name: "Commencer gratuitement" })).toHaveCSS(
       "background-color",
-      /rgb\((0, 122, 87|101, 222, 178)\)/,
+      /rgb\((10, 27, 51|247, 244, 236)\)/,
     );
     // La recherche d'actif n'est pas sur les pages publiques (elle reste dans l'application)
     await expect(page.getByRole("combobox", { name: /Rechercher/ })).toHaveCount(0);

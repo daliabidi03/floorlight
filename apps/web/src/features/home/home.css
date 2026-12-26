@@ -718,7 +718,7 @@ html[data-space="public"] .d-markets em {
    3:1 (grand texte, WCAG 1.4.3) */
 html[data-choreography] .d-statement--lit .d-word {
   --lit: clamp(0, (var(--v, 1) - 0.18) / 0.3 * (var(--n) + 2) - var(--i), 1);
-  color: color-mix(in srgb, currentcolor calc(var(--lit) * 100%), #7d869a);
+  color: color-mix(in srgb, currentcolor calc(var(--lit) * 100%), #6b748a);
 }
 
 .d-columns {
