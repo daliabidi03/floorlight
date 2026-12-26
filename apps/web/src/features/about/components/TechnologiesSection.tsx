@@ -68,11 +68,10 @@ export function TechnologiesSection() {
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <div className="flex flex-col gap-3">
           <h3 className="font-semibold">Chaque fusion vérifiée</h3>
-          {/* La vérité sur la chaîne (ADR-032, EXT-241 V-09) : les minutes de l'intégration continue
-          sont épuisées, la même vérification tourne en local avant chaque fusion */}
+          {/* La vérité sur la chaîne (ADR-032) : la même phrase que les fichiers de .github/workflows */}
           <p className="text-sm text-text-muted">
-            L'intégration continue en ligne est suspendue depuis le 05/11/2026 : avant chaque
-            fusion, toute la vérification tourne sur la machine du projet.
+            L'intégration continue tourne sur GitHub Actions : chaque changement proposé y est
+            vérifié avant la fusion.
           </p>
           <QualityChecks />
         </div>
