@@ -468,8 +468,8 @@
 
   .home-closing {
     background:
-      radial-gradient(70% 90% at 82% 10%, #0a8a63, transparent 70%),
-      linear-gradient(150deg, #004a35, #006b4c);
+      radial-gradient(70% 90% at 82% 10%, #24477f, transparent 70%),
+      linear-gradient(150deg, #0a1b33, #14305c);
   }
 
   /* Un panneau posé sur la planète : une carte pleine, au filet d'un pixel (EXT-89) */
@@ -571,36 +571,36 @@
       0 6px 20px color-mix(in srgb, var(--text) 5%, transparent);
   }
 
-  /* La carte vedette d'un écran (une seule) : vert profond, textes clairs ; elle attire l'œil sur le
+  /* La carte vedette d'un écran (une seule) : bleu marine, textes clairs ; elle attire l'œil sur le
      chiffre qui compte. Les tokens changent pour tout ce qu'elle contient */
   .hero-panel {
     --text: #ffffff;
-    --text-muted: #d5efe4;
-    --text-faint: #d5efe4;
-    --surface-1: #00523b;
-    --surface-2: #00523b;
-    --border: #2f8268;
-    --hairline: #2f8268;
-    --field-border: #8fcfb4;
-    --accent: #b6f5d8;
-    --button-primary: #ffffff;
-    --button-primary-text: #004d37;
+    --text-muted: #c6d2e6;
+    --text-faint: #c6d2e6;
+    --surface-1: #16294a;
+    --surface-2: #16294a;
+    --border: #34496f;
+    --hairline: #34496f;
+    --field-border: #93a3c4;
+    --accent: #e3c27e;
+    --button-primary: #f7f4ec;
+    --button-primary-text: #0a1b33;
     --warning: #ffd382;
-    --accent-text: #d3f8e7;
+    --accent-text: #f0d9a8;
     --gain: #8df0c2;
     --gain-text: #b6f5d8;
     --loss: #ffb3ba;
     --loss-text: #ffd5d8;
     --warning-text: #ffe2ad;
     --info-text: #d4e9ff;
-    --ray-equity: #b6f5d8;
+    --ray-equity: #c9d6f2;
     --ray-bond: #9ed0ff;
     --ray-commodity: #ffd382;
     --ray-forex: #ffb6e4;
     color: var(--text);
     border-color: transparent;
-    background: linear-gradient(135deg, #004d37 0%, #006a4c 62%, #007a57 100%);
-    box-shadow: 0 10px 28px color-mix(in srgb, #004d37 26%, transparent);
+    background: linear-gradient(135deg, #0a1b33 0%, #14305c 62%, #1f3f73 100%);
+    box-shadow: 0 10px 28px color-mix(in srgb, #0a1b33 26%, transparent);
   }
 
   /* Barre latérale et barres du haut : pleines */

@@ -22,8 +22,8 @@ Le nom **Floorlight** (« la lumière du *trading floor* ») porte le concept : 
 
 | Espace | Thème | Registre |
 |---|---|---|
-| **Partie publique** (accueil, Découvrir, Marchés et Places pour un visiteur, Apprendre, Sources, À propos, Design, connexion et inscription) | clair, fixe | « Didone » de l'accueil (ADR-063) : Bodoni Moda pour tout, plâtre, papiers, encre presque noire, or pour le texte d'accent, filets fins, aucun arrondi, aucune ombre, aucun dégradé |
-| **Application** (tout ce qui suit la connexion) | clair, fixe (ADR-114) | fond blanc à peine vert, cartes blanches, vert pour l'action, une carte vedette verte par écran au plus, titres et texte en Atkinson Hyperlegible ; le cadre complet est celui du tableau de bord (EXT-89) |
+| **Partie publique** (accueil, Découvrir, Marchés et Places pour un visiteur, Apprendre, Sources, À propos, Design, connexion et inscription) | clair, fixe | « Didone » de l'accueil (ADR-063) : Bodoni Moda pour tout, fond crème, bleu marine, or en petite touche (palette du flyer, voir la dernière section), filets fins, aucun arrondi, aucune ombre, aucun dégradé |
+| **Application** (tout ce qui suit la connexion) | clair, fixe (ADR-114) | fond crème, cartes blanches, bleu marine pour l'action, une carte vedette marine par écran au plus, titres et texte en Atkinson Hyperlegible ; le cadre complet est celui du tableau de bord (EXT-89) |
 
 - **Aucun bouton de thème** (EXT-88) : `public/space-init.js` pose `data-space` et `data-theme` sur `<html>` avant le premier affichage ; le cadre de la page le confirme.
 - Les deux espaces partagent le logo, l'or et la police des titres.
@@ -626,3 +626,17 @@ Cette partie prime sur toutes les précédentes.
 - **Accueil** : du jour à la nuit, quatre étages épinglés (ADR-116). La promesse sur une vidéo, puis une capture de l'application, sans cours de fournisseur. Version finale validée le 24/12/2026.
 - **Texte** : chaque information une seule fois ; le détail dans un volet fermé ; libellés de trois mots au plus, phrases de quinze mots au plus.
 - **Proportions** : barre latérale 216 px ; pas de cadre vide, de carte étirée ni de défilement dans un panneau de saisie ; un montant ne se coupe jamais.
+
+## Palette du flyer (EXT-254, 26/12/2026)
+
+Le site, le flyer et la présentation partagent les mêmes couleurs ; elles remplacent le vert de l'ADR-114. Valeurs dans `tokens.css`, `terminal.css` et `didone.css`, contrastes vérifiés par les tests de tokens.
+
+| Rôle | Couleur |
+|---|---|
+| Fond | crème `#F7F4EC` |
+| Cartes | blanc `#FFFFFF` |
+| Texte, titres, bouton principal | bleu marine `#0A1B33` |
+| Accent (action, élément actif) | bleu `#1F3F73` |
+| Petite touche | or `#D9B46A` sur fond marine ; `#76590F` quand il écrit sur fond clair |
+
+Le vert et le rouge ne disent plus que le gain, la perte et le risque. Les logos ne changent pas.

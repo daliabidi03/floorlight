@@ -156,20 +156,20 @@ html[data-space="public"] .d-hero em {
 
 /* Le bouton de l'action, posé sur une image sombre : la même couleur, en clair */
 .d-button--bright {
-  background: #65deb2;
-  color: #06281d;
+  background: #f7f4ec;
+  color: #0a1b33;
   font-weight: 700;
 }
 
 .d-button--bright:hover {
-  background: #8bebc8;
+  background: #ffffff;
 }
 
 .d-hero__notes {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
-  color: #d5efe4;
+  color: #dbe3f2;
   font-size: 0.9375rem;
 }
 
@@ -647,7 +647,7 @@ html[data-space="public"] .d-markets em {
   content: "";
   position: absolute;
   inset: 0 0 45%;
-  background: linear-gradient(to bottom, #f5fafb 35%, transparent);
+  background: linear-gradient(to bottom, #f7f9fc 35%, transparent);
 }
 
 .d-tunisia__title {
@@ -718,7 +718,7 @@ html[data-space="public"] .d-markets em {
    3:1 (grand texte, WCAG 1.4.3) */
 html[data-choreography] .d-statement--lit .d-word {
   --lit: clamp(0, (var(--v, 1) - 0.18) / 0.3 * (var(--n) + 2) - var(--i), 1);
-  color: color-mix(in srgb, currentcolor calc(var(--lit) * 100%), #6f8a7e);
+  color: color-mix(in srgb, currentcolor calc(var(--lit) * 100%), #7d869a);
 }
 
 .d-columns {
