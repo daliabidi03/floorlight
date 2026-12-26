@@ -29,7 +29,7 @@ export function instructorReadings(
             ? "Personne n'est en difficulté."
             : struggling.map((learner) => learner.displayName).join(", "),
       tone: struggling.length > 0 ? "warning" : "neutral",
-      action: LEARNERS,
+      action: { ...LEARNERS, to: "/academy/learners?filtre=difficulte" },
     },
     {
       key: "course",
@@ -51,7 +51,7 @@ export function instructorReadings(
           : `${formatNumber(overview.activeLearnerCount, 0)}/${formatNumber(overview.learnerCount, 0)}`,
       detail: overview === null ? "" : `Ces ${String(overview.activeWindowDays)} derniers jours`,
       tone: "neutral",
-      action: LEARNERS,
+      action: { ...LEARNERS, to: "/academy/learners?filtre=actifs" },
     },
     {
       key: "competitions",

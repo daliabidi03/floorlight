@@ -165,6 +165,11 @@ function ClassroomFigure({
   );
 }
 
+const ACTIVITY_OF_PARAMETER: Partial<Record<string, ActivityFilter>> = {
+  actifs: "ACTIVE",
+  difficulte: "STRUGGLING",
+};
+
 /**
  * Suivi des apprenants (ADR-027 D5, EXT-239 § 7, permission learner_progress:read) : en tête,
  * le nombre d'apprenants et l'export CSV des lignes affichées ; une rangée compacte des
@@ -190,7 +195,10 @@ export function LearnersPage() {
   const { learners, error, retry } = useLearners(includeTrialAccounts);
   const overview = useClassroomOverview(includeTrialAccounts);
   const [query, setQuery] = useState("");
-  const [activity, setActivity] = useState<ActivityFilter>("ALL");
+  // Un raccourci du tableau de bord ouvre la liste déjà filtrée (« ?filtre= »)
+  const [activity, setActivity] = useState<ActivityFilter>(
+    () => ACTIVITY_OF_PARAMETER[params.get("filtre") ?? ""] ?? "ALL",
+  );
   const [now] = useState(() => new Date());
   // La fenêtre d'activité vient de core-api : sans elle, ni filtre ni étiquette d'activité
   const windowDays = overview.overview?.activeWindowDays ?? null;

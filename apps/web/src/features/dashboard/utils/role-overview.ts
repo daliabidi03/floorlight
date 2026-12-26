@@ -244,7 +244,7 @@ export function instructorOverview(
         : {
             title: `Accompagner ${countOf(struggling.length, "apprenant", "apprenants")}`,
             context: struggling.map((learner) => learner.displayName).join(", "),
-            to: "/academy/learners",
+            to: "/academy/learners?filtre=difficulte",
           },
       {
         title: "Créer un concours",

@@ -11,6 +11,11 @@ Exception explicite (`ACCOUNTS_WITHOUT_MAIL`, désactivée par défaut, ADR-120)
 utilisable sans e-mail et lien d'invitation montré à l'administrateur. Tests ciblés verts ; suite
 complète laissée à GitHub.
 
+## 25/12/2026 — EXT-253, suite de l'audit
+
+- Ticket : délai du fournisseur à côté du prix, un concours terminé n'est plus présélectionné. Raccourcis des tableaux de bord sur la vue filtrée. Leçon VaR : formule de l'Expected Shortfall (V110).
+- Vérifié sur le Mac : 174 tests web ciblés, types, lint, format.
+
 ## 25/12/2026 — EXT-252, audit avant le jury
 
 - Constats d'un audit externe vérifiés sur le code, puis corrigés : ticket d'ordre, liens vers un onglet, résumé Admin, leçon VaR (migration V109, le fichier chargé par V40 ne change pas), messages précisés.

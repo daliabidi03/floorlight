@@ -199,7 +199,7 @@ export function InstructorDashboard() {
         <GlanceTile
           module="/academy/learners"
           label="Apprenants actifs"
-          to="/academy/learners"
+          to="/academy/learners?filtre=actifs"
           value={
             overview === null
               ? dashboard.overviewError === null
@@ -233,7 +233,7 @@ export function InstructorDashboard() {
         <GlanceTile
           module="/academy/learners"
           label="En difficulté"
-          to="/academy/learners"
+          to="/academy/learners?filtre=difficulte"
           value={
             overview === null
               ? dashboard.overviewError === null
