@@ -1,9 +1,10 @@
 /** Licences des bibliothèques et polices affichées dans l'interface (ADR-001 : notice TradingView). */
-const ATTRIBUTIONS = [
+const ATTRIBUTIONS: { name: string; licence: string; notice: string; url?: string }[] = [
   {
     name: "TradingView Lightweight Charts™",
     licence: "Apache-2.0",
-    notice: "Copyright (c) 2025 TradingView, Inc. — https://www.tradingview.com/",
+    notice: "Copyright (c) 2025 TradingView, Inc.",
+    url: "https://www.tradingview.com/",
   },
   { name: "Apache ECharts", licence: "Apache-2.0", notice: "The Apache Software Foundation" },
   { name: "Radix UI", licence: "MIT", notice: "WorkOS" },
@@ -44,12 +45,25 @@ export function LibraryAttributions() {
         Licences et mentions des bibliothèques
       </h3>
       <ul className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-        {ATTRIBUTIONS.map(({ name, licence, notice }) => (
+        {ATTRIBUTIONS.map(({ name, licence, notice, url }) => (
           <li key={name}>
             <p className="font-medium">{name}</p>
             <p className="text-text-muted">
               Licence {licence}
               {notice !== "" && ` — ${notice}`}
+              {url !== undefined && (
+                <>
+                  {" "}
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="break-all text-accent-text underline"
+                  >
+                    {url}
+                  </a>
+                </>
+              )}
             </p>
           </li>
         ))}

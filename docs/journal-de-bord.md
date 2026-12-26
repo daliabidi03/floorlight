@@ -10,6 +10,7 @@
 - Accueil : nouvelle capture « Passer un ordre » (nouvelles couleurs, tour du capital), sous un nom neuf (`-v2`) : le navigateur garde `/media/` sept jours. Zoom des étapes recalé.
 - « À propos » ne dit plus que l'intégration continue est suspendue depuis le 05/11/2026 : elle tourne de nouveau sur GitHub Actions.
 - « Découvrir » : « concours ouverts (sur invitation) » devient « concours publics ou privés ».
+- Le logo TradingView est retiré des trois graphiques (à la demande) ; la mention et le lien exigés par la licence sont sur « Sources » (ADR-001).
 - Vérifié dans Chromium à 1 440 et 390 px (hors connexion et 4 rôles). Non vérifié : Safari (WebKit).
 
 ## 26/12/2026 — EXT-255, la tour du capital
