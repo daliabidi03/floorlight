@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { formatMoney, formatRate } from "@/shared/i18n/format";
 import type { RiskPreviewResponseLight } from "@/shared/lib/api/generated/core-api";
+import { CapitalTower } from "@/shared/ui/CapitalTower";
 import { DataBadge } from "@/shared/ui/DataBadge";
 
 import { useChapterVisibility } from "../hooks/useChapterVisibility";
@@ -10,7 +11,6 @@ import { DEFAULT_ANNUAL_VOLATILITY, DEMO_CURRENCY, DEMO_PRICE } from "../utils/d
 import { RISK_FIRST_LEDE, RISK_FIRST_TITLE, RISK_QUANTITIES } from "../utils/home-content";
 import { revealProps } from "../utils/reveal";
 import { BandRule } from "./BandRule";
-import { RiskLamp } from "./RiskLamp";
 import { Words } from "./Words";
 
 const NOT_KNOWN = "—";
@@ -33,6 +33,8 @@ export function RiskFirstBand() {
     DEFAULT_ANNUAL_VOLATILITY,
     isNear,
   );
+  const limit =
+    preview?.positionBlockingThreshold == null ? null : Number(preview.positionBlockingThreshold);
   return (
     <section ref={ref} aria-labelledby="home-risk" className="d-band d-band--paper">
       <div className="d-band__inner">
@@ -65,7 +67,13 @@ export function RiskFirstBand() {
               ))}
             </div>
             <div className="d-risk__answer" aria-live="polite" aria-busy={isUpdating}>
-              {preview !== null && <RiskLamp light={preview.light} />}
+              <CapitalTower
+                before={0}
+                after={Number(preview?.positionWeight ?? 0)}
+                limit={limit}
+                light={preview?.light ?? null}
+                className="w-24 sm:w-32"
+              />
               <div>
                 <p className="d-risk__light">
                   {preview === null ? NOT_KNOWN : LIGHT_WORDS[preview.light]}
@@ -79,6 +87,10 @@ export function RiskFirstBand() {
                   {preview === null
                     ? NOT_KNOWN
                     : `95 % des jours, la perte reste sous ${formatMoney(preview.valueAtRisk, DEMO_CURRENCY)}.`}
+                </p>
+                <p className="d-risk__floors">
+                  Un étage = 10 % du capital.
+                  {limit !== null && ` Pointillés : limite de ${formatRate(limit, 0)}.`}
                 </p>
               </div>
             </div>

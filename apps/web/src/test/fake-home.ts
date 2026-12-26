@@ -42,6 +42,7 @@ export function fakeRiskPreview(overrides: Partial<RiskPreviewResponse> = {}): R
     dailyVolatility: "0.011968875",
     valueAtRisk: "196.87",
     varRatio: "0.001969",
+    positionBlockingThreshold: "0.60",
     score: 15,
     light: "GREEN",
     reasons: ["Action de démonstration : 10,0 % du portefeuille (avertissement au-delà de 40 %)."],

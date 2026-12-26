@@ -39,6 +39,15 @@
   --warning: #ff9f43;
   --info: #5aa9ff;
 
+  /* La tour du capital (EXT-255) : un bâtiment de nuit, les mêmes teintes dans les deux thèmes,
+     le trait de limite et les mots disant le reste */
+  --tower-wall: #0a1b33;
+  --tower-unlit: #243a63;
+  --tower-held: #e2bd74;
+  --tower-green: #34e3a0;
+  --tower-orange: #ff9f43;
+  --tower-red: #ff6079;
+
   --accent-text: var(--accent);
   --gain-text: var(--gain);
   --loss-text: var(--loss);

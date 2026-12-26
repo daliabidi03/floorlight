@@ -53,6 +53,7 @@ class RiskPreviewApiIntegrationTest {
         assertThat(body.get("valueAtRisk").asString()).isEqualTo("1036.16");
         assertThat(body.get("capital").asString()).isEqualTo("100000");
         assertThat(body.get("reasons")).isNotEmpty();
+        assertThat(body.get("positionBlockingThreshold").asString()).isEqualTo("0.60");
     }
 
     @Test

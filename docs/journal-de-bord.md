@@ -5,6 +5,14 @@
 
 ---
 
+## 26/12/2026 — EXT-255, la tour du capital
+
+Signature du site : un étage vaut 10 % du portefeuille. Sur « Passer un ordre », les étages disent la
+part de l'instrument avant et après l'ordre, avec la limite de blocage, à partir des chiffres du feu de
+risque ; sur l'accueil, elle remplace le feu tricolore de la bande d'essai (le composant reste sur « La
+salle de marché »). core-api ajoute `positionBlockingThreshold` à la démonstration publique du feu.
+Vérifié à l'œil à 1 440 et 390 px avec l'API simulée ; tests ciblés.
+
 ## 26/12/2026 — EXT-254, palette du flyer sur tout le site
 
 - Crème, bleu marine et or remplacent le vert dans les tokens ; la capture produit de l'accueil est refaite.

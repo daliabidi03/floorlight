@@ -6,7 +6,9 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.List;
+import tn.esprit.floorlight.risk.domain.DefaultRiskLimits;
 import tn.esprit.floorlight.risk.domain.RiskLight;
+import tn.esprit.floorlight.risk.domain.RiskLimitKind;
 import tn.esprit.floorlight.risk.domain.RiskPreview;
 
 /** Contrat de la démonstration publique du feu de risque (page d'accueil, ADR-015 D3). */
@@ -60,7 +62,20 @@ final class RiskPreviewContracts {
             RiskLight light,
 
             @Schema(description = "Les limites les plus sollicitées, en langage simple")
-            List<String> reasons) {
+            List<String> reasons,
+
+            @Schema(
+                    description =
+                            "Seuil de blocage d'une seule position, en part du portefeuille (limite de la plateforme)",
+                    example = "0.60")
+            String positionBlockingThreshold) {
+
+        private static String platformBlockingThreshold() {
+            return DefaultRiskLimits.levelsFor(DefaultRiskLimits.RULES, RiskLimitKind.MAX_POSITION_WEIGHT, "")
+                    .blockingThreshold()
+                    .orElseThrow()
+                    .toPlainString();
+        }
 
         static RiskPreviewResponse from(RiskPreview preview) {
             return new RiskPreviewResponse(
@@ -73,7 +88,8 @@ final class RiskPreviewContracts {
                     preview.varRatio().toPlainString(),
                     preview.light().score(),
                     preview.light().light(),
-                    preview.light().reasons());
+                    preview.light().reasons(),
+                    platformBlockingThreshold());
         }
     }
 }

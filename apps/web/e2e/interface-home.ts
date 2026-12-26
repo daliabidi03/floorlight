@@ -32,6 +32,7 @@ export const INTERFACE_RISK_PREVIEW = {
   varRatio: "0.001969",
   score: 15,
   light: "GREEN",
+  positionBlockingThreshold: "0.60",
   reasons: ["Action de démonstration : 10,0 % du portefeuille (avertissement au-delà de 40 %)."],
 };
 

@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDown, Clock } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
+import { createPortal } from "react-dom";
 
 import { portfolioOptionLabel } from "@/features/portfolios/utils/portfolio-label";
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
@@ -62,7 +63,9 @@ import { ProtectionFields } from "./ProtectionFields";
 import { withChartPrice } from "../utils/chart-order";
 import { closedWindowReason } from "../utils/trading-window";
 import { RiskLight } from "./RiskLight";
+import { TradeTower } from "./TradeTower";
 import { TradingGuideModal } from "./TradingGuideModal";
+import { normalizeDecimalInput } from "@/shared/i18n/decimal-input";
 
 /** Attente après la dernière frappe avant d'estimer l'ordre : pas un appel par touche. */
 const PREVIEW_DELAY_MS = 400;
@@ -83,6 +86,8 @@ interface OrderTicketProps {
   onSymbolChange: (symbol: string) => void;
   /** Cours cliqué sur le graphique (EXT-244) ; `count` distingue deux clics au même cours. */
   pricePick: { price: string; count: number } | null;
+  /** Grand écran : la place de la tour à côté du ticket. Sans elle, la tour est dans le ticket. */
+  towerSlot: HTMLElement | null;
 }
 
 /** Panneau de résultat du ticket : du verre clair, et non un champ grisé qui paraît désactivé. */
@@ -130,6 +135,7 @@ export function OrderTicket({
   onPortfolioChange,
   onSymbolChange,
   pricePick,
+  towerSlot,
 }: OrderTicketProps) {
   const titleId = useId();
   const reasonId = useId();
@@ -256,6 +262,26 @@ export function OrderTicket({
     !risk.isLoading &&
     requestText === "" &&
     currentEstimate === null;
+
+  const tower = instrument !== undefined && (
+    <section
+      aria-label="Tour du capital"
+      className={towerSlot === null ? RESULT_PANEL : "rounded-card surface-glass border p-5"}
+    >
+      <h3 className="mb-2 text-sm font-medium text-text-muted">Votre capital, étage par étage</h3>
+      <TradeTower
+        check={risk.check}
+        isLoading={risk.isLoading}
+        hasProblem={risk.problem !== null}
+        symbol={instrument.symbol}
+        held={held}
+        soldQuantity={
+          values.side === "SELL" ? Number(normalizeDecimalInput(values.quantity)) : null
+        }
+        closedReason={closedReason}
+      />
+    </section>
+  );
 
   // Un seuil saisi reste visible : il compte dans l'ordre et peut porter une erreur
   const hasProtection =
@@ -430,6 +456,7 @@ export function OrderTicket({
               {...form.register("limitPrice")}
             />
           )}
+          {towerSlot === null ? tower : createPortal(tower, towerSlot)}
           {/* Le feu de risque juste après la quantité, avant les champs facultatifs : visible sans
           faire défiler le ticket à 1 440 × 900, au-dessus du pied fixe (AUD-31) */}
           {closedReason !== null ? null : isBlank ? (
