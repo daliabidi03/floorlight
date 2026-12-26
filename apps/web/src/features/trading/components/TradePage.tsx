@@ -9,6 +9,7 @@ import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
 import { usePortfolioPositions, usePortfolios } from "@/features/portfolios/hooks/usePortfolios";
 import { portfolioName } from "@/features/portfolios/utils/portfolio-label";
 import { toProblem } from "@/shared/lib/api/problem";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -81,6 +82,10 @@ export function TradePage() {
     );
     setPicked((current) => ({ symbol: next, count: (current?.count ?? 0) + 1 }));
   };
+
+  // Sur deux colonnes, la tour se tient à côté du ticket, en tête de l'analyse
+  const isWide = useMediaQuery("(min-width: 80rem)");
+  const [towerSlot, setTowerSlot] = useState<HTMLDivElement | null>(null);
 
   const ordersPanel = portfolio !== null && (
     <OrdersPanel
@@ -168,6 +173,7 @@ export function TradePage() {
                   });
                 }}
                 pricePick={pricePick}
+                towerSlot={towerSlot}
                 onSymbolChange={(next) => {
                   setPricePick(null);
                   setSearchParams(
@@ -195,6 +201,7 @@ export function TradePage() {
                 </>
               ) : (
                 <>
+                  {isWide && <div ref={setTowerSlot} className="empty:hidden" />}
                   <TradeChartPanel
                     symbol={symbol}
                     orders={orders.orders}

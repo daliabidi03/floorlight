@@ -808,6 +808,11 @@ html[data-choreography] .d-statement--lit .d-word {
   margin-top: 1rem;
 }
 
+.d-risk__floors {
+  color: var(--d-ink-muted);
+  font-size: 0.875rem;
+}
+
 .d-risk__light {
   font-size: 1.75rem;
   font-weight: 700;
