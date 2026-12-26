@@ -2,7 +2,7 @@
  * Design tokens de Floorlight — valeurs exactes de docs/02-design-et-ux.md §3.
  * Deux espaces, chacun son thème fixe (EXT-88, ADR-064) : <html data-space="app" data-theme="dark">
  * pour l'application connectée, <html data-space="public" data-theme="light"> pour la partie
- * publique, dans le registre de l'accueil (plâtre, encre, or). Aucun choix de thème. Une seule palette gain / perte : la couleur n'est
+ * publique, dans le registre du flyer (crème, bleu marine, or). Aucun choix de thème. Une seule palette gain / perte : la couleur n'est
  * jamais le seul signal (flèches ▲ ▼ et signes + / −, NFR-02).
  *
  * Les variables --*-text sont les teintes à utiliser quand une couleur sémantique colore du TEXTE.
@@ -17,23 +17,23 @@
   color-scheme: dark;
 
   /* L'application : un fond presque noir, des cartes à peine plus claires, un seul accent doré */
-  --bg: #0a0a0b;
-  --surface-1: #131315;
-  --surface-2: #1c1c1f;
-  --border: #2a2a2e;
+  --bg: #081529;
+  --surface-1: #0c1c36;
+  --surface-2: #112240;
+  --border: #2a3f68;
   /* Le bord d'un champ : 3:1 sur la surface, un champ se reconnaît sans son libellé (WCAG 1.4.11) */
-  --field-border: #75736d;
-  --text: #f4f2ec;
-  --text-muted: #a8a69e;
-  --accent: #e3bd76;
-  --accent-contrast: #0a0a0b;
+  --field-border: #8391b0;
+  --text: #f7f4ec;
+  --text-muted: #b4c0d8;
+  --accent: #d9b46a;
+  --accent-contrast: #0a1b33;
   /* La pilule claire de l'entrée active et du bouton principal : un ivoire sourd, qui ne prend pas
      la première place au contenu (critique du lot 2) */
   --pill-active: #dedad0;
-  --pill-active-text: #0a0a0b;
+  --pill-active-text: #0a1b33;
   /* Le bouton principal de l'application : ivoire, en pilule (EXT-89) */
-  --button-primary: #f4f2ec;
-  --button-primary-text: #0a0a0b;
+  --button-primary: #f7f4ec;
+  --button-primary-text: #0a1b33;
   --gain: #34e3a0;
   --loss: #ff6079;
   --warning: #ff9f43;
@@ -77,8 +77,8 @@
   --night-indigo: #17134a;
   --night-petrol: #0a2436;
   --night-plum: #260f3e;
-  --gold: #f3dcae;
-  --gold-strong: #e3bd76;
+  --gold: #f0d9a8;
+  --gold-strong: #d9b46a;
   --dawn: var(--night-1);
   --hairline: color-mix(in srgb, var(--text) 14%, transparent);
   --section-tint-1: color-mix(in srgb, var(--night-indigo) 55%, transparent);
@@ -113,18 +113,18 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* La partie publique (audit du 23/12/2026) : la même que l'application connectée depuis
-     le 24/12/2026, un blanc à peine vert, des surfaces blanches ; le vert porte l'action */
-  --bg: #f3f7f5;
+  /* La palette du flyer et de la présentation (26/12/2026), partagée avec l'application : fond
+     crème, surfaces blanches ; le bleu marine porte l'action, l'or reste une petite touche */
+  --bg: #f7f4ec;
   --surface-1: #ffffff;
-  --surface-2: #e9f1ed;
-  --border: #d3dfd9;
-  --field-border: #75907f;
-  --text: #10221c;
-  --text-muted: #4a5f56;
-  --accent: #00704f;
+  --surface-2: #efeadd;
+  --border: #d6d0c2;
+  --field-border: #837d6c;
+  --text: #0a1b33;
+  --text-muted: #47536a;
+  --accent: #1f3f73;
   --accent-contrast: #ffffff;
-  --button-primary: #007a57;
+  --button-primary: #0a1b33;
   --button-primary-text: #ffffff;
   --gain: #00694d;
   --loss: #a1273c;
@@ -132,44 +132,44 @@
   --info: #235982;
 
   /* Assombries pour le texte : 4,5:1 au moins sur le plâtre et sur les deux papiers */
-  --accent-text: #006548;
+  --accent-text: #1d4f91;
   --gain-text: #00694d;
   --loss-text: #a1273c;
   --warning-text: #8f4c0c;
   --info-text: #235982;
 
   --planet-ocean: #ffffff;
-  --planet-land: #bcd9cb;
+  --planet-land: #d9d0b8;
   --planet-night: color-mix(in oklab, var(--text) 7%, transparent);
 
-  --globe-ocean: #ecebff;
-  --globe-ocean-night: #cfcdf3;
-  --globe-land: #5b3df5;
-  --globe-land-night: #3a2aa8;
-  --globe-rim: #a99cff;
-  --globe-city: #ff3d9a;
+  --globe-ocean: #e9edf6;
+  --globe-ocean-night: #c8d1e4;
+  --globe-land: #1f3f73;
+  --globe-land-night: #0a1b33;
+  --globe-rim: #d9b46a;
+  --globe-city: #d9b46a;
   --globe-city-closed: #6b7280;
-  --globe-arc: #0a84d8;
+  --globe-arc: #1d4f91;
 
-  --ray-equity: #5b3df5;
+  --ray-equity: #1f3f73;
   --ray-bond: #0a84d8;
   --ray-commodity: #c98300;
   --ray-forex: #d4238f;
   --ray-cash: #77758f;
-  --beam: #10221c;
+  --beam: #0a1b33;
 
   --night-0: #05040c;
   --night-1: #0b0a1e;
   --night-indigo: #17134a;
   --night-petrol: #0a2436;
   --night-plum: #260f3e;
-  /* La signature de la partie publique, en vert ; elle colore aussi du petit texte (4,5:1 au moins) */
-  --gold: #006548;
-  --gold-strong: #00523b;
-  --dawn: #b7aef0;
+  /* La signature de la partie publique, en or foncé ; elle colore aussi du petit texte (4,5:1 au moins) */
+  --gold: #76590f;
+  --gold-strong: #5f4709;
+  --dawn: #e6d3a3;
   --hairline: color-mix(in srgb, var(--text) 12%, transparent);
-  --section-tint-1: color-mix(in srgb, #d5f0e3 70%, transparent);
-  --section-tint-2: color-mix(in srgb, #d5f0e3 70%, transparent);
+  --section-tint-1: color-mix(in srgb, #efe6cd 70%, transparent);
+  --section-tint-2: color-mix(in srgb, #efe6cd 70%, transparent);
   --section-tint-3: color-mix(in srgb, #d8ecf6 60%, transparent);
 
   --grid-line: color-mix(in oklab, var(--border) 70%, transparent);

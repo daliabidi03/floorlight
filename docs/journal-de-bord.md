@@ -5,6 +5,11 @@
 
 ---
 
+## 26/12/2026 — EXT-254, palette du flyer sur tout le site
+
+- Crème, bleu marine et or remplacent le vert dans les tokens ; la capture produit de l'accueil est refaite.
+- Gain, perte et risque gardent le vert, le rouge et l'orange. Logos, textes et mise en page inchangés.
+
 ## 24/12/2026 — SEC-01, comptes sur un site sans messagerie
 
 Exception explicite (`ACCOUNTS_WITHOUT_MAIL`, désactivée par défaut, ADR-120) : inscription Trader

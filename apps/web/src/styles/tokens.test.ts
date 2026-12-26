@@ -53,14 +53,14 @@ const CHART_TOKENS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--cha
 describe("tokens de docs/02 §3 (EXT-88)", () => {
   it("l'application : presque noir, cartes à peine plus claires, un seul accent doré", () => {
     expect(dark).toMatchObject({
-      "--bg": "#0a0a0b",
-      "--surface-1": "#131315",
-      "--surface-2": "#1c1c1f",
-      "--border": "#2a2a2e",
-      "--text": "#f4f2ec",
-      "--text-muted": "#a8a69e",
-      "--accent": "#e3bd76",
-      "--accent-contrast": "#0a0a0b",
+      "--bg": "#081529",
+      "--surface-1": "#0c1c36",
+      "--surface-2": "#112240",
+      "--border": "#2a3f68",
+      "--text": "#f7f4ec",
+      "--text-muted": "#b4c0d8",
+      "--accent": "#d9b46a",
+      "--accent-contrast": "#0a1b33",
       "--gain": "#34e3a0",
       "--loss": "#ff6079",
       "--warning": "#ff9f43",
@@ -68,15 +68,15 @@ describe("tokens de docs/02 §3 (EXT-88)", () => {
     });
   });
 
-  it("la partie publique : blanc à peine vert, surfaces blanches, vert pour l'action et l'accent", () => {
+  it("la partie publique : crème, surfaces blanches, bleu marine pour l'action et l'accent", () => {
     expect(light).toMatchObject({
-      "--bg": "#f3f7f5",
+      "--bg": "#f7f4ec",
       "--surface-1": "#ffffff",
-      "--surface-2": "#e9f1ed",
-      "--text": "#10221c",
-      "--text-muted": "#4a5f56",
-      "--accent": "#00704f",
-      "--accent-text": "#006548",
+      "--surface-2": "#efeadd",
+      "--text": "#0a1b33",
+      "--text-muted": "#47536a",
+      "--accent": "#1f3f73",
+      "--accent-text": "#1d4f91",
       "--gain": "#00694d",
       "--loss": "#a1273c",
       "--warning": "#c76a12",

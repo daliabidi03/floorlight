@@ -5,41 +5,41 @@
  * héritent. La partie publique ne monte jamais AppShell : aucune de ses règles ne change. Rien ici
  * n'est posé sur :root ni sur un style global partagé.
  *
- * Palette claire (demande du 24/12/2026) : fond #F3F7F5, surfaces blanches, vert vif #007A57 pour
- * l'action, bleu pour les liens, violet pour l'IA, laiton pour la signature. Les teintes `-text`
+ * Palette claire du flyer (26/12/2026) : fond crème, surfaces blanches, bleu marine pour l'action
+ * et les liens, violet pour l'IA, laiton pour la signature. Les teintes `-text`
  * écrivent ; les autres remplissent et tracent. Contrastes vérifiés par terminal-tokens.test.ts, sur
  * les quatre fonds et sur leurs fonds teintés.
  */
 [data-shell="terminal"] {
-  --bg: #f3f7f5;
+  --bg: #f7f4ec;
   --surface-sidebar: #ffffff;
   --surface-1: #ffffff;
-  --surface-2: #e9f1ed;
-  --border: #d3dfd9;
-  --field-border: #75907f;
-  --text: #10221c;
-  --text-muted: #465a52;
+  --surface-2: #efeadd;
+  --border: #d6d0c2;
+  --field-border: #837d6c;
+  --text: #0a1b33;
+  --text-muted: #47536a;
   --text-faint: #51655d;
-  /* Le vert marque l'action et l'élément actif ; un lien ou un texte d'accent est bleu */
-  --accent: #007a57;
+  /* Le bleu marine marque l'action ; l'élément actif se pose sur un fond doré pâle */
+  --accent: #1f3f73;
   --accent-contrast: #ffffff;
-  --accent-text: #175a94;
-  --pill-active: #d9f0e6;
-  --pill-active-text: #004d37;
-  --button-primary: #007a57;
+  --accent-text: #1d4f91;
+  --pill-active: #f2e7ca;
+  --pill-active-text: #0a1b33;
+  --button-primary: #0a1b33;
   --button-primary-text: #ffffff;
   --gain: #0a9a6a;
   --loss: #d8384d;
   --warning: #d98a12;
   --info: #2b7fc7;
   --ai: #7a58e0;
-  /* Les classes d'actifs suivent le vert de l'application ; les cinq se distinguent aussi par leur
+  /* Les classes d'actifs suivent le bleu marine de l'application ; les cinq se distinguent aussi par leur
      clarté, pour les daltoniens */
-  --ray-equity: #00704f;
+  --ray-equity: #1f3f73;
   --ray-bond: #3c9cd0;
   --ray-commodity: #b77900;
   --ray-forex: #7a2e5d;
-  --ray-cash: #8a9a92;
+  --ray-cash: #948e7e;
   /* Le laiton du logo : la signature éditoriale, jamais une action */
   --gold: #765617;
   --gold-strong: #6e5210;

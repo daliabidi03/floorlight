@@ -11,29 +11,29 @@
 /* --- Couleurs et polices --------------------------------------------------------------------- */
 
 html[data-space="public"] {
-  --d-ground: #f3f7f5;
+  --d-ground: #f7f4ec;
   --d-paper: #ffffff;
-  --d-paper-2: #e9f1ed;
+  --d-paper-2: #efeadd;
   /* Teinte claire tirée de l'accent du logo, pour les bandes (le rose de la référence est retiré) */
-  --d-band: #d9f1e5;
-  --d-ink: #10221c;
-  --d-ink-muted: #4a5f56;
+  --d-band: #efe8d6;
+  --d-ink: #0a1b33;
+  --d-ink-muted: #47536a;
   /* Bandeaux posés sur la photo : plus foncés que le texte gris, lisibles sur ses parties claires */
-  --d-strap: #1c332a;
-  --d-sage: #a9c4b7;
+  --d-strap: #16294a;
+  --d-sage: #b4c0d8;
   /* La dalle allumée du logo (--gold du thème clair) : 5,4:1 sur le plâtre, 4,7:1 sur la bande */
-  --d-accent: #006548;
+  --d-accent: #1f3f73;
   --d-on-accent: #ffffff;
   /* L'accent posé sur la photo : la nuance plus profonde du même or (--gold-strong), 3:1 au moins */
-  --d-accent-deep: #00523b;
+  --d-accent-deep: #0a1b33;
   --d-rule: color-mix(in oklab, var(--d-ink) 22%, transparent);
   /* Le troisième étage, presque noir dans les deux thèmes */
-  --d-night: #00402e;
+  --d-night: #0a1b33;
   --d-night-ink: #ffffff;
   /* Ligne éteinte : un gris qui garde 4,8:1 sur le presque noir (AA) */
-  --d-night-dim: #9cc7b5;
-  --d-night-accent: #b6f5d8;
-  --d-night-accent-dim: #8fcfb4;
+  --d-night-dim: #a9b6cf;
+  --d-night-accent: #e3c27e;
+  --d-night-accent-dim: #c9ae76;
   --d-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   background: var(--d-ground);
