@@ -240,6 +240,26 @@ def test_after_three_failures_the_last_real_price_stays_marked_as_interrupted() 
     assert "KO" not in later
 
 
+def test_the_interruption_is_lifted_when_the_provider_answers_the_same_price_again() -> None:
+    # Place fermée : après la panne, le fournisseur redonne exactement le même cours
+    feed = real_feed()
+    failures = [ProviderUnavailableError("panne")] * 3
+    provider = FakeProvider(KO_AT_10, *failures, KO_AT_10)
+    for second in (0, 4, 8, 12):
+        poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION + timedelta(seconds=second))
+        feed.tick(TUESDAY_SESSION + timedelta(seconds=second + 1))
+
+    back = TUESDAY_SESSION + timedelta(minutes=6)
+    poll_provider_once(feed, YAHOO, provider, back)
+    quotes = {q.symbol: q for q in feed.tick(back + timedelta(seconds=1))}
+    later = {q.symbol for q in feed.tick(back + timedelta(seconds=2))}
+
+    assert quotes["KO"].feed_interrupted_since is None
+    assert quotes["KO"].price == Decimal("91.18")
+    assert quotes["KO"].quoted_at == KO_AT_10.quoted_at
+    assert "KO" not in later
+
+
 def test_a_reached_quota_falls_back_at_once_and_the_provider_waits_15_minutes() -> None:
     feed = real_feed()
     provider = FakeProvider(ProviderQuotaError("429"))
