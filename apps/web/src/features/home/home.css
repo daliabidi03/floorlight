@@ -220,15 +220,15 @@ html[data-space="public"] .d-hero em {
 
 /* Le ticket, puis le feu de risque, puis le graphique avec ses badges « Simulé » */
 .d-stage--product[data-lit="1"] .d-product__capture {
-  transform: scale(2.2) translate(0, -24.5%);
+  transform: scale(2.3) translate(-0.2%, -17%);
 }
 
 .d-stage--product[data-lit="2"] .d-product__capture {
-  transform: scale(2.2) translate(0, -54.5%);
+  transform: scale(2.3) translate(-0.2%, -54.5%);
 }
 
 .d-stage--product[data-lit="3"] .d-product__capture {
-  transform: scale(1.76) translate(-42.6%, -15.5%);
+  transform: scale(1.76) translate(-40.3%, -43.2%);
 }
 
 .d-steps {

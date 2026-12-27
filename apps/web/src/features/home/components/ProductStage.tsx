@@ -5,7 +5,7 @@ import { Words } from "./Words";
  * Une capture du vrai ticket d'ordre, sur une valeur de Tunis simulée : aucun cours de fournisseur
  * n'est montré à un visiteur (docs/medias-accueil.md).
  */
-const CAPTURE = "/media/accueil/ordre-feu-de-risque";
+const CAPTURE = "/media/accueil/ordre-feu-de-risque-v2";
 const CAPTURE_WIDTHS = [800, 1440, 2288];
 
 /**

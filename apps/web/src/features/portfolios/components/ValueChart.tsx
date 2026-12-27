@@ -52,7 +52,7 @@ export function ValueChart({
           background: { type: ColorType.Solid, color: colors.background },
           textColor: colors.text,
           fontFamily: colors.font,
-          attributionLogo: true,
+          attributionLogo: false,
         },
         grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
         localization: {

@@ -1,5 +1,6 @@
 import {
   keyFigures,
+  plainName,
   ratioText,
   verdictOf,
   type Verdict,
@@ -37,6 +38,24 @@ export interface StressReading {
   solvencyThreshold: number | null;
   /** Les banques dont la solvabilité passe sous ce seuil, la plus basse d'abord. */
   belowSolvency: BankReading[];
+  /** Ce que veut dire la zone, en une phrase : sans elle, « zone rouge » se lit « banque fragile ». */
+  note: string | null;
+}
+
+/** La zone est la pire de tous les indicateurs ; le verdict ne regarde que les indicateurs clés. */
+function zoneNote(run: StressRunResponse, light: Zone, fragileCount: number): string | null {
+  if (fragileCount > 0) {
+    return countOf(fragileCount, "banque fragile", "banques fragiles");
+  }
+  if (light !== "RED") {
+    return null;
+  }
+  const red = run.banks.flatMap((bank) =>
+    bank.indicators.filter((path) => path.zones.includes("RED")).map(plainName),
+  );
+  return red.length === 0
+    ? null
+    : `À surveiller : ${[...new Set(red)].join(", ")}. Les banques tiennent.`;
 }
 
 export function stressReadingOf(
@@ -58,10 +77,12 @@ export function stressReadingOf(
       ZONE_ORDER.indexOf(bank.worstZone) > ZONE_ORDER.indexOf(worst) ? bank.worstZone : worst,
     "GREEN",
   );
+  const fragileCount = banks.filter((bank) => bank.verdict === "FRAGILE").length;
   return {
     light,
     banks,
-    fragileCount: banks.filter((bank) => bank.verdict === "FRAGILE").length,
+    fragileCount,
+    note: zoneNote(run, light, fragileCount),
     solvencyThreshold,
     belowSolvency:
       solvencyThreshold === null
@@ -101,7 +122,9 @@ export function analystReadings(
       detail:
         stress == null
           ? "Aucun stress test lancé."
-          : `${stress.run.scenarioName}, le ${formatDate(stress.run.computedAt)}`,
+          : [`${stress.run.scenarioName}, le ${formatDate(stress.run.computedAt)}`, reading?.note]
+              .filter(Boolean)
+              .join(" · "),
       tone: reading === null ? "neutral" : LIGHTS[reading.light].tone,
       action: result,
     },

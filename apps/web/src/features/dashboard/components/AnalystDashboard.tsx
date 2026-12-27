@@ -212,7 +212,11 @@ export function AnalystDashboard() {
           to={stress == null ? "/stress-testing" : resultsPath(stress.run.id)}
           value={isStressPending ? null : reading === null ? "—" : ZONES[reading.light].label}
           tone={reading === null ? "neutral" : LIGHT_TONES[reading.light]}
-          detail={stress == null ? "" : `« ${stress.run.scenarioName} »`}
+          detail={
+            stress == null
+              ? ""
+              : [`« ${stress.run.scenarioName} »`, reading?.note].filter(Boolean).join(" · ")
+          }
         />
       </section>
       {stressProblem !== null && (

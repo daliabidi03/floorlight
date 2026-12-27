@@ -94,8 +94,8 @@ function CandlesCanvas({
     const chart = createChart(element, {
       height: CHART_HEIGHT,
       autoSize: true,
-      // Logo TradingView gardé : attribution exigée par la licence (ADR-001)
-      layout: { ...layout(colors).layout, attributionLogo: true },
+      // Sans logo sur le graphique : mention et lien exigés par la licence sur « Sources » (ADR-001)
+      layout: { ...layout(colors).layout, attributionLogo: false },
       grid: layout(colors).grid,
       localization: { locale: "fr-FR", timeFormatter: sessionLabel },
       timeScale: { tickMarkFormatter: sessionLabel },

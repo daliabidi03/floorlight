@@ -47,7 +47,7 @@ describe("page d'accueil scroll-chorégraphiée (ADR-063)", () => {
     const product = screen.getByRole("region", { name: "Un ordre, en trois regards." });
     expect(
       within(product).getByRole("img", { name: /le feu de risque passe à l'orange/ }),
-    ).toHaveAttribute("src", "/media/accueil/ordre-feu-de-risque-1440.webp");
+    ).toHaveAttribute("src", "/media/accueil/ordre-feu-de-risque-v2-1440.webp");
     expect(normalized(hero.textContent)).toContain(
       "Un simulateur de salle de marché, avec de l'argent virtuel et de vraies règles",
     );

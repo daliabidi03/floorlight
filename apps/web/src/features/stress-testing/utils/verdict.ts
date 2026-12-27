@@ -48,7 +48,7 @@ export interface KeyFigure {
 
 type IndicatorPath = BankResultResponse["indicators"][number];
 
-function plainName(path: Pick<IndicatorPath, "code" | "label">): string {
+export function plainName(path: Pick<IndicatorPath, "code" | "label">): string {
   return PLAIN_NAMES[path.code] ?? path.label;
 }
 

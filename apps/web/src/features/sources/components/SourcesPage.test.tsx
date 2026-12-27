@@ -50,6 +50,10 @@ describe("Sources et méthodologie (ADR-029 D4)", () => {
       within(credits).getByRole("link", { name: "Tima Miroshnichenko, sur Pexels" }),
     ).toHaveAttribute("href", "https://www.pexels.com/video/financial-market-7579577/");
     expect(within(credits).getByText(/TradingView Lightweight Charts/)).toBeVisible();
+    // Le logo n'est plus sur les graphiques : la licence exige ce lien ici (ADR-001)
+    expect(
+      within(credits).getByRole("link", { name: "https://www.tradingview.com/" }),
+    ).toHaveAttribute("href", "https://www.tradingview.com/");
     // La photo du bandeau « En pleine lumière » : auteur, licence liée, retouches dites (EXT-92)
     expect(
       within(credits).getByRole("link", { name: "Georgio, via Wikimedia Commons" }),

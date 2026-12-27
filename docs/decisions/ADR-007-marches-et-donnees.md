@@ -305,7 +305,7 @@ Précise ADR-002 D4.
 
 **Choix.**
 
-- **TradingView Lightweight Charts 5.2.1** (ADR-001), logo d'attribution gardé ; mention de la licence sur la page « À propos ».
+- **TradingView Lightweight Charts 5.2.1** (ADR-001), mention et lien de la licence sur la page « Sources », sans logo sur le graphique (ADR-001, mise à jour du 26/12/2026).
 - **Volumes dans un second panneau**, masqué quand l'instrument n'en a pas (devises, obligations).
 - **Formats fr-FR portés par chaque série** : prix au pas de cotation, volumes en format court (« 1,1 M »). Un format global de la bibliothèque s'imposerait aussi aux volumes.
 - **Dates** : heures dans le fuseau de l'utilisateur pour 1 min à 1 h ; jour seul, en UTC, à partir de 1 j (une bougie journalière reste ce jour-là, même à New York).

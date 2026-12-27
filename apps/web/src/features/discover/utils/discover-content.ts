@@ -42,8 +42,7 @@ export const AUDIENCES: Audience[] = [
     id: "enseignant",
     name: "Enseignant",
     situation: "Vous préparez un cours ou un concours.",
-    whatYouDo:
-      "Leçons et quiz publiés, progression de chaque élève, concours ouverts (sur invitation).",
+    whatYouDo: "Leçons et quiz publiés, progression de chaque élève, concours publics ou privés.",
     link: { to: "/about", label: "Découvrir le projet" },
   },
 ];

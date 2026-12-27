@@ -184,8 +184,8 @@ function buildChart(
   const chart = createChart(container, {
     height: CHART_HEIGHT,
     autoSize: true,
-    // Logo TradingView gardé : attribution exigée par la licence (ADR-001)
-    layout: { ...layoutColors(colors).layout, attributionLogo: true },
+    // Sans logo sur le graphique : mention et lien exigés par la licence sur « Sources » (ADR-001)
+    layout: { ...layoutColors(colors).layout, attributionLogo: false },
     grid: layoutColors(colors).grid,
     // Pas de priceFormatter global : il s'imposerait aussi à l'axe des volumes. Chaque série
     // porte son propre format (prix au pas de cotation, volumes en format court).
