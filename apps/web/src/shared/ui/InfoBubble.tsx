@@ -103,7 +103,7 @@ export function InfoBubble({ code, label, context, isOverText = false }: InfoBub
         <Popover.Content
           sideOffset={4}
           collisionPadding={16}
-          className="z-50 max-h-[min(36rem,var(--radix-popover-content-available-height))] max-w-sm overflow-y-auto rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
+          className="z-50 max-h-[min(36rem,var(--radix-popover-content-available-height))] max-w-[min(24rem,calc(100vw-2rem))] overflow-y-auto rounded-card border border-border bg-surface-2 p-4 text-sm text-text"
         >
           <BubbleContent code={code} {...(context === undefined ? {} : { context })} />
           <Popover.Arrow className="fill-border" />

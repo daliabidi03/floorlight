@@ -5,6 +5,11 @@
 
 ---
 
+## 27/12/2026 — bulles d'aide sur téléphone [EXT-254]
+
+- À 390 px, les bulles « C'est quoi ? » et « En savoir plus » sortaient de l'écran à droite (384 px de large à partir de 16 px). Leur largeur suit maintenant l'écran.
+- Relecture des boutons et des fenêtres des 4 rôles et du site public à 1 440 et 390 px, écritures bloquées : aucun autre défaut.
+
 ## 27/12/2026 — tableau de bord de l'analyste : la « zone rouge » est expliquée [EXT-254]
 
 - La zone est la pire de tous les indicateurs, le verdict ne regarde que la solvabilité et la liquidité. La tuile « Dernier résultat » dit maintenant quel indicateur est à surveiller et que les banques tiennent, ou combien sont fragiles.
