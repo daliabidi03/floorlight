@@ -227,28 +227,31 @@ class RealDelayedFeed:
 
     def _interruptions(self, now: datetime) -> list[Quote]:
         """Le dernier vrai cours d'un instrument dont le fournisseur ne répond plus, republié une
-        seule fois avec l'heure de l'interruption ; la prochaine vraie réponse l'efface."""
-        interrupted = []
+        seule fois avec l'heure de l'interruption. Dès que le fournisseur répond, la mention est
+        retirée de même, sans attendre un nouveau prix : place fermée, il n'en vient aucun."""
+        republished = []
         for symbol in sorted(self.routes):
             health = self.health[self.routes[symbol].provider]
-            if not health.is_falling_back:
-                self._interrupted.discard(symbol)
-                continue
             last = self._last_real.get(symbol)
-            if symbol in self._interrupted or last is None:
+            if health.is_falling_back:
+                if symbol in self._interrupted or last is None:
+                    continue
+                since = health.fallback_since or now
+                self._interrupted.add(symbol)
+            elif symbol in self._interrupted:
+                self._interrupted.discard(symbol)
+                # Un nouveau cours publié à ce tour a déjà retiré la mention
+                if last is None or last.feed_interrupted_since is None:
+                    continue
+                since = None
+            else:
                 continue
             sequence = max(self._sequences.get(symbol, 0), last.sequence) + 1
             self._sequences[symbol] = sequence
-            quote = replace(
-                last,
-                sequence=sequence,
-                generated_at=now,
-                feed_interrupted_since=health.fallback_since or now,
-            )
+            quote = replace(last, sequence=sequence, generated_at=now, feed_interrupted_since=since)
             self._last_real[symbol] = quote
-            self._interrupted.add(symbol)
-            interrupted.append(quote)
-        return interrupted
+            republished.append(quote)
+        return republished
 
     def status(self, now: datetime) -> FeedStatus:
         """Source du fil : Réel différé, même quand un fournisseur se tait (ses instruments gardent
