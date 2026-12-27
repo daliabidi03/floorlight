@@ -5,6 +5,10 @@
 
 ---
 
+## 27/12/2026 — tableau de bord de l'analyste : la « zone rouge » est expliquée [EXT-254]
+
+- La zone est la pire de tous les indicateurs, le verdict ne regarde que la solvabilité et la liquidité. La tuile « Dernier résultat » dit maintenant quel indicateur est à surveiller et que les banques tiennent, ou combien sont fragiles.
+
 ## 26/12/2026 — relecture du site avant le jury [EXT-254, EXT-255]
 
 - Accueil : nouvelle capture « Passer un ordre » (nouvelles couleurs, tour du capital), sous un nom neuf (`-v2`) : le navigateur garde `/media/` sept jours. Zoom des étapes recalé.

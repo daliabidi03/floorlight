@@ -60,6 +60,18 @@ describe("le dernier stress test de l'analyste (EXT-127)", () => {
     expect(reading.belowSolvency).toEqual([]);
   });
 
+  it("dit pourquoi la zone est rouge quand les banques tiennent", () => {
+    const sound = bank("A", [0.14, 0.13, 0.12], "RED");
+    const losing = { code: "ROA", label: "ROA", start: 0.01, values: [-0.009], zones: ["RED"] };
+    const run = {
+      banks: [{ ...sound, indicators: [...sound.indicators, losing] }],
+    } as StressRunResponse;
+
+    expect(stressReadingOf(run, GUIDE).note).toBe(
+      "À surveiller : la rentabilité des actifs (ROA). Les banques tiennent.",
+    );
+  });
+
   it("dit le dernier résultat, les banques sous le seuil et le seuil, dans la bande", () => {
     const run = {
       id: "r1",
